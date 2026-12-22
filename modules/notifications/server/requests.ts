@@ -8,7 +8,7 @@ import {
   type PendingChangeProvenance,
 } from "@open-workspace/core/pending-changes";
 import { REQUEST_RESOURCE, requestPage } from "@open-workspace/core/request";
-import type { RequestNews } from "@open-workspace/server-core/requests";
+import { inPlaceReview, type RequestNews } from "@open-workspace/server-core/requests";
 
 /*
  * Requests told to people (AP3; AGP-033): whoever may decide a request is told when it is made and when it passes
@@ -19,7 +19,9 @@ import type { RequestNews } from "@open-workspace/server-core/requests";
 /** The app requests are listed under in a person's notification settings. */
 export const REQUEST_APP = "requests";
 
-export function requestNotification({ what, request, recipients }: RequestNews): NotificationRequest {
+export function requestNotification({ what, request, recipients }: RequestNews): NotificationRequest | undefined {
+  // The originating module owns the entire review, including reminders and completion.
+  if (inPlaceReview(request)) return;
   const asking = what === "asked" || what === "escalated";
   // An app's name is the app's own; a person is named from the directory when the notification is read.
   const who = request.app?.name ?? (request.asker.kind === "person" ? { person: request.asker.id } : request.asker.name);

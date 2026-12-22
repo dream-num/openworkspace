@@ -381,7 +381,7 @@ test("an administrator finds the two switches beside the other voice settings in
   expect((await state({ encrypted: true, recognizers: ["device"] })).engine).toBe("device");
 
   await device().getByRole("button", { name: "Change" }).click();
-  await device().getByRole("checkbox").uncheck();
+  await device().getByRole("switch").uncheck();
   await device().getByRole("button", { name: "Save" }).click();
   await expect(device().locator(".ad-value")).toHaveText("Off");
   await expect(device().locator(".ad-source")).toContainText("Set for this organization");

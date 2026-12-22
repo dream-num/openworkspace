@@ -1,0 +1,225 @@
+import { Popover as BasePopover } from "@base-ui/react/popover";
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { MESSAGE, SECRETARY_TASK, type ChatMessage, type ConversationView, type Mention } from "@open-workspace/chat-contracts";
+import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
+import { callCapability } from "@open-workspace/client-core/capabilities";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useLiveEvents } from "@open-workspace/client-core/live";
+import { ListChecks } from "@open-workspace/client-core/ui/icons";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Popover } from "@open-workspace/client-core/ui/Popover";
+import { errorText } from "@open-workspace/client-core/shell";
+import { requestOperations, type WorkspaceRequest } from "@open-workspace/core/request";
+import type { ParsedPollRequest } from "@open-workspace/core/space-async";
+import { chatApi } from "./api";
+import { conversationHref, useHomePane } from "./home-pane";
+
+const SecretaryResources = lazy(() => import("./SecretaryResources"));
+
+export function GroupSecretarySetting({ conversation, changed }: { conversation: ConversationView; changed(view: ConversationView): void }) {
+  const t = useT();
+  const [saving, setSaving] = useState<boolean>();
+  const [error, setError] = useState("");
+  async function update(personalSecretaries: boolean) {
+    setSaving(personalSecretaries);
+    setError("");
+    try {
+      changed(await chatApi.update({ conversation: conversation.id, settings: { personalSecretaries } }));
+    } catch (failure) {
+      setError(errorText(failure));
+    } finally { setSaving(undefined); }
+  }
+  return <>
+    <label className="ch-check"><input type="checkbox" checked={saving ?? conversation.settings.personalSecretaries === true}
+      disabled={saving !== undefined} onChange={event => void update(event.target.checked)}/><span>{t("chat.secretary.allow")}</span></label>
+    <p className="ch-note">{t("chat.secretary.policy")}</p>
+    {error && <p className="ch-error" role="alert">{error}</p>}
+  </>;
+}
+
+interface Review {
+  id: string;
+  message: string;
+  thread?: string;
+  name: string;
+  text: string;
+  destination: string;
+  survey?: boolean;
+  poll?: ParsedPollRequest;
+  request: WorkspaceRequest;
+}
+type Drafts = Map<string, Map<string, Review>>;
+const Inbox = createContext<{ drafts: Drafts; refresh(): void } | undefined>(undefined);
+
+// The drawer, open conversation and pop-up share one private read. Never cache replies in the Chat timeline.
+export function SecretaryInbox({ me, enabled, children }: { me: string; enabled: boolean; children: ReactNode }) {
+  const [drafts, setDrafts] = useState<Drafts>(() => new Map());
+  const current = useRef(0);
+  const refresh = useCallback(() => {
+    const version = ++current.current;
+    void callCapability<WorkspaceRequest[]>(requestOperations.list.id, { role: "decider", inPlace: true, states: ["waiting"], limit: 200 }).then(requests => {
+      if (version !== current.current) return;
+      const next: Drafts = new Map();
+      for (const request of requests) {
+        const input = request.input;
+        if (request.action !== SECRETARY_TASK || !request.mayDecide || !input || input.owner !== me) continue;
+        if (typeof input.conversation !== "string" || typeof input.message !== "string" || typeof input.destination !== "string") continue;
+        const text = input.survey ? input.preview : input.text;
+        if (typeof text !== "string" || !text.trim()) continue;
+        const room = next.get(input.conversation) ?? new Map<string, Review>();
+        room.set(input.message, {
+          request, id: request.id, name: request.app?.name ?? "", destination: input.destination, message: input.message,
+          thread: typeof input.thread === "string" ? input.thread : undefined, text,
+          survey: Boolean(input.survey), poll: input.poll as ParsedPollRequest | undefined,
+        });
+        next.set(input.conversation, room);
+      }
+      setDrafts(next);
+    }, () => { if (version === current.current) setDrafts(new Map()); });
+  }, [me]);
+  useEffect(() => {
+    if (!enabled) return;
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { current.current++; window.removeEventListener("focus", refresh); };
+  }, [enabled, refresh]);
+  useLiveEvents(enabled ? ["workspace.request.*"] : [], event => {
+    if ((event.data as { resource?: { type?: string } }).resource?.type === MESSAGE) refresh();
+  }, reason => { if (reason !== "subscribed") refresh(); });
+  return <Inbox.Provider value={enabled ? { drafts, refresh } : undefined}>{children}</Inbox.Provider>;
+}
+
+export function SecretaryMarker({ conversation }: { conversation: string }) {
+  const t = useT();
+  const room = useContext(Inbox)?.drafts.get(conversation);
+  const first = room?.values().next().value;
+  if (!room || !first) return null;
+  const label = t("chat.secretary.pending", { count: room.size });
+  return <a draggable={false} className="ch-secretary-marker" title={label} aria-label={label}
+    href={conversationHref({ conversation, message: first.message, thread: first.thread })}><ListChecks size={16}/></a>;
+}
+
+const Reviews = createContext<{ conversation: string; drafts?: Map<string, Review>; onSend(thread?: string): void; observe(node: HTMLElement, id: string): () => void } | undefined>(undefined);
+const Visible = createContext(new Map<HTMLElement, string>());
+
+// Scope visibility to one window. The same room can also be open in a pop-up.
+export function SecretaryReviews({ view, onSend, children }: { view: ConversationView; onSend(thread?: string): void; children: ReactNode }) {
+  const inbox = useContext(Inbox);
+  const drafts = view.secretary ? inbox?.drafts.get(view.id) : undefined;
+  const [visible, setVisible] = useState(() => new Map<HTMLElement, string>());
+  const observe = useCallback((node: HTMLElement, id: string) => {
+    let active = true;
+    function update(shown: boolean) {
+      node.toggleAttribute("data-visible", shown);
+      setVisible(previous => {
+        if (previous.has(node) === shown) return previous;
+        const next = new Map(previous);
+        if (shown) next.set(node, id);
+        else next.delete(node);
+        return next;
+      });
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (active) update(!!entries.at(-1)?.isIntersecting);
+    });
+    observer.observe(node);
+    return () => { active = false; observer.disconnect(); update(false); };
+  }, []);
+  return <Reviews.Provider value={{ conversation: view.id, drafts, observe, onSend }}>
+    <Visible.Provider value={visible}>{children}</Visible.Provider>
+  </Reviews.Provider>;
+}
+
+// Jump in place when possible. A closed thread or an older page opens at the original prompt.
+export function SecretaryShortcut() {
+  const t = useT();
+  const inHome = useHomePane();
+  const reviews = useContext(Reviews);
+  const visible = new Set(useContext(Visible).values());
+  if (!reviews?.drafts?.size) return null;
+  const pending = [...reviews.drafts.values()].filter(review => !visible.has(review.id));
+  if (!pending.length) return null;
+  const { id, message, thread } = pending[0];
+  return <a className="ch-secretary-shortcut" href={conversationHref({ conversation: reviews.conversation, message, thread }, inHome)} onClick={event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const panel = event.currentTarget.closest(".ch-conversation");
+    const review = panel?.querySelector<HTMLElement>(`[data-secretary-review="${CSS.escape(id)}"]`);
+    if (!review?.getClientRects().length) return;
+    event.preventDefault();
+    review.scrollIntoView({ block: "center" });
+    review.focus({ preventScroll: true });
+  }}>{t("chat.secretary.pending", { count: pending.length })}</a>;
+}
+
+export function SecretaryResponses({ message, mention }: { message: ChatMessage; mention: Mention }) {
+  const t = useT();
+  const [hover, setHover] = useState(false);
+  const name = message.text.slice(mention.start + 1, mention.start + mention.length);
+  const label = t("chat.secretary.identity", { name, owner: message.sender.name });
+  const received = t("chat.secretary.received", { name });
+  const avatar = { agentId: mention.ref.id, agentName: name, face: mention.secretaryFace };
+  const profile = <>
+    <BasePopover.Arrow className="ch-readers-arrow"/>
+    <AgentAvatar {...avatar} size={36} still/>
+    <div><strong dir="auto">{name}</strong><span>{t("chat.secretary.profile", { owner: message.sender.name })}</span></div>
+  </>;
+  return <>
+    <Popover className="ch-secretary-profile" side="bottom" align="center" sideOffset={10} triggerLabel={label} trigger={
+      <span className="ch-secretary-face"
+        onPointerEnter={event => setHover(event.pointerType === "mouse" && !matchMedia("(prefers-reduced-motion: reduce)").matches)}
+        onPointerLeave={() => setHover(false)}>
+        <AgentAvatar {...avatar} size={18} still={!hover} state={hover ? "done" : "idle"}/>
+      </span>
+    }>{profile}</Popover>
+    <Popover className="ch-secretary-profile" side="bottom" align="center" sideOffset={10} triggerLabel={received} trigger="👌">{profile}</Popover>
+  </>;
+}
+
+export function SecretaryReview({ message }: { message: string }) {
+  const t = useT();
+  const reviews = useContext(Reviews);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const inbox = useContext(Inbox);
+  const review = reviews?.drafts?.get(message);
+  const section = useRef<HTMLElement>(null);
+  const observe = reviews?.observe;
+  useEffect(() => {
+    if (section.current && review?.id) return observe?.(section.current, review.id);
+  }, [observe, review?.id]);
+  if (!review) return null;
+
+  async function decide(decision: "approve" | "decline") {
+    if (pending || !review) return;
+    setPending(true);
+    setError("");
+    try {
+      await callCapability(requestOperations.decide.id, { id: review.id, decision });
+      if (decision === "approve") reviews?.onSend(review.thread);
+      inbox?.refresh();
+    } catch (failure) {
+      setError(errorText(failure));
+    } finally { setPending(false); }
+  }
+  const body = <div dir="auto" className="ch-secretary-content">{review.text}</div>;
+  return <section ref={section} tabIndex={-1} data-secretary-review={review.id} className="ch-secretary-review" aria-label={t("chat.secretary.onlyYou")}>
+    <div className="ch-secretary-caption"><strong>{review.name}</strong><span>{t("chat.secretary.onlyYou")}</span></div>
+    {!review.poll && !review.survey && review.text.includes("/")
+      ? <Suspense fallback={body}><SecretaryResources key={review.id} request={review.request}>{body}</SecretaryResources></Suspense>
+      : body}
+    {review.poll && <>
+      <ul>{review.poll.options.map(option => <li key={option}>{option}</li>)}</ul>
+      <div className="ch-secretary-caption">
+        <span>{t(review.poll.anonymous ? "chat.secretary.anonymous" : "chat.secretary.named")}</span>
+        <span>{t(review.poll.multiple ? "chat.secretary.multiple" : "chat.secretary.single")}</span>
+        {review.poll.closeInMinutes && <span>{t("chat.secretary.closes", { minutes: review.poll.closeInMinutes })}</span>}
+      </div>
+    </>}
+    <div className="ch-secretary-destination">{t(review.thread ? "chat.secretary.threadDestination" : "chat.secretary.destination", { destination: review.destination })}</div>
+    {error && <p className="ch-error" role="alert">{error}</p>}
+    <div className="ch-secretary-actions">
+      <button type="button" className="text-button" disabled={pending} onClick={() => void decide("decline")}>{t("chat.secretary.discard")}</button>
+      <Button variant="filled" disabled={pending} onClick={() => void decide("approve")}>{t(review.survey ? "chat.secretary.startSurvey" : review.poll ? "chat.secretary.startPoll" : "chat.secretary.send")}</Button>
+    </div>
+  </section>;
+}

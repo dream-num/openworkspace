@@ -1,3 +1,4 @@
+import { texts } from "./texts.ts";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { callOver, type ListeningState } from "@open-workspace/core/call";
 import type { Caption, LiveTranscriptSource } from "@open-workspace/core/call-agent";
@@ -139,10 +140,10 @@ export function createHearing({ repository, exits, configuration, captions, part
    * Whether this deployment can hear a call at all (AGH-105): a call voice service is configured
    * (`rtc.callVoiceUrl` and `rtc.callVoiceSecret`), a recognition part is registered, and a media service is configured.
    */
-  async function available(): Promise<Availability> {
-    if (!await client()) return { state: "not_configured", reason: "This workspace has no call voice service, so nothing in a call can be heard. An administrator sets its address and secret." };
-    if (!part()) return { state: "not_configured", reason: "Live captions and room hearing need the transcription module, which this workspace does not run." };
-    if (mediaConfigured && !await mediaConfigured()) return { state: "not_configured", reason: "This workspace has no media service, so a call has no audio to hear." };
+  async function available(context: Pick<ExecutionContext, "localization"> = {}): Promise<Availability> {
+    if (!await client()) return { state: "not_configured", reason: (await texts(context))("rtc.hearing.voice") };
+    if (!part()) return { state: "not_configured", reason: (await texts(context))("rtc.hearing.transcription") };
+    if (mediaConfigured && !await mediaConfigured()) return { state: "not_configured", reason: (await texts(context))("rtc.hearing.media") };
     return { state: "ready" };
   }
 
@@ -153,9 +154,9 @@ export function createHearing({ repository, exits, configuration, captions, part
    */
   async function admit(context: ExecutionContext, call: string) {
     const voice = await client();
-    if (!voice) throw new WorkspaceError("not_configured", "This workspace has no call voice service, so nothing in a call can be heard. An administrator sets its address and secret.");
+    if (!voice) throw new WorkspaceError("not_configured", (await texts(context))("rtc.hearing.voice"));
     const recognition = part();
-    if (!recognition) throw new WorkspaceError("not_configured", "Live captions and room hearing need the transcription module, which this workspace does not run.");
+    if (!recognition) throw new WorkspaceError("not_configured", (await texts(context))("rtc.hearing.transcription"));
     const media = await exits.tracks(context.workspace, call);
     if (!media) throw new WorkspaceError("not_configured", "This workspace has no media service, so a call has no audio to hear.");
     if (media.over) throw new WorkspaceError("not_found", "This call is over.");

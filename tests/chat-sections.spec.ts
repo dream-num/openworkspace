@@ -199,6 +199,7 @@ test("a compact drawer keeps shortcuts, hidden unread counts and the open conver
         expect((await bubble.boundingBox())!.x).toBeLessThan(panel!.x + panel!.width / 2);
         await bubble.hover();
         await expect(hedy.locator(".ch-message.own .ch-actions")).toBeVisible();
+        await info.attach("compact-message-actions", { body: await hedy.screenshot(), contentType: "image/png" });
       }
     }
   } finally {
@@ -787,14 +788,12 @@ test("CHAT-010, CHAT-014, CHAT-070: one draft across surfaces, shared pins and s
     }
     await capture("menu");
     await ada.keyboard.press("Escape");
-    // A notification can reserve the bottom corner. The composer must still fit its own column.
+    // The composer must fit its own column even with the conversation expanded.
     const main = panel.locator(".ch-main");
-    await main.evaluate(node => node.style.setProperty("--ow-attention-width", "400px"));
     await expect(main.locator(".ch-plus .popover-trigger")).toBeInViewport({ ratio: 1 });
     await main.locator(".ch-plus .popover-trigger").click();
     await expect(main.getByRole("button", { name: "Create poll" })).toBeVisible();
     await ada.keyboard.press("Escape");
-    await main.evaluate(node => node.style.removeProperty("--ow-attention-width"));
     const search = ada.getByRole("searchbox", { name: "Search in chat" });
     await header.getByRole("button", { name: "View all threads", exact: true }).click();
     await expect(header.getByRole("button", { name: "View all threads", exact: true })).toHaveText("Threads");
@@ -961,7 +960,7 @@ test("CHAT-014, CHAT-041: pinning a suggested Drive file uses the original messa
 
 test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal tasks private in both packs", async () => {
   test.setTimeout(120_000);
-  const [, ada, grace] = accounts;
+  const [hedy, ada, grace] = accounts;
   const size = ada.viewportSize()!;
   const dm = await call<Conversation>(ada, "chat.conversation.create", { kind: "direct", people: [ids.grace] });
   const self = await call<Conversation>(ada, "chat.conversation.self", {});
@@ -1010,8 +1009,7 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
       await expect(home).toBeVisible();
       await expect(tasks).toHaveCount(0);
       await home.locator(`a[href*="/t/${root.id}"]`).click();
-      // The shorter reply menu would fit below the trigger, in the space reserved by the notification.
-      await thread.evaluate(node => node.style.setProperty("--ow-attention-height", "180px"));
+      // The reply menu opens above the composer, away from the bottom edge.
       const replyTools = await tools(thread, false);
       await expect.poll(() => replyTools.evaluate(node =>
         node.querySelector(".popover-items")!.getBoundingClientRect().bottom <= node.getBoundingClientRect().top)).toBe(true);
@@ -1029,11 +1027,31 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
       const survey = ada.getByRole("complementary", { name: "Create a short survey" });
       await expect(survey).toBeVisible();
       await expect(popup).toHaveCount(0);
-      // A notification can cover the submit button even after scrolling the form to its end.
-      await survey.evaluate(node => node.style.setProperty("--ow-attention-height", "180px"));
+      // A real floating notice must clear the submit button without moving the form.
       const post = survey.getByRole("button", { name: "Post survey" });
       await post.scrollIntoViewIfNeeded();
-      await expect.poll(() => post.evaluate(node => window.innerHeight - node.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(180);
+      const position = await post.boundingBox();
+      const prefs = await call<{ allowP0OutsideHours: boolean }>(ada, "notifications.attention.preferences.get");
+      let notices: string[] = [];
+      try {
+        await call(ada, "notifications.attention.preferences.update", { allowP0OutsideHours: true });
+        notices = (await call<{ ids: string[] }>(hedy, "notifications.attention.create", {
+          recipients: [ids.ada], kind: "admin.incident.open", title: "Delivery incident", level: "P0", levelReason: "Delivery is blocked", decision: false,
+        })).ids;
+        const card = ada.getByTestId("attention-card");
+        await expect(card).toContainText("Delivery incident");
+        await expect(card).toHaveCSS("position", "fixed");
+        await expect.poll(async () => {
+          const notice = await card.boundingBox();
+          const panel = await survey.boundingBox();
+          return !!notice && !!panel && notice.x + notice.width <= panel.x;
+        }).toBe(true);
+        expect(await post.boundingBox()).toEqual(position);
+        await capture("survey-notice");
+      } finally {
+        if (notices.length) await call(ada, "notifications.notification.remove", { ids: notices });
+        await call(ada, "notifications.attention.preferences.update", { allowP0OutsideHours: prefs.allowP0OutsideHours });
+      }
       await ada.locator(".ch-conversation-head").getByRole("button", { name: "Open chat in a pop-up" }).click();
       await (await tools(popup, true)).getByText("Create task").click();
       await expect(popup).toHaveCount(0);

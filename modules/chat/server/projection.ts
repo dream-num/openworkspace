@@ -75,6 +75,8 @@ export async function project(store: ChatRepository, deps: ProjectionDeps, conve
   const { workspace } = conversation;
   const publish = async (type: string, data: Record<string, unknown>, subject: string) => { await deps.events?.publish(context, type, data, { subject }); };
   if (event.type === "message") {
+    const reviewed = event.message.id.startsWith("secretary-");
+    if (reviewed && !isAgentFace(event.message.app?.personalFace)) return;
     if (event.message.id.startsWith("daily-report-") && !isAgentFace(event.message.app?.personalFace)) return;
     if (event.message.id.startsWith("announcement-") && event.message.app?.organizationAgent !== true) return;
     if (event.message.id.startsWith("bridge-") && !(event.message.app?.platform && /^rule:[a-f0-9]{64}$/.test(event.message.app.connector))) return;
@@ -152,9 +154,11 @@ export async function project(store: ChatRepository, deps: ProjectionDeps, conve
     };
     const plain = ["space", "group", "direct"].includes(conversation.kind) && sender && !app && !thread && !audience
       && !mentions.length && !draft.everyone && !draft.files.length;
+    // The person who just published a reviewed reply shouldn't get a second alert from their own agent.
+    const publisher = reviewed ? app?.requester : app ? undefined : sender;
     // Where the organization holds mentions, what marks the message as a mention for a member it names waits for the
     // delay (MN1): for every such member it reaches, whatever they chose to be told of.
-    const reaches = (user: string) => (Boolean(app) || user !== sender) && roles.has(user) && (roles.get(user) !== "guest" || admitsGuests(conversation));
+    const reaches = (user: string) => user !== publisher && roles.has(user) && (roles.get(user) !== "guest" || admitsGuests(conversation));
     const marksHeld = new Set((deps.mentionDelaySeconds ?? 0) > 0
       ? members.map((member) => member.user).filter((user) => (mentions.includes(user) || draft.everyone) && reaches(user)) : []);
     async function alertCandidates() {
@@ -162,8 +166,7 @@ export async function project(store: ChatRepository, deps: ProjectionDeps, conve
       const notifications: Omit<StoredNotification, "position">[] = [];
       let blockedBy: Set<string> | undefined;
       for (const member of members) {
-        if ((!app && member.user === sender) || !roles.has(member.user)) continue;
-        if (roles.get(member.user) === "guest" && !admitsGuests(conversation)) continue;
+        if (!reaches(member.user)) continue;
         const told = { kind: conversation.kind, notify: member.notify, muted: member.muted, reply: Boolean(thread), following: follows.some((follow) => follow.user === member.user && follow.following) };
         const named = mentions.includes(member.user) || draft.everyone;
         const held = marksHeld.has(member.user);
@@ -278,7 +281,9 @@ export async function project(store: ChatRepository, deps: ProjectionDeps, conve
     }
     if (!app && !namesAgent(context) && sender && event.message.picked && conversation.kind !== "ephemeral") {
       const seen = new Set<string>();
-      for (const { ref } of event.message.mentions) {
+      for (const { ref, secretary } of event.message.mentions) {
+        // A personal request runs only from the authenticated send, never a Matrix echo or space appointment.
+        if (secretary) continue;
         if (ref.resource.type !== CONVERSATION || ref.resource.workspace !== workspace || ref.resource.id !== conversation.id
           || ref.anchor?.kind !== "message" || ref.anchor.id !== message.id || (ref.kind === "person" && !mentions.includes(ref.id))) continue;
         if (conversation.encrypted && ref.kind === "connector") continue;

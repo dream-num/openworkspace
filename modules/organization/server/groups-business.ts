@@ -1,3 +1,4 @@
+import { texts } from "./texts.ts";
 import { requireGroupHandover } from "./responsibilities.ts";
 import { randomUUID } from "node:crypto";
 import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
@@ -581,12 +582,12 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
         if (moderationState === "approved") await store.putGroupTopic({ ...existing, lastPostAt: now, updatedAt: now, status: "open" });
       } else await store.putGroupTopic({
         id: topicId, workspace: context.workspace, groupId: found.id,
-        subject: input.subject.trim() || "(no subject)", authorId,
+        subject: input.subject.trim() || (await texts(context))("organization.groupMail.subject"), authorId,
         moderationState, status: "open", createdAt: now, updatedAt: now, lastPostAt: now,
       });
       await store.putGroupPost({
         id: postId, workspace: context.workspace, groupId: found.id, topicId,
-        authorId, body: input.body.trim() || "(empty message)", source: "email",
+        authorId, body: input.body.trim() || (await texts(context))("organization.groupMail.body"), source: "email",
         moderationState, createdAt: now, distribute: settings.distributionEnabled && !input.sentAsGroup,
       });
       if (existing) await events?.publish(context, groupBusinessEvents.groupPostCreated.type, {

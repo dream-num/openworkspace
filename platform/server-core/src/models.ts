@@ -1,3 +1,6 @@
+import { moduleMessages } from "./localization.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import type { PassageEvidence } from "@open-workspace/core/call-artifacts";
 import type { Availability, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -640,7 +643,12 @@ export interface ModelService {
 export const MODELS = token<ModelService>("workspace.models", "the models, called by use");
 
 /** Shared user-facing reason returned when a model-dependent capability is checked or invoked without any configured model (BP70 / Part P.3). */
-export const NO_MODEL_CONFIGURED_REASON = "Configure a model connection in Admin › Apps › AI models first.";
+export const NO_MODEL_CONFIGURED_REASON = english["workspace.models.configure"];
+const modelMessages = moduleMessages(english, { "zh-CN": chinese });
+
+export async function modelSetupReason(context: Pick<ExecutionContext, "localization">) {
+  return (await modelMessages(context))("workspace.models.configure");
+}
 
 /** Whether the workspace has at least one configured, usable model (BP70 / Part P.3). */
 export async function isModelConfigured(
@@ -654,22 +662,22 @@ export async function isModelConfigured(
 /** Standard capability availability check for capabilities requiring any configured model (BP70 / Part P.3). */
 export async function requireConfiguredModelAvailability(
   models: Pick<ModelService, "configured"> | undefined,
-  context: Pick<ExecutionContext, "workspace">,
-  reason = NO_MODEL_CONFIGURED_REASON,
+  context: Pick<ExecutionContext, "workspace" | "localization">,
+  reason?: string,
 ): Promise<Availability> {
   return (await isModelConfigured(models, context.workspace))
     ? { state: "ready" }
-    : { state: "not_configured", reason };
+    : { state: "not_configured", reason: reason ?? await modelSetupReason(context) };
 }
 
 /** Guard for direct `run` calls on capabilities requiring any configured model (BP70 / Part P.3). */
 export async function assertModelConfigured(
   models: Pick<ModelService, "configured"> | undefined,
-  context: Pick<ExecutionContext, "workspace">,
-  reason = NO_MODEL_CONFIGURED_REASON,
+  context: Pick<ExecutionContext, "workspace" | "localization">,
+  reason?: string,
 ): Promise<void> {
   if (!(await isModelConfigured(models, context.workspace))) {
-    throw new WorkspaceError("not_configured", reason);
+    throw new WorkspaceError("not_configured", reason ?? await modelSetupReason(context));
   }
 }
 

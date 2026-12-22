@@ -87,7 +87,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { BitemporalKnowledgePort } from "@open-workspace/server-core/knowledge";
 import type { LearningCapturePort, LearningGovernancePort } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { NO_MODEL_CONFIGURED_REASON, isModelConfigured as checkModelConfigured, type ModelService } from "@open-workspace/server-core/models";
+import { modelSetupReason, isModelConfigured as checkModelConfigured, type ModelService } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { getMinimumGroupSize, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import type { AiFeedbackRepository } from "./feedback-repository.ts";
@@ -111,7 +111,6 @@ import { CHAT_USE } from "./runs.ts";
 const DAY_MS = 86_400_000;
 const WEEK_MS = 7 * DAY_MS;
 const ALL_CHANNELS = ["http", "mcp", "cli", "automation"] as const;
-const NO_MODEL_REASON = NO_MODEL_CONFIGURED_REASON;
 
 const FEEDBACK_ADMIN_PRIVILEGES = ["models.learning.manage"] as const;
 
@@ -292,13 +291,13 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
 
   async function requireModelConfigured(context: ExecutionContext): Promise<void> {
     if (!(await isModelConfigured(context))) {
-      throw new WorkspaceError("not_configured", NO_MODEL_REASON);
+      throw new WorkspaceError("not_configured", await modelSetupReason(context));
     }
   }
 
   const availability = async (context: ExecutionContext) => {
     if (!(await isModelConfigured(context))) {
-      return { state: "not_configured" as const, reason: NO_MODEL_REASON };
+      return { state: "not_configured" as const, reason: await modelSetupReason(context) };
     }
     return { state: "ready" as const };
   };

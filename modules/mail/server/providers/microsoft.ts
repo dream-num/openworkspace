@@ -1,3 +1,4 @@
+import english from "../messages.ts";
 import { fileLinksHeader } from "../list-files.ts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type {
@@ -22,7 +23,7 @@ export const microsoftAbilities: MailAbilities = {
   drafts: true, labels: false, archive: true, trash: true, counts: true, stars: true, threadHistory: true,
 };
 export const microsoftReasons: Partial<Record<keyof MailAbilities, string>> = {
-  deliveryStatus: "Microsoft Graph does not say what became of a message after it took it.",
+  deliveryStatus: english["mail.delivery.microsoft"],
   push: "The workspace looks at the inbox for new mail every few seconds while Web Mail is open; Microsoft Graph's change notifications are not used.",
   manageAccounts: "Microsoft 365's mailboxes and their sharing are managed at Microsoft.",
   labels: "Microsoft 365 files a message in one folder and marks it with categories; its categories are not offered as labels here.",

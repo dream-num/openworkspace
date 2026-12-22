@@ -67,7 +67,7 @@ export default function EncryptedConnections() {
       <p className="ad-lead">{t("identity.transport.policyLead")}</p>
       <div className="id-form">
         <label className="id-check">
-          <input type="checkbox" disabled={!setting || Boolean(lockedAbove)} checked={required}
+          <input type="checkbox" role="switch" disabled={!setting || Boolean(lockedAbove)} checked={required}
             onChange={(event) => void toggle(event.target.checked)}/>
           <span>{t("identity.transport.require")}<small>{t("identity.transport.requireNote")}</small></span>
         </label>

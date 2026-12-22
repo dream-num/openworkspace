@@ -5,7 +5,7 @@ import { useSession } from "@open-workspace/client-core/account";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { persistOrgPack } from "@open-workspace/client-core/boot";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { applyPalette, installedPackDescriptors, useAppearance } from "@open-workspace/client-core/interface";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -224,7 +224,7 @@ export default function InterfacePage(_props: AdminPageProps) {
                   onClick={() => { setSelectedPalette(palette.id); setSaved(false); }}
                 >
                   <span className="ad-interface-swatch" style={{ background: palette.swatch }} aria-hidden/>
-                  <span>{palette.label}</span>
+                  <span>{translateText(`workspace.appearance.palette.${activePackMeta.id}.${palette.id}`, palette.label)}</span>
                 </button>
               );
             })}

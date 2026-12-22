@@ -1,3 +1,4 @@
+import { texts, type Text } from "./texts.ts";
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
@@ -78,16 +79,16 @@ function columnIndex(headers: readonly string[], aliases: readonly string[]): nu
   return -1;
 }
 
-function validateSafeField(value: string, label: string, maxLength = PROFILE_FIELD_MAX): string | undefined {
+function validateSafeField(t: Text, value: string, label: string, maxLength = PROFILE_FIELD_MAX): string | undefined {
   if (!value) return undefined;
   if (isFormulaInjectionRisk(value)) {
-    return `${label} starts with a spreadsheet formula character ("${value[0]}"), which is rejected for CSV formula-injection safety.`;
+    return t("organization.csv.formula", { label, character: value[0] });
   }
   if (/[\u0000-\u001f\u007f]/.test(value)) {
-    return `${label} contains control characters.`;
+    return t("organization.csv.control", { label });
   }
   if (value.length > maxLength) {
-    return `${label} exceeds the maximum length of ${maxLength} characters.`;
+    return t("organization.csv.length", { label, limit: maxLength });
   }
   return undefined;
 }
@@ -108,19 +109,20 @@ export function memberCsvImportCapabilities(options: {
   return [{
     definition: memberCsvImportCapability,
     run: async (rawInput, context: ExecutionContext): Promise<MemberCsvImportResult> => {
+      const t = await texts(context);
       if (!administers(context.role) && !context.scopes.includes("admin")) {
-        throw new WorkspaceError("forbidden", "Only organization administrators can run bulk CSV member imports.");
+        throw new WorkspaceError("forbidden", t("organization.csv.forbidden"));
       }
       const input = rawInput as unknown as MemberCsvImportInput;
       const csvBytes = Buffer.byteLength(input.csv ?? "", "utf8");
-      if (csvBytes === 0) throw new WorkspaceError("invalid_input", "CSV content cannot be empty.");
+      if (csvBytes === 0) throw new WorkspaceError("invalid_input", t("organization.csv.empty"));
       if (csvBytes > CSV_IMPORT_MAX_BYTES) {
-        throw new WorkspaceError("invalid_input", `CSV content exceeds the maximum size of ${CSV_IMPORT_MAX_BYTES} bytes.`);
+        throw new WorkspaceError("invalid_input", t("organization.csv.size", { limit: CSV_IMPORT_MAX_BYTES }));
       }
-      const parsed = parseCsvTable(input.csv);
+      const parsed = parseCsvTable(input.csv, issue => t(`organization.parse.${issue}`));
       if ("error" in parsed) throw new WorkspaceError("invalid_input", parsed.error);
       if (parsed.rows.length > CSV_IMPORT_MAX_ROWS) {
-        throw new WorkspaceError("invalid_input", `CSV contains ${parsed.rows.length} rows, exceeding the maximum of ${CSV_IMPORT_MAX_ROWS} rows per import.`);
+        throw new WorkspaceError("invalid_input", t("organization.csv.rows", { rows: parsed.rows.length, limit: CSV_IMPORT_MAX_ROWS }));
       }
 
       const dryRun = input.dryRun !== false;
@@ -135,7 +137,7 @@ export function memberCsvImportCapabilities(options: {
       const fullAdmin = isUnrestrictedOrgAdmin(context) || Boolean(await adminPrivileges?.isUnrestrictedAdmin(context));
 
       const emailCol = columnIndex(parsed.headers, ["email", "user_email", "username", "mail"]);
-      if (emailCol === -1) throw new WorkspaceError("invalid_input", "CSV header must include an 'email' column.");
+      if (emailCol === -1) throw new WorkspaceError("invalid_input", t("organization.csv.header"));
       const nameCol = columnIndex(parsed.headers, ["name", "display_name", "full_name"]);
       const roleCol = columnIndex(parsed.headers, ["role", "org_role"]);
       const stateCol = columnIndex(parsed.headers, ["status", "state", "active"]);
@@ -195,23 +197,23 @@ export function memberCsvImportCapabilities(options: {
         };
 
         if (!email || !EMAIL_PATTERN.test(email) || isFormulaInjectionRisk(rawEmail)) {
-          recordError("Invalid or missing email address.");
+          recordError(t("organization.csv.email"));
           continue;
         }
         if (seenEmails.has(email)) {
-          recordError(`Duplicate email "${email}" in CSV.`);
+          recordError(t("organization.csv.duplicate", { email }));
           continue;
         }
         seenEmails.add(email);
 
         const safetyErrors = [
-          validateSafeField(rawName, "name"),
-          validateSafeField(cellAt(titleCol), "title"),
-          validateSafeField(cellAt(empIdCol), "employee_id"),
-          validateSafeField(cellAt(costCenterCol), "cost_center"),
-          validateSafeField(cellAt(deptCol), "department", 500),
-          validateSafeField(cellAt(groupsCol), "groups", 500),
-          validateSafeField(cellAt(orgRolesCol), "organization_roles", 1000),
+          validateSafeField(t, rawName, "name"),
+          validateSafeField(t, cellAt(titleCol), "title"),
+          validateSafeField(t, cellAt(empIdCol), "employee_id"),
+          validateSafeField(t, cellAt(costCenterCol), "cost_center"),
+          validateSafeField(t, cellAt(deptCol), "department", 500),
+          validateSafeField(t, cellAt(groupsCol), "groups", 500),
+          validateSafeField(t, cellAt(orgRolesCol), "organization_roles", 1000),
         ].filter((msg): msg is string => Boolean(msg));
         if (safetyErrors.length > 0) {
           recordError(safetyErrors[0]);
@@ -222,7 +224,7 @@ export function memberCsvImportCapabilities(options: {
         let role: WorkspaceRole | undefined;
         if (rawRole) {
           if (!(workspaceRoles as readonly string[]).includes(rawRole)) {
-            recordError(`Unknown role "${rawRole}". Expected one of: ${workspaceRoles.join(", ")}.`);
+            recordError(t("organization.csv.role", { role: rawRole, options: workspaceRoles.join(", ") }));
             continue;
           }
           role = rawRole as WorkspaceRole;
@@ -233,18 +235,18 @@ export function memberCsvImportCapabilities(options: {
         if (rawState) {
           state = parseState(rawState);
           if (!state) {
-            recordError(`Invalid status "${rawState}". Expected active or suspended.`);
+            recordError(t("organization.csv.state", { state: rawState }));
             continue;
           }
         }
 
         const existing = memberByEmail.get(email);
         if ((existing?.role === "owner" || role === "owner") && !isOwner) {
-          recordError("Only an organization owner can assign or modify the owner role.");
+          recordError(t("organization.csv.owner"));
           continue;
         }
         if ((existing?.role === "admin" || role === "admin") && !fullAdmin) {
-          recordError("Only an organization owner or Super administrator can assign or modify the administrator role.");
+          recordError(t("organization.csv.admin"));
           continue;
         }
         if (existing && !fullAdmin && adminPrivileges) {
@@ -270,7 +272,7 @@ export function memberCsvImportCapabilities(options: {
           const losesOwner = (role !== undefined && role !== "owner") || state === "suspended";
           if (losesOwner) {
             if (projectedOwners <= 1) {
-              recordError("Cannot suspend or demote the last active organization owner.");
+              recordError(t("organization.csv.lastOwner"));
               continue;
             }
             projectedOwners--;
@@ -305,11 +307,11 @@ export function memberCsvImportCapabilities(options: {
         if (rawDept) {
           departmentSegments = normalizeDepartmentPathInput(rawDept);
           if (!departmentSegments) {
-            recordError(`Invalid department path "${rawDept}".`);
+            recordError(t("organization.csv.path", { path: rawDept }));
             continue;
           }
           if (departmentSegments.length > depthLimit) {
-            recordError(`Department path "${rawDept}" exceeds maximum depth of ${depthLimit}.`);
+            recordError(t("organization.csv.depth", { path: rawDept, limit: depthLimit }));
             continue;
           }
           departmentDisplay = formatDepartmentPath(departmentSegments);
@@ -317,13 +319,13 @@ export function memberCsvImportCapabilities(options: {
             const subPath = formatDepartmentPath(departmentSegments.slice(0, depth));
             if (!knownDeptPaths.has(subPath.toLowerCase())) {
               if (!createDepartments) {
-                recordError(`Department "${subPath}" does not exist and createDepartments is disabled.`);
+                recordError(t("organization.csv.missingDepartment", { path: subPath }));
                 departmentSegments = undefined;
                 break;
               }
               if (scimOwned) {
-                if (!dryRun) throw new WorkspaceError("conflict", "Department tree is managed by SCIM provisioning.");
-                recordError("Department tree is managed by SCIM provisioning.");
+                if (!dryRun) throw new WorkspaceError("conflict", t("organization.csv.scim"));
+                recordError(t("organization.csv.scim"));
                 departmentSegments = undefined;
                 break;
               }
@@ -338,21 +340,21 @@ export function memberCsvImportCapabilities(options: {
           groups = [...new Set(rawGroups.split(/[;|]/).map((g) => g.trim()).filter(Boolean))];
           let groupFailed = false;
           for (const g of groups) {
-            const err = validateSafeField(g, "group", 120);
+            const err = validateSafeField(t, g, "group", 120);
             if (err) { recordError(err); groupFailed = true; break; }
             const existingGroup = knownGroupNames.get(g.toLowerCase());
             if (existingGroup?.kind === "department") {
-              recordError(`Group "${g}" is managed automatically from the department tree and cannot be edited manually.`);
+              recordError(t("organization.csv.autoGroup", { name: g }));
               groupFailed = true;
               break;
             }
             if (existingGroup?.kind === "dynamic") {
-              recordError(`Group "${g}" is a dynamic group managed automatically by its rule and cannot be edited manually.`);
+              recordError(t("organization.csv.dynamicGroup", { name: g }));
               groupFailed = true;
               break;
             }
             if (!existingGroup && !createGroups) {
-              recordError(`Group "${g}" does not exist and createGroups is disabled.`);
+              recordError(t("organization.csv.groupMissing", { name: g }));
               groupFailed = true;
               break;
             }
@@ -378,21 +380,21 @@ export function memberCsvImportCapabilities(options: {
           const nextEffectiveRole = role ?? existing?.role ?? "member";
           const nextEffectiveState = state ?? existing?.state ?? "active";
           if (nextEffectiveState !== "active" || nextEffectiveRole === "guest") {
-            recordError("Organization roles can only be assigned to active non-guest members.");
+            recordError(t("organization.csv.roleEligibility"));
             continue;
           }
           const tokens = [...new Set(rawOrgRoles.split(/[;|]/).map((t) => t.trim()).filter(Boolean))];
           parsedOrgRoles = [];
           let orgRoleFailed = false;
           for (const token of tokens) {
-            const safeErr = validateSafeField(token, "organization_role", 200);
+            const safeErr = validateSafeField(t, token, "organization_role", 200);
             if (safeErr) { recordError(safeErr); orgRoleFailed = true; break; }
             const atIdx = token.indexOf("@");
             const roleName = (atIdx >= 0 ? token.slice(0, atIdx) : token).trim();
             const targetSpec = atIdx >= 0 ? token.slice(atIdx + 1).trim() : "";
             const foundRole = orgRoleByName.get(roleName.toLowerCase());
             if (!foundRole) {
-              recordError(`Unknown organization role "${roleName}".`);
+              recordError(t("organization.csv.roleUnknown", { name: roleName }));
               orgRoleFailed = true;
               break;
             }
@@ -412,20 +414,20 @@ export function memberCsvImportCapabilities(options: {
             } else {
               const segs = normalizeDepartmentPathInput(rawTargetPath);
               if (!segs?.length) {
-                recordError(`Invalid organization role department path "${rawTargetPath}".`);
+                recordError(t("organization.csv.rolePath", { path: rawTargetPath }));
                 orgRoleFailed = true;
                 break;
               }
               const display = formatDepartmentPath(segs);
               if (!knownDeptPaths.has(display.toLowerCase())) {
                 if (!createDepartments) {
-                  recordError(`Department "${display}" for organization role "${foundRole.name}" does not exist.`);
+                  recordError(t("organization.csv.roleDepartment", { path: display, name: foundRole.name }));
                   orgRoleFailed = true;
                   break;
                 }
                 if (scimOwned) {
-                  if (!dryRun) throw new WorkspaceError("conflict", "Department tree is managed by SCIM provisioning.");
-                  recordError("Department tree is managed by SCIM provisioning.");
+                  if (!dryRun) throw new WorkspaceError("conflict", t("organization.csv.scim"));
+                  recordError(t("organization.csv.scim"));
                   orgRoleFailed = true;
                   break;
                 }
@@ -438,7 +440,7 @@ export function memberCsvImportCapabilities(options: {
 
         const managerEmail = cellAt(managerCol).toLowerCase() || undefined;
         if (managerEmail && (!EMAIL_PATTERN.test(managerEmail) || managerEmail === email)) {
-          recordError(managerEmail === email ? "A member cannot be their own manager." : `Invalid manager_email "${managerEmail}".`);
+          recordError(managerEmail === email ? t("organization.csv.self") : t("organization.csv.managerInvalid", { email: managerEmail }));
           continue;
         }
 
@@ -461,30 +463,30 @@ export function memberCsvImportCapabilities(options: {
         // Compute preview changes
         const changes: string[] = [];
         if (!existing) {
-          changes.push(`create member (${role ?? "member"})`);
-          if (departmentDisplay) changes.push(`department: ${departmentDisplay}`);
-          if (entry.title) changes.push(`title: ${entry.title}`);
-          if (groups?.length) changes.push(`groups: ${groups.join(", ")}`);
-          if (parsedOrgRoles?.length) changes.push(`organization_roles: ${parsedOrgRoles.map((r) => r.role.name).join(", ")}`);
-          if (entry.managerEmail) changes.push(`manager: ${entry.managerEmail}`);
+          changes.push(t("organization.csv.create", { role: t(`organization.csv.value.${role ?? "member"}`) }));
+          if (departmentDisplay) changes.push(t("organization.csv.department", { value: departmentDisplay }));
+          if (entry.title) changes.push(t("organization.csv.title", { value: entry.title }));
+          if (groups?.length) changes.push(t("organization.csv.groups", { value: groups.join(", ") }));
+          if (parsedOrgRoles?.length) changes.push(t("organization.csv.roles", { value: parsedOrgRoles.map((r) => r.role.name).join(", ") }));
+          if (entry.managerEmail) changes.push(t("organization.csv.manager", { value: entry.managerEmail }));
           rowResults.push({ row: rowNum, email, name: rawName || email.split("@")[0], action: "create", changes });
         } else {
-          if (rawName && rawName !== existing.name) changes.push(`name: ${existing.name} -> ${rawName}`);
-          if (role && role !== existing.role) changes.push(`role: ${existing.role} -> ${role}`);
-          if (state && state !== existing.state) changes.push(`status: ${existing.state} -> ${state}`);
-          if (entry.title && entry.title !== existing.title) changes.push(`title: ${entry.title}`);
-          if (entry.employeeId && entry.employeeId !== existing.employeeId) changes.push(`employee_id: ${entry.employeeId}`);
-          if (entry.costCenter && entry.costCenter !== existing.costCenter) changes.push(`cost_center: ${entry.costCenter}`);
+          if (rawName && rawName !== existing.name) changes.push(t("organization.csv.changeName", { before: existing.name, after: rawName }));
+          if (role && role !== existing.role) changes.push(t("organization.csv.changeRole", { before: t(`organization.csv.value.${existing.role}`), after: t(`organization.csv.value.${role}`) }));
+          if (state && state !== existing.state) changes.push(t("organization.csv.changeState", { before: t(`organization.csv.value.${existing.state}`), after: t(`organization.csv.value.${state}`) }));
+          if (entry.title && entry.title !== existing.title) changes.push(t("organization.csv.title", { value: entry.title }));
+          if (entry.employeeId && entry.employeeId !== existing.employeeId) changes.push(t("organization.csv.employee", { value: entry.employeeId }));
+          if (entry.costCenter && entry.costCenter !== existing.costCenter) changes.push(t("organization.csv.cost", { value: entry.costCenter }));
           const currentDeptId = existingMemberDepts.get(existing.userId)?.primaryDepartmentId;
           const currentDeptDisplay = currentDeptId ? deptDisplayById.get(currentDeptId) : undefined;
           if (departmentDisplay && departmentDisplay.toLowerCase() !== currentDeptDisplay?.toLowerCase()) {
-            changes.push(`department: ${departmentDisplay}`);
+            changes.push(t("organization.csv.department", { value: departmentDisplay }));
           }
-          if (groups?.length) changes.push(`groups: ${groups.join(", ")}`);
-          if (parsedOrgRoles?.length) changes.push(`organization_roles: ${parsedOrgRoles.map((r) => r.role.name).join(", ")}`);
+          if (groups?.length) changes.push(t("organization.csv.groups", { value: groups.join(", ") }));
+          if (parsedOrgRoles?.length) changes.push(t("organization.csv.roles", { value: parsedOrgRoles.map((r) => r.role.name).join(", ") }));
           const currentManagerEmail = existing.managerId ? emailByUserId.get(existing.managerId) : undefined;
           if (entry.managerEmail && entry.managerEmail !== currentManagerEmail) {
-            changes.push(`manager: ${entry.managerEmail}`);
+            changes.push(t("organization.csv.manager", { value: entry.managerEmail }));
           }
           const action: MemberCsvImportRowResult["action"] =
             state === "suspended" && existing.state === "active" ? "suspend"
@@ -531,15 +533,15 @@ export function memberCsvImportCapabilities(options: {
           let managerError: string | undefined;
           const target = projected.get(row.managerEmail);
           if (!target) {
-            managerError = `Manager "${row.managerEmail}" does not exist in this organization or CSV batch.`;
+            managerError = t("organization.csv.managerMissing", { email: row.managerEmail });
           } else if (target.state !== "active" || target.role === "guest") {
-            managerError = `Manager "${row.managerEmail}" must be an active non-guest member of this organization.`;
+            managerError = t("organization.csv.managerInactive", { email: row.managerEmail });
           } else {
             const visited = new Set<string>([row.email]);
             let cursor: string | undefined = row.managerEmail;
             while (cursor) {
               if (visited.has(cursor)) {
-                managerError = `Assigning manager "${row.managerEmail}" would create a reporting cycle.`;
+                managerError = t("organization.csv.cycle", { email: row.managerEmail });
                 break;
               }
               visited.add(cursor);
@@ -585,7 +587,7 @@ export function memberCsvImportCapabilities(options: {
                 if (rowResult) {
                   rowResult.action = "error";
                   rowResult.changes = [];
-                  rowResult.error = `Organization seat limit reached (${seatPolicy.limit} licensed seats).`;
+                  rowResult.error = t("organization.csv.limit", { limit: seatPolicy.limit });
                 }
                 continue;
               }
@@ -697,6 +699,7 @@ export function memberCsvImportCapabilities(options: {
               updatedAt: 0,
             };
             sodErr = checkCandidateHolderSod({
+              t,
               candidate,
               rolesById: orgRolesById,
               conflicts: existingOrgRoleConflicts,
@@ -743,7 +746,7 @@ export function memberCsvImportCapabilities(options: {
       const allTouchedDeptIds = new Set<string>();
 
       if (!dryRun) {
-        if (!accountPort) throw new WorkspaceError("not_configured", "Account provisioning service is unavailable.");
+        if (!accountPort) throw new WorkspaceError("not_configured", t("organization.csv.accounts"));
         const now = Date.now();
         const userIdByEmail = new Map<string, string>(existingMembers.filter((m) => m.email).map((m) => [m.email!.toLowerCase(), m.userId]));
         const appliedRows: ParsedRow[] = [];
@@ -786,10 +789,10 @@ export function memberCsvImportCapabilities(options: {
               const nextState = item.state ?? live?.state ?? "active";
               revokeSessions = nextState === "suspended" && (!live || live.state === "active");
               if ((live?.role === "owner" || nextRole === "owner") && !isOwner) {
-                throw new WorkspaceError("forbidden", "Only an organization owner can assign or modify the owner role.");
+                throw new WorkspaceError("forbidden", t("organization.csv.owner"));
               }
               if ((live?.role === "admin" || nextRole === "admin") && !fullAdmin) {
-                throw new WorkspaceError("forbidden", "Only an organization owner or Super administrator can assign or modify the administrator role.");
+                throw new WorkspaceError("forbidden", t("organization.csv.admin"));
               }
               if (live && !fullAdmin && adminPrivileges) {
                 const txPrivs = adminPrivileges.withStore(store);
@@ -801,7 +804,7 @@ export function memberCsvImportCapabilities(options: {
               if (live && live.role === "owner" && live.state === "active") {
                 const losesOwner = nextRole !== "owner" || nextState === "suspended";
                 if (losesOwner && (await store.owners(context.workspace)) <= 1) {
-                  throw new WorkspaceError("conflict", "Cannot suspend or demote the last active organization owner.");
+                  throw new WorkspaceError("conflict", t("organization.csv.lastOwner"));
                 }
               }
               const liveConsumesSeat = live ? consumesSeat(live.role, live.state, live) : false;
@@ -827,7 +830,7 @@ export function memberCsvImportCapabilities(options: {
                   store, context.workspace, item.departmentSegments, depthLimit, now, createDepartments && !scimOwned,
                 ).catch((error: unknown) => {
                   if (scimOwned && createDepartments && error instanceof WorkspaceError && error.code === "not_found") {
-                    throw new WorkspaceError("conflict", "Department tree is managed by SCIM provisioning.");
+                    throw new WorkspaceError("conflict", t("organization.csv.scim"));
                   }
                   throw error;
                 });
@@ -855,10 +858,10 @@ export function memberCsvImportCapabilities(options: {
                 for (const groupName of item.groups) {
                   let targetGroup = groupMap.get(groupName.toLowerCase());
                   if (targetGroup?.kind === "department") {
-                    throw new WorkspaceError("forbidden", `Group "${groupName}" is managed automatically from the department tree and cannot be edited manually.`);
+                    throw new WorkspaceError("forbidden", t("organization.csv.managedGroup", { name: groupName }));
                   }
                   if (targetGroup?.kind === "dynamic") {
-                    throw new WorkspaceError("conflict", `Group "${groupName}" is a dynamic group whose membership is computed automatically from its rule and cannot be edited via CSV import.`);
+                    throw new WorkspaceError("conflict", t("organization.csv.computedGroup", { name: groupName }));
                   }
                   if (!targetGroup && createGroups) {
                     const id = randomUUID();
@@ -897,7 +900,7 @@ export function memberCsvImportCapabilities(options: {
                       store, context.workspace, spec.departmentSegments, depthLimit, now, createDepartments && !scimOwned,
                     ).catch((error: unknown) => {
                       if (scimOwned && createDepartments && error instanceof WorkspaceError && error.code === "not_found") {
-                        throw new WorkspaceError("conflict", "Department tree is managed by SCIM provisioning.");
+                        throw new WorkspaceError("conflict", t("organization.csv.scim"));
                       }
                       throw error;
                     });
@@ -935,6 +938,7 @@ export function memberCsvImportCapabilities(options: {
                     updatedAt: now,
                   };
                   const sodViolation = checkCandidateHolderSod({
+                    t,
                     candidate,
                     rolesById: orgRolesById,
                     conflicts: liveConflicts,

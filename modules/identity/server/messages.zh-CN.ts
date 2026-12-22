@@ -1,4 +1,8 @@
 export default {
+  "identity.mail.activate": "激活你的 Open Workspace 账号",
+  "identity.mail.instructions": "你的组织已为你准备好 Open Workspace 账号（{email}）。\n\n请在 {hours} 小时内打开以下一次性激活链接：\n{link}\n\n你也可以打开 {origin}，选择“激活新账号”，然后输入邮箱地址和以下一次性激活码：\n{code}\n\n如果你未预期收到此邮件，请联系组织管理员。\n",
+  "identity.mail.recover": "恢复你的 Open Workspace 账号",
+  "identity.mail.link": "有人申请恢复 {email} 的 Open Workspace 账号。如果是你本人操作，请在 {minutes} 分钟内打开以下一次性链接：\n{link}\n\n如果不是你本人操作，请忽略此邮件。你的账号不会发生变化。\n",
   "identity.shared.forbidden": "你没有管理此公共智能体的权限。",
   "identity.shared.missing": "此公共智能体不可用。",
   "identity.shared.invalid": "请选择本组织的在职内部成员。",

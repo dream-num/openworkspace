@@ -210,7 +210,7 @@ test("Admin manages learning capture policy, de-identified release review, TRL e
 
     await evalCard.getByRole("button", { name: "Roll back" }).click();
     await expect(root.getByRole("status")).toContainText("Rollout reverted to baseline model.");
-    await expect(evalCard).toContainText("rolled_back");
+    await expect(evalCard).toContainText("Rolled back");
   } finally {
     await request.post(`${SERVER}/workspace-api/capabilities/admin.featureSuites.set`, { data: { suiteId: "ai.operations", enabled: false } }).catch(() => undefined);
     if (createdConnId) {

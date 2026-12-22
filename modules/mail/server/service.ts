@@ -1,3 +1,4 @@
+import { texts, type Text } from "./texts.ts";
 import { fileLinkHeader } from "./list-files.ts";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { Sealer } from "@open-workspace/server-core/config/sealer";
@@ -346,11 +347,14 @@ export function createMail(deps: {
     const placed = deps.regions ? await deps.regions.of(context, kind) : {};
     return declared ? { regional: { ...declared, ...placed } } : {};
   };
-  const abilitiesOf = (kind: MailProviderKind, features?: ImapFeatures): MailAbilityState[] => isSelfHostedProvider(kind) ? abilities(true) : mailAbilities.map((ability) => {
+  const abilitiesOf = (kind: MailProviderKind, features?: ImapFeatures, t?: Text): MailAbilityState[] => isSelfHostedProvider(kind) ? abilities(true) : mailAbilities.map((ability) => {
     const found = deps.providers?.[kind];
     const discover = kind === "imap" && (ability === "push" || ability === "drafts" || ability === "archive" || ability === "trash");
     if (discover && !features) return { ability, available: false, reason: "Use Add another mailbox, choose Other mail (IMAP) and reconnect this address to check its server features." };
     const supported = discover ? features?.[ability] : found?.abilities[ability];
+    if (!supported && ability === "deliveryStatus" && t && (kind === "gmail" || kind === "microsoft" || kind === "imap")) {
+      return { ability, available: false, reason: t(`mail.delivery.${kind}`) };
+    }
     return supported ? { ability, available: true } : { ability, available: false, reason: REASONS[kind]?.[ability] ?? "This provider does not offer it." };
   });
 
@@ -372,7 +376,7 @@ export function createMail(deps: {
       gatewayEnabled: Boolean(gateway.enabled && gateway.host),
     };
     const connect = deps.accounts ? {
-      connect: await deps.accounts.options(context.workspace),
+      connect: await deps.accounts.options(context.workspace, context),
       externalAccountsAllowed: await settings.externalAccountsAllowed(context.workspace),
     } : {};
     if (mode === "off") {
@@ -448,6 +452,7 @@ export function createMail(deps: {
       inboxTotal: entry.inboxTotal, inboxUnread: entry.inboxUnread, folderCount: entry.folderCount,
       ...(entry.cursor ? { cursor: entry.cursor } : {}), ...(entry.lastError ? { lastError: entry.lastError } : {}), updatedAt: entry.updatedAt,
     } satisfies MailExternalSync]));
+    const t = bindings.length ? await texts(context) : undefined;
     for (const binding of bindings) {
       if (isSelfHostedProvider(binding.provider) || binding.kind === "organization-sender" || found.some((mailbox) => mailbox.address === binding.address)) continue;
       const kind = binding.kind ?? "personal";
@@ -456,7 +461,7 @@ export function createMail(deps: {
         address: binding.address, name: binding.name || binding.address, provider: binding.provider, kind,
         // A mailbox Microsoft 365 shares is read and sent as with what Microsoft allows, which it decides at each call; one
         // delegated in Gmail is read and sent from as Gmail lets delegates, which Google is asked about each hour (MAIL-025).
-        rights: { read: true, sendAs: true, manage: false }, conditions: conditions(binding.provider), abilities: abilitiesOf(binding.provider, binding.server?.features), ...await regionalFor(context, binding.provider),
+        rights: { read: true, sendAs: true, manage: false }, conditions: conditions(binding.provider), abilities: abilitiesOf(binding.provider, binding.server?.features, t), ...await regionalFor(context, binding.provider),
         state: binding.state, ...(sync ? { sync } : {}),
       });
     }
@@ -1955,7 +1960,7 @@ export function createMail(deps: {
       if (why) return unavailable(why);
       const send = message.messageId ? await repository.sendByMessageId(context.workspace, mailbox.address, message.messageId) : undefined;
       const records = send ? await refreshed(context, send) : [];
-      if (!send || !records.length) return unavailable("The workspace has no delivery record of this message: it was not sent through the workspace, or it is older than the organization keeps delivery records.");
+      if (!send || !records.length) return unavailable((await texts(context))("mail.delivery.missingRecord"));
       const { mailbox: _mailbox, ...delivery } = deliveryOf(send, records);
       return { mailbox: mailbox.address, ...delivery };
     },
@@ -2677,7 +2682,7 @@ export function createMail(deps: {
       const [allowed, providers, options] = await Promise.all([
         settings.externalAccountsAllowed(context.workspace),
         settings.providers(context.workspace),
-        deps.accounts ? deps.accounts.options(context.workspace) : Promise.resolve([]),
+        deps.accounts ? deps.accounts.options(context.workspace, context) : Promise.resolve([]),
       ]);
       return {
         allowed,

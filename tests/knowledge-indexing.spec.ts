@@ -20,7 +20,7 @@ test("Admin previews, publishes and restores an organization ontology mapping", 
   await expect(editor.getByRole("alert")).toContainText("Review");
   await expect(editor.getByRole("button", { name: "Save mapping draft" })).toBeDisabled();
   await editor.getByLabel("States to watch").fill("Draft");
-  const outside = editor.getByLabel("Map records from a Studio connection");
+  const outside = editor.getByRole("switch", { name: "Map records from a Studio connection" });
   await outside.check();
   await editor.getByLabel("Studio connection ID").fill("crm-demo");
   await editor.getByLabel("Record type in that system").fill("Account");
@@ -107,11 +107,11 @@ test("Admin controls indexing for a Drive folder and the organization without op
   await expect.poll(search, { timeout: 20_000 }).toContain(nested.id);
   await page.goto("/#/admin/knowledge");
   const controls = page.getByRole("region", { name: "Content indexing", exact: true });
-  await expect(controls.getByRole("checkbox", { name: "Index content from Drive" })).toBeChecked();
+  await expect(controls.getByRole("switch", { name: "Index content from Drive" })).toBeChecked();
   await controls.getByLabel("Folder or shared drive name").fill("Contract archive");
   await controls.getByRole("button", { name: "Find folders and shared drives" }).click();
   await controls.getByRole("button", { name: "Contract archive", exact: true }).click();
-  const scope = controls.getByRole("checkbox", { name: "Index content in Contract archive" });
+  const scope = controls.getByRole("switch", { name: "Index content in Contract archive" });
   await expect(scope).toBeChecked();
   await page.route("**/workspace-api/capabilities/admin.indexing.change", route => route.fulfill({
     status: 409, json: { code: "conflict", message: "This indexing setting changed. Read it again before saving." },
@@ -129,7 +129,7 @@ test("Admin controls indexing for a Drive folder and the organization without op
   await expect(scope).toBeEnabled(); await expect(scope).not.toBeChecked();
   await scope.check();
   await expect.poll(search, { timeout: 20_000 }).toContain(nested.id);
-  const whole = controls.getByRole("checkbox", { name: "Index content from Drive" });
+  const whole = controls.getByRole("switch", { name: "Index content from Drive" });
   await whole.uncheck();
   await expect(controls.getByRole("status")).toContainText("Indexing is off");
   await expect.poll(search).toEqual([]);
@@ -164,11 +164,11 @@ test("KAT-05: an administrator turns off indexing of a space in Admin, and its m
     await expect(ontology.getByRole("status")).toHaveText("No accessible examples match this search.");
     const controls = hedy.getByRole("region", { name: "Content indexing", exact: true });
     await controls.getByLabel("Content source").selectOption({ label: "Chat" });
-    await expect(controls.getByRole("checkbox", { name: "Index content from Chat" })).toBeChecked();
+    await expect(controls.getByRole("switch", { name: "Index content from Chat" })).toBeChecked();
     await controls.getByLabel("Space name").fill(room.name);
     await controls.getByRole("button", { name: "Find spaces" }).click();
     await controls.getByRole("button", { name: room.name, exact: true }).click();
-    const scope = controls.getByRole("checkbox", { name: `Index content in ${room.name}` });
+    const scope = controls.getByRole("switch", { name: `Index content in ${room.name}` });
     await expect(scope).toBeChecked();
     await scope.uncheck();
     await expect.poll(() => found()).toBe(0);

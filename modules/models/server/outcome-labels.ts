@@ -18,7 +18,7 @@ import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { LearningCapturePort } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { NO_MODEL_CONFIGURED_REASON } from "@open-workspace/server-core/models";
+import { modelSetupReason } from "@open-workspace/server-core/models";
 import {
   memoryCrossSystemOutcomes,
   type CrossSystemOutcomesRepository,
@@ -465,7 +465,7 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
         return { state: "unsupported", reason: "Guests cannot access organization AI learning labels." };
       }
       if (!(await hasConfiguredModel(modelsRepository, context.workspace))) {
-        return { state: "not_configured", reason: NO_MODEL_CONFIGURED_REASON };
+        return { state: "not_configured", reason: await modelSetupReason(context) };
       }
       return { state: "ready" };
     },
@@ -474,7 +474,7 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
         throw new WorkspaceError("forbidden", "Guests cannot access organization AI learning labels.");
       }
       if (!(await hasConfiguredModel(modelsRepository, context.workspace))) {
-        throw new WorkspaceError("not_configured", NO_MODEL_CONFIGURED_REASON);
+        throw new WorkspaceError("not_configured", await modelSetupReason(context));
       }
       return run(input, context);
     }) as Capability["run"],

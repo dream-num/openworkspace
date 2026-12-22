@@ -131,7 +131,7 @@ function AudienceDialog({
     <label className="og-field">{t("organization.name")}<input value={name} onChange={(e) => setName(e.target.value)} required/></label>
     <label className="og-field">{t("organization.description")}<textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)}/></label>
     <label className="og-check"><input type="checkbox" checked={entireOrganization} onChange={(e) => setEntireOrganization(e.target.checked)}/>{t("organization.audiences.entireOrg")}</label>
-    <label className="og-check"><input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)}/>{t("organization.audiences.recommendPreset")}</label>
+    <label className="og-check"><input type="checkbox" role="switch" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)}/>{t("organization.audiences.recommendPreset")}</label>
     {groups.length > 0 && <fieldset className="og-dept-fieldset">
       <legend>{t("organization.audiences.selectGroups")}</legend>
       <div className="og-dept-checklist">

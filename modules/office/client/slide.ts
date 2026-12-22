@@ -1,3 +1,4 @@
+import { translate } from "@open-workspace/client-core/i18n";
 import { createElement } from "react";
 import { of } from "rxjs";
 import {
@@ -312,7 +313,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       registerPresentationTarget(container, univer, "slide", file.id);
     }
     const loaded = together && await together.loadUnit(univer, "slide", file.id, !options.view) ? api.getPresentation(file.id) : null;
-    if (together && !loaded) throw new Error("The workspace server could not give this presentation.");
+    if (together && !loaded) throw new Error(translate("office.loadFailure.slide", locale));
     const template = localTemplate(file.templateId, locale);
     const templatePages = !together && !data && template?.kind === "slide"
       ? template.slides?.map(({ title }) => createSlideByLayout({ layoutType: SlidePageLayoutTypeEnum.Blank, name: title }))

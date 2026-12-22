@@ -198,7 +198,7 @@ function AppClients() {
       <h2 id="id-client-rules-title">{t("identity.apps.rulesDialogTitle", { app: editing.name })}</h2>
       <form className="id-form" onSubmit={(event) => { event.preventDefault(); void saveRules(); }}>
         <label className="id-check">
-          <input type="checkbox" checked={readOnly} onChange={(event) => setReadOnly(event.target.checked)}/>
+          <input type="checkbox" role="switch" checked={readOnly} onChange={(event) => setReadOnly(event.target.checked)}/>
           <span>{t("identity.apps.readOnlyLabel")}<small>{t("identity.apps.readOnlyHint")}</small></span>
         </label>
         <label>

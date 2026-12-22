@@ -1,4 +1,8 @@
 export default {
+  "identity.mail.activate": "Activate your Open Workspace account",
+  "identity.mail.instructions": "Your organization prepared your Open Workspace account ({email}).\n\nOpen this one-time activation link within {hours} hours:\n{link}\n\nOr open {origin}, choose \"Activate a new account\", and enter your email with this one-time activation code:\n{code}\n\nIf you did not expect this message, contact your organization's administrator.\n",
+  "identity.mail.recover": "Get back into your Open Workspace account",
+  "identity.mail.link": "Someone asked to get back into the Open Workspace account of {email}. If it was you, open this link within {minutes} minutes. It works once:\n{link}\n\nIf it was not you, ignore this message: nothing changes.\n",
   "identity.shared.forbidden": "You do not have permission to manage this shared agent.",
   "identity.shared.missing": "This shared agent is unavailable.",
   "identity.shared.invalid": "Choose an active internal member of this organization.",

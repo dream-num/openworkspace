@@ -72,6 +72,8 @@ The creator remains part of the history. Migration 873 stores current ownership 
 
 A personal appointment follows the person who made it. A service appointment stays with the space until its grant, service identity or appointment ends. Current space managers can change or end it. Chat checks the live appointment and limits the service reader to the space's common history. Digests include only files readable by everyone in the space. [Shared maintenance](../../docs/decisions/0125-shared-agent-maintenance.md) grants no space membership.
 
+A [personal secretary](DESIGN.md#personal-secretary-replies-wsa-030-agp-031) can be mentioned by its owner in a direct conversation. A manager must first enable this in a group or space. Members see the prompt and acknowledgment. The owner reviews the resulting message, poll or survey in Chat before anyone else can see it.
+
 ## Owns
 
 - Conversations as resources of the workspace, with messages, members and rooms behind a provider

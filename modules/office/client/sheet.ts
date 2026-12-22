@@ -21,7 +21,7 @@ import { resolveLicense } from "./license";
 import { parseSheetRangeTarget } from "./link-target";
 import { rebindSnapshotUnitId } from "./snapshot-unit";
 import { holdsMention } from "./mention-text";
-import { translateText } from "@open-workspace/client-core/i18n";
+import { translate, translateText } from "@open-workspace/client-core/i18n";
 import { IMessageService } from "@univerjs/ui";
 import { MessageType } from "@univerjs/design";
 import { AlternatingColorsPanel, type AlternatingColorsControls } from "./AlternatingColorsPanel";
@@ -86,7 +86,7 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
     watchPermissionAlerts(univer, file, options, joined?.worktree);
     if (together) await together.prepare(univer, univerAPI, "sheet", options, file, container);
     const loaded = together && await together.loadUnit(univer, "sheet", file.id, !options.view) ? univerAPI.getWorkbook(file.id) : null;
-    if (together && !loaded) throw new Error("The workspace server could not give this spreadsheet.");
+    if (together && !loaded) throw new Error(translate("office.loadFailure.sheet", locale));
     const template = !together && !data ? localTemplate(file.templateId, locale) : undefined;
     const starter = template?.kind === "sheet" && !template.rows
       ? (await import("./sheet-starters")).sheetStarter(template.id) : undefined;

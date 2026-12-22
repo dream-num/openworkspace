@@ -80,6 +80,10 @@ test("a manual plan asks for its values, a schedule keeps its zone, and two step
   assert.deepEqual(manual.input?.schema?.document, { type: "object", properties: { topic: { type: "string" }, count: { type: "number", description: "How many" } }, required: ["topic"] });
   assert.deepEqual([...walk(readFlow(manual))].map((node) => node.name), ["tell", "tell2", "forEach"]);
   assert.equal(manual.document.title, "Untitled flow");
+  const chinese = buildPlan({ ...invoices, name: " " }, catalog, "acme", "未命名流程").definition!;
+  assert.equal(chinese.document.title, "未命名流程");
+  assert.equal(chinese.document.name, "untitled-flow");
+  assert.equal(chinese.document.name, manual.document.name);
   const timed = buildPlan({ name: "Weekly", starter: { kind: "schedule", cron: "0 9 * * 1", timeZone: "Europe/Berlin" }, steps: invoices.steps.slice(2) }, catalog, "acme").definition!;
   assert.deepEqual([timed.schedule, timed.document.metadata], [{ cron: "0 9 * * 1" }, { schedule: { timeZone: "Europe/Berlin" } }]);
 });

@@ -101,10 +101,6 @@ function safeSiteHref(href: string): string {
   return "#";
 }
 
-function formatDateShort(iso: string): string {
-  return iso.slice(0, 10);
-}
-
 function parseHrefVersionHints(href: string): { docVersion?: number; nativeRevision?: number } {
   const docMatch = /[?&]docVersion=(\d+)/.exec(href);
   const nativeMatch = /[?&]nativeRevision=(\d+)/.exec(href);
@@ -255,11 +251,10 @@ function outlineFor(goal: ProjectRecord, refs: GoalReportEvidenceRef[], pending:
   return { instructions, output, choices, catalog: Object.fromEntries(sources), render };
 }
 
-function formatLabelOf(format: GoalReportFormat): string {
-  if (format === "site") return "Briefing Site";
-  if (format === "smartdoc") return "Smart Doc";
-  if (format === "doc") return "Document";
-  return "Presentation";
+interface ReportDisplay {
+  t: Awaited<ReturnType<typeof reviewMessages>>;
+  language: string;
+  dateOf(iso: string): string;
 }
 
 export function createGoalReportService(options: GoalReportServiceOptions) {
@@ -290,7 +285,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     return names.get(userId) ?? userId;
   }
 
-  function buildDeterministicNarrative(args: {
+  function buildDeterministicNarrative(args: ReportDisplay & {
     goal: ProjectRecord;
     findings: GoalAdvisorFinding[];
     watches: GoalWatch[];
@@ -298,18 +293,20 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     names: Map<string, string>;
     audience?: string;
   }): SynthesizedNarrative {
-    const { goal, findings, watches, evidenceRefs, names, audience } = args;
+    const { t, dateOf, goal, findings, watches, evidenceRefs, names, audience } = args;
     const refTags = evidenceRefs.slice(0, 4).map((e) => `[${e.tag}]`).join(" ");
 
     const summaryParts: string[] = [];
     summaryParts.push(
-      `Project "${goal.title}" is currently ${goal.state}${goal.archivedAt ? ` (archived ${formatDateShort(goal.archivedAt)})` : ""}, owned by ${personLabel(names, goal.ownerId)}.`,
+      goal.archivedAt
+        ? t("projects.report.archiveIntro", { title: goal.title, state: t(`projects.report.state.${goal.state}`), date: dateOf(goal.archivedAt), owner: personLabel(names, goal.ownerId) })
+        : t("projects.report.intro", { title: goal.title, state: t(`projects.report.state.${goal.state}`), owner: personLabel(names, goal.ownerId) }),
     );
     if (goal.summary) summaryParts.push(reportFacts(goal.summary));
     summaryParts.push(
-      `It tracks ${goal.bindings.length} bound resource(s), and ${evidenceRefs.length} verified evidence item(s)${refTags ? ` (${refTags})` : ""}.`,
+      t("projects.report.evidence", { resources: goal.bindings.length, items: evidenceRefs.length, refs: refTags ? ` (${refTags})` : "" }),
     );
-    if (audience) summaryParts.push(`Tailored for: ${audience}.`);
+    if (audience) summaryParts.push(t("projects.report.tailored", { audience }));
 
 
     const keyHighlights = evidenceRefs.filter(ref => ref.resource?.type === "approvals.request")
@@ -318,22 +315,22 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
 
     const risksAndConditions: string[] = [];
     for (const f of findings.filter((item) => item.status === "open").slice(0, 5)) {
-      risksAndConditions.push(`[${f.severity.toUpperCase()} · ${f.kind}] ${f.title}: ${f.summary}`);
+      risksAndConditions.push(`[${t(`projects.report.severity.${f.severity}`)} · ${t(`projects.report.kind.${f.kind}`)}] ${f.title}: ${f.summary}`);
     }
     for (const w of watches.filter((item) => item.status === "triggered").slice(0, 4)) {
-      risksAndConditions.push(`[WATCH TRIGGERED] ${w.conditionSummary}`);
+      risksAndConditions.push(t("projects.report.trigger", { summary: w.conditionSummary }));
     }
     if (!risksAndConditions.length) {
-      risksAndConditions.push("No unresolved advisor findings or triggered reminderes.");
+      risksAndConditions.push(t("projects.report.clear"));
     }
 
     const nextSteps: string[] = [];
     const activeWatches = watches.filter((w) => w.status === "watching");
     if (activeWatches.length > 0) {
-      nextSteps.push(`Monitor ${activeWatches.length} active reminder(es) for drift or follow-up review triggers.`);
+      nextSteps.push(t("projects.report.monitor", { count: activeWatches.length }));
     }
     if (!nextSteps.length) {
-      nextSteps.push("Review verified evidence links in the attached Project Sources and share with stakeholders under live access controls.");
+      nextSteps.push(t("projects.report.review"));
     }
 
     return {
@@ -608,7 +605,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     return lines.join("\n");
   }
 
-  function renderMarkdownReport(args: {
+  function renderMarkdownReport(args: ReportDisplay & {
     title: string;
     goal: ProjectRecord;
     narrative: SynthesizedNarrative;
@@ -621,64 +618,66 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     createdAtIso: string;
     smartdoc: boolean;
   }): string {
-    const { title, goal, narrative, findings, watches, evidenceRefs, companions, names, audience, createdAtIso, smartdoc } = args;
+    const { t, dateOf, title, goal, narrative, findings, watches, evidenceRefs, companions, names, audience, createdAtIso, smartdoc } = args;
     const safe = (value: string) => (smartdoc ? escapeSmartDocProse(value) : value);
     const lines: string[] = [];
     lines.push(`# ${safe(title)}`);
     lines.push("");
-    lines.push(safe(`Goal: ${goal.title} | Status: ${goal.state} | Owner: ${personLabel(names, goal.ownerId)} | Generated: ${formatDateShort(createdAtIso)}`));
-    if (audience) lines.push(safe(`Audience: ${audience}`));
-    if (goal.archivedAt) lines.push(safe(`Archived Snapshot: ${formatDateShort(goal.archivedAt)}`));
+    lines.push(safe(t("projects.report.meta", { goal: goal.title, state: t(`projects.report.state.${goal.state}`), owner: personLabel(names, goal.ownerId), date: dateOf(createdAtIso) })));
+    if (audience) lines.push(safe(t("projects.report.audience", { audience })));
+    if (goal.archivedAt) lines.push(safe(t("projects.report.snapshot", { date: dateOf(goal.archivedAt) })));
     lines.push("");
 
-    lines.push("## Executive Summary");
+    lines.push(`## ${t("projects.report.summary")}`);
     lines.push(safe(narrative.executiveSummary));
     lines.push("");
 
-    lines.push("## Key Highlights");
+    lines.push(`## ${t("projects.report.highlights")}`);
     for (const item of narrative.keyHighlights) {
       lines.push(smartdoc ? `- ${safe(item)}` : `• ${item}`);
     }
     lines.push("");
 
-    lines.push("## Advisor Findings & Reminders");
+    lines.push(`## ${t("projects.report.findings")}`);
     for (const item of narrative.risksAndConditions) {
       lines.push(smartdoc ? `- ${safe(item)}` : `• ${item}`);
     }
     if (findings.length > 0) {
       lines.push("");
-      lines.push("### Advisor Log");
+      lines.push(`### ${t("projects.report.log")}`);
       for (const f of findings.slice(0, 10)) {
-        lines.push(smartdoc ? `- ${safe(`[${f.severity.toUpperCase()} / ${f.status}] ${f.title} — ${f.summary}`)}` : `[${f.severity.toUpperCase()} / ${f.status}] ${f.title} — ${f.summary}`);
+        const line = `[${t(`projects.report.severity.${f.severity}`)} / ${t(`projects.report.status.${f.status}`)}] ${f.title} — ${f.summary}`;
+        lines.push(smartdoc ? `- ${safe(line)}` : line);
       }
     }
     if (watches.length > 0) {
       lines.push("");
-      lines.push("### Project Reminders");
+      lines.push(`### ${t("projects.report.reminders")}`);
       for (const w of watches.slice(0, 10)) {
-        lines.push(smartdoc ? `- ${safe(`[${w.status.toUpperCase()} · ${w.kind}] ${w.conditionSummary}`)}` : `[${w.status.toUpperCase()} · ${w.kind}] ${w.conditionSummary}`);
+        const line = `[${t(`projects.report.status.${w.status}`)} · ${t(`projects.report.kind.${w.kind}`)}] ${w.conditionSummary}`;
+        lines.push(smartdoc ? `- ${safe(line)}` : line);
       }
     }
     lines.push("");
 
-    lines.push("## Recommended Next Steps");
+    lines.push(`## ${t("projects.report.next")}`);
     for (const step of narrative.nextSteps) {
       lines.push(smartdoc ? `- ${safe(step)}` : `• ${step}`);
     }
     lines.push("");
 
     if (companions.length > 0) {
-      lines.push("## Companion Briefing Materials");
+      lines.push(`## ${t("projects.report.materials")}`);
       for (const comp of companions) {
-        lines.push(smartdoc ? `- [${safe(comp.title)} (${formatLabelOf(comp.format)})](${comp.href})` : `${comp.title} (${formatLabelOf(comp.format)}): ${comp.href}`);
+        lines.push(smartdoc ? `- [${safe(comp.title)} (${t(`projects.report.format.${comp.format}`)})](${comp.href})` : `${comp.title} (${t(`projects.report.format.${comp.format}`)}): ${comp.href}`);
       }
       lines.push("");
     }
 
-    lines.push("## Project Sources");
-    lines.push("Every item below links to its authoritative workspace source or historical version snapshot and enforces visitor live permissions on open.");
+    lines.push(`## ${t("projects.report.sources")}`);
+    lines.push(t("projects.report.sourceInfo"));
     if (evidenceRefs.length === 0) {
-      lines.push("No bound resources or evidence items were attached at report generation time.");
+      lines.push(t("projects.report.noBound"));
     } else {
       for (const ref of evidenceRefs) {
         const versionSuffix = ref.docVersion !== undefined
@@ -696,7 +695,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     return lines.join("\n");
   }
 
-  function renderSlideDeck(args: {
+  function renderSlideDeck(args: ReportDisplay & {
     title: string;
     goal: ProjectRecord;
     narrative: SynthesizedNarrative;
@@ -708,35 +707,35 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     audience?: string;
     createdAtIso: string;
   }): Array<{ layout: string; title: string; body?: string; notes?: string }> {
-    const { title, goal, narrative, findings, watches, evidenceRefs, companions, names, audience, createdAtIso } = args;
+    const { t, dateOf, title, goal, narrative, findings, watches, evidenceRefs, companions, names, audience, createdAtIso } = args;
     const slides: Array<{ layout: string; title: string; body?: string; notes?: string }> = [];
 
     slides.push({
       layout: "title",
       title,
       body: [
-        `Project: ${goal.title} (${goal.state})`,
-        `Owner: ${personLabel(names, goal.ownerId)} · Date: ${formatDateShort(createdAtIso)}`,
-        ...(audience ? [`Audience: ${audience}`] : []),
+        t("projects.report.slideTitle", { goal: goal.title, state: t(`projects.report.state.${goal.state}`) }),
+        t("projects.report.owner", { owner: personLabel(names, goal.ownerId), date: dateOf(createdAtIso) }),
+        ...(audience ? [t("projects.report.audience", { audience })] : []),
       ].join("\n"),
       notes: narrative.executiveSummary,
     });
 
     slides.push({
       layout: "title_and_body",
-      title: "Executive Summary & Key Highlights",
+      title: t("projects.report.overview"),
       body: [narrative.executiveSummary, ...narrative.keyHighlights.slice(0, 5)].join("\n"),
-      notes: `Goal Dashboard: #/projects/p/${encodeURIComponent(goal.id)}`,
+      notes: t("projects.report.dashboard", { id: encodeURIComponent(goal.id) }),
     });
 
     slides.push({
       layout: "title_and_body",
-      title: "Advisor Findings, Watches & Next Steps",
+      title: t("projects.report.stepTitle"),
       body: [
         ...narrative.risksAndConditions.slice(0, 4),
         ...narrative.nextSteps.slice(0, 3),
       ].join("\n"),
-      notes: `Advisor findings: ${findings.length}; Reminders: ${watches.length}.`,
+      notes: t("projects.report.counts", { findings: findings.length, watches: watches.length }),
     });
 
     const evidenceBody = evidenceRefs.length > 0
@@ -744,15 +743,15 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
           const ver = ref.docVersion !== undefined ? ` v${ref.docVersion}` : ref.revision ? ` (${ref.revision})` : "";
           return `[${ref.tag}] ${ref.label}${ver} [${ref.resource.type}]`;
         })
-      : ["No evidence items attached yet."];
+      : [t("projects.report.empty")];
     const evidenceNotes = [
-      "Open the 'Attached Project Sources' drawer in the editor top bar for clickable deep-links:",
+      t("projects.report.drawer"),
       ...evidenceRefs.map((ref) => `[${ref.tag}] ${ref.label}: ${ref.href}`),
-      ...companions.map((comp) => `Companion ${formatLabelOf(comp.format)} — ${comp.title}: ${comp.href}`),
+      ...companions.map((comp) => t("projects.report.link", { format: t(`projects.report.format.${comp.format}`), title: comp.title, href: comp.href })),
     ].join("\n");
     slides.push({
       layout: "title_and_body",
-      title: "Project Sources",
+      title: t("projects.report.sources"),
       body: evidenceBody.join("\n"),
       notes: evidenceNotes,
     });
@@ -760,7 +759,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     return slides;
   }
 
-  function renderBriefingSite(args: {
+  function renderBriefingSite(args: ReportDisplay & {
     progress?: ReturnType<typeof progressReport>;
     title: string;
     goal: ProjectRecord;
@@ -773,7 +772,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     audience?: string;
     createdAtIso: string;
   }): { html: string; css: string } {
-    const { title, goal, narrative, findings, watches, evidenceRefs, companions, names, audience, createdAtIso } = args;
+    const { t, dateOf, title, goal, narrative, findings, watches, evidenceRefs, companions, names, audience, createdAtIso } = args;
     const css = `:root { --ow-site-primary: #1a73e8; --ow-site-surface: #ffffff; --ow-site-text: #202124; --ow-site-muted: #5f6368; --ow-site-border: #dadce0; --ow-site-bg: #f8f9fa; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Inter", "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ow-site-text); background: var(--ow-site-bg); line-height: 1.6; }
@@ -806,24 +805,24 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
     const findingsHtml = findings.length > 0
       ? `<div class="grid">${findings.slice(0, 8).map((f) => {
           const cls = f.severity === "high" ? "pill pill-alert" : f.severity === "warning" ? "pill pill-warn" : "pill";
-          return `<article class="subcard"><span class="${cls}">${escapeHtml(f.severity)} · ${escapeHtml(f.kind)}</span><h3 style="margin-top:8px">${escapeHtml(f.title)}</h3><p class="muted" style="margin:0">${escapeHtml(f.summary)}</p></article>`;
+          return `<article class="subcard"><span class="${cls}">${escapeHtml(t(`projects.report.severity.${f.severity}`))} · ${escapeHtml(t(`projects.report.kind.${f.kind}`))}</span><h3 style="margin-top:8px">${escapeHtml(f.title)}</h3><p class="muted" style="margin:0">${escapeHtml(f.summary)}</p></article>`;
         }).join("\n")}</div>`
-      : `<p class="muted">No advisor findings recorded.</p>`;
+      : `<p class="muted">${escapeHtml(t("projects.report.noFindings"))}</p>`;
 
     const watchesHtml = watches.length > 0
       ? `<ul class="clean" style="margin-top:12px">${watches.slice(0, 8).map((w) =>
-          `<li><strong>[${escapeHtml(w.status.toUpperCase())}]</strong> ${escapeHtml(w.conditionSummary)}</li>`,
+          `<li><strong>[${escapeHtml(t(`projects.report.status.${w.status}`))}]</strong> ${escapeHtml(w.conditionSummary)}</li>`,
         ).join("\n")}</ul>`
       : "";
 
     const companionsHtml = companions.length > 0
       ? `<section class="card" data-section="companions">
-  <h2>Companion Materials</h2>
+  <h2>${escapeHtml(t("projects.report.companions"))}</h2>
   <div class="grid">
     ${companions.map((c) => `<article class="subcard">
-      <span class="pill">${escapeHtml(formatLabelOf(c.format))}</span>
+      <span class="pill">${escapeHtml(t(`projects.report.format.${c.format}`))}</span>
       <h3 style="margin-top:8px">${escapeHtml(c.title)}</h3>
-      <a class="link" href="${escapeHtml(safeSiteHref(c.href))}" target="_top">Open in Workspace</a>
+      <a class="link" href="${escapeHtml(safeSiteHref(c.href))}" target="_top">${escapeHtml(t("projects.report.open"))}</a>
     </article>`).join("\n")}
   </div>
 </section>`
@@ -841,13 +840,13 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
     ${ver ? `<span class="pill" style="margin-left:8px">${escapeHtml(ver)}</span>` : ""}
     <span class="muted" style="margin-left:8px">${escapeHtml(ref.resource.type)}</span>
   </div>
-  <a class="link" href="${escapeHtml(safeSiteHref(ref.href))}" target="_top">Inspect source &rarr;</a>
+  <a class="link" href="${escapeHtml(safeSiteHref(ref.href))}" target="_top">${escapeHtml(t("projects.report.inspect"))} &rarr;</a>
 </div>`;
         }).join("\n")}</div>`
-      : `<p class="muted">No evidence items attached yet.</p>`;
+      : `<p class="muted">${escapeHtml(t("projects.report.empty"))}</p>`;
 
     const html = `<!doctype html>
-<html lang="en">
+<html lang="${escapeHtml(args.language)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -857,43 +856,43 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
 <body>
 <header class="hero">
   <div class="hero-inner">
-    <div class="eyebrow">Project Briefing · <span class="pill">${escapeHtml(goal.state)}</span></div>
+    <div class="eyebrow">${escapeHtml(t("projects.report.brief"))} · <span class="pill">${escapeHtml(t(`projects.report.state.${goal.state}`))}</span></div>
     <h1>${escapeHtml(title)}</h1>
     <div class="meta">
-      <span><strong>Goal:</strong> ${escapeHtml(goal.title)}</span>
-      <span><strong>Owner:</strong> ${escapeHtml(personLabel(names, goal.ownerId))}</span>
-      ${audience ? `<span><strong>Audience:</strong> ${escapeHtml(audience)}</span>` : ""}
-      <span><strong>Generated:</strong> ${escapeHtml(formatDateShort(createdAtIso))}</span>
-      <a class="link" href="${escapeHtml(safeSiteHref(`#/projects/p/${encodeURIComponent(goal.id)}`))}" target="_top">Open Goal Dashboard &rarr;</a>
+      <span><strong>${escapeHtml(t("projects.report.goal"))}</strong> ${escapeHtml(goal.title)}</span>
+      <span><strong>${escapeHtml(t("projects.report.by"))}</strong> ${escapeHtml(personLabel(names, goal.ownerId))}</span>
+      ${audience ? `<span><strong>${escapeHtml(t("projects.report.for"))}</strong> ${escapeHtml(audience)}</span>` : ""}
+      <span><strong>${escapeHtml(t("projects.report.generated"))}</strong> ${escapeHtml(dateOf(createdAtIso))}</span>
+      <a class="link" href="${escapeHtml(safeSiteHref(`#/projects/p/${encodeURIComponent(goal.id)}`))}" target="_top">${escapeHtml(t("projects.report.openDashboard"))} &rarr;</a>
     </div>
   </div>
 </header>
 <main>
   <section class="card" data-section="executive-summary">
-    <h2>Executive Summary</h2>
+    <h2>${escapeHtml(t("projects.report.summary"))}</h2>
     <p>${escapeHtml(narrative.executiveSummary)}</p>
-    <h3>Key Highlights</h3>
+    <h3>${escapeHtml(t("projects.report.highlights"))}</h3>
     <ul class="clean">
       ${narrative.keyHighlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("\n")}
     </ul>
   </section>
   <section class="card" data-section="advisor-and-watches">
-    <h2>Project Advisor &amp; Reminders</h2>
+    <h2>${escapeHtml(t("projects.report.advisor"))}</h2>
     ${findingsHtml}
     ${watchesHtml}
-    <h3 style="margin-top:16px">Next Steps</h3>
+    <h3 style="margin-top:16px">${escapeHtml(t("projects.report.steps"))}</h3>
     <ul class="clean">
       ${narrative.nextSteps.map((step) => `<li>${escapeHtml(step)}</li>`).join("\n")}
     </ul>
   </section>
   ${companionsHtml}
   <section class="card" data-section="evidence-chain">
-    <h2>Project Sources</h2>
-    <p class="muted" style="margin-top:0">All citations below resolve under the visitor's live workspace permissions and open historical snapshots in read-only mode where pinned.</p>
+    <h2>${escapeHtml(t("projects.report.sources"))}</h2>
+    <p class="muted" style="margin-top:0">${escapeHtml(t("projects.report.access"))}</p>
     ${evidenceHtml}
   </section>
 </main>
-<footer>Open Workspace Project Report · Goal ID ${escapeHtml(goal.id)} · Generated ${escapeHtml(createdAtIso)}</footer>
+<footer>${escapeHtml(t("projects.report.footer", { id: goal.id, date: dateOf(createdAtIso) }))}</footer>
 </body>
 </html>
 `;
@@ -918,8 +917,12 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
     if (isReview && (input.format !== "doc" || input.purpose === "progress")) {
       throw new WorkspaceError("invalid_input", "Retrospectives and review notes require a review document.");
     }
-    const review = isReview || input.purpose === "progress" ? await reviewMessages(context) : undefined;
     const locale = context.localization ?? productLocalization;
+    const t = await reviewMessages(context);
+    const review = isReview || input.purpose === "progress" ? t : undefined;
+    const display: ReportDisplay = {
+      t, language: locale.uiLocale, dateOf: iso => formatters(locale).dateTime(iso, { dateStyle: "medium" }),
+    };
     const goal = await goalsService.getGoal(context, input.projectId, review ? locale.timeZone : undefined);
 
 
@@ -977,7 +980,7 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
           const req = await registry.execute("approvals.request.get", { id: binding.resource.id }, context) as ApprovalRequestDetail;
           if (!req?.title || req.id !== binding.resource.id || !approvalRequestStatuses.includes(req.status)) continue;
           if (req.status === "pending" || req.status === "returned") pending.add(req.id);
-          label = review ? `${review(`projects.review.${req.status}`)} · ${req.title}` : `${req.title} (OA Approval · ${req.status})`;
+          label = review ? `${review(`projects.review.${req.status}`)} · ${req.title}` : t("projects.report.approval", { title: req.title, state: t(`projects.review.${req.status}`) });
         } catch {
           continue;
         }
@@ -1008,7 +1011,7 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
 
     const defaultTitle = (title: string) => review
       ? review(isReview ? "projects.review.title" : "projects.progress.title", { title })
-      : `${title} — ${formatLabelOf(input.format)}`;
+      : t("projects.report.title", { title, format: t(`projects.report.format.${input.format}`) });
     // Projects allow 240 characters. Keep the localized report type within the destination's 200-character limit.
     const room = 200 - defaultTitle("").length;
     const shortTitle = goal.title.length > room ? goal.title.slice(0, text.before(goal.title, room)).trimEnd() + "…" : goal.title;
@@ -1022,6 +1025,7 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
     const deterministic = review ? {
       executiveSummary: "", keyHighlights: [], risksAndConditions: [], nextSteps: [],
     } : buildDeterministicNarrative({
+      ...display,
       goal,
       findings,
       watches,
@@ -1064,6 +1068,7 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
 
     if (input.format === "site") {
       const { html, css } = renderBriefingSite({
+        ...display,
         progress,
         title: reportTitle,
         goal,
@@ -1092,6 +1097,7 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
       href = `#/file/${encodeURIComponent(createdSite.id)}`;
     } else if (input.format === "slide") {
       const slides = progress ? progress.slides() : renderSlideDeck({
+        ...display,
         title: reportTitle,
         goal,
         narrative,
@@ -1116,6 +1122,7 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
         t: review, title: reportTitle, goal, owner: names.get(goal.ownerId), notes, evidenceRefs, narrative,
         date,
       }) : renderMarkdownReport({
+        ...display,
         title: reportTitle,
         goal,
         narrative,

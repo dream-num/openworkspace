@@ -24,7 +24,7 @@ import { AGENT_DELEGATIONS, DELEGATION_POLICY, HOST_ACTS, hostActs } from "@open
 import { agentDelegations, delegationEvents, noDelegations } from "./delegations.ts";
 import { delegationCapabilities } from "./delegation-capabilities.ts";
 import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { LOCALIZATION } from "@open-workspace/server-core/localization";
+import { LOCALIZATION, type LocalizationService } from "@open-workspace/server-core/localization";
 import { chatPlatformEvents, platformLinkEvents } from "@open-workspace/core/chat-platform-installations";
 import { CHAT_PLATFORMS } from "@open-workspace/server-core/chat-platforms";
 import { KEPT_CONNECTIONS, OUTSIDE_SOCKET, openPublicSocket } from "@open-workspace/server-core/kept-connections";
@@ -285,7 +285,7 @@ export function accountModule(installation?: InstallationSessions): ServerModule
       const signIn = accounts(context.config, services.get(ACCOUNTS_REPOSITORY), services.find(MEMBERSHIPS), {
         catalog, apps, configuration: services.find(CONFIGURATION), events: services.find(EVENTS), audit: services.find(AUDIT_LOG), installation,
         adminPrivileges: services.find(ADMIN_PRIVILEGES),
-        secrets: services.find(SECRETS), mail: services.find(OUTBOUND_MAIL),
+        secrets: services.find(SECRETS), mail: services.find(OUTBOUND_MAIL), localization: services.find(LOCALIZATION),
         readTask: async (workspace, task, purpose) => services.find(MENTION_TASK_RECORD)?.(workspace, task, purpose),
         mentionable: () => services.find(MENTIONABLE), authorization: () => services.find(AUTHORIZATION),
         scimDirectory: () => services.find(SCIM_DIRECTORY),
@@ -592,7 +592,7 @@ const everyoneInFirst: Memberships = {
  * started the server, when the settings do not add up to a way of signing in.
  */
 export function accounts(config: Config, repository: AccountsRepository, memberships: Memberships = everyoneInFirst,
-  extra: { catalog?: CapabilityRegistry; apps?: AppsRepository; configuration?: ConfigurationService; events?: Events; audit?: AuditRepository; installation?: InstallationSessions; adminPrivileges?: AdminPrivilegeService; secrets?: SecretStore; mail?: OutboundMail; readTask?: ReadMentionTask; mentionable?: () => Mentionable | undefined; authorization?: () => Authorization | undefined; scimDirectory?: () => ScimDirectory | undefined } = {}):
+  extra: { catalog?: CapabilityRegistry; apps?: AppsRepository; configuration?: ConfigurationService; events?: Events; audit?: AuditRepository; installation?: InstallationSessions; adminPrivileges?: AdminPrivilegeService; secrets?: SecretStore; mail?: OutboundMail; localization?: LocalizationService; readTask?: ReadMentionTask; mentionable?: () => Mentionable | undefined; authorization?: () => Authorization | undefined; scimDirectory?: () => ScimDirectory | undefined } = {}):
   { identity: Identity; sessionCookie: string; taskCredentials: TaskCredentials; authenticateTask: AuthenticateTaskBearer; serviceAccounts: ServiceAccounts; provisioning: ReturnType<typeof createAccountProvisioning>; browsers?: BrowserKeys; serve(context: ServerContext): RunningModule } {
   const installation = extra.installation;
   if (!installation && !WITH_ACCOUNTS.includes(config.auth)) {
@@ -825,7 +825,7 @@ export function accounts(config: Config, repository: AccountsRepository, members
   }
   // Accounts of the workspace's own (K7): passkeys, passwords with a second step, links, recovery (own-accounts.ts).
   const selfKept = own ? ownAccounts({
-    page, repository, apps: extra.apps!, memberships, configuration: extra.configuration, secrets: extra.secrets, mail: extra.mail, events: extra.events, audit: extra.audit,
+    page, repository, apps: extra.apps!, memberships, configuration: extra.configuration, secrets: extra.secrets, mail: extra.mail, localization: extra.localization, events: extra.events, audit: extra.audit,
     providerName: providers[0]?.name, catalog: extra.catalog, issuesSetupLinks: config.worker !== "only" && config.roles.includes("api"), holderOf, sessionOf, principalOf, startSession, sessionId,
     setSessionWorkspace: (id, workspace) => repository.setSessionWorkspace(id, workspace),
     requireEncrypted, requireEncryptedForUser,
@@ -860,7 +860,7 @@ export function accounts(config: Config, repository: AccountsRepository, members
     repository, memberships, configuration: extra.configuration, events: extra.events,
   }) : undefined;
   const activations = !installation ? activationService({
-    page, repository, memberships, mail: extra.mail, events: extra.events,
+    page, repository, memberships, mail: extra.mail, localization: extra.localization, events: extra.events,
   }) : undefined;
 
   const methods = () => installation ? [{ id: "installation", kind: "local" as const, name: "Sign in on this machine", start: routes.installationSignIn }] : [

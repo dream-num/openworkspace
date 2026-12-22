@@ -1,3 +1,5 @@
+import type { LocalizationService } from "@open-workspace/server-core/localization";
+import { texts, type Text } from "./texts.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
 import {
@@ -86,6 +88,7 @@ export const meetAfterMeetingNotificationTexts = {
 } as const;
 
 export interface MeetAfterMeetingOptions {
+  localization?: LocalizationService;
   repository: MeetRepository;
   calls: Calls;
   events?: Events;
@@ -150,24 +153,24 @@ const followupViewOf = (
   updatedAt: row.updatedAt,
 });
 
-function formatMinutesPostText(preview: MeetingMinutesPostPreview): string {
-  const lines: string[] = [`Meeting minutes for "${preview.title}"`];
+function formatMinutesPostText(t: Text, preview: MeetingMinutesPostPreview): string {
+  const lines: string[] = [t("meet.minutesPost.title", { title: preview.title })];
   if (preview.decisions.length) {
-    lines.push("", "Decisions:", ...preview.decisions.map((decision) => `• ${decision}`));
+    lines.push("", t("meet.minutesPost.decisions"), ...preview.decisions.map((decision) => `• ${decision}`));
   }
   if (preview.actionItems.length) {
-    lines.push("", "Action items:", ...preview.actionItems.map((item) => {
-      const meta = [item.ownerName ?? item.owner, item.dueDate, item.acceptedInMeeting ? "accepted in the meeting" : undefined].filter(Boolean).join(", ");
+    lines.push("", t("meet.minutesPost.actions"), ...preview.actionItems.map((item) => {
+      const meta = [item.ownerName ?? item.owner, item.dueDate, item.acceptedInMeeting ? t("meet.minutesPost.accepted") : undefined].filter(Boolean).join(", ");
       return `• ${item.text}${meta ? ` (${meta})` : ""}`;
     }));
   }
   if (preview.parkedItems?.length) {
-    lines.push("", "Parked items:", ...preview.parkedItems.map((item) => `• ${item.text}${item.raisedByName ? ` (${item.raisedByName})` : ""}`));
+    lines.push("", t("meet.minutesPost.parked"), ...preview.parkedItems.map((item) => `• ${item.text}${item.raisedByName ? ` (${item.raisedByName})` : ""}`));
   }
   if (preview.openQuestions?.length) {
-    lines.push("", "Open questions:", ...preview.openQuestions.map((q) => `• ${q.question}${q.askedByName ? ` (${q.askedByName})` : ""}`));
+    lines.push("", t("meet.minutesPost.questions"), ...preview.openQuestions.map((q) => `• ${q.question}${q.askedByName ? ` (${q.askedByName})` : ""}`));
   }
-  if (lines.length === 1) lines.push("", "The meeting minutes are ready below.");
+  if (lines.length === 1) lines.push("", t("meet.minutesPost.ready"));
   return lines.join("\n");
 }
 
@@ -410,7 +413,8 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     if (!file) {
       throw new WorkspaceError("not_configured", "Office is unavailable to create the shared minutes document.");
     }
-    const text = formatMinutesPostText(preview);
+    const localization = await options.localization?.resolve({ workspace, user: meeting.host }).catch(() => undefined);
+    const text = formatMinutesPostText(await texts({ localization }), preview);
     const deterministicId = "meet-minutes-" + createHash("sha256").update(`${workspace}:${meeting.id}:${summaryId}`).digest("hex").slice(0, 40);
     const posted = await postsPort.postMinutes({
       workspace,

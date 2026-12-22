@@ -59,7 +59,7 @@ test("an administrator raises the least length, a member's short password must c
     await openAdminPage(hedy, "Security", "Sign-in & accounts", "Password management");
     await expect(hedy.getByRole("heading", { name: "Password management", level: 1 })).toBeVisible();
     await expect(hedy.getByLabel("Minimum length", { exact: true })).toHaveValue("8");
-    await expect(hedy.getByRole("checkbox", { name: /Enforce strong password/ })).toBeChecked();
+    await expect(hedy.getByRole("switch", { name: /Enforce strong password/ })).toBeChecked();
     await expect(hedy.getByLabel("Expiration", { exact: true })).toHaveValue("0");
     const report = hedy.getByRole("table", { name: "Password report" });
     const omarsRow = report.getByRole("row").filter({ hasText: omar.email });
@@ -69,8 +69,8 @@ test("an administrator raises the least length, a member's short password must c
     await hedy.getByLabel("Minimum length", { exact: true }).fill("20");
     await hedy.getByRole("button", { name: "Save lengths" }).click();
     await expect(hedy.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
-    await hedy.getByRole("checkbox", { name: /Enforce password policy at next sign-in/ }).check();
-    await expect(hedy.getByRole("checkbox", { name: /Enforce password policy at next sign-in/ })).toBeChecked();
+    await hedy.getByRole("switch", { name: /Enforce password policy at next sign-in/ }).check();
+    await expect(hedy.getByRole("switch", { name: /Enforce password policy at next sign-in/ })).toBeChecked();
     await expect(omarsRow).toContainText("Too short");
 
     // Omar's next sign-in asks for a new password before anything else; a short one and his old one are refused.

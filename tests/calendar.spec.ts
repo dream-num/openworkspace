@@ -790,6 +790,9 @@ test.describe("with accounts, default conferencing policy", () => {
       const setting = hedy.getByRole("region", { name: "Default video conferencing" });
       await expect(setting).toBeVisible();
       await expect(setting.locator(".ad-value")).toHaveText("On");
+      await setting.getByRole("button", { name: "Change" }).click();
+      await expect(setting.getByRole("switch")).toBeChecked();
+      await setting.getByRole("button", { name: "Cancel" }).click();
 
       // A guest selected on the grid and the default Meet policy survive the handoff to the full editor.
       await visit(grace, "#/calendar/week/2027-05-06");

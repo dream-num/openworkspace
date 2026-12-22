@@ -198,7 +198,7 @@ export default function Authentication() {
           {requirement(authenticationKeys.secondStep, t("identity.auth.groupTwoStep", { group: chosenGroup.name }), groupSettings, group)}
           {requirement(authenticationKeys.securityKey, t("identity.auth.groupKey", { group: chosenGroup.name }), groupSettings, group)}
           <label className="id-check">
-            <input type="checkbox" checked={groupSettings[authenticationKeys.secondStepApplies]?.own?.value === false}
+            <input type="checkbox" role="switch" checked={groupSettings[authenticationKeys.secondStepApplies]?.own?.value === false}
               disabled={Boolean(groupSettings[authenticationKeys.secondStepApplies]?.effective.locked)}
               onChange={(event) => void change(authenticationKeys.secondStepApplies, event.target.checked ? false : undefined, group)}/>
             <span>{t("identity.auth.exempt", { group: chosenGroup.name })}<small>{t("identity.auth.exemptNote")}</small></span>

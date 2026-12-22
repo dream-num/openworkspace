@@ -1,3 +1,4 @@
+import { texts } from "./texts.ts";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -402,7 +403,7 @@ export function workLocationCapabilities(options: {
     capability<{ date?: PlainDate; weekdays?: number[]; kind: WorkLocationKind; buildingId?: string; label?: string }>(ops.setWorkLocation, async (input, context) => {
       if (context.actor.kind !== "person") throw new WorkspaceError("forbidden", "Working locations belong to a person.");
       if (!await workingLocationEnabled(context.workspace)) {
-        throw new WorkspaceError("not_enabled", "Working locations are turned off for your organization.");
+        throw new WorkspaceError("not_enabled", (await texts(context))("calendar.locationDisabled"));
       }
       if ((input.date ? 1 : 0) + (input.weekdays?.length ? 1 : 0) !== 1) {
         throw new WorkspaceError("invalid_input", "Provide either a specific date or one or more repeating weekdays.");

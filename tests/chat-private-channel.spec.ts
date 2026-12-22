@@ -37,7 +37,7 @@ test("BRG-014: an opted-in private Slack post shows its original author in Chat 
     for (const platform of ["Feishu", "Lark", "Discord"]) {
       const installation = await call("identity.platform.installation.create", { platform: platform.toLowerCase(), appName: "Paired groups" });
       await page.goto(origin + "/#/admin/p/identity.platforms/" + installation.installation.id);
-      const ordinary = page.getByRole("checkbox", { name: new RegExp("Receive messages from paired private " + platform) });
+      const ordinary = page.getByRole("switch", { name: new RegExp("Receive messages from paired private " + platform) });
       const manifest = page.locator('code[aria-label="App manifest"]');
       await expect(ordinary).not.toBeChecked();
       await ordinary.click();
@@ -59,7 +59,7 @@ test("BRG-014: an opted-in private Slack post shows its original author in Chat 
       const app = await call("identity.platform.installation.create", { platform: "teams", appName: "RSC board reader" });
       await call("identity.platform.installation.update", { id: app.installation.id, credentials: { appId: rsc.app, appSecret: rsc.secret, tenantId: rsc.tenant } });
       await page.goto(origin + "/#/admin/p/identity.platforms/" + app.installation.id);
-      const incoming = page.getByRole("checkbox", { name: /Receive messages from paired private Microsoft Teams/ });
+      const incoming = page.getByRole("switch", { name: /Receive messages from paired private Microsoft Teams/ });
       await expect(incoming).not.toBeChecked();
       await incoming.click();
       await expect(incoming).toBeChecked();
@@ -95,7 +95,7 @@ test("BRG-014: an opted-in private Slack post shows its original author in Chat 
     const made = await call("identity.platform.installation.create", { platform: "slack", installation: "TBR9TEAM", appName: "Private fixture" });
     const id = made.installation.id;
     await page.goto(origin + "/#/admin/p/identity.platforms/" + id);
-    const profile = page.getByRole("checkbox", { name: /Receive messages from paired private Slack channels/ });
+    const profile = page.getByRole("switch", { name: /Receive messages from paired private Slack channels/ });
     await expect(profile).not.toBeChecked();
     const changed = page.waitForResponse(response => response.request().method() === "POST" && response.url().includes("identity.platform.installation.update"));
     await profile.click();

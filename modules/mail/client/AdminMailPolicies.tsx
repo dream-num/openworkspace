@@ -117,13 +117,13 @@ export function AccessPolicyAdmin() {
   if (!policy) return error ? <p className="ad-error" role="alert">{error}</p> : <LoadingBar label={t("mail.admin.loading")}/>;
   return <>
     <div className="ad-filters">
-      <label className="ad-field">
-        <input type="checkbox" checked={policy.imapEnabled} disabled={busy} onChange={event => void toggle({ imapEnabled: event.target.checked })}/>
-        {" "}{t("mail.admin.access.allowImap")}
+      <label className="ad-switch">
+        <input type="checkbox" role="switch" checked={policy.imapEnabled} disabled={busy} onChange={event => void toggle({ imapEnabled: event.target.checked })}/>
+        <span>{t("mail.admin.access.allowImap")}</span>
       </label>
-      <label className="ad-field">
-        <input type="checkbox" checked={policy.popEnabled} disabled={busy} onChange={event => void toggle({ popEnabled: event.target.checked })}/>
-        {" "}{t("mail.admin.access.allowPop")}
+      <label className="ad-switch">
+        <input type="checkbox" role="switch" checked={policy.popEnabled} disabled={busy} onChange={event => void toggle({ popEnabled: event.target.checked })}/>
+        <span>{t("mail.admin.access.allowPop")}</span>
       </label>
     </div>
     <p className="ad-hint">{t("mail.admin.access.ports", { imapPort: policy.imap.port, popPort: policy.pop.port, smtpPort: policy.smtp.port })}</p>
@@ -162,17 +162,17 @@ export function SecurityPolicyAdmin() {
   const mb = (bytes: number) => Math.round(bytes / (1024 * 1024));
   return <form className="ad-edit" onSubmit={event => { event.preventDefault(); void save(); }}>
     <div className="ad-filters">
-      <label className="ad-field">
-        <input type="checkbox" checked={policy.spamFilterEnabled} disabled={busy} onChange={event => setPolicy({ ...policy, spamFilterEnabled: event.target.checked })}/>
-        {" "}{t("mail.admin.security.spamFilter")}
+      <label className="ad-switch">
+        <input type="checkbox" role="switch" checked={policy.spamFilterEnabled} disabled={busy} onChange={event => setPolicy({ ...policy, spamFilterEnabled: event.target.checked })}/>
+        <span>{t("mail.admin.security.spamFilter")}</span>
       </label>
-      <label className="ad-field">
-        <input type="checkbox" checked={policy.virusScanEnabled} disabled={busy} onChange={event => setPolicy({ ...policy, virusScanEnabled: event.target.checked })}/>
-        {" "}{t("mail.admin.security.virusScan")}
+      <label className="ad-switch">
+        <input type="checkbox" role="switch" checked={policy.virusScanEnabled} disabled={busy} onChange={event => setPolicy({ ...policy, virusScanEnabled: event.target.checked })}/>
+        <span>{t("mail.admin.security.virusScan")}</span>
       </label>
-      <label className="ad-field">
-        <input type="checkbox" checked={policy.blockExecutableAttachments} disabled={busy} onChange={event => setPolicy({ ...policy, blockExecutableAttachments: event.target.checked })}/>
-        {" "}{t("mail.admin.security.blockExecutables")}
+      <label className="ad-switch">
+        <input type="checkbox" role="switch" checked={policy.blockExecutableAttachments} disabled={busy} onChange={event => setPolicy({ ...policy, blockExecutableAttachments: event.target.checked })}/>
+        <span>{t("mail.admin.security.blockExecutables")}</span>
       </label>
     </div>
     <div className="ad-filters ad-audit-filters">
@@ -298,7 +298,7 @@ export function OrgRulesAdmin() {
         <td>{t(`mail.admin.rules.dir.${rule.direction}`)}</td>
         <td>{summarize(rule)}</td>
         <td>{t(`mail.admin.rules.act.${rule.action.type}`)}{rule.action.tag ? ` (${rule.action.tag})` : rule.action.routeTo ? ` (${rule.action.routeTo})` : ""}</td>
-        <td><input type="checkbox" checked={rule.enabled} disabled={busy} aria-label={t("mail.admin.rules.toggle", { name: rule.name })} onChange={() => void toggleEnabled(rule)}/></td>
+        <td><input type="checkbox" role="switch" checked={rule.enabled} disabled={busy} aria-label={t("mail.admin.rules.toggle", { name: rule.name })} onChange={() => void toggleEnabled(rule)}/></td>
         <td><button type="button" className="ad-link" disabled={busy} onClick={() => void remove(rule.id)}>{t("mail.admin.rules.delete")}</button></td>
       </tr>)}</tbody>
     </table> : <div className="ad-value">{t("mail.admin.none")}</div>}
@@ -396,9 +396,9 @@ export function GatewayAdmin() {
       {gatewayBrand && <span className="ad-hint"> · {t(mailBrandLabelKey(gatewayBrand))}</span>}
       {config.reason && <span className="ad-hint"> · {config.reason}</span>}
     </div>
-    <label className="ad-field">
-      <input type="checkbox" checked={config.enabled} disabled={busy} onChange={event => setConfig({ ...config, enabled: event.target.checked })}/>
-      {" "}{t("mail.admin.gateway.enable")}
+    <label className="ad-switch">
+      <input type="checkbox" role="switch" checked={config.enabled} disabled={busy} onChange={event => setConfig({ ...config, enabled: event.target.checked })}/>
+      <span>{t("mail.admin.gateway.enable")}</span>
     </label>
     <div className="ad-filters ad-audit-filters">
       <label className="ad-field">{t("mail.admin.gateway.host")}

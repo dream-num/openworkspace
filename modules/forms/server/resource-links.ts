@@ -119,6 +119,7 @@ export function formsResourceLinkResolver(options: {
           summarize: false,
           details: {
             formId: stored.id,
+            ...(view.mode !== "respondent" ? { coverFileId: stored.fileId } : {}),
             status: stored.status,
             acceptingResponses: stored.publishing.acceptingResponses,
             questionCount: stored.questions.length,

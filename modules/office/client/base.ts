@@ -214,7 +214,7 @@ export const mount: MountEditor<BaseSession> = async (container, file, data, opt
     watchPermissionAlerts(univer, file, options, joined?.worktree);
     if (together) await together.prepare(univer, api, "base", options, file, container);
     const loaded = together && await together.loadUnit(univer, "base", file.id, !options.view) ? api.getBase(file.id) : null;
-    if (together && !loaded) throw new Error("The workspace server could not give this smart table.");
+    if (together && !loaded) throw new Error(translate("office.loadFailure.base", locale));
     const initial = data ? rebindSnapshotUnitId(data as Snapshot, file.id) : getBasesEmptySnapshot(file.id);
     const base = loaded || api.createBase({ ...initial, id: file.id, name: file.name });
     if (options.readOnly) {

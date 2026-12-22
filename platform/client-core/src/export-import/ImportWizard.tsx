@@ -193,7 +193,7 @@ export default function ImportWizard({ mode, members, defaultTargetUserId, onCom
             ...(file.type ? { mediaType: file.type } : {}),
           });
         }
-        payload.archiveName = selectedFiles.length === 1 ? selectedFiles[0].name : `${selectedFiles.length} files`;
+        payload.archiveName = selectedFiles.length === 1 ? selectedFiles[0].name : t("workspace.import.filesName", { count: selectedFiles.length });
         payload.files = files;
       }
 

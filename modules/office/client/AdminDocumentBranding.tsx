@@ -73,11 +73,11 @@ export default function AdminDocumentBranding() {
     {!branding && !brandingError && <LoadingBar/>}
     {branding && <form className="odm-card" onSubmit={saveBranding}>
       <label className="ad-switch">
-        <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)}/>
+        <input type="checkbox" role="switch" checked={enabled} onChange={(e) => setEnabled(e.target.checked)}/>
         <span>{t("office.admin.docMgmt.enableBranding")}</span>
       </label>
       <label className="ad-switch">
-        <input type="checkbox" checked={useOrgBrand} onChange={(e) => setUseOrgBrand(e.target.checked)}/>
+        <input type="checkbox" role="switch" checked={useOrgBrand} onChange={(e) => setUseOrgBrand(e.target.checked)}/>
         <span>{t("office.admin.docMgmt.useOrgBrand")}</span>
       </label>
       <div className="odm-pair">
@@ -106,7 +106,7 @@ export default function AdminDocumentBranding() {
         </div>
       </div>
       <label className="ad-switch">
-        <input type="checkbox" checked={sheetHeaderStyle} onChange={(e) => setSheetHeaderStyle(e.target.checked)}/>
+        <input type="checkbox" role="switch" checked={sheetHeaderStyle} onChange={(e) => setSheetHeaderStyle(e.target.checked)}/>
         <span>{t("office.admin.docMgmt.sheetHeaderStyle")}</span>
       </label>
       <div className="odm-preview">

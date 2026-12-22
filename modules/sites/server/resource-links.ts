@@ -130,6 +130,7 @@ export function sitesResourceLinkResolver(options: {
           summarize: false,
           details: {
             siteId,
+            coverFileId: siteId,
             published: Boolean(project?.release),
             ...(project?.address ? { address: project.address } : {}),
             ...(page ? { page } : {}),

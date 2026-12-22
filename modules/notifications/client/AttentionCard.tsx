@@ -21,6 +21,7 @@ import {
   dismissAttention,
   getAttentionPreferences,
   liveTypes,
+  mark,
   muteAttentionKind,
   nextAttentionCard,
   presentAttention,
@@ -38,24 +39,6 @@ import { resumedCard, SHORT_SNOOZE_MINUTES, type ResumeWindow } from "./resume";
 import { WorkspacePause } from "./WorkspacePause";
 import { NoticeReview, reviewFor, useNoticeReview } from "./NoticeReview";
 import "./notifications.css";
-
-// Let actions beside the card make room for it without moving the card when the route changes.
-function reserveCardSpace(card: HTMLElement | null) {
-  const shell = card?.closest<HTMLElement>(".ow-app");
-  if (!card || !shell) return;
-  const update = () => {
-    shell.style.setProperty("--ow-attention-width", `${card.offsetWidth + 16}px`);
-    shell.style.setProperty("--ow-attention-height", `${card.offsetHeight + 16}px`);
-  };
-  const observer = new ResizeObserver(update);
-  observer.observe(card);
-  update();
-  return () => {
-    observer.disconnect();
-    shell.style.removeProperty("--ow-attention-width");
-    shell.style.removeProperty("--ow-attention-height");
-  };
-}
 
 /*
  * Part K.4: Bottom-right Single Attention Card.
@@ -203,6 +186,7 @@ export default function AttentionCard() {
   // Strictly omit primary action on card when mandatory detail review hasn't been opened yet (K.4 / N.4).
   const needsReview = item.requiresDetailReview && !item.openedAt;
   const inPlace = reviewFor(item);
+  const personalUpdate = item.personalAgent && item.link === "/#/chat/agent" && !item.decision && !item.requiresDetailReview && !item.actions.length;
   const comparison = attentionComparison(item);
   const canConfirmFromCard = Boolean(primaryAction) && !needsReview && !comparison;
   const warnings = [
@@ -309,7 +293,6 @@ export default function AttentionCard() {
         {t("notifications.attention.later")}
       </Button>;
   const content = <section
-    ref={host.inline ? undefined : reserveCardSpace}
     className={`nt-at-card nt-at-card-${item.level.toLowerCase()}`}
     role={isP0 ? "alert" : "region"}
     aria-live={isP0 ? "assertive" : "polite"}
@@ -376,7 +359,10 @@ export default function AttentionCard() {
       <IconButton icon={BellOff} className="nt-at-card-mute" label={t("notifications.attention.stopSuggesting")}
         data-testid="attention-card-mute" {...pendingButton(busy === "mute", busy !== "")} onClick={() => void onMuteKind()}/>
       {later}
-      {!draft && <Button
+      {personalUpdate ? <Button variant="tonal" href={item.link} data-testid="attention-card-details"
+        onClick={() => void mark({ ids: [item.id] }).then(refresh, refresh)}>
+        {t(item.personalAgent?.state === "done" ? "notifications.attention.viewResult" : "notifications.attention.openConversation")}
+      </Button> : !draft && <Button
         variant={canConfirmFromCard ? "text" : "tonal"}
         data-testid="attention-card-details"
         disabled={busy !== ""}

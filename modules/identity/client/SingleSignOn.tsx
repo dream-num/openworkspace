@@ -246,7 +246,7 @@ function ProviderDialog({ provider, onClose, onDone }: { provider?: SsoProvider;
       </>}
 
       <label className="id-check">
-        <input type="checkbox" checked={draft.enabled} onChange={(event) => set({ enabled: event.target.checked })}/>
+        <input type="checkbox" role="switch" checked={draft.enabled} onChange={(event) => set({ enabled: event.target.checked })}/>
         <span>{t("identity.ssoPage.enableNow")}</span>
       </label>
 

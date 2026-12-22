@@ -107,7 +107,7 @@ export function ForwardPolicy({ conversations, onBind, onConflict }: {
           {groups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
         </SelectControl></label>
       </fieldset>}
-      <label className="ch-check"><input type="checkbox" checked={guests.effective.value === true} disabled={Boolean(guests.effective.locked)}
+      <label className="ch-check"><input type="checkbox" role="switch" checked={guests.effective.value === true} disabled={Boolean(guests.effective.locked)}
         onChange={event => void save(guests, event.target.checked)}/>{t("chat.rules.withGuests")}</label>
       <fieldset disabled={Boolean(destinations.effective.locked)}><legend>{t("chat.rules.perSource")}</legend>
         <label className="ch-check"><input type="checkbox" checked={routes.includes("*")} onChange={event => setRoutes(event.target.checked ? ["*"] : [])}/>{t("chat.rules.allTargets")}</label>

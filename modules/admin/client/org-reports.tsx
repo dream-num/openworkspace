@@ -324,7 +324,7 @@ export default function OrganizationReports() {
                       <div><PersonChip id={row.actorId} name={row.actorName} size={22}/></div>
                       <code className="ad-code">{row.actorId}</code>
                     </td>
-                    <td className="ad-record-status"><span className="rp-chip">{row.role}</span></td>
+                    <td className="ad-record-status"><span className="rp-chip">{t(`admin.reports.role.${row.role}`)}</span></td>
                     <td data-label={t("admin.reports.col.actions")}>{row.totalActions}</td>
                     <td data-label={t("admin.reports.col.refused")}>{row.refusedActions}</td>
                     <td data-label={t("admin.reports.metric.adminActions")}>{row.adminActions}</td>

@@ -131,6 +131,7 @@
 .ap-detail-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(265px, 1fr); gap: 20px; align-items: start; }
 .ap-mobile-tabs, .ap-review-actions .ap-decision-actions:empty, .ap-review-actions .ap-extra-actions[data-expanded="false"] { display: none; }
 .ap-review-actions[data-pinned] {
+  anchor-name: --ow-attention-review;
   position: sticky; bottom: 0; z-index: 2; align-self: end; max-height: 65dvh; overflow: auto; overscroll-behavior: contain;
   background: var(--ow-color-surface); border-block-end: 0; padding: 12px 16px max(12px, env(safe-area-inset-bottom));
   border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: var(--ow-elevation-control);
@@ -303,6 +304,7 @@
 }
 .ap-designer-section { scroll-margin-block-start: calc(var(--ap-header-height) + 80px); }
 .ap-designer-actions {
+  anchor-name: --ow-attention-review;
   position: sticky; bottom: 0; padding-block: 12px max(12px, env(safe-area-inset-bottom));
   background: var(--ow-color-surface); border-block-start: 1px solid var(--ow-color-divider);
 }

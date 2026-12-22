@@ -1,3 +1,4 @@
+import { texts, type Text } from "./texts.ts";
 import { randomUUID } from "node:crypto";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -187,6 +188,7 @@ export function resolveRoleHoldersPure(params: {
  * Returns a human-readable violation description, or `undefined` when clean.
  */
 export function findSodViolationForPair(params: {
+  t?: Text;
   userId: string;
   roleA: OrganizationRole;
   roleB: OrganizationRole;
@@ -196,7 +198,7 @@ export function findSodViolationForPair(params: {
   membersById: ReadonlyMap<string, Member>;
   displayPaths: ReadonlyMap<string, string>;
 }): string | undefined {
-  const { userId, roleA, roleB, reason, departments, holders, membersById, displayPaths } = params;
+  const { t, userId, roleA, roleB, reason, departments, holders, membersById, displayPaths } = params;
   const member = membersById.get(userId);
   if (member && (member.state !== "active" || member.role === "guest")) return undefined;
 
@@ -209,25 +211,30 @@ export function findSodViolationForPair(params: {
 
   const suffix = reason ? ` (${reason})` : "";
   const describePlace = (deptId: string | null) =>
-    deptId ? (displayPaths.get(deptId) ?? deptId) : "organization root (/)";
+    deptId ? (displayPaths.get(deptId) ?? deptId) : t?.("organization.sod.root") ?? "organization root (/)";
 
   for (const a of userA) {
     for (const b of userB) {
       if (a.departmentId === b.departmentId) {
+        if (t) return t("organization.sod.same", { first: roleA.name, second: roleB.name, place: describePlace(a.departmentId), suffix });
         return `Separation of duties conflict: this person cannot hold both "${roleA.name}" and "${roleB.name}" in ${describePlace(a.departmentId)}${suffix}.`;
       }
       if (a.departmentId === null) {
+        if (t) return t("organization.sod.wide", { first: roleA.name, second: roleB.name, place: describePlace(b.departmentId), suffix });
         return `Separation of duties conflict: this person's organization-wide "${roleA.name}" scope overlaps "${roleB.name}" in ${describePlace(b.departmentId)}${suffix}.`;
       }
       if (b.departmentId === null) {
+        if (t) return t("organization.sod.wide", { first: roleB.name, second: roleA.name, place: describePlace(a.departmentId), suffix });
         return `Separation of duties conflict: this person's organization-wide "${roleB.name}" scope overlaps "${roleA.name}" in ${describePlace(a.departmentId)}${suffix}.`;
       }
       const deptA = activeDeptById.get(a.departmentId)!;
       const deptB = activeDeptById.get(b.departmentId)!;
       if (a.scope === "department_and_below" && isDescendantPath(deptB.path, deptA.path)) {
+        if (t) return t("organization.sod.nested", { first: roleA.name, second: roleB.name, parent: describePlace(deptA.id), place: describePlace(deptB.id), suffix });
         return `Separation of duties conflict: this person's "${roleA.name}" scope over ${describePlace(deptA.id)} overlaps "${roleB.name}" in ${describePlace(deptB.id)}${suffix}.`;
       }
       if (b.scope === "department_and_below" && isDescendantPath(deptA.path, deptB.path)) {
+        if (t) return t("organization.sod.nested", { first: roleB.name, second: roleA.name, parent: describePlace(deptB.id), place: describePlace(deptA.id), suffix });
         return `Separation of duties conflict: this person's "${roleB.name}" scope over ${describePlace(deptB.id)} overlaps "${roleA.name}" in ${describePlace(deptA.id)}${suffix}.`;
       }
     }
@@ -276,6 +283,7 @@ export function checkAllOrgRoleSod(params: {
 
 /** Validates a candidate holder assignment against all SoD conflict rules in the workspace. */
 export function checkCandidateHolderSod(params: {
+  t?: Text;
   candidate: OrganizationRoleHolder;
   rolesById: ReadonlyMap<string, OrganizationRole>;
   conflicts: readonly OrganizationRoleConflict[];
@@ -299,6 +307,7 @@ export function checkCandidateHolderSod(params: {
     const roleB = rolesById.get(conflict.roleBId);
     if (!roleA || !roleB) continue;
     const violation = findSodViolationForPair({
+      t: params.t,
       userId: candidate.userId,
       roleA,
       roleB,
@@ -799,22 +808,23 @@ export function createOrganizationRoles(options: {
     }),
 
     make<{ csv: string; dryRun?: boolean }>(orgRoleCapabilities.importCsv, async (input, context): Promise<OrgRoleCsvImportResult> => {
+      const t = await texts(context);
       requireAdmin(context);
       const csvBytes = Buffer.byteLength(input.csv ?? "", "utf8");
-      if (csvBytes === 0) throw new WorkspaceError("invalid_input", "CSV content cannot be empty.");
+      if (csvBytes === 0) throw new WorkspaceError("invalid_input", t("organization.roleCsv.empty"));
       if (csvBytes > CSV_IMPORT_MAX_BYTES) {
-        throw new WorkspaceError("invalid_input", `CSV content exceeds the maximum size of ${CSV_IMPORT_MAX_BYTES} bytes.`);
+        throw new WorkspaceError("invalid_input", t("organization.roleCsv.size", { limit: CSV_IMPORT_MAX_BYTES }));
       }
-      const parsed = parseCsvTable(input.csv);
+      const parsed = parseCsvTable(input.csv, issue => t(`organization.parse.${issue}`));
       if ("error" in parsed) throw new WorkspaceError("invalid_input", parsed.error);
       if (parsed.rows.length > CSV_IMPORT_MAX_ROWS) {
-        throw new WorkspaceError("invalid_input", `CSV contains ${parsed.rows.length} rows, exceeding the maximum of ${CSV_IMPORT_MAX_ROWS} rows.`);
+        throw new WorkspaceError("invalid_input", t("organization.roleCsv.rows", { rows: parsed.rows.length, limit: CSV_IMPORT_MAX_ROWS }));
       }
 
       const roleCol = columnIndex(parsed.headers, ["role", "role_name", "organization_role"]);
       const emailCol = columnIndex(parsed.headers, ["email", "user_email", "member_email"]);
       if (roleCol === -1 || emailCol === -1) {
-        throw new WorkspaceError("invalid_input", "CSV header must include both 'role' and 'email' columns.");
+        throw new WorkspaceError("invalid_input", t("organization.roleCsv.header"));
       }
       const deptCol = columnIndex(parsed.headers, ["department_path", "department", "org_unit", "ou"]);
       const scopeCol = columnIndex(parsed.headers, ["scope", "inheritance"]);
@@ -860,28 +870,28 @@ export function createOrganizationRoles(options: {
             if ((organizationRoleScopes as readonly string[]).includes(rawScope)) {
               scope = rawScope as OrganizationRoleScope;
             } else {
-              rows.push({ row: rowNum, role: rawRole, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: `Invalid scope "${rawScope}". Use department_only or department_and_below.` });
+              rows.push({ row: rowNum, role: rawRole, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: t("organization.roleCsv.scope", { scope: rawScope }) });
               errors++;
               continue;
             }
           }
 
           if (isFormulaInjectionRisk(rawRole) || isFormulaInjectionRisk(rawEmail) || isFormulaInjectionRisk(rawDept)) {
-            rows.push({ row: rowNum, role: rawRole, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: "Field starts with a disallowed spreadsheet formula character." });
+            rows.push({ row: rowNum, role: rawRole, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: t("organization.roleCsv.formula") });
             errors++;
             continue;
           }
 
           const role = roleByName.get(rawRole.toLowerCase());
           if (!role) {
-            rows.push({ row: rowNum, role: rawRole, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: `Unknown organization role "${rawRole}".` });
+            rows.push({ row: rowNum, role: rawRole, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: t("organization.roleCsv.role", { role: rawRole }) });
             errors++;
             continue;
           }
 
           const member = memberByEmail.get(rawEmail.toLowerCase());
           if (!member || member.state !== "active" || member.role === "guest") {
-            rows.push({ row: rowNum, role: role.name, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: `No active non-guest member found for "${rawEmail}".` });
+            rows.push({ row: rowNum, role: role.name, email: rawEmail, departmentPath: rawDept || "/", scope, action: "error", error: t("organization.roleCsv.member", { email: rawEmail }) });
             errors++;
             continue;
           }
@@ -891,14 +901,14 @@ export function createOrganizationRoles(options: {
           if (rawDept && rawDept !== "/") {
             const segments = normalizeDepartmentPathInput(rawDept);
             if (!segments?.length) {
-              rows.push({ row: rowNum, role: role.name, email: rawEmail, departmentPath: rawDept, scope, action: "error", error: `Invalid department path "${rawDept}".` });
+              rows.push({ row: rowNum, role: role.name, email: rawEmail, departmentPath: rawDept, scope, action: "error", error: t("organization.roleCsv.path", { path: rawDept }) });
               errors++;
               continue;
             }
             const display = formatDepartmentPath(segments);
             const dept = deptByPath.get(display.toLowerCase());
             if (!dept) {
-              rows.push({ row: rowNum, role: role.name, email: rawEmail, departmentPath: display, scope, action: "error", error: `Unknown department "${display}".` });
+              rows.push({ row: rowNum, role: role.name, email: rawEmail, departmentPath: display, scope, action: "error", error: t("organization.roleCsv.department", { path: display }) });
               errors++;
               continue;
             }
@@ -927,10 +937,7 @@ export function createOrganizationRoles(options: {
             updatedAt: timestamp,
           };
           const sodViolation = checkCandidateHolderSod({
-            candidate,
-            rolesById,
-            conflicts,
-            departments,
+            t, candidate, rolesById, conflicts, departments,
             existingHolders: workingHolders,
             membersById,
             displayPaths,

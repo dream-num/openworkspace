@@ -1,6 +1,12 @@
 // The editors' messages in Simplified Chinese: app, file and template names, template content, and what the editors say.
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "office.loadFailure.doc": "工作区服务器无法提供此文档。",
+  "office.loadFailure.sheet": "工作区服务器无法提供此电子表格。",
+  "office.loadFailure.board": "工作区服务器无法提供此白板。",
+  "office.loadFailure.base": "工作区服务器无法提供此多维表格。",
+  "office.loadFailure.slide": "工作区服务器无法提供此演示文稿。",
+  "office.loadFailure.pdf": "工作区服务器无法提供此PDF。",
   "office.template.doc.annualreport.name": "年度报告",
   "office.template.doc.annualreport.subtitle": "回顾经营情况，展望未来发展",
   "office.template.doc.ceramics.name": "创意提案",

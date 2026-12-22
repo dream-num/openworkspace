@@ -52,6 +52,21 @@
   text-decoration: underline;
 }
 
+.ow-rc-compact { position: relative; gap: 8px; padding: 6px 10px; }
+.ow-rc-compact-label { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.ow-rc-compact > svg { flex: none; color: var(--ow-color-on-surface-variant); }
+.ow-rc-compact .ow-rc-title::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.ow-rc-compact .ow-rc-title:focus-visible::after { outline: 2px solid var(--ow-color-primary); }
+.ow-rc-compact-cover {
+  position: relative; flex: none; width: 88px; height: 54px; overflow: hidden;
+  border: 1px solid var(--ow-color-outline-variant); border-radius: 6px; background: var(--ow-color-surface-container);
+}
+.ow-rc-compact-cover img.file-cover { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.ow-rc-compact-cover .ow-rc-miniature svg { width: 24px; height: 24px; }
+@media (max-width: 600px) {
+  .ow-rc-compact-cover { width: 62px; height: 40px; }
+}
+
 .ow-rc-copy-wrap {
   position: relative;
   flex: none;

@@ -50,6 +50,25 @@ function setup() {
   return { requests, news, published, shared, drives, pass: (ms: number) => { clock += ms; }, now: () => clock };
 }
 
+test("in-place confirmations stay out of general decision lists without hiding older permissions (AGP-031)", async () => {
+  const { requests, pass } = setup();
+  const ada = person("ada");
+  const input = { kind: "confirmation" as const, route: [[{ kind: "person" as const, id: "ada" }]], escalateToAdministrators: false };
+  const permission = await requests.ask(ada, { ...input, key: "permission" });
+  pass(10);
+  const link = "/#/example/drafts/1";
+  const draft = await requests.ask(ada, { ...input, key: "draft", payload: { reviewInPlace: link } });
+  const review = { role: "decider" as const, inPlace: true };
+  assert.deepEqual((await requests.list(ada, { role: "decider", limit: 1 })).map(r => r.id), [permission.id]);
+  assert.deepEqual((await requests.list(ada, { role: "asker" })).map(r => r.id), [permission.id]);
+  assert.deepEqual((await requests.list(ada, review)).map(r => r.id), [draft.id]);
+  assert.equal((await requests.get(ada, draft.id)).link, link);
+  assert.deepEqual(await requests.list(person("ada", "member", { delegation: app }), review), []);
+  assert.deepEqual(await requests.list(person("grace"), review), []);
+  await requests.decide(ada, draft.id, "decline");
+  assert.deepEqual(await requests.list(ada, review), []);
+});
+
 test("a request for access goes to any one of a shared drive's managers, who alone see it, and approving gives the access once (AGP-033)", async () => {
   const { requests, news, published, shared } = setup();
   const asked = (await requests.askAccess(person("ada", "member", { delegation: app }), { type: "drive.file", id: "sales/q1" }, "edit", { message: "For the quote" }))!;
@@ -449,6 +468,10 @@ test("an act asked about under an appointment goes to whom its role says, and is
   assert.equal(await requests.withdraw("other", other.id, "Not ours."), undefined);
   assert.equal(await requests.withdraw("default", "none", "Nothing."), undefined);
   assert.equal(news.length, 1);
+  assert.equal(await requests.withdrawByKey("other", other.key, "Not ours."), undefined);
+  assert.equal((await requests.withdrawByKey("default", other.key, "Source removed."))?.id, other.id);
+  assert.equal(await requests.withdrawByKey("default", other.key, "Again."), undefined);
+  assert.equal(news.length, 2);
 });
 
 test("multi-approver access requests require N distinct approvers, block duplicate votes, and honor escalateToAdministrators: false", async () => {

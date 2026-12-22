@@ -265,23 +265,23 @@ export function ChatPolicyPanel() {
       </div>
       <div className="ch-policy-checks">
         <label className="ch-policy-check">
-          <input type="checkbox" checked={historyDefaultLocked} onChange={(event) => setHistoryDefaultLocked(event.target.checked)}/>
+          <input type="checkbox" role="switch" checked={historyDefaultLocked} onChange={(event) => setHistoryDefaultLocked(event.target.checked)}/>
           <span>{t("chat.policy.historyLocked")}</span>
         </label>
         <label className="ch-policy-check">
-          <input type="checkbox" checked={autoAcceptInvitations} onChange={(event) => setAutoAcceptInvitations(event.target.checked)}/>
+          <input type="checkbox" role="switch" checked={autoAcceptInvitations} onChange={(event) => setAutoAcceptInvitations(event.target.checked)}/>
           <span>{t("chat.policy.autoAcceptInvitations")}</span>
         </label>
         <label className="ch-policy-check">
-          <input type="checkbox" checked={emojiUploads} onChange={(event) => setEmojiUploads(event.target.checked)}/>
+          <input type="checkbox" role="switch" checked={emojiUploads} onChange={(event) => setEmojiUploads(event.target.checked)}/>
           <span>{t("chat.policy.emojiUploads")}</span>
         </label>
         <label className="ch-policy-check">
-          <input type="checkbox" checked={emojiReview} onChange={(event) => setEmojiReview(event.target.checked)}/>
+          <input type="checkbox" role="switch" checked={emojiReview} onChange={(event) => setEmojiReview(event.target.checked)}/>
           <span>{t("chat.policy.emojiReview")}</span>
         </label>
         <label className="ch-policy-check">
-          <input type="checkbox" checked={externalFileSharing} onChange={(event) => setExternalFileSharing(event.target.checked)}/>
+          <input type="checkbox" role="switch" checked={externalFileSharing} onChange={(event) => setExternalFileSharing(event.target.checked)}/>
           <span>{t("chat.policy.externalFileSharing")}</span>
         </label>
       </div>
@@ -330,7 +330,7 @@ export function ChatPolicyPanel() {
           </div>
           <div className="ch-takeback-reedit">
             <label className="ch-policy-check">
-              <input type="checkbox" checked={recallReedit} onChange={(event) => setRecallReedit(event.target.checked)}/>
+              <input type="checkbox" role="switch" checked={recallReedit} onChange={(event) => setRecallReedit(event.target.checked)}/>
               <span>{t("chat.policy.takeBack.reeditLabel")}</span>
             </label>
             {recallReedit && <label className="ch-takeback-reedit-minutes">
@@ -361,7 +361,7 @@ export function ChatPolicyPanel() {
         <div className="ch-policy-grid">
           <div className="ch-takeback-controls">
             <label className="ch-policy-check">
-              <input type="checkbox" checked={messageEditEnabled} onChange={(event) => setMessageEditEnabled(event.target.checked)}/>
+              <input type="checkbox" role="switch" checked={messageEditEnabled} onChange={(event) => setMessageEditEnabled(event.target.checked)}/>
               <span>{t("chat.policy.windows.editEnabled")}</span>
             </label>
             <label className="ch-policy-field">
@@ -379,7 +379,7 @@ export function ChatPolicyPanel() {
           </div>
           <div className="ch-takeback-controls">
             <label className="ch-policy-check">
-              <input type="checkbox" checked={messageDeleteEnabled} onChange={(event) => setMessageDeleteEnabled(event.target.checked)}/>
+              <input type="checkbox" role="switch" checked={messageDeleteEnabled} onChange={(event) => setMessageDeleteEnabled(event.target.checked)}/>
               <span>{t("chat.policy.windows.deleteEnabled")}</span>
             </label>
             <label className="ch-policy-field">
@@ -403,6 +403,7 @@ export function ChatPolicyPanel() {
         <label className="ch-policy-check">
           <input
             type="checkbox"
+            role="switch"
             checked={ephemeral.enabled}
             onChange={(event) => setEphemeral((current) => ({ ...current, enabled: event.target.checked }))}
           />
@@ -446,15 +447,15 @@ export function ChatPolicyPanel() {
         <legend>{t("chat.policy.linkPreviews.title")}</legend>
         <div className="ch-policy-grid">
           <label className="ch-policy-check">
-            <input type="checkbox" checked={linkCardsWorkspace} onChange={(event) => setLinkCardsWorkspace(event.target.checked)}/>
+            <input type="checkbox" role="switch" checked={linkCardsWorkspace} onChange={(event) => setLinkCardsWorkspace(event.target.checked)}/>
             <span>{t("chat.policy.linkPreviews.workspaceCards")}</span>
           </label>
           <label className="ch-policy-check">
-            <input type="checkbox" checked={outsideLinkPreviews} onChange={(event) => setOutsideLinkPreviews(event.target.checked)}/>
+            <input type="checkbox" role="switch" checked={outsideLinkPreviews} onChange={(event) => setOutsideLinkPreviews(event.target.checked)}/>
             <span>{t("chat.policy.linkPreviews.outside")}</span>
           </label>
           <label className="ch-policy-check">
-            <input type="checkbox" checked={outsideLinkPreviewsWithGuests} onChange={(event) => setOutsideLinkPreviewsWithGuests(event.target.checked)}/>
+            <input type="checkbox" role="switch" checked={outsideLinkPreviewsWithGuests} onChange={(event) => setOutsideLinkPreviewsWithGuests(event.target.checked)}/>
             <span>{t("chat.policy.linkPreviews.withGuests")}</span>
           </label>
           <label className="ch-policy-field">

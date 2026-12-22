@@ -347,7 +347,14 @@ export function spaceSurveys(deps: SurveysDeps) {
     return { compiled, ...(overview ? { overview } : {}) };
   }
 
-  async function createSurvey(input: Input, context: ExecutionContext): Promise<{ survey: ChatSurveyView; message: string }> {
+  async function scheduleClose(survey: StoredSurvey) {
+    if (survey.state !== "open" || survey.closesAt === undefined) return;
+    await deps.schedule(SURVEY_CLOSE_TASK, { conversation: survey.conversation, survey: survey.id } satisfies SurveyCloseTask,
+      survey.closesAt, `survey-close:${survey.id}:${survey.closesAt}`, survey.workspace);
+  }
+
+  interface ReviewedSurvey { id: string; post(text: string): Promise<{ id: string }> }
+  async function createSurvey(input: Input, context: ExecutionContext, reviewed?: ReviewedSurvey): Promise<{ survey: ChatSurveyView; message: string }> {
     const conversationId = String(input.conversation);
     const title = String(input.title ?? "").trim();
     if (!title || title.length > 200) throw new WorkspaceError("invalid_input", "A survey title must be 1 to 200 characters.");
@@ -376,7 +383,16 @@ export function spaceSurveys(deps: SurveysDeps) {
     let createdBy: string;
     let createdByAgent = false;
 
-    if (under) {
+    if (reviewed) {
+      const existing = await repository.survey(context.workspace, reviewed.id);
+      if (existing) {
+        await scheduleClose(existing);
+        return { survey: await viewOf(existing, context.actor.id), message: existing.messageId };
+      }
+      messageId = (await reviewed.post(surveyText)).id;
+      createdBy = context.actor.id;
+      createdByAgent = true;
+    } else if (under) {
       const conv = await repository.conversation(context.workspace, conversationId);
       if (!conv || conv.deletedAt || conv.kind !== "space" || conv.encrypted) {
         throw new WorkspaceError("precondition_failed", "Only an unencrypted space supports space agent surveys.");
@@ -405,7 +421,7 @@ export function spaceSurveys(deps: SurveysDeps) {
 
     const survey: StoredSurvey = {
       workspace: context.workspace,
-      id: randomUUID(),
+      id: reviewed?.id ?? randomUUID(),
       conversation: conversationId,
       ...(thread ? { thread } : {}),
       messageId,
@@ -420,15 +436,18 @@ export function spaceSurveys(deps: SurveysDeps) {
       createdAt: at,
       version: 1,
     };
-    await repository.putSurvey(survey);
-    if (closesAt !== undefined) {
-      await deps.schedule(SURVEY_CLOSE_TASK, { conversation: conversationId, survey: survey.id } satisfies SurveyCloseTask, closesAt, `survey-close:${survey.id}:${closesAt}`, context.workspace);
-    }
-    await events?.publish(context, "chat.survey.opened", {
-      conversation: conversationId, survey: survey.id, message: messageId, anonymous,
-    }, { subject: conversationId });
-
-    return { survey: await viewOf(survey, context.actor.id), message: messageId };
+    // Commit the card with its event. A replay can then recover the scheduled close without opening it twice.
+    const saved = await repository.atomically(context.workspace, async store => {
+      const existing = reviewed && await store.survey(context.workspace, reviewed.id);
+      if (existing) return existing;
+      await store.putSurvey(survey);
+      await events?.publish(context, "chat.survey.opened", {
+        conversation: conversationId, survey: survey.id, message: messageId, anonymous,
+      }, { subject: conversationId });
+      return survey;
+    });
+    await scheduleClose(saved);
+    return { survey: await viewOf(saved, context.actor.id), message: saved.messageId };
   }
 
   async function closeSurveyInternal(
@@ -745,7 +764,7 @@ export function spaceSurveys(deps: SurveysDeps) {
       definition, availability, run: run as Capability["run"],
     });
     return [
-      cap(definitions.create, createSurvey),
+      cap(definitions.create, (input, context) => createSurvey(input, context)),
       cap(definitions.answer, answerSurvey),
       cap(definitions.close, closeSurvey),
       cap(definitions.get, getSurvey),
@@ -753,7 +772,11 @@ export function spaceSurveys(deps: SurveysDeps) {
     ];
   }
 
-  return { capabilities, surveyCards, closeDue, definitions, questionSchema: chatSurveyQuestionSchema };
+  function publishReviewed(context: ExecutionContext, input: Input, id: string, post: ReviewedSurvey["post"]) {
+    return createSurvey(input, context, { id, post });
+  }
+
+  return { capabilities, surveyCards, closeDue, definitions, normalizeQuestions, publishReviewed, questionSchema: chatSurveyQuestionSchema };
 }
 
 export type SpaceSurveys = ReturnType<typeof spaceSurveys>;

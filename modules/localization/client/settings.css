@@ -61,6 +61,7 @@
 .lr-detail small, .lr-suggested { color: var(--ow-color-settings-detail); }
 .lr-suggested, .lr-message { padding: .75rem 1rem; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); background: var(--ow-color-surface-container-low); }
 .lr-form .lr-save {
+  anchor-name: --ow-attention-review;
   min-height: var(--ow-control-height-40); padding: 0 24px; border: 0; border-radius: var(--ow-radius-20);
   color: var(--ow-color-on-primary); background: var(--ow-color-primary); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
 }

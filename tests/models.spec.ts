@@ -308,7 +308,7 @@ test("the organization's policy: a person's own model falls back when no longer 
   await access.selectOption("off");
   await keys.getByRole("button", { name: "Save" }).click();
   await expect(keys.getByRole("button", { name: "Save" })).toHaveCount(0);
-  const allowAll = page.getByRole("checkbox", { name: "Allow only the models switched on below" });
+  const allowAll = page.getByRole("switch", { name: "Allow only the models switched on below" });
   await expect(allowAll).not.toBeChecked();
   const allowBig = page.getByRole("switch", { name: "Allow gpt-4.1 of Stand-in" });
   await expect(allowBig).toBeChecked();
@@ -325,7 +325,7 @@ test("the organization's policy: a person's own model falls back when no longer 
   expect(fallen.summary).toBe("Answer from gpt-4.1-mini: The team agreed to ship on Friday.");
   expect(fallen.notices[0]).toContain("Your own model, gpt-4.1, cannot be used: gpt-4.1 is not among the models your organization allows.");
   expect(fallen.notices[0]).toContain("Your organization's model answers instead.");
-  await expect(page.getByRole("checkbox", { name: "People choose their own model" })).toBeChecked();
+  await expect(page.getByRole("switch", { name: "People choose their own model" })).toBeChecked();
 
   // Documents stay on the company's own servers: the only connection is outside, so the call fails with the reason (AI-04).
   await page.getByRole("checkbox", { name: "Documents" }).click();

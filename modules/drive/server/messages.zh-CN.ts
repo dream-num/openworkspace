@@ -1,3 +1,15 @@
 export default {
+  "drive.creation.all": "你的组织已停用新建和上传文件功能。",
+  "drive.creation.shared": "你的组织已停用创建共享云端硬盘功能。",
+  "drive.creation.kind": "你的组织已停用新建{kind}功能。",
+  "drive.creation.kind.doc": "文档",
+  "drive.creation.kind.smartdoc": "智能文档",
+  "drive.creation.kind.sheet": "电子表格",
+  "drive.creation.kind.slide": "演示文稿",
+  "drive.creation.kind.base": "多维表格",
+  "drive.creation.kind.board": "白板",
+  "drive.creation.kind.pdf": "PDF 文件",
+  "drive.creation.kind.folder": "文件夹",
+  "drive.creation.kind.upload": "上传文件",
   "drive.approvals.categoryUnavailable": "暂时无法使用业务分类，请清除所选分类后重试。",
 };

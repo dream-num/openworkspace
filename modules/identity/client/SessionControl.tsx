@@ -154,7 +154,7 @@ export default function SessionControl() {
         {lengthField(keys.apps, appSessionChoices, t("identity.sessions.apps.label"))}
         {locked(keys.apps)}
         <label className="id-check">
-          <input type="checkbox" disabled={!exempt || Boolean(lockedAbove(keys.trustedExempt))} checked={exempt?.effective.value === true}
+          <input type="checkbox" role="switch" disabled={!exempt || Boolean(lockedAbove(keys.trustedExempt))} checked={exempt?.effective.value === true}
             onChange={(event) => void change(keys.trustedExempt, event.target.checked)}/>
           <span>{t("identity.sessions.apps.exempt")}<small>{t("identity.sessions.apps.exemptNote")}</small></span>
         </label>

@@ -158,7 +158,7 @@ function LookRow({ settings, onSaved }: { settings: CompanyHomeSettings; onSaved
       <p className="ad-hint">{t("sites.admin.logoHint", { size: Math.floor(settings.logoBytes / 1024) })}</p>
       {settings.logo && <label className="ad-switch"><input type="checkbox" checked={logo === null} disabled={busy} onChange={(event) => setLogo(event.target.checked ? null : undefined)}/>{t("sites.admin.removeLogo")}</label>}
       <label className="ad-switch"><input type="color" value={primary} disabled={busy} aria-label={t("sites.admin.primary")} onChange={(event) => setPrimary(event.target.value)}/>{t("sites.admin.primary")}</label>
-      <label className="ad-switch"><input type="checkbox" checked={Boolean(surface)} disabled={busy} onChange={(event) => setSurface(event.target.checked ? "#ffffff" : "")}/>{t("sites.admin.ownSurface")}</label>
+      <label className="ad-switch"><input type="checkbox" role="switch" checked={Boolean(surface)} disabled={busy} onChange={(event) => setSurface(event.target.checked ? "#ffffff" : "")}/>{t("sites.admin.ownSurface")}</label>
       {surface && <label className="ad-switch"><input type="color" value={surface} disabled={busy} aria-label={t("sites.admin.surface")} onChange={(event) => setSurface(event.target.value)}/>{t("sites.admin.surface")}</label>}
       <div className="ad-actions">
         <button type="button" className="ad-button" disabled={busy} onClick={() => setEditing(false)}>{t("sites.cancel")}</button>

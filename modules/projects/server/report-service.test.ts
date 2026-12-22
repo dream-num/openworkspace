@@ -2,6 +2,10 @@ import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Documents } from "@open-workspace/server-core/documents";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import {
+  GOAL_ADVISOR_FINDING_KINDS, GOAL_ADVISOR_SEVERITIES, GOAL_ADVISOR_STATUSES, GOAL_REPORT_FORMATS,
+  GOAL_WATCH_KINDS, GOAL_WATCH_STATUSES, PROJECT_STATES,
+} from "@open-workspace/core/projects";
 import { approvalRequestStatuses } from "@open-workspace/core/approvals";
 import { compareCatalogs } from "@open-workspace/intl/messages";
 import { productLocalization } from "@open-workspace/server-core/localization";
@@ -29,6 +33,15 @@ const asUser = (id: string, name: string): ExecutionContext => ({
 
 test("retrospective templates cover approval and task states in both languages", async () => {
   assert.deepEqual(await compareCatalogs(english, chinese), []);
+  for (const [group, values] of Object.entries({
+    state: PROJECT_STATES, kind: [...GOAL_ADVISOR_FINDING_KINDS, ...GOAL_WATCH_KINDS],
+    severity: GOAL_ADVISOR_SEVERITIES, status: [...GOAL_ADVISOR_STATUSES, ...GOAL_WATCH_STATUSES], format: GOAL_REPORT_FORMATS,
+  })) {
+    for (const value of values) {
+      const id = `projects.report.${group}.${value}`;
+      assert.ok(id in english && id in chinese, id);
+    }
+  }
   for (const status of [...approvalRequestStatuses, "task.pending", "task.open", "task.done", "task.dismissed"] as const) {
     const key = `projects.review.${status}` as const;
     assert.ok(english[key], key);
@@ -305,6 +318,16 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
     assert.deepEqual(report.evidenceRefs.map(ref => ref.href), ["#/approvals/budget"]);
     assert.equal(report.href, `#/file/${report.resource.id}`);
   }
+  for (const format of ["doc", "smartdoc", "slide", "site"] as const) {
+    await reportService.generateReport({ ...ada, localization: { ...productLocalization, uiLocale: "zh-CN" } }, {
+      projectId: launch.id, format, useModel: false, title: "OpenAI / Microsoft",
+    });
+    const output = JSON.stringify(executedCalls.at(-1)?.input);
+    assert.match(output, /OpenAI \/ Microsoft/);
+    assert.match(output, /执行摘要/);
+    assert.doesNotMatch(output, /Executive Summary|Project Sources|Project Briefing/);
+    if (format === "site") assert.ok(output.includes('lang=\\"zh-CN\\"'));
+  }
   await assert.rejects(reportService.generateReport(ada, {
     projectId: launch.id, format: "slide", purpose: "retrospective",
   }), { code: "invalid_input" });
@@ -351,7 +374,7 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
     projectId: goal.id, format: "smartdoc",
   }), { code: "precondition_failed" });
   assert.equal(executedCalls.length, count);
-  assert.equal(publishedEvents.filter((e) => e.type === "projects.project.report.generated").length, 16);
+  assert.equal(publishedEvents.filter((e) => e.type === "projects.project.report.generated").length, 20);
 
   const empty = await goalsService.createGoal(ada, { title: "Planning" });
   modelCalled = false;

@@ -563,7 +563,7 @@ function OrgRoleCsvDialog({ onClose, onApplied }: {
               <td>{row.role}</td>
               <td>{row.email}</td>
               <td>{row.departmentPath}</td>
-              <td>{row.error ?? row.action}</td>
+              <td>{row.error ?? t(row.action === "assign" ? "organization.orgRoles.importAssign" : `organization.csv.action.${row.action}`)}</td>
             </tr>)}</tbody>
           </table>
         </div>}

@@ -52,7 +52,7 @@ test("an organizer enables meeting extraction and opens a cited decision at its 
     await page.goto(server.origin + "/#/admin/knowledge");
     const setting = page.getByRole("region", { name: "Extract decisions and actions from meeting minutes" });
     await setting.getByRole("button", { name: "Change" }).click();
-    await setting.getByRole("checkbox").check();
+    await setting.getByRole("switch").check();
     await setting.getByRole("button", { name: "Save" }).click();
     await expect.poll(async () => (await call("knowledge.entity.search", { type: "Decision", query: "noon" })).entities.length, { timeout: 20_000 }).toBe(1);
     const catalog = page.getByRole("region", { name: "Knowledge ontology" });

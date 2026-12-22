@@ -290,7 +290,7 @@ function Connected({ connected, onChange }: { connected: NonNullable<MailOvervie
   return <>
     <div className="ad-filters" role="group" aria-label={t("mail.admin.external.policy")}>
       <label className="ad-switch">
-        <input type="checkbox" checked={allowed} disabled={busy} onChange={(event) => void updatePolicy({ allowed: event.target.checked })}/>
+        <input type="checkbox" role="switch" checked={allowed} disabled={busy} onChange={(event) => void updatePolicy({ allowed: event.target.checked })}/>
         <span>{t("mail.admin.external.allow")}</span>
       </label>
       {mailConnectKinds.map((provider) => {

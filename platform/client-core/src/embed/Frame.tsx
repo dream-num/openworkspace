@@ -14,6 +14,8 @@ const Editor = lazy(() => import("./Editor"));
 export function EmbeddedFrame({ entry }: { entry: EmbedEntry }) {
   useEffect(installScrollbars, []);
   const t = useT();
+  const title = t(entry === "picker" ? "workspace.embedPickerTitle" : "workspace.embedEditorTitle");
+  useEffect(() => { document.title = title; }, [title]);
   const [connection, setConnection] = useState<EmbedConnection>();
   const [unsupported, setUnsupported] = useState(false);
   const [renewals, setRenewals] = useState(0);

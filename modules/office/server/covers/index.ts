@@ -1,3 +1,4 @@
+import { texts, type Text } from "../texts.ts";
 import { COVER_CROP, COVER_REVISION, coverTargetFor, coverUnits, routes, type CoverUnit, type ModuleStatus } from "@open-workspace/core/api";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -505,16 +506,16 @@ export const covers: ServerModule = {
     }
 
     /** Why covers cannot be drawn here, for a person who can do something about it. */
-    const missing = (reason: ModuleStatus["covers"]["reason"]) => {
-      if (reason === "unconfigured") return "Set WORKSPACE_COVERS_URL (or run `pnpm covers`) to enable file covers.";
-      if (reason === "page") return "The cover service needs its built render page (`pnpm build:render`).";
-      if (reason === "browser") return "The cover service needs a Chromium browser (`pnpm covers`).";
-      return "The cover service is unavailable.";
+    const missing = (t: Text, reason: ModuleStatus["covers"]["reason"]) => {
+      if (reason === "unconfigured") return t("office.covers.setup");
+      if (reason === "page") return t("office.covers.page");
+      if (reason === "browser") return t("office.covers.browser");
+      return t("office.covers.missing");
     };
 
-    const availability = async () => {
+    const availability = async (context: ExecutionContext) => {
       const { ready, reason } = await renderer.status();
-      return ready ? { state: "ready" as const } : { state: reason === "unavailable" ? "unavailable" as const : "not_configured" as const, reason: missing(reason) };
+      return ready ? { state: "ready" as const } : { state: reason === "unavailable" ? "unavailable" as const : "not_configured" as const, reason: missing(await texts(context), reason) };
     };
 
     const render: Capability<{ unit: CoverUnit; content: Record<string, unknown> }> = {
@@ -566,7 +567,7 @@ export const covers: ServerModule = {
       status: (): Promise<ModuleStatus["covers"]> => renderer.status(),
       async notes() {
         const { ready, reason } = await renderer.status();
-        return ready ? [] : [missing(reason)];
+        return ready ? [] : [missing(await texts({}), reason)];
       },
       stop() {
         stopListening?.();

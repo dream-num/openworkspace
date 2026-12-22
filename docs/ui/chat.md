@@ -321,7 +321,7 @@ A completed job adds a notification for its employee. Opening it from the bell g
 
 A Teams source uses the same Admin connection and space management pages. The read-access check exercises the named channel, paginated roster and message reader. The space manager selects **Start receiving** after choosing the private channel. The active row shows the incoming direction. At a 1440 × 900 viewport, the desktop browser captured the paired-source dialog at 454 × 470 CSS pixels, then paused it. The [browser scenario](../../tests/chat-private-channel.spec.ts) attaches the capture. The connected company’s live Teams consent page is outside this local check.
 
-Admin uses one checkbox in the app configuration section. The Feishu and Lark installation pages show the additional event and read scopes when the administrator enables ordinary messages. Clearing the control removes both from the generated configuration. A 1440 × 900 Chromium scenario captured the two controls and completed the existing paired-space Flow and forwarding walkthrough. The message starter retains the same named-source selector and space permissions. See the [browser scenario](../../tests/chat-private-channel.spec.ts).
+Admin uses a switch in the app configuration section. The Feishu and Lark installation pages show the additional event and read scopes when the administrator enables ordinary messages. Turning the switch off removes both from the generated configuration. A 1440 × 900 Chromium scenario captured the two controls and completed the existing paired-space Flow and forwarding walkthrough. The message starter retains the same named-source selector and space permissions. See the [browser scenario](../../tests/chat-private-channel.spec.ts).
 
 Optional Teams sending uses the same target detail and space settings. The administrator sees the pending test receipt and can check again. The manager's sending checkbox is initially clear. At 1450 × 940 CSS pixels the receipt card measured 828 × 126 and the two-way forwarding dialog measured 453 × 534. The existing Google Admin app-access comparison covers the surrounding page. The signed private-channel Bot proof is a Teams-specific control. [Browser scenario](../../tests/verification/chat/teams-private-writes.mts) · [Admin comparison](admin.md)
 
@@ -544,6 +544,19 @@ Follows Google Chat's collapsible **Agents** drawer section (between shortcuts a
 | Organization agent row (`a[data-agent="organization"]`) | `24 × 24 px` composite `AgentAvatar` (`owner.kind = "organization"`) with `14 × 14 px` borderless circular badge (`border-radius: 50%`, `border: 0px`, `2px` `--ow-color-surface` ring, face fills badge); agent name + muted `12px` space name ellipsized on one line | Lists each `(agent, space)` entry returned by `chat.agent.home` and navigates to `#/chat/c/<conversation>?ask=<address>` with the agent's space-question dialog open |
 | Composite space-message avatars (`AgentAvatar`, `32px`) | `32 × 32 px` owner circle with `16 × 16 px` borderless circular corner badge (`Math.max(14, Math.round(size * 0.5))`, `border-radius: 50%`, `border: 0px`, `2px` `--ow-color-surface` ring) | Shared across Chat and platform modules via `platform/client-core`; preserves RTL logical insets and departed/erased owner grayscale rules |
 | Private agent conversation header (`.cp-agent-heading .cp-face`) | `32 × 32 px` bare live face | Keeps `data-state` accurate while gating celebration ribbons (`data-ribbons`): `"off"` by default for `idle` and `done` (so ribbons do not spill over adjacent text), `"on"` while `working`, and `"on"` on non-touch pointer hover or enclosing control `:focus-visible`; always `"off"` when `still` or under `prefers-reduced-motion: reduce` |
+
+### Reviewing a personal secretary reply
+
+**Manage conversation** shows the owner and managers the personal secretary switch in **Group settings** or **Space settings**. The mention picker describes who can see the question. Only the person who selects their own secretary can see the resulting draft.
+
+- Two compact responses under the question show the secretary's still avatar and an OK hand. Hovering the avatar animates it unless reduced motion is enabled. Selecting either response opens a small popover beside it with the secretary's image, name and owner. Escape or a click outside closes it. Neither response toggles a member reaction.
+- The private review names its destination. Confirming posts the reply, poll or survey in the original conversation or thread. Discarding keeps the public question intact.
+- The draft stays with the question. At the bottom, new messages move it up with the conversation. Reading earlier messages keeps your place. A count beside the conversation title links back to an offscreen draft, even when attention cards are muted.
+- Drafts are reviewed only in Chat. A small checklist icon beside another conversation opens its waiting draft at the original message, including a closed thread. Existing request links return to that same location. A draft never appears in the bell, approval list or floating notification.
+- Desktop notifications float above the input. Multiline input raises the card with the [workspace notification anchor](notifications.md). The composer keeps its size and position when a permission request or a private agent update appears.
+- The drawer, conversation, thread and pop-up share one request subscription. Only pending drafts need visibility tracking.
+
+See [the browser checks](../../tests/chat-secretary.spec.ts) and [the delivery rules](../../modules/chat/DESIGN.md#personal-secretary-replies-wsa-030-agp-031).
 
 ## Group & space collage avatars and custom covers
 

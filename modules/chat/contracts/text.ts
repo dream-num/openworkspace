@@ -1,3 +1,4 @@
+import type { AgentFace } from "@open-workspace/core/agent-face";
 import type { JsonSchema } from "@open-workspace/core/capability";
 import { mentionRefSchema, type MentionRef } from "@open-workspace/core/mention";
 
@@ -11,11 +12,19 @@ import { mentionRefSchema, type MentionRef } from "@open-workspace/core/mention"
  */
 
 /** A mention: who, and which part of the text names them, in UTF-16 code units as JavaScript counts. */
-export interface Mention { ref: MentionRef; start: number; length: number }
+export interface Mention {
+  ref: MentionRef;
+  start: number;
+  length: number;
+  /** A deliberate personal pick, distinct from a space appointment with the same id. */
+  secretary?: true;
+  /** Attached by Chat after it verifies the owner. */
+  secretaryFace?: AgentFace;
+}
 
 export const mentionSchema = {
   type: "object", required: ["ref", "start", "length"], additionalProperties: false,
-  properties: { ref: mentionRefSchema, start: { type: "integer", minimum: 0 }, length: { type: "integer", minimum: 1 } },
+  properties: { secretary: { const: true }, ref: mentionRefSchema, start: { type: "integer", minimum: 0 }, length: { type: "integer", minimum: 1 } },
 } satisfies JsonSchema;
 
 // Single-character keys keep each draft style a set of marks. Only these named colors can be serialized.

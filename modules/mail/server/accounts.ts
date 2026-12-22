@@ -1,3 +1,4 @@
+import { texts, type Text } from "./texts.ts";
 import { createHash, createSign, randomBytes, randomUUID } from "node:crypto";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -142,28 +143,29 @@ export function createAccounts(deps: AccountsDeps) {
   }
 
   /** Where a person may connect a mailbox now, each with why not (MAIL-007, MAIL-EXT-003). */
-  async function options(workspace: string): Promise<MailConnectOption[]> {
+  async function options(workspace: string, context: Pick<ExecutionContext, "localization"> = {}): Promise<MailConnectOption[]> {
     const orgAllowed = await settings.externalAccountsAllowed(workspace);
     const allowedProviders = await settings.providers(workspace);
     const servers = await settings.imapServers(workspace);
+    const t = await texts(context);
     return Promise.all(mailConnectKinds.map(async (provider): Promise<MailConnectOption> => {
-      const option = await offered(workspace, provider, orgAllowed, allowedProviders, servers);
+      const option = await offered(workspace, provider, orgAllowed, allowedProviders, servers, t);
       if (!deps.regions || !orgAllowed || !allowedProviders.includes(provider)) return option;
       // G7: where the provider would keep the mail, and whether the organization's policy allows it (GLB-054).
       const { region, residency } = await deps.regions.of(systemContext(workspace), provider);
       return { ...option, ...(region ? { region } : {}), ...(option.available && residency && !residency.allowed ? { available: false, reason: residency.reason } : {}) };
     }));
   }
-  async function offered(workspace: string, provider: MailConnectKind, orgAllowed: boolean, allowedProviders: MailConnectKind[], servers: string[]): Promise<MailConnectOption> {
-    if (!orgAllowed) return { provider, available: false, reason: "External mail accounts are disabled by your organization administrator." };
-    if (!allowedProviders.includes(provider)) return { provider, available: false, reason: "The organization does not let people connect mailboxes here." };
-    if (!deps.secrets) return { provider, available: false, reason: "This server keeps no sealed secrets." };
+  async function offered(workspace: string, provider: MailConnectKind, orgAllowed: boolean, allowedProviders: MailConnectKind[], servers: string[], t: Text): Promise<MailConnectOption> {
+    if (!orgAllowed) return { provider, available: false, reason: t("mail.accounts.disabled") };
+    if (!allowedProviders.includes(provider)) return { provider, available: false, reason: t("mail.accounts.providerDisabled") };
+    if (!deps.secrets) return { provider, available: false, reason: t("mail.accounts.secrets") };
     if (provider === "imap") {
-      if (!servers.length) return { provider, available: false, reason: "The organization allows no IMAP server yet. An administrator names them in Admin › Apps › Mail." };
+      if (!servers.length) return { provider, available: false, reason: t("mail.accounts.imap") };
       return { provider, available: true, ...(await settings.application(workspace, "imap") ? { oauth: true } : {}) };
     }
     return await settings.application(workspace, provider) ? { provider, available: true }
-      : { provider, available: false, reason: `The organization has not set its application at ${provider === "gmail" ? "Google" : "Microsoft"}. An administrator sets it in Admin › Apps › Mail.` };
+      : { provider, available: false, reason: t("mail.accounts.application", { provider: provider === "gmail" ? "Google" : "Microsoft" }) };
   }
   async function allowed(context: ExecutionContext, provider: MailConnectKind) {
     const { workspace } = context;
@@ -172,7 +174,7 @@ export function createAccounts(deps: AccountsDeps) {
       throw new WorkspaceError("forbidden", "External mail accounts are disabled by your organization administrator.", { detail: { reason: "EXTERNAL_ACCOUNTS_DISABLED", provider } });
     }
     const allowedProviders = await settings.providers(workspace);
-    const option = await offered(workspace, provider, orgAllowed, allowedProviders, await settings.imapServers(workspace));
+    const option = await offered(workspace, provider, orgAllowed, allowedProviders, await settings.imapServers(workspace), await texts(context));
     if (!option.available) throw new WorkspaceError(provider === "imap" || !allowedProviders.includes(provider) ? "forbidden" : "not_configured", option.reason ?? "Not available.");
     // Checked as the caller, so that a refusal by the residency policy is recorded with who asked (G9).
     await deps.regions?.check(context, provider);

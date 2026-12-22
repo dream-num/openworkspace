@@ -146,15 +146,18 @@ function RepeatIntervalField({ value, disabled, onChange }: { value: string; dis
 }
 
 /** The control a setting's type asks for, holding its text until it is saved. */
-function Field({ setting, value, disabled, onChange }: { setting: Setting; value: string; disabled?: boolean; onChange: (value: string) => void }) {
+function Field({ setting, name, value, disabled, onChange }: { setting: Setting; name: string; value: string; disabled?: boolean; onChange: (value: string) => void }) {
   const t = useT();
   const locale = useLocale();
   const list = useId();
-  const name = label(setting, locale);
   if (setting.repeatInterval) return <RepeatIntervalField value={value} disabled={disabled} onChange={onChange}/>;
   if (setting.type === "boolean") {
-    return <label className="ad-switch"><input autoFocus type="checkbox" disabled={disabled} checked={value === "true"} onChange={(event) => onChange(String(event.target.checked))}/>
-      <span>{value === "true" ? t("admin.on") : t("admin.off")}</span></label>;
+    const checked = value === "true";
+    return <label className="ad-switch">
+      <input autoFocus type="checkbox" role="switch" aria-label={name} disabled={disabled}
+        checked={checked} onChange={(event) => onChange(String(event.target.checked))}/>
+      <span>{checked ? t("admin.on") : t("admin.off")}</span>
+    </label>;
   }
   if (setting.key === localizationSettingKeys.uiLocale) {
     return <SelectControl autoFocus className="ad-input" disabled={disabled} aria-label={name} value={value} onChange={event => onChange(event.target.value)}>
@@ -441,6 +444,7 @@ function SettingEditor({ context, setting, installation, onSaved, workspace, dep
     && (scope !== "department" || !effective.locked!.departmentId || effective.locked!.departmentId === departmentId)
     && (scope !== "group" || !effective.locked!.groupId || effective.locked!.groupId === groupId);
   const deploymentSwitch = installation && setting.deployment;
+  const name = deploymentSwitch ? t("admin.deploymentSwitch", { label: label(setting, locale) }) : label(setting, locale);
   const blocked = !installation && setting.deployment?.allowed === false;
   const editable = Boolean(own) && setting.scopes.includes(scope) && (!effective.locked || lockedHere);
   const canLock = localization || setting.scopes.includes("group") || setting.scopes.includes("department");
@@ -528,7 +532,7 @@ function SettingEditor({ context, setting, installation, onSaved, workspace, dep
   return <section className="ad-setting" aria-labelledby={headingId} data-setting-key={setting.key} data-setting-scope={scope} onClick={() => { if (!installation) onSelect?.(setting); }}>
     <div className="ad-setting-head">
       {context && <span className="ad-setting-context">{context}</span>}
-      <h3 id={headingId}>{deploymentSwitch ? t("admin.deploymentSwitch", { label: label(setting, locale) }) : label(setting, locale)}</h3>
+      <h3 id={headingId}>{name}</h3>
       <p>{deploymentSwitch ? t("admin.deploymentSwitchHint") : description(setting, locale)}</p>
       {deploymentSwitch && !own && <p>{t("admin.deploymentSwitchHost", { variable: setting.variable })}</p>}
       {blocked && <p>{t("admin.deploymentSwitchOff")}</p>}
@@ -609,7 +613,7 @@ function SettingEditor({ context, setting, installation, onSaved, workspace, dep
           cancel();
         }
       }}>
-        <Field setting={setting} value={text} disabled={busy} onChange={(value) => { setText(value); setPreview(undefined); }}/>
+        <Field setting={setting} name={name} value={text} disabled={busy} onChange={(value) => { setText(value); setPreview(undefined); }}/>
         {canLock && <label className="ad-hint">{t("admin.settingLockReason")}
           <input className="ad-input" disabled={busy} value={lock} onChange={(event) => { setLock(event.target.value); setPreview(undefined); }}/>
         </label>}

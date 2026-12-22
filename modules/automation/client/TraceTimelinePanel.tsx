@@ -1,3 +1,4 @@
+import { displayNumber } from "@open-workspace/client-core/localization";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { stepName } from "./Chart";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -17,10 +18,10 @@ import { outsideRecordAnchorHref } from "./knowledge-navigation";
 
 function formatMs(ms: number | undefined): string {
   const value = ms ?? 0;
-  if (value >= 3_600_000) return `${(value / 3_600_000).toFixed(1)}h`;
-  if (value >= 60_000) return `${(value / 60_000).toFixed(1)}m`;
-  if (value >= 1000) return `${(value / 1000).toFixed(1)}s`;
-  return `${Math.round(value)}ms`;
+  if (value >= 3_600_000) return `${displayNumber(value / 3_600_000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}h`;
+  if (value >= 60_000) return `${displayNumber(value / 60_000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}m`;
+  if (value >= 1000) return `${displayNumber(value / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`;
+  return `${displayNumber(Math.round(value))}ms`;
 }
 
 export interface TraceTimelinePanelProps {

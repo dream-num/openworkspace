@@ -532,6 +532,8 @@ copilotScenario(
       scopeKind: "organization",
     }, ada);
 
+    await ok("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: 0 } } }, storageAdmin);
+
     // Run daily patrol with linear disk growth samples (50% -> 60% -> 70% over 4 days => ~6 days remaining).
     const day = 24 * 60 * 60 * 1000;
     const now = Date.now();
@@ -553,6 +555,12 @@ copilotScenario(
     assert.equal(diskPred.runbookSkill, "ops-disk-and-storage");
     assert.ok(diskPred.routedUserIds.includes("storageadmin"), "storage admin must be routed");
     assert.ok(!diskPred.routedUserIds.includes("groupsadmin"), "unrelated groups admin must NOT be routed");
+
+    // Both notifications go to a Chinese reader, even though the patrol ran in English.
+    const inbox = await ok<{ notifications: { app: string; title: string }[] }>("notifications.notification.list", { limit: 20 }, storageAdmin);
+    const notices = inbox.notifications.filter(item => item.app === "admin").map(item => item.title);
+    assert.ok(notices.some(title => title.includes("运维事件") && title.includes("磁盘")), JSON.stringify(notices));
+    assert.ok(notices.some(title => title.includes("运维预测") && title.includes("磁盘")), JSON.stringify(notices));
 
     // Verify patrol history is persisted.
     const history = await ok<PatrolRun[]>(aiopsCapabilities.patrolList.id, { limit: 10 }, ada);

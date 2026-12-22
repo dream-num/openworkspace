@@ -1,3 +1,6 @@
+import { applyLoadedLocale, loadLocale, registerMessages } from "@open-workspace/client-core/i18n";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { test } from "node:test";
@@ -87,4 +90,21 @@ test("K4: the page gives up after eight failures in a row, waiting longer each t
     name: "x", parentId: null, fetch: failing as typeof fetch, origin: "https://workspace.test", wait: async (milliseconds) => { waits.push(milliseconds); },
   }), /Failed to fetch/);
   assert.deepEqual(waits, [1000, 2000, 4000, 8000, 16000, 32000, 64000, 64000]);
+});
+
+test("upload fallbacks use the workspace language and preserve the HTTP status", async (context) => {
+  registerMessages("drive", {
+    "en-US": async () => ({ default: english }),
+    "zh-CN": async () => ({ default: chinese }),
+  });
+  context.after(() => applyLoadedLocale("en-US"));
+  const file = await Response.json({}).blob();
+  for (const locale of ["en-US", "zh-CN"] as const) {
+    await loadLocale(locale);
+    applyLoadedLocale(locale);
+    await assert.rejects(uploadInParts(file, {
+      name: "Microsoft", parentId: null, origin: "https://workspace.test",
+      fetch: async () => Response.json({}, { status: 413 }),
+    }), locale === "zh-CN" ? /状态码 413/ : /answered 413/);
+  }
 });

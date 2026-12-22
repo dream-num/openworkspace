@@ -33,6 +33,7 @@ import { Conversation, nameOf, type ComposerTool } from "./Conversation";
 import { FindChatDialog, NewConversationDialog, NewEphemeralDialog, NewSpaceDialog, SectionDialog } from "./Dialogs";
 import { ThreadBranch, ThreadBrowser } from "./ThreadNavigation";
 import { ConversationAvatar } from "./GroupAvatar";
+import { SecretaryInbox, SecretaryMarker } from "./Secretary";
 import { ChatSettings } from "./Settings";
 import { conversationHref, HomePane, inHomePane, searchHref } from "./home-pane";
 import { HomeColumn } from "./HomeColumn";
@@ -650,6 +651,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
         {view.muted && <span className="ch-ignored-icon" role="img" title={t("chat.notify.ignored")} aria-label={t("chat.notify.ignored")}><BellOff size={16}/></span>}
         {unreadSummary([view], false)}
       </a>
+      {current !== view.id && (view.kind === "direct" || view.settings.personalSecretaries) && <SecretaryMarker conversation={view.id}/>}
       {dot && <Button className="ch-thread-dot" aria-label={dot} data-tooltip={dot}
         onClick={() => setThreadBrowser({ room: view.id, fromDrawer: true, unreadFollowed: true })}>
         <span className="ch-dot"/>
@@ -798,7 +800,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
       </SurfaceSidebar>
   );
 
-  return <PageSurface
+  return <SecretaryInbox key={storage.scope} me={me} enabled={!!ready && assistant}><PageSurface
     {...surfaceBase}
     className={`ch ${drawer ? "drawer-open" : ""}`}
     chrome={chatChrome}
@@ -853,5 +855,5 @@ export default function Chat({ app, route, files }: AppPageProps) {
           : place.view === "search" ? <SearchView key={route} inHome={inHome} place={place} conversations={conversations ?? []} me={me} people={people}/>
           : split && <HomeSelection/>}
       </div></HomePane>
-  </PageSurface>;
+  </PageSurface></SecretaryInbox>;
 }

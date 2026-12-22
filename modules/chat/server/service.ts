@@ -27,7 +27,7 @@ import { placesOf, type ConfigurationService } from "@open-workspace/server-core
 import type { InboxForward } from "@open-workspace/server-core/inbox-forward";
 import type { SpaceTodos } from "@open-workspace/server-core/space-todos";
 import type { Mentionable } from "@open-workspace/server-core/mentionable";
-import { displayMentions, draftMentions, offersApps, offersGoals, personWriting, referenceNames as directoryNames } from "./mentions.ts";
+import { displayMentions, draftMentions, mayAddressSecretary, offersApps, offersGoals, personWriting, referenceNames as directoryNames } from "./mentions.ts";
 import type { Events } from "@open-workspace/server-core/events";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { MemberDisplayInfo, Memberships } from "@open-workspace/server-core/memberships";
@@ -64,6 +64,10 @@ import { readRecording, recordingName, type Recording, type RecordingInput } fro
  */
 
 export interface ChatDeps {
+  secretary?: {
+    identity(context: ExecutionContext, conversation: StoredConversation): Promise<import("@open-workspace/chat-contracts").ChatSecretary | undefined>;
+    start(context: ExecutionContext, message: ChatMessage): Promise<void>;
+  };
   batchReads?: boolean;
   bus?: import("@open-workspace/server-core/bus").Bus;
   emojiBlobs?: BlobStorage;
@@ -488,7 +492,7 @@ export function createChat(deps: ChatDeps) {
    * or one it had, so that a mention of the organization's agent keeps its name after the agent stopped there.
    */
   async function referenceNames(context: ExecutionContext, mentions: Mention[], registry: CapabilityRegistry | undefined, connectors: Mentionable | undefined, conversation: StoredConversation) {
-    const agents = [...new Set(mentions.flatMap(({ ref }) => ref.kind === "agent" ? [ref.id] : []))];
+    const agents = [...new Set(mentions.flatMap(({ ref, secretary }) => !secretary && ref.kind === "agent" ? [ref.id] : []))];
     const known = new Map<string, string>();
     if (agents.length && deps.spaceAgents) for (const [id, name] of await deps.spaceAgents.mentionNames(context, conversation.id, agents)) known.set(`agent:${id}`, name);
     return directoryNames(context, mentions, registry, connectors, false, known);
@@ -1831,6 +1835,17 @@ export function createChat(deps: ChatDeps) {
     if (files.length > 20) throw new WorkspaceError("invalid_input", "A message carries at most 20 files.");
     const mentions = await draftMentions(context, conversation, id, text, draft.mentions ?? [], deps.registry, deps.connectors, () => deps.organizationGoals?.(context.workspace, conversation.id) ?? Promise.resolve([]),
       () => deps.spaceAgents?.named(context, conversation.id) ?? Promise.resolve(undefined));
+    const personal = mentions.filter(mention => mention.secretary);
+    if (personal.length) {
+      const pick = personal[0];
+      const agent = mayAddressSecretary(context) && options?.checkFiles !== false && await deps.secretary?.identity(context, conversation);
+      if (!agent || personal.length !== 1 || pick.ref.kind !== "agent" || agent.id !== pick.ref.id
+        || text.slice(pick.start, pick.start + pick.length) !== "@" + agent.name
+        || draft.mentions?.some(item => item.ref.anchor || !item.secretary && item.ref.kind !== "person")) {
+        throw new WorkspaceError("forbidden", "Pick your own available secretary in this conversation.");
+      }
+      pick.secretaryFace = agent.face;
+    }
     for (const mention of mentions) {
       if (mention.ref.kind === "connector") await checkThirdPartyApp(context.workspace, mention.ref.id);
     }
@@ -2280,6 +2295,10 @@ export function createChat(deps: ChatDeps) {
       if (revision) view.timelineRevision = revision;
       if (deps.connectors && offersApps(context, conversation)) {
         view.mentionableConnectors = await filterMentionableConnectors(context.workspace, await deps.connectors.list(context.workspace, context.actor.id, "chat"));
+      }
+      if (view.may.post.allowed && offersApps(context, conversation) && mayAddressSecretary(context)) {
+        const secretary = await deps.secretary?.identity(context, conversation);
+        if (secretary) view.secretary = secretary;
       }
       if (deps.organizationGoals && offersGoals(context, conversation)) view.mentionableOrganizationAgents = await deps.organizationGoals(context.workspace, id);
       return view;
@@ -2744,7 +2763,11 @@ export function createChat(deps: ChatDeps) {
         fields.push("description");
       }
       if (input.settings) {
-        must(may.changeSettings);
+        const personalOnly = Object.keys(input.settings).every(field => field === "personalSecretaries");
+        if (conversation.kind !== "group" || !personalOnly || role === "guest" || (member.role !== "manager" && conversation.ownerId !== member.user)) must(may.changeSettings);
+        if (input.settings.personalSecretaries !== undefined && (!personWriting(context) || context.delegation || context.taskId || conversation.encrypted)) {
+          throw new WorkspaceError("forbidden", "Only a manager may change access to personal secretaries here.");
+        }
         if (input.settings.knowledgeTopics && (conversation.allowsGuests || conversation.encrypted)) throw new WorkspaceError("forbidden", "Knowledge extraction requires an internal space.");
         next.settings = { ...conversation.settings, ...input.settings };
         if (Boolean(next.settings.knowledgeTopics) !== Boolean(conversation.settings.knowledgeTopics)) fields.push("knowledgeTopics");
@@ -3661,6 +3684,7 @@ export function createChat(deps: ChatDeps) {
       }
       await checkPostPermission(context, conversation);
       // Sent before, perhaps while offline (CAT-04): the same message, not a second one.
+      if (id.startsWith("secretary-")) throw new WorkspaceError("invalid_input", "That message id is reserved for a reviewed secretary reply.");
       if (id.startsWith("daily-report-")) throw new WorkspaceError("invalid_input", "That message id is reserved for a confirmed personal report.");
       if (id.startsWith("announcement-")) throw new WorkspaceError("invalid_input", "That message id is reserved for reviewed organization announcements.");
       if (id.startsWith("bridge-")) throw new WorkspaceError("invalid_input", "That message id is reserved for incoming private channels.");
@@ -3674,7 +3698,10 @@ export function createChat(deps: ChatDeps) {
         if (existing.removedAt !== undefined || isMessageExpired(existing, now())) {
           throw new WorkspaceError("not_found", "That message has already expired or been removed.");
         }
-        return service.message(context, { conversation: conversation.id, message: id });
+        const result = await service.message(context, { conversation: conversation.id, message: id });
+        // A send can have committed just before queue admission failed. Recover only the original human's pick.
+        if (input.mentions?.some(mention => mention.secretary) && !forwardedAudience) await deps.secretary?.start(context, result);
+        return result;
       }
       // Independent reads of the same organization can share a configuration
       // lookup. A retry above consumes no rate limit or extra policy reads.
@@ -3739,6 +3766,7 @@ export function createChat(deps: ChatDeps) {
       await recordSent(context, conversation, conversation.kind === "ephemeral" ? draft.files : [...new Set([...draft.files, ...linkedFiles(context, draft.text)])]);
       const recorded = measuring ? performance.now() : 0;
       const result = await service.message(context, { conversation: conversation.id, message: id });
+      if (draft.mentions.some(mention => mention.secretary)) await deps.secretary?.start(context, result);
       if (measuring) {
         const finished = performance.now();
         sendTimings.publish({
@@ -3759,11 +3787,15 @@ export function createChat(deps: ChatDeps) {
      * (AGH-004). The agent mentions people only, and never everyone.
      */
     async sendAsAgent(context: ExecutionContext, input: { conversation: string; text?: string; thread?: string; mentions?: Mention[]; files?: string[]; meeting?: MeetingCard; id?: string; share?: SharedRole },
-      agent: { id: string; name: string; reader: string; face?: AgentFace; organization?: true; space?: string; cardsAsReader?: true }, authorize: () => Promise<void>, sharer?: ExecutionContext) {
+      agent: { id: string; name: string; reader: string; face?: AgentFace; organization?: true; space?: string; cardsAsReader?: true; reviewedAudience?: string[] }, authorize: () => Promise<void>, sharer?: ExecutionContext) {
       const entry = agent.space ? await sharedEntry(context.workspace, input.conversation, agent.reader, agent.space)
         : await repository.conversationMembership(context.workspace, input.conversation, agent.reader);
-      if (!entry || entry.conversation.deletedAt || entry.member.state !== "active" || entry.conversation.kind !== "space" || entry.conversation.encrypted) throw notFound();
+      if (!entry || entry.conversation.deletedAt || entry.member.state !== "active" || entry.conversation.encrypted) throw notFound();
       const { conversation, member } = entry;
+      if (agent.reviewedAudience) {
+        if (context.actor.id !== agent.reader || !personWriting(context) || (conversation.kind !== "direct" && !conversation.settings.personalSecretaries)) throw notFound();
+        await checkPostPermission(context, conversation);
+      } else if (conversation.kind !== "space") throw notFound();
       const id = input.id && /^[A-Za-z0-9_-]{8,64}$/.test(input.id) ? input.id : randomUUID();
       if (/^(daily-report-|announcement-|bridge-|rule-flow-|fwd-)/.test(id)) throw new WorkspaceError("invalid_input", "That message id is reserved.");
       const view = async (stored: StoredMessage) => (await messageViews(context, conversation, member, [stored]))[0]!;
@@ -3779,7 +3811,7 @@ export function createChat(deps: ChatDeps) {
       if (files.length > 20) throw new WorkspaceError("invalid_input", "A message carries at most 20 files.");
       if (files.length) must((await permissions(context, conversation, member)).shareFiles);
       if (input.meeting?.link && !/^(https:\/\/|#\/)/.test(input.meeting.link)) throw new WorkspaceError("invalid_input", "A meeting's link is an https address or one of the workspace's.");
-      const mentions = await draftMentions(context, conversation, id, text, (input.mentions ?? []).filter(({ ref }) => ref.kind === "person"));
+      const mentions = await draftMentions(context, conversation, id, text, (input.mentions ?? []).filter(({ ref, secretary }) => !secretary && ref.kind === "person"));
       // A file goes as a card only where the agent may open it, as the run's own context (AGH-001). A public answer
       // (`chat.agent.answer`) is Chat's own act from sources every member may read, chosen as the member the agent
       // reads the space as (AGH-204): its cards are checked as that member, since the run reaches Drive only through
@@ -3801,6 +3833,7 @@ export function createChat(deps: ChatDeps) {
       const agentLinks = normalizeMessageLinks(deps.resourceLinks, context.workspace, text, undefined, await settings.linkCardsWorkspace(context.workspace));
       const message: ProviderMessage = {
         id, text, mentions, everyone: false, files, ...(agentLinks.length ? { links: agentLinks } : {}), ...(plannedShared ? { shared: plannedShared } : {}), ...(input.meeting ? { meeting: input.meeting } : {}), ...(root ? { root: root.eventId } : {}),
+        ...(agent.reviewedAudience && { audience: agent.reviewedAudience }),
         app: { connector: agent.id, name: agent.name, requester: agent.reader, ...(agent.space && !agent.organization ? { spaceAgent: true as const, ...(agent.face && { spaceFace: agent.face }) } : agent.organization ? { organizationAgent: true as const } : { personalFace: agent.face ?? firstFace(agent.id) }) },
       };
       // The agent grants a file to the conversation only by posting its card:
@@ -3809,7 +3842,7 @@ export function createChat(deps: ChatDeps) {
       const shareContext = sharer ?? context;
       if (input.share) await checkShare(shareContext, files, input.share);
       const { sent, shared } = await sendWithShare(shareContext, conversation, files, input.share, authorize, async (check) => {
-        const written = await provider.send(context.workspace, room(conversation), agent.id, message, "agent-post-" + id, check);
+        const written = await provider.send(context.workspace, room(conversation), agent.reviewedAudience ? agent.reader : agent.id, message, "agent-post-" + id, check);
         if (written.message.id !== id || written.message.app?.connector !== agent.id || written.message.app.requester !== agent.reader) throw new WorkspaceError("conflict", "That message id is taken.");
         return written;
       });
@@ -4096,7 +4129,7 @@ export function createChat(deps: ChatDeps) {
           const shown = displayMentions(record.text, visible, people, names);
           if (shown.text.length > 0) {
             // Strip the recalled message's anchor so re-editing and sending as a new message preserves structured mentions (CHAT-114).
-            const mentions = shown.mentions.map(({ ref: { anchor: _anchor, ...ref }, ...rest }) => ({ ...rest, ref }));
+            const mentions = shown.mentions.filter(entry => !entry.secretary).map(({ ref: { anchor: _anchor, ...ref }, ...rest }) => ({ ...rest, ref }));
             recalledText = { text: shown.text, mentions, everyone: stored.everyone };
           }
         }
@@ -5557,6 +5590,8 @@ export function createChat(deps: ChatDeps) {
     messageViewsAcross,
     appAudience,
     currentReader,
+    checkPostPermission,
+    placeName,
     within,
     now,
   };

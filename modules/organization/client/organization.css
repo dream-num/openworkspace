@@ -81,7 +81,8 @@ div.og-row-actions { display: flex; justify-content: flex-end; align-items: cent
 .og-csv-card .og-field { margin-block-start: 14px; }
 .og-csv-card .og-field textarea { font-family: var(--ow-font-family-mono); font-size: var(--ow-font-size-13); white-space: pre-wrap; overflow-wrap: anywhere; }
 .og-dialog .text-button.destructive { color: var(--ow-color-error); }
-.og-check input[type="checkbox"] { margin-block-start: calc((var(--ow-font-line-20) - var(--ow-control-size-checkbox)) / 2); }
+.og-check:has(> input[role="switch"]) { align-items: center; }
+.og-check input[type="checkbox"]:not([role="switch"]) { margin-block-start: calc((var(--ow-font-line-20) - var(--ow-control-size-checkbox)) / 2); }
 .og-check { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; color: var(--ow-color-on-surface); font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
 /* Removing a member: the "Transfer data" step of Google's Delete user dialog (ENT-014). */
 .og-transfer { margin: 8px 0 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--ow-color-outline-variant); }

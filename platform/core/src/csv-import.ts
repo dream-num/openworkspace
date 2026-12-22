@@ -62,7 +62,7 @@ export function isFormulaInjectionRisk(value: string): boolean {
  * Parses RFC 4180 CSV text (including UTF-8 BOM, CRLF/LF newlines, and quoted fields with escaped `""`).
  * Returns header names (normalized lowercase, trimmed) and rows of cell strings, or an error string.
  */
-export function parseCsvTable(input: string): { headers: string[]; rows: string[][] } | { error: string } {
+export function parseCsvTable(input: string, explain?: (issue: "quote" | "unterminated" | "empty") => string): { headers: string[]; rows: string[][] } | { error: string } {
   const text = input.startsWith("\uFEFF") ? input.slice(1) : input;
   const records: string[][] = [];
   let row: string[] = [];
@@ -84,7 +84,7 @@ export function parseCsvTable(input: string): { headers: string[]; rows: string[
       continue;
     }
     if (ch === "\"") {
-      if (cell.length > 0) return { error: "Unexpected quote inside unquoted CSV field." };
+      if (cell.length > 0) return { error: explain?.("quote") ?? "Unexpected quote inside unquoted CSV field." };
       inQuotes = true;
     } else if (ch === ",") {
       row.push(cell);
@@ -99,10 +99,10 @@ export function parseCsvTable(input: string): { headers: string[]; rows: string[
       cell += ch;
     }
   }
-  if (inQuotes) return { error: "Unterminated quoted field in CSV." };
+  if (inQuotes) return { error: explain?.("unterminated") ?? "Unterminated quoted field in CSV." };
   row.push(cell);
   if (row.some((entry) => entry.trim().length > 0)) records.push(row);
-  if (records.length === 0) return { error: "CSV must include a header row and at least one data row." };
+  if (records.length === 0) return { error: explain?.("empty") ?? "CSV must include a header row and at least one data row." };
   const headers = records[0].map((header) => header.trim().toLowerCase().replace(/[\s-]+/g, "_"));
   return { headers, rows: records.slice(1) };
 }

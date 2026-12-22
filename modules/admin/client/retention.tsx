@@ -432,7 +432,7 @@ function RuleDialog({ initial, workspace, onClose, onSaved }: { initial?: Retent
         <input type="text" className="ad-input" value={scope} disabled={busy} onChange={(event) => setScope(event.target.value)} placeholder={t("admin.retention.scopePlaceholder")} />
       </label>
       <label className="ad-switch">
-        <input type="checkbox" checked={enabled} disabled={busy} onChange={(event) => setEnabled(event.target.checked)} />
+        <input type="checkbox" role="switch" checked={enabled} disabled={busy} onChange={(event) => setEnabled(event.target.checked)} />
         <span>{t("admin.retention.enabled")}</span>
       </label>
       {failure && <p className="ad-error" role="alert">{failure}</p>}

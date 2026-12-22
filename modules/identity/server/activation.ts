@@ -1,3 +1,5 @@
+import type { LocalizationService } from "@open-workspace/server-core/localization";
+import { texts } from "./texts.ts";
 import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import {
   ACCOUNT_RESOURCE,
@@ -100,6 +102,7 @@ function summarizeActivation(record: StoredActivationCode, now: number): Activat
 }
 
 export interface ActivationServiceOptions {
+  localization?: LocalizationService;
   page: URL;
   repository: AccountsRepository;
   memberships: Memberships;
@@ -241,11 +244,13 @@ export function activationService(options: ActivationServiceOptions) {
         if (mailConfigured && mail) {
           for (const entry of issued) {
             try {
+              const localization = await options.localization?.resolve({ workspace: context.workspace, user: entry.userId }).catch(() => undefined);
+              const t = await texts({ localization });
               await mail.send({
                 workspace: context.workspace,
                 to: entry.email,
-                subject: "Activate your Open Workspace account",
-                text: `Your organization prepared your Open Workspace account (${entry.email}).\n\nOpen this one-time activation link within ${expiresInHours} hours:\n${entry.link}\n\nOr open ${page.origin}, choose "Activate a new account", and enter your email with this one-time activation code:\n${entry.code}\n\nIf you did not expect this message, contact your organization's administrator.\n`,
+                subject: t("identity.mail.activate"),
+                text: t("identity.mail.instructions", { email: entry.email, hours: expiresInHours, link: entry.link, origin: page.origin, code: entry.code }),
               }, { idempotencyKey: `activation:${entry.id}` });
               sent += 1;
             } catch {

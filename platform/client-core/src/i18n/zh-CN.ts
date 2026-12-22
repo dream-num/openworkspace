@@ -3,6 +3,9 @@
 import actions from "./actions/messages.zh-CN.ts";
 
 export default {
+  "workspace.import.filesName": "{count} 个文件",
+  "workspace.embedPickerTitle": "文件选择器 · Open Workspace",
+  "workspace.embedEditorTitle": "文档编辑器 · Open Workspace",
   "workspace.departments.unavailable": "部门不可用",
   "workspace.departments.separator": "、",
   "workspace.departments.search": "搜索部门名称、组织路径或负责人",

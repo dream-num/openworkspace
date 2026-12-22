@@ -52,7 +52,6 @@
 .ad-map-states span { background: var(--ow-color-surface-container); overflow-wrap: anywhere; }
 .ad-map-states small { font-size: inherit; }
 .ad-map-toggle { border-top: 1px solid var(--ow-color-outline-variant); padding-top: 16px; cursor: pointer; flex-wrap: nowrap; }
-.ad-map-toggle input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ow-color-primary); }
 .ad-map-field { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 12px; align-items: end; }
 .ad-map-field > svg { color: var(--ow-color-on-surface-variant); margin-bottom: 11px; }
 .ad-button.ad-map-text { padding: 0 10px; border-color: transparent; background: transparent; justify-self: start; }

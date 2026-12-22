@@ -1,5 +1,6 @@
 // The organization pages' messages in English, their source (ICU MessageFormat).
 export default {
+  "organization.orgRoles.importAssign": "Assign",
   "organization.adminscopes.priv.approvals.analytics.read": "View approval analytics",
   "organization.grants.noRole": "You have no roles you can assign in this scope.",
   "organization.users.moreActions": "More actions for {name}",

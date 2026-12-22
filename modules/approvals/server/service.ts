@@ -838,7 +838,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       ...input.formSchema,
       fields: effectiveFields,
     };
-    const formStructureIssues = validateApprovalFormStructure(normalizedFormSchema);
+    const explain = await approvalMessages(context);
+    const formStructureIssues = validateApprovalFormStructure(normalizedFormSchema, (issue, params) => explain(`approvals.structure.${issue}`, params));
     if (formStructureIssues.length) {
       throw new WorkspaceError("invalid_input", formStructureIssues.map((i) => i.message).join(" "));
     }
@@ -1006,7 +1007,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         throw new WorkspaceError("invalid_input", await message(context, "approvals.error.fields"));
       }
       nextFormSchema = { ...input.formSchema, fields: effectiveFields };
-      const structureIssues = validateApprovalFormStructure(nextFormSchema);
+      const explain = await approvalMessages(context);
+      const structureIssues = validateApprovalFormStructure(nextFormSchema, (issue, params) => explain(`approvals.structure.${issue}`, params));
       if (structureIssues.length) {
         throw new WorkspaceError("invalid_input", structureIssues.map((i) => i.message).join(" "));
       }

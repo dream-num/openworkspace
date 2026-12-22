@@ -799,7 +799,7 @@ function DirectoryProfileDialog({ member, attributes, onClose, onDone }: {
     <label className="og-field">{t("organization.dirAdmin.field.location")}
       <input value={location} maxLength={120} onChange={(event) => setLocation(event.target.value)}/></label>
     <label className="og-check">
-      <input type="checkbox" checked={hidden} onChange={(event) => setHidden(event.target.checked)}/>
+      <input type="checkbox" role="switch" checked={hidden} onChange={(event) => setHidden(event.target.checked)}/>
       <span>{t("organization.users.hideFromDirectory")}</span>
     </label>
     {attributes.map((attr) => (

@@ -347,7 +347,7 @@ export default function Storage() {
             </div>
           </div>
           <label className="stg-check-row">
-            <input type="checkbox" checked={enforceHardLimit} onChange={(e) => setEnforceHardLimit(e.target.checked)} disabled={busy}/>
+            <input type="checkbox" role="switch" checked={enforceHardLimit} onChange={(e) => setEnforceHardLimit(e.target.checked)} disabled={busy}/>
             <span>{t("admin.storage.enforceHardLimit")}</span>
           </label>
           <div className="stg-actions" style={{ marginBlockStart: "14px" }}>

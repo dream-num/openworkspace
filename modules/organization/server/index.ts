@@ -1,3 +1,4 @@
+import { texts } from "./texts.ts";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
 import type { User } from "@open-workspace/core/api";
@@ -25,7 +26,8 @@ import { SKILLS } from "@open-workspace/server-core/skills";
 import { memberIntroduction, welcomeSettings } from "./welcome.ts";
 import { DIRECTORY, type AgentSource, type SharedPlaces } from "@open-workspace/server-core/directory";
 import { IDENTITY } from "@open-workspace/server-core/identity";
-import { LOCALIZATION } from "@open-workspace/server-core/localization";
+import { formatters } from "@open-workspace/intl/format";
+import { LOCALIZATION, productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
 import { ACCOUNT_ADDRESSES, MEMBERSHIPS, type AccountAddresses, type MemberDuties, type Memberships } from "@open-workspace/server-core/memberships";
 import { LOCAL_MAILBOXES, OUTBOUND_MAIL, type OutboundMail } from "@open-workspace/server-core/outbound-mail";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
@@ -568,6 +570,7 @@ export function organizationCapabilities(repository: OrganizationRepository, opt
   /** The page's origin, for invitation links; without it no link is made. */
   page?: string;
   /** Mail the workspace sends, where it can: an invitation's link goes out by it. */
+  localization?: LocalizationService;
   mail?: OutboundMail;
   mayOpen?: ReturnType<typeof invitationDestinations>;
   entered?: (context: ExecutionContext, receipt: string) => Promise<void>;
@@ -949,9 +952,13 @@ export function organizationCapabilities(repository: OrganizationRepository, opt
       const joinAddress = `${options.page}/#/join/${token}`;
       if (link) return { ...invitation, link: joinAddress };
       const organizationName = (await repository.organization(context.workspace))?.name ?? context.workspace;
+      const localization = await options.localization?.resolve({ workspace: context.workspace }).catch(() => undefined);
+      const t = await texts({ localization });
+      const names = { name: context.actor.name, organization: organizationName };
+      const expiry = formatters({ ...(localization ?? productLocalization), timeZone: "UTC" }).dateTime(invitation.expiresAt, { dateStyle: "medium", timeStyle: "long" });
       await options.mail!.send({
-        workspace: context.workspace, to: address, subject: `${context.actor.name} invited you to ${organizationName}`,
-        text: `${context.actor.name} invited you to ${organizationName} on Open Workspace.\n\nOpen this link to join. It works once, until ${new Date(invitation.expiresAt).toUTCString()}:\n${joinAddress}\n`,
+        workspace: context.workspace, to: address, subject: t("organization.inviteMail.subject", names),
+        text: t("organization.inviteMail.body", { ...names, expiry, link: joinAddress }),
       });
       return invitation;
     }),
@@ -1888,6 +1895,6 @@ export const organization: ServerModule = {
       void groupsBusiness.sendDigests(Date.now()).catch(log);
     }, 60 * 60_000);
     digestTimer?.unref();
-    return { close() { if (digestTimer) clearInterval(digestTimer); }, capabilities: [...organizationCapabilities(repository, { duties, events, news, organizationNews, configuration, page, mail, mayOpen, hasAccounts, entered, welcome, trustedDomains: trusted.port, seats: seatManagement, chatSpaces, adminPrivileges, log }), ...departed.capabilities, ...groupsBusiness.capabilities, ...dynamicGroups.capabilities, ...privacy.capabilities, ...trusted.capabilities, ...departments.capabilities, ...adminScopes.capabilities, ...orgRoles.capabilities, ...seatManagement.capabilities, ...directoryAdmin.capabilities, ...starterPacks.capabilities, ...csvImport, ...directory] };
+    return { close() { if (digestTimer) clearInterval(digestTimer); }, capabilities: [...organizationCapabilities(repository, { duties, events, news, organizationNews, configuration, page, mail, localization, mayOpen, hasAccounts, entered, welcome, trustedDomains: trusted.port, seats: seatManagement, chatSpaces, adminPrivileges, log }), ...departed.capabilities, ...groupsBusiness.capabilities, ...dynamicGroups.capabilities, ...privacy.capabilities, ...trusted.capabilities, ...departments.capabilities, ...adminScopes.capabilities, ...orgRoles.capabilities, ...seatManagement.capabilities, ...directoryAdmin.capabilities, ...starterPacks.capabilities, ...csvImport, ...directory] };
   },
 };

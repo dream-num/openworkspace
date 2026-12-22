@@ -3,6 +3,9 @@
 import actions from "./actions/messages.ts";
 
 export default {
+  "workspace.import.filesName": "{count, plural, one {# file} other {# files}}",
+  "workspace.embedPickerTitle": "File picker · Open Workspace",
+  "workspace.embedEditorTitle": "Document editor · Open Workspace",
   "workspace.departments.unavailable": "Unavailable department",
   "workspace.departments.separator": ", ",
   "workspace.departments.search": "Search names, paths or department heads",

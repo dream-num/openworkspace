@@ -171,11 +171,11 @@ export default function AdminLabels() {
         <label>{t("drive.labels.admin.rules")}</label>
         <div className="dl-actions">
           <label className="ad-switch">
-            <input type="checkbox" checked={noExternalSharing} onChange={(e) => setNoExternalSharing(e.target.checked)}/>
+            <input type="checkbox" role="switch" checked={noExternalSharing} onChange={(e) => setNoExternalSharing(e.target.checked)}/>
             <span>{t("drive.labels.admin.ruleNoExternalSharing")}</span>
           </label>
           <label className="ad-switch">
-            <input type="checkbox" checked={noDownload} onChange={(e) => setNoDownload(e.target.checked)}/>
+            <input type="checkbox" role="switch" checked={noDownload} onChange={(e) => setNoDownload(e.target.checked)}/>
             <span>{t("drive.labels.admin.ruleNoDownload")}</span>
           </label>
         </div>
@@ -192,7 +192,7 @@ export default function AdminLabels() {
                 {LABEL_FIELD_TYPES.map((ft) => <option key={ft} value={ft}>{t(`drive.labels.fieldType.${ft}`)}</option>)}
               </SelectControl>
               <label className="ad-switch">
-                <input type="checkbox" checked={field.required}
+                <input type="checkbox" role="switch" checked={field.required}
                   onChange={(e) => setFields(fields.map((f, i) => i === index ? { ...f, required: e.target.checked } : f))}/>
                 <span>{t("drive.labels.admin.required")}</span>
               </label>

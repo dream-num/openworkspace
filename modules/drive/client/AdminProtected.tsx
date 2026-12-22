@@ -86,7 +86,7 @@ export default function AdminProtected() {
           <input className="ad-input" aria-label={t("drive.protected.approvalDays")} type="number" min={1} max={365} value={setting.approvalDays}
             onChange={(event) => setSetting({ ...setting, approvalDays: Number(event.target.value) })}/>
         </label>
-        <label className="ad-switch"><input type="checkbox" checked={setting.exportVerify}
+        <label className="ad-switch"><input type="checkbox" role="switch" checked={setting.exportVerify}
           onChange={(event) => setSetting({ ...setting, exportVerify: event.target.checked })}/>{t("drive.protected.exportVerify")}</label>
         <button className="ad-button primary" type="submit" disabled={busy || !chosen}>{t("drive.protected.protect")}</button>
       </form>

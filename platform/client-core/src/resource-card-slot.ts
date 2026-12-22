@@ -19,6 +19,8 @@ export interface ResourceCardBodyProps {
 export type ResourceCardBodyRenderer = ComponentType<ResourceCardBodyProps>;
 
 export interface ResourceCardSlotProps {
+  /** A read-only link with a small cover, title and access status. */
+  compact?: boolean;
   openInNewTab?: boolean;
   card: ResolvedCard;
   href?: string;

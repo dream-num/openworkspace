@@ -1,3 +1,4 @@
+import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { type PinnedAnchor } from "@open-workspace/core/anchors";
 import type { Availability } from "@open-workspace/core/capability";
 import { translateSettings, type ConfigScope } from "@open-workspace/core/configuration";
@@ -94,6 +95,7 @@ export const projects: ServerModule = {
       PROJECT_IDENTITY_PORT,
     ],
     optional: [
+      LOCALIZATION,
       CONFIGURATION,
       PROJECT_GOVERNANCE_REPOSITORY,
       PROJECT_POLICIES_REPOSITORY,
@@ -422,6 +424,7 @@ export const projects: ServerModule = {
       now: server.now,
     });
     const goalWatchService = createGoalWatchService({
+      localization: services.find(LOCALIZATION),
       tasks: services.find(TASKS),
       notifications,
       enabled: isOn,

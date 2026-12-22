@@ -1,5 +1,10 @@
 // Calendar's messages in English, their source (ICU MessageFormat).
 export default {
+  "calendar.mail.category.invite": "Invitation",
+  "calendar.mail.category.flight": "Flight",
+  "calendar.mail.category.hotel": "Hotel",
+  "calendar.mail.category.reservation": "Reservation",
+  "calendar.mail.category.event": "Event",
   "calendar.project.preview": "Upcoming dates · {dates}",
   "calendar.project.end": "Repeat ends",
   "calendar.project.byDeadline": "Through project end · {date}",

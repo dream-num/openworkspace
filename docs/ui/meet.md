@@ -17,7 +17,7 @@ Read from Google Meet's home page on 2026-11-20 in a window 2560×1313 CSS pixel
 
 ## Workspace comparison
 
-When an urgent workspace notification is present, Google and Slack keep it in place from the home screen through the lobby, call and exit screen. On phones the call starts below the notice. On desktop the control bar fits beside the card when at least 1024px remain and sits above it at narrower widths. The join and leave checks in `tests/meet.spec.ts` cover both packs at 390, 1024 and 1440px.
+When an urgent workspace notification is present, Google and Slack keep it in place from the home screen through the lobby, call and exit screen. On phones the call starts below the notice. On desktop the card floats above the control bar. Joining a call keeps the controls centred regardless of a pending notification. The join and leave checks in `tests/meet.spec.ts` cover both packs at 390, 1024 and 1440px.
 
 On 2026-11-23, the workspace Meet component in Chromium at the same 2560×1313 viewport measured 64px for the top bar, x=20 for the logo, 104×56 for each rail entry, 64×40 for Join and 48×56 for a day. The green New meeting button measured 48px high with a 24px radius and an RGB background of (196, 238, 208). The empty-state heading used a 40px line height. At 390×844 the home fit the viewport horizontally.
 
