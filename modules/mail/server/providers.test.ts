@@ -379,6 +379,25 @@ test("Smart sync checks closed inboxes once, skips history and respects policy a
   assert.equal(alerts.length, 1);
 });
 
+test("The first delivery to an observed empty IMAP inbox notifies even with a rounded delivery timestamp", async t => {
+  const stand = await launch(t);
+  const deps = setUp(stand);
+  const grace = as("grace");
+  await deps.accounts.addImap(grace, { address: GRACE, password: PASSWORD, ...imapServer(stand) });
+  const alerts: string[] = [];
+  const worker = createInboxWorker({
+    ...deps, active: async () => true, now: () => Date.now() + 1000,
+    notifications: { async notify(_, request) { alerts.push(request.key); return { told: request.recipients }; } },
+  });
+  await worker.run();
+  assert.equal(alerts.length, 0);
+  await control(stand, "deliver", { provider: "imap", to: GRACE, from: "other@example.com", subject: "First", text: "New" });
+  await worker.run();
+  await worker.run();
+  assert.equal(alerts.length, 1);
+  await worker.stop();
+});
+
 test("IMAP pages summaries and fetches a file only when downloaded", async t => {
   const stand = await launch(t);
   const inspected: string[] = [];

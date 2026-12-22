@@ -57,7 +57,9 @@ export function createInboxWorker({ repository, settings, accounts, providers, a
     const inbox = await source.inboxCounts?.(workspace, access);
     const previous = prior?.cursor ? page.messages.findIndex(message => message.id === prior.cursor) : -1;
     // Deleting the newest message exposes an older one. A missing cursor alone is not an arrival.
-    const arrived = first && (previous > 0 || (previous < 0 && first.receivedAt > (prior?.lastSyncedAt ?? binding.createdAt)));
+    // IMAP INTERNALDATE has second precision. A first arrival can appear older than an empty check in that second.
+    const wasEmpty = prior?.lastSyncedAt !== undefined && !prior.cursor && prior.inboxTotal === 0;
+    const arrived = first && (wasEmpty || previous > 0 || (previous < 0 && first.receivedAt > (prior?.lastSyncedAt ?? binding.createdAt)));
     if (!await permitted()) return;
     await repository.atomically(async store => {
       const fresh = await current(store, target);
