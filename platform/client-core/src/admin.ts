@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ComponentType } from "react";
+import { createContext, useContext, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { SUPER_ADMIN_ROLE_ID, type AdminPrivilegeId } from "@open-workspace/core/admin-privileges";
 import type { AdminRoleAssignment } from "@open-workspace/core/admin-roles";
 import type { AdminScope } from "@open-workspace/core/departments";
@@ -20,7 +20,7 @@ export type AdminSection = "directory" | "devices" | "apps" | "connections" | "s
 export const adminSections: readonly AdminSection[] = ["directory", "devices", "apps", "connections", "security", "reporting", "billing", "account"];
 
 /** What an Admin page is given: the address after `#/admin/p/<id>`, if any. */
-export interface AdminPageProps { route: string; panel?: string; settingsRevision?: number; delegatedScopes?: AdminScope[]; roleAssignments?: AdminRoleAssignment[] }
+export interface AdminPageProps { route: string; panel?: string; settingsRevision?: number; settings?: ReactNode; delegatedScopes?: AdminScope[]; roleAssignments?: AdminRoleAssignment[] }
 
 /** Resolves the signed-in member's active delegated department admin scopes and BP57 admin role assignments. */
 export function useDelegatedAdminScopes(identity?: string, route = "") {
@@ -99,6 +99,8 @@ export interface AdminPage {
   requiresSuite?: FeatureSuiteId;
   /** Setting keys this page draws itself, omitted from its automatically generated module form. */
   managedSettings?: readonly string[];
+  /** Pass the console's generated form to the page for placement, instead of appending it. */
+  settingsInPage?: true;
   /** Each panel has its own address. The module groups its registered settings alongside its own controls. */
   panels?: {
     title: string;
