@@ -12,6 +12,21 @@ import type { EventDefinition } from "./event.ts";
 export const appearanceTouchUpLevels = ["off", "subtle", "smooth"] as const;
 export type AppearanceTouchUp = (typeof appearanceTouchUpLevels)[number];
 
+/** Sharing a visitor link is independent of the meeting's admission rule for signed-in members. */
+export const guestLinkModes = ["password", "approval", "open"] as const;
+export type GuestLinkMode = (typeof guestLinkModes)[number];
+export interface GuestLinkPolicy {
+  available: boolean;
+  openAllowed: boolean;
+  mode?: GuestLinkMode;
+}
+export interface GuestLink {
+  mode: GuestLinkMode;
+  link: string;
+  password?: string;
+  expiresAt: number;
+}
+
 export const hostDelegateRoles = ["host", "cohost", "participant"] as const;
 export type HostDelegateRole = (typeof hostDelegateRoles)[number];
 

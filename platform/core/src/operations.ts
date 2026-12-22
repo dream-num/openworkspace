@@ -185,6 +185,12 @@ export const operationsCapabilities = {
 } as const satisfies Record<string, CapabilityDefinition>;
 
 export const operationsEvents = {
+  addressConfigured: {
+    type: "workspace.address.configured", version: 1,
+    description: "A deployment administrator saved the workspace address settings. Network details are private to deployment administrators.",
+    data: { type: "object", additionalProperties: false, required: ["version", "restartNeeded"],
+      properties: { version: { type: "integer" }, restartNeeded: { type: "boolean" } } },
+  },
   released: {
     type: "workspace.restore.released", version: 1,
     description: "One of the deployment's administrators released a restored server's hold: people may sign in again and waiting deliveries go out.",

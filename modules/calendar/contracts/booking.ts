@@ -98,7 +98,7 @@ export interface GuestBookingInput {
 export interface GuestBookingReceipt extends AppointmentSlot { title: string; timeZone: TimeZoneId }
 export interface ManagedBooking extends GuestBookingReceipt { cancelled: boolean }
 /** Returned only on presentation of the private email credential. */
-export interface PrivateBooking extends ManagedBooking { publicId: string; name?: string; email?: string; meetingCode?: string }
+export interface PrivateBooking extends ManagedBooking { publicId: string; name?: string; email?: string; meetingCode?: string; guestInvite?: string }
 
 const object = (properties: Record<string, JsonSchema>, required = Object.keys(properties)): JsonSchema & { type: "object" } =>
   ({ type: "object", properties, required, additionalProperties: false });
@@ -108,7 +108,7 @@ const text = (maxLength: number): JsonSchema => ({ type: "string", minLength: 1,
 export const appointmentIdSchema = { type: "string", pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" };
 const domainLabel = "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?";
 const localPart = "[A-Za-z0-9!#$%&'*+\\-/=?^_`{|}~]+";
-const guestAddress = { type: "string", maxLength: 254, pattern: `^${localPart}(?:\\.${localPart})*@${domainLabel}(?:\\.${domainLabel})+$` };
+export const guestAddress = { type: "string", maxLength: 254, pattern: `^${localPart}(?:\\.${localPart})*@${domainLabel}(?:\\.${domainLabel})+$` };
 
 const period = { startMinute: whole(0, 1439), endMinute: whole(1, 1440) };
 const questionId = { type: "string", pattern: "^[a-zA-Z0-9_-]{1,64}$" };
@@ -160,6 +160,6 @@ export const appointmentSchemas = {
   manage: object({ token: { type: "string", pattern: "^[A-Za-z0-9_-]{43}$" } }),
   reference: object({ booking: appointmentIdSchema }),
   privateBooking: object({ ...interval, title: settings.title, timeZone: timeZoneSchema, cancelled: { type: "boolean" },
-    publicId: appointmentIdSchema, name: text(200), email: guestAddress, meetingCode: text(64) }, ["title", "timeZone", "start", "end", "cancelled", "publicId"]),
+    publicId: appointmentIdSchema, name: text(200), email: guestAddress, meetingCode: text(64), guestInvite: text(64) }, ["title", "timeZone", "start", "end", "cancelled", "publicId"]),
   managed: object({ ...interval, title: settings.title, timeZone: timeZoneSchema, cancelled: { type: "boolean" } }),
 };

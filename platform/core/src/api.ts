@@ -402,8 +402,27 @@ export interface ModuleStatus {
   localization: { allowedUiLocales: string[]; fallback: string };
 }
 
+export interface WorkspaceAddressSettings {
+  version: number;
+  mode: "auto" | "manual";
+  origin?: string;
+  aliases: string[];
+  trustedProxies: string[];
+}
+
+export interface WorkspaceAddressStatus extends WorkspaceAddressSettings {
+  active: string;
+  source: "deployment" | "manual" | "managed" | "confirmed" | "listener";
+  locked: boolean;
+  aliasesManaged: boolean;
+  proxiesManaged: boolean;
+  restartNeeded: boolean;
+}
+
 export interface ServerStatus {
   ok: true;
+  /** The deployment's canonical address for links that leave the current browser. */
+  workspaceOrigin?: string;
   modules: Partial<ModuleStatus>;
   /** Deployment-level effective default interface pack for pre-sign-in / public / guest pages (U8). */
   interface?: { pack: string; defaultPalette?: string; installed?: string[] };
