@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { instant } from "../platform/intl/src/time";
+import { expectContrast } from "./support/contrast";
 import { preferences, resetPreferences } from "./support/localization";
 import { SERVER, madeSheet, openProduct, startEmpty, tool } from "./support/workspace";
 
@@ -34,6 +35,14 @@ test("workbench and project counts and date ranges follow the format region inde
     const metric = page.getByRole("region", { name: "个人工作概览" }).getByRole("button", { name: /完成任务/ });
     await expect(metric.locator("strong")).toHaveText(/^[\u0661-\u0669][\u0660-\u0669]*$/);
     await expect(page.locator(".wb-tone-tasks.wb-metric")).toContainText(/待办 [\u0660-\u0669]+ · 逾期 [\u0660-\u0669]+/);
+    const today = page.locator('.wb-week [aria-current="date"] span');
+    await expect(today).toHaveText(/^[\u0660-\u0669]{1,2}$/);
+    expect((await today.boundingBox())!.height).toBe((await today.boundingBox())!.width);
+    await metric.click();
+    const details = page.getByRole("dialog", { name: "完成任务" });
+    await expect(details.getByRole("tab", { name: /已完成/, selected: true })).toContainText(/[\u0661-\u0669]/);
+    await expect(details.getByRole("link", { name: "查看全部任务" })).toHaveAttribute("href", "#/calendar/tasks");
+    await page.keyboard.press("Escape");
     const ranges = page.getByRole("combobox", { name: "更多时间范围" });
     await ranges.selectOption("thirty");
     await expect(page.locator(".wb-feed-info > small")).toHaveText(/^[A-Za-z]+ [\u0660-\u0669]+, [\u0660-\u0669]{4} – .* · [\u0660-\u0669]+ 条记录$/);
@@ -103,6 +112,90 @@ test("Slack keeps task dates and empty states readable on light and dark navigat
   }
 });
 
+test("an empty task history explains the count and leads to real work in both packs", async ({ page, request }) => {
+  const file = await tool(request, "office_document_create", { kind: "doc", name: "Review goals", text: "Plan" });
+  await page.route("**/capabilities/workbench.activity.list", route => route.fulfill({ json: {
+    facts: [{ source: "drive", id: file.id, at: Date.now() - 1000, action: "created" }], partial: [], retentionDays: 90,
+  } }));
+  await page.route("**/capabilities/todos.item.list", route => route.fulfill({ json: { items: [] } }));
+  await page.route("**/capabilities/calendar.event.list", route => route.fulfill({ json: { occurrences: [] } }));
+  for (const pack of ["google", "slack"]) {
+    await page.goto("/?pack=" + pack + "#/workbench");
+    await page.getByRole("combobox", { name: "More date ranges" }).selectOption("seven");
+    const stats = page.getByRole("region", { name: "Personal overview" });
+    await expect(stats.getByRole("button", { name: /File activity/ })).toContainText("1");
+    const agenda = page.getByRole("region", { name: "Next 7 days" });
+    await expect(agenda.locator('[aria-current="date"]')).toHaveCount(1);
+    await expect(agenda.getByRole("status")).toContainText("Nothing scheduled");
+    await stats.getByRole("button", { name: /Tasks completed/ }).click();
+    const panel = page.getByRole("dialog");
+    await expect(panel.getByText("No tasks completed in this period")).toBeVisible();
+    await expect(panel.getByRole("group", { name: "Activity by day" })).toHaveCount(0);
+    const completed = panel.getByRole("tab", { name: /Completed/ });
+    const add = panel.getByRole("button", { name: "Add task" });
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      expect((await panel.boundingBox())!.width).toBeCloseTo(Math.min(510, width));
+      expect(await panel.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+        await completed.hover();
+        await expectContrast(completed.locator("strong"));
+        await add.hover();
+        await expectContrast(add);
+      }
+    }
+    await add.click();
+    await expect(panel).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "Task title" })).toBeFocused();
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+});
+
+test("task details switch between completion history and live tasks without changing the board", async ({ page, request }) => {
+  const title = "Review open questions " + Date.now();
+  const task = await tool(request, "todos_item_create", { title, due: "2001-01-01" });
+  await page.route("**/capabilities/todos.item.list", async route => {
+    const response = await route.fetch();
+    const result = await response.json();
+    await route.fulfill({ response, json: { ...result, items: result.items.filter((item: { id: string }) => item.id === task.id) } });
+  });
+  await page.route("**/capabilities/workbench.activity.list", route => route.fulfill({ json: { facts: [], partial: [], retentionDays: 90 } }));
+  await page.goto("/#/workbench");
+  const stats = page.getByRole("region", { name: "Personal overview" });
+  const entry = stats.getByRole("button", { name: /Tasks completed/ });
+  await entry.click();
+  const panel = page.getByRole("dialog");
+  const link = panel.getByRole("link", { name: new RegExp(title) });
+  await expect(link).toHaveAttribute("href", "#/tasks/item/" + task.id);
+  await panel.getByRole("tab", { name: /Open/ }).click();
+  await expect(panel.getByText("Current status")).toBeVisible();
+  await panel.getByRole("tab", { name: /Open/ }).press("ArrowRight");
+  await expect(panel.getByRole("tab", { name: /Overdue/ })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(panel.getByRole("tab", { name: /Overdue/, selected: true })).toBeVisible();
+  await expect(link).toContainText("Overdue");
+  await page.keyboard.press("Escape");
+  await expect(entry).toBeFocused();
+  await stats.getByRole("button", { name: /overdue/ }).click();
+  await expect(panel.getByRole("tab", { name: /Overdue/, selected: true })).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/#\/tasks\/item\//);
+});
+
+test("the inspector distinguishes missing history from an empty result and retries in place", async ({ page }) => {
+  await page.route("**/capabilities/workbench.activity.list", route => route.fulfill({ status: 503, json: {} }));
+  await page.goto("/#/workbench");
+  await page.getByRole("region", { name: "Personal overview" }).getByRole("button", { name: /Tasks completed/ }).click();
+  const panel = page.getByRole("dialog");
+  await expect(panel.getByRole("status")).toContainText("Couldn’t load");
+  await expect(panel.getByRole("tab")).toHaveCount(0);
+  await page.route("**/capabilities/workbench.activity.list", route => route.fulfill({ json: { facts: [], partial: [], retentionDays: 90 } }));
+  await panel.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect(panel.getByRole("tab", { name: /Completed/ })).toContainText("0");
+  await expect(panel.getByText("No tasks completed in this period")).toBeVisible();
+});
+
 test("a due task moves between status lists while completion history survives reopening", async ({ page, request }) => {
   const name = "Due for review " + Date.now();
   // Resetting Drive does not discard tasks left by other scenarios in this workspace.
@@ -138,6 +231,9 @@ test("a due task moves between status lists while completion history survives re
   await expect(link).toBeVisible();
   await expect(done).toBeDisabled();
   await expect(page.getByRole("region", { name: "Work history" }).getByText(name)).toBeVisible();
+  await page.getByRole("region", { name: "Personal overview" }).getByRole("button", { name: /Tasks completed/ }).click();
+  await expect(page.getByRole("dialog").getByRole("link", { name: new RegExp(name) })).toContainText("Open again");
+  await page.keyboard.press("Escape");
   await page.route("**/capabilities/todos.item.list", route => route.fulfill({ status: 503, json: {} }));
   await refresh.click();
   await expect(distribution.getByRole("status")).toContainText("Couldn’t load");
@@ -306,7 +402,7 @@ test("personal activity drills into a date, a category and a project without cha
   const day = 86400000;
   for (const [title, start] of [[past, now - 14 * day], ["Follow-up", now - 3 * day], [future, now + day]] as const) {
     await tool(request, "calendar_event_create", {
-      title, time: { kind: "instant", start: instant(start), end: instant(start + 1800000) },
+      title, location: "West studio", time: { kind: "instant", start: instant(start), end: instant(start + 1800000) },
     });
   }
   await page.goto("/#/workbench");
@@ -325,9 +421,12 @@ test("personal activity drills into a date, a category and a project without cha
   await eventButton.click();
   await expect(panel).toBeInViewport();
   await expect(bars).toHaveCount(30);
+  await expect(bars.first()).toHaveCSS("border-top-width", "0px");
+  expect((await bars.last().boundingBox())!.x - (await bars.first().boundingBox())!.x).toBeGreaterThan(400);
   await expect(bars.nth(15)).toHaveAccessibleName(/ · [1-9]/);
   await bars.nth(15).click();
   await expect(panel.getByRole("link", { name: new RegExp(past) })).toHaveAttribute("href", /#\/calendar\?.*event=/);
+  await expect(panel.getByRole("link", { name: new RegExp(past) })).toContainText(/\d+:\d+.*–.*\d+:\d+.*West studio/);
   await expect(panel.getByText(future)).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
@@ -340,6 +439,7 @@ test("personal activity drills into a date, a category and a project without cha
   await page.keyboard.press("Escape");
   await stats.getByRole("button", { name: /ahead in 7 days/ }).click();
   await expect(page.getByRole("dialog").getByText(future)).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("link", { name: new RegExp(future) })).toContainText(/\d+:\d+.*–.*\d+:\d+.*West studio/);
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Today", exact: true }).click();
   await expect(feed.getByRole("group", { name: "Activity by day" })).toHaveCount(0);
@@ -347,6 +447,7 @@ test("personal activity drills into a date, a category and a project without cha
   await stats.getByRole("button", { name: /Tasks completed/ }).click();
   const details = page.getByRole("dialog", { name: "Tasks completed" });
   await expect(details.getByRole("link", { name: new RegExp(taskTitle) })).toHaveAttribute("href", "#/tasks/item/" + completed.id);
+  await expect(details.getByRole("link", { name: new RegExp(taskTitle) })).toContainText(projectTitle);
   await details.getByRole("button", { name: "Close" }).click();
   const task = feed.getByRole("link", { name: new RegExp(taskTitle) });
   await page.getByRole("article").filter({ hasText: projectTitle }).getByRole("button").click();
@@ -358,6 +459,62 @@ test("personal activity drills into a date, a category and a project without cha
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(stats.getByRole("button", { name: /Tasks completed/ })).toBeVisible();
   expect(await feed.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("approval actions keep the full list after clearing a day and split reviews from submissions", async ({ page }) => {
+  const actions = ["submitted", "returned", "decided", "submitted", "decided", "submitted"];
+  let empty = false;
+  await page.route("**/capabilities/workbench.activity.list", route => {
+    const { to } = route.request().postDataJSON();
+    const facts = actions.map((action, i) => ({
+      source: "approvals", action, id: "request-" + i, title: "Purchase " + i, at: to - i - 1,
+    }));
+    return route.fulfill({ json: { facts: empty ? [] : facts, partial: [], retentionDays: 90 } });
+  });
+  await page.goto("/#/workbench");
+  await page.getByRole("combobox", { name: "More date ranges" }).selectOption("seven");
+  const stats = page.getByRole("region", { name: "Personal overview" });
+  const entry = stats.getByRole("button", { name: /Approval actions/ });
+  await entry.click();
+  const panel = page.getByRole("dialog");
+  const rows = panel.getByRole("link", { name: /Purchase/ });
+  await expect(rows).toHaveCount(6);
+  const chart = panel.getByRole("group", { name: "Activity by day" });
+  await chart.getByRole("button").first().click();
+  await expect(rows).toHaveCount(0);
+  await panel.getByRole("button", { name: "All dates" }).click();
+  await expect(rows).toHaveCount(6);
+  await panel.getByRole("tab", { name: /Submitted/ }).click();
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toHaveAttribute("href", "#/approvals/request-0");
+  await page.keyboard.press("Escape");
+  await stats.getByRole("button", { name: "3 reviewed" }).click();
+  await expect(panel.getByRole("tab", { name: /Reviewed/, selected: true })).toBeVisible();
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toHaveAttribute("href", "#/approvals/request-1");
+  await page.keyboard.press("Escape");
+  empty = true;
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect(entry).toContainText("0");
+  await entry.click();
+  await expect(panel.getByText("No approval actions in this period")).toBeVisible();
+  await expect(chart).toHaveCount(0);
+  await expect(panel.getByRole("link", { name: "Open Approvals" })).toHaveAttribute("href", "#/approvals");
+});
+
+test("unread conversations remain reachable when I did not post during the period", async ({ page }) => {
+  await page.route("**/capabilities/workbench.activity.list", route => route.fulfill({ json: { facts: [], partial: [], retentionDays: 90 } }));
+  await page.route("**/capabilities/chat.conversation.list", route => route.fulfill({ json: [
+    { id: "reviews", name: "Design reviews", lastActivityAt: Date.now(), unread: 3, mentions: 2, threadUnread: 0 },
+    { id: "studio", name: "Studio", lastActivityAt: Date.now(), unread: 1, mentions: 0, threadUnread: 0 },
+  ] }));
+  await page.goto("/#/workbench");
+  await page.getByRole("region", { name: "Personal overview" }).getByRole("button", { name: /Chats I posted in/ }).click();
+  const panel = page.getByRole("dialog");
+  await expect(panel.getByRole("link", { name: /Studio/ })).toBeVisible();
+  await panel.getByRole("tab", { name: /Mentions/ }).click();
+  await expect(panel.getByRole("link", { name: /Studio/ })).toHaveCount(0);
+  await expect(panel.getByRole("link", { name: /Design reviews/ })).toContainText("2 mentions");
 });
 
 test("the communication summary prioritizes unread personal mail and counts beyond the first page", async ({ page }) => {
@@ -391,6 +548,9 @@ test("the communication summary prioritizes unread personal mail and counts beyo
   const history = page.getByRole("dialog", { name: "Mail in and out" });
   await expect(history.getByText(/65 records/)).toBeVisible();
   await expect(history.getByRole("link").first()).toContainText("Budget update 0");
+  await history.getByRole("tab", { name: /Sent/ }).click();
+  await expect(page.getByRole("dialog").getByText("No matching activity in this period.")).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("group", { name: "Activity by day" })).toHaveCount(0);
   await expect(page.getByText(/Keep this body/)).toHaveCount(0);
 });
 

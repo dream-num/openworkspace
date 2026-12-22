@@ -16,11 +16,12 @@ import { displayDate, formatWhen, type WorkspaceFile } from "@open-workspace/cli
 import { filePath, ProductIcon, useOfferedApps } from "@open-workspace/client-core/shell";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { uploadIcon } from "@open-workspace/client-core/uploads";
-import { ArrowUp, CalendarDays, ChevronRight, ClipboardList, Clock3, FileText, FolderKanban, Plus, RefreshCw, Users, Video, Workflow } from "@open-workspace/client-core/ui/icons";
+import { ArrowUp, CalendarDays, ChevronRight, CircleCheck, ClipboardList, Clock3, FileText, FolderKanban, Plus, RefreshCw, Users, Video, Workflow } from "@open-workspace/client-core/ui/icons";
 import { EVENT_STORAGE_DAYS, type EventStorageDays } from "@open-workspace/core/event";
 import { addDays, calendarDays } from "@open-workspace/intl/time";
 import { categories, earliestDate, workWindow, type Category, type Period, type Recorded, type WorkWindow } from "./activity";
-import { ActivityFeed, Communications, Metrics, ProjectWork, TimeSummary, useOverview } from "./Overview";
+import { Metrics } from "./Metrics";
+import { ActivityFeed, Communications, eventWhen, ProjectWork, TimeSummary, useOverview } from "./Overview";
 import { PeriodControl } from "./Periods";
 import { ContactMenu, NewEvent, NewFile, NewGroup, NewLink, NewProject, NewTask, Reports } from "./Actions";
 import { readers, fileActivity, matchingNames, recordedActivity, type Row, type Source, type Results } from "./sources";
@@ -271,6 +272,12 @@ function Dashboard({ areas, files, query, searchForm, searchInput, advanced, set
     for (const resource of project.resources) if (!projectTitles.has(resource)) projectTitles.set(resource, project.title);
   }
   const stats = { data, enabled, summary, selected: category, choose: setCategory };
+  function addTask() {
+    setFilter("all");
+    setState(undefined);
+    setAdding("plain");
+  }
+  const clear = !adding && !state && !tasks.length && todo.every(id => data[id]);
   function showActivity(category: Category | "all", project?: string) {
     setProject(project);
     setCategory(category);
@@ -294,7 +301,12 @@ function Dashboard({ areas, files, query, searchForm, searchInput, advanced, set
         <RefreshCw size={16} aria-hidden/>{t("workbench.refresh")}
       </button>
     </header>
-    {!!enabled.length && <Metrics data={data} summary={summary} enabled={enabled}/>}
+    {!!enabled.length && <Metrics data={data} summary={summary} enabled={enabled}
+      destination={kind => {
+        if ((kind === "chat" || kind === "mail") && !channels.includes(kind)) return;
+        return kind === "drive" ? "#/files" : links[kind];
+      }}
+      addTask={addTask} refresh={refresh} refreshing={refreshing}/>}
     <div className={"wb-board" + (full ? " wb-full" : "")}>
       {has("tasks") && <Distribution data={data} range={range} selected={state}
         select={value => { setLimit(12); setState(value); setAdding(undefined); setFilter("all"); }}
@@ -311,13 +323,17 @@ function Dashboard({ areas, files, query, searchForm, searchInput, advanced, set
             <option value="all">{t("workbench.allWork")}</option>
             {pending.map(id => <option key={id} value={id}>{t(`workbench.title.${id}`)}</option>)}
           </SelectControl>}
-          {has("tasks") && <button type="button" className="wb-add" aria-expanded={!!adding} title={t("workbench.newTask")}
-            aria-label={t("workbench.newTask")} onClick={() => { setFilter("all"); setState(undefined); setAdding(adding ? undefined : "plain"); }}>
-            <Plus size={18} aria-hidden/>{!adding && !tasks.length && data.tasks && t("workbench.newTask")}
+          {has("tasks") && !clear && <button type="button" className="wb-add" aria-expanded={!!adding} title={t("workbench.newTask")}
+            aria-label={t("workbench.newTask")} onClick={() => adding ? setAdding(undefined) : addTask()}>
+            <Plus size={18} aria-hidden/>
           </button>}
         </Heading>
         {adding ? <NewTask key={adding} initialDue={adding === "dated" ? range.today : undefined}
-          close={() => setAdding(undefined)} refresh={refresh}/> : filtered ? !filtered.length && <p>{t("workbench.clear")}</p> : <Status data={data} ids={todo} empty={t("workbench.clear")}/>}
+          close={() => setAdding(undefined)} refresh={refresh}/> : clear ? <div className="wb-clear-work">
+          <span className="wb-mark wb-tone-tasks"><CircleCheck size={24} aria-hidden/></span>
+          <p role="status">{t("workbench.clear")}</p>
+          {has("tasks") && <button type="button" onClick={addTask}><Plus size={18} aria-hidden/>{t("workbench.newTask")}</button>}
+        </div> : filtered ? !filtered.length && <p>{t("workbench.clear")}</p> : <Status data={data} ids={todo} empty={t("workbench.clear")}/>}
         <div className="wb-todos" key={state ?? filter}>
           {tasks.slice(0, limit).map(row => <a key={row.id + row.href} href={row.href} className="wb-row">
             <span className={"wb-tag wb-" + row.id}>{state ? t(`workbench.state.${state}`) : row.id === "tasks" ? t("workbench.task") : t("workbench.approval")}</span>
@@ -336,8 +352,8 @@ function Dashboard({ areas, files, query, searchForm, searchInput, advanced, set
           <NewEvent empty={data.agenda?.rows.length === 0}/>
           <a href={links.calendar} aria-label={t("workbench.title.calendar")}><CalendarDays size={18} aria-hidden/></a>
         </Heading>
-        <Status data={data} ids={["agenda"]} empty={t("workbench.empty.calendar")}/>
-        {data.agenda && data.agenda.rows.length > 0 && <Week range={range} appointments={data.agenda.rows}/>}
+        {data.agenda ? <Week range={range} appointments={data.agenda.rows}/> :
+          <Status data={data} ids={["agenda"]} empty={t("workbench.empty.calendar")}/>}
       </section>}
       {has("drive") && <section className="wb-recent" aria-label={t("workbench.title.drive")}>
         <Heading title={t("workbench.title.drive")} href={catalog.recent.length ? links.drive : undefined}>
@@ -431,13 +447,17 @@ function Week({ appointments, range }: { appointments: Row[]; range: WorkWindow 
   return <>
     <div className="wb-week">
       {byDate.map(day => <button key={day.date} type="button" aria-pressed={active === day}
+        aria-current={day.date === days.today ? "date" : undefined}
+        aria-label={displayDate(day.at, locale, { dateStyle: "full" })}
         title={displayDate(day.at, locale, { dateStyle: "long" })} onClick={() => { setLimit(12); setSelected(active === day ? undefined : day.date); }}>
         <small>{displayDate(day.at, locale, { weekday: "narrow" })}</small>
-        <span>{displayDate(day.at, locale, { day: "numeric" })}</span>
+        <span>{displayNumber(Number(day.date.slice(-2)))}</span>
         <i className={day.rows.length ? "wb-dot" : ""}/>
       </button>)}
     </div>
-    {!visible.length && <p>{t("workbench.noDay")}</p>}
+    {!visible.length && <p className="wb-free-day" role="status">
+      <Clock3 size={18} aria-hidden/>{t(active ? "workbench.noDay" : "workbench.empty.calendar")}
+    </p>}
     <div className="wb-events" key={selected ?? range.today}>
       {visible.slice(0, limit).map((row, index) => <Agenda key={row.href} row={row} first={!index}/>)}
       {visible.length > limit && <button type="button" onClick={() => setLimit(value => value + 12)}>{t("workbench.loadMore")}</button>}
@@ -449,11 +469,13 @@ function Week({ appointments, range }: { appointments: Row[]; range: WorkWindow 
 function Agenda({ row, first }: { row: Row; first: boolean }) {
   const t = useT();
   const locale = useLocale();
-  const when = displayDate(row.at!, locale, { month: "short", day: "numeric", ...(row.end ? { hour: "numeric", minute: "2-digit" } : {}) });
-  if (!first) return <a className="wb-row wb-event" href={row.href}><small>{when}</small><bdi>{row.title}</bdi></a>;
+  if (!first) {
+    const when = displayDate(row.at!, locale, { month: "short", day: "numeric", ...(row.end ? { hour: "numeric", minute: "2-digit" } : {}) });
+    return <a className="wb-row wb-event" href={row.href}><small>{when}</small><bdi>{row.title}</bdi></a>;
+  }
   return <div className="wb-next">
     <a href={row.href}>
-      <time><Clock3 size={16} aria-hidden/>{when}{row.end ? " – " + displayDate(row.end, locale, { hour: "numeric", minute: "2-digit" }) : ""}</time>
+      <time><Clock3 size={16} aria-hidden/>{eventWhen(row, locale)}</time>
       <strong>{row.title}</strong>
     </a>
     <div>

@@ -143,12 +143,13 @@ function calendarBatch(occurrences: Occurrence[], calendars: Calendar[], me: str
     const end = epochMilliseconds(item.end);
     const base = {
       title: item.title || t("workbench.untitled"), at, resource: "calendar.event/" + item.event,
+      end: item.time.kind === "allDay" ? undefined : end, detail: item.location,
       href: "#/calendar?" + new URLSearchParams({ calendar: item.calendar, event: item.event, anchor: "1", occurrence: item.recurrenceId }),
     };
     if (at >= window.start && at < window.end) history.push({ ...base, kind: "calendar", action: "scheduled", calendar: "calendar.calendar/" + item.calendar });
     if (end <= window.now || at >= window.nextWeek) continue;
     first ??= item;
-    rows.push({ ...base, detail: item.location, end: item.time.kind === "allDay" ? undefined : end,
+    rows.push({ ...base,
       meeting: item.conferenceUrl && /^https:\/\//i.test(item.conferenceUrl) ? item.conferenceUrl : undefined });
   }
   return { first, history, rows };

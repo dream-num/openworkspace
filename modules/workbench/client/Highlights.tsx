@@ -16,7 +16,7 @@ export function Distribution({ data, range, selected, select, add }: {
   const t = useT();
   const locale = useLocale();
   const groups = data.tasks?.distribution;
-  const total = groups && taskStates.reduce((count, key) => count + groups[key].length, 0);
+  const total = groups ? taskStates.reduce((count, key) => count + groups[key].length, 0) : 0;
   const days = calendarDays(range.zone, range.now);
   const date = (day: string) => displayDate(days.start(day), locale, {
     month: "short", day: "numeric", year: day.slice(0, 4) === range.today.slice(0, 4) ? undefined : "numeric",
@@ -28,13 +28,10 @@ export function Distribution({ data, range, selected, select, add }: {
     <h2>{title}</h2>
     <small title={t("workbench.dueHint")}>{t("workbench.dueRange", { dates })}</small>
     {!groups ? data.tasks === null ? <p role="status">{t("workbench.unavailable")}</p> : <LoadingBar label={t("workbench.loading")}/> :
-      !total ? <div className="wb-no-due">
-        <p>{t("workbench.noDue")}</p>
-        <button type="button" onClick={add}><Plus size={16}/>{t("workbench.addDated")}</button>
-      </div> : <div className="wb-breakdown">
+      <div className={total ? "wb-breakdown" : "wb-no-due"}>
         <div className="wb-arc">
           <svg viewBox="0 0 200 102" aria-hidden="true">
-            {taskStates.map((state, index) => {
+            {!total ? <path d="M12 96 A88 88 0 0 1 188 96" fill="none" stroke="currentColor" strokeWidth="14"/> : taskStates.map((state, index) => {
               const offset = taskStates.slice(0, index).reduce((n, key) => n + groups[key].length, 0);
               return groups[state].length > 0 && <path key={state} className={"wb-state-" + state}
                 d="M12 96 A88 88 0 0 1 188 96" fill="none" stroke="currentColor" strokeWidth="14"
@@ -43,13 +40,16 @@ export function Distribution({ data, range, selected, select, add }: {
           </svg>
           <strong>{displayNumber(total)}</strong>
         </div>
-        <div className="wb-legend">
+        {!total ? <>
+          <p>{t("workbench.noDue")}</p>
+          <button type="button" onClick={add}><Plus size={16}/>{t("workbench.addDated")}</button>
+        </> : <div className="wb-legend">
           {taskStates.map(state => <button key={state} type="button" className={"wb-state-" + state}
             aria-pressed={selected === state} aria-controls="wb-pending" disabled={!groups[state].length}
             onClick={() => select(selected === state ? undefined : state)}>
             <strong>{displayNumber(groups[state].length)}</strong>{t(`workbench.state.${state}`)}
           </button>)}
-        </div>
+        </div>}
       </div>}
   </section>;
 }

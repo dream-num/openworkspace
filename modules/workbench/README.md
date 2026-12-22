@@ -8,7 +8,9 @@ Workbench is an optional start page at `#/workbench`. An administrator can selec
 
 The page opens on this week. Switch to today, this month, the previous week or month, a rolling period or a custom range. Admin → Server → Work activity retention sets the available history for each organization. The default is 90 days. The other choices are 30, 180 and 365 days. Only periods that fit appear as options. Select a month on a longer chart to inspect individual dates. The six personal metrics cover completed tasks, scheduled starts, file activity, incoming and outgoing mail, conversations posted in and approval actions. Choose a category, a date or a linked project to inspect the records behind the numbers. Incomplete sources show a lower bound or an unavailable value.
 
-Select a metric, an individual count or a date in a miniature chart to inspect its records in a side panel. Escape closes the panel and keeps your place. Recent files use Drive's catalog thumbnails. The counters in Recent files and In progress open the records for files created and requests approved during the selected period.
+Select a metric, an individual count or a date in a miniature chart to inspect its records in a side panel. Switch between counts in the panel or follow a record to the original app. If there are no completions, scheduled starts or posts in the period, the panel can still show up to three open tasks, upcoming events or unread conversations. Escape closes the panel and keeps your place.
+
+Recent files use Drive's catalog thumbnails. The counters in Recent files and In progress open the records for files created and requests approved during the selected period.
 
 The task distribution counts my tasks due in the selected dates, using their current state. This week and this month include upcoming due dates through the end of the period. Select Done, Pending or Overdue to inspect the tasks. An undated task still appears in Needs attention. Reopening a task changes its status while the earlier completion remains visible in history.
 

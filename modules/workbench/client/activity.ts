@@ -25,6 +25,8 @@ export interface Activity {
   at: number;
   resource?: string;
   calendar?: string;
+  end?: number;
+  detail?: string;
   fileKind?: string;
   person?: string;
   personId?: string;
