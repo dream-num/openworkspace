@@ -11,8 +11,25 @@ ARG FFMPEG_SHA256
 RUN test -n "$FFMPEG_URL" && test -n "$FFMPEG_SHA256" || { echo "Give FFMPEG_URL and FFMPEG_SHA256 of an LGPL build of FFmpeg." >&2; exit 1; }
 ADD --checksum=sha256:${FFMPEG_SHA256} ${FFMPEG_URL} /tmp/ffmpeg.tar.xz
 COPY services/recorder/check-ffmpeg.mjs /usr/local/libexec/check-recorder-ffmpeg.mjs
-RUN apt-get update && apt-get install -y --no-install-recommends xz-utils && rm -rf /var/lib/apt/lists/* \
-    && mkdir /opt/ffmpeg && tar -xJf /tmp/ffmpeg.tar.xz -C /opt/ffmpeg --strip-components=1 && rm /tmp/ffmpeg.tar.xz \
+# FFmpeg links Cisco's unmodified OpenH264 module dynamically and looks for it beside its binaries. Fetch the module
+# and Cisco's license separately, as the host installer does, and verify both pinned digests.
+# Keep these pins in step with apps/cli/src/recorder-build.ts.
+RUN set -eu \
+    && apt-get update && apt-get install -y --no-install-recommends xz-utils bzip2 ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir /opt/ffmpeg && tar -xJf /tmp/ffmpeg.tar.xz -C /opt/ffmpeg --strip-components=1 \
+    && rm /tmp/ffmpeg.tar.xz \
+    && case "$(dpkg --print-architecture)" in \
+         amd64) module="libopenh264-2.7.0-linux64.8.so"; sha256="1522f873a482923c5ec018a4415e1866898197528828c50f90fd300c94620df3" ;; \
+         arm64) module="libopenh264-2.7.0-linux-arm64.8.so"; sha256="9ac664b0154fd0868491c2a904397b8a05779874c0603b8b1f16ad15de1ffd82" ;; \
+         *) echo "No Cisco OpenH264 module for linux/$(dpkg --print-architecture)." >&2; exit 1 ;; \
+       esac \
+    && curl -fsS "https://ciscobinary.openh264.org/$module.bz2" -o /tmp/openh264.bz2 \
+    && bzip2 -dc /tmp/openh264.bz2 > /opt/ffmpeg/bin/libopenh264.so.8 \
+    && printf '%s  %s\n' "$sha256" /opt/ffmpeg/bin/libopenh264.so.8 | sha256sum -c - \
+    && rm /tmp/openh264.bz2 \
+    && curl -fsS https://www.openh264.org/BINARY_LICENSE.txt -o /opt/ffmpeg/OpenH264-BINARY-LICENSE.txt \
+    && printf '%s  %s\n' bd9f363c5ea11ef723d0304cddacb5273c43c0e1194097c7a045d05273635418 /opt/ffmpeg/OpenH264-BINARY-LICENSE.txt | sha256sum -c - \
     && ln -s /opt/ffmpeg/bin/ffmpeg /usr/local/bin/ffmpeg && ln -s /opt/ffmpeg/bin/ffprobe /usr/local/bin/ffprobe \
     && node /usr/local/libexec/check-recorder-ffmpeg.mjs
 WORKDIR /workspace/services/recorder

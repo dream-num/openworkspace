@@ -35,7 +35,7 @@ Run `node scripts/build-recorder-tools.ts .data/recorder-release --sources` from
 ## What it needs
 
 - Node.js 22 or later, and nothing from npm but the workspace's own `@open-workspace/core`, linked.
-- `ffmpeg` and `ffprobe` on the path, or named by `WORKSPACE_FFMPEG` and `WORKSPACE_FFPROBE`, with libopus and libvpx, and an RTP input with SRTP. The image ships an **LGPL** build: configured without `--enable-gpl` and `--enable-nonfree` (RTC-054, [decision 0019](../../docs/decisions/0019-licenses.md)). The Dockerfile takes the build's address and SHA-256 as build arguments and checks that both tools report their version and build configuration, and refuses missing tools and GPL or nonfree builds; the build chosen is recorded in [licenses.md](../../docs/licenses.md).
+- `ffmpeg` and `ffprobe` on the path, or named by `WORKSPACE_FFMPEG` and `WORKSPACE_FFPROBE`, with libopus and libvpx, and an RTP input with SRTP. The image ships an **LGPL** build: configured without `--enable-gpl` and `--enable-nonfree` (RTC-054, [decision 0019](../../docs/decisions/0019-licenses.md)). The Dockerfile takes the build's address and SHA-256 as build arguments and checks that both tools report their version and build configuration, and refuses missing tools and GPL or nonfree builds; the build chosen is recorded in [licenses.md](../../docs/licenses.md). The image also downloads Cisco's unmodified OpenH264 module and license from Cisco, checks their pinned SHA-256 digests and keeps them beside FFmpeg, as the local installer does.
 - UDP ports the media service can reach: two a track, from `WORKSPACE_RECORDING_PORTS`.
 - Disk for the segments of the sessions it records at once, until the workspace has copied and discarded them.
 

@@ -27,7 +27,7 @@ These options leave existing recordings, tools and the media service alone. Set 
 
 The installer downloads a matching archive from GitHub Releases, checks its SHA-256 digest and tests both tools before moving them into the cache. The [recorder workflow](../../.github/workflows/recorder-tools.yml) publishes verified tools for glibc Linux and macOS on x64 and arm64, and Windows x64. Checkout and packaged installers select the same recipe-specific tag. If a build is still running, retry the install once it finishes or use the explicit build command. A missing package never triggers compilation during a normal install. A checkout can continue without the optional service. To provide your own compatible tools set both `WORKSPACE_FFMPEG` and `WORKSPACE_FFPROBE`.
 
-OpenH264 Video Codec provided by Cisco Systems, Inc. Each host downloads the unmodified module separately from `ciscobinary.openh264.org`. The installer verifies its pinned SHA-256 and saves [Cisco's license](https://www.openh264.org/BINARY_LICENSE.txt) in `OpenH264-BINARY-LICENSE.txt` beside the notices. Review the conditions for your use, especially for paid video services. Use the disable and restore commands above to control use of this module. The download requires tar and bzip2 (or 7z on Windows). The Apple silicon test build occupied about 14 MiB on disk.
+OpenH264 Video Codec provided by Cisco Systems, Inc. Each host downloads the unmodified module separately from `ciscobinary.openh264.org`. The installer verifies its pinned SHA-256 and saves [Cisco's license](https://www.openh264.org/BINARY_LICENSE.txt) in `OpenH264-BINARY-LICENSE.txt` beside the notices. The recorder image build does the same and keeps the module and license with FFmpeg. Review the conditions for your use, especially for paid video services. Use the disable and restore commands above to control use of this module. The download requires tar and bzip2 (or 7z on Windows). The Apple silicon test build occupied about 14 MiB on disk.
 
 Building the [pinned sources](../../apps/cli/src/recorder-build.ts) also requires a compiler toolchain, make, pkg-config, a POSIX shell and tar with xz support. Use patchelf on Linux, Command Line Tools and pkgconf on macOS, or MSYS2 UCRT64 on Windows. Tools stay outside the system PATH.
 
@@ -327,7 +327,7 @@ Set these repository secrets and variables before the first run:
 | `ACR_USERNAME`, `ACR_PASSWORD` | Secret | The ACR credentials |
 | `ACR_REGISTRY` | Variable | The registry host, such as `registry.cn-hangzhou.aliyuncs.com`, without a scheme |
 | `ACR_NAMESPACE` | Variable | The ACR namespace that holds the image repositories |
-| `FFMPEG_URL`, `FFMPEG_SHA256` | Variable | The LGPL FFmpeg archive and its SHA-256, needed only by the recorder image |
+| `FFMPEG_URL`, `FFMPEG_SHA256` | Variable | The LGPL FFmpeg archive and its SHA-256, needed only by the recorder image. Its build also fetches Cisco's OpenH264 module and license from Cisco, with pinned digests. |
 | `UNIVER_LICENSE` | Secret, optional | Browser license for the image build. The [server license](#configure-an-office-multi-node-license) is configured at runtime. |
 
 Chat works out of the box using the built-in stateless SQLite/PostgreSQL backend (`chat.provider = "auto"`). To replace built-in Chat with an optional Matrix homeserver (Tuwunel), use the [private Chat Compose profile](../../tests/verification/chat/README.md#start-the-optional-container-service) or configure `WORKSPACE_CHAT_MATRIX_URL` + `WORKSPACE_CHAT_MATRIX_JWT_KEY` (or **Admin › Apps › Chat**). It starts the released Tuwunel image on a separate internal network and stores its data in a dedicated volume.
@@ -352,7 +352,7 @@ To add recording, keep those settings and add the following to the same private 
 | `WORKSPACE_RECORDING_URL` | `http://media:3040`, the private endpoint in the media service's network namespace |
 | `WORKSPACE_RECORDING_SECRET` | Separate secret shared by the workspace and recorder |
 | `WORKSPACE_RECORDING_ALLOWED` | Leave unset to manage permission in Admin. Set `false` to prohibit recording or `true` to allow it subject to narrower settings. |
-| `FFMPEG_URL`, `FFMPEG_SHA256` | Operator-chosen archive URL and SHA-256 for the static LGPL FFmpeg/ffprobe build with libopus and libvpx described in the [recorder build instructions](../../services/recorder/README.md) |
+| `FFMPEG_URL`, `FFMPEG_SHA256` | Operator-chosen archive URL and SHA-256 for the static LGPL FFmpeg/ffprobe build with libopus and libvpx described in the [recorder build instructions](../../services/recorder/README.md). The image build also downloads Cisco's OpenH264 module and license. |
 
 Run `docker compose --profile recorder up -d --build`. This also enables the media service. The recorder uses a persistent `recorder-data` volume for in-progress capture. Only the media worker's participant port is published. Recorder RTP stays on loopback between the two services. Use `docker compose --profile recorder ps` to check both services. Configure and enable the speech and meeting-minutes models in Administration to transcribe finished recordings and generate cited minutes.
 
