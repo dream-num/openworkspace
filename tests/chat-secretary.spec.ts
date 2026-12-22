@@ -305,7 +305,18 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await propose(JSON.stringify({
       title: "Launch materials", lead: "Please read before Thursday.", points: [{ label: "Time", detail: "14:00" }], resources: [0, 1, 2],
     }));
-    await mention("Prepare a rich message card with the three briefing files.");
+    const resolution = Promise.withResolvers<void>();
+    await page.route(url("chat.link.resolve"), async route => {
+      await resolution.promise;
+      await route.continue();
+    }, { times: 1 });
+    try {
+      await mention("Prepare a rich message card with the three briefing files.");
+      for (const destination of materials) await expect(review).toContainText(destination);
+      await expect(preview).toHaveCount(0);
+    } finally {
+      resolution.resolve();
+    }
     await expect(preview.locator(".ch-post-asset")).toHaveCount(3);
     const second = preview.locator(".ch-copyable").nth(1);
     await second.hover();

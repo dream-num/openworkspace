@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SECRETARY_TASK } from "@open-workspace/chat-contracts";
+import { matchesPostText, SECRETARY_TASK } from "@open-workspace/chat-contracts";
 import { secretaryReplyPreview } from "./secretary.ts";
 import { parsePost, preparePost, publishedPost, wantsPost } from "./secretary-post.ts";
 
@@ -30,6 +30,11 @@ test("only an explicit rich post uses the workspace resources supplied to the mo
   assert.equal(parsePost('{"title":', resources), undefined);
   assert.equal(parsePost("[]", resources), undefined);
   const links = [{ url: resources[1] }, { url: resources[0] }];
+  assert.equal(matchesPostText(draft.post, draft.text, links), true);
+  assert.equal(matchesPostText(draft.post, draft.text, undefined), false);
+  assert.equal(matchesPostText(draft.post, draft.text, links.slice(0, 1)), false);
+  assert.equal(matchesPostText(draft.post, draft.text, [links[0], {}]), false);
+  assert.equal(matchesPostText(draft.post, draft.text, [links[1], links[0]]), false);
   assert.deepEqual(publishedPost(draft.post, draft.text, links), draft.post);
   assert.equal(publishedPost(draft.post, draft.text, []), undefined);
   assert.equal(publishedPost(draft.post, draft.text + "\nHidden text", links), undefined);

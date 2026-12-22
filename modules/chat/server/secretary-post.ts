@@ -1,4 +1,4 @@
-import { postText, type ChatPost } from "@open-workspace/chat-contracts";
+import { matchesPostText, postText, type ChatPost } from "@open-workspace/chat-contracts";
 import { MAX_MESSAGE_LINKS } from "./resource-cards.ts";
 
 export const postInstruction = 'Draft a rich message card. Return only JSON shaped like {"title":"...","lead":"...","points":[{"label":"...","detail":"..."}],"resources":[0,1]}. ' +
@@ -58,5 +58,5 @@ export function preparePost(value: unknown, resources: readonly string[]) {
 export function publishedPost(value: ChatPost, text: string, links: readonly { url: string }[] = []) {
   if (value.version !== 1) return;
   const prepared = preparePost(value, []);
-  if (prepared && [prepared.text, ...links.map(link => link.url)].join("\n") === text) return prepared.post;
+  if (prepared && matchesPostText(prepared.post, text, links)) return prepared.post;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { ChatPost, ConversationView } from "@open-workspace/chat-contracts";
+import { matchesPostText, type ChatPost, type ConversationView } from "@open-workspace/chat-contracts";
 import { useSession } from "@open-workspace/client-core/account";
 import { useT } from "@open-workspace/client-core/i18n";
 import { ResourceCard } from "@open-workspace/client-core/ResourceCard";
@@ -49,9 +49,10 @@ export default function SecretaryResources({ request, post, view, children }: {
     {managing && <ConversationFileAccess conversation={view} files={files} onClose={() => setManaging(false)}
       onManaged={() => { setManaging(false); setRevision(value => value + 1); }}/>}
   </div>;
-  if (post && (!cards || cards.length === links.length)) {
+  // Keep the full draft visible while links load or if any destination cannot be shown.
+  if (post && matchesPostText(post, text, cards) && !cards?.some(card => card.state !== "ok")) {
     return <>
-      <RichPost post={post} cards={cards} pending={links.length > 0 && !cards}/>
+      <RichPost post={post} cards={cards}/>
       {access}
     </>;
   }
