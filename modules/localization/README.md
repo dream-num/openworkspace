@@ -33,7 +33,7 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 | --- | --- | --- |
 | G2 | The definitions on the configuration service, resolution with its trace, the context in requests and tasks, Settings and Admin pages (GAT-01, GAT-05 to GAT-08) | Settings, Admin and the request and task contexts are on main. The [desktop comparison](../../docs/ui/settings.md) is recorded. The signed-in 390×844 Account and Calendar readings remain open in [#7](https://github.com/dream-num/openworkspace/issues/7). |
 | G3.1 | Messages with ids in catalogs per module; English and Chinese complete; the other 17 of Univer's languages in place, falling back to English (GAT-09, GAT-10) | done on the page; the server's messages come with the first server text a person reads (W8) |
-| G3.2 | Packs an administrator publishes, overrides and glossary, rollback; the other 17 finalized at once (GAT-03, GAT-08, GAT-11) | in progress: steps 1 and 2 built on `wp/g3.2-language-packs`; step 3, the 17 languages translated and reviewed by people, is not done |
+| G3.2 | Packs an administrator publishes, overrides and glossary, rollback; the other 17 finalized at once (GAT-03, GAT-08, GAT-11) | in progress: steps 1 and 2 built; step 3, the 17 languages translated and reviewed by people, is not done |
 
 Set a step's state here when it is merged (`planned`, `in progress`, `done`), and keep the "Today" line true.
 

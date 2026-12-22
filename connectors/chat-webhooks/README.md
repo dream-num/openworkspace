@@ -35,7 +35,7 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 
 | Step | Delivers | State |
 | --- | --- | --- |
-| BR2 | The five platforms' webhooks, checked, posted and read (BRG-001, BRG-003, BRG-004, BRG-053) | implemented on `wp/br2-targets`: `webhooks.test.ts`; BAT-04 through identity over HTTP and MCP on SQLite and PostgreSQL (`apps/api/src/chat-targets.test.ts`) |
+| BR2 | The five platforms' webhooks, checked, posted and read (BRG-001, BRG-003, BRG-004, BRG-053) | implemented: `webhooks.test.ts`; BAT-04 through identity over HTTP and MCP on SQLite and PostgreSQL (`apps/api/src/chat-targets.test.ts`) |
 | Later | Posts to a real webhook of each platform | the owner's: the tests use stand-ins |
 
 ## Rules here

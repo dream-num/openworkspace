@@ -4,16 +4,16 @@ What has to be in place before the work is divided among people and agents and w
 
 A package that finds it needs something not listed here adds it here, in the commit that says so.
 
-## 1. Before the work is divided
+## 1. Development prerequisites
 
 | Step | Who | State |
 | --- | --- | --- |
-| Push the local commits to the shared repository and run `pnpm install` on each machine, since new packages were added. The first install asks which features this copy installs (`pnpm features` asks again) | The owner | To do |
-| The first run of CI on the shared repository passes: the jobs of [ci.yml](../.github/workflows/ci.yml): `docs` (links), `check` (checks, then unit tests on SQLite and PostgreSQL 15), `e2e-build` (builds the page and cover render page once), `e2e-shard` (three independent runners reuse that build, each running its shard on SQLite and, at night and by hand, on PostgreSQL 15), `e2e` (the required check that reports whether the build and all shards passed), and `image` (the container image builds with its layers cached, becomes ready, hands out the page and stops cleanly) when what it is built from changed or at night. A change to documents alone runs `docs` only. Every merge is judged by them | The owner starts it; whoever is free fixes what fails | Never run there |
-| Protect the branch the packages start from: a merge needs both jobs to pass, and goes through a pull request | The owner, in the repository's settings | To do |
-| Name who takes each package that can start ([roadmap](roadmap.md#what-several-agents-can-take-today)). Two packages that touch the same part go to people who talk, or one after the other | The owner | To do |
+| Install dependencies with `pnpm install` and select the features to include with `pnpm features` | Contributors | [Getting started](../README.md#quick-start) |
+| Run the checks that apply to the change | Contributors | [CI workflow](../.github/workflows/ci.yml) |
+| Require reviewed pull requests and passing checks on the target branch | Repository administrators | Branch protection |
+| Coordinate work on shared modules through the relevant issues | Contributors | [Package dependencies](roadmap.md#package-dependencies) |
 | Refresh the bundled Univer development license with `pnpm license:sync` when it rotates | Maintainers | See [decision 0007](decisions/0007-development-license.md) |
-| The reference screens still missing ([ui/references.md](ui/references.md)): the Admin console, a Meet call, an open Chat conversation, Gemini's side panel, Drive's viewer. Each needs the owner signed in to a Google Workspace account | The owner, with an agent measuring | Open; not blocking |
+| Measure UI references in a test organization and record any missing comparisons | Contributors | [Reference procedure](ui/references.md) |
 
 ## 2. Accounts, credentials and outside services
 

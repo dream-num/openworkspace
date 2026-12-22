@@ -147,14 +147,14 @@ Proves: WAT-09 and WAT-26 with `modules/copilot` and `modules/authorization` (`a
 
 - [x] Contribute Admin › Apps › Chat platforms (since 2026-11-28 Admin › Connections › Chat platforms) with platform support, installation setup, write-only credentials, server state, turn-off and confirmed removal.
 - [x] Add [browser scenarios](../../tests/chat-platforms.spec.ts) at 1440×900 and 390×844 using a registry-injected connector and two organizations.
-- [x] Verify both setup viewports on the shared Playwright servers with Chrome, on the owner's Mac runner (Chrome, production build, SQLite), 2026-11-27.
+- [x] Verify both setup viewports on the shared Playwright servers with Chrome, on macOS (Chrome, production build, SQLite), 2026-11-27.
 
 ## AP8.3 Linking a speaker
 
 - [x] Bind a one-use address to an unlinked speaker, take confirmation from the signed-in session, and expose personal list and removal and administrator listing over HTTP and MCP (AGP-060).
 - [x] Resolve two speakers in one conversation independently, record use, and stop hand-over after revocation (first half of AGP-AT-03).
 - [x] Send private invitations through the guarded sender after the receipt commits. Exercise single delivery, a failed send and credential redaction in the [link integration test](../../apps/api/src/chat-platform-links.test.ts).
-- [x] Run sign-in and consent in Chrome at both viewports, on the owner's Mac runner (Chrome, production build, SQLite), 2026-11-27.
+- [x] Run sign-in and consent in Chrome at both viewports, on macOS (Chrome, production build, SQLite), 2026-11-27.
 
 ## BR6 Kept connections (BRG-061)
 
@@ -173,7 +173,7 @@ Proves: WAT-09 and WAT-26 with `modules/copilot` and `modules/authorization` (`a
 - [x] Draw the link page's reply row and primary action with client-core's `ConsentItems` and `ConsentPrimaryAction` from [AP1 #453](https://github.com/dream-num/openworkspace/issues/453).
 - [x] One use of `reply` covers the states and answer of its delivery: AP2 passes the root receipt to child send tasks ([#459](https://github.com/dream-num/openworkspace/issues/459)), and `one use of reply covers the states and answer of its admitted delivery` passes on both databases.
 - [x] Run the speaker's agent as that person on their own asking, apart from the bot's task (`startOwnRun` in `platform/server-core`, requirements 13.1); release the attempt while the agent waits on its person, bounded by `identity.platform.taskInputHours`; decide the approval on the private page through AP6's `AGENT_RUNS.answer`, which the API composition binds, and follow the same run to its answer in the thread. [The Slack end-to-end test](../../apps/api/src/chat-platform-slack.test.ts) runs it with the real Copilot and the model stand-in on both databases.
-- [x] Run the browser scenarios of the link and task pages at both sizes ([link](../../tests/chat-platform-link.spec.ts), [task](../../tests/chat-platform-task.spec.ts)), on the owner's Mac runner (Chrome, production build, SQLite), 2026-11-27.
+- [x] Run the browser scenarios of the link and task pages at both sizes ([link](../../tests/chat-platform-link.spec.ts), [task](../../tests/chat-platform-task.spec.ts)), on macOS (Chrome, production build, SQLite), 2026-11-27.
 
 ## AP8.4 Scheduled team work (AGP-012, AGP-061)
 
@@ -229,7 +229,7 @@ The [work package](https://github.com/dream-num/openworkspace/issues/501), on BR
 - [x] Who may send; CHAT_TARGETS for the recipient picker, for a purpose, and its check by id.
 - [x] Admin › Connections › Chat platforms: targets beside the installations, in the console's own Connections section (the owner, 2026-11-28).
 - [x] From the review: sends queued through `CHAT_TARGETS.send` and checked again when they run; rules only as the lead settled it (made by a manager of the source in the rule audience, sent as the rule); every app conversation read from the platform first (team, Slack Connect, ids); one target per address; the rate on the platform's unit; missing permissions said as such.
-- [x] BAT-04 over HTTP and MCP on SQLite and PostgreSQL (`apps/api/src/chat-targets.test.ts`); the page's spec `tests/chat-targets.spec.ts`, passed on the owner's Mac runner.
+- [x] BAT-04 over HTTP and MCP on SQLite and PostgreSQL (`apps/api/src/chat-targets.test.ts`); the page's spec `tests/chat-targets.spec.ts`, passed on macOS.
 - [ ] A Teams channel, a Google Chat space and a Discord channel through their apps, with BR4 to BR6.
 
 ## AX1: Delegation

@@ -299,7 +299,7 @@ Uses, each in an AI feature that is off until an administrator turns it on (AGH-
 - **Opus fixtures.** Made in code, with no encoder: an Opus packet of 20 ms of silence is three fixed bytes (`OPUS_SILENCE`), and a "voiced" packet differs only in the level its RTP header extension carries, which is what the service reads. A pure function writes them as Ogg pages and as RTP; its tests read them back.
 - **The service.** `services/call-voice` has an engine interface as the media service has: the tests run its registry and signed endpoint with an engine that forwards frames and decodes nothing, and one test with libopus is skipped where the addon was not built.
 - **The media path.** `apps/api/src/rtc-media.testing.ts` gains exits it can be asked about and the entry; a stand-in of the call voice service beside it lets an API test say "this participant spoke these words at this time" and read what the agent said back. AX7's scripted meetings stand on the same two.
-- **Browsers.** The real-media tests on the owner's Mac run Chrome with a fake device: a second page hears the agent's audio through the real media service and sees its tile, the listening indicator and captions. Chrome's fake microphone is a beep, so what was said is the stand-in's; recognition quality and real latency are named under "Not done" by each package.
+- **Browsers.** The real-media tests on macOS run Chrome with a fake device: a second page hears the agent's audio through the real media service and sees its tile, the listening indicator and captions. Chrome's fake microphone is a beep, so what was said is the stand-in's; recognition quality and real latency are named under "Not done" by each package.
 
 ## 14. Packages
 
