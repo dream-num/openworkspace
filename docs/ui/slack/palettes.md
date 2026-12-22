@@ -22,6 +22,10 @@ Shared across Slack (`interfaces/slack`) and future ribbon/suite-bar packs (such
 | **`emerald`** | Jade forest + pale mint sidebar | `#113B2E` (on: `#FFFFFF`) | `#E9F4EF` (on: `#12362B`) | `#135D47` (on: `#FFFFFF`) | `#0B241D` (on: `#E7F5EF`) | `#112F26` (on: `#C8E2D7`) | `#146C52` (on: `#FFFFFF`) |
 | **`plum`** | Classic deep aubergine | `#3F0E40` (on: `#FFFFFF`) | `#522653` (on: `#F6ECF7`) | `#F4DCF5` (on: `#2B082C`) | `#1C091D` (on: `#F4E8F5`) | `#281129` (on: `#DFC6E0`) | `#6F2A72` (on: `#FFFFFF`) |
 
+## Loading bar
+
+The [workspace loading bar](../README.md#navigation-feedback) keeps its shared dimensions, timing and motion. The Slack skin draws a solid line in the active palette's hue over a 10% tint of the same color. Light mode takes the hue and chroma from `--ow-color-chrome` at 52% OKLCH lightness. Dark mode uses `--ow-color-chrome-selected` at 74% lightness. These workspace choices keep each palette recognizable on the content surface. The [panel test](../../../tests/attention-tasks.spec.ts) checks all four palettes in both modes.
+
 ## Consistent dark content surfaces
 
 Verified across all four Slack dark themes:

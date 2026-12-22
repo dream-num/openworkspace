@@ -31,6 +31,14 @@
 }
 .ow-slack-app:not([data-shell-mode="immersive"]) .ow-app-progress { color: var(--ow-color-on-chrome); }
 
+/* Keep the shared sweep. Take the hue from the frame and keep the line legible on the content surface. */
+.ow-loading-bar {
+  color: oklch(from var(--ow-color-chrome) 52% c h);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+:root[data-theme="dark"] .ow-loading-bar { color: oklch(from var(--ow-color-chrome-selected) 74% c h); }
+.ow-loading-bar::before { background: currentColor; }
+
 .ow-slack-bar {
   flex: none;
   display: grid;

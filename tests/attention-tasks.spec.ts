@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectContrast } from "./support/contrast";
 import { trackPosition } from "./support/track-position";
 import { call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
 import { offerCapabilities, clearAttention } from "./support/workspace";
@@ -53,10 +54,10 @@ test("scrolling the full inbox keeps the account navigation, tabs and status fil
   } finally { await clearAttention(request); }
 });
 
-test("Tasks signals a loading assistant and ignores repeated clicks until the panel opens", async ({ page }) => {
+for (const pack of ["google", "slack"]) test(`Tasks signals a loading assistant in ${pack} and ignores repeated clicks until the panel opens`, async ({ page }) => {
   await offerCapabilities(page, "copilot.run.start");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#/tasks");
+  await page.goto(`/?pack=${pack}#/tasks`);
   const button = page.locator('button[data-panel="copilot"]');
   const panel = page.locator('aside[data-panel="copilot"]');
   const bar = panel.getByRole("progressbar", { name: "Opening panel…" });
@@ -73,6 +74,26 @@ test("Tasks signals a loading assistant and ignores repeated clicks until the pa
     await expect(bar).toHaveCSS("pointer-events", "none");
     const sweep = () => bar.evaluate(el => getComputedStyle(el, "::before").animationName);
     expect(await sweep()).toBe("ow-loading-sweep");
+    const background = await bar.evaluate(el => getComputedStyle(el, "::before").backgroundImage);
+    if (pack === "google") {
+      expect(background).toContain("linear-gradient");
+    } else {
+      expect(background).toBe("none");
+      await expect(bar).toHaveCSS("opacity", "1");
+      for (const theme of ["light", "dark"]) {
+        const colors: string[] = [];
+        for (const palette of ["blue", "slate", "emerald", "plum"]) {
+          await page.evaluate(({ theme, palette }) => {
+            document.documentElement.dataset.theme = theme;
+            document.documentElement.dataset.palette = palette;
+          }, { theme, palette });
+          const color = await bar.evaluate(el => getComputedStyle(el, "::before").backgroundColor);
+          expect(colors).not.toContain(color);
+          colors.push(color);
+          await expectContrast(bar, 3);
+        }
+      }
+    }
     const bounds = await panel.boundingBox();
     const line = await bar.boundingBox();
     expect(line!.height).toBe(3);
