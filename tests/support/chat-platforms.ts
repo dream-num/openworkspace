@@ -4,8 +4,7 @@ import { api } from "./accounts";
 export const chatViewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
 
 /**
- * From Admin's home, opens Chat platforms where it lives: the console's Connections section, not Apps (the owner,
- * 2026-11-28).
+ * From Admin's home, opens Chat platforms where it lives: the console's Connections section, not Apps.
  */
 export async function openChatPlatforms(page: Page) {
   const card = (name: string) => page.getByRole("main").locator(".ad-card").filter({ has: page.getByRole("heading", { name, exact: true }) });

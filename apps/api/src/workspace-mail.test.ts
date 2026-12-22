@@ -9,8 +9,8 @@ import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { accountsServer, kindGrant, turnOnWithDefaults, type Headers } from "./testing.ts";
 
 /*
- * The workspace's own mail and administrators' notices through the server as it is put together (K3, the owner's
- * decision of 2026-11-25), on SQLite and PostgreSQL, over HTTP and MCP:
+ * The workspace's own mail and administrators' notices through the server as it is put together (K3),
+ * on SQLite and PostgreSQL, over HTTP and MCP:
  *
  * - Nothing leaves until the organization's administrators choose how: an invitation then waits for its address, as
  *   before, and a test message is refused with not_configured. Chosen, an SMTP relay (a stand-in here, on this

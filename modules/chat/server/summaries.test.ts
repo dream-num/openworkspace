@@ -86,7 +86,7 @@ test("a daily digest is posted at 09:00 in the organization's zone; a quiet day 
   assert.ok(world.models.calls.filter((call) => call.use === "chat.spaceSummaries").every((call) => call.actor === "ada" && call.agent === "agent-ada"));
 });
 
-test("outside managed mode nothing is posted: the digest goes in private to whoever asked (the owner's answer 5)", async () => {
+test("outside managed mode nothing is posted: the digest goes in private to whoever asked", async () => {
   const world = await space();
   const { sales } = world;
   await world.call("chat.digest.set", { conversation: sales.id, frequency: "weekly", delivery: "posted" }, as("ada"));

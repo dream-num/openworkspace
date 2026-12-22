@@ -24,7 +24,7 @@ import type { Tasks } from "@open-workspace/server-core/tasks";
 import { aiopsService } from "./aiops.ts";
 
 /*
- * Targeted unit regression tests for Part O AIOps (BP63) security invariants and Owner Decision A4
+ * Targeted unit regression tests for Part O AIOps (BP63) security invariants
  * (real remediation execution, live post-verification probes, real patrol sources, and live events).
  */
 
@@ -154,7 +154,7 @@ test("Finding #7: recordedFirst fails closed BEFORE mutating emergency stop stat
   assert.equal(saveCalls, 0, "emergencyStopLift must not mutate DB before audit availability check");
 });
 
-test("Owner Decision A4: admin.incident.remediate executes real capability, runs live post-verification probe, and cannot be spoofed in production", async () => {
+test("admin.incident.remediate executes real capability, runs live post-verification probe, and cannot be spoofed in production", async () => {
   const repo = memoryAiopsRepo();
   const configuration = makeConfig();
   let failedCount = 2;
@@ -231,7 +231,7 @@ test("Owner Decision A4: admin.incident.remediate executes real capability, runs
   assert.match(mRes.fallbackNextStep ?? "", /mail\.renew-tls-cert/, "must propose next runbook step on failure");
 });
 
-test("Owner Decision A4: daily patrol reads real ports, computes disk projection from persisted runs, notifies predictions, and Emergency Stop emits live event + P0 notice", async () => {
+test("daily patrol reads real ports, computes disk projection from persisted runs, notifies predictions, and Emergency Stop emits live event + P0 notice", async () => {
   const repo = memoryAiopsRepo();
   const configuration = makeConfig();
   const publishedEvents: { type: string; data: unknown }[] = [];

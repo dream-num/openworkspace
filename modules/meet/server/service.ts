@@ -78,7 +78,7 @@ export interface MeetingView {
   files?: string[];
   /** Linked Chat conversation/thread this meeting belongs to (MA9; AGH-180). */
   conversation?: MeetingConversationLink;
-  /** Host settings for posting minutes back to the linked conversation (MA9; Owner Decision #10). */
+  /** Host settings for posting minutes back to the linked conversation (MA9). */
   postMinutes?: MeetingPostMinutesSettings;
   access: MeetingAccess;
   guests: boolean;

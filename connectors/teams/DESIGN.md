@@ -149,7 +149,7 @@ A new root uses Create Conversation with an initial activity. A reply uses the B
 
 ## Open
 
-What Microsoft's pages leave unsaid, with what is built until a real tenant or the owner answers:
+What Microsoft's pages leave unsaid, with the current behavior pending verification in a live tenant:
 
 - **Get Single Member by Entra object id.** Teams' pages show the member's `29:` id from the activity; the review asked for the Entra object id, which the speaker is kept by. If a tenant answers 404 for it, the `29:` id would have to be kept with the mention.
 - **The service hosts.** Teams' examples show `smba.trafficmanager.net` with regional paths, and older pages show other hosts. An activity from any other host is refused. If a tenant shows another of Microsoft's hosts, it is added to the list.

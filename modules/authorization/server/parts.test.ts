@@ -8,7 +8,7 @@ import { memoryAccess } from "./memory.ts";
 import { createAuthorization } from "./service.ts";
 
 /*
- * Parts of a resource (PP1, decision 0095; the owner's decisions of 2026-12-11 and 2026-12-12): a part is decided under its parent and
+ * Parts of a resource (PP1, decision 0095): a part is decided under its parent and
  * can only take away from the parent's answer. Ada owns "sheet". Bob is an editor of it, Cleo a manager, Dan a viewer,
  * and Erin, in the group "finance", an editor through it.
  */
@@ -71,7 +71,7 @@ test("a part narrows the file and never widens it: only the owner passes its lin
   const totals = await authorization.createPart!(as("ada"), { type: "office.part", parent: "sheet", kind: "sheet.range", line: { edit: "named" } });
   assert.deepEqual(await answers(authorization, "ada", totals.id), { view: true, edit: true, manage: true });
   assert.deepEqual(await answers(authorization, "bob", totals.id), { view: true, edit: false, manage: false });
-  // A manager of the file changes the protection but does not pass it (the owner, 2026-12-11, decisions 2 and 3).
+  // A manager of the file changes the protection but does not pass it.
   assert.deepEqual(await answers(authorization, "cleo", totals.id), { view: true, edit: false, manage: true });
   const refusal = await refused(authorization.checkPart!(as("bob"), part(totals.id), "edit"));
   assert.equal(refusal.code, "forbidden");

@@ -137,7 +137,7 @@ test(database + ": a mention committed in a document's text is told once to a me
   await pastTheDelay(1);
   assert.equal((await events("office.mention.created")).length, 2, "each mention is published once");
   assert.equal((await list(bob)).notifications.length, 1);
-  // Carol, who may not read the document, and zed, who is no member, were told nothing (the owner, 2026-12-11).
+  // Carol, who may not read the document, and zed, who is no member, were told nothing.
   assert.deepEqual((await list(carol)).notifications, []);
 
   // Programs read each mention with the person's id and name, over HTTP and over MCP.

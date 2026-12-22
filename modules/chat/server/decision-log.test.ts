@@ -8,7 +8,7 @@ import { standInModels } from "./space-agent.testing.ts";
 import { as, chatFor, startHomeserver } from "./testing-setup.ts";
 
 /*
- * A space's decision log (CA5; AGH-243, AGH-227; the owner's answers of 2026-12-04, items 10 and 12; HAT-91), through
+ * A space's decision log (CA5; AGH-243, AGH-227; HAT-91), through
  * Chat's capabilities, against the Matrix stand-in, the stand-ins of the keeper and the run, the models module's
  * stand-in and a stand-in of Office's two capabilities that the log is written with: a document is its lines, and a
  * change an agent makes to a document whose owner asked for review goes to its worktree. The same with Office itself,

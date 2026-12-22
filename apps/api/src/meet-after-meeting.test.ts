@@ -40,7 +40,7 @@ import { installed } from "./server.ts";
 
 /*
  * After the meeting (MA9; docs/requirements-agent-host.md: AGH-180 to AGH-183, HAT-61 to HAT-64,
- * Owner Decisions #9 & #10, WSA-056, CAL-010, CHAT-040, CHAT-041, AGH-154), verified on BOTH SQLite
+ * WSA-056, CAL-010, CHAT-040, CHAT-041, AGH-154), verified on BOTH SQLite
  * and PostgreSQL over BOTH HTTP and MCP with an injectable clock.
  */
 
@@ -424,7 +424,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: HAT-61 ("show me first"), HAT-63 & HAT-64 — host approval before post, accepted-in-meeting pending to-do, pre-due reminder, next occurrence opening, completion, overdue, mute & expiry over HTTP and MCP`, async (t) => {
     const w = await workspace(t, engine);
 
-    // Space for the "show me first" + editor share test (Owner Decision #10).
+    // Space for the "show me first" + editor share test.
     const spaceRes = await w.as("ada")("chat.conversation.create", {
       kind: "space",
       name: "Engineering Weekly",
@@ -530,7 +530,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(gen.status, 200);
     const summaryId = gen.body.summary as string;
 
-    // Owner Decision #10 ("show me first"): held in pending_review, NOT yet posted to space!
+    // "Show me first": held in pending_review, NOT yet posted to space!
     const heldStatus = await w.eventually(
       async () => ((await w.as("ada")("meet.minutes.status", { meeting: meeting.id, call: ada.call })).body as { posts: MeetingMinutesPostView[] }).posts[0],
       (p) => p?.state === "pending_review",
@@ -566,7 +566,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const bobEdit = await w.as("bob")("office.doc.write", { id: postResult.file!, text: "Bob added benchmark numbers." });
     assert.equal(bobEdit.status, 200, JSON.stringify(bobEdit.body));
 
-    // HAT-63 (Owner Decision #9 & CAL-010):
+    // HAT-63 and CAL-010:
     // - Bob's item arrives in Bob's PENDING to-dos marked acceptedInMeeting: true (NEVER auto-confirmed!).
     const bobPending = await w.eventually(
       async () => ((await w.as("bob")("todos.item.list", { view: "pending" })).body as { items: { id: string; title: string; state: string; acceptedInMeeting?: boolean; version: number }[] }).items,
@@ -574,7 +574,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       "Bob's action item arrives as pending to-do (HAT-63)",
     );
     const bobTodo = bobPending.find((i) => i.title === "Run staging migration dry run")!;
-    assert.equal(bobTodo.state, "pending", "accepted-in-meeting item still waits for owner confirmation (Owner Decision #9)");
+    assert.equal(bobTodo.state, "pending", "accepted-in-meeting item still waits for owner confirmation");
     assert.equal(bobTodo.acceptedInMeeting, true, "marked acceptedInMeeting (HAT-63)");
 
     // - Carol's item arrives in Carol's PENDING to-dos with acceptedInMeeting NOT set.

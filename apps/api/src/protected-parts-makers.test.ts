@@ -7,7 +7,7 @@ import { world } from "./protected-parts.testing.ts";
 import type { Headers } from "./testing.ts";
 
 /*
- * Whose a protected part is (PP1, decision 0095; the owner's decisions of 2026-12-12): whoever protected it changes and
+ * Whose a protected part is (PP1, decision 0095): whoever protected it changes and
  * removes the protection, names people and answers requests, by every way in, for as long as they may edit the file;
  * the file's owner is never limited, and managers of the file manage what its maker no longer can. A move takes the
  * parts and their people along; a copy's parts are whoever's made the copy.

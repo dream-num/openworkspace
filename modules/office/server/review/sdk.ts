@@ -21,7 +21,7 @@ import { authorOf, mergeHidden, readsWorktree, seesMerge, worktreeHidden } from 
  * Two ways lead to the service. The workspace's own, through this adapter, has asked the rules already
  * (review/service.ts) and says so with `trusted`. The SDK's Worktree endpoint, which the editors reach to work in a
  * worktree, is asked here: its state is read by who may read its document, its content by who may edit it or reviews
- * it (`readsWorktree`, the owner, 2026-11-28), a draft is written by who may edit the document,
+ * it (`readsWorktree`), a draft is written by who may edit the document,
  * an agent reads and writes only the worktree it is the author of, and nobody makes, submits, reopens, merges or
  * discards one there, since those are the workspace's capabilities, which keep the record of who did what. A call of
  * an agent, an app or a service account is decided by the pipeline too, at each call, as `office.worktree.get` for
@@ -156,7 +156,7 @@ export function guardWorktrees(worktrees: IUniverCollabWorktreeService, { reposi
   type Asked = { customData: CustomData; request: { worktreeID: string } };
   /**
    * The worktree's record and the caller, when the caller may do `action` to it: see its state, which needs read
-   * access to its document; read its content, which needs `readsWorktree` besides (the owner, 2026-11-28); or write
+   * access to its document; read its content, which needs `readsWorktree` besides; or write
    * its draft, which needs edit access.
    */
   async function allowed(ctx: Asked, action: "state" | "read" | "edit", message: string) {
@@ -216,7 +216,7 @@ export function guardWorktrees(worktrees: IUniverCollabWorktreeService, { reposi
     /**
      * Refuses the merge-preview route (`GET …/worktrees/:worktreeID/units/:unitID/merge-preview`), whose answer is the
      * document the merge would make, to all but those who may review or merge the worktree and the agent that wrote
-     * it (the owner, 2026-11-28). The SDK's endpoint offers no middleware for it, so the transport asks this before
+     * it. The SDK's endpoint offers no middleware for it, so the transport asks this before
      * the route runs; the Worktree service's own checks then hold the rest, an agent's grant included.
      */
     async previews(customData: CustomData | undefined, worktreeID: string) {

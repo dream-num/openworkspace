@@ -192,8 +192,8 @@ export interface StoredMessage {
   /** Workspace resource links recognized on this message: URL, ResourceRef, and optional target only (CHAT-130). */
   links?: StoredResourceLink[];
   /**
-   * What its posting gave the conversation's members on each file, by file id (the owner's answer of 2026-12-04, item
-   * 10): a document posted into a conversation is a card sent as "can view" or "can edit".
+   * What its posting gave the conversation's members on each file, by file id:
+   * a document posted into a conversation is a card sent as "can view" or "can edit".
    */
   shared?: Record<string, SharedRole>;
   meeting?: MeetingCard;
@@ -970,7 +970,7 @@ export interface ChatRepository {
 
   /**
    * Holds back what marks a message as a mention for these people, the mention count and the Mentions view, until the
-   * organization's delay has ended (MN1; the owner, 2026-12-10). The message itself is unread for them at once.
+   * organization's delay has ended (MN1). The message itself is unread for them at once.
    */
   holdMentionMarks(workspace: string, conversation: string, message: string, users: string[], at: number): Promise<void>;
   /** Shows the message as a mention for one person from now on; answers whether it was held back for them. */

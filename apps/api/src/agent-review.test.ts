@@ -445,12 +445,12 @@ for (const kind of ["sqlite", "postgres"] as const) {
     assert.equal(heldByDefault.refused, false, JSON.stringify(heldByDefault.output));
     assert.equal((await ok("office.worktree.list", { id: sheet }, ada) as DocumentWorktree[]).length, 1);
     assert.deepEqual((await ok("office.sheet.read", { id: sheet }, ada)).values, []);
-    // Owner Decision A1: outside apps stay permanently held in worktrees even when `copilot.pendingChanges.autonomous` is set to "direct",
+    // outside apps stay permanently held in worktrees even when `copilot.pendingChanges.autonomous` is set to "direct",
     // while the person acting directly writes straight to main when the document's strict setting is off.
     await ok("admin.setting.change", { key: "copilot.pendingChanges.autonomous", value: "direct", expectedVersion: 0 }, ada);
     const stillHeld = await tool("office.sheet.write", { id: sheet, rows: [["HeldAgain", 75]] }, assistant.headers);
     assert.equal(stillHeld.refused, false, JSON.stringify(stillHeld.output));
-    assert.deepEqual((await ok("office.sheet.read", { id: sheet }, ada)).values, [], "outside app remains held in its worktree under Owner Decision A1");
+    assert.deepEqual((await ok("office.sheet.read", { id: sheet }, ada)).values, [], "outside app remains held in its worktree");
     assert.deepEqual((await tool("office.sheet.read", { id: sheet }, assistant.headers)).output.values, [["HeldAgain", 75]]);
     await ok("office.sheet.write", { id: sheet, rows: [["Desk", 100]] }, ada);
     assert.deepEqual((await ok("office.sheet.read", { id: sheet }, ada)).values, [["Desk", 100]]);
@@ -560,7 +560,7 @@ for (const kind of ["sqlite", "postgres"] as const) {
     const preview = await ok("office.worktree.preview", { id: quote, worktree: mine.id }, grace) as WorktreePreview;
     assert.deepEqual([preview.status, preview.behind, preview.revision > revision], ["fits", true, true]);
     // What merging would make holds the agent's unmerged change, so it is shown to those who may review or merge the
-    // worktree and to its own agent, not to every reader (the owner, 2026-11-28): a reviewer reads it over HTTP and
+    // worktree and to its own agent, not to every reader: a reviewer reads it over HTTP and
     // MCP; an editor who is not a reviewer and a viewer are refused it on both, and still see whether it fits.
     const result = await ok("office.worktree.preview", { id: quote, worktree: mine.id, content: true }, grace) as WorktreePreview;
     assert.match(JSON.stringify(result.content), /Lamp 40.*Chair 70|Chair 70.*Lamp 40/s);
@@ -614,7 +614,7 @@ for (const kind of ["sqlite", "postgres"] as const) {
     const back = await ok("office.worktree.review", { id: quote, worktree: theirs.id, decision: "changes_requested", note: "Rugs are not sold." }, grace) as DocumentWorktree;
     assert.deepEqual([back.state, back.reviewed?.decision, back.reviewed?.note], ["written", "changes_requested", "Rugs are not sold."]);
 
-    // Turning the setting off keeps the worktrees and merges none (AGP-052); under Owner Decision A1 a service account's
+    // Turning the setting off keeps the worktrees and merges none (AGP-052); a service account's
     // change still lands in its worktree while worktrees are offered, whereas a person writes directly to the main document.
     const turnedOff = await ok("office.review.update", { id: quote, expectedVersion: 1, enabled: false }, ada) as DocumentReviewSetting;
     assert.deepEqual([turnedOff.enabled, turnedOff.version], [false, 2]);
@@ -745,7 +745,7 @@ for (const kind of ["sqlite", "postgres"] as const) {
     assert.equal(evaluated.status, 200, JSON.stringify(evaluated.body).slice(0, 500));
     assert.deepEqual([evaluated.body.evaluation.status, evaluated.body.evaluation.preview.snapshot.unitID], ["preview", quote]);
     assert.notEqual((await raw("GET", `${root}/units/${quote}/merge-preview`, carol)).status, 200);
-    // Only those who may review or merge the worktree are answered there, not every reader (the owner, 2026-11-28): an
+    // Only those who may review or merge the worktree are answered there, not every reader: an
     // editor who is not a reviewer is refused, and answered once the document's setting names them.
     const bob = await person("bob", "member");
     await ok("drive.access.grant", { id: quote, subject: { kind: "user", id: "bob" }, role: "editor" }, ada);
@@ -760,7 +760,7 @@ for (const kind of ["sqlite", "postgres"] as const) {
     assert.deepEqual([own.status, own.body.evaluation?.status], [200, "preview"], JSON.stringify(own.body).slice(0, 300));
   });
 
-  scenario(kind, "AGP-051: reading or joining an agent's worktree needs edit access to the document, or a reviewer's place (the owner, 2026-11-28)", async (context, variables) => {
+  scenario(kind, "AGP-051: reading or joining an agent's worktree needs edit access to the document, or a reviewer's place", async (context, variables) => {
     const server = await accountsServer(context, variables);
     const { person, app } = server;
     const { ok, tool } = callers(server);

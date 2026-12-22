@@ -11,8 +11,8 @@
 //     what an agent calls or sets, and under its Rules the three rules every such skill states: never ask for a
 //     secret, ask before what changes sign-in or deletes, restores or moves data, and say what could not be verified.
 // Besides, every setting and every administrative capability is named by some runbook for administrators, unless it
-// is exempted below with its reason: an administrator's agent would otherwise have nothing to operate it by (X9; the
-// owner on 2026-11-26, issue #473). A broken rule fails the check.
+// is exempted below with its reason: an administrator's agent would otherwise have nothing to operate it by (X9; issue #473).
+// A broken rule fails the check.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -97,7 +97,7 @@ export function sectionsOf(text) {
 /**
  * What no runbook for administrators needs to name, by part and item, each with why. Everything else a part declares
  * that an administrator sets, every setting and every administrative capability, is named by some runbook, so that
- * an administrator's agent finds how to operate it (X9; the owner on 2026-11-26, issue #473). Keep a reason true: an
+ * an administrator's agent finds how to operate it (X9; issue #473). Keep a reason true: an
  * item that is named after all, or that no part declares, is refused here.
  */
 export const EXEMPTIONS = {

@@ -11,7 +11,7 @@ import { installed } from "./modules.ts";
 import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
 
 /**
- * The owner's answer of 2026-11-28 for Google Chat, with the real Copilot and the model stand-in of tests/support:
+ * Google Chat, with the real Copilot and the model stand-in of tests/support:
  * Google Chat's token does not bind the event it comes with, so a token captured from one person's message can carry
  * a body that names another linked person. Such a mention may be read and answered, but no change happens without
  * that person's own yes in the workspace, whatever their agent's rules allow; a body that names someone who is not a

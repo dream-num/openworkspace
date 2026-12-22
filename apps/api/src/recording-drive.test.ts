@@ -11,7 +11,7 @@ import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-m
 import { accountsServer, type Headers } from "./testing.ts";
 
 /*
- * Where a finished recording goes and who may see it, with Drive installed (R5; the owner's answer of 2026-11-25:
+ * Where a finished recording goes and who may see it, with Drive installed (R5;
  * follow Google Meet, support.google.com/meet/answer/9308681). A Meet meeting is recorded against the stand-ins of
  * the media service and the recorder, as apps/api/src/recording.test.ts does, on both databases, and then:
  *

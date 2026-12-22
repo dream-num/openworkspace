@@ -11,7 +11,7 @@ import { installed } from "./modules.ts";
 import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
 
 /**
- * The owner's answer of 2026-11-28 for Teams, with the real Copilot and the model stand-in of tests/support: the Bot
+ * Teams, with the real Copilot and the model stand-in of tests/support: the Bot
  * Framework's token does not bind the message, so a token captured from one person's message can carry a body that
  * names another linked person. Such a mention may be read and answered, but no change happens without that person's
  * own yes in the workspace, whatever their agent's rules allow; and a body that names someone who is not in the

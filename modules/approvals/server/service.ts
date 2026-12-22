@@ -2051,7 +2051,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       }, { subject: request.id });
     });
 
-    // Launch the real Flows engine run backing this approval chain (Owner Decision A4, Part B.3).
+    // Launch the real Flows engine run backing this approval chain.
     const startedFlowRun = await startBackingFlowRun(context, {
       template,
       versionSnap,

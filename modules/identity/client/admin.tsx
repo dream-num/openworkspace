@@ -39,7 +39,7 @@ export const identityPages: AdminPage[] = [
   { id: "security.apps", section: "security", name: "App access control", messages: "identity", order: 30, privileges: { organization: [ids.identityAppsManage] }, Page: lazy(() => import("./Apps")) },
   // Apps › Web and mobile apps, where Google's console keeps the custom apps people sign in to with their account (K8).
   { id: "apps.web", section: "apps", name: "Web and mobile apps", messages: "identity", order: 20, privileges: { organization: [ids.identitySsoManage] }, Page: lazy(() => import("./SignInApps")) },
-  // Admin › Connections › Chat platforms (decision 0071; the owner gave Connections a section of its own on 2026-11-28):
+  // Admin › Connections › Chat platforms (decision 0071):
   // the apps installed on chat platforms and the targets, beside automation's Outside services and agents.
   { id: "identity.platforms", section: "connections", name: "Chat platforms", messages: "identity", order: 10, privileges: { organization: [ids.identityAppsManage] }, Page: lazy(() => import("./ChatPlatforms")) },
 ];

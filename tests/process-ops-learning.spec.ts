@@ -273,7 +273,7 @@ test("Admin inspects Process Map bottlenecks, AI task participation, 6 measures,
     await expect(traceDrawer).toBeHidden();
 
     // Filter by the small department (< 10 members) -> strictly suppressed ("Fewer than 10 people")
-    // AND Owner Decision A2: exact numeric headcount MUST NOT be shown on suppressed UI rows!
+    // Exact numeric headcount MUST NOT be shown on suppressed UI rows!
     await mapRegion.getByLabel("Filter by department").selectOption(smallDept.id);
     const suppressedProcessBox = mapRegion.locator('[data-suppressed="true"]');
     await expect(suppressedProcessBox).toContainText(`Boutique Legal ${stamp}`);
@@ -283,7 +283,7 @@ test("Admin inspects Process Map bottlenecks, AI task participation, 6 measures,
 
     // Also verify Admin › Apps › AI models › Learning shows unsuppressed org KPIs (>= 12 members),
     // includes the `Discard rate` column in the per-department table, AND hides exact numeric headcount
-    // on the suppressed "Boutique Legal" row (Owner Decision A2)!
+    // on the suppressed "Boutique Legal" row!
     await visit(hedy, "#/admin/p/models.ai/learning");
     const learningOverview = hedy.getByRole("region", { name: "Learning loop overview" });
     await expect(learningOverview).toBeVisible();

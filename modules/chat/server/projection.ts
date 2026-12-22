@@ -153,7 +153,7 @@ export async function project(store: ChatRepository, deps: ProjectionDeps, conve
     const plain = ["space", "group", "direct"].includes(conversation.kind) && sender && !app && !thread && !audience
       && !mentions.length && !draft.everyone && !draft.files.length;
     // Where the organization holds mentions, what marks the message as a mention for a member it names waits for the
-    // delay (MN1; the owner, 2026-12-10): for every such member it reaches, whatever they chose to be told of.
+    // delay (MN1): for every such member it reaches, whatever they chose to be told of.
     const reaches = (user: string) => (Boolean(app) || user !== sender) && roles.has(user) && (roles.get(user) !== "guest" || admitsGuests(conversation));
     const marksHeld = new Set((deps.mentionDelaySeconds ?? 0) > 0
       ? members.map((member) => member.user).filter((user) => (mentions.includes(user) || draft.everyone) && reaches(user)) : []);
@@ -167,8 +167,8 @@ export async function project(store: ChatRepository, deps: ProjectionDeps, conve
         const told = { kind: conversation.kind, notify: member.notify, muted: member.muted, reply: Boolean(thread), following: follows.some((follow) => follow.user === member.user && follow.following) };
         const named = mentions.includes(member.user) || draft.everyone;
         const held = marksHeld.has(member.user);
-        // The message is delivered at once; only the mention's own alert waits for the organization's delay (MN1; the
-        // owner, 2026-12-10). The message is told of now by the conversation's own rules as if nobody were named, with the
+        // The message is delivered at once; only the mention's own alert waits for the organization's delay (MN1).
+        // The message is told of now by the conversation's own rules as if nobody were named, with the
         // follows as they were before it, so whoever hears of mentions only hears nothing until the delay ends.
         const reason = notificationReason({ ...told, mentioned: named && !held });
         if (held) {
@@ -403,8 +403,8 @@ export async function project(store: ChatRepository, deps: ProjectionDeps, conve
 }
 
 /**
- * Raises a mention's own alert for one person, once the notifications module says they were told (MN1; the owner,
- * 2026-12-10): from now on the message counts as a mention for them and shows in their Mentions view, and Chat's
+ * Raises a mention's own alert for one person, once the notifications module says they were told (MN1):
+ * from now on the message counts as a mention for them and shows in their Mentions view, and Chat's
  * notification of it, which their page, their phone and their agent hear of, says `mention`. A reply that names them
  * makes them follow its thread now, unless they chose not to follow it. By the conversation's rules as they are now,
  * one who muted it, chose to be told of nothing there or paused notifications gets the marks and no notification.

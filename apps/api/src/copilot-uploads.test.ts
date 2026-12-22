@@ -10,7 +10,7 @@ import { copilotScenario } from "./copilot-testing.ts";
 import { accountsServer, kindGrant, turnOnWithDefaults, type Headers } from "./testing.ts";
 
 /*
- * Where files uploaded to Copilot go (decision 0093, point 6; the owner, 2026-12-11): `Copilot/<conversation>` in the
+ * Where files uploaded to Copilot go (decision 0093, point 6): `Copilot/<conversation>` in the
  * person's own Drive, over HTTP and MCP on both databases. They stay until the person deletes them, whatever becomes
  * of the conversation, and so do the files of "Copilot temporary files", where uploads went before.
  */

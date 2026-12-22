@@ -7,8 +7,8 @@ import { expect, test, type Page } from "@playwright/test";
 import type { ChatMessage, ConversationView } from "../modules/chat/contracts/index.ts";
 
 /*
- * A space's decision log as its members see it (CA5; requirements-agent-host, HAT-91; the owner's answer of
- * 2026-12-04, item 10), on a computer and at a phone's width: the agent posts the log as a card like a Drive file's,
+ * A space's decision log as its members see it (CA5; requirements-agent-host, HAT-91),
+ * on a computer and at a phone's width: the agent posts the log as a card like a Drive file's,
  * with its cover and "Can edit", and a member who was given nothing by name opens it from the card. The server is
  * tests/support/chat-space-agent-server.ts with Office and the models module's stand-in. Two decisions, a person's
  * edit and review are proven with Office in apps/api/src/chat-space-decisions.test.ts.

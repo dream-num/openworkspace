@@ -348,7 +348,7 @@ a.ch-row:not([aria-current]):hover, .ch-found:hover { background: var(--ow-color
 .ch-catchup-link { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-inline-start: 4px; padding: 0 4px; border-radius: var(--ow-radius-pill); background: var(--ow-color-surface); color: var(--ow-color-primary); font-size: var(--ow-font-size-12); text-decoration: none; vertical-align: 1px; }
 .ch-catchup-card footer { display: flex; flex-direction: column; gap: 2px; }
 .ch-agent-digest { display: flex; flex-direction: column; gap: 8px; }
-/* A document posted into the conversation (CA5; the owner's answer, item 10): a card like a Drive file's, its cover above its name. */
+/* A document posted into the conversation (CA5): a card like a Drive file's, its cover above its name. */
 .ch-card.shared .ch-preview { display: block; }
 .ch-card-cover { display: block; width: 100%; max-width: 256px; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border-radius: var(--ow-radius-8) var(--ow-radius-8) 0 0; background: var(--ow-color-surface); }
 .ch-card-cover.none { display: grid; place-items: center; background: var(--ow-color-surface-container); }

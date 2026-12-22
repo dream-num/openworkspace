@@ -24,7 +24,7 @@ import { outboundSettings } from "./settings.ts";
 import settingsZhCN from "../settings.zh-CN.ts";
 
 /*
- * The workspace's own mail, as a module of the notifications package (K3, the owner's decision of 2026-11-25): it
+ * The workspace's own mail, as a module of the notifications package (K3): it
  * provides `OUTBOUND_MAIL`, through which invitations, notification mail and notices leave as each organization's
  * administrators chose in Admin › Apps › Workspace mail.
  *

@@ -1151,7 +1151,7 @@ dualDb("Round 2 regressions: DOCUMENT_REVIEW.holds on-use lookup, non-owner revi
   assert.equal(approvedByCarol.state, "approved");
 });
 
-dualDb("F1 regressions: Owner Decision A1 outside-agent pending lock, Attention wiring & detail unlock, direct worktree discard, BP54 org-wide preference pair + modelId/provider, sampled review", async (context, _engine, vars) => {
+dualDb("F1 regressions: outside-agent pending lock, Attention wiring & detail unlock, direct worktree discard, BP54 org-wide preference pair + modelId/provider, sampled review", async (context, _engine, vars) => {
   const { module, held } = probePending();
   const server = await accountsServer(context, vars, [...installed, module]);
   const { ok, mcpTool } = helpers(server);
@@ -1162,7 +1162,7 @@ dualDb("F1 regressions: Owner Decision A1 outside-agent pending lock, Attention 
   const assistant = await server.app("Outside MCP Agent", ada);
   await ok("admin.setting.change", { key: "features.worktree.enabled", value: true, expectedVersion: 0 }, ada);
 
-  // 1. Owner Decision A1: even when org sets copilot.pendingChanges.autonomous = "direct",
+  // 1. even when org sets copilot.pendingChanges.autonomous = "direct",
   // outside MCP/OAuth/browser agents MUST still route writes to a worktree (pending)!
   await ok("admin.setting.change", { key: PENDING_CHANGES_AUTONOMOUS_SETTING, value: "direct", expectedVersion: 0 }, ada);
   const a1Sheet = (await ok<{ id: string }>("office.document.create", {
@@ -1173,7 +1173,7 @@ dualDb("F1 regressions: Owner Decision A1 outside-agent pending lock, Attention 
   const a1Write = await mcpTool("office.sheet.write", { id: a1Sheet, cell: "B2", rows: [[99]] }, assistant.headers);
   assert.equal(a1Write.refused, false, JSON.stringify(a1Write.output));
   const a1Pending = (await ok<{ items: PendingChangeView[] }>(pcIds.list, { targetId: a1Sheet }, ada)).items;
-  assert.equal(a1Pending.length, 1, "Owner Decision A1: outside MCP agent write MUST route to pending worktree even with autonomous=direct");
+  assert.equal(a1Pending.length, 1, "outside MCP agent write MUST route to pending worktree even with autonomous=direct");
   assert.ok(a1Pending[0].worktreeId, "Pending change must back a real worktree");
   // Main document remains untouched at Qty = 5.
   const mainValues = await ok<{ values: unknown[][] }>("office.sheet.read", { id: a1Sheet }, ada);

@@ -15,7 +15,7 @@ import { installed } from "./modules.ts";
 import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
 
 /**
- * The owner's answer of 2026-11-28 for DingTalk's HTTP mode, with the real Copilot and the model stand-in of
+ * DingTalk's HTTP mode, with the real Copilot and the model stand-in of
  * tests/support: DingTalk signs the time of a post and not its body, so the headers of a post that never reached the
  * workspace, seen in a proxy's log, can carry a body that names another linked person until the signature is taken.
  * Such a mention may be read and answered, but no change happens without that person's own yes in the workspace,

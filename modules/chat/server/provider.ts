@@ -30,7 +30,7 @@ export interface ProviderMessage {
   /** Workspace resource links recognized on this message (URL, ResourceRef, and optional target only; CHAT-130). */
   links?: StoredResourceLink[];
   /**
-   * What the server's own post gave the conversation on its files (the owner's answer of 2026-12-04, item 10). Never
+   * What the server's own post gave the conversation on its files. Never
    * sent to or read from the provider: set on the server's own send before it is projected, so that no client of the
    * room can claim a grant that was not made.
    */

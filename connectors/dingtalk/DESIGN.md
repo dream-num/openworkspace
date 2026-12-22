@@ -144,7 +144,7 @@ Identity is the caller and holds every credential, by the ids declared here. Its
 
 ## Open
 
-What DingTalk's pages leave unsaid, with what is built until a real tenant or the owner answers:
+What DingTalk's pages leave unsaid, with the current behavior pending verification in a live tenant:
 
 - **HTTP mode until Stream mode (2026-11-28).** HTTP mode is accepted with the residual risk below until Stream mode is built. Stream mode is the next step and will be the default: long-lived connections to a platform run in the workers, one machine holding each installation's connection and another taking it over when that machine fails. Its protocol still has to come from a page that can be read. What HTTP mode leaves, since its signature covers the time and not the body:
   - **A post rolled back or never handled leaves its signature unused for up to an hour.** A signature is taken in the transaction that handles the post. When that transaction rolls back, or the post never reaches the workspace (a proxy that logs and drops it), the signature is not taken, and whoever saw its headers can send any body under them until DingTalk's hour ends. The organization is pinned and a speaker's link is still needed, so such a body can only speak for a linked person of the robot's own organization, and only for one DingTalk lists in the group it names. Under the 2026-11-28 rules (requirements-agent-permissions, section 11 items 27 and 28) such a body changes nothing without that person's own yes and shows the group none of their data unless they post it: see "Who spoke is not proved" above.

@@ -36,7 +36,7 @@ import type { SpaceAgents } from "./space-agent.ts";
  *
  * - **The digest** (AGH-241). Its managers set it daily or weekly; it is made at 09:00 in the organization's time
  *   zone (settings `chat.agents.digestTime`, `.digestWeekday`). It holds decisions, open questions, new files and
- *   action items, each linked to its thread. Posted, it needs managed mode (the owner's answer 5) and is made once for
+ *   action items, each linked to its thread. Posted, it needs managed mode and is made once for
  *   everyone from only what every current member may read (AGH-010, AGH-306), checked again right before it is
  *   posted. Every member who asked for it gets their own in private, made from what they may read, from their
  *   history's start. With nothing to say, none is made, and no model is asked where nothing was written.

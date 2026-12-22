@@ -1,5 +1,5 @@
 {
-  "note": "Repeated and first-time lexical search before and after reuse of rankings (#296). scripts/knowledge-reference.mjs with 300 documents of 1,000 passages, 20 cycles, and the warm-up pass timed as the first-time figures. Order A/B/B/A on one host: A is main aaf4aeac, B is wp/kg1-warm-lexical-pages merged with main (0595adbb). Not a KNO-050 result.",
+  "note": "Repeated and first-time lexical search before and after reuse of rankings (#296). scripts/knowledge-reference.mjs with 300 documents of 1,000 passages, 20 cycles, and the warm-up pass timed as the first-time figures. Order A/B/B/A on one host: A is main aaf4aeac, B is 0595adbb. Not a KNO-050 result.",
   "runs": [
     {
       "arm": "A1",

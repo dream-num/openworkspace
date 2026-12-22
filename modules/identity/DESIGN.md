@@ -330,7 +330,7 @@ Migration 257 replaces the two reference columns by one `credentials` column on 
 
 Teams has no lookup of its bot either: the bot is `28:` and the Microsoft App ID. A connector with `bot` answers `identify` as unsupported; when the credentials it sends with are entered, [the sender](server/chat-platform-sender.ts) exchanges them once with `authorize`, so that a refused secret turns the installation off as a refused lookup does, and takes the bot's id from `bot`. A hand-entered bot id is refused for such a platform as for one with a lookup. The view passes the installation's id, once known, to the connector's `manifest`, since Teams' app names the bot's id.
 
-### A speaker the message does not prove (BR4, the owner on 2026-11-28, items 27 and 28)
+### A speaker the message does not prove (BR4, agent permissions section 11, items 27 and 28)
 
 A connector that declares `speakerSigned: false` (Teams, Google Chat, DingTalk's HTTP mode) delivers a speaker's statement that does not cover the message: a token captured from one message can carry another body naming another person. For such a platform:
 

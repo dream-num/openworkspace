@@ -394,7 +394,7 @@ export const chat: ServerModule = {
     }) });
     services.provide(CHAT_POSTS, chatPosts({ repository, provider, audit: services.get(AUDIT_LOG), admit, projectSent: service.projectSent, outside: service.appOutside }));
     // A mention's own alert is raised when the notifications module says its person was told: after the organization's
-    // delay, and not at all when the mention was undone or edited out first (MN1; the owner, 2026-12-10).
+    // delay, and not at all when the mention was undone or edited out first (MN1).
     events?.subscribe({
       name: "chat.mentionAlerts", types: [mentionHoldEventTypes.told],
       async handle(event) {

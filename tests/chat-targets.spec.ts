@@ -32,7 +32,7 @@ for (const viewport of chatViewports) {
       });
 
       await visit(page, "#/admin");
-      // Chat platforms is in the console's Connections section, not Apps (the owner, 2026-11-28).
+      // Chat platforms is in the console's Connections section, not Apps.
       await openChatPlatforms(page);
       const main = page.getByRole("main");
       await expect(main.getByRole("heading", { name: "Targets" })).toBeVisible();

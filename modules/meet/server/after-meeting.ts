@@ -36,7 +36,7 @@ import { MEETING_ORIGIN } from "./service.ts";
  *   CHAT-041), directly by default or held for host review when "show me first" (`reviewBeforePost`) is set.
  * - Uses the ONE set of minutes from `modules/minutes` (WSA-056) and never includes private MA6 answers (AGH-154).
  * - Proposes action items with a clear owner as pending to-dos via `MEETING_TODOS`, preserving `acceptedInMeeting`
- *   while still requiring the owner's confirmation (AGH-182, Owner Decision #9, CAL-010).
+ *   while still requiring the owner's confirmation (AGH-182, CAL-010).
  * - Follows tracked action items until done, dismissed, muted by the owner (WSA-031), or past the follow-up window
  *   (default 30 days after due, section 8), using the workspace's injectable clock: private pre-due reminder to the
  *   owner, live status at the next occurrence's opening, and overdue notice to the host (AGH-183, HAT-63, HAT-64).
@@ -460,8 +460,8 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
 
   /**
    * Automatic post-meeting handler when `minutes.summary.ready` fires:
-   * 1. Proposes action items with a clear owner as pending to-dos (AGH-182, Owner Decision #9) and registers follow-ups (AGH-183).
-   * 2. Posts the ONE set of minutes back to the linked conversation (or holds for "show me first" review) (AGH-180, Owner Decision #10).
+   * 1. Proposes action items with a clear owner as pending to-dos (AGH-182) and registers follow-ups (AGH-183).
+   * 2. Posts the ONE set of minutes back to the linked conversation (or holds for "show me first" review) (AGH-180).
    */
   async function handleMinutesReady(workspace: string, summaryId: string) {
     if (!await options.isOn(workspace)) return;
@@ -558,7 +558,7 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         }
       }
 
-      // 2. Post minutes back to the meeting's linked conversation (AGH-180, Owner Decision #10, HAT-61).
+      // 2. Post minutes back to the meeting's linked conversation (AGH-180, HAT-61).
       if (!meeting.conversation) return;
       const existingPost = await repository.minutesPost(workspace, summaryId);
       if (existingPost?.state === "posted") return; // Strictly idempotent!
@@ -572,7 +572,7 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
       const share: MinutesShareRole = meeting.postMinutes?.share ?? "viewer";
 
       if (reviewBeforePost) {
-        // Owner Decision #10: "show me first" holds the post until the host reviews & approves in person.
+        // "Show me first" holds the post until the host reviews & approves in person.
         if (existingPost?.state === "pending_review" && existingPost.summaryRevision === described.revision) return;
         const file = await ensureMinutesDocument(hostCtx, summaryId, described.revision, described.document).catch(() => described.document);
         const at = now();
@@ -903,7 +903,7 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
   const postMinutesCap: Capability<{ meeting?: string; call?: string; summary?: string; conversation?: string; thread?: string; share?: MinutesShareRole }, { post: MeetingMinutesPostView }> = {
     definition: callAfterMeetingCapabilities.postMinutes,
     async run(input, context) {
-      // Approving or manually posting minutes into a conversation is the host's own act in person (Owner Decision #10).
+      // Approving or manually posting minutes into a conversation is the host's own act in person.
       if (namesAgent(context)) {
         throw new WorkspaceError("forbidden", "An agent cannot approve or manually trigger minutes posting on the host's behalf.");
       }

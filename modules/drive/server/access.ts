@@ -238,7 +238,7 @@ export function filesAccess(repository: FilesRepository, authorization: Authoriz
       const root = file.id === drive.id;
       const manages = effectiveRole === "manager";
       const organizes = manages || effectiveRole === "contentManager";
-      // The organization's own service accounts are not its guests to a shared drive (K6, the owner's choice); their
+      // The organization's own service accounts are not its guests to a shared drive (K6); their
       // tokens act only in their own organization, so one of another never gets here as a member.
       const guest = caller.context?.role === "guest" && caller.context.actor.kind !== "service";
       const outsideOrganization = Boolean(caller.context && (!caller.context.role || caller.context.actor.kind === "system"));
@@ -456,8 +456,8 @@ export function filesAccess(repository: FilesRepository, authorization: Authoriz
   }
 
   /**
-   * Refuses a whole copy of a file with protected parts the caller does not pass (PP1, the owner's decision 4 of
-   * 2026-12-11): strict wins over the file's own `duplicate`. The refusal names the parts, and the caller may ask for
+   * Refuses a whole copy of a file with protected parts the caller does not pass (PP1):
+   * strict wins over the file's own `duplicate`. The refusal names the parts, and the caller may ask for
    * access to each of them (office.part.request). The owner, and whoever passes every
    * part, copies as before. New content for the whole file (`replace`) changes its protected parts too, and is refused
    * the same way: a document is changed in its editor, where each part is kept.

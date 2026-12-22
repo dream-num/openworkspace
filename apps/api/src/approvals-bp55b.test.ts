@@ -1660,7 +1660,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.ok(svcCallRes.status === 501 || svcCallRes.status === 403, `Expected service account refusal, got ${svcCallRes.status}`);
 
     // -------------------------------------------------------------------------
-    // Owner Decision A4 Upgrade #1: Unified BP56 19-Question-Type + Multi-Section Branched Approval Form!
+    // Unified BP56 19-Question-Type + Multi-Section Branched Approval Form!
     const richFormTpl = await ok<ApprovalTemplateView>("approvals.template.create", {
       slug: "rich-19-type-branched-approval",
       name: "Rich 19-Type Branched Approval",
@@ -1805,7 +1805,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(richReq.steps.length, 2, "Conditional branch amount > 3000 MUST expand 2 approval steps (Manager + VP Finance)");
 
     // -------------------------------------------------------------------------
-    // Owner Decision A4 Upgrade #2: Approval Chains Execute on the REAL Flows Engine Runner!
+    // Approval Chains Execute on the REAL Flows Engine Runner!
     assert.ok(richReq.flowId, "Approval request detail MUST expose real backing flowId");
     assert.ok(richReq.flowRunId, "Approval request detail MUST expose real Flows engine flowRunId");
 

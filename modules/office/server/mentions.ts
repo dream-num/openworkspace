@@ -455,13 +455,13 @@ const tells = (field: Pick<FoundField, "pickedIn" | "withoutNotifying">, file: s
  *   that names the id did not write this mention, nobody is named and nobody told.
  * - A program that writes a mention is an author picking it. `office.mention.create` says where, like the panel; a
  *   field another program wrote without saying so counts as picked here. From an editor's session such a field is
- *   what an import, a template or a paste brought, and tells nobody (the owner, 2026-12-11).
+ *   what an import, a template or a paste brought, and tells nobody.
  * - Of a long history only the last `HISTORY_READ` changes are read, and the document as it was before them.
  * - What cannot be read fails the delivery, which is tried again; its events are published once by their ids.
  * - Only people the author may find in the directory are named. A removal is published for whoever it names, whoever
  *   removes it. Whether they may read the document is not asked
  *   here: the event reaches every reader of the file and must not tell them who else may read it. MN1 asks when the
- *   delay ends, and someone who cannot read it is not told (the owner, 2026-12-11; decision 0094's amendment).
+ *   delay ends, and someone who cannot read it is not told (decision 0094's amendment).
  */
 export async function publishMentionChanges(telling: MentionTelling, actor: Omit<ExecutionContext, "scopes">, file: string, commit: MentionCommit,
   change: ReturnType<typeof compareMentions>, eventId: (type: string, key: string, revision: number) => string) {
