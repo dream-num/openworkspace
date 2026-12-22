@@ -141,6 +141,7 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
   const exception = event?.occurrences?.find((entry) => entry.recurrenceId === occurrence?.recurrenceId);
   const alone = exception?.attendees ?? [];
   const [guests, setGuests] = useState<{ id: string; name?: string }[]>([...event?.attendees.filter(entry => !exception?.excluded?.includes(entry.id)) ?? [], ...alone, ...(event ? [] : draft?.attendees ?? [])]);
+  const memberGuests = guests.filter(guest => guest.id !== me && !guest.id.startsWith("google-guest:") && !guest.id.startsWith("group:"));
   const [permissions, setPermissions] = useState<GuestPermissions>(event?.guestPermissions ?? { modify: false, invite: fullscreen && !event, seeList: true });
   const permissionsChanged = permissions.modify !== (event?.guestPermissions?.modify ?? false)
     || permissions.invite !== (event?.guestPermissions?.invite ?? false) || permissions.seeList !== (event?.guestPermissions?.seeList ?? true);
@@ -265,7 +266,7 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
 
   const [applied, setApplied] = useState<{ exact: Extract<SchedulingAnswer, { state: "suggested" }>; start: string; end: string; zone: string }>();
   const duration = minuteOf(endTime) - minuteOf(startTime);
-  const suggest = !event && !allDay && !rule && startDate === endDate && duration > 0 && guests.length === 1 && guests[0].id !== me && !guests[0].id.startsWith("google-guest:")
+  const suggest = !event && !allDay && !rule && startDate === endDate && duration > 0 && guests.length === 1 && memberGuests.length === 1
     && writable.some(entry => entry.id === calendar && entry.primary && entry.owner.id === me);
   function applyTime(exact: Extract<SchedulingAnswer, { state: "suggested" }>) {
     const start = wallClock.toLocal(exact.start, timeZone).slice(0, 16), end = wallClock.toLocal(exact.end, timeZone).slice(0, 16);
@@ -328,7 +329,8 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
       if (ti.kind === "zoned" && !ti.dst && ti.timeZone && wallClock.resolve(ti.start, ti.timeZone).kind !== "exact") return undefined;
       let meetingId = createdMeeting.current;
       if (!meetingId) {
-        const invitees = guests.map((entry) => entry.id).filter((id) => id !== me && !id.startsWith("google-guest:"));
+        // Calendar expands groups and syncs their current members to the room when the event is saved.
+        const invitees = memberGuests.map(entry => entry.id);
         meetingId = await createEventMeeting(ti, allDay ? zone : timeZone, title, event ? rule : newRule(), invitees);
         createdMeeting.current = meetingId;
       }
@@ -395,7 +397,8 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
         .map(id => ({ id }));
       if (additions.length) setGuests([...guests, ...additions]);
     } else if (entry.source === "directory" || entry.kind === "group") {
-      if (!guests.some((g) => g.id === entry.id)) setGuests([...guests, { id: entry.id, name: entry.name }]);
+      const id = entry.kind === "group" ? `group:${entry.id}` : entry.id;
+      if (!guests.some((g) => g.id === id)) setGuests([...guests, { id, name: entry.name }]);
     } else {
       const matched = [entry.email, ...(entry.emails ?? [])]
         .map(email => email && guestSearch.members.get(email.trim().toLowerCase())).find(member => Boolean(member));
@@ -537,7 +540,7 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
               options={options} change={setOptions}/>
             <ScheduleHistory changes={event?.scheduleChanges}/>
             <div className="cal-row"><AlignLeft size={20} aria-hidden/>
-              <DescriptionEditor guests={guests.filter(guest => guest.id !== me && !guest.id.startsWith("google-guest:") && !guest.id.startsWith("group:"))} lines={lines} text={description} locked={saving} change={next => { setLines(next); setDescription(descriptionText(next)); }}/>
+              <DescriptionEditor guests={memberGuests} lines={lines} text={description} locked={saving} change={next => { setLines(next); setDescription(descriptionText(next)); }}/>
             </div>
             <AttachmentField services={services} value={files} change={setFiles} title={title}/>
             {!event && writableExternalAccounts.length > 0 && (
