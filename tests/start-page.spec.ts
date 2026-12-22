@@ -9,23 +9,23 @@ import { call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/acc
  * - Opening `#/` resolves the effective start page, while deep links (`#/files`, `#/mail`) always win.
  */
 
-test("the launcher gives Workbench the entire footer for a member without Admin", async ({ browser }, info) => {
+test("the launcher gives Workbench the entire first row for a member without Admin", async ({ browser }, info) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace");
   const [, member] = pages;
   try {
     await visit(member, "?pack=google#/workbench");
     await member.getByRole("button", { name: "Apps", exact: true }).click();
     const card = member.locator(".apps-card");
-    const footer = card.locator('[data-variant="row"]:last-child');
-    const workbench = footer.getByRole("link", { name: "Workbench", exact: true });
+    const shortcuts = card.locator('[data-variant="row"]:first-child');
+    const workbench = shortcuts.getByRole("link", { name: "Workbench", exact: true });
     await expect(workbench).toHaveAttribute("aria-current", "page");
     await expect(card.getByRole("link", { name: "Admin", exact: true })).toHaveCount(0);
-    await expect(footer.getByRole("link")).toHaveCount(1);
+    await expect(shortcuts.getByRole("link")).toHaveCount(1);
     await expect(workbench.locator(":scope > svg")).toHaveCount(0);
     await expect(workbench).toHaveCSS("justify-content", "center");
-    await workbench.scrollIntoViewIfNeeded();
+    await expect(workbench).toBeInViewport({ ratio: 1 });
     expect(await workbench.evaluate(link => link.clientWidth / link.parentElement!.clientWidth)).toBeGreaterThan(0.97);
-    await info.attach("launcher-member", { body: await footer.screenshot(), contentType: "image/png" });
+    await info.attach("launcher-member", { body: await shortcuts.screenshot(), contentType: "image/png" });
   } finally {
     await closeAccounts(pages);
   }

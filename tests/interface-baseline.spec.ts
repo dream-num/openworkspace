@@ -160,11 +160,14 @@ test.describe("U5: Google interface pack baseline", () => {
     // 3. Launcher open (1440x900)
     await page.getByRole("button", { name: "Apps", exact: true }).click();
     await expect(page.locator('.apps-card a[href="#/chat"]')).toBeVisible();
+    await expect(page.locator(".popover.apps .popover-items")).toHaveAttribute("data-launcher-size", "full");
     measured["launcher-open"] = await probeElements(page, {
       popup: ".popover.apps .popover-items",
       card: ".apps-card",
-      firstGroup: ".apps-group",
-      firstAppLink: ".apps-card a",
+      shortcutRow: '.apps-card > .apps-group[data-variant="row"]:first-child',
+      firstShortcut: '.apps-group[data-variant="row"] a',
+      firstGroup: '.apps-group:not([data-variant="row"])',
+      firstAppLink: '.apps-group:not([data-variant="row"]) a',
     });
     await page.keyboard.press("Escape");
 

@@ -15,7 +15,7 @@ const ids = (place: NavigationPlace, entries: NavigationEntry[]) => {
   return placed.entries.map((entry) => entry === NAVIGATION_SEPARATOR ? entry : entry.id);
 };
 
-test("Google's launcher: the apps in the platform's order, then the organization's links in a group of their own", () => {
+test("Google's launcher starts with available workspace shortcuts and ends with organization links", () => {
   const entries: NavigationEntry[] = [
     { id: "app:drive", type: "app", home: true }, { id: "app:doc", type: "app", makesFiles: true }, { id: "link:0", type: "link" },
     { id: "app:mail", type: "app" }, { id: "link:1", type: "link" },
@@ -35,15 +35,15 @@ test("Google's launcher: the apps in the platform's order, then the organization
     { id: "link:0", type: "link" },
   ];
   assert.deepEqual(ids("launcher", grouped), [
+    "app:workbench", "app:admin", "separator",
     "app:mail", "app:tasks", "separator",
     "app:drive", "app:doc", "separator",
     "app:flows", "app:forms", "separator",
-    "link:0", "separator",
-    "app:workbench", "app:admin",
+    "link:0",
   ]);
   for (const id of ["app:workbench", "app:admin"]) {
     const offered = grouped.filter(entry => entry.group !== "footer" || entry.id === id);
-    assert.deepEqual(ids("launcher", offered).slice(-3), ["link:0", "separator", id]);
+    assert.deepEqual(ids("launcher", offered).slice(0, 3), [id, "separator", "app:mail"]);
   }
   assert.deepEqual(ids("launcher", grouped.filter(entry => entry.group !== "footer")).slice(-2), ["separator", "link:0"]);
 });

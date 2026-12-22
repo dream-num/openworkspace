@@ -212,10 +212,36 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "borderTopColor": "rgb(31, 31, 31)"
     },
+    "shortcutRow": {
+      "width": 334,
+      "height": 56,
+      "top": 71,
+      "left": 1039,
+      "padding": "0px",
+      "borderRadius": "0px",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "color": "rgb(31, 31, 31)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTopColor": "rgb(31, 31, 31)"
+    },
+    "firstShortcut": {
+      "width": 163,
+      "height": 56,
+      "top": 71,
+      "left": 1039,
+      "padding": "6px 4px",
+      "borderRadius": "9999px",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "color": "rgb(31, 31, 31)",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "borderTopColor": "color(srgb 0.878431 0.890196 0.905882 / 0.58)"
+    },
     "firstGroup": {
       "width": 334,
       "height": 212,
-      "top": 71,
+      "top": 135,
       "left": 1039,
       "padding": "10px 4px 8px",
       "borderRadius": "20px",
@@ -226,11 +252,11 @@
       "borderTopColor": "color(srgb 0.878431 0.890196 0.905882 / 0.58)"
     },
     "firstAppLink": {
-      "width": 100,
+      "width": 84,
       "height": 84,
-      "top": 104,
-      "left": 1048,
-      "padding": "10px 4px 4px",
+      "top": 168,
+      "left": 1055,
+      "padding": "0px",
       "borderRadius": "16px",
       "fontSize": "13px",
       "lineHeight": "16px",
