@@ -6,7 +6,7 @@ Date: 2026-11-23. Status: accepted.
 
 The requirements had outside services for flows only: an administrator registers a service with a proof of the organization's, names the operations and the people who may use it in their flows, and a flow calls through that connection (AGF-013 to AGF-015, package X6). Three things were not said: a person signing in to a service with their own account; an outside MCP server as the thing connected to, with the workspace as its client; and Copilot and the Workspace Agent using a connection as a flow does.
 
-On 2026-11-23 the owner set out the rule: the third party decides what an account or an application's credential can reach, and the workspace's administrators decide who may use a connection and which operations they may call; a connection through MCP follows the same logic. The owner asked for personal connections that administrators approve by connector and audience, organization connections configured by administrators with an integration account, and a place where a person and an administrator each manage them, for flows, for Copilot and for the agent working on its own. Asked four questions, the owner accepted each proposal.
+The third party decides what an account or an application's credential can reach, and the workspace's administrators decide who may use a connection and which operations they may call; a connection through MCP follows the same logic. The workspace needs personal connections that administrators approve by connector and audience, organization connections configured by administrators with an integration account, and a place where a person and an administrator each manage them, for flows, for Copilot and for the agent working on its own.
 
 ## Decision
 

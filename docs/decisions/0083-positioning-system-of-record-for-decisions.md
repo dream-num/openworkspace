@@ -4,11 +4,7 @@ Date: 2026-12-08. Status: accepted (BP71, Plan 2026-12-08 Part 0). Extends [deci
 
 ## Context
 
-By `ef5468da` (2026-12-08), Open Workspace provides a complete self-hostable Business Plus workspace — Drive, seven Univer Office editors, Mail, Calendar, Tasks, Contacts, Chat, Meet with recording/transcription/minutes, Sites, Forms, Approvals, Flows, bitemporal Knowledge, Copilot, Workspace Agent, and Admin (`BP0`–`BP70`).
-
-As organizations adopt AI agents alongside everyday collaboration, traditional enterprise systems of record (ERP, CRM, HRIS) record *what* transaction landed in a ledger, but lose *why* it happened: which options were weighed, what facts were known at that moment, which policy or exception applied, who was consulted, and what outcome followed weeks later. Without a clear product positioning, future work risks fragmenting across competing goals (trying to become a general automation hub, an open web agent, or an integration wrapper over third-party suites).
-
-The owner confirmed Open Workspace's positioning on 2026-12-08.
+A transaction records an outcome. To understand the decision later, a team also needs the options it considered, the information available at the time, the policy it applied and the people it consulted. These details may span conversations, documents and approvals.
 
 ## Decision
 
@@ -28,28 +24,21 @@ The owner confirmed Open Workspace's positioning on 2026-12-08.
      - **Decisions are the value.** Everyday work ends in decisions — an expense approved, a discount granted, a supplier chosen, final document wording, a customer followed up first — recorded with their full context where no ERP or CRM captures it.
      - **AI context is what it gives AI.** Agents act reliably only when grounded in the organization's entities, rules, policies, precedents, and past rationale.
 
-2. **Public concepts and grounding (Part 0.2).**
-   - Follows the concepts of **context graphs and decision traces** (Foundation Capital, 2025-12-22), **AI context platforms** (Gartner, 2026-11), and everyday **decision intelligence**.
-   - Directly answers the core industry critique (Forrester): *fidelity is the hard part, not storage*, and decision traces float unless grounded in an entity foundation.
-     - **Fidelity:** capture decisions where discussion actually happens, at the moment it happens, across every function.
-     - **Entity grounding:** build on the workspace's existing ontology, bitemporal knowledge graph ([decision 0081](0081-bitemporal-knowledge-access.md)), and single authorization service ([decision 0076](0076-roles-approvals-forms-learning-data.md)).
+2. **Connect decisions to source records (Part 0.2).**
+   - Record the reasoning alongside the discussion while the details are available.
+   - Link the decision to the relevant entities and time-specific facts in the [knowledge graph](0081-bitemporal-knowledge-access.md). Apply the [shared authorization service](0076-roles-approvals-forms-learning-data.md) when reading the sources.
 
 3. **Architectural boundaries that follow (Part 0.3).**
-   - **Division of operational roles:** Flows decide how work moves; LLMOps judges whether AI did it right; AIOps keeps paths healthy. None of them owns a business transaction in an outside system of record.
-   - **What Open Workspace is not:**
-     - not a second ERP or CRM (keeps references to business records, never copies their authoritative state);
-     - not a general open agent (outside agents connect over MCP and the CLI; see [decision 0080](0080-outside-services-through-connectors.md));
-     - not an integration platform or data warehouse;
-     - not a race on communication infrastructure.
-   - **Complete workspace first:** the workspace is offered whole so discussions happen where decisions and context are captured cleanly. Outside tools join only at cheap, standard coexistence edges (identity, mail, calendar, chat platforms as secretary entries, and outside agents/connectors).
+   - Flows coordinate work, LLMOps evaluates model outputs and AIOps monitors operations. Outside systems retain their own business records. The workspace stores references to them.
+   - Use standard protocols for identity, mail, calendar and chat integrations. Outside agents use MCP or the CLI ([decision 0080](0080-outside-services-through-connectors.md)).
    - **A model is strongly recommended, never required.** Decision context accumulates through three paths (Z.14): structured sources and manual entry with zero model configured, the workspace's own configured model, and people's own outside agents writing back over MCP. Without a model, the system of record for decisions stays whole (thinner, never absent).
    - **People decide; agents decide only within delegation, and are reviewed by default** ([decision 0086](0086-agents-decide-within-delegation.md)).
 
 ## Alternatives
 
-- **An integration layer over Google Workspace, Microsoft 365, and Slack (refused).** Capturing high-fidelity decision traces across external suites fails in practice: third-party platforms restrict history reads for external AI (Slack Marketplace caps, metered Microsoft Teams export APIs, 30-day Meet transcript retention), scatter access-control models across incompatible directories, and lose live discussion context before a decision is taken. Coexistence belongs at standard edges (mail, calendar, identity, chat bridges), not deep third-party scraping.
-- **A general open agent platform (refused).** Building an open web-browsing, code-executing, arbitrary-tool agent platform duplicates general-purpose frontier agents, expands security risk ([decision 0080](0080-outside-services-through-connectors.md)), and abandons Open Workspace's unique moat: verified organizational context, rights, policies, and precedents. Outside agents already reach Open Workspace through MCP, A2A, and the CLI.
-- **A pure office and collaboration suite (refused).** Competing solely on document editing, email, and video calls leaves the organization's most valuable asset — the reasoning, options, policies, exceptions, and outcomes behind everyday choices — unstructured and invisible to both future teammates and AI agents.
+- **Reconstructing decisions from external integrations** would require reconciling history access and identity across providers, and could omit context from the original discussion.
+- **Hosting general-purpose agents** would expand the runtime and permissions needed for each deployment. Existing interfaces let external agents work with authorized records.
+- **Storing the source documents alone** would leave readers to reconstruct which options were considered and how the outcome followed from them.
 
 ## Consequences
 

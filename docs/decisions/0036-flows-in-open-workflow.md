@@ -1,10 +1,10 @@
 # 0036 A flow is an Open Workflow document
 
-Date: 2026-11-21. Status: accepted, by the owner's answer of that day ("if there is a standard, align with it"); the mapping is checked against the DSL's schema when F1 starts. Replaces the exchange format of [decision 0034](0034-flows.md), item 5.
+Date: 2026-11-21. Status: accepted; the mapping is checked against the DSL's schema when F1 starts. Replaces the exchange format of [decision 0034](0034-flows.md), item 5.
 
 ## Context
 
-Decision 0034 left the format of a flow to be checked: an own definition, exported where it could be. The owner asked whether workflows have a standard and, if so, to align with it. There are several:
+Decision 0034 left the format of a flow to be checked: an own definition, exported where it could be. There are several:
 
 - the **Open Workflow Specification**, until recently the CNCF's Serverless Workflow: a DSL in JSON or YAML, at version 1.0, with a published JSON Schema, SDKs in several languages, TypeScript among them, and tasks every runtime implements: call, do, emit, for, fork, listen, raise, run, set, switch, try and wait; workflows start on a schedule or on CloudEvents, which are what the workspace's events already are;
 - **BPMN 2.0**, the OMG's XML notation for business processes, centred on drawing a diagram and on human tasks, heavier than a person's flow needs;

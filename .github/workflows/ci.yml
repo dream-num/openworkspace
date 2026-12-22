@@ -22,10 +22,6 @@ on:
         description: "Only qualify and retain an offline Linux image for this private repository"
         type: boolean
         default: false
-      local:
-        description: "Run the unit tests on the project's own Linux machines (ow-linux)"
-        type: boolean
-        default: false
 
 # A newer push to the same pull request cancels the run it makes stale; the main line's runs all finish.
 concurrency:
@@ -62,8 +58,6 @@ jobs:
       mail_recovery: ${{ steps.decide.outputs.mail_recovery }}
       native_recording: ${{ steps.decide.outputs.native_recording }}
       interface_packs: ${{ steps.decide.outputs.interface_packs }}
-      # Only repository branches can use machines with a persistent dependency store.
-      local_unit: ${{ inputs.local && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -128,7 +122,7 @@ jobs:
             echo 'matrix=[1,2,3,4,5,6,7,8]' >> "$GITHUB_OUTPUT"
           fi
 
-  # Relative links in every document resolve. Needs no installed packages, so it answers within a minute.
+  # The PR merge commit and its parents let the checker review only newly published text.
   docs:
     name: ${{ needs.changes.outputs.required == 'true' && 'docs' || 'additional docs' }}
     needs: changes
@@ -136,10 +130,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: node scripts/docs.mjs
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       # A matrix-only edit still needs the runtime catalog and real test titles. Code changes run this in the static job.
       - if: needs.changes.outputs.parity_only == 'true'
         uses: pnpm/action-setup@v6
@@ -249,19 +247,16 @@ jobs:
           if-no-files-found: error
 
   # The unit and API tests, most of them on both databases, split by file into shards that run at once. The files
-  # are those of `pnpm test:unit`; a test file must not depend on another having run before it. A run started by hand may
-  # send them to the project's own Linux machines (label ow-linux) as two shards instead; the repository variable no
-  # longer does, because three local machines became the queue for every pull request. Fork pull requests use GitHub's
-  # machines.
+  # are those of `pnpm test:unit`. A test file must not depend on another having run before it.
   unit:
     needs: changes
     if: needs.changes.outputs.full == 'true' && needs.changes.outputs.code == 'true'
-    runs-on: ${{ needs.changes.outputs.local_unit == 'true' && fromJSON('["self-hosted", "ow-linux"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.changes.outputs.local_unit == 'true' && '[1, 2]' || needs.changes.outputs.pr_shards || '[1,2,3,4,5,6,7,8]') }}
+        shard: ${{ fromJSON(needs.changes.outputs.pr_shards || '[1,2,3,4,5,6,7,8]') }}
     services:
       postgres:
         image: postgres:15
@@ -270,12 +265,10 @@ jobs:
           POSTGRES_USER: workspace
           POSTGRES_PASSWORD: workspace
           POSTGRES_DB: workspace
-          # Both WSL runners have room for the disposable cluster in memory.
-          PGDATA: ${{ (runner.name == 'win-univer' || runner.name == 'win1') && '/run/unit-postgres/data' || '/var/lib/postgresql/data' }}
+          PGDATA: /var/lib/postgresql/data
         ports:
           - 5432:5432
         options: >-
-          --tmpfs /run/unit-postgres:rw,size=4g
           --health-cmd "pg_isready -h 127.0.0.1 -U workspace" --health-interval 5s --health-timeout 5s --health-retries 12
       # The bus between a cluster's machines (N3): its tests run on a real Valkey besides the RESP stand-in.
       valkey:
@@ -290,15 +283,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          # The project's own machines keep pnpm's store on disk between jobs; fetching and saving GitHub's copy took them
-          # minutes. An empty string is false in an expression, so the test is written the other way round.
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-      - name: Keep the local pnpm store between trusted runs
-        if: runner.environment == 'self-hosted'
-        run: echo "pnpm_config_store_dir=$RUNNER_TOOL_CACHE/open-workspace-pnpm-store" >> "$GITHUB_ENV"
+          cache: pnpm
       - run: *install-dependencies
       - name: Restore Node compile cache
-        if: runner.environment == 'github-hosted'
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ow-node-compile
@@ -312,8 +299,7 @@ jobs:
         id: machine
         env:
           POSTGRES: ${{ job.services.postgres.id }}
-          # Each local shard shares its runner with database services, recorders and background workers.
-          FILE_LIMIT: ${{ runner.environment == 'self-hosted' && 4 || 12 }}
+          FILE_LIMIT: 12
         run: |
           processors=$(nproc)
           workers=$(( processors > 1 ? processors - 1 : 1 ))
@@ -385,7 +371,6 @@ jobs:
           cache: pnpm
       - run: *install-dependencies
       - name: Restore Node compile cache
-        if: runner.environment == 'github-hosted'
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ow-node-compile
@@ -489,8 +474,6 @@ jobs:
   # runs at night and by hand.
   e2e-shard:
     needs: [changes, e2e-build]
-    # Every shard runs on GitHub's machines: the owner's one Mac queued every pull request behind it. Browser tests on
-    # macOS run on demand through e2e-mac.yml.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -513,15 +496,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v6
-      - if: runner.os == 'macOS'
-        run: echo "pnpm_config_store_dir=$RUNNER_TOOL_CACHE/open-workspace-pnpm-store" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: ${{ runner.os != 'macOS' && 'pnpm' || '' }}
+          cache: pnpm
       - run: *install-dependencies
       - name: Restore Node compile cache
-        if: runner.environment == 'github-hosted'
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ow-node-compile
@@ -539,7 +519,6 @@ jobs:
           name: e2e-dist-render
           path: dist-render
       - name: Install the CJK system font for offline Drive rendering
-        if: runner.os == 'Linux' && runner.environment == 'github-hosted'
         run: |
           if ! dpkg -s fonts-wqy-zenhei 2>/dev/null | grep -qx 'Status: install ok installed' &&
              ! sudo apt-get install -y --no-install-recommends fonts-wqy-zenhei; then
@@ -708,7 +687,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reserve swap for the editor image build
         run: |
-          # The private Linux runner has 7.6 GiB of RAM. Vite and BuildKit briefly need more together.
+          # Vite and BuildKit can briefly exceed available memory when they run together.
           missing_kib=$((8 * 1024 * 1024 - $(awk '/^SwapTotal:/ { print $2 }' /proc/meminfo)))
           if (( missing_kib > 0 )); then
             swapfile="$RUNNER_TEMP/editor-build.swap"

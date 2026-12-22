@@ -4,14 +4,12 @@ Date: 2026-11-21. Status: accepted. Adds to [0006](0006-chat-and-meet-built-here
 
 ## Context
 
-The owner of the project brought a requirements draft for calls in Chat, Meet, the real-time communication (RTC) they share, and recording, transcription and minutes written by a model: 54 requirements, 30 acceptance scenarios and 9 work packages, in Chinese. Reviewed against the project's records, it was sound in its model (layered states, business ids apart from media ids, revocation that reaches connected media, artifacts each authorized on its own, minutes with evidence) and differed from them in places:
+The requirements draft covers calls in Chat, Meet, the real-time communication (RTC) they share, and recording, transcription and minutes written by a model: 54 requirements, 30 acceptance scenarios and 9 work packages, in Chinese. Reviewed against the project's records, it was sound in its model (layered states, business ids apart from media ids, revocation that reaches connected media, artifacts each authorized on its own, minutes with evidence) and differed from them in places:
 
 - It put the media in a Rust service on the mediasoup crate. [Decision 0006](0006-chat-and-meet-built-here.md) chose the mediasoup npm package because `pnpm install` fetches its worker prebuilt. The crate builds that C++ worker from source on every build, with Python and pip, a C++ toolchain and network. The worker forwards the media in both cases, so the choice is only about the control layer.
 - It proposed faster-whisper, a Python service, for speech recognition. Decision 0006 says an engine comes with the one install and nobody sets up a second service for it.
 - It did not mention the native apps, which [decision 0013](0013-clients.md) puts in repositories of their own on published protocols.
 - Its environment variables used `UVW_`, its packages C01 to C09 (C1 is Copilot's), and its capability ids did not all start with the module that owns them, which the registry requires.
-
-The owner answered on 2026-11-21.
 
 ## Decision
 

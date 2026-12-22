@@ -4,9 +4,7 @@ Date: 2026-11-22. Status: accepted for the design. Extends the Matrix candidate 
 
 ## Context
 
-The [M1.0 verification](../../modules/chat/VERIFICATION.md) found that Tuwunel 2.0.0 filters search results by event visibility and calculates the result count before applying that visibility filter. The raw count revealed activity from before a member's join. A Workspace history grant can also admit the last N earlier messages or all earlier messages, which needs a per-member check at the Workspace boundary (CHAT-004, CHAT-070, CAT-06).
-
-The owner approved continuing with Matrix/Tuwunel and moving search behind the Workspace service. This keeps the provider's tested message transport, synchronization and storage.
+Chat search must apply each member's history grant and Drive permissions to both results and related metadata. The [M1.0 verification](../../modules/chat/VERIFICATION.md) evaluated the service boundary with synthetic conversations and grants.
 
 ## Decision
 
@@ -17,7 +15,7 @@ The owner approved continuing with Matrix/Tuwunel and moving search behind the W
 
 ## Alternatives
 
-- A released upstream search fix would narrow the provider-side discrepancy. Workspace still needs a service boundary for its per-member history and Drive permissions. Upstream reporting is a separate decision.
+- A provider-only search interface would need to enforce the same Workspace history and Drive permissions for every client.
 - A Workspace-database provider stays possible behind the same contract. Revisit it if the controlled Matrix deployment fails the remaining qualification checks.
 
 ## Consequences

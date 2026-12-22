@@ -22,13 +22,7 @@ pnpm --filter @universpace/ows run build
 npm pack ./apps/server/dist
 ```
 
-When testing a tarball built with Univer Insiders, set `NPM_CONFIG_USERCONFIG` to the accompanying `sdk.npmrc` from the installation workflow, or add the following entries to a temporary npm user config. Public SDK builds use the default npm registry.
-
-```ini
-@univerjs:registry=https://insider-npm-registry.univer.work/
-@univerjs-pro:registry=https://insider-npm-registry.univer.work/
-@univer-cli:registry=https://insider-npm-registry.univer.work/
-```
+For a tarball built with Univer Insiders, set `NPM_CONFIG_USERCONFIG` to the path of the `sdk.npmrc` file supplied by the [installation workflow](../../.github/workflows/server-install.yml). If you build the tarball yourself, create a temporary `sdk.npmrc` with one `@scope:registry=<url>` line for each of `@univerjs`, `@univerjs-pro` and `@univer-cli`. Use the matching values from `registries` in [pnpm-workspace.yaml](../../pnpm-workspace.yaml) at the revision you built. Public SDK builds use the default npm registry.
 
 On the target machine, install the resulting tarball with npm and run `ows start` through its installed bin. The package reads ordinary server settings, including database, authentication and worker configuration. Its other CLI commands use the same executable. Optional document cover rendering runs in the separately installed covers service, selected with `WORKSPACE_COVERS_URL`.
 

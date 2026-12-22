@@ -1,6 +1,6 @@
 # 0104 What a model makes of a picture is a new picture in the same file, and only the asked part of it is kept
 
-Date: 2026-12-11. Status: accepted by the owner on 2026-12-12. Applies [decision 0054](0054-ai-features-are-turned-on.md) (off until an administrator turns it on, absent without a model), [decision 0016](0016-heavy-work-optional-and-queued.md) (heavy work is optional and queued) and [decision 0092](0092-image-editor-in-phase-1.md), point 6. Builds on [decision 0093](0093-one-drive-file-parts-and-one-picker.md) (a file's parts) and [decision 0103](0103-pictures-drawn-by-the-covers-service.md) (the picture renderer).
+Date: 2026-12-11. Status: accepted on 2026-12-12. Applies [decision 0054](0054-ai-features-are-turned-on.md) (off until an administrator turns it on, absent without a model), [decision 0016](0016-heavy-work-optional-and-queued.md) (heavy work is optional and queued) and [decision 0092](0092-image-editor-in-phase-1.md), point 6. Builds on [decision 0093](0093-one-drive-file-parts-and-one-picker.md) (a file's parts) and [decision 0103](0103-pictures-drawn-by-the-covers-service.md) (the picture renderer).
 
 ## Context
 

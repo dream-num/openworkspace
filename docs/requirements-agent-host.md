@@ -5,7 +5,7 @@ Date: 2026-12-04
 Main documents: [the Workspace Agent](requirements-workspace-agent.md) v1.8, [permissions and consent for agents](requirements-agent-permissions.md) v1.4, [calls, Meet and meeting records](requirements-rtc-meet.md) v1.4, [Chat](requirements-chat.md) v1.2, [chat platforms](requirements-chat-bridges.md) v1.0, [voice input](requirements-voice-input.md) v1.1
 For: product, the Copilot module, RTC, Meet and the media service, transcription and the models module, Chat, to-dos and Calendar, knowledge, identity and authorization, Admin, testing
 
-Written in English from the owner's statement of 2026-12-04, which was in Chinese: "The workspace's agent can host a meeting for the host: share files, explain by voice, answer questions, interact. In Chat it helps manage the group, answers members' questions, organizes to-dos, summarizes, arranges meetings and so on. Make the agent's role as strong as possible." It is completed with the owner's answers of the same day (section 10). Where the answers leave something unsaid, the lead's reading is followed and listed in section 11 until the owner confirms or changes it. The choices with alternatives are [decision 0072](decisions/0072-the-agent-hosts-and-manages.md).
+The agent can host meetings, share files, explain by voice and answer questions. In Chat it helps manage groups, organize to-dos, summarize discussions and arrange meetings. Section 10 records the decisions and section 11 lists provisional interpretations. See [decision 0072](decisions/0072-the-agent-hosts-and-manages.md).
 
 What follows are requirements to implement and accept, not a description of code. Ids, names and protocols are proposals and may change as long as their meaning is kept.
 
@@ -92,7 +92,7 @@ The appointment shows wherever the agent does: "Mochi · Ada's agent · hosting"
 ### 4.2 Audience safety (AX2)
 
 **AGH-010 P0 In public, only what everyone present may read**
-Before the agent says, shows or posts anything in public, every source it would use is checked with the authorization service against every person present, guests included. A source that one of them may not read is not used: not quoted, not summarized, not named. The agent says that it cannot answer that here. What was said in the meeting is readable by everyone in it. A message of the space counts only where every current member may read it, so a member who was added without earlier history (CHAT-004) keeps earlier messages out of public answers. The owner's answer that the agent works as usual with guests present widens nothing a guest sees (section 11, c).
+Before the agent says, shows or posts anything in public, every source it would use is checked with the authorization service against every person present, guests included. A source that one of them may not read is not used: not quoted, not summarized, not named. The agent says that it cannot answer that here. What was said in the meeting is readable by everyone in it. A message of the space counts only where every current member may read it, so a member who was added without earlier history (CHAT-004) keeps earlier messages out of public answers. The agent's usual behavior with guests present gives them no additional access (section 11, c).
 
 **AGH-011 P0 Checked when the answer is given**
 The check is made for each answer immediately before it is spoken or posted, against who is present then, never from a list made earlier. Whoever joins later hears and reads what follows, as with people. A posted answer is from then on a message like any other, and each of its citations opens under its reader's own access (CHAT-040).
@@ -577,7 +577,7 @@ Each is a setting administrators change, and a host or a manager within what the
 | Digest and weekly list | 09:00, weekly on the first working day, in the organization's time zone | Reasoned |
 | Questions in a survey | 10 at most | Reasoned |
 | A proposal's life | 7 days | AGP-032 |
-| Hearing the room with guests present | Allowed | The owner, 2026-12-04 |
+| Hearing the room with guests present | Allowed | Section 10, item 6 |
 | A cap per meeting or per space | Unset: the appointer's agent's budget applies | WSA-015 |
 
 ## 9. Work packages
@@ -614,7 +614,7 @@ The [roadmap](roadmap.md#the-agent-as-host-and-manager) keeps their order, needs
 | AX7 Evaluation | Scripted meetings and spaces, scores, in CI against stand-ins | AGH-040 to AGH-042 | HAT-20 to HAT-22 |
 | AX8 Capabilities and events | Every act on every channel, every change declared | AGH-045, AGH-046 | HAT-23, HAT-24 |
 
-## 10. Settled by the owner on 2026-12-04
+## 10. Settled on 2026-12-04
 
 1. The agent that hosts a meeting is the host's own Workspace Agent (AGH-002).
 2. Hearing the whole room is turned on by the host, and everyone is shown that the agent is listening. No participant is asked for consent (AGH-110, AGH-111).
@@ -631,9 +631,9 @@ The [roadmap](roadmap.md#the-agent-as-host-and-manager) keeps their order, needs
 13. The agent stops a recording it started when the meeting closes, and asks before stopping one a person started (AGH-171).
 14. A presented file is not a screen rendered on the server. Once it is shared, every client draws it and stays the same as the others by listening to the editor's operations, Univer's for the Office editors (AGH-130).
 
-## 11. Open, for the owner to confirm
+## 11. Open questions
 
-The lead's readings of the owner's answers. The owner has seen them and has not changed them; this document follows them:
+The following interpretations apply until the open questions are settled.
 
 - **a. Three host acts ask first.** Removing a person from the call, ending the call for everyone and starting a recording were not named in answer 4. They ask the host first by default, and each is a setting the host can change (AGH-171).
 - **b. Whose agent manages a space.** By analogy with answer 1, a space's managing agent is the own agent of the manager who turns it on. The organization's agent (WSA-005) may be appointed in the spaces the organization gives it (AGH-002).

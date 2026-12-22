@@ -1,6 +1,6 @@
 # 0114 Validate authorization inputs with revisions written in the same transaction
 
-Date 2026-12-13. Proposed for [RT1](https://github.com/dream-num/openworkspace/issues/1359), discuss stage. Covers AUTH-02, AUTH-03, AUTH-06, AUTH-09, ADP-001, ADP-003 and CHAT-031. Supersedes the digest and lifetime projection experiments in [0113](0113-shared-authorization-inputs.md) and [0109](0109-chat-scoped-writers.md).
+Date: 2026-12-13. Status: [transactional revision checks](../../platform/database/DESIGN.md#writer-admission-rt1) implemented on PostgreSQL. Part of [RT1](https://github.com/dream-num/openworkspace/issues/1359) (discuss). Covers AUTH-02, AUTH-03, AUTH-06, AUTH-09, ADP-001, ADP-003 and CHAT-031. Supersedes the digest and lifetime projection experiments in [0113](0113-shared-authorization-inputs.md) and [0109](0109-chat-scoped-writers.md).
 
 ## Context
 

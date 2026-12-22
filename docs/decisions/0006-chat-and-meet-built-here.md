@@ -6,7 +6,7 @@ Date: 2026-11-20. Status: accepted. Replaces item 2 of [0003](0003-requirements-
 
 [0003](0003-requirements-baseline.md) put all communication modules behind connectors first: contracts, then the services a customer already has, and implementations of our own only on demand. The requirements say the same in phases: connecting to a company's chat and meetings is P1 (COM-03, COM-04), self-hosted ones are P2 (COM-05). The supplement then named Workspace Chat as a tool of its own.
 
-The owner of the project decided that Chat and Meet are built by this project, with open-source products such as Nextcloud Talk as references, and that modules which cost performance use Rust, taking large existing open-source engines where there are some.
+Open Workspace builds Chat and Meet using open-source products such as Nextcloud Talk as references. Performance-sensitive modules use Rust and reuse existing open-source engines where possible.
 
 ## Decision
 
@@ -22,8 +22,8 @@ To be evaluated when each package starts. What is said of each was checked on th
 
 | Need | Candidates | Note |
 | --- | --- | --- |
-| Forwarding media in Meet | **mediasoup**, chosen by the owner on 2026-11-20: an npm package that fetches a prebuilt worker for the platform, ISC, mature. Its worker is C++, so this is the recorded exception to item 4 | LiveKit (Go, Apache-2.0) is mature too, but it is a server of its own and does not install with npm; it stays possible as a provider for large installations. The Rust options (atm0s-media-server, the `sfu` crate of webrtc-rs, building on str0m) are younger and would need their binaries packaged here |
-| Chat | **Matrix**, proposed by the owner on 2026-11-20: the interface and the module are built here, and messages are carried by `matrix-js-sdk` in the client and Tuwunel, a Rust homeserver under Apache-2.0, behind a provider. It is adopted once the verification of package M1 passes ([the plan](../../modules/chat/PLAN.md)) | It gives what would otherwise be written here: syncing, history, sending with retries, several devices, receipts, and an open standard. It costs three things the verification has to settle: Tuwunel is a server of its own, so it has to come with the product's one install and be started by it; messages live in its own store and not in the workspace database, an exception to [0004](0004-postgresql.md); one homeserver serves one organization. If the verification fails, the provider is written here on the workspace database behind the same contract |
+| Forwarding media in Meet | **mediasoup**, chosen on 2026-11-20: an npm package that fetches a prebuilt worker for the platform, ISC, mature. Its worker is C++, so this is the recorded exception to item 4 | LiveKit (Go, Apache-2.0) is mature too, but it is a server of its own and does not install with npm; it stays possible as a provider for large installations. The Rust options (atm0s-media-server, the `sfu` crate of webrtc-rs, building on str0m) are younger and would need their binaries packaged here |
+| Chat | **Matrix**, proposed on 2026-11-20: the interface and the module are built here, and messages are carried by `matrix-js-sdk` in the client and Tuwunel, a Rust homeserver under Apache-2.0, behind a provider. It is adopted once the verification of package M1 passes ([the plan](../../modules/chat/PLAN.md)) | It gives what would otherwise be written here: syncing, history, sending with retries, several devices, receipts, and an open standard. It costs three things the verification has to settle: Tuwunel is a server of its own, so it has to come with the product's one install and be started by it; messages live in its own store and not in the workspace database, an exception to [0004](0004-postgresql.md); one homeserver serves one organization. If the verification fails, the provider is written here on the workspace database behind the same contract |
 | The product to learn from | Nextcloud Talk | Design only |
 | The isolated runtime for Workspace Script and for building sites | Deno, which is Rust and denies network and files unless they are given | |
 | Search, when it outgrows the database | Tantivy, Meilisearch | |
@@ -33,4 +33,4 @@ To be evaluated when each package starts. What is said of each was checked on th
 - Two packages join the roadmap after the platform: Chat, then Meet. Both need organizations and members (W4), authorization (W5) and events (W7).
 - Meet adds a kind of process, the media engine, and what a deployment needs around it: public addresses for media, a relay for networks that block direct media, storage for recordings.
 - The requirements' phases for COM-03 to COM-05 are overtaken for chat and meetings by this record; their content still holds.
-- For Meet, Rust, one install and maturity could not all be had. The owner chose one install and maturity: mediasoup. The exception is recorded here, and package M2 confirms it against a real meeting.
+- For Meet, Rust, one install and maturity could not all be had. Mediasoup met the installation and maturity requirements. The exception is recorded here, and package M2 confirms it against a real meeting.

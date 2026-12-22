@@ -496,6 +496,7 @@
 
 .ow-ui-dialog-backdrop { position: fixed; inset: 0; background: var(--ow-color-scrim); z-index: 60; }
 .ow-ui-dialog {
+  box-sizing: border-box;
   position: fixed;
   inset-block-start: 50%;
   inset-inline-start: 50%;

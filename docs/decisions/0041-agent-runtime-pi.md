@@ -1,10 +1,10 @@
 # 0041 The agent runtime is pi-agent-core, behind `AgentProvider`, with every model call through the models module
 
-Date: 2026-11-22. Status: accepted, by the owner's request of that day to evaluate the pi agent SDK as the base of the Workspace Agent; the names in code are proposed.
+Date: 2026-11-22. Status: accepted; the names in code are proposed.
 
 ## Context
 
-The Copilot design leaves the first agent runtime open: it is chosen against the experience the owner set ([design/copilot.md](../design/copilot.md), section 7), sits behind `AgentProvider`, and can be replaced later. The owner asked whether the Workspace Agent ([decision 0032](0032-workspace-agent.md)) can stand on the pi agent SDK.
+The Copilot design leaves the first agent runtime open: it is chosen against the experience described in section 7 ([design/copilot.md](../design/copilot.md)), sits behind `AgentProvider`, and can be replaced later. The question is whether the Workspace Agent ([decision 0032](0032-workspace-agent.md)) can stand on the pi agent SDK.
 
 Pi is a TypeScript agent toolkit, MIT, maintained by Earendil Works since May 2026 (`earendil-works/pi`, packages under `@earendil-works/*`, version 1.6.0 on 2026-11-20, Node 22.19 or newer). It comes in layers:
 

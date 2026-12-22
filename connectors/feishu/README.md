@@ -54,7 +54,7 @@ An administrator's agent sets it up by the runbook [`admin-feishu-lark`](skills/
 | AP9.1 | Connector, the interface's three additions, contract tests, configuration | done against signed and encrypted fixtures |
 | AP9.2 | Registration of both services, identity's use of the additions, the API test against a stand-in | done on SQLite and PostgreSQL |
 | AP9.3 | Credentials declared by the connector and kept by id, the app as the installation, its App ID entered once | done, Slack moved with it |
-| BR2 | A group as a target from its link or by name (BRG-002) | implemented on `wp/br2-targets` (`conversations.test.ts`) |
+| BR2 | A group as a target from its link or by name (BRG-002) | implemented (`conversations.test.ts`) |
 | AP9.4 | A run against a real tenant, and the answers to what is [open](DESIGN.md#open) | the owner's |
 
 ## Rules here

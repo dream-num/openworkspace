@@ -1,10 +1,10 @@
 # 0030 People and mentions: one directory, one card, one @ picker, shared by every app
 
-Date: 2026-11-21. Status: accepted, by the owner's statement of that day; the names in code are proposed.
+Date: 2026-11-21. Status: accepted; the names in code are proposed.
 
 ## Context
 
-The owner asked for related members picked with @ in to-dos and for @ in Chat, and said the mention should be a shared capability, function and interface together, reused by every app, as authorization and the people themselves already are ([requirements-people-and-mentions.md](../requirements-people-and-mentions.md)). Chat's requirements already make a mention a reference (CHAT-011); comments in the editors, Mail's recipients and Calendar's guests need the same picking. What was not settled:
+To-dos and Chat both need @mentions. Every app should reuse the same mention logic and interface, just as they share authorization and the people directory ([requirements-people-and-mentions.md](../requirements-people-and-mentions.md)). Chat's requirements already make a mention a reference (CHAT-011); comments in the editors, Mail's recipients and Calendar's guests need the same picking. What was not settled:
 
 - who keeps the directory every app searches, and under which policy;
 - where the picker and the card live, so that no module builds its own;

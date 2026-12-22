@@ -1,8 +1,10 @@
 # Interface packs: page regions, one component layer, multi-palette themes, the organization's choice and a Slack pack
 
-*Status: revised proposal of 2026-12-13, settled in discussion with the owner, implementation underway on `wp/u5-u9-interface-packs`. Reconciled against `origin/main` at `31639a95c`; Slack's web client was surveyed comprehensively on 2026-12-13 at `1440×900` and `1024×768` across Light, Dark, and four built-in palettes (`Lagoon` Blue, `Gray`, `Jade`, `Aubergine`), interactive menus, dialogs, search, Canvas, and profile panes (section 4.8; 44 reference captures held locally as working material per [ui/references.md](../ui/references.md) rule 6, never committed). Every page of the workspace was mapped on `main` (section 4.10). It answers MOD-01, MOD-02, EXT-01, EXT-02 and EXT-10 of the [requirements](../requirements.md). It extends [A replaceable interface](interface.md) and changes two of its settled points (section 2). Decision record [0107](../decisions/0107-interface-packs-slack-and-organization-choice.md) records the settled choices.*
+*Status: U5–U9 complete. See the [implementation evidence](../../interfaces/README.md#plan) and [decision 0107](../decisions/0107-interface-packs-slack-and-organization-choice.md). Sections 3 and 4 describe the original design and the baseline at `31639a95c`.*
 
-This document is the brief for the agents who build it. Section 7 gives the packages in order, each with its brief. Section 8 is the acceptance for the whole. Section 5 is the rule that overrides every other: **the Google pack must not get worse, both packs receive thorough regression, and the architecture meets extensibility, maintainability, frontend performance, and production stability targets.**
+Slack's web client was measured on 2026-12-13 at `1440×900` and `1024×768` across Light, Dark, and four built-in palettes (`Lagoon` Blue, `Gray`, `Jade`, `Aubergine`), interactive menus, dialogs, search, Canvas, and profile panes (44 reference captures under the [reference policy](../ui/references.md), section 4.8). Section 4.10 maps the workspace pages at that baseline. This design answers MOD-01, MOD-02, EXT-01, EXT-02 and EXT-10 of the [requirements](../requirements.md). It extends [A replaceable interface](interface.md) and changes two of its settled points (section 2).
+
+Section 5 defines the regression and performance checks for both packs. Section 7 describes the implementation steps and section 8 lists the acceptance criteria.
 
 ## 1. Goal and what is out of scope
 
@@ -20,10 +22,10 @@ This document is the brief for the agents who build it. Section 7 gives the pack
 
 ## 2. What was settled
 
-Settled by the owner on 2026-12-12 and refined on 2026-12-13 after full Slack survey and independent architecture review. Decision record [0107](../decisions/0107-interface-packs-slack-and-organization-choice.md) records these with their alternatives.
+The 2026-12-13 Slack measurements and architecture review refined the choices made on 2026-12-12. [Decision 0107](../decisions/0107-interface-packs-slack-and-organization-choice.md) records the alternatives.
 
-1. **Slack comes before Microsoft 365, and in Phase 1.** Microsoft 365's top-bar layout is closer to Google's, whereas Slack's full-width bar + left rail + optional sidebar + rounded sheet proves the region contract hardest while also sharing chrome tokens and a content-header/command-bar split with Microsoft 365. This changes "Which comes second" (the owner, 2026-11-20) in [interface.md section 8](interface.md#8-how-far-a-company-can-go) and amends [decision 0084](../decisions/0084-phase-1-boundary.md), which deferred the second pack to Phase 2.
-2. **The organization chooses the layout pack.** The deployment installs packs (`pnpm features`). An organization's administrator chooses one of those installed. Departments, groups and people cannot change the layout pack. This replaces "A person may change to another of the offered packs" (the owner, 2026-11-20). Reason: people who work together, train each other and support each other see the same spatial layout.
+1. **Slack comes before Microsoft 365, and in Phase 1.** Microsoft 365's top-bar layout is closer to Google's, whereas Slack's full-width bar + left rail + optional sidebar + rounded sheet proves the region contract hardest while also sharing chrome tokens and a content-header/command-bar split with Microsoft 365. This changes "Which comes second" in [interface.md section 8](interface.md#8-how-far-a-company-can-go) and amends [decision 0084](../decisions/0084-phase-1-boundary.md), which deferred the second pack to Phase 2.
+2. **The organization chooses the layout pack.** The deployment installs packs (`pnpm features`). An organization's administrator chooses one of those installed. Departments, groups and people cannot change the layout pack. People who work together, train each other and support each other see the same spatial layout.
 3. **A person changes what affects their own eyes:** light or dark (`workspace.interface.theme`, default `system`) and, unless locked by the organization, the color palette preset (`workspace.interface.palette`, default `blue`), later density and text size. None of these change where anything stands.
 4. **The brand stays at the organization** and is worn over whichever pack the organization chose ([interfaces/DESIGN.md, Brand](../../interfaces/DESIGN.md#brand)). On dark-chrome packs (Slack, and later Microsoft 365's Suite Bar), the brand color maps to its ramp's **dark step (`800`/`900`)** so every chrome/sidebar contrast pair passes WCAG 2.2 AA (4.5:1) across the entire brand wheel in both Light and Dark.
 5. **Four layers, each written in part and resolved in order:** platform defaults, then the pack (code, installed with the deployment), then the organization's configuration (data), then the person's comfort settings (data). The organization and user layers use the existing configuration service ([decision 0074](../decisions/0074-departments.md)).
@@ -326,27 +328,11 @@ Step 0 (ADR 0107 & docs) ─> U5 Google baseline
 U3 Microsoft 365 (Phase 2) needs U6, U7b, U8
 ```
 
-U6, U7a, and U8 steps 1–5 run in parallel across three lanes once U6 Step 1 & U8 Step 1 settle their contracts; U8 Step 6 (placing `theme`/`palette` in `AccountMenu` and the shell) sequences after U6 Step 3 to avoid merge conflicts on `interface.ts`, `workspace.tsx`, and `AccountMenu.tsx`. U9 starts `docs/ui/slack/` written specs and multi-pack token tooling immediately after U5, and its frames/skin once U6 and U8 merge.
+The theme and palette controls in `AccountMenu` depend on the page regions in U6 step 3. The Slack frames and skin depend on the page regions and pack registration. The [Slack measurements](../ui/slack/README.md) inform the shared token roles.
 
 ## 7. Packages
 
-Each package follows [AGENTS.md](../../AGENTS.md): one issue, one branch `wp/<id>-<short-name>`, draft PRs opened early, `pnpm verify` green, handover in the PR description confirming section 5 passed.
-
-| Package | PRs (est.) | Lane |
-| --- | --- | --- |
-| Step 0 | 1 | lead |
-| U5 | 1 | lead or any |
-| U6 | 15–16 | lane 1 (start to end) |
-| U7a | 3–4 | lane 2 (vertical slices) |
-| U7b | 7 | lane 2 (after U7a, per app after U6 + 1 PR for remaining `MaterialButton` sweep) |
-| U8 | 7 | lane 3 (steps 1–5 parallel with U6; step 6 after U6 step 3) |
-| U9 | 6 | lane 3 (after U6, U7b, U8) |
-
-### Step 0: Decision record and roadmap (lead)
-
-- Write `docs/decisions/0107-interface-packs-slack-and-organization-choice.md` (next free number on `31639a95c`, as `0106-search-replicas.md` already exists): records all 11 points of section 2, alternatives weighed, the [decision 0084](../decisions/0084-phase-1-boundary.md) Phase-1 amendment and decision-stage exception (approved by owner **before** U5–U9 start), and §5.1 justifications for all three new settings (`workspace.interface.pack`, `workspace.interface.theme`, `workspace.interface.palette`).
-- Update [interface.md](interface.md), [interfaces/README.md](../../interfaces/README.md), [interfaces/PLAN.md](../../interfaces/PLAN.md), [roadmap.md](../roadmap.md), and [docs/README.md](../README.md).
-- Open **six** work-package issues (`U5`, `U6`, `U7a`, `U7b`, `U8`, `U9`) labeled `wp`, `area:`, and `agent:`.
+[Decision 0107](../decisions/0107-interface-packs-slack-and-organization-choice.md) records the approved Phase 1 exception to [decision 0084](../decisions/0084-phase-1-boundary.md) and the reasons for the pack, theme and palette settings. The [implementation plan](../../interfaces/PLAN.md) links the acceptance evidence.
 
 ### U5: The Google pack's visual and geometric baseline
 
@@ -358,8 +344,7 @@ Requirements: MOD-01, MOD-02
 Contracts: none
 Must pass: passes twice in a row in Linux CI unchanged; a negative unit/verification check proves mutating one radius/color token fails the snapshot
 Do not: change any application code or stylesheet; capture any Google product
-Needs: Step 0
-Deliver: one PR from wp/u5-interface-baseline
+Needs: decision 0107
 ```
 
 Steps:
@@ -379,7 +364,6 @@ Contracts: Persistent AppShell + declarative PageSurfaceProps (modes, barLeading
 Must pass: section 5 Google baseline unchanged; all existing E2E tests unchanged; AC15; a test-only pack in tests/ putting rail on left, search in top bar, navigation/actions in contentHeader, and aside as a card renders every workspace/file page without touching apps, preserves live Copilot PanelHost and MiniCall across route transitions, and leaves immersive/outside untouched
 Do not: put KeptHost inside WorkspacePage; put AppShell inside individual Page components; add a rail prop to EditorFrameProps; alter Google's visible layout or bar ordering; add a shipped pack
 Needs: U5
-Deliver: ~15–16 small PRs from wp/u6-page-regions in the order below
 ```
 
 Steps:
@@ -387,10 +371,10 @@ Steps:
 2. **Persistent outer shell & drag-perf fix:** Mount `AppShell` once in `WorkspacePage` above routes; keep `<KeptHost/>` outside `WorkspacePage` reading `--ow-frame-start`; move `PanelHost`'s `--side-panel-width` off `:root` onto `.ow-app` with rAF-batched resizing.
 3. **Split `AppsLauncher` & `AccountMenu`:** Split into `apps`, `panels`, `status`, `help` (with `helpExtras`); add `accountItems` to `AccountMenu`; add `theme` place hook.
 4. **Unwrap `AccountShell`:** Convert account pages' `ac-rail` into `<PageSurface sidebar={...}>`.
-5. **Migrate `ProductBar` pages (3–4 PRs of ~5 apps each):** Convert to `<PageSurface>` with `barLeading`/`barSearch`/`barNavigation`, replace `100dvh` and fixed bar offsets with frame vars, remove `.ph-bar-*` / `> .ph-bar` / `:not(.ph-bar button)` selectors.
-6. **Migrate custom-bar apps (4 PRs: Chat, Drive, Mail, Meet):** Move bars into regions while Google frame preserves exact `MailboxMenu`, Chat `AppPanels`, Drive `helpExtras`, and 56px Drive column.
-7. **Migrate `file` pages (1–2 PRs):** Office editors, Drive viewer, Image editor, Sites editor, Forms builder (sticky `92px`/`112px` → vars), Flow/Skill files, Meet green room, Admin tasks. Honor `capabilities.fileFrameOwnsWorkspacePlaces` in `Editor.tsx`. Test Univer Doc/Sheet/Slide redraw on rAF-batched container resize.
-8. **U1 color-literal cleanup (1–2 PRs):** Replace all 348 hardcoded color literals in `modules/*/client/*.css` with `--ow-*` tokens and add a `pnpm check` guardrail against new color literals, `100dvh`, and fixed bar offsets.
+5. **Migrate `ProductBar` pages:** Convert to `<PageSurface>` with `barLeading`/`barSearch`/`barNavigation`, replace `100dvh` and fixed bar offsets with frame vars, remove `.ph-bar-*` / `> .ph-bar` / `:not(.ph-bar button)` selectors.
+6. **Migrate custom-bar apps in Chat, Drive, Mail and Meet:** Move bars into regions while Google frame preserves exact `MailboxMenu`, Chat `AppPanels`, Drive `helpExtras`, and 56px Drive column.
+7. **Migrate `file` pages:** Office editors, Drive viewer, Image editor, Sites editor, Forms builder (sticky `92px`/`112px` → vars), Flow/Skill files, Meet green room, Admin tasks. Honor `capabilities.fileFrameOwnsWorkspacePlaces` in `Editor.tsx`. Test Univer Doc/Sheet/Slide redraw on rAF-batched container resize.
+8. **U1 color-literal cleanup:** Replace all 348 hardcoded color literals in `modules/*/client/*.css` with `--ow-*` tokens and add a `pnpm check` guardrail against new color literals, `100dvh`, and fixed bar offsets.
 9. **Test-pack E2E proof:** Verify cross-route `PanelHost`/`MiniCall` survival and region relocation via test pack; close the `.ph-bar-*` Open item in [interfaces/DESIGN.md](../../interfaces/DESIGN.md#open).
 
 ### U7a & U7b: One performance-first component layer and full `MaterialButton` removal
@@ -403,8 +387,7 @@ Requirements: MOD-01, MOD-02, EXT-02
 Contracts: per-component props, subpath exports, and skin anatomy (settled per vertical slice in U7a)
 Must pass: section 5 Google baseline unchanged on every PR; all 133 .selectOption() E2E tests and full Google suite unchanged; raw-control counts monotonically decrease; keyboard/a11y tests for every component; @material/web completely removed at end of U7b
 Do not: add another component library; replace native <select> with a non-native combobox for standard form selects; create a single ui barrel that bloats the entry script
-Needs: U5; each U7b app PR needs U6 to have moved that app
-Deliver: U7a (3–4 PRs from wp/u7a-component-layer), U7b (7 PRs from wp/u7b-component-migration)
+Needs: U5 and the U6 page regions for each app migrated in U7b
 ```
 
 U7a steps (vertical slices):
@@ -412,8 +395,8 @@ U7a steps (vertical slices):
 2. Overlay & menu slice (`Dialog`, `Popover`, `Menu`, `Tooltip`, `Snackbar`, `Banner`) on Base UI with a11y/keyboard tests.
 3. Navigation & data-display slice (`Tabs`, `NavItem`, `ListItem`, `Chip`, `Badge`, `Card`).
 
-U7b steps (7 PRs):
-1–6. Migrate **shell** (launcher, account menu, panels), **Chat**, **Drive**, **Mail**, **Calendar**, and **home** (one PR each; drop redundant app CSS rules and lower recorded raw-control counts).
+U7b steps:
+1–6. Migrate **shell** (launcher, account menu, panels), **Chat**, **Drive**, **Mail**, **Calendar**, and **home**. Drop redundant app CSS rules and lower recorded raw-control counts.
 7. **One-shot `MaterialButton` sweep:** Replace the remaining 12 `MaterialButton` usages across `meet`, `copilot`, `decisions`, `notifications`, and `sites`, delete `MaterialButton.tsx`, and remove `@material/web` plus the unused `lucide-react` dependency from root `package.json` and [licenses.md](../licenses.md).
 
 ### U8: Independent pack installation, O(1) dynamic boot, multi-palette theme, and Admin UI
@@ -426,17 +409,16 @@ Requirements: MOD-01, MOD-02, EXT-01, EXT-10
 Contracts: workspace.interface.{pack,theme,palette}, admin.interface.{get,update,changed}, account.appearance.{get,update,changed}, PackDescriptor with lazy load(), InterfacePack.presentation & preview (settled in PR 1)
 Must pass: Google baseline unchanged on steps 1–5 & 7; explicit ui-approved single snapshot update on step 6 (AccountMenu theme/palette); AC2, AC3, AC4, AC9, AC10, AC11, AC14, AC16, AC17 verified with a test pack on SQLite & PostgreSQL over HTTP and MCP
 Do not: allow pack-to-pack dependencies; statically bundle pack frames/fonts into entry script; add a new unauthenticated route (reuse GET /workspace-api/status); offer dept/group/user scope for layout pack; build the Slack pack
-Needs: U5 (steps 1–5 parallel with U6); step 6 needs U6 step 3
-Deliver: 7 PRs from wp/u8-pack-choice
+Needs: U5 and, for step 6, the shell from U6 step 3
 ```
 
-Steps (one PR each):
+Steps:
 1. **Registration & `pnpm features`:** Extend `scripts/features.mjs` for `interfaces/*`; extend `scripts/modules.mjs` to emit client lazy `PackDescriptor[]` (`apps/web/src/interfaces.ts`) and server pure-data installed pack list (zero client imports on server). Register `interfaces/google`; move `@fontsource-variable/*` into Google pack; decouple `main.tsx`, `embed.tsx`, and `navigation.test.ts`; add AC11 check in `pnpm check`.
 2. **O(1) zero-waterfall boot & perf harness:** Add `<meta name="ow-pack-anchor">` + tiny inline cache/allowlist-validating `<link>` bootstrap in `index.html`; add 3–5s load timeout + fallback; serve deployment pack via existing `GET /workspace-api/status`; build `tests/perf/ui-shell.mts` and verify Google cold/warm FCP & entry size (`≤ 7.3 KB` gzip).
 3. **Settings, capabilities, live channel & audit:** Implement `workspace.interface.{pack,theme,palette}`, `admin.interface.{get,update,changed}` (with live-channel broadcast to org members), and `account.appearance.{get,update,changed}` over HTTP, MCP, CLI, and Flows on SQLite & PostgreSQL.
 4. **Admin › Account › Interface:** Build the pack + default palette selector page (with optional org palette lock, static pack previews, EN/ZH messages, following existing Admin page standards in [docs/ui/admin.md](../ui/admin.md)).
 5. **Presentation options:** Implement manifest declaration, `InterfacePack.presentation` install validation, `usePresentation`, and Chat's `chat.message` (`bubble` default; `flat` resets `.ch-message.own` to left-aligned + visible `36px` `.ch-gutter` + top-right hover bar).
-6. **Personal theme & palette (`ui`-labeled PR):** Wire `theme` (`system | light | dark`) and unlocked `palette` switcher into `AccountMenu` (Google) and shell `theme` place, with multi-tab `storage`/`BroadcastChannel` sync + Univer `syncEditorTheme` + EN/ZH messages + single `account-menu-open` baseline update.
+6. **Personal theme & palette:** Wire `theme` (`system | light | dark`) and unlocked `palette` switcher into `AccountMenu` (Google) and shell `theme` place, with multi-tab `storage`/`BroadcastChannel` sync + Univer `syncEditorTheme` + EN/ZH messages + single `account-menu-open` baseline update.
 7. **Multi-pack E2E harness:** Support `WORKSPACE_E2E_PACK=<id>` Playwright project and verify test-pack switching, reload notice on `admin.interface.changed`, stale cache self-healing, PiP, print, and embed.
 
 ### U9: The Slack pack (Blue default + multi-palette, full dual-pack regression)
@@ -449,11 +431,10 @@ Requirements: MOD-01, MOD-02, EXT-01, EXT-10
 Contracts: U6, U7, U8 contracts; nothing new
 Must pass: section 5 Google baseline unchanged; AC1 to AC17 all green; standalone Slack-only install works (AC3)
 Do not: copy Slack's marks, icons, sounds, illustrations or texts; depend on interfaces/google; change any module to suit Slack; commit any Slack screenshot to git
-Needs: U6, U7b (all 7 PRs), U8
-Deliver: 6 PRs from wp/u9-slack-pack
+Needs: U6, U7b and U8
 ```
 
-Steps (one PR each):
+Steps:
 1. **Written specifications (`docs/ui/slack/`):** Transcribe measures, S1–S4 templates, 4 palette specs (`blue`, `slate`, `emerald`, `plum`), and A/B-class app styling blueprints from the 44 local captures into committed English markdown (zero PNGs committed). Can start right after U5.
 2. **Multi-pack token tooling & chrome roles:** Refactor `interfaces/tools/tokens.mjs` and `scripts/tokens.test.mjs` to iterate all packs & palettes; add `--ow-color-chrome*` roles with Google baseline-preserving mappings; build Slack's `tokens/` with `blue` default + `slate`/`emerald`/`plum` Light/Dark presets + dark-step (`800`/`900`) brand color math; verify 100% WCAG AA pass across all 4 palettes and full brand wheel.
 3. **Slack skin (`@layer`):** Build `controls.css`, `shell.css`, `home.css`, component skins, and lazy `skin.parts` (including `#1A1D21` dark sheets, `#222529` dark dialogs/menus, `6px` radii, `1px` borders, solid primary filter chips, blue focus halos).
@@ -489,7 +470,7 @@ Each is an automated test or check, named in the handover of the package that ma
 
 | Risk | Mitigation |
 | --- | --- |
-| U6 and U7b touch many apps while other work lands | Small per-app PRs rebased daily; U7b touches an app only after U6 merges it; U1 color-literal sweep runs as isolated CSS PRs |
+| U6 and U7b change the same app shell | Move each app into the page regions before migrating its controls. Verify color changes separately against the Google baseline. |
 | Screenshot baselines flake across platforms | Generated and run only in Linux CI container; 10–12 focused screens with tight AA tolerance; computed-style + bounding-box JSON carries primary precision |
 | Async `<link>` or lazy `loadSkinPart` CSS arrives out of order | Canonical `@layer` cascade in `base.css` + fixed `<meta name="ow-pack-anchor">` make precedence 100% deterministic |
 | Dragging sidebar/`aside` stutters on heavy pages | Dynamic width variables scoped to `.ow-app` (never `:root`), rAF-batched Univer redraw, `contain: layout style` on tracks, gated by `tests/perf/ui-shell.mts` |
@@ -501,6 +482,5 @@ Each is an automated test or check, named in the handover of the package that ma
 
 ## 10. Open
 
-- **Owner approval in Step 0:** Recorded in [decision 0107](../decisions/0107-interface-packs-slack-and-organization-choice.md) (decision-stage exception under [decision 0084](../decisions/0084-phase-1-boundary.md)).
-- **Additional Chat presentation options:** Whether Chat later adds channel-header view tabs (Messages / Files / Canvas) or composer layout options is deferred until after U9 ships.
+- **Additional Chat presentation options:** Whether Chat later adds channel-header view tabs (Messages / Files / Canvas) or composer layout options remains open.
 - **Microsoft 365 (U3, Phase 2):** Implements the `EditorArrangement` `"ribbon"` mode and top-left Waffle Suite Bar on top of the contracts and `--ow-color-chrome*` roles established here.

@@ -1,6 +1,6 @@
 # 0011 The file model is the platform's
 
-Date: 2026-11-20. Status: accepted, by the owner. Settles the open parameter "Where the file model lives" of the [architecture](../architecture.md#21-decisions-and-open-parameters), before W4.
+Date: 2026-11-20. Status: accepted. Settles the open parameter "Where the file model lives" of the [architecture](../architecture.md#21-decisions-and-open-parameters), before W4.
 
 ## Context
 

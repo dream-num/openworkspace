@@ -45,7 +45,19 @@ Every document of the project, what it answers, and the rules for keeping them. 
 | How do I work in this repository | [AGENTS.md](../AGENTS.md) | Rules for people and agents. `CLAUDE.md` points to it |
 | How do I run it | [README.md](../README.md) | Set-up, commands, settings |
 
-Decisions so far:
+## Decision records
+
+A record number identifies a decision. Its context describes the system at that time. Follow amendments and linked successors when choices change. The table below points to implementation evidence. See [publishing changes](#publishing-changes) for versioning and review.
+
+| Implementation status | Where to check |
+| --- | --- |
+| Implemented | [Team Drives](../modules/drive/DESIGN.md#team-drive-roles-w15), [Chat service and batched reads](../modules/chat/DESIGN.md#live-delivery-at-scale) and [PostgreSQL authorization revisions](../platform/database/DESIGN.md#writer-admission-rt1) |
+| Delivered in stages | [Drive file parts and picker adoption (OD1–OD4), mention notifications and editor support (MN1–MN4)](roadmap.md#one-drive-and-one-set-of-people) |
+| Optional | [Search replicas](../modules/chat/DESIGN.md#built-in-search-replicas), [dedicated Live processes and writer routing](guides/installation.md#settings) |
+| Experimental, off by default | [Grouping PostgreSQL read marks](decisions/0109-chat-scoped-writers.md#group-independent-read-marks) (`WORKSPACE_CHAT_BATCH_READS`), updated in [0112](decisions/0112-chat-reader-rules-and-write-batches.md) |
+| Benchmarks only | [Native Live transport](decisions/0119-native-live-transport.md), [native PostgreSQL driver](../engines/PLAN.md#rt1-native-postgresql-transport) and [projection experiments](../platform/database/PLAN.md#rt1-writer-admission) |
+
+[CAT-27 load acceptance](../tests/perf/chat-live.md) is tracked separately from delivery of the Chat features.
 
 | Record | Choice |
 | --- | --- |
@@ -53,9 +65,9 @@ Decisions so far:
 | [0002](decisions/0002-document-tools.md) | Programs change documents through named inputs; no client code runs on the server |
 | [0003](decisions/0003-requirements-baseline.md) | The requirements govern; connectors first; `WORKSPACE_` prefix; English documentation; staged migration |
 | [0004](decisions/0004-postgresql.md) | SQLite by default, PostgreSQL as a supported choice at installation |
-| [0005](decisions/0005-public-releases-only.md) | Only publicly released packages from the public registry |
+| [0005](decisions/0005-public-releases-only.md) | Use public releases by default, with a scoped exception for published Univer Insider SDK builds |
 | [0006](decisions/0006-chat-and-meet-built-here.md) | Chat and Meet are built here; what is heavy is Rust |
-| [0007](decisions/0007-development-license.md) | The Univer development license comes with the repository; a deployment's own stay out of it |
+| [0007](decisions/0007-development-license.md) | Bundled Univer runtime license for local development and separate deployment credentials |
 | [0008](decisions/0008-own-module-container.md) | Modules are put together by a small container of the host's own: typed tokens, manifests checked before start, no decorators |
 | [0009](decisions/0009-globalization-baseline.md) | Globalization joins the requirements; Univer's 19 languages; format region to Univer as `region`; one resolved time zone, a meeting keeps its own |
 | [0010](decisions/0010-postgresql-in-practice.md) | PostgreSQL 15 or later; its transactions take turns under one lock; tests start PostgreSQL themselves; the move copies the workspace's tables |
@@ -82,12 +94,12 @@ Decisions so far:
 | [0032](decisions/0032-workspace-agent.md) | The Workspace Agent in the Copilot module: one per person, named and with a face, an account of the kind `agent` bound to its person, proactive by default, three autonomy levels the organization can override, cheap when idle |
 | [0033](decisions/0033-flows-and-the-agent.md) | Flows and the agent: flows stay data; the agent can be a flow's starter and a step, proposes flows and answers approvals by rule; load kept down by woken runs, rules first, work done once per organization, conversations first |
 | [0034](decisions/0034-flows.md) | Flows: an app after Google Workspace Studio; a flowchart drawn from a definition, edited by insertion and verified before it runs; the workspace's own durable engine with Temporal's semantics; n8n's code not used for its license |
-| [0035](decisions/0035-ways-in-for-agents.md) | Ways in for agents: MCP for every agent, the command line for agents with a shell; toolsets, server instructions and skills; errors with a hint, `retryable` and sign-in as 401; results cut with a cursor; after Univer Workspace's `uvw` and MCP server |
+| [0035](decisions/0035-ways-in-for-agents.md) | MCP and CLI access from one capability catalog, with shared skills, toolsets and error guidance |
 | [0036](decisions/0036-flows-in-open-workflow.md) | A flow is an Open Workflow DSL 1.0 document (the CNCF's specification, formerly Serverless Workflow): capabilities as functions of a catalog, Check if as `switch`, approvals as `listen`, the agent starter from standard tasks; jq expressions; import and export are the file |
 | [0037](decisions/0037-live-channel.md) | The live channel: a WebSocket server of the platform's own; events confirmed after commit by a transaction of the outbox that waits its turn; replay from the outbox within 1,000 events, else a reset; access asked for every event |
 | [0038](decisions/0038-outside-subscriptions.md) | Outside subscriptions: the host's capabilities, owned by an app's grant or an administrator; a task per delivery on the queue `events.outside`; access asked as the owner before each attempt; retries over a day and a half, then paused; public https addresses only, against server-side request forgery; callbacks as subscriptions made before their task; a cursor over what the organization keeps |
 | [0039](decisions/0039-controlled-chat-search.md) | Workspace owns Chat search and its history grants, with Matrix/Tuwunel behind a private origin and a controlled SDK ingress |
-| [0040](decisions/0040-team-drive-ownership.md) | Team Drive ownership follows the catalog ancestry, with stable file IDs and atomic transfer to a personal owner when moving out |
+| [0040](decisions/0040-team-drive-ownership.md) | Team Drive ownership follows the catalog ancestry (W15) |
 | [0041](decisions/0041-agent-runtime-pi.md) | The agent runtime is pi-agent-core, behind `AgentProvider`, with every model call through the models module and capabilities as its only tools |
 | [0042](decisions/0042-agent-permissions.md) | What an agent may do is set at four levels, the deployment, the organization, a group and the person, each above the next, and the strictest rule wins |
 | [0043](decisions/0043-agent-faces-and-names.md) | The agents' faces are robots and creatures drawn from CC0 styles with a seed of their own; their names come from lists per language; the faces superseded by 0058 |
@@ -96,7 +108,7 @@ Decisions so far:
 | [0046](decisions/0046-old-mail-brought-in-with-vandelay.md) | Old mail is brought in beside the native mail server (`open-workspace-mail`), behind a task of the mail module that owns its access, progress and checks |
 | [0047](decisions/0047-authorization-reads-in-file-transactions.md) | A file move checks current permissions in the same transaction as its placement, with authorization reads limited to the participating repositories |
 | [0048](decisions/0048-shared-drive-naming.md) | Drive and Admin call the organization-owned storage Shared drives, keeping existing catalog and route identifiers |
-| [0049](decisions/0049-chat-page-reads-through-the-service.md) | The Chat page reads and writes through the Chat service, and `matrix-js-sdk` runs in the provider on the server; proposed, open for the owner |
+| [0049](decisions/0049-chat-page-reads-through-the-service.md) | The Chat page uses the Chat service for reads and writes. The Matrix SDK runs in the server provider (M1) |
 | [0050](decisions/0050-flows-expressions-and-checks.md) | Flows shares its expression interpreter and checks capability calls before activation |
 | [0051](decisions/0051-ag-ui-as-an-optional-adapter.md) | Copilot shows a run in its own events; AG-UI is an adapter beside them, and apps describe their surface in the core |
 | [0052](decisions/0052-notifications-rendered-per-reader.md) | A notification is kept as a message id with typed parameters and rendered for whoever reads it; told once by a business key; two ways in, listened events and a port; push providers on Node's own HTTP and crypto, credentials as secret settings, a device bound to its app's grant |
@@ -121,17 +133,17 @@ Decisions so far:
 | [0072](decisions/0072-the-agent-hosts-and-manages.md) | The host's own Workspace Agent hosts a meeting as a participant the server holds, under an appointment bound to that meeting; it hears the room once the host turns that on and everyone is shown it; in Chat a space's agent acts on its own only in managed mode; in public it uses only what everyone present may read |
 | [0073](decisions/0073-business-plus-scope.md) | Phase 1 Business Plus scope: internal native mail (`open-workspace-mail`) and media services first, external integrations accepted by the owner, workspace CRM and GitHub connectors, no SAML identity provider, platform retention port before policy deletion, and 57 excluded rows |
 | [0074](decisions/0074-departments.md) | Departments as a tree inside one organization with primary and secondary membership, automatic department groups, scoped department administrators, strict separation of business and IT roles, removal of W16 group administrators, and ordered IT exceptions on groups (amends 0042) |
-| [0075](decisions/0075-trial-internet-stored-data-imports-data-nodes.md) | Local-network trial reaches the internet (push notifications and AI features); stored data survives every upgrade from the first trial version guarded by four CI checks (BP45) while APIs freeze at v1.0; phase 1 file-export imports without live accounts (BP53); three-layer Flows data connections, caller-bound nodes, two BP51 privileges and safeguards (BP52) |
+| [0075](decisions/0075-trial-internet-stored-data-imports-data-nodes.md) | Network prerequisites, stored-data upgrade checks, file imports and Flows data connections |
 | [0076](decisions/0076-roles-approvals-forms-learning-data.md) | One authorization model across apps with declared privilege catalog, prebuilt/custom admin roles, scoped assignments, `organization.role` holders with approval limits & SoD, dynamic groups, app role mapping and access review (BP57); dedicated-record approvals with file locking, hub and DoA chains on Flows (BP55); Forms bound 1:1 to smart tables with 4-audience isolation and local abuse challenge (BP56) plus incoming-webhook flow starter (BP52 Step C); organization learning datasets with structure-only default capture, TRL + Croissant-RAI exports, external training, in-workspace evaluation and ontology graph view (BP54) |
-| [0077](decisions/0077-learning-data-never-evaluates-individuals.md) | Learning data is never used to evaluate individuals: aggregate-only capture use, zero per-person query capability/page for managers or HR (only self-view and erasure), mandatory EU works-council / Japan APPI duty confirmation before enabling content capture, and `organization.privacy.minimumGroupSize` (default 10, hard floor 5) on all people figures and filters (BP59, BP64) |
+| [0077](decisions/0077-learning-data-never-evaluates-individuals.md) | Aggregate learning metrics, minimum group sizes and restrictions on individual queries |
 | [0078](decisions/0078-ai-features-follow-role-models.md) | AI features follow the model of their role dynamically instead of copying a model ID (superseding point 2 of decision 0054 while keeping point 1: configuring a model turns nothing on); role fallbacks inherit, overrides stay advanced, and roles resolve per AI configuration release so department rollouts, sandbox replays and A/B experiments stay whole (BP61, BP59) |
-| [0079](decisions/0079-ai-content-disclosure.md) | Pure-TypeScript C2PA JUMBF, China GB 45438-2025 `AIGC`, and PNG pixel-composited visible label marking with G9 jurisdiction legal floors (China 2025-09-01 Measures, EU AI Act Art. 50), privacy-safe `modelUse`-only audit (zero `userId`), editor text-mark clearing on human edit, incoming file inspection, no mark removal, and strict own-view preference boundary (BP65 Requirement W) |
-| [0080](decisions/0080-outside-services-through-connectors.md) | Web search, reading, CRM, code and external collection go strictly through administrator-connected X6/X8 connections (no built-in browser service, crawler, sandbox VM or search engine; secretary is not a general open agent); removes parallel `copilot_connectors` store with lossless migration, adds verified residency-aware search presets, outbound DLP & argument transparency, Part N.5 containment, monthly usage caps, and inbound outside-agent limits (BP66) |
+| [0079](decisions/0079-ai-content-disclosure.md) | Regional disclosure settings, visible labels, metadata and the limits of export support |
+| [0080](decisions/0080-outside-services-through-connectors.md) | Administrator-configured connectors for web search, reading and external services |
 | [0081](decisions/0081-bitemporal-knowledge-access.md) | Bitemporal knowledge: every historical query (`asOf`, `knownAt`, `knowledge.fact.history`) and conflict review checks the caller's current access to underlying sources at query time (extending 0031); point-in-time historical access is explicitly refused, and personal erasure physically removes every bitemporal version (BP68) |
 | [0082](decisions/0082-ai-output-feedback.md) | AI output feedback: 4-level non-interruptive explicit feedback taxonomy (Levels 0–3), extended implicit signals stored in the BP54/N.6 learning table with weights, knowledge-before-models Part U review routing, strict org-local privacy with S.1 minimum group size and cross-dataset deletion, and Decision 0054 no-model gating (BP69) |
-| [0083](decisions/0083-positioning-system-of-record-for-decisions.md) | Positioning: Open Workspace as a self-hostable system of record for decisions and an AI context platform built on a complete workspace; refuses integration-layer, general-agent, and pure-office-suite alternatives (BP71) |
-| [0084](decisions/0084-phase-1-boundary.md) | Phase 1 boundary: complete 300-seat single-machine workspace plus the decision layer (`BP71`–`BP92`), ST.2 Finish/Parity-only/Phase-2 treatments, freeze list, three standing review disciplines (settings, standards, decision stage), and Phase 1 exit criteria (BP71) |
-| [0085](decisions/0085-apache-2-license.md) | Source license: Open Workspace licensed under `Apache-2.0`; Univer packages remain licensed separately (extending 0007 and 0019); commercial, production Univer license, and contribution terms deferred to the owner (BP71, BP72) |
+| [0083](decisions/0083-positioning-system-of-record-for-decisions.md) | A self-hostable system of record linking decisions to their sources and outcomes |
+| [0084](decisions/0084-phase-1-boundary.md) | Phase 1 covers a single-machine deployment for up to 300 people, decision workflows and release criteria |
+| [0085](decisions/0085-apache-2-license.md) | Open Workspace source is licensed under [Apache-2.0](../LICENSE). See [NOTICE](../NOTICE) for separate third-party terms |
 | [0086](decisions/0086-agents-decide-within-delegation.md) | Agents deciding within delegation: per-type `agentDecision` (`not allowed` default, `with review` default-on mode via BP60 pending change, bounded audited `without review` opt-in), extending AX1 delegation with Part N.5 outside-content exclusion (BP71, BP74) |
 | [0087](decisions/0087-policies-in-force.md) | Policies in force: Drive documents labelled `"Policy"` whose BP55 approved/locked version is in force for `[effectiveFrom, effectiveUntil]`, `Policy` in the core ontology, compliance-only acknowledgement never evaluating individuals (0077), no separate policy module (BP71, BP84) |
 | [0088](decisions/0088-time-in-decisions.md) | Time in decisions: six times and one availability constraint modelled on `modules/projects`, execution plans reusing Univer Bases Gantt smart tables and `modules/todos`, no separate project-management module in Phase 1 (BP71, BP83) |
@@ -139,34 +151,39 @@ Decisions so far:
 | [0090](decisions/0090-drive-search-query.md) | Drive search: one query line read by the page, its address and `drive.file.search`; Enter opens a results page at `#/search?q=`; Drive's words found in names and inside Drive's files; content across the workspace beside the results (DS1) |
 | [0091](decisions/0091-persistent-file-covers.md) | Persistent file covers in `BLOB_STORAGE`, PDF (`pdfjs-dist`) and in-memory Office original rendering, scene-based edit debounce, and bare-metal `pnpm covers` companion (DS2) |
 | [0092](decisions/0092-image-editor-in-phase-1.md) | The image editor is built in Phase 1 after Google Pics, as a file of its own kind next to the upload that keeps the source and a frame over it; the video editor stays frozen. Amends 0084 |
-| [0093](decisions/0093-one-drive-file-parts-and-one-picker.md) | One Drive: a file owns its parts and a reference is a link to a file or a part a file owns; Office's pictures and the image editor's source move onto parts, and Univer's file store is not a second catalog; one picker with upload in the client core, uploads under `App/Place` in the uploader's Drive, where a file was sent recorded on the file; Meet's in-call chat takes Drive links and attachments, to-dos take links |
-| [0094](decisions/0094-mentions-held-then-told-and-in-the-editors.md) | Mentions: one panel and one person card in the editors too; told after a delay the organization sets and undoable before it, held by the notifications module for every app; in Office's text a `FIELD` with the person's id, in comments the comment's `MENTION` range; the server reads mentions from committed content; the card on a sent comment's mention waits for the SDK; delivery into Chat is open |
+| [0093](decisions/0093-one-drive-file-parts-and-one-picker.md) | File parts (OD1) and [migration to shared Drive pickers](roadmap.md#one-drive-and-one-set-of-people) (OD2–OD4) |
+| [0094](decisions/0094-mentions-held-then-told-and-in-the-editors.md) | Delayed mention notifications and undo (MN1) and [editor integration](roadmap.md#one-drive-and-one-set-of-people) (MN2–MN4) |
 | [0095](decisions/0095-protected-parts-in-the-authorization-service.md) | Protected parts of a document: the SDK keeps which part is protected, the grants live in the one authorization service as a narrowing under the file, asked per object, with people from the directory. Amends design/permissions.md, section 7 |
 | [0096](decisions/0096-chat-captures-beyond-google-chat.md) | Chat's composer captures screenshots and screen recordings as extensions beyond Google Chat, through one capture source in client-core that Meet's sharing uses too and a desktop shell later replaces; nothing is converted on a server, and every capture ends in the composer and on the clipboard |
 | [0097](decisions/0097-the-call-stays-in-the-tab.md) | A call stays while the person moves in the workspace: the shell holds the room above the routes and docks it, and a tab and a browser are in one call at a time |
 | [0098](decisions/0098-picture-in-picture-in-the-browser.md) | Picture-in-picture is the browser's floating window, through client-core, opened from More options and by itself as Google Meet opens it; the person's choice is kept in the browser |
-| [0100](decisions/0100-embedded-search.md) | Embedded Tantivy ranking, live access checks and the shared Rust engine build |
+| [0099](decisions/0099-private-google-calendar-synchronization.md) | Separate consent for synchronizing private Google meetings |
+| [0100](decisions/0100-embedded-search.md) | Embedded Tantivy search by default, with database fallback and live access checks |
+| [0101](decisions/0101-chat-live-delivery.md) | Chat delivery over the shared workspace Live channel |
 | [0102](decisions/0102-office-pictures-move-at-start.md) | Office's pictures stored by the Univer SDK before parts move onto parts of their documents' files at each start, where the worker runs, without rewriting content; the SDK's records stay read-only until copies made before parts have their own. Applies 0093, point 4 |
 | [0103](decisions/0103-pictures-drawn-by-the-covers-service.md) | Pictures are decoded and drawn for programs on the optional covers service, with the canvas Chrome draws with, each in a process of its own within published limits; TIFF is read through a permissive library, HEIC only by a program the service's operator adds; a source's 24 MB limit goes on a workspace server |
 | [0104](decisions/0104-a-model-changes-a-picture.md) | What a model makes of a picture is a new picture in the same image file, beside the one that arrived; of a change to a part only the part is kept; absent without a model and the covers service |
-| [0105](decisions/0105-native-rust-mail-engine.md) | Native Apache-2.0 Rust mail engine (`open-workspace-mail` in `services/mail`): sole self-hosted mail backend alongside Gmail, Microsoft 365 and IMAP/SMTP — clean-room multi-tenant store, SMTP inbound/outbound, IMAP4rev1/Submission, permanent delivery tracing, and cluster alignment with 0017 behind `SelfHostedMailBackend` |
-| [0106](decisions/0106-search-replicas.md) | Dedicated full Tantivy replicas for workspace and Chat keyword candidates, with authenticated cluster routing and database fallback |
+| [0105](decisions/0105-native-rust-mail-engine.md) | Native Rust mail service for self-hosted mail with tenant isolation, shared authorization and delivery history |
+| [0106](decisions/0106-search-replicas.md) | Optional dedicated search replicas for workspace and Chat queries |
 | [0107](decisions/0107-interface-packs-slack-and-organization-choice.md) | Interface packs in Phase 1: Slack pack before Microsoft 365, organization-level pack choice with personal light/dark and lockable multi-palette presets (default Blue), two-tier persistent regions, CSS `@layer`, native `<select>` with `base-select`, standalone zero-inter-pack-dep installs with O(1) lazy loading, and full `@material/web` removal (amends 0084) |
 | [0108](decisions/0108-model-network-routes.md) | Model network routes and local proxy settings |
-| [0109](decisions/0109-chat-scoped-writers.md) | Proposed concurrent Chat writes for independent conversations with ordered cursor publication |
-| [0110](decisions/0110-live-pool-and-chat-admission.md) | Proposed dedicated live processes, API fallback and shared Chat sender limits |
-| [0111](decisions/0111-chat-read-batches.md) | Proposed Chat read batching, private catch-up and cache consistency |
-| [0112](decisions/0112-chat-reader-rules-and-write-batches.md) | Proposed primary validation of cached reader rules, writer placement and read mark coalescing |
-| [0113](decisions/0113-shared-authorization-inputs.md) | Proposed reuse of authorization inputs across modules, transaction isolation and final checks |
-| [0114](decisions/0114-authorization-revisions.md) | Proposed transactional revisions for authorization inputs and scoped web session reads |
+| [0109](decisions/0109-chat-scoped-writers.md) | Concurrent Chat writes and ordered cursor publication. See 0112 and 0114 for later changes |
+| [0110](decisions/0110-live-pool-and-chat-admission.md) | Optional dedicated Live processes, API fallback and shared Chat sender limits |
+| [0111](decisions/0111-chat-read-batches.md) | Batch concurrent reads on the primary and recheck private catch-up pages for each reader |
+| [0112](decisions/0112-chat-reader-rules-and-write-batches.md) | Validate reader rules and group writes at the owning process. Grouped read marks are off by default |
+| [0113](decisions/0113-shared-authorization-inputs.md) | Reuse authorization inputs across modules. 0114 replaces the digest check |
+| [0114](decisions/0114-authorization-revisions.md) | Transactional PostgreSQL revisions for authorization inputs and scoped web session reads |
 | [0115](decisions/0115-space-owned-agents.md) | A Chat space can own a credentialless agent with shared history and viewer access to its own file grants |
 | [0116](decisions/0116-chat-thread-navigation.md) | Chat threads use existing follows and per-reader search |
 | [0117](decisions/0117-decision-goals-identity-and-reports.md) | Historical project proposal. [0122](decisions/0122-projects.md) supersedes the application and identity design. |
+| [0118](decisions/0118-chat-burst-admission-and-commit.md) | Bound capability bursts and prepare Live delivery during a write |
+| [0119](decisions/0119-native-live-transport.md) | Benchmark native Live transport separately from authorization |
 | [0120](decisions/0120-group-space-membership.md) | Optional Chat space sync with direct and group membership sources |
 | [0121](decisions/0121-notification-feeds.md) | Shared notification records, optional app feeds and Chat read positions |
 | [0122](decisions/0122-projects.md) | One project workspace with independent source permissions |
 | [0123](decisions/0123-activity-retention.md) | Organization event retention and personal work reports |
 | [0124](decisions/0124-group-mail.md) | Separate group addresses, individual mail policies and verified replies |
+| [0125](decisions/0125-shared-agent-maintenance.md) | Delegate maintenance of an assistant profile without sharing credentials |
 | [0126](decisions/0126-personal-models.md) | Separate interactive personal keys from enterprise model routing |
 | [0127](decisions/0127-local-recorder.md) | Provision local recording tools independently of deployment permission and automatic capture |
 | [0128](decisions/0128-project-approvals.md) | Use Approvals for project sign-off across the page and program channels |
@@ -175,14 +192,32 @@ Decisions so far:
 
 ## Rules
 
-1. **English.** Every document is in English, the requirements included ([decision 0014](decisions/0014-requirements-in-english.md)). Their wording is still the owner's: a translation changes no meaning, and a change of content is a new version from the owner. No document is kept in a second language beside its English one, and examples in a document are English too; the rule for code and translations is in [AGENTS.md](../AGENTS.md#rules).
+1. **English.** Write documentation and examples in English ([decision 0014](decisions/0014-requirements-in-english.md)). A translation preserves the requirements. See [AGENTS.md](../AGENTS.md#rules) for code and translation catalogs.
 2. **One fact, one place.** A fact is written in the document that owns it and linked from the others. The table above says who owns what. A guide does not restate the architecture; the architecture does not restate a guide's steps.
 3. **Target and today are told apart.** The architecture describes the target and marks what exists under "Today". A design says in its status line what of it is built. Guides describe only what runs. Nothing describes a plan as if it were built.
 4. **Requirements are quoted by id.** A section, a work package or a test that implements a requirement names it.
 5. **Documents change with the code.** A change that makes a document wrong fixes the document in the same commit. A new module or app updates the guide that lists them; a structural change updates the architecture's "Today" and its coverage table.
-6. **Decisions are records.** Add `decisions/NNNN-short-name.md` with context, decision and consequences. Do not rewrite an old record: write a new one and mark the old one superseded in its status line.
-7. **Links are checked.** `pnpm check` verifies that relative links in every document resolve.
+6. **Decisions are records.** Use the [template](decision-template.md) and add one row to the [index](#decision-records). Correct errors, links and publication issues in place. When the choice changes, add a successor and link it from the original status line. Preserve the original scope when only part of a decision changes.
+7. **Check references.** `pnpm check` includes the documentation checks described below.
 8. **Measures come from the product measured.** A number in [ui/](ui/README.md) was read from the Google product it names. One that was not measured says so.
+
+## Publishing changes
+
+| Document | When to update |
+| --- | --- |
+| Requirements | Keep stable requirement IDs. Increment the specification version for approved changes to scope or acceptance criteria. Editorial fixes keep the same version. |
+| Decisions | Use `Date: YYYY-MM-DD. Status: proposed.`, then `accepted`, `superseded` or `deprecated` as appropriate. A first-recorded date in an older record identifies its first commit. Approval and delivery are tracked separately. |
+| Guides, architecture and designs | Update affected behavior, defaults and compatibility with the code. Use the product tag for a release or the commit SHA for an unreleased snapshot. Individual pages need no release numbers. |
+| Module READMEs and plans | Keep current coverage and limitations in the README. Link roadmap milestones to acceptance evidence. Keep temporary branches, assignments and scheduling on the relevant issue or pull request. |
+| Experiments and measurements | For an opt-in experiment, document the switch, default, limits, evidence and criteria for enabling or retiring it. Keep benchmark-only options in the test documentation with the commit, environment and date. |
+
+### Before publishing
+
+Keep the requirement, technical trade-off, outcome and evidence. Omit internal discussions, individual instructions, private pricing discussions, private repository references and unconfirmed vendor commitments. Describe the behavior of policy controls and preserve published license terms, attribution and known limitations.
+
+Use synthetic examples. Exclude customer data, account identities, personal paths, credentials and license values. Review images, logs, commit messages and both sides of the diff before pushing. Use the [private reporting process](../SECURITY.md#reporting-a-vulnerability) for uncoordinated security findings.
+
+Run `node scripts/docs.mjs --staged` on the proposed commit. `pnpm check` checks the checkout and CI compares the pull request with its base. The checker verifies local files, Markdown headings, decision numbers and index coverage. It requires dates and statuses on new decisions. Likely credentials and personal paths in added lines fail the check. Review prompts flag wording for human judgment and never include the matched text.
 
 ## Where a new document goes
 
@@ -193,5 +228,5 @@ Decisions so far:
 | The detail of one section, when it would outgrow it | `design/`, linked from the section and naming the requirements it answers |
 | A how-to for something that runs | `guides/` |
 | A reference for the default client | `ui/` |
-| A choice between alternatives | `decisions/` |
+| A choice between alternatives | `decisions/NNNN-short-name.md` from the [decision template](decision-template.md) |
 | A plan or a status | [roadmap.md](roadmap.md) |

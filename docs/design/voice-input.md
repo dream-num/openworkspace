@@ -281,7 +281,7 @@ Chat is built on Matrix ([its design](../../modules/chat/DESIGN.md), package M1)
 
 ## Settled
 
-The owner's answers of 2026-11-21:
+The following decisions date from 2026-11-21.
 
 - **Ending on a pause** is off by default in composers, including on phones. A live call the employee accepts uses hands-free turn taking and honors their review setting.
 - **Voice messages** come with voice input in Chat (V3), not later.
@@ -294,6 +294,6 @@ The owner's answers of 2026-11-21:
 
 - **Opus on the wire.** Proposed later, if PCM's 32 KB a second proves too much on phones' networks.
 - **The device per use.** Section 2 says an organization allows the device's engines per use and that the Uses page lists them with the server's models. What is built is one pair of switches for the organization, in Admin › Apps › Models; a use's own allowance and its row on the Uses page are not.
-- **Two ways to take the device away.** An organization can turn `models.voice.onDevice` off or shorten `models.voice.engines`; either is enough. Whether the list should be the deployment's alone, now that the switches exist, is the owner's choice; removing the organization's scope from it would change a published setting.
+- **Two ways to take the device away.** An organization can turn `models.voice.onDevice` off or shorten `models.voice.engines`; either is enough. It remains open whether only the deployment should control the engine list. Removing the organization's scope would change a published setting.
 - **One capture for meter and recognizer.** In the page the Web Speech API opens the microphone itself while the capture worklet measures the level, so the microphone is opened twice. Chrome's `SpeechRecognition.start()` can be given a `MediaStreamTrack`; using the capture's own track would make it one, and was left until it can be tried in the browsers that have it.
 - **Safari.** Its recognizer may run on the device, and the page cannot tell; it counts as the vendor's, so an encrypted conversation has no voice input there.

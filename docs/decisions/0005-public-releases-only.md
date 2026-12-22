@@ -1,19 +1,17 @@
-# 0005 Only publicly released packages
+# 0005 Package sources and the Univer SDK exception
 
 Date: 2026-11-20. Status: accepted.
 
 ## Context
 
-The supplement on Copilot and Sites builds the binding between a page and a sheet on "Univer's existing two-way binding". The implementation the univer-workspace product uses for that is Univer's HTML View SDK (`@univerjs-labs/html-view`, `html-view-renderer`, `binding-engine`). It is a pre-release on Univer's insider registry. It is not on the public registry and is not installed here.
-
-Asked whether this project may use that registry, the owner of the project decided that it may not.
+Sites needs two-way binding between a page and a sheet. The implementation must be reproducible from the dependencies available to contributors.
 
 ## Decision
 
 1. Use released versions from the public registry by default. Do not commit copies of unpublished packages.
-2. The owner approved one exception on 2026-12-13 for frequent integration with published Univer Insiders. Pin the Web, CLI and Collaboration SDKs to the same exact version across the root and covers installs. Only the three existing SDK scopes may use the Univer Insider registry. The PDF binding follows the version required by exchange-node. This exception does not cover the Labs packages.
-3. **What exists only unpublished is built here on the public interface, or waits.** The binding between a site and a sheet is built here, on Univer's public API. The pages of the owner's `workspace-dev` repository are the reference for how it should work. A reference is read for its design; it is not a dependency.
-4. **The contract is ours either way.** `DataBinding` and `BindingProvider` are this project's ([design/sites.md](../design/sites.md)). If Univer publishes its binding SDK as a release, using it behind that contract is a new record.
+2. The exception dated 2026-12-13 covers published Univer Insider builds. Pin the Web, CLI and Collaboration SDKs to the same exact version across the root and covers installs. Only the three existing SDK scopes may use the Univer Insider registry. The PDF binding follows the version required by exchange-node. This exception does not cover the Labs packages.
+3. Implement sheet bindings through Univer's public API. Defer features that require unpublished packages.
+4. Sites owns the [binding contracts](../design/sites.md). Adopting a different provider requires a new decision.
 
 ## Consequences
 

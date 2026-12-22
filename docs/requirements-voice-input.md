@@ -5,9 +5,9 @@ Date: 2026-11-21
 Main document: [Open Workspace architecture requirements](requirements.md) v1.2; [requirements-copilot-sites.md](requirements-copilot-sites.md) for Copilot
 For: product, front end and back end, the models module, Copilot, Chat, the native apps, testing
 
-Written in English from the owner's request of 2026-11-21: Copilot and Chat both take voice input; the speech recognition behind it is a model or an API an administrator configures; what is said is sent as soon as the person finishes; where Google's Gemini or Google Chat have the feature, they are the reference. The technical design is [design/voice-input.md](design/voice-input.md).
+Copilot and Chat both take voice input; the speech recognition behind it is a model or an API an administrator configures; what is said is sent as soon as the person finishes; where Google's Gemini or Google Chat have the feature, they are the reference. The technical design is [design/voice-input.md](design/voice-input.md).
 
-Version 1.1, of the same day, records the owner's answers: ending on a pause and tidying the transcript stay off by default; voice messages in Chat come together with voice input; engines from abroad are offered as presets, and any other is a model connection like every model; audio always goes through the workspace's server.
+Version 1.1 (2026-11-21), specifies that ending on a pause and tidying the transcript stay off by default; voice messages in Chat come together with voice input; engines from abroad are offered as presets, and any other is a model connection like every model; audio always goes through the workspace's server.
 
 What follows are requirements to implement and accept, not a description of code. Ids, names and protocols are proposals and may change as long as their meaning is kept.
 
@@ -16,7 +16,7 @@ What follows are requirements to implement and accept, not a description of code
 | Term | Meaning |
 |---|---|
 | Voice input | Speaking into a composer instead of typing: the speech becomes text, and the text is what is sent. The default meaning of every requirement below |
-| Speak and send | Voice input that ends in sending: the person finishes speaking and the message or prompt goes, with no second step (the owner's requirement) |
+| Speak and send | Voice input that ends in sending: the person finishes speaking and the message or prompt goes, with no second step |
 | Speak and review | Voice input that ends with the text in the composer, to edit and send by hand |
 | Voice message | In Chat, a recording sent as audio, with its transcript beside it, as Google Chat has them |
 | Engine | What turns speech into text: a speech model reached through the workspace's models module (a cloud provider, a relay, a company's own server, the optional local speech service), or a recognizer on the person's device |

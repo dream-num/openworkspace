@@ -32,8 +32,8 @@ Membership duty providers can read and withdraw direct assignments of their own 
 
 | Step | Delivers | State |
 | --- | --- | --- |
-| AP1, step 1 | Resolve folder and shared-drive coverage against live placement (AGP-022) | implemented on `wp/ap1-grants` |
-| AP1, step 4 | Review every module's declared acts against AGP-025's table, correct what was wrong or too coarse, record the table, and check Mail's named recipients against an item's audience | implemented on `wp/ap1-ap2-left`: the table in [DESIGN.md](DESIGN.md#the-acts-each-module-declares-agp-024-agp-025), `server/audience.ts` with `audience.test.ts`, `apps/api/src/module-acts.test.ts` |
+| AP1, step 1 | Resolve folder and shared-drive coverage against live placement (AGP-022) | implemented |
+| AP1, step 4 | Review every module's declared acts against AGP-025's table, correct what was wrong or too coarse, record the table, and check Mail's named recipients against an item's audience | implemented: the table in [DESIGN.md](DESIGN.md#the-acts-each-module-declares-agp-024-agp-025), `server/audience.ts` with `audience.test.ts`, `apps/api/src/module-acts.test.ts` |
 | AP2.1 | Check the caller's own resource access before delegation | in progress |
 | W5a.1 | Grants on users, groups and members; inheritance along folders; the check (AT-05, AT-07) | done |
 | W5a.2 | Capabilities on every file; checks for lists and search (AT-19); every existing route and tool checked | done |

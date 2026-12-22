@@ -1,6 +1,6 @@
 # Template library
 
-The owner approved all eight sets on 2026-12-18. The shipped design and its review criteria are recorded here. Extends [DOCM-001 to DOCM-004](../requirements-business-plus.md), [SITE-03 to SITE-06](../requirements-copilot-sites.md) and [configuration](../architecture.md). See also [Sites](sites.md).
+All eight sets were approved on 2026-12-18. The shipped design and its review criteria are recorded here. Extends [DOCM-001 to DOCM-004](../requirements-business-plus.md), [SITE-03 to SITE-06](../requirements-copilot-sites.md) and [configuration](../architecture.md). See also [Sites](sites.md).
 
 ## Starting point
 
@@ -68,9 +68,9 @@ For each dashboard, edit a cell, add a row and reopen the published site. Verify
 
 ## Decisions
 
-On 2026-12-18 the owner approved the 20 Sites reference directions. First priority goes to audience growth (S341), monthly revenue (S340), an architecture practice (S064), a photography portfolio (S031) and a team home (S026). The other approved directions are S029, S038, S043, S047, S058, S069, S071, S076, S086, S087, S089, S098, S101, S111 and S113. The reference IDs point to the review ledger kept with the acceptance evidence.
+The 20 Sites reference directions were approved on 2026-12-18. First priority goes to audience growth (S341), monthly revenue (S340), an architecture practice (S064), a photography portfolio (S031) and a team home (S026). The other approved directions are S029, S038, S043, S047, S058, S069, S071, S076, S086, S087, S089, S098, S101, S111 and S113. The reference IDs point to the review ledger kept with the acceptance evidence.
 
-The owner approved the other seven sets of 20 directions on the same day. The review covered 1,790 publisher previews and public PDF samples including similar layouts. Of those, 249 received individual scores after the visual first pass. Slides finalists have four interior previews each. The PDF selection includes 14 rendered documents and six print design previews. These approvals cover the design directions. The implementation review separately scores the rendered templates on the same five criteria.
+The other seven sets of 20 directions were approved the same day. The review covered 1,790 publisher previews and public PDF samples including similar layouts. Of those, 249 received individual scores after the visual first pass. Slides finalists have four interior previews each. The PDF selection includes 14 rendered documents and six print design previews. These approvals cover the design directions. The implementation review separately scores the rendered templates on the same five criteria.
 
 - Sheets — G225, G226, G031, G068, G125, G199, G206, G213, G027, G052, G071, G094, G126, G211, G023, G157, G012, G198, G166 and G034.
 - Docs — W033, W140, W043, W158, W066, W116, W048, W054, W089, W151, W040, W046, W061, W020, W077, W084, W050, W107, W006 and W039.

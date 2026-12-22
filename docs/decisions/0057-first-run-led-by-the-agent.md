@@ -4,7 +4,7 @@ Date: 2026-11-23. Status: accepted.
 
 ## Context
 
-Installing ends today with a link that makes the first administrator, and nothing leads from there to a workspace that is set up: models, features, the agent and the organization are each a page of Admin to find. Google has nothing to follow here, since nobody installs it. On 2026-11-23 the owner set out the steps from the command to the workspace and the first day after it, asked that a newcomer find the workspace clever at once, with an agent living in it, and named OpenClaw's first run as a reference.
+Installing ends today with a link that makes the first administrator, and nothing leads from there to a workspace that is set up: models, features, the agent and the organization are each a page of Admin to find. Google has nothing to follow here, since nobody installs it. The first run should guide newcomers from installation through their first day and introduce their agent, using OpenClaw's first run as a reference.
 
 What OpenClaw does was read in its documentation the same day: it keeps a model and its credential only after an answer came back through them, and a new agent settles who it is in a short first conversation, a name, a line on its character and a choice of pictures, which happens once ([its first-run pages](https://docs.openclaw.ai/start/bootstrapping)).
 

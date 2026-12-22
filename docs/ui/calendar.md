@@ -30,7 +30,7 @@ Read from Google Calendar on 2026-11-20, week view, in a window 2560×1313 CSS p
 
 ## Measured on 2026-11-23
 
-Read in the owner's Business Plus test organization ([references.md](references.md), rule 7) in a wider window (1868×1041 CSS pixels), light theme. One event ("Measure event") and one task ("Measure task") were created to see them drawn; nothing else in the account is recorded.
+Read in a Business Plus test organization ([references.md](references.md), rule 7) in a wider window (1868×1041 CSS pixels), light theme. One event ("Measure event") and one task ("Measure task") were created to see them drawn; nothing else in the account is recorded.
 
 ### Views
 

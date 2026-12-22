@@ -6,7 +6,7 @@ Date: 2026-11-21. Status: accepted. Replaces, for heavy engines, the words of [0
 
 [Decision 0006](0006-chat-and-meet-built-here.md) asked every engine to come with `pnpm install`, so that nobody who installs the workspace sets up a second service. [Decision 0015](0015-calls-meetings-and-minutes.md) followed it: mediasoup in the main install, and sherpa-onnx with its models as the default speech recognition in the worker.
 
-On 2026-11-21 the owner of the project set the opposite direction for what is heavy: deploying models and the like should be optional packages as far as possible, connecting to outside services comes first, and waiting and queuing must be done well. The requirements already lean that way: few components are required by default, and outside identity, search, queues and model services join as needed (NFR-06); heavy work never holds the API (NFR-03).
+Heavy services such as model hosting should be optional. The workspace should support external services first and queue work while people wait. The requirements already lean that way: few components are required by default, and outside identity, search, queues and model services join as needed (NFR-06); heavy work never holds the API (NFR-03).
 
 ## Decision
 

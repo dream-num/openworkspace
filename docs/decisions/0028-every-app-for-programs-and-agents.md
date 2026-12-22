@@ -1,10 +1,10 @@
 # 0028 Every app for programs and agents: all capabilities on every channel, every change an event, signed webhooks out, a command line made from the catalog
 
-Date: 2026-11-21. Status: accepted for the rule, by the owner's statement of that day; the formats are proposed.
+Date: 2026-11-21. Status: accepted for the rule; the formats are proposed.
 
 ## Context
 
-The owner stated that every app must support MCP and the command line, be programmable through the API, and work with events and callbacks in the workspace's automation ([requirements-agent-friendly.md](../requirements-agent-friendly.md)). The platform already has one capability registry served over HTTP, MCP and flows, an outbox of events in CloudEvents, tasks, delegation for apps (K1) and a command line with a generic `call` (W9). What was not settled:
+Every app must support MCP and the command line, be programmable through the API, and work with events and callbacks in the workspace's automation ([requirements-agent-friendly.md](../requirements-agent-friendly.md)). The platform already has one capability registry served over HTTP, MCP and flows, an outbox of events in CloudEvents, tasks, delegation for apps (K1) and a command line with a generic `call` (W9). What was not settled:
 
 - whether the rule is a hope or a check a feature cannot pass without;
 - how outside programs follow events and long work: polling only, webhooks in a format of the project's own, or an open signature scheme;

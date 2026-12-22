@@ -1,10 +1,10 @@
 # 0058 Every agent has one living face, Gaze, moved by an open motion engine, and nobody changes it
 
-Date: 2026-11-23. Status: accepted, by the owner's request of that day; point 1 amended by [decision 0060](0060-the-agents-face-can-be-adjusted.md): a person adjusts the face within the style; points 1 to 3 superseded by [decision 0061](0061-the-agents-face-is-an-open-bot-avatar.md), which takes another library for the face and its motion. Supersedes points 1, 2 and 4 of [decision 0043](0043-agent-faces-and-names.md); its point 3, on names, stands.
+Date: 2026-11-23. Status: accepted; point 1 amended by [decision 0060](0060-the-agents-face-can-be-adjusted.md): a person adjusts the face within the style; points 1 to 3 superseded by [decision 0061](0061-the-agents-face-is-an-open-bot-avatar.md), which takes another library for the face and its motion. Supersedes points 1, 2 and 4 of [decision 0043](0043-agent-faces-and-names.md); its point 3, on names, stands.
 
 ## Context
 
-Decision 0043 gave each agent a still picture from five styles, drawn from a seed, which its person could draw again, restyle or replace with an upload, inside a ring that showed what the agent was doing. On 2026-11-23, with the first run meant to show an agent that lives in the workspace ([decision 0057](0057-first-run-led-by-the-agent.md)), the owner asked for a face that moves, named Awesome Agent Avatars with the style Gaze, and said that people should then not make the agent's face themselves, since no picture of their own would be as alive; people set their own picture, name and details, as they do.
+Decision 0043 gave each agent a still picture from five styles, drawn from a seed, which its person could draw again, restyle or replace with an upload, inside a ring that showed what the agent was doing. On 2026-11-23, with the first run meant to show an agent that lives in the workspace ([decision 0057](0057-first-run-led-by-the-agent.md)), the design called for an animated face using Awesome Agent Avatars with the Gaze style. Uploaded pictures could not support the same motion. People still set their own profile picture, name and details.
 
 Both were read the same day. Awesome Agent Avatars is a motion engine under the MIT license, in plain DOM and CSS, about 24 KB compressed and without dependencies of its own, published to npm; it moves a face through an agent's states (listening, thinking, speaking, searching, reading, working, needing its person, finished, failed, asleep among them), lets its eyes and head follow the pointer, pauses off screen and honors reduced motion ([its page](https://awesome-agent-avatars.stitchable.ai/)). Gaze is a DiceBear style by DiceBear under CC0 1.0, in `@dicebear/styles` 10.6, the package decision 0043 already chose: a pair of eyes on a colored body, drawn from a seed out of eleven silhouettes, eleven pairs of eyes and a palette of six ([its page](https://www.dicebear.com/styles/gaze/)).
 
@@ -18,7 +18,7 @@ Both were read the same day. Awesome Agent Avatars is a motion engine under the 
 
 ## Alternatives
 
-- Keeping five styles, restyling and uploads. Not chosen, for the owner's reason: a picture someone uploads does not blink.
+- Keeping five styles, restyling and uploads. A picture someone uploads does not blink.
 - Drawing a character of the project's own. Not chosen: Gaze is CC0, comes in a package already chosen, and the engine that moves it is MIT.
 - A face in three dimensions. Not chosen: it would weigh many times more for a face that is mostly seen at 24 pixels.
 

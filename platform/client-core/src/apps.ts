@@ -410,6 +410,8 @@ export interface AppManifest {
   launcher?: false;
   /** Preferred group for an offered app. Each interface pack controls placement. */
   launcherGroup?: "communication" | "files" | "workspace" | "more" | "footer";
+  /** Short name for a launcher grid tile, translated under the app's .launcher label. */
+  launcherLabel?: string;
   /** Opened from personal settings when available, in place of a tile in the launcher. */
   account?: (workspace?: { role?: string }) => boolean;
   /** Direct links in the settings rail for modules that contribute several pages. */
@@ -640,6 +642,10 @@ export const panelLabel = (app: AppManifest, locale?: Locale) => translateText(`
 
 /** An app's name in `locale`. */
 export const appName = (app: AppManifest, locale?: Locale) => translateText(`${messagesOf(app)}.app.${app.id}.name`, app.name, locale);
+
+export const launcherLabel = (app: AppManifest, locale?: Locale) => app.launcherLabel
+  ? translateText(`${messagesOf(app)}.app.${app.id}.launcher`, app.launcherLabel, locale)
+  : appName(app, locale);
 
 export function appIdentityName(app: AppManifest, identity: AppIdentity) {
   return app.namedLabel ? translate(app.namedLabel, undefined, { name: identity.name }) : identity.name;

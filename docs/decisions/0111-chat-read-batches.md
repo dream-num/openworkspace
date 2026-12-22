@@ -1,6 +1,6 @@
 # 0111 Share a Chat read batch up to the start of its primary query
 
-Date: 2026-12-13. Status: proposed for [RT1](https://github.com/dream-num/openworkspace/issues/1359), discuss stage. Covers CHAT-031, CHAT-120, CHAT-121, CHAT-174 and AUTH-09.
+Date: 2026-12-13. Status: [primary read batching and private catch-up](../../modules/chat/DESIGN.md#live-delivery-at-scale) implemented. Part of [RT1](https://github.com/dream-num/openworkspace/issues/1359) (discuss). Covers CHAT-031, CHAT-120, CHAT-121, CHAT-174 and AUTH-09.
 
 ## Context
 

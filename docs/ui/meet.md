@@ -35,7 +35,7 @@ Using the installed Meet and RTC services with a test session, the browser creat
 
 ## The call, measured on 2026-11-23
 
-Read in the owner's Business Plus test organization ([references.md](references.md), rule 7) at 1440×690 to 1440×747 CSS pixels: a call with the owner (Leon, host) and the second test account (Wayne), camera on, a tab shared. The call was recorded briefly, a test poll, question and timer were made, and Gemini was asked two questions. No faces, voices or numbers from the call are recorded here.
+Measured in a Business Plus test organization ([references.md](references.md), rule 7) at 1440×690 to 1440×747 CSS pixels. The two-participant call included camera video, tab sharing, recording, a poll, Q&A, a timer and Gemini.
 
 ### Home and lobby
 
@@ -227,7 +227,7 @@ While a person in a call opens a Doc or another app in the same tab, the call go
 | Another tab | The lobby says "You're in a call in another tab of this browser. Leave it there to join here." above a disabled Join now |
 | Another meeting in this tab | The page says "You're in another call", with Back to meeting (filled) and Leave that call (outlined) |
 
-Not compared yet: the dock beside Google Chat's and Google Meet's small call surfaces. That needs a Google Meet call joined in the test workspace, which asks for the camera and the microphone, which only the owner may allow.
+The dock comparison with Google Chat and Meet remains open. It requires an active call with camera and microphone access.
 
 ## Picture-in-picture (MC2)
 
@@ -243,7 +243,7 @@ Google Meet's picture-in-picture, in Chrome on a computer ([Google Meet Help](ht
 | Settings | 800 × 650 at most, 8px corners, on the surface; "Settings" in 22px/28px regular with a 48px Close at the end; the tabs 248px wide down the start side, each 48px high, the chosen one on the primary container in the primary colour with its end rounded 36px; the group's name in 16px/24px medium, a line under it in 14px/20px, and each choice a 48px row with its 20px radio button |
 | When it cannot open | Where the browser has no floating window the item is disabled with "Picture-in-picture is available in Chrome on a computer."; when the browser refused to open it by itself after sharing, the call says "Picture-in-picture didn't open by itself. Open it from More options." for 8 seconds |
 
-Not compared yet: the window beside Google Meet's. That needs a Google Meet call joined in the test workspace, which asks for the camera and the microphone, which only the owner may allow; the automatic opening on a tab switch also needs a real Chrome with the site's permission.
+The floating window comparison requires an active Meet call with camera and microphone access. Testing automatic opening on tab switch also requires site permission in Chrome.
 
 ## Not measured
 

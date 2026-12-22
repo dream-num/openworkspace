@@ -38,7 +38,7 @@ npx @open-workspace/server
 - `openworkspace add media` (or `recorder`, `speech`, `chat`) installs that optional service's package and runs it beside the workspace, joined to it by the same mechanism as a second machine, with a token the command makes and spends itself.
 - `openworkspace upgrade` installs the newer version and restarts; `openworkspace license set` adds a deployment's Univer license, without which the free tier's limits apply.
 - The container image is published too, for machines without Node: `docker run -p 3010:3010 -v workspace:/data <image>`, and `docker compose --profile media up` with the optional services.
-- When one machine is no longer enough, `openworkspace cluster enable --database postgres://… --bus redis://… --objects s3://…` moves SQLite to PostgreSQL (the move exists: `pnpm db:move`) and the bytes to the object store, and makes this machine the cluster's first; tokens bring the next ones. It runs with the server stopped, and `--check` only checks the stores; the capability `workspace.cluster.enable` asks the running server instead, which checks at once and moves as it next starts, before it opens anything. The settings of the stores go into the node file, beneath the environment, which must not set other stores itself. Both commands refuse a populated native store with the SDK in the default installation. The [private SDK transfer qualification](../../apps/server/PLAN.md) covers opening existing files on the second machine after conversion.
+- When one machine is no longer enough, `openworkspace cluster enable --database postgres://… --bus redis://… --objects s3://…` moves SQLite to PostgreSQL (the move exists: `pnpm db:move`) and the bytes to the object store, and makes this machine the cluster's first; tokens bring the next ones. It runs with the server stopped, and `--check` only checks the stores; the capability `workspace.cluster.enable` asks the running server instead, which checks at once and moves as it next starts, before it opens anything. The settings of the stores go into the node file, beneath the environment, which must not set other stores itself. Both commands refuse a populated native store with the SDK in the default installation. A [separate test with SDK transfer hooks](../../apps/server/PLAN.md) verified that the second machine could reopen existing files after conversion.
 
 ## 3. Roles
 
@@ -94,7 +94,7 @@ The Univer Server SDK supports it directly; the README of `@univerjs-pro/collabo
 - The order of changes is the revisions in PostgreSQL; submissions are idempotent by `sid` and `reqId`. A broadcast that does not arrive is recovered by the client from the missing changesets.
 - The load balancer sends the requests of one document to one machine by consistent hashing on the unit id in the path, which the SDK recommends for speed, and correctness does not need.
 - A submission made by a background task on a `worker` machine commits correctly; the clients see it through the missing changesets, and through the bus once the worker publishes it.
-- Several machines need a Univer license for several nodes: with a single-node license, the endpoint refuses the pub/sub. The owner provides one for development and CI.
+- The SDK requires a multi-node license for pub/sub across machines. See [Office configuration](../guides/installation.md#configure-an-office-multi-node-license).
 
 ## 7. Calls, queues and events on several machines
 
@@ -209,7 +209,7 @@ N1 lets Drive and Office use an S3-compatible store for file bytes. A fresh Post
 
 | Today | Package that changes it |
 | --- | --- |
-| Collaboration without pub/sub, on a single-node license | N4: the SDK's pub/sub and session tickets on the bus (`modules/office/server/cluster.ts`), taken by the SDK with a license for several nodes; with the development license, for one node, sessions share tickets and the gateway keeps each document on one process. Waits on the owner's license |
+| Collaboration without pub/sub, on a single-node license | N4: the SDK's pub/sub and session tickets on the bus (`modules/office/server/cluster.ts`), taken by the SDK with a license for several nodes; with the development license, for one node, sessions share tickets and the gateway keeps each document on one process. |
 | One advisory lock for every write transaction on PostgreSQL | N6 |
 | The secret key kept in the data directory when not set | N2: the cluster's key, given at joining |
 | Conversion and covers in the API process | T5 and W14 |

@@ -6,7 +6,7 @@ Date: 2026-11-20. Status: accepted. Item 5 is replaced by [0004](0004-postgresql
 
 Until now the project followed an informal brief: build a self-hostable suite that looks and works like Google Workspace, with Drive and the Univer editors first and a video editor, an image editor, meetings, chat and mail to follow as applications of its own. The architecture grew from that brief, one work package at a time.
 
-[requirements.md](../requirements.md) (version 1.2) replaces the brief. It describes a workspace platform that modules plug into, with priorities and fifty acceptance scenarios. It disagrees with the brief in places, and it leaves some choices open. The owner of the project settled the ones below.
+[requirements.md](../requirements.md) (version 1.2) replaces the brief. It describes a workspace platform that modules plug into, with priorities and fifty acceptance scenarios. It disagrees with the brief in places, and it leaves some choices open.
 
 ## Decision
 

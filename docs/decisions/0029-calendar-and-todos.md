@@ -1,10 +1,10 @@
 # 0029 Calendar and to-dos: in the workspace's own database, to-dos as a module of their own, a due date and a planned time kept apart, action items confirmed by their owner
 
-Date: 2026-11-21. Status: accepted, by the owner's draft and answers of that day; the names in code are proposed.
+Date: 2026-11-21. Status: accepted; the names in code are proposed.
 
 ## Context
 
-The owner asked for a Tasks view in Open Calendar beside the calendar, to-dos made by people and agents with a source, a due date and a planned time, action items from minutes waiting to be confirmed, and agents that later take the to-dos over ([requirements-calendar-todos.md](../requirements-calendar-todos.md)). Until now the calendar was planned as a contract with a provider connecting to what a customer already has (COM-07, P1), with nothing built. What was not settled:
+The requirements call for a Tasks view in Open Calendar beside the calendar, to-dos made by people and agents with a source, a due date and a planned time, action items from minutes waiting to be confirmed, and agents that later take the to-dos over ([requirements-calendar-todos.md](../requirements-calendar-todos.md)). Until now the calendar was planned as a contract with a provider connecting to what a customer already has (COM-07, P1), with nothing built. What was not settled:
 
 - where calendars and to-dos are kept: the workspace's own database, or an outside calendar server reached through CalDAV, Google or Microsoft;
 - whether to-dos belong to the calendar module or to a module of their own, and what they are called in code, since "task" already names the platform's background work (`workspace.task.*`, [decision 0021](0021-tasks-events-and-audit.md)) and an agent's work (CHAT-100);

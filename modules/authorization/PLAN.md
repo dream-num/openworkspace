@@ -86,7 +86,7 @@ Proves: HAT-05 to HAT-07 on the port (`server/audiences.test.ts`, `apps/api/src/
 
 ## PP1: Parts of a resource
 
-Needs: W5, W8. Decision 0095 with the owner's decisions of 2026-12-11 and 2026-12-12.
+Needs: W5, W8. Decision 0095, including the amendments of 2026-12-11 and 2026-12-12.
 
 - [x] Contracts first, by addition: `protect` as an action of its own with `canProtect`, the `part` limit of an explanation, the vocabulary of parts (`platform/core/src/parts.ts`) and the port's optional methods (`platform/server-core/src/authorization.ts`).
 - [x] Storage: `resource_parts` on both databases (migration 841), the repository's part methods with their contract on memory, SQLite and PostgreSQL; grants on parts in `grants`.
