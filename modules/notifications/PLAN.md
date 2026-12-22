@@ -28,9 +28,9 @@ R10's installed-app and physical-device checks are tracked in the [native call g
 - [x] `NotificationRequest.mail` in the core, a language and an iTIP part in `OUTBOUND_MAIL` in server-core
 - [x] The task `notifications.mail.send`: rendered for the recipient when it leaves, sent once, recorded among the deliveries, not sent once taken back, retried when refused
 - [x] `notifications.mail.enabled`; the fixture's outbox for the tests (`notificationsfixture.mail.catch`, `.list`)
-- [x] A provider of `OUTBOUND_MAIL`: the module `outbound`, by the owner's decision of 2026-11-25
+- [x] A provider of `OUTBOUND_MAIL`: the module `outbound`, as of 2026-11-25
 
-## K3, the owner's decision of 2026-11-25, in progress
+## K3, 2026-11-25, in progress
 
 - [x] The contract by addition: `ready`, `register` and the message's organization in `OUTBOUND_MAIL`; the sender's view, DNS records and notices in the core
 - [x] Migration 229: notices, notifications kept only for phones and mail, what became of each organization's mail; contract tests on the three stores

@@ -281,7 +281,7 @@ Chat is built on Matrix ([its design](../../modules/chat/DESIGN.md), package M1)
 
 ## Settled
 
-The owner's answers of 2026-11-21:
+The following decisions date from 2026-11-21.
 
 - **Ending on a pause** is off by default in composers, including on phones. A live call the employee accepts uses hands-free turn taking and honors their review setting.
 - **Voice messages** come with voice input in Chat (V3), not later.

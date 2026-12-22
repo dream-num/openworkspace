@@ -130,7 +130,7 @@ Proves: `server/parts.test.ts` (adopted bytes, the entry, the registry); through
 
 ## OD2, step 4: Freeing a file's space
 
-Needs: OD2's third step. The owner's decision of 2026-12-11 on [#1287](https://github.com/dream-num/openworkspace/issues/1287); the design is [Freeing a file's space](DESIGN.md#freeing-a-files-space-od2-step-4). Serves the `prepare` stage of a decision.
+Needs: OD2's third step. The decision of 2026-12-11 on [#1287](https://github.com/dream-num/openworkspace/issues/1287); the design is [Freeing a file's space](DESIGN.md#freeing-a-files-space-od2-step-4). Serves the `prepare` stage of a decision.
 
 - [x] The contract in `platform/core/src/file-parts.ts`: `fileSpaceOperations`, what they answer, `files.file.space.freed`; on the documents port `freedPart`, and which lately come parts the content has named in the answer of `PARTS_IN_USE`.
 - [x] The dropped removal taken out, migration 831 left as it is.

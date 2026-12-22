@@ -103,7 +103,7 @@ The durable worker pages through creation, edit and deletion events using an exc
 
 ## Open
 
-Each with what is built until it is answered, to be settled by the owner's run against a real Google Workspace (BR5.5):
+Each with what is built until it is answered, to be settled by testing against a real Google Workspace (BR5.5):
 
 - **Where an administrator reads the domain id.** Google documents `domainId` as "Unique identifier of the user's Google Workspace domain" and nothing more: no console page shows it, and its relation to the customer ID is not stated. Until the owner's run settles it, the administrator enters it as `domainId`, an installation without it stays pending and receives nothing, and a person of any other domain, or of none, is refused. If it turns out to be derived from the customer ID, the credential goes and the check compares with that.
 - **Whether every event carries the user's `domainId`.** The User resource documents it; an event without it is refused, and would leave people unserved.

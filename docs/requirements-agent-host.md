@@ -577,7 +577,7 @@ Each is a setting administrators change, and a host or a manager within what the
 | Digest and weekly list | 09:00, weekly on the first working day, in the organization's time zone | Reasoned |
 | Questions in a survey | 10 at most | Reasoned |
 | A proposal's life | 7 days | AGP-032 |
-| Hearing the room with guests present | Allowed | The owner, 2026-12-04 |
+| Hearing the room with guests present | Allowed | Section 10, item 6 |
 | A cap per meeting or per space | Unset: the appointer's agent's budget applies | WSA-015 |
 
 ## 9. Work packages
