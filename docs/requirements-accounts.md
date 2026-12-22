@@ -5,7 +5,7 @@ Date: 2026-11-23
 Main document: [Open Workspace architecture requirements](requirements.md) v1.2
 For: product, the identity module, organizations, Admin, the sign-in page, the first run, testing
 
-Written in English from the owner's answers of 2026-11-23, given in Chinese. The owner expected the workspace to come with its own accounts and permissions. Permissions, accounts, members and organizations it has; what it left to an outside provider was proving who someone is. A team that installs it for itself has no such provider. The workspace therefore signs people in itself as well, and later for the company's other tools ([decision 0059](decisions/0059-accounts-of-the-workspaces-own.md)).
+The workspace manages permissions, accounts, members and organizations. It previously relied on an outside provider to verify identity. A team that installs it for itself has no such provider. The workspace therefore signs people in itself as well, and later for the company's other tools ([decision 0059](decisions/0059-accounts-of-the-workspaces-own.md)).
 
 What follows are requirements to implement and accept, not a description of code. Ids, names and protocols are proposals and may change as long as their meaning is kept.
 

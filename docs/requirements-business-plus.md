@@ -320,7 +320,7 @@ WCAG 2.2 Level AA compliance across every workspace application for keyboard use
 
 ## Security review (BP49)
 
-Self-review of the workspace server, identity, authorization, storage, protocol adapters, and client boundaries against OWASP ASVS v4.0.3 Level 2, with all discovered gaps fixed in code and an automated regression suite so the installation is ready for the owner's chosen outside reviewer (#1154).
+Self-review of the workspace server, identity, authorization, storage, protocol adapters, and client boundaries against OWASP ASVS v4.0.3 Level 2, with all discovered gaps fixed in code and an automated regression suite so the installation is ready for external review (#1154).
 
 | Id | Priority | Requirement |
 | --- | --- | --- |
@@ -552,7 +552,7 @@ BP24 delivers Business Plus Mail AI parity across group D3 of the [matrix](parit
 
 ## Mail deliverability (BP42)
 
-Live DNS verification, copy-paste DNS records, spam/refusal risk diagnostics, and outbound diagnostic test sends so a company's self-hosted `open-workspace-mail` domain reaches Gmail, Microsoft 365, and other internet mailboxes reliably without landing in spam. Built and verified against an injectable DNS resolver and local mail stand-ins; live public-domain delivery acceptance against real external mailboxes awaits the owner's public domain (`#1155`, `#1156`).
+Live DNS verification, copy-paste DNS records, spam/refusal risk diagnostics, and outbound diagnostic test sends so a company's self-hosted `open-workspace-mail` domain reaches Gmail, Microsoft 365, and other internet mailboxes reliably without landing in spam. Built and verified against an injectable DNS resolver and local mail stand-ins; live public-domain delivery acceptance against real external mailboxes awaits a public test domain (`#1155`, `#1156`).
 
 | Id | Priority | Requirement |
 | --- | --- | --- |
@@ -564,7 +564,7 @@ Live DNS verification, copy-paste DNS records, spam/refusal risk diagnostics, an
 ### Acceptance
 
 - **DLV-AT-01** On both SQLite and PostgreSQL, over HTTP and MCP (with `workspace.mcpAdministration`), an organization administrator queries `mail.deliverability.records`, runs `mail.deliverability.check` against deterministic fake DNS records covering healthy passing domains as well as every malformed/failing case (missing/private MX, multiple SPF records, >10 SPF lookups, `+all`/`?all`, revoked/mismatched DKIM, missing/multiple/`p=none` DMARC, PTR/FCrDNS mismatch, missing MTA-STS/TLS-RPT), runs `mail.deliverability.test` against the local `open-workspace-mail` and loopback SMTP gateway stand-ins, and verifies invalid domains are refused (`400`), non-administrators are refused (`403`), unauthenticated callers are refused (`401`), and an administrator of another organization cannot check or test-send for this organization's domain (`403`).
-- **DLV-AT-02** In Chrome at 1440×900 and 390×844 (in English and Simplified Chinese), an administrator opens Admin › Apps › Mail › **Deliverability & DNS**, selects a domain, views copy-paste DNS records, runs a live DNS check against injected fake DNS fixtures showing `Pass / Warning / Fail` rows and remediation warnings, and executes a diagnostic test send with zero horizontal overflow. Live delivery to external Gmail and Microsoft 365 mailboxes awaits the owner's public domain (`#1155`, `#1156`).
+- **DLV-AT-02** In Chrome at 1440×900 and 390×844 (in English and Simplified Chinese), an administrator opens Admin › Apps › Mail › **Deliverability & DNS**, selects a domain, views copy-paste DNS records, runs a live DNS check against injected fake DNS fixtures showing `Pass / Warning / Fail` rows and remediation warnings, and executes a diagnostic test send with zero horizontal overflow. Live delivery to external Gmail and Microsoft 365 mailboxes awaits a public test domain (`#1155`, `#1156`).
 
 [Package](roadmap.md#business-plus-parity) · [Workspace mail](guides/workspace-mail.md) · [Switch a mail domain to Open Workspace Mail](guides/mail-cutover.md)
 
