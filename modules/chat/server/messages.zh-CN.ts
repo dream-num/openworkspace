@@ -12,6 +12,7 @@ export default {
   "chat.secretary.single": "单选",
   "chat.secretary.closes": "{minutes} 分钟后截止",
   "chat.secretary.failed": "秘书未能生成回复，请检查权限后重试。",
+  "chat.secretary.invalidPost": "秘书未能生成图文卡片，请重新发起请求。",
   "chat.server.notConfigured": "本组织尚未配置聊天消息服务器。请联系管理员在“管理 › 应用 › 聊天”中配置。",
   "chat.summary.membership": "生成未读摘要期间，你在此聊天室中的权限发生了变化。请重试。",
   "chat.summary.space": "只有未加密且已启用智能体摘要的聊天室才能生成未读摘要。",

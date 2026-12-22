@@ -26,6 +26,8 @@ import { organizationAnnouncements } from "./announcements.ts";
 import { agentStoppedMessages, spaceAgents, type SpaceAgents } from "./space-agent.ts";
 import { answerMessages, spaceAnswers } from "./answers.ts";
 import { personalSecretaries, type SecretaryTask } from "./secretary.ts";
+import { secretaryMessages } from "./summary-messages.ts";
+import { normalizeMessageLinks } from "./resource-cards.ts";
 import { MANAGED_TASK, managedWake, type ManagedTask } from "./managed.ts";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
@@ -775,6 +777,10 @@ export const chat: ServerModule = {
     if (queue && events) {
       const personal = personalSecretaries({
         chat: service, polls, surveys, models: services.find(MODELS), enabled: reportChatAvailable,
+        async links(workspace, text) {
+          const enabled = await settings.linkCardsWorkspace(workspace);
+          return normalizeMessageLinks(services.find(RESOURCE_LINKS), workspace, text, undefined, enabled).map(link => link.url);
+        },
         localization: async (workspace, user) => services.find(LOCALIZATION)?.resolve({ workspace, user }),
         accounts: () => services.find(AGENT_ACCOUNTS), feed: () => services.find(INSIDE_AGENT_FEED),
         requests: () => services.find(REQUESTS), audiences: () => services.find(AUDIENCES),
@@ -787,15 +793,21 @@ export const chat: ServerModule = {
       queue.define({ kind: SECRETARY_TASK, queue: "chat.agents", maxAttempts: 1,
         description: "Prepare a private reply to a member's explicit secretary mention.",
         async run(input: SecretaryTask, { context, signal }) {
-          try {
-            return await personal.prepare(context.workspace, input, signal);
-          } catch (error) {
-            await services.find(NOTIFICATIONS)?.notify(systemContext(context.workspace), {
+          const notify = (id: "chat.secretary.failed" | "chat.secretary.invalidPost") =>
+            services.find(NOTIFICATIONS)?.notify(systemContext(context.workspace), {
               recipients: [input.owner], app: "chat", category: "message", key: SECRETARY_TASK + ":" + input.message,
-              title: { id: "chat.secretary.failed" }, link: "/#/chat/c/" + encodeURIComponent(input.conversation),
+              title: { id }, link: "/#/chat/c/" + encodeURIComponent(input.conversation),
             });
+          let result;
+          try {
+            result = await personal.prepare(context.workspace, input, signal);
+          } catch (error) {
+            await notify("chat.secretary.failed");
             throw error;
           }
+          // An unusable model response needs a new prompt, not a queue retry or an operations incident.
+          if (!result.prepared) await notify("chat.secretary.invalidPost");
+          return result;
         },
       });
       events.subscribe({ name: "chat.secretary.invalidated", types: ["chat.message.edited", "chat.message.removed"],
@@ -943,8 +955,8 @@ export const chat: ServerModule = {
     });
     const notifications = services.find(NOTIFICATIONS);
     notifications?.catalog("chat", {
-      "en-US": { ...ruleStoppedMessages["en-US"], ...agentStoppedMessages["en-US"], ...answerMessages["en-US"], ...summaryMessages["en-US"], ...spaceTodoMessages["en-US"], ...managementMessages["en-US"], ...standupMessages["en-US"] },
-      "zh-CN": { ...ruleStoppedMessages["zh-CN"], ...agentStoppedMessages["zh-CN"], ...answerMessages["zh-CN"], ...summaryMessages["zh-CN"], ...spaceTodoMessages["zh-CN"], ...managementMessages["zh-CN"], ...standupMessages["zh-CN"] },
+      "en-US": { ...ruleStoppedMessages["en-US"], ...agentStoppedMessages["en-US"], ...secretaryMessages["en-US"], ...answerMessages["en-US"], ...summaryMessages["en-US"], ...spaceTodoMessages["en-US"], ...managementMessages["en-US"], ...standupMessages["en-US"] },
+      "zh-CN": { ...ruleStoppedMessages["zh-CN"], ...agentStoppedMessages["zh-CN"], ...secretaryMessages["zh-CN"], ...answerMessages["zh-CN"], ...summaryMessages["zh-CN"], ...spaceTodoMessages["zh-CN"], ...managementMessages["zh-CN"], ...standupMessages["zh-CN"] },
     });
     const memberships = services.find(MEMBERSHIPS);
     const roles = memberships?.roles?.bind(memberships);

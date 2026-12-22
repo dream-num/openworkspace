@@ -299,6 +299,18 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
     await expect(page.locator(".cp-turn .cp-answer a")).toHaveCount(1);
     await expect(page.locator(".cp-turn .cp-text a")).toHaveCount(0);
     await expect(card.getByRole("link")).toHaveAttribute("href", "#/file/" + book.id);
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: server.origin });
+    await page.mouse.move(4, 4);
+    await expect(card.locator(".ow-copy-action")).toHaveCSS("opacity", "0");
+    await card.getByRole("link").focus();
+    await page.keyboard.press("Tab");
+    const copy = card.getByRole("button", { name: "Copy the link of Pilot stock" });
+    await expect(copy).toBeFocused();
+    await expect(card.locator(".ow-copy-action")).toHaveCSS("opacity", "1");
+    await copy.press("Enter");
+    await expect(card.getByRole("button", { name: "Link copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(server.origin + "/#/file/" + book.id);
+    await expect(page).toHaveURL(server.origin + "/#/chat/agent");
     const ready = (await (await page.request.get(server.origin + "/workspace-api/server")).json()).modules.covers?.ready;
     if (ready) await expect(card.locator("img")).toBeVisible({ timeout: 60_000 });
     else await expect(card.locator(".ph-thumb-sheet")).toContainText("Sensor");

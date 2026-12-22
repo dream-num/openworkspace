@@ -1381,6 +1381,7 @@ export function chatCapabilities(chat: Chat, deps: { search(context: ExecutionCo
         required: ["cards"],
         properties: {
           cards: { type: "array", items: resolvedCardSchema },
+          affectedMembers: { type: "integer", minimum: 1, description: "Distinct other members unable to open at least one shareable file in this batch. Omitted when none are known." },
         },
       },
     }, (input, context) => chat.resolveLinks(context, input as { urls: string[]; conversation?: string })),

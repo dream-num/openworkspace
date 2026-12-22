@@ -1,7 +1,12 @@
 // Chat's messages in English, their source (ICU MessageFormat).
 export default {
   "chat.secretary.pick": "My secretary · Everyone here sees the request",
-  "chat.secretary.links": "Original links",
+  "chat.secretary.access": "{members, plural, one {1 member needs access} other {# members need access}} · {files, plural, one {1 file} other {# files}}",
+  "chat.secretary.accessUnknown": "{files, plural, one {Some members can’t open this file} other {Access is limited for # files}}",
+  "chat.secretary.shareFiles": "Share files",
+  "chat.secretary.backToDraft": "Back to draft",
+  "chat.secretary.shareNote": "Sharing takes effect immediately. Your reply stays in drafts until you send it.",
+  "chat.post.restricted": "{count, plural, one {1 resource is restricted} other {# resources are restricted}}",
   "chat.secretary.groupSettings": "Group settings",
   "chat.secretary.policy": "Everyone can see the question. Only the person who asked can review and send the reply.",
   "chat.secretary.allow": "Let members @ their own secretary",
@@ -22,6 +27,7 @@ export default {
   "chat.secretary.startPoll": "Start poll",
   "chat.secretary.send": "Send reply",
   "chat.secretary.failed": "Your secretary could not prepare this reply. Check access and try again.",
+  "chat.secretary.invalidPost": "Your secretary could not create the card. Try asking again.",
   "chat.admin.roster": "View members",
   "chat.admin.loadingMembers": "Loading…",
   "chat.admin.previousMembers": "Previous members",

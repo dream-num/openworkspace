@@ -1,6 +1,6 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { MESSAGE, SECRETARY_TASK, type ChatMessage, type ConversationView, type Mention } from "@open-workspace/chat-contracts";
+import { MESSAGE, SECRETARY_TASK, type ChatMessage, type ChatPost, type ConversationView, type Mention } from "@open-workspace/chat-contracts";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -46,6 +46,7 @@ interface Review {
   destination: string;
   survey?: boolean;
   poll?: ParsedPollRequest;
+  post?: ChatPost;
   request: WorkspaceRequest;
 }
 type Drafts = Map<string, Map<string, Review>>;
@@ -71,6 +72,7 @@ export function SecretaryInbox({ me, enabled, children }: { me: string; enabled:
           request, id: request.id, name: request.app?.name ?? "", destination: input.destination, message: input.message,
           thread: typeof input.thread === "string" ? input.thread : undefined, text,
           survey: Boolean(input.survey), poll: input.poll as ParsedPollRequest | undefined,
+          post: input.post as ChatPost | undefined,
         });
         next.set(input.conversation, room);
       }
@@ -99,7 +101,7 @@ export function SecretaryMarker({ conversation }: { conversation: string }) {
     href={conversationHref({ conversation, message: first.message, thread: first.thread })}><ListChecks size={16}/></a>;
 }
 
-const Reviews = createContext<{ conversation: string; drafts?: Map<string, Review>; onSend(thread?: string): void; observe(node: HTMLElement, id: string): () => void } | undefined>(undefined);
+const Reviews = createContext<{ view: ConversationView; drafts?: Map<string, Review>; onSend(thread?: string): void; observe(node: HTMLElement, id: string): () => void } | undefined>(undefined);
 const Visible = createContext(new Map<HTMLElement, string>());
 
 // Scope visibility to one window. The same room can also be open in a pop-up.
@@ -125,7 +127,7 @@ export function SecretaryReviews({ view, onSend, children }: { view: Conversatio
     observer.observe(node);
     return () => { active = false; observer.disconnect(); update(false); };
   }, []);
-  return <Reviews.Provider value={{ conversation: view.id, drafts, observe, onSend }}>
+  return <Reviews.Provider value={{ view, drafts, observe, onSend }}>
     <Visible.Provider value={visible}>{children}</Visible.Provider>
   </Reviews.Provider>;
 }
@@ -140,7 +142,7 @@ export function SecretaryShortcut() {
   const pending = [...reviews.drafts.values()].filter(review => !visible.has(review.id));
   if (!pending.length) return null;
   const { id, message, thread } = pending[0];
-  return <a className="ch-secretary-shortcut" href={conversationHref({ conversation: reviews.conversation, message, thread }, inHome)} onClick={event => {
+  return <a className="ch-secretary-shortcut" href={conversationHref({ conversation: reviews.view.id, message, thread }, inHome)} onClick={event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const panel = event.currentTarget.closest(".ch-conversation");
     const review = panel?.querySelector<HTMLElement>(`[data-secretary-review="${CSS.escape(id)}"]`);
@@ -187,7 +189,7 @@ export function SecretaryReview({ message }: { message: string }) {
   useEffect(() => {
     if (section.current && review?.id) return observe?.(section.current, review.id);
   }, [observe, review?.id]);
-  if (!review) return null;
+  if (!review || !reviews) return null;
 
   async function decide(decision: "approve" | "decline") {
     if (pending || !review) return;
@@ -202,10 +204,14 @@ export function SecretaryReview({ message }: { message: string }) {
     } finally { setPending(false); }
   }
   const body = <div dir="auto" className="ch-secretary-content">{review.text}</div>;
+  const destination = t(review.thread ? "chat.secretary.threadDestination" : "chat.secretary.destination", { destination: review.destination });
   return <section ref={section} tabIndex={-1} data-secretary-review={review.id} className="ch-secretary-review" aria-label={t("chat.secretary.onlyYou")}>
-    <div className="ch-secretary-caption"><strong>{review.name}</strong><span>{t("chat.secretary.onlyYou")}</span></div>
-    {!review.poll && !review.survey && review.text.includes("/")
-      ? <Suspense fallback={body}><SecretaryResources key={review.id} request={review.request}>{body}</SecretaryResources></Suspense>
+    <div className="ch-secretary-caption">
+      <strong>{review.name}</strong><span>{t("chat.secretary.onlyYou")}</span>
+      {review.post && <span dir="auto">{destination}</span>}
+    </div>
+    {!review.poll && !review.survey && (review.post || review.text.includes("/"))
+      ? <Suspense fallback={body}><SecretaryResources key={review.id} request={review.request} post={review.post} view={reviews.view}>{body}</SecretaryResources></Suspense>
       : body}
     {review.poll && <>
       <ul>{review.poll.options.map(option => <li key={option}>{option}</li>)}</ul>
@@ -215,7 +221,7 @@ export function SecretaryReview({ message }: { message: string }) {
         {review.poll.closeInMinutes && <span>{t("chat.secretary.closes", { minutes: review.poll.closeInMinutes })}</span>}
       </div>
     </>}
-    <div className="ch-secretary-destination">{t(review.thread ? "chat.secretary.threadDestination" : "chat.secretary.destination", { destination: review.destination })}</div>
+    {!review.post && <div className="ch-secretary-destination">{destination}</div>}
     {error && <p className="ch-error" role="alert">{error}</p>}
     <div className="ch-secretary-actions">
       <button type="button" className="text-button" disabled={pending} onClick={() => void decide("decline")}>{t("chat.secretary.discard")}</button>
