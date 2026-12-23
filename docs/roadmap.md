@@ -179,7 +179,7 @@ From [the requirements on calls, Meet and meeting records](requirements-rtc-meet
 
 PH is [in progress](https://github.com/dream-num/openworkspace/issues/1737).
 
-The [optional Phone preview](../services/phone/README.md) implements local extensions, a SIP adapter, the three setup profiles and a single-host launcher for [PHONE-001 to PHONE-018](requirements-phone.md) under [decision 0137](decisions/0137-native-phone-service.md). Live carrier and distribution qualification remain open. The [design](design/phone.md) defines the service boundary and evidence required for each provider.
+The [optional phone service](../services/phone/README.md) implements local extensions, a SIP adapter, the three setup profiles and a single-host launcher for [PHONE-001 to PHONE-018](requirements-phone.md) under [decision 0137](decisions/0137-native-phone-service.md). Live carrier and distribution qualification remain open. The [design](design/phone.md) defines the service boundary and evidence required for each provider.
 
 | Step | Deliverable | Depends on | Acceptance evidence |
 | --- | --- | --- | --- |

@@ -22,4 +22,4 @@ The browser speaks WebRTC to the service for telephone audio. Only the service h
 
 The selected approach costs more initial telephony engineering and keeps the workspace in control of the user experience, privileges, records and release. It adds a media endpoint with public network and operational requirements. It confers no public numbers, carrier credit, emergency service or SIP access to meetings.
 
-See the [requirements and acceptance scenarios](../requirements-phone.md), [design and dependency review](../design/phone.md) and [proposed delivery sequence](../roadmap.md#ows-phone). The [optional preview](../../services/phone/README.md) has local browser and SIP coverage. Live carrier calls still need qualification in both directions.
+See the [requirements and acceptance scenarios](../requirements-phone.md), [design and dependency review](../design/phone.md) and [proposed delivery sequence](../roadmap.md#ows-phone). The [native phone service](../../services/phone/README.md) has local browser and SIP coverage. Live carrier calls still need qualification in both directions.

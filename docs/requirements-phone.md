@@ -1,6 +1,6 @@
 # Open Workspace supplementary requirements for OWS Phone
 
-Version: 0.1, acceptance targets for the native preview. Date: 2026-12-23. Decision stage **discuss**, with a record of the call for **review**.
+Acceptance criteria for OWS Phone, 2026-12-23. Decision stage **discuss**, with a record of the call for **review**.
 
 For: product, Meet, Admin, identity, operations and testing
 
@@ -8,7 +8,7 @@ For: product, Meet, Admin, identity, operations and testing
 
 A member opens **Meet → Calls**, types a name, extension or phone number, sees how the call will be placed and presses **Call**. An administrator assigns people and connects a company line once. Employees use their existing workspace accounts. The organization can start with extensions alone.
 
-The [native preview](../services/phone/README.md) adds the separate telephone interoperation allowed by [RTC-005 and RTC-006](requirements-rtc-meet.md). It leaves the existing meeting, Chat and member-call requirements intact. The controls and examples below describe the target.
+The [native phone service](../services/phone/README.md) adds the separate telephone interoperation allowed by [RTC-005 and RTC-006](requirements-rtc-meet.md). It leaves the existing meeting, Chat and member-call requirements intact. The controls and examples below describe the target.
 
 ## 1. What people see
 

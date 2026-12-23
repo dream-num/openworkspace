@@ -1,6 +1,6 @@
 # OWS Phone in Meet and Admin
 
-Status: native preview, 2026-12-23. Based on main at `ef3c308b0136b0e771118143047f3cd647bd7423`. See the [operator guide](../../services/phone/README.md) for the supported configuration and the live carrier checklist. The acceptance requirements include further qualification before release.
+OWS Phone follows the Open Workspace beta release cycle. See the [operator guide](../../services/phone/README.md) for the supported configuration and the live carrier checklist. Verify inbound and outbound calls with the chosen carrier before deploying external lines.
 
 Detail of [architecture section 25](../architecture.md#25-calls-meetings-and-their-records). Covers [PHONE-001 to PHONE-018](../requirements-phone.md), RTC-005, RTC-006 and RTC-063. See [decision 0137](../decisions/0137-native-phone-service.md) and the [proposed delivery sequence](../roadmap.md#ows-phone).
 
