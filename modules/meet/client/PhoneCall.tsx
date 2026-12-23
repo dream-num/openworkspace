@@ -25,7 +25,7 @@ function MicButton({ caption = false }: { caption?: boolean }) {
   const { muted } = usePhone();
   const label = caption ? t(muted ? "meet.phone.unmute" : "meet.phone.mute") : t(muted ? "meet.control.micOn" : "meet.control.micOff");
   return <button type="button" className={`mc-mini-icon${muted ? " off" : ""}`} title={label} aria-label={label} aria-pressed={!!muted} onClick={toggleMute}>
-    <span>{muted ? <MicOff size={caption ? 30 : 20}/> : <Mic size={caption ? 30 : 20}/>}</span>
+    <span>{muted ? <MicOff size={caption ? 24 : 20}/> : <Mic size={caption ? 24 : 20}/>}</span>
     {caption && label}
   </button>;
 }
@@ -34,7 +34,7 @@ function EndButton({ caption = false, large = false }: { caption?: boolean; larg
   const t = useT();
   const label = t("meet.phone.end");
   return <button type="button" className="mc-mini-leave" aria-label={label} title={label} onClick={() => void hangUp()}>
-    <span><PhoneOff size={caption || large ? 32 : 20} filled/></span>{caption && label}
+    <span><PhoneOff size={caption || large ? 24 : 20} filled/></span>{caption && label}
   </button>;
 }
 
@@ -44,7 +44,7 @@ function Party({ call, member, compact, status }: PartyProps & { compact?: boole
   const t = useT();
   return <div className="mp-party">
     {!compact && (member ? <Avatar id={member.userId} name={member.name} picture={member.picture} size={96}/> :
-      <div className="mp-avatar"><Phone size={36} filled/></div>)}
+      <div className="mp-avatar"><Phone size={48} filled/></div>)}
     <strong role={call.answered ? "timer" : "status"}>{status}</strong>
     <h2 dir="auto">{member?.name || call.number || t("meet.phone.unknown")}</h2>
     <p>{call.lineName || (member ? t("meet.phone.extension", { number: call.number }) : t("meet.phone.internal"))}</p>
@@ -59,10 +59,10 @@ export function IncomingCall({ call, member }: PartyProps) {
     <Party call={call} member={member} status={label}/>
     <div className="mp-answer-actions">
       <button type="button" disabled={busy} onClick={() => void hangUp()}>
-        <span><PhoneOff size={32} filled/></span>{t("meet.ring.decline")}
+        <span><PhoneOff size={24} filled/></span>{t("meet.ring.decline")}
       </button>
       <button type="button" disabled={busy} onClick={() => void connectPhone(call)}>
-        <span><Phone size={32} filled/></span>{t("meet.phone.answer")}
+        <span><Phone size={24} filled/></span>{t("meet.phone.answer")}
       </button>
     </div>
   </section>;
@@ -179,18 +179,18 @@ export function ActiveCall({ call, member, members }: PartyProps & { members: Me
       </div>}
       <div className="mp-tools">
         <button type="button" aria-haspopup="dialog" onClick={() => setPanel("audio")}>
-          <span><Volume2 size={30} filled/></span>{t("meet.phone.audioDevice")}
+          <span><Volume2 size={24} filled/></span>{t("meet.phone.audioDevice")}
         </button>
         <button type="button" aria-haspopup="dialog" onClick={() => setPanel("details")}>
-          <span><Info size={30}/></span>{t("meet.phone.details")}
+          <span><Info size={24}/></span>{t("meet.phone.details")}
         </button>
         <MicButton caption/>
         <button type="button" title={t("meet.window.minimize")} onClick={() => minimizePhone(true)}>
-          <span><Minimize size={30}/></span>{t("meet.phone.minimize")}
+          <span><Minimize size={24}/></span>{t("meet.phone.minimize")}
         </button>
         <EndButton caption/>
         <button ref={keypad} type="button" disabled={!call.tones || call.held} onClick={() => setPanel("keys")}>
-          <span><Dialpad size={30}/></span>{t("meet.phone.keypad")}
+          <span><Dialpad size={24}/></span>{t("meet.phone.keypad")}
         </button>
       </div>
       <Dialog open={!!panel} onOpenChange={open => { if (!open) setPanel(""); }} closeLabel={t("meet.close")}
@@ -237,7 +237,7 @@ export function PhoneOverlay() {
   }, [ringing]);
   if (!call || call.other || (!minimized && page.startsWith("#/meet/calls"))) return null;
   if (ringing) return <div className="meet-incoming" role="alertdialog" aria-label={t("meet.phone.incoming")}>
-    <div className="mp-avatar"><Phone size={28}/></div>
+    <div className="mp-avatar"><Phone size={24}/></div>
     <div><h2>{call.number || t("meet.phone.unknown")}</h2><p>{t("meet.phone.incoming")} · {call.lineName || t("meet.phone.internal")}</p></div>
     {problem && <p role="alert">{t(`meet.phone.${problem}`)}</p>}
     <div className="meet-incoming-actions">

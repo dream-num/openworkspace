@@ -5,6 +5,7 @@ import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { useT } from "@open-workspace/client-core/i18n";
 import { phoneCodecs, publicNumber } from "@open-workspace/core/phone";
 import { ArrowOutward, Check, Lock, Phone, Plus, Users, X } from "@open-workspace/client-core/ui/icons";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { errorText } from "@open-workspace/client-core/shell";
 import "./business-phone.css";
 
@@ -329,10 +330,10 @@ export default function BusinessPhone() {
           <label className="ad-field">{t("admin.phone.number")}<input className="ad-input" type="tel" placeholder={t(draft.office ? "admin.phone.extension" : "admin.phone.format")} value={draft.number} onChange={e => patch({ number: e.target.value.replace(/[() .-]/g, "") })}/></label>
           {!adding && <><label className="ad-field">{t(draft.provider === "twilio" ? "admin.phone.termination" : "admin.phone.server")}<input className="ad-input"
             value={draft.server} placeholder={draft.provider === "twilio" ? t("admin.phone.twilioAddress") : undefined} onChange={e => patch({ server: e.target.value.trim() })}/></label>
-          <label className="ad-field">{t("admin.phone.auth")}<select className="ad-input" value={draft.auth} onChange={e => patch({ auth: e.target.value })}>
+          <label className="ad-field">{t("admin.phone.auth")}<SelectControl className="ad-input" value={draft.auth} onChange={e => patch({ auth: e.target.value })}>
             {["register", "digest", "ip", "both"].filter(key => draft.provider === "telnyx" ? ["register", "ip"].includes(key) :
               draft.provider === "twilio" ? key !== "register" : key !== "both").map(key => <option value={key} key={key}>{t(`admin.phone.${key}`)}</option>)}
-          </select></label>
+          </SelectControl></label>
           {draft.auth !== "ip" && <>
             <label className="ad-field">{t("admin.phone.username")}<input className="ad-input" autoComplete="off" value={draft.username} onChange={e => patch({ username: e.target.value })}/></label>
             <label className="ad-field">{t("admin.phone.password")}<input className="ad-input" type="password" autoComplete="new-password"
@@ -341,17 +342,17 @@ export default function BusinessPhone() {
         </div>
         <details><summary>{t("admin.phone.advanced")}</summary>
           <div className="bp-grid">
-            {!adding && <><label className="ad-field">{t("admin.phone.transport")}<select className="ad-input" value={draft.transport} onChange={e => patch({ transport: e.target.value, secure: e.target.value === "tls" })}>
+            {!adding && <><label className="ad-field">{t("admin.phone.transport")}<SelectControl className="ad-input" value={draft.transport} onChange={e => patch({ transport: e.target.value, secure: e.target.value === "tls" })}>
               {["udp", "tcp", "tls"].map(mode => <option value={mode} key={mode}>{mode.toUpperCase()}</option>)}
-            </select></label>
-            <label className="ad-field">{t("admin.phone.codec")}<select className="ad-input" value={draft.codec} onChange={e => patch({ codec: e.target.value, pcma: e.target.value === "pcma" })}>
+            </SelectControl></label>
+            <label className="ad-field">{t("admin.phone.codec")}<SelectControl className="ad-input" value={draft.codec} onChange={e => patch({ codec: e.target.value, pcma: e.target.value === "pcma" })}>
               {phoneCodecs.map(codec => <option value={codec} key={codec}>{codec === "auto" ? t("admin.phone.auto") : codec.toUpperCase()}</option>)}
-            </select></label>
+            </SelectControl></label>
             {draft.transport === "tls" && <label><input type="checkbox" checked={!!draft.secure} onChange={e => patch({ secure: e.target.checked })}/>{t("admin.phone.srtp")}</label>}
             {draft.provider === "sip" && <label><input type="checkbox" checked={draft.office} onChange={e => patch({ office: e.target.checked })}/>{t("admin.phone.office")}</label>}</>}
-            {!draft.office && <label className="ad-field">{t("admin.phone.region")}<select className="ad-input" value={region} onChange={e => patch({ region: e.target.value })}>
+            {!draft.office && <label className="ad-field">{t("admin.phone.region")}<SelectControl className="ad-input" value={region} onChange={e => patch({ region: e.target.value })}>
               <option value="">{t("admin.phone.global")}</option><option value="US">{t("admin.phone.us")}</option><option value="CN">{t("admin.phone.cn")}</option>
-            </select></label>}
+            </SelectControl></label>}
           </div>
         </details>
       </>}
@@ -360,10 +361,10 @@ export default function BusinessPhone() {
           <label className="bp-direction-head"><input type="checkbox" checked={direction.incoming} onChange={e => setDirection({ ...direction, incoming: e.target.checked })}/>{t("admin.phone.incoming")}</label>
           <p className="ad-hint">{t("admin.phone.routeHint")}</p>
           {direction.incoming && <>
-            <label className="ad-field">{t("admin.phone.recipient")}<select className="ad-input" value={draft.recipient} onChange={e => patch({ recipient: e.target.value, group: draft.group?.filter(u => u !== e.target.value) })}>
+            <label className="ad-field">{t("admin.phone.recipient")}<SelectControl className="ad-input" value={draft.recipient} onChange={e => patch({ recipient: e.target.value, group: draft.group?.filter(u => u !== e.target.value) })}>
               <option value="">{t("admin.phone.choose")}</option>
               {extensions.map(x => <option value={x.user} key={x.user}>{person(x.user)} · {x.number}</option>)}
-            </select></label>
+            </SelectControl></label>
             {extensions.length > 1 && draft.recipient && <details className="bp-group">
               <summary>{t("admin.phone.ringGroup")} · {1 + (draft.group?.length ?? 0)}</summary>
               <p className="ad-hint">{t("admin.phone.firstAnswer")}</p>
