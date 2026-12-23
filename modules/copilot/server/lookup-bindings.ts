@@ -1,3 +1,4 @@
+import { intlTextProvider } from "@open-workspace/intl/text";
 import { incompleteEvidence } from "./search-evidence.ts";
 
 export const operations = {
@@ -7,6 +8,42 @@ export const operations = {
 export type Source = keyof typeof operations;
 
 const fields = new Map<string, string>([[operations.mail, "preview"], [operations.chat, "text"]]);
+
+/** Match complete words even in scripts that do not separate them with spaces. */
+export function wholeTerm(source: string, term: string) {
+  const start = source.indexOf(term);
+  if (start < 0) return false;
+  const end = start + term.length;
+  for (const part of intlTextProvider.segment(source, "und", "word")) {
+    const until = part.index + part.segment.length;
+    if (part.index < start && until > start || part.index < end && until > end) return false;
+    if (part.index >= end) break;
+  }
+  return true;
+}
+
+/** A search hit conveys a resource kind, never a callable operation. The
+ * caller must intersect the result with its current read-only catalog. */
+export function fileReader(kind: unknown) {
+  if (kind === "sheet") return "office_sheet_read";
+  if (kind === "doc" || kind === "smartdoc") return "office_doc_read";
+}
+
+/** The catalog may narrow after ranking. A successful Drive result can
+ * surface its native reader again without copying arguments or executing it. */
+export function resultReaders(capability: string, text: string) {
+  const readers = new Set<string>();
+  if (capability !== "drive.file.search" && capability !== "drive.file.lookup") return readers;
+  let result: unknown;
+  try { result = JSON.parse(text); } catch { return readers; }
+  if (!result || typeof result !== "object" || !("files" in result) || incompleteEvidence(result) || !Array.isArray(result.files)) return readers;
+  for (const row of result.files) {
+    if (!row || typeof row !== "object" || incompleteEvidence(row) || typeof row.id !== "string" || !row.id) continue;
+    const reader = fileReader(row.kind);
+    if (reader) readers.add(reader);
+  }
+  return readers;
+}
 
 /** Only payload fields from successful internal reads are eligible. No file
  * names, message metadata, model prose or public search snippets. */
@@ -39,6 +76,7 @@ export function joins(requested: Set<Source>, available: Source[]) {
 export function bindings() {
   const dates = new Set<string>();
   const clocks = new Set<string>();
+  const instants = new Set<string>();
   const identifiers = new Map<Source, Set<string>>();
   const bodies: string[] = [];
   return {
@@ -50,6 +88,19 @@ export function bindings() {
         recordDates(body, dates);
         for (const match of body.matchAll(/(?<![\d:])(?:[01]\d|2[0-3]):[0-5]\d(?![:\d]|\s*(?:am|pm)\b)/giu)) {
           clocks.add(match[0]);
+          const local = new Set<string>();
+          recordDates(body, local);
+          if (local.size === 1) {
+            // A time and date must be co-located. Keep explicit zones
+            // attached so another calendar cannot reinterpret the point.
+            const zones = new Set(body.match(/\b[A-Za-z_]+\/[A-Za-z_]+(?:\/[A-Za-z_]+)?\b/g) ?? []);
+            if (/\b(?:UTC|GMT)\b|\dZ\b/i.test(body)) zones.add("UTC");
+            if (/\u5317\u4eac\u65f6\u95f4/u.test(body)) zones.add("Asia/Shanghai");
+            if (/\b(?:UTC|GMT)?[+-]\d{1,2}(?::?\d\d)?\b/i.test(body.replace(/\d{4}-\d\d-\d\d/g, "")) ||
+                /:\d\d[\s(\[\uff08]*(?!UTC\b|GMT\b)[A-Z]{2,5}\b/u.test(body)) zones.add("unknown");
+            const zone = zones.size === 1 ? [...zones][0] : zones.size ? "unknown" : "";
+            instants.add([...local][0] + "T" + match[0] + (zone ? "[" + zone + "]" : ""));
+          }
           if (clocks.size > 1) break;
         }
         const values = identifiers.get(source) ?? new Set<string>();
@@ -61,7 +112,7 @@ export function bindings() {
       }
     },
     day: () => dates.size === 1 ? [...dates][0] : undefined,
-    clock: () => clocks.size === 1 ? [...clocks][0] : undefined,
+    instant: () => dates.size === 1 && clocks.size === 1 && instants.size === 1 ? [...instants][0] : undefined,
     identifier(source: Source) {
       const values = identifiers.get(source);
       return values?.size === 1 ? [...values][0] : undefined;
@@ -97,6 +148,8 @@ export function startDifference(answer: string, starts: string[], bodies: string
   const canonical = start.replace(".000Z", "Z");
   const text = answer.replaceAll(".000Z", "Z");
   if (!text.includes(point) || !text.includes(canonical)) return;
-  const gap = Math.abs(Date.parse(canonical) - Date.parse(point)) / 60000;
-  if (Number.isSafeInteger(gap) && gap > 0) return gap;
+  // The sign belongs to calendar start minus the source instant. A
+  // magnitude can be unsigned, but a signed delta cannot be reversed.
+  const gap = (Date.parse(canonical) - Date.parse(point)) / 60000;
+  if (Number.isSafeInteger(gap) && gap !== 0) return gap;
 }

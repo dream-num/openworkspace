@@ -4,7 +4,8 @@ import { productLocalization } from "@open-workspace/server-core/localization";
 import { copilotMessages } from "./run-messages.ts";
 import type { AgentTool } from "./agent.ts";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
-import { approvalAuthoring, conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, proposedScalar, publicResult, readReference, shorterQuery } from "./lookup.ts";
+import { approvalAuthoring, conditionalFile, currentItem, eventTimes, lookupDate, lookupIntent, lookupRows, lookupSession, matchesProposal, messageOrigin, proposedScalar, publicResult, readReference, shorterQuery } from "./lookup.ts";
+import { resultReaders } from "./lookup-bindings.ts";
 import { supportedClaims, tableFacts } from "./lookup-claims.ts";
 
 test("approval design with a no-save constraint keeps planning tools and source-based questions require evidence", () => {
@@ -272,6 +273,8 @@ test("directory pages keep typed rows, enforce selected passages and exclude unr
   assert.deepEqual(session.take(), [active]);
   assert.equal(session.complete(), false);
   session.observe("office_doc_read", JSON.stringify("42 units"), active?.input);
+  assert.equal(session.verify("42 units"), false);
+  session.observePage([JSON.stringify({ preview: "Confirmed at 42 units" })], "result/key");
   assert.equal(session.verify("42 units"), true);
   assert.equal(session.verify("9003 units"), false);
 });
@@ -457,7 +460,7 @@ test("only a complete, unambiguous body date can fill a requested calendar compa
   const event = { time: { start: "2030-02-07T08:17:00", end: "2030-02-07T09:12:00", timeZone: "Europe/Paris" } };
   const result = eventTimes({ occurrences: [event] }, prompt, time, session.referenceTime());
   assert.deepEqual(JSON.parse(JSON.stringify(result)).occurrences[0].localClockComparison, {
-    reference: "2030-02-07T08:35", sameStart: false, withinSlot: true, minutesFromStart: 18,
+    reference: "2030-02-07T08:35", sameStart: false, withinSlot: true, minutesFromStart: 18, minutesToEnd: 37,
   });
   for (const result of [{ messages: [{ ...row, preview: "" }] }, { messages: [row], failed: true },
     { messages: [row, { preview: "2030-05-11" }] }, { messages: [{ preview: "2030-02-30" }] }]) {
@@ -973,6 +976,10 @@ test("a UTC difference requires one dated body and both reported instants", () =
   }
   const stated = "Arrival 11 August 2032 at 04:18 UTC.";
   assert.ok(verify(stated));
+  assert.ok(verify(stated, answer.replace("18 minutes", "−18 minutes")));
+  for (const gap of ["+18", "+ 18"]) assert.ok(!verify(stated, answer.replace("18 minutes", gap + " minutes")));
+  assert.ok(!verify("Arrival 11 August 2032 at 03:42 UTC.", answer.replace("04:18", "03:42").replace("18 minutes", "- 18 minutes")));
+  assert.equal(verify("Arrival 11 August 2032 at 03:42 UTC.", answer.replace("04:18", "03:42").replace("18 minutes", "−18 minutes")), false);
   assert.ok(verify("Arrival 2032-08-11T04:18:00Z."));
   const other = { ...booking, start: "2032-08-10T22:00:00.000Z", end: "2032-08-10T23:00:00.000Z" };
   assert.ok(verify(stated, answer, [other, booking]));
@@ -1020,4 +1027,444 @@ test("repeated category details must agree with the numerator of the verified ra
     assert.equal(check("Lost: 1\n" + detail + "\nDelivered share: 3/4 = 75%"), false);
   }
   assert.equal(check("Lost: 1\nDelivered: 3\nLost share: 3/4 = 75%"), false);
+});
+
+test("an external keyword fragment or a request for private messages cannot initiate a public search", () => {
+  for (const text of ["Check the original docker image.", "Compare the email to the official documentation.", "Compare chat against the public website."]) {
+    assert.equal(lookupIntent(text).publicSources, false);
+  }
+  assert.ok(lookupIntent("From the Westfield inventory journal, which assets are missing?").specific);
+  assert.equal(lookupIntent("Check the original documentation.").publicSources, true);
+});
+
+test("a date hint must respect both word boundaries before displacing a message date", () => {
+  const hint = { start: 1, end: 3, date: "2032-04-01" };
+  assert.equal(lookupDate("说明日期", [hint]), undefined);
+  assert.equal(lookupDate("请明日出发", [hint]), hint.date);
+  assert.equal(lookupDate("请明日出发", [hint, hint]), undefined);
+});
+
+test("a cross-midnight interval uses both calendar dates and elapsed time across DST", async () => {
+  const prompt = "Compare chat with the calendar.";
+  const time = createTimeService({ clock: fixedClock("2024-01-01T00:00:00Z") });
+  const session = lookupSession(lookupIntent(prompt), ["chat.message.search", "calendar.event.list"].map(read), prompt);
+  session.expand({ query: "booking", sources: ["chat"] });
+  session.observe("chat_message_search", JSON.stringify({ results: [{ text: "2025-03-29 at 23:30" }] }));
+  session.take();
+  const timeZone = "Europe/Paris";
+  const event = { time: { start: "2025-03-29T23:00:00", end: "2025-03-30T04:30:00", timeZone } };
+  session.observe("calendar_event_list", JSON.stringify(eventTimes({ occurrences: [event] }, prompt, time, session.referenceTime())));
+  const output = { scope: "localComparison", sameStart: false, withinSlot: true, answer: "300 minutes" };
+  for (const uiLocale of ["en-US", "zh-CN"] as const) {
+    const t = await copilotMessages({ localization: { ...productLocalization, uiLocale } });
+    const reply = session.resolve("", output, t);
+    for (const part of ["2025-03-29", "2025-03-30", "23:30", "04:30", "240", timeZone]) assert.ok(reply.includes(part));
+    assert.ok(session.verify(reply));
+    assert.ok(!session.verify(reply.replace("240", "300")));
+  }
+});
+
+test("typed delivery returns the requested field only and keeps verification", () => {
+  const prompt = "Check email for our tracking code.";
+  for (const deliverable of ["draft", "identifier"]) {
+    const plan = lookupSession(lookupIntent(prompt), [read("mail.message.search")], prompt);
+    plan.expand({ sources: ["mail"], query: "tracking", deliverable });
+    plan.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "Tracking code: TR-21." }] }));
+    assert.ok(plan.responseSchema([]));
+    assert.equal(plan.resolve("Prepared.", {}), "");
+    assert.ok(plan.verify(plan.resolve("", { [deliverable]: "TR-21" })));
+    assert.ok(!plan.verify(plan.resolve("", { [deliverable]: "TR-22" })));
+  }
+});
+
+test("a qualified distinct key stays bound when the request also names a projection", () => {
+  const prompt = "Which locations have Active tickets and how many distinct teams work there?";
+  const rows = [["Location", "Team", "Status"], ["East", "A", "Active"], ["West", "A", "Active"], ["North", "B", "Pending"]];
+  const facts = tableFacts(rows, prompt);
+  assert.deepEqual([...facts.derived], [1]);
+  const zh = tableFacts([["区域", "项目"], ["内区", "甲"], ["内区", "甲"], ["外区", "乙"]], "内区包含多少项目？每项只算一次。");
+  assert.deepEqual([...zh.derived], [1]);
+});
+
+test("literal misses may join only a complete, unique record identifier once", () => {
+  const prompt = "Compare the email with the ledger.";
+  for (const body of ["Matching ref AA-123.", "AA-123 and BB-789", "See the attachment."]) {
+    const plan = lookupSession(lookupIntent(prompt), ["mail.message.search", "drive.file.search"].map(read), prompt);
+    plan.expand({ query: "Cedar", sources: ["files", "mail"] });
+    plan.observe("drive_file_search", JSON.stringify({ files: [] }));
+    plan.observe("mail_message_search", JSON.stringify({ messages: [{ preview: body, subject: "CC-890" }] }));
+    assert.deepEqual(plan.take(), body.startsWith("Matching") ? [{ name: "drive_file_search", input: { query: "AA-123" } }] : []);
+    assert.equal(plan.complete(), false);
+    assert.deepEqual(plan.take(), []);
+  }
+});
+
+test("a document requirement is additive and only accepts a literal request span", () => {
+  const prompt = "Check the mail against the arrangements agreed previously.";
+  for (const documents of [["arrangements"], ["inferred by the model"]]) {
+    const plan = lookupSession(lookupIntent(prompt), ["mail.message.search", "drive.file.search"].map(read), prompt);
+    const names = plan.expand({ query: "station", sources: ["mail"], documents }).map(c => c.name);
+    assert.equal(names.includes("drive_file_search"), documents[0] === "arrangements");
+    plan.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "Mail" }] }));
+    assert.equal(plan.complete(), documents[0] !== "arrangements");
+  }
+});
+
+test("an independent ledger supports annotated operands and exact dimension-preserving displays", () => {
+  const session = lookupSession(lookupIntent("Check the report."), [read("office.doc.read")], "Check the report.");
+  session.observe("office_doc_read", JSON.stringify("Initial: 7.4 km. Added: 1.9 km."));
+  function check(draft: string) {
+    assert.ok(session.calculationSchema(draft));
+    return session.verify(session.resolve("", { expression: "v1 + v2" }));
+  }
+  assert.ok(check("7.4 (initial) + 1.9 (added) = 9.3 km = 9,300 m"));
+  assert.ok(check("9,300 m"));
+  for (const draft of ["9300", "9.3 m", "9300 kg", "9300 m and 9300", "7.4 (initial) - 1.9 (added) = 9.3 km", "9301 m"]) {
+    assert.equal(check(draft), false, draft);
+  }
+});
+
+test("the same row formula must account for every selected row and cannot substitute a row count", () => {
+  const prompt = "Which option in the spreadsheet costs less for 84 seats?";
+  const session = lookupSession(lookupIntent(prompt), [read("office.sheet.read")], prompt);
+  session.observe("office_sheet_read", JSON.stringify({ values: [
+    ["Plan", "Seats", "USD per pack", "USD fee"], ["Azure", 7, 3, 6], ["Grey", 6, 4, 5],
+  ] }));
+  const draft = "Azure 84 / 7 = 12, 12 × 3 + 6 = 42. Grey 84 / 6 = 14, 14 × 4 + 5 = 61. Gap 19.";
+  assert.ok(session.calculationSchema(draft));
+  const expression = "v1/c1;r1*c2;r2+c3";
+  const result = session.resolve("", { expression });
+  assert.ok(session.verify(result));
+  assert.match(result, /Azure \(42 USD\) < Grey \(61 USD\)/);
+  assert.match(result, /61 USD − 42 USD = 19 USD/);
+  assert.equal(session.resolve("", { operation: "count", filters: [], distinct: "", column: "", answer: "[[result]]" }), "");
+  for (const invalid of ["v1/7;r1*c2;r2+c3", "v1/c1;r1*c2", "v1/c1;r1*r1;r2+c3", "v1/c1;r2*c2;r2+c3", "v1/c1;r1*c2;r2+c3;v1+c3"]) {
+    assert.equal(session.resolve("", { expression: invalid }), "");
+  }
+  assert.ok(session.calculationSchema(draft.replace("61", "62")));
+  assert.equal(session.resolve("", { expression }), "");
+});
+
+test("rates require independent totals, matching inputs and an exact quotient", () => {
+  const prompt = "Check the report.";
+  const session = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
+  session.observe("office_doc_read", JSON.stringify("Group A: 5 from 40. Group B: 7 from 60."));
+  function check(draft: string, expression = "v1+v3;v2+v4;r1%r2") {
+    assert.ok(session.calculationSchema(draft));
+    return session.verify(session.resolve("", { expression }));
+  }
+  assert.ok(check("12 / 100 = 12%"));
+  assert.ok(!check("The combined rate is 12.5%.", "v1%v2"));
+  assert.ok(!check("12 / 100 = 12% and (5 + 7) = 7."));
+  for (const answer of ["12 / 100 = 13%", "12 / 100 = 12% and 5 + 7 = 7", "12 kg / 100 = 12%", "12 / 100 = 12% and 91"]) {
+    assert.equal(check(answer), false, answer);
+  }
+  for (const formula of ["v1+v1;v2+v4;r1%r2", "12%100", "v1+v3;v2+v4;r2%r1", "v1%v3", "v1+v3;v2+v4;r1%r2;v1+v2"]) {
+    assert.equal(check("12 / 100 = 12%", formula), false, formula);
+  }
+});
+
+test("calendar proof keeps the source zone and the source record boundary", () => {
+  const prompt = "Compare chat with the calendar.";
+  const time = createTimeService({ clock: fixedClock("2025-01-01T00:00:00Z") });
+  const event = { time: { start: "2031-07-03T10:00", end: "2031-07-03T11:00", timeZone: "America/Chicago" } };
+  for (const rows of [["2031-07-03 10:30 UTC"], ["2031-07-03", "10:30"], ["2031-07-03 10:30 PDT"], ["2031-07-03 10:30 (PDT)"], ["2031-07-03 10:30 Asia/Tokyo"]]) {
+    const session = lookupSession(lookupIntent(prompt), ["chat.message.search", "calendar.event.list"].map(read), prompt);
+    session.expand({ query: "booking", sources: ["chat"] });
+    session.observe("chat_message_search", JSON.stringify({ results: rows.map(text => ({ text })) }));
+    session.take();
+    const result = eventTimes({ occurrences: [event] }, prompt, time, session.referenceTime());
+    assert.doesNotMatch(JSON.stringify(result), /localClockComparison/);
+  }
+});
+
+test("neither the signature of an independent document nor a column currency can be dropped", () => {
+  const prompt = "Compare the signed contract with the email.";
+  const session = lookupSession(lookupIntent(prompt), ["mail.message.search", "drive.file.search"].map(read), prompt);
+  const calls = session.expand({ query: "Garden", documents: [], sources: ["mail"] });
+  assert.ok(calls.some(c => c.name === "drive_file_search"));
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "Approved" }] }));
+  assert.ok(!session.complete());
+  for (const unit of ["EUR", "unknown", "EUR/USD"]) {
+    const sheet = lookupSession(lookupIntent("Check the spreadsheet."), [read("office.sheet.read")], "Check the spreadsheet.");
+    sheet.observe("office_sheet_read", JSON.stringify({ values: [
+      ["Name", "Fee (USD)", "Rate (" + unit + ")"], ["West", 5, 6], ["East", 8, 7],
+    ] }));
+    sheet.calculationSchema("West 5 × 6 = 30, East 8 × 7 = 56, difference 26.");
+    assert.equal(sheet.verify(sheet.resolve("", { expression: "c1*c2" })), false);
+  }
+});
+
+test("a percentage factor never proves an independent quantity", () => {
+  const records = ["3 among 15 or 20%"];
+  assert.ok(supportedClaims("3 / 15 × 100 = 20%", "Check.", records, false));
+  assert.ok(!supportedClaims("3 / 15 × 100 = 20%. 100 delayed.", "Check.", records, false));
+});
+
+test("a pooled rate cannot exchange fields between observed records", () => {
+  const prompt = "Compute the overall percentage from my mail.";
+  const session = lookupSession(lookupIntent(prompt), [read("mail.message.search")], prompt);
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "3 of 12" }, { preview: "6 of 18" }] }));
+  assert.equal(session.verify("3 / 12 = 25%"), false);
+  assert.ok(session.calculationSchema("9 / 30 = 30%"));
+  assert.ok(session.verify(session.resolve("", { expression: "v1+v3;v2+v4;r1%r2" })));
+  assert.ok(session.calculationSchema("15 / 24 = 62.5%"));
+  assert.equal(session.resolve("", { expression: "v1+v2;v3+v4;r1%r2" }), "");
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "1 of 10" }] }));
+  assert.ok(session.calculationSchema("40 / 10 = 400%"));
+  assert.equal(session.resolve("", { expression: "v2+v4;r1+v6;v1+v3;r3+v5;r2%r4" }), "");
+});
+
+test("only a literal exclusion can narrow the population for a labelled proportion", () => {
+  const body = "Round Alpha: 30 responses including 9 late. Round Beta: 25 responses including 10 late.";
+  const prompt = "Exclude Round Alpha. What percentage was late?";
+  const check = (question: string, answer: string, record = body) => {
+    const session = lookupSession(lookupIntent(question), [read("office.doc.read")], question);
+    session.observe("office_doc_read", JSON.stringify(record));
+    return session.verify(answer);
+  };
+  assert.ok(check(prompt, "10 / 25 = 40%"));
+  assert.ok(!check(prompt, "9 / 30 = 30%"));
+  for (const question of ["Do not exclude Round Alpha.", "请不要排除Round Alpha。", "Never omit Round Alpha."]) {
+    assert.ok(!check(question, "10 / 25 = 40%"));
+  }
+  assert.ok(!check("Use all groups.", "10 / 25 = 40%"));
+  assert.ok(!check(prompt, "10 / 25 = 40%", body + " Round Beta: another 70 responses."));
+  assert.ok(!check("Exclude Round. What percentage was late?", "10 / 25 = 40%"));
+});
+
+test("quoting a verified mail timestamp does not make its components available for arithmetic", () => {
+  const prompt = "Check the email.";
+  const session = lookupSession(lookupIntent(prompt), [read("mail.message.search")], prompt);
+  const stamp = "2029-05-08T02:14:39Z";
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "Approved", sent: { at: Date.parse(stamp) } }] }));
+  assert.ok(session.verify("Approved " + stamp));
+  assert.ok(!session.verify("Approved " + stamp.replace(":39", ":38")));
+  assert.ok(!session.verify("Approved " + stamp + " for 39 units."));
+  assert.equal(session.calculationSchema("Total 53."), undefined);
+  assert.ok(!session.verify(Date.parse(stamp) + " orders"));
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "Approved 2029-05-08 at 02:14." }] }));
+  assert.ok(!session.verify("Approved " + stamp.replace(":39", ":38")));
+});
+
+test("discovery derives only native reader names from successful Drive results", () => {
+  const files = [{ id: "r", kind: "smartdoc" }, { id: "s", kind: "sheet", error: true }, { id: "a", kind: "mail_send" }];
+  const payload = JSON.stringify({ files });
+  assert.deepEqual([...resultReaders("drive.file.search", payload)], ["office_doc_read"]);
+  assert.equal(resultReaders("external.search", payload).size, 0);
+  assert.equal(resultReaders("drive.file.search", JSON.stringify({ files, truncated: true })).size, 0);
+});
+
+test("a follow-up binds a fresh unique reference, never a previous answer or an unrequested service", () => {
+  const prompt = "Which office handled that account?";
+  const origin = messageOrigin([{ capability: "chat.message.search", outcome: "done", effect: "none" }], "Check Arbor in chat.");
+  const tools = ["chat.message.search", "drive.file.search", "mail.message.search"].map(read);
+  const lookup = lookupSession(lookupIntent(prompt), tools, prompt, undefined, "AB-134", undefined, undefined, origin);
+  assert.throws(() => lookup.expand({ query: "AB-134", sources: ["files"] }));
+  assert.throws(() => lookup.expand({ query: "Arbor", sources: ["mail"] }));
+  assert.deepEqual(lookup.expand({ query: "Arbor", sources: ["files"] }), [{ name: "chat_message_search", input: { query: "Arbor" } }]);
+  lookup.observe("chat_message_search", JSON.stringify({ results: [{ text: "Use ZX-312." }] }));
+  assert.deepEqual(lookup.take(), [{ name: "drive_file_search", input: { query: "ZX-312" } }]);
+});
+
+test("a missing source permits a bounded field reference or verified excerpt, never on failure", async () => {
+  const prompt = "Check the report and email from the reviewer.";
+  const t = await copilotMessages({ localization: productLocalization });
+  function search(body = "Lead reviewer: Eden Hart. Delivered in April.") {
+    const tools = ["mail.message.search", "drive.file.search", "office.doc.read"].map(read);
+    const lookup = lookupSession(lookupIntent(prompt), tools, prompt);
+    lookup.expand({ query: "Arbor", sources: ["mail", "files"] });
+    lookup.observe("mail_message_search", JSON.stringify({ messages: [] }));
+    lookup.observe("drive_file_search", JSON.stringify({ files: [{ id: "a", kind: "doc" }] }));
+    lookup.take();
+    lookup.observe("office_doc_read", JSON.stringify(body), { id: "a" });
+    return lookup;
+  }
+  const projection = { operation: "reference", field: "reviewer", value: "Eden Hart" };
+  const session = search();
+  assert.ok(session.recovery());
+  assert.deepEqual(session.recover(projection, t), { name: "mail_message_search", input: { text: "Eden Hart", folder: "all" } });
+  assert.equal(session.recovery(), undefined);
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "Eden reviewed this." }] }));
+  assert.ok(!session.complete());
+  const mixed = search();
+  assert.ok(mixed.recovery());
+  mixed.recover(projection, t);
+  mixed.observe("mail_message_search", JSON.stringify({ messages: [
+    { preview: "Pat Hill: ZZ-123" }, { preview: "Eden Hart: ZZ-456" },
+  ] }));
+  assert.ok(!mixed.complete());
+  assert.ok(!mixed.verify("ZZ-123"));
+  const exact = search();
+  assert.ok(exact.recovery());
+  exact.recover(projection, t);
+  exact.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "Eden Hart: ZZ-456" }] }));
+  assert.ok(exact.complete());
+  assert.ok(exact.verify("ZZ-456"));
+  for (const body of ["Lead reviewer: Eden Hart. Other reviewer: Jon.", "Lead reviewer: Eden Hart Smith.", "Lead reviewer: Jay. Eden Hart.", "Lead reviewer: Eden Hart, Jon Grey.", "Lead reviewer: Eden Hart; Jon Grey."]) {
+    const invalid = search(body);
+    assert.ok(invalid.recovery());
+    assert.equal(invalid.recover(projection, t), undefined);
+  }
+  const partial = search();
+  assert.ok(partial.recovery());
+  partial.recover({ operation: "excerpt", excerpt: "Delivered in April." }, t);
+  const result = partial.resolve("The invoice was paid.", undefined, t);
+  assert.match(result, /Delivered in April/);
+  assert.ok(partial.verify(result));
+  assert.ok(!partial.verify(result + " Paid."));
+  const failed = search();
+  failed.failed();
+  assert.equal(failed.recovery(), undefined);
+  const truncated = search();
+  truncated.observe("mail_message_search", JSON.stringify({ messages: [], truncated: true }));
+  assert.equal(truncated.recovery(), undefined);
+});
+
+test("search projections respect the required sources even when the model proposes another operation", () => {
+  for (const channel of ["mail", "chat"]) {
+    const prompt = "Compare the calendar with the " + channel + " message.";
+    const tools = ["calendar.event.list", channel + ".message.search", "office.sheet.read"].map(read);
+    const session = lookupSession(lookupIntent(prompt), tools, prompt, undefined, undefined, "2031-02-03");
+    const schema = JSON.stringify(session.plan?.input);
+    for (const name of ["intersection", "reconcile", "verbatim"]) assert.ok(!schema.includes(name));
+    // An out-of-date plan cannot drop a source or turn a message into a second event.
+    const calls = session.expand({ sources: ["calendar"], date: "2031-02-03", query: "Training", deliverable: "intersection" });
+    assert.equal(calls.length, 2);
+    session.observe("calendar_event_list", JSON.stringify({ occurrences: [{ title: "Training" }] }));
+    assert.ok(!session.complete());
+    const data = channel === "mail" ? { messages: [{ preview: "Training confirmed." }] } : { results: [{ text: "Training confirmed." }] };
+    session.observe(channel + "_message_search", JSON.stringify(data));
+    assert.ok(session.complete());
+    assert.ok(session.verify("Training confirmed."));
+    assert.ok(!session.verify("Training confirmed at 16:05."));
+    session.failed();
+    assert.ok(!session.complete());
+    assert.ok(!session.verify("Training confirmed."));
+  }
+});
+
+test("a projection cannot introduce a missing read capability", () => {
+  const prompt = "Compare the report and the email.";
+  const tools = ["drive.file.search", "mail.message.search"].map(read);
+  const session = lookupSession(lookupIntent(prompt), tools, prompt);
+  assert.ok(!JSON.stringify(session.plan?.input).includes("verbatim"));
+  session.expand({ sources: ["mail"], query: "Survey", deliverable: "verbatim" });
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "Approved." }] }));
+  session.observe("drive_file_search", JSON.stringify({ files: [{ id: "survey", kind: "doc" }] }));
+  assert.deepEqual(session.take(), []);
+  assert.equal(session.complete(), false);
+  assert.equal(session.verify("Approved."), false);
+});
+
+test("calendar intersections use absolute instants and never a proposed verdict", async () => {
+  const prompt = "Compare Arbor calendar events in UTC.";
+  const time = createTimeService({ clock: fixedClock("2026-01-01T00:00:00Z") });
+  const meeting = (from: string, to: string) => {
+    const start = "2028-09-15T" + from + ":00", end = "2028-09-15T" + to + ":00";
+    return { id: from, title: "Arbor " + from, start: start + "Z", end: end + "Z", time: { start, end, timeZone: "UTC" } };
+  };
+  for (const uiLocale of ["en-US", "zh-CN"] as const) {
+    const t = await copilotMessages({ localization: { ...productLocalization, uiLocale } });
+    for (const overlap of [true, false]) {
+      const session = lookupSession(lookupIntent(prompt), [read("calendar.event.list")], prompt);
+      session.expand({ query: "Arbor", date: "2028-09-15", sources: ["calendar"], deliverable: "intersection" });
+      const occurrences = [meeting("08:00", "08:42"), meeting(overlap ? "08:10" : "08:42", "09:45")];
+      for (const title of ["Arboretum", "Flight", "Arborist"]) {
+        const unrelated = lookupSession(lookupIntent(prompt), [read("calendar.event.list")], prompt);
+        unrelated.expand({ query: "Arbor", date: "2028-09-15", sources: ["calendar"], deliverable: "intersection" });
+        unrelated.observe("calendar_event_list", JSON.stringify(eventTimes({ occurrences: [occurrences[0], { ...occurrences[1], title }] }, prompt, time)));
+        assert.ok(!unrelated.complete());
+      }
+      session.observe("calendar_event_list", JSON.stringify(eventTimes({ occurrences }, prompt, time)));
+      assert.ok(session.responseSchema([]));
+      const output = { operation: "intersection", zone: "UTC", answer: "Untrusted verdict" };
+      const text = session.resolve("", output, t);
+      assert.ok(session.verify(text));
+      assert.doesNotMatch(text, /Untrusted/);
+      assert.equal(text.includes("32"), overlap);
+      const list = session.resolve("", { operation: "titles", zone: "UTC" }, t);
+      assert.equal(list, "");
+      assert.ok(!session.verify(list));
+      const listing = lookupSession(lookupIntent(prompt), [read("calendar.event.list")], prompt);
+      listing.expand({ query: "Arbor", date: "2028-09-15", sources: ["calendar"], deliverable: "answer" });
+      listing.observe("calendar_event_list", JSON.stringify(eventTimes({ occurrences }, prompt, time)));
+      assert.ok(listing.responseSchema([]));
+      const titles = listing.resolve("", { operation: "titles", zone: "UTC" }, t);
+      assert.match(titles, /Arbor 08:00/);
+      assert.ok(listing.verify(titles));
+      assert.equal(session.resolve("", { ...output, operation: "other" }, t), "");
+      assert.equal(session.resolve("", { ...output, zone: "Pacific/Auckland" }, t), "");
+    }
+  }
+});
+
+test("row equality and net change use the same complete set of signed differences", async () => {
+  const prompt = "Reconcile the spreadsheet.";
+  const tools = ["drive.file.search", "office.sheet.read"].map(read);
+  const session = lookupSession(lookupIntent(prompt), tools, prompt);
+  session.expand({ query: "Sheet", sources: ["files"], deliverable: "reconcile" });
+  session.observe("drive_file_search", JSON.stringify({ files: [{ kind: "sheet", id: "g" }] }));
+  session.take();
+  const values = [["Location", "Initial", "Final"], ["West", 3, 8], ["South", 9, 4]];
+  session.observe("office_sheet_read", JSON.stringify({ values }), { id: "g" });
+  assert.ok(session.responseSchema([]));
+  const t = await copilotMessages({ localization: productLocalization });
+  const result = session.resolve("All rows match.", { baseline: "Initial" }, t);
+  assert.match(result, /West.*\+5/);
+  assert.match(result, /South.*-5/);
+  assert.match(result, /12 − 12 = 0/);
+  assert.ok(session.verify(result));
+  assert.ok(!session.verify("All rows match."));
+  assert.equal(session.resolve("", { baseline: "Absent" }, t), "");
+});
+
+test("independent steps check deducted populations, percentage points and all input identities", () => {
+  const prompt = "Review the report.";
+  const session = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
+  session.observe("office_doc_read", JSON.stringify("Of 85 orders 5 were voided. Of the rest, 16 had delays."));
+  const expression = "v1-v2;v3%r1";
+  assert.ok(session.calculationSchema("85 - 5 = 80. 16 / 80 = 20%."));
+  assert.ok(session.verify(session.resolve("", { expression })));
+  for (const right of ["v1", "r2", "r3", "80", "r1;v4+v5", "r1+v2"]) {
+    assert.equal(session.resolve("", { expression: "v1-v2;v3%" + right }), "");
+  }
+  assert.equal(session.resolve("", { expression, answer: "unverified" }), "");
+  const rates = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
+  rates.observe("office_doc_read", JSON.stringify("July 7.5%, August 6.3%."));
+  assert.ok(rates.calculationSchema("From 7.5% to 6.3%, down 1.2 percentage points."));
+  assert.ok(rates.verify(rates.resolve("", { expression: "v1-v2" })));
+  assert.ok(rates.calculationSchema("From 7.5% to 6.3%, up 1.2 percentage points."));
+  assert.equal(rates.resolve("", { expression: "v1-v2" }), "7.5% − 6.3% = 1.2 percentage points");
+  const extra = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
+  extra.observe("office_doc_read", JSON.stringify("Of 85 orders 5 were voided. 16 had delays. 8 others were cancelled."));
+  assert.ok(extra.calculationSchema("85 - 5 = 80. 16 / 80 = 20%."));
+  assert.equal(extra.resolve("", { expression }), "");
+  assert.ok(rates.calculationSchema("From 7.5% to 6.3%, down 1.2%."));
+  assert.equal(rates.resolve("", { expression: "v1-v2" }), "");
+});
+
+test("an incomplete page cannot drive a dependent search", () => {
+  const prompt = "Check the mail and the report.";
+  const session = lookupSession(lookupIntent(prompt), ["mail.message.search", "drive.file.search"].map(read), prompt);
+  session.expand({ query: "Arbor", sources: ["mail", "files"], reference: "mail->files" });
+  session.observe("mail_message_search", JSON.stringify({ read: "read_workspace_context", source: "m",
+    truncated: true, items: [JSON.stringify({ preview: "Ready under AD-1394." })] }));
+  assert.deepEqual(session.take(), []);
+  assert.equal(session.complete(), false);
+});
+
+test("verbatim quotes cannot authorize a model-supplied agreement verdict", async () => {
+  const prompt = "Compare the email and the report.";
+  const session = lookupSession(lookupIntent(prompt), ["mail.message.search", "drive.file.search", "office.doc.read"].map(read), prompt);
+  session.expand({ query: "Arbor", sources: ["mail", "files"], deliverable: "verbatim" });
+  const first = "Reception opens at noon.", second = "Reception opens at midnight.";
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview: first }] }));
+  session.observe("office_doc_read", JSON.stringify(second));
+  assert.ok(session.responseSchema([]));
+  const t = await copilotMessages({ localization: productLocalization });
+  const reply = session.resolve("", { first, second, relation: "consistent", answer: "Identical." }, t);
+  assert.ok(reply.includes(first) && reply.includes(second));
+  assert.doesNotMatch(reply, /consistent|Identical/);
+  assert.equal(session.resolve("", { first, second: "At midnight." }, t), "");
 });

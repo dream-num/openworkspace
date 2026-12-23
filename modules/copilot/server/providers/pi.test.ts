@@ -1638,3 +1638,111 @@ test("only a rejected public answer can spend a second page on its correction", 
     }
   }
 });
+
+test("a completed lookup can recover from a late read without executing or disclosing its arguments", async () => {
+  const prompt = "Check the Cedar mail.";
+  let calls = 0;
+  const tool: AgentTool = {
+    ...sheetRead, name: "mail_message_search", capability: "mail.message.search", input: { type: "object" },
+    execute: async () => {
+      calls++;
+      return { text: JSON.stringify({ messages: [{ preview: "Box 19" }] }), isError: false };
+    },
+  };
+  for (const text of ["Box 19", "Box 91"]) {
+    const { models, asked } = scriptedModels([
+      { toolCalls: [{ id: "find", name: "search_workspace_sources", input: { query: "Cedar", sources: ["mail"] } }] },
+      { toolCalls: [{ id: "late", name: tool.name, input: { text: "other-topic" } }] },
+      { output: { text } },
+    ]);
+    const { hooks, events } = recorder();
+    const lookup = lookupSession(lookupIntent(prompt), [tool], prompt);
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt, use: "copilot.chat", maxTurns: 5, context, lookup, initialTools: [],
+    }, [tool], hooks).done;
+    assert.equal(asked[2].tools, undefined);
+    assert.doesNotMatch(JSON.stringify([asked[2], events]), /other-topic/);
+    assert.equal(result.answer, text === "Box 19" ? text : "");
+  }
+  assert.equal(calls, 2);
+});
+
+test("a discovered file kind surfaces only the corresponding admitted read without executing it", async () => {
+  const drive = { ...sheetRead, name: "drive_file_search", capability: "drive.file.search", input: { type: "object" },
+    execute: async () => ({ text: JSON.stringify({ files: [{ id: "f", kind: "sheet" }] }), isError: false }) };
+  for (const effect of ["none", "write"] as const) {
+    const { models, asked } = scriptedModels([
+      { toolCalls: [{ name: drive.name, id: "find", input: {} }] }, { text: "Located." },
+    ]);
+    const { hooks, after } = recorder();
+    await piProvider(models).start({
+      system: "S", history: [], prompt: "Locate the file", use: "copilot.chat", maxTurns: 4, context, initialTools: [drive.name],
+    }, [drive, { ...sheetRead, effect }], hooks).done;
+    assert.equal(asked[0].tools?.some(t => t.name === sheetRead.name), false);
+    assert.equal(asked[1].tools?.some(t => t.name === sheetRead.name), effect === "none");
+    assert.deepEqual(after, ["drive.file.search:ok"]);
+  }
+});
+
+test("an unsuccessful page never becomes evidence or a subsequent model message", async () => {
+  const prompt = "Check the mail and the report.";
+  const preview = "Private diagnostic AR-573";
+  for (const status of [{ truncated: true }, { error: "failed" }, { warnings: ["missing pages"] }, { items: [JSON.stringify({ preview, error: true })] }]) {
+    const tools: AgentTool[] = [
+      { ...sheetRead, capability: "mail.message.search", name: "mail_message_search", input: { type: "object" },
+        execute: async () => ({ isError: false, text: JSON.stringify({
+          source: "m", read: "read_workspace_context", items: [JSON.stringify({ preview })], ...status,
+        }) }) },
+      { ...sheetRead, capability: "drive.file.search", name: "drive_file_search", execute: async () => assert.fail("no dependent search") },
+    ];
+    const { models, asked } = scriptedModels([
+      { toolCalls: [{ id: "select", name: "search_workspace_sources",
+        input: { query: "Invoice", sources: ["mail", "files"], reference: "mail->files", deliverable: "answer" } }] },
+      { text: "No match." },
+    ]);
+    const { hooks, after, events } = recorder();
+    const lookup = lookupSession(lookupIntent(prompt), tools, prompt);
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt, use: "copilot.chat", maxTurns: 5, context, initialTools: [], contextSources: {}, lookup,
+    }, tools, hooks).done;
+    assert.deepEqual(after, ["mail.message.search:error"]);
+    assert.ok(!JSON.stringify([asked, events, result.answer]).includes(preview));
+    assert.equal(lookup.complete(), false);
+  }
+});
+
+test("a pending message search reads the correction before answering and withholds failed continuations", async () => {
+  const prompt = "Check the latest reference in the email.";
+  const source = "result/messages";
+  for (const failure of [false, true]) {
+    let reads = 0;
+    const first = JSON.stringify({ preview: "Initial reference AD-531." });
+    const second = JSON.stringify({ preview: "Corrected reference AD-732.", ...(failure && { error: "unavailable" }) });
+    const contextSources = { [source]: async () => {
+      reads++;
+      return [{ text: first }, { text: second }];
+    } };
+    const tools: AgentTool[] = [{ ...sheetRead, name: "mail_message_search", capability: "mail.message.search",
+      input: { type: "object" }, execute: async () => ({
+        text: JSON.stringify({ source, read: "read_workspace_context", items: [first], next: 1, count: 2 }),
+        isError: false, pending: { source, offset: 1 },
+      }) }];
+    const lookup = lookupSession(lookupIntent(prompt), tools, prompt);
+    const { models, asked } = scriptedModels([
+      { toolCalls: [{ id: "search", name: "search_workspace_sources", input: { query: "reference", sources: ["mail"], deliverable: "answer" } }] },
+      { text: "AD-732" },
+    ]);
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt, use: "copilot.chat", maxTurns: 6, context, initialTools: [], contextSources, lookup,
+    }, tools, recorder().hooks).done;
+    assert.ok(reads > 0);
+    if (failure) {
+      assert.ok(!JSON.stringify(asked).includes("AD-732"));
+      assert.ok(!result.answer.includes("AD-531"));
+      assert.ok(!lookup.complete());
+    } else {
+      assert.match(JSON.stringify(asked[1].messages), /AD-732/);
+      assert.equal(result.answer, "AD-732");
+    }
+  }
+});
