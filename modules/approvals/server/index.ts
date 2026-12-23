@@ -451,7 +451,7 @@ export const approvals: ServerModule = {
           requires: { scopes: ["read"] },
           channels: [...allChannels],
           acts: [{ act: "read", resource: APPROVAL_REQUEST_RESOURCE }],
-          description: "Lists every approval the caller participates in across template approvals, Drive file approvals, Flow decision steps, access requests, and agent confirmations, enforcing strict record-level read visibility and supporting view and attribute filters.",
+          description: "Lists the caller's approvals across templates, Drive files, Flow decisions, access requests, agent confirmations and business definitions. Applies record-level visibility and optional view and attribute filters.",
           input: {
             type: "object",
             additionalProperties: false,

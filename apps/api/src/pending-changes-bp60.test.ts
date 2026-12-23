@@ -1402,6 +1402,8 @@ dualDb("Document review references stay personal, scoped to both bindings and ou
   assert.deepEqual(events.map((event: { data: object }) => event.data), [{ change: "added" }]);
   const saved = (await mcpTool(list, {}, ada)).output.choices[0];
   assert.ok(saved.savedId);
+  assert.equal((await server.capability(save, { id }, ada)).status, 400);
+  assert.equal((await server.capability(save, { id, remove: saved.savedId }, ada)).status, 400);
   assert.deepEqual((await ok(list, {}, bob)).choices, []);
   assert.equal((await ok(save, { remove: saved.savedId }, bob)).changed, false);
   assert.equal((await call(pcIds.discard, { id })).decisionLabel.learningExcluded, true);

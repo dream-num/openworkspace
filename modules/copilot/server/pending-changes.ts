@@ -1316,7 +1316,9 @@ export function createPendingChangesService(options: PendingChangesServiceOption
       input: {
         type: "object", additionalProperties: false,
         properties: { id: idProp, projectId: referenceId, documentBinding: referenceId, sourceBinding: referenceId, remove: referenceId },
-        oneOf: [{ required: ["id", "projectId", "documentBinding", "sourceBinding"] }, { required: ["remove"] }],
+        if: { required: ["remove"] },
+        then: { maxProperties: 1 },
+        else: { required: ["id", "projectId", "documentBinding", "sourceBinding"] },
       },
       output: { type: "object", required: ["changed"], properties: { changed: { type: "boolean" } } },
     }, async (input, context) => {
