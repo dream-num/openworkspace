@@ -21,16 +21,16 @@ function connection(): SettingsInput["lines"][number] {
     prefixes: ["+1202"], paused: false, pcma: false, maxMinutes: 30, concurrency: 1, office: false };
 }
 
-async function service(t: TestContext, installed = true) {
+async function service(t: TestContext, installed = true, initial?: { saved: string; enabled?: boolean; failed?(): void }) {
   let time = 100, notify: (e: EngineEvent) => void = () => assert.fail("service did not start");
-  const state = { enabled: true, occupied: "", removed: "" };
+  const state = { enabled: initial?.enabled ?? true, mediaAllowed: true, occupied: "", removed: "", joining: "" };
   const operations: { op: string; line?: { rebind?: boolean; register: boolean; username: string; password: string } }[] = [];
   const events: object[] = [];
-  const settings: Record<string, string> = {};
+  const settings: Record<string, string> = initial ? { default: initial.saved } : {};
   const secrets: Record<string, string> = {};
   const history: Record<string, { at: number; value: string }> = {};
   const store = {
-    async phoneSettings() { return []; },
+    async phoneSettings() { return Object.entries(settings).map(([workspace_id, settings]) => ({ workspace_id, settings })); },
     async phoneUsage() { return []; },
     async phoneOccupied(_ws: string, user: string) { return user === state.occupied; },
     async setPhoneSettings(ws: string, _revision: number, value: string) { settings[ws] = value; return true; },
@@ -41,13 +41,17 @@ async function service(t: TestContext, installed = true) {
     async expirePhoneRecords(ws: string, before: number) {
       for (const [key, row] of Object.entries(history)) if (key.startsWith(ws + "/") && row.at < before) delete history[key];
     },
-    async atomically<T>(work: (inside: unknown) => Promise<T>) { return work(store); },
+    async atomically<T>(work: string | ((inside: unknown) => Promise<T>), change?: (inside: unknown) => Promise<T>) {
+      if (typeof work !== "string") return work(store);
+      if (state.joining) state.occupied = state.joining;
+      return change!(store);
+    },
   };
   const phone = createPhone({
     installation: installed ? { binary: "", bind: "127.0.0.1:5060", hosts: [trunk, "sip.telnyx.com", "office.test"], sources: ["127.0.0.1/32"], media: ["127.0.0.1/32"] } : undefined,
     repository: store as unknown as RtcRepository, now: () => time,
     members: { async roles() { return { has: (id: string) => id !== state.removed, get: (id: string) => actor(id).role }; } } as never,
-    enabled: async () => state.enabled, ice: async () => [], resolve: async () => undefined,
+    enabled: async () => state.enabled, mediaAllowed: async () => state.mediaAllowed, ice: async () => [], resolve: async () => undefined,
     events: { async publish(_ctx: unknown, _kind: string, data: object) { events.push(data); } } as never,
     secrets: {
       async write(value, key = crypto.randomUUID()) { secrets[key] = value; return key; },
@@ -63,11 +67,11 @@ async function service(t: TestContext, installed = true) {
         close() {},
       };
     },
-    failed: () => assert.fail("unexpected phone failure"),
+    failed: initial?.failed ?? (() => assert.fail("unexpected phone failure")),
   });
   await phone.open();
   t.after(() => phone.close());
-  return { phone, operations, state, settings, events, secrets, advance(ms: number) { time += ms; },
+  return { phone, store, operations, state, settings, events, secrets, advance(ms: number) { time += ms; },
     async signal(event: EngineEvent["event"], call: string, line = "", data?: Partial<EngineEvent>) { notify({ event, call, line, ...data }); await setImmediate(); } };
 }
 
@@ -92,6 +96,66 @@ test("phone absence, organization membership, parent Calls switch and admin boun
   state.enabled = true;
   state.removed = "ada";
   await assert.rejects(phone.control(admin, input));
+});
+
+test("retention still hides and removes old calls after the executable is disabled", async t => {
+  const { phone, store, advance, operations } = await service(t, false, { saved: encodeSettings(assignments) });
+  await store.putPhoneRecord("default", "ada", "old", 100, JSON.stringify({ id: "old", at: 100 }));
+  assert.equal((await phone.status(ada)).enabled, false);
+  assert.equal((await phone.history(ada)).entries.length, 1);
+  advance(8 * 86400_000);
+  assert.equal((await phone.history(ada)).entries.length, 0);
+  await phone.sweep();
+  assert.deepEqual(await store.phoneRecords("default", "ada", 101), []);
+  assert.deepEqual(operations, []);
+});
+
+test("a persisted line outside the current host policy cannot dial or receive", async t => {
+  const original = await service(t);
+  await original.phone.configure(admin, { ...assignments, lines: [{ ...connection(), auth: "ip" }] }, false);
+  const settings = decodeSettings(original.settings.default);
+  settings.lines[0].server = "removed.pstn.twilio.com";
+  let failures = 0;
+  const { phone, operations, signal } = await service(t, true, { saved: encodeSettings(settings), failed() { failures++; } });
+  assert.equal(failures, 1);
+  assert.deepEqual((await phone.status(admin)).lines, []);
+  await assert.rejects(phone.prepare(admin, number, device, settings.lines[0].id));
+  await signal("incoming", "external", settings.lines[0].id);
+  assert.deepEqual(operations.map(o => o.op), ["init", "end"]);
+  assert.equal((await phone.prepare(admin, "1002", device)).recipient, "ada");
+});
+
+test("the parent Calls switch removes and restores saved routes without changing the revision", async t => {
+  const original = await service(t);
+  await original.phone.configure(admin, { ...assignments, lines: [{ ...connection(), auth: "ip" }] }, false);
+  const { phone, state, operations } = await service(t, true, { saved: original.settings.default, enabled: false });
+  assert.deepEqual(operations.map(o => o.op), ["init"]);
+  state.enabled = true;
+  await phone.sweep();
+  await phone.sweep();
+  assert.equal((await phone.status(admin)).lines?.length, 1);
+  state.enabled = false;
+  await phone.sweep();
+  assert.deepEqual(operations.map(o => o.op), ["init", "publish", "remove"]);
+  assert.equal((await phone.read(admin)).revision, 1);
+});
+
+test("program previews, residency refusals and concurrent meeting joins never start media", async t => {
+  const { phone, state, operations } = await service(t);
+  await phone.configure(admin, assignments, false);
+  const start = (id: string) => phone.control(admin, { action: "start", id, device, sdp });
+  const preview = await phone.prepare({ ...admin, channel: "mcp" }, "1002", device);
+  assert.equal(preview.recipient, "ada");
+  assert.deepEqual(preview.ice, []);
+  await assert.rejects(start(preview.id));
+  const { id } = await phone.prepare(admin, "1002", device);
+  state.mediaAllowed = false;
+  await assert.rejects(start(id));
+  state.mediaAllowed = true;
+  state.joining = "ada";
+  await assert.rejects(start(id));
+  assert.equal(phone.busy("default", "admin"), undefined);
+  assert.deepEqual(operations.map(o => o.op), ["init"]);
 });
 
 test("stale, expired or replayed previews never dial again, and one answer owns the media", async t => {

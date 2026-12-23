@@ -112,6 +112,7 @@ export function rtcModule(authority?: CallAuthority): ServerModule {
       const phone = createPhone({
         repository, members, events: bus, secrets: services.find(SECRETS), installation: server.config.phone,
         launch: nativePhone, now: clock, enabled: ws => server.isOn(ws, { fresh: true }),
+        mediaAllowed: async (ctx, call) => !await residency.refusal(ctx, call, !!call),
         failed: () => app.log.warn("Business phone operation failed."),
         async ice(id) {
           const relay = await currentRelays(configuration);

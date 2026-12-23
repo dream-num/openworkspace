@@ -97,12 +97,14 @@ The [versioned definitions](../../modules/rtc/server/phone-capabilities.ts) foll
 | --- | --- |
 | `rtc.phone.settings` | Administrative read of redacted configuration, operator-provided ingress settings, registration and usage |
 | `rtc.phone.configure` | Check or save assignments, shared connections, numbers, limits, pause and emergency termination, or probe a saved connection. Requires the administration privilege, a current revision and an organization administrator |
-| `rtc.phone.status` | Return the member's current extension, visible directory, allowed outgoing identities and current device state. Refresh the owner's lease |
-| `rtc.phone.prepare` | Return a single-use, 60-second confirmation preview bound to user, organization, device and revision. No dialing |
+| `rtc.phone.status` | Return the member's current extension, visible directory, published outgoing identities and current device state. Only the owning browser refreshes the lease |
+| `rtc.phone.prepare` | Resolve the destination without dialing. The interactive browser receives a single-use, 60-second confirmation bound to user, organization, device and revision. Programs receive a preview without media credentials or permission to start a call |
 | `rtc.phone.control` | Start, answer, decline, hold, resume, transfer, renegotiate browser audio or end a call. Accept an audio offer only through the interactive HTTP path. A browser sends digits using its negotiated DTMF sender |
 | `rtc.phone.history` | Return the participant's own recent entries, optionally before a timestamp |
 
 The transactional event payloads for `rtc.phone.configured` and `rtc.phone.ended` contain a revision or call ID. Media and secrets stay out of those events. Status polling carries ringing, ownership and termination updates. The effective limits of background tabs and closed browsers still apply.
+
+The phone process runs on the workspace host. For deployments with a media residency policy, the declared RTC media region must also describe that host. The RTC policy is checked on incoming and outgoing calls and during active calls. Operators must separately qualify the carrier's media path. Switching off Calls withdraws the organization's published lines at the next service sweep. History expires on schedule even after the phone executable is removed.
 
 ### Choosing the route
 

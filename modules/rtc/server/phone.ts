@@ -22,6 +22,7 @@ interface Ports {
   resolve?(host: string): Promise<unknown>;
   now(): number;
   enabled(workspace: string): Promise<boolean>;
+  mediaAllowed(context: ExecutionContext, call?: string): Promise<boolean>;
   ice(id: string): Promise<IceServer[]>;
   launch(installation: Installation, notify: (event: EngineEvent) => void): PhoneEngine;
   failed(): void;
@@ -79,12 +80,12 @@ function diagnostic(e: EngineEvent, at: number): Diagnostic {
   return { at, status, detail, mediaError: e.mediaError || undefined };
 }
 const system = (workspace: string): ExecutionContext => ({ workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "page", requestId: randomUUID() });
-function human(ctx: ExecutionContext) {
-  if (ctx.actor.kind !== "person" || ctx.actor.agent || ctx.delegation || ctx.taskId || ctx.flowStep || ctx.preview || ctx.role === "guest") throw denied();
+function interactive(ctx: ExecutionContext) {
+  return ctx.channel === "http" && ctx.actor.kind === "person" && !ctx.actor.agent && !ctx.delegation &&
+    !ctx.taskId && !ctx.flowStep && !ctx.preview && ctx.role !== "guest";
 }
 function admin(ctx: ExecutionContext) {
-  human(ctx);
-  if (!administers(ctx.role)) throw denied();
+  if (!interactive(ctx) || !administers(ctx.role)) throw denied();
 }
 
 export function createPhone(p: Ports) {
@@ -96,6 +97,7 @@ export function createPhone(p: Ports) {
   const failures = new Map<string, Diagnostic>();
   const checks = new Map<string, Diagnostic>();
   const lineOwners = new Map<string, string>();
+  const suspended = new Set<string>();
   let saving = false;
   let engine: PhoneEngine | undefined, ready = false, stopping = false;
   let retry: ReturnType<typeof setTimeout> | undefined;
@@ -103,10 +105,26 @@ export function createPhone(p: Ports) {
   const busy = (ws: string, user: string) => [...calls.values()].find(c => c.workspace === ws && participant(c, user));
   const lineFor = (ws: string, id?: string) => get(ws).lines.find(l => l.id === id);
 
+  function publishedLine(ws: string, id?: string) {
+    if (!id) return;
+    const line = lineFor(ws, id);
+    if (!line || line.paused || lineOwners.get(id) !== ws) throw denied();
+    return line;
+  }
+
   async function member(ws: string, user: string) {
     const roles = await p.members?.roles?.(ws, [user]);
     if (roles) return roles.has(user) && roles.get(user) !== "guest";
     return !!(await p.members?.people(ws, [user]))?.length;
+  }
+
+  // Reserve the phone participants under the same workspace lock that checks phoneBusy on a Meet join.
+  async function reserve(ws: string, users: string[], claim: (available: string[]) => void) {
+    await repository.atomically(ws, async store => {
+      const free: string[] = [];
+      for (const user of users) if (!await store.phoneOccupied(ws, user)) free.push(user);
+      claim(free.filter(user => !busy(ws, user)));
+    });
   }
 
   async function request<T = unknown>(op: string, args: object) {
@@ -124,10 +142,13 @@ export function createPhone(p: Ports) {
       username: line.auth === "ip" ? "" : line.username, password: password ?? "" };
   }
 
-  async function publish(ws: string, prior?: Settings) {
+  async function publish(ws: string, prior?: Settings, allowed?: boolean) {
     const current = get(ws);
-    const groups = connections(current.enabled ? current.lines.filter(l => !l.paused) : []);
-    const previous = connections(prior?.enabled ? prior.lines.filter(l => !l.paused) : []);
+    const enabled = allowed ?? (current.enabled && current.lines.length > 0 && await p.enabled(ws));
+    const groups = connections(current.enabled && enabled ? current.lines.filter(l => !l.paused) : []);
+    const previous = connections(prior?.lines.filter(l => lineOwners.get(l.id) === ws) ?? []);
+    if (enabled) suspended.delete(ws);
+    else suspended.add(ws);
     for (const line of prior?.lines ?? []) {
       lineOwners.delete(line.id);
       failures.delete(line.id);
@@ -140,20 +161,19 @@ export function createPhone(p: Ports) {
     }
     if (!ready || !installation) return;
     for (const [id, group] of groups) {
-      for (const line of group) {
-        validateLine(line, installation);
-        lineOwners.set(line.id, ws);
-      }
+      for (const line of group) validateLine(line, installation);
       const old = previous.get(id);
-      if (JSON.stringify(old) === JSON.stringify(group)) continue;
-      const rebind = !old || !old.some(l => l.recipient) || !group.some(l => l.recipient) ||
-          old[0].auth !== group[0].auth || old[0].username !== group[0].username || old[0].secret !== group[0].secret ||
-          old[0].server !== group[0].server || old[0].transport !== group[0].transport;
-      if (rebind) {
-        registration.delete(id);
-        checks.delete(id);
+      if (JSON.stringify(old) !== JSON.stringify(group)) {
+        const rebind = !old || !old.some(l => l.recipient) || !group.some(l => l.recipient) ||
+            old[0].auth !== group[0].auth || old[0].username !== group[0].username || old[0].secret !== group[0].secret ||
+            old[0].server !== group[0].server || old[0].transport !== group[0].transport;
+        if (rebind) {
+          registration.delete(id);
+          checks.delete(id);
+        }
+        await request("publish", { line: { ...await wire(group[0], group), rebind } });
       }
-      await request("publish", { line: { ...await wire(group[0], group), rebind } });
+      for (const line of group) lineOwners.set(line.id, ws);
     }
   }
 
@@ -188,29 +208,33 @@ export function createPhone(p: Ports) {
   async function incoming(e: EngineEvent) {
     const ws = lineOwners.get(e.line);
     const line = ws && lineFor(ws, e.line);
-    if (!ws || !line || !line.recipient || !get(ws).enabled || line.paused || !await p.enabled(ws)) {
+    if (!ws || !line || !line.recipient || !get(ws).enabled || line.paused || !await p.enabled(ws) || !await p.mediaAllowed(system(ws), e.call)) {
       await request("end", { call: e.call });
       return;
     }
-    const candidates: string[] = [], free: string[] = [];
+    const candidates: string[] = [];
     for (const user of recipients(line)) {
       if (!await member(ws, user)) continue;
       candidates.push(user);
-      if (!await repository.phoneOccupied(ws, user)) free.push(user);
     }
-    const ringing = free.filter(u => !busy(ws, u));
     const codec = e.codec ?? codecOf(line);
     const from = /^\+?\d{2,16}$/.test(e.from ?? "") ? e.from! : "";
-    const c: Call = { id: e.call, workspace: ws, recipient: ringing[0], ringing, line: line.id, lineName: line.name,
+    const c: Call = { id: e.call, workspace: ws, line: line.id, lineName: line.name,
       revision: get(ws).revision, originIncoming: true, from: line.office ? from : publicNumber(from, regionOf(line)),
       number: line.number, state: "ringing", at: now(), codec, pcma: codec === "pcma", devices: new Map(),
       deadline: now() + line.maxMinutes * 60_000 };
-    if (!ringing.length || lineFor(ws, line.id) !== line || [...calls.values()].filter(call => call.line === line.id).length >= line.concurrency) {
+    await reserve(ws, candidates, ringing => {
+      if (!ringing.length || lineFor(ws, line.id) !== line || lineOwners.get(line.id) !== ws ||
+          [...calls.values()].filter(call => call.line === line.id).length >= line.concurrency) return;
+      c.ringing = ringing;
+      c.recipient = ringing[0];
+      calls.set(c.id, c);
+    });
+    if (calls.get(c.id) !== c) {
       await request("end", { call: c.id });
       if (candidates.length && lineFor(ws, line.id) === line) await record(c, "busy", now(), candidates);
       return;
     }
-    calls.set(c.id, c);
     try {
       await request("ring", { call: c.id });
       if (calls.has(c.id)) await record(c, "interrupted");
@@ -275,14 +299,15 @@ export function createPhone(p: Ports) {
   async function status(ctx: ExecutionContext, device?: string) {
     const ws = ctx.workspace, user = ctx.actor.id, cfg = get(ws);
     const mine = cfg.extensions.find(x => x.user === user);
-    if (!cfg.enabled || !mine || ctx.actor.kind !== "person" || ctx.role === "guest" || !await p.enabled(ws)) return { enabled: false };
+    if (!installation || !cfg.enabled || !mine || ctx.actor.kind !== "person" || ctx.role === "guest" || !await p.enabled(ws)) return { enabled: false };
     const c = busy(ws, user);
     const owned = c?.devices.get(user);
-    if (owned && owned.id === device) owned.seen = now();
-    const lines = cfg.lines.filter(l => !l.paused && l.callers.includes(user)).map(l => ({ id: l.id, name: l.name, number: l.number, office: l.office, prefixes: l.prefixes, region: regionOf(l) }));
+    const browser = interactive(ctx);
+    if (browser && owned && owned.id === device) owned.seen = now();
+    const lines = cfg.lines.filter(l => lineOwners.get(l.id) === ws && !l.paused && l.callers.includes(user)).map(l => ({ id: l.id, name: l.name, number: l.number, office: l.office, prefixes: l.prefixes, region: regionOf(l) }));
     return { enabled: true, ready, number: mine.number, lines, extensions: cfg.extensions, revision: cfg.revision,
       call: c && { ...view(c, user), retune: !!c.retune && owned?.id === device,
-        ice: ctx.channel === "http" && (c.caller !== user && c.state === "ringing" || c.retune && owned?.id === device) ? await p.ice(c.id) : undefined, other: owned && owned.id !== device } };
+        ice: browser && (c.caller !== user && c.state === "ringing" || c.retune && owned?.id === device) ? await p.ice(c.id) : undefined, other: owned && owned.id !== device } };
   }
 
   async function read(ctx: ExecutionContext) {
@@ -411,13 +436,15 @@ export function createPhone(p: Ports) {
   }
 
   async function prepare(ctx: ExecutionContext, number: string, device: string, line?: string) {
-    human(ctx);
+    if (ctx.actor.kind !== "person" || ctx.role === "guest" || !await member(ctx.workspace, ctx.actor.id)) throw denied();
     const cfg = get(ctx.workspace);
     if (!ready || !await p.enabled(ctx.workspace)) throw unavailable();
     const dst = resolveNumber(cfg, ctx.actor.id, number, line);
+    const route = publishedLine(ctx.workspace, dst.line);
     const id = randomUUID();
-    previews.set(id, { ...dst, workspace: ctx.workspace, user: ctx.actor.id, device, expires: now() + 60_000, revision: cfg.revision });
-    return { id, ...dst, codec: codecOf(lineFor(ctx.workspace, dst.line)), pcma: !!lineFor(ctx.workspace, dst.line)?.pcma, ice: ctx.channel === "http" ? await p.ice(id) : [] };
+    const browser = interactive(ctx);
+    if (browser) previews.set(id, { ...dst, workspace: ctx.workspace, user: ctx.actor.id, device, expires: now() + 60_000, revision: cfg.revision });
+    return { id, ...dst, codec: codecOf(route), pcma: !!route?.pcma, ice: browser ? await p.ice(id) : [] };
   }
 
   async function changeCall(c: Call, user: string, input: Control) {
@@ -435,13 +462,15 @@ export function createPhone(p: Ports) {
       }
       const destination = cfg.extensions.find(e => e.user === target);
       if (!target || !destination || participant(c, target) || !await member(ws, target)) throw denied();
-      if (await repository.phoneOccupied(ws, target) || busy(ws, target) || get(ws) !== cfg || calls.get(c.id) !== c) throw conflict();
       const keepFirst = c.caller !== user;
       const previous = { ...c };
-      // Reserve the destination before yielding to the engine. Never start a second carrier call.
-      c.state = "connecting";
-      c.caller = c.line ? undefined : keepFirst ? previous.caller : previous.recipient;
-      c.recipient = target;
+      await reserve(ws, [target], available => {
+        if (!available.length || get(ws) !== cfg || calls.get(c.id) !== c) throw conflict();
+        c.state = "connecting";
+        c.caller = c.line ? undefined : keepFirst ? previous.caller : previous.recipient;
+        c.recipient = target;
+      });
+      if (calls.get(c.id) !== c) throw conflict();
       c.devices.delete(user);
       c.heldBy = undefined;
       c.tones = false;
@@ -465,8 +494,7 @@ export function createPhone(p: Ports) {
   }
 
   async function control(ctx: ExecutionContext, input: Control) {
-    human(ctx);
-    if (ctx.channel !== "http") throw denied();
+    if (!interactive(ctx)) throw denied();
     const ws = ctx.workspace, user = ctx.actor.id, { device, action, id } = input;
     if (!ready) throw unavailable();
     const active = calls.get(id);
@@ -483,8 +511,7 @@ export function createPhone(p: Ports) {
       await end(active, action === "decline" ? "declined" : active.answered ? "ended" : "missed");
       return { ended: true };
     }
-    if (!input.sdp || !await p.enabled(ws) || !await member(ws, user)) throw denied();
-    if (await repository.phoneOccupied(ws, user)) throw conflict();
+    if (!input.sdp || !await p.enabled(ws) || !await member(ws, user) || !await p.mediaAllowed(ctx, id)) throw denied();
     let c: Call, line: Line | undefined;
     if (action === "start") {
       const preview = previews.get(id);
@@ -494,18 +521,20 @@ export function createPhone(p: Ports) {
       if (cfg.revision !== preview.revision) throw conflict();
       const dst = resolveNumber(cfg, user, preview.number, preview.line);
       if (dst.recipient && !await member(ws, dst.recipient)) throw conflict();
-      const occupied = dst.recipient && await repository.phoneOccupied(ws, dst.recipient);
-      line = lineFor(ws, dst.line);
-      if (line && [...calls.values()].filter(x => x.line === line!.id).length >= line.concurrency) throw denied();
-      if (get(ws) !== cfg || busy(ws, user)) throw conflict();
+      line = publishedLine(ws, dst.line);
       c = { ...dst, id, workspace: ws, caller: user, originIncoming: false, codec: codecOf(line), state: "connecting", at: now(), devices: new Map(), pcma: !!line?.pcma,
         lineName: line?.name, revision: cfg.revision, deadline: now() + (line?.maxMinutes ?? 240) * 60_000 };
-      if (dst.recipient && (occupied || busy(ws, dst.recipient))) {
+      await reserve(ws, participants(c), available => {
+        if (get(ws) !== cfg || !available.includes(user)) throw conflict();
+        if (line && [...calls.values()].filter(x => x.line === line!.id).length >= line.concurrency) throw denied();
+        if (!dst.recipient || available.includes(dst.recipient)) calls.set(id, c);
+      });
+      if (calls.get(id) !== c) {
         await record(c, "busy", now());
         throw conflict();
       }
-      calls.set(id, c);
     } else {
+      if (await repository.phoneOccupied(ws, user)) throw conflict();
       if (!active || calls.get(id) !== active || !participant(active, user)) throw conflict();
       c = active;
       if (action === "retune") {
@@ -524,7 +553,7 @@ export function createPhone(p: Ports) {
     try {
       await record(c, "interrupted");
       const account = line && await wire(line);
-      if (!calls.has(id) || line && line !== lineFor(ws, line.id)) throw conflict();
+      if (!calls.has(id) || line && line !== publishedLine(ws, line.id)) throw conflict();
       const answer = await request<{ sdp: string }>(action, { call: id, sdp: input.sdp, codec: c.codec, pcma: c.pcma, line: account, number: c.number });
       if (action === "start" && !c.answered) c.state = "ringing";
       return { id, sdp: answer.sdp };
@@ -537,9 +566,18 @@ export function createPhone(p: Ports) {
   let cleanup = 0;
   async function sweep() {
     for (const [id, preview] of previews) if (preview.expires <= now()) previews.delete(id);
+    for (const [ws, cfg] of settings) {
+      if (!ready || saving || !cfg.enabled || !cfg.lines.length) continue;
+      const enabled = await p.enabled(ws);
+      if (saving || get(ws) !== cfg || enabled !== suspended.has(ws)) continue;
+      saving = true;
+      try { await publish(ws, cfg, enabled); }
+      finally { saving = false; }
+    }
     for (const c of calls.values()) {
       if (c.deadline <= now() || !c.answered && now() - (c.ringAt ?? c.at) > 45_000) await end(c, c.answered ? "ended" : "missed");
-      else if ([...c.devices.values()].some(d => now() - d.seen > 30_000) || !await p.enabled(c.workspace)) await end(c, "interrupted");
+      else if ([...c.devices.values()].some(d => now() - d.seen > 30_000) || !await p.enabled(c.workspace) ||
+          !await p.mediaAllowed(system(c.workspace))) await end(c, "interrupted");
       else for (const user of participants(c)) if (user && !await member(c.workspace, user)) await end(c, "ended");
     }
     if (cleanup < now()) {
@@ -551,10 +589,10 @@ export function createPhone(p: Ports) {
     status, read, configure, prepare, control, busy,
     async history(ctx: ExecutionContext, before = now() + 1) {
       const rows = await repository.phoneRecords(ctx.workspace, ctx.actor.id, before, 30);
-      return { entries: rows.map(row => JSON.parse(row)).filter(v => !calls.has(v.id) || !participant(calls.get(v.id)!, ctx.actor.id)) };
+      const cutoff = now() - get(ctx.workspace).retention * 86400_000;
+      return { entries: rows.map(row => JSON.parse(row)).filter(v => v.at >= cutoff && (!calls.has(v.id) || !participant(calls.get(v.id)!, ctx.actor.id))) };
     },
     async open() {
-      if (!installation) return;
       for (const row of await repository.phoneSettings()) settings.set(row.workspace_id, decodeSettings(row.settings));
       await start();
     },

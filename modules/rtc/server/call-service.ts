@@ -287,12 +287,12 @@ export function createCallService(repository: RtcRepository, directory: Pick<Mem
     return done;
   }
   async function start(ctx: ExecutionContext, input: StartCall) {
-    if (phoneBusy?.(ctx.workspace, ctx.actor.id)) throw conflict("End the phone call first.");
     const ids = [...new Set(input.invitees ?? [])].filter(id => id !== ctx.actor.id);
     if (input.mode === "direct" && ids.length !== 1) throw new WorkspaceError("invalid_input", "A direct call needs exactly one other person.");
     // Display names can be fetched ahead of the transaction. Membership itself is checked again under the write lock.
     const people = new Map((await directory.people(ctx.workspace, ids)).map(p => [p.id, p.name]));
     return repository.atomically(ctx.workspace, async store => {
+      if (phoneBusy?.(ctx.workspace, ctx.actor.id)) throw conflict("End the phone call first.");
       const at = now(), id = randomUUID();
       const key = input.operationId ?? ctx.idempotencyKey;
       const operationId = key && createHash("sha256").update(JSON.stringify([ctx.actor.id, ctx.delegation?.client, ctx.delegation?.grant, input.origin, key])).digest("hex");
