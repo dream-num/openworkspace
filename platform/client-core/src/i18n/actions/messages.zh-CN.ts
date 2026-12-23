@@ -613,6 +613,8 @@ export default {
   "workspace.capability.copilot.pendingchange.get": "查看待确认更改",
   "workspace.capability.copilot.pendingchange.list": "列出待确认更改",
   "workspace.capability.copilot.pendingchange.markopened": "将待确认更改标为已打开",
+  "workspace.capability.copilot.pendingchange.reference": "更新审阅依据",
+  "workspace.capability.copilot.pendingchange.references": "查看审阅依据",
   "workspace.capability.copilot.pendingchange.requestchanges": "要求智能体修改",
   "workspace.capability.copilot.pendingchange.undo": "撤销已确认的更改",
   "workspace.capability.copilot.personal.start": "使用个人 API Key 开始秘书对话",

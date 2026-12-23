@@ -613,6 +613,8 @@ export default {
   "workspace.capability.copilot.pendingchange.get": "View proposed change",
   "workspace.capability.copilot.pendingchange.list": "List proposed changes",
   "workspace.capability.copilot.pendingchange.markopened": "Mark a proposed change as opened",
+  "workspace.capability.copilot.pendingchange.reference": "Update a review reference",
+  "workspace.capability.copilot.pendingchange.references": "View review references",
   "workspace.capability.copilot.pendingchange.requestchanges": "Ask the agent for revisions",
   "workspace.capability.copilot.pendingchange.undo": "Undo a confirmed change",
   "workspace.capability.copilot.personal.start": "Start an assistant conversation with a personal API key",

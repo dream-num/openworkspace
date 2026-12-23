@@ -457,7 +457,7 @@ export const approvals: ServerModule = {
             additionalProperties: false,
             properties: {
               view: { type: "string", enum: [...approvalHubViews], description: "Hub perspective: awaiting_me, sent, decided_by_me, copied_to_me, or all." },
-              kind: { type: "string", enum: [...approvalSubjectKinds], description: "Optional subject kind filter: template, file, flow, access, or agent." },
+              kind: { type: "string", enum: [...approvalSubjectKinds], description: "Optional subject kind filter: template, file, flow, access, agent, or definition." },
               state: { type: "string", enum: [...approvalRequestStatuses], description: "Optional status filter." },
               templateId: { ...idProp, description: "Optional approval template id filter." },
               dateFrom: { type: "integer", minimum: 0, description: "Optional start timestamp filter in milliseconds." },
