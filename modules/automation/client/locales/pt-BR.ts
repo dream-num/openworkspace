@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "Configurações de telefonia empresarial alteradas",
+  "flows.event.rtc.phone.ended": "Chamada empresarial encerrada",
   "flows.event.copilot.pendingchange.referencechanged": "Referência de revisão alterada",
   "flows.actionHint.approvals.request.decide": "Aprovar ou recusar uma solicitação atribuída a você.",
   "flows.actionHint.approvals.request.list": "Buscar solicitações de aprovação no espaço de trabalho.",

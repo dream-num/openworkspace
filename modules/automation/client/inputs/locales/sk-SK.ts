@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "Odchádzajúca linka",
+  "flows.actionInput.rtc.phone.prepare.number.label": "Cieľové číslo",
   "flows.actionInput.approvals.hub.list.kind.hint": "Filtrujte podľa šablóny, súboru, toku, žiadosti o prístup, agenta alebo obchodnej definície.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Obchodná definícia",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "ID predvolených aplikácií, ktoré sa skryjú na navigačnom paneli.",

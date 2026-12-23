@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "تم تغيير إعدادات هاتف العمل",
+  "flows.event.rtc.phone.ended": "انتهت مكالمة العمل",
   "flows.event.copilot.pendingchange.referencechanged": "تم تغيير مرجع المراجعة",
   "flows.actionHint.approvals.request.decide": "الموافقة على طلب مُسند إليك أو رفضه.",
   "flows.actionHint.approvals.request.list": "البحث عن طلبات الموافقة في مساحة عملك.",

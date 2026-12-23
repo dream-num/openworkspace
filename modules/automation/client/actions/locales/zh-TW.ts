@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "列出指定時間之前你可查看的近期電話記錄。",
+  "flows.actionDescription.rtc.phone.prepare": "預覽允許撥打的目標號碼和外撥顯示號碼，不會實際撥號。",
+  "flows.actionDescription.rtc.phone.status": "顯示你的分機、可用線路、正在響鈴的來電及進行中的通話。",
   "flows.actionDescription.admin.appearance.get": "讀取個人主題、配色和應用程式版面配置偏好。",
   "flows.actionDescription.admin.appearance.update": "調整個人主題、可變更的配色及各介面的應用程式配置。",
   "flows.actionDescription.admin.brand.color.check": "檢查指定顏色作為品牌色時的對比度。",

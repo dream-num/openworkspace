@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "Einstellungen für Geschäftstelefonie geändert",
+  "flows.event.rtc.phone.ended": "Geschäftlicher Anruf beendet",
   "flows.event.copilot.pendingchange.referencechanged": "Prüfverweis geändert",
   "flows.actionHint.approvals.request.decide": "Eine Ihnen zugewiesene Anfrage genehmigen oder ablehnen.",
   "flows.actionHint.approvals.request.list": "Genehmigungsanfragen in Ihrem Arbeitsbereich suchen.",

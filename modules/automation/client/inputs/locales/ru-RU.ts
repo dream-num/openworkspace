@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "Линия для исходящих звонков",
+  "flows.actionInput.rtc.phone.prepare.number.label": "Номер назначения",
   "flows.actionInput.approvals.hub.list.kind.hint": "Фильтр по шаблону, файлу, процессу, запросу доступа, агенту или бизнес-определению.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Бизнес-определение",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "ID стандартных приложений, скрываемых на панели навигации.",

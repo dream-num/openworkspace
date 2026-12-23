@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "Menampilkan panggilan telepon terbaru sebelum waktu yang ditentukan yang dapat Anda lihat.",
+  "flows.actionDescription.rtc.phone.prepare": "Menampilkan pratinjau nomor tujuan yang diizinkan dan nomor penelepon tanpa melakukan panggilan.",
+  "flows.actionDescription.rtc.phone.status": "Menampilkan ekstensi Anda, saluran yang tersedia, serta panggilan yang sedang berdering atau berlangsung.",
   "flows.actionDescription.admin.appearance.get": "Membaca preferensi tema, warna, dan tata letak aplikasi Anda.",
   "flows.actionDescription.admin.appearance.update": "Mengubah tema pribadi, warna yang diizinkan, dan tata letak aplikasi di tiap antarmuka.",
   "flows.actionDescription.admin.brand.color.check": "Memeriksa kontras warna yang dipilih sebagai warna merek.",

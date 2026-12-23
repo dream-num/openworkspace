@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "Đường dây gọi đi",
+  "flows.actionInput.rtc.phone.prepare.number.label": "Số đích",
   "flows.actionInput.approvals.hub.list.kind.hint": "Lọc theo mẫu, tệp, luồng, yêu cầu truy cập, tác nhân hoặc định nghĩa nghiệp vụ.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Định nghĩa nghiệp vụ",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "ID ứng dụng mặc định cần ẩn khỏi thanh điều hướng.",

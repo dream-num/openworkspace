@@ -1,4 +1,5 @@
 export default {
+  "contacts.callInMeet": "Gọi trong Meet",
   "contacts.addAddress": "Thêm địa chỉ",
   "contacts.addEmail": "Thêm email",
   "contacts.addField": "Thêm trường tùy chỉnh",

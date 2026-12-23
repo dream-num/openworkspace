@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "Liệt kê các cuộc gọi điện thoại gần đây mà bạn được phép xem trước mốc thời gian đã chỉ định.",
+  "flows.actionDescription.rtc.phone.prepare": "Hiển thị trước số đích được phép gọi và số của người gọi mà không thực hiện cuộc gọi.",
+  "flows.actionDescription.rtc.phone.status": "Hiển thị số máy lẻ của bạn, các đường dây khả dụng, cuộc gọi đang đổ chuông và cuộc gọi đang diễn ra.",
   "flows.actionDescription.admin.appearance.get": "Đọc lựa chọn của bạn về giao diện, màu sắc và bố cục ứng dụng.",
   "flows.actionDescription.admin.appearance.update": "Điều chỉnh giao diện cá nhân, màu được phép thay đổi và bố cục ứng dụng cho từng giao diện.",
   "flows.actionDescription.admin.brand.color.check": "Kiểm tra độ tương phản của màu được chọn làm màu thương hiệu.",

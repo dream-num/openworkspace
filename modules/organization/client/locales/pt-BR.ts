@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "Chamadas em tempo real",
+  "organization.admin.privilege.rtc.phone.manage.name": "Telefonia empresarial",
+  "organization.admin.privilege.rtc.phone.manage.description": "Gerencia os ramais, as conexões SIP e as permissões de chamadas de saída da organização.",
   "organization.previousStep": "Voltar",
   "organization.adminscopes.eligibleGroups": "Só aparecem grupos gerenciados manualmente. O grupo e todos os grupos aninhados devem permitir a entrada somente com convite.",
   "organization.adminscopes.groupRecipient": "Grupo · {name}",

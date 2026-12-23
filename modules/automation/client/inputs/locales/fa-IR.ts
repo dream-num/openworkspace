@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "خط تماس خروجی",
+  "flows.actionInput.rtc.phone.prepare.number.label": "شمارهٔ مقصد",
   "flows.actionInput.approvals.hub.list.kind.hint": "بر اساس الگو، فایل، گردش کار، درخواست دسترسی، عامل یا تعریف کسب‌وکار فیلتر کنید.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "تعریف کسب‌وکار",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "شناسه برنامه‌های پیش‌فرض برای پنهان کردن از نوار پیمایش.",

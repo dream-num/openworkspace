@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "Paramètres de téléphonie professionnelle modifiés",
+  "flows.event.rtc.phone.ended": "Appel professionnel terminé",
   "flows.event.copilot.pendingchange.referencechanged": "Référence de révision modifiée",
   "flows.actionHint.approvals.request.decide": "Approuver ou refuser une demande qui vous est attribuée.",
   "flows.actionHint.approvals.request.list": "Rechercher des demandes d’approbation dans votre espace de travail.",

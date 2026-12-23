@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "يسرد المكالمات الهاتفية الأخيرة التي يمكنك الاطلاع عليها والتي جرت قبل الوقت المحدد.",
+  "flows.actionDescription.rtc.phone.prepare": "يعرض رقم الوجهة المسموح بها ورقم المتصل للمراجعة دون إجراء مكالمة.",
+  "flows.actionDescription.rtc.phone.status": "يعرض رقمك الداخلي والخطوط المتاحة والمكالمات التي ترن الآن أو المكالمات الجارية.",
   "flows.actionDescription.admin.appearance.get": "يقرأ تفضيلاتك للمظهر والألوان وتخطيط التطبيقات.",
   "flows.actionDescription.admin.appearance.update": "يضبط مظهرك الشخصي والألوان المسموح بتغييرها وتخطيط التطبيقات لكل واجهة.",
   "flows.actionDescription.admin.brand.color.check": "يفحص تباين اللون المحدد عند استخدامه لونًا للعلامة التجارية.",

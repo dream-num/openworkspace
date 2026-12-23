@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "تماس‌های بی‌درنگ",
+  "organization.admin.privilege.rtc.phone.manage.name": "تلفن سازمانی",
+  "organization.admin.privilege.rtc.phone.manage.description": "شماره‌های داخلی، اتصال‌های SIP و مجوزهای تماس خروجی سازمان را مدیریت می‌کند.",
   "organization.previousStep": "بازگشت",
   "organization.adminscopes.eligibleGroups": "فقط گروه‌هایی که دستی مدیریت می‌شوند نمایش داده می‌شوند. عضویت در این گروه و تمام زیرگروه‌هایش باید فقط با دعوت ممکن باشد.",
   "organization.adminscopes.groupRecipient": "گروه · {name}",

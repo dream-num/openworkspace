@@ -1,4 +1,5 @@
 export default {
+  "contacts.callInMeet": "Meet で通話",
   "contacts.addAddress": "住所を追加",
   "contacts.addEmail": "メールアドレスを追加",
   "contacts.addField": "カスタムフィールドを追加",

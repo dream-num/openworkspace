@@ -1,4 +1,5 @@
 export default {
+  "contacts.callInMeet": "Telepon di Meet",
   "contacts.addAddress": "Tambahkan alamat",
   "contacts.addEmail": "Tambahkan email",
   "contacts.addField": "Tambahkan kolom kustom",

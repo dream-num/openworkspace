@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "Nastavenia firemnej telefónie sa zmenili",
+  "flows.event.rtc.phone.ended": "Firemný hovor sa skončil",
   "flows.event.copilot.pendingchange.referencechanged": "Odkaz na kontrolu sa zmenil",
   "flows.actionHint.approvals.request.decide": "Schváliť alebo zamietnuť žiadosť, ktorá vám bola pridelená.",
   "flows.actionHint.approvals.request.list": "Nájsť žiadosti o schválenie v pracovnom priestore.",

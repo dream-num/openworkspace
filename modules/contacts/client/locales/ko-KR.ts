@@ -1,4 +1,5 @@
 export default {
+  "contacts.callInMeet": "Meet에서 전화 걸기",
   "contacts.addAddress": "주소 추가",
   "contacts.addEmail": "이메일 추가",
   "contacts.addField": "맞춤 입력란 추가",

@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "Panggilan waktu nyata",
+  "organization.admin.privilege.rtc.phone.manage.name": "Telepon bisnis",
+  "organization.admin.privilege.rtc.phone.manage.description": "Mengelola ekstensi, koneksi SIP, dan izin panggilan keluar organisasi.",
   "organization.previousStep": "Kembali",
   "organization.adminscopes.eligibleGroups": "Hanya grup yang dikelola secara manual yang ditampilkan. Grup ini dan semua grup di dalamnya harus mewajibkan undangan untuk bergabung.",
   "organization.adminscopes.groupRecipient": "Grup · {name}",

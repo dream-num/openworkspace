@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "商務電話設定已變更",
+  "flows.event.rtc.phone.ended": "商務通話已結束",
   "flows.event.copilot.pendingchange.referencechanged": "審核參照已變更",
   "flows.actionHint.approvals.request.decide": "批准或拒絕分配給你的請求。",
   "flows.actionHint.approvals.request.list": "在工作區中查找審批請求。",

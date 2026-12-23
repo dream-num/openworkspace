@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "Penyedia menolak kunci (401). Tidak ada data yang disimpan. Periksa kunci API lalu coba lagi.",
+  "models.connect.denied": "Penyedia menolak akses (403). Tidak ada data yang disimpan. Periksa apakah kunci memiliki izin untuk menggunakan model ini.",
+  "models.connect.limit": "Penyedia membatasi frekuensi permintaan (429). Tidak ada data yang disimpan. Coba lagi nanti.",
+  "models.connect.status": "Penyedia mengembalikan kode HTTP {status}. Tidak ada data yang disimpan. Periksa alamat API dan akses ke model.",
+  "models.connect.failed": "Koneksi ke model tidak dapat diverifikasi. Tidak ada data yang disimpan. Periksa alamat API dan jaringan, lalu coba lagi.",
+  "models.connect.noChat": "{provider} tidak menawarkan model obrolan. Tidak ada data yang disimpan. Pilih penyedia lain atau tambahkan koneksi secara manual.",
+  "models.connect.noAnswer": "{model} mengembalikan jawaban kosong. Tidak ada data yang disimpan. Coba penyedia lain atau tambahkan koneksi secara manual.",
   "models.feature.allOff": "Semua penggunaan {name} dinonaktifkan.",
   "models.feature.changed": "Rekomendasi berubah. Tinjau kembali fitur AI yang tersedia.",
   "models.feature.noModel": "Belum ada model yang dipilih untuk mendukung {name}. Administrator dapat memilihnya di Admin › Aplikasi › Model dan kebijakan AI › Fitur.",

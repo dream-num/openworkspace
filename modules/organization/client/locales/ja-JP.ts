@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "リアルタイム通話",
+  "organization.admin.privilege.rtc.phone.manage.name": "ビジネス電話",
+  "organization.admin.privilege.rtc.phone.manage.description": "組織の内線、SIP 接続、外線への発信権限を管理します。",
   "organization.previousStep": "戻る",
   "organization.adminscopes.eligibleGroups": "手動で管理するグループのみが表示されます。対象のグループとその中のすべてのグループは、招待された人のみが参加できる設定にしてください。",
   "organization.adminscopes.groupRecipient": "グループ · {name}",

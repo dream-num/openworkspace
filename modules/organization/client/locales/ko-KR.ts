@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "실시간 통화",
+  "organization.admin.privilege.rtc.phone.manage.name": "기업 전화",
+  "organization.admin.privilege.rtc.phone.manage.description": "조직의 내선 번호, SIP 연결 및 발신 권한을 관리합니다.",
   "organization.previousStep": "뒤로",
   "organization.adminscopes.eligibleGroups": "수동으로 관리하는 그룹만 표시됩니다. 해당 그룹과 모든 하위 그룹은 초대받은 사용자만 가입할 수 있도록 설정해야 합니다.",
   "organization.adminscopes.groupRecipient": "그룹 · {name}",

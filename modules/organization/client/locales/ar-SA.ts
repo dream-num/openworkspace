@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "المكالمات في الوقت الفعلي",
+  "organization.admin.privilege.rtc.phone.manage.name": "هاتف الشركة",
+  "organization.admin.privilege.rtc.phone.manage.description": "يدير الأرقام الداخلية واتصالات SIP وأذونات إجراء المكالمات الصادرة في المؤسسة.",
   "organization.previousStep": "رجوع",
   "organization.adminscopes.eligibleGroups": "تظهر فقط المجموعات التي تُدار يدويًا. يجب أن يكون الانضمام إلى المجموعة وكل المجموعات المتداخلة فيها بدعوة فقط.",
   "organization.adminscopes.groupRecipient": "مجموعة · {name}",

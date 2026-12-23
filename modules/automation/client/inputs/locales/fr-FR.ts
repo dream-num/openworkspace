@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "Ligne sortante",
+  "flows.actionInput.rtc.phone.prepare.number.label": "Numéro de destination",
   "flows.actionInput.approvals.hub.list.kind.hint": "Filtrez par modèle, fichier, flux, demande d’accès, agent ou définition métier.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Définition métier",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "ID des applications par défaut à masquer dans la barre de navigation.",

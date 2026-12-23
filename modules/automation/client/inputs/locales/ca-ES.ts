@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "Línia de sortida",
+  "flows.actionInput.rtc.phone.prepare.number.label": "Número de destinació",
   "flows.actionInput.approvals.hub.list.kind.hint": "Filtra per plantilla, fitxer, flux, sol·licitud d’accés, agent o definició de negoci.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Definició de negoci",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "ID de les aplicacions predeterminades que s'amagaran de la barra de navegació.",

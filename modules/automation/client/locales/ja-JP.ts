@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "ビジネス電話の設定が変更されました",
+  "flows.event.rtc.phone.ended": "ビジネス電話の通話が終了しました",
   "flows.event.copilot.pendingchange.referencechanged": "レビューの参照先が変更されました",
   "flows.actionHint.approvals.request.decide": "自分に割り当てられたリクエストを承認または却下します。",
   "flows.actionHint.approvals.request.list": "ワークスペース内の承認リクエストを検索します。",

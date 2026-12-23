@@ -1,4 +1,5 @@
 export default {
+  "contacts.callInMeet": "Zavolať v Meet",
   "contacts.addAddress": "Pridať adresu",
   "contacts.addEmail": "Pridať e-mail",
   "contacts.addField": "Pridať vlastné pole",

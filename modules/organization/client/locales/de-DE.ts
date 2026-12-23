@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "Echtzeitanrufe",
+  "organization.admin.privilege.rtc.phone.manage.name": "Unternehmenstelefonie",
+  "organization.admin.privilege.rtc.phone.manage.description": "Verwaltet Durchwahlen, SIP-Verbindungen und Berechtigungen für ausgehende Anrufe der Organisation.",
   "organization.previousStep": "Zurück",
   "organization.adminscopes.eligibleGroups": "Nur manuell verwaltete Gruppen werden aufgelistet. Der Beitritt zur Gruppe und zu allen verschachtelten Gruppen darf nur auf Einladung möglich sein.",
   "organization.adminscopes.groupRecipient": "Gruppe · {name}",

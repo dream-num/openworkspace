@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "Saluran keluar",
+  "flows.actionInput.rtc.phone.prepare.number.label": "Nomor tujuan",
   "flows.actionInput.approvals.hub.list.kind.hint": "Filter menurut template, file, alur, permintaan akses, agen, atau definisi bisnis.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Definisi bisnis",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "ID aplikasi bawaan yang disembunyikan dari bilah navigasi.",

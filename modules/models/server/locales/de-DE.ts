@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "Der Anbieter hat den Schlüssel abgelehnt (401). Es wurde nichts gespeichert. Prüfen Sie den API-Schlüssel und versuchen Sie es erneut.",
+  "models.connect.denied": "Der Anbieter hat den Zugriff verweigert (403). Es wurde nichts gespeichert. Prüfen Sie, ob der Schlüssel Zugriff auf das Modell gewährt.",
+  "models.connect.limit": "Der Anbieter begrenzt die Anfragerate (429). Es wurde nichts gespeichert. Versuchen Sie es später erneut.",
+  "models.connect.status": "Der Anbieter hat HTTP {status} zurückgegeben. Es wurde nichts gespeichert. Prüfen Sie die API-Adresse und den Modellzugriff.",
+  "models.connect.failed": "Die Verbindung zum Modell konnte nicht überprüft werden. Es wurde nichts gespeichert. Prüfen Sie die API-Adresse und das Netzwerk und versuchen Sie es erneut.",
+  "models.connect.noChat": "{provider} hat kein Chatmodell angeboten. Es wurde nichts gespeichert. Wählen Sie einen anderen Anbieter oder fügen Sie die Verbindung manuell hinzu.",
+  "models.connect.noAnswer": "{model} hat eine leere Antwort zurückgegeben. Es wurde nichts gespeichert. Versuchen Sie es mit einem anderen Anbieter oder fügen Sie die Verbindung manuell hinzu.",
   "models.feature.allOff": "Alle Verwendungszwecke für {name} sind deaktiviert.",
   "models.feature.changed": "Die Empfehlungen haben sich geändert. Prüfen Sie die verfügbaren KI-Funktionen erneut.",
   "models.feature.noModel": "Für „{name}“ ist kein geeignetes Modell ausgewählt. Die Administration wählt eines unter Verwaltung › Apps › KI-Modelle und Richtlinien › Funktionen aus.",

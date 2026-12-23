@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "Línea saliente",
+  "flows.actionInput.rtc.phone.prepare.number.label": "Número de destino",
   "flows.actionInput.approvals.hub.list.kind.hint": "Filtra por plantilla, archivo, flujo, solicitud de acceso, agente o definición de negocio.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Definición de negocio",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "ID de las aplicaciones predeterminadas que se ocultarán de la barra de navegación.",

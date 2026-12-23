@@ -1,4 +1,5 @@
 export default {
+  "contacts.callInMeet": "تماس در Meet",
   "contacts.addAddress": "افزودن نشانی",
   "contacts.addEmail": "افزودن ایمیل",
   "contacts.addField": "افزودن فیلد سفارشی",

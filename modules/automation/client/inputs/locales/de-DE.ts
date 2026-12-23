@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "Ausgehende Leitung",
+  "flows.actionInput.rtc.phone.prepare.number.label": "Zielrufnummer",
   "flows.actionInput.approvals.hub.list.kind.hint": "Nach Vorlage, Datei, Ablauf, Zugriffsanfrage, Agent oder Geschäftsdefinition filtern.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Fachliche Definition",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "IDs der in der Navigationsleiste auszublendenden Standard-Apps.",

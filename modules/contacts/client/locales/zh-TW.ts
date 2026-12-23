@@ -1,4 +1,5 @@
 export default {
+  "contacts.callInMeet": "在 Meet 中撥打電話",
   "contacts.addAddress": "新增地址",
   "contacts.addEmail": "新增電子郵件地址",
   "contacts.addField": "新增自訂欄位",

@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "Wyświetla widoczne dla Ciebie ostatnie połączenia telefoniczne sprzed wskazanego momentu.",
+  "flows.actionDescription.rtc.phone.prepare": "Pokazuje do sprawdzenia dozwolony numer docelowy i numer dzwoniącego bez nawiązywania połączenia.",
+  "flows.actionDescription.rtc.phone.status": "Wyświetla Twój numer wewnętrzny, dostępne linie oraz połączenia przychodzące i trwające.",
   "flows.actionDescription.admin.appearance.get": "Odczytuje Twoje ustawienia motywu, kolorów i układu aplikacji.",
   "flows.actionDescription.admin.appearance.update": "Zmienia Twój motyw, dozwolone kolory i układ aplikacji w poszczególnych interfejsach.",
   "flows.actionDescription.admin.brand.color.check": "Sprawdza kontrast wybranego koloru marki.",

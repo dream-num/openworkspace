@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "제공업체가 키를 거부했습니다(401). 저장된 내용이 없습니다. API 키를 확인하고 다시 시도하세요.",
+  "models.connect.denied": "제공업체가 액세스를 거부했습니다(403). 저장된 내용이 없습니다. 키에 모델 사용 권한이 있는지 확인하세요.",
+  "models.connect.limit": "제공업체가 요청 빈도를 제한하고 있습니다(429). 저장된 내용이 없습니다. 나중에 다시 시도하세요.",
+  "models.connect.status": "제공업체가 HTTP {status} 응답을 반환했습니다. 저장된 내용이 없습니다. API 주소와 모델 액세스 권한을 확인하세요.",
+  "models.connect.failed": "모델 연결을 확인할 수 없습니다. 저장된 내용이 없습니다. API 주소와 네트워크를 확인하고 다시 시도하세요.",
+  "models.connect.noChat": "{provider}에서 제공하는 채팅 모델이 없습니다. 저장된 내용이 없습니다. 다른 제공업체를 선택하거나 연결을 직접 추가하세요.",
+  "models.connect.noAnswer": "{model}의 응답이 비어 있습니다. 저장된 내용이 없습니다. 다른 제공업체를 사용하거나 연결을 직접 추가하세요.",
   "models.feature.allOff": "{name}의 모든 사용이 중지되었습니다.",
   "models.feature.changed": "추천 항목이 변경되었습니다. 사용 가능한 AI 기능을 다시 검토하세요.",
   "models.feature.noModel": "{name} 기능을 지원하는 모델을 선택하지 않았습니다. 관리자가 관리 콘솔 › 앱 › AI 모델 및 정책 › 기능에서 선택할 수 있습니다.",

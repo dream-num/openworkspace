@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "خط المكالمات الصادرة",
+  "flows.actionInput.rtc.phone.prepare.number.label": "رقم الوجهة",
   "flows.actionInput.approvals.hub.list.kind.hint": "يمكنك الفلترة حسب النموذج أو الملف أو سير العمل أو طلب الوصول أو الوكيل أو تعريف الأعمال.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "تعريف الأعمال",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "معرّفات التطبيقات الافتراضية المطلوب إخفاؤها من شريط التنقل.",

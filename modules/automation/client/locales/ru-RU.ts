@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "Настройки корпоративной телефонии изменены",
+  "flows.event.rtc.phone.ended": "Рабочий звонок завершён",
   "flows.event.copilot.pendingchange.referencechanged": "Ссылка для проверки изменена",
   "flows.actionHint.approvals.request.decide": "Одобрить или отклонить назначенный вам запрос.",
   "flows.actionHint.approvals.request.list": "Найти запросы на согласование в рабочем пространстве.",

@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "Appels en temps réel",
+  "organization.admin.privilege.rtc.phone.manage.name": "Téléphonie d’entreprise",
+  "organization.admin.privilege.rtc.phone.manage.description": "Gère les postes, les connexions SIP et les autorisations d’appels sortants de l’organisation.",
   "organization.previousStep": "Retour",
   "organization.adminscopes.eligibleGroups": "Seuls les groupes gérés manuellement sont répertoriés. Le groupe et tous ses sous-groupes doivent être accessibles sur invitation uniquement.",
   "organization.adminscopes.groupRecipient": "Groupe · {name}",

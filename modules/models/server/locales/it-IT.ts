@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "Il fornitore ha rifiutato la chiave (401). Non è stato salvato nulla. Verifica la chiave API e riprova.",
+  "models.connect.denied": "Il fornitore ha negato l’accesso (403). Non è stato salvato nulla. Verifica che la chiave consenta di usare il modello.",
+  "models.connect.limit": "Il fornitore limita la frequenza delle richieste (429). Non è stato salvato nulla. Riprova più tardi.",
+  "models.connect.status": "Il fornitore ha restituito il codice HTTP {status}. Non è stato salvato nulla. Verifica l’indirizzo dell’API e l’accesso al modello.",
+  "models.connect.failed": "Impossibile verificare la connessione al modello. Non è stato salvato nulla. Verifica l’indirizzo dell’API e la rete, quindi riprova.",
+  "models.connect.noChat": "{provider} non offre modelli di chat. Non è stato salvato nulla. Scegli un altro fornitore o aggiungi la connessione manualmente.",
+  "models.connect.noAnswer": "{model} ha restituito una risposta vuota. Non è stato salvato nulla. Prova un altro fornitore o aggiungi la connessione manualmente.",
   "models.feature.allOff": "Tutti gli utilizzi di {name} sono disattivati.",
   "models.feature.changed": "I consigli sono cambiati. Controlla di nuovo le funzionalità di IA disponibili.",
   "models.feature.noModel": "Per {name} non è stato selezionato un modello adatto. Un amministratore può sceglierlo in Amministrazione › App › Modelli e criteri di IA › Funzionalità.",

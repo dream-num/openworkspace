@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "Dostawca odrzucił klucz (401). Nic nie zapisano. Sprawdź klucz API i spróbuj ponownie.",
+  "models.connect.denied": "Dostawca odmówił dostępu (403). Nic nie zapisano. Sprawdź, czy klucz pozwala korzystać z modelu.",
+  "models.connect.limit": "Dostawca ogranicza częstotliwość żądań (429). Nic nie zapisano. Spróbuj ponownie później.",
+  "models.connect.status": "Dostawca zwrócił kod HTTP {status}. Nic nie zapisano. Sprawdź adres API i dostęp do modelu.",
+  "models.connect.failed": "Nie udało się zweryfikować połączenia z modelem. Nic nie zapisano. Sprawdź adres API i sieć, a następnie spróbuj ponownie.",
+  "models.connect.noChat": "Dostawca {provider} nie udostępnia modelu czatu. Nic nie zapisano. Wybierz innego dostawcę lub dodaj połączenie ręcznie.",
+  "models.connect.noAnswer": "Model {model} zwrócił pustą odpowiedź. Nic nie zapisano. Wypróbuj innego dostawcę lub dodaj połączenie ręcznie.",
   "models.feature.allOff": "Wszystkie zastosowania modelu {name} są wyłączone.",
   "models.feature.changed": "Zalecenia się zmieniły. Ponownie sprawdź dostępne funkcje AI.",
   "models.feature.noModel": "Nie wybrano modelu obsługującego funkcję „{name}”. Administrator może go wybrać w sekcji Administracja › Aplikacje › Modele i zasady AI › Funkcje.",

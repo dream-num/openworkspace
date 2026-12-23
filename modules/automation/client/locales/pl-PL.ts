@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "Zmieniono ustawienia telefonii firmowej",
+  "flows.event.rtc.phone.ended": "Zakończono rozmowę służbową",
   "flows.event.copilot.pendingchange.referencechanged": "Zmieniono odwołanie do weryfikacji",
   "flows.actionHint.approvals.request.decide": "Zatwierdź lub odrzuć przypisany Ci wniosek.",
   "flows.actionHint.approvals.request.list": "Znajdź wnioski o zatwierdzenie w obszarze roboczym.",

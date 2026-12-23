@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "服務供應商拒絕了金鑰（401）。未儲存任何資料。請檢查 API 金鑰後再試一次。",
+  "models.connect.denied": "服務供應商拒絕存取（403）。未儲存任何資料。請檢查金鑰是否有權使用此模型。",
+  "models.connect.limit": "服務供應商限制了要求頻率（429）。未儲存任何資料。請稍後再試。",
+  "models.connect.status": "服務供應商傳回 HTTP {status}。未儲存任何資料。請檢查 API 位址和模型存取權限。",
+  "models.connect.failed": "無法驗證模型連線。未儲存任何資料。請檢查 API 位址和網路後再試一次。",
+  "models.connect.noChat": "{provider} 未提供對話模型。未儲存任何資料。請選擇其他服務供應商，或手動新增連線。",
+  "models.connect.noAnswer": "{model} 傳回空白回覆。未儲存任何資料。請改用其他服務供應商，或手動新增連線。",
   "models.feature.allOff": "已停用 {name} 的所有用途。",
   "models.feature.changed": "推薦內容已變更。請重新檢閱可用的 AI 功能。",
   "models.feature.noModel": "尚未為「{name}」選擇可用的模型。管理員可在「管理控制台 › 應用程式 › AI 模型與政策 › 功能」中選擇。",

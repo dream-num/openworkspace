@@ -424,7 +424,7 @@ test("Office starters and files using older template IDs resolve in Chinese", as
   assert.deepEqual(missingMessages("zh-CN").filter(({ id }) => id.startsWith("office.template.")), []);
 });
 
-test("Meet telephone outcomes and Admin line options have English and Chinese messages", async () => {
+test("Meet telephone outcomes and Admin line options have messages in every interface language", async () => {
   const admin = ["twilio", "telnyx", "sip"];
   const dynamic = {
     admin: [...admin, ...admin.map(key => key + "Hint"), ...admin.map(key => key + "Steps"),
@@ -435,9 +435,14 @@ test("Meet telephone outcomes and Admin line options have English and Chinese me
   };
   for (const [module, keys] of Object.entries(dynamic)) {
     const english = (await import(`../modules/${module}/client/messages.ts`)).default;
-    const chinese = (await import(`../modules/${module}/client/messages.zh-CN.ts`)).default;
     const prefix = module + ".phone.";
     for (const key of keys) assert.ok(english[prefix + key]?.trim(), prefix + key);
-    for (const key of Object.keys(english).filter(key => key.startsWith(prefix))) assert.ok(chinese[key]?.trim(), key);
+    const ids = Object.keys(english).filter(key => key.startsWith(prefix));
+    for (const { tag, state } of interfaceLanguages) {
+      if (tag === "en-US" || state === "fallback") continue;
+      const path = tag === "zh-CN" ? "messages.zh-CN" : `locales/${tag}`;
+      const catalog = (await import(`../modules/${module}/client/${path}.ts`)).default;
+      for (const id of ids) assert.ok(catalog[id]?.trim(), `${tag}: ${id}`);
+    }
   }
 });

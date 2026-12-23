@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "即時通話",
+  "organization.admin.privilege.rtc.phone.manage.name": "企業電話",
+  "organization.admin.privilege.rtc.phone.manage.description": "管理機構的分機、SIP 連線及外撥權限。",
   "organization.previousStep": "返回",
   "organization.adminscopes.eligibleGroups": "只列出手動管理的群組。該群組和所有子群組都必須設為只限受邀人士加入。",
   "organization.adminscopes.groupRecipient": "群組 · {name}",

@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "O provedor recusou a chave (401). Nada foi salvo. Confira a chave de API e tente novamente.",
+  "models.connect.denied": "O provedor negou o acesso (403). Nada foi salvo. Confira se a chave permite usar o modelo.",
+  "models.connect.limit": "O provedor está limitando a frequência das solicitações (429). Nada foi salvo. Tente novamente mais tarde.",
+  "models.connect.status": "O provedor retornou o código HTTP {status}. Nada foi salvo. Confira o endereço da API e o acesso ao modelo.",
+  "models.connect.failed": "Não foi possível verificar a conexão com o modelo. Nada foi salvo. Confira o endereço da API e a rede e tente novamente.",
+  "models.connect.noChat": "{provider} não oferece modelos de chat. Nada foi salvo. Escolha outro provedor ou adicione a conexão manualmente.",
+  "models.connect.noAnswer": "{model} retornou uma resposta vazia. Nada foi salvo. Tente outro provedor ou adicione a conexão manualmente.",
   "models.feature.allOff": "Todos os usos de {name} estão desativados.",
   "models.feature.changed": "As recomendações mudaram. Revise os recursos de IA disponíveis.",
   "models.feature.noModel": "Nenhum modelo compatível com {name} foi selecionado. Um administrador pode escolher um em Administração › Apps › Modelos e políticas de IA › Recursos.",

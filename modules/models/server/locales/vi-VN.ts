@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "Nhà cung cấp đã từ chối khóa (401). Không có dữ liệu nào được lưu. Hãy kiểm tra khóa API rồi thử lại.",
+  "models.connect.denied": "Nhà cung cấp đã từ chối quyền truy cập (403). Không có dữ liệu nào được lưu. Hãy kiểm tra xem khóa có quyền dùng mô hình này không.",
+  "models.connect.limit": "Nhà cung cấp đang giới hạn tần suất yêu cầu (429). Không có dữ liệu nào được lưu. Hãy thử lại sau.",
+  "models.connect.status": "Nhà cung cấp trả về mã HTTP {status}. Không có dữ liệu nào được lưu. Hãy kiểm tra địa chỉ API và quyền truy cập mô hình.",
+  "models.connect.failed": "Không thể xác minh kết nối với mô hình. Không có dữ liệu nào được lưu. Hãy kiểm tra địa chỉ API và mạng rồi thử lại.",
+  "models.connect.noChat": "{provider} không cung cấp mô hình trò chuyện nào. Không có dữ liệu nào được lưu. Hãy chọn nhà cung cấp khác hoặc thêm kết nối theo cách thủ công.",
+  "models.connect.noAnswer": "{model} trả về phản hồi trống. Không có dữ liệu nào được lưu. Hãy thử nhà cung cấp khác hoặc thêm kết nối theo cách thủ công.",
   "models.feature.allOff": "Mọi mục đích sử dụng {name} đã bị tắt.",
   "models.feature.changed": "Đề xuất đã thay đổi. Hãy xem lại các tính năng AI hiện có.",
   "models.feature.noModel": "Chưa chọn mô hình hỗ trợ {name}. Quản trị viên có thể chọn trong Quản trị › Ứng dụng › Mô hình và chính sách AI › Tính năng.",

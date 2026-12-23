@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "Показывает доступные вам недавние телефонные звонки до указанного момента.",
+  "flows.actionDescription.rtc.phone.prepare": "Показывает разрешённый номер назначения и номер звонящего для проверки, не совершая звонок.",
+  "flows.actionDescription.rtc.phone.status": "Показывает ваш добавочный номер, доступные линии, входящие и текущие телефонные звонки.",
   "flows.actionDescription.admin.appearance.get": "Получает ваши настройки темы, цветов и расположения приложений.",
   "flows.actionDescription.admin.appearance.update": "Меняет вашу тему, доступные для изменения цвета и расположение приложений в каждом интерфейсе.",
   "flows.actionDescription.admin.brand.color.check": "Проверяет контрастность выбранного фирменного цвета.",

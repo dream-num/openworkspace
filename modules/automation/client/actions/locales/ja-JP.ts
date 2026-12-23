@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "指定した日時より前の最近の通話履歴のうち、自分が閲覧できるものを表示します。",
+  "flows.actionDescription.rtc.phone.prepare": "発信可能な宛先番号と発信者番号をプレビューします。実際には発信しません。",
+  "flows.actionDescription.rtc.phone.status": "自分の内線番号、利用可能な回線、着信中および通話中の電話を表示します。",
   "flows.actionDescription.admin.appearance.get": "自分のテーマ、配色、アプリの配置設定を取得します。",
   "flows.actionDescription.admin.appearance.update": "個人のテーマ、変更可能な配色、各インターフェースのアプリ配置を調整します。",
   "flows.actionDescription.admin.brand.color.check": "指定した色をブランドカラーにした場合のコントラストを確認します。",

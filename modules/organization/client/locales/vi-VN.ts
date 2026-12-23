@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "Cuộc gọi theo thời gian thực",
+  "organization.admin.privilege.rtc.phone.manage.name": "Điện thoại doanh nghiệp",
+  "organization.admin.privilege.rtc.phone.manage.description": "Quản lý số máy lẻ, kết nối SIP và quyền gọi đi của tổ chức.",
   "organization.previousStep": "Quay lại",
   "organization.adminscopes.eligibleGroups": "Chỉ liệt kê các nhóm được quản lý thủ công. Nhóm này và mọi nhóm lồng bên trong phải được đặt thành chỉ cho phép người được mời tham gia.",
   "organization.adminscopes.groupRecipient": "Nhóm · {name}",

@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "Setelan telepon bisnis diubah",
+  "flows.event.rtc.phone.ended": "Panggilan bisnis berakhir",
   "flows.event.copilot.pendingchange.referencechanged": "Referensi peninjauan berubah",
   "flows.actionHint.approvals.request.decide": "Setujui atau tolak permintaan yang ditugaskan kepada Anda.",
   "flows.actionHint.approvals.request.list": "Cari permintaan persetujuan di ruang kerja Anda.",

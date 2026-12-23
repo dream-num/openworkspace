@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "Poskytovateľ odmietol kľúč (401). Nič sa neuložilo. Skontrolujte kľúč API a skúste to znova.",
+  "models.connect.denied": "Poskytovateľ zamietol prístup (403). Nič sa neuložilo. Skontrolujte, či kľúč umožňuje používať model.",
+  "models.connect.limit": "Poskytovateľ obmedzuje frekvenciu požiadaviek (429). Nič sa neuložilo. Skúste to neskôr.",
+  "models.connect.status": "Poskytovateľ vrátil kód HTTP {status}. Nič sa neuložilo. Skontrolujte adresu API a prístup k modelu.",
+  "models.connect.failed": "Pripojenie k modelu sa nepodarilo overiť. Nič sa neuložilo. Skontrolujte adresu API a sieť a skúste to znova.",
+  "models.connect.noChat": "Poskytovateľ {provider} neponúka žiadny model na čet. Nič sa neuložilo. Vyberte iného poskytovateľa alebo pridajte pripojenie manuálne.",
+  "models.connect.noAnswer": "Model {model} vrátil prázdnu odpoveď. Nič sa neuložilo. Skúste iného poskytovateľa alebo pridajte pripojenie manuálne.",
   "models.feature.allOff": "Všetky použitia modelu {name} sú vypnuté.",
   "models.feature.changed": "Odporúčania sa zmenili. Znova skontrolujte dostupné funkcie umelej inteligencie.",
   "models.feature.noModel": "Nie je vybratý model podporujúci funkciu {name}. Správca ho vyberie v časti Správa › Aplikácie › Modely a pravidlá AI › Funkcie.",

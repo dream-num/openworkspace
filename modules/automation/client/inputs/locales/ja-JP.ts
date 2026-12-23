@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "発信回線",
+  "flows.actionInput.rtc.phone.prepare.number.label": "発信先番号",
   "flows.actionInput.approvals.hub.list.kind.hint": "テンプレート、ファイル、フロー、アクセス権のリクエスト、エージェント、業務定義で絞り込めます。",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "業務定義",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "ナビゲーションバーで非表示にする既定アプリの ID。",

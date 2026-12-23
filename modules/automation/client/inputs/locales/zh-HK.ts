@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "外撥線路",
+  "flows.actionInput.rtc.phone.prepare.number.label": "目標號碼",
   "flows.actionInput.approvals.hub.list.kind.hint": "可按範本、檔案、流程、存取權申請、代理程式或業務定義篩選。",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "業務定義",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "要從導覽列隱藏的預設應用程式 ID。",

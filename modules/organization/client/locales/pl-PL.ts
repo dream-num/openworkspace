@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "Połączenia w czasie rzeczywistym",
+  "organization.admin.privilege.rtc.phone.manage.name": "Telefonia firmowa",
+  "organization.admin.privilege.rtc.phone.manage.description": "Zarządza numerami wewnętrznymi, połączeniami SIP i uprawnieniami do połączeń wychodzących w organizacji.",
   "organization.previousStep": "Wstecz",
   "organization.adminscopes.eligibleGroups": "Na liście są tylko grupy zarządzane ręcznie. Zarówno ta grupa, jak i wszystkie grupy zagnieżdżone muszą wymagać zaproszenia do dołączenia.",
   "organization.adminscopes.groupRecipient": "Grupa · {name}",

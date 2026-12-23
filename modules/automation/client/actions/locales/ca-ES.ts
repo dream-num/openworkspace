@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "Enumera les trucades telefòniques recents que pots veure i que es van fer abans de la data i l’hora indicades.",
+  "flows.actionDescription.rtc.phone.prepare": "Mostra el número de destinació permès i el de qui truca per revisar-los sense fer la trucada.",
+  "flows.actionDescription.rtc.phone.status": "Mostra la teva extensió, les línies disponibles i les trucades entrants o en curs.",
   "flows.actionDescription.admin.appearance.get": "Consulta les teves preferències de tema, colors i disposició de les aplicacions.",
   "flows.actionDescription.admin.appearance.update": "Ajusta el tema, els colors permesos i la disposició de les aplicacions de cada interfície.",
   "flows.actionDescription.admin.brand.color.check": "Comprova el contrast del color triat com a color de marca.",

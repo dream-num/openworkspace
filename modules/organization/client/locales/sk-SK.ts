@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "Hovory v reálnom čase",
+  "organization.admin.privilege.rtc.phone.manage.name": "Firemná telefónia",
+  "organization.admin.privilege.rtc.phone.manage.description": "Spravuje klapky, pripojenia SIP a povolenia na odchádzajúce hovory organizácie.",
   "organization.previousStep": "Späť",
   "organization.adminscopes.eligibleGroups": "Zobrazujú sa len manuálne spravované skupiny. Vstup do skupiny aj všetkých vnorených skupín musí byť možný len na pozvanie.",
   "organization.adminscopes.groupRecipient": "Skupina · {name}",

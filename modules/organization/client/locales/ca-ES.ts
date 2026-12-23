@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "Trucades en temps real",
+  "organization.admin.privilege.rtc.phone.manage.name": "Telefonia d’empresa",
+  "organization.admin.privilege.rtc.phone.manage.description": "Gestiona les extensions, les connexions SIP i els permisos de trucades sortints de l’organització.",
   "organization.previousStep": "Enrere",
   "organization.adminscopes.eligibleGroups": "Només es mostren els grups gestionats manualment. Tant el grup com tots els grups que conté han de permetre l’accés només amb invitació.",
   "organization.adminscopes.groupRecipient": "Grup · {name}",

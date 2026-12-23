@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "Le fournisseur a refusé la clé (401). Rien n’a été enregistré. Vérifiez la clé API et réessayez.",
+  "models.connect.denied": "Le fournisseur a refusé l’accès (403). Rien n’a été enregistré. Vérifiez que la clé permet d’utiliser ce modèle.",
+  "models.connect.limit": "Le fournisseur limite la fréquence des requêtes (429). Rien n’a été enregistré. Réessayez plus tard.",
+  "models.connect.status": "Le fournisseur a renvoyé le code HTTP {status}. Rien n’a été enregistré. Vérifiez l’adresse de l’API et les droits d’accès au modèle.",
+  "models.connect.failed": "Impossible de vérifier la connexion au modèle. Rien n’a été enregistré. Vérifiez l’adresse de l’API et le réseau, puis réessayez.",
+  "models.connect.noChat": "{provider} ne propose aucun modèle de discussion. Rien n’a été enregistré. Choisissez un autre fournisseur ou ajoutez la connexion manuellement.",
+  "models.connect.noAnswer": "{model} a renvoyé une réponse vide. Rien n’a été enregistré. Essayez un autre fournisseur ou ajoutez la connexion manuellement.",
   "models.feature.allOff": "Tous les usages de {name} sont désactivés.",
   "models.feature.changed": "Les recommandations ont changé. Vérifiez à nouveau les fonctionnalités d’IA disponibles.",
   "models.feature.noModel": "Aucun modèle adapté à {name} n’est sélectionné. Un administrateur peut en choisir un dans Administration › Applications › Modèles et règles d’IA › Fonctionnalités.",

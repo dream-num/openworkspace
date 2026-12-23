@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "Đã thay đổi cài đặt điện thoại doanh nghiệp",
+  "flows.event.rtc.phone.ended": "Đã kết thúc cuộc gọi công việc",
   "flows.event.copilot.pendingchange.referencechanged": "Đã thay đổi tài liệu tham chiếu để xét duyệt",
   "flows.actionHint.approvals.request.decide": "Phê duyệt hoặc từ chối yêu cầu được giao cho bạn.",
   "flows.actionHint.approvals.request.list": "Tìm yêu cầu phê duyệt trong không gian làm việc của bạn.",

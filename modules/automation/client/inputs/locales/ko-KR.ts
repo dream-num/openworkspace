@@ -1,4 +1,6 @@
 export default {
+  "flows.actionInput.rtc.phone.prepare.line.label": "발신 회선",
+  "flows.actionInput.rtc.phone.prepare.number.label": "수신 번호",
   "flows.actionInput.approvals.hub.list.kind.hint": "템플릿, 파일, 흐름, 액세스 요청, 에이전트 또는 업무 정의로 필터링할 수 있습니다.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "업무 정의",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "탐색 막대에서 숨길 기본 앱 ID입니다.",

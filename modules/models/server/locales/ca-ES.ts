@@ -1,4 +1,11 @@
 export default {
+  "models.connect.key": "El proveïdor ha rebutjat la clau (401). No s’ha desat res. Comprova la clau d’API i torna-ho a provar.",
+  "models.connect.denied": "El proveïdor ha denegat l’accés (403). No s’ha desat res. Comprova si la clau permet fer servir aquest model.",
+  "models.connect.limit": "El proveïdor limita la freqüència de les sol·licituds (429). No s’ha desat res. Torna-ho a provar més tard.",
+  "models.connect.status": "El proveïdor ha retornat el codi HTTP {status}. No s’ha desat res. Comprova l’adreça de l’API i l’accés al model.",
+  "models.connect.failed": "No s’ha pogut verificar la connexió al model. No s’ha desat res. Comprova l’adreça de l’API i la xarxa i torna-ho a provar.",
+  "models.connect.noChat": "{provider} no ofereix cap model de xat. No s’ha desat res. Tria un altre proveïdor o afegeix la connexió manualment.",
+  "models.connect.noAnswer": "{model} ha retornat una resposta buida. No s’ha desat res. Prova un altre proveïdor o afegeix la connexió manualment.",
   "models.feature.allOff": "Tots els usos de {name} estan desactivats.",
   "models.feature.changed": "Les recomanacions han canviat. Revisa de nou les funcions d’IA disponibles.",
   "models.feature.noModel": "No s’ha triat cap model compatible amb {name}. Un administrador pot triar-ne un a Administració › Aplicacions › Models i polítiques d’IA › Funcions.",

@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilegeModule.rtc": "Звонки в реальном времени",
+  "organization.admin.privilege.rtc.phone.manage.name": "Корпоративная телефония",
+  "organization.admin.privilege.rtc.phone.manage.description": "Управляет добавочными номерами, SIP-подключениями и правами на исходящие звонки в организации.",
   "organization.previousStep": "Назад",
   "organization.adminscopes.eligibleGroups": "Показаны только группы с ручным управлением. Вступление в эту группу и во все вложенные группы должно быть возможно только по приглашению.",
   "organization.adminscopes.groupRecipient": "Группа · {name}",

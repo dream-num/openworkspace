@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "Zobrazí vám dostupné nedávne telefonické hovory pred zadaným časom.",
+  "flows.actionDescription.rtc.phone.prepare": "Zobrazí povolené cieľové číslo a číslo volajúceho na kontrolu bez uskutočnenia hovoru.",
+  "flows.actionDescription.rtc.phone.status": "Zobrazí vašu klapku, dostupné linky a prichádzajúce alebo prebiehajúce hovory.",
   "flows.actionDescription.admin.appearance.get": "Načíta vaše nastavenia motívu, farieb a rozloženia aplikácií.",
   "flows.actionDescription.admin.appearance.update": "Upraví váš motív, povolené farby a rozloženie aplikácií pre každé rozhranie.",
   "flows.actionDescription.admin.brand.color.check": "Skontroluje kontrast zvolenej farby značky.",

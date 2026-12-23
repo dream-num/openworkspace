@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "Lista as chamadas telefônicas recentes que você pode ver e que ocorreram antes da data e hora indicadas.",
+  "flows.actionDescription.rtc.phone.prepare": "Mostra uma prévia do número de destino permitido e do número de quem liga, sem fazer a chamada.",
+  "flows.actionDescription.rtc.phone.status": "Mostra seu ramal, as linhas disponíveis e as chamadas que estão tocando ou em andamento.",
   "flows.actionDescription.admin.appearance.get": "Consulta suas preferências de tema, cores e disposição dos apps.",
   "flows.actionDescription.admin.appearance.update": "Ajusta seu tema, as cores permitidas e a disposição dos apps em cada interface.",
   "flows.actionDescription.admin.brand.color.check": "Verifica o contraste da cor escolhida como cor da marca.",

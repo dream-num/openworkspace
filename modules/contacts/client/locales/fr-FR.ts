@@ -1,4 +1,5 @@
 export default {
+  "contacts.callInMeet": "Appeler dans Meet",
   "contacts.addAddress": "Ajouter une adresse",
   "contacts.addEmail": "Ajouter une adresse e-mail",
   "contacts.addField": "Ajouter un champ personnalisé",

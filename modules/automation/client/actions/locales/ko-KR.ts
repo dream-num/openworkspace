@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "지정한 시각 이전의 최근 전화 통화 중 내가 볼 수 있는 기록을 표시합니다.",
+  "flows.actionDescription.rtc.phone.prepare": "전화를 걸지 않고 허용된 수신 번호와 발신자 번호를 미리 보여 줍니다.",
+  "flows.actionDescription.rtc.phone.status": "내 내선 번호, 사용 가능한 회선, 수신 중인 전화와 진행 중인 통화를 표시합니다.",
   "flows.actionDescription.admin.appearance.get": "내 테마, 색상, 앱 배치 설정을 가져옵니다.",
   "flows.actionDescription.admin.appearance.update": "개인 테마와 변경 가능한 색상, 인터페이스별 앱 배치를 조정합니다.",
   "flows.actionDescription.admin.brand.color.check": "지정한 색상을 브랜드 색상으로 사용할 때의 대비를 확인합니다.",

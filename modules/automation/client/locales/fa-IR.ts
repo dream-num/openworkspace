@@ -1,4 +1,6 @@
 export default {
+  "flows.event.rtc.phone.configured": "تنظیمات تلفن سازمانی تغییر کرد",
+  "flows.event.rtc.phone.ended": "تماس سازمانی پایان یافت",
   "flows.event.copilot.pendingchange.referencechanged": "مرجع بازبینی تغییر کرد",
   "flows.actionHint.approvals.request.decide": "درخواستی را که به شما سپرده شده تأیید یا رد کنید.",
   "flows.actionHint.approvals.request.list": "درخواست‌های تأیید را در فضای کاری خود پیدا کنید.",

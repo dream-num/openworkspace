@@ -1,4 +1,7 @@
 export default {
+  "flows.actionDescription.rtc.phone.history": "تماس‌های تلفنی اخیر پیش از زمان تعیین‌شده را که مجاز به دیدنشان هستید فهرست می‌کند.",
+  "flows.actionDescription.rtc.phone.prepare": "شمارهٔ مقصد مجاز و شمارهٔ تماس‌گیرنده را برای بررسی نشان می‌دهد و تماسی برقرار نمی‌کند.",
+  "flows.actionDescription.rtc.phone.status": "شماره داخلی شما، خط‌های موجود و تماس‌های در حال زنگ خوردن یا در حال انجام را نشان می‌دهد.",
   "flows.actionDescription.admin.appearance.get": "تنظیمات شخصی طرح زمینه، رنگ‌ها و چیدمان برنامه‌ها را می‌خواند.",
   "flows.actionDescription.admin.appearance.update": "طرح زمینهٔ شخصی، رنگ‌های مجاز و چیدمان برنامه‌ها در هر رابط را تغییر می‌دهد.",
   "flows.actionDescription.admin.brand.color.check": "تضاد رنگی رنگ انتخابی را برای استفاده در نشان تجاری بررسی می‌کند.",
