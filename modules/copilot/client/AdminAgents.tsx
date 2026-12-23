@@ -1,9 +1,11 @@
+import { DepartmentSelect } from "@open-workspace/client-core/people/DepartmentPicker";
+import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorCodes } from "@open-workspace/core/errors";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useRef, useMemo, useState } from "react";
-import { holdsPrivilege, useAdminGrants, type AdminPageProps } from "@open-workspace/client-core/admin";
+import { holdsPrivilege, useAdminGrants, useOrganizationAdminLink, type AdminPageProps } from "@open-workspace/client-core/admin";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { pickLocalized, useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -34,14 +36,16 @@ import "./copilot.css";
 
 /*
  * Admin › Apps › Workspace Agent (WSA-041, AGH-030 to AGH-034, HAT-16 to HAT-19, BP60 Part N):
- * - Agents: organization agents and each person's Workspace Agent.
+ * - Shared agent profiles, with a separate directory of employees' assistants in the organization settings.
  * - Meetings: 4-level narrowing policy rules, host act ceilings, per-meeting budget & flood limits, and AI features.
  * - Spaces: 4-level narrowing policy rules, space act ceilings, per-space budget & flood limits, and AI features.
  * - Pending changes & safety: initiation defaults, deletion thresholds, worktree staleness/storage, and prompt-injection flags.
  * - Activity: recent appointed agent actions, delegation IDs and link to the full Audit log.
  */
 
-const TABS = ["agents", "cadence", "meetings", "spaces", "pending", "activity"] as const;
+const employeeTabs = ["members", "cadence", "pending"] as const;
+const sharedTabs = ["agents", "meetings", "spaces", "activity"] as const;
+const TABS = [...sharedTabs, ...employeeTabs] as const;
 type Tab = (typeof TABS)[number];
 
 interface SettingEntry {
@@ -291,16 +295,12 @@ function PolicyControlsPanel({
         </SelectControl>
       </label>
       {scope === "department" && <label className="ad-field">{t("copilot.adminControls.cadence.department")}
-        <SelectControl className="ad-input" aria-label={t("copilot.adminControls.cadence.department")} value={departmentId} onChange={(event) => setDepartmentId(event.target.value)}>
-          <option value="">{t("copilot.adminControls.cadence.chooseDepartment")}</option>
-          {departments.map((dept) => <option key={dept.id} value={dept.id}>{dept.displayPath ?? dept.name}</option>)}
-        </SelectControl>
+        <DepartmentSelect className="ad-input" label={t("copilot.adminControls.cadence.department")} value={departmentId}
+          items={departments} empty={t("copilot.adminControls.cadence.chooseDepartment")} onChange={setDepartmentId}/>
       </label>}
       {scope === "group" && <label className="ad-field">{t("copilot.adminControls.group")}
-        <SelectControl className="ad-input" aria-label={t("copilot.adminControls.group")} value={groupId} onChange={(event) => setGroupId(event.target.value)}>
-          <option value="">{t("copilot.adminControls.chooseGroup")}</option>
-          {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
-        </SelectControl>
+        <PeopleSelect className="ad-input" label={t("copilot.adminControls.group")} value={groupId}
+          groups={groups} empty={t("copilot.adminControls.chooseGroup")} onChange={setGroupId}/>
       </label>}
       <label className="ad-field ad-field-wide">{t("copilot.adminControls.lockReason")}
         <input className="ad-input" aria-label={t("copilot.adminControls.lockReason")} placeholder={t("copilot.adminControls.lockReasonHint")} value={lockReason} onChange={(event) => setLockReason(event.target.value)}/>
@@ -609,16 +609,12 @@ function WakeCadencePanel() {
         </SelectControl>
       </label>
       {scope === "department" && <label className="ad-field">{t("copilot.adminControls.cadence.department")}
-        <SelectControl className="ad-input" aria-label={t("copilot.adminControls.cadence.department")} value={targetId} onChange={(event) => setTargetId(event.target.value)}>
-          <option value="">{t("copilot.adminControls.cadence.chooseDepartment")}</option>
-          {departments.map((dept) => <option key={dept.id} value={dept.id}>{dept.displayPath ?? dept.name}</option>)}
-        </SelectControl>
+        <DepartmentSelect className="ad-input" label={t("copilot.adminControls.cadence.department")} value={targetId}
+          items={departments} empty={t("copilot.adminControls.cadence.chooseDepartment")} onChange={setTargetId}/>
       </label>}
       {scope === "group" && <label className="ad-field">{t("copilot.adminControls.group")}
-        <SelectControl className="ad-input" aria-label={t("copilot.adminControls.group")} value={targetId} onChange={(event) => setTargetId(event.target.value)}>
-          <option value="">{t("copilot.adminControls.chooseGroup")}</option>
-          {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
-        </SelectControl>
+        <PeopleSelect className="ad-input" label={t("copilot.adminControls.group")} value={targetId}
+          groups={groups} empty={t("copilot.adminControls.chooseGroup")} onChange={setTargetId}/>
       </label>}
     </div>
     {error && <p className="ad-error" role="alert">{error}</p>}
@@ -710,28 +706,47 @@ export default function AdminAgents({ route = "" }: Partial<AdminPageProps>) {
   const managesAccounts = !grants || holdsPrivilege(grants, adminPrivilegeIds.identityServiceAccountsManage);
   const [agents, setAgents] = useState<AgentView[]>();
   const [error, setError] = useState("");
-  const first = route.split("/")[0];
+  const first = route.split(/[/?]/)[0];
   const tab: Tab = (TABS as readonly string[]).includes(first) ? first as Tab : "agents";
+  const employees = employeeTabs.some(id => id === tab);
+  const heading = t("copilot.adminAgents.public");
+  const manage = useOrganizationAdminLink("#/admin/p/identity.sharedagents");
   const activeTab = useRef<HTMLAnchorElement>(null);
   useEffect(() => { activeTab.current?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [tab]);
 
   useEffect(() => {
-    if (tab !== "agents") return;
-    void callCapability<AgentView[]>("copilot.agent.list").then(setAgents, (failure) => setError(errorText(failure)));
+    if (tab !== "members") return;
+    let active = true;
+    setError("");
+    void callCapability<AgentView[]>("copilot.agent.list").then(items => {
+      if (active) setAgents(items);
+    }, failure => { if (active) setError(errorText(failure)); });
+    return () => { active = false; };
   }, [tab]);
 
   return <>
-    <h1>{t("copilot.adminAgents.title")}</h1>
-    <div className="ad-tabs" role="tablist" aria-label={t("copilot.adminAgents.title")}>
-      {TABS.map((each) => <a key={each} ref={tab === each ? activeTab : undefined} role="tab" aria-selected={tab === each} className="ad-tab"
-        href={each === "agents" ? "#/admin/p/copilot.agents" : `#/admin/p/copilot.agents/${each}`}>
-        {t(`copilot.adminControls.tab.${each}`)}
-      </a>)}
-    </div>
+    {!employees && <>
+      <h1>{heading}</h1>
+      <p className="ad-lead">{t("copilot.adminAgents.sharedLead")}</p>
+      <div className="ad-tabs" role="tablist" aria-label={heading}>
+        {sharedTabs.map((each) => <a key={each} ref={tab === each ? activeTab : undefined} role="tab" aria-selected={tab === each} className="ad-tab"
+          href={each === "agents" ? "#/admin/p/copilot.agents" : `#/admin/p/copilot.agents/${each}`}>
+          {t(`copilot.adminControls.tab.${each}`)}
+        </a>)}
+      </div>
+    </>}
     {tab === "agents" && <>
-      {managesAccounts && <OrganizationAgents/>}
+      {managesAccounts ? <OrganizationAgents manage={manage}/> : manage
+        ? <a className="ad-button primary" href={manage}>{t("copilot.organizationAgents.manage")}</a>
+        : <p className="ad-message">{t("copilot.adminAgents.restricted")}</p>}
+      <div className="ad-actions">
+        <span className="ad-message">{t("copilot.adminAgents.individual")}</span>
+        <a className="ad-button" href="#/admin/p/copilot.agents/members">{t("copilot.adminControls.tab.members")}</a>
+      </div>
+    </>}
+    {tab === "members" && <>
       <p className="ad-lead">{t("copilot.adminAgents.lead")}</p>
-      <p><a href="#/admin/copilot">{t("copilot.adminAgents.rules")}</a></p>
+      {!agents && !error && <LoadingBar label={t("copilot.loading")}/>}
       {error && <p className="ad-error" role="alert">{error}</p>}
       {agents && !agents.length && <p>{t("copilot.adminAgents.empty")}</p>}
       {agents && agents.length > 0 && <div className="ad-scroll"><table className="cp-admin-agents ad-records" aria-label={t("copilot.adminAgents.title")}>

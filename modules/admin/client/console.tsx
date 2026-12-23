@@ -66,12 +66,16 @@ export function entries(contributed: AdminPage[], settings: { module: string; na
   // A module that contributes its settings page itself (`<module>.settings`) has one entry, its own, and the console
   // draws the module's settings under what the page shows.
   const own = new Set(contributed.map((page) => page.id));
+  const managed = new Set(contributed.map(settingsModuleOf));
+  // When both pages are available the shared profile editor is reached from the agent page.
+  const agents = contributed.some(page => `#/admin/p/${page.id}` === "#/admin/p/copilot.agents");
+  const listed = contributed.filter(page => !page.unlisted && !(agents && `#/admin/p/${page.id}` === "#/admin/p/identity.sharedagents"));
   const all: Entry[] = [
     ...(!role || role.overview ? [{ ...overview, href: `#/admin/p/${overview.id}`, messages: "admin" }] : []),
-    ...settings.filter(({ module }) => !own.has(settingsPageOf(module))).map(({ module, name }, index) => module === "workspace" || module === "localization"
+    ...settings.filter(({ module }) => !managed.has(module)).map(({ module, name }, index) => module === "workspace" || module === "localization"
       ? { id: `${module}.settings`, section: "account" as const, name, order: module === "workspace" ? 10 : 30, href: `#/admin/${module}`, messages: "admin" }
-      : { id: `${module}.settings`, section: "apps" as const, name, order: 100 + index, href: `#/admin/${module}`, messages: "admin" }),
-    ...contributed.filter(page => !page.unlisted).map((page) => ({ id: page.id, section: page.section, name: page.name, order: page.order, href: `#/admin/p/${page.id}`, messages: page.messages })),
+      : { id: `${module}.settings`, section: "apps" as const, name, order: module === "copilot" ? 32 : 100 + index, href: `#/admin/${module}`, messages: "admin" }),
+    ...listed.map((page) => ({ id: page.id, section: page.section, name: page.name, order: page.order, href: `#/admin/p/${page.id}`, messages: page.messages })),
   ];
   for (const placeholder of role ? [] : placeholders) {
     if (!own.has(placeholder.id) && !all.some((entry) => entry.id === placeholder.id)) all.push({ ...placeholder, href: `#/admin/p/${placeholder.id}`, messages: "admin" });
@@ -81,8 +85,11 @@ export function entries(contributed: AdminPage[], settings: { module: string; na
 
 /** The id of the page a module's settings are on, which a module contributes to put something of its own above them. */
 export const settingsPageOf = (module: string) => `${module}.settings`;
-/** The module whose settings a contributed page stands above, when its id says it is that module's settings page. */
-export const settingsModuleOf = (page: string) => page.endsWith(".settings") ? page.slice(0, -".settings".length) : undefined;
+/** A module can place its settings inside its own tabbed page or above the standard form. */
+export function settingsModuleOf(page: AdminPage) {
+  if (page.settingsInPage) return page.id.split(".")[0];
+  return page.id.endsWith(".settings") ? page.id.slice(0, -".settings".length) : undefined;
+}
 
 /** The page of a part of the console that is not built yet. */
 export function Planned({ entry }: { entry: Entry }) {
@@ -95,7 +102,12 @@ export function Planned({ entry }: { entry: Entry }) {
 }
 
 /** A module as the host's list of modules answers it. */
-interface Listed { id: string; name?: string; translations?: Record<string, string>; version: string; state: "running" | "not_loaded" | "planned"; on?: boolean; essential?: boolean }
+export interface Listed { id: string; name?: string; translations?: Record<string, string>; version: string; state: "running" | "not_loaded" | "planned"; on?: boolean; essential?: boolean }
+
+export function visibleServices(listed: Listed[]) {
+  // The files service represents Drive here, including the Team Drive runtime and its events.
+  return listed.some(({ id }) => id === "files") ? listed.filter(({ id }) => id !== "drive") : listed;
+}
 
 const call = (address: string, input: object) => fetch(address, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input), cache: "no-store" });
 
@@ -116,8 +128,7 @@ export function Overview() {
     .then(async (response) => {
       if (!response.ok) throw new Error(t("admin.noServer"));
       const listed = await response.json() as Listed[];
-      // The files service represents Drive here, including the Team Drive runtime and its events.
-      setModules(listed.some(({ id }) => id === "files") ? listed.filter(({ id }) => id !== "drive") : listed);
+      setModules(visibleServices(listed));
     })
     .catch((error: unknown) => setFailure(errorText(error)));
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -138,7 +149,7 @@ export function Overview() {
     }
   }
   const words = filter.trim().toLocaleLowerCase(locale);
-  const matches = modules?.filter(module => serviceName(module).toLocaleLowerCase(locale).includes(words));
+  const matches = modules?.filter(module => serviceName(module).toLocaleLowerCase(locale).includes(words) || module.id.includes(words));
   const order = { running: 0, not_loaded: 1, planned: 2 };
   return <>
     <h1>{entryName({ ...overview, messages: "admin" })}</h1>
@@ -156,7 +167,7 @@ export function Overview() {
       <tbody>
         {matches.sort((left, right) => order[left.state] - order[right.state] || serviceName(left).localeCompare(serviceName(right), locale)).map((module) =>
           <tr key={module.id} className={module.state === "planned" ? "planned" : undefined}>
-            <td className="ad-record-title">{serviceName(module)}</td>
+            <td className="ad-record-title" aria-label={serviceName(module)}>{serviceName(module)}<code className="ad-service-id">{module.id}</code></td>
             <td className="ad-record-status"><span className={`ad-status ${module.state}`}>{t(`admin.status.${module.state}`)}</span></td>
             <td>{module.state === "running" && <label className="ad-switch" title={module.essential ? t("admin.overview.essential") : undefined}>
               <input type="checkbox" role="switch" aria-label={t("admin.overview.turn", { service: serviceName(module) })}

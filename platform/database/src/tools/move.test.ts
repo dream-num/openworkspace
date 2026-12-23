@@ -496,6 +496,9 @@ async function seeded() {
   await auto.claimIncomingWebhookReplay("default", "wh-move-1", "msg_move_1", now, now + 900_000);
   // BP60 Part N pending changes tables (migrations 645-647): pending_changes, prompt_injection_flags, office_direct_secretary_edits.
   const pending = sqlitePendingChanges(database);
+  await pending.addReviewReference("default", "u-ada", {
+    id: "ref-move-1", projectId: "project-move-1", documentBinding: "doc-binding", sourceBinding: "message-binding",
+  });
   await pending.savePendingChange({
     id: "pc-move-1", workspaceId: "default", ownerUserId: "u-ada", worktreeId: "wt-move-1",
     targetKind: "drive.file", targetId: "sheet", targetLabel: "Budget", summary: "Updated Q4 totals",
@@ -1470,6 +1473,12 @@ async function seeded() {
   await meet.putAttendeeAgent({ workspace: "default", meeting: "moved-meeting", person: "grace", personName: "Grace", agentId: "agent-grace", agentName: "Pico", enabled: true, preparedUpdate: "QA is green.", call: "call", delegation: "d-att", updatedAt: now + 70 });
   await meet.putAttendeeNotes({ id: "an1", workspace: "default", call: "call", meeting: "moved-meeting", meetingTitle: "Launch", person: "grace", agentId: "agent-grace", agentName: "Pico", preparedUpdate: "QA is green.", spokeUpdate: true, spokenText: "QA is green.", leftReason: "call_ended", items: [{ id: "ni1", kind: "question", speaker: "Ada", text: "Can Grace share the QA report?", at: now + 80 }], summary: "1 question for Grace.", createdAt: now + 70, updatedAt: now + 90, deliveredAt: now + 90 });
   const rtc = sqliteRtc(database);
+  await rtc.setPhoneSettings("default", 0, JSON.stringify({
+    revision: 1, enabled: true, retention: 7, extensions: [{ user: "u-ada", number: "1001" }], lines: [],
+  }));
+  await rtc.putPhoneRecord("default", "u-ada", "phone-call", now, JSON.stringify({
+    id: "phone-call", number: "1002", at: now, incoming: false, result: "ended", answered: now + 100, ended: now + 5000,
+  }));
   await rtc.putCall({ id: "call", workspace: "default", originType: "meet.meeting", originId: "moved-meeting", mode: "meeting", state: "ended",
     createdBy: "u-ada", createdAt: now, startedAt: now, endedAt: now + 5000, policy: defaultCallPolicy, policyRevision: 1, revision: 3, mediaEpoch: 0 });
   await rtc.putAttendanceSetting("default", "call", { enabled: true, version: 1 });
@@ -1815,6 +1824,7 @@ function expectedTables() {
     { table: "rtc_room_bindings", rows: 0 }, { table: "rtc_media_objects", rows: 0 },
     { table: "rtc_attendance", rows: 1 }, { table: "rtc_attendance_intervals", rows: 1 },
     { table: "rtc_call_agents", rows: 0 }, { table: "rtc_voice_sessions", rows: 0 },
+    { table: "rtc_phone_history", rows: 1 }, { table: "rtc_phone_settings", rows: 1 },
     { table: "rtc_caption_readers", rows: 0 }, { table: "rtc_caption_preferences", rows: 0 }, { table: "rtc_caption_translations", rows: 0 }, { table: "rtc_listening", rows: 0 }, { table: "rtc_captions", rows: 0 }, { table: "rtc_voice_utterances", rows: 0 },
     { table: "meet_meetings", rows: 1 }, { table: "meet_messages", rows: 1 }, { table: "meet_agent_appointments", rows: 0 }, { table: "meet_agendas", rows: 1 }, { table: "meet_call_answers", rows: 1 }, { table: "meet_open_questions", rows: 1 },
     { table: "meet_polls", rows: 0 }, { table: "meet_poll_voters", rows: 0 }, { table: "meet_poll_votes", rows: 0 },
@@ -1899,6 +1909,7 @@ function expectedTables() {
     { table: "pending_changes", rows: 1 },
     { table: "prompt_injection_flags", rows: 1 },
     { table: "office_direct_secretary_edits", rows: 1 },
+    { table: "copilot_review_references", rows: 1 },
     { table: "forms_definitions", rows: 1 },
     { table: "forms_dedup_keys", rows: 1 },
     { table: "forms_responses", rows: 1 },
@@ -2335,6 +2346,9 @@ test("a moved installation reads the same in PostgreSQL, and every table has its
   assert.deepEqual(await config.secret("00000000-0000-4000-8000-000000000004"), { sealed: "sealed-address-fixture", version: 1 }, "a target's address moved with the reference to it");
   assert.deepEqual(await postgresMeet(target).meetingByCode("abc-defg-hij"), await sqliteMeet(source).meeting("default", "moved-meeting"));
   const attendance = postgresRtc(target);
+  assert.deepEqual(await attendance.phoneSettings(), await sqliteRtc(source).phoneSettings());
+  assert.deepEqual(await attendance.phoneRecords("default", "u-ada", now + 1, 1),
+    await sqliteRtc(source).phoneRecords("default", "u-ada", now + 1, 1));
   assert.deepEqual(await attendance.call("default", "call"), await sqliteRtc(source).call("default", "call"));
   assert.deepEqual(await attendance.attendanceSetting("default", "call"), { enabled: true, version: 1 });
   assert.deepEqual(await attendance.attendanceIntervals("default", "call"), [{ user: "grace", name: "Grace", started: now + 1000, ended: now + 5000 }]);
@@ -2418,6 +2432,7 @@ test("a moved installation reads the same in PostgreSQL, and every table has its
   assert.deepEqual(await autoMoved.incomingWebhooks("default"), await autoBefore.incomingWebhooks("default"));
   assert.equal(await autoMoved.claimIncomingWebhookReplay("default", "wh-move-1", "msg_move_1", now + 1, now + 900_001), false, "moved replay row still rejects replayed webhook-id");
   const [pcBefore, pcMoved] = [sqlitePendingChanges(source), postgresPendingChanges(target)];
+  assert.deepEqual(await pcMoved.reviewReferences("default", "u-ada"), await pcBefore.reviewReferences("default", "u-ada"));
   assert.deepEqual(await pcMoved.getPendingChange("default", "pc-move-1"), await pcBefore.getPendingChange("default", "pc-move-1"));
   assert.deepEqual(await pcMoved.getInjectionFlag("default", "inj-move-1"), await pcBefore.getInjectionFlag("default", "inj-move-1"));
   assert.deepEqual(await pcMoved.getDirectSecretaryEdit("default", "dse-move-1"), await pcBefore.getDirectSecretaryEdit("default", "dse-move-1"));

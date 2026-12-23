@@ -135,7 +135,8 @@ export default {
   "flows.actionInput.approvals.hub.list.dateFrom.hint": "可按开始时间筛选，单位为毫秒。",
   "flows.actionInput.approvals.hub.list.dateTo.hint": "可按结束时间筛选，单位为毫秒。",
   "flows.actionInput.approvals.hub.list.departmentId.hint": "按发起人提交时所属的部门筛选。",
-  "flows.actionInput.approvals.hub.list.kind.hint": "可按模板、文件、流程、访问申请或智能体筛选。",
+  "flows.actionInput.approvals.hub.list.kind.hint": "可按模板、文件、流程、访问申请、智能体或业务定义筛选。",
+  "flows.actionInput.approvals.hub.list.kind.option.definition": "业务定义",
   "flows.actionInput.approvals.hub.list.limit.hint": "限制返回的条目数。",
   "flows.actionInput.approvals.hub.list.offset.hint": "指定从排序结果开头跳过多少条有权查看的记录。",
   "flows.actionInput.approvals.hub.list.original.hint": "按提交时的原始业务分类筛选，保留分类合并前的归属。",
@@ -5595,6 +5596,8 @@ export default {
   "flows.actionInput.rtc.participant.restrict.call.hint": "从通话列表、来电通知、事件或发起应用中获取通话标识。",
   "flows.actionInput.rtc.participant.restrict.participant.hint": "从通话详情获取参与者标识。",
   "flows.actionInput.rtc.participant.restrict.reason.hint": "可私下说明静音原因，如背景噪声。",
+  "flows.actionInput.rtc.phone.prepare.line.label": "外呼线路",
+  "flows.actionInput.rtc.phone.prepare.number.label": "目标号码",
 
   "flows.actionInput.sites.analytics.get.days.hint": "按 UTC 自然日回溯，默认 30 天。",
   "flows.actionInput.sites.analytics.get.site.hint": "从网站列表或创建结果获取网站标识。",

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { openAdminPage } from "./support/admin";
-import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
 import { SERVER, startEmpty } from "./support/workspace";
 
 /*
@@ -138,6 +138,9 @@ test("an administrator evaluates and triages security alerts in Alert center and
   const save = dialog.getByRole("button", { name: "Save", exact: true });
   await expect(save).toBeInViewport({ ratio: 1 });
   await dialog.getByLabel("Triage status", { exact: true }).selectOption("acknowledged");
+  await dialog.getByRole("combobox", { name: "Assignee" }).fill("unknown");
+  await expect(save).toBeDisabled();
+  await dialog.getByRole("button", { name: "Enter an ID" }).click();
   await dialog.getByLabel("Assignee", { exact: true }).fill("local-user");
   await dialog.getByLabel("Resolution note", { exact: true }).fill("Verified scheduled quarterly backup export.");
   await save.click();
@@ -170,4 +173,44 @@ test("an administrator evaluates and triages security alerts in Alert center and
   await expect(page.getByRole("heading", { name: "Alert center", exact: true })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(2);
+});
+
+test("audit results load in batches and a new filter starts with the newest matches", async ({ browser }) => {
+  // Resetting files preserves audit history. Use a fresh organization for an exact final page.
+  const pages = await prepareAccounts(browser);
+  const [page] = pages;
+  try {
+    const { id } = await call<{ id: string }>(page, "organization.organization.create", { name: "Audit paging " + Date.now() });
+    await workIn(page, id);
+    for (let index = 0; index < 22; index++) {
+      await call(page, "drive.folder.create", { name: `Audit folder ${index}` });
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await visit(page, "#/admin/p/console.audit");
+    await page.getByRole("button", { name: "More filters", exact: true }).click();
+    const person = page.getByRole("combobox", { name: "Person", exact: true });
+    await person.fill("Incomplete selection");
+    const csv = page.getByRole("button", { name: "Export CSV" });
+    const json = page.getByRole("button", { name: "Export JSON" });
+    await expect(csv).toBeDisabled();
+    await expect(json).toBeDisabled();
+    await page.getByRole("button", { name: "Clear advanced filters" }).click();
+    await expect(person).toHaveValue("");
+    await expect(csv).toBeEnabled();
+    await expect(json).toBeEnabled();
+    const action = page.getByLabel("Action", { exact: true });
+    await action.fill("drive.folder.create");
+    const table = page.getByRole("table", { name: "Audit and investigation" });
+    const rows = table.locator("tbody tr");
+    await expect(rows).toHaveCount(20);
+    const more = page.getByRole("button", { name: "Show more", exact: true });
+    await more.click();
+    await expect(rows).toHaveCount(22);
+    await expect(more).toHaveCount(0);
+    await action.clear();
+    await expect(rows).toHaveCount(20);
+    await expect(more).toBeVisible();
+  } finally {
+    await closeAccounts(pages);
+  }
 });

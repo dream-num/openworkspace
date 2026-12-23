@@ -1,3 +1,4 @@
+import { PersonFilter } from "./person-filter";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useState } from "react";
@@ -70,6 +71,7 @@ export default function OrganizationReports() {
   const [days, setDays] = useState<number>(7);
   const [role, setRole] = useState<ActivityRoleFilter>("all");
   const [actorFilter, setActorFilter] = useState("");
+  const [findingActor, setFindingActor] = useState(false);
   const [kindFilter, setKindFilter] = useState("");
   const [trends, setTrends] = useState<OrganizationTrendReport>();
   const [apps, setApps] = useState<AppAdoptionReport>();
@@ -169,10 +171,7 @@ export default function OrganizationReports() {
             <option value="members">{t("admin.reports.role.members")}</option>
           </SelectControl>
         </label>
-        <label className="ad-field">
-          {t("admin.reports.actorFilter")}
-          <input className="ad-input" aria-label={t("admin.reports.actorFilter")} placeholder={t("admin.audit.personHint")} value={actorFilter} onChange={(event) => setActorFilter(event.target.value)} />
-        </label>
+        <PersonFilter label={t("admin.reports.actorFilter")} value={actorFilter} onChange={setActorFilter} onPending={setFindingActor}/>
         <label className="ad-field">
           {t("admin.reports.kindFilter")}
           <input className="ad-input" aria-label={t("admin.reports.kindFilter")} placeholder={t("admin.reports.kindHint")} value={kindFilter} onChange={(event) => setKindFilter(event.target.value)} />
@@ -182,7 +181,7 @@ export default function OrganizationReports() {
       <div className="rp-toolbar-end">
         <button type="button" className="ad-button" disabled={loading} onClick={() => void load()}>{t("admin.reports.refresh")}</button>
         {tab === "activity" && (
-          <button type="button" className="ad-button primary" disabled={exporting || loading} onClick={() => void exportActivityCsv()}>
+          <button type="button" className="ad-button primary" disabled={exporting || loading || findingActor} onClick={() => void exportActivityCsv()}>
             {t("admin.reports.exportCsv")}
           </button>
         )}
