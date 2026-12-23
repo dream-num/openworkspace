@@ -559,7 +559,7 @@ function SettingEditor({ context, setting, installation, onSaved, workspace, dep
       setEditing(false);
       onSaved();
       // Re-resolve the administrator's own preferences before displaying an inherited change.
-      if (localization) void refreshLocalization().catch(() => undefined);
+      if (localization) void refreshLocalization({ languageChange: true }).catch(() => undefined);
     } catch (failure) {
       setError(failure instanceof Refusal ? { code: failure.code, message: failure.message } : { code: "internal", message: errorText(failure) });
     } finally {

@@ -231,7 +231,7 @@ const clientTexts: Record<PackLanguage, Pack> = {
 };
 
 /** The texts of the collaboration client and of the product's history, in the editor's language. */
-async function texts(kind: OfficeKind, locale: Locale) {
+export async function collaborationTexts(kind: OfficeKind, locale: Locale) {
   const language = packLanguage(locale);
   const history = historyTexts[kind === "smartdoc" ? "doc" : kind]?.[language];
   const panel = kind === "sheet" || kind === "pdf" ? undefined : historyPanelTexts[language];
@@ -411,7 +411,7 @@ export async function prepare(univer: Univer, api: FUniver, kind: OfficeKind, op
     const { registerCommentMedia } = await import("./comment-media");
     registerCommentMedia(api, file.id);
   }
-  for (const pack of await texts(kind, options.locale)) injector.get(LocaleService).load({ [univerLocale(options.locale)]: pack as never });
+  for (const pack of await collaborationTexts(kind, options.locale)) injector.get(LocaleService).load({ [univerLocale(options.locale)]: pack as never });
   if (file) {
     // Only the document that is open has protected parts. The small documents an editor types in, a cell's, the formula
     // bar's, a comment's, are units of the same kinds, and the server, which knows none of them, would refuse each.

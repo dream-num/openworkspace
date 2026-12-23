@@ -317,7 +317,7 @@ test("the organization language picker stores the original language tags (GAT-06
 });
 
 test("shows deployment defaults read-only and rejects a stale organization save (GAT-06, GAT-08)", async ({ context, page }) => {
-  const second = await context.newPage();
+  let second: typeof page | undefined;
   try {
     await page.goto("/#/admin/localization");
     await expect(page.getByRole("heading", { name: "Language and region" })).toBeVisible();
@@ -338,6 +338,8 @@ test("shows deployment defaults read-only and rejects a stale organization save 
     await expect(page.getByText(/WORKSPACE_TIME_DEFAULT_ZONE/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Change", exact: true })).toHaveCount(0);
     await page.getByRole("link", { name: "Organization language and region", exact: true }).click();
+    // Keep the picker in the foreground while exercising all 19 checkboxes.
+    second = await context.newPage();
     await second.goto(page.url());
     const setting = (tab: typeof page) => tab.getByRole("region", { name: "Time zone", exact: true });
     for (const tab of [page, second]) await setting(tab).getByRole("button", { name: "Change", exact: true }).click();
@@ -361,6 +363,48 @@ test("shows deployment defaults read-only and rejects a stale organization save 
     await page.getByRole("link", { name: "My language and region" }).click();
     await expect(page.getByLabel("Time zone", { exact: true })).toBeEnabled();
   } finally {
-    await second.close();
+    await second?.close();
   }
+});
+
+test("a failed language download keeps the previous preference and other drafts until retry (GAT-11)", async ({ page, request }) => {
+  await page.goto("/#/settings");
+  await page.getByLabel("Interface language").click();
+  const chooser = page.getByRole("dialog", { name: "Choose a language" });
+  await chooser.locator('button[lang="de-DE"]').click();
+  await chooser.getByRole("button", { name: "Save" }).click();
+  const format = page.getByLabel("Format region", { exact: true });
+  await format.selectOption("fr-FR");
+  await page.route("**/de-DE-*.js", route => route.abort(), { times: 1 });
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  const feedback = page.locator(".ow-language-progress");
+  await expect(feedback.getByRole("status")).toContainText("Deutsch");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+  await expect(format).toHaveValue("fr-FR");
+  expect((await preferences(request)).context.uiLocale).toBe("en-US");
+  await feedback.getByRole("button", { name: "Retry" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de-DE");
+  await expect(feedback).toHaveCount(0);
+  const result = (await preferences(request)).context;
+  expect([result.uiLocale, result.formatLocale]).toEqual(["de-DE", "fr-FR"]);
+});
+
+test("an inherited language retries without writing the organization setting twice (GAT-06, GAT-11)", async ({ page, request }) => {
+  await page.goto("/#/admin/localization");
+  const setting = page.locator('[data-setting-key="localization.uiLocale"]');
+  await setting.getByRole("button", { name: "Change", exact: true }).click();
+  await setting.locator("select").selectOption("ja-JP");
+  let writes = 0;
+  page.on("request", request => {
+    if (request.url().endsWith("/admin.setting.change")) writes++;
+  });
+  await page.route("**/ja-JP-*.js", route => route.abort(), { times: 1 });
+  await setting.getByRole("button", { name: "Save", exact: true }).click();
+  const feedback = page.locator(".ow-language-progress");
+  await expect(feedback.getByRole("status")).toContainText("日本語");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+  await feedback.getByRole("button", { name: "Retry" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja-JP");
+  expect((await preferences(request)).preferences.uiLocale.own).toBeUndefined();
+  expect(writes).toBe(1);
 });

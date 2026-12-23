@@ -100,6 +100,12 @@ export async function load(kind: OfficeKind): Promise<EditorModule> {
     ...product,
     // Every Office editor can be mounted on the workspace server's collaboration (collaboration.ts).
     collaborates: true,
+    async prepareLocale(locale, collaborating) {
+      await Promise.all([
+        product.prepareLocale?.(locale, collaborating),
+        collaborating && import("./collaboration").then(module => module.collaborationTexts(kind, locale)),
+      ]);
+    },
     // A draft kept on a conflict is compared with the file cell by cell or paragraph by paragraph (ENT-001).
     ...(comparisonOf(kind) ? { compare: comparisonOf(kind) } : {}),
     async mount(container, file, data, options) {

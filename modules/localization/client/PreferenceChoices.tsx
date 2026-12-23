@@ -19,17 +19,19 @@ export function LanguageChooser({ options, value, onChoose, onClose }: {
   return <Modal className="lr-chooser" labelledBy="lr-choose-title" onClose={onClose} focus={search}>
     <h2 id="lr-choose-title">{t("localization.chooseLanguage")}</h2>
     <input type="search" ref={search} aria-label={t("localization.searchLanguage")} placeholder={t("localization.searchLanguage")} value={query} onChange={event => setQuery(event.target.value)}/>
-    {(["complete", "partial"] as const).map(state => {
-      const group = interfaceLanguages.filter(language => language.state === state && matches.includes(language.tag));
-      if (!group.length) return null;
-      const heading = "lr-choices-" + state;
-      return <div key={state} role="group" aria-labelledby={heading} className="lr-choices">
-        <small id={heading}>{t(`localization.packs.state.${state}`)}</small>
-        {group.map(({ tag, direction, name }) => <button type="button" key={tag} lang={tag} dir={direction}
-          aria-pressed={chosen === tag} onClick={() => setChosen(tag)}>{name}</button>)}
-      </div>;
-    })}
-    {!matches.length && <p role="status">{t("localization.noLanguages")}</p>}
+    <div className="lr-language-results" data-compact={options.length <= 2}>
+      {(["complete", "partial"] as const).map(state => {
+        const group = interfaceLanguages.filter(language => language.state === state && matches.includes(language.tag));
+        if (!group.length) return null;
+        const heading = "lr-choices-" + state;
+        return <div key={state} role="group" aria-labelledby={heading} className="lr-choices">
+          <small id={heading}>{t(`localization.packs.state.${state}`)}</small>
+          {group.map(({ tag, direction, name }) => <button type="button" key={tag} lang={tag} dir={direction}
+            aria-pressed={chosen === tag} onClick={() => setChosen(tag)}>{name}</button>)}
+        </div>;
+      })}
+      {!matches.length && <p role="status">{t("localization.noLanguages")}</p>}
+    </div>
     <div className="dialog-actions">
       <button type="button" className="text-button" onClick={onClose}>{t("localization.cancel")}</button>
       <button type="button" className="text-button" disabled={chosen === value || !options.includes(chosen)} onClick={() => onChoose(chosen)}>{t("localization.save")}</button>

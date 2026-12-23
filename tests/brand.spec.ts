@@ -176,7 +176,13 @@ test("EXT-10 an administrator makes the workspace the company's own in Admin ›
 
     const language = visitor.locator(".sign-in-foot").getByRole("combobox");
     await expect(language.locator("option")).toHaveCount(19);
+    await visitor.route("**/ja-JP-*.js", route => route.abort(), { times: 1 });
     await language.selectOption("ja-JP");
+    const feedback = visitor.locator(".ow-language-progress");
+    await expect(feedback.getByRole("status")).toContainText("日本語");
+    await expect(language).toHaveValue("en-US");
+    await expect(visitor).toHaveTitle("Sign in - Northstar Portal");
+    await feedback.getByRole("button", { name: "Retry" }).click();
     await expect(visitor.locator("html")).toHaveAttribute("lang", "ja-JP");
     await language.selectOption("zh-CN");
     await expect(visitor).toHaveTitle("登录 - Northstar Portal");

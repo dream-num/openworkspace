@@ -560,7 +560,7 @@ Open, with the current proposal. These are the parameters the requirements leave
 | Taking a file over | Off until an organization turns it on; a reason and an end date; the owner is told; a second administrator's approval as an option | The owner, before package W13 |
 | First formats and Office abilities | What the installed Univer version supports, verified with real files and published as a matrix | With each release |
 | Workbook time zones and right-to-left content | Enable these features after verifying the installed SDK against [GAT-19 and GAT-23](design/globalization.md#11-what-comes-from-univer) | [Decision 0009](decisions/0009-globalization-baseline.md) |
-| The order of the languages | Settled: English and Simplified Chinese first and complete; the other 17 in place, falling back to English and not offered, then finalized and reviewed all at once (decision 0009) | Decision 0009, 2026-11-20 |
+| The order of the languages | Settled: English and Simplified Chinese first and complete; the other 17 selectable with bundled translations pending human review (decision 0009) | Decision 0009, 2026-11-20 |
 | The Temporal implementation | Native where a runtime has it, otherwise a published polyfill behind one adapter | The support matrix in G4 |
 | Retention of content and trash | Configurable, set per delivery tier | Step 6 |
 | Performance and recovery targets | Set from measurement | Step 8 |

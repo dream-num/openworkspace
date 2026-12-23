@@ -210,6 +210,7 @@ export interface BaseSession extends EditorSession {
 
 /** On a phone the SDK's mobile interface draws the controls (phone.ts). */
 export const phone = true;
+export const prepareLocale = (locale: string) => localePacks[packLanguage(locale)]();
 /** Smart Tables uses a compact single-row desktop header without a menu bar; workspace actions live under More. */
 export const chrome = "compact" as const;
 /** Univer's Base toolbar renders Version history natively; Comments stays one-click in the compact header. */
@@ -224,7 +225,7 @@ export const mount: MountEditor<BaseSession> = async (container, file, data, opt
   const linkedFormPromise = callCapability<{ forms: { id: string; baseFileId?: string; tableId?: string }[] }>("forms.form.list", {})
     .then((res) => res.forms.filter((f) => f.baseFileId === file.id))
     .catch(() => []);
-  const { univer, license: editorLicense, newAPI } = await createProUniver(locale, localePacks[packLanguage(locale)](), phone, Boolean(together));
+  const { univer, license: editorLicense, newAPI } = await createProUniver(locale, prepareLocale(locale), phone, Boolean(together));
   let stopTheme: (() => void) | undefined;
   try {
     // The Base keeps its own layout: tables, views and field tools are the SDK's interface.

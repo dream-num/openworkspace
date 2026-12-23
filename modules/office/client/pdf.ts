@@ -157,6 +157,7 @@ export interface PdfSession extends EditorSession {
 }
 
 export const phone = true;
+export const prepareLocale = (locale: string) => localePacks[packLanguage(locale)]();
 
 function anchorToAlign(anchor: PdfTextAnchor | undefined): Exclude<PdfAlign, "justify"> {
   if (anchor === PdfTextAnchor.MIDDLE) return "center";
@@ -367,7 +368,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
   const together = options.collaboration ? await import("./collaboration") : undefined;
   const joined = together && await together.collaborationPlugins("pdf", container, false, file.protected, file.id, options.view, options.presentation, file.capabilities);
   const mobile = options.review ? undefined : await phoneFor(options.formFactor, () => import("./phone.pdf"));
-  const { univer, newAPI } = await createProUniver(locale, localePacks[packLanguage(locale)](), mobile, Boolean(together), together ? file.id : undefined);
+  const { univer, newAPI } = await createProUniver(locale, prepareLocale(locale), mobile, Boolean(together), together ? file.id : undefined);
   let stopTheme: (() => void) | undefined;
   try {
     // Like Sheets, Docs and Slides, the PDF editor uses the application's menu bar and toolbar.

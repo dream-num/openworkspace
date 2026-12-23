@@ -151,7 +151,7 @@ test("an administrator finds every module's settings and changes the organizatio
   // The files module declared its setting; Admin lists it under Drive without having been told.
   await openAdminPage(page, "Apps", "Files & documents", "Drive");
   const uploads = setting(page, "Largest upload");
-  await expect(uploads.locator(".ad-value")).toHaveText("1024");
+  await expect(uploads.locator(".ad-value")).toHaveText("1,024");
   await expect(uploads.locator(".ad-source")).toContainText("Default");
   await expect(uploads.locator(".ad-source")).toContainText("A limit: here it can only be made stricter");
 
@@ -171,7 +171,7 @@ test("an administrator finds every module's settings and changes the organizatio
   await expect(setting(page, "Largest upload").locator(".ad-value")).toHaveText("20");
   // Back to what the deployment gives, for the cases that follow.
   await setting(page, "Largest upload").getByRole("button", { name: "Use the inherited value" }).click();
-  await expect(setting(page, "Largest upload").locator(".ad-value")).toHaveText("1024");
+  await expect(setting(page, "Largest upload").locator(".ad-value")).toHaveText("1,024");
 });
 
 test("the server's own settings are shown as its environment set them, and are not changed in Admin", async ({ page }) => {

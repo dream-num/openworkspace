@@ -314,6 +314,7 @@ export type PageEdge = "left" | "center" | "right" | "top" | "middle" | "bottom"
 
 /** On a phone the SDK's mobile interface draws the controls (phone.ts). */
 export const phone = true;
+export const prepareLocale = (locale: string) => localePacks[packLanguage(locale)]();
 
 // The default ruler service persists changes across all decks and tabs. A
 // read-only preview has no rulers and must never write the editor preference.
@@ -361,7 +362,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
   // A document collaborated on through the workspace server (W8) is loaded from it instead of made here.
   const together = options.collaboration ? await import("./collaboration") : undefined;
   const type = univerLocale(locale);
-  const packs = await localePacks[packLanguage(locale)]();
+  const packs = await prepareLocale(locale);
   const phone = !options.readOnly && await phoneFor(formFactor, () => import("./phone.slide"));
   const joined = together && await together.collaborationPlugins("slide", container, true, file.protected, file.id, options.view, options.presentation, file.capabilities);
   const [resolvedLocale, editorLicense] = await Promise.all([placed, resolvedLicense]);

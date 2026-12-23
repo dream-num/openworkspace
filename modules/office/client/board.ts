@@ -280,6 +280,7 @@ export interface BoardSession extends EditorSession {}
 
 /** On a phone the SDK's mobile interface draws the controls (phone.ts). */
 export const phone = true;
+export const prepareLocale = (locale: string) => localePacks[packLanguage(locale)]();
 /** Whiteboard renders full-bleed with a floating top-start workspace capsule; Univer owns its canvas chrome. */
 export const chrome = "floating" as const;
 /** Univer's top-right toolbar and settings menu already provide Comments and Version history. */
@@ -319,7 +320,7 @@ export const mount: MountEditor<BoardSession> = async (container, file, data, op
   const together = options.collaboration ? await import("./collaboration") : undefined;
   const joined = together && await together.collaborationPlugins("board", container, false, file.protected, file.id, options.view);
   const phone = options.review ? undefined : await phoneFor(formFactor, () => import("./phone.board"));
-  const { univer, newAPI } = await createProUniver(locale, localePacks[packLanguage(locale)](), phone, Boolean(together));
+  const { univer, newAPI } = await createProUniver(locale, prepareLocale(locale), phone, Boolean(together));
   let stopTheme: (() => void) | undefined;
   try {
     registerBoardCanvas(univer, container, locale, options.review);

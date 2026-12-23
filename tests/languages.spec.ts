@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import { startEmpty } from "./support/workspace";
-import { resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
+import { preferences, resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
 
 /*
  * The interface languages (docs/design/globalization.md, section 5). English and Simplified Chinese are complete:
@@ -192,6 +192,40 @@ test("switches between English and Chinese without reloading", async ({ page }) 
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   await expect(page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole("combobox", { name: "字体", exact: true })).toContainText("Arial");
+});
+
+test("a native Docs language failure leaves the current editor open until retry (GAT-11)", async ({ page, request }) => {
+  test.slow();
+  await page.goto("/#/doc");
+  await page.locator(".ph-template").first().click();
+  const file = page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true });
+  await expect(file).toBeVisible({ timeout: 60_000 });
+  const host = page.locator(".univer-host").first();
+  await host.evaluate(element => element.setAttribute("data-language-test", "original"));
+  let failed = false;
+  // Identify a native Docs bundle by a key, independent of the build hash and request order.
+  await page.route("**/de-DE-*.js", async route => {
+    if (failed) return route.continue();
+    const response = await route.fetch();
+    if (!failed && (await response.text()).includes("docs-drawing-ui")) {
+      failed = true;
+      return route.fulfill({ status: 503, body: "" });
+    }
+    await route.fulfill({ response });
+  });
+  await file.click();
+  await page.getByRole("menu").locator(".ow-menu-label").getByText("Language", { exact: true }).click();
+  await page.getByRole("menu").locator(".ow-menu-label").getByText("Deutsch", { exact: true }).click();
+  const feedback = page.locator(".ow-language-progress");
+  await expect(feedback.getByRole("status")).toContainText("Deutsch");
+  expect(failed).toBe(true);
+  await expect(file).toBeVisible();
+  await expect(host).toHaveAttribute("data-language-test", "original");
+  expect((await preferences(request)).context.uiLocale).toBe("en-US");
+  await feedback.getByRole("button", { name: "Retry" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de-DE");
+  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "Datei", exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(feedback).toHaveCount(0);
 });
 
 test("Studio loads its registry labels on first use and keeps them across navigation (GLB-021)", async ({ page, request }) => {
