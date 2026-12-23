@@ -79,6 +79,8 @@
 }
 .pt-schedule:fullscreen .pt-table { max-height: calc(100dvh - 160px); }
 .pt-table:focus-visible { outline: 2px solid var(--ow-color-primary); }
+/* Keep the last row's baseline and resize handles clear of the 12px overlay scrollbar target. */
+.pt-content { padding-block-end: 12px; }
 .pt-header, .pt-row { display: flex; width: 100%; align-items: stretch; }
 .pt-header { position: sticky; top: 0; z-index: 4; background: var(--pt-base); border-bottom: 1px solid var(--pt-rule); }
 .pt-header .pt-name { font-size: 13px; font-weight: 500; color: var(--pt-muted); }
