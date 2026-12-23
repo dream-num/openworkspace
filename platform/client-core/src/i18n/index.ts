@@ -11,8 +11,8 @@ import { fallbackChain, negotiate } from "@open-workspace/intl/negotiate";
  * used, so that the first page carries ids rather than a second copy of its texts. A message missing in a language
  * falls back along a chain that keeps the script, and ends in English (GLB-021).
  *
- * The languages are Univer's (decision 0009). English and Simplified Chinese are offered; the other 17 are in
- * place and show English until their texts are finalized, all at once, so they are not offered yet.
+ * The offered languages follow Univer (decision 0009). Unreviewed packs expose their actual gaps
+ * through missingMessages, including labels registered after an editor opens.
  */
 
 export type Locale = LocaleTag;
@@ -35,10 +35,22 @@ const fetched = new Map<string, Promise<void>>();
  * Declares where a module's catalogs come from, per language: English, the source, and its translations. Every id
  * in them is in `namespace`. Called when the module's manifest loads; `loadLocale` then fetches them.
  */
-export function registerMessages(namespace: string, catalogs: Partial<Record<Locale, Loader>>) {
-  loaders.set(namespace, { ...loaders.get(namespace), ...catalogs });
+export function registerMessages(
+  namespace: string,
+  catalogs: Partial<Record<Locale, Loader>>,
+  loadTranslation?: (locale: Locale) => ReturnType<Loader>,
+) {
+  const merged = { ...loaders.get(namespace), ...catalogs };
+  if (loadTranslation) {
+    // A namespace such as Office menus keeps its English inline and has no source chunk.
+    for (const tag of locales) {
+      if (tag !== FALLBACK_LANGUAGE) merged[tag] ??= () => loadTranslation(tag);
+    }
+  }
+  loaders.set(namespace, merged);
 }
-registerMessages("workspace", { "en-US": () => import("./messages.ts"), "zh-CN": () => import("./zh-CN.ts") });
+registerMessages("workspace", { "en-US": () => import("./messages.ts"), "zh-CN": () => import("./zh-CN.ts") },
+  locale => import(`./locales/${locale}.ts`));
 
 const STORAGE_KEY = "open-workspace:locale";
 function initialLocale(): Locale {
@@ -77,46 +89,54 @@ export const messageFallbacks = (locale: Locale) => [...chainOf(locale)];
 /**
  * Fetches what a language needs: the message formatter, and the catalogs of every module registered so far along
  * the language's chain, which ends in English. The app waits for it before it first draws; an editor waits again
- * for its module.
+ * for its module. When switching languages, include modules registered while the organization pack loads.
  */
-export async function loadLocale(locale: Locale = current) {
+export async function loadLocale(locale: Locale = current, organizationPack?: Promise<unknown>) {
   await loadMessageRuntime();
-  const pending: Promise<void>[] = [];
   let arrived = false;
-  for (const tag of chainOf(locale)) {
-    for (const [namespace, byLanguage] of loaders) {
-      const load = byLanguage[tag];
-      const key = `${tag}\u0000${namespace}`;
-      if (!load || fetched.has(key)) { if (fetched.has(key)) pending.push(fetched.get(key)!); continue; }
-      const done = Promise.resolve().then(load).then(({ default: catalog }) => {
-        const into = texts.get(tag) ?? new Map<string, string>();
-        texts.set(tag, into);
-        for (const [id, text] of Object.entries(catalog)) {
-          if (!id.startsWith(`${namespace}.`)) throw new Error(`The message "${id}" is outside its namespace "${namespace}".`);
-          into.set(id, text);
-        }
-        arrived = true;
-      }, (error: unknown) => {
-        if (tag === FALLBACK_LANGUAGE) throw error;
-        // A translated chunk can be unavailable while its English source and the other modules are intact.
-        fetched.delete(key);
-      });
-      fetched.set(key, done);
-      done.catch(() => fetched.delete(key));
-      pending.push(done);
+  let failure: PromiseRejectedResult | undefined;
+  let registered = 0;
+  // An editor or Studio can open during a language switch. Only visit new namespaces on
+  // subsequent passes so an unavailable chunk waits until the next call for its retry.
+  while (registered < loaders.size) {
+    const pending: Promise<unknown>[] = [];
+    if (!registered && organizationPack) pending.push(organizationPack);
+    const batch = [...loaders].slice(registered);
+    registered = loaders.size;
+    for (const tag of chainOf(locale)) {
+      for (const [namespace, byLanguage] of batch) {
+        const load = byLanguage[tag];
+        const key = `${tag}\u0000${namespace}`;
+        if (!load || fetched.has(key)) { if (fetched.has(key)) pending.push(fetched.get(key)!); continue; }
+        const done = Promise.resolve().then(load).then(({ default: catalog }) => {
+          const into = texts.get(tag) ?? new Map<string, string>();
+          texts.set(tag, into);
+          for (const [id, text] of Object.entries(catalog)) {
+            if (!id.startsWith(`${namespace}.`)) throw new Error(`The message "${id}" is outside its namespace "${namespace}".`);
+            into.set(id, text);
+          }
+          arrived = true;
+        }, (error: unknown) => {
+          if (tag === FALLBACK_LANGUAGE) throw error;
+          // A translated chunk can be unavailable while its English source and the other modules are intact.
+          fetched.delete(key);
+        });
+        fetched.set(key, done);
+        done.catch(() => fetched.delete(key));
+        pending.push(done);
+      }
     }
+    // Wait for the other modules before drawing even when a source chunk failed first.
+    const results = await Promise.allSettled(pending);
+    failure ??= results.find(result => result.status === "rejected");
   }
-  // Boot and language switches recover from an unavailable source catalog. Wait for
-  // the other modules before they draw, even when a different chunk failed first.
-  const results = await Promise.allSettled(pending);
   // A module's catalog that arrives after the page first drew (an editor's) is new text: what was worked out from the
   // texts before it, by `useT()`'s function, is worked out again.
   if (arrived) {
     textsRevision++;
     listeners.forEach((listener) => listener());
   }
-  const failed = results.find(result => result.status === "rejected");
-  if (failed) throw failed.reason;
+  if (failure) throw failure.reason;
 }
 
 const listeners = new Set<() => void>();
@@ -269,7 +289,7 @@ export function pickLocalized(
     }
   }
   for (const tag of chainOf(locale)) {
-    const text = translations?.[tag];
+    const text = translations?.[tag] ?? (id ? texts.get(tag)?.get(id) : undefined);
     if (text !== undefined) {
       if (id) {
         if (tag === locale) missingDynamic.get(locale)?.delete(id);

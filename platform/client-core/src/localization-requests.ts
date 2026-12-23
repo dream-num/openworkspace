@@ -42,7 +42,9 @@ function organizationTexts(view: LocalizationPreferencesView) {
  */
 export async function apply(view: LocalizationPreferencesView) {
   const request = ++appliedSequence;
-  const [, pack] = await Promise.all([loadLocale(view.context.uiLocale).catch(() => {}), organizationTexts(view)]);
+  const loading = organizationTexts(view);
+  await loadLocale(view.context.uiLocale, loading).catch(() => {});
+  const pack = await loading;
   if (request !== appliedSequence) return;
   setOrganizationTexts(pack && {
     locale: view.context.uiLocale, revision: view.context.catalogRevision, entries: new Map(Object.entries(pack.entries)),
