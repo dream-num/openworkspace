@@ -106,6 +106,7 @@ export async function refreshPhone() {
 
 /** The existing session overlay owns the media lifetime, also on a visit to another app. */
 export function mountPhone(scope: string) {
+  if (!globalThis.crypto?.randomUUID) return;
   device = crypto.randomUUID();
   mounted = true;
   const away = () => {
