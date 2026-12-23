@@ -27,7 +27,7 @@
 
 <sub>From Workbench to Meet in 15 seconds. Open the email, check the slides in Drive, then join the call from Chat.</sub>
 
-<p><a href="#run-with-npx">Quick start</a> &nbsp;<code>npx @openworkspace.io/full start</code> &nbsp;·&nbsp; <a href="#build-from-source">Run from source</a></p>
+<p><a href="#run-with-npx">Quick start</a> &nbsp;<code>npx openworkspace.io start</code> &nbsp;·&nbsp; <a href="#build-from-source">Run from source</a></p>
 
 </div>
 
@@ -220,7 +220,7 @@ pnpm ows --help
 
 <br />
 
-Host commands such as `ows service install` require `@openworkspace.io/full`. Use `ows --help` to list commands and `ows --version` to check your version.
+Host commands such as `ows service install` require `openworkspace.io`. Use `ows --help` to list commands and `ows --version` to check your version.
 
 - **Remote workspace client:** `ows login` / `logout` / `whoami`, `ows capabilities`, `ows <module> <noun> <verb>` (mapped directly from the server catalog), `ows call <id>`, `ows files [upload|download]`, `ows sites [push|publish]`, `ows task <id> [--wait]`, `ows request wait <id>`, `ows events tail`, `ows skills [list|get]`, `ows setup`.
 - **Server & host operations:** `ows start`, `ows install`, `ows service install`, `ows https init|renew|export|trust|enroll`, `ows firewall [rules|show|watch]`, `ows backup` / `backup verify` / `restore`, `ows upgrade [--check|--rollback|status]`, `ows license set`, `ows admin first <email>`, `ows account recover <email>`, `ows add mail|chat|media|recorder|speech|llm`, and cluster commands (`ows cluster enable|status`, `ows init`, `ows token create`, `ows join`, `ows status`, `ows leave`, `ows node remove`, `ows lb nginx|haproxy`).
@@ -283,26 +283,28 @@ Open Workspace maintains one internal data model and exchanges open standards at
 
 Open Workspace runs on **Node.js 24.7.0 or later** with SQLite and built-in Chat. No separate database or AI model is required.
 
-Use `@openworkspace.io/full` to host a workspace or `@openworkspace.io/cli` to [connect to an existing one](#connect-to-an-existing-workspace). You can also [build from source](#build-from-source) or [use Docker Compose](#run-with-docker-compose).
+The `latest` tag tracks the current beta. Use `openworkspace.io` to host a workspace or `@openworkspace.io/cli` to [connect to an existing one](#connect-to-an-existing-workspace). You can also [build from source](#build-from-source) or [use Docker Compose](#run-with-docker-compose).
 
 ### Run with npx
 
 Start a local workspace without a global install.
 
 ```sh
-npx @openworkspace.io/full start
+npx openworkspace.io start
 ```
 
-On first launch, open the **Setup link** printed in the terminal to create your organization and first administrator account. Keep this link private. Use the **Local** address to sign in afterward. It defaults to `http://localhost:3010`.
+On first launch, open the link next to **Set up the workspace** in the terminal to create your organization and first administrator account. Keep this link private. Use the **Local** address to sign in afterward. It defaults to `http://localhost:3010`.
 
 ### Install with npm
 
 For regular use, install the server, web apps, and `ows` CLI together. To [choose apps on first launch](#choose-your-apps), replace `ows start` with `ows start --interactive`.
 
 ```sh
-npm install -g @openworkspace.io/full
+npm install -g openworkspace.io
 ows start
 ```
+
+If port 3010 is in use, run `npx openworkspace.io start --port 3020` or `ows start --port 3020`.
 
 Both `npx` and the global install use `~/.open-workspace` by default. To use a different directory or port, pass the same options each time you start the server.
 
@@ -323,13 +325,13 @@ For scripted installs, choose **one** of these options. Both save the selection 
 
 ### Explore a sample workspace
 
-During setup, select **Open sample workspace** to explore Northstar Meridian with 20 simulated teammates. Open a spreadsheet from Chat, then find the same conversation and files in Projects. No API key required.
+If prompted, choose **Skip AI setup for now**. Select **Open sample workspace** to explore Northstar Meridian with 20 simulated teammates. Open a spreadsheet from Chat, then find the same conversation and files in Projects. No API key required.
 
 You can also [choose an industry example](docs/guides/trial-and-demo.md#try-northstar-meridian-before-inviting-a-team) or select **Continue with Clean Slate** to start empty.
 
 ### Connect to an existing workspace
 
-Both packages provide `ows`. If you already installed `@openworkspace.io/full`, skip the install command and start with `ows login`.
+Both packages provide `ows`. If you already installed `openworkspace.io`, skip the install command and start with `ows login`.
 
 ```sh
 npm install -g @openworkspace.io/cli
@@ -372,7 +374,7 @@ pnpm start
 
 [Local network](#collaborate-on-your-local-network) · [App selection](#choose-which-apps-to-install) · [Docker Compose](#run-with-docker-compose) · [Startup options](#useful-startup-options) · [Storage](#database-and-storage) · [Hardware](#hardware-requirements) · [Services](#optional-services)
 
-| Task | Server package (`@openworkspace.io/full`) | Source checkout |
+| Task | Server package (`openworkspace.io`) | Source checkout |
 | --- | --- | --- |
 | Start the server | `ows start` | `pnpm start` |
 | Choose apps on first run | `ows start --interactive` | `pnpm features --interactive` before the build |
@@ -403,7 +405,7 @@ pnpm start --https
 ```
 
 1. **Check the Network address.** Find the HTTPS URL under **Network** in the terminal. From source, use `pnpm start --https --ip 192.168.1.20 --port 3010` to specify your own LAN IP and port.
-2. **Trust the certificate on the host.** For the server package, verify the fingerprint and [trust the public root certificate](docs/guides/installation.md#https-on-a-private-ipv4-address). From source, use `pnpm start --https --trust` on first launch. The certificate authority for a source checkout lives in `.data/lan-https/` by default. If this is a new workspace, open the private **Setup link** to create the administrator account.
+2. **Trust the certificate on the host.** For the server package, verify the fingerprint and [trust the public root certificate](docs/guides/installation.md#https-on-a-private-ipv4-address). From source, use `pnpm start --https --trust` on first launch. The certificate authority for a source checkout lives in `.data/lan-https/` by default. For a new workspace, open the private setup link printed in the terminal to create the administrator account.
 3. **Enroll each device.** In **Admin → Account → HTTPS and device trust → Private device enrollment**, create a [one-time QR code](docs/guides/installation.md#public-https-and-private-device-enrollment) for each device. Scan it, verify the root certificate’s SHA-256 fingerprint against the host terminal, then [trust the certificate](docs/guides/installation.md#https-on-a-private-ipv4-address) on that device.
 4. **Invite your team.** In **Admin → Directory → Users**, email invitations or copy each person’s invite link. Use the same **Network** URL on the host and all enrolled devices. Trusted HTTPS also enables camera and microphone access in the browser.
 
