@@ -396,8 +396,14 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     await expect(page.getByRole("heading", { name: "Speech-to-text model" })).toBeVisible();
     await page.getByRole("button", { name: "Later" }).click();
     await expect(page.getByRole("heading", { name: "Features, the few that matter" })).toBeVisible();
-    await expect(page.getByRole("checkbox", { name: "Copilot", exact: true })).toBeChecked();
-    await page.getByRole("button", { name: /^Turn on \d+ features$/ }).click();
+    const copilotFeature = page.getByRole("checkbox", { name: "Copilot", exact: true });
+    await expect(copilotFeature).toBeChecked();
+    await page.getByRole("button", { name: "Clear all", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Turn on 0 features", exact: true })).toBeVisible();
+    await copilotFeature.check();
+    await expect(page.getByRole("button", { name: "Turn on 1 feature", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Select suggested on-demand features" }).click();
+    await page.getByRole("button", { name: /^Turn on \d+ features?$/ }).click();
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible();
     await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
 

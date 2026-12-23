@@ -4,7 +4,7 @@ Choose **Settings → Language and region** to open `#/settings` without changin
 
 Welcome and profile setup leave these preferences untouched. Members can change each one in **Settings → Language and region**.
 
-Admin › Account › Language and region (`#/admin/localization`) sets organization defaults. The language picker lists installed translations. Region and time zone suggestions also accept custom locale tags and IANA zone identifiers. Each organization row includes the effective source, lock reason and saved version. Deployment administrators can open the read-only deployment view from that page.
+Admin › Account › Language and region (`#/admin/localization`) sets organization defaults. The language picker lists installed translations. The personal chooser groups languages by translation coverage, keeps the native names and uses each language’s direction. Search filters both groups and hides empty groups. Region and time zone suggestions also accept custom locale tags and IANA zone identifiers. Each organization row includes the effective source, lock reason and saved version. Deployment administrators can open the read-only deployment view from that page.
 
 ## Account page layout
 

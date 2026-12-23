@@ -36,7 +36,8 @@ function ComparisonLink({ file, openDialog }: Parameters<NonNullable<EditorSessi
 }
 
 // The menus and toolbars of every editor keep their English beside their entries; their translations come here.
-registerMessages("office.menu", { "zh-CN": () => import("./menus.zh-CN") });
+registerMessages("office.menu", { "zh-CN": () => import("./menus.zh-CN") },
+  locale => import(`./menus/locales/${locale}.ts`));
 
 /**
  * One entry per product. Each module is its own chunk and loads when a file of that kind opens,
