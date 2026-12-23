@@ -240,6 +240,7 @@ test("after skipping AI, Admin verifies the provider, resumes suggested roles an
     await expect(header).toBeVisible();
     await page.getByRole("button", { name: "Try Copilot" }).click();
     await expect(panel).toBeVisible();
+    await expect(panel.getByText("Which AI features still need a model?", { exact: true })).toBeVisible();
     const organizationSetup = panel.getByRole("button", { name: "Set up the organization" });
     await expectReadableHover(organizationSetup);
     await organizationSetup.focus();

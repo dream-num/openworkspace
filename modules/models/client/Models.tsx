@@ -148,6 +148,7 @@ function useReader() {
     loading: adminMe === undefined && !deployment,
     deployment,
     administers: anyModelsAccess,
+    canSetUp: hasPriv(adminPrivilegeIds.modelsConnectionsManage) && hasPriv(adminPrivilegeIds.modelsBudgetManage) && hasPriv(adminPrivilegeIds.modelsFeaturesManage),
     canManageBudget: hasPriv(adminPrivilegeIds.modelsBudgetManage),
     canManageFeatures: hasPriv(adminPrivilegeIds.modelsFeaturesManage),
     canManageLearning: hasPriv(adminPrivilegeIds.modelsLearningManage),
@@ -240,7 +241,7 @@ export default function AiModels({ route, settings }: AdminPageProps) {
   const activeTab = useRef<HTMLAnchorElement>(null);
   useEffect(() => { activeTab.current?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [tab, modelsConfigured, aiOperationsEnabled]);
   const blockedBySuite = !blockedByNoModel && !aiOperationsEnabled && aiOperationsTabs.has(tab);
-  const setUp = modelsConfigured && (tab === "roles" || tab === "features") && second === "setup";
+  const setUp = reader.canSetUp && modelsConfigured && (tab === "roles" || tab === "features") && second === "setup";
   const [enabledCount, setEnabledCount] = useState<number>();
   useEffect(() => { setEnabledCount(undefined); }, [tab]);
   const openSetUp = (open: boolean, enabled?: number) => {
@@ -269,10 +270,10 @@ export default function AiModels({ route, settings }: AdminPageProps) {
       <p className="ad-message" role="status">{t("models.suiteDisabledTab.body")}</p>
       <p><a className="ad-button primary" href="#/admin/p/workspace.featureSuites">{t("models.suiteDisabledTab.action")}</a></p>
     </section>}
-    {reader.administers && !blockedByNoModel && tab === "roles" && <RolesTab setUp={setUp} onSetUp={openSetUp} canEdit={reader.canManageBudget} canReplay={reader.canManageReleases && aiOperationsEnabled}/>}
-    {reader.administers && tab === "connections" && <ConnectionsTab deployment={reader.deployment}/>}
+    {reader.administers && !blockedByNoModel && tab === "roles" && <RolesTab canSetUp={reader.canSetUp} setUp={setUp} onSetUp={openSetUp} canEdit={reader.canManageBudget} canReplay={reader.canManageReleases && aiOperationsEnabled}/>}
+    {reader.administers && tab === "connections" && <ConnectionsTab canSetUp={reader.canSetUp} deployment={reader.deployment}/>}
     {reader.administers && tab === "models" && <ModelsTab deployment={reader.deployment}/>}
-    {reader.administers && tab === "features" && <FeaturesTab canManage={reader.canManageFeatures} setUp={setUp} target={feature} onSetUp={openSetUp} modelsConfigured={modelsConfigured}/>}
+    {reader.administers && tab === "features" && <FeaturesTab canSetUp={reader.canSetUp} canManage={reader.canManageFeatures} setUp={setUp} target={feature} onSetUp={openSetUp} modelsConfigured={modelsConfigured}/>}
     {reader.administers && tab === "policies" && <PoliciesTab canEdit={reader.canManageBudget}/>}
     {reader.administers && tab === "usage" && <UsageTab/>}
     {reader.administers && tab === "advanced" && settings}
@@ -286,7 +287,7 @@ export default function AiModels({ route, settings }: AdminPageProps) {
  * Each of the eight named roles maps to a primary model and an optional fallback; Images in is hidden while
  * Main model already reads images. Changing a role previews affected features and 30-day cost delta first.
  */
-function RolesTab({ setUp, onSetUp, canEdit, canReplay }: { setUp: boolean; onSetUp: (open: boolean, enabled?: number) => void; canEdit: boolean; canReplay: boolean }) {
+function RolesTab({ canSetUp, setUp, onSetUp, canEdit, canReplay }: { canSetUp: boolean; setUp: boolean; onSetUp: (open: boolean, enabled?: number) => void; canEdit: boolean; canReplay: boolean }) {
   const t = useT();
   const roles = useAnswer<{ roles: RoleView[] }>("models.role.list");
   const models = useAnswer<Model[]>("models.model.list");
@@ -302,7 +303,7 @@ function RolesTab({ setUp, onSetUp, canEdit, canReplay }: { setUp: boolean; onSe
   return <section aria-labelledby="md-roles">
     <div className="md-heading">
       <p id="md-roles" className="ad-message">{t("models.roles.lead")}</p>
-      {hasUsableModels && canEdit && <button type="button" className="ad-button primary" onClick={() => onSetUp(true)}>{t("models.setup.open")}</button>}
+      {hasUsableModels && canSetUp && <button type="button" className="ad-button primary" onClick={() => onSetUp(true)}>{t("models.setup.open")}</button>}
     </div>
     <Failure text={roles.failure || models.failure || connections.failure}/>
     {connections.answer && connections.answer.length === 0 && <div className="md-notice">
@@ -629,7 +630,7 @@ function NetworkRoute({ preset, route, value, own, address }: {
   </>;
 }
 
-function ConnectionsTab({ deployment }: { deployment: boolean }) {
+function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deployment: boolean }) {
   const t = useT();
   const locale = useLocale();
   const refusal = useRefusal();
@@ -676,7 +677,7 @@ function ConnectionsTab({ deployment }: { deployment: boolean }) {
     </div>
     <Failure text={connections.failure || presets.failure || failure}/>
     {needsTest && <p className="md-notice" role="status">{t("models.connections.testHint")}</p>}
-    {connections.answer?.some((connection) => connection.enabled && connection.health?.ok && connection.models > 0) && <div className="md-notice md-offer">
+    {canSetUp && connections.answer?.some((connection) => connection.enabled && connection.health?.ok && connection.models > 0) && <div className="md-notice md-offer">
       <p>{t("models.setup.offer")}</p>
       <a className="ad-button primary" href="#/admin/p/models.ai/roles/setup">{t("models.setup.open")}</a>
     </div>}
@@ -923,8 +924,8 @@ function useFeatureText() {
  * module, off until an administrator turns it on. Each enabled use dynamically follows its model role unless
  * overridden with an optional reason; Details lets an administrator switch between following the role and overriding it.
  */
-function FeaturesTab({ canManage, setUp, target, onSetUp, modelsConfigured }: {
-  canManage: boolean; setUp: boolean; target?: string; onSetUp: (open: boolean, enabled?: number) => void; modelsConfigured: boolean;
+function FeaturesTab({ canSetUp, canManage, setUp, target, onSetUp, modelsConfigured }: {
+  canSetUp: boolean; canManage: boolean; setUp: boolean; target?: string; onSetUp: (open: boolean, enabled?: number) => void; modelsConfigured: boolean;
 }) {
   const t = useT();
   const refusal = useRefusal();
@@ -977,7 +978,7 @@ function FeaturesTab({ canManage, setUp, target, onSetUp, modelsConfigured }: {
     {features.answer && <>
       <div className="md-heading">
         <p className="ad-message">{t("models.features.lead")}</p>
-        {modelsConfigured && <button type="button" className="ad-button primary" onClick={() => onSetUp(true)}>{t("models.setup.open")}</button>}
+        {modelsConfigured && canSetUp && <button type="button" className="ad-button primary" onClick={() => onSetUp(true)}>{t("models.setup.open")}</button>}
       </div>
       {modelsConfigured && canManage && !setUp && <RecommendedFeatures features={list} busy={applying} onEnable={ids => void enableRecommended(ids)}/>}
       {applied && <p role="status" className="ad-message">{t("models.setup.recommendations.done")}</p>}

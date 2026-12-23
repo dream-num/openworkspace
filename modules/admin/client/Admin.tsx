@@ -883,17 +883,18 @@ function AssistantStatus({ offers, canSetUp }: { offers: (href: string) => boole
   const models = "#/admin/p/models.ai";
   const suites = "#/admin/p/workspace.featureSuites";
   const setup = canSetUp && offers(models);
+  const connect = who.principal?.scopes.includes("admin") && offers(models);
   if (who.servicesOff?.includes("copilot")) return <p className="ad-lead">{t("admin.assistant.serviceOff")}</p>;
   if (!who.modelsConfigured) return <div className="ad-actions">
-    <span className="ad-message">{t("admin.assistant.connect")}</span>
-    {setup && <a className="ad-button primary" href={models + "/connections"}>{t("admin.noModelPage.action")}</a>}
+    <span className="ad-message">{t(connect ? "admin.assistant.connect" : "admin.assistant.askDeployment")}</span>
+    {connect && <a className="ad-button primary" href={models + "/connections"}>{t("admin.noModelPage.action")}</a>}
   </div>;
   if (!isSuiteEnabled(who, FEATURE_SUITES.aiAssistant)) return <div className="ad-actions">
     <span className="ad-message">{t("admin.assistant.suiteOff")}</span>
     {offers(suites) && <a className="ad-button primary" href={suites}>{t("admin.disabledSuitePage.action")}</a>}
   </div>;
   return <div className="ad-actions">
-    <span className="ad-message" role="status">{t(ready ? "admin.assistant.ready" : "admin.assistant.check")}</span>
+    <span className="ad-message" role="status">{t(ready ? "admin.assistant.ready" : setup ? "admin.assistant.check" : "admin.assistant.askAdmin")}</span>
     {ready ? <button type="button" className="ad-button primary" onClick={() => ensurePanelOpen("copilot")}>
       <AgentEntryMark size={16}/>{t("admin.assistant.open")}
     </button> : setup && <a className="ad-button primary" href={models + "/features/setup/copilot.assistant"}>{t("admin.assistant.setup")}</a>}
@@ -1104,7 +1105,9 @@ function OrganizationConsole({ app, route, grants }: AppPageProps & { grants?: A
           {offers("#/admin/p/copilot.agents") && <EmployeeTabs value="settings" settings/>}
           <div className="ad-ai-status">
             <p>{t("admin.assistant.scope")}</p>
-            <AssistantStatus offers={offers} canSetUp={!grants || holdsPrivilege(grants, adminPrivilegeIds.modelsBudgetManage, adminPrivilegeIds.modelsFeaturesManage)}/>
+            <AssistantStatus offers={offers} canSetUp={deployment || !grants || [
+              adminPrivilegeIds.modelsConnectionsManage, adminPrivilegeIds.modelsBudgetManage, adminPrivilegeIds.modelsFeaturesManage,
+            ].every(privilege => holdsPrivilege(grants, privilege))}/>
           </div>
         </>}
         {module === "localization" && <>

@@ -138,7 +138,7 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
         <SlidersHorizontal size={18} aria-hidden/>{t("copilot.setup.help.open")}
       </button>}
       <BackgroundWork onOpen={close}/>
-      <Conversation wide={expanded} tools={toolsMenu ? { menu: toolsMenu, close: () => setToolsOpen(false) } : undefined}/>
+      <Conversation admin={Boolean(route)} wide={expanded} tools={toolsMenu ? { menu: toolsMenu, close: () => setToolsOpen(false) } : undefined}/>
     </>}
     {view === "setup" && setupScope && <Conversation key={setupScope} setupStore={setupStoreFor(setupScope)}/>}
     {view === "history" && <div className="cp-pane"><History onOpen={() => setView("conversation")}/></div>}

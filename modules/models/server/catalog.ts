@@ -119,7 +119,7 @@ const SMALL = /mini|nano|flash|haiku|small|lite|turbo|fast/i;
 /** First run and Admin both start from one provider. Its catalog order can change on every refresh. */
 export function proposalOf(entries: ModelEntry[], preset: string) {
   const ref = (entry: ModelEntry | undefined): ModelRef | undefined => entry && { connection: entry.connection, model: entry.model };
-  const enabled = entries.filter(entry => entry.enabled);
+  const enabled = entries.filter(entry => entry.enabled).sort((a, b) => a.model < b.model ? -1 : a.model > b.model ? 1 : 0);
   const chat = enabled.filter(entry => serves(entry, "chat"));
   // Bailian also lists other providers, dated snapshots and specialized endpoints alongside its general chat models.
   const tools = chat.filter(entry => serves(entry, "chat", ["tools"]));

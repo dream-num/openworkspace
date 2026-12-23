@@ -252,7 +252,7 @@ export default {
   "models.setup.otherRoles": "高级设置（已为其他 {count} 项用途选择模型）",
   "models.setup.chooseMain": "请选择用于回答问题的主模型。",
   "models.setup.customize": "自行选择功能",
-  "models.setup.tryAssistant": "试用智能助手",
+  "models.setup.tryAssistant": "试用 AI 秘书",
   "models.setup.noCompatible": "没有可用的兼容模型",
   "models.setup.chooseRole": "请至少选择一个模型，查看可开启的功能。",
   "models.setup.enabled": "已开启 {count} 项 AI 功能。使用后可在“用量”中查看调用记录。",
