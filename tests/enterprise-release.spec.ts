@@ -311,7 +311,8 @@ test("EAT-01: the customer's IT follows the guides from installing to a drill re
     await expect(applied).toContainText(`Suspend ${adaId}.`);
     await expect(applied).toContainText(`Remove ${adaId} from the organization.`);
     // The laptop's revocation is covered by the restore itself.
-    await expect(hedyDrill.getByRole("table", { name: "Passed over" })).toContainText("Covered by the restore");
+    const skipped = hedyDrill.getByRole("table", { name: "Passed over" }).getByRole("row").filter({ hasText: "identity.browser.revoked" });
+    await expect(skipped).toContainText("The restore invalidated all sessions, tokens and approvals.");
 
     // Hedy releases the hold: Grace signs in there and finds the budget as the backup kept it; Ada is not a member.
     await hedyDrill.getByRole("button", { name: "Release the hold" }).click();
