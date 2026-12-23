@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "Đang tải ngôn ngữ “{language}”…",
+  "workspace.languageChange.failed": "Không thể chuyển sang “{language}”. Ngôn ngữ hiện tại được giữ nguyên.",
+  "workspace.languageChange.retry": "Thử lại",
   "workspace.capability.copilot.pendingchange.reference": "Cập nhật tài liệu tham chiếu để xét duyệt",
   "workspace.capability.copilot.pendingchange.references": "Xem tài liệu tham chiếu để xét duyệt",
   "workspace.capability.knowledge.ontology.owned": "Xem định nghĩa nghiệp vụ bạn phụ trách",

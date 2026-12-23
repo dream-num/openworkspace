@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "Načítava sa jazyk „{language}“…",
+  "workspace.languageChange.failed": "Nepodarilo sa prepnúť na jazyk „{language}“. Aktuálny jazyk sa nezmenil.",
+  "workspace.languageChange.retry": "Skúsiť znova",
   "workspace.capability.copilot.pendingchange.reference": "Aktualizovať odkaz na kontrolu",
   "workspace.capability.copilot.pendingchange.references": "Zobraziť odkazy na kontrolu",
   "workspace.capability.knowledge.ontology.owned": "Zobraziť obchodné definície, za ktoré zodpovedáte",

@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "در حال بارگیری زبان «{language}»…",
+  "workspace.languageChange.failed": "تغییر زبان به «{language}» انجام نشد. زبان فعلی حفظ شد.",
+  "workspace.languageChange.retry": "تلاش دوباره",
   "workspace.capability.copilot.pendingchange.reference": "به‌روزرسانی مرجع بازبینی",
   "workspace.capability.copilot.pendingchange.references": "مشاهدهٔ مراجع بازبینی",
   "workspace.capability.knowledge.ontology.owned": "مشاهدهٔ تعریف‌های کسب‌وکار تحت مدیریت شما",

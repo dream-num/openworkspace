@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "Загрузка языка «{language}»…",
+  "workspace.languageChange.failed": "Не удалось переключиться на язык «{language}». Сохранён текущий язык.",
+  "workspace.languageChange.retry": "Повторить",
   "workspace.capability.copilot.pendingchange.reference": "Изменить ссылку для проверки",
   "workspace.capability.copilot.pendingchange.references": "Просмотреть ссылки для проверки",
   "workspace.capability.knowledge.ontology.owned": "Просмотреть бизнес-определения, за которые вы отвечаете",

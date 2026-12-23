@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "Caricamento della lingua «{language}»…",
+  "workspace.languageChange.failed": "Impossibile passare a «{language}». La lingua attuale è rimasta invariata.",
+  "workspace.languageChange.retry": "Riprova",
   "workspace.capability.copilot.pendingchange.reference": "Aggiorna un riferimento di revisione",
   "workspace.capability.copilot.pendingchange.references": "Visualizza riferimenti di revisione",
   "workspace.capability.knowledge.ontology.owned": "Visualizza le definizioni aziendali di tua competenza",

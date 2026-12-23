@@ -6,7 +6,6 @@ import { useSession } from "../account";
 import { openFeedbackDialog } from "../feedback/trigger";
 import { InterfaceLanguage } from "../InterfaceLanguage";
 import { useT } from "../i18n";
-import { chooseInterfaceLocale } from "../localization";
 import {
   ArrowLeft,
   Bell,
@@ -164,7 +163,7 @@ export default function HelpCentre({ route }: { route?: string }) {
           </span>
         </div>
         <div className="ow-help-topbar-actions">
-          <InterfaceLanguage onChange={chooseInterfaceLocale} testId="help-language-switch"/>
+          <InterfaceLanguage testId="help-language-switch"/>
           <button
             type="button"
             className="ow-help-action-btn"

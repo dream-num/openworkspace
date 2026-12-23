@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "جارٍ تحميل اللغة «{language}»…",
+  "workspace.languageChange.failed": "تعذّر التبديل إلى «{language}». تم الاحتفاظ باللغة الحالية.",
+  "workspace.languageChange.retry": "إعادة المحاولة",
   "workspace.capability.copilot.pendingchange.reference": "تعديل مرجع للمراجعة",
   "workspace.capability.copilot.pendingchange.references": "عرض مراجع المراجعة",
   "workspace.capability.knowledge.ontology.owned": "عرض تعريفات الأعمال التي تديرها",

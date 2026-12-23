@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "{language} を読み込んでいます…",
+  "workspace.languageChange.failed": "{language} に切り替えられませんでした。現在の言語のままです。",
+  "workspace.languageChange.retry": "再試行",
   "workspace.capability.copilot.pendingchange.reference": "レビューの参照先を更新",
   "workspace.capability.copilot.pendingchange.references": "レビューの参照先を表示",
   "workspace.capability.knowledge.ontology.owned": "自分が管理する業務定義を表示",

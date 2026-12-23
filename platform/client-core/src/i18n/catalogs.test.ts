@@ -159,7 +159,7 @@ test("a language switch includes catalogs registered while the organization pack
       throw new Error("offline");
     },
   });
-  const switching = loadLocale("de-DE", pack);
+  const switching = loadLocale("de-DE", { organizationPack: pack });
   await started;
   assert.equal(attempts, 1);
   registerMessages("lateModule", {

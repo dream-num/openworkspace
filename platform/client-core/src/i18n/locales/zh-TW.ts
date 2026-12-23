@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "正在載入{language}…",
+  "workspace.languageChange.failed": "無法切換至{language}，已保留目前的語言。",
+  "workspace.languageChange.retry": "重試",
   "workspace.capability.copilot.pendingchange.reference": "更新審查參照",
   "workspace.capability.copilot.pendingchange.references": "查看審查參照",
   "workspace.capability.knowledge.ontology.owned": "查看你負責的業務定義",

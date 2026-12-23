@@ -1,7 +1,7 @@
 import { useBrand } from "./brand";
 import { useId, useState, type ReactNode } from "react";
 import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface, type HairlineVariant } from "./atmosphere";
-import { setLocale, useT } from "./i18n";
+import { useT } from "./i18n";
 import { InterfaceLanguage } from "./InterfaceLanguage";
 import { WorkspaceMark } from "./shell";
 import { IconButton } from "./ui/IconButton";
@@ -53,7 +53,7 @@ export function SignInCard({ title, lead, person, error, className, stage = "por
       </SpotlightSurface>
     </div>
     <footer className="sign-in-foot">
-      <InterfaceLanguage onChange={setLocale}/>
+      <InterfaceLanguage/>
     </footer>
   </main>;
 }

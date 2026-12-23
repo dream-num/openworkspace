@@ -3,6 +3,9 @@
 import actions from "./actions/messages.ts";
 
 export default {
+  "workspace.languageChange.loading": "Loading {language}…",
+  "workspace.languageChange.failed": "Couldn’t switch to {language}. Your language is unchanged.",
+  "workspace.languageChange.retry": "Retry",
   "workspace.import.filesName": "{count, plural, one {# file} other {# files}}",
   "workspace.embedPickerTitle": "File picker · Open Workspace",
   "workspace.embedEditorTitle": "Document editor · Open Workspace",

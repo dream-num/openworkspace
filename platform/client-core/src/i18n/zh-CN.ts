@@ -3,6 +3,9 @@
 import actions from "./actions/messages.zh-CN.ts";
 
 export default {
+  "workspace.languageChange.loading": "正在加载{language}…",
+  "workspace.languageChange.failed": "未能切换到{language}，已保留当前语言。",
+  "workspace.languageChange.retry": "重试",
   "workspace.import.filesName": "{count} 个文件",
   "workspace.embedPickerTitle": "文件选择器 · Open Workspace",
   "workspace.embedEditorTitle": "文档编辑器 · Open Workspace",

@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "Carregando o idioma “{language}”…",
+  "workspace.languageChange.failed": "Não foi possível mudar para “{language}”. O idioma atual foi mantido.",
+  "workspace.languageChange.retry": "Tentar novamente",
   "workspace.capability.copilot.pendingchange.reference": "Atualizar uma referência de revisão",
   "workspace.capability.copilot.pendingchange.references": "Ver referências de revisão",
   "workspace.capability.knowledge.ontology.owned": "Ver as definições de negócio sob sua responsabilidade",

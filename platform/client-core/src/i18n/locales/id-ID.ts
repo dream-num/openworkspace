@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "Memuat bahasa “{language}”…",
+  "workspace.languageChange.failed": "Tidak dapat beralih ke “{language}”. Bahasa saat ini tetap digunakan.",
+  "workspace.languageChange.retry": "Coba lagi",
   "workspace.capability.copilot.pendingchange.reference": "Perbarui referensi peninjauan",
   "workspace.capability.copilot.pendingchange.references": "Lihat referensi peninjauan",
   "workspace.capability.knowledge.ontology.owned": "Lihat definisi bisnis yang Anda kelola",

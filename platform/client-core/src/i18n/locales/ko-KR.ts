@@ -1,4 +1,7 @@
 export default {
+  "workspace.languageChange.loading": "{language} 불러오는 중…",
+  "workspace.languageChange.failed": "{language}(으)로 전환하지 못했습니다. 현재 언어가 유지됩니다.",
+  "workspace.languageChange.retry": "다시 시도",
   "workspace.capability.copilot.pendingchange.reference": "검토 참조 업데이트",
   "workspace.capability.copilot.pendingchange.references": "검토 참조 보기",
   "workspace.capability.knowledge.ontology.owned": "내가 관리하는 업무 정의 보기",
