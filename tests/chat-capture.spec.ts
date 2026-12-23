@@ -417,6 +417,7 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       expect(link).toMatch(new RegExp(`^${PAGE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/#/file/[^/]+$`));
       // The queued recording keeps its own way to copy the link, for when the browser refused the first time.
       await ada.evaluate(() => navigator.clipboard.writeText(""));
+      await queued.hover();
       await queued.getByRole("button", { name: /^Copy the link of Screen recording / }).click();
       await expect(ada.getByText("Link copied", { exact: true })).toBeVisible();
       expect(await ada.evaluate(() => navigator.clipboard.readText())).toBe(link);

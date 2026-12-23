@@ -20,7 +20,8 @@ import type { ResolvedCard, StoredResourceLink } from "@open-workspace/core/reso
 import { capability, provideSurface } from "@open-workspace/client-core/surface";
 import { createFile, fileAsNow } from "@open-workspace/client-core/storage";
 import { composing as isComposing } from "@open-workspace/client-core/text";
-import { Check, CircleCheck, ClipboardPaste, ClipboardType, ListChecks, FileText, ChevronDown, Copy, FolderOpen, Mic, Paperclip, Plus, RefreshCw, ScreenRecord, Scissors, Send, Smile, SpeechToText, Type, Upload, VideoCall, X } from "@open-workspace/client-core/ui/icons";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
+import { Check, CircleCheck, ClipboardPaste, ClipboardType, ListChecks, FileText, ChevronDown, Copy, DriveAdd, FolderOpen, Mic, Paperclip, Plus, RefreshCw, ScreenRecord, Scissors, Send, Smile, SpeechToText, Type, Upload, VideoCall, X } from "@open-workspace/client-core/ui/icons";
 import { shortcutText } from "@open-workspace/client-core/ui/menu";
 import { viewerFor } from "@open-workspace/client-core/uploads";
 import { VOICE_LIMITS, type VoiceEnding } from "@open-workspace/core/voice";
@@ -1197,20 +1198,19 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
                 <RefreshCw size={14} aria-hidden="true"/><span>{t("chat.retry")}</span>
               </button>
             )}
-            {entry.captured === "recording" && entry.state === "ready" && entry.id && (
-              <button type="button" className="ch-queue-edit" aria-label={t("chat.capture.copyLink", { name: entry.name })} title={t("chat.capture.copyLink", { name: entry.name })} onClick={() => copyRecordingLink(entry)}>
-                <Copy size={14} aria-hidden="true"/>
-              </button>
-            )}
-            {entry.staged && entry.state === "ready" && <button type="button" className="ch-queue-remove" disabled={busy}
-              aria-label={t("chat.upload.save", { name: entry.name })} title={t("chat.upload.save", { name: entry.name })}
-              onClick={() => {
-                setBusy(true);
-                void saveAttachment(entry).catch(failure => setError(errorText(failure))).finally(() => setBusy(false));
-              }}><FolderOpen size={16} aria-hidden/></button>}
-            <button type="button" className="ch-queue-remove" disabled={busy} aria-label={t("chat.removeAttachment", { name: entry.name })} title={t("chat.removeAttachment", { name: entry.name })} onClick={() => removeAttachment(entry.key)}>
-              <X size={14} aria-hidden="true"/>
-            </button>
+            <span className="ch-queue-actions">
+              {entry.captured === "recording" && entry.state === "ready" && entry.id && (
+                <IconButton size="sm" icon={Copy} label={t("chat.capture.copyLink", { name: entry.name })} onClick={() => copyRecordingLink(entry)}/>
+              )}
+              {entry.staged && entry.state === "ready" && (
+                <IconButton size="sm" icon={DriveAdd} disabled={busy} label={t("chat.upload.save", { name: entry.name })}
+                  onClick={() => {
+                    setBusy(true);
+                    void saveAttachment(entry).catch(failure => setError(errorText(failure))).finally(() => setBusy(false));
+                  }}/>
+              )}
+              <IconButton size="sm" icon={X} disabled={busy} label={t("chat.removeAttachment", { name: entry.name })} onClick={() => removeAttachment(entry.key)}/>
+            </span>
           </div>;
         })}
         {meeting && <span className="ch-chip file" role="listitem"><VideoCall size={14}/>{t("chat.meeting")}<button type="button" aria-label={t("chat.removeMeeting")} onClick={() => setMeeting(undefined)}><X size={14}/></button></span>}

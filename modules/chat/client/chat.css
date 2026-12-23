@@ -1602,7 +1602,18 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
   overflow-wrap: anywhere;
   color: var(--ow-color-error);
 }
-.ch-queue-retry, .ch-queue-remove {
+.ch-queue-actions {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 601px) {
+  .ch-queue-item.ready:not(:hover, :focus-within) .ch-queue-actions {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.ch-queue-retry {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1614,15 +1625,15 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
   border: 0;
   border-radius: var(--ow-radius-8);
   background: transparent;
-  color: var(--ow-color-on-surface-variant);
   font-size: var(--ow-font-size-12);
-}
-.ch-queue-retry {
   color: var(--ow-color-primary);
   font-weight: var(--ow-font-weight-medium);
 }
-.ch-queue-retry:hover, .ch-queue-remove:hover {
+.ch-queue-retry:hover {
   background: var(--ow-color-state-hover);
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .ch-queue-actions button, .ch-queue-retry { min-width: 44px; min-height: 44px; }
 }
 @keyframes ch-spin {
   to { transform: rotate(360deg); }
@@ -1902,10 +1913,6 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
   .ch-queue-open { min-height: 44px; }
   .ch-file-preview { width: 100vw; height: 100dvh; border-radius: 0; }
   .ch-file-preview .ch-lightbox-title { flex: 1; }
-  .ch-queue-retry, .ch-queue-remove {
-    min-width: 44px;
-    min-height: 44px;
-  }
   .ch-lightbox-bar {
     flex-wrap: wrap;
     padding: 8px 12px;
@@ -2276,7 +2283,7 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
 .ch-capture:has(.ch-capture-more) + .ch-video-message { width: calc(var(--ch-tool-target) - 6px); padding-inline-end: 6px; }
 .ch-capture .ch-capture-main:hover:not(:disabled), :is(.ch-capture-more, .ch-voice-more) .popover-trigger:hover, :is(.ch-capture-more, .ch-voice-more).open .popover-trigger { background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
 .ch-capture .ch-capture-main:disabled { color: var(--ow-color-on-surface-disabled); cursor: default; }
-.ch-capture button:focus-visible, .ch-capture-panel button:focus-visible, .ch-queue-edit:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
+.ch-capture button:focus-visible, .ch-capture-panel button:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
 /* While a recording runs the button is a chip that says so: the error container's pair, as wide as its time. */
 .ch-capture.recording .ch-capture-main { display: inline-flex; align-items: center; gap: 8px; width: auto; padding-inline: 12px; border-radius: var(--ow-radius-18); background: var(--ow-color-error-container); color: var(--ow-color-on-error-container); font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); font-variant-numeric: tabular-nums; }
 .ch-capture.recording .ch-capture-main:hover { background: color-mix(in srgb, var(--ow-color-error-container) 92%, var(--ow-color-on-error-container)); color: var(--ow-color-on-error-container); }
@@ -2314,9 +2321,6 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
 .ch-capture-review strong { font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); }
 .ch-capture-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 /* Edit and copy on a queued file are the queue's own small buttons (CL2), beside Retry and Remove. */
-.ch-queue-edit { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 28px; height: var(--ow-control-height-28); padding: 0 6px; border: 0; border-radius: var(--ow-radius-8); background: transparent; color: var(--ow-color-on-surface-variant); cursor: pointer; }
-.ch-queue-edit:hover { background: var(--ow-color-state-hover); color: var(--ow-color-on-surface); }
-@media (max-width: 600px) { .ch-queue-edit { min-width: 44px; min-height: 44px; } }
 
 /* The recording that follows the person (CAP-003; docs/ui/chat.md "Capture"): the composer's recording panel, docked
    at the start of the page's foot while the composer is not shown, as Meet's docked call is (ui/meet.md). It is drawn
