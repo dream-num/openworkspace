@@ -91,7 +91,10 @@ export async function load() {
   if (!who) return;
   if (who.principal?.workspace) {
     leaveSetupCatalogs();
-    await refresh();
+    // A minimal installation may have no localization service. Its signed-in
+    // pages still need the full catalogs after the initial setup steps.
+    if (!choices) await loadLocale();
+    else await refresh();
     return;
   }
   if (!choices) return;
