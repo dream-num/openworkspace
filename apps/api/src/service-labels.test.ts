@@ -138,7 +138,7 @@ test("every language includes registered settings, their options and AI features
         for (const reason of ["off", "noModel"] as const) {
           if (feature.translations?.["zh-CN"]?.[reason]) assert.ok(entry?.[reason]?.trim(), feature.id + " " + reason + " in " + tag);
         }
-        if (feature.id === "copilot.assistant") assert.equal(entry?.name, "Copilot");
+        if (feature.id === "copilot.assistant") assert.equal(entry?.name, tag === "zh-CN" ? "智能助手" : "Copilot", tag);
         if (feature.id === "mail.assistant") assert.ok(entry?.description?.includes("CRM"), tag);
         if (feature.id === "office.sheetAi") assert.ok(entry?.description?.includes("=AI()"), tag);
       }
