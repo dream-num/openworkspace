@@ -73,14 +73,14 @@
 .pm-details a { font-size: 14px; white-space: normal; padding: 10px 14px; margin: 6px; }
 .pt-table {
   --pt-name: clamp(215px, 22cqw, 304px);
+  /* Keep the last baseline clear of the workspace scrollbar's drag area. */
+  padding-block-end: 12px;
   overflow: auto; max-height: clamp(300px, calc(100dvh - 440px), 720px);
   background: var(--pt-base); border: 1px solid var(--pt-rule); border-radius: 16px; position: relative;
   isolation: isolate; font-variant-numeric: tabular-nums; overscroll-behavior: contain;
 }
 .pt-schedule:fullscreen .pt-table { max-height: calc(100dvh - 160px); }
 .pt-table:focus-visible { outline: 2px solid var(--ow-color-primary); }
-/* Keep the last row's baseline and resize handles clear of the 12px overlay scrollbar target. */
-.pt-content { padding-block-end: 12px; }
 .pt-header, .pt-row { display: flex; width: 100%; align-items: stretch; }
 .pt-header { position: sticky; top: 0; z-index: 4; background: var(--pt-base); border-bottom: 1px solid var(--pt-rule); }
 .pt-header .pt-name { font-size: 13px; font-weight: 500; color: var(--pt-muted); }
