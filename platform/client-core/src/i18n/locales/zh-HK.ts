@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.rtc.phone.configure": "設定企業電話",
+  "workspace.capability.rtc.phone.control": "控制電話通話",
+  "workspace.capability.rtc.phone.history": "查看電話記錄",
+  "workspace.capability.rtc.phone.prepare": "預覽撥號資料",
+  "workspace.capability.rtc.phone.settings": "查看企業電話設定",
+  "workspace.capability.rtc.phone.status": "查看電話狀態",
   "workspace.languageChange.loading": "正在載入{language}…",
   "workspace.languageChange.failed": "未能切換至{language}，已保留目前的語言。",
   "workspace.languageChange.retry": "重試",

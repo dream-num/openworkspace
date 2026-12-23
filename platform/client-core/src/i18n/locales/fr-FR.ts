@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.rtc.phone.configure": "Configurer la téléphonie d’entreprise",
+  "workspace.capability.rtc.phone.control": "Gérer un appel téléphonique",
+  "workspace.capability.rtc.phone.history": "Afficher l’historique des appels téléphoniques",
+  "workspace.capability.rtc.phone.prepare": "Prévisualiser un appel téléphonique",
+  "workspace.capability.rtc.phone.settings": "Afficher les paramètres de téléphonie d’entreprise",
+  "workspace.capability.rtc.phone.status": "Afficher l’état du téléphone",
   "workspace.languageChange.loading": "Chargement de la langue « {language} »…",
   "workspace.languageChange.failed": "Impossible de passer à la langue « {language} ». La langue actuelle est conservée.",
   "workspace.languageChange.retry": "Réessayer",

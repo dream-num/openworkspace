@@ -3,6 +3,50 @@ import zhCN from "./settings.zh-CN.ts";
 export default {
   "zh-CN": zhCN,
   "zh-TW": {
+    "workspace.phoneBinary": {
+      label: "電話服務執行檔",
+      description: "OWS Phone 原生服務的執行檔路徑（選填）。",
+    },
+    "workspace.phoneSipBind": {
+      label: "SIP 接聽位址",
+      description: "供受信任的 SIP 連線使用的本機 UDP 位址和連接埠。",
+    },
+    "workspace.phoneTlsBind": {
+      label: "安全 SIP 接聽位址",
+      description: "接收透過 TLS 傳送的 SIP 訊號所用的本機位址和連接埠（選填）。",
+    },
+    "workspace.phoneTlsCert": {
+      label: "SIP 憑證",
+      description: "安全 SIP 接聽程式使用的 PEM 憑證鏈路徑。",
+    },
+    "workspace.phoneTlsKey": {
+      label: "SIP 私密金鑰檔案",
+      description: "安全 SIP 接聽程式使用的 PEM 私密金鑰本機路徑。",
+    },
+    "workspace.phoneTlsCa": {
+      label: "受信任的 SIP 憑證授權單位",
+      description: "受信任的 PEM 憑證組合檔路徑（選填）。指定後將取代預設根憑證。",
+    },
+    "workspace.phonePublicIp": {
+      label: "電話服務公用 IP",
+      description: "向通話對端通告的 IP 位址。",
+    },
+    "workspace.phoneHosts": {
+      label: "SIP 目標主機",
+      description: "允許的 SIP 主機名稱，可附上連接埠號碼。請以半形逗號分隔。",
+    },
+    "workspace.phoneSources": {
+      label: "SIP 來電網路",
+      description: "以 CIDR 標記法指定受信任的信令網路，並以半形逗號分隔。",
+    },
+    "workspace.phoneMedia": {
+      label: "電話媒體網路",
+      description: "以 CIDR 標記法指定允許的 RTP 網路，並以半形逗號分隔。",
+    },
+    "workspace.phonePorts": {
+      label: "電話服務 UDP 連接埠",
+      description: "媒體傳輸使用的 UDP 連接埠範圍（選填）。請以連字號分隔起始和結束連接埠號碼。",
+    },
     "workspace.androidApps": {
       label: "Android 應用程式",
       description: "開啟工作區連結的 Android 應用程式。每項由套件名稱和簽署憑證的 SHA-256 指紋組成，例如 com.example.workspace@AB:CD:…。",
@@ -438,6 +482,50 @@ export default {
     },
   },
   "zh-HK": {
+    "workspace.phoneBinary": {
+      label: "電話服務執行檔",
+      description: "OWS Phone 原生服務的執行檔路徑（選填）。",
+    },
+    "workspace.phoneSipBind": {
+      label: "SIP 監聽地址",
+      description: "供受信任的 SIP 連線使用的本機 UDP 地址和連接埠。",
+    },
+    "workspace.phoneTlsBind": {
+      label: "安全 SIP 監聽地址",
+      description: "接收透過 TLS 傳送的 SIP 訊號所用的本機地址和連接埠（選填）。",
+    },
+    "workspace.phoneTlsCert": {
+      label: "SIP 憑證",
+      description: "安全 SIP 監聽程式使用的 PEM 憑證鏈路徑。",
+    },
+    "workspace.phoneTlsKey": {
+      label: "SIP 私鑰檔案",
+      description: "安全 SIP 監聽程式使用的 PEM 私鑰本機路徑。",
+    },
+    "workspace.phoneTlsCa": {
+      label: "受信任的 SIP 憑證頒發機構",
+      description: "受信任的 PEM 憑證套件路徑（選填）。指定後會取代預設根憑證。",
+    },
+    "workspace.phonePublicIp": {
+      label: "電話服務公用 IP",
+      description: "向通話對端公布的 IP 地址。",
+    },
+    "workspace.phoneHosts": {
+      label: "SIP 目標主機",
+      description: "允許的 SIP 主機名稱，可附上連接埠號碼。請以半形逗號分隔。",
+    },
+    "workspace.phoneSources": {
+      label: "SIP 來電網絡",
+      description: "以 CIDR 表示法指定受信任的信令網絡，並以半形逗號分隔。",
+    },
+    "workspace.phoneMedia": {
+      label: "電話媒體網絡",
+      description: "以 CIDR 表示法指定允許的 RTP 網絡，並以半形逗號分隔。",
+    },
+    "workspace.phonePorts": {
+      label: "電話服務 UDP 連接埠",
+      description: "媒體傳輸使用的 UDP 連接埠範圍（選填）。請以連字號分隔起始和結束連接埠號碼。",
+    },
     "workspace.androidApps": {
       label: "Android 應用程式",
       description: "開啟工作區連結的 Android 應用程式。每項由套件名稱和簽署憑證的 SHA-256 指紋組成，例如 com.example.workspace@AB:CD:…。",
@@ -873,6 +961,50 @@ export default {
     },
   },
   "ja-JP": {
+    "workspace.phoneBinary": {
+      label: "電話サービスの実行ファイル",
+      description: "ネイティブサービス OWS Phone の実行ファイルのパス（省略可）。",
+    },
+    "workspace.phoneSipBind": {
+      label: "SIP 待ち受けアドレス",
+      description: "信頼済みの SIP 接続に使用するローカル UDP アドレスとポートです。",
+    },
+    "workspace.phoneTlsBind": {
+      label: "セキュア SIP 待ち受けアドレス",
+      description: "TLS 経由の SIP 着信に使用するローカルアドレスとポート（省略可）。",
+    },
+    "workspace.phoneTlsCert": {
+      label: "SIP 証明書",
+      description: "セキュア SIP の待ち受けに使用する PEM 形式の証明書チェーンのパスです。",
+    },
+    "workspace.phoneTlsKey": {
+      label: "SIP 秘密鍵ファイル",
+      description: "セキュア SIP の待ち受けに使用する PEM 形式の秘密鍵のローカルパスです。",
+    },
+    "workspace.phoneTlsCa": {
+      label: "信頼できる SIP 認証局",
+      description: "既定のルート証明書の代わりに使用する、信頼済み証明書をまとめた PEM ファイルのパス（省略可）。",
+    },
+    "workspace.phonePublicIp": {
+      label: "電話サービスのパブリック IP",
+      description: "通話相手のシステムに通知する IP アドレスです。",
+    },
+    "workspace.phoneHosts": {
+      label: "SIP 接続先",
+      description: "許可する SIP ホスト名を半角カンマで区切って指定します。ポート番号は省略できます。",
+    },
+    "workspace.phoneSources": {
+      label: "SIP 着信元ネットワーク",
+      description: "信頼するシグナリングネットワークを CIDR 表記で指定し、半角カンマで区切ります。",
+    },
+    "workspace.phoneMedia": {
+      label: "通話メディアネットワーク",
+      description: "許可する RTP ネットワークを CIDR 表記で指定し、半角カンマで区切ります。",
+    },
+    "workspace.phonePorts": {
+      label: "電話サービスの UDP ポート",
+      description: "メディア用 UDP ポート範囲の開始番号と終了番号をハイフンで区切って指定します（省略可）。",
+    },
     "workspace.androidApps": {
       label: "Android アプリ",
       description: "ワークスペースのリンクを開く Android アプリです。パッケージ名と署名証明書の SHA-256 フィンガープリントを com.example.workspace@AB:CD:… のように指定します。",
@@ -1308,6 +1440,50 @@ export default {
     },
   },
   "ko-KR": {
+    "workspace.phoneBinary": {
+      label: "전화 서비스 실행 파일",
+      description: "OWS Phone 네이티브 서비스의 실행 파일 경로입니다. 선택 사항입니다.",
+    },
+    "workspace.phoneSipBind": {
+      label: "SIP 수신 대기 주소",
+      description: "신뢰할 수 있는 SIP 연결에 사용할 로컬 UDP 주소와 포트입니다.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "보안 SIP 수신 대기 주소",
+      description: "TLS를 통한 SIP 수신에 사용할 로컬 주소와 포트입니다. 선택 사항입니다.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "SIP 인증서",
+      description: "보안 SIP 수신기에 사용하는 PEM 인증서 체인의 경로입니다.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "SIP 개인 키 파일",
+      description: "보안 SIP 수신기에 사용하는 PEM 개인 키의 로컬 경로입니다.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "신뢰할 수 있는 SIP 인증 기관",
+      description: "기본 루트 인증서 대신 사용할 신뢰할 수 있는 PEM 인증서 묶음의 경로입니다. 선택 사항입니다.",
+    },
+    "workspace.phonePublicIp": {
+      label: "전화 서비스 공인 IP",
+      description: "통화 상대 시스템에 알리는 IP 주소입니다.",
+    },
+    "workspace.phoneHosts": {
+      label: "SIP 대상 호스트",
+      description: "허용할 SIP 호스트 이름을 쉼표로 구분해 입력합니다. 포트 번호는 생략할 수 있습니다.",
+    },
+    "workspace.phoneSources": {
+      label: "SIP 수신 네트워크",
+      description: "신뢰할 수 있는 시그널링 네트워크를 CIDR 표기법으로 입력하고 쉼표로 구분합니다.",
+    },
+    "workspace.phoneMedia": {
+      label: "통화 미디어 네트워크",
+      description: "허용할 RTP 네트워크를 CIDR 표기법으로 입력하고 쉼표로 구분합니다.",
+    },
+    "workspace.phonePorts": {
+      label: "전화 서비스 UDP 포트",
+      description: "미디어용 UDP 포트 범위의 시작 번호와 끝 번호를 하이픈으로 구분해 입력합니다. 선택 사항입니다.",
+    },
     "workspace.androidApps": {
       label: "Android 앱",
       description: "워크스페이스 링크를 여는 Android 앱입니다. 패키지 이름과 서명 인증서의 SHA-256 지문을 com.example.workspace@AB:CD:… 형식으로 입력하세요.",
@@ -1743,6 +1919,50 @@ export default {
     },
   },
   "fr-FR": {
+    "workspace.phoneBinary": {
+      label: "Exécutable du service téléphonique",
+      description: "Chemin facultatif de l’exécutable du service natif OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "Adresse d’écoute SIP",
+      description: "Adresse et port UDP locaux pour les connexions SIP de confiance.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Adresse d’écoute SIP sécurisée",
+      description: "Adresse et port locaux facultatifs pour les connexions SIP entrantes via TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "Certificat SIP",
+      description: "Chemin de la chaîne de certificats au format PEM pour l’écoute SIP sécurisée.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "Fichier de clé privée SIP",
+      description: "Chemin local de la clé privée au format PEM pour l’écoute SIP sécurisée.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Autorités de certification SIP de confiance",
+      description: "Chemin facultatif du fichier PEM de certificats de confiance à utiliser à la place des certificats racines par défaut.",
+    },
+    "workspace.phonePublicIp": {
+      label: "IP publique du service téléphonique",
+      description: "Adresse IP annoncée aux autres systèmes téléphoniques.",
+    },
+    "workspace.phoneHosts": {
+      label: "Destinations SIP",
+      description: "Noms d’hôtes SIP autorisés, séparés par des virgules. Les ports sont facultatifs.",
+    },
+    "workspace.phoneSources": {
+      label: "Réseaux SIP entrants",
+      description: "Réseaux de signalisation de confiance en notation CIDR, séparés par des virgules.",
+    },
+    "workspace.phoneMedia": {
+      label: "Réseaux de médias téléphoniques",
+      description: "Réseaux RTP autorisés en notation CIDR, séparés par des virgules.",
+    },
+    "workspace.phonePorts": {
+      label: "Ports UDP du service téléphonique",
+      description: "Plage facultative de ports UDP pour les médias. Séparez le premier et le dernier numéro de port par un trait d’union.",
+    },
     "workspace.androidApps": {
       label: "Applications Android",
       description: "Applications Android qui ouvrent les liens de l’espace. Indiquez le nom du paquet et l’empreinte SHA-256 du certificat de signature, par exemple com.example.workspace@AB:CD:….",
@@ -2178,6 +2398,50 @@ export default {
     },
   },
   "de-DE": {
+    "workspace.phoneBinary": {
+      label: "Programmdatei des Telefondienstes",
+      description: "Optionaler Pfad zur Programmdatei des nativen Dienstes OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "SIP-Lauschadresse",
+      description: "Lokale UDP-Adresse und Port für vertrauenswürdige SIP-Verbindungen.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Sichere SIP-Lauschadresse",
+      description: "Optionale lokale Adresse und Port für eingehende SIP-Verbindungen über TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "SIP-Zertifikat",
+      description: "Pfad zur Zertifikatskette im PEM-Format für den sicheren SIP-Listener.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "Datei mit privatem SIP-Schlüssel",
+      description: "Lokaler Pfad zum privaten Schlüssel im PEM-Format für den sicheren SIP-Listener.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Vertrauenswürdige SIP-Zertifizierungsstellen",
+      description: "Optionaler Pfad zum PEM-Bündel vertrauenswürdiger Zertifikate, das die Standard-Stammzertifikate ersetzt.",
+    },
+    "workspace.phonePublicIp": {
+      label: "Öffentliche IP des Telefondienstes",
+      description: "IP-Adresse, die den Telefonie-Gegenstellen mitgeteilt wird.",
+    },
+    "workspace.phoneHosts": {
+      label: "SIP-Ziele",
+      description: "Zulässige SIP-Hostnamen mit optionalen Portangaben, durch Kommas getrennt.",
+    },
+    "workspace.phoneSources": {
+      label: "Netze für eingehende SIP-Verbindungen",
+      description: "Vertrauenswürdige Signalisierungsnetze in CIDR-Notation, durch Kommas getrennt.",
+    },
+    "workspace.phoneMedia": {
+      label: "Mediennetze für Telefonie",
+      description: "Zulässige RTP-Netze in CIDR-Notation, durch Kommas getrennt.",
+    },
+    "workspace.phonePorts": {
+      label: "UDP-Ports für Telefonie",
+      description: "Optionaler Bereich der UDP-Ports für Medien. Trenne die erste und letzte Portnummer durch einen Bindestrich.",
+    },
     "workspace.androidApps": {
       label: "Android-Apps",
       description: "Android-Apps, die Links zum Arbeitsbereich öffnen. Paketname und SHA-256-Fingerabdruck des Signaturzertifikats angeben, etwa com.example.workspace@AB:CD:….",
@@ -2613,6 +2877,50 @@ export default {
     },
   },
   "es-ES": {
+    "workspace.phoneBinary": {
+      label: "Ejecutable del servicio telefónico",
+      description: "Ruta opcional al ejecutable del servicio nativo OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "Dirección de escucha SIP",
+      description: "Dirección y puerto UDP locales para conexiones SIP de confianza.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Dirección de escucha SIP segura",
+      description: "Dirección y puerto locales opcionales para conexiones SIP entrantes a través de TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "Certificado SIP",
+      description: "Ruta de la cadena de certificados PEM para la escucha SIP segura.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "Archivo de clave privada SIP",
+      description: "Ruta local de la clave privada PEM para la escucha SIP segura.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Entidades de certificación SIP de confianza",
+      description: "Ruta opcional del paquete de certificados de confianza PEM que sustituye a los certificados raíz predeterminados.",
+    },
+    "workspace.phonePublicIp": {
+      label: "IP pública del servicio telefónico",
+      description: "Dirección IP que se anuncia a los sistemas telefónicos remotos.",
+    },
+    "workspace.phoneHosts": {
+      label: "Destinos SIP",
+      description: "Nombres de host SIP permitidos con puertos opcionales, separados por comas.",
+    },
+    "workspace.phoneSources": {
+      label: "Redes SIP entrantes",
+      description: "Redes de señalización de confianza en notación CIDR, separadas por comas.",
+    },
+    "workspace.phoneMedia": {
+      label: "Redes de medios de telefonía",
+      description: "Redes RTP permitidas en notación CIDR, separadas por comas.",
+    },
+    "workspace.phonePorts": {
+      label: "Puertos UDP de telefonía",
+      description: "Intervalo opcional de puertos UDP para medios. Separa los puertos inicial y final con un guion.",
+    },
     "workspace.androidApps": {
       label: "Aplicaciones Android",
       description: "Aplicaciones Android que abren enlaces del espacio. Indica el paquete y la huella SHA-256 del certificado de firma, por ejemplo com.example.workspace@AB:CD:….",
@@ -3048,6 +3356,50 @@ export default {
     },
   },
   "ca-ES": {
+    "workspace.phoneBinary": {
+      label: "Executable del servei telefònic",
+      description: "Camí opcional de l’executable del servei natiu OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "Adreça d’escolta SIP",
+      description: "Adreça i port UDP locals per a connexions SIP de confiança.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Adreça d’escolta SIP segura",
+      description: "Adreça i port locals opcionals per a connexions SIP entrants a través de TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "Certificat SIP",
+      description: "Camí de la cadena de certificats PEM per a l’escolta SIP segura.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "Fitxer de clau privada SIP",
+      description: "Camí local de la clau privada PEM per a l’escolta SIP segura.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Entitats de certificació SIP de confiança",
+      description: "Camí opcional del paquet de certificats de confiança PEM que substitueix els certificats arrel predeterminats.",
+    },
+    "workspace.phonePublicIp": {
+      label: "IP pública del servei telefònic",
+      description: "Adreça IP que s’anuncia als sistemes telefònics remots.",
+    },
+    "workspace.phoneHosts": {
+      label: "Destinacions SIP",
+      description: "Noms d’amfitrió SIP permesos amb ports opcionals, separats per comes.",
+    },
+    "workspace.phoneSources": {
+      label: "Xarxes SIP entrants",
+      description: "Xarxes de senyalització de confiança en notació CIDR, separades per comes.",
+    },
+    "workspace.phoneMedia": {
+      label: "Xarxes multimèdia de telefonia",
+      description: "Xarxes RTP permeses en notació CIDR, separades per comes.",
+    },
+    "workspace.phonePorts": {
+      label: "Ports UDP de telefonia",
+      description: "Interval opcional de ports UDP per a contingut multimèdia. Separa els ports inicial i final amb un guionet.",
+    },
     "workspace.androidApps": {
       label: "Aplicacions Android",
       description: "Aplicacions Android que obren enllaços de l’espai. Indica el paquet i l’empremta SHA-256 del certificat de signatura, per exemple com.example.workspace@AB:CD:….",
@@ -3483,6 +3835,50 @@ export default {
     },
   },
   "it-IT": {
+    "workspace.phoneBinary": {
+      label: "Eseguibile del servizio telefonico",
+      description: "Percorso facoltativo dell’eseguibile del servizio nativo OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "Indirizzo di ascolto SIP",
+      description: "Indirizzo e porta UDP locali per le connessioni SIP attendibili.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Indirizzo di ascolto SIP sicuro",
+      description: "Indirizzo e porta locali facoltativi per le connessioni SIP in entrata tramite TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "Certificato SIP",
+      description: "Percorso della catena di certificati PEM per il servizio di ascolto SIP sicuro.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "File della chiave privata SIP",
+      description: "Percorso locale della chiave privata PEM per il servizio di ascolto SIP sicuro.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Autorità di certificazione SIP attendibili",
+      description: "Percorso facoltativo del pacchetto di certificati attendibili PEM da usare al posto dei certificati radice predefiniti.",
+    },
+    "workspace.phonePublicIp": {
+      label: "IP pubblico del servizio telefonico",
+      description: "Indirizzo IP comunicato ai sistemi telefonici remoti.",
+    },
+    "workspace.phoneHosts": {
+      label: "Destinazioni SIP",
+      description: "Nomi host SIP consentiti con porte facoltative, separati da virgole.",
+    },
+    "workspace.phoneSources": {
+      label: "Reti SIP in entrata",
+      description: "Reti di segnalazione attendibili in notazione CIDR, separate da virgole.",
+    },
+    "workspace.phoneMedia": {
+      label: "Reti multimediali per la telefonia",
+      description: "Reti RTP consentite in notazione CIDR, separate da virgole.",
+    },
+    "workspace.phonePorts": {
+      label: "Porte UDP per la telefonia",
+      description: "Intervallo facoltativo di porte UDP per i flussi multimediali. Separa la prima e l’ultima porta con un trattino.",
+    },
     "workspace.androidApps": {
       label: "App Android",
       description: "App Android che aprono i link dell’area. Specifica il pacchetto e l’impronta SHA-256 del certificato di firma, ad esempio com.example.workspace@AB:CD:….",
@@ -3918,6 +4314,50 @@ export default {
     },
   },
   "pt-BR": {
+    "workspace.phoneBinary": {
+      label: "Executável do serviço de telefonia",
+      description: "Caminho opcional para o executável do serviço nativo OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "Endereço de escuta SIP",
+      description: "Endereço e porta UDP locais para conexões SIP confiáveis.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Endereço de escuta SIP segura",
+      description: "Endereço e porta locais opcionais para conexões SIP de entrada via TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "Certificado SIP",
+      description: "Caminho da cadeia de certificados PEM para a escuta SIP segura.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "Arquivo de chave privada SIP",
+      description: "Caminho local da chave privada PEM para a escuta SIP segura.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Autoridades de certificação SIP confiáveis",
+      description: "Caminho opcional do pacote de certificados confiáveis em PEM que substitui os certificados raiz padrão.",
+    },
+    "workspace.phonePublicIp": {
+      label: "IP público do serviço de telefonia",
+      description: "Endereço IP anunciado aos sistemas de telefonia remotos.",
+    },
+    "workspace.phoneHosts": {
+      label: "Destinos SIP",
+      description: "Nomes de host SIP permitidos com portas opcionais, separados por vírgulas.",
+    },
+    "workspace.phoneSources": {
+      label: "Redes SIP de entrada",
+      description: "Redes de sinalização confiáveis em notação CIDR, separadas por vírgulas.",
+    },
+    "workspace.phoneMedia": {
+      label: "Redes de mídia de telefonia",
+      description: "Redes RTP permitidas em notação CIDR, separadas por vírgulas.",
+    },
+    "workspace.phonePorts": {
+      label: "Portas UDP de telefonia",
+      description: "Intervalo opcional de portas UDP para mídia. Separe as portas inicial e final com um hífen.",
+    },
     "workspace.androidApps": {
       label: "Apps Android",
       description: "Apps Android que abrem links do espaço. Informe o pacote e a impressão digital SHA-256 do certificado de assinatura, como com.example.workspace@AB:CD:….",
@@ -4353,6 +4793,50 @@ export default {
     },
   },
   "ru-RU": {
+    "workspace.phoneBinary": {
+      label: "Исполняемый файл службы телефонии",
+      description: "Необязательный путь к исполняемому файлу нативной службы OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "Адрес прослушивания SIP",
+      description: "Локальный адрес и порт UDP для доверенных подключений SIP.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Адрес прослушивания защищённых подключений SIP",
+      description: "Необязательные локальный адрес и порт для входящих подключений SIP через TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "Сертификат SIP",
+      description: "Путь к цепочке сертификатов в формате PEM для приёма защищённых подключений SIP.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "Файл закрытого ключа SIP",
+      description: "Локальный путь к закрытому ключу в формате PEM для приёма защищённых подключений SIP.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Доверенные центры сертификации SIP",
+      description: "Необязательный путь к набору доверенных сертификатов PEM для замены стандартных корневых сертификатов.",
+    },
+    "workspace.phonePublicIp": {
+      label: "Публичный IP-адрес службы телефонии",
+      description: "IP-адрес, передаваемый другим узлам телефонной сети.",
+    },
+    "workspace.phoneHosts": {
+      label: "Адресаты SIP",
+      description: "Разрешённые имена узлов SIP через запятую. Для каждого узла можно указать порт.",
+    },
+    "workspace.phoneSources": {
+      label: "Сети для входящих подключений SIP",
+      description: "Доверенные сети сигнализации в формате CIDR через запятую.",
+    },
+    "workspace.phoneMedia": {
+      label: "Сети передачи медиаданных телефонии",
+      description: "Разрешённые сети RTP в формате CIDR через запятую.",
+    },
+    "workspace.phonePorts": {
+      label: "Порты UDP для телефонии",
+      description: "Необязательный диапазон портов UDP для медиаданных. Укажите начальный и конечный порты через дефис.",
+    },
     "workspace.androidApps": {
       label: "Приложения Android",
       description: "Приложения Android, открывающие ссылки рабочей области. Укажите пакет и отпечаток SHA-256 сертификата подписи, например com.example.workspace@AB:CD:….",
@@ -4788,6 +5272,50 @@ export default {
     },
   },
   "pl-PL": {
+    "workspace.phoneBinary": {
+      label: "Plik wykonywalny usługi telefonicznej",
+      description: "Opcjonalna ścieżka do pliku wykonywalnego natywnej usługi OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "Adres nasłuchiwania SIP",
+      description: "Lokalny adres i port UDP dla zaufanych połączeń SIP.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Adres nasłuchiwania bezpiecznych połączeń SIP",
+      description: "Opcjonalny lokalny adres i port dla przychodzących połączeń SIP przez TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "Certyfikat SIP",
+      description: "Ścieżka do łańcucha certyfikatów PEM dla nasłuchiwania bezpiecznych połączeń SIP.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "Plik klucza prywatnego SIP",
+      description: "Lokalna ścieżka do klucza prywatnego PEM dla nasłuchiwania bezpiecznych połączeń SIP.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Zaufane urzędy certyfikacji SIP",
+      description: "Opcjonalna ścieżka do pakietu zaufanych certyfikatów PEM używanego zamiast domyślnych certyfikatów głównych.",
+    },
+    "workspace.phonePublicIp": {
+      label: "Publiczny adres IP usługi telefonicznej",
+      description: "Adres IP podawany innym węzłom sieci telefonicznej.",
+    },
+    "workspace.phoneHosts": {
+      label: "Miejsca docelowe SIP",
+      description: "Dozwolone nazwy hostów SIP z opcjonalnymi portami, rozdzielone przecinkami.",
+    },
+    "workspace.phoneSources": {
+      label: "Sieci przychodzących połączeń SIP",
+      description: "Zaufane sieci sygnalizacyjne w notacji CIDR, rozdzielone przecinkami.",
+    },
+    "workspace.phoneMedia": {
+      label: "Sieci transmisji mediów telefonicznych",
+      description: "Dozwolone sieci RTP w notacji CIDR, rozdzielone przecinkami.",
+    },
+    "workspace.phonePorts": {
+      label: "Porty UDP usługi telefonicznej",
+      description: "Opcjonalny zakres portów UDP do transmisji mediów. Oddziel pierwszy i ostatni numer portu łącznikiem.",
+    },
     "workspace.androidApps": {
       label: "Aplikacje Android",
       description: "Aplikacje Android otwierające linki do obszaru. Podaj nazwę pakietu i odcisk SHA-256 certyfikatu podpisu, np. com.example.workspace@AB:CD:….",
@@ -5223,6 +5751,50 @@ export default {
     },
   },
   "sk-SK": {
+    "workspace.phoneBinary": {
+      label: "Spustiteľný súbor telefónnej služby",
+      description: "Voliteľná cesta k spustiteľnému súboru natívnej služby OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "Adresa na počúvanie SIP",
+      description: "Lokálna adresa a port UDP pre dôveryhodné pripojenia SIP.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Adresa na počúvanie zabezpečených pripojení SIP",
+      description: "Voliteľná lokálna adresa a port pre prichádzajúce pripojenia SIP cez TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "Certifikát SIP",
+      description: "Cesta k reťazcu certifikátov vo formáte PEM na príjem zabezpečených pripojení SIP.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "Súbor súkromného kľúča SIP",
+      description: "Lokálna cesta k súkromnému kľúču vo formáte PEM na príjem zabezpečených pripojení SIP.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Dôveryhodné certifikačné autority SIP",
+      description: "Voliteľná cesta k balíku dôveryhodných certifikátov PEM, ktorý nahradí predvolené koreňové certifikáty.",
+    },
+    "workspace.phonePublicIp": {
+      label: "Verejná IP adresa telefónnej služby",
+      description: "IP adresa oznamovaná ostatným uzlom telefónnej siete.",
+    },
+    "workspace.phoneHosts": {
+      label: "Ciele SIP",
+      description: "Povolené názvy hostiteľov SIP s voliteľnými portmi oddelené čiarkami.",
+    },
+    "workspace.phoneSources": {
+      label: "Siete pre prichádzajúce spojenia SIP",
+      description: "Dôveryhodné signalizačné siete v zápise CIDR oddelené čiarkami.",
+    },
+    "workspace.phoneMedia": {
+      label: "Siete na prenos médií telefonických hovorov",
+      description: "Povolené siete RTP v zápise CIDR oddelené čiarkami.",
+    },
+    "workspace.phonePorts": {
+      label: "Porty UDP pre telefóniu",
+      description: "Voliteľný rozsah portov UDP na prenos médií. Prvé a posledné číslo portu oddeľte spojovníkom.",
+    },
     "workspace.androidApps": {
       label: "Aplikácie Android",
       description: "Aplikácie Android otvárajúce odkazy priestoru. Uveďte balík a odtlačok SHA-256 podpisového certifikátu, napríklad com.example.workspace@AB:CD:….",
@@ -5658,6 +6230,50 @@ export default {
     },
   },
   "id-ID": {
+    "workspace.phoneBinary": {
+      label: "File eksekusi layanan telepon",
+      description: "Jalur opsional ke file eksekusi layanan bawaan OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "Alamat pemantauan SIP",
+      description: "Alamat dan port UDP lokal untuk koneksi SIP tepercaya.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Alamat pemantauan SIP aman",
+      description: "Alamat dan port lokal opsional untuk koneksi SIP masuk melalui TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "Sertifikat SIP",
+      description: "Jalur ke rantai sertifikat PEM untuk penerima koneksi SIP aman.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "File kunci privat SIP",
+      description: "Jalur lokal ke kunci privat PEM untuk penerima koneksi SIP aman.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Otoritas sertifikat SIP tepercaya",
+      description: "Jalur opsional ke kumpulan sertifikat tepercaya PEM yang menggantikan sertifikat akar bawaan.",
+    },
+    "workspace.phonePublicIp": {
+      label: "IP publik layanan telepon",
+      description: "Alamat IP yang diumumkan ke sistem telepon di ujung lain.",
+    },
+    "workspace.phoneHosts": {
+      label: "Tujuan SIP",
+      description: "Nama host SIP yang diizinkan beserta port opsional, dipisahkan dengan koma.",
+    },
+    "workspace.phoneSources": {
+      label: "Jaringan SIP masuk",
+      description: "Jaringan pensinyalan tepercaya dalam notasi CIDR, dipisahkan dengan koma.",
+    },
+    "workspace.phoneMedia": {
+      label: "Jaringan media telepon",
+      description: "Jaringan RTP yang diizinkan dalam notasi CIDR, dipisahkan dengan koma.",
+    },
+    "workspace.phonePorts": {
+      label: "Port UDP telepon",
+      description: "Rentang port UDP untuk media (opsional). Pisahkan nomor port awal dan akhir dengan tanda hubung.",
+    },
     "workspace.androidApps": {
       label: "Aplikasi Android",
       description: "Aplikasi Android yang membuka tautan ruang kerja. Masukkan paket dan sidik jari SHA-256 sertifikat penandatanganan, misalnya com.example.workspace@AB:CD:….",
@@ -6093,6 +6709,50 @@ export default {
     },
   },
   "vi-VN": {
+    "workspace.phoneBinary": {
+      label: "Tệp thực thi dịch vụ điện thoại",
+      description: "Đường dẫn đến tệp thực thi của dịch vụ OWS Phone gốc (không bắt buộc).",
+    },
+    "workspace.phoneSipBind": {
+      label: "Địa chỉ lắng nghe SIP",
+      description: "Địa chỉ và cổng UDP cục bộ cho các kết nối SIP đáng tin cậy.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "Địa chỉ lắng nghe SIP bảo mật",
+      description: "Địa chỉ và cổng cục bộ cho các kết nối SIP đến qua TLS (không bắt buộc).",
+    },
+    "workspace.phoneTlsCert": {
+      label: "Chứng chỉ SIP",
+      description: "Đường dẫn đến chuỗi chứng chỉ PEM cho trình lắng nghe SIP bảo mật.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "Tệp khoá riêng SIP",
+      description: "Đường dẫn cục bộ đến khoá riêng PEM cho trình lắng nghe SIP bảo mật.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "Tổ chức cấp chứng chỉ SIP đáng tin cậy",
+      description: "Đường dẫn đến gói chứng chỉ đáng tin cậy dạng PEM để thay thế các chứng chỉ gốc mặc định (không bắt buộc).",
+    },
+    "workspace.phonePublicIp": {
+      label: "IP công khai của dịch vụ điện thoại",
+      description: "Địa chỉ IP được thông báo cho các hệ thống điện thoại ở đầu bên kia.",
+    },
+    "workspace.phoneHosts": {
+      label: "Đích kết nối SIP",
+      description: "Tên máy chủ SIP được phép kèm cổng nếu cần, phân tách bằng dấu phẩy.",
+    },
+    "workspace.phoneSources": {
+      label: "Mạng SIP đến",
+      description: "Các mạng báo hiệu đáng tin cậy theo ký hiệu CIDR, phân tách bằng dấu phẩy.",
+    },
+    "workspace.phoneMedia": {
+      label: "Mạng truyền dữ liệu đa phương tiện cho cuộc gọi",
+      description: "Các mạng RTP được phép theo ký hiệu CIDR, phân tách bằng dấu phẩy.",
+    },
+    "workspace.phonePorts": {
+      label: "Cổng UDP cho dịch vụ điện thoại",
+      description: "Phạm vi cổng UDP cho dữ liệu đa phương tiện (không bắt buộc). Ngăn cách số cổng đầu và cuối bằng dấu gạch nối.",
+    },
     "workspace.androidApps": {
       label: "Ứng dụng Android",
       description: "Ứng dụng Android mở liên kết không gian làm việc. Nhập tên gói và dấu vân tay SHA-256 của chứng chỉ ký, ví dụ com.example.workspace@AB:CD:….",
@@ -6528,6 +7188,50 @@ export default {
     },
   },
   "ar-SA": {
+    "workspace.phoneBinary": {
+      label: "الملف التنفيذي لخدمة الهاتف",
+      description: "مسار اختياري للملف التنفيذي لخدمة OWS Phone الأصلية.",
+    },
+    "workspace.phoneSipBind": {
+      label: "عنوان الاستماع لاتصالات SIP",
+      description: "العنوان والمنفذ المحليان لبروتوكول UDP لاتصالات SIP الموثوق بها.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "عنوان الاستماع لاتصالات SIP الآمنة",
+      description: "عنوان ومنفذ محليان اختياريان لاتصالات SIP الواردة عبر TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "شهادة SIP",
+      description: "مسار سلسلة الشهادات بتنسيق PEM للاستماع إلى اتصالات SIP الآمنة.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "ملف المفتاح الخاص لاتصالات SIP",
+      description: "المسار المحلي للمفتاح الخاص بتنسيق PEM للاستماع إلى اتصالات SIP الآمنة.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "جهات إصدار شهادات SIP الموثوق بها",
+      description: "مسار اختياري لحزمة الشهادات الموثوق بها بتنسيق PEM لاستخدامها بدلًا من الشهادات الجذرية التلقائية.",
+    },
+    "workspace.phonePublicIp": {
+      label: "عنوان IP العام لخدمة الهاتف",
+      description: "عنوان IP المُعلَن لأنظمة الهاتف في الطرف الآخر.",
+    },
+    "workspace.phoneHosts": {
+      label: "وجهات SIP",
+      description: "أسماء مضيفي SIP المسموح بها مع منافذ اختيارية، مفصولة بفواصل إنجليزية (,).",
+    },
+    "workspace.phoneSources": {
+      label: "شبكات SIP الواردة",
+      description: "شبكات الإشارات الموثوق بها بصيغة CIDR، مفصولة بفواصل إنجليزية (,).",
+    },
+    "workspace.phoneMedia": {
+      label: "شبكات وسائط المكالمات الهاتفية",
+      description: "شبكات RTP المسموح بها بصيغة CIDR، مفصولة بفواصل إنجليزية (,).",
+    },
+    "workspace.phonePorts": {
+      label: "منافذ UDP لخدمة الهاتف",
+      description: "نطاق اختياري لمنافذ UDP للوسائط. افصل بين رقمي المنفذ الأول والأخير بشرطة.",
+    },
     "workspace.androidApps": {
       label: "تطبيقات Android",
       description: "تطبيقات Android التي تفتح روابط مساحة العمل. أدخل اسم الحزمة وبصمة SHA-256 لشهادة التوقيع مثل com.example.workspace@AB:CD:….",
@@ -6963,6 +7667,50 @@ export default {
     },
   },
   "fa-IR": {
+    "workspace.phoneBinary": {
+      label: "فایل اجرایی سرویس تلفن",
+      description: "مسیر اختیاری فایل اجرایی سرویس بومی OWS Phone.",
+    },
+    "workspace.phoneSipBind": {
+      label: "نشانی شنود SIP",
+      description: "نشانی و درگاه محلی UDP برای اتصال‌های مورد اعتماد SIP.",
+    },
+    "workspace.phoneTlsBind": {
+      label: "نشانی شنود امن SIP",
+      description: "نشانی و درگاه محلی اختیاری برای اتصال‌های ورودی SIP از طریق TLS.",
+    },
+    "workspace.phoneTlsCert": {
+      label: "گواهی SIP",
+      description: "مسیر زنجیرهٔ گواهی‌ها با قالب PEM برای شنوندهٔ امن SIP.",
+    },
+    "workspace.phoneTlsKey": {
+      label: "فایل کلید خصوصی SIP",
+      description: "مسیر محلی کلید خصوصی با قالب PEM برای شنوندهٔ امن SIP.",
+    },
+    "workspace.phoneTlsCa": {
+      label: "مراجع مورد اعتماد صدور گواهی SIP",
+      description: "مسیر اختیاری مجموعهٔ گواهی‌های مورد اعتماد با قالب PEM که جایگزین گواهی‌های ریشهٔ پیش‌فرض می‌شود.",
+    },
+    "workspace.phonePublicIp": {
+      label: "نشانی IP عمومی سرویس تلفن",
+      description: "نشانی IP که به سامانه‌های تلفنی طرف مقابل اعلام می‌شود.",
+    },
+    "workspace.phoneHosts": {
+      label: "مقصدهای SIP",
+      description: "نام میزبان‌های مجاز SIP با درگاه‌های اختیاری، جداشده با ویرگول انگلیسی (,).",
+    },
+    "workspace.phoneSources": {
+      label: "شبکه‌های ورودی SIP",
+      description: "شبکه‌های سیگنال‌دهی مورد اعتماد با قالب CIDR، جداشده با ویرگول انگلیسی (,).",
+    },
+    "workspace.phoneMedia": {
+      label: "شبکه‌های رسانه‌ای تلفن",
+      description: "شبکه‌های مجاز RTP با قالب CIDR، جداشده با ویرگول انگلیسی (,).",
+    },
+    "workspace.phonePorts": {
+      label: "درگاه‌های UDP تلفن",
+      description: "بازهٔ اختیاری درگاه‌های UDP برای رسانه. شمارهٔ اولین و آخرین درگاه را با خط تیره از هم جدا کنید.",
+    },
     "workspace.androidApps": {
       label: "برنامه‌های Android",
       description: "برنامه‌های Android که پیوندهای فضای کاری را باز می‌کنند. نام بسته و اثر انگشت SHA-256 گواهی امضا را وارد کنید، مانند com.example.workspace@AB:CD:….",

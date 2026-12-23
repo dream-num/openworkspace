@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.rtc.phone.configure": "ビジネス電話を設定",
+  "workspace.capability.rtc.phone.control": "電話の通話を操作",
+  "workspace.capability.rtc.phone.history": "電話の通話履歴を表示",
+  "workspace.capability.rtc.phone.prepare": "発信内容をプレビュー",
+  "workspace.capability.rtc.phone.settings": "ビジネス電話の設定を表示",
+  "workspace.capability.rtc.phone.status": "電話の状態を表示",
   "workspace.languageChange.loading": "{language} を読み込んでいます…",
   "workspace.languageChange.failed": "{language} に切り替えられませんでした。現在の言語のままです。",
   "workspace.languageChange.retry": "再試行",

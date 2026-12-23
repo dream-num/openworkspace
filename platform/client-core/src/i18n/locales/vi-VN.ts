@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.rtc.phone.configure": "Định cấu hình điện thoại doanh nghiệp",
+  "workspace.capability.rtc.phone.control": "Điều khiển cuộc gọi điện thoại",
+  "workspace.capability.rtc.phone.history": "Xem lịch sử cuộc gọi điện thoại",
+  "workspace.capability.rtc.phone.prepare": "Xem trước thông tin cuộc gọi",
+  "workspace.capability.rtc.phone.settings": "Xem cài đặt điện thoại doanh nghiệp",
+  "workspace.capability.rtc.phone.status": "Xem trạng thái điện thoại",
   "workspace.languageChange.loading": "Đang tải ngôn ngữ “{language}”…",
   "workspace.languageChange.failed": "Không thể chuyển sang “{language}”. Ngôn ngữ hiện tại được giữ nguyên.",
   "workspace.languageChange.retry": "Thử lại",

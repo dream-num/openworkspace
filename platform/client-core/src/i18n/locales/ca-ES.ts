@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.rtc.phone.configure": "Configura la telefonia d’empresa",
+  "workspace.capability.rtc.phone.control": "Controla una trucada telefònica",
+  "workspace.capability.rtc.phone.history": "Mostra l’historial de trucades telefòniques",
+  "workspace.capability.rtc.phone.prepare": "Previsualitza una trucada telefònica",
+  "workspace.capability.rtc.phone.settings": "Mostra la configuració de telefonia d’empresa",
+  "workspace.capability.rtc.phone.status": "Mostra l’estat del telèfon",
   "workspace.languageChange.loading": "S’està carregant l’idioma «{language}»…",
   "workspace.languageChange.failed": "No s’ha pogut canviar a «{language}». Es manté l’idioma actual.",
   "workspace.languageChange.retry": "Torna-ho a provar",

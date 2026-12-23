@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.rtc.phone.configure": "پیکربندی تلفن سازمانی",
+  "workspace.capability.rtc.phone.control": "کنترل تماس تلفنی",
+  "workspace.capability.rtc.phone.history": "مشاهدهٔ سابقهٔ تماس‌های تلفنی",
+  "workspace.capability.rtc.phone.prepare": "پیش‌نمایش تماس تلفنی",
+  "workspace.capability.rtc.phone.settings": "مشاهدهٔ تنظیمات تلفن سازمانی",
+  "workspace.capability.rtc.phone.status": "مشاهدهٔ وضعیت تلفن",
   "workspace.languageChange.loading": "در حال بارگیری زبان «{language}»…",
   "workspace.languageChange.failed": "تغییر زبان به «{language}» انجام نشد. زبان فعلی حفظ شد.",
   "workspace.languageChange.retry": "تلاش دوباره",

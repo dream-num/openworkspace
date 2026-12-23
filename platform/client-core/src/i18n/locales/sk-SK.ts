@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.rtc.phone.configure": "Nastaviť firemnú telefóniu",
+  "workspace.capability.rtc.phone.control": "Ovládať telefonický hovor",
+  "workspace.capability.rtc.phone.history": "Zobraziť históriu telefonických hovorov",
+  "workspace.capability.rtc.phone.prepare": "Zobraziť náhľad telefonického hovoru",
+  "workspace.capability.rtc.phone.settings": "Zobraziť nastavenia firemnej telefónie",
+  "workspace.capability.rtc.phone.status": "Zobraziť stav telefónu",
   "workspace.languageChange.loading": "Načítava sa jazyk „{language}“…",
   "workspace.languageChange.failed": "Nepodarilo sa prepnúť na jazyk „{language}“. Aktuálny jazyk sa nezmenil.",
   "workspace.languageChange.retry": "Skúsiť znova",

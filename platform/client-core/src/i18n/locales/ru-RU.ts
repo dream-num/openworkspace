@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.rtc.phone.configure": "Настроить корпоративную телефонию",
+  "workspace.capability.rtc.phone.control": "Управлять телефонным звонком",
+  "workspace.capability.rtc.phone.history": "Посмотреть историю телефонных звонков",
+  "workspace.capability.rtc.phone.prepare": "Просмотреть данные перед звонком",
+  "workspace.capability.rtc.phone.settings": "Посмотреть настройки корпоративной телефонии",
+  "workspace.capability.rtc.phone.status": "Посмотреть состояние телефона",
   "workspace.languageChange.loading": "Загрузка языка «{language}»…",
   "workspace.languageChange.failed": "Не удалось переключиться на язык «{language}». Сохранён текущий язык.",
   "workspace.languageChange.retry": "Повторить",

@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.rtc.phone.configure": "Konfigurasikan telepon bisnis",
+  "workspace.capability.rtc.phone.control": "Kendalikan panggilan telepon",
+  "workspace.capability.rtc.phone.history": "Lihat riwayat panggilan telepon",
+  "workspace.capability.rtc.phone.prepare": "Pratinjau panggilan telepon",
+  "workspace.capability.rtc.phone.settings": "Lihat setelan telepon bisnis",
+  "workspace.capability.rtc.phone.status": "Lihat status telepon",
   "workspace.languageChange.loading": "Memuat bahasa “{language}”…",
   "workspace.languageChange.failed": "Tidak dapat beralih ke “{language}”. Bahasa saat ini tetap digunakan.",
   "workspace.languageChange.retry": "Coba lagi",

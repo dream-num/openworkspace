@@ -1,4 +1,10 @@
 export default {
+  "workspace.capability.rtc.phone.configure": "기업 전화 구성",
+  "workspace.capability.rtc.phone.control": "전화 통화 제어",
+  "workspace.capability.rtc.phone.history": "전화 통화 기록 보기",
+  "workspace.capability.rtc.phone.prepare": "발신 정보 미리보기",
+  "workspace.capability.rtc.phone.settings": "기업 전화 설정 보기",
+  "workspace.capability.rtc.phone.status": "전화 상태 보기",
   "workspace.languageChange.loading": "{language} 불러오는 중…",
   "workspace.languageChange.failed": "{language}(으)로 전환하지 못했습니다. 현재 언어가 유지됩니다.",
   "workspace.languageChange.retry": "다시 시도",
