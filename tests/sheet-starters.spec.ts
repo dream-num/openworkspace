@@ -11,7 +11,7 @@ test("a missing Chinese starter can be retried on the same file and is not neede
   try {
     let downloads = 0;
     const pending = Promise.withResolvers<void>();
-    await page.route("**/assets/zh-CN-*.js", async route => {
+    await page.route("**/assets/zh-CN-*.js*", async route => {
       const response = await route.fetch();
       if (!(await response.text()).includes("请在下方填写目标和各区域销售额。")) return route.fulfill({ response });
       downloads++;
@@ -27,12 +27,14 @@ test("a missing Chinese starter can be retried on the same file and is not neede
     await page.locator(".ph-template").filter({ has: page.getByText("销售目标", { exact: true }) }).click();
     await expect.poll(() => downloads).toBe(1);
     const url = page.url();
+    const started = await page.evaluate(() => performance.timeOrigin);
     await expect(page.locator(".editor-shell").getByRole("progressbar")).toBeVisible();
     pending.resolve();
     await expect(page.getByRole("alert")).toContainText("无法加载模板，请重试。");
     await page.getByRole("button", { name: "重试", exact: true }).click();
     await expect(page.locator(".save-status")).toContainText("已保存到云端硬盘", { timeout: 30_000 });
     expect(page.url()).toBe(url);
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(started);
     expect(downloads).toBe(2);
     await page.reload();
     await expect(page.locator(".save-status")).toContainText("已保存到云端硬盘");

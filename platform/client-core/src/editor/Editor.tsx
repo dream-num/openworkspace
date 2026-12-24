@@ -231,16 +231,6 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   }, []);
   const [title, setTitle] = useState(file.name);
   const [attempt, setAttempt] = useState(0);
-  function retryOpening() {
-    // Browsers can cache a rejected module import for the lifetime of the page. Retry an unfinished
-    // template in a fresh module graph, keeping the same file and its creator's settings.
-    if (file.templateId && !file.savedAt) {
-      window.location.reload();
-      return;
-    }
-    setInitializationError("");
-    setAttempt(attempt + 1);
-  }
   /** How often the document was opened again by itself after a conflict with the server. */
   const reopened = useRef(0);
   const [server, setServer] = useState(false);
@@ -1185,7 +1175,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       </div>}
     </>}
     status={initializationError ? <div className="message editor-message" role="alert"><h1>{t("workspace.editorCouldNotLoad")}</h1><p>{initializationError}</p>
-      <button className="secondary" onClick={retryOpening}>{t("workspace.tryAgain")}</button>
+      <button className="secondary" onClick={() => { setInitializationError(""); setAttempt(attempt + 1); }}>{t("workspace.tryAgain")}</button>
     </div> : !loaded && !lost && <LoadingBar label={translate("workspace.openingKind", locale, nounParams(kindLabel))}/>}
     canvas={<div ref={host} className="univer-host" data-phone-review={reviewOnPhone || undefined} data-can-edit={editable} aria-label={translate("workspace.kindCanvas", locale, nounParams(kindLabel))} inert={lost || undefined}/>}
     overlays={<>
