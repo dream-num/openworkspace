@@ -4,6 +4,7 @@ import { timelineCache } from "./timeline-cache.ts";
 import type { Draft } from "./api";
 import type { ComposerDraft } from "./mentions";
 import type { SavedAttachment } from "./upload-queue";
+import { newId } from "@open-workspace/client-core/id";
 
 /*
  * What this device keeps of Chat: unsent replies, so that coming back from a file restores what was being written
@@ -115,4 +116,4 @@ export function chatStorage(workspace: string, user: string) {
 }
 
 /** An id for a message, made on this device: 8 to 64 letters, digits and dashes, as the server takes them. */
-export const messageId = () => `m-${crypto.randomUUID()}`;
+export const messageId = () => `m-${newId()}`;

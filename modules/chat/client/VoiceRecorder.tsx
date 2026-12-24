@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { VoiceDraft } from "./api";
 import { Bars } from "./Message";
 import { barsOf, clock, RECORDING_TYPE, wavOf } from "./recording";
+import { newId } from "@open-workspace/client-core/id";
 
 /*
  * The composer's voice message recorder (V3; VOI-033, VOI-034): record with a meter
@@ -118,7 +119,7 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
     if (capture.current !== own) return;
     if (!own.bytes) { reset(); setStatus(t("chat.voice.nothing")); return; }
     const bytes = wavOf(own.frames, VOICE_AUDIO.sampleRate);
-    const made: Clip = { id: crypto.randomUUID(), bytes, seconds: own.bytes / VOICE_AUDIO.bytesPerSecond, waveform: barsOf(own.levels), url: URL.createObjectURL(new Blob([bytes as BlobPart], { type: RECORDING_TYPE })) };
+    const made: Clip = { id: newId(), bytes, seconds: own.bytes / VOICE_AUDIO.bytesPerSecond, waveform: barsOf(own.levels), url: URL.createObjectURL(new Blob([bytes as BlobPart], { type: RECORDING_TYPE })) };
     capture.current = undefined;
     kept.current = made;
     setClip(made);

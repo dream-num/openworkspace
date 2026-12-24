@@ -53,6 +53,7 @@ import { createInputHistory, editMessage, readDraft, replaceText, spokenInto, ty
 import { agentPortrait, Avatar, External } from "./Message";
 import { canSendAttachments, createUploadRunner, MAX_ATTACHMENTS, MAX_CONCURRENT_UPLOADS, readyAttachmentIds, restoreAttachments, savedAttachments, type QueuedAttachment, type UploadRunner } from "./upload-queue";
 import { OutsideLinkPreviewCard } from "./OutsideLinkPreviewCard";
+import { newId } from "@open-workspace/client-core/id";
 
 /*
  * The composer, as Google Chat's: a rounded field with formatting, emoji, files from Drive or the device, and
@@ -611,7 +612,7 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
       const label = t(file.type.startsWith("image/") ? "chat.pastedImage" : "chat.pastedFile");
       const fallback = label + " " + stamp + (files.length > 1 ? " (" + (index + 1) + ")" : "");
       return {
-        key: `upload-${crypto.randomUUID()}`,
+        key: `upload-${newId()}`,
         name: pastedFileName(file, fallback),
         state: "uploading",
         file,

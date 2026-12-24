@@ -5,6 +5,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { Check, Plus, X } from "@open-workspace/client-core/ui/icons";
 import type { ProjectPlan, ProjectRecord } from "@open-workspace/core/projects";
 import { projectApi } from "./project-api";
+import { newId } from "@open-workspace/client-core/id";
 
 export function taskExtras(plan?: ProjectPlan, id = "") {
   const baseline = plan?.baselines?.find(item => item.taskId === id);
@@ -32,7 +33,7 @@ export async function saveExtras(goal: ProjectRecord, id: string, value: Extras)
     if (value.marks.includes(mark.id)) taskIds.push(id);
     return { ...mark, taskIds };
   });
-  if (value.title.trim()) milestones.push({ id: crypto.randomUUID(), title: value.title.trim(), date: value.date, done: false, taskIds: [id] });
+  if (value.title.trim()) milestones.push({ id: newId(), title: value.title.trim(), date: value.date, done: false, taskIds: [id] });
   await projectApi.updateGoal({ projectId: goal.id, expectedVersion: goal.version, plan: { ...plan, baselines, milestones, dependencies } });
 }
 

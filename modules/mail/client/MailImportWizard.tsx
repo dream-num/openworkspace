@@ -8,6 +8,7 @@ import {
 } from "@open-workspace/mail-contracts";
 import { mailApi } from "./api";
 import "./mail-import.css";
+import { newId } from "@open-workspace/client-core/id";
 
 interface MappingRow {
   key: string;
@@ -17,7 +18,7 @@ interface MappingRow {
   password: string;
 }
 
-const emptyRow = (): MappingRow => ({ key: crypto.randomUUID(), sourceAddress: "", targetAddress: "", sourceUser: "", password: "" });
+const emptyRow = (): MappingRow => ({ key: newId(), sourceAddress: "", targetAddress: "", sourceUser: "", password: "" });
 
 function parseFolderMap(text: string): Record<string, string> {
   const result: Record<string, string> = {};
@@ -80,7 +81,7 @@ export function MailImportWizard({ overview }: { overview: MailOverview }) {
     }
     setError("");
     setRows(parsed.map((item) => ({
-      key: crypto.randomUUID(),
+      key: newId(),
       sourceAddress: item.sourceAddress,
       targetAddress: item.targetAddress,
       sourceUser: item.sourceUser === item.sourceAddress ? "" : item.sourceUser,

@@ -1,12 +1,13 @@
 import { lazy } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { KeyRound } from "@open-workspace/client-core/ui/icons";
+import { newId } from "@open-workspace/client-core/id";
 
 // The shell uses the route in sign-in redirects and assistant context. Only a tab-local reference may reach either.
 function keepAddressInTab() {
   const match = /^#\/platform-link\/([\w-]{43})$/.exec(window.location.hash);
   if (!match) return;
-  const route = "/platform-link/review/" + crypto.randomUUID();
+  const route = "/platform-link/review/" + newId();
   window.history.replaceState(window.history.state, "", "#" + route);
   sessionStorage.setItem(route, match[1]);
 }

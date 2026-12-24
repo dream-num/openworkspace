@@ -12,6 +12,7 @@ import type { ProjectMilestone, ProjectPlan, ProjectRecord } from "@open-workspa
 import { calendarDays } from "@open-workspace/intl/time";
 import { projectApi } from "./project-api";
 import "./project-plan.css";
+import { newId } from "@open-workspace/client-core/id";
 
 const empty: ProjectPlan = { milestones: [], dependencies: [] };
 const ordered = (plan: ProjectPlan) => [...plan.milestones].sort((a, b) => a.date.localeCompare(b.date));
@@ -156,7 +157,7 @@ export function PlanControls({ goal, edit: editGoal, reload, initial, dismiss }:
           </small></span>
         </button>;
       })}
-      {edit && <button type="button" onClick={() => setMilestone({ id: crypto.randomUUID(), date: dates.today, title: "", done: false, taskIds: [] })}>
+      {edit && <button type="button" onClick={() => setMilestone({ id: newId(), date: dates.today, title: "", done: false, taskIds: [] })}>
         <Plus size={16}/>{t("projects.plan.new")}</button>}
       <button type="button" onClick={() => { setLinks(true); setVersion(goal.version); }}>
         <LinkIcon size={16}/>{t("projects.plan.links")} · {plan.dependencies.length}</button>

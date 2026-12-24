@@ -13,6 +13,7 @@ import { UserText } from "@open-workspace/client-core/text";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { api, useLoaded } from "./api";
+import { newId } from "@open-workspace/client-core/id";
 
 type ReviewedReport = { file: string; digest: string };
 
@@ -83,7 +84,7 @@ export function ShareReport({ flow, service, accepted, onClose }: { flow: FlowVi
     setError("");
     const input = { report: link, sender, recipient: recipient.trim(), subject: subject.trim() };
     const values = JSON.stringify(input);
-    if (submission.current?.values !== values) submission.current = { values, key: crypto.randomUUID() };
+    if (submission.current?.values !== values) submission.current = { values, key: newId() };
     try {
       const { run } = await callCapability<{ run: string }>("automation.flow.run", { id: flow.id, mode: "live",
         reportProposal: { service: service.id, revision: flow.activeRevision }, input }, { idempotencyKey: submission.current.key });

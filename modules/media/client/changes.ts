@@ -3,6 +3,7 @@ import { callCapability, capabilityAvailability } from "@open-workspace/client-c
 import { translate } from "@open-workspace/client-core/i18n";
 import { filesChanged, partsHere, readContent } from "@open-workspace/client-core/storage";
 import type { ImageStore } from "./store";
+import { newId } from "@open-workspace/client-core/id";
 
 /*
  * A model's change to the open image file (P1.4). The workspace server makes it, for this editor as for any program
@@ -46,7 +47,7 @@ export async function change(store: ImageStore, what: Change, input: object = {}
   try {
     // The server changes what is saved.
     await store.events?.flush?.();
-    let task = await callCapability<TaskView>(capabilities[what], { id: store.file, ...input }, { idempotencyKey: crypto.randomUUID() });
+    let task = await callCapability<TaskView>(capabilities[what], { id: store.file, ...input }, { idempotencyKey: newId() });
     let told = false;
     while (!finished(task.state)) {
       if (cancelled && !told) {

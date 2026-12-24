@@ -6,6 +6,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, GitBranch, Maximize, Minimi
 import type { ApprovalChainNode, ApprovalFormField, ApprovalTargetSpec } from "@open-workspace/core/approvals";
 import type { DepartmentOption } from "./api";
 import "./workflow.css";
+import { newId } from "@open-workspace/client-core/id";
 
 type Path = ApprovalChainNode[];
 type Target = ApprovalTargetSpec["kind"];
@@ -24,9 +25,9 @@ interface Props {
 }
 
 function duplicate(node: ApprovalChainNode): ApprovalChainNode {
-  const id = crypto.randomUUID();
+  const id = newId();
   return node.kind === "step" ? { ...node, id } : {
-    ...node, id, branches: node.branches.map(b => ({ ...b, id: crypto.randomUUID(), steps: b.steps.map(duplicate) })),
+    ...node, id, branches: node.branches.map(b => ({ ...b, id: newId(), steps: b.steps.map(duplicate) })),
     defaultSteps: (node.defaultSteps ?? []).map(duplicate),
   };
 }

@@ -71,6 +71,7 @@ import { phoneFor, registerForPhone } from "./phone";
 import { rebindSnapshotUnitId } from "./snapshot-unit";
 import type { SelectedShape } from "./ShapeGallery";
 import { SlideSpellingPanel, type PanelToggleControls } from "./OfficeSpellingPanel";
+import { newId } from "@open-workspace/client-core/id";
 
 export { actions, menus, toolbar } from "./slide.menus";
 
@@ -569,7 +570,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       if (hasActiveSlideTextEditor(injector, file.id)) api.syncExecuteCommand(EndSlideTextEditingCommand.id, { unitId: file.id });
     }
 
-    const fresh = () => crypto.randomUUID().slice(0, 8);
+    const fresh = () => newId().slice(0, 8);
     const arrange = {
       front: ArrangeTypeEnum.front, back: ArrangeTypeEnum.back, forward: ArrangeTypeEnum.forward, backward: ArrangeTypeEnum.backward,
     };
@@ -849,7 +850,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
           const data = stored[element.getId()];
           if (!data) return [];
           const { left, top } = box(element);
-          const copy = slide.insertElement({ ...structuredClone(data), id: crypto.randomUUID().slice(0, 8) });
+          const copy = slide.insertElement({ ...structuredClone(data), id: newId().slice(0, 8) });
           moveTo(copy, left + 20, top + 20);
           return [copy.getId()];
         });

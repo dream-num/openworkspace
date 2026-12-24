@@ -26,6 +26,7 @@ import { agentApp, onAgentPage, setAgentApp, takeHeldToken } from "./agent-page"
 import { WorkspaceMentionIOService } from "./mention-io";
 import { translateText } from "@open-workspace/client-core/i18n";
 import { type PackLanguage, packLanguage, univerLocale } from "./commands";
+import { newId } from "@open-workspace/client-core/id";
 
 /*
  * The editors on the workspace server's collaboration (W8; modules/office/server/collaboration.ts). Every product
@@ -268,7 +269,7 @@ export async function collaborationPlugins(
   const worktree = view || presenting ? undefined : unit && onAgentPage(unit, window.location.hash) ? await agentWorktree(unit) : unit ? worktreeIn(unit) : undefined;
   const branch = worktree ? (await import("@univerjs-pro/collaboration-worktree-client")).createWorktreeCollaborationConfig({ origin: window.location.origin, worktreeID: worktree }) : undefined;
   // The history viewer mounts inside the editor's container, which it finds by id. A document only shown has none.
-  container.id ||= `univer-${crypto.randomUUID()}`;
+  container.id ||= `univer-${newId()}`;
   const history = view || presenting ? undefined : await historyOf(kind)?.();
   if (history) await historyStyles[kind === "smartdoc" ? "doc" : kind]?.();
   const viewerPlugins = history ? await historyViewerPlugins(kind) : undefined;

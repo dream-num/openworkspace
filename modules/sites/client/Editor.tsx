@@ -30,6 +30,7 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { SiteFrame } from "./SiteFrame";
 import "./sites.css";
+import { newId } from "@open-workspace/client-core/id";
 
 /*
  * The editor keeps page controls beside the draft and uses the shared assistant panel for local edits. Every change is
@@ -373,7 +374,7 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
     {source && (dialog === "image" || dialog === "driveVideo") && <DriveMediaDialog kind={dialog === "image" ? "image" : "video"} onClose={() => setDialog(undefined)} onSelect={(id, extension, label) => {
       setDialog(undefined);
       const existing = [...source.media, ...project.files].find(file => file.driveFile === id);
-      const path = existing?.path ?? `assets/${crypto.randomUUID()}${extension}`;
+      const path = existing?.path ?? `assets/${newId()}${extension}`;
       const relative = "../".repeat(page.split("/").length - 1) + path.split("/").map(encodeURIComponent).join("/");
       const element = dialog === "image" ? `<img ${attribute("src", relative)} ${attribute("alt", label)} style="max-width:100%">`
         : `<video controls playsinline preload="metadata" ${attribute("src", relative)} ${attribute("aria-label", label)} style="max-width:100%"></video>`;

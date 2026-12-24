@@ -3,6 +3,7 @@ import {
   SIGNALING_ROUTE, signalingProtocols, signalingVersionOf,
   type SignalingError, type SignalingEvent, type SignalingMethod, type SignalingPayloads, type SignalingServerMessage,
 } from "@open-workspace/core/call-signaling";
+import { newId } from "@open-workspace/client-core/id";
 
 /*
  * The page's end of a call's signaling (platform/core/src/call-signaling.ts; RTC-029, RTC-034): one WebSocket, on
@@ -72,7 +73,6 @@ export interface Signaling {
 
 const browserSocket = (route: string, protocols: string[]): SignalingSocket =>
   new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${route}`, protocols) as unknown as SignalingSocket;
-const newId = () => globalThis.crypto.randomUUID();
 
 export function openSignaling(options: SignalingOptions): Signaling {
   const { timeoutMs = 10_000, id = newId } = options;

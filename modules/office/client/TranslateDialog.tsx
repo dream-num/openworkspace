@@ -12,6 +12,7 @@ import { translate, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { can } from "@open-workspace/client-core/model";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import "./translation.css";
+import { newId } from "@open-workspace/client-core/id";
 
 const capability = translationCapabilities.document.id;
 const glossaryListCapability = translationCapabilities.glossaries.id;
@@ -177,7 +178,7 @@ export function TranslateDialog({ file, flush, onClose }: EditorDialogProps) {
       if (glossary.trim()) input.glossary = glossary.trim();
       // An interrupted response can leave a live task. The same request resumes that task.
       const payload = JSON.stringify(input);
-      if (lastSubmission.current?.payload !== payload) lastSubmission.current = { payload, key: crypto.randomUUID() };
+      if (lastSubmission.current?.payload !== payload) lastSubmission.current = { payload, key: newId() };
       const created = await callCapability<TaskView>(capability, input, { idempotencyKey: lastSubmission.current.key });
       setTask(created);
       setTaskId(created.id);

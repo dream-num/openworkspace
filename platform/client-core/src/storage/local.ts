@@ -1,6 +1,7 @@
 import { openDB, type DBSchema } from "idb";
 import { CatalogError, planConversion, planCopy, planCreate, planRemoval, planSave, planUpdate, type WorkspaceFile } from "../model";
 import type { FileStore } from "./store";
+import { newId } from "../id";
 
 /*
  * The browser's own database. It holds the covers, which are this browser's cache of pictures whichever way
@@ -59,7 +60,7 @@ export const local: FileStore = {
   async create(input, bytes) {
     const tx = (await database()).transaction(["files", "content"], "readwrite");
     const files = tx.objectStore("files");
-    const file = planCreate(await files.getAll(), { ...input, id: crypto.randomUUID() }, Date.now());
+    const file = planCreate(await files.getAll(), { ...input, id: newId() }, Date.now());
     await files.add(file);
     if (bytes) await tx.objectStore("content").add(bytes, file.id);
     await tx.done;
@@ -81,7 +82,7 @@ export const local: FileStore = {
   async copy(id, name) {
     const tx = (await database()).transaction(["files", "content"], "readwrite");
     const files = tx.objectStore("files");
-    const copy = planCopy(await files.getAll(), id, crypto.randomUUID(), name, Date.now());
+    const copy = planCopy(await files.getAll(), id, newId(), name, Date.now());
     const content = await tx.objectStore("content").get(id);
     await files.add(copy);
     if (content !== undefined) await tx.objectStore("content").add(content, copy.id);
@@ -91,7 +92,7 @@ export const local: FileStore = {
   async convert(id, kind) {
     const tx = (await database()).transaction(["files", "content"], "readwrite");
     const files = tx.objectStore("files");
-    const converted = planConversion(await files.getAll(), id, crypto.randomUUID(), kind, Date.now());
+    const converted = planConversion(await files.getAll(), id, newId(), kind, Date.now());
     const content = await tx.objectStore("content").get(id);
     if (!(content instanceof Blob)) throw new CatalogError("The uploaded file is unavailable.");
     await files.add(converted);

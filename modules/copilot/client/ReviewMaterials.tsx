@@ -12,6 +12,7 @@ import { AttachmentIcon } from "./AttachmentCards";
 import { OutputFile } from "./OutputFile";
 import { capability, useOffered } from "./availability";
 import { reviewMaterials, type ReviewDraft } from "./review-materials";
+import { newId } from "@open-workspace/client-core/id";
 
 type Projects = NonNullable<AgentNotice["projects"]>;
 type Minutes = NonNullable<AgentNotice["minutes"]>;
@@ -35,7 +36,7 @@ function Material({ draft, create, file }: {
   draft?: ReviewDraft; create?: (key: string) => Promise<string | undefined>; file?: string;
 }) {
   const t = useT();
-  const [key] = useState(() => crypto.randomUUID());
+  const [key] = useState(() => newId());
   const [open, setOpen] = useState(false);
   const [discarded, discard] = useState(false);
   const [saved, setSaved] = useState<string>();

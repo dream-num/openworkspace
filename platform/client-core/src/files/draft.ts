@@ -1,5 +1,6 @@
 import { currentSession, sessionScope } from "../account";
 import type { WorkspaceFile } from "../model";
+import { newId } from "../id";
 
 // A copied URL, reload or account switch must never attach a file to someone's draft.
 // Keep the selection in this tab only, bound to the exact destination and viewer.
@@ -16,7 +17,7 @@ function checkDestination() {
 
 export function openFileDraft(path: string, file: WorkspaceFile, scope: string) {
   if (scope !== sessionScope(currentSession())) return;
-  const hash = "#" + path + "?fileDraft=" + crypto.randomUUID();
+  const hash = "#" + path + "?fileDraft=" + newId();
   pending = { scope, hash, file };
   window.addEventListener("hashchange", checkDestination);
   window.location.hash = hash;

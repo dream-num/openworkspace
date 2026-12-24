@@ -9,6 +9,7 @@ import { ProductIcon } from "../shell";
 import { LoadingBar } from "../ui/LoadingBar";
 import { ArrowLeft } from "../ui/icons";
 import { EmbedRequestError, type EmbedConnection } from "./connection";
+import { newId } from "../id";
 
 type State = "loading" | "ready" | "saving" | "saved" | "error" | "conflict" | "unavailable";
 const labels: Record<State, string> = {
@@ -71,7 +72,7 @@ export default function EmbeddedEditor({ connection, workspace, file: { id, kind
       try {
         if (!awaitingReceipt) {
           const base = content.revision;
-          const changeId = crypto.randomUUID();
+          const changeId = newId();
           // Keep a frozen batch until its receipt arrives. Edits made meanwhile belong to the next revision.
           if (content.writeMode === "mutations") {
             const batch = structuredClone(mutations.slice(0, 2048));

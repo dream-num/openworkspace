@@ -22,6 +22,7 @@ import { ProjectMonth, stateOf } from "./ProjectMonth";
 import { columnWidths, rowHeight, useTimelineData, useTimelineViewport } from "./use-timeline";
 import { timelineEdge, type ProjectMonthGrid } from "./project-month";
 import { task, type Task, type ProjectItem, type ProjectRow } from "./project-sources";
+import { newId } from "@open-workspace/client-core/id";
 
 async function moveTask(item: ProjectItem, days: number, part: DragPart) {
   const block = shiftBlock(item, days, part, displayTimeZone());
@@ -590,7 +591,7 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
   const canEdit = goal.canEdit && goal.state === "active";
   const surface = useScheduleSurface(goal, allTasks, calendar, arrival?.date ?? month.today, reload, setAdjusting, arrival?.request);
   const openMark = (existing?: ProjectMilestone) => setMark(existing ?? {
-    id: crypto.randomUUID(), date: view === "gantt" && timeline.center ? timeline.center : month.today, title: "", done: false, taskIds: [],
+    id: newId(), date: view === "gantt" && timeline.center ? timeline.center : month.today, title: "", done: false, taskIds: [],
   });
   return <section ref={host} className="pt-schedule" aria-label={t("projects.panel.title.progress")}>
     <div className="pt-tools pt-primary">

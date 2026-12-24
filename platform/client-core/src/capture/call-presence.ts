@@ -1,3 +1,5 @@
+import { newId } from "../id";
+
 /*
  * Whether this person is in a call, in this tab or another of the same browser. A person's own screen recording is
  * not offered while they are in a call (CHAT-168): recording a meeting is the meeting's recording, which tells
@@ -9,7 +11,7 @@ const CHANNEL = "open-workspace:call-presence", BEAT = 5_000, FORGET = 3 * BEAT;
 
 interface Word { tab: string; in: boolean }
 
-const tab = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random());
+const tab = newId();
 const others = new Map<string, number>();
 const listeners = new Set<() => void>();
 let own = false, channel: BroadcastChannel | undefined, beat: ReturnType<typeof setInterval> | undefined;

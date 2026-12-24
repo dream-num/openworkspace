@@ -5,6 +5,7 @@ import { translate } from "@open-workspace/client-core/i18n";
 import { normalizeGroupSlug, type GroupDetail, type GroupSpacePlan, type GroupSpacePreview, type GroupSubscription } from "@open-workspace/core/groups";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { projectApi } from "./project-api";
+import { newId } from "@open-workspace/client-core/id";
 
 export const groupType = ["organization", "group"].join(".");
 export const conversationType = "chat.conversation";
@@ -55,7 +56,7 @@ export async function createProjectGroup(goal: ProjectRecord, options = groupDef
   const email = options.mail ? options.email.trim() : "";
   // Check visible names again at submit. The directory enforces address uniqueness across the organization.
   if (duplicateGroup(await browseGroups(), name, email)) throw new Error(translate("projects.team.duplicate"));
-  const slug = (normalizeGroupSlug(name).slice(0, 48) || "project") + "-" + crypto.randomUUID().slice(0, 8);
+  const slug = (normalizeGroupSlug(name).slice(0, 48) || "project") + "-" + newId().slice(0, 8);
   const group = await callCapability<GroupDetail>("organization.group.create", {
     name,
     ...(options.mail ? (email ? { email } : { slug }) : {}),

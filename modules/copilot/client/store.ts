@@ -13,6 +13,7 @@ import { capability } from "./availability";
 import { answered, recheckSpokenSource, stopReading } from "./speech";
 import { historyBinding, matchesPage, rememberPin, summarySession, type Binding } from "./conversation-context";
 import { visibleAnswers } from "./visible-answers";
+import { newId } from "@open-workspace/client-core/id";
 
 /*
  * The conversation the panel and the page show, kept outside any component so that it lives on while the person moves
@@ -309,7 +310,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
 
   /** The folder of the person's Drive that files uploaded to this conversation go to, `Copilot/<conversation>`. */
   async function uploadFolder(): Promise<string> {
-    const conversation = state.session ?? (upcoming ??= crypto.randomUUID());
+    const conversation = state.session ?? (upcoming ??= newId());
     const { folder } = await callCapability<{ folder: string }>(capability("copilot.upload.prepare"), { conversation });
     return folder;
   }

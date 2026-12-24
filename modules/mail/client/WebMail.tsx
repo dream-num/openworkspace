@@ -53,6 +53,7 @@ import { MeetDialog, MeetPanel, useMeetDialog, useSchedule } from "./MailMeet";
 import { MailSidebar } from "./MailSidebar";
 import { ListActions, rowActions, type ListAction } from "./ListActions";
 import AttachmentPreview, { type AttachmentTarget } from "./AttachmentPreview";
+import { newId } from "@open-workspace/client-core/id";
 import "./mail.css";
 import "./list.css";
 import "./inline.css";
@@ -160,7 +161,7 @@ export function routeOf(place: Place): string {
 const go = (place: Place) => { location.hash = routeOf(place); };
 
 const initial = (text: string) => (text.trim()[0] ?? "?").toUpperCase();
-const newSend = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+const newSend = newId;
 
 /** When a message came, as Gmail's list says it: the time today, the day this year, the date before. */
 /** The zone the reader's settings resolved (G7): mail's times are theirs, never the browser's unless they follow it. */

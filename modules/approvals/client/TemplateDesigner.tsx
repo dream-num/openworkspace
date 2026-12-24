@@ -40,6 +40,7 @@ import { Condition, incompleteRoute, RouteTest, VersionCompare } from "./RouteCo
 import { starterSchema, savedStarterText, starterChoice, starterText } from "@open-workspace/core/approval-starters";
 import { localizeStarter } from "./starters";
 import { approvalsApi, type DepartmentOption, type OrgRoleOption } from "./api";
+import { newId } from "@open-workspace/client-core/id";
 
 interface TemplateDesignerProps {
   categories: import("@open-workspace/core/approvals").ApprovalCategory[];
@@ -548,7 +549,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
 
   function newStep(): ApprovalStepSpec {
     return {
-      id: crypto.randomUUID(),
+      id: newId(),
       kind: "step",
       label: t("approvals.draft.step"),
       mode: "any_one",
@@ -579,19 +580,19 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
       return { ...newStep(), label: t(`approvals.target.${kind}`), target, mode: kind === "department_heads" ? "all" : "any_one" };
     }
     return {
-      id: crypto.randomUUID(),
+      id: newId(),
       kind: "branch",
       label: t("approvals.draft.condition"),
       branches: [
         {
-          id: crypto.randomUUID(),
+          id: newId(),
           label: t("approvals.draft.branch"),
           when: amountField
             ? { kind: "leaf", field: amountField, op: "gt", value: "" }
             : { kind: "leaf", field: draft.formSchema.fields[0]?.id ?? "", op: "eq", value: "" },
           steps: [
             {
-              id: crypto.randomUUID(),
+              id: newId(),
               kind: "step",
               label: t("approvals.draft.escalated"),
               mode: "any_one",
@@ -625,11 +626,11 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
       key === "department_heads" ? { kind: "department_heads", departmentIds: [] } :
       key === "department_head" ? { kind: "department_head" } : { kind: "manager", level: 1 };
     const nodes: ApprovalChainNode[] = [{
-      id: crypto.randomUUID(), kind: "step", mode: target.kind === "department_heads" ? "all" : "any_one",
+      id: newId(), kind: "step", mode: target.kind === "department_heads" ? "all" : "any_one",
       label: t(`approvals.target.${target.kind}`), target,
     }];
     if (key === "sequence") nodes.push({
-      id: crypto.randomUUID(), kind: "step", mode: "any_one", label: t("approvals.target.department_head"), target: { kind: "department_head" },
+      id: newId(), kind: "step", mode: "any_one", label: t("approvals.target.department_head"), target: { kind: "department_head" },
     });
     setDraft({ ...draft, nodes });
   }
@@ -684,7 +685,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
           })}
           <button type="button" className="ap-btn-inline" onClick={() => replace(idx, {
             ...node, branches: [...node.branches, {
-              id: crypto.randomUUID(), label: t("approvals.draft.branch"),
+              id: newId(), label: t("approvals.draft.branch"),
               when: { kind: "leaf", field: routeFields[0]?.id ?? "", op: "eq", value: "" }, steps: [newStep()],
             }],
           })}><Plus size={16}/>{t("approvals.routing.another")}</button>

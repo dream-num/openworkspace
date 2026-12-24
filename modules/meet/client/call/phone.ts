@@ -4,6 +4,7 @@ import { phoneCodecs, type PhoneCodec } from "@open-workspace/core/phone";
 import { inCall, setInCall } from "@open-workspace/client-core/capture/call-presence";
 import { audioConstraints, capture, routeSpeaker } from "./devices";
 import { keptCall } from "./kept";
+import { newId } from "@open-workspace/client-core/id";
 
 export interface PhoneCall {
   id: string;
@@ -106,8 +107,7 @@ export async function refreshPhone() {
 
 /** The existing session overlay owns the media lifetime, also on a visit to another app. */
 export function mountPhone(scope: string) {
-  if (!globalThis.crypto?.randomUUID) return;
-  device = crypto.randomUUID();
+  device = newId();
   mounted = true;
   const away = () => {
     if (media) {

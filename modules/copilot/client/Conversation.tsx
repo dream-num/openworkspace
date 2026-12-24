@@ -63,6 +63,7 @@ import { useSkills } from "./skill-store";
 import { TimeNote } from "./TimeNote";
 import { SelectedSources, SourceCitations } from "./TurnSources";
 import { saveSourceDraft, sourceKey, takeSourceDraft, useSourceRefresh, useTurnSources, type SourceOption } from "./turn-sources";
+import { newId } from "@open-workspace/client-core/id";
 
 /*
  * The conversation, as Gemini's side panel shows it (docs/ui/copilot.md): what Copilot sees of the open app, a greeting
@@ -933,7 +934,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
       const localPreviewUrl = isImage ? URL.createObjectURL(file) : undefined;
       if (localPreviewUrl) previewUrlsRef.current.add(localPreviewUrl);
       const entry: PendingAttachment = {
-        key: `att-${crypto.randomUUID()}`,
+        key: `att-${newId()}`,
         file,
         name,
         kind: "upload",

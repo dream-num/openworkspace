@@ -8,6 +8,7 @@ import { Search, Table } from "@open-workspace/client-core/ui/icons";
 import { questionTypesForField, type FormQuestion, type FormTableSchema } from "@open-workspace/forms-contracts";
 import { formsApi } from "./api";
 import { useQuestionTypeLabel } from "./BuilderDialogs";
+import { newId } from "@open-workspace/client-core/id";
 
 interface TableFieldsProps {
   baseFileId: string;
@@ -73,9 +74,9 @@ export function TableFieldsDialog({ baseFileId, tableId, existing, onClose }: Ta
     for (const { field, reason, type } of rows) {
       if (reason || !type || !chosen.has(field.id)) continue;
       questions.push({
-        id: crypto.randomUUID(), order: questions.length, sectionId: existing?.sectionId ?? "sec-1",
+        id: newId(), order: questions.length, sectionId: existing?.sectionId ?? "sec-1",
         baseFieldId: field.id, linkedField: true, title: field.name, type, required: false,
-        ...(field.options?.length ? { options: field.options.map((label) => ({ id: crypto.randomUUID(), label })) } : {}),
+        ...(field.options?.length ? { options: field.options.map((label) => ({ id: newId(), label })) } : {}),
       });
     }
     if (!questions.length) return;

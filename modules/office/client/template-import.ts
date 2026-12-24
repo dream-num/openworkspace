@@ -2,6 +2,7 @@ import type { OrgTemplateKind } from "@open-workspace/core/document-management";
 import { portableSnapshot, type WorkspaceFile } from "@open-workspace/core/files";
 import { kindById } from "@open-workspace/client-core/apps";
 import { translate, type Locale } from "@open-workspace/client-core/i18n";
+import { newId } from "@open-workspace/client-core/id";
 
 const extensions: Record<OrgTemplateKind, string> = {
   doc: ".docx,.doc,.txt,.md,.json",
@@ -42,7 +43,7 @@ export async function importTemplate(host: HTMLElement, kind: OrgTemplateKind, f
   const product = await kindById(kind)?.editor?.();
   if (!product) throw invalid();
   const now = Date.now();
-  const entry: WorkspaceFile = { id: crypto.randomUUID(), kind, name: file.name, parentId: null, createdAt: now, modifiedAt: now };
+  const entry: WorkspaceFile = { id: newId(), kind, name: file.name, parentId: null, createdAt: now, modifiedAt: now };
   const converter = await product.mount(host, entry, undefined, { locale, formFactor: "desktop" });
   try {
     const data = await converter.exchange?.importFile?.(file);

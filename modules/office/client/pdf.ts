@@ -48,6 +48,7 @@ import {
   accessibilityEntry, commandEntry, commandRun, driveImageEntry, exportEntry, fileMenu, fullScreen, helpMenu,
   historyTools, notificationSettingsEntry, unavailable, undoRedo, zoomMenu, zoomTool, type CommandRef,
 } from "./shared";
+import { newId } from "@open-workspace/client-core/id";
 
 const localePacks = {
   "en-US": () => Promise.all([
@@ -427,7 +428,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
       const now = Date.now();
       const baseRevision = model.getEditState().revision;
       const batch: IPdfEditorMutationBatch = {
-        id: `${file.id}:batch:${crypto.randomUUID().slice(0, 12)}`,
+        id: `${file.id}:batch:${newId().slice(0, 12)}`,
         documentId: file.id,
         reason,
         createdAt: now,
@@ -615,7 +616,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
         const target = resolvePdfAlignTarget(state);
         if (!target) return false;
         const now = Date.now();
-        const createId = (prefix: string) => `${file.id}:${prefix}:${crypto.randomUUID().slice(0, 12)}`;
+        const createId = (prefix: string) => `${file.id}:${prefix}:${newId().slice(0, 12)}`;
         const actionContext = {
           documentId: file.id,
           editState: model.getEditState(),

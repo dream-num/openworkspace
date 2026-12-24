@@ -5,6 +5,7 @@ import { defaultEnabledSuites, type FeatureSuiteId } from "@open-workspace/core/
 import { conversationRoute, documentRoute } from "@open-workspace/core/navigation";
 import { enterInvitation, type InvitationAnswer, type InvitationDestination, type PendingInvitation } from "@open-workspace/core/organization";
 import { routes, SIGN_IN_ERROR, type Session, type SignInError, type SignInMethod } from "@open-workspace/core/api";
+import { newId } from "./id";
 
 export { hasWorkspaceAccounts } from "./self-identity.ts";
 
@@ -216,7 +217,7 @@ export async function switchWorkspace(workspace: string, destination: boolean | 
 // Only this tab's intention crosses its reload. The server owns the people, destination and invitation identity.
 const pendingPartner = "ow.awaitingPartner";
 export function expectPartnerArrival() {
-  try { sessionStorage.setItem(pendingPartner, crypto.randomUUID()); } catch { /* Storage may be unavailable in a private browsing context. */ }
+  try { sessionStorage.setItem(pendingPartner, newId()); } catch { /* Storage may be unavailable in a private browsing context. */ }
 }
 
 /** A real authorized screen has opened; leaving the welcome before the destination loads records no arrival. */

@@ -27,6 +27,7 @@ import { cronFor } from "./schedule-time";
 import { OutputFile } from "./OutputFile";
 import { Preview, suggestedTime } from "./ReviewMaterials";
 import { reviewMaterials } from "./review-materials";
+import { newId } from "@open-workspace/client-core/id";
 
 type PreparedFile = { file: string; name: string; text: string };
 export type ReviewResult = { href: string; pending?: string; submittedText?: string; send?: { mailbox: string; id: string; remainingMs: number } } | PreparedFile;
@@ -184,7 +185,7 @@ function ReviewStep({ principal, step, source, project, close, verify, done, pri
     date: displayFormats()?.plainDate(item.date, { year: "numeric", month: "short", day: "numeric" }) ?? item.date }));
   const owner = project && source.project ? contactFor(source.project, project, self) : undefined;
   const [people, setPeople] = useState<Person[]>(owner ? [owner] : []);
-  const [key] = useState(() => crypto.randomUUID());
+  const [key] = useState(() => newId());
   const [title, setTitle] = useState(() => step === "task" ? source.project || source.todo ? t("copilot.next.follow", { focus }) : focus
     : step === "sheet" ? t("copilot.material.tracker")
     : step === "slide" ? t("copilot.material.brief")

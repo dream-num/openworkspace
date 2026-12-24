@@ -8,6 +8,7 @@ import { catalogs } from "./base-catalogs";
 import { schedules } from "./base-schedules";
 import { reports } from "./base-reports";
 import { addReport, type Report } from "./base-report";
+import { newId } from "@open-workspace/client-core/id";
 
 type Cell = number | string | null;
 type Column = [name: string, type: "text" | "email" | "date" | "number" | "currency" | "rating" | "progress" | "photo" | string[], width?: number];
@@ -29,7 +30,7 @@ const collections: Record<string, Collection> = { ...catalogs, ...schedules, ...
 async function picture(key: Photograph) {
   const source = await printedPhoto(key, 480, 270);
   const size = atob(source.split(",")[1]).length;
-  return [{ id: crypto.randomUUID(), name: key + ".jpg", source, sourceType: ImageSourceType.BASE64, mimeType: "image/jpeg", size }];
+  return [{ id: newId(), name: key + ".jpg", source, sourceType: ImageSourceType.BASE64, mimeType: "image/jpeg", size }];
 }
 
 /** Create through the same facade as a manual edit so record identities and attachment indexes are allocated per copy. */

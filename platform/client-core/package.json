@@ -52,6 +52,7 @@
     "./home/dialogs": "./src/home/dialogs.tsx",
     "./home/offline": "./src/home/offline.ts",
     "./home/preferences": "./src/home/preferences.ts",
+    "./id": "./src/id.ts",
     "./i18n": "./src/i18n/index.ts",
     "./interface": "./src/interface.ts",
     "./knowledge": "./src/knowledge.tsx",

@@ -13,6 +13,7 @@ import { lectureFileTitle } from "@open-workspace/core/call-presentation";
 import { COPILOT_VOICE_USE, type VoiceState } from "@open-workspace/core/voice";
 import { MeetingAgentReply, type MeetingRun } from "./MeetingAgentReply";
 import { listenForWakeName } from "./call/wake-name";
+import { newId } from "@open-workspace/client-core/id";
 
 type Phase = "off" | "starting" | "listening" | "transcribing";
 
@@ -93,7 +94,7 @@ function Listener({ anchor, call, endpoint, track, onLectureFile, identity, Mark
       cancel.current = listenForWakeName({
         name, now: Date.now, waiting: setWaiting,
         capture: events => listen({ use: COPILOT_VOICE_USE, hints: [name] }, events, track),
-        id: () => crypto.randomUUID(),
+        id: () => newId(),
         async submit(utterance, prompt) {
           if (!active()) return;
           const turn = ++latestTurn.current;

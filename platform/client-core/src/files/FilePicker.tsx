@@ -11,6 +11,7 @@ import { ChevronRight, Folder, FolderKanban, Lock, RefreshCw, Search, Upload as 
 import { uploadIcon, uploadTone, viewerFor } from "../uploads";
 import { acceptsMedia, DRAWN, drawnFor, found, moved, PICKER_TABS, remaining, room, rowsOf, tabOf, toggle, trail, unchoosable, unreached, uploads, usable, type PickerTab } from "./picker-logic";
 import "./file-picker.css";
+import { newId } from "../id";
 
 /*
  * The one Drive picker of the workspace (OD3, decision 0093, point 5): every app that takes a file chooses it here.
@@ -187,7 +188,7 @@ export function FilePicker(props: FilePickerProps) {
     const skipped = brought.length - given.length;
     setOver(skipped ? options.multiple || !given.length ? t("workspace.picker.notUploaded", { count: skipped, limit: options.limit ?? 0 }) : t("workspace.picker.oneOnly") : "");
     if (!given.length) return;
-    const entries = given.map((file) => ({ key: crypto.randomUUID(), name: file.name, state: "uploading" as const, file }));
+    const entries = given.map((file) => ({ key: newId(), name: file.name, state: "uploading" as const, file }));
     setSent((current) => [...current, ...entries]);
     await bring(entries);
   }

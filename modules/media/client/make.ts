@@ -6,6 +6,7 @@ import { translate } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { createFromUpload, filesChanged, partsHere, readFile, readUpload } from "@open-workspace/client-core/storage";
 import { importImage, ImportRefused, type Refusal } from "./render";
+import { newId } from "@open-workspace/client-core/id";
 
 /*
  * An uploaded picture as it is about to become an image file, when a person chooses Edit in Drive: checked before
@@ -28,7 +29,7 @@ const POLL_MS = 500;
 async function madeOnServer(upload: WorkspaceFile, name: string) {
   let task: TaskView;
   try {
-    task = await callCapability<TaskView>("media.image.create", { file: upload.id, name }, { idempotencyKey: crypto.randomUUID() });
+    task = await callCapability<TaskView>("media.image.create", { file: upload.id, name }, { idempotencyKey: newId() });
     while (!finished(task.state)) {
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
       task = await callCapability<TaskView>("workspace.task.get", { id: task.id });

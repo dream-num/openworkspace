@@ -10,6 +10,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ArrowUp, ChevronRight, MessagesSquare } from "@open-workspace/client-core/ui/icons";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import type { ProjectItem } from "./project-sources";
+import { newId } from "@open-workspace/client-core/id";
 
 interface Message {
   id: string;
@@ -63,7 +64,7 @@ export function ProjectChat({ room, workspace, active, restricted, manage }: {
   async function send() {
     const text = draft.trim();
     if (!text || !conversation || !me || sending) return;
-    if (retry.current?.text !== text) retry.current = { text, id: "m-" + crypto.randomUUID() };
+    if (retry.current?.text !== text) retry.current = { text, id: "m-" + newId() };
     setSending(true);
     setError("");
     try {

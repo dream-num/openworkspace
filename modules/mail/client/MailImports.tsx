@@ -8,6 +8,7 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { PrivateImportLogin } from "./PrivateImportLogin.tsx";
 import "./mail-import.css";
 import type { MailOverview } from "@open-workspace/mail-contracts";
+import { newId } from "@open-workspace/client-core/id";
 
 type ImportProps = { overview: MailOverview; mailbox?: never } | { mailbox: string; overview?: never };
 
@@ -91,7 +92,7 @@ export function MailImports({ overview, mailbox }: ImportProps) {
       const input = separate ? { ...(personal ? {} : { sourceOwner: owner }), source: privateAddress.trim(), sourceServer, ...(imapProvider && { imapProvider }) }
         : { sourceOwner: selected!.user, source: selected!.address };
       const pair = JSON.stringify([input, target.trim()]);
-      if (creation.current?.pair !== pair) creation.current = { pair, id: crypto.randomUUID() };
+      if (creation.current?.pair !== pair) creation.current = { pair, id: newId() };
       void run("create", { id: creation.current.id, ...input, target: target.trim() });
     }}>
       {!personal && <label className="ad-field">{t("mail.import.source")}<SelectControl required value={source} onChange={event => setSource(event.target.value)}>
