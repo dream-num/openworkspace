@@ -16,30 +16,39 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Tooltip } from "@open-workspace/client-core/ui/Tooltip";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import {
-  localizeStarterPackText, starterPackById, starterPackCapabilities, starterTeamScenario,
-  type AppliedStarterPack, type DemoShareStatus,
+  loadStarterPackLanguage, localizeStarterPackText, starterPackById, starterPackCapabilities, starterTeamScenario,
+  type AppliedStarterPack, type DemoShareStatus, type StarterPackLanguage,
 } from "@open-workspace/core/starter-packs";
 import { localDemoHost } from "./demo-host";
 import "./demo-sharing.css";
 
-interface ShareProps { applied: AppliedStarterPack; sharing: DemoShareStatus; adminPage?: boolean }
+interface ShareProps { applied: AppliedStarterPack; sharing: DemoShareStatus; adminPage?: boolean; fromCalls?: string }
 
-export default function DemoShare({ applied, sharing, adminPage }: ShareProps) {
+async function teamExtensions() {
+  if (!adminPages().some(page => page.id === "rtc.settings")) return;
+  // The administrator issuing logins need not have a personal extension.
+  const settings = await callCapability<{ enabled: boolean; extensions: { user: string; number: string }[] }>("rtc.phone.settings");
+  if (settings.enabled) return new Map(settings.extensions.map(entry => [entry.user, entry.number]));
+}
+
+export default function DemoShare({ applied, sharing, adminPage, fromCalls }: ShareProps) {
   const t = useT();
   const locale = useLocale();
   const team = applied.resources.team!;
   const pack = starterPackById(applied.packId)!;
-  const story = starterTeamScenario(pack, team.locale);
+  const [language, setLanguage] = useState<StarterPackLanguage>();
+  const story = starterTeamScenario(pack, language);
   const [eligible, setEligible] = useState<string[]>([]);
   const [extensions, setExtensions] = useState<Map<string, string>>();
   const accounts = team.memberIds.map((memberId, index) => ({ memberId, profile: story.people[index] }))
     .filter(account => account.profile && eligible.includes(account.memberId));
+  const local = localDemoHost(location.hostname);
   const [query, setQuery] = useState("");
   const search = query.trim().toLowerCase();
-  const matches = accounts.filter(({ profile }) =>
-    [profile.name, profile.title, profile.department].some(value => value?.toLowerCase().includes(search)));
+  const matches = accounts.filter(({ memberId, profile }) =>
+    [profile.name, profile.title, profile.department, extensions?.get(memberId)].some(value => value?.toLowerCase().includes(search)));
   const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(!adminPage && sharing.prompt === "first");
+  const [open, setOpen] = useState(!!fromCalls || (!local && !adminPage && sharing.prompt === "first"));
   const [hide, setHide] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -53,20 +62,20 @@ export default function DemoShare({ applied, sharing, adminPage }: ShareProps) {
   const workspace = useSession()?.principal?.workspace;
   const binding = { packId: applied.packId, spaceId: team.spaceId, workspace: workspace?.id };
   const revoking = accounts.find(person => person.memberId === confirm)?.profile;
-  const local = localDemoHost(location.hostname);
   useEffect(() => {
     if (!open) return;
     const current = ++generation.current;
     setBusy(true);
     setExtensions(undefined);
-    // A configured extension or an office route can take precedence over a suggested number.
-    if (adminPages().some(page => page.id === "rtc.settings")) {
-      void callCapability<{ extensions?: { user: string; number: string }[] }>("rtc.phone.status").then(status => {
-        if (current === generation.current) setExtensions(new Map(status.extensions?.map(entry => [entry.user, entry.number])));
-      }, () => undefined);
-    }
-    accountStep<SampleAccess>(accountRoutes.sampleAccess, { ...binding, action: "list" }).then(result => {
+    void Promise.all([
+      accountStep<SampleAccess>(accountRoutes.sampleAccess, { ...binding, action: "list" }),
+      loadStarterPackLanguage(team.locale),
+      teamExtensions().catch(() => undefined),
+    ]).then(([result, installed, numbers]) => {
       if (current === generation.current) {
+        setLanguage(installed);
+        if (fromCalls) setQuery(starterTeamScenario(pack, installed).people[team.memberIds.indexOf(fromCalls)]?.name ?? "");
+        setExtensions(numbers);
         setEligible(result.memberIds);
         setAccess(result.active);
       }
@@ -76,7 +85,7 @@ export default function DemoShare({ applied, sharing, adminPage }: ShareProps) {
       if (current === generation.current) setBusy(false);
     });
     return () => { generation.current++; };
-  }, [open, workspace?.id, applied.packId, team.spaceId]);
+  }, [open, workspace?.id, applied.packId, team.spaceId, fromCalls]);
   useEffect(() => {
     if (!open || !access.length) return;
     const timer = window.setTimeout(() => {
@@ -93,7 +102,8 @@ export default function DemoShare({ applied, sharing, adminPage }: ShareProps) {
     generation.current++;
     setDetails(undefined); setShow(false); setAccess([]); setEligible([]);
     setQuery("");
-    if (adminPage) setOpen(false);
+    if (fromCalls) location.replace("#/admin/p/rtc.settings");
+    else if (adminPage || local) setOpen(false);
     else {
       setOpen(false);
       setHidden(hide);
@@ -133,6 +143,8 @@ export default function DemoShare({ applied, sharing, adminPage }: ShareProps) {
         const link = new URL("/#/chat/c/" + encodeURIComponent(team.spaceId!) + "?sample=" + encodeURIComponent(username), location.origin).href;
         const date = displayDate(expiresAt, locale, { dateStyle: "medium", timeStyle: "short" });
         text = t("organization.share.details", { name, organization: workspace.name, link, username, password, date });
+        const number = extensions?.get(id);
+        if (number) text += "\n" + t("organization.share.calls", { number, link: new URL("/#/meet/calls", location.origin).href });
       }
       let manual = false;
       try { await navigator.clipboard.writeText(text); }
@@ -159,11 +171,12 @@ export default function DemoShare({ applied, sharing, adminPage }: ShareProps) {
     <Dialog className="og-share" open={open} onOpenChange={value => { if (!value) void close(); }}
       title={t("organization.share.title")} closeLabel={t("organization.share.close")}>
       <div className="og-share-summary">
-        <strong>{localizeStarterPackText(pack.name, team.locale)}</strong>
+        <strong>{language && localizeStarterPackText(pack.name, language)}</strong>
         <small>{t("organization.share.people", { count: accounts.length })}</small>
       </div>
       <p>{t("organization.share.scope", { organization: workspace?.name ?? "" })}</p>
-      <TextField type="search" aria-label={t("organization.share.search")} placeholder={t("organization.share.search")}
+      <TextField type="search" aria-label={t("organization.share.search")}
+        placeholder={t(extensions?.size ? "organization.share.searchExtension" : "organization.share.search")}
         value={query} onChange={event => setQuery(event.target.value)}/>
       <ul className="og-demo-accounts" aria-label={t("organization.share.title")}>
         {matches.map(({ memberId, profile }) => {
@@ -211,7 +224,7 @@ export default function DemoShare({ applied, sharing, adminPage }: ShareProps) {
       </div>}
       {access.length > 0 && !details && !confirm && <small>{t("organization.share.replace")}</small>}
       {local && <small>{t("organization.share.local")}</small>}
-      {!adminPage && <div className="og-share-choice">
+      {!adminPage && !local && <div className="og-share-choice">
         <label><Checkbox checked={hide} onChange={event => setHide(event.target.checked)}/>{t("organization.share.hide")}</label>
         <small>{t(hide ? "organization.share.recover" : "organization.share.minimize")}</small>
       </div>}

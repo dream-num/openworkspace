@@ -104,7 +104,13 @@
 .bp-person { display: inline-flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
 .bp-person small { display: block; margin-top: 2px; font-size: var(--ow-font-size-13); color: var(--ow-color-on-surface-variant); }
 .bp-person .avatar, .bp-member input[type=checkbox] { flex-shrink: 0; }
-.bp-member > label:first-child { flex: 1 1 180px; min-width: 0; cursor: pointer; }
+.bp-employee { display: flex; align-items: center; gap: 10px; flex: 1 1 180px; min-width: 0; }
+.bp-person label { cursor: pointer; }
+.bp-person .bp-login {
+  display: flex; align-items: center; min-height: 24px; width: fit-content;
+  color: var(--ow-color-primary); font-size: var(--ow-font-size-13); text-underline-offset: 3px;
+}
+.bp-person .bp-login:hover { text-decoration: underline; }
 .bp-member .bp-number { margin-inline-start: auto; color: var(--ow-color-on-surface-variant); }
 .bp-number .ad-input { width: 108px; }
 .bp-note { border-inline-start: 3px solid var(--ow-color-primary-container); padding-inline-start: 12px; }
@@ -131,7 +137,7 @@
   .bp-banner, .bp-panel, .bp-setup { padding-block: 16px; }
   .bp-panel > .bp-row > .bp-actions { width: 100%; justify-content: space-between; }
   .bp-list .bp-member { padding-inline: 12px; }
-  .bp-member > label:first-child { flex-basis: 118px; }
+  .bp-employee { flex-basis: 118px; }
   .bp-member .bp-number span { display: none; }
   .bp-number .ad-input { width: 98px; }
   .bp-setup .bp-steps li { flex-direction: column; text-align: center; gap: 6px; }

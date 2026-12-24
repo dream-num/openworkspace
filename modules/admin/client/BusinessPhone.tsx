@@ -263,7 +263,7 @@ export default function BusinessPhone({ network, children }: { network: boolean;
       <p role="alert" className="ad-error">{t("admin.phone.rosterError")}</p>
       <button className="ad-button" onClick={() => setDirectory("loading")}>{t("admin.phone.refresh")}</button>
     </div>
-    : <PhoneExtensions key={step} step={step} members={members} pending={profile.pending} extensions={extensions} busy={busy} errors={errors} lines={lines} onAccess={setAccess}
+    : <PhoneExtensions key={step} step={step} members={members} pending={profile.pending} extensions={extensions} busy={busy} dirty={dirty} errors={errors} lines={lines} onAccess={setAccess}
       onChange={entries => change({ extensions: entries })}/>;
 
   function discard() {

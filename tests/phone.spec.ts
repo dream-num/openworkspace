@@ -645,11 +645,103 @@ test("PHAT-02 · Calls keeps recipients visible across searches and aligns names
   }
 });
 
-test("SET-015 and PHAT-03 · an employee keeps the same extension through temporary calls, activation and cleanup", async ({ page, browser }) => {
-  const modules = `${CORE},files,drive,office,exchange,covers,features,approvals,automation,chat,calendar,projects,todos,notifications,rtc,meet`;
-  const server = await freshServer(modules, "embedded", {
+function teamServer() {
+  const modules = `${CORE},files,drive,office,exchange,covers,features,approvals,automation,chat,calendar,projects,todos,notifications,rtc,meet,workbench`;
+  return freshServer(modules, "embedded", {
     WORKSPACE_PHONE_SIP_BIND: "", WORKSPACE_PHONE_HOSTS: "", WORKSPACE_PHONE_SOURCES: "", WORKSPACE_PHONE_PUBLIC_IP: "",
   });
+}
+
+async function installTeam(page: Page, link: string) {
+  await page.goto(link);
+  await makeAdministrator(page);
+  await page.getByRole("combobox", { name: "Industry example" }).selectOption("simulated-company");
+  await page.getByRole("button", { name: "Open sample workspace" }).click();
+  await page.waitForURL(/#\/chat\/c\//, { timeout: 90_000 });
+  await expect(page.locator(".ch-file-links").first()).toBeVisible();
+  // A starter message may cover the wizard's Next button on a short display.
+  const notice = page.locator('[data-testid="attention-card"] .nt-at-card-close').first();
+  await page.addLocatorHandler(notice, () => notice.click(), { noWaitAfter: true });
+}
+
+test("SET-015 and PHAT-03 · two employees sign in from Calls and Workbench and call each other without a carrier", async ({ page, browser }) => {
+  const server = await teamServer();
+  const first = await browser.newPage();
+  const second = await browser.newPage();
+  const { origin } = server;
+  const dialog = page.getByRole("dialog", { name: "Share demo accounts" });
+  const search = dialog.getByRole("searchbox");
+  async function join(tab: Page, name: string, number: string) {
+    await expect(dialog.getByRole("listitem")).toHaveCount(1);
+    await expect(dialog.getByRole("listitem")).toContainText(number);
+    await page.bringToFront();
+    await dialog.getByRole("button", { name: "Copy login details for " + name }).click();
+    await expect(dialog.getByRole("status")).toContainText("Login copied for " + name);
+    const lines = (await page.evaluate(() => navigator.clipboard.readText())).split("\n");
+    const address = lines[1].slice("Sign in at ".length);
+    const password = lines[3].slice("Temporary password: ".length);
+    const calls = origin + "/#/meet/calls";
+    expect(lines.at(-1)).toBe(`Your extension is ${number}. After signing in, open Calls at ${calls}.`);
+    expect(address.startsWith(origin + "/#/chat/c/") && !address.includes(password)).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await tab.goto(address);
+    const field = tab.locator('input[type="password"]');
+    await field.fill(password);
+    await field.press("Enter");
+    await expect(tab.locator(".ch-file-links").first()).toBeVisible({ timeout: 35_000 });
+    await tab.goto(calls);
+    await expect(tab.locator(".mp-self")).toContainText(number);
+  }
+  try {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    for (const tab of [first, second]) await measureAudio(tab);
+    await installTeam(page, server.link);
+    await page.goto(origin + "/#/admin/p/rtc.settings");
+    const panel = page.locator(".bp-phone");
+    await panel.getByRole("button", { name: "Internal call setup" }).click();
+    await expect(panel.getByRole("checkbox", { name: "Ada Lovelace" })).not.toBeChecked();
+    await panel.getByRole("button", { name: "Next", exact: true }).click();
+    await panel.getByRole("button", { name: "Save changes" }).click();
+    const ari = panel.locator(".bp-member").filter({ hasText: "Ari Feld" });
+    await ari.getByRole("link", { name: "Set up temporary sign-in" }).click();
+    await expect(search).toHaveValue("Ari Feld");
+    await expect(dialog).toContainText("8011");
+    await capture(page, "from-calls");
+    await join(first, "Ari Feld", "8011");
+    await expect(ari).toContainText("Sign-in enabled");
+    await page.goto(origin + "/#/workbench");
+    const entry = page.getByRole("button", { name: "Share demo", exact: true });
+    await expect(entry).toBeVisible();
+    await expect(dialog).toBeHidden();
+    await entry.click();
+    await expect(dialog).toContainText("This address opens on this device only.");
+    await search.fill("8014");
+    await join(second, "Amina Khan", "8014");
+    await page.goto(origin + "/#/admin/p/rtc.settings");
+    await expect(panel.getByText("Sign-in enabled", { exact: true })).toHaveCount(2);
+    for (const [caller, callee, from, to] of [[first, second, "8011", "8014"], [second, first, "8014", "8011"]] as const) {
+      await caller.getByRole("button", { name: "Extension " + to }).click();
+      await caller.getByRole("button", { name: "Call " + to }).click();
+      const incoming = callee.getByRole("alertdialog", { name: "Incoming phone call" });
+      await expect(incoming).toContainText(from);
+      await incoming.getByRole("button", { name: "Answer" }).click();
+      for (const tab of [caller, callee]) {
+        await expect(tab.locator(".mp-active [role=timer]")).toBeVisible();
+        await expect.poll(() => heard(tab)).toBe(true);
+      }
+      await callee.locator(".mp-active .mc-mini-leave").click();
+      for (const tab of [caller, callee]) await expect(tab.locator(".mp-active")).toHaveCount(0);
+    }
+  } finally {
+    await first.close();
+    await second.close();
+    await server.stop();
+  }
+});
+
+test("SET-015 and PHAT-03 · an employee keeps the same extension through temporary calls, activation and cleanup", async ({ page, browser }) => {
+  const server = await teamServer();
   const colleague = await browser.newPage();
   const origin = server.origin;
   const post = (tab: Page, path: string, data: object) => tab.request.post(origin + "/workspace-api/" + path, { headers: { origin }, data });
@@ -660,19 +752,11 @@ test("SET-015 and PHAT-03 · an employee keeps the same extension through tempor
   };
   try {
     for (const tab of [page, colleague]) await measureAudio(tab);
-    await page.goto(server.link);
-    await makeAdministrator(page);
-    await page.getByRole("combobox", { name: "Industry example" }).selectOption("simulated-company");
-    await page.getByRole("button", { name: "Open sample workspace" }).click();
-    await page.waitForURL(/#\/chat\/c\//, { timeout: 90_000 });
-    await expect(page.locator(".ch-file-links").first()).toBeVisible();
+    await installTeam(page, server.link);
     const { packs } = await request("organization.starterpack.list");
     const installed: AppliedStarterPack = packs.find((pack: { id: string }) => pack.id === "simulated-company").applied;
     const team = installed.resources.team!;
     const { principal } = await (await page.request.get(origin + "/workspace-api/session")).json();
-    // A starter message may cover the wizard's Next button on a short display.
-    const notice = page.locator('[data-testid="attention-card"] .nt-at-card-close').first();
-    await page.addLocatorHandler(notice, () => notice.click(), { noWaitAfter: true });
     const { revision, extensions: initial } = await request("rtc.phone.settings");
     expect(initial).toHaveLength(20);
     await page.goto(origin + "/#/admin/p/rtc.settings");
@@ -722,7 +806,9 @@ test("SET-015 and PHAT-03 · an employee keeps the same extension through tempor
     const external = panel.getByRole("button", { name: "External lines for Ada Lovelace" });
     await expect(external).toContainText("Set up line");
     await expect(employee.locator("button")).toHaveCount(0);
-    await expect(employee).toContainText("Sign-in needed");
+    const signIn = employee.getByRole("link", { name: "Set up temporary sign-in" });
+    await signIn.hover();
+    await expectContrast(signIn);
     await expect(employee).toContainText("Internal only");
     const roster = panel.locator(".bp-roster");
     for (const [width, height] of [[390, 844], [1440, 940]]) {
@@ -735,6 +821,8 @@ test("SET-015 and PHAT-03 · an employee keeps the same extension through tempor
     await search.fill("8011");
     await expect(panel.locator(".bp-member")).toHaveCount(1);
     await employee.getByRole("textbox").fill("");
+    await expect(signIn).toHaveCount(0);
+    await expect(employee).toContainText("Sign-in needed");
     await employee.getByRole("textbox").pressSequentially("4321");
     await search.clear();
     await panel.getByRole("button", { name: "Save changes" }).click();

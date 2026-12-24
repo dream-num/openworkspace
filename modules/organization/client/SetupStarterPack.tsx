@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { refreshSession, switchWorkspace, useSession } from "@open-workspace/client-core/account";
+import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { prepareFileCovers } from "@open-workspace/client-core/covers";
 import { ConfirmAction } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
@@ -127,6 +128,7 @@ interface StarterPackSummaryRow {
 }
 
 interface StarterPackManagerProps {
+  fromCalls?: string;
   /** Present when rendered inside the first-run Setup frame. */
   onApplied?: (applied: AppliedStarterPack) => void;
   /** Optional "Later" handler from the Setup frame. */
@@ -183,7 +185,7 @@ function totalTrackedCount(applied: AppliedStarterPack): number {
  * Reusable starter pack selector, live component previewer, and applied-pack cleanup panel.
  * Used both inside the Setup wizard (`SetupStarterPack`) and in Admin › Account › Starter packs.
  */
-export function StarterPackManager({ onApplied, later, inSetup = false }: StarterPackManagerProps) {
+export function StarterPackManager({ onApplied, later, inSetup = false, fromCalls }: StarterPackManagerProps) {
   const t = useT();
   const [defaultLocale, setDefaultLocale] = useState<string>(DEFAULT_STARTER_PACK_LOCALE);
   const [languageOverride, setLanguageOverride] = useState<string>();
@@ -628,7 +630,8 @@ export function StarterPackManager({ onApplied, later, inSetup = false }: Starte
                       })}
                     </small>
                   </div>
-                  {!inSetup && reader.administrator && pack.sharing && <DemoShare applied={record} sharing={pack.sharing} adminPage/>}
+                  {!inSetup && reader.administrator && pack.sharing && <DemoShare key={fromCalls} applied={record} sharing={pack.sharing}
+                    adminPage fromCalls={record.resources.team?.memberIds.find(id => id === fromCalls)}/>}
                   {active?.packId !== pack.id && reviewFiles(record, reader.id) && (
                     <Button onClick={() => {
                       setReviewId(pack.id);
@@ -888,15 +891,16 @@ export default function SetupStarterPack({ done, later }: SetupStepProps) {
 }
 
 /** Standalone Admin console page (Admin › Account › Starter packs) for applying or removing packs. */
-export function StarterPackAdminPage() {
+export function StarterPackAdminPage({ route }: AdminPageProps) {
   const t = useT();
+  const fromCalls = new URLSearchParams(route).get("fromCalls") ?? undefined;
   return (
     <>
       <Heading
         title={t("organization.setup.starterPack.title")}
         lead={t("organization.setup.starterPack.description")}
       />
-      <StarterPackManager/>
+      <StarterPackManager fromCalls={fromCalls}/>
     </>
   );
 }

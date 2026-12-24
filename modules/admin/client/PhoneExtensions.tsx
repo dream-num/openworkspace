@@ -1,13 +1,17 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Avatar } from "@open-workspace/client-core/AccountMenu";
+import { useSession } from "@open-workspace/client-core/account";
+import { adminPages } from "@open-workspace/client-core/admin";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Check, Lock } from "@open-workspace/client-core/ui/icons";
+import { OWN_ACCOUNTS } from "@open-workspace/core/accounts";
 import { isStarterTeamMember, type Member } from "@open-workspace/core/organization";
 import type { Line } from "./BusinessPhone";
 import { MemberAccess, memberLines } from "./PhoneAccess";
 
 export interface Assignment { user: string; number: string }
 const reservedPrefix = /^(110|112|119|120|911|999)/;
+const starterPacksRoute = "#/admin/p/organization.starterPacks";
 
 export type SetupStep = 0 | 1 | 2 | 3;
 
@@ -33,19 +37,30 @@ export function SetupProgress({ step }: { step: SetupStep }) {
   </ol>;
 }
 
-function Identity({ member, status }: { member: Member; status?: string }) {
+function Identity({ member, status, signIn, checkbox }: { member: Member; status?: string; signIn: boolean; checkbox?: string }) {
+  const t = useT();
   return <span className="bp-person">
     <Avatar user={{ id: member.userId, name: member.name, picture: member.picture }} size={32}/>
-    <span>{member.name}{status && <small>{status}</small>}</span>
+    <span>
+      {checkbox ? <label htmlFor={checkbox}>{member.name}</label> : member.name}
+      {signIn ? <a className="bp-login" href={starterPacksRoute + "?fromCalls=" + encodeURIComponent(member.userId)}>
+        {t("admin.phone.setupLogin")}
+      </a> : status && <small>{status}</small>}
+    </span>
   </span>;
 }
 
-export function PhoneExtensions({ step, members, pending, extensions, busy, errors, lines, onAccess, onChange }: {
+export function PhoneExtensions({ step, members, pending, extensions, busy, dirty, errors, lines, onAccess, onChange }: {
   step: SetupStep; members: Member[]; pending: string[]; extensions: Assignment[]; busy: boolean;
+  dirty: boolean;
   lines: Line[]; onAccess(member: Member): void;
   errors: Map<string, string>; onChange(next: Assignment[]): void;
 }) {
   const t = useT();
+  const id = useId();
+  const accounts = useSession()?.methods.some(method => method.id === OWN_ACCOUNTS);
+  const canShare = !!accounts && !busy && !dirty && (step === 0 || step === 3)
+    && adminPages().some(page => `#/admin/p/${page.id}` === starterPacksRoute);
   const [filter, setFilter] = useState("");
   const [editing, setEditing] = useState<string>();
   const query = filter.trim().toLowerCase();
@@ -90,13 +105,17 @@ export function PhoneExtensions({ step, members, pending, extensions, busy, erro
       {visible.map(m => {
         const entry = assigned.get(m.userId);
         const temporary = isStarterTeamMember(m);
-        const status = temporary ? t(pending.includes(m.userId) ? "admin.phone.inactive" : "admin.phone.activeLogin") : undefined;
+        const inactive = pending.includes(m.userId);
+        const status = temporary ? t(inactive ? "admin.phone.inactive" : "admin.phone.activeLogin") : undefined;
+        const checkbox = choosing ? id + "-" + m.userId : undefined;
         const routes = access.get(m.userId);
         const error = entry && errors.get(entry.number);
         return <div key={m.userId} className="bp-row bp-member" data-chosen={step === 1 && !!entry}>
-          {choosing ? <label><input type="checkbox" aria-label={m.name} disabled={busy || !!routes || !entry && assigned.size >= 1000}
-            title={routes ? t("admin.phone.unlink") : undefined} checked={!!entry} onChange={e => e.target.checked ? assign([m]) : remove(m.userId)}/>
-            <Identity member={m} status={status}/></label> : <Identity member={m} status={status}/>}
+          <span className="bp-employee">
+            {choosing && <input id={checkbox} type="checkbox" aria-label={m.name} disabled={busy || !!routes || !entry && assigned.size >= 1000}
+              title={routes ? t("admin.phone.unlink") : undefined} checked={!!entry} onChange={e => e.target.checked ? assign([m]) : remove(m.userId)}/>}
+            <Identity member={m} checkbox={checkbox} status={status} signIn={canShare && temporary && inactive && !!entry}/>
+          </span>
           {entry && (step === 1 || step === 3
             ? <bdi dir="ltr">{entry.number}</bdi>
             : <label className="bp-number"><span>{t("admin.phone.extension")}</span><input className="ad-input" inputMode="numeric" dir="ltr" maxLength={8}

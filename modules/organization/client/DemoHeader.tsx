@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { OWN_ACCOUNTS } from "@open-workspace/core/accounts";
 import { administers } from "@open-workspace/core/organization";
 import type { AppliedStarterPack, DemoShareStatus } from "@open-workspace/core/starter-packs";
 import { localDemoHost } from "./demo-host";
@@ -9,12 +10,8 @@ const DemoShare = lazy(() => import("./DemoShare"));
 type Pack = { applied?: AppliedStarterPack; sharing?: DemoShareStatus };
 
 export default function DemoHeader() {
-  if (localDemoHost(location.hostname)) return null;
-  return <ShareHeader/>;
-}
-
-function ShareHeader() {
-  const principal = useSession()?.principal;
+  const session = useSession();
+  const principal = session?.principal;
   const workspace = principal?.workspace;
   const admin = principal?.scopes.includes("admin") || administers(workspace?.role);
   const [hash, setHash] = useState(location.hash);
@@ -24,7 +21,8 @@ function ShareHeader() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   const home = /^#?\/?$|^#\/workbench(?:[/?]|$)/.test(hash);
-  if (!admin || !workspace || (!home && !hash.startsWith("#/chat/c/"))) return null;
+  if (!admin || !workspace || !session?.methods.some(method => method.id === OWN_ACCOUNTS)) return null;
+  if (!home && (localDemoHost(location.hostname) || !hash.startsWith("#/chat/c/"))) return null;
   return <InstalledDemo key={JSON.stringify([workspace.id, principal?.user.id])} room={home ? "" : hash.split("/")[3]}/>;
 }
 
