@@ -1614,10 +1614,11 @@ test("BP70: permanent access keeps the same member after cleanup and ends tempor
     };
     const email = "devon@example.com";
     const link = await invite(memberId, email);
-    await invite(unclaimed, "pending@example.com");
+    const pending = await invite(unclaimed, "pending@example.com");
     expect((await session(temporary)).user.id).toBe(memberId);
     await permanent.goto(link);
-    await expect(permanent.getByRole("heading", { name: /Activate .* account/ })).toBeVisible();
+    // The initial lookup also says "Activate your account". Wait for the organization before choosing a credential.
+    await expect(permanent.getByRole("heading", { name: "Activate Analytical Engines account" })).toBeVisible();
     const usePassword = permanent.getByRole("button", { name: "Use a password instead" });
     if (await usePassword.isVisible()) await usePassword.click();
     await permanent.getByLabel("Create a password").fill(MEMBER_PASSWORD);
@@ -1633,6 +1634,9 @@ test("BP70: permanent access keeps the same member after cleanup and ends tempor
     const remaining = await members();
     expect(remaining.find(m => m.userId === memberId)).toMatchObject({ email, role: "member" });
     expect(remaining.some(m => m.userId === unclaimed)).toBe(false);
+    const token = pending.split("#/activate/")[1];
+    expect(token).toBeTruthy();
+    expect((await post(temporary, "activate/lookup", { token })).status()).toBe(404);
     expect((await post(temporary, "sign-in/password", { email, password: MEMBER_PASSWORD })).ok()).toBe(true);
     expect((await session(temporary)).user.id).toBe(memberId);
   } finally {

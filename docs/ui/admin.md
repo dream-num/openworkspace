@@ -70,7 +70,7 @@ At 760 px of available content width or less, `.ad-records` tables keep their co
 
 ### Directory and member grants
 
-For an active, unclaimed team member on a workspace with accounts, **Set up permanent access** opens the existing activation dialog. The email field receives focus. The hint explains when the employee keeps their account. Generate is disabled until an address is entered. After activation, the same row offers the usual account actions. See [the first-run guide](../guides/trial-and-demo.md#walk-into-a-working-team).
+For an active, unclaimed team member on a workspace with accounts, **Set up permanent access** opens the existing activation dialog. The email field receives focus. The hint explains when the employee keeps their account. Generate is disabled until an address is entered. After activation, the same row offers the usual account actions. In Chrome the dialog measures 520 px wide at a 1440 px viewport and 358 px at 390 px, with 24 px of padding and a 40 px email field. Both interface packs use the shared dialog in light and dark themes. See [the first-run guide](../guides/trial-and-demo.md#walk-into-a-working-team).
 
 The Members list keeps the Google Admin directory pattern of a combined identity cell, an inline primary action and a menu for account operations. The name and email use a 12 px gap from the portrait. The 32 px overflow trigger uses an 18 px symbol. Enter opens the menu and Escape returns focus to the same member. Recovery, suspension and departure keep their own confirmation dialogs.
 
