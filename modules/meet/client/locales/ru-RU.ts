@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "Версия навыка",
   "meet.hosting.skillDefault": "По умолчанию в организации",
   "meet.hosting.skillDefaultTag": "по умолчанию",
+  "meet.hosting.skillName": "Вести встречу",
   "meet.hosting.skillShipped": "Встроенная",
   "meet.hosting.skillOrg": "Версия организации",
   "meet.hosting.instructionsLabel": "Дополнительные указания для этой встречи",

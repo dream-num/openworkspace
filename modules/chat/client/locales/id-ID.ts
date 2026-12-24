@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "Versi keterampilan",
   "chat.spaceAgent.skillDefault": "Setelan bawaan organisasi",
   "chat.spaceAgent.skillDefaultTag": "bawaan",
+  "chat.spaceAgent.skillName": "Kelola ruang",
   "chat.spaceAgent.skillShipped": "Bawaan sistem",
   "chat.spaceAgent.skillOrg": "Versi organisasi",
   "chat.spaceAgent.instructions": "Petunjuk tambahan untuk ruang ini",

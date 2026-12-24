@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "نسخهٔ مهارت",
   "meet.hosting.skillDefault": "پیش‌فرض سازمان",
   "meet.hosting.skillDefaultTag": "پیش‌فرض",
+  "meet.hosting.skillName": "میزبانی جلسه",
   "meet.hosting.skillShipped": "داخلی",
   "meet.hosting.skillOrg": "نسخهٔ سازمان",
   "meet.hosting.instructionsLabel": "دستورهای تکمیلی برای این جلسه",

@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "Wersja umiejętności",
   "meet.hosting.skillDefault": "Domyślne ustawienie organizacji",
   "meet.hosting.skillDefaultTag": "domyślna",
+  "meet.hosting.skillName": "Poprowadź spotkanie",
   "meet.hosting.skillShipped": "Wbudowana",
   "meet.hosting.skillOrg": "Wersja organizacji",
   "meet.hosting.instructionsLabel": "Dodatkowe instrukcje dotyczące spotkania",

@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "Phiên bản kỹ năng",
   "meet.hosting.skillDefault": "Mặc định của tổ chức",
   "meet.hosting.skillDefaultTag": "mặc định",
+  "meet.hosting.skillName": "Chủ trì cuộc họp",
   "meet.hosting.skillShipped": "Tích hợp sẵn",
   "meet.hosting.skillOrg": "Phiên bản của tổ chức",
   "meet.hosting.instructionsLabel": "Hướng dẫn bổ sung cho cuộc họp này",

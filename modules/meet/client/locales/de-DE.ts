@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "Version der Fähigkeit",
   "meet.hosting.skillDefault": "Organisationsstandard",
   "meet.hosting.skillDefaultTag": "Standard",
+  "meet.hosting.skillName": "Besprechung moderieren",
   "meet.hosting.skillShipped": "Mitgeliefert",
   "meet.hosting.skillOrg": "Organisationsversion",
   "meet.hosting.instructionsLabel": "Weitere Anweisungen für diese Besprechung",

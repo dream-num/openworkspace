@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "스킬 버전",
   "chat.spaceAgent.skillDefault": "조직 기본값",
   "chat.spaceAgent.skillDefaultTag": "기본값",
+  "chat.spaceAgent.skillName": "스페이스 관리",
   "chat.spaceAgent.skillShipped": "기본 제공",
   "chat.spaceAgent.skillOrg": "조직 버전",
   "chat.spaceAgent.instructions": "이 스페이스에 대한 추가 지침",

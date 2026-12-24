@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "Versione della competenza",
   "meet.hosting.skillDefault": "Impostazione predefinita dell’organizzazione",
   "meet.hosting.skillDefaultTag": "predefinita",
+  "meet.hosting.skillName": "Conduci una riunione",
   "meet.hosting.skillShipped": "Integrata",
   "meet.hosting.skillOrg": "Versione dell’organizzazione",
   "meet.hosting.instructionsLabel": "Istruzioni aggiuntive per questa riunione",

@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "Verzia zručnosti",
   "meet.hosting.skillDefault": "Predvolená hodnota organizácie",
   "meet.hosting.skillDefaultTag": "predvolené",
+  "meet.hosting.skillName": "Viesť stretnutie",
   "meet.hosting.skillShipped": "Vstavaná",
   "meet.hosting.skillOrg": "Verzia organizácie",
   "meet.hosting.instructionsLabel": "Ďalšie pokyny pre toto stretnutie",

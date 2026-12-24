@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "Verzia zručnosti",
   "chat.spaceAgent.skillDefault": "Predvolená hodnota organizácie",
   "chat.spaceAgent.skillDefaultTag": "predvolené",
+  "chat.spaceAgent.skillName": "Spravovať priestor",
   "chat.spaceAgent.skillShipped": "Vstavaná",
   "chat.spaceAgent.skillOrg": "Verzia organizácie",
   "chat.spaceAgent.instructions": "Ďalšie pokyny pre tento priestor",

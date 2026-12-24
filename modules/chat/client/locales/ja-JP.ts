@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "スキルのバージョン",
   "chat.spaceAgent.skillDefault": "組織のデフォルト",
   "chat.spaceAgent.skillDefaultTag": "デフォルト",
+  "chat.spaceAgent.skillName": "スペースを管理",
   "chat.spaceAgent.skillShipped": "組み込み",
   "chat.spaceAgent.skillOrg": "組織のバージョン",
   "chat.spaceAgent.instructions": "このスペースへの追加指示",

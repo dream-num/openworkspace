@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "スキルのバージョン",
   "meet.hosting.skillDefault": "組織のデフォルト",
   "meet.hosting.skillDefaultTag": "デフォルト",
+  "meet.hosting.skillName": "会議を進行",
   "meet.hosting.skillShipped": "組み込み",
   "meet.hosting.skillOrg": "組織のバージョン",
   "meet.hosting.instructionsLabel": "この会議の追加指示",

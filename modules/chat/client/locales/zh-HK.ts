@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "技能版本",
   "chat.spaceAgent.skillDefault": "機構預設值",
   "chat.spaceAgent.skillDefaultTag": "預設",
+  "chat.spaceAgent.skillName": "管理空間",
   "chat.spaceAgent.skillShipped": "內置",
   "chat.spaceAgent.skillOrg": "機構版本",
   "chat.spaceAgent.instructions": "此聊天室的額外指引",

@@ -780,6 +780,7 @@ export default {
   "chat.spaceAgent.skillChoose": "Skill version",
   "chat.spaceAgent.skillDefault": "Organization default",
   "chat.spaceAgent.skillDefaultTag": "default",
+  "chat.spaceAgent.skillName": "Manage a space",
   "chat.spaceAgent.skillShipped": "Shipped",
   "chat.spaceAgent.skillOrg": "Organization version",
   "chat.spaceAgent.instructions": "Extra instructions for this space",

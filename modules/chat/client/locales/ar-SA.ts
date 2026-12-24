@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "إصدار المهارة",
   "chat.spaceAgent.skillDefault": "الإعداد التلقائي للمؤسسة",
   "chat.spaceAgent.skillDefaultTag": "تلقائي",
+  "chat.spaceAgent.skillName": "إدارة مساحة",
   "chat.spaceAgent.skillShipped": "مدمجة",
   "chat.spaceAgent.skillOrg": "إصدار المؤسسة",
   "chat.spaceAgent.instructions": "تعليمات إضافية لهذه المساحة",

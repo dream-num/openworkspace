@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "Wersja umiejętności",
   "chat.spaceAgent.skillDefault": "Domyślne ustawienie organizacji",
   "chat.spaceAgent.skillDefaultTag": "domyślna",
+  "chat.spaceAgent.skillName": "Zarządzaj obszarem",
   "chat.spaceAgent.skillShipped": "Wbudowana",
   "chat.spaceAgent.skillOrg": "Wersja organizacji",
   "chat.spaceAgent.instructions": "Dodatkowe instrukcje dla tego pokoju",

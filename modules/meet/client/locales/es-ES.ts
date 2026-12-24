@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "Versión de la habilidad",
   "meet.hosting.skillDefault": "Predeterminado de la organización",
   "meet.hosting.skillDefaultTag": "predeterminado",
+  "meet.hosting.skillName": "Moderar una reunión",
   "meet.hosting.skillShipped": "Integrada",
   "meet.hosting.skillOrg": "Versión de la organización",
   "meet.hosting.instructionsLabel": "Instrucciones adicionales para esta reunión",

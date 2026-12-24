@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "스킬 버전",
   "meet.hosting.skillDefault": "조직 기본값",
   "meet.hosting.skillDefaultTag": "기본값",
+  "meet.hosting.skillName": "회의 진행",
   "meet.hosting.skillShipped": "기본 제공",
   "meet.hosting.skillOrg": "조직 버전",
   "meet.hosting.instructionsLabel": "이 회의의 추가 지침",

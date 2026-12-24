@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "Phiên bản kỹ năng",
   "chat.spaceAgent.skillDefault": "Mặc định của tổ chức",
   "chat.spaceAgent.skillDefaultTag": "mặc định",
+  "chat.spaceAgent.skillName": "Quản lý không gian",
   "chat.spaceAgent.skillShipped": "Tích hợp sẵn",
   "chat.spaceAgent.skillOrg": "Phiên bản của tổ chức",
   "chat.spaceAgent.instructions": "Chỉ dẫn bổ sung cho không gian này",

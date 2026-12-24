@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "إصدار المهارة",
   "meet.hosting.skillDefault": "الإعداد التلقائي للمؤسسة",
   "meet.hosting.skillDefaultTag": "تلقائي",
+  "meet.hosting.skillName": "استضافة اجتماع",
   "meet.hosting.skillShipped": "مدمجة",
   "meet.hosting.skillOrg": "إصدار المؤسسة",
   "meet.hosting.instructionsLabel": "تعليمات إضافية لهذا الاجتماع",

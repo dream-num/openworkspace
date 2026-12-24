@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "Version de la compétence",
   "meet.hosting.skillDefault": "Valeur par défaut de l’organisation",
   "meet.hosting.skillDefaultTag": "par défaut",
+  "meet.hosting.skillName": "Animer une réunion",
   "meet.hosting.skillShipped": "Intégrée",
   "meet.hosting.skillOrg": "Version de l’organisation",
   "meet.hosting.instructionsLabel": "Instructions supplémentaires pour cette réunion",

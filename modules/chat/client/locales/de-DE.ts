@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "Version der Fähigkeit",
   "chat.spaceAgent.skillDefault": "Organisationsstandard",
   "chat.spaceAgent.skillDefaultTag": "Standard",
+  "chat.spaceAgent.skillName": "Bereich verwalten",
   "chat.spaceAgent.skillShipped": "Mitgeliefert",
   "chat.spaceAgent.skillOrg": "Organisationsversion",
   "chat.spaceAgent.instructions": "Zusätzliche Anweisungen für diesen Bereich",

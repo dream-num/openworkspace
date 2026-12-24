@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "Versione della competenza",
   "chat.spaceAgent.skillDefault": "Impostazione predefinita dell’organizzazione",
   "chat.spaceAgent.skillDefaultTag": "predefinita",
+  "chat.spaceAgent.skillName": "Gestisci uno spazio",
   "chat.spaceAgent.skillShipped": "Integrata",
   "chat.spaceAgent.skillOrg": "Versione dell’organizzazione",
   "chat.spaceAgent.instructions": "Istruzioni aggiuntive per questo spazio",

@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "Версия навыка",
   "chat.spaceAgent.skillDefault": "По умолчанию в организации",
   "chat.spaceAgent.skillDefaultTag": "по умолчанию",
+  "chat.spaceAgent.skillName": "Управлять пространством",
   "chat.spaceAgent.skillShipped": "Встроенная",
   "chat.spaceAgent.skillOrg": "Версия организации",
   "chat.spaceAgent.instructions": "Дополнительные инструкции для этого пространства",

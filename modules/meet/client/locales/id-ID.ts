@@ -683,6 +683,7 @@ export default {
   "meet.hosting.skillChoose": "Versi keterampilan",
   "meet.hosting.skillDefault": "Setelan bawaan organisasi",
   "meet.hosting.skillDefaultTag": "bawaan",
+  "meet.hosting.skillName": "Pandu rapat",
   "meet.hosting.skillShipped": "Bawaan sistem",
   "meet.hosting.skillOrg": "Versi organisasi",
   "meet.hosting.instructionsLabel": "Petunjuk tambahan untuk rapat ini",

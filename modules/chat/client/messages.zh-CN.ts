@@ -783,6 +783,7 @@ export default {
   "chat.spaceAgent.skillChoose": "技能版本",
   "chat.spaceAgent.skillDefault": "组织默认",
   "chat.spaceAgent.skillDefaultTag": "默认",
+  "chat.spaceAgent.skillName": "管理空间",
   "chat.spaceAgent.skillShipped": "内置",
   "chat.spaceAgent.skillOrg": "组织版本",
   "chat.spaceAgent.instructions": "本聊天室的附加说明",

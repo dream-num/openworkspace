@@ -772,6 +772,7 @@ export default {
   "chat.spaceAgent.skillChoose": "نسخهٔ مهارت",
   "chat.spaceAgent.skillDefault": "پیش‌فرض سازمان",
   "chat.spaceAgent.skillDefaultTag": "پیش‌فرض",
+  "chat.spaceAgent.skillName": "مدیریت فضا",
   "chat.spaceAgent.skillShipped": "داخلی",
   "chat.spaceAgent.skillOrg": "نسخهٔ سازمان",
   "chat.spaceAgent.instructions": "دستورهای بیشتر برای این فضا",
