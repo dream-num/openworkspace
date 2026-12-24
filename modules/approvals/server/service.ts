@@ -3281,7 +3281,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       const tmplById = new Map(templates.map((t) => [t.id, t]));
       const namesByVersion = new Map<string, string | undefined>();
       const query = filter.picker?.query?.trim().toLowerCase();
-      const pageSize = 200;
+      // Picker and classified reads page in 200s; the general hub reads in 500s and keeps paging
+      // until the workspace is exhausted, so an older request the actor may see is never cut off.
+      const pageSize = filter.picker || classified ? 200 : 500;
       let after = filter.picker?.after;
       // Page past inaccessible rows. Never return a count or cursor from an unseen request.
       for (;;) {
@@ -3295,7 +3297,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           completedBefore: filter.completedBefore,
           // The requester sees their own requests. One extra matching row proves overflow.
           after,
-          limit: filter.picker || classified ? pageSize : byCompletion && view === "sent" && !filter.personId ? limit + 1 : 500,
+          limit: byCompletion && view === "sent" && !filter.personId && !filter.picker && !classified ? limit + 1 : pageSize,
         });
         const reqIds = rawRequests.map((r) => r.id);
         const allSteps = await repository.listStepsByRequests(context.workspace, reqIds);
@@ -3405,7 +3407,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           });
           if (filter.picker && items.length > limit) break;
         }
-        if ((!filter.picker && !classified) || (filter.picker && items.length > limit) || rawRequests.length < pageSize || byCompletion) break;
+        if ((filter.picker && items.length > limit) || rawRequests.length < pageSize || byCompletion) break;
         const last = rawRequests[rawRequests.length - 1];
         after = { id: last.id, createdAt: last.createdAt };
       }

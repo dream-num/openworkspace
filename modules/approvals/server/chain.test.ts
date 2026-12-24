@@ -928,6 +928,39 @@ test("personal approved requests survive a page of newer submissions from other 
   assert.equal(overflow.items.at(-1)?.completedAt, 502);
 });
 
+test("awaiting_me finds an older request behind 500 newer requests from others", async () => {
+  const { deps, repository } = makeFixture([{ id: "me", name: "Me" }, { id: "other", name: "Other" }]);
+  const events = approvalEventsFixture();
+  const service = createApprovalsService({ ...deps, events });
+  const requestRow = (id: string, createdAt: number) => ({
+    workspaceId: WORKSPACE, id, templateId: null, templateVersion: null, subjectKind: "template" as const,
+    subjectRefId: null, title: "Purchase", requesterId: "other", requesterDepartmentId: null,
+    status: "pending" as const, formValues: {}, attachments: [], copyToUserIds: [], currentStepIndex: 0,
+    resolvedChain: {}, resubmissionCount: 0, createdAt, completedAt: null, updatedAt: createdAt,
+  });
+  const stepRow = (requestId: string, reviewerId: string) => ({
+    workspaceId: WORKSPACE, id: `step-${requestId}`, requestId, stepOrder: 0, label: "Review",
+    mode: "any_one" as const, status: "active" as const, targetSpec: { kind: "users" as const, userIds: [reviewerId] },
+    assignedUserIds: [reviewerId], assignedMeta: [], activeAt: 1, dueAt: null, remindedAt: null, escalatedAt: null,
+    decisions: [], ap3RequestId: null, notes: [],
+  });
+  // The older request waits for "me"; 500 newer requests wait for someone else and fill the first page.
+  await repository.putRequest(requestRow("r-old", 1));
+  await repository.putStep(stepRow("r-old", "me"));
+  for (let i = 1; i <= 500; i++) {
+    const id = "newer" + i;
+    await repository.putRequest(requestRow(id, 1 + i));
+    await repository.putStep(stepRow(id, "other"));
+  }
+  const context = {
+    workspace: WORKSPACE, actor: { id: "me", name: "Me", kind: "person" as const },
+    scopes: ["read" as const], channel: "http" as const, requestId: "awaiting-me",
+  };
+  const result = await service.listHub(context, { view: "awaiting_me", limit: 200 });
+  assert.deepEqual(result.items.map(item => item.id), ["r-old"]);
+  assert.equal(result.hasMore, undefined);
+});
+
 test("custom legacy template keys remain manageable and category changes reject stale revisions", async () => {
   const { deps, repository } = makeFixture([{ id: "owner", name: "Owner" }]);
   const events = approvalEventsFixture();
