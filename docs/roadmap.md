@@ -184,7 +184,7 @@ The [optional phone service](../services/phone/README.md) implements local exten
 | Step | Deliverable | Depends on | Acceptance evidence |
 | --- | --- | --- | --- |
 | PH1 | Optional Rust executable, private protocol, local browser-to-SIP audio fixture, dependency and size report | Native packaging and RTC contracts | PHAT-01 and the local media and recovery cases of PHAT-11 |
-| PH2 | Extensions in Admin including [industry roles and team calls](https://github.com/dream-num/openworkspace/issues/1737), Meet dialing, incoming calls, dock, personal history and browser occupancy | PH1 | PHAT-02 to PHAT-05 on both databases |
+| PH2 | Extensions in Admin including [employee extensions and team calls](https://github.com/dream-num/openworkspace/issues/1737), Meet dialing, incoming calls, dock, personal history and browser occupancy | PH1 | PHAT-02 to PHAT-05 on both databases |
 | PH3 | Generic SIP and office routes, number assignment, caller identity, policy, safe charging and test workflow | PH2 | PHAT-08 to PHAT-10 against controlled peers |
 | PH4 | Twilio and Telnyx setup profiles with separate incoming and outgoing results | PH3 | PHAT-06 and PHAT-07 per supported authentication method |
 | PH5 | Operator guide, live provider qualification, installation, upgrades, rollback and usability review | PH4 | PHAT-01 to PHAT-12 including authorized live calls for each advertised combination |
