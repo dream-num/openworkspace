@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "결과 유형",
   "meet.agenda.dueDateLabel": "기한",
   "meet.agenda.outcomePlaceholder": "결정 사항이나 실행 항목 기록",
-  "meet.agenda.record": "레코드",
+  "meet.agenda.record": "기록하기",
   "meet.agenda.handsHeading": "손들기({count})",
   "meet.agenda.callNext": "다음 발언자 지명",
   "meet.agenda.noHands": "손을 든 사람이 없습니다.",

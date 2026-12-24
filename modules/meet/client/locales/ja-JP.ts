@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "結果の種類",
   "meet.agenda.dueDateLabel": "期限",
   "meet.agenda.outcomePlaceholder": "決定事項または対応事項を記録",
-  "meet.agenda.record": "レコード",
+  "meet.agenda.record": "記録する",
   "meet.agenda.handsHeading": "挙手（{count}）",
   "meet.agenda.callNext": "次の人を指名",
   "meet.agenda.noHands": "挙手している人はいません。",

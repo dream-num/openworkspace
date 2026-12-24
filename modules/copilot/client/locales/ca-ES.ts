@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Descriu-la al teu agent",
   "copilot.skills.describeLabel": "Què ha de fer l’habilitat?",
   "copilot.skills.describePlaceholder": "Resumeix un informe setmanal d’estat en tres punts",
-  "copilot.skills.draft": "Esborrany",
+  "copilot.skills.draft": "Genera un esborrany",
   "copilot.skills.drafting": "El teu agent està redactant l’habilitat…",
   "copilot.skills.flowChanged": "La versió activa ha canviat. Torna a afegir el flux per fer servir la versió nova.",
   "copilot.skills.flowEmpty": "No hi ha més fluxos per afegir. Activa un flux manual que s’executi en nom teu.",

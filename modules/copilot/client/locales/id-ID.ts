@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Jelaskan kepada agen Anda",
   "copilot.skills.describeLabel": "Apa yang harus dilakukan keterampilan ini?",
   "copilot.skills.describePlaceholder": "Rangkum laporan perkembangan mingguan dalam tiga poin",
-  "copilot.skills.draft": "Draf",
+  "copilot.skills.draft": "Buat draf",
   "copilot.skills.drafting": "Agen Anda sedang menyusun draf keterampilan…",
   "copilot.skills.flowChanged": "Versi aktif berubah. Tambahkan kembali alur untuk menggunakan versi baru.",
   "copilot.skills.flowEmpty": "Tidak ada alur lain untuk ditambahkan. Aktifkan alur manual yang berjalan atas nama Anda.",

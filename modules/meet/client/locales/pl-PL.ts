@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "Typ wyniku",
   "meet.agenda.dueDateLabel": "Termin",
   "meet.agenda.outcomePlaceholder": "Zapisz decyzję lub działanie",
-  "meet.agenda.record": "Rekord",
+  "meet.agenda.record": "Zapisz",
   "meet.agenda.handsHeading": "Podniesione ręce ({count})",
   "meet.agenda.callNext": "Udziel głosu kolejnej osobie",
   "meet.agenda.noHands": "Nikt nie podniósł ręki.",

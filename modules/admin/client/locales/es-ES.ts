@@ -496,7 +496,7 @@ export default {
   "admin.alerts.securityHeading": "Alertas de seguridad",
   "admin.alerts.severity": "Gravedad",
   "admin.alerts.severity.critical": "Crítica",
-  "admin.alerts.severity.high": "Alto",
+  "admin.alerts.severity.high": "Alta",
   "admin.alerts.severity.low": "Baja",
   "admin.alerts.severity.medium": "Media",
   "admin.alerts.status": "Estado",

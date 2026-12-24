@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "برای عامل خود شرح دهید",
   "copilot.skills.describeLabel": "این مهارت باید چه کاری انجام دهد؟",
   "copilot.skills.describePlaceholder": "گزارش وضعیت هفتگی را در سه مورد خلاصه کن",
-  "copilot.skills.draft": "پیش‌نویس",
+  "copilot.skills.draft": "ایجاد پیش‌نویس",
   "copilot.skills.drafting": "عامل شما در حال نوشتن پیش‌نویس مهارت است…",
   "copilot.skills.flowChanged": "نسخهٔ فعال تغییر کرده است. برای استفاده از نسخهٔ جدید، گردش‌کار را دوباره اضافه کنید.",
   "copilot.skills.flowEmpty": "گردش‌کار دیگری برای افزودن نیست. یک گردش‌کار دستی را که به نام شما اجرا می‌شود روشن کنید.",

@@ -1113,7 +1113,7 @@ export default {
   "copilot.skills.describeLabel": "这个技能应该做什么？",
   "copilot.skills.describePlaceholder": "用三个要点总结每周状态更新",
   "copilot.skills.drafting": "智能体正在起草技能…",
-  "copilot.skills.draft": "起草",
+  "copilot.skills.draft": "生成草稿",
   "copilot.skills.viewMore": "查看更多",
   "copilot.skills.viewLess": "收起",
   "copilot.skills.templates": "模板",

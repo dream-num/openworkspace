@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Opisz agentowi",
   "copilot.skills.describeLabel": "Co ma robić ta umiejętność?",
   "copilot.skills.describePlaceholder": "Podsumuj tygodniowy raport z postępów w trzech punktach",
-  "copilot.skills.draft": "Wersja robocza",
+  "copilot.skills.draft": "Wygeneruj wersję roboczą",
   "copilot.skills.drafting": "Agent przygotowuje wersję roboczą umiejętności…",
   "copilot.skills.flowChanged": "Aktywna wersja się zmieniła. Dodaj przepływ ponownie, aby użyć nowej wersji.",
   "copilot.skills.flowEmpty": "Nie ma więcej przepływów do dodania. Włącz przepływ ręczny działający w Twoim imieniu.",

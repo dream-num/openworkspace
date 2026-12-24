@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Descrivila al tuo agente",
   "copilot.skills.describeLabel": "Cosa deve fare la competenza?",
   "copilot.skills.describePlaceholder": "Riassumi un aggiornamento settimanale in tre punti",
-  "copilot.skills.draft": "Bozza",
+  "copilot.skills.draft": "Genera bozza",
   "copilot.skills.drafting": "Il tuo agente sta preparando la bozza della competenza…",
   "copilot.skills.flowChanged": "La versione attiva è cambiata. Aggiungi di nuovo il flusso per usare la nuova versione.",
   "copilot.skills.flowEmpty": "Non ci sono altri flussi da aggiungere. Attiva un flusso manuale eseguito a tuo nome.",

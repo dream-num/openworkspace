@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "Type de résultat",
   "meet.agenda.dueDateLabel": "Date d’échéance",
   "meet.agenda.outcomePlaceholder": "Consigner une décision ou une action",
-  "meet.agenda.record": "Enregistrement",
+  "meet.agenda.record": "Consigner",
   "meet.agenda.handsHeading": "Mains levées ({count})",
   "meet.agenda.callNext": "Donner la parole au suivant",
   "meet.agenda.noHands": "Aucune main levée.",

@@ -465,8 +465,22 @@ copilotScenario(
     const svcLift = await capability(aiopsCapabilities.emergencyStopLift.id, {}, svcAdmin);
     assert.equal(svcLift.status, 403);
 
-    // Super admin lifts Emergency Stop.
-    const lifted = await ok<EmergencyStopState>(aiopsCapabilities.emergencyStopLift.id, { note: "All clear" }, ada);
+    // System text follows the recipient. Notes, even the former English default, belong to the author.
+    await ok("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: 0 } } }, secAdmin);
+    const oldDefault = "Lifted from Admin Alert Center";
+    const lifted = await ok<EmergencyStopState>(aiopsCapabilities.emergencyStopLift.id, { note: oldDefault }, ada);
+    assert.equal(lifted.reason, oldDefault);
+    async function liftNotices() {
+      const inbox = await ok<{ notifications: { title: string; body: string }[] }>(
+        "notifications.notification.list", { limit: 20 }, secAdmin,
+      );
+      return inbox.notifications.filter(item => item.title === "组织级紧急停止已解除").map(item => item.body);
+    }
+    assert.ok((await liftNotices()).some(body => body.includes(`解除（${oldDefault}）。`)));
+    await ok(aiopsCapabilities.emergencyStopActivate.id, { reason: "Check empty note" }, ada);
+    const noNote = await ok<EmergencyStopState>(aiopsCapabilities.emergencyStopLift.id, { note: "  " }, ada);
+    assert.equal(noNote.reason, "Check empty note");
+    assert.ok((await liftNotices()).some(body => body.includes("解除。")));
     assert.equal(lifted.active, false);
     assert.equal(lifted.liftedBy, "ada");
 

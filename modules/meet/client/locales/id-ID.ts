@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "Jenis hasil",
   "meet.agenda.dueDateLabel": "Tenggat",
   "meet.agenda.outcomePlaceholder": "Catat keputusan atau tindak lanjut",
-  "meet.agenda.record": "Data",
+  "meet.agenda.record": "Catat",
   "meet.agenda.handsHeading": "Angkat tangan ({count})",
   "meet.agenda.callNext": "Panggil berikutnya",
   "meet.agenda.noHands": "Tidak ada yang mengangkat tangan.",

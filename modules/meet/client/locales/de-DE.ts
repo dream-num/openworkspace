@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "Ergebnistyp",
   "meet.agenda.dueDateLabel": "Fälligkeitsdatum",
   "meet.agenda.outcomePlaceholder": "Entscheidung oder Aufgabe festhalten",
-  "meet.agenda.record": "Datensatz",
+  "meet.agenda.record": "Festhalten",
   "meet.agenda.handsHeading": "Wortmeldungen ({count})",
   "meet.agenda.callNext": "Nächste Person aufrufen",
   "meet.agenda.noHands": "Keine Wortmeldungen.",

@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Décrire à votre agent",
   "copilot.skills.describeLabel": "Que doit faire la compétence ?",
   "copilot.skills.describePlaceholder": "Résumer un point hebdomadaire en trois puces",
-  "copilot.skills.draft": "Brouillon",
+  "copilot.skills.draft": "Générer un brouillon",
   "copilot.skills.drafting": "Votre agent rédige la compétence…",
   "copilot.skills.flowChanged": "La version active a changé. Ajoutez à nouveau le flux pour utiliser la nouvelle version.",
   "copilot.skills.flowEmpty": "Aucun autre flux à ajouter. Activez un flux manuel qui s’exécute en votre nom.",

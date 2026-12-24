@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "Tipus de resultat",
   "meet.agenda.dueDateLabel": "Data límit",
   "meet.agenda.outcomePlaceholder": "Registra una decisió o una tasca",
-  "meet.agenda.record": "Registre",
+  "meet.agenda.record": "Registra",
   "meet.agenda.handsHeading": "Mans aixecades ({count})",
   "meet.agenda.callNext": "Dona pas al següent",
   "meet.agenda.noHands": "No hi ha mans aixecades.",

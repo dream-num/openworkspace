@@ -1110,7 +1110,7 @@ export default {
   "copilot.skills.describeLabel": "What should the skill do?",
   "copilot.skills.describePlaceholder": "Summarize a weekly status update in three bullets",
   "copilot.skills.drafting": "Your agent is drafting the skill…",
-  "copilot.skills.draft": "Draft",
+  "copilot.skills.draft": "Generate draft",
   "copilot.skills.viewMore": "View more",
   "copilot.skills.viewLess": "View less",
   "copilot.skills.templates": "Templates",

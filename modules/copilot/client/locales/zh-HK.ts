@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "向代理描述",
   "copilot.skills.describeLabel": "這項技能應該做甚麼？",
   "copilot.skills.describePlaceholder": "用三個要點概述每週進度",
-  "copilot.skills.draft": "草稿",
+  "copilot.skills.draft": "產生草稿",
   "copilot.skills.drafting": "代理正在草擬技能…",
   "copilot.skills.flowChanged": "生效版本已變更。請重新加入流程以使用新版本。",
   "copilot.skills.flowEmpty": "沒有其他可加入的流程。請啟用以你的身分執行的手動流程。",

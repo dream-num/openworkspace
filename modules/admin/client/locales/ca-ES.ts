@@ -496,7 +496,7 @@ export default {
   "admin.alerts.securityHeading": "Alertes de seguretat",
   "admin.alerts.severity": "Gravetat",
   "admin.alerts.severity.critical": "Crítica",
-  "admin.alerts.severity.high": "Alt",
+  "admin.alerts.severity.high": "Alta",
   "admin.alerts.severity.low": "Baixa",
   "admin.alerts.severity.medium": "Mitjana",
   "admin.alerts.status": "Estat",

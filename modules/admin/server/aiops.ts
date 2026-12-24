@@ -2261,7 +2261,7 @@ export function aiopsService(options: AiopsServiceOptions): {
                 id: "admin.notify.emergencyStop.liftedBody",
                 params: {
                   actor: context.actor.name || context.actor.id,
-                  note: note?.trim() ? ` (${note.trim()})` : "",
+                  note: note?.trim() ? t("admin.notify.emergencyStop.liftNote", { note: note.trim() }) : "",
                 },
               },
               attention: {

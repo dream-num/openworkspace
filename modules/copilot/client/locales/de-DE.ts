@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Ihrem Agenten beschreiben",
   "copilot.skills.describeLabel": "Was soll die Fähigkeit leisten?",
   "copilot.skills.describePlaceholder": "Einen Wochenbericht in drei Stichpunkten zusammenfassen",
-  "copilot.skills.draft": "Entwurf",
+  "copilot.skills.draft": "Entwurf erstellen",
   "copilot.skills.drafting": "Ihr Agent entwirft die Fähigkeit…",
   "copilot.skills.flowChanged": "Die aktive Version hat sich geändert. Fügen Sie den Ablauf erneut hinzu, um die neue Version zu verwenden.",
   "copilot.skills.flowEmpty": "Keine weiteren Abläufe verfügbar. Aktivieren Sie einen manuellen Ablauf, der in Ihrem Namen ausgeführt wird.",

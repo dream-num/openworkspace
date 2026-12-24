@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Descreva para seu agente",
   "copilot.skills.describeLabel": "O que a habilidade deve fazer?",
   "copilot.skills.describePlaceholder": "Resumir uma atualização semanal de andamento em três tópicos",
-  "copilot.skills.draft": "Rascunho",
+  "copilot.skills.draft": "Gerar rascunho",
   "copilot.skills.drafting": "Seu agente está criando o rascunho da habilidade…",
   "copilot.skills.flowChanged": "A versão ativa mudou. Adicione o fluxo novamente para usar a nova versão.",
   "copilot.skills.flowEmpty": "Não há mais fluxos para adicionar. Ative um fluxo manual executado em seu nome.",

@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "Тип результата",
   "meet.agenda.dueDateLabel": "Срок выполнения",
   "meet.agenda.outcomePlaceholder": "Записать решение или задачу",
-  "meet.agenda.record": "Запись",
+  "meet.agenda.record": "Зафиксировать",
   "meet.agenda.handsHeading": "Поднятые руки ({count})",
   "meet.agenda.callNext": "Дать слово следующему",
   "meet.agenda.noHands": "Никто не поднял руку.",

@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "Typ výsledku",
   "meet.agenda.dueDateLabel": "Termín",
   "meet.agenda.outcomePlaceholder": "Zaznamenať rozhodnutie alebo úlohu",
-  "meet.agenda.record": "Záznam",
+  "meet.agenda.record": "Zaznamenať",
   "meet.agenda.handsHeading": "Zdvihnuté ruky ({count})",
   "meet.agenda.callNext": "Vyzvať ďalšieho",
   "meet.agenda.noHands": "Nikto sa nehlási.",

@@ -496,7 +496,7 @@ export default {
   "admin.alerts.securityHeading": "تنبيهات الأمان",
   "admin.alerts.severity": "درجة الخطورة",
   "admin.alerts.severity.critical": "حرجة",
-  "admin.alerts.severity.high": "مرتفع",
+  "admin.alerts.severity.high": "مرتفعة",
   "admin.alerts.severity.low": "منخفضة",
   "admin.alerts.severity.medium": "متوسطة",
   "admin.alerts.status": "الحالة",

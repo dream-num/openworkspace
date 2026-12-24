@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "Loại kết quả",
   "meet.agenda.dueDateLabel": "Hạn chót",
   "meet.agenda.outcomePlaceholder": "Ghi lại quyết định hoặc việc cần làm",
-  "meet.agenda.record": "Bản ghi",
+  "meet.agenda.record": "Ghi lại",
   "meet.agenda.handsHeading": "Đã giơ tay ({count})",
   "meet.agenda.callNext": "Mời người tiếp theo",
   "meet.agenda.noHands": "Không ai giơ tay.",

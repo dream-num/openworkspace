@@ -77,7 +77,7 @@ test("WAT-29: Ada describes a skill, reads the draft, names it and turns it on; 
   await page.getByRole("button", { name: "Describe it to your agent" }).click();
   await page.getByRole("textbox", { name: "What should the skill do?" }).fill("Summarize a weekly status update in three bullets.");
   await script([{ text: WEEKLY }]);
-  await page.getByRole("button", { name: "Draft" }).click();
+  await page.getByRole("button", { name: "Generate draft" }).click();
 
   // The draft is there to read and change: a name, a line and instructions; nothing is kept until Create.
   const draft = page.getByRole("form", { name: "New skill" });

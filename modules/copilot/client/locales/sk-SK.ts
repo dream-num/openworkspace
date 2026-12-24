@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Opísať agentovi",
   "copilot.skills.describeLabel": "Čo má zručnosť robiť?",
   "copilot.skills.describePlaceholder": "Zhrnúť týždennú správu o stave do troch bodov",
-  "copilot.skills.draft": "Koncept",
+  "copilot.skills.draft": "Vytvoriť koncept",
   "copilot.skills.drafting": "Váš agent pripravuje návrh zručnosti…",
   "copilot.skills.flowChanged": "Aktívna verzia sa zmenila. Ak chcete používať novú verziu, pridajte postup znova.",
   "copilot.skills.flowEmpty": "Ďalšie postupy nie sú k dispozícii. Zapnite manuálny postup spúšťaný vo vašom mene.",

@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "نوع النتيجة",
   "meet.agenda.dueDateLabel": "تاريخ الاستحقاق",
   "meet.agenda.outcomePlaceholder": "تسجيل قرار أو إجراء مطلوب",
-  "meet.agenda.record": "سجلّ",
+  "meet.agenda.record": "تدوين",
   "meet.agenda.handsHeading": "الأيدي المرفوعة ({count})",
   "meet.agenda.callNext": "إعطاء الكلمة للتالي",
   "meet.agenda.noHands": "لم يرفع أحد يده.",

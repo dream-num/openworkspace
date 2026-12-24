@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "صِفها لوكيلك",
   "copilot.skills.describeLabel": "ما الذي ينبغي أن تفعله المهارة؟",
   "copilot.skills.describePlaceholder": "تلخيص مستجدات العمل الأسبوعية في ثلاث نقاط",
-  "copilot.skills.draft": "مسودة",
+  "copilot.skills.draft": "إنشاء مسودة",
   "copilot.skills.drafting": "وكيلك يعدّ مسودة المهارة…",
   "copilot.skills.flowChanged": "تغيّر الإصدار النشط. أضف المسار مجددًا لاستخدام الإصدار الجديد.",
   "copilot.skills.flowEmpty": "لا توجد مسارات أخرى لإضافتها. فعّل مسارًا يدويًا يعمل باسمك.",

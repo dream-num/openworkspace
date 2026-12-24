@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Descríbesela a tu agente",
   "copilot.skills.describeLabel": "¿Qué debe hacer la habilidad?",
   "copilot.skills.describePlaceholder": "Resumir un informe semanal de estado en tres puntos",
-  "copilot.skills.draft": "Borrador",
+  "copilot.skills.draft": "Generar borrador",
   "copilot.skills.drafting": "Tu agente está redactando la habilidad…",
   "copilot.skills.flowChanged": "La versión activa ha cambiado. Vuelve a añadir el flujo para usar la nueva versión.",
   "copilot.skills.flowEmpty": "No hay más flujos que añadir. Activa un flujo manual que se ejecute en tu nombre.",

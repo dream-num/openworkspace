@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "에이전트에게 설명",
   "copilot.skills.describeLabel": "이 스킬은 어떤 작업을 해야 하나요?",
   "copilot.skills.describePlaceholder": "주간 진행 상황을 세 가지 항목으로 요약하기",
-  "copilot.skills.draft": "초안",
+  "copilot.skills.draft": "초안 생성",
   "copilot.skills.drafting": "에이전트가 스킬 초안을 작성하는 중…",
   "copilot.skills.flowChanged": "활성 버전이 변경되었습니다. 새 버전을 사용하려면 흐름을 다시 추가하세요.",
   "copilot.skills.flowEmpty": "추가할 흐름이 더 없습니다. 내 계정으로 실행되는 수동 흐름을 켜세요.",

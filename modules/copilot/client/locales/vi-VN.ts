@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Mô tả cho tác nhân",
   "copilot.skills.describeLabel": "Kỹ năng này cần làm gì?",
   "copilot.skills.describePlaceholder": "Tóm tắt bản cập nhật tiến độ hằng tuần trong ba gạch đầu dòng",
-  "copilot.skills.draft": "Bản nháp",
+  "copilot.skills.draft": "Tạo bản nháp",
   "copilot.skills.drafting": "Tác nhân đang soạn bản nháp kỹ năng…",
   "copilot.skills.flowChanged": "Phiên bản đang hoạt động đã thay đổi. Hãy thêm lại luồng để dùng phiên bản mới.",
   "copilot.skills.flowEmpty": "Không còn luồng nào để thêm. Hãy bật một luồng thủ công chạy dưới danh nghĩa của bạn.",

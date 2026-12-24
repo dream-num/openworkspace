@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "エージェントに説明",
   "copilot.skills.describeLabel": "このスキルで何をしますか？",
   "copilot.skills.describePlaceholder": "週次の進捗報告を 3 項目の箇条書きにまとめる",
-  "copilot.skills.draft": "下書き",
+  "copilot.skills.draft": "下書きを生成",
   "copilot.skills.drafting": "エージェントがスキルの下書きを作成しています…",
   "copilot.skills.flowChanged": "有効なバージョンが変わりました。新しいバージョンを使うにはフローをもう一度追加してください。",
   "copilot.skills.flowEmpty": "追加できるフローは他にありません。自分の権限で実行する手動フローをオンにしてください。",

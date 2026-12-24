@@ -1580,7 +1580,7 @@ export default {
   "copilot.skills.describe": "Описать агенту",
   "copilot.skills.describeLabel": "Что должен делать навык?",
   "copilot.skills.describePlaceholder": "Изложить еженедельный отчёт о ходе работы в трёх пунктах",
-  "copilot.skills.draft": "Черновик",
+  "copilot.skills.draft": "Создать черновик",
   "copilot.skills.drafting": "Агент готовит черновик навыка…",
   "copilot.skills.flowChanged": "Активная версия изменилась. Чтобы использовать новую версию, добавьте поток ещё раз.",
   "copilot.skills.flowEmpty": "Больше нет потоков для добавления. Включите поток с ручным запуском от вашего имени.",

@@ -734,7 +734,7 @@ export default {
   "meet.agenda.outcomeKind": "نوع نتیجه",
   "meet.agenda.dueDateLabel": "تاریخ سررسید",
   "meet.agenda.outcomePlaceholder": "ثبت تصمیم یا اقدام لازم",
-  "meet.agenda.record": "رکورد",
+  "meet.agenda.record": "ثبت",
   "meet.agenda.handsHeading": "دست‌های بالارفته ({count})",
   "meet.agenda.callNext": "دعوت از نفر بعدی",
   "meet.agenda.noHands": "کسی دستش را بالا نبرده است.",
