@@ -57,9 +57,8 @@ async function service(t: TestContext, installed = true, initial?: { saved: stri
       async membership(_ws: string, id: string) {
         return id === state.removed ? undefined : { state: "active", role: actor(id).role, sample: id === "sample-colleague" || grants.some(person => person.userId === id) };
       },
-      async starterPeers(_ws: string, id: string) {
-        const people = grants.filter(person => person.since > 0);
-        if (people.some(person => person.userId === id)) return { spaceId: "team", people };
+      async starterRoster() {
+        return grants.filter(person => person.userId !== state.removed).map(person => ({ ...person, since: person.since || undefined }));
       },
     } as never,
     enabled: async () => state.enabled, mediaAllowed: async () => state.mediaAllowed, ice: async () => [], resolve: async () => undefined,
@@ -140,7 +139,7 @@ test("industry positions bind to employee extensions only and survive a phone re
   assert.equal((await restarted.phone.prepare(admin, "1002", device)).recipient, "ada");
 });
 
-test("a temporary demo login cannot use legacy extensions or receive employee calls", async t => {
+test("an unlisted temporary login cannot use a legacy extension", async t => {
   const demo = actor("sample-colleague");
   const legacy = { ...assignments, extensions: [assignments.extensions[0], { user: demo.actor.id, number: "1002" }] };
   const { phone } = await service(t, true, { saved: encodeSettings(legacy) });
@@ -179,7 +178,7 @@ test("activating a team member replaces their temporary extension without granti
   assert.equal(operations.some(op => op.op === "dial"), false);
 });
 
-test("template employees call only live peers in their installation and lose access on rotation or expiry", async t => {
+test("template employees share live organization extensions and lose access on rotation or expiry", async t => {
   const { phone, state, signal, operations } = await service(t);
   await phone.configure(admin, { ...assignments, lines: [connection()] }, false);
   const a = actor("sample-a"), b = actor("sample-b");
@@ -187,10 +186,13 @@ test("template employees call only live peers in their installation and lose acc
   state.grants.push({ userId: a.actor.id, position: 0, since: 100 }, peer);
   const status = await phone.status(a);
   assert.deepEqual(status.lines, []);
-  assert.deepEqual(status.extensions, [{ user: a.actor.id, number: "8001" }, { user: b.actor.id, number: "8003" }]);
-  await assert.rejects(phone.prepare(a, "1001", device));
+  assert.deepEqual(status.extensions, [...assignments.extensions,
+    { user: a.actor.id, number: "8001", internalOnly: true, inactive: false },
+    { user: b.actor.id, number: "8003", internalOnly: true, inactive: false },
+  ]);
+  assert.equal((await phone.prepare(a, "1001", device)).recipient, "admin");
   await assert.rejects(phone.prepare(a, "8002", device));
-  await assert.rejects(phone.prepare(admin, "8003", device));
+  assert.equal((await phone.prepare(admin, "8003", device)).recipient, b.actor.id);
   await assert.rejects(phone.prepare(a, number, device, (await phone.read(admin)).lines[0].id));
   const stale = await phone.prepare(a, "8003", device);
   peer.since++;
@@ -207,6 +209,58 @@ test("template employees call only live peers in their installation and lose acc
   assert.ok(!phone.busy("default", a.actor.id));
   assert.deepEqual((await phone.history(a)).entries, []);
   assert.equal(operations.some(op => op.op === "dial"), false);
+});
+
+test("pending extensions stay visible, mixed calls follow both grants and never reach a carrier", async t => {
+  const { phone, state, signal } = await service(t);
+  const person = actor("sample-person");
+  const peer = { userId: person.actor.id, position: 10, since: 0 };
+  state.grants.push(peer);
+  await phone.configure(admin, { ...assignments, lines: [connection()] }, false);
+  assert.deepEqual((await phone.status(admin)).extensions?.at(-1), {
+    user: peer.userId, number: "8011", internalOnly: true, inactive: true,
+  });
+  await assert.rejects(phone.prepare(admin, "8011", device));
+  await assert.rejects(phone.prepare(person, "1001", device));
+  peer.since = 100;
+  const stale = await phone.prepare(admin, "8011", device);
+  peer.since++;
+  await assert.rejects(phone.control(admin, { id: stale.id, action: "start", device, sdp }));
+  const { id } = await phone.prepare(admin, "8011", device);
+  await phone.control(admin, { id, action: "start", device, sdp });
+  assert.equal((await phone.status(person)).call?.number, "1001");
+  await phone.control(person, { id, action: "answer", device, sdp });
+  await signal("connected", id);
+  peer.since = 0;
+  await phone.sweep();
+  assert.equal(phone.busy("default", "admin"), undefined);
+  assert.equal((await phone.history(admin)).entries[0].number, "8011");
+  assert.deepEqual((await phone.history(person)).entries, []);
+
+  peer.since = 102;
+  const line = (await phone.read(admin)).lines[0].id;
+  const outside = await phone.prepare(admin, number, device, line);
+  await phone.control(admin, { id: outside.id, action: "start", device, sdp });
+  await signal("connected", outside.id);
+  await assert.rejects(phone.control(admin, { id: outside.id, action: "transfer", target: peer.userId, device }));
+  await phone.control(admin, { id: outside.id, action: "end", device });
+  const internal = await phone.prepare(person, "1001", device);
+  await phone.control(person, { id: internal.id, action: "start", device, sdp });
+  state.removed = "admin";
+  await phone.sweep();
+  assert.equal(phone.busy("default", peer.userId), undefined);
+});
+
+test("installed positions never shadow configured extensions or office prefixes", async t => {
+  const { phone, state } = await service(t);
+  state.grants.push({ userId: "sample-first", position: 0, since: 100 }, { userId: "sample-second", position: 10, since: 100 });
+  const extensions = [assignments.extensions[0], { user: "ada", number: "8001" }];
+  const office = { ...connection(), office: true, provider: "sip" as const, server: "office.test", number: "4000", prefixes: ["801"] };
+  await phone.configure(admin, { ...assignments, extensions, lines: [office] }, false);
+  assert.deepEqual((await phone.status(admin)).extensions, extensions);
+  assert.equal((await phone.prepare(admin, "8001", device)).recipient, "ada");
+  assert.ok((await phone.prepare(admin, "8011", device)).line);
+  assert.equal((await phone.status(actor("sample-first"))).enabled, false);
 });
 
 test("retention still hides and removes old calls after the executable is disabled", async t => {

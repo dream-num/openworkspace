@@ -1541,19 +1541,16 @@ export const organization: ServerModule = {
         const members = await repository.members(workspace, team.memberIds);
         return members.filter(m => isStarterTeamMember(m) && m.state === "active" && m.role === "member").map(m => m.userId);
       },
-      async starterPeers(workspace, userId, now) {
+      async starterRoster(workspace, now) {
+        // Installing a sample team requires an organization with just the administrator.
         const installed = await repository.starterPacks(workspace);
-        const team = installed.find(pack => pack.status === "applied" && pack.resources.team?.memberIds.includes(userId))?.resources.team;
-        if (!team?.spaceId) return;
+        const team = installed.find(pack => pack.status === "applied" && pack.resources.team?.spaceId)?.resources.team;
+        if (!team) return [];
         const members = await repository.members(workspace, team.memberIds);
-        const eligible = members.filter(m => isStarterTeamMember(m) && m.state === "active" && m.role === "member");
-        const grants = await services.find(ACCOUNT_PROVISIONING)?.sampleAccessTimes?.(eligible.map(m => m.userId), now);
-        if (!grants?.has(userId)) return;
-        const people = team.memberIds.flatMap((id, position) => {
-          const since = grants.get(id);
-          return since === undefined ? [] : [{ userId: id, position, since }];
-        });
-        return { spaceId: team.spaceId, people };
+        const eligible = new Set(members.filter(m => isStarterTeamMember(m) && m.state === "active" && m.role === "member").map(m => m.userId));
+        const grants = await services.find(ACCOUNT_PROVISIONING)?.sampleAccessTimes?.([...eligible], now);
+        return team.memberIds.flatMap((userId, position) =>
+          eligible.has(userId) ? [{ userId, position, since: grants?.get(userId) }] : []);
       },
       memberDisplay: departed.memberDisplay,
       memberLabels: departed.memberLabels,

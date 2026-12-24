@@ -28,9 +28,9 @@ interface Ports {
   failed(): void;
 }
 
-interface DemoTeam { spaceId: string; grants: Map<string, number> }
+type Temporary = ReadonlyMap<string, number | undefined>;
 interface Call extends Destination {
-  demo?: DemoTeam;
+  grants?: ReadonlyMap<string, number>;
   id: string;
   workspace: string;
   caller?: string;
@@ -54,7 +54,7 @@ interface Call extends Destination {
   revision?: number;
 }
 interface Preview extends Destination {
-  demo?: DemoTeam;
+  grants?: ReadonlyMap<string, number>;
   workspace: string;
   user: string;
   device: string;
@@ -125,24 +125,42 @@ export function createPhone(p: Ports) {
     return !!(await p.members?.people(ws, [user]))?.length;
   }
 
-  // A demo user's dial plan exists only while their temporary access is live.
-  // It has no carrier routes, even if an old revision had assigned them a line.
-  async function directory(ws: string, user: string, base: Settings): Promise<{ cfg: Settings; demo?: DemoTeam }> {
-    if (!user.startsWith("sample-")) return { cfg: base };
-    const membership = await p.members?.membership?.(ws, user);
-    if (!membership || membership.state !== "active") return { cfg: emptySettings() };
-    if (!membership.sample) return { cfg: base };
-    const team = base.enabled && await p.members?.starterPeers?.(ws, user, now());
-    if (!team) return { cfg: emptySettings() };
-    const extensions = team.people.map(person => ({ user: person.userId, number: starterExtension(person.position) }));
-    const grants = new Map(team.people.map(person => [person.userId, person.since]));
-    return { cfg: { ...base, extensions, lines: [] }, demo: { spaceId: team.spaceId, grants } };
+  // The roster fixes the number even before sign-in. Only a current grant enables the route.
+  async function directory(ws: string, user: string, base: Settings) {
+    const temporary = new Map<string, number | undefined>();
+    const roster = base.enabled ? await p.members?.starterRoster?.(ws, now()) : undefined;
+    if (!roster?.length) return { cfg: base, temporary };
+    const ids = new Set(roster.map(person => person.userId));
+    const extensions = base.extensions.filter(entry => !ids.has(entry.user));
+    const taken = new Set(extensions.map(entry => entry.number));
+    for (const person of roster) {
+      const number = starterExtension(person.position);
+      // Never shadow an administrator's extension or office switchboard.
+      if (taken.has(number) || base.lines.some(line => line.office && line.prefixes.some(prefix => number.startsWith(prefix)))) continue;
+      extensions.push({ user: person.userId, number });
+      temporary.set(person.userId, person.since);
+      taken.add(number);
+    }
+    const lines = ids.has(user) ? [] : base.lines;
+    return { cfg: { ...base, extensions, lines }, temporary };
   }
 
-  function sameGrants(previous: DemoTeam | undefined, current: DemoTeam | undefined, users: string[]) {
-    if (!previous || !current) return previous === current;
-    return previous.spaceId === current.spaceId &&
-      users.every(id => current.grants.has(id) && current.grants.get(id) === previous.grants.get(id));
+  async function allowed(ws: string, user: string, temporary: Temporary, line?: string) {
+    if (temporary.has(user)) return !line && temporary.get(user) !== undefined;
+    return member(ws, user);
+  }
+
+  function grantsFor(temporary: Temporary, users: string[]) {
+    const grants = new Map<string, number>();
+    for (const id of users) {
+      const since = temporary.get(id);
+      if (since !== undefined) grants.set(id, since);
+    }
+    return grants.size ? grants : undefined;
+  }
+
+  function sameGrants(previous: Temporary | undefined, current: Temporary, users: string[]) {
+    return users.every(id => previous?.get(id) === current.get(id) && (!current.has(id) || current.get(id) !== undefined));
   }
 
   // Reserve the phone participants under the same workspace lock that checks phoneBusy on a Meet join.
@@ -214,7 +232,8 @@ export function createPhone(p: Ports) {
 
   async function record(c: Call, result: string, ended?: number, users = participants(c), partial = false) {
     // Test accounts may be handed to a different person on the next grant.
-    if (c.demo) return;
+    users = users.filter(user => !c.grants?.has(user));
+    if (!users.length) return;
     await repository.atomically(async store => {
       for (const [index, user] of users.entries()) {
         const outcome = result === "missed" && c.caller === user ? "cancelled" : result;
@@ -327,16 +346,20 @@ export function createPhone(p: Ports) {
 
   async function status(ctx: ExecutionContext, device?: string) {
     const ws = ctx.workspace, user = ctx.actor.id;
-    const { cfg, demo } = await directory(ws, user, get(ws));
+    const base = get(ws);
+    if (!installation || !base.enabled || ctx.actor.kind !== "person" || ctx.role === "guest" || !await p.enabled(ws)) return { enabled: false };
+    const { cfg, temporary } = await directory(ws, user, base);
     const mine = cfg.extensions.find(x => x.user === user);
-    if (!installation || !cfg.enabled || !mine || ctx.actor.kind !== "person" || ctx.role === "guest" || !await p.enabled(ws)) return { enabled: false };
-    const c = busy(ws, user);
-    if (c && !sameGrants(c.demo, demo, participants(c))) return { enabled: false };
+    if (!mine || !await allowed(ws, user, temporary)) return { enabled: false };
+    const active = busy(ws, user);
+    const c = active && sameGrants(active.grants, temporary, participants(active)) ? active : undefined;
     const owned = c?.devices.get(user);
     const browser = interactive(ctx);
     if (browser && owned && owned.id === device) owned.seen = now();
     const lines = cfg.lines.filter(l => lineOwners.get(l.id) === ws && !l.paused && l.callers.includes(user)).map(l => ({ id: l.id, name: l.name, number: l.number, office: l.office, prefixes: l.prefixes, region: regionOf(l) }));
-    const extensions = cfg.extensions.map(({ number, user }) => ({ number, user }));
+    const extensions = cfg.extensions.map(({ number, user }) => temporary.has(user)
+      ? { number, user, internalOnly: true, inactive: temporary.get(user) === undefined }
+      : { number, user });
     return { enabled: true, ready, number: mine.number, lines, extensions, revision: cfg.revision,
       call: c && { ...view(c, user), retune: !!c.retune && owned?.id === device,
         ice: browser && (c.caller !== user && c.state === "ringing" || c.retune && owned?.id === device) ? await p.ice(c.id) : undefined, other: owned && owned.id !== device } };
@@ -470,7 +493,7 @@ export function createPhone(p: Ports) {
     });
     settings.set(ws, next);
     for (const c of calls.values()) {
-      if (c.workspace === ws && (terminate || !next.enabled || !c.demo && participants(c).some(u => !ids.has(u)))) await end(c, "ended");
+      if (c.workspace === ws && (terminate || !next.enabled || participants(c).some(u => !ids.has(u) && !c.grants?.has(u)))) await end(c, "ended");
     }
     await publish(ws, current).catch(() => {
       // The revision is committed. Restart the engine to discard partially applied routes.
@@ -485,27 +508,28 @@ export function createPhone(p: Ports) {
 
   async function prepare(ctx: ExecutionContext, number: string, device: string, line?: string) {
     if (ctx.actor.kind !== "person" || ctx.role === "guest") throw denied();
-    const { cfg, demo } = await directory(ctx.workspace, ctx.actor.id, get(ctx.workspace));
-    if (!demo && !await member(ctx.workspace, ctx.actor.id)) throw denied();
+    const { cfg, temporary } = await directory(ctx.workspace, ctx.actor.id, get(ctx.workspace));
+    if (!await allowed(ctx.workspace, ctx.actor.id, temporary, line)) throw denied();
     if (!ready || !await p.enabled(ctx.workspace)) throw unavailable();
     const dst = resolveNumber(cfg, ctx.actor.id, number, line);
-    if (!demo && dst.recipient && !await member(ctx.workspace, dst.recipient)) throw denied();
+    if (dst.recipient && !await allowed(ctx.workspace, dst.recipient, temporary)) throw denied();
+    const grants = grantsFor(temporary, dst.recipient ? [ctx.actor.id, dst.recipient] : [ctx.actor.id]);
     const route = publishedLine(ctx.workspace, dst.line);
     const id = randomUUID();
     const browser = interactive(ctx);
-    if (browser) previews.set(id, { ...dst, demo, workspace: ctx.workspace, user: ctx.actor.id, device, expires: now() + 60_000, revision: cfg.revision });
+    if (browser) previews.set(id, { ...dst, grants, workspace: ctx.workspace, user: ctx.actor.id, device, expires: now() + 60_000, revision: cfg.revision });
     return { id, ...dst, codec: codecOf(route), pcma: !!route?.pcma, ice: browser ? await p.ice(id) : [] };
   }
 
   async function changeCall(c: Call, user: string, input: Control) {
     const { action, device, target } = input;
     const ws = c.workspace, base = get(ws);
-    const { cfg, demo } = await directory(ws, user, base);
-    if (!sameGrants(c.demo, demo, participants(c))) throw denied();
+    const { cfg, temporary } = await directory(ws, user, base);
+    if (!sameGrants(c.grants, temporary, participants(c))) throw denied();
     if (c.state !== "connected" || c.changing || c.devices.get(user)?.id !== device || c.heldBy && c.heldBy !== user) throw denied();
     c.changing = true;
     try {
-      if (!await p.enabled(ws) || !demo && !await member(ws, user) || calls.get(c.id) !== c) throw denied();
+      if (!await p.enabled(ws) || !await allowed(ws, user, temporary) || calls.get(c.id) !== c) throw denied();
       if (action === "hold" || action === "resume") {
         if (!!c.heldBy === (action === "hold")) throw conflict();
         await request(action, { call: c.id });
@@ -513,15 +537,15 @@ export function createPhone(p: Ports) {
         return { held: !!c.heldBy };
       }
       const destination = cfg.extensions.find(e => e.user === target);
-      if (!target || !destination || participant(c, target) || !demo && !await member(ws, target)) throw denied();
+      if (!target || !destination || participant(c, target) || !await allowed(ws, target, temporary, c.line)) throw denied();
       const keepFirst = c.caller !== user;
       const previous = { ...c };
       await reserve(ws, [target], available => {
         if (!available.length || get(ws) !== base || calls.get(c.id) !== c) throw conflict();
         c.state = "connecting";
-        c.demo = demo;
         c.caller = c.line ? undefined : keepFirst ? previous.caller : previous.recipient;
         c.recipient = target;
+        c.grants = grantsFor(temporary, participants(c));
       });
       if (calls.get(c.id) !== c) throw conflict();
       c.devices.delete(user);
@@ -565,9 +589,9 @@ export function createPhone(p: Ports) {
       return { ended: true };
     }
     const base = get(ws);
-    const { cfg, demo } = await directory(ws, user, base);
-    if (active && !sameGrants(active.demo, demo, participants(active))) throw denied();
-    if (!input.sdp || !await p.enabled(ws) || !demo && !await member(ws, user) || !await p.mediaAllowed(ctx, id)) throw denied();
+    const { cfg, temporary } = await directory(ws, user, base);
+    if (active && !sameGrants(active.grants, temporary, participants(active))) throw denied();
+    if (!input.sdp || !await p.enabled(ws) || !await allowed(ws, user, temporary) || !await p.mediaAllowed(ctx, id)) throw denied();
     let c: Call, line: Line | undefined;
     if (action === "start") {
       const preview = previews.get(id);
@@ -575,10 +599,10 @@ export function createPhone(p: Ports) {
       previews.delete(id);
       if (cfg.revision !== preview.revision) throw conflict();
       const dst = resolveNumber(cfg, user, preview.number, preview.line);
-      if (preview.recipient !== dst.recipient || !sameGrants(preview.demo, demo, [user, dst.recipient ?? ""])) throw conflict();
-      if (!demo && dst.recipient && !await member(ws, dst.recipient)) throw conflict();
+      if (preview.recipient !== dst.recipient || !sameGrants(preview.grants, temporary, dst.recipient ? [user, dst.recipient] : [user])) throw conflict();
+      if (dst.recipient && !await allowed(ws, dst.recipient, temporary)) throw conflict();
       line = publishedLine(ws, dst.line);
-      c = { ...dst, demo, id, workspace: ws, caller: user, originIncoming: false, codec: codecOf(line), state: "connecting", at: now(), devices: new Map(), pcma: !!line?.pcma,
+      c = { ...dst, grants: preview.grants, id, workspace: ws, caller: user, originIncoming: false, codec: codecOf(line), state: "connecting", at: now(), devices: new Map(), pcma: !!line?.pcma,
         lineName: line?.name, revision: cfg.revision, deadline: now() + (line?.maxMinutes ?? 240) * 60_000 };
       await reserve(ws, participants(c), available => {
         if (get(ws) !== base || !available.includes(user)) throw conflict();
@@ -634,10 +658,14 @@ export function createPhone(p: Ports) {
       if (c.deadline <= now() || !c.answered && now() - (c.ringAt ?? c.at) > 45_000) await end(c, c.answered ? "ended" : "missed");
       else if ([...c.devices.values()].some(d => now() - d.seen > 30_000) || !await p.enabled(c.workspace) ||
           !await p.mediaAllowed(system(c.workspace))) await end(c, "interrupted");
-      else if (c.demo) {
-        const { demo } = await directory(c.workspace, c.caller!, get(c.workspace));
-        if (!sameGrants(c.demo, demo, participants(c))) await end(c, "ended");
-      } else for (const user of participants(c)) if (user && !await member(c.workspace, user)) await end(c, "ended");
+      else {
+        const users = participants(c);
+        if (c.grants) {
+          const { temporary } = await directory(c.workspace, c.caller!, get(c.workspace));
+          if (!sameGrants(c.grants, temporary, users)) { await end(c, "ended"); continue; }
+        }
+        for (const user of users) if (!c.grants?.has(user) && !await member(c.workspace, user)) await end(c, "ended");
+      }
     }
     if (cleanup < now()) {
       cleanup = now() + 3_600_000;
