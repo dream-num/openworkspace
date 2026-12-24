@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "مشاركة العرض",
   "organization.share.title": "مشاركة حسابات العرض",
   "organization.share.people": "عدد الأعضاء {count}",
-  "organization.share.scope": "أرسل البيانات على انفراد لشخص تثق به. يحصل على صلاحيات عضو في {organization} لمدة 24 ساعة بما في ذلك المحادثات والملفات المشتركة. عند تفعيل الهاتف تقتصر المكالمات على هذا الفريق.",
+  "organization.share.scope": "أرسل البيانات على انفراد لشخص تثق به. يحصل على صلاحيات عضو في {organization} لمدة 24 ساعة بما في ذلك المحادثات والملفات المشتركة. عند تفعيل الهاتف، تقتصر المكالمات على الأرقام الداخلية للمؤسسة.",
   "organization.share.search": "ابحث بالاسم أو الوظيفة أو القسم",
   "organization.share.noMatch": "لا توجد حسابات مطابقة.",
   "organization.share.copy": "نسخ بيانات الدخول",

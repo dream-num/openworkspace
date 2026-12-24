@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "데모 공유",
   "organization.share.title": "데모 계정 공유",
   "organization.share.people": "구성원 {count}명",
-  "organization.share.scope": "신뢰하는 사람에게만 개별적으로 보내세요. 24시간 동안 {organization} 구성원으로 공유 채팅과 파일에 접근합니다. 전화를 켜면 이 팀 내에서만 내선을 이용합니다.",
+  "organization.share.scope": "신뢰하는 사람에게만 개별적으로 보내세요. 24시간 동안 {organization} 구성원으로 공유 채팅과 파일에 접근합니다. 전화 기능을 켜면 조직 내 내선만 이용할 수 있습니다.",
   "organization.share.search": "이름, 직책 또는 부서 검색",
   "organization.share.noMatch": "일치하는 계정이 없습니다.",
   "organization.share.copy": "로그인 정보 복사",

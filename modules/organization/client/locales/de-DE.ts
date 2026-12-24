@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "Demo teilen",
   "organization.share.title": "Demokonten teilen",
   "organization.share.people": "{count} Teammitglieder",
-  "organization.share.scope": "Nur vertraulich weitergeben. Die Person hat 24 Stunden Zugriff als Mitglied von {organization}, auch auf geteilte Chats und Dateien. Bei aktiver Telefonie sind nur Anrufe im Team möglich.",
+  "organization.share.scope": "Nur vertraulich weitergeben. Die Person hat 24 Stunden Zugriff als Mitglied von {organization}, auch auf geteilte Chats und Dateien. Bei aktivierter Telefonie sind nur interne Anrufe innerhalb der Organisation möglich.",
   "organization.share.search": "Name, Stelle oder Abteilung",
   "organization.share.noMatch": "Keine passenden Konten.",
   "organization.share.copy": "Anmeldedaten kopieren",

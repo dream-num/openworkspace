@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "Condividi demo",
   "organization.share.title": "Condividi account demo",
   "organization.share.people": "{count} membri",
-  "organization.share.scope": "Invia in privato a una persona di fiducia. Avrà accesso come membro di {organization} per 24 ore, inclusi chat e file condivisi. Se attive, le chiamate sono limitate al team.",
+  "organization.share.scope": "Invia in privato a una persona di fiducia. Avrà accesso come membro di {organization} per 24 ore, inclusi chat e file condivisi. Se la telefonia è attiva, le chiamate sono limitate agli interni dell’organizzazione.",
   "organization.share.search": "Cerca nome, ruolo o reparto",
   "organization.share.noMatch": "Nessun account trovato.",
   "organization.share.copy": "Copia credenziali",

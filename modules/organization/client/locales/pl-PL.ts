@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "Udostępnij demo",
   "organization.share.title": "Udostępnij konta demonstracyjne",
   "organization.share.people": "Liczba członków: {count}",
-  "organization.share.scope": "Wyślij prywatnie zaufanej osobie. Przez 24 godziny uzyska dostęp jako członek {organization}, w tym do wspólnych rozmów i plików. Po włączeniu telefonii można dzwonić tylko w zespole.",
+  "organization.share.scope": "Wyślij prywatnie zaufanej osobie. Przez 24 godziny uzyska dostęp jako członek {organization}, w tym do wspólnych rozmów i plików. Po włączeniu telefonii można dzwonić tylko na numery wewnętrzne organizacji.",
   "organization.share.search": "Wyszukaj imię, stanowisko lub dział",
   "organization.share.noMatch": "Nie znaleziono kont.",
   "organization.share.copy": "Kopiuj dane logowania",

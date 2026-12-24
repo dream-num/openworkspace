@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "Zdieľať ukážku",
   "organization.share.title": "Zdieľať ukážkové účty",
   "organization.share.people": "Počet členov: {count}",
-  "organization.share.scope": "Pošlite súkromne dôveryhodnej osobe. Získa na 24 hodín prístup člena organizácie {organization} vrátane zdieľaných četov a súborov. Telefonovať sa dá iba v tíme, ak je služba zapnutá.",
+  "organization.share.scope": "Pošlite súkromne dôveryhodnej osobe. Získa na 24 hodín prístup člena organizácie {organization} vrátane zdieľaných četov a súborov. Po zapnutí telefonovania sú dostupné iba interné linky organizácie.",
   "organization.share.search": "Hľadať meno, pozíciu alebo oddelenie",
   "organization.share.noMatch": "Nenašli sa žiadne účty.",
   "organization.share.copy": "Kopírovať prihlasovacie údaje",

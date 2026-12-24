@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "Compartilhar demonstração",
   "organization.share.title": "Compartilhar contas de demonstração",
   "organization.share.people": "{count} membros",
-  "organization.share.scope": "Envie em particular a alguém de confiança. A pessoa terá acesso como membro de {organization} por 24 horas, incluindo conversas e arquivos compartilhados. Se a telefonia estiver ativa, as chamadas ficam restritas à equipe.",
+  "organization.share.scope": "Envie em particular a alguém de confiança. A pessoa terá acesso como membro de {organization} por 24 horas, incluindo conversas e arquivos compartilhados. Se a telefonia estiver ativa, só será possível ligar para ramais da organização.",
   "organization.share.search": "Buscar nome, cargo ou departamento",
   "organization.share.noMatch": "Nenhuma conta encontrada.",
   "organization.share.copy": "Copiar dados de acesso",

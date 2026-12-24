@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "Partager la démo",
   "organization.share.title": "Partager les comptes de démonstration",
   "organization.share.people": "{count} membres",
-  "organization.share.scope": "Partagez en privé avec une personne de confiance. Elle accède pendant 24 h aux discussions et fichiers partagés de {organization} comme membre. Si la téléphonie est activée, les appels sont limités à cette équipe.",
+  "organization.share.scope": "Partagez en privé avec une personne de confiance. Elle accède pendant 24 h aux discussions et fichiers partagés de {organization} comme membre. Si la téléphonie est activée, les appels sont limités aux postes internes de l’organisation.",
   "organization.share.search": "Nom, poste ou service",
   "organization.share.noMatch": "Aucun compte correspondant.",
   "organization.share.copy": "Copier les identifiants",

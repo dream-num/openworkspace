@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "Comparteix la demo",
   "organization.share.title": "Comparteix comptes de demostració",
   "organization.share.people": "{count} membres",
-  "organization.share.scope": "Envia les dades en privat a algú de confiança. Durant 24 hores tindrà accés com a membre de {organization}, inclosos xats i fitxers compartits. Les trucades, si s’activen, es limiten a l’equip.",
+  "organization.share.scope": "Envia les dades en privat a algú de confiança. Durant 24 hores tindrà accés com a membre de {organization}, inclosos xats i fitxers compartits. Si s’activa la telefonia, només es poden fer trucades internes a l’organització.",
   "organization.share.search": "Cerca nom, càrrec o departament",
   "organization.share.noMatch": "No s’ha trobat cap compte.",
   "organization.share.copy": "Copia les dades d’accés",

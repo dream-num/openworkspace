@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "اشتراک نسخه نمایشی",
   "organization.share.title": "اشتراک حساب‌های نمایشی",
   "organization.share.people": "{count} عضو",
-  "organization.share.scope": "اطلاعات را خصوصی برای فرد مورد اعتماد بفرستید. او به مدت ۲۴ ساعت به عنوان عضو {organization} به گفتگوها و فایل‌های مشترک دسترسی دارد. در صورت فعال بودن تلفن، تماس فقط در همین تیم ممکن است.",
+  "organization.share.scope": "اطلاعات را خصوصی برای فرد مورد اعتماد بفرستید. او به مدت ۲۴ ساعت به عنوان عضو {organization} به گفتگوها و فایل‌های مشترک دسترسی دارد. در صورت فعال بودن تلفن، فقط تماس با داخلی‌های سازمان امکان‌پذیر است.",
   "organization.share.search": "جستجوی نام، سمت یا بخش",
   "organization.share.noMatch": "حسابی پیدا نشد.",
   "organization.share.copy": "کپی اطلاعات ورود",

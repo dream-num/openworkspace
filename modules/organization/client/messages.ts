@@ -15,7 +15,7 @@ export default {
   "organization.share.entry": "Share demo",
   "organization.share.title": "Share demo accounts",
   "organization.share.people": "{count} sample teammates",
-  "organization.share.scope": "Send a login link, username and temporary password to someone you trust. They’ll have member access to {organization} for 24 hours, including shared chats and files. If phone is on, these extensions work only within this team.",
+  "organization.share.scope": "Send a login link, username and temporary password to someone you trust. They’ll have member access to {organization} for 24 hours, including shared chats and files. If phone is on, they can call extensions within the organization. Outside lines are unavailable.",
   "organization.share.search": "Search by name, role or department",
   "organization.share.noMatch": "No matching demo accounts.",
   "organization.share.copy": "Copy login details",

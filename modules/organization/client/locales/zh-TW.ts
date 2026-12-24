@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "分享示範",
   "organization.share.title": "分享示範帳號",
   "organization.share.people": "{count} 位範本成員",
-  "organization.share.scope": "請私下傳送給信任的人。對方能以成員身分存取「{organization}」的共用對話與檔案 24 小時。開啟電話後，分機僅限團隊內互撥。",
+  "organization.share.scope": "請私下傳送給信任的人。對方能以成員身分存取「{organization}」的共用對話與檔案 24 小時。啟用電話後，僅限組織內分機互撥，無法使用外線。",
   "organization.share.search": "搜尋姓名、職務或部門",
   "organization.share.noMatch": "找不到相符帳號。",
   "organization.share.copy": "複製登入資訊",

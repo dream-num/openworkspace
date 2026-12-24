@@ -15,7 +15,7 @@ export default {
   "organization.share.entry": "分享示例",
   "organization.share.title": "分享演示账号",
   "organization.share.people": "{count} 位示例成员",
-  "organization.share.scope": "复制登录地址、用户名和临时密码，单独发给可信任的人。对方将以普通成员身份进入「{organization}」，可访问共享群聊和文件，有效期 24 小时。启用电话后，以下分机仅限本团队互拨。",
+  "organization.share.scope": "复制登录地址、用户名和临时密码，单独发给可信任的人。对方将以普通成员身份进入「{organization}」，可访问共享群聊和文件，有效期 24 小时。启用电话后，对方可与组织内的成员互拨分机，不能使用外线。",
   "organization.share.search": "搜索姓名、职位或部门",
   "organization.share.noMatch": "没有匹配的演示账号。",
   "organization.share.copy": "复制登录信息",

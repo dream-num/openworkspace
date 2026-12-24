@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "デモを共有",
   "organization.share.title": "デモアカウントを共有",
   "organization.share.people": "メンバー {count} 人",
-  "organization.share.scope": "信頼できる相手に個別に送信してください。24 時間、{organization} のメンバーとして共有チャットとファイルを利用できます。電話が有効な場合、内線はこのチーム限定です。",
+  "organization.share.scope": "信頼できる相手に個別に送信してください。24 時間、{organization} のメンバーとして共有チャットとファイルを利用できます。電話が有効な場合、組織内の内線のみ利用できます。",
   "organization.share.search": "名前、役職、部署で検索",
   "organization.share.noMatch": "該当するアカウントがありません。",
   "organization.share.copy": "ログイン情報をコピー",

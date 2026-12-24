@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { accountStep, AccountFailure } from "@open-workspace/client-core/own-account";
 import { accountRoutes, type SampleAccess } from "@open-workspace/core/accounts";
-import { starterExtension } from "@open-workspace/core/phone";
+import { adminPages } from "@open-workspace/client-core/admin";
 import { Avatar } from "@open-workspace/client-core/AccountMenu";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -31,7 +31,8 @@ export default function DemoShare({ applied, sharing, adminPage }: ShareProps) {
   const pack = starterPackById(applied.packId)!;
   const story = starterTeamScenario(pack, team.locale);
   const [eligible, setEligible] = useState<string[]>([]);
-  const accounts = team.memberIds.map((memberId, index) => ({ memberId, index, profile: story.people[index] }))
+  const [extensions, setExtensions] = useState<Map<string, string>>();
+  const accounts = team.memberIds.map((memberId, index) => ({ memberId, profile: story.people[index] }))
     .filter(account => account.profile && eligible.includes(account.memberId));
   const [query, setQuery] = useState("");
   const search = query.trim().toLowerCase();
@@ -57,6 +58,13 @@ export default function DemoShare({ applied, sharing, adminPage }: ShareProps) {
     if (!open) return;
     const current = ++generation.current;
     setBusy(true);
+    setExtensions(undefined);
+    // A configured extension or an office route can take precedence over a suggested number.
+    if (adminPages().some(page => page.id === "rtc.settings")) {
+      void callCapability<{ extensions?: { user: string; number: string }[] }>("rtc.phone.status").then(status => {
+        if (current === generation.current) setExtensions(new Map(status.extensions?.map(entry => [entry.user, entry.number])));
+      }, () => undefined);
+    }
     accountStep<SampleAccess>(accountRoutes.sampleAccess, { ...binding, action: "list" }).then(result => {
       if (current === generation.current) {
         setEligible(result.memberIds);
@@ -158,14 +166,15 @@ export default function DemoShare({ applied, sharing, adminPage }: ShareProps) {
       <TextField type="search" aria-label={t("organization.share.search")} placeholder={t("organization.share.search")}
         value={query} onChange={event => setQuery(event.target.value)}/>
       <ul className="og-demo-accounts" aria-label={t("organization.share.title")}>
-        {matches.map(({ memberId, index, profile }) => {
+        {matches.map(({ memberId, profile }) => {
+          const number = extensions?.get(memberId);
           const active = access.find(item => item.memberId === memberId);
           const copied = details?.id === memberId;
           const name = profile.name;
           return <li key={memberId}>
             <Avatar user={profile} size={36}/>
             <div className="og-demo-person">
-              <strong>{name}</strong><small>{profile.title} · <bdi dir="ltr">{starterExtension(index)}</bdi></small>
+              <strong>{name}</strong><small>{profile.title}{number && <> · <bdi dir="ltr">{number}</bdi></>}</small>
               {active && <small>{t("organization.share.expires", { date: displayDate(active.expiresAt, locale, { dateStyle: "short", timeStyle: "short" }) })}</small>}
             </div>
             {active && <IconButton size="sm" icon={Block} disabled={busy}

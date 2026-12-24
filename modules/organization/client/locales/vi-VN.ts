@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "Chia sẻ bản mẫu",
   "organization.share.title": "Chia sẻ tài khoản mẫu",
   "organization.share.people": "{count} thành viên",
-  "organization.share.scope": "Gửi riêng cho người đáng tin cậy. Họ có quyền thành viên của {organization} trong 24 giờ, gồm trò chuyện và tệp dùng chung. Khi bật điện thoại, họ chỉ gọi được trong nhóm này.",
+  "organization.share.scope": "Gửi riêng cho người đáng tin cậy. Họ có quyền thành viên của {organization} trong 24 giờ, gồm trò chuyện và tệp dùng chung. Khi bật điện thoại, chỉ có thể gọi các số máy lẻ trong tổ chức.",
   "organization.share.search": "Tìm tên, chức vụ hoặc phòng ban",
   "organization.share.noMatch": "Không có tài khoản phù hợp.",
   "organization.share.copy": "Sao chép thông tin đăng nhập",

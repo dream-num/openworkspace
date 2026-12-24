@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "Compartir demo",
   "organization.share.title": "Compartir cuentas de demostración",
   "organization.share.people": "{count} miembros",
-  "organization.share.scope": "Envía los datos en privado a alguien de confianza. Tendrá acceso como miembro de {organization} durante 24 horas, incluidos chats y archivos compartidos. Las llamadas, si se habilitan, se limitan al equipo.",
+  "organization.share.scope": "Envía los datos en privado a alguien de confianza. Tendrá acceso como miembro de {organization} durante 24 horas, incluidos chats y archivos compartidos. Si se activa la telefonía, solo se permiten llamadas internas de la organización.",
   "organization.share.search": "Buscar nombre, puesto o departamento",
   "organization.share.noMatch": "No hay cuentas coincidentes.",
   "organization.share.copy": "Copiar datos de acceso",

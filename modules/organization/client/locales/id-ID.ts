@@ -2,7 +2,7 @@ export default {
   "organization.share.entry": "Bagikan demo",
   "organization.share.title": "Bagikan akun demo",
   "organization.share.people": "{count} anggota",
-  "organization.share.scope": "Kirim secara pribadi kepada orang tepercaya. Penerima memiliki akses anggota {organization} selama 24 jam, termasuk chat dan file bersama. Jika telepon aktif, panggilan hanya dalam tim ini.",
+  "organization.share.scope": "Kirim secara pribadi kepada orang tepercaya. Penerima memiliki akses anggota {organization} selama 24 jam, termasuk chat dan file bersama. Jika telepon aktif, panggilan hanya dapat dilakukan ke ekstensi internal organisasi.",
   "organization.share.search": "Cari nama, posisi, atau departemen",
   "organization.share.noMatch": "Tidak ada akun yang cocok.",
   "organization.share.copy": "Salin info masuk",
