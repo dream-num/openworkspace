@@ -29,6 +29,7 @@ import {
 } from "./activation.ts";
 import type { AppsRepository } from "./apps-repository.ts";
 import { softwareAuthenticator } from "./authenticator.ts";
+import { sampleAccess } from "./sample-access.ts";
 import { ownAccounts } from "./own-accounts.ts";
 import type {
   AccountsRepository,
@@ -135,6 +136,11 @@ function makeActivationHarness(options: ActivationHarnessOptions = {}) {
     async putPassword(userId: string, hash: string, now: number, length?: number) {
       passwords.set(userId, { hash, changedAt: now, length });
     },
+    async removePassword(userId: string) { passwords.delete(userId); },
+    async removeSessionsOf(userId: string) {
+      for (const [id, session] of sessions) if (session.userId === userId) sessions.delete(id);
+    },
+    async signOut() {},
     async passwordHistory() {
       return [];
     },
@@ -323,6 +329,8 @@ function makeActivationHarness(options: ActivationHarnessOptions = {}) {
     published,
     sentMail,
     ownSvc,
+    memberships,
+    samples: sampleAccess({ repository, memberships, configuration, events }),
     call,
     advance: (ms: number) => { clock += ms; },
   };
@@ -684,4 +692,36 @@ test("activation HTTP routes verify email+code, employeeId, password policy, nam
   assert.equal(throttled.statusCode, 429);
   assert.equal(throttled.json().reason, "slow-down");
   assert.ok(Number(throttled.headers["retry-after"]) > 0);
+});
+
+test("BP70: a temporary sample login is bound to the installed member and never returned on a second read", async () => {
+  const memberId = "sample-2bed3878-c72d-46fb-8e0a-b122d88f14dc";
+  const { samples, memberships, repository, published } = makeActivationHarness({
+    memberships: { [memberId]: [{ id: "org-a", name: "Acme", role: "member" }] },
+  });
+  const input = { workspace: "org-a", packId: "small-team", spaceId: "discussion", action: "issue", memberId } as const;
+  const context = adminContext(input.workspace);
+  memberships.starterMemberIds = async (_, pack, space) => pack === input.packId && space === input.spaceId ? [memberId] : undefined;
+  memberships.membership = async () => ({ state: "active", role: "member", sample: true });
+  await assert.rejects(() => samples.manage(adminContext("org-a", "member"), input, NOW), { code: "forbidden" });
+  await assert.rejects(() => samples.manage(adminContext("org-b"), input, NOW), { code: "forbidden" });
+  await assert.rejects(() => samples.manage(context, { ...input, spaceId: "old" }, NOW), { code: "not_found" });
+  await assert.rejects(() => samples.manage(context, { ...input, memberId: context.actor.id }, NOW), { code: "forbidden" });
+  const { issued, active } = await samples.manage(context, input, NOW);
+  assert.ok(issued && issued.password.length >= 16);
+  assert.equal(issued.expiresAt, NOW + 24 * HOUR);
+  assert.equal(JSON.stringify(published).includes(issued.password), false);
+  assert.deepEqual(await samples.manage(context, { ...input, action: "list" }, NOW), { memberIds: [memberId], active });
+  await assert.rejects(() => samples.manage(context, input, NOW + HOUR), { code: "conflict" });
+  const stored = await repository.password(memberId);
+  assert.ok(stored?.hash.startsWith("scrypt:"));
+  assert.equal(await repository.ownAccountOf(memberId), undefined);
+  assert.equal((await samples.signIn(memberId, stored!.hash, NOW + HOUR))?.remaining, 23 * HOUR);
+  assert.equal(await samples.signIn(memberId, stored!.hash, issued.expiresAt), undefined);
+  memberships.membership = async () => ({ state: "suspended", role: "member", sample: true });
+  assert.equal(await samples.signIn(memberId, stored!.hash, NOW + HOUR), undefined);
+  memberships.membership = async () => ({ state: "active", role: "member", sample: true });
+  await samples.manage(context, { ...input, action: "revoke" }, NOW + HOUR);
+  assert.equal(await samples.signIn(memberId, stored!.hash, NOW + HOUR), undefined);
+  assert.equal(await repository.password(memberId), undefined);
 });

@@ -3,7 +3,7 @@ import { texts } from "./texts.ts";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
-  ACCOUNT_RESOURCE, accountCapabilities, accountEvents, accountRoutes, memberPasskeys, passwordReport, secondStepReset,
+  ACCOUNT_RESOURCE, sampleUserId, accountCapabilities, accountEvents, accountRoutes, memberPasskeys, passwordReport, secondStepReset,
   type AccountError, type AccountStep, type LinkSummary, type PasskeyAssertion, type PasskeyAttestation, type PasskeyCreation, type PasskeyRequest, type PasswordReportRow, type SignInOwed, type WaysIn,
 } from "@open-workspace/core/accounts";
 import type { Principal, User } from "@open-workspace/core/api";
@@ -24,6 +24,7 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
 import type { AppsRepository } from "./apps-repository.ts";
 import { addressKey, attemptLimits, Blocked } from "./attempts.ts";
+import { sampleAccess, type SampleRequest } from "./sample-access.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 import type { AccountsRepository, SessionHolder, SignInAttempt, SignInWay, StoredActivationCode, StoredLink } from "./repository.ts";
 import { constantTimeTextEqual, hashActivationSecret, normalizeActivationCode } from "./activation.ts";
@@ -335,6 +336,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
   }
 
   const policies = passwordPolicies(configuration, repository);
+  const samples = sampleAccess(options);
   /** The password policy that holds for a person: the strictest of their organizations'. */
   const policyOf = async (userId: string) => policies.forOrganizations((await memberships.of(userId)).map((entry) => entry.id));
   /** The ways of signing in that gave the password, which its policy asks about. */
@@ -560,6 +562,18 @@ export function ownAccounts(options: OwnAccountsOptions) {
         }
       });
 
+    route<SampleRequest>("POST", accountRoutes.sampleAccess, "Manage temporary sample member sign-in",
+      "An administrator can list expiry times, issue a new password once or revoke sign-in for a member of an installed sample team.",
+      async (request, _reply, now) => {
+        const holder = await options.holderOf(request.raw);
+        if (!holder) throw new Refusal(401, { message: "Sign in to use the workspace." });
+        if (await setupSession(holder)) throw SETUP_ONLY_REFUSAL();
+        const context = await ownContext(holder);
+        if (!context || !request.body) throw new Refusal(403, { message: "Select an organization first." });
+        await options.requireEncrypted?.(context.workspace, request.raw);
+        return samples.manage(context, request.body, now);
+      });
+
     route<{ email?: unknown; password?: unknown }>("POST", accountRoutes.password, "Sign in with a password",
       "Checks the address and password. Answers a session, or `{ step: \"code\", ticket }` when the second step is on. A wrong password and an address nobody has get the same answer.",
       async (request, reply, now) => {
@@ -575,7 +589,9 @@ export function ownAccounts(options: OwnAccountsOptions) {
           }
           throw error;
         }
-        const account = email ? await repository.ownAccount(email) : undefined;
+        const known = email ? await repository.ownAccount(email) : undefined;
+        const sample = !known && sampleUserId(email);
+        const account = sample ? { userId: sample, email } : known;
         const stored = account ? await repository.password(account.userId) : undefined;
         const { ok, stale } = await verifyPassword(password, stored?.hash);
         if (!ok || !account) {
@@ -586,6 +602,22 @@ export function ownAccounts(options: OwnAccountsOptions) {
             });
           }
           throw WRONG();
+        }
+        if (sample) {
+          const grant = await samples.signIn(sample, stored!.hash, now);
+          if (!grant) throw WRONG();
+          await options.requireEncrypted?.(grant.workspace, request.raw);
+          const session = await repository.atomically(async store => {
+            // A revocation during password verification must also win over this sign-in.
+            if ((await store.password(sample))?.hash !== stored!.hash) throw WRONG();
+            const issued = await options.startSession(sample, now, grant.remaining, store, request.raw, "password");
+            await store.setSessionWorkspace(issued.id, grant.workspace);
+            return issued;
+          });
+          await limits.clear(named);
+          await auditAccount(sample, PASSWORD_SIGN_IN_AUDIT, "done", request.id, now, { method: "password" });
+          reply.header("Set-Cookie", session.cookie);
+          return { step: "done" } satisfies AccountStep;
         }
         if (stale) await repository.putPassword(account.userId, await hashPassword(password), stored!.changedAt);
         // The length of a password chosen before lengths were kept, for its policy and its report (ADP-021).
