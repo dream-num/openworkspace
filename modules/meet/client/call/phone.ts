@@ -26,7 +26,8 @@ export interface PhoneCall {
   ice?: RTCIceServer[];
 }
 export interface PhoneRecord extends PhoneCall { ended?: number; result: string }
-export interface Preview { id: string; number: string; from: string; line?: string; codec: PhoneCodec; pcma: boolean; ice: RTCIceServer[] }
+export interface Preview { id: string; number: string; from: string; recipient?: string; line?: string; codec: PhoneCodec; pcma: boolean; ice: RTCIceServer[] }
+export interface ExtensionRequest { recipient: string; number: string; from: string }
 interface Status {
   enabled: boolean;
   ready?: boolean;
@@ -36,7 +37,17 @@ interface Status {
   extensions?: { user: string; number: string }[];
   call?: PhoneCall;
 }
-interface View extends Status { lastCall?: string; minimized?: boolean; busy?: boolean; muted?: boolean; problem?: string; updated?: number }
+interface View extends Status {
+  scope?: string;
+  dialing?: string;
+  cardError?: string;
+  lastCall?: string;
+  minimized?: boolean;
+  busy?: boolean;
+  muted?: boolean;
+  problem?: string;
+  updated?: number;
+}
 const listeners = new Set<() => void>();
 const subscribe = (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify); }; };
 let state: View = { enabled: false };
@@ -109,6 +120,7 @@ export function mountPhone(scope: string) {
   if (!globalThis.crypto?.randomUUID) return;
   device = crypto.randomUUID();
   mounted = true;
+  update({ scope });
   const away = () => {
     if (media) {
       const request = { action: "end", id: media.id, device };
@@ -136,7 +148,7 @@ export function mountPhone(scope: string) {
     window.removeEventListener("pagehide", away);
     window.removeEventListener("ows-phone-change", refreshPhone);
     away();
-    update({ enabled: false, lastCall: undefined, call: undefined, minimized: false, busy: false, problem: undefined, extensions: [], lines: [] });
+    update({ enabled: false, scope: undefined, dialing: undefined, cardError: undefined, lastCall: undefined, call: undefined, minimized: false, busy: false, problem: undefined, extensions: [], lines: [] });
   };
 }
 
@@ -227,13 +239,35 @@ async function retune(call: PhoneCall) {
   }
 }
 
-export async function connectPhone(target: Preview | PhoneCall) {
-  if (state.busy || media || inCall() || keptCall.get()) { update({ problem: "occupied" }); return; }
-  const incoming = "incoming" in target;
-  const id = target.id, owner = device;
-  update({ busy: true, problem: undefined, lastCall: undefined, muted: false });
+export function dismissCardError() {
+  update({ cardError: undefined });
+}
+
+export async function connectPhone(request: Preview | PhoneCall | ExtensionRequest) {
+  if (state.busy) return;
+  if (media || inCall() || keptCall.get()) { update({ problem: "occupied" }); return; }
+  const owner = device;
+  const extension = "id" in request ? undefined : request;
+  if (extension && (!mounted || !state.ready || !state.enabled || state.call)) return;
+  update({ busy: true, dialing: extension?.recipient, cardError: undefined, problem: undefined, lastCall: undefined, muted: false });
   let stream: MediaStream | undefined, pc: RTCPeerConnection | undefined;
+  let id: string | undefined;
   try {
+    let target: Preview | PhoneCall;
+    if ("id" in request) {
+      target = request;
+    } else {
+      target = await previewPhone(request.number);
+      if (!mounted || device !== owner) return;
+      // An extension may have changed hands or now match an office line. Never follow that route.
+      if (target.line || target.recipient !== request.recipient || target.number !== request.number || target.from !== request.from) {
+        update({ problem: "extensionUnavailable" });
+        return;
+      }
+      if (state.call || inCall() || keptCall.get()) { update({ problem: "occupied" }); return; }
+    }
+    const incoming = "incoming" in target;
+    id = target.id;
     const result = await capture({ audio: audioConstraints(), video: false });
     stream = result.stream;
     if (!stream) { update({ problem: "mic" }); return; }
@@ -257,15 +291,18 @@ export async function connectPhone(target: Preview | PhoneCall) {
     keptCall.set({ key: `phone:${id}`, href: "#/meet/calls", leave: hangUp });
     if (incoming) location.hash = "#/meet/calls";
   } catch {
-    if (media?.id === id) {
+    if (!mounted || device !== owner) return;
+    if (id && media?.id === id) {
       release();
       await control("end", id).catch(() => undefined);
     }
     update({ problem: "failure", updated: Date.now() });
   } finally {
     if (!media || media.pc !== pc) { stream?.getTracks().forEach(track => track.stop()); pc?.close(); }
-    update({ busy: false });
-    await refreshPhone();
+    if (mounted && device === owner) {
+      update({ busy: false, dialing: undefined, cardError: extension ? state.problem : undefined });
+      await refreshPhone();
+    }
   }
 }
 

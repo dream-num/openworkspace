@@ -1,5 +1,8 @@
 export default {
   "meet.phone.target": "Zieldurchwahl",
+  "meet.phone.cardExtension": "Durchwahl: {number}",
+  "meet.phone.callExtension": "Durchwahl {number} von {from} aus anrufen",
+  "meet.phone.extensionUnavailable": "Diese Durchwahl ist nicht mehr verfügbar. Prüfe die Profilkarte und versuche es erneut.",
   "meet.phone.refused": "Anruf fehlgeschlagen. Prüfe die Nummer und teile der Administration die Uhrzeit des Anrufs und gegebenenfalls den angezeigten Fehlercode mit.",
   "meet.phone.hold": "Halten",
   "meet.phone.resume": "Fortsetzen",

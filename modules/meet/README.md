@@ -55,6 +55,10 @@ With [mail and visitor access configured](../../docs/guides/workspace-mail.md#in
 
 A timed meeting created or rescheduled through Meet observes the same organization limit as a call. The default is 24 hours and administrators can set up to 1800 minutes. Calendar proposes a 30-minute meeting and checks the limit on each timed appointment independently of how long a series runs.
 
+## Calling an extension from a person card
+
+Open a colleague's card in a comment, Chat or the directory. If the colleague has an extension in your Calls directory, the card shows it alongside their work phone. Use the handset button to call that extension without leaving the page. Your own card shows your extension without a call button. A work phone alone never enables this shortcut.
+
 ## Preparing to join
 
 The lobby helps people **prepare** for a discussion. A named meeting shows its title and, for named members, a limited preview of people already present. A host or co-host can enable notes before joining and then choose whether to include video. Agent delegation is independent.

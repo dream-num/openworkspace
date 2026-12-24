@@ -1,5 +1,8 @@
 export default {
   "meet.phone.target": "Ekstensi tujuan",
+  "meet.phone.cardExtension": "Ekstensi: {number}",
+  "meet.phone.callExtension": "Hubungi ekstensi {number} dari {from}",
+  "meet.phone.extensionUnavailable": "Ekstensi ini sudah tidak tersedia. Periksa kartu profil dan coba lagi.",
   "meet.phone.refused": "Panggilan gagal. Periksa nomor, lalu beri tahu administrator waktu panggilan dan kode kesalahan jika ada.",
   "meet.phone.hold": "Tahan",
   "meet.phone.resume": "Lanjutkan panggilan",

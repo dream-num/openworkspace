@@ -1,5 +1,8 @@
 export default {
   "meet.phone.target": "Cieľová klapka",
+  "meet.phone.cardExtension": "Klapka: {number}",
+  "meet.phone.callExtension": "Volať na klapku {number} z čísla {from}",
+  "meet.phone.extensionUnavailable": "Táto klapka už nie je dostupná. Skontrolujte kartu osoby a skúste to znova.",
   "meet.phone.refused": "Hovor zlyhal. Skontrolujte číslo a oznámte správcovi čas hovoru a prípadný zobrazený kód chyby.",
   "meet.phone.hold": "Podržať hovor",
   "meet.phone.resume": "Pokračovať v hovore",

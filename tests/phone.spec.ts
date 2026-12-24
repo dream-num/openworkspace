@@ -493,6 +493,98 @@ test("PHAT-01, PHAT-03 and PHAT-04 · Contacts, blocked microphone, meeting busy
   } finally { await closeAccounts(pages); }
 });
 
+test("PEO-002 and PHAT-03 · the directory card calls only the displayed extension and keeps the current page", async ({ browser }) => {
+  const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+  const [owner, ada, grace] = pages;
+  const settings = () => call<Settings>(owner, "rtc.phone.settings");
+  const initial = await settings();
+  const from = { user: await sessionUserId(owner), number: "1001" };
+  const to = { user: await sessionUserId(ada), number: "1002" };
+  const other = await sessionUserId(grace);
+  const profile = { enabled: true, extensions: [from, to], lines: [], retention: 90 };
+  const directory = "#/admin/p/organization.users";
+  const open = async (name: string) => {
+    const person = owner.getByRole("row", { name }).locator(".og-person .pc-face");
+    await person.locator(".pp-avatar").hover();
+    const card = person.getByRole("dialog");
+    await expect(card).toBeInViewport();
+    return card;
+  };
+  try {
+    expect(initial.lines).toHaveLength(0);
+    await call(owner, "rtc.phone.configure", { ...profile, revision: initial.revision });
+    for (const page of [owner, ada]) {
+      await setAccountLanguage(page, "en-US");
+      await measureAudio(page);
+    }
+    await visit(ada, "#/meet/calls");
+    await expect(ada.locator(".mp-info")).toContainText("1002");
+    await visit(owner, directory);
+    const own = await open("Hedy Lamarr");
+    await expect(own).toContainText("Extension: 1001");
+    await expect(own.getByRole("button", { name: /Call extension/ })).toHaveCount(0);
+    await owner.mouse.move(1, 1);
+    await expect(own).toBeHidden();
+    const unassigned = await open("Grace Hopper");
+    await expect(unassigned).toContainText("grace@example.com");
+    await expect(unassigned).not.toContainText("Extension:");
+    await owner.mouse.move(1, 1);
+    await expect(unassigned).toBeHidden();
+
+    let attempts = 0;
+    owner.on("request", request => { if (request.url().endsWith("/rtc.phone.prepare")) attempts++; });
+    for (const pack of ["slack", "google"]) {
+      const chinese = pack === "slack";
+      await setAccountLanguage(owner, chinese ? "zh-CN" : "en-US");
+      await visit(owner, `?pack=${pack}${directory}`);
+      for (const width of [390, 1440]) {
+        await owner.setViewportSize({ width, height: 844 });
+        const profileCard = await open("Ada Lovelace");
+        const button = profileCard.getByRole("button", { name: chinese ? "从 1001 拨打分机 1002" : "Call extension 1002 from 1001" });
+        await expect(profileCard).toContainText(chinese ? "分机号：1002" : "Extension: 1002");
+        await expect(button).toBeInViewport({ ratio: 1 });
+        await button.hover();
+        for (const theme of ["dark", "light"]) {
+          await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await expectContrast(button, 3);
+          await expectContrast(profileCard.getByText("1002", { exact: true }));
+          if (screenshots) await profileCard.screenshot({ path: `${screenshots}/card-${pack}-${width}-${theme}.png`, animations: "disabled" });
+        }
+        await owner.mouse.move(1, 1);
+        await expect(profileCard).toBeHidden();
+      }
+    }
+    expect(attempts).toBe(0);
+    const card = await open("Ada Lovelace");
+    const dial = card.getByRole("button", { name: "Call extension 1002 from 1001" });
+    // Reassign after activation but before the server resolves the displayed number.
+    await owner.route("**/capabilities/rtc.phone.prepare", async route => {
+      await call(owner, "rtc.phone.configure", { ...profile, extensions: [from, { ...to, user: other }], revision: (await settings()).revision });
+      await route.continue();
+    }, { times: 1 });
+    await dial.click();
+    await expect(owner.getByRole("status").filter({ hasText: "This extension is no longer available" })).toBeVisible();
+    await expect(dial).toHaveCount(0);
+    expect((await call<{ call?: unknown }>(grace, "rtc.phone.status")).call).toBeUndefined();
+    await call(owner, "rtc.phone.configure", { ...profile, revision: (await settings()).revision });
+    await expect(dial).toBeEnabled();
+    await dial.press("Enter");
+    const incoming = ada.getByRole("alertdialog", { name: "Incoming phone call" });
+    await expect(incoming).toContainText("1001");
+    await incoming.getByRole("button", { name: "Answer" }).click();
+    for (const page of [owner, ada]) await expect.poll(() => heard(page)).toBe(true);
+    expect(attempts).toBe(2);
+    expect(owner.url()).toContain(directory);
+    await expect(dial).toBeDisabled();
+    await owner.keyboard.press("Escape");
+    await owner.locator(".mp-dock .mc-mini-leave").click();
+    await expect(ada.locator(".mp-active")).toHaveCount(0);
+  } finally {
+    if (!initial.lines.length) await call(owner, "rtc.phone.configure", { ...profile, enabled: false, extensions: [], revision: (await settings()).revision });
+    await closeAccounts(pages);
+  }
+});
+
 test("PHAT-08 and PHAT-11 · office IP line, PCMA audio, pause drains the active call, emergency stop releases it", async ({ browser }) => {
   test.skip(process.env.WORKSPACE_PHONE_SIP_BIND !== "127.0.0.1:16576" || process.env.WORKSPACE_PHONE_HOSTS !== "127.0.0.1:16577", "Local SIP fixture only");
   const pages = await prepareAccounts(browser);

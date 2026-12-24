@@ -1,5 +1,8 @@
 export default {
   "meet.phone.target": "Poste de destination",
+  "meet.phone.cardExtension": "Poste : {number}",
+  "meet.phone.callExtension": "Appeler le poste {number} depuis le {from}",
+  "meet.phone.extensionUnavailable": "Ce poste n’est plus disponible. Vérifiez la fiche de la personne et réessayez.",
   "meet.phone.refused": "Échec de l’appel. Vérifiez le numéro et indiquez à votre administrateur l’heure de l’appel et le code d’erreur éventuel.",
   "meet.phone.hold": "Mettre en attente",
   "meet.phone.resume": "Reprendre l’appel",

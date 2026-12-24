@@ -1,6 +1,9 @@
 // Meet's messages in English, their source (ICU MessageFormat).
 export default {
   "meet.phone.target": "Destination extension",
+  "meet.phone.cardExtension": "Extension: {number}",
+  "meet.phone.callExtension": "Call extension {number} from {from}",
+  "meet.phone.extensionUnavailable": "This extension is no longer available. Check the person's card and try again.",
   "meet.phone.refused": "Call failed. Check the number and contact your administrator with the time and any code shown.",
   "meet.phone.hold": "Hold",
   "meet.phone.resume": "Resume",

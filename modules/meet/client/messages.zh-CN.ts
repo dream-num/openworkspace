@@ -1,6 +1,9 @@
 // Meet's messages in Simplified Chinese.
 export default {
   "meet.phone.target": "目标分机",
+  "meet.phone.cardExtension": "分机号：{number}",
+  "meet.phone.callExtension": "从 {from} 拨打分机 {number}",
+  "meet.phone.extensionUnavailable": "当前分机已不可用，请核对人员卡片上的分机号后重试。",
   "meet.phone.refused": "未接通。请核对号码，并将拨号时间和这里显示的错误码提供给管理员。",
   "meet.phone.hold": "保持",
   "meet.phone.resume": "恢复通话",

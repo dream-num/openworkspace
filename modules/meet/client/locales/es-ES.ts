@@ -1,5 +1,8 @@
 export default {
   "meet.phone.target": "Extensión de destino",
+  "meet.phone.cardExtension": "Extensión: {number}",
+  "meet.phone.callExtension": "Llamar a la extensión {number} desde {from}",
+  "meet.phone.extensionUnavailable": "Esta extensión ya no está disponible. Consulta la ficha de la persona e inténtalo de nuevo.",
   "meet.phone.refused": "No se ha podido realizar la llamada. Comprueba el número e indica al administrador la hora de la llamada y el código de error, si aparece.",
   "meet.phone.hold": "Poner en espera",
   "meet.phone.resume": "Reanudar llamada",

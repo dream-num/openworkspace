@@ -1,5 +1,8 @@
 export default {
   "meet.phone.target": "転送先の内線番号",
+  "meet.phone.cardExtension": "内線番号：{number}",
+  "meet.phone.callExtension": "{from} から内線 {number} に発信",
+  "meet.phone.extensionUnavailable": "この内線は利用できなくなりました。プロフィールカードで番号を確認してから再度お試しください。",
   "meet.phone.refused": "通話できませんでした。番号を確認し、発信時刻とエラーコードが表示された場合はそのコードを管理者にお知らせください。",
   "meet.phone.hold": "保留",
   "meet.phone.resume": "保留を解除",
