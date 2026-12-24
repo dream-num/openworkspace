@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "Genera un codi d’activació",
   "organization.activation.includeAlreadyIssued": "Substitueix també els codis pendents de {count, plural, one {# membre} other {# membres}}",
   "organization.activation.mailNotReadyHint": "Configura el correu sortint per enviar correus d’activació automàticament.",
+  "organization.activation.permanent": "Configura l’accés permanent",
+  "organization.activation.permanentHint": "Escriu el correu de l’empleat i envia-li l’enllaç d’activació en privat. En crear una contrasenya o clau d’accés, s’acaba l’accés temporal i es conserva el compte si es treu la plantilla.",
   "organization.activation.memberLead": "Genera un codi d’activació d’un sol ús de 8 caràcters i un enllaç directe perquè aquest membre configuri una clau d’accés o una contrasenya.",
   "organization.activation.memberTitle": "Codi d’activació de {name}",
   "organization.activation.noEmployeeIdHint": "Aquest membre encara no té cap ID d’empleat registrat.",

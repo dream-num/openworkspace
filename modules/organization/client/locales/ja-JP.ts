@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "有効化コードを生成",
   "organization.activation.includeAlreadyIssued": "{count, number} 人のメンバーの未使用コードも再発行する",
   "organization.activation.mailNotReadyHint": "有効化メールを自動送信するには送信メールを設定してください。",
+  "organization.activation.permanent": "継続利用を設定",
+  "organization.activation.permanentHint": "従業員のメールアドレスを入力し、本人にだけ有効化リンクを送信します。パスワードまたはパスキーを設定すると一時アクセスが終了し、テンプレートを削除してもアカウントは残ります。",
   "organization.activation.memberLead": "メンバーがパスキーまたはパスワードを設定できるよう、8 文字の使い捨て有効化コードと直接リンクを生成します。",
   "organization.activation.memberTitle": "{name} の有効化コード",
   "organization.activation.noEmployeeIdHint": "このメンバーの社員番号はまだ登録されていません。",

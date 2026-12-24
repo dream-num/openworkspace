@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "ایجاد کد فعال‌سازی",
   "organization.activation.includeAlreadyIssued": "کدهای در انتظار استفادهٔ {count, number} عضو نیز جایگزین شود",
   "organization.activation.mailNotReadyHint": "برای ارسال خودکار ایمیل‌های فعال‌سازی، ایمیل خروجی را راه‌اندازی کنید.",
+  "organization.activation.permanent": "تنظیم دسترسی دائمی",
+  "organization.activation.permanentHint": "ایمیل کارمند را وارد کنید و پیوند فعال‌سازی را خصوصی بفرستید. با تنظیم گذرواژه یا کلید عبور، دسترسی موقت پایان می‌یابد و با حذف الگو حساب حفظ می‌شود.",
   "organization.activation.memberLead": "یک کد فعال‌سازی ۸ نویسه‌ای یک‌بارمصرف و پیوند مستقیم ایجاد کنید تا این عضو بتواند کلید عبور یا گذرواژه تنظیم کند.",
   "organization.activation.memberTitle": "کد فعال‌سازی برای {name}",
   "organization.activation.noEmployeeIdHint": "هنوز شناسهٔ کارمند برای این عضو ثبت نشده است.",

@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "產生啟用碼",
   "organization.activation.includeAlreadyIssued": "同時為 {count, number} 位已有待使用啟用碼的成員換發新碼",
   "organization.activation.mailNotReadyHint": "設定外寄郵件即可自動寄送啟用電子郵件。",
+  "organization.activation.permanent": "啟用長期登入",
+  "organization.activation.permanentHint": "填寫員工電子郵件地址，私下傳送啟用連結。員工設定密碼或通行金鑰後，臨時登入立即失效，移除範本時會保留該帳號。",
   "organization.activation.memberLead": "產生 8 個字元的一次性啟用碼和直接啟用連結，讓此成員設定密碼金鑰或密碼。",
   "organization.activation.memberTitle": "{name} 的啟用碼",
   "organization.activation.noEmployeeIdHint": "這位成員尚未登記員工編號。",

@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "Generar código de activación",
   "organization.activation.includeAlreadyIssued": "Sustituir también los códigos pendientes de {count, plural, one {# miembro} other {# miembros}}",
   "organization.activation.mailNotReadyHint": "Configura el correo saliente para enviar correos de activación automáticamente.",
+  "organization.activation.permanent": "Configurar acceso permanente",
+  "organization.activation.permanentHint": "Introduce el correo del empleado y envíale el enlace de activación en privado. Cuando cree una contraseña o llave de acceso, el acceso temporal finalizará y la cuenta se conservará al eliminar la plantilla.",
   "organization.activation.memberLead": "Genera un código de activación de un solo uso de 8 caracteres y un enlace directo para que este miembro configure una llave de acceso o contraseña.",
   "organization.activation.memberTitle": "Código de activación de {name}",
   "organization.activation.noEmployeeIdHint": "Este miembro aún no tiene un ID de empleado registrado.",

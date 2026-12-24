@@ -1305,6 +1305,8 @@ export default {
   "organization.activation.emailPartial": "Sent {sent, plural, one {# activation email} other {# activation emails}}. Delivery failed for {failed, plural, one {# member} other {# members}}. Share their codes or links directly using the list below.",
   "organization.activation.emailFailed": "Could not send {count, plural, one {# activation email} other {# activation emails}}. Share the activation details below directly with each member.",
   "organization.activation.memberTitle": "Activation code for {name}",
+  "organization.activation.permanent": "Set up permanent access",
+  "organization.activation.permanentHint": "Enter the employee’s email and share the activation link privately. When they set a password or passkey, temporary access ends and removing the template keeps their account.",
   "organization.activation.memberLead": "Generate a one-time 8-character activation code and direct link so this member can set their passkey or password.",
   "organization.activation.existingPending": "{count, plural, one {# pending activation code} other {# pending activation codes}}",
   "organization.activation.existingHiddenHint": "Plaintext codes are never stored. Revoke an unused code or generate a fresh one below.",

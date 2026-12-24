@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "Wygeneruj kod aktywacyjny",
   "organization.activation.includeAlreadyIssued": "Zastąp też oczekujące kody dla {count, plural, one {# członka} other {# członków}}",
   "organization.activation.mailNotReadyHint": "Skonfiguruj pocztę wychodzącą, aby automatycznie wysyłać e-maile aktywacyjne.",
+  "organization.activation.permanent": "Skonfiguruj stały dostęp",
+  "organization.activation.permanentHint": "Wpisz adres e-mail pracownika i wyślij mu prywatnie link aktywacyjny. Po ustawieniu hasła lub klucza dostępu dostęp tymczasowy wygasa, a konto pozostaje po usunięciu szablonu.",
   "organization.activation.memberLead": "Wygeneruj jednorazowy 8-znakowy kod aktywacyjny i bezpośredni link, aby umożliwić temu członkowi ustawienie klucza dostępu lub hasła.",
   "organization.activation.memberTitle": "Kod aktywacyjny dla {name}",
   "organization.activation.noEmployeeIdHint": "Ten członek nie ma jeszcze zapisanego identyfikatora pracownika.",

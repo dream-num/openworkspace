@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "Tạo mã kích hoạt",
   "organization.activation.includeAlreadyIssued": "Thay cả mã đang chờ sử dụng của {count, number} thành viên",
   "organization.activation.mailNotReadyHint": "Thiết lập thư đi để tự động gửi email kích hoạt.",
+  "organization.activation.permanent": "Thiết lập quyền truy cập lâu dài",
+  "organization.activation.permanentHint": "Nhập email của nhân viên và gửi riêng đường liên kết kích hoạt. Khi nhân viên đặt mật khẩu hoặc khoá truy cập, quyền truy cập tạm thời sẽ hết hạn và tài khoản vẫn được giữ khi xoá mẫu.",
   "organization.activation.memberLead": "Tạo mã kích hoạt 8 ký tự dùng một lần và liên kết trực tiếp để thành viên này đặt khoá truy cập hoặc mật khẩu.",
   "organization.activation.memberTitle": "Mã kích hoạt cho {name}",
   "organization.activation.noEmployeeIdHint": "Thành viên này chưa có mã nhân viên trong hồ sơ.",

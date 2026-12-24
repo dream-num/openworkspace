@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "Aktivierungscode erstellen",
   "organization.activation.includeAlreadyIssued": "Auch ausstehende Codes für {count, plural, one {# Mitglied} other {# Mitglieder}} ersetzen",
   "organization.activation.mailNotReadyHint": "Richten Sie den E-Mail-Versand ein, um Aktivierungs-E-Mails automatisch zu senden.",
+  "organization.activation.permanent": "Dauerhaften Zugang einrichten",
+  "organization.activation.permanentHint": "E-Mail-Adresse eingeben und den Aktivierungslink vertraulich weitergeben. Mit einem Passwort oder Passkey endet der temporäre Zugang. Das Konto bleibt beim Entfernen der Vorlage erhalten.",
   "organization.activation.memberLead": "Erstellen Sie einen einmaligen 8-stelligen Aktivierungscode und einen direkten Link, damit dieses Mitglied einen Passkey oder ein Passwort festlegen kann.",
   "organization.activation.memberTitle": "Aktivierungscode für {name}",
   "organization.activation.noEmployeeIdHint": "Für dieses Mitglied ist noch keine Personalnummer hinterlegt.",

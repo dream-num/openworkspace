@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "Genera codice di attivazione",
   "organization.activation.includeAlreadyIssued": "Sostituisci anche i codici in sospeso di {count, plural, one {# membro} other {# membri}}",
   "organization.activation.mailNotReadyHint": "Configura la posta in uscita per inviare automaticamente le email di attivazione.",
+  "organization.activation.permanent": "Configura accesso permanente",
+  "organization.activation.permanentHint": "Inserisci l’email del dipendente e invia il link di attivazione in privato. Quando imposta una password o una passkey, l’accesso temporaneo termina e l’account rimane anche se rimuovi il modello.",
   "organization.activation.memberLead": "Genera un codice di attivazione monouso di 8 caratteri e un link diretto per consentire al membro di impostare una passkey o una password.",
   "organization.activation.memberTitle": "Codice di attivazione per {name}",
   "organization.activation.noEmployeeIdHint": "Per questo membro non è ancora registrata una matricola.",

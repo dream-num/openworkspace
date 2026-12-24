@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "Buat kode aktivasi",
   "organization.activation.includeAlreadyIssued": "Ganti juga kode tertunda untuk {count, number} anggota",
   "organization.activation.mailNotReadyHint": "Siapkan email keluar untuk mengirim email aktivasi secara otomatis.",
+  "organization.activation.permanent": "Atur akses permanen",
+  "organization.activation.permanentHint": "Masukkan email karyawan dan kirim tautan aktivasi secara pribadi. Setelah kata sandi atau kunci sandi dibuat, akses sementara berakhir dan akun tetap ada saat templat dihapus.",
   "organization.activation.memberLead": "Buat kode aktivasi sekali pakai 8 karakter dan link langsung agar anggota ini dapat mengatur kunci sandi atau sandi.",
   "organization.activation.memberTitle": "Kode aktivasi untuk {name}",
   "organization.activation.noEmployeeIdHint": "Belum ada ID karyawan yang tercatat untuk anggota ini.",

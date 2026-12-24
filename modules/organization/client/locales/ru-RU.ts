@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "Создать код активации",
   "organization.activation.includeAlreadyIssued": "Также заменить неиспользованные коды для {count, plural, one {# участника} other {# участников}}",
   "organization.activation.mailNotReadyHint": "Настройте исходящую почту для автоматической отправки писем активации.",
+  "organization.activation.permanent": "Настроить постоянный доступ",
+  "organization.activation.permanentHint": "Укажите почту сотрудника и отправьте ссылку активации лично. Когда сотрудник задаст пароль или ключ доступа, временный доступ прекратится, а при удалении шаблона аккаунт сохранится.",
   "organization.activation.memberLead": "Создайте одноразовый код активации из 8 символов и прямую ссылку, чтобы участник мог настроить ключ доступа или пароль.",
   "organization.activation.memberTitle": "Код активации для {name}",
   "organization.activation.noEmployeeIdHint": "У этого участника пока не указан табельный номер.",

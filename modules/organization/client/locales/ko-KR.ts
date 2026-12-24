@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "활성화 코드 생성",
   "organization.activation.includeAlreadyIssued": "구성원 {count, number}명의 사용 대기 중인 코드도 재발급",
   "organization.activation.mailNotReadyHint": "활성화 이메일을 자동 전송하려면 발신 메일을 설정하세요.",
+  "organization.activation.permanent": "영구 액세스 설정",
+  "organization.activation.permanentHint": "직원 이메일을 입력하고 활성화 링크를 개인적으로 보내세요. 비밀번호나 패스키를 설정하면 임시 액세스가 종료되며 템플릿을 삭제해도 계정이 유지됩니다.",
   "organization.activation.memberLead": "이 구성원이 패스키 또는 비밀번호를 설정하도록 8자 일회용 활성화 코드와 직접 링크를 생성하세요.",
   "organization.activation.memberTitle": "{name}님의 활성화 코드",
   "organization.activation.noEmployeeIdHint": "이 구성원은 아직 사번이 등록되지 않았습니다.",

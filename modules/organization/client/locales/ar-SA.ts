@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "إنشاء رمز تفعيل",
   "organization.activation.includeAlreadyIssued": "استبدال الرموز بانتظار الاستخدام أيضًا للأعضاء وعددهم {count, number}",
   "organization.activation.mailNotReadyHint": "أعدّ البريد الصادر لإرسال رسائل التفعيل تلقائيًا.",
+  "organization.activation.permanent": "إعداد وصول دائم",
+  "organization.activation.permanentHint": "أدخل بريد الموظف وأرسل رابط التفعيل بشكل خاص. عند تعيين كلمة مرور أو مفتاح مرور ينتهي الوصول المؤقت ويبقى الحساب عند إزالة القالب.",
   "organization.activation.memberLead": "أنشئ رمز تفعيل من 8 محارف للاستخدام مرة واحدة ورابطًا مباشرًا ليتمكن هذا العضو من إعداد مفتاح مرور أو كلمة مرور.",
   "organization.activation.memberTitle": "رمز التفعيل للعضو {name}",
   "organization.activation.noEmployeeIdHint": "لم يُسجَّل رقم وظيفي لهذا العضو بعد.",

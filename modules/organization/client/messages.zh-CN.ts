@@ -1543,6 +1543,8 @@ export default {
   "organization.activation.emailPartial": "已发送 {sent, number} 封激活邮件，另有 {failed, number} 封发送失败。请从下方列表直接分发未发送成功的激活码或链接。",
   "organization.activation.emailFailed": "{count, number} 封激活邮件发送失败。请将下方的激活码或链接直接发给对应成员。",
   "organization.activation.memberTitle": "为 {name} 生成激活码",
+  "organization.activation.permanent": "启用长期登录",
+  "organization.activation.permanentHint": "填写员工邮箱，私下发送激活链接。员工设置密码或通行密钥后，临时登录立即失效，移除模板时会保留该账号。",
   "organization.activation.memberLead": "生成一次性 8 位激活码和直达激活链接，供该成员自行设置通行密钥或密码。",
   "organization.activation.existingPending": "{count, plural, other {已有 # 个待使用的激活码}}",
   "organization.activation.existingHiddenHint": "服务端不保存明文激活码。您可撤销旧激活码，或在下方重新生成。",

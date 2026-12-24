@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "Vygenerovať aktivačný kód",
   "organization.activation.includeAlreadyIssued": "Nahradiť aj čakajúce kódy pre {count, plural, one {# člena} other {# členov}}",
   "organization.activation.mailNotReadyHint": "Ak chcete automaticky odosielať aktivačné e-maily, nastavte odchádzajúcu poštu.",
+  "organization.activation.permanent": "Nastaviť trvalý prístup",
+  "organization.activation.permanentHint": "Zadajte e-mail zamestnanca a pošlite mu aktivačný odkaz súkromne. Po nastavení hesla alebo prístupového kľúča sa dočasný prístup skončí a účet zostane aj po odstránení šablóny.",
   "organization.activation.memberLead": "Vygenerujte jednorazový 8-znakový aktivačný kód a priamy odkaz, aby si člen mohol nastaviť prístupový kľúč alebo heslo.",
   "organization.activation.memberTitle": "Aktivačný kód pre {name}",
   "organization.activation.noEmployeeIdHint": "Tento člen zatiaľ nemá evidované osobné číslo.",

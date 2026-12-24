@@ -228,6 +228,8 @@ export default {
   "organization.activation.generateOne": "Gerar código de ativação",
   "organization.activation.includeAlreadyIssued": "Substituir também os códigos pendentes de {count, plural, one {# membro} other {# membros}}",
   "organization.activation.mailNotReadyHint": "Configure o e-mail de saída para enviar e-mails de ativação automaticamente.",
+  "organization.activation.permanent": "Configurar acesso permanente",
+  "organization.activation.permanentHint": "Insira o e-mail do funcionário e envie o link de ativação em particular. Quando ele criar uma senha ou chave de acesso, o acesso temporário terminará e a conta será mantida ao remover o modelo.",
   "organization.activation.memberLead": "Gere um código de ativação de uso único com 8 caracteres e um link direto para que o membro defina uma chave de acesso ou senha.",
   "organization.activation.memberTitle": "Código de ativação de {name}",
   "organization.activation.noEmployeeIdHint": "Este membro ainda não tem matrícula cadastrada.",
