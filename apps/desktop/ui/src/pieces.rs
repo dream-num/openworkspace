@@ -7,13 +7,16 @@ pub use crate::marks::{
 };
 use crate::{
     look::{Look, Paints, over},
-    parts::{card, column, lifted, quiet, resting, row, small_input, symbol},
+    parts::{card, column, lifted, quiet, resting, row, small_button, small_input, symbol},
 };
 use gpui::{
     AnyElement, App, Background, Div, ElementId, Entity, FontWeight, Hsla, Role, SharedString,
     Stateful, div, linear_color_stop, linear_gradient, prelude::*, px,
 };
-use gpui_component::input::{Input, InputState};
+use gpui_component::{
+    button::Button,
+    input::{Input, InputState},
+};
 
 /// The places of one thing, such as what is written about it and who is in it: a line of [`tab`]s under its head.
 pub fn tabs(cx: &App) -> Stateful<Div> {
@@ -160,6 +163,20 @@ pub fn filter(
         })
         .focus_visible(|filter| filter.border_color(paint.focus_ring))
         .child(label.into())
+}
+
+/// The same as a button: it can have an icon, open a menu, or say who was chosen.
+pub fn pill(id: impl Into<ElementId>, chosen: bool, cx: &App) -> Button {
+    let paint = cx.paint();
+    small_button(id).rounded(px(14.)).px(px(12.)).map(|pill| {
+        if chosen {
+            pill.bg(paint.primary_container)
+                .text_color(paint.on_primary_container)
+                .border_color(paint.primary_container)
+        } else {
+            pill.border_color(paint.soft_line())
+        }
+    })
 }
 
 /// A color as ink on the content or on a tint of itself. The set is made for a light ground, and is lifted on a dark.
