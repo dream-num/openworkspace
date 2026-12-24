@@ -57,7 +57,7 @@ A timed meeting created or rescheduled through Meet observes the same organizati
 
 ## Choosing who to call
 
-In Calls, select colleagues to start a Meet call. Their names stay below the search field while you filter the directory. Remove someone with the cross beside their name or use **Clear selection** to return to number dialing. An available extension appears at the end of its row and opens the keypad for confirmation.
+In Calls, select colleagues to start a Meet call. Their names stay below the search field while you filter the directory. Remove someone with the cross beside their name or use **Clear selection** to return to number dialing. An available extension appears at the end of its row and opens the keypad for confirmation. A crossed-out handset indicates an inactive extension. The person's card shows the same status. Temporary sign-in enables internal calling across the organization.
 
 Open a colleague's card in a comment, Chat or the directory. If the colleague has an extension in your Calls directory, the card shows it alongside their work phone. Use the handset button to call that extension without leaving the page. Your own card shows your extension without a call button. A work phone alone never enables this shortcut.
 

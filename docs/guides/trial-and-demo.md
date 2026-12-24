@@ -20,7 +20,9 @@ To keep an employee, open **Admin › Directory › Users** and choose **Set up 
 
 After activation, assign a regular extension under **Business phone** if needed. Outside calls require a configured carrier line and an explicit grant. No carrier is configured by default.
 
-With business phone enabled, the roster shows the internal number of each template employee, starting at 8001. Issue login details to two colleagues in the same case. Once both are signed in, open **Meet › Calls** and dial the other extension. These logins can call only colleagues with current access to this case. They cannot use outside lines. No carrier account is needed.
+With business phone enabled, open **Meet › Calls** from an account with an extension. Template employees have internal numbers starting at 8001. Existing extensions and office routes take priority. A crossed-out handset means sign-in is inactive. To try a call, issue login details to one colleague and have them sign in from another browser. Open their card and use the handset. They can also dial your extension. No carrier account is needed.
+
+Temporary logins can call extensions throughout the organization. They cannot use outside lines, even through a transfer. Revoking access or letting it expire ends the call and makes the extension inactive. The next person using a temporary login cannot read the previous caller's phone history.
 
 | Simulated colleagues | Example |
 | --- | --- |

@@ -111,6 +111,8 @@ The phone process runs on the workspace host. For deployments with a media resid
 
 [Number resolution](../../modules/rtc/server/phone-routing.ts) recognizes a local extension first. For public calls, normalize international numbers with +, 00 or a bare country code before evaluating the prefix policy. A US region accepts ten-digit national numbers and a China region accepts eleven-digit mobile numbers. Otherwise it requires an eligible outbound line with an allowed destination prefix and compatible numbering scheme. The page offers the first matching line in administrator preference order. An API request with several eligible lines must specify one explicitly. Unsupported service codes and known restricted prefixes are denied. Do not rely on the built-in list as a complete country-specific numbering plan.
 
+The [installed team](../decisions/0138-industry-members.md) adds internal extensions by original roster position. An existing extension or office routing prefix takes priority. `rtc.phone.status` marks these automatic entries with `internalOnly` and indicates unavailable sign-in with `inactive`. Only the server sees grant times. Preparing, starting, answering, transferring and renewing check the current temporary grants for the participants. A changed or missing grant invalidates that route. Temporary participants cannot use or receive a carrier leg. A permanent participant keeps their own history. Temporary participants have no saved phone history.
+
 ### Session lifecycle
 
 1. The browser asks for microphone permission, prepares WebRTC audio and submits one preview. The service checks the current membership, permissions, occupied endpoints, line capacity and revision before starting. A stale, repeated or wrong-device preview fails.
