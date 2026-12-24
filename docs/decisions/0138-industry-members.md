@@ -1,0 +1,17 @@
+# 0138 Industry templates create ordinary members
+
+Date: 2026-12-24. Status: proposed. Decision stages **prepare** and **discuss**.
+
+## Context
+
+[First run](../requirements-first-run.md) lets several people work through a case. ORG-BP-001 and STG-001 count active members for capacity and storage. PHONE-010 gives an administrator control over internal extensions. Creating a second employee when someone copies a login would split conversations, documents and assignments across identities.
+
+## Decision
+
+Install the case team once with the existing member role. Keep the installation's ordered member IDs for cleanup and extension assignment. Count active members from installation, regardless of credentials. The default seat limit is zero, meaning unlimited. Preserve explicit limits and the existing choice of a warning or a hard cap. Check a hard cap before installing any files and again when adding the team.
+
+On installations with workspace accounts, a person administering the organization may issue a temporary password in the signed-in account dialog. The link contains only an alias. Login uses the same membership and password policy. Expiration and revocation end access without deleting the member. The team uses the existing [phone service](0137-native-phone-service.md) with a directory restricted to current logins for that installation. Each connection rechecks access. Members assigned to positions from the regular directory keep their extensions and line rights when the template is removed.
+
+## Consequences
+
+An installation with 20 template employees and one owner has 21 active members. The capacity API reports no remaining-seat figure when unlimited. No schema migration is needed. Historical installations without an explicit cap now allow growth and their template members count toward storage. Teams with an explicit limit may show an overage without losing existing accounts. See the [guide](../guides/trial-and-demo.md), [capacity tests](../../apps/api/src/org-region-sites-bp38.test.ts) and [phone tests](../../modules/rtc/server/phone.test.ts).
