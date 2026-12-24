@@ -210,7 +210,9 @@ function Dialer({ failure, query, setQuery, members, selected, pad, closePad, li
       {t(failed.mediaError || failed.status === 488 ? "meet.phone.codec" : failed.status === 486 ? "meet.phone.busy" : "meet.phone.refused")}
     </p>;
   if (!pad) return <>
-    <div className="mp-info">{me}<span>{t(!ready ? "meet.phone.down" : selected ? "meet.phone.selected" : "meet.phone.emergency")}</span></div>
+    {selected
+      ? numeric && <p className="mp-help">{t("meet.phone.selected")}</p>
+      : <div className="mp-info">{me}<span>{t(ready ? "meet.phone.emergency" : "meet.phone.down")}</span></div>}
     {numeric && !selected && <div className="mp-preview">{route}{picker}{dial}</div>}
     {error}
   </>;

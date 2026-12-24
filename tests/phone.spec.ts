@@ -493,6 +493,75 @@ test("PHAT-01, PHAT-03 and PHAT-04 · Contacts, blocked microphone, meeting busy
   } finally { await closeAccounts(pages); }
 });
 
+test("PHAT-02 · Calls keeps recipients visible across searches and aligns names with and without extensions", async ({ browser }) => {
+  const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper", "Katherine Johnson");
+  const [owner, ada] = pages;
+  const settings = () => call<Settings>(owner, "rtc.phone.settings");
+  const initial = await settings();
+  try {
+    expect(initial.lines).toHaveLength(0);
+    const extensions = [{ user: await sessionUserId(owner), number: "1001" }, { user: await sessionUserId(ada), number: "1002" }];
+    await call(owner, "rtc.phone.configure", { enabled: true, extensions, lines: [], retention: 90, revision: initial.revision });
+    for (const pack of ["google", "slack"]) {
+      const chinese = pack === "slack";
+      await setAccountLanguage(owner, chinese ? "zh-CN" : "en-US");
+      await visit(owner, `?pack=${pack}#/meet/calls`);
+      const search = owner.locator(".mh-calls-input input");
+      const recipients = owner.locator(".mh-recipients");
+      const clear = owner.getByRole("button", { name: chinese ? "清空选择" : "Clear selection" });
+      const directory = owner.locator(".mh-people");
+      const extension = directory.getByRole("button", { name: chinese ? "分机 1002" : "Extension 1002" });
+      const row = (name: string) => directory.locator(":scope > li").filter({ hasText: name });
+      await expect(extension).toBeEnabled();
+      await expect(directory).not.toContainText("Hedy Lamarr");
+      for (const name of ["Grace Hopper", "Ada Lovelace", "Katherine Johnson"]) await row(name).getByRole("checkbox").check();
+      await expect(recipients.locator(":scope > li")).toHaveCount(3);
+      await expect(owner.getByRole("button", { name: chinese ? "呼叫 3 人" : "Call 3 people" })).toBeVisible();
+      await expect(extension).toBeDisabled();
+      for (const width of [1440, 390, 320]) {
+        await owner.setViewportSize({ width, height: 844 });
+        await expect(clear).toBeInViewport({ ratio: 1 });
+        const field = (await owner.locator(".mh-calls-input").boundingBox())!;
+        expect((await clear.boundingBox())!.y - field.y - field.height).toBeGreaterThanOrEqual(10);
+        const start = async (name: string) => (await row(name).locator("strong").boundingBox())!.x;
+        expect(await start("Ada Lovelace")).toBeCloseTo(await start("Grace Hopper"), 0);
+        const avatar = (await row("Ada Lovelace").locator(".pp-avatar").boundingBox())!;
+        expect(await start("Ada Lovelace") - avatar.x - avatar.width).toBeLessThanOrEqual(14);
+        expect(await owner.locator(".mh-calls").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+        for (const theme of ["light", "dark"]) {
+          await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await clear.hover();
+          await expectContrast(clear);
+          await row("Ada Lovelace").locator("strong").hover();
+          await expectContrast(row("Ada Lovelace").locator("strong"));
+          await expectContrast(row("Ada Lovelace").locator("small"));
+          await expectContrast(extension);
+          await capture(owner, `recipients-${pack}-${width}-${theme}`);
+        }
+      }
+      await search.fill("Grace");
+      await expect(directory).not.toContainText("Ada Lovelace");
+      await recipients.getByRole("button", { name: chinese ? "移除 Ada Lovelace" : "Remove Ada Lovelace" }).press("Enter");
+      await expect(search).toBeFocused();
+      await expect(search).toHaveValue("Grace");
+      await expect(recipients.locator(":scope > li")).toHaveCount(2);
+      await search.fill("");
+      await expect(row("Ada Lovelace").getByRole("checkbox")).not.toBeChecked();
+      await clear.click();
+      await expect(recipients).toHaveCount(0);
+      await expect(directory.getByRole("checkbox", { checked: true })).toHaveCount(0);
+      await expect(extension).toBeEnabled();
+      await extension.click();
+      await expect(owner.locator(".mp-readout input")).toHaveValue("1002");
+    }
+  } finally {
+    if (!initial.lines.length) await call(owner, "rtc.phone.configure", {
+      enabled: initial.enabled, extensions: initial.extensions, lines: [], retention: initial.retention, revision: (await settings()).revision,
+    });
+    await closeAccounts(pages);
+  }
+});
+
 test("PEO-002 and PHAT-03 · the directory card calls only the displayed extension and keeps the current page", async ({ browser }) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [owner, ada, grace] = pages;
