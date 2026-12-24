@@ -222,6 +222,23 @@ test("PHONE-010 · industry seats preserve personal extensions across languages 
     const director = panel.getByLabel("Employee for Sales director");
     for (const pack of ["google", "slack"]) {
       await visit(owner, `?pack=${pack}#/admin/p/rtc.settings`);
+      const guide = panel.getByRole("button", { name: "Internal call setup" });
+      await guide.click();
+      for (const [width, height] of [[1440, 940], [390, 844]]) {
+        await owner.setViewportSize({ width, height });
+        for (const theme of ["light", "dark"]) {
+          await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          const next = panel.getByRole("button", { name: "Next", exact: true });
+          await next.hover();
+          await expectContrast(next);
+          await next.click();
+          const field = panel.getByLabel("Extension for Ada Lovelace");
+          await expect(field).toHaveValue("4321");
+          expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+          await panel.getByRole("button", { name: "Back", exact: true }).click();
+        }
+      }
+      await panel.getByRole("button", { name: "Cancel" }).click();
       await panel.getByRole("button", { name: "Assign by industry" }).click();
       await industry.selectOption("sales-support");
       await director.selectOption(id);
@@ -252,6 +269,15 @@ test("PHONE-010 · industry seats preserve personal extensions across languages 
     await translated.selectOption("");
     await panel.getByRole("button", { name: "保存更改" }).click();
     await expect(panel.getByText("更改已保存")).toBeVisible();
+    expect((await settings()).extensions).toEqual([{ user: id, number: "4321" }]);
+    await panel.getByRole("button", { name: "内线设置向导" }).click();
+    await panel.getByRole("checkbox", { name: "Hedy Lamarr" }).check();
+    await panel.getByRole("button", { name: "下一步" }).click();
+    await panel.getByLabel("Hedy Lamarr 的分机").fill("4321");
+    await expect(panel.getByRole("button", { name: "保存更改" })).toBeDisabled();
+    await expect(panel.getByRole("alert").first()).toContainText("分机号重复");
+    await owner.keyboard.press("Escape");
+    await expect(panel.getByRole("switch")).toBeChecked();
     expect((await settings()).extensions).toEqual([{ user: id, number: "4321" }]);
   } finally { await closeAccounts(pages); }
 });
@@ -603,13 +629,51 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     const team = installed.resources.team!;
     const { principal } = await (await page.request.get(origin + "/workspace-api/session")).json();
     const { revision } = await request("rtc.phone.settings");
-    await request("rtc.phone.configure", {
-      revision, enabled: true, extensions: [{ user: principal.user.id, number: "1001" }], lines: [], retention: 90,
-    });
+    await page.goto(origin + "/#/admin/p/rtc.settings");
+    const panel = page.locator(".bp-phone");
+    const setup = panel.getByRole("button", { name: "Internal call setup" });
+    const next = panel.getByRole("button", { name: "Next", exact: true });
+    const self = panel.getByRole("checkbox", { name: "Ada Lovelace" });
+    await expect(setup).toBeEnabled();
+    await capture(page, "guide-start");
+    await setup.click();
+    await expect(next).toBeDisabled();
+    await self.check();
+    await next.click();
+    const number = panel.getByLabel("Extension for Ada Lovelace");
+    await number.fill("9111");
+    await expect(panel.getByRole("alert")).toContainText("reserved");
+    await expect(panel.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    await panel.getByRole("button", { name: "Cancel" }).click();
+    await expect(setup).toBeFocused();
+    expect(await request("rtc.phone.settings")).toMatchObject({ revision, enabled: false, extensions: [] });
+    await setup.click();
+    await self.check();
+    await capture(page, "guide-members");
+    await next.click();
+    await expect(number).toHaveValue("1001");
+    await panel.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(self).toBeChecked();
+    await next.click();
+    await capture(page, "guide-numbers");
+    await panel.getByRole("button", { name: "Save changes" }).click();
+    await expect(panel.getByRole("heading", { name: "Extensions are set up" })).toBeVisible();
+    expect(await request("rtc.phone.settings")).toMatchObject({ enabled: true, extensions: [{ user: principal.user.id, number: "1001" }], lines: [] });
+    await panel.getByText("Template extensions (20)").click();
+    const template = panel.locator(".bp-template .bp-member").filter({ hasText: "Ari Feld" });
+    await expect(template).toContainText("8011");
+    await expect(template).toContainText("Sign-in needed");
+    await capture(page, "guide-test");
     const status = await request("rtc.phone.status");
     expect(status.enabled).toBe(true);
     expect(status.extensions).toHaveLength(21);
-    await page.goto(origin + "/#/meet/calls");
+    await panel.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(page.locator("#calls-checks")).toBeHidden();
+    await page.getByText("Meeting settings and network diagnostics").click();
+    await expect(page.locator("#calls-checks")).toBeVisible();
+    await page.getByText("Meeting settings and network diagnostics").click();
+    await capture(page, "guide-dashboard");
+    await panel.getByRole("link", { name: "Open Calls" }).click();
     const people = page.locator(".mh-people");
     const row = people.locator(":scope > li").filter({ hasText: "Ari Feld" });
     const extension = row.getByRole("button", { name: "Extension 8011" });

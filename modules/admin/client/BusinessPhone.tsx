@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
@@ -9,7 +9,8 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ArrowOutward, Check, Lock, Phone, Plus, Users, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { errorText } from "@open-workspace/client-core/shell";
-import { nextExtension, PhoneSeats, type Assignment } from "./PhoneSeats";
+import { PhoneSeats, type Assignment } from "./PhoneSeats";
+import { extensionErrors, PhoneExtensions, SetupProgress, TemplateExtensions, type SetupStep } from "./PhoneExtensions";
 import "./business-phone.css";
 
 type Provider = "twilio" | "telnyx" | "sip";
@@ -93,19 +94,26 @@ function Diagnostics({ line, canDial, busy, probe, when }: {
   </details>;
 }
 
-export default function BusinessPhone({ industry }: { industry?: string }) {
+export default function BusinessPhone({ industry, network, children }: { industry?: string; network: boolean; children: ReactNode }) {
   const t = useT();
   const locale = useFormatLocale();
   const when = displayDateFormatter(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const [stopping, setStopping] = useState(false);
-  const [profile, setProfile] = useState<Profile>();
+  const [saved, setSaved] = useState<Profile>();
+  const [changes, setChanges] = useState<Profile>();
+  const profile = changes ?? saved;
+  const [loadError, setLoadError] = useState("");
+  const [step, setStep] = useState<SetupStep>(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const start = useRef<HTMLButtonElement>(null);
+  const [team, setTeam] = useState<Member[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [directory, setDirectory] = useState<"loading" | "failed" | "ready">("loading");
   const [byPosition, setByPosition] = useState(!!industry);
   const [draft, setDraft] = useState<Line>();
   const [stage, setStage] = useState(0);
   const [direction, setDirection] = useState({ incoming: true, outgoing: false });
-  const [dirty, setDirty] = useState(false);
+  const dirty = !!changes;
   const [feedback, setFeedback] = useState("");
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
@@ -115,9 +123,9 @@ export default function BusinessPhone({ industry }: { industry?: string }) {
     let mounted = true;
     void callCapability<Profile>("rtc.phone.settings").then(value => {
       if (!mounted) return;
-      setProfile(value);
+      setSaved(value);
       if (value.lines.length && !industry) setShow(false);
-    }).catch(() => undefined);
+    }).catch(error => { if (mounted) setLoadError(errorText(error)); });
     return () => { mounted = false; };
   }, [industry]);
 
@@ -126,20 +134,33 @@ export default function BusinessPhone({ industry }: { industry?: string }) {
     let mounted = true;
     void callCapability<Member[]>("organization.member.list").then(people => {
       if (!mounted) return;
+      setTeam(people.filter(isStarterTeamMember));
       setMembers(people.filter(m => consumesSeat(m.role, m.state) && !isStarterTeamMember(m)));
       setDirectory("ready");
     }, () => { if (mounted) setDirectory("failed"); });
     return () => { mounted = false; };
   }, [profile?.installed, directory]);
 
-  if (!profile) return null;
-  if (!profile.installed) return <section className="ad-section bp-phone"><h2><Phone size={20}/>{t("admin.phone.title")}</h2><p className="ad-hint">{t("admin.phone.install")}</p></section>;
+  useEffect(() => {
+    if (step) heading.current?.focus();
+  }, [step]);
+
+  if (!profile) return loadError ? <><p className="ad-error" role="alert">{loadError}</p>{children}</> : <LoadingBar label={t("admin.loading")}/>;
+  if (!profile.installed) return <>
+    <section className="ad-section bp-phone">
+      <div className="bp-banner bp-identity">
+        <span><Phone size={22}/></span>
+        <div><h2>{t("admin.phone.title")}</h2><p className="bp-copy">{t("admin.phone.install")}</p></div>
+      </div>
+    </section>
+    {children}
+  </>;
   const { enabled, extensions, lines, ready, sources } = profile;
   const connections = [...new Set(lines.map(line => line.connection || line.id))];
   const outgoing = lines.filter(l => !l.paused && l.callers.length);
   function change(part: Partial<Profile>) {
-    setProfile(prev => prev && { ...prev, ...part });
-    setDirty(true);
+    if (!profile) return;
+    setChanges({ ...profile, ...part });
     setFailure("");
     setFeedback("");
   }
@@ -176,15 +197,16 @@ export default function BusinessPhone({ industry }: { industry?: string }) {
     setFeedback("");
     try {
       const answer = await callCapability<Profile>("rtc.phone.configure", { ...values(next), check, terminate, probe });
-      if (probe) { setProfile(answer); return; }
+      if (probe) { setSaved(answer); return; }
       if (check) {
         setStage(3);
         return;
       }
       setStopping(false);
-      setProfile(answer);
+      setSaved(answer);
       if (draft) setShow(false);
-      setDirty(false);
+      setChanges(undefined);
+      if (step === 2) setStep(3);
       setStage(0);
       setDraft(undefined);
       setFeedback(t("admin.phone.saved"));
@@ -194,7 +216,8 @@ export default function BusinessPhone({ industry }: { industry?: string }) {
   }
   async function refresh() {
     setBusy(true);
-    try { setProfile(await callCapability<Profile>("rtc.phone.settings")); }
+    setFailure("");
+    try { setSaved(await callCapability<Profile>("rtc.phone.settings")); }
     catch (error) { setFailure(errorText(error)); }
     finally { setBusy(false); }
   }
@@ -208,11 +231,6 @@ export default function BusinessPhone({ industry }: { industry?: string }) {
     const seconds = rows.reduce((n, row) => n + row.seconds, 0);
     const count = rows.reduce((n, row) => n + row.calls, 0);
     return <p className="ad-hint">{t("admin.phone.usage", { days: Math.min(profile?.retention ?? 30, 30), count, minutes: (seconds / 60).toLocaleString(locale, { maximumFractionDigits: 1 }) })}</p>;
-  }
-  function assign(member: Member, on: boolean) {
-    const user = member.userId;
-    const next = on ? [...extensions, { user, number: nextExtension(new Set(extensions.map(entry => entry.number))) }] : extensions.filter(x => x.user !== user);
-    change({ extensions: next });
   }
   function fill(seat: NonNullable<Assignment["seat"]>, user: string, suggestion: string) {
     // A position never transfers a person's direct extension or carrier permissions.
@@ -243,97 +261,158 @@ export default function BusinessPhone({ industry }: { industry?: string }) {
   const complete = draft && (direction.incoming || direction.outgoing) && (!direction.incoming || draft.recipient && draft.peers.length)
     && (!direction.outgoing || draft.callers.length && draft.prefixes.length);
 
-  return <section className="ad-section bp-phone" aria-labelledby="bp-title">
+  const errors = extensionErrors(extensions);
+  const mine = saved?.enabled && saved.extensions.find(e => e.user === profile.self);
+  const templates = team.length > 0 && (mine && step !== 1
+    ? <TemplateExtensions key={saved.revision} team={team}/>
+    : <p className="bp-copy bp-note">{t("admin.phone.templateHint")}</p>);
+  const calls = <a className={step ? "ad-button primary" : "ad-button"} href="#/meet/calls">{t("admin.phone.openCalls")}<ArrowOutward size={16}/></a>;
+  const roster = directory === "loading" ? <LoadingBar label={t("admin.loading")}/>
+    : directory === "failed" ? <div className="bp-row">
+      <p role="alert" className="ad-error">{t("admin.phone.rosterError")}</p>
+      <button className="ad-button" onClick={() => setDirectory("loading")}>{t("admin.phone.refresh")}</button>
+    </div> : !step && byPosition ? <PhoneSeats industry={industry} members={members} extensions={extensions} busy={busy} onChange={fill}/>
+    : <PhoneExtensions key={step} step={step} members={members} extensions={extensions} busy={busy} errors={errors}
+      onChange={entries => change({ extensions: entries })}/>;
+
+  function discard() {
+    setChanges(undefined);
+    setFailure("");
+    setFeedback("");
+    setStopping(false);
+    if (step) {
+      setStep(0);
+      requestAnimationFrame(() => start.current?.focus());
+    }
+  }
+
+  if (step) return <section className="ad-section bp-phone bp-setup" aria-labelledby="bp-setup-title"
+    onKeyDown={e => { if (e.key === "Escape" && !busy && !e.defaultPrevented) discard(); }}>
     <div className="bp-row">
-      <h2 id="bp-title"><Phone size={20}/>{t("admin.phone.title")}</h2>
-      <label className="bp-toggle"><input type="checkbox" role="switch" disabled={busy || !!draft}
-        checked={enabled} onChange={e => change({ enabled: e.target.checked })}/>{t(enabled ? "admin.phone.on" : "admin.phone.off")}</label>
+      <h2 id="bp-setup-title"><Phone size={20}/>{t("admin.phone.setupGuide")}</h2>
+      {step !== 3 && <button className="ad-text-button" disabled={busy} onClick={discard}>{t("admin.phone.cancel")}</button>}
     </div>
-    <p className="ad-hint">{t(ready ? "admin.phone.intro" : "admin.phone.offline")}</p>
-    {!enabled && industry && <p className="ad-hint">{t("admin.phone.enableSeats")}</p>}
-    {enabled && !draft && <>
+    <SetupProgress step={step}/>
+    <div className="bp-intro">
+      <h3 ref={heading} tabIndex={-1}>{t(step === 1 ? "admin.phone.selectPeople" : step === 2 ? "admin.phone.checkNumbers" : "admin.phone.setUp")}</h3>
+      <p className="bp-copy">{t(step === 1 ? "admin.phone.selectHint" : step === 2 ? "admin.phone.numberHint" : mine ? "admin.phone.tryHint" : "admin.phone.askHint")}</p>
+    </div>
+    {roster}
+    {step !== 2 && templates}
+    {failure && <p className="ad-error" role="alert">{failure}</p>}
+    <div className="bp-actions">
+      {step === 1 && <>
+        <span className="bp-copy">{t("admin.phone.selected", { count: extensions.length })}</span>
+        <button className="ad-button primary" disabled={directory !== "ready" || !extensions.length}
+          onClick={() => setStep(2)}>{t("admin.phone.next")}</button>
+      </>}
+      {step === 2 && <>
+        <button className="ad-button" disabled={busy} onClick={() => { setFailure(""); setStep(1); }}>{t("admin.phone.back")}</button>
+        <button className="ad-button primary" disabled={busy || !!errors.size}
+          onClick={() => dirty ? void save(profile) : setStep(3)}>{t(dirty ? "admin.phone.save" : "admin.phone.next")}</button>
+      </>}
+      {step === 3 && <>
+        <button className="ad-button" onClick={discard}>{t("admin.phone.done")}</button>
+        {mine && calls}
+      </>}
+    </div>
+  </section>;
+
+  const phone = <section className="ad-section bp-phone" aria-labelledby="bp-title">
+    <div className="bp-banner">
       <div className="bp-row">
-        <h3><Users size={18}/>{t("admin.phone.extensions")} <span className="ad-status rg-checking">{extensions.length}</span></h3>
-        <div className="bp-actions">
-          <button className="ad-button" aria-pressed={show && byPosition} onClick={() => { setByPosition(!show || !byPosition); setShow(true); }}>
-            {t(show && byPosition ? "admin.phone.byMember" : "admin.phone.byPosition")}
-          </button>
-          <button className="ad-button" onClick={() => setShow(!show)}>{t(show ? "admin.phone.collapse" : "admin.phone.manage")}</button>
+        <div className="bp-identity">
+          <span><Phone size={22}/></span>
+          <h2 id="bp-title">{t("admin.phone.title")}</h2>
         </div>
+        <label className="bp-toggle"><input type="checkbox" role="switch" disabled={busy || !!draft}
+          checked={enabled} onChange={e => change({ enabled: e.target.checked })}/>{t(enabled ? "admin.phone.on" : "admin.phone.off")}</label>
       </div>
-      {show && directory === "loading" && <LoadingBar label={t("admin.loading")}/>}
-      {show && directory === "failed" && <div className="bp-row">
-        <p role="alert" className="ad-error">{t("admin.phone.rosterError")}</p>
-        <button className="ad-button" onClick={() => setDirectory("loading")}>{t("admin.phone.refresh")}</button>
-      </div>}
-      {show && directory === "ready" && byPosition && <PhoneSeats industry={industry} members={members}
-        extensions={extensions} busy={busy} onChange={fill}/>}
-      {show && directory === "ready" && !byPosition && <div className="bp-list">
-        {members.map(m => {
-          const entry = extensions.find(x => x.user === m.userId);
-          return <div key={m.userId} className="bp-row">
-            <label><input type="checkbox" checked={!!entry} onChange={e => assign(m, e.target.checked)}/>{m.name}</label>
-            {entry && <label>{t("admin.phone.extension")}<input className="ad-input" inputMode="numeric" maxLength={8} value={entry.number}
-              aria-label={t("admin.phone.for", { name: m.name })} onChange={e => change({ extensions: extensions.map(x => x === entry ? { ...x, number: e.target.value } : x) })}/></label>}
-          </div>;
-        })}
-        {extensions.filter(x => !members.some(m => m.userId === x.user)).map(x => <div key={x.user} className="bp-row">
-          {t("admin.phone.former")} · {x.number}<button className="ad-button" onClick={() => change({ extensions: extensions.filter(e => e !== x) })}>{t("admin.phone.remove")}</button>
-        </div>)}
-      </div>}
-      <div className="bp-row"><h3>{t("admin.phone.lines")}</h3>
-        {!!lines.length && <button className="ad-button" disabled={busy || dirty} onClick={() => void refresh()}>{t("admin.phone.refresh")}</button>}
-      </div>
-      {connections.map(id => {
-        const numbers = lines.filter(line => (line.connection || line.id) === id);
-        const first = numbers[0];
-        const registering = first.auth === "register" && numbers.some(line => !line.paused && line.recipient);
-        const registration = first.registered === undefined ? "pending" : first.registered ? "registered" : "failedRegistration";
-        return <section className="bp-connection" key={id}>
-          <div className="bp-row bp-head">
-            <div className="bp-identity">
-              <span>{first.secure ? <Lock size={20}/> : <Phone size={20}/>}</span>
-              <div><strong>{t(`admin.phone.${first.provider}`)}</strong>
-                {registering && <span className="bp-registration" data-state={registration}>{t(`admin.phone.${registration}`)}</span>}
-                <p className="ad-hint">{first.server} · {first.transport.toUpperCase()}{first.secure && " + SRTP"}</p></div>
-            </div>
-            <button className="ad-button" disabled={dirty || busy || !ready} onClick={() => addNumber(first)}><Plus size={16}/>{t("admin.phone.addNumber")}</button>
+      {!draft && <>
+        <p className="bp-copy">{t(ready ? "admin.phone.intro" : "admin.phone.offline")}</p>
+        {!ready && <div><button className="ad-button" disabled={busy || dirty} onClick={() => void refresh()}>{t("admin.phone.refresh")}</button></div>}
+        {!enabled && industry && <p className="bp-copy">{t("admin.phone.enableSeats")}</p>}
+        {ready && (enabled || !lines.length) && <div className="bp-providers">
+          <button className="ad-button primary" ref={start} disabled={dirty || busy} onClick={() => {
+            if (!enabled) change({ enabled: true });
+            setFailure("");
+            setFeedback("");
+            setStopping(false);
+            setStep(1);
+          }}>{t("admin.phone.setupGuide")}</button>
+          {mine && !dirty && calls}
+        </div>}
+      </>}
+    </div>
+    {enabled && !draft && <>
+      <div className="bp-panel">
+        <div className="bp-row">
+          <h3><Users size={18}/>{t("admin.phone.extensions")} <span className="ad-status rg-checking">{extensions.length}</span></h3>
+          <div className="bp-actions">
+            <button className="ad-button" onClick={() => { setByPosition(!show || !byPosition); setShow(true); }}>
+              {t(show && byPosition ? "admin.phone.byMember" : "admin.phone.byPosition")}
+            </button>
+            <button className="ad-text-button" aria-expanded={show} onClick={() => setShow(!show)}>{t(show ? "admin.phone.collapse" : "admin.phone.manage")}</button>
           </div>
-          {numbers.map(line => <div className="bp-line" key={line.id}>
-            <div className="bp-row">
-              <div className="bp-overview">
-                <div><strong>{line.name}</strong> · <bdi dir="ltr">{line.number}</bdi></div>
-                {line.paused ? <p className="ad-hint">{t("admin.phone.paused")}</p> : <>
-                  {line.recipient && <p className="ad-hint">
-                    {t("admin.phone.incoming")} → {[line.recipient, ...line.group ?? []].map(person).join(", ")} · {health(line, true)}
-                  </p>}
-                  {line.callers.length > 0 && <p className="ad-hint">
-                    {t("admin.phone.authorized", { count: line.callers.length })} · {health(line, false)}
-                  </p>}
-                </>}
-                {usage(line)}
+        </div>
+        {show && roster}
+        {show && templates}
+      </div>
+      <div className="bp-panel">
+        <div className="bp-row"><h3><ArrowOutward size={18}/>{t("admin.phone.lines")}<span className="bp-optional">{t("admin.phone.optional")}</span></h3>
+          {!!lines.length && <button className="ad-button" disabled={busy || dirty} onClick={() => void refresh()}>{t("admin.phone.refresh")}</button>}
+        </div>
+        {connections.map(id => {
+          const numbers = lines.filter(line => (line.connection || line.id) === id);
+          const first = numbers[0];
+          const registering = first.auth === "register" && numbers.some(line => !line.paused && line.recipient);
+          const registration = first.registered === undefined ? "pending" : first.registered ? "registered" : "failedRegistration";
+          return <section className="bp-connection" key={id}>
+            <div className="bp-row bp-head">
+              <div className="bp-identity">
+                <span>{first.secure ? <Lock size={20}/> : <Phone size={20}/>}</span>
+                <div><strong>{t(`admin.phone.${first.provider}`)}</strong>
+                  {registering && <span className="bp-registration" data-state={registration}>{t(`admin.phone.${registration}`)}</span>}
+                  <p className="ad-hint">{first.server} · {first.transport.toUpperCase()}{first.secure && " + SRTP"}</p></div>
               </div>
-              <div className="bp-actions">
-                {outgoing.length > 1 && outgoing.includes(line) && (outgoing[0] === line ? <span className="ad-hint">{t("admin.phone.primary")}</span> :
-                  <button className="ad-button" disabled={busy || dirty} onClick={() => change({ lines: [line, ...lines.filter(l => l !== line)] })}>{t("admin.phone.makePrimary")}</button>)}
-                <button className="ad-button" disabled={busy || dirty} title={t("admin.phone.drain")}
-                  onClick={() => void save({ ...profile, lines: lines.map(l => l === line ? { ...line, paused: !line.paused } : l) })}>{t(line.paused ? "admin.phone.resume" : "admin.phone.suspend")}</button>
-                <button className="ad-button" disabled={busy || dirty} onClick={() => edit(line)}>{t("admin.phone.manage")}</button>
-              </div>
+              <button className="ad-button" disabled={dirty || busy || !ready} onClick={() => addNumber(first)}><Plus size={16}/>{t("admin.phone.addNumber")}</button>
             </div>
-            {!line.paused && <Diagnostics line={line} when={when} canDial={line.callers.includes(profile.self)}
-              busy={busy || dirty || !ready} probe={() => void save(profile, true, false, line.id)}/>}
-          </div>)}
-        </section>;
-      })}
-      <p className="ad-hint">{t(profile.sip ? "admin.phone.lineHint" : "admin.phone.noSip")}</p>
-      {profile.sip && <div className="bp-providers">
-        {providers.map(provider => <button key={provider} type="button" className="ad-button" disabled={!ready || !extensions.length || dirty || busy} onClick={() => add(provider)}>
-          <Plus size={16}/>{t(`admin.phone.${provider}`)}
-        </button>)}
-      </div>}
-      <details><summary>{t("admin.phone.advanced")}</summary>
-        <label className="ad-field">{t("admin.phone.retention")}<input type="number" className="ad-input" min={1} max={3650} value={profile.retention}
+            {numbers.map(line => <div className="bp-line" key={line.id}>
+              <div className="bp-row">
+                <div className="bp-overview">
+                  <div><strong>{line.name}</strong> · <bdi dir="ltr">{line.number}</bdi></div>
+                  {line.paused ? <p className="ad-hint">{t("admin.phone.paused")}</p> : <>
+                    {line.recipient && <p className="ad-hint">
+                      {t("admin.phone.incoming")} → {[line.recipient, ...line.group ?? []].map(person).join(", ")} · {health(line, true)}
+                    </p>}
+                    {line.callers.length > 0 && <p className="ad-hint">
+                      {t("admin.phone.authorized", { count: line.callers.length })} · {health(line, false)}
+                    </p>}
+                  </>}
+                  {usage(line)}
+                </div>
+                <div className="bp-actions">
+                  {outgoing.length > 1 && outgoing.includes(line) && (outgoing[0] === line ? <span className="ad-hint">{t("admin.phone.primary")}</span> :
+                    <button className="ad-button" disabled={busy || dirty} onClick={() => change({ lines: [line, ...lines.filter(l => l !== line)] })}>{t("admin.phone.makePrimary")}</button>)}
+                  <button className="ad-button" disabled={busy || dirty} title={t("admin.phone.drain")}
+                    onClick={() => void save({ ...profile, lines: lines.map(l => l === line ? { ...line, paused: !line.paused } : l) })}>{t(line.paused ? "admin.phone.resume" : "admin.phone.suspend")}</button>
+                  <button className="ad-button" disabled={busy || dirty} onClick={() => edit(line)}>{t("admin.phone.manage")}</button>
+                </div>
+              </div>
+              {!line.paused && <Diagnostics line={line} when={when} canDial={line.callers.includes(profile.self)}
+                busy={busy || dirty || !ready} probe={() => void save(profile, true, false, line.id)}/>}
+            </div>)}
+          </section>;
+        })}
+        <p className="bp-copy">{t(profile.sip ? "admin.phone.lineHint" : "admin.phone.noSip")}</p>
+        {profile.sip && <div className="bp-providers">
+          {providers.map(provider => <button key={provider} type="button" className="ad-button" disabled={!ready || !extensions.length || dirty || busy} onClick={() => add(provider)}>
+            <Plus size={16}/>{t(`admin.phone.${provider}`)}
+          </button>)}
+        </div>}
+      </div>
+      <details className="bp-advanced"><summary>{t("admin.phone.advanced")}</summary>
+        <label className="ad-field">{t("admin.phone.retention")}<input type="number" className="ad-input" min={1} max={3650} value={profile.retention} disabled={busy}
           onChange={e => change({ retention: Number(e.target.value) })}/></label>
         {stopping ? <>
           <p role="alert">{t("admin.phone.disconnect")}</p>
@@ -445,10 +524,18 @@ export default function BusinessPhone({ industry }: { industry?: string }) {
       </div>
     </div>}
     {!enabled && dirty && <p role="alert">{t("admin.phone.disconnect")}</p>}
-    {!draft && dirty && <div className="bp-actions">
-      <button className="ad-button primary" disabled={busy || !ready} onClick={() => void save(profile)}>{t("admin.phone.save")}</button>
+    {!draft && dirty && <div className="bp-actions bp-save">
+      <button className="ad-button" disabled={busy} onClick={discard}>{t("admin.phone.cancel")}</button>
+      <button className="ad-button primary" disabled={busy || !ready || !!errors.size} onClick={() => void save(profile)}>{t("admin.phone.save")}</button>
     </div>}
     {feedback && <p className="bp-ok" role="status"><Check size={16}/>{feedback}</p>}
     {failure && <p className="ad-error" role="alert">{failure}</p>}
   </section>;
+  return <>
+    {phone}
+    <details className="bp-network" open={network}>
+      <summary>{t("admin.phone.network")}</summary>
+      {children}
+    </details>
+  </>;
 }

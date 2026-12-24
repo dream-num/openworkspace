@@ -7,9 +7,11 @@ import type { Member } from "@open-workspace/core/organization";
 interface Seat { pack: string; position: string }
 export interface Assignment { user: string; number: string; seat?: Seat }
 
+export const reservedPrefix = /^(110|112|119|120|911|999)/;
+
 export function nextExtension(used: Set<string>) {
   let n = 1001;
-  while (used.has(String(n)) || /^(110|112|119|120|911|999)/.test(String(n))) n++;
+  while (used.has(String(n)) || reservedPrefix.test(String(n))) n++;
   return String(n);
 }
 
