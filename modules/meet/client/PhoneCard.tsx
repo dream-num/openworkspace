@@ -14,32 +14,33 @@ function useExtension(card: DirectoryCard) {
   const session = useSession() ?? currentSession();
   const phone = usePhone();
   if (!phone.enabled || !phone.scope || phone.scope !== sessionScope(session) || session?.servicesOff?.includes(CALLS_SERVICE)) return;
-  const number = phone.extensions?.find(entry => entry.user === card.id)?.number;
-  if (!number || !phone.number) return;
-  return { number, from: phone.number, self: card.id === session?.principal?.user.id };
+  const entry = phone.extensions?.find(item => item.user === card.id);
+  if (!entry || !phone.number) return;
+  return { number: entry.number, inactive: entry.inactive, from: phone.number, self: card.id === session?.principal?.user.id };
 }
 
 export function ExtensionFact({ card }: { card: DirectoryCard }) {
   const extension = useExtension(card);
   if (!extension) return null;
+  const number = <bdi key="number" dir="ltr" className="pc-mark">{extension.number}</bdi>;
   return <li className="pc-fact">{translateParts("meet.phone.cardExtension", {
-    number: <bdi key="number" dir="ltr" className="pc-mark">{extension.number}</bdi>,
+    number: extension.inactive ? <span key="inactive">{translateParts("meet.phone.inactiveExtension", { number })}</span> : number,
   })}</li>;
 }
 
 export function ExtensionAction({ card }: { card: DirectoryCard }) {
   const extension = useExtension(card);
   if (!extension || extension.self) return null;
-  return <CallButton recipient={card.id} number={extension.number} from={extension.from}/>;
+  return <CallButton recipient={card.id} number={extension.number} from={extension.from} inactive={extension.inactive}/>;
 }
 
-function CallButton({ recipient, number, from }: ExtensionRequest) {
+function CallButton({ recipient, number, from, inactive }: ExtensionRequest & { inactive?: boolean }) {
   const t = useT();
   const phone = usePhone();
   const occupied = useSyncExternalStore(watchInCall, inCall);
   const kept = useSyncExternalStore(keptCall.subscribe, keptCall.get);
   const pending = phone.dialing === recipient;
-  const reason = !phone.ready ? t("meet.phone.down") : occupied || kept || phone.call ? t("meet.phone.occupied") : undefined;
+  const reason = inactive ? t("meet.phone.inactiveReason") : !phone.ready ? t("meet.phone.down") : occupied || kept || phone.call ? t("meet.phone.occupied") : undefined;
   const label = t("meet.phone.callExtension", { number, from });
   return <button type="button" className="pc-action" data-action-id="phone-extension"
     aria-label={label} title={reason ?? label} aria-description={reason}

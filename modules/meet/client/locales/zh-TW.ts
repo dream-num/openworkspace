@@ -1,5 +1,7 @@
 export default {
   "meet.phone.target": "目標分機",
+  "meet.phone.inactiveExtension": "{number} · 未開通",
+  "meet.phone.inactiveReason": "管理員為這位成員啟用登入後即可撥打分機。",
   "meet.phone.cardExtension": "分機號碼：{number}",
   "meet.phone.callExtension": "從 {from} 撥打分機 {number}",
   "meet.phone.extensionUnavailable": "此分機已無法使用，請確認個人資料卡上的分機號碼後再試一次。",

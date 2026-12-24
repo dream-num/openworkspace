@@ -28,13 +28,14 @@ export interface PhoneCall {
 export interface PhoneRecord extends PhoneCall { ended?: number; result: string }
 export interface Preview { id: string; number: string; from: string; recipient?: string; line?: string; codec: PhoneCodec; pcma: boolean; ice: RTCIceServer[] }
 export interface ExtensionRequest { recipient: string; number: string; from: string }
+export interface DirectoryExtension { user: string; number: string; internalOnly?: boolean; inactive?: boolean }
 interface Status {
   enabled: boolean;
   ready?: boolean;
   number?: string;
   revision?: number;
   lines?: { id: string; name: string; number: string; office: boolean; region: string; prefixes: string[] }[];
-  extensions?: { user: string; number: string }[];
+  extensions?: DirectoryExtension[];
   call?: PhoneCall;
 }
 interface View extends Status {

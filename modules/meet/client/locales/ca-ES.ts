@@ -1,5 +1,7 @@
 export default {
   "meet.phone.target": "Extensió de destinació",
+  "meet.phone.inactiveExtension": "{number} · Inactiva",
+  "meet.phone.inactiveReason": "Un administrador ha d’activar l’accés d’aquest membre abans que hi puguis trucar.",
   "meet.phone.cardExtension": "Extensió: {number}",
   "meet.phone.callExtension": "Truca a l’extensió {number} des de {from}",
   "meet.phone.extensionUnavailable": "Aquesta extensió ja no està disponible. Revisa la fitxa de la persona i torna-ho a provar.",

@@ -1,5 +1,7 @@
 export default {
   "meet.phone.target": "Extensión de destino",
+  "meet.phone.inactiveExtension": "{number} · Inactiva",
+  "meet.phone.inactiveReason": "Un administrador debe habilitar el inicio de sesión de este miembro para que puedas llamarlo.",
   "meet.phone.cardExtension": "Extensión: {number}",
   "meet.phone.callExtension": "Llamar a la extensión {number} desde {from}",
   "meet.phone.extensionUnavailable": "Esta extensión ya no está disponible. Consulta la ficha de la persona e inténtalo de nuevo.",

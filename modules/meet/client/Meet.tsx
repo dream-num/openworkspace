@@ -18,9 +18,9 @@ import { useFormatLocale, deviceTimeZone, useLocalizationPreferences } from "@op
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { takeContactNumber, usePhone } from "./call/phone";
+import { refreshPhone, takeContactNumber, usePhone } from "./call/phone";
 import { PhoneHistory, PhonePanel, usePhoneHistory } from "./Phone";
-import { Dialpad, CalendarDays, Check, ChevronLeft, ChevronRight, Copy, Keyboard, Link, Phone, Plus, Search, Users, Video, VideoCall, X } from "@open-workspace/client-core/ui/icons";
+import { Dialpad, CalendarDays, Check, ChevronLeft, ChevronRight, Copy, Keyboard, Link, Phone, PhoneOff, Plus, Search, Users, Video, VideoCall, X } from "@open-workspace/client-core/ui/icons";
 import { meetingCodeOf } from "@open-workspace/core/meeting-code";
 import type { CallView } from "@open-workspace/core/call";
 import type { AttendeeNotesView } from "@open-workspace/core/call-agent";
@@ -345,6 +345,31 @@ function CallsIllustration() {
   </div>;
 }
 
+// Leave the checkboxes free while the caller inspects a colleague.
+function positionCallerCard(trigger: HTMLElement, card: { width: number; top: number; height: number }) {
+  const list = trigger.closest(".mh-calls")?.getBoundingClientRect();
+  const checkbox = trigger.closest("label")?.querySelector("input")?.getBoundingClientRect();
+  if (!list || !checkbox) return;
+  const rtl = getComputedStyle(trigger).direction === "rtl";
+  const edge = 8, gap = 4;
+  const left = list.left - gap - card.width;
+  const right = list.right + gap;
+  const fitsRight = right + card.width <= window.innerWidth - edge;
+  const fitsLeft = left >= edge;
+  const avatar = trigger.getBoundingClientRect();
+  const top = Math.max(edge, Math.min(avatar.top, window.innerHeight - edge - card.height));
+  if (fitsLeft || fitsRight) {
+    return { top, left: fitsLeft && (!rtl || !fitsRight) ? left : right, width: card.width };
+  }
+  const space = rtl ? avatar.left : window.innerWidth - avatar.right;
+  if (space >= card.width + gap + edge) {
+    return { top, left: rtl ? avatar.left - gap - card.width : avatar.right + gap, width: card.width };
+  }
+  const available = rtl ? checkbox.left : window.innerWidth - checkbox.right;
+  const width = Math.min(card.width, available - edge - gap);
+  return { top: card.top, left: rtl ? edge : window.innerWidth - edge - width, width };
+}
+
 /** Calls: ring people of the organization directly, as Google Meet's Calls does, and the calls one had. */
 function Calls({ off }: { off: boolean }) {
   const t = useT();
@@ -356,6 +381,8 @@ function Calls({ off }: { off: boolean }) {
   const [members, setMembers] = useState<Member[]>([]);
   const phone = usePhone();
   const phoneHistory = usePhoneHistory();
+  // A newly assigned extension may still be waiting for the idle phone poll.
+  useEffect(() => { void refreshPhone(); }, [scope]);
   const [pad, setPad] = useState(false);
   const keypadToggle = useRef<HTMLButtonElement>(null);
   const focusedPhone = phone.enabled && (pad || !!phone.call);
@@ -393,7 +420,7 @@ function Calls({ off }: { off: boolean }) {
   const shown = members.filter((member) => !query.trim() || `${member.name} ${member.email ?? ""}`.toLowerCase().includes(query.trim().toLowerCase()));
   const byId = useMemo(() => new Map(members.map(member => [member.userId, member])), [members]);
   const name = (id: string) => byId.get(id)?.name ?? id;
-  const extensions = useMemo(() => new Map(phone.extensions?.map(entry => [entry.user, entry.number])), [phone.extensions]);
+  const extensions = useMemo(() => new Map(phone.extensions?.map(entry => [entry.user, entry])), [phone.extensions]);
   function remove(id?: string) {
     setChosen(current => id ? current.filter(user => user !== id) : []);
     searchInput.current?.focus({ preventScroll: true });
@@ -438,19 +465,21 @@ function Calls({ off }: { off: boolean }) {
         <ul className="mh-people">
           {shown.map(member => {
             const id = member.userId;
-            const number = extensions.get(id);
+            const extension = extensions.get(id);
+            const number = extension?.number;
+            const reason = extension?.inactive ? t("meet.phone.inactiveReason") : undefined;
             const selected = chosen.includes(id);
             return <li key={id} data-selected={selected}>
               <label>
                 <input type="checkbox" checked={selected} onChange={() => setChosen(selected ? chosen.filter(user => user !== id) : [...chosen, id])}
                   aria-label={t("meet.calls.choose", { name: member.name })}/>
-                <PersonChip id={id} name={member.name} picture={member.picture} size={40} avatarOnly defer/>
+                <PersonChip id={id} name={member.name} picture={member.picture} size={40} avatarOnly defer positionCard={positionCallerCard}/>
                 <span className="mh-identity"><strong dir="auto">{member.name}</strong>{member.email && <small dir="auto">{member.email}</small>}</span>
               </label>
-              {number && <button type="button" disabled={!!chosen.length} className="mh-extension"
-                aria-label={t("meet.phone.extension", { number })} title={t("meet.phone.extension", { number })}
+              {number && <button type="button" disabled={!!chosen.length || extension?.inactive} className="mh-extension" data-inactive={extension?.inactive}
+                aria-label={t("meet.phone.extension", { number })} aria-description={reason} title={reason ?? t("meet.phone.extension", { number })}
                 onClick={() => { setLine(""); setQuery(number); setPad(true); }}>
-                <Phone size={16}/><bdi dir="ltr">{number}</bdi>
+                {extension?.inactive ? <PhoneOff size={16}/> : <Phone size={16}/>}<bdi dir="ltr">{number}</bdi>
               </button>}
             </li>;
           })}

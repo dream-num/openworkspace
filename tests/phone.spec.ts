@@ -1,4 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
+import type { AppliedStarterPack } from "../platform/core/src/starter-packs";
+import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 import { expectContrast } from "./support/contrast";
 import { openPhonePeer } from "./support/phone-peer";
 import { api, call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit } from "./support/accounts";
@@ -528,6 +530,19 @@ test("PHAT-02 · Calls keeps recipients visible across searches and aligns names
         const avatar = (await row("Ada Lovelace").locator(".pp-avatar").boundingBox())!;
         expect(await start("Ada Lovelace") - avatar.x - avatar.width).toBeLessThanOrEqual(14);
         expect(await owner.locator(".mh-calls").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+        const person = row("Ada Lovelace").locator(".pc-face");
+        await person.locator(".pp-avatar").hover();
+        const card = person.getByRole("dialog");
+        await expect(card).toContainText("1002");
+        const box = (await card.boundingBox())!;
+        const list = (await directory.boundingBox())!;
+        const check = (await row("Grace Hopper").getByRole("checkbox").boundingBox())!;
+        if (width === 1440) expect(box.x + box.width).toBeLessThan(list.x);
+        else expect(box.x).toBeGreaterThan(check.x + check.width);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        await owner.keyboard.press("Escape");
+        await expect(card).toHaveCount(0);
+        await expect(directory.getByRole("checkbox", { checked: true })).toHaveCount(3);
         for (const theme of ["light", "dark"]) {
           await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
           await clear.hover();
@@ -559,6 +574,95 @@ test("PHAT-02 · Calls keeps recipients visible across searches and aligns names
       enabled: initial.enabled, extensions: initial.extensions, lines: [], retention: initial.retention, revision: (await settings()).revision,
     });
     await closeAccounts(pages);
+  }
+});
+
+test("SET-015 and PHAT-03 · a template extension follows sign-in access across an organization call", async ({ page, browser }) => {
+  const modules = `${CORE},files,drive,office,exchange,covers,features,approvals,automation,chat,calendar,projects,todos,notifications,rtc,meet`;
+  const server = await freshServer(modules, "embedded", {
+    WORKSPACE_PHONE_SIP_BIND: "", WORKSPACE_PHONE_HOSTS: "", WORKSPACE_PHONE_SOURCES: "", WORKSPACE_PHONE_PUBLIC_IP: "",
+  });
+  const colleague = await browser.newPage();
+  const origin = server.origin;
+  const post = (tab: Page, path: string, data: object) => tab.request.post(origin + "/workspace-api/" + path, { headers: { origin }, data });
+  const request = async (id: string, data: object = {}) => {
+    const response = await post(page, "capabilities/" + id, data);
+    expect(response.ok(), id).toBe(true);
+    return response.json();
+  };
+  try {
+    for (const tab of [page, colleague]) await measureAudio(tab);
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await page.getByRole("combobox", { name: "Industry example" }).selectOption("simulated-company");
+    await page.getByRole("button", { name: "Open sample workspace" }).click();
+    await page.waitForURL(/#\/chat\/c\//, { timeout: 90_000 });
+    await expect(page.locator(".ch-file-links").first()).toBeVisible();
+    const { packs } = await request("organization.starterpack.list");
+    const installed: AppliedStarterPack = packs.find((pack: { id: string }) => pack.id === "simulated-company").applied;
+    const team = installed.resources.team!;
+    const { principal } = await (await page.request.get(origin + "/workspace-api/session")).json();
+    const { revision } = await request("rtc.phone.settings");
+    await request("rtc.phone.configure", {
+      revision, enabled: true, extensions: [{ user: principal.user.id, number: "1001" }], lines: [], retention: 90,
+    });
+    const status = await request("rtc.phone.status");
+    expect(status.enabled).toBe(true);
+    expect(status.extensions).toHaveLength(21);
+    await page.goto(origin + "/#/meet/calls");
+    const people = page.locator(".mh-people");
+    const row = people.locator(":scope > li").filter({ hasText: "Ari Feld" });
+    const extension = row.getByRole("button", { name: "Extension 8011" });
+    await expect(extension).toBeDisabled();
+    for (const name of ["Amina Khan", "Ari Feld", "Daniel Scott"]) {
+      await people.locator(":scope > li").filter({ hasText: name }).getByRole("checkbox").check();
+    }
+    const person = row.locator(".pc-face");
+    await person.locator(".pp-avatar").hover();
+    const card = person.getByRole("dialog");
+    const dial = card.getByRole("button", { name: "Call extension 8011 from 1001" });
+    await expect(card).toContainText("8011 · Inactive");
+    await expect(dial).toBeDisabled();
+    await expect(dial).toHaveAccessibleDescription(/enable sign-in/);
+    if (screenshots) await page.screenshot({ path: `${screenshots}/template-pending.png`, animations: "disabled" });
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Clear selection" }).click();
+    await expect(extension).toBeDisabled();
+    const access = { workspace: installed.workspace, packId: installed.packId, spaceId: team.spaceId, memberId: team.memberIds[10] };
+    const result = await post(page, "account/sample-access", { ...access, action: "issue" });
+    expect(result.ok()).toBe(true);
+    const { issued } = await result.json();
+    expect((await post(colleague, "account/sign-in/password", { email: issued.username, password: issued.password })).ok()).toBe(true);
+    await colleague.goto(origin + "/#/meet/calls");
+    await expect(colleague.getByRole("button", { name: "Extension 1001" })).toBeEnabled();
+    await expect(extension).toBeEnabled();
+    await person.locator(".pp-avatar").hover();
+    await expect(dial).toBeEnabled();
+    if (screenshots) await page.screenshot({ path: `${screenshots}/template-active.png`, animations: "disabled" });
+    await dial.click();
+    const incoming = colleague.getByRole("alertdialog", { name: "Incoming phone call" });
+    await expect(incoming).toContainText("1001");
+    await incoming.getByRole("button", { name: "Answer" }).click();
+    for (const tab of [page, colleague]) await expect.poll(() => heard(tab)).toBe(true);
+    await colleague.locator(".mp-active .mc-mini-leave").click();
+    for (const tab of [page, colleague]) await expect(tab.locator(".mp-active")).toHaveCount(0);
+
+    await colleague.getByRole("button", { name: "Extension 1001" }).click();
+    await colleague.getByRole("button", { name: "Call 1001" }).click();
+    const callback = page.getByRole("alertdialog", { name: "Incoming phone call" });
+    await expect(callback).toContainText("8011");
+    await callback.getByRole("button", { name: "Answer" }).click();
+    for (const tab of [page, colleague]) {
+      await expect(tab.locator(".mp-active [role=timer]")).toBeVisible();
+      await expect.poll(() => heard(tab)).toBe(true);
+    }
+    expect((await post(page, "account/sample-access", { ...access, action: "revoke" })).ok()).toBe(true);
+    await expect(page.locator(".mp-active")).toHaveCount(0);
+    await expect(extension).toBeDisabled();
+    await expect(page.locator(".mp-self")).toContainText("1001");
+  } finally {
+    await colleague.close();
+    await server.stop();
   }
 });
 

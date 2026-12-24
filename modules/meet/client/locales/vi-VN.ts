@@ -1,5 +1,7 @@
 export default {
   "meet.phone.target": "Số máy lẻ đích",
+  "meet.phone.inactiveExtension": "{number} · Chưa kích hoạt",
+  "meet.phone.inactiveReason": "Quản trị viên cần cho phép thành viên này đăng nhập trước khi bạn có thể gọi.",
   "meet.phone.cardExtension": "Số máy lẻ: {number}",
   "meet.phone.callExtension": "Gọi máy lẻ {number} từ {from}",
   "meet.phone.extensionUnavailable": "Số máy lẻ này không còn khả dụng. Hãy kiểm tra thẻ hồ sơ và thử lại.",

@@ -1,5 +1,7 @@
 export default {
   "meet.phone.target": "Добавочный номер получателя",
+  "meet.phone.inactiveExtension": "{number} · Неактивен",
+  "meet.phone.inactiveReason": "Чтобы позвонить этому участнику, дождитесь, пока администратор разрешит ему вход.",
   "meet.phone.cardExtension": "Добавочный: {number}",
   "meet.phone.callExtension": "Позвонить на добавочный номер {number} с номера {from}",
   "meet.phone.extensionUnavailable": "Этот добавочный номер больше недоступен. Проверьте карточку сотрудника и повторите попытку.",

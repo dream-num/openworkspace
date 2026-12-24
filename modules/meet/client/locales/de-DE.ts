@@ -1,5 +1,7 @@
 export default {
   "meet.phone.target": "Zieldurchwahl",
+  "meet.phone.inactiveExtension": "{number} · Inaktiv",
+  "meet.phone.inactiveReason": "Ein Administrator muss zuerst die Anmeldung für dieses Mitglied aktivieren.",
   "meet.phone.cardExtension": "Durchwahl: {number}",
   "meet.phone.callExtension": "Durchwahl {number} von {from} aus anrufen",
   "meet.phone.extensionUnavailable": "Diese Durchwahl ist nicht mehr verfügbar. Prüfe die Profilkarte und versuche es erneut.",

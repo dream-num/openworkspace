@@ -168,6 +168,7 @@
 }
 .mh-extension:hover:not(:disabled) { background: var(--ow-color-secondary-container); color: var(--ow-color-on-secondary-container); }
 .meet .mh-extension:disabled { background: transparent; color: inherit; opacity: 1; }
+.mh-people [data-selected="false"] .mh-extension[data-inactive="true"] { color: var(--ow-color-on-surface-variant); }
 @media (min-height: 720px) {
   .mh-calls-card:has(.mh-recipients) { position: sticky; top: 0; z-index: 1; }
   .mh-main:has(.mh-recipients) { scroll-padding-block-start: 284px; }

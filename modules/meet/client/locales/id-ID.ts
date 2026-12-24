@@ -1,5 +1,7 @@
 export default {
   "meet.phone.target": "Ekstensi tujuan",
+  "meet.phone.inactiveExtension": "{number} · Tidak aktif",
+  "meet.phone.inactiveReason": "Administrator harus mengaktifkan akses masuk anggota ini sebelum Anda dapat meneleponnya.",
   "meet.phone.cardExtension": "Ekstensi: {number}",
   "meet.phone.callExtension": "Hubungi ekstensi {number} dari {from}",
   "meet.phone.extensionUnavailable": "Ekstensi ini sudah tidak tersedia. Periksa kartu profil dan coba lagi.",

@@ -1,5 +1,7 @@
 export default {
   "meet.phone.target": "연결할 내선 번호",
+  "meet.phone.inactiveExtension": "{number} · 비활성",
+  "meet.phone.inactiveReason": "관리자가 이 구성원의 로그인을 활성화해야 전화를 걸 수 있습니다.",
   "meet.phone.cardExtension": "내선 번호: {number}",
   "meet.phone.callExtension": "{from}에서 내선 {number}번으로 전화 걸기",
   "meet.phone.extensionUnavailable": "이 내선 번호는 더 이상 사용할 수 없습니다. 프로필 카드를 확인한 후 다시 시도하세요.",

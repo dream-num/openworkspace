@@ -1,6 +1,8 @@
 // Meet's messages in Simplified Chinese.
 export default {
   "meet.phone.target": "目标分机",
+  "meet.phone.inactiveExtension": "{number} · 未开通",
+  "meet.phone.inactiveReason": "管理员为该成员开通登录后即可拨打分机。",
   "meet.phone.cardExtension": "分机号：{number}",
   "meet.phone.callExtension": "从 {from} 拨打分机 {number}",
   "meet.phone.extensionUnavailable": "当前分机已不可用，请核对人员卡片上的分机号后重试。",
