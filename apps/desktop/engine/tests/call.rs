@@ -176,6 +176,7 @@ fn enter(
         },
         grant: joined["grant"].as_str().unwrap().into(),
         servers: serde_json::from_value(joined["iceServers"].clone()).unwrap_or_default(),
+        relay_only: false,
         meeting: true,
         again: Arc::new(move || {
             let (api, code, endpoint) = &again;

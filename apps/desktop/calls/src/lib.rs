@@ -12,6 +12,7 @@ mod gallery;
 mod h264;
 pub mod layers;
 pub mod local;
+pub mod network;
 mod remote;
 pub mod rtp;
 pub mod run;

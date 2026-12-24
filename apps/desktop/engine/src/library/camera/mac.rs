@@ -188,7 +188,7 @@ fn give(picture: &CVPixelBuffer, taken: &Taken) -> Result<(), Failure> {
         };
         let (light, colour) = (plane(0), plane(1));
         if !light.0.is_empty() && !colour.0.is_empty() {
-            track::give_planes(&taken.source, light, colour, size);
+            track::give_planes(&taken.way, light, colour, size);
         }
         CVPixelBufferUnlockBaseAddress(picture, read);
     }
@@ -199,7 +199,7 @@ fn give(picture: &CVPixelBuffer, taken: &Taken) -> Result<(), Failure> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::library::{self, Library, track::Captured};
+    use crate::library::{self, Library, track::Captured, way::Way};
     use objc2_core_video::CVPixelBufferCreate;
     use ows_calls::engine::{Frame, Track};
     use std::{
@@ -214,7 +214,7 @@ mod tests {
         let library = Library::new(false);
         let (track, source) = library::pictures(&library.factory, (64, 48), false);
         let taken = Taken {
-            source,
+            way: Way::camera(source, &library.effects),
             size: Arc::default(),
         };
         let mut made = std::ptr::null_mut();

@@ -521,6 +521,7 @@ impl Room {
             },
             grant,
             servers: joined.ice_servers.clone().unwrap_or_default(),
+            relay_only: false,
             meeting: joined.call.mode == "meeting",
             again: Arc::new(move || {
                 let (api, at, endpoint) = &again;

@@ -11,10 +11,12 @@ mod points;
 #[cfg_attr(not(target_os = "macos"), path = "other.rs")]
 mod system;
 
-use super::track::{Captured, End};
-use libwebrtc::{
-    peer_connection_factory::PeerConnectionFactory, video_source::native::NativeVideoSource,
+use super::{
+    track::{Captured, End},
+    way::Way,
 };
+use libwebrtc::peer_connection_factory::PeerConnectionFactory;
+use ows_backdrop::Effects;
 use ows_calls::engine::{Camera, Device, Failure};
 use std::sync::{
     Arc, Mutex,
@@ -28,7 +30,7 @@ pub use system::list;
 
 /// What a camera's pictures are handed to.
 struct Taken {
-    source: NativeVideoSource,
+    way: Way,
     size: Arc<Mutex<Option<(u32, u32)>>>,
 }
 impl Taken {
@@ -38,11 +40,15 @@ impl Taken {
 }
 
 /// Opens a camera and answers once it runs. It has a thread of its own, on which the system's objects stay.
-pub async fn open(factory: &PeerConnectionFactory, wish: Camera) -> Result<Arc<Captured>, Failure> {
+pub async fn open(
+    factory: &PeerConnectionFactory,
+    wish: Camera,
+    effects: &Effects,
+) -> Result<Arc<Captured>, Failure> {
     let (track, source) = super::pictures(factory, WISH, false);
     let size: Arc<Mutex<Option<(u32, u32)>>> = Arc::default();
     let taken = Taken {
-        source,
+        way: Way::camera(source, effects),
         size: size.clone(),
     };
     let end = Arc::<End>::default();

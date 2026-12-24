@@ -53,6 +53,7 @@ impl Other {
             },
             grant: joined["grant"].as_str().unwrap().into(),
             servers: vec![],
+            relay_only: false,
             meeting: true,
             again: Arc::new(move || {
                 let joined = asks.call_value(way, &input);

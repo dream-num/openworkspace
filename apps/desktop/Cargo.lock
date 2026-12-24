@@ -6418,6 +6418,7 @@ version = "0.1.0"
 dependencies = [
  "futures-channel",
  "futures-util",
+ "ows-backdrop",
  "ows-client",
  "serde",
  "serde_json",
@@ -6603,6 +6604,7 @@ dependencies = [
  "objc2-core-media",
  "objc2-core-video",
  "objc2-foundation 0.3.2",
+ "ows-backdrop",
  "ows-calls",
  "ows-client",
  "serde_json",

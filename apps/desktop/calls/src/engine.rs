@@ -12,6 +12,7 @@ use crate::{
     rtp::{Encoding, Kind},
     telephone::{Telephone, Wish},
 };
+use ows_backdrop::Effects;
 use std::{
     any::Any,
     fmt,
@@ -91,6 +92,16 @@ pub trait Engine: Send + Sync {
     fn microphone(&self, wish: Microphone) -> Later<Arc<dyn Track>>;
     fn camera(&self, wish: Camera) -> Later<Arc<dyn Track>>;
     fn screen(&self, wish: Screen) -> Later<Shared>;
+    /// What stands behind the person in the pictures of every camera that is opened here. An engine without cameras has
+    /// none of its own.
+    fn effects(&self) -> Effects {
+        Effects::default()
+    }
+    /// Looks for ways to this computer for so long, and answers with each as the library writes it. It captures
+    /// nothing, and is a connection to nobody.
+    fn gather(&self, _: &[IceServer], _: bool, _: Duration) -> Later<Vec<String>> {
+        Box::pin(std::future::ready(Err(Failure::Unsupported)))
+    }
     /// Plays what is received on this speaker, or on the system's choice.
     fn speaker(&self, device: Option<&str>) -> Result<(), Failure>;
     /// Plays a short tone, for whoever wants to know that they will hear the others.

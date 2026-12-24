@@ -1,15 +1,17 @@
 //! Tracks of the library: what this computer captures, and what is received.
 
-use super::levels::{self, Levels};
+use super::{
+    levels::{self, Levels},
+    way::Way,
+};
 use futures_util::StreamExt;
 use libwebrtc::{
     media_stream_track::{MediaStreamTrack, RtcTrackState},
     native::yuv_helper::{argb_to_i420, nv12_to_i420},
     video_frame::{
-        I420Buffer, VideoBuffer, VideoFormatType, VideoFrame, VideoRotation,
+        VideoBuffer, VideoFormatType, VideoFrame, VideoRotation,
         native::VideoFrameBufferExt,
     },
-    video_source::native::NativeVideoSource,
     video_stream::native::NativeVideoStream,
     video_track::RtcVideoTrack,
 };
@@ -266,48 +268,20 @@ fn turned(frame: &Frame) -> Frame {
     }
 }
 
-/// Hands a picture of this computer to the library, whose own planes `fill` writes: one of light and one of each colour,
-/// with the length of their rows. One value of a colour is for four points, so the last of an odd number is left out.
-///
-/// Always these three planes: the crate takes a frame of any other kind for one it cannot be, and ends the program, as
-/// soon as somebody looks at their own picture.
-fn hand(
-    source: &NativeVideoSource,
-    (width, height): (u32, u32),
-    fill: impl FnOnce([(&mut [u8], u32); 3], i32, i32),
-) {
-    let (width, height) = (width & !1, height & !1);
-    if width == 0 || height == 0 {
-        return;
-    }
-    let mut buffer = I420Buffer::new(width, height);
-    let (light, blue, red) = buffer.strides();
-    let (y, u, v) = buffer.data_mut();
-    fill(
-        [(y, light), (u, blue), (v, red)],
-        width as i32,
-        height as i32,
-    );
-    source.capture_frame(&VideoFrame::new(VideoRotation::VideoRotation0, buffer));
-}
-
 /// Hands over points: blue, green, red and one byte that says nothing.
-pub fn give(source: &NativeVideoSource, points: &[u8], stride: u32, width: u32, height: u32) {
-    hand(source, (width, height), |[y, u, v], width, height| {
-        argb_to_i420(points, stride, y.0, y.1, u.0, u.1, v.0, v.1, width, height);
+pub fn give(way: &Way, points: &[u8], stride: u32, width: u32, height: u32) {
+    way.take((width, height), |[y, u, v]| {
+        let (across, down) = ((width & !1) as i32, (height & !1) as i32);
+        argb_to_i420(points, stride, y.0, y.1, u.0, u.1, v.0, v.1, across, down);
     });
 }
 
 /// Hands over light, and both colours in turn, each with the length of its rows.
-pub fn give_planes(
-    source: &NativeVideoSource,
-    light: (&[u8], u32),
-    colour: (&[u8], u32),
-    size: (u32, u32),
-) {
-    hand(source, size, |[y, u, v], width, height| {
+pub fn give_planes(way: &Way, light: (&[u8], u32), colour: (&[u8], u32), size: (u32, u32)) {
+    way.take(size, |[y, u, v]| {
+        let (across, down) = ((size.0 & !1) as i32, (size.1 & !1) as i32);
         nv12_to_i420(
-            light.0, light.1, colour.0, colour.1, y.0, y.1, u.0, u.1, v.0, v.1, width, height,
+            light.0, light.1, colour.0, colour.1, y.0, y.1, u.0, u.1, v.0, v.1, across, down,
         );
     });
 }
@@ -315,6 +289,7 @@ pub fn give_planes(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use libwebrtc::video_frame::I420Buffer;
 
     #[test]
     fn a_small_picture_shows_all_of_the_large_one() {

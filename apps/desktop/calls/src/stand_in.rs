@@ -10,6 +10,7 @@ use crate::{
     rtp::Kind,
 };
 use futures_channel::oneshot;
+use ows_backdrop::{Effects, Open, Picture, Stage};
 use std::{
     future::ready,
     sync::{
@@ -33,8 +34,8 @@ pub fn silently(sound: &Sound, over: Tell<()>) -> Watch {
     Watch::new(Arc::default(), move || drop(end))
 }
 
-/// What the stand-in's camera shows, `step` thirtieths of a second after it began: somebody's head and shoulders,
-/// swaying before a wall of this colour, and a mark that runs along the lower edge.
+/// What the stand-in's camera shows, `step` thirtieths of a second after it began: somebody with a face, swaying before
+/// a wall of this colour, and a mark that runs along the lower edge.
 pub fn picture(step: u64, width: u32, height: u32, colour: [u8; 3]) -> Frame {
     let (across, down) = (width as f32, height as f32);
     let turn = step as f32 / 30.;
@@ -42,24 +43,20 @@ pub fn picture(step: u64, width: u32, height: u32, colour: [u8; 3]) -> Frame {
         across * (0.5 + 0.05 * (turn * 1.3).sin()),
         down * (0.42 + 0.015 * (turn * 2.1).sin()),
     );
-    let head = down * 0.17;
+    // The face is 100 wide to each side of its middle.
+    let size = 132. / (down * 0.17);
     let mark = across * (turn * 0.2).fract();
     let mut points = Vec::with_capacity((width * height * 4) as usize);
     for row in 0..height {
-        let at = row as f32;
-        let light = 1.15 - 0.45 * at / down;
+        let light = 1.15 - 0.45 * row as f32 / down;
         let wall = colour.map(|part| (f32::from(part) * light).min(255.) as u8);
+        let own = Row::of((row as f32 - y) * size);
         for column in 0..width {
-            let from = (column as f32 - x, at - y);
-            let shoulders = (from.0 / (head * 2.1), (at - y - head * 3.1) / (head * 1.9));
-            let seen = if at > down * 0.97 && (column as f32 - mark).abs() < across * 0.04 {
+            let at = column as f32;
+            let seen = if row as f32 > down * 0.97 && (at - mark).abs() < across * 0.04 {
                 [255, 255, 255]
-            } else if from.0 * from.0 * 1.3 + from.1 * from.1 < head * head {
-                [226, 184, 160]
-            } else if shoulders.0 * shoulders.0 + shoulders.1 * shoulders.1 < 1. {
-                [60, 64, 67]
             } else {
-                wall
+                own.at((at - x) * size).unwrap_or(wall)
             };
             points.extend_from_slice(&[seen[2], seen[1], seen[0], 255]);
         }
@@ -68,6 +65,57 @@ pub fn picture(step: u64, width: u32, height: u32, colour: [u8; 3]) -> Frame {
         width,
         height,
         points: Arc::new(points),
+    }
+}
+
+/// A row through the person of [`picture`], this far under the middle of their face. They are drawn well enough for the
+/// network that tells a person from their room to take them for one.
+struct Row {
+    y: f32,
+    /// How far the shoulders reach to each side.
+    shoulders: f32,
+}
+impl Row {
+    fn of(y: f32) -> Self {
+        let up = ((610. - y) / 445.).clamp(0., 1.);
+        Self {
+            y,
+            shoulders: 290. * (1. - up.powf(2.5)).powf(0.4),
+        }
+    }
+    fn at(&self, x: f32) -> Option<[u8; 3]> {
+        const HAIR: [u8; 3] = [45, 31, 24];
+        let (y, side) = (self.y, x.abs());
+        if side > 290. {
+            return None;
+        }
+        let within = |middle: (f32, f32), wide: f32, high: f32| {
+            let (x, y) = ((side - middle.0) / wide, (y - middle.1) / high);
+            x * x + y * y < 1.
+        };
+        let brow = (side - 38.).hypot(y + 4.);
+        Some(if within((38., -14.), 8., 8.) {
+            [58, 38, 24]
+        } else if within((38., -14.), 17., 9.) {
+            [255, 255, 255]
+        } else if (27.5..32.5).contains(&brow) && y < -28. {
+            HAIR
+        } else if within((0., 68.), 32., 9.) {
+            [168, 71, 63]
+        } else if within((0., 0.), 100., 132.) && y > -102. {
+            // The light comes from the upper left.
+            let dark = ((x + 30.).hypot(y + 50.) / 170.).min(1.);
+            let shade = |light: f32, less: f32| (light - less * dark) as u8;
+            [shade(242., 57.), shade(201., 73.), shade(168., 76.)]
+        } else if side < self.shoulders && y > 165. {
+            [70, 95, 142]
+        } else if side < 52. && y > 0. {
+            [169, 113, 79]
+        } else if within((0., -50.), 128., 150.) {
+            HAIR
+        } else {
+            return None;
+        })
     }
 }
 
@@ -110,6 +158,8 @@ type Paint = Arc<dyn Fn(u64) -> Frame + Send + Sync>;
 pub struct Moving {
     id: String,
     paint: Option<Paint>,
+    /// What stands behind the person, for a camera.
+    effects: Option<(Effects, Arc<Open>)>,
     size: Option<(u32, u32)>,
     enabled: AtomicBool,
     over: AtomicBool,
@@ -118,20 +168,32 @@ pub struct Moving {
 }
 impl Moving {
     pub fn new(paint: Option<Paint>) -> Arc<Self> {
+        Self::made(paint, None)
+    }
+    fn made(paint: Option<Paint>, effects: Option<(Effects, Arc<Open>)>) -> Arc<Self> {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         let size = paint.as_ref().map(|paint| paint(0));
         Arc::new(Self {
             id: format!("made-up-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
             size: size.map(|frame| (frame.width, frame.height)),
             paint,
+            effects,
             enabled: AtomicBool::new(true),
             over: AtomicBool::new(false),
             told: Mutex::default(),
             began: Instant::now(),
         })
     }
+    /// What somebody else's camera shows.
     pub fn camera(colour: [u8; 3]) -> Arc<Self> {
-        Self::new(Some(Arc::new(move |step| picture(step, 640, 360, colour))))
+        Self::made(Some(Self::wall(colour)), None)
+    }
+    /// The person's own camera, whose pictures go through what they chose to stand behind them.
+    fn own(colour: [u8; 3], effects: Effects, eye: Arc<Open>) -> Arc<Self> {
+        Self::made(Some(Self::wall(colour)), Some((effects, eye)))
+    }
+    fn wall(colour: [u8; 3]) -> Paint {
+        Arc::new(move |step| picture(step, 640, 360, colour))
     }
     pub fn screen() -> Arc<Self> {
         Self::new(Some(Arc::new(|step| page(step, 960, 600))))
@@ -190,6 +252,7 @@ impl Track for Moving {
         };
         let (end, ended) = channel::<()>();
         let began = self.began;
+        let sink = through(self.effects.clone(), sink);
         thread::spawn(move || {
             let mut shown = None;
             loop {
@@ -208,9 +271,47 @@ impl Track for Moving {
     }
 }
 
+/// Hands pictures on, those of a camera by the way a real one's take.
+fn through(effects: Option<(Effects, Arc<Open>)>, sink: Tell<Frame>) -> impl Fn(Frame) + Send {
+    let sink = Arc::new(sink);
+    let to = sink.clone();
+    let outlet = move |size, draw: &mut dyn FnMut(ows_backdrop::Canvas)| {
+        let mut made = Picture::default();
+        made.resize(size);
+        draw(made.canvas());
+        to(Frame {
+            width: size.0 as u32,
+            height: size.1 as u32,
+            points: Arc::new(made.seen()),
+        });
+    };
+    let stage = effects.map(|(effects, eye)| Stage::with(effects, eye, Arc::new(outlet)));
+    move |frame| {
+        let Some(stage) = stage.as_ref().filter(|stage| stage.on()) else {
+            return sink(frame);
+        };
+        let size = (frame.width as usize, frame.height as usize);
+        let (points, _) = frame.points.as_chunks::<4>();
+        let points: Vec<u8> = points.iter().flat_map(|it| [it[2], it[1], it[0]]).collect();
+        let Some(mut own) = Picture::of(size.0, size.1, &points) else {
+            return;
+        };
+        stage.put(size, |to| {
+            for (to, from) in to.into_iter().zip(own.canvas()) {
+                to.points.copy_from_slice(from.points);
+            }
+        });
+    }
+}
+
 /// The engine that is made up.
 #[derive(Default)]
 pub struct StandIn {
+    effects: Effects,
+    /// What tells the person from their room, where a test wants it to be slow or to fail.
+    pub eye: Mutex<Option<Arc<Open>>>,
+    /// The ways this computer is reached by, or why none are looked for.
+    pub ways: Mutex<Option<Result<Vec<String>, Failure>>>,
     /// What opening a device ends with, where a test wants to see a failure.
     pub refuses: Mutex<Option<Failure>>,
     asked: Mutex<Vec<String>>,
@@ -295,7 +396,23 @@ impl Engine for StandIn {
         } else {
             [138, 180, 248]
         };
-        self.open("camera", wish.device, Moving::camera(wall))
+        let eye = self.eye.lock().unwrap().clone();
+        let eye = eye.unwrap_or_else(|| Arc::new(ows_backdrop::eye));
+        let camera = Moving::own(wall, self.effects.clone(), eye);
+        self.open("camera", wish.device, camera)
+    }
+    fn effects(&self) -> Effects {
+        self.effects.clone()
+    }
+    fn gather(&self, _: &[IceServer], relay_only: bool, _: Duration) -> Later<Vec<String>> {
+        let set = self.ways.lock().unwrap().clone();
+        let own = "candidate:1 1 udp 2122260223 192.0.2.10 54321 typ host";
+        let made = if relay_only {
+            vec![]
+        } else {
+            vec![own.to_owned()]
+        };
+        Box::pin(ready(set.unwrap_or(Ok(made))))
     }
     fn screen(&self, wish: Screen) -> Later<Shared> {
         let shared = Shared {
@@ -318,5 +435,43 @@ impl Engine for StandIn {
     }
     fn listen(&self, _: Arc<dyn Track>, _: Tell<Vec<i16>>) -> Watch {
         Watch::none()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ows_backdrop::{Behind, State};
+
+    /// The effects take the drawn figure for a person, so that a tour shows what they do.
+    #[test]
+    fn somebody_else_stands_nowhere_and_the_person_before_what_they_chose() {
+        let engine = StandIn::default();
+        let effects = engine.effects();
+        effects.choose(Some(Behind::Colours([[200, 30, 30]; 3])));
+        let camera = Moving::own(
+            [138, 180, 248],
+            effects.clone(),
+            Arc::new(ows_backdrop::eye),
+        );
+        let newest = Arc::<Mutex<Option<Frame>>>::default();
+        let to = newest.clone();
+        let _watch = camera.watch(Box::new(move |frame| *to.lock().unwrap() = Some(frame)));
+        let began = Instant::now();
+        while effects.state() != State::Ready {
+            assert!(began.elapsed() < Duration::from_secs(20), "it never came");
+            thread::sleep(Duration::from_millis(20));
+        }
+        thread::sleep(Duration::from_millis(500));
+        let frame = newest.lock().unwrap().take().unwrap();
+        let red = |x: u32, y: u32| frame.points[((y * frame.width + x) * 4 + 2) as usize];
+        let blue = |x: u32, y: u32| frame.points[((y * frame.width + x) * 4) as usize];
+        // The wall in a corner, the face in the middle, and the shoulders at the foot.
+        assert!(red(20, 20) > 180 && blue(20, 20) < 60, "the wall is gone");
+        assert!(
+            red(320, 150) > 200 && blue(320, 150) > 130,
+            "the face is there"
+        );
+        assert!(blue(320, 330) > 110, "and so are the shoulders");
     }
 }

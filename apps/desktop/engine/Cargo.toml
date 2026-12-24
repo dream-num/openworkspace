@@ -26,6 +26,7 @@ webrtc = [
 testing = ["ows-calls/testing"]
 
 [dependencies]
+ows-backdrop.workspace = true
 ows-calls.workspace = true
 futures-channel.workspace = true
 futures-util.workspace = true
@@ -81,4 +82,8 @@ serde_json.workspace = true
 
 [[test]]
 name = "call"
+required-features = ["webrtc", "testing"]
+
+[[test]]
+name = "effects"
 required-features = ["webrtc", "testing"]

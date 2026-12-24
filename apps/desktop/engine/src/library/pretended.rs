@@ -4,7 +4,9 @@
 use super::{
     Library, own,
     track::{self, Captured, End},
+    way::Way,
 };
+use ows_backdrop::Effects;
 use ows_calls::{
     contract::IceServer,
     engine::{
@@ -65,11 +67,16 @@ impl Pretended {
         paint: impl Fn(u64) -> ows_calls::engine::Frame + Send + 'static,
     ) -> Arc<dyn Track> {
         let (track, source) = super::pictures(&self.library.factory, size, screen);
+        let way = if screen {
+            Way::screen(source)
+        } else {
+            Way::camera(source, &self.library.effects)
+        };
         let rate = if screen { 15 } else { 30 };
         let stop = each(Duration::from_secs(1) / rate, move |step| {
             let frame = paint(u64::from(step * 30 / rate));
             let stride = frame.width * 4;
-            track::give(&source, &frame.points, stride, frame.width, frame.height);
+            track::give(&way, &frame.points, stride, frame.width, frame.height);
         });
         let size = Arc::new(std::sync::Mutex::new(Some(size)));
         Arc::new(Captured::new(track, size, Arc::<End>::default(), stop))
@@ -120,6 +127,17 @@ impl Engine for Pretended {
         let colour = self.colour;
         let paint = move |step| stand_in::picture(step, 1280, 720, colour);
         Box::pin(ready(Ok(self.picture((1280, 720), false, paint))))
+    }
+    fn effects(&self) -> Effects {
+        self.library.effects.clone()
+    }
+    fn gather(
+        &self,
+        servers: &[IceServer],
+        relay_only: bool,
+        long: Duration,
+    ) -> Later<Vec<String>> {
+        self.library.gather(servers, relay_only, long)
     }
     fn screen(&self, _: Screen) -> Later<Shared> {
         let paint = |step| stand_in::page(step, 1280, 800);

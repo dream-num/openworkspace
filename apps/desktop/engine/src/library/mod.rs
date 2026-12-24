@@ -4,6 +4,7 @@ mod access;
 mod audio;
 mod camera;
 mod connection;
+mod gather;
 mod levels;
 mod own;
 #[cfg(any(test, feature = "testing"))]
@@ -13,6 +14,7 @@ pub use pretended::pretended;
 mod screen;
 mod telephone;
 mod track;
+mod way;
 mod without_ffmpeg;
 mod without_openh264;
 
@@ -23,6 +25,7 @@ use libwebrtc::{
     peer_connection_factory::{PeerConnectionFactory, native::PeerConnectionFactoryExt},
     video_source::{VideoResolution, native::NativeVideoSource},
 };
+use ows_backdrop::Effects;
 use ows_calls::{
     contract::IceServer,
     engine::{
@@ -40,12 +43,14 @@ use std::{
     },
     task::{Context, Poll, Wake},
     thread::Thread,
+    time::Duration,
 };
 use tokio::runtime::Runtime;
 
 pub struct Library {
     factory: PeerConnectionFactory,
     audio: Arc<Audio>,
+    effects: Effects,
 }
 
 /// The engine of this program. It is made when it is first asked for: a person who joins no call loads nothing.
@@ -61,6 +66,7 @@ impl Library {
         Arc::new(Self {
             audio: Audio::new(factory.clone(), devices),
             factory,
+            effects: Effects::default(),
         })
     }
     fn hold(&self) -> Hold {
@@ -118,11 +124,27 @@ impl Engine for Library {
     }
 
     fn camera(&self, wish: Camera) -> Later<Arc<dyn Track>> {
-        let factory = self.factory.clone();
+        let (factory, effects) = (self.factory.clone(), self.effects.clone());
         Box::pin(async move {
             access::camera().await?;
-            Ok(camera::open(&factory, wish).await? as Arc<dyn Track>)
+            Ok(camera::open(&factory, wish, &effects).await? as Arc<dyn Track>)
         })
+    }
+
+    fn effects(&self) -> Effects {
+        self.effects.clone()
+    }
+
+    fn gather(
+        &self,
+        servers: &[IceServer],
+        relay_only: bool,
+        long: Duration,
+    ) -> Later<Vec<String>> {
+        let (factory, servers) = (self.factory.clone(), servers.to_vec());
+        Box::pin(apart("call-ways", move || {
+            gather::gather(&factory, &servers, relay_only, long)
+        }))
     }
 
     fn screen(&self, wish: Screen) -> Later<Shared> {

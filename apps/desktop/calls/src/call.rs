@@ -49,6 +49,8 @@ pub struct Start {
     pub place: Place,
     pub grant: String,
     pub servers: Vec<IceServer>,
+    /// Only through one of them that relays, for a network that lets nothing else out.
+    pub relay_only: bool,
     /// A meeting may have many cameras, a call between two has one.
     pub meeting: bool,
     pub again: Again,
@@ -165,6 +167,9 @@ async fn follow(
         start.servers,
         start.meeting,
     );
+    if start.relay_only {
+        device.relay();
+    }
     let held = Rc::new(OnceCell::<(Session, Local)>::new());
     // Both say that something changed; what is shown is read from both, in one place.
     let changed: Rc<dyn Fn()> = {

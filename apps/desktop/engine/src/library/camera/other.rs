@@ -82,7 +82,7 @@ impl Running {
                 Ok(picture) => {
                     failures = 0;
                     self.taken.sized(width, height);
-                    picture.give(&self.taken.source);
+                    picture.give(&self.taken.way);
                 }
                 // A picture may arrive broken. A camera that gives nothing else is gone.
                 Err(_) if failures < 30 => failures += 1,

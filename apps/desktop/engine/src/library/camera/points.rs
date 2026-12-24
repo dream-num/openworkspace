@@ -8,8 +8,7 @@
 )]
 
 use super::WISH;
-use crate::library::{connection::failed, track};
-use libwebrtc::video_source::native::NativeVideoSource;
+use crate::library::{connection::failed, track, way::Way};
 use ows_calls::engine::Failure;
 
 /// How far a format is from what is wanted: too slow is worst, then too small, then too large, then what costs more.
@@ -39,12 +38,12 @@ pub enum Picture {
 }
 
 impl Picture {
-    pub fn give(&self, source: &NativeVideoSource) {
+    pub fn give(&self, way: &Way) {
         match self {
-            Self::Points(it) => track::give(source, &it.points, it.width * 4, it.width, it.height),
+            Self::Points(it) => track::give(way, &it.points, it.width * 4, it.width, it.height),
             Self::Planes(it) => {
                 let (light, colour) = ((&it.light[..], it.width), (&it.colour[..], it.width));
-                track::give_planes(source, light, colour, (it.width, it.height));
+                track::give_planes(way, light, colour, (it.width, it.height));
             }
         }
     }

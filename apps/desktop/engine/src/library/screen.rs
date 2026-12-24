@@ -5,7 +5,10 @@
 //! - Windows, X11 and an older macOS list their screens and windows, and the person chooses here.
 //! - The library reads one picture at a time and only on the thread that made its capturer, so each share has one.
 
-use super::track::{self, Captured, End};
+use super::{
+    track::{self, Captured, End},
+    way::Way,
+};
 use libwebrtc::{
     desktop_capturer::{
         CaptureError, CaptureSource, DesktopCaptureSourceType as Source, DesktopCapturer,
@@ -121,6 +124,7 @@ fn smaller(picture: &DesktopFrame) -> Option<Frame> {
 /// Shares what was chosen, here or in what the system shows now. Answered with the first picture.
 pub async fn open(factory: &PeerConnectionFactory, wish: Screen) -> Result<Arc<Captured>, Failure> {
     let (track, source) = super::pictures(factory, (1920, 1080), true);
+    let way = Way::screen(source);
     let size: Arc<Mutex<Option<(u32, u32)>>> = Arc::default();
     let end = Arc::<End>::default();
     let going = Arc::new(AtomicBool::new(true));
@@ -148,7 +152,7 @@ pub async fn open(factory: &PeerConnectionFactory, wish: Screen) -> Result<Arc<C
             Ok(picture) => {
                 let (width, height) = (picture.width() as u32, picture.height() as u32);
                 *seen.lock().unwrap() = Some((width, height));
-                track::give(&source, picture.data(), picture.stride(), width, height);
+                track::give(&way, picture.data(), picture.stride(), width, height);
                 told(Ok(()));
             }
             // It comes again: a window that is small for a moment, or a person who still chooses.

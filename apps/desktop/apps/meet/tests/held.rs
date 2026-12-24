@@ -80,6 +80,7 @@ impl Seat {
             },
             grant: text(&joined["grant"]),
             servers: vec![],
+            relay_only: false,
             meeting: true,
             again: Arc::new(|| {
                 Err(Refused::new(
