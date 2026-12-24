@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "دیگر نشان نده",
   "organization.share.recover": "اشتراک از بسته‌های آغازین در مدیریت هم ممکن است.",
   "organization.share.minimize": "میانبر در سمت راست بالای میز کار باقی می‌ماند.",
-  "organization.starterPack.phoneSeats": "تخصیص داخلی",
   "organization.seats.unlimited": "{active, number} عضو فعال · نامحدود",
   "organization.seats.enable": "محدود کردن تعداد اعضا",
   "organization.admin.privilegeModule.rtc": "تماس‌های بی‌درنگ",

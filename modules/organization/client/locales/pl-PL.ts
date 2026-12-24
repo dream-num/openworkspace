@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "Nie pokazuj ponownie",
   "organization.share.recover": "Konta można udostępnić w pakietach startowych konsoli administratora.",
   "organization.share.minimize": "Skrót pozostanie u góry po prawej stronie pulpitu.",
-  "organization.starterPack.phoneSeats": "Przypisz numery wewnętrzne",
   "organization.seats.unlimited": "Aktywni członkowie: {active, number} · Bez limitu",
   "organization.seats.enable": "Ogranicz liczbę członków",
   "organization.admin.privilegeModule.rtc": "Połączenia w czasie rzeczywistym",

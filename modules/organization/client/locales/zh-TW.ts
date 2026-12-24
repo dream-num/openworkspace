@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "不再顯示",
   "organization.share.recover": "仍可從管理控制台的啟動包分享。",
   "organization.share.minimize": "關閉後，工作台右上角會保留捷徑。",
-  "organization.starterPack.phoneSeats": "分配電話分機",
   "organization.seats.unlimited": "{active, number} 位有效成員 · 無上限",
   "organization.seats.enable": "設定人數上限",
   "organization.admin.privilegeModule.rtc": "即時通話",

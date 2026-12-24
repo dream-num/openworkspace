@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "Jangan tampilkan lagi",
   "organization.share.recover": "Bagikan melalui Admin › Akun › Paket awal.",
   "organization.share.minimize": "Pintasan tetap ada di kanan atas dasbor.",
-  "organization.starterPack.phoneSeats": "Tetapkan ekstensi",
   "organization.seats.unlimited": "{active, number} anggota aktif · Tanpa batas",
   "organization.seats.enable": "Batasi jumlah anggota",
   "organization.admin.privilegeModule.rtc": "Panggilan waktu nyata",

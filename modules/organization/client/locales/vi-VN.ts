@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "Không hiện lại",
   "organization.share.recover": "Bạn vẫn có thể chia sẻ trong gói khởi đầu ở trang quản trị.",
   "organization.share.minimize": "Lối tắt sẽ nằm ở góc trên bên phải bảng điều khiển.",
-  "organization.starterPack.phoneSeats": "Gán số máy lẻ",
   "organization.seats.unlimited": "{active, number} thành viên hoạt động · Không giới hạn",
   "organization.seats.enable": "Giới hạn số thành viên",
   "organization.admin.privilegeModule.rtc": "Cuộc gọi theo thời gian thực",

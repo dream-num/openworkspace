@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "عدم العرض مجددًا",
   "organization.share.recover": "يمكنك المشاركة من حزم البدء في لوحة الإدارة.",
   "organization.share.minimize": "سيبقى اختصار أعلى يمين لوحة العمل.",
-  "organization.starterPack.phoneSeats": "تعيين أرقام داخلية",
   "organization.seats.unlimited": "الأعضاء النشطون {active, number} · بلا حد",
   "organization.seats.enable": "تحديد عدد الأعضاء",
   "organization.admin.privilegeModule.rtc": "المكالمات في الوقت الفعلي",

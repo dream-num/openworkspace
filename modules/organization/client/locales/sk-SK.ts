@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "Už nezobrazovať",
   "organization.share.recover": "Účty môžete zdieľať v úvodných balíkoch v správe.",
   "organization.share.minimize": "Skratka zostane vpravo hore na paneli.",
-  "organization.starterPack.phoneSeats": "Priradiť klapky",
   "organization.seats.unlimited": "Aktívni členovia: {active, number} · Bez obmedzenia",
   "organization.seats.enable": "Obmedziť počet členov",
   "organization.admin.privilegeModule.rtc": "Hovory v reálnom čase",

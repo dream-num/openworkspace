@@ -1164,7 +1164,6 @@ export default {
   "organization.demo.dinner": "Client dinner",
   "organization.demo.dinnerReason": "The itemized receipt satisfies the meal rule. The manager can review this amount directly.",
   "organization.starterPack.appliedHeading": "Applied starter packs",
-  "organization.starterPack.phoneSeats": "Assign phone extensions",
   "organization.starterPack.appliedMeta": "Applied {date} · {count, plural, one {# tracked item} other {# tracked items}}",
   "organization.starterPack.removeAction": "Remove starter pack",
   "organization.starterPack.removing": "Removing…",

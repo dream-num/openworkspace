@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "次回から表示しない",
   "organization.share.recover": "管理コンソールのスターターパックからも共有できます。",
   "organization.share.minimize": "閉じるとワークベンチの右上にショートカットが残ります。",
-  "organization.starterPack.phoneSeats": "内線を割り当て",
   "organization.seats.unlimited": "有効なメンバー {active, number} 人 · 上限なし",
   "organization.seats.enable": "人数の上限を設定",
   "organization.admin.privilegeModule.rtc": "リアルタイム通話",

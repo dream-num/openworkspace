@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "Ne plus afficher",
   "organization.share.recover": "Le partage reste disponible dans les kits de démarrage de la console d’administration.",
   "organization.share.minimize": "Un raccourci restera en haut à droite du tableau de bord.",
-  "organization.starterPack.phoneSeats": "Attribuer des postes",
   "organization.seats.unlimited": "{active, number} membres actifs · Sans limite",
   "organization.seats.enable": "Limiter le nombre de membres",
   "organization.admin.privilegeModule.rtc": "Appels en temps réel",

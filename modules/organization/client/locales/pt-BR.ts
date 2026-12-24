@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "Não mostrar novamente",
   "organization.share.recover": "Compartilhe em Administração › Conta › Pacotes iniciais.",
   "organization.share.minimize": "Um atalho ficará no canto superior direito do painel.",
-  "organization.starterPack.phoneSeats": "Atribuir ramais",
   "organization.seats.unlimited": "{active, number} membros ativos · Sem limite",
   "organization.seats.enable": "Limitar número de membros",
   "organization.admin.privilegeModule.rtc": "Chamadas em tempo real",

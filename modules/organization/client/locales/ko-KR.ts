@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "다시 표시하지 않음",
   "organization.share.recover": "관리 콘솔의 시작 팩에서 공유할 수 있습니다.",
   "organization.share.minimize": "닫아도 워크벤치 오른쪽 위에 바로가기가 남습니다.",
-  "organization.starterPack.phoneSeats": "내선 배정",
   "organization.seats.unlimited": "활성 구성원 {active, number}명 · 제한 없음",
   "organization.seats.enable": "구성원 수 제한",
   "organization.admin.privilegeModule.rtc": "실시간 통화",

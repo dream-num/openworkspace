@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "No volver a mostrar",
   "organization.share.recover": "Puedes compartir desde Administración › Cuenta › Paquetes iniciales.",
   "organization.share.minimize": "Quedará un acceso directo arriba a la derecha en el panel.",
-  "organization.starterPack.phoneSeats": "Asignar extensiones",
   "organization.seats.unlimited": "{active, number} miembros activos · Sin límite",
   "organization.seats.enable": "Limitar el número de miembros",
   "organization.admin.privilegeModule.rtc": "Llamadas en tiempo real",

@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "Non mostrare più",
   "organization.share.recover": "Puoi condividere dalla console di amministrazione nei pacchetti iniziali.",
   "organization.share.minimize": "Resterà una scorciatoia in alto a destra nel pannello.",
-  "organization.starterPack.phoneSeats": "Assegna interni",
   "organization.seats.unlimited": "{active, number} membri attivi · Nessun limite",
   "organization.seats.enable": "Limita il numero di membri",
   "organization.admin.privilegeModule.rtc": "Chiamate in tempo reale",

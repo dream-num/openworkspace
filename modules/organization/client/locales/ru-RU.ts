@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "Больше не показывать",
   "organization.share.recover": "Поделиться можно в стартовых пакетах консоли администратора.",
   "organization.share.minimize": "Справа вверху рабочей панели останется ярлык.",
-  "organization.starterPack.phoneSeats": "Назначить внутренние номера",
   "organization.seats.unlimited": "Активных участников: {active, number} · Без ограничений",
   "organization.seats.enable": "Ограничить число участников",
   "organization.admin.privilegeModule.rtc": "Звонки в реальном времени",

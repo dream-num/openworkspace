@@ -1402,7 +1402,6 @@ export default {
   "organization.demo.dinner": "客户招待餐",
   "organization.demo.dinnerReason": "明细发票符合餐费要求，金额在主管审批范围内。",
   "organization.starterPack.appliedHeading": "已启用的启动包",
-  "organization.starterPack.phoneSeats": "分配电话分机",
   "organization.starterPack.appliedMeta": "启用于 {date} · 已追踪 {count} 项资源",
   "organization.starterPack.removeAction": "移除启动包",
   "organization.starterPack.removing": "正在移除…",

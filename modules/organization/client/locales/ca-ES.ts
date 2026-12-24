@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "No ho tornis a mostrar",
   "organization.share.recover": "Pots compartir des dels paquets inicials de la consola d’administració.",
   "organization.share.minimize": "Quedarà una drecera a dalt a la dreta del tauler.",
-  "organization.starterPack.phoneSeats": "Assigna extensions",
   "organization.seats.unlimited": "{active, number} membres actius · Sense límit",
   "organization.seats.enable": "Limita el nombre de membres",
   "organization.admin.privilegeModule.rtc": "Trucades en temps real",

@@ -28,7 +28,6 @@ export default {
   "organization.share.hide": "Nicht mehr anzeigen",
   "organization.share.recover": "Unter Verwaltung › Konto › Starterpakete ist das Teilen weiter möglich.",
   "organization.share.minimize": "Oben rechts im Arbeitsbereich bleibt eine Verknüpfung.",
-  "organization.starterPack.phoneSeats": "Durchwahlen zuweisen",
   "organization.seats.unlimited": "{active, number} aktive Mitglieder · Unbegrenzt",
   "organization.seats.enable": "Mitgliederzahl begrenzen",
   "organization.admin.privilegeModule.rtc": "Echtzeitanrufe",
