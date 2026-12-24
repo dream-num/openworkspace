@@ -576,6 +576,32 @@ copilotScenario(
     assert.ok(notices.some(title => title.includes("运维事件") && title.includes("磁盘")), JSON.stringify(notices));
     assert.ok(notices.some(title => title.includes("运维预测") && title.includes("磁盘")), JSON.stringify(notices));
 
+    // An opening title follows the reader across list and detail, without rewriting the evidence or timeline.
+    const listed = await ok<Incident[]>(aiopsCapabilities.incidentList.id, { component: "storage" }, storageAdmin);
+    const disk = listed.find(item => item.evidence.some(signal => signal.kind === "disk.exhaustion_predicted"));
+    assert.ok(disk);
+    assert.match(disk.title, /磁盘/);
+    const read = async (id: string, who: Headers) => (await ok<{ incident: Incident }>(aiopsCapabilities.incidentGet.id, { id }, who)).incident;
+    const original = await read(disk.id, ada);
+    assert.equal(original.title, diskPred.title);
+    assert.equal((await read(disk.id, storageAdmin)).title, disk.title);
+    assert.deepEqual(disk.evidence, original.evidence);
+    assert.deepEqual(disk.timeline, original.timeline);
+
+    // Even a signal copying the patrol's source, title and metadata cannot opt in to title translation.
+    const literal = await ok<CorrelateSignalsResult>(aiopsCapabilities.incidentCorrelate.id, {
+      signals: [{
+        kind: "disk.exhaustion_predicted",
+        component: "storage",
+        correlationKey: "literal:disk",
+        source: "patrol",
+        title: original.title,
+        details: original.timeline[0].detail,
+      }],
+    }, ada);
+    assert.ok(literal.created);
+    assert.equal((await read(literal.incident.id, storageAdmin)).title, original.title);
+
     // Verify patrol history is persisted.
     const history = await ok<PatrolRun[]>(aiopsCapabilities.patrolList.id, { limit: 10 }, ada);
     assert.ok(history.some((entry) => entry.id === patrol.id));
