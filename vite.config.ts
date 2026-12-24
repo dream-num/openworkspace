@@ -75,8 +75,11 @@ function retryCatalogImports(): Plugin {
     name: "workspace-retry-catalogs",
     apply: "build",
     renderDynamicImport({ targetModuleId }) {
-      if (!targetModuleId || targetModuleId.includes("node_modules")) return null;
-      if (!/[/\\](?:messages(?:\.zh-CN)?|[a-z]{2}-[A-Z]{2})\.ts$/.test(targetModuleId)) return null;
+      if (!targetModuleId) return null;
+      const id = targetModuleId.replaceAll("\\", "/");
+      const catalog = !id.includes("/node_modules/") && /\/(?:messages(?:\.zh-CN)?|[a-z]{2}-[A-Z]{2})\.ts$/.test(id);
+      const editor = /\/@univerjs(?:-pro)?\/[^/]+\/lib\/(?:es\/)?locales?\/[a-z]{2}-[A-Z]{2}\.js$/.test(id);
+      if (!catalog && !editor) return null;
       return { left: "__owImportCatalog(", right: ")" };
     },
     renderChunk(code) {

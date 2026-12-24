@@ -1227,6 +1227,7 @@ export default {
   "admin.interface.confirmReloadNote": "سيظهر في علامات التبويب المفتوحة شريط يطلب إعادة التحميل عند الاستعداد دون مقاطعة العمل.",
   "admin.interface.confirmTitle": "هل تريد تغيير تخطيط المؤسسة؟",
   "admin.interface.lead": "اختر التخطيط والألوان التلقائية لمؤسستك.",
+  "admin.interface.defaultPalettePolicy": "سياسة لوحة الألوان التلقائية للمؤسسة",
   "admin.interface.lockPalette": "قفل لوحة الألوان لجميع الأعضاء",
   "admin.interface.lockPaletteHint": "يظل بإمكان الأعضاء التبديل بين الوضعين الفاتح والداكن، لكن لا يمكنهم تغيير لوحة ألوان المؤسسة.",
   "admin.interface.packHeading": "حزمة الواجهة",

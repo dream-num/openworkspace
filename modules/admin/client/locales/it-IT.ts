@@ -1227,6 +1227,7 @@ export default {
   "admin.interface.confirmReloadNote": "Le schede aperte mostreranno un avviso per ricaricare la pagina quando si è pronti, senza interrompere il lavoro.",
   "admin.interface.confirmTitle": "Cambiare il layout dell’organizzazione?",
   "admin.interface.lead": "Scegli il layout e i colori predefiniti dell’organizzazione.",
+  "admin.interface.defaultPalettePolicy": "Criterio dell’organizzazione per la tavolozza predefinita",
   "admin.interface.lockPalette": "Blocca la tavolozza per tutti i membri",
   "admin.interface.lockPaletteHint": "I membri possono ancora passare dalla modalità chiara a quella scura, ma non modificare la tavolozza dell’organizzazione.",
   "admin.interface.packHeading": "Pacchetto dell’interfaccia",

@@ -1227,6 +1227,7 @@ export default {
   "admin.interface.confirmReloadNote": "Les onglets ouverts afficheront une bannière discrète invitant les membres à recharger la page à leur convenance.",
   "admin.interface.confirmTitle": "Changer la disposition de l’organisation ?",
   "admin.interface.lead": "Choisissez la disposition et les couleurs par défaut de votre organisation.",
+  "admin.interface.defaultPalettePolicy": "Règle de l’organisation sur la palette par défaut",
   "admin.interface.lockPalette": "Verrouiller la palette pour tous les membres",
   "admin.interface.lockPaletteHint": "Les membres peuvent encore passer du mode clair au mode sombre, mais ne peuvent plus remplacer la palette de l’organisation.",
   "admin.interface.packHeading": "Pack d’interface",

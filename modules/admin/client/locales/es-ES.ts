@@ -1227,6 +1227,7 @@ export default {
   "admin.interface.confirmReloadNote": "Las pestañas abiertas mostrarán un aviso que invita a recargar cuando convenga sin interrumpir el trabajo.",
   "admin.interface.confirmTitle": "¿Cambiar el diseño de la organización?",
   "admin.interface.lead": "Elige el diseño y los colores predeterminados de tu organización.",
+  "admin.interface.defaultPalettePolicy": "Política de la organización sobre la paleta predeterminada",
   "admin.interface.lockPalette": "Bloquear la paleta para todos los miembros",
   "admin.interface.lockPaletteHint": "Los miembros aún podrán cambiar entre el modo claro y el oscuro, pero no modificar la paleta de la organización.",
   "admin.interface.packHeading": "Paquete de interfaz",

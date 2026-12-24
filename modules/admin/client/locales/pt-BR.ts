@@ -1227,6 +1227,7 @@ export default {
   "admin.interface.confirmReloadNote": "As guias abertas exibirão um aviso para recarregar quando for conveniente, sem interromper o trabalho.",
   "admin.interface.confirmTitle": "Alterar o layout da organização?",
   "admin.interface.lead": "Escolha o layout e as cores padrão da sua organização.",
+  "admin.interface.defaultPalettePolicy": "Política da organização para a paleta padrão",
   "admin.interface.lockPalette": "Bloquear a paleta para todos os membros",
   "admin.interface.lockPaletteHint": "Os membros ainda podem alternar entre os modos claro e escuro, mas não podem alterar a paleta da organização.",
   "admin.interface.packHeading": "Pacote de interface",
