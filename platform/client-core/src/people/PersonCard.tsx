@@ -587,12 +587,13 @@ function PersonTrigger({ id, entry, label, embedded, onActivate, positionCard, f
 /**
  * A compact inline avatar + name trigger that opens the person's full card on click, hover, or keyboard activation.
  */
-export function PersonChip({ id = "", name, picture, email, size = 24, className = "", avatarOnly, defer, embedded }: {
+export function PersonChip({ id = "", name, picture, email, size = 24, className = "", avatarOnly, defer, embedded, positionCard }: {
   id?: string; name?: string; picture?: string; email?: string; size?: number; className?: string; avatarOnly?: boolean; defer?: boolean; embedded?: boolean;
+  positionCard?: PersonNameProps["positionCard"];
 }) {
   const entry = name || email ? { name: name || email!, picture, email } : undefined;
   const chipStyle = size !== 24 ? ({ "--pc-avatar-size": `${size}px` } as CSSProperties) : undefined;
-  return <PersonName id={id} entry={entry} defer={defer} embedded={embedded} chip={{ size, avatarOnly }}
+  return <PersonName id={id} entry={entry} defer={defer} embedded={embedded} positionCard={positionCard} chip={{ size, avatarOnly }}
     className={["pc-chip", avatarOnly && "pc-face", className].filter(Boolean).join(" ")} style={chipStyle}/>;
 }
 
