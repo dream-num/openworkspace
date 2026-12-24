@@ -16,7 +16,7 @@ image:
   pullPolicy: IfNotPresent
   # Pin an immutable tag in every environment; latest moves under a running
   # release.
-  tag: "latest"
+  tag: "e2535fc"
 
 imagePullSecrets: []
 
@@ -241,7 +241,7 @@ covers:
     registry: ghcr.io
     repository: dream-num/open-workspace-covers
     pullPolicy: IfNotPresent
-    tag: "latest"
+    tag: "e2535fc"
   replicaCount: 1
   service:
     port: 3020
@@ -283,7 +283,7 @@ media:
     registry: ghcr.io
     repository: dream-num/open-workspace-media
     pullPolicy: IfNotPresent
-    tag: "latest"
+    tag: "e2535fc"
   replicaCount: 1
   # The control endpoint, for the workspace alone.
   service:
@@ -346,7 +346,7 @@ callVoice:
     registry: ghcr.io
     repository: dream-num/open-workspace-call-voice
     pullPolicy: IfNotPresent
-    tag: "latest"
+    tag: "e2535fc"
   # The control endpoint inside the pod.
   port: 3070
   # The UDP ports tracks are received on, one a track, RTCP on the same.
@@ -383,7 +383,7 @@ recorder:
     registry: ghcr.io
     repository: dream-num/open-workspace-recorder
     pullPolicy: IfNotPresent
-    tag: "latest"
+    tag: "e2535fc"
   # UDP ports tracks are received on, two a track.
   ports: "52000-52199"
   directory: /var/lib/recorder
