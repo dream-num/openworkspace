@@ -20,6 +20,8 @@ To keep an employee, open **Admin › Directory › Users** and choose **Set up 
 
 After activation, assign a regular extension under **Business phone** if needed. Outside calls require a configured carrier line and an explicit grant. No carrier is configured by default.
 
+For a first call with [OWS Phone](../../services/phone/README.md) installed, open **Admin › Apps › Calls › Internal call setup**. Select yourself and a colleague, check the suggested extensions and choose **Save changes**. If you are using a template team, select yourself and expand **Template extensions** after saving to check who can sign in. **Open Calls** takes you to the dialer. A carrier account is optional for internal calls.
+
 With business phone enabled, open **Meet › Calls** from an account with an extension. Template employees have internal numbers starting at 8001. Existing extensions and office routes take priority. A crossed-out handset means sign-in is inactive. To try a call, issue login details to one colleague and have them sign in from another browser. Open their card and use the handset. They can also dial your extension. No carrier account is needed.
 
 Temporary logins can call extensions throughout the organization. They cannot use outside lines, even through a transfer. Revoking access or letting it expire ends the call and makes the extension inactive. The next person using a temporary login cannot read the previous caller's phone history.
