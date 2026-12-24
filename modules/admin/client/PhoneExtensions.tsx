@@ -5,6 +5,8 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Check } from "@open-workspace/client-core/ui/icons";
 import type { Member } from "@open-workspace/core/organization";
+import type { Line } from "./BusinessPhone";
+import { MemberAccess, memberLines } from "./PhoneAccess";
 import { nextExtension, reservedPrefix, type Assignment } from "./PhoneSeats";
 
 export type SetupStep = 0 | 1 | 2 | 3;
@@ -38,8 +40,9 @@ function Identity({ member }: { member: Member }) {
   </span>;
 }
 
-export function PhoneExtensions({ step, members, extensions, busy, errors, onChange }: {
+export function PhoneExtensions({ step, members, extensions, busy, errors, lines, onAccess, onChange }: {
   step: SetupStep; members: Member[]; extensions: Assignment[]; busy: boolean;
+  lines: Line[]; onAccess(member: Member): void;
   errors: Map<string, string>; onChange(next: Assignment[]): void;
 }) {
   const t = useT();
@@ -47,6 +50,7 @@ export function PhoneExtensions({ step, members, extensions, busy, errors, onCha
   const query = filter.trim().toLowerCase();
   const assigned = new Map(extensions.map(entry => [entry.user, entry]));
   const current = new Set(members.map(m => m.userId));
+  const access = memberLines(lines);
   const choosing = step === 0 || step === 1;
   const visible = members.filter(m => choosing
     ? !query || m.name.toLowerCase().includes(query) || assigned.get(m.userId)?.number.includes(query)
@@ -58,21 +62,29 @@ export function PhoneExtensions({ step, members, extensions, busy, errors, onCha
   }
 
   return <>
+    {!step && <p className="bp-copy">{t("admin.phone.memberHint")}</p>}
     {choosing && members.length > 6 && <input type="search" className="ad-input" value={filter}
       aria-label={t("admin.phone.findMember")} placeholder={t("admin.phone.findMember")} onChange={e => setFilter(e.target.value)}/>}
-    <div className="bp-list">
+    <div className={step ? "bp-list" : "bp-list bp-roster"}>
+      {!step && !!visible.length && <div className="bp-columns" aria-hidden>
+        <span>{t("admin.phone.memberColumn")}</span><span>{t("admin.phone.extension")}</span>
+        <span>{t("admin.phone.direct")}</span><span>{t("admin.phone.permission")}</span>
+      </div>}
       {!visible.length && <p className="bp-copy bp-row">{t("admin.phone.noMembers")}</p>}
       {visible.map(m => {
         const entry = assigned.get(m.userId);
+        const routes = access.get(m.userId);
         const error = entry && errors.get(entry.number);
         return <div key={m.userId} className="bp-row bp-member" data-chosen={step === 1 && !!entry}>
-          {choosing ? <label><input type="checkbox" disabled={busy} checked={!!entry} onChange={e => assign(m.userId, e.target.checked)}/>
+          {choosing ? <label><input type="checkbox" disabled={busy || !!routes} title={routes ? t("admin.phone.unlink") : undefined} checked={!!entry} onChange={e => assign(m.userId, e.target.checked)}/>
             <Identity member={m}/></label> : <Identity member={m}/>}
           {entry && (step === 1 || step === 3
             ? <bdi dir="ltr">{entry.number}</bdi>
             : <label className="bp-number"><span>{t("admin.phone.extension")}</span><input className="ad-input" inputMode="numeric" dir="ltr" maxLength={8}
               value={entry.number} disabled={busy} aria-invalid={!!error} aria-label={t("admin.phone.for", { name: m.name })}
               onChange={e => onChange(extensions.map(x => x === entry ? { ...x, number: e.target.value } : x))}/></label>)}
+          {!step && entry && <MemberAccess member={m} incoming={routes?.incoming ?? []} outgoing={routes?.outgoing ?? []}
+            busy={busy} open={() => onAccess(m)}/>}
           {error && step !== 1 && <p className="ad-error" role="alert">{t(error)}</p>}
         </div>;
       })}

@@ -41,7 +41,7 @@ interface Settings {
   enabled: boolean;
   retention: number;
   extensions: { user: string; number: string; seat?: { pack: string; position: string } }[];
-  lines: { id: string }[];
+  lines: { id: string; recipient: string; callers: string[]; prefixes: string[] }[];
 }
 
 test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the Calls dock", async ({ browser }) => {
@@ -223,6 +223,21 @@ test("PHONE-010 · industry seats preserve personal extensions across languages 
     for (const pack of ["google", "slack"]) {
       await visit(owner, `?pack=${pack}#/admin/p/rtc.settings`);
       const guide = panel.getByRole("button", { name: "Internal call setup" });
+      const access = panel.getByRole("button", { name: "External lines for Ada Lovelace" });
+      for (const [width, height] of [[1440, 940], [390, 844]]) {
+        await owner.setViewportSize({ width, height });
+        for (const theme of ["light", "dark"]) {
+          await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await access.hover();
+          await expectContrast(access.locator(".bp-direct"));
+          await expectContrast(access.locator(".bp-permission"));
+          expect(await panel.locator(".bp-roster").evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+        }
+      }
+      await access.click();
+      await owner.getByRole("dialog").getByRole("button", { name: "Telnyx" }).click();
+      await expect(panel.locator(".bp-wizard")).toBeVisible();
+      await panel.getByRole("button", { name: "Cancel" }).click();
       await guide.click();
       for (const [width, height] of [[1440, 940], [390, 844]]) {
         await owner.setViewportSize({ width, height });
@@ -301,14 +316,18 @@ test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, key
     await measureAudio(member);
     await visit(owner, "#/admin/p/rtc.settings");
     const panel = owner.locator(".bp-phone");
-    await panel.getByRole("button", { name: "通用 SIP 或企业总机" }).click();
+    const access = panel.getByRole("button", { name: "Ada Lovelace 的外线" });
+    const dialog = owner.getByRole("dialog", { name: "Ada Lovelace 的外线" });
+    await access.click();
+    await dialog.getByRole("button", { name: "通用 SIP 或企业总机" }).click();
     await panel.getByLabel("线路名称").fill("办公室");
     await panel.getByLabel("公司号码").fill("+12025550142");
     await panel.getByLabel("SIP 服务器").fill("127.0.0.1:16577");
     await panel.getByLabel("SIP 用户名").fill("office");
     await panel.getByLabel("SIP 密码").fill(crypto.randomUUID());
     await panel.getByText("下一步").click();
-    await panel.getByLabel("来电响铃成员").selectOption(user);
+    await expect(panel.getByLabel("来电响铃成员")).toHaveValue(user);
+    await expect(panel.getByLabel("允许外呼")).not.toBeChecked();
     await panel.getByLabel("允许外呼").check();
     await panel.locator("fieldset").getByLabel("Hedy Lamarr").check();
     await panel.getByLabel(/允许拨打的号码前缀/).fill("+1202");
@@ -319,6 +338,32 @@ test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, key
     await capture(owner, "review");
     await panel.getByText("保存线路").click();
     await expect.poll(() => peer.evidence.registered).toBeGreaterThan(0);
+    await expect(access).toContainText("+12025550142");
+    await expect(access).toContainText("已关闭");
+    await expect(panel.getByRole("button", { name: "Hedy Lamarr 的外线" })).toContainText("已开启");
+    await expect(panel.getByRole("checkbox", { name: "Ada Lovelace" })).toBeDisabled();
+    await capture(owner, "member-lines");
+    for (const allow of [true, false]) {
+      await access.click();
+      await expect(dialog.getByLabel("专属外线")).toBeChecked();
+      await dialog.getByLabel("允许外呼").setChecked(allow);
+      if (allow) await capture(owner, "member-permission");
+      await dialog.getByRole("button", { name: "下一步" }).click();
+      await expect(panel.getByLabel("来电响铃成员")).toHaveValue(user);
+      await panel.getByText("检查配置").click();
+      await panel.getByText("保存线路").click();
+      await expect(access).toContainText(allow ? "已开启" : "已关闭");
+      expect((await get()).lines[0]).toMatchObject({ recipient: user, callers: allow ? [adminId, user] : [adminId], prefixes: ["+1202"] });
+    }
+    for (const direct of [false, true]) {
+      await access.click();
+      await dialog.getByLabel("专属外线").setChecked(direct);
+      await dialog.getByRole("button", { name: "下一步" }).click();
+      await panel.getByText("检查配置").click();
+      await panel.getByText("保存线路").click();
+      await expect(access).toContainText(direct ? "+12025550142" : "设置外线");
+      expect((await get()).lines[0]).toMatchObject({ recipient: direct ? user : "", callers: [adminId] });
+    }
     const current = await get();
     expect(JSON.stringify(current)).not.toContain('"secret"');
     expect(JSON.stringify(current)).not.toContain('"password"');
@@ -406,10 +451,12 @@ test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, key
     await capture(owner, "status");
     await panel.getByRole("button", { name: "暂停", exact: true }).click();
     await expect(panel.locator(".bp-line")).toContainText("已暂停");
+    await expect(access).toContainText("已暂停");
     const denied = await owner.request.post(api("capabilities/rtc.phone.prepare"), { data: { number: "+12025550144", device } });
     expect(denied.ok()).toBe(false);
+    const beforeResume = peer.evidence.registered;
     await panel.getByRole("button", { name: "恢复", exact: true }).click();
-    await expect.poll(() => peer.evidence.registered).toBeGreaterThan(1);
+    await expect.poll(() => peer.evidence.registered).toBeGreaterThan(beforeResume);
     const registrations = peer.evidence.registered;
     await panel.getByRole("button", { name: "添加号码" }).click();
     await expect(panel.getByLabel("SIP 密码")).toHaveCount(0);
@@ -427,6 +474,12 @@ test("PHAT-08 to PHAT-10 · SIP registration, call challenge, two-way media, key
     await panel.getByText("检查配置").click();
     await panel.getByText("保存线路").click();
     await expect(panel.locator(".bp-connection")).toHaveCount(1);
+    await expect(access).toContainText("同时响铃");
+    await access.click();
+    await dialog.getByLabel("公司号码").selectOption({ index: 1 });
+    await expect(dialog.getByLabel("专属外线")).toHaveCount(0);
+    await expect(dialog).toContainText("Hedy Lamarr");
+    await owner.keyboard.press("Escape");
     await expect(panel.locator(".bp-line")).toHaveCount(2);
     await expect(panel.locator(".bp-line").last()).toContainText("+12025550155");
     await capture(owner, "numbers");
@@ -673,6 +726,30 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     await expect(page.locator("#calls-checks")).toBeVisible();
     await page.getByText("Meeting settings and network diagnostics").click();
     await capture(page, "guide-dashboard");
+    const external = panel.getByRole("button", { name: "External lines for Ada Lovelace" });
+    await expect(external).toContainText("Set up line");
+    await expect(template.locator("button")).toHaveCount(0);
+    await external.click();
+    const dialog = page.getByRole("dialog", { name: "External lines for Ada Lovelace" });
+    await expect(dialog).toContainText("WORKSPACE_PHONE_SIP_BIND");
+    await dialog.getByLabel("Connect").selectOption("telnyx");
+    const providerGuide = dialog.getByRole("link", { name: "Provider guide" });
+    await expect(providerGuide).toHaveAttribute("href", /developers\.telnyx\.com/);
+    for (const theme of ["dark", "light"]) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await providerGuide.hover();
+      await expectContrast(providerGuide);
+    }
+    await expect(dialog.getByRole("textbox")).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Refresh line status" }).click();
+    await expect(dialog.getByRole("button", { name: "Refresh line status" })).toBeEnabled();
+    await capture(page, "member-setup");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await panel.getByRole("button", { name: "Set up line", exact: true }).click();
+    await expect(page.getByRole("dialog")).toContainText("WORKSPACE_PHONE_HOSTS");
+    await page.keyboard.press("Escape");
+    expect((await request("rtc.phone.settings")).lines).toEqual([]);
     await panel.getByRole("link", { name: "Open Calls" }).click();
     const people = page.locator(".mh-people");
     const row = people.locator(":scope > li").filter({ hasText: "Ari Feld" });

@@ -11,11 +11,12 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { errorText } from "@open-workspace/client-core/shell";
 import { PhoneSeats, type Assignment } from "./PhoneSeats";
 import { extensionErrors, PhoneExtensions, SetupProgress, TemplateExtensions, type SetupStep } from "./PhoneExtensions";
+import { PhoneAccess, ProviderHint, providers } from "./PhoneAccess";
 import "./business-phone.css";
 
-type Provider = "twilio" | "telnyx" | "sip";
+type Provider = typeof providers[number];
 interface Result { at: number; mediaError?: boolean; status?: number; detail?: string }
-interface Line {
+export interface Line {
   connection?: string; codec?: string; group?: string[]; secure?: boolean; region?: string;
   health?: { probe?: Result; registration?: Result; failure?: Result };
   id: string; name: string; provider: Provider; number: string; server: string; auth: string;
@@ -28,11 +29,6 @@ interface Profile {
   enabled: boolean; revision: number; extensions: Assignment[]; lines: Line[]; retention: number;
   self: string; tlsBind: string; installed: boolean; ready: boolean; sip: boolean; sources: string[]; address: string; bind: string;
 }
-const providers = ["twilio", "telnyx", "sip"] as const;
-const guide = {
-  twilio: "https://www.twilio.com/docs/sip-trunking",
-  telnyx: "https://developers.telnyx.com/docs/voice/sip-trunking/get-started",
-};
 const emptyLine = (provider: Provider, name: string): Line => ({
   provider, codec: "auto", id: "", name, number: "", server: provider === "telnyx" ? "sip.telnyx.com" : "",
   auth: provider === "twilio" ? "digest" : "register", transport: "udp", username: "",
@@ -118,13 +114,14 @@ export default function BusinessPhone({ industry, network, children }: { industr
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(true);
+  const [access, setAccess] = useState<Member | "setup">();
+  const wizard = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let mounted = true;
     void callCapability<Profile>("rtc.phone.settings").then(value => {
       if (!mounted) return;
       setSaved(value);
-      if (value.lines.length && !industry) setShow(false);
     }).catch(error => { if (mounted) setLoadError(errorText(error)); });
     return () => { mounted = false; };
   }, [industry]);
@@ -144,6 +141,10 @@ export default function BusinessPhone({ industry, network, children }: { industr
   useEffect(() => {
     if (step) heading.current?.focus();
   }, [step]);
+
+  useEffect(() => {
+    if (stage) wizard.current?.focus();
+  }, [stage]);
 
   if (!profile) return loadError ? <><p className="ad-error" role="alert">{loadError}</p>{children}</> : <LoadingBar label={t("admin.loading")}/>;
   if (!profile.installed) return <>
@@ -170,16 +171,18 @@ export default function BusinessPhone({ industry, network, children }: { industr
     setFailure("");
     setFeedback("");
   }
-  function edit(line: Line) {
+  function edit(line: Line, stage: 1 | 2 = 1) {
+    setAccess(undefined);
     setDirection({ incoming: !!line.recipient, outgoing: line.callers.length > 0 });
-    setStage(1);
+    setStage(stage);
     setDraft({ ...line, peers: line.peers.length ? line.peers : sources.length === 1 ? sources : [] });
     setFeedback("");
     setFailure("");
   }
-  function add(provider: Provider) {
+  function add(provider: Provider, user?: string) {
     const line = emptyLine(provider, t(`admin.phone.${provider}`));
-    if (extensions.length === 1) line.recipient = extensions[0].user;
+    if (user) line.recipient = user;
+    else if (extensions.length === 1) line.recipient = extensions[0].user;
     if (sources.length === 1) line.peers = sources;
     edit(line);
     setDirection({ incoming: true, outgoing: false });
@@ -204,7 +207,6 @@ export default function BusinessPhone({ industry, network, children }: { industr
       }
       setStopping(false);
       setSaved(answer);
-      if (draft) setShow(false);
       setChanges(undefined);
       if (step === 2) setStep(3);
       setStage(0);
@@ -267,12 +269,17 @@ export default function BusinessPhone({ industry, network, children }: { industr
     ? <TemplateExtensions key={saved.revision} team={team}/>
     : <p className="bp-copy bp-note">{t("admin.phone.templateHint")}</p>);
   const calls = <a className={step ? "ad-button primary" : "ad-button"} href="#/meet/calls">{t("admin.phone.openCalls")}<ArrowOutward size={16}/></a>;
+  const providerOptions = (user?: string) => <div className="bp-providers">
+    {providers.map(provider => <button key={provider} type="button" className="ad-button" disabled={!ready || !extensions.length || dirty || busy} onClick={() => add(provider, user)}>
+      <Plus size={16}/>{t(`admin.phone.${provider}`)}
+    </button>)}
+  </div>;
   const roster = directory === "loading" ? <LoadingBar label={t("admin.loading")}/>
     : directory === "failed" ? <div className="bp-row">
       <p role="alert" className="ad-error">{t("admin.phone.rosterError")}</p>
       <button className="ad-button" onClick={() => setDirectory("loading")}>{t("admin.phone.refresh")}</button>
     </div> : !step && byPosition ? <PhoneSeats industry={industry} members={members} extensions={extensions} busy={busy} onChange={fill}/>
-    : <PhoneExtensions key={step} step={step} members={members} extensions={extensions} busy={busy} errors={errors}
+    : <PhoneExtensions key={step} step={step} members={members} extensions={extensions} busy={busy} errors={errors} lines={lines} onAccess={setAccess}
       onChange={entries => change({ extensions: entries })}/>;
 
   function discard() {
@@ -405,11 +412,15 @@ export default function BusinessPhone({ industry, network, children }: { industr
           </section>;
         })}
         <p className="bp-copy">{t(profile.sip ? "admin.phone.lineHint" : "admin.phone.noSip")}</p>
-        {profile.sip && <div className="bp-providers">
-          {providers.map(provider => <button key={provider} type="button" className="ad-button" disabled={!ready || !extensions.length || dirty || busy} onClick={() => add(provider)}>
-            <Plus size={16}/>{t(`admin.phone.${provider}`)}
-          </button>)}
+        {profile.sip ? providerOptions() : <div className="bp-providers">
+          <button className="ad-button" aria-haspopup="dialog" disabled={busy} onClick={() => setAccess("setup")}>
+            <Plus size={16}/>{t("admin.phone.setupLine")}
+          </button>
         </div>}
+        {access && <PhoneAccess member={access === "setup" ? undefined : access} lines={lines} sip={profile.sip}
+          dirty={dirty} busy={busy} failure={failure} person={person} assign={line => edit(line, 2)}
+          options={providerOptions(access === "setup" ? undefined : access.userId)}
+          refresh={() => void refresh()} close={() => setAccess(undefined)}/>}
       </div>
       <details className="bp-advanced"><summary>{t("admin.phone.advanced")}</summary>
         <label className="ad-field">{t("admin.phone.retention")}<input type="number" className="ad-input" min={1} max={3650} value={profile.retention} disabled={busy}
@@ -424,13 +435,13 @@ export default function BusinessPhone({ industry, network, children }: { industr
       </details>
     </>}
     {draft && <div className="bp-wizard">
-      <div className="bp-row"><h3>{t(`admin.phone.${draft.provider}`)}</h3>
+      <div className="bp-row"><h3 ref={wizard} tabIndex={-1}>{t(`admin.phone.${draft.provider}`)}{stage === 2 && <> · <bdi dir="ltr">{draft.number}</bdi></>}</h3>
         <button className="ad-button" disabled={busy} onClick={() => { setDraft(undefined); setFailure(""); }}><X size={16}/>{t("admin.phone.cancel")}</button>
       </div>
       <ol className="bp-steps">{["connect", "assign", "review"].map((step, i) =>
         <li key={step} aria-current={stage === i + 1 ? "step" : undefined}><b>{i + 1}</b>{t(`admin.phone.${step}`)}</li>)}</ol>
       {stage === 1 && <>
-        <p className="ad-hint">{t(`admin.phone.${draft.provider}Hint`)} {draft.provider !== "sip" && <a href={guide[draft.provider]} target="_blank" rel="noreferrer">{t("admin.phone.guide")}</a>}</p>
+        <ProviderHint provider={draft.provider}/>
         {!!shared.length && <div className="bp-shared"><Lock size={18}/><div><strong>{draft.server}</strong>
           <p>{t(adding ? "admin.phone.reuse" : "admin.phone.affects", { count: shared.length })}</p></div></div>}
         <div className="bp-grid">

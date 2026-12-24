@@ -63,6 +63,14 @@ For example, choose **Sales, CRM & Customer Success**. Assign two signed-in empl
 
 Only active employees appear. Invite new employees through **Directory › Users** and assign them after they join. Selecting a position keeps an existing extension and adds no line permissions. Clearing a position keeps the employee’s extension. Use **Manage by member** to change or remove it. Removing a starter pack leaves the organization’s phone configuration intact.
 
+### Set up a member’s phone
+
+Open **Admin › Apps › Calls › Business phone › Extensions**. Select a member, edit the suggested extension and choose **Save changes**. If the industry view is open, choose **Manage by member** first. Temporary template extensions are listed separately and support internal calls only.
+
+Choose **Set up line** in the member’s row. If SIP is disabled, select a provider to see its instructions. Ask the operator to complete [server setup](../../services/phone/README.md), then refresh the line status. When adding the first line from a member’s row, the setup selects that member for incoming calls. Outbound access starts off.
+
+For an existing line, select the number. **Direct line** routes incoming calls to one person. **Ring together** identifies a shared number. **Outbound access** allows the member to place calls within the line’s destination limits. Choose **Next**, review recipients, callers and destination prefixes, then check and save the line. Reassign any remaining calls before removing the last person from a line.
+
 ### Rehearse without installing
 
 Open **Admin › Account › Starter packs** (`#/admin/p/organization.starterPacks`) and choose **Try a case**. The decision inbox uses five fictional colleagues and eight cases. They run in the page without a model. No one gets an account or invitation, and no action sends a message, approves a claim or raises an incident. **Start over** clears your responses.
