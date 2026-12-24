@@ -10,7 +10,13 @@ Create the administrator account. If the model page appears, choose **Skip AI se
 
 Choose an **Industry example** or keep Northstar. Read the first two messages and check the attached file names. **Pack language** starts with the organization’s language. You can choose any of the 19 interface languages before creating anything.
 
-Choose **Open sample workspace** to add the selected team and open its discussion. The preview shows the number of simulated colleagues. They cannot sign in or reply to messages. They use no licensed seats and add no storage allowance. The files and messages count toward actual storage usage. Choose **Continue with Clean Slate** to skip all sample data.
+Choose **Open sample workspace** to add the selected team and open its discussion. Setup shows the number of simulated colleagues. They start without passwords and count as ordinary members, including for pooled storage. A 20-person case with one owner has 21 active members. There is no default limit. Administrators can set or remove a limit in **Admin › Account › Account settings**. Files and messages count toward actual storage. Choose **Continue with Clean Slate** to skip the sample data.
+
+With workspace accounts enabled, open **Share demo** in Workbench or **Admin › Account › Starter packs**. On localhost and other loopback addresses, only Admin shows this action. Use an address your colleagues can reach before sharing. Find a colleague by name, role or department and select **Copy login details**. Send the copied message privately to one trusted person per account. They can open the link and enter the temporary password. The link fills in the username and leads to the team's original Chat space. No invitation or registration is needed.
+
+**This gives ordinary member access to your organization.** Recipients can see everything shared with that account, including new messages and files. Newly installed teams can edit the case files and attend the two meetings. Existing file permissions and invitations stay as configured. Each password expires 24 hours after issue. You can copy the latest password again while the dialog is open. To replace one, choose **Revoke access** for that member, confirm, then copy fresh details. Revocation signs that member out and preserves their work. It does not remove them from the directory. To remove an individual, use **Directory › Users**. The person who installed the pack can remove the team and tracked materials together from **Starter packs**.
+
+With business phone enabled, the roster shows the internal number of each template employee, starting at 8001. Issue login details to two colleagues in the same case. Once both are signed in, open **Meet › Calls** and dial the other extension. These logins can call only colleagues with current access to this case. They cannot use outside lines. No carrier account is needed.
 
 | Simulated colleagues | Example |
 | --- | --- |
@@ -40,6 +46,14 @@ With Covers running, setup prepares the file previews before opening Chat. You c
 - **Studio** has a disabled, manually started workflow that reads the memo, spreadsheet totals and slides. Open the installed pack in Admin for shortcuts to the available apps and files.
 
 Use a fresh pack in an organization where you are the sole active member, with account provisioning, built-in Chat, Drive and Office available and directory sync off. Calendar, projects, tasks and automation are added when enabled. Use **Start in a new organization** to keep your existing work separate. The selected language is stored once per installation. Other languages stay in the catalog.
+
+### Give employees extensions from an industry template
+
+With [OWS Phone](../../services/phone/README.md) installed, open **Admin › Account › Starter packs** and choose **Assign phone extensions** beside an applied pack. You can also go directly to **Admin › Apps › Calls**, turn on business phone and choose **Assign by industry**. This path works without installing sample content.
+
+For example, choose **Sales, CRM & Customer Success**. Assign two signed-in employees to **Sales director** and **Account executive**. Leave the other six positions unassigned. Review the suggested extensions and choose **Save changes**. In **Meet › Calls**, have one employee dial the other’s extension. No public numbers or SIP accounts are needed for this call.
+
+Only active employees appear. Invite new employees through **Directory › Users** and assign them after they join. Selecting a position keeps an existing extension and adds no line permissions. Clearing a position keeps the employee’s extension. Use **Manage by member** to change or remove it. Removing a starter pack leaves the organization’s phone configuration intact.
 
 ### Rehearse without installing
 

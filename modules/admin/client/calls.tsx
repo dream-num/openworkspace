@@ -31,7 +31,7 @@ function CheckName({ id }: { id: string }) {
 }
 
 /** Apps › Calls. */
-export default function Calls() {
+export default function Calls({ route }: { route: string }) {
   const t = useT();
   const locale = useLocale();
   const deployment = useSession()?.principal?.scopes.includes("admin");
@@ -49,7 +49,7 @@ export default function Calls() {
   return <>
     <h1>{t("admin.calls.title")}</h1>
     <p className="ad-lead">{t("admin.calls.lead")}</p>
-    <BusinessPhone/>
+    <BusinessPhone key={route} industry={route.match(/^seats\/([a-z-]+)$/)?.[1]}/>
     {failure && <p className="ad-error" role="alert">{failure}</p>}
     {!report && !failure && <LoadingBar label={t("admin.loading")}/>}
     {deployment && <RelaySettings onSaved={() => void load()}/>}

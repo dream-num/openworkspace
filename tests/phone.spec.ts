@@ -38,7 +38,7 @@ interface Settings {
   ready: boolean;
   enabled: boolean;
   retention: number;
-  extensions: { user: string; number: string }[];
+  extensions: { user: string; number: string; seat?: { pack: string; position: string } }[];
   lines: { id: string }[];
 }
 
@@ -57,15 +57,37 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
     expect(forbidden.ok()).toBe(false);
     await setAccountLanguage(owner, "zh-CN");
     await setAccountLanguage(person, "zh-CN");
-    await visit(owner, "#/admin/p/rtc.settings");
+    await call(owner, "organization.starterpack.apply", { packId: "sales-support", components: ["departments"], locale: "zh-CN" });
+    await visit(owner, "#/admin/p/organization.starterPacks");
+    await owner.getByRole("link", { name: "分配电话分机" }).first().click();
     const panel = owner.locator(".bp-phone");
     await panel.getByRole("switch").click();
+    await expect(panel.getByLabel("行业模板", { exact: true })).toHaveValue("sales-support");
+    await panel.getByRole("button", { name: "按成员管理" }).click();
     await panel.getByLabel("Hedy Lamarr", { exact: true }).check();
-    await panel.getByLabel("Ada Lovelace", { exact: true }).check();
+    await panel.getByRole("button", { name: "按行业模板分配" }).click();
+    const director = panel.getByLabel("为销售总监选择员工");
+    const manager = panel.getByLabel("为客户经理选择员工", { exact: true });
+    await expect(panel.locator(".bp-seat bdi").first()).toHaveText("1002");
+    await director.selectOption(adminId);
+    await expect(manager.locator("option").filter({ hasText: "Hedy Lamarr" })).toHaveCount(0);
+    await manager.selectOption(user);
+    await expect(panel.getByText("已分配 2 / 8 个岗位")).toBeVisible();
+    await expect(panel.locator('.bp-seat[data-assigned=true] bdi')).toHaveText(["1001", "1002"]);
+    expect((await settings()).extensions).toHaveLength(0);
     await panel.getByRole("button", { name: "保存更改" }).click();
     await expect(panel.getByRole("status")).toBeVisible();
     const cfg = await settings();
-    expect(cfg.extensions).toEqual([{ user: adminId, number: "1001" }, { user, number: "1002" }]);
+    expect(cfg.extensions).toMatchObject([
+      { user: adminId, number: "1001", seat: { pack: "sales-support" } },
+      { user, number: "1002", seat: { pack: "sales-support" } },
+    ]);
+    expect(cfg.lines).toHaveLength(0);
+    await owner.reload();
+    await expect(director).toHaveValue(adminId);
+    await expect(manager).toHaveValue(user);
+    await capture(owner, "industry");
+    await panel.getByRole("button", { name: "按成员管理" }).click();
     const collision = await owner.request.post(api("capabilities/rtc.phone.configure"), {
       data: { ...reset, revision: cfg.revision, enabled: true, extensions: cfg.extensions.map(e => ({ ...e, number: "1002" })) },
     });
@@ -179,6 +201,56 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
     await owner.locator(".mp-active .mc-mini-leave").click();
     await expect(incoming).toHaveCount(0);
     await expect(person.locator(".mh-history")).toContainText("未接来电");
+  } finally { await closeAccounts(pages); }
+});
+
+test("PHONE-010 · industry seats preserve personal extensions across languages and unassignment", async ({ browser }) => {
+  const pages = await prepareAccounts(browser, "Ada Lovelace");
+  const [owner, member] = pages;
+  try {
+    const id = await sessionUserId(member);
+    const settings = () => call<Settings>(owner, "rtc.phone.settings");
+    const { revision } = await settings();
+    await call(owner, "rtc.phone.configure", {
+      enabled: true, revision, retention: 90, extensions: [{ user: id, number: "4321" }], lines: [],
+    });
+    await setAccountLanguage(owner, "en-US");
+    const panel = owner.locator(".bp-phone");
+    const industry = panel.getByLabel("Industry template", { exact: true });
+    const director = panel.getByLabel("Employee for Sales director");
+    for (const pack of ["google", "slack"]) {
+      await visit(owner, `?pack=${pack}#/admin/p/rtc.settings`);
+      await panel.getByRole("button", { name: "Assign by industry" }).click();
+      await industry.selectOption("sales-support");
+      await director.selectOption(id);
+      await expect(panel.locator('.bp-seat[data-assigned=true] bdi')).toHaveText("4321");
+      await expect(panel.getByText("1 of 8 positions filled")).toBeVisible();
+      for (const [width, height] of [[1440, 940], [390, 844]]) {
+        await owner.setViewportSize({ width, height });
+        for (const theme of ["light", "dark"]) {
+          await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await director.hover();
+          await expectContrast(director);
+          const list = panel.locator(".bp-seats");
+          expect(await list.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+          if (screenshots) {
+            await list.scrollIntoViewIfNeeded();
+            await list.screenshot({ path: `${screenshots}/seats-${pack}-${width}-${theme}.png`, animations: "disabled" });
+          }
+        }
+      }
+    }
+    await panel.getByRole("button", { name: "Save changes" }).click();
+    await expect(panel.getByText("Changes saved")).toBeVisible();
+    await setAccountLanguage(owner, "zh-CN");
+    await visit(owner, "#/admin/p/rtc.settings");
+    await panel.getByRole("button", { name: "按行业模板分配" }).click();
+    const translated = panel.getByLabel("为销售总监选择员工");
+    await expect(translated).toHaveValue(id);
+    await translated.selectOption("");
+    await panel.getByRole("button", { name: "保存更改" }).click();
+    await expect(panel.getByText("更改已保存")).toBeVisible();
+    expect((await settings()).extensions).toEqual([{ user: id, number: "4321" }]);
   } finally { await closeAccounts(pages); }
 });
 

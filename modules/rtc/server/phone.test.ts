@@ -6,6 +6,7 @@ import type { RtcRepository } from "./repository.ts";
 import { createPhone, type SettingsInput } from "./phone.ts";
 import { decodeSettings, encodeSettings } from "./phone-routing.ts";
 import type { EngineEvent } from "./phone-engine.ts";
+import { STARTER_PACKS, starterTeamScenario } from "@open-workspace/core/starter-packs";
 
 const actor = (id: string, workspace = "default"): ExecutionContext => ({
   actor: { id, kind: "person", name: id }, workspace, scopes: ["read", "write"], channel: "http",
@@ -23,7 +24,8 @@ function connection(): SettingsInput["lines"][number] {
 
 async function service(t: TestContext, installed = true, initial?: { saved: string; enabled?: boolean; failed?(): void }) {
   let time = 100, notify: (e: EngineEvent) => void = () => assert.fail("service did not start");
-  const state = { enabled: initial?.enabled ?? true, mediaAllowed: true, occupied: "", removed: "", joining: "" };
+  const grants: { userId: string; position: number; since: number }[] = [];
+  const state = { grants, enabled: initial?.enabled ?? true, mediaAllowed: true, occupied: "", removed: "", joining: "" };
   const operations: { op: string; line?: { rebind?: boolean; register: boolean; username: string; password: string } }[] = [];
   const events: object[] = [];
   const settings: Record<string, string> = initial ? { default: initial.saved } : {};
@@ -50,7 +52,16 @@ async function service(t: TestContext, installed = true, initial?: { saved: stri
   const phone = createPhone({
     installation: installed ? { binary: "", bind: "127.0.0.1:5060", hosts: [trunk, "sip.telnyx.com", "office.test"], sources: ["127.0.0.1/32"], media: ["127.0.0.1/32"] } : undefined,
     repository: store as unknown as RtcRepository, now: () => time,
-    members: { async roles() { return { has: (id: string) => id !== state.removed, get: (id: string) => actor(id).role }; } } as never,
+    members: {
+      async roles() { return { has: (id: string) => id !== state.removed, get: (id: string) => actor(id).role }; },
+      async membership(_ws: string, id: string) {
+        return id === state.removed ? undefined : { state: "active", role: actor(id).role, sample: id === "sample-colleague" || grants.some(person => person.userId === id) };
+      },
+      async starterPeers(_ws: string, id: string) {
+        const people = grants.filter(person => person.since > 0);
+        if (people.some(person => person.userId === id)) return { spaceId: "team", people };
+      },
+    } as never,
     enabled: async () => state.enabled, mediaAllowed: async () => state.mediaAllowed, ice: async () => [], resolve: async () => undefined,
     events: { async publish(_ctx: unknown, _kind: string, data: object) { events.push(data); } } as never,
     secrets: {
@@ -96,6 +107,80 @@ test("phone absence, organization membership, parent Calls switch and admin boun
   state.enabled = true;
   state.removed = "ada";
   await assert.rejects(phone.control(admin, input));
+});
+
+test("industry positions bind to employee extensions only and survive a phone restart", async t => {
+  const { phone, settings, operations } = await service(t);
+  const seated = (pack: string, position: string, user = "ada") => ({
+    ...assignments, extensions: [assignments.extensions[0], { user, number: "1002", seat: { pack, position } }],
+  });
+  for (const pack of STARTER_PACKS) {
+    if (pack.id === "blank") continue;
+    const positions = (locale: string) => starterTeamScenario(pack, locale).people.map(person => person.id);
+    const ids = positions("en-US");
+    assert.deepEqual(positions("zh-CN"), ids);
+    assert.equal(new Set(ids).size, ids.length);
+    await phone.configure(admin, seated(pack.id, ids.at(-1)!), true);
+  }
+  const pack = STARTER_PACKS.find(pack => pack.id === "sales-support")!;
+  const position = starterTeamScenario(pack).people[0].id;
+  const valid = seated(pack.id, position);
+  await assert.rejects(phone.configure(admin, seated("blank", position), false));
+  await assert.rejects(phone.configure(admin, seated("finance", position), false));
+  await assert.rejects(phone.configure(admin, seated(pack.id, position, "sample-colleague"), false));
+  await assert.rejects(phone.configure(admin, {
+    ...valid, extensions: valid.extensions.map(e => ({ ...e, seat: { pack: pack.id, position } })),
+  }, false));
+  assert.equal(settings.default, undefined);
+  await phone.configure(admin, valid, false);
+  assert.equal(operations.some(op => op.op === "dial"), false);
+  const restarted = await service(t, true, { saved: settings.default });
+  assert.deepEqual((await restarted.phone.read(admin)).extensions, valid.extensions);
+  assert.deepEqual((await restarted.phone.status(ada)).extensions, assignments.extensions);
+  assert.equal((await restarted.phone.prepare(admin, "1002", device)).recipient, "ada");
+});
+
+test("a temporary demo login cannot use legacy extensions or receive employee calls", async t => {
+  const demo = actor("sample-colleague");
+  const legacy = { ...assignments, extensions: [assignments.extensions[0], { user: demo.actor.id, number: "1002" }] };
+  const { phone } = await service(t, true, { saved: encodeSettings(legacy) });
+  assert.equal((await phone.status(demo)).enabled, false);
+  await assert.rejects(phone.prepare(demo, "1001", device));
+  await assert.rejects(phone.prepare(admin, "1002", device));
+  await assert.rejects(phone.configure(admin, legacy, true));
+  const real = { ...legacy, extensions: [{ user: "sample-real", number: "1003" }] };
+  await phone.configure(admin, real, false);
+  assert.equal((await phone.status(actor("sample-real"))).number, "1003");
+});
+
+test("template employees call only live peers in their installation and lose access on rotation or expiry", async t => {
+  const { phone, state, signal, operations } = await service(t);
+  await phone.configure(admin, { ...assignments, lines: [connection()] }, false);
+  const a = actor("sample-a"), b = actor("sample-b");
+  const peer = { userId: b.actor.id, position: 2, since: 100 };
+  state.grants.push({ userId: a.actor.id, position: 0, since: 100 }, peer);
+  const status = await phone.status(a);
+  assert.deepEqual(status.lines, []);
+  assert.deepEqual(status.extensions, [{ user: a.actor.id, number: "8001" }, { user: b.actor.id, number: "8003" }]);
+  await assert.rejects(phone.prepare(a, "1001", device));
+  await assert.rejects(phone.prepare(a, "8002", device));
+  await assert.rejects(phone.prepare(admin, "8003", device));
+  await assert.rejects(phone.prepare(a, number, device, (await phone.read(admin)).lines[0].id));
+  const stale = await phone.prepare(a, "8003", device);
+  peer.since++;
+  await assert.rejects(phone.control(a, { id: stale.id, action: "start", device, sdp }));
+  const { id } = await phone.prepare(a, "8003", device);
+  await phone.control(a, { id, action: "start", device, sdp });
+  await phone.control(b, { id, action: "answer", device, sdp });
+  await signal("connected", id);
+  assert.ok(phone.busy("default", a.actor.id));
+  await assert.rejects(phone.control(b, { id, action: "transfer", device, target: "1001" }));
+  peer.since = 0;
+  await phone.sweep();
+  assert.equal((await phone.status(b)).enabled, false);
+  assert.ok(!phone.busy("default", a.actor.id));
+  assert.deepEqual((await phone.history(a)).entries, []);
+  assert.equal(operations.some(op => op.op === "dial"), false);
 });
 
 test("retention still hides and removes old calls after the executable is disabled", async t => {

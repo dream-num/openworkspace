@@ -13,6 +13,19 @@
 .bp-list .bp-row + .bp-row { border-block-start: 1px solid var(--ow-color-outline-variant); }
 .bp-list .ad-input { max-width: 110px; text-align: center; font-variant-numeric: tabular-nums; }
 .bp-list label + label { color: var(--ow-color-on-surface-variant); }
+.bp-seats { display: grid; gap: 12px; min-width: 0; }
+.bp-seats .ad-field { flex: 1 1 240px; max-width: 360px; }
+.bp-seats strong { font-weight: var(--ow-font-weight-medium); }
+.bp-seats .bp-list { max-height: min(46vh, 420px); }
+.bp-seat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 9ch; gap: 12px; padding: 12px 16px; align-items: center; overflow-wrap: anywhere; }
+.bp-seat + .bp-seat { border-block-start: 1px solid var(--ow-color-outline-variant); }
+.bp-seat .ad-input { min-width: 0; max-width: 100%; text-align: start; }
+.bp-seat[data-assigned="false"] > span { color: var(--ow-color-on-surface-variant); }
+.bp-seat > span { text-align: end; font-variant-numeric: tabular-nums; color: var(--ow-color-primary); }
+@media (max-width: 680px) {
+  .bp-seat { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .bp-seat .ad-input { grid-row: 2; grid-column: 1 / -1; }
+}
 .bp-wizard { display: grid; gap: 16px; min-width: 0; }
 .bp-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(248px,100%),1fr)); gap: 16px; }
 .bp-phone details > summary { cursor: pointer; padding: 6px 0; color: var(--ow-color-primary); }

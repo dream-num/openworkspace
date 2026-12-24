@@ -4,13 +4,14 @@ import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { useT } from "@open-workspace/client-core/i18n";
 import { phoneCodecs, publicNumber } from "@open-workspace/core/phone";
+import { consumesSeat, isStarterTeamMember, type Member } from "@open-workspace/core/organization";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ArrowOutward, Check, Lock, Phone, Plus, Users, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { errorText } from "@open-workspace/client-core/shell";
+import { nextExtension, PhoneSeats, type Assignment } from "./PhoneSeats";
 import "./business-phone.css";
 
-interface Member { userId: string; name: string; state: string; role: string }
-interface Assignment { user: string; number: string }
 type Provider = "twilio" | "telnyx" | "sip";
 interface Result { at: number; mediaError?: boolean; status?: number; detail?: string }
 interface Line {
@@ -92,20 +93,15 @@ function Diagnostics({ line, canDial, busy, probe, when }: {
   </details>;
 }
 
-function allocate(extensions: Assignment[], user: string) {
-  const used = new Set(extensions.map(e => e.number));
-  let n = 1001;
-  while (used.has(String(n)) || /^(110|112|119|120|911|999)/.test(String(n))) n++;
-  return { user, number: String(n) };
-}
-
-export default function BusinessPhone() {
+export default function BusinessPhone({ industry }: { industry?: string }) {
   const t = useT();
   const locale = useFormatLocale();
   const when = displayDateFormatter(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const [stopping, setStopping] = useState(false);
   const [profile, setProfile] = useState<Profile>();
   const [members, setMembers] = useState<Member[]>([]);
+  const [directory, setDirectory] = useState<"loading" | "failed" | "ready">("loading");
+  const [byPosition, setByPosition] = useState(!!industry);
   const [draft, setDraft] = useState<Line>();
   const [stage, setStage] = useState(0);
   const [direction, setDirection] = useState({ incoming: true, outgoing: false });
@@ -117,16 +113,24 @@ export default function BusinessPhone() {
 
   useEffect(() => {
     let mounted = true;
-    void callCapability<Profile>("rtc.phone.settings").then(async value => {
+    void callCapability<Profile>("rtc.phone.settings").then(value => {
       if (!mounted) return;
       setProfile(value);
-      if (value.lines.length) setShow(false);
-      if (!value.installed) return;
-      const people = await callCapability<Member[]>("organization.member.list");
-      if (mounted) setMembers(people.filter(m => m.state === "active" && m.role !== "guest"));
+      if (value.lines.length && !industry) setShow(false);
     }).catch(() => undefined);
     return () => { mounted = false; };
-  }, []);
+  }, [industry]);
+
+  useEffect(() => {
+    if (!profile?.installed || directory !== "loading") return;
+    let mounted = true;
+    void callCapability<Member[]>("organization.member.list").then(people => {
+      if (!mounted) return;
+      setMembers(people.filter(m => consumesSeat(m.role, m.state) && !isStarterTeamMember(m)));
+      setDirectory("ready");
+    }, () => { if (mounted) setDirectory("failed"); });
+    return () => { mounted = false; };
+  }, [profile?.installed, directory]);
 
   if (!profile) return null;
   if (!profile.installed) return <section className="ad-section bp-phone"><h2><Phone size={20}/>{t("admin.phone.title")}</h2><p className="ad-hint">{t("admin.phone.install")}</p></section>;
@@ -207,7 +211,19 @@ export default function BusinessPhone() {
   }
   function assign(member: Member, on: boolean) {
     const user = member.userId;
-    const next = on ? [...extensions, allocate(extensions, user)] : extensions.filter(x => x.user !== user);
+    const next = on ? [...extensions, { user, number: nextExtension(new Set(extensions.map(entry => entry.number))) }] : extensions.filter(x => x.user !== user);
+    change({ extensions: next });
+  }
+  function fill(seat: NonNullable<Assignment["seat"]>, user: string, suggestion: string) {
+    // A position never transfers a person's direct extension or carrier permissions.
+    const next = extensions.map(entry => {
+      if (entry.user === user) return { ...entry, seat };
+      if (entry.seat?.pack === seat.pack && entry.seat.position === seat.position) {
+        return { user: entry.user, number: entry.number };
+      }
+      return entry;
+    });
+    if (user && !next.some(entry => entry.user === user)) next.push({ user, number: suggestion, seat });
     change({ extensions: next });
   }
   const shared = draft?.connection ? lines.filter(l => l.connection === draft.connection && l.id !== draft.id) : [];
@@ -234,12 +250,25 @@ export default function BusinessPhone() {
         checked={enabled} onChange={e => change({ enabled: e.target.checked })}/>{t(enabled ? "admin.phone.on" : "admin.phone.off")}</label>
     </div>
     <p className="ad-hint">{t(ready ? "admin.phone.intro" : "admin.phone.offline")}</p>
+    {!enabled && industry && <p className="ad-hint">{t("admin.phone.enableSeats")}</p>}
     {enabled && !draft && <>
       <div className="bp-row">
         <h3><Users size={18}/>{t("admin.phone.extensions")} <span className="ad-status rg-checking">{extensions.length}</span></h3>
-        <button className="ad-button" onClick={() => setShow(!show)}>{t(show ? "admin.phone.collapse" : "admin.phone.manage")}</button>
+        <div className="bp-actions">
+          <button className="ad-button" aria-pressed={show && byPosition} onClick={() => { setByPosition(!show || !byPosition); setShow(true); }}>
+            {t(show && byPosition ? "admin.phone.byMember" : "admin.phone.byPosition")}
+          </button>
+          <button className="ad-button" onClick={() => setShow(!show)}>{t(show ? "admin.phone.collapse" : "admin.phone.manage")}</button>
+        </div>
       </div>
-      {show && <div className="bp-list">
+      {show && directory === "loading" && <LoadingBar label={t("admin.loading")}/>}
+      {show && directory === "failed" && <div className="bp-row">
+        <p role="alert" className="ad-error">{t("admin.phone.rosterError")}</p>
+        <button className="ad-button" onClick={() => setDirectory("loading")}>{t("admin.phone.refresh")}</button>
+      </div>}
+      {show && directory === "ready" && byPosition && <PhoneSeats industry={industry} members={members}
+        extensions={extensions} busy={busy} onChange={fill}/>}
+      {show && directory === "ready" && !byPosition && <div className="bp-list">
         {members.map(m => {
           const entry = extensions.find(x => x.user === m.userId);
           return <div key={m.userId} className="bp-row">

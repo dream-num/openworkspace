@@ -4,7 +4,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Config } from "@open-workspace/server-core/config";
 
 export type Installation = NonNullable<Config["phone"]>;
-export interface Extension { user: string; number: string }
+export interface Extension { user: string; number: string; seat?: { pack: string; position: string } }
 export interface Line {
   connection?: string;
   codec?: PhoneCodec;
