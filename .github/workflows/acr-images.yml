@@ -362,3 +362,48 @@ jobs:
             write_row open-workspace-llm "$LLM" "$LLM_DIGEST"
             write_row open-workspace-call-voice "$CALL_VOICE" "$CALL_VOICE_DIGEST"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy
+    needs: [plan, workspace, covers, media, recorder, llm, call_voice]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Send a tag only for the images this run pushed, so the deployment keeps its current tags for the others.
+      # `tag` is the workspace image in helm-chart-private; `workspace_tag` carries the same value under the
+      # per-image name.
+      - name: Build the dispatch payload from the images pushed
+        id: payload
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          WORKSPACE: ${{ needs.workspace.result }}
+          COVERS: ${{ needs.covers.result }}
+          MEDIA: ${{ needs.media.result }}
+          RECORDER: ${{ needs.recorder.result }}
+          LLM: ${{ needs.llm.result }}
+          CALL_VOICE: ${{ needs.call_voice.result }}
+        run: |
+          payload="$(jq -cn \
+            --arg tag "$TAG" \
+            --arg workspace "$WORKSPACE" \
+            --arg covers "$COVERS" \
+            --arg media "$MEDIA" \
+            --arg recorder "$RECORDER" \
+            --arg llm "$LLM" \
+            --arg call_voice "$CALL_VOICE" \
+            '{service: "openworkspace"}
+             + (if $workspace == "success" then {tag: $tag, workspace_tag: $tag} else {} end)
+             + (if $covers == "success" then {covers_tag: $tag} else {} end)
+             + (if $media == "success" then {media_tag: $tag} else {} end)
+             + (if $recorder == "success" then {recorder_tag: $tag} else {} end)
+             + (if $llm == "success" then {llm_tag: $tag} else {} end)
+             + (if $call_voice == "success" then {call_voice_tag: $tag} else {} end)')"
+          echo "payload=$payload" >> "$GITHUB_OUTPUT"
+          echo "$payload"
+      - uses: peter-evans/repository-dispatch@v2
+        with:
+          token: ${{ secrets.GH_TOKEN }}
+          repository: dream-num/helm-chart-private
+          event-type: dispatch
+          client-payload: ${{ steps.payload.outputs.payload }}
