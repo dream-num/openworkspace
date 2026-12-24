@@ -12,6 +12,8 @@ Install the case team once with the existing member role. Keep the installation'
 
 On installations with workspace accounts, a person administering the organization may issue a temporary password in the signed-in account dialog. The link contains only an alias. Login uses the same membership and password policy. Expiration and revocation end access without deleting the member. The team uses the existing [phone service](0137-native-phone-service.md) with a directory restricted to current logins for that installation. Each connection rechecks access. Members assigned to positions from the regular directory keep their extensions and line rights when the template is removed.
 
+An administrator can start the existing activation flow with the employee's own email. Completing activation binds that email to the original user ID, ends temporary sign-in and retires other activation links. Issuing a link alone leaves cleanup unchanged. Once activated, the member stays in the directory when the template is removed. An administrator can assign an ordinary extension and separately grant access to a configured carrier line.
+
 ## Consequences
 
 An installation with 20 template employees and one owner has 21 active members. The capacity API reports no remaining-seat figure when unlimited. No schema migration is needed. Historical installations without an explicit cap now allow growth and their template members count toward storage. Teams with an explicit limit may show an overage without losing existing accounts. See the [guide](../guides/trial-and-demo.md), [capacity tests](../../apps/api/src/org-region-sites-bp38.test.ts) and [phone tests](../../modules/rtc/server/phone.test.ts).
