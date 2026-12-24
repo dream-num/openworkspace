@@ -7,6 +7,7 @@ import {
   accountProfileSettings,
   accountRoutes,
   ACTIVATION_CODE_LENGTH,
+  passwordPolicyKeys,
   type AccountStep,
   type ActivationSummary,
   type IssueActivationBatchOutput,
@@ -109,6 +110,11 @@ function makeActivationHarness(options: ActivationHarnessOptions = {}) {
     async isAdministrator(userId: string) {
       return deploymentAdmins.has(userId);
     },
+    async setSessionWorkspace(id: string, workspace: string) {
+      const session = sessions.get(id);
+      if (session) session.workspace = workspace;
+    },
+    async verifiedAccounts() { return new Map<string, string[]>(); },
     async identitiesOf() {
       return [];
     },
@@ -724,4 +730,49 @@ test("BP70: a temporary sample login is bound to the installed member and never 
   await samples.manage(context, { ...input, action: "revoke" }, NOW + HOUR);
   assert.equal(await samples.signIn(memberId, stored!.hash, NOW + HOUR), undefined);
   assert.equal(await repository.password(memberId), undefined);
+});
+
+test("BP70: activation replaces shared credentials in place and invalidates outstanding links", async t => {
+  const memberId = "sample-5bea5f89-a295-47fc-89a2-a7c89576d667";
+  const { repository, ownSvc, call, sessions, memberships, samples } = makeActivationHarness({
+    settings: { "org-a": { [passwordPolicyKeys.reuse]: true } },
+    memberships: { [memberId]: [{ id: "org-a", name: "Acme", role: "member" }] },
+  });
+  const admin = adminContext("org-a");
+  const email = "devon@example.com";
+  const input = { workspace: "org-a", packId: "small-team", spaceId: "team", action: "issue", memberId } as const;
+  await repository.putUser({ id: memberId, name: "Devon" }, NOW);
+  memberships.starterMemberIds = async () => [memberId];
+  memberships.membership = async () => ({ state: "active", role: "member", sample: !await repository.ownAccountOf(memberId) });
+  const issue = async (address: string) => (await call<IssueActivationBatchOutput>(accountCapabilities.issueActivationBatch.id, {
+    items: [{ userId: memberId, email: address }],
+  }, admin)).issued[0];
+  const temporary = (await samples.manage(admin, input, NOW)).issued!;
+  await assert.rejects(issue(temporary.username), { code: "invalid_input" });
+  const first = await issue("previous@example.com");
+  const current = await issue(email);
+  assert.equal(await repository.ownAccountOf(memberId), undefined);
+  const app = fastify();
+  t.after(() => app.close());
+  ownSvc.serve(app);
+  const post = (url: string, payload: object) => app.inject({ method: "POST", url, headers: { origin: ORIGIN }, payload });
+  const signIn = { email: temporary.username, password: temporary.password };
+  assert.equal((await post(accountRoutes.password, signIn)).statusCode, 200);
+  sessions.set("previous", { userId: memberId });
+  const grant = { email, code: current.code };
+  const oldHash = (await repository.password(memberId))!.hash;
+  assert.equal((await post(accountRoutes.activateLookup, grant)).json().hasCredentials, false);
+  assert.equal((await post(accountRoutes.activateComplete, { ...grant, password: "too" })).statusCode, 400);
+  assert.equal((await post(accountRoutes.activateComplete, { ...grant, password: temporary.password })).statusCode, 400);
+  assert.equal((await repository.password(memberId))!.hash, oldHash);
+  assert.equal((await post(accountRoutes.activateComplete, { ...grant, password: "petal linen forest river" })).statusCode, 200);
+  assert.equal(sessions.has("previous"), false);
+  assert.equal(await repository.ownAccountOf(memberId), email);
+  assert.equal((await repository.userProfile(memberId))?.email, email);
+  assert.equal((await post(accountRoutes.activateLookup, { email: first.email, code: first.code })).statusCode, 404);
+  assert.equal((await post(accountRoutes.password, signIn)).statusCode, 401);
+  assert.equal(await samples.signIn(memberId, oldHash, NOW), undefined);
+  await assert.rejects(samples.manage(admin, input, NOW), { code: "forbidden" });
+  await assert.rejects(samples.manage(admin, { ...input, action: "revoke" }, NOW), { code: "forbidden" });
+  assert.ok(await repository.password(memberId));
 });

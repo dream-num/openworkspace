@@ -24,7 +24,7 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
 import type { AppsRepository } from "./apps-repository.ts";
 import { addressKey, attemptLimits, Blocked } from "./attempts.ts";
-import { sampleAccess, type SampleRequest } from "./sample-access.ts";
+import { sampleAccess, temporaryMember, type SampleRequest } from "./sample-access.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 import type { AccountsRepository, SessionHolder, SignInAttempt, SignInWay, StoredActivationCode, StoredLink } from "./repository.ts";
 import { constantTimeTextEqual, hashActivationSecret, normalizeActivationCode } from "./activation.ts";
@@ -905,7 +905,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
           name: profile?.name ?? found.record.email,
           requireEmployeeId: found.record.requireEmployeeId,
           expiresAt: found.record.expiresAt,
-          hasCredentials: Boolean(storedPassword) || storedPasskeys.length > 0,
+          hasCredentials: Boolean(storedPassword && !temporaryMember({ id: found.record.userId, email: profile?.email })) || storedPasskeys.length > 0,
           canEditName: profilePolicy.canEditName,
         };
       });
@@ -965,7 +965,9 @@ export function ownAccounts(options: OwnAccountsOptions) {
         if (typeof request.body?.password === "string") {
           const policy = await policies.of(found.record.workspace).catch(() => undefined);
           if (!policy) throw new Refusal(503, { message: "The organization's password policy could not be read now. Try again." });
-          const problem = await policies.problem(request.body.password, policy, {
+          // A password known to the administrator cannot become the employee’s private credential.
+          const temporary = temporaryMember({ id: found.record.userId, email: profile?.email });
+          const problem = await policies.problem(request.body.password, temporary ? { ...policy, reuse: false } : policy, {
             userId: found.record.userId,
             email: found.record.email,
             name: effectiveName,
@@ -984,9 +986,22 @@ export function ownAccounts(options: OwnAccountsOptions) {
         }
 
         const claimed = await repository.atomically(async (store) => {
+          const { userId, email, workspace } = found.record;
+          const existingEmail = await store.ownAccountOf(userId);
+          const storedProfile = await store.userProfile(userId);
+          if (existingEmail && existingEmail !== email) throw ACTIVATION_INVALID();
+          const handover = !existingEmail && temporaryMember({ id: userId, email: storedProfile?.email });
+          if (handover) {
+            // Cleanup or suspension may have won while the employee chose a credential.
+            const read = () => memberships.membership?.(workspace, userId) ?? Promise.resolve(undefined);
+            const current = await (memberships.withTransactionReads?.(read) ?? read());
+            if (!current?.sample || current.state !== "active" || current.role !== "member" ||
+                (await store.identitiesOf(userId)).length || (await store.verifiedAccounts([email])).get(email)?.length) {
+              throw ACTIVATION_INVALID();
+            }
+          }
           const taken = await store.claimActivationCode(found.record.id, now);
           if (!taken) return undefined;
-          const existingEmail = await store.ownAccountOf(found.record.userId);
           if (!existingEmail) {
             const created = await store.createOwnAccount(found.record.email, found.record.userId, now);
             if (!created) {
@@ -996,7 +1011,16 @@ export function ownAccounts(options: OwnAccountsOptions) {
               }
             }
           }
-          const storedProfile = await store.userProfile(found.record.userId);
+          if (handover) {
+            // A passkey also replaces the temporary password. No other shared link may claim this account.
+            await store.removeSessionsOf(userId);
+            await store.removePassword(userId, now);
+            for (const other of await store.activationCodes(workspace, userId)) {
+              if (other.id !== taken.id && other.usedAt === undefined && other.revokedAt === undefined) {
+                await store.revokeActivationCode(workspace, other.id, now);
+              }
+            }
+          }
           const finalName = shouldUpdateName ? requestedName : (storedProfile?.name ?? found.record.email);
           await store.putUser({
             id: found.record.userId,

@@ -21,7 +21,7 @@ export async function sampleAccessTimes(repository: AccountsRepository, ids: str
   const grants = new Map<string, number>();
   for (const id of ids) {
     const stored = await repository.password(id);
-    if (stored && stored.changedAt + lifetime > now) grants.set(id, stored.changedAt);
+    if (stored && stored.changedAt + lifetime > now && !await repository.ownAccountOf(id)) grants.set(id, stored.changedAt);
   }
   return grants;
 }
@@ -102,6 +102,8 @@ export function sampleAccess({ repository, memberships, configuration, events, a
         result.issued = { username, password, expiresAt: now + lifetime };
       } else {
         await repository.atomically(async store => {
+          // An activation may have replaced the password since this dialog was opened.
+          if (await store.ownAccountOf(memberId)) throw new WorkspaceError("conflict", "This member already activated their account.");
           await store.removePassword(memberId, now);
           await store.removeSessionsOf(memberId);
           await store.signOut(workspace, memberId, now);

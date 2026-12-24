@@ -120,6 +120,8 @@ The same-origin account route verifies the administrator’s session, workspace,
 
 The normal password route checks the alias, password, sign-in requirements, transport policy and rate limits. Sessions are pinned to the original organization and expire within 24 hours of issuance. A stronger sign-in requirement blocks temporary password access. The session cannot authorize apps or enroll trusted browsers. Revocation removes the password and signs out existing sessions. Ending membership closes access.
 
+An organization administrator can issue an ordinary activation link to an employee’s work email. On completion, Identity rechecks membership and email ownership, creates the workspace login under the original user ID, revokes outstanding links, clears temporary credentials and sessions and saves the chosen password or passkey in the same transaction. A temporary password cannot be reused for activation. A failed activation leaves access unchanged.
+
 ## The workspace as a sign-in service for other tools (K8)
 
 [Decision 0059](../../docs/decisions/0059-accounts-of-the-workspaces-own.md), point 5; [requirements-accounts.md](../../docs/requirements-accounts.md) ACC-009 and ACT-06. The company's other tools sign people in with their workspace account over OpenID Connect, on the authorization server the workspace already is for its apps ([decision 0023](../../docs/decisions/0023-apps-sign-in-with-oauth.md)). Built after OpenID Connect Core 1.0, Discovery 1.0 and RP-Initiated Logout 1.0.
