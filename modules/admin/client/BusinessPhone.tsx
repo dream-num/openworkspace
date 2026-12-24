@@ -149,7 +149,7 @@ export default function BusinessPhone({ industry, network, children }: { industr
   if (!profile.installed) return <>
     <section className="ad-section bp-phone">
       <div className="bp-banner bp-identity">
-        <span><Phone size={22}/></span>
+        <span><Phone size={20}/></span>
         <div><h2>{t("admin.phone.title")}</h2><p className="bp-copy">{t("admin.phone.install")}</p></div>
       </div>
     </section>
@@ -322,7 +322,7 @@ export default function BusinessPhone({ industry, network, children }: { industr
     <div className="bp-banner">
       <div className="bp-row">
         <div className="bp-identity">
-          <span><Phone size={22}/></span>
+          <span><Phone size={20}/></span>
           <h2 id="bp-title">{t("admin.phone.title")}</h2>
         </div>
         <label className="bp-toggle"><input type="checkbox" role="switch" disabled={busy || !!draft}
