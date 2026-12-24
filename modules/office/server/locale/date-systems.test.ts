@@ -73,6 +73,10 @@ test("a document's settings name its own date system and its owner's context, th
     localization: { resolve: async ({ user }) => ({ ...contexts[user!] }) as LocalizationContext, defaultLanguage: async () => ({}) as never },
   });
   const reader = (localization: Partial<LocalizationContext>) => ({ workspace: "default", user: "grace", context: { localization } as ExecutionContext });
+  const starter = { ...file, id: "new", templateId: "target" };
+  const before = await locales.read(reader({ uiLocale: "ar-SA" }), starter);
+  assert.deepEqual([before.contentLanguage, before.calculationLocale, before.dateSystem], ["ja-JP", "ja-JP", "1900"]);
+  assert.equal((await locales.read(reader({ uiLocale: "en-US" }), { ...starter, savedAt: 1000 })).dateSystem, "1904");
   const first = await locales.read(reader({ uiLocale: "ar-SA", formatLocale: "ar-SA", timeZone: "Asia/Riyadh" }), file);
   assert.deepEqual([first.contentLanguage, first.calculationLocale, first.calculationTimeZone, first.dateSystem, first.origin], ["ja-JP", "ja-JP", "Asia/Tokyo", "1904", "owner"]);
   assert.deepEqual(await locales.read(reader({ uiLocale: "en-US", formatLocale: "en-US", timeZone: "UTC" }), file), first);

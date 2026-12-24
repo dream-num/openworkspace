@@ -91,6 +91,8 @@ export function documentLocales(options: DocumentLocalesOptions) {
 
   async function dateSystemOf(caller: Caller, file: WorkspaceFile): Promise<DateSystem | null> {
     if (file.kind !== "sheet") return null;
+    // Reading a collaboration snapshot opens a unit. Leave that first write to the template editor.
+    if (file.templateId && !file.savedAt && !file.importName) return "1900";
     const { snapshot } = await snapshots.read(caller, file.id);
     return (snapshot as { dateSystem?: string } | undefined)?.dateSystem === "date1904" ? "1904" : "1900";
   }

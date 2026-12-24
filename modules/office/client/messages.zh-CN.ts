@@ -2,6 +2,9 @@
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
   "office.loadFailure.doc": "工作区服务器无法提供此文档。",
+  "office.starter.failed": "无法加载模板，请重试。",
+  "office.sheetAi.emptyPrompt": "AI：请输入提示词",
+  "office.sheetAi.functionHelp": "从单元格调用工作区的 AI 模型。请通过表格助手执行计算。",
   "office.loadFailure.sheet": "工作区服务器无法提供此电子表格。",
   "office.loadFailure.board": "工作区服务器无法提供此白板。",
   "office.loadFailure.base": "工作区服务器无法提供此多维表格。",

@@ -995,6 +995,11 @@ export function setUpCollaboration(options: CollaborationOptions) {
           });
         }
         const effectiveInitial = lock?.locked ? undefined : initial;
+        // A reader or a background read must not win the first open with an empty unit.
+        if (file.templateId && !file.savedAt && !file.importName && stored.snapshot === undefined
+          && (!mayEdit || effectiveInitial === undefined)) {
+          throw new WorkspaceError("precondition_failed", "An editor must finish creating this file from its template first.");
+        }
         const importedPdf = file.kind === "pdf" && file.importName && effectiveInitial === undefined && mayEdit && !lock?.locked && options.importPdf
           ? await options.importPdf(caller, id, file.importName)
           : undefined;
