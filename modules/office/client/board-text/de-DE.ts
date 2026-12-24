@@ -16,9 +16,9 @@ export default {
     cache: "Cache verkleinert", changes: "Änderungsliste", peak: "Spitzenlast testen", signal: "Signal",
     errors: "Fehlerquote steigt", orders: "12 % der Bestellungen", alert: "Alarm bei 2 %", impact: "Folgen",
     retries: "Bestellversuche", chats: "43 Supportchats", notice: "Hinweis posten", response: "Reaktion",
-    undo: "Rollout stoppen", ops: "Bereitschaft", rollback: "Rücklauf messen", recovery: "Erholung",
+    undo: "Rollout zurücknehmen", ops: "Bereitschaft", rollback: "Rollback-Zeit messen", recovery: "Erholung",
     cart: "Warenkorb wieder da", queue: "Stau abgebaut", refunds: "Erstattungen prüfen",
-    followup: "NACHSORGE / Mila leitet am Freitag die nächste Rücksetzungsübung.",
+    followup: "NACHSORGE / Mila leitet am Freitag die nächste Rollback-Übung.",
   },
   climb: {
     page: "Auftakt", title: "Der Aufstieg", intro: "Legt vor der Route den Gipfel fest.", camp: "Basislager",

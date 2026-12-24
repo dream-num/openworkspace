@@ -99,10 +99,10 @@ export default {
   },
   outcomes: {
     page: "From work to change", title: "We made 10,000 umbrellas.", subtitle: "Is anyone dry?",
-    output: "Output", units: "10,000 units", count: "Count what we make", ledger: "Production ledger",
-    reach: "Reach", people: "6,200 people", check: "Check who got one", receipts: "Pickup receipts",
-    outcome: "Outcome", users: "4,100 users", observe: "Observe real use", survey: "Rainy day survey",
-    impact: "Impact", trips: "Fewer wet trips?", test: "Test the difference", routes: "Compare routes",
+    output: "OUTPUT", units: "10,000 units", count: "Count what we make", ledger: "Production ledger",
+    reach: "REACH", people: "6,200 people", check: "Check who got one", receipts: "Pickup receipts",
+    outcome: "OUTCOME", users: "4,100 users", observe: "Observe real use", survey: "Rainy day survey",
+    impact: "IMPACT", trips: "Fewer wet trips?", test: "Test the difference", routes: "Compare routes",
     next: "ASK NEXT    /    How many trips would have stayed dry without us?",
   },
   usecases: {

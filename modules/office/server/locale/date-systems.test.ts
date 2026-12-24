@@ -64,7 +64,9 @@ test("a document's settings name its own date system and its owner's context, th
     ada: { uiLocale: "ja-JP", formatLocale: "ja-JP", timeZone: "Asia/Tokyo" },
   };
   const documents = {
-    entry: async () => ({ ...file, accessOwner: "ada" }),
+    entry: async (_workspace: string, id: string) => id === "new"
+      ? { ...file, id, accessOwner: "shared-drive", owner: "ada" }
+      : { ...file, accessOwner: "ada" },
     read: async () => ({ snapshot: workbook(DateSystem.Date1904), revision: 3 }),
     allowed: async (_caller: unknown, _id: string, action: string) => action !== "edit",
   } as unknown as Documents;

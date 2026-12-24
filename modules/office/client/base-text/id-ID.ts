@@ -99,7 +99,7 @@ export default {
     white: "Putih", black: "Hitam", mix: "Mixing", north: "Utara", lookbook: "Katalog musim semi",
     logo: "Uji logo", piano: "Rekaman piano", exterior: "Luar ruang malam", read: "Pembacaan naskah",
     covers: "Studi sampul", food: "Foto detail makanan", teaser: "Cuplikan promosi", narration: "Narasi",
-    edit: "Tinjauan suntingan", portraits: "Potret", type: "Sampel huruf", trailer: "Paduan suara cuplikan",
+    edit: "Tinjauan suntingan", portraits: "Potret", type: "Sampel huruf", trailer: "Pencampuran audio cuplikan",
     wardrobe: "Busana", packs: "Foto produk", strike: "Bongkar set", proofs: "Cetak coba",
     live: "Sesi langsung", focus: "Sesi foto",
   },

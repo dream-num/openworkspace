@@ -5,9 +5,8 @@ import {
 } from "@univerjs-pro/boards";
 import { BooleanNumber, HorizontalAlign, ImageSourceType, VerticalAlign } from "@univerjs/core";
 import { applyShapeTextStyle, applyTextToShapeText, ShapeFillEnum, ShapeLineTypeEnum } from "@univerjs-pro/engine-shape";
-import { printedPhoto, type Photograph } from "./starter-photos";
-
 import { formatMessage } from "@open-workspace/intl/messages";
+import { printedPhoto, type Photograph } from "./starter-photos";
 import { directionOf } from "./locale";
 import { ink } from "./board-surface.ts";
 

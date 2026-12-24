@@ -68,7 +68,9 @@ export function documentLocales(options: DocumentLocalesOptions) {
 
   /** The context the settings are fixed from: the owner's, else the caller's, else the product's. */
   async function originOf(caller: Caller, file: WorkspaceFile): Promise<{ context: Pick<LocalizationContext, "uiLocale" | "formatLocale" | "timeZone">; origin: SettingsOrigin }> {
-    const owner = (await documents.entry(caller.workspace, file.id))?.accessOwner;
+    const entry = await documents.entry(caller.workspace, file.id);
+    // A shared drive owns access, but the person creating the template supplies its language.
+    const owner = file.templateId && !file.savedAt ? entry?.owner ?? entry?.accessOwner : entry?.accessOwner;
     if (owner && localization) {
       const resolved = await localization.resolve({ workspace: caller.workspace, user: owner }).catch(() => undefined);
       if (resolved) return { context: resolved, origin: "owner" };

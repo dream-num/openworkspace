@@ -157,7 +157,7 @@ export default {
     story: "03 Kể một câu chuyện", prompt: "Đặt tên, chọn tài năng\nvà món ăn vặt yêu thích.",
   },
   chapters: {
-    page: "Nhịp truyện", title: "Nhịp truyện", intro: "TRUYỆN NGẮN / SẮP XẾP LẠI CÁC CẢNH", hook: "Mở nút",
+    page: "Nhịp truyện", title: "Nhịp truyện", intro: "TRUYỆN NGẮN / SẮP XẾP LẠI CÁC CẢNH", hook: "Mở đầu",
     voice: "Tiếng nói trên gác", lives: "Ai sống ở đó?", call: "Tiếng gọi", key: "Mất chìa khóa",
     enter: "Vào hay đợi?", turn: "Bước ngoặt", door: "Cửa mở", tune: "Giai điệu quen thuộc",
     climb: "Tăng tiến", records: "Tường đầy đĩa hát", spins: "Một đĩa vẫn quay", midpoint: "Điểm giữa",

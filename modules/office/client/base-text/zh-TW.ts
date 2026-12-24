@@ -69,7 +69,7 @@ export default {
     delivered: "已交付", priority: "優先順序", high: "高", normal: "一般", low: "低", owner: "負責人", done: "完成度",
     due: "截止日", signup: "停用舊註冊流程", transcripts: "審閱逐字稿", tour: "改寫導覽", cohort: "挑選測試組", pricing: "更新定價",
     reel: "剪輯發布短片", prompts: "將提示語在地化", profile: "分析首次使用效能", hosting: "估算代管費用", invite: "測試邀請流程",
-    demo: "試演示範流程", budget: "核准預算", focus: "需要關注",
+    demo: "演練產品示範", budget: "核准預算", focus: "需要關注",
   },
   bookings: {
     title: "工作室預約", primary: "預約項目", discipline: "領域", photo: "攝影", film: "影片", design: "設計", sound: "錄音",
