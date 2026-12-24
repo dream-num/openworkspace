@@ -40,7 +40,7 @@ interface Settings {
   ready: boolean;
   enabled: boolean;
   retention: number;
-  extensions: { user: string; number: string; seat?: { pack: string; position: string } }[];
+  extensions: { user: string; number: string }[];
   lines: { id: string; recipient: string; callers: string[]; prefixes: string[] }[];
 }
 
@@ -61,35 +61,25 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
     await setAccountLanguage(person, "zh-CN");
     await call(owner, "organization.starterpack.apply", { packId: "sales-support", components: ["departments"], locale: "zh-CN" });
     await visit(owner, "#/admin/p/organization.starterPacks");
-    await owner.getByRole("link", { name: "分配电话分机" }).first().click();
+    await expect(owner.getByRole("link", { name: "分配电话分机" })).toHaveCount(0);
+    await visit(owner, "#/admin/p/rtc.settings");
     const panel = owner.locator(".bp-phone");
     await panel.getByRole("switch").click();
-    await expect(panel.getByLabel("行业模板", { exact: true })).toHaveValue("sales-support");
-    await panel.getByRole("button", { name: "按成员管理" }).click();
+    await expect(panel.getByRole("button", { name: "按行业模板分配" })).toHaveCount(0);
     await panel.getByLabel("Hedy Lamarr", { exact: true }).check();
-    await panel.getByRole("button", { name: "按行业模板分配" }).click();
-    const director = panel.getByLabel("为销售总监选择员工");
-    const manager = panel.getByLabel("为客户经理选择员工", { exact: true });
-    await expect(panel.locator(".bp-seat bdi").first()).toHaveText("1002");
-    await director.selectOption(adminId);
-    await expect(manager.locator("option").filter({ hasText: "Hedy Lamarr" })).toHaveCount(0);
-    await manager.selectOption(user);
-    await expect(panel.getByText("已分配 2 / 8 个岗位")).toBeVisible();
-    await expect(panel.locator('.bp-seat[data-assigned=true] bdi')).toHaveText(["1001", "1002"]);
+    await panel.getByLabel("Ada Lovelace", { exact: true }).check();
     expect((await settings()).extensions).toHaveLength(0);
     await panel.getByRole("button", { name: "保存更改" }).click();
     await expect(panel.getByRole("status")).toBeVisible();
     const cfg = await settings();
     expect(cfg.extensions).toMatchObject([
-      { user: adminId, number: "1001", seat: { pack: "sales-support" } },
-      { user, number: "1002", seat: { pack: "sales-support" } },
+      { user: adminId, number: "1001" },
+      { user, number: "1002" },
     ]);
     expect(cfg.lines).toHaveLength(0);
     await owner.reload();
-    await expect(director).toHaveValue(adminId);
-    await expect(manager).toHaveValue(user);
-    await capture(owner, "industry");
-    await panel.getByRole("button", { name: "按成员管理" }).click();
+    await expect(panel.getByLabel("Hedy Lamarr 的分机")).toHaveValue("1001");
+    await expect(panel.getByLabel("Ada Lovelace 的分机")).toHaveValue("1002");
     const collision = await owner.request.post(api("capabilities/rtc.phone.configure"), {
       data: { ...reset, revision: cfg.revision, enabled: true, extensions: cfg.extensions.map(e => ({ ...e, number: "1002" })) },
     });
@@ -206,7 +196,7 @@ test("PHAT-02 to PHAT-05, PHAT-09, PHAT-12 · extensions, browser audio and the 
   } finally { await closeAccounts(pages); }
 });
 
-test("PHONE-010 · industry seats preserve personal extensions across languages and unassignment", async ({ browser }) => {
+test("PHONE-010 · one employee list preserves personal extensions across languages and bulk assignment", async ({ browser }) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace");
   const [owner, member] = pages;
   try {
@@ -218,8 +208,7 @@ test("PHONE-010 · industry seats preserve personal extensions across languages 
     });
     await setAccountLanguage(owner, "en-US");
     const panel = owner.locator(".bp-phone");
-    const industry = panel.getByLabel("Industry template", { exact: true });
-    const director = panel.getByLabel("Employee for Sales director");
+    const assign = panel.getByRole("button", { name: /Assign missing extensions/ });
     for (const pack of ["google", "slack"]) {
       await visit(owner, `?pack=${pack}#/admin/p/rtc.settings`);
       const guide = panel.getByRole("button", { name: "Internal call setup" });
@@ -254,34 +243,34 @@ test("PHONE-010 · industry seats preserve personal extensions across languages 
         }
       }
       await panel.getByRole("button", { name: "Cancel" }).click();
-      await panel.getByRole("button", { name: "Assign by industry" }).click();
-      await industry.selectOption("sales-support");
-      await director.selectOption(id);
-      await expect(panel.locator('.bp-seat[data-assigned=true] bdi')).toHaveText("4321");
-      await expect(panel.getByText("1 of 8 positions filled")).toBeVisible();
+      await expect(panel.getByRole("button", { name: "Assign by industry" })).toHaveCount(0);
+      await panel.getByRole("searchbox").fill("Hedy");
+      await expect(assign).toContainText("(1)");
       for (const [width, height] of [[1440, 940], [390, 844]]) {
         await owner.setViewportSize({ width, height });
         for (const theme of ["light", "dark"]) {
           await owner.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
-          await director.hover();
-          await expectContrast(director);
-          const list = panel.locator(".bp-seats");
+          await assign.hover();
+          await expectContrast(assign);
+          const list = panel.locator(".bp-roster");
           expect(await list.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
           if (screenshots) {
             await list.scrollIntoViewIfNeeded();
-            await list.screenshot({ path: `${screenshots}/seats-${pack}-${width}-${theme}.png`, animations: "disabled" });
+            await list.screenshot({ path: `${screenshots}/roster-${pack}-${width}-${theme}.png`, animations: "disabled" });
           }
         }
       }
     }
+    await assign.click();
+    await panel.getByRole("searchbox").clear();
+    await expect(panel.getByLabel("Extension for Hedy Lamarr")).toHaveValue("1001");
+    await expect(panel.getByLabel("Extension for Ada Lovelace")).toHaveValue("4321");
     await panel.getByRole("button", { name: "Save changes" }).click();
     await expect(panel.getByText("Changes saved")).toBeVisible();
     await setAccountLanguage(owner, "zh-CN");
     await visit(owner, "#/admin/p/rtc.settings");
-    await panel.getByRole("button", { name: "按行业模板分配" }).click();
-    const translated = panel.getByLabel("为销售总监选择员工");
-    await expect(translated).toHaveValue(id);
-    await translated.selectOption("");
+    await expect(panel.getByLabel("Ada Lovelace 的分机")).toHaveValue("4321");
+    await panel.getByRole("checkbox", { name: "Hedy Lamarr" }).uncheck();
     await panel.getByRole("button", { name: "保存更改" }).click();
     await expect(panel.getByText("更改已保存")).toBeVisible();
     expect((await settings()).extensions).toEqual([{ user: id, number: "4321" }]);
@@ -656,7 +645,7 @@ test("PHAT-02 · Calls keeps recipients visible across searches and aligns names
   }
 });
 
-test("SET-015 and PHAT-03 · a template extension follows sign-in access across an organization call", async ({ page, browser }) => {
+test("SET-015 and PHAT-03 · an employee keeps the same extension through temporary calls, activation and cleanup", async ({ page, browser }) => {
   const modules = `${CORE},files,drive,office,exchange,covers,features,approvals,automation,chat,calendar,projects,todos,notifications,rtc,meet`;
   const server = await freshServer(modules, "embedded", {
     WORKSPACE_PHONE_SIP_BIND: "", WORKSPACE_PHONE_HOSTS: "", WORKSPACE_PHONE_SOURCES: "", WORKSPACE_PHONE_PUBLIC_IP: "",
@@ -681,7 +670,11 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     const installed: AppliedStarterPack = packs.find((pack: { id: string }) => pack.id === "simulated-company").applied;
     const team = installed.resources.team!;
     const { principal } = await (await page.request.get(origin + "/workspace-api/session")).json();
-    const { revision } = await request("rtc.phone.settings");
+    // A starter message may cover the wizard's Next button on a short display.
+    const notice = page.locator('[data-testid="attention-card"] .nt-at-card-close').first();
+    await page.addLocatorHandler(notice, () => notice.click(), { noWaitAfter: true });
+    const { revision, extensions: initial } = await request("rtc.phone.settings");
+    expect(initial).toHaveLength(20);
     await page.goto(origin + "/#/admin/p/rtc.settings");
     const panel = page.locator(".bp-phone");
     const setup = panel.getByRole("button", { name: "Internal call setup" });
@@ -690,7 +683,7 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     await expect(setup).toBeEnabled();
     await capture(page, "guide-start");
     await setup.click();
-    await expect(next).toBeDisabled();
+    await expect(panel.getByRole("checkbox", { name: /Ari Feld/ })).toBeChecked();
     await self.check();
     await next.click();
     const number = panel.getByLabel("Extension for Ada Lovelace");
@@ -699,7 +692,7 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     await expect(panel.getByRole("button", { name: "Save changes" })).toBeDisabled();
     await panel.getByRole("button", { name: "Cancel" }).click();
     await expect(setup).toBeFocused();
-    expect(await request("rtc.phone.settings")).toMatchObject({ revision, enabled: false, extensions: [] });
+    expect(await request("rtc.phone.settings")).toMatchObject({ revision, enabled: false, extensions: initial });
     await setup.click();
     await self.check();
     await capture(page, "guide-members");
@@ -711,11 +704,11 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     await capture(page, "guide-numbers");
     await panel.getByRole("button", { name: "Save changes" }).click();
     await expect(panel.getByRole("heading", { name: "Extensions are set up" })).toBeVisible();
-    expect(await request("rtc.phone.settings")).toMatchObject({ enabled: true, extensions: [{ user: principal.user.id, number: "1001" }], lines: [] });
-    await panel.getByText("Template extensions (20)").click();
-    const template = panel.locator(".bp-template .bp-member").filter({ hasText: "Ari Feld" });
-    await expect(template).toContainText("8011");
-    await expect(template).toContainText("Sign-in needed");
+    expect(await request("rtc.phone.settings")).toMatchObject({
+      enabled: true, extensions: [...initial, { user: principal.user.id, number: "1001" }], lines: [],
+    });
+    const employee = panel.locator(".bp-member").filter({ hasText: "Ari Feld" });
+    await expect(employee).toContainText("8011");
     await capture(page, "guide-test");
     const status = await request("rtc.phone.status");
     expect(status.enabled).toBe(true);
@@ -728,7 +721,25 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     await capture(page, "guide-dashboard");
     const external = panel.getByRole("button", { name: "External lines for Ada Lovelace" });
     await expect(external).toContainText("Set up line");
-    await expect(template.locator("button")).toHaveCount(0);
+    await expect(employee.locator("button")).toHaveCount(0);
+    await expect(employee).toContainText("Sign-in needed");
+    await expect(employee).toContainText("Internal only");
+    const roster = panel.locator(".bp-roster");
+    for (const [width, height] of [[390, 844], [1440, 940]]) {
+      await page.setViewportSize({ width, height });
+      await expect(employee.locator(".bp-permission")).toBeVisible();
+      expect(await roster.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      if (screenshots) await roster.screenshot({ path: `${screenshots}/employees-${width}.png`, animations: "disabled" });
+    }
+    const search = panel.getByRole("searchbox");
+    await search.fill("8011");
+    await expect(panel.locator(".bp-member")).toHaveCount(1);
+    await employee.getByRole("textbox").fill("");
+    await employee.getByRole("textbox").pressSequentially("4321");
+    await search.clear();
+    await panel.getByRole("button", { name: "Save changes" }).click();
+    await expect(panel.getByText("Changes saved")).toBeVisible();
+    await expect(employee.getByRole("textbox")).toHaveValue("4321");
     await external.click();
     const dialog = page.getByRole("dialog", { name: "External lines for Ada Lovelace" });
     await expect(dialog).toContainText("WORKSPACE_PHONE_SIP_BIND");
@@ -753,7 +764,7 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     await panel.getByRole("link", { name: "Open Calls" }).click();
     const people = page.locator(".mh-people");
     const row = people.locator(":scope > li").filter({ hasText: "Ari Feld" });
-    const extension = row.getByRole("button", { name: "Extension 8011" });
+    const extension = row.getByRole("button", { name: "Extension 4321" });
     await expect(extension).toBeDisabled();
     for (const name of ["Amina Khan", "Ari Feld", "Daniel Scott"]) {
       await people.locator(":scope > li").filter({ hasText: name }).getByRole("checkbox").check();
@@ -761,8 +772,8 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     const person = row.locator(".pc-face");
     await person.locator(".pp-avatar").hover();
     const card = person.getByRole("dialog");
-    const dial = card.getByRole("button", { name: "Call extension 8011 from 1001" });
-    await expect(card).toContainText("8011 · Inactive");
+    const dial = card.getByRole("button", { name: "Call extension 4321 from 1001" });
+    await expect(card).toContainText("4321 · Inactive");
     await expect(dial).toBeDisabled();
     await expect(dial).toHaveAccessibleDescription(/enable sign-in/);
     if (screenshots) await page.screenshot({ path: `${screenshots}/template-pending.png`, animations: "disabled" });
@@ -791,7 +802,7 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     await colleague.getByRole("button", { name: "Extension 1001" }).click();
     await colleague.getByRole("button", { name: "Call 1001" }).click();
     const callback = page.getByRole("alertdialog", { name: "Incoming phone call" });
-    await expect(callback).toContainText("8011");
+    await expect(callback).toContainText("4321");
     await callback.getByRole("button", { name: "Answer" }).click();
     for (const tab of [page, colleague]) {
       await expect(tab.locator(".mp-active [role=timer]")).toBeVisible();
@@ -801,6 +812,30 @@ test("SET-015 and PHAT-03 · a template extension follows sign-in access across 
     await expect(page.locator(".mp-active")).toHaveCount(0);
     await expect(extension).toBeDisabled();
     await expect(page.locator(".mp-self")).toContainText("1001");
+
+    await page.goto(origin + "/#/admin/p/organization.users");
+    const ari = page.getByRole("row").filter({ hasText: "Ari Feld" });
+    await ari.getByRole("button", { name: "Set up permanent access" }).click();
+    const invite = page.getByRole("dialog", { name: /Activation code for Ari Feld/ });
+    await invite.getByLabel("Email", { exact: true }).fill("ari@example.com");
+    await invite.getByRole("button", { name: "Generate activation code" }).click();
+    await colleague.goto(await invite.getByLabel("Activation link", { exact: true }).inputValue());
+    await expect(colleague.getByRole("heading", { name: "Activate Analytical Engines account" })).toBeVisible();
+    const usePassword = colleague.getByRole("button", { name: "Use a password instead" });
+    if (await usePassword.isVisible()) await usePassword.click();
+    const password = crypto.randomUUID();
+    await colleague.getByLabel("Create a password").fill(password);
+    await colleague.getByLabel("Confirm", { exact: true }).fill(password);
+    await colleague.getByRole("button", { name: "Activate account" }).click();
+    await expect(colleague).toHaveURL(origin + "/#/onboarding");
+    await request("organization.starterpack.remove", { packId: installed.packId });
+    await expect.poll(async () => (await request("rtc.phone.settings")).extensions).toEqual([
+      { user: team.memberIds[10], number: "4321" }, { user: principal.user.id, number: "1001" },
+    ]);
+    await page.goto(origin + "/#/admin/p/rtc.settings");
+    await expect(employee.getByRole("textbox")).toHaveValue("4321");
+    await expect(employee.getByRole("button", { name: /External lines for Ari Feld/ })).toBeEnabled();
+    expect((await request("rtc.phone.settings")).lines).toEqual([]);
   } finally {
     await colleague.close();
     await server.stop();

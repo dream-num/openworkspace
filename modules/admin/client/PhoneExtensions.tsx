@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Avatar } from "@open-workspace/client-core/AccountMenu";
-import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Check } from "@open-workspace/client-core/ui/icons";
-import type { Member } from "@open-workspace/core/organization";
+import { Check, Lock } from "@open-workspace/client-core/ui/icons";
+import { isStarterTeamMember, type Member } from "@open-workspace/core/organization";
 import type { Line } from "./BusinessPhone";
 import { MemberAccess, memberLines } from "./PhoneAccess";
-import { nextExtension, reservedPrefix, type Assignment } from "./PhoneSeats";
+
+export interface Assignment { user: string; number: string }
+const reservedPrefix = /^(110|112|119|120|911|999)/;
 
 export type SetupStep = 0 | 1 | 2 | 3;
 
@@ -33,38 +33,54 @@ export function SetupProgress({ step }: { step: SetupStep }) {
   </ol>;
 }
 
-function Identity({ member }: { member: Member }) {
+function Identity({ member, status }: { member: Member; status?: string }) {
   return <span className="bp-person">
     <Avatar user={{ id: member.userId, name: member.name, picture: member.picture }} size={32}/>
-    <span>{member.name}</span>
+    <span>{member.name}{status && <small>{status}</small>}</span>
   </span>;
 }
 
-export function PhoneExtensions({ step, members, extensions, busy, errors, lines, onAccess, onChange }: {
-  step: SetupStep; members: Member[]; extensions: Assignment[]; busy: boolean;
+export function PhoneExtensions({ step, members, pending, extensions, busy, errors, lines, onAccess, onChange }: {
+  step: SetupStep; members: Member[]; pending: string[]; extensions: Assignment[]; busy: boolean;
   lines: Line[]; onAccess(member: Member): void;
   errors: Map<string, string>; onChange(next: Assignment[]): void;
 }) {
   const t = useT();
   const [filter, setFilter] = useState("");
+  const [editing, setEditing] = useState<string>();
   const query = filter.trim().toLowerCase();
   const assigned = new Map(extensions.map(entry => [entry.user, entry]));
   const current = new Set(members.map(m => m.userId));
   const access = memberLines(lines);
   const choosing = step === 0 || step === 1;
   const visible = members.filter(m => choosing
-    ? !query || m.name.toLowerCase().includes(query) || assigned.get(m.userId)?.number.includes(query)
+    ? !query || m.userId === editing || m.name.toLowerCase().includes(query) || assigned.get(m.userId)?.number.includes(query)
     : assigned.has(m.userId));
-  function assign(user: string, checked: boolean) {
-    if (!checked) return onChange(extensions.filter(e => e.user !== user));
-    const number = nextExtension(new Set(extensions.map(entry => entry.number)));
-    onChange([...extensions, { user, number }]);
+  const missing = visible.filter(m => !assigned.has(m.userId));
+  function assign(people: Member[]) {
+    const used = new Set(extensions.map(entry => entry.number));
+    const prefixes = lines.filter(line => line.office).flatMap(line => line.prefixes).filter(prefix => /^[1-9]\d{1,7}$/.test(prefix));
+    let next = 1001;
+    const additions = people.map(({ userId }) => {
+      while (next <= 9999 && (used.has(String(next)) || reservedPrefix.test(String(next)) ||
+        prefixes.some(prefix => String(next).startsWith(prefix)))) next++;
+      if (next > 9999) return { user: userId, number: "" };
+      return { user: userId, number: String(next++) };
+    });
+    onChange([...extensions, ...additions]);
+  }
+  function remove(user: string) {
+    onChange(extensions.filter(entry => entry.user !== user));
   }
 
   return <>
     {!step && <p className="bp-copy">{t("admin.phone.memberHint")}</p>}
-    {choosing && members.length > 6 && <input type="search" className="ad-input" value={filter}
-      aria-label={t("admin.phone.findMember")} placeholder={t("admin.phone.findMember")} onChange={e => setFilter(e.target.value)}/>}
+    {choosing && members.length > 1 && <div className="bp-row bp-filter">
+      <input type="search" className="ad-input" value={filter} aria-label={t("admin.phone.findMember")}
+        placeholder={t("admin.phone.findMember")} onChange={e => setFilter(e.target.value)}/>
+      {!!missing.length && <button type="button" className="ad-text-button" disabled={busy || missing.length + assigned.size > 1000}
+        onClick={() => assign(missing)}>{t("admin.phone.assignAll", { count: missing.length })}</button>}
+    </div>}
     <div className={step ? "bp-list" : "bp-list bp-roster"}>
       {!step && !!visible.length && <div className="bp-columns" aria-hidden>
         <span>{t("admin.phone.memberColumn")}</span><span>{t("admin.phone.extension")}</span>
@@ -73,65 +89,33 @@ export function PhoneExtensions({ step, members, extensions, busy, errors, lines
       {!visible.length && <p className="bp-copy bp-row">{t("admin.phone.noMembers")}</p>}
       {visible.map(m => {
         const entry = assigned.get(m.userId);
+        const temporary = isStarterTeamMember(m);
+        const status = temporary ? t(pending.includes(m.userId) ? "admin.phone.inactive" : "admin.phone.activeLogin") : undefined;
         const routes = access.get(m.userId);
         const error = entry && errors.get(entry.number);
         return <div key={m.userId} className="bp-row bp-member" data-chosen={step === 1 && !!entry}>
-          {choosing ? <label><input type="checkbox" disabled={busy || !!routes} title={routes ? t("admin.phone.unlink") : undefined} checked={!!entry} onChange={e => assign(m.userId, e.target.checked)}/>
-            <Identity member={m}/></label> : <Identity member={m}/>}
+          {choosing ? <label><input type="checkbox" aria-label={m.name} disabled={busy || !!routes || !entry && assigned.size >= 1000}
+            title={routes ? t("admin.phone.unlink") : undefined} checked={!!entry} onChange={e => e.target.checked ? assign([m]) : remove(m.userId)}/>
+            <Identity member={m} status={status}/></label> : <Identity member={m} status={status}/>}
           {entry && (step === 1 || step === 3
             ? <bdi dir="ltr">{entry.number}</bdi>
             : <label className="bp-number"><span>{t("admin.phone.extension")}</span><input className="ad-input" inputMode="numeric" dir="ltr" maxLength={8}
               value={entry.number} disabled={busy} aria-invalid={!!error} aria-label={t("admin.phone.for", { name: m.name })}
+              onFocus={() => setEditing(m.userId)} onBlur={() => setEditing(undefined)}
               onChange={e => onChange(extensions.map(x => x === entry ? { ...x, number: e.target.value } : x))}/></label>)}
-          {!step && entry && <MemberAccess member={m} incoming={routes?.incoming ?? []} outgoing={routes?.outgoing ?? []}
+          {!step && entry && temporary && <div className="bp-internal">
+            <span aria-hidden>—</span>
+            <span><span className="bp-permission"><Lock size={16}/>{t("admin.phone.internalOnly")}</span></span>
+          </div>}
+          {!step && entry && !temporary && <MemberAccess member={m} incoming={routes?.incoming ?? []} outgoing={routes?.outgoing ?? []}
             busy={busy} open={() => onAccess(m)}/>}
           {error && step !== 1 && <p className="ad-error" role="alert">{t(error)}</p>}
         </div>;
       })}
       {extensions.filter(x => !current.has(x.user)).map(x => <div key={x.user} className="bp-row">
         {t("admin.phone.former")} · {x.number}
-        {choosing && <button className="ad-button" disabled={busy} onClick={() => assign(x.user, false)}>{t("admin.phone.remove")}</button>}
+        {choosing && <button className="ad-button" disabled={busy} onClick={() => remove(x.user)}>{t("admin.phone.remove")}</button>}
       </div>)}
     </div>
   </>;
-}
-
-interface DirectoryNumber { user: string; number: string; internalOnly?: boolean; inactive?: boolean }
-
-// Only the calling service knows which template numbers are available and which logins are active.
-export function TemplateExtensions({ team }: { team: Member[] }) {
-  const t = useT();
-  const [numbers, setNumbers] = useState<Map<string, DirectoryNumber>>();
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    if (failed) return;
-    let mounted = true;
-    void callCapability<{ extensions?: DirectoryNumber[] }>("rtc.phone.status").then(status => {
-      if (mounted) setNumbers(new Map(status.extensions?.filter(e => e.internalOnly).map(e => [e.user, e])));
-    }).catch(() => { if (mounted) setFailed(true); });
-    return () => { mounted = false; };
-  }, [failed]);
-  if (failed) return <div className="bp-row">
-    <p className="ad-error" role="alert">{t("admin.phone.rosterError")}</p>
-    <button className="ad-button" onClick={() => setFailed(false)}>{t("admin.phone.refresh")}</button>
-  </div>;
-  if (!numbers) return <LoadingBar label={t("admin.loading")}/>;
-  const people = team.flatMap(member => {
-    const entry = numbers.get(member.userId);
-    return entry ? [{ member, entry }] : [];
-  });
-  if (!people.length) return null;
-  return <details className="bp-template">
-    <summary>{t("admin.phone.templateNumbers", { count: people.length })}</summary>
-    <div className="bp-row">
-      <p className="bp-copy">{t("admin.phone.templateHint")}</p>
-      <a href="#/admin/p/organization.starterPacks">{t("admin.phone.logins")}</a>
-    </div>
-    <div className="bp-list">
-      {people.map(({ member, entry }) => <div key={member.userId} className="bp-row bp-member">
-        <Identity member={member}/>
-        <span className="bp-access">{t(entry.inactive ? "admin.phone.inactive" : "admin.phone.activeLogin")}<bdi dir="ltr">{entry.number}</bdi></span>
-      </div>)}
-    </div>
-  </details>;
 }

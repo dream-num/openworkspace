@@ -36,7 +36,7 @@ export default function Calls({ route, settings }: AdminPageProps) {
   const t = useT();
   return <>
     <h1>{t("admin.calls.title")}</h1>
-    <BusinessPhone key={route} network={route === "network"} industry={route.match(/^seats\/([a-z-]+)$/)?.[1]}>
+    <BusinessPhone key={route} network={route === "network"}>
       <MeetingSettings settings={settings}/>
     </BusinessPhone>
   </>;

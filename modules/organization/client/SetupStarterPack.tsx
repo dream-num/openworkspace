@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { refreshSession, switchWorkspace, useSession } from "@open-workspace/client-core/account";
-import { adminPages } from "@open-workspace/client-core/admin";
 import { prepareFileCovers } from "@open-workspace/client-core/covers";
 import { ConfirmAction } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
@@ -635,9 +634,6 @@ export function StarterPackManager({ onApplied, later, inSetup = false }: Starte
                       setReviewId(pack.id);
                       review.current?.focus();
                     }}>{t(inSetup ? "organization.starterPack.showFiles" : "organization.demo.open")}</Button>
-                  )}
-                  {!inSetup && reader.administrator && pack.id !== "blank" && adminPages().some(page => page.id === "rtc.settings") && (
-                    <Button href={`#/admin/p/rtc.settings/seats/${pack.id}`}>{t("organization.starterPack.phoneSeats")}</Button>
                   )}
                   {reader.administrator && (
                     <button

@@ -18,11 +18,11 @@ With workspace accounts enabled, open **Share demo** in Workbench or **Admin ›
 
 To keep an employee, open **Admin › Directory › Users** and choose **Set up permanent access**. Enter their work email and send them the activation link privately. The employee opens it in a signed-out browser and sets a new password or passkey. They keep the same member ID, conversations and permissions. This ends all temporary sessions for that employee. They can now sign in with their own account. Until they complete activation, removing the case can still remove their membership.
 
-After activation, assign a regular extension under **Business phone** if needed. Outside calls require a configured carrier line and an explicit grant. No carrier is configured by default.
+Activation keeps the employee’s current extension, even when the administrator later removes the template. Outside calls require a configured carrier line and an explicit grant. No carrier is configured by default.
 
-For a first call with [OWS Phone](../../services/phone/README.md) installed, open **Admin › Apps › Calls › Internal call setup**. Select yourself and a colleague, check the suggested extensions and choose **Save changes**. If you are using a template team, select yourself and expand **Template extensions** after saving to check who can sign in. **Open Calls** takes you to the dialer. A carrier account is optional for internal calls.
+For a first call with [OWS Phone](../../services/phone/README.md) installed, open **Admin › Apps › Calls › Internal call setup**. Select yourself and a colleague, check the suggested extensions and choose **Save changes**. Employees with an extension are already selected. Review who can sign in under **Extensions**. **Open Calls** takes you to the dialer. A carrier account is optional for internal calls.
 
-With business phone enabled, open **Meet › Calls** from an account with an extension. Template employees have internal numbers starting at 8001. Existing extensions and office routes take priority. A crossed-out handset means sign-in is inactive. To try a call, issue login details to one colleague and have them sign in from another browser. Open their card and use the handset. They can also dial your extension. No carrier account is needed.
+With business phone enabled, open **Meet › Calls** from an account with an extension. When a template creates employees it suggests numbers starting at 8001. An administrator can change or remove any of them. Existing extensions and office routes take priority. A crossed-out handset means sign-in is inactive. To try a call, issue login details to one colleague and have them sign in from another browser. Open their card and use the handset. They can also dial your extension. No carrier account is needed.
 
 Temporary logins can call extensions throughout the organization. They cannot use outside lines, even through a transfer. Revoking access or letting it expire ends the call and makes the extension inactive. The next person using a temporary login cannot read the previous caller's phone history.
 
@@ -55,17 +55,11 @@ With Covers running, setup prepares the file previews before opening Chat. You c
 
 Use a fresh pack in an organization where you are the sole active member, with account provisioning, built-in Chat, Drive and Office available and directory sync off. Calendar, projects, tasks and automation are added when enabled. Use **Start in a new organization** to keep your existing work separate. The selected language is stored once per installation. Other languages stay in the catalog.
 
-### Give employees extensions from an industry template
-
-With [OWS Phone](../../services/phone/README.md) installed, open **Admin › Account › Starter packs** and choose **Assign phone extensions** beside an applied pack. You can also go directly to **Admin › Apps › Calls**, turn on business phone and choose **Assign by industry**. This path works without installing sample content.
-
-For example, choose **Sales, CRM & Customer Success**. Assign two signed-in employees to **Sales director** and **Account executive**. Leave the other six positions unassigned. Review the suggested extensions and choose **Save changes**. In **Meet › Calls**, have one employee dial the other’s extension. No public numbers or SIP accounts are needed for this call.
-
-Only active employees appear. Invite new employees through **Directory › Users** and assign them after they join. Selecting a position keeps an existing extension and adds no line permissions. Clearing a position keeps the employee’s extension. Use **Manage by member** to change or remove it. Removing a starter pack leaves the organization’s phone configuration intact.
-
 ### Set up a member’s phone
 
-Open **Admin › Apps › Calls › Business phone › Extensions**. Select a member, edit the suggested extension and choose **Save changes**. If the industry view is open, choose **Manage by member** first. Temporary template extensions are listed separately and support internal calls only.
+Open **Admin › Apps › Calls › Business phone › Extensions**. This list includes every active employee, however they joined. Search by name or extension. Select a member, edit the suggested extension and choose **Save changes**. To give a group numbers, filter the list and choose **Assign missing extensions**. Check the suggestions before saving. Existing numbers stay in place.
+
+An employee marked **Internal only** can use their extension with a valid temporary password. **Sign-in needed** means they cannot answer yet. Complete account activation under **Directory › Users** before granting outside access.
 
 Choose **Set up line** in the member’s row. If SIP is disabled, select a provider to see its instructions. Ask the operator to complete [server setup](../../services/phone/README.md), then refresh the line status. When adding the first line from a member’s row, the setup selects that member for incoming calls. Outbound access starts off.
 
