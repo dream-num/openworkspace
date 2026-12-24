@@ -111,6 +111,10 @@ impl Player {
     pub fn plays(&self) -> bool {
         self.plays.is_some()
     }
+    /// Whether it was fetched: before, it has neither a length nor a waveform of its own to show.
+    pub fn is_there(&self) -> bool {
+        self.sound.is_some()
+    }
     /// Whether it is on its way to being heard.
     pub fn is_busy(&self) -> bool {
         self.busy
