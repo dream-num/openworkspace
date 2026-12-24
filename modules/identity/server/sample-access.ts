@@ -18,12 +18,8 @@ export function temporaryMember(user: { id: string; email?: string }) {
 }
 
 export async function sampleAccessTimes(repository: AccountsRepository, ids: string[], now: number) {
-  const grants = new Map<string, number>();
-  for (const id of ids) {
-    const stored = await repository.password(id);
-    if (stored && stored.changedAt + lifetime > now && !await repository.ownAccountOf(id)) grants.set(id, stored.changedAt);
-  }
-  return grants;
+  if (!ids.length) return new Map<string, number>();
+  return repository.temporaryPasswordTimes(ids, now - lifetime);
 }
 
 export interface SampleRequest {

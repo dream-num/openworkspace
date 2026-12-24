@@ -136,6 +136,14 @@ function makeActivationHarness(options: ActivationHarnessOptions = {}) {
       ownLogins.set(userId, { userId, email: lower, createdAt: now });
       return true;
     },
+    async temporaryPasswordTimes(ids: string[], after: number) {
+      const times = new Map<string, number>();
+      for (const id of ids) {
+        const stored = passwords.get(id);
+        if (stored && stored.changedAt > after && !ownLogins.has(id)) times.set(id, stored.changedAt);
+      }
+      return times;
+    },
     async password(userId: string) {
       return passwords.get(userId);
     },
