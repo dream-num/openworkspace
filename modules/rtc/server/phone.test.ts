@@ -153,6 +153,32 @@ test("a temporary demo login cannot use legacy extensions or receive employee ca
   assert.equal((await phone.status(actor("sample-real"))).number, "1003");
 });
 
+test("activating a team member replaces their temporary extension without granting outbound calls", async t => {
+  const { phone, state, operations } = await service(t);
+  const person = actor("sample-team");
+  const id = person.actor.id;
+  state.grants.push({ userId: id, position: 0, since: 100 });
+  const line = connection();
+  const profile = { ...assignments, lines: [line] };
+  await phone.configure(admin, profile, false);
+  const saved = (await phone.read(admin)).lines[0].id;
+  assert.equal((await phone.status(person)).number, "8001");
+  await assert.rejects(phone.prepare(person, number, device, saved));
+  const extensions = [...assignments.extensions, { user: id, number: "1003" }];
+  await assert.rejects(phone.configure(admin, { ...profile, revision: 1, extensions }, true));
+
+  state.grants.length = 0;
+  const existing = { ...line, id: saved, password: "" };
+  await phone.configure(admin, { ...assignments, revision: 1, extensions, lines: [existing] }, false);
+  assert.equal((await phone.status(person)).number, "1003");
+  await assert.rejects(phone.prepare(person, number, device, saved));
+  await phone.configure(admin, {
+    ...assignments, revision: 2, extensions, lines: [{ ...existing, callers: [id] }],
+  }, false);
+  assert.equal((await phone.prepare(person, number, device, saved)).from, line.number);
+  assert.equal(operations.some(op => op.op === "dial"), false);
+});
+
 test("template employees call only live peers in their installation and lose access on rotation or expiry", async t => {
   const { phone, state, signal, operations } = await service(t);
   await phone.configure(admin, { ...assignments, lines: [connection()] }, false);

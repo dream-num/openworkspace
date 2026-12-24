@@ -1570,6 +1570,78 @@ test("BP70: temporary logins join the installed organization and edit the same f
   }
 });
 
+test("BP70: permanent access keeps the same member after cleanup and ends temporary sign-in", async ({ page, browser }) => {
+  test.setTimeout(180_000);
+  const server = await freshServer(SAMPLE_TEAM_MODULES, "embedded");
+  const temporary = await browser.newPage();
+  const permanent = await browser.newPage();
+  try {
+    const call = capabilityCaller(page, server.origin);
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await page.getByRole("combobox", { name: "Industry example" }).selectOption("small-team");
+    await page.getByRole("button", { name: "Open sample workspace" }).click();
+    await page.waitForURL(/#\/chat\/c\//, { timeout: 90_000 });
+    await expect(page.locator(".ch-file-links").first()).toBeVisible();
+    const pack = (await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list"))
+      .packs.find(p => p.id === "small-team")!.applied!;
+    const team = pack.resources.team!;
+    const [memberId, unclaimed] = team.memberIds;
+    const members = () => call<{ userId: string; name: string; email?: string }[]>("organization.member.list");
+    const before = await members();
+    const post = (tab: Page, path: string, data: object) => tab.request.post(server.origin + "/workspace-api/account/" + path, {
+      headers: { origin: server.origin }, data,
+    });
+    const session = async (tab: Page) => (await (await tab.request.get(server.origin + "/workspace-api/session")).json()).principal;
+    const access = { workspace: pack.workspace, packId: pack.packId, spaceId: team.spaceId, memberId };
+    const { issued } = await (await post(page, "sample-access", { ...access, action: "issue" })).json();
+    const login = { email: issued.username, password: issued.password };
+    expect((await post(temporary, "sign-in/password", login)).ok()).toBe(true);
+
+    await page.goto(server.origin + "/#/admin/p/organization.users");
+    const invite = async (id: string, email: string) => {
+      const name = before.find(m => m.userId === id)!.name;
+      const row = page.getByRole("row").filter({ hasText: name });
+      await row.getByRole("button", { name: "Set up permanent access" }).click();
+      const dialog = page.getByRole("dialog", { name: "Activation code for " + name });
+      const generate = dialog.getByRole("button", { name: "Generate activation code" });
+      await expect(generate).toBeDisabled();
+      await dialog.getByLabel("Email", { exact: true }).fill(email);
+      await generate.click();
+      const link = await dialog.getByLabel("Activation link", { exact: true }).inputValue();
+      await dialog.getByRole("button", { name: "Done" }).click();
+      return link;
+    };
+    const email = "devon@example.com";
+    const link = await invite(memberId, email);
+    await invite(unclaimed, "pending@example.com");
+    expect((await session(temporary)).user.id).toBe(memberId);
+    await permanent.goto(link);
+    await expect(permanent.getByRole("heading", { name: /Activate .* account/ })).toBeVisible();
+    const usePassword = permanent.getByRole("button", { name: "Use a password instead" });
+    if (await usePassword.isVisible()) await usePassword.click();
+    await permanent.getByLabel("Create a password").fill(MEMBER_PASSWORD);
+    await permanent.getByLabel("Confirm", { exact: true }).fill(MEMBER_PASSWORD);
+    await permanent.getByRole("button", { name: "Activate account" }).click();
+    await expect(permanent).toHaveURL(server.origin + "/#/onboarding");
+    expect((await session(permanent)).user.id).toBe(memberId);
+    expect(await session(temporary)).toBeNull();
+    expect((await post(temporary, "sign-in/password", login)).status()).toBe(401);
+    expect((await post(page, "sample-access", { ...access, action: "revoke" })).status()).toBe(403);
+
+    await call("organization.starterpack.remove", { packId: pack.packId });
+    const remaining = await members();
+    expect(remaining.find(m => m.userId === memberId)).toMatchObject({ email, role: "member" });
+    expect(remaining.some(m => m.userId === unclaimed)).toBe(false);
+    expect((await post(temporary, "sign-in/password", { email, password: MEMBER_PASSWORD })).ok()).toBe(true);
+    expect((await session(temporary)).user.id).toBe(memberId);
+  } finally {
+    await temporary.close();
+    await permanent.close();
+    await server.stop();
+  }
+});
+
 test("BP70: an administrator can hide and recover the sample member prompt", async ({ page }) => {
   test.setTimeout(160_000);
   const origin = "https://first-run.test";

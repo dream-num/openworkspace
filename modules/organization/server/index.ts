@@ -850,13 +850,15 @@ export function organizationCapabilities(repository: OrganizationRepository, opt
       options.adminPrivileges?.invalidate(context.workspace);
       return updated;
     }),
-    capability<{ userId: string }>({
+    capability<{ userId: string; onlyIfUnclaimed?: boolean }>({
       ...command, ...admin, id: "organization.member.remove", idempotent: true, effect: "destructive",
       acts: [{ act: "remove_member", resource: "organization.member" }],
       description: "Removes someone from the organization. Their account stays, as do the files they own here; they lose every access the membership gave them (AUTH-10). Department administrators with people.manage may remove non-admin members in their scope.",
-      input: { type: "object", required: ["userId"], additionalProperties: false, properties: { userId } },
+      input: { type: "object", required: ["userId"], additionalProperties: false, properties: {
+        userId, onlyIfUnclaimed: { type: "boolean", description: "Only remove an unclaimed starter account. Other members are treated as absent." },
+      } },
       output: { type: "object", required: ["removed"], properties: { removed: { type: "string" } } },
-    }, async ({ userId: target }, context) => {
+    }, async ({ userId: target, onlyIfUnclaimed }, context) => {
       let touchedDepts: string[] = [];
       await repository.atomically(async (store) => {
         if (!isOrgAdmin(context)) {
@@ -864,6 +866,11 @@ export function organizationCapabilities(repository: OrganizationRepository, opt
             store, context, target, "people.manage",
             "Only organization administrators or department administrators with people.manage over this member's primary department can remove them.",
           );
+        }
+        // A member may have activated their account after cleanup read the original roster.
+        if (onlyIfUnclaimed) {
+          const member = await store.member(context.workspace, target);
+          if (!member || !isStarterTeamMember(member)) throw new WorkspaceError("not_found", "No unclaimed team member found.");
         }
         await check.change(store, context, target, { remove: true });
         const depts = await store.memberDepartments(context.workspace, target);

@@ -52,7 +52,7 @@ Check names, pictures and active roles in one snapshot for Chat. Compare suspend
 ## BP70. Share a sample team (discuss)
 
 - [x] Show administrators a dismissible prompt on non-loopback hosts and keep the explicit action in Admin.
-- [x] Share temporary access to the installed team through Identity. Verify independent accounts in one organization, edits, revocation and cleanup through the actual sign-in page.
+- [x] Share temporary access to the installed team through Identity. Verify independent accounts in one organization, edits, revocation and cleanup through the actual sign-in page. Verify that only completed activation protects the member from template removal.
 
 ## Every step
 

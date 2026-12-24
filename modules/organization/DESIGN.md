@@ -137,6 +137,8 @@ An organization may structure its members into a rooted tree of departments insi
 
 The installer grants sample members editor access to the three files it creates. It adds those IDs as internal attendees to the two sample events and as contributors on the project. Existing installations retain their grants. Identity asks the memberships port for the roster of the exact installed space before issuing a temporary password. The workspace uses its normal Chat, Calendar, project and Office services for all participants.
 
+Directory activation attaches the employee’s email to the same identity. Template cleanup checks the installed IDs against current membership and checks again inside the member removal transaction with `onlyIfUnclaimed`. It keeps activated employees and their direct chats. The case resources still follow their own removal rules.
+
 The administrative `organization.starterpack.share` command stores only the current administrator’s prompt preference. Loopback addresses skip the prompt and shortcut without changing that preference. On other hosts, closing keeps a shortcut in Workbench and the conversation. Hiding removes both until reinstallation. The administrator can always reopen the dialog through Starter packs when workspace accounts are enabled. Identity handles issuance and revocation through its same-origin account route. No credentials enter the pack, a capability or its events.
 
 ## Open

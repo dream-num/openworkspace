@@ -233,6 +233,8 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
     if (team.flowId) await run("automation.flow.delete", { id: team.flowId });
     for (const event of team.eventIds) await run("calendar.event.delete", { event });
     const { pending, undo } = mentionHoldCapabilities;
+    const unclaimed = new Set((await repository.members(context.workspace, team.memberIds))
+      .filter(isStarterTeamMember).map(member => member.userId));
     const notices = await ready(context, ["notifications.notification.list", "notifications.notification.remove", pending, undo]);
     // The administrator may remove the pack while Office mentions are still in their undo window.
     // Cancel those first, then clean up any that were already delivered.
@@ -260,7 +262,7 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
           limit: 100, since: appliedAt, ...(before ? { before } : {}),
         }) as { next?: string; notifications: { id: string; actor?: { id: string }; resource?: { type: string; id: string } }[] } | undefined;
         for (const notice of page?.notifications ?? []) {
-          if (!notice.actor || !team.memberIds.includes(notice.actor.id)) continue;
+          if (!notice.actor || !unclaimed.has(notice.actor.id)) continue;
           const ref = notice.resource;
           if (ref?.type === "chat.conversation" && rooms.includes(ref.id)) ids.push(notice.id);
           if (ref?.type === "drive.file" && fileIds.includes(ref.id)) ids.push(notice.id);
@@ -269,13 +271,14 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       } while (before);
       if (ids.length) await run("notifications.notification.remove", { ids });
     }
-    for (const conversation of team.directIds) await run("chat.conversation.clear", { conversation, hide: true });
+    for (const conversation of team.directIds) {
+      const people = await run("chat.member.list", { conversation }) as { id: string }[] | undefined;
+      if (people?.some(person => person.id !== context.actor.id && !unclaimed.has(person.id))) continue;
+      await run("chat.conversation.clear", { conversation, hide: true });
+    }
     if (team.groupId) await run("chat.conversation.leave", { conversation: team.groupId });
     if (team.spaceId) await run("chat.conversation.leave", { conversation: team.spaceId });
-    for (const userId of team.memberIds) {
-      const member = await repository.member(context.workspace, userId);
-      if (member && isStarterTeamMember(member)) await run("organization.member.remove", { userId });
-    }
+    for (const userId of unclaimed) await run("organization.member.remove", { userId, onlyIfUnclaimed: true });
   }
 
   async function checkCapacity(workspace: string, pack: StarterPackDefinition, locale: StarterPackLanguage) {

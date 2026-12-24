@@ -29,7 +29,7 @@ Admin → Roles → Member permissions brings together direct and group-derived 
 
 - Workspaces, memberships and their states, groups
 - Invitations and guests
-- **Sample team sign-in (BP70, discuss).** An administrator can issue a separate temporary login for each installed teammate through Identity. The same organization, file IDs, conversations and member permissions apply. Only the explicit Admin action appears on loopback.
+- **Sample team sign-in (BP70, discuss).** An administrator can issue a separate temporary login for each installed teammate through Identity. The same organization, file IDs, conversations and member permissions apply. Only the explicit Admin action appears on loopback. Directory administrators can initiate permanent access. Completed activation excludes the existing membership from case cleanup.
 - Organization roles: owner, administrator, member, guest
 - Domains and whom they let in
 - The directory every app finds people in, members' agents included, and who may find whom ([decision 0030](../../docs/decisions/0030-people-and-mentions.md))
