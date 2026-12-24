@@ -213,7 +213,7 @@ test.describe("First administrator regional defaults", () => {
       await expect(language).toHaveValue("en-US");
       await page.getByRole("checkbox", { name: /审批模板/ }).uncheck();
       await page.getByRole("checkbox", { name: /模拟团队/ }).check();
-      await expect(page.getByText("20 位模拟同事", { exact: false })).toBeVisible();
+      await expect(page.getByText("20 位员工", { exact: false })).toBeVisible();
       await page.getByText("查看所选内容").click();
       const selected = page.locator(".og-sp-contents");
       await expect(selected.locator(".og-team-message")).toHaveCount(2);
@@ -1269,16 +1269,23 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     const industry = page.getByRole("combobox", { name: "Industry example" });
     await expect(industry).toHaveValue("simulated-company", { timeout: 30_000 });
     const original = await members();
-    await call("organization.seats.update", { limit: 1, enforcement: "hard" });
-    const checkSeats = async () => {
+    const checkSeats = async (employees = 0) => {
       const seats = await call<{ activeSeats: number; byDepartment: { activeSeats: number }[] }>("organization.seats.get");
-      expect(seats).toMatchObject({ limit: 1, activeSeats: 1, availableSeats: 0, overLimitBy: 0, roles: { members: 0 } });
-      expect(seats.byDepartment.reduce((sum, department) => sum + department.activeSeats, 0)).toBe(1);
-      expect(await call("admin.storage.overview")).toMatchObject({ licensedSeats: 1 });
+      expect(seats).toMatchObject({ limit: 0, activeSeats: employees + 1, availableSeats: null, overLimitBy: 0, roles: { members: employees } });
+      expect(seats.byDepartment.reduce((sum, department) => sum + department.activeSeats, 0)).toBe(employees + 1);
+      expect(await call("admin.storage.overview")).toMatchObject({ licensedSeats: employees + 1 });
     };
     await checkSeats();
     const files = () => call<{ id: string }[]>("drive.file.list");
     const before = await files();
+    await call("organization.seats.update", { limit: 1 });
+    const blocked = await page.request.post(server.origin + "/workspace-api/capabilities/organization.starterpack.apply", {
+      headers: { origin: server.origin }, data: { packId: "simulated-company", withTeam: true },
+    });
+    expect(blocked.status()).toBe(409);
+    expect(await members()).toEqual(original);
+    expect(await files()).toEqual(before);
+    await call("organization.seats.update", { limit: 0 });
     for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       await page.setViewportSize(viewport);
       await expect(page.getByRole("button", { name: "Open sample workspace" })).toBeInViewport({ ratio: 1 });
@@ -1297,7 +1304,7 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
       const example = page.getByRole("region", { name: story.title, exact: true });
       await expect(example).toContainText(story.question);
       await expect(example).toContainText(story.brief);
-      await expect(page.locator(".og-sp-quick .og-hint")).toContainText(`${story.people.length} demo teammates`);
+      await expect(page.locator(".og-sp-quick .og-hint")).toContainText(`${story.people.length} employees`);
       await expect(example.locator(".og-demo-faces .avatar")).toHaveCount(5);
       if (story.people.length > 5) await expect(example.locator(".og-demo-more")).toHaveText(`+${story.people.length - 5}`);
       else await expect(example.locator(".og-demo-more")).toHaveCount(0);
@@ -1340,7 +1347,7 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     await expect(page.locator(".og-sp-checks .avatar")).toHaveCount(3);
     await expect(page.locator(".og-sp-checks .og-demo-more")).toHaveText("+9");
     await expect(teamOption).toHaveAccessibleName(/12 people/);
-    await expect(page.getByText(/use no licensed seats/)).toBeVisible();
+    await expect(page.getByText(/join as members/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Open sample workspace" })).toBeVisible();
     await samples.uncheck();
     await expect(contents.locator(".og-sp-page, .og-team-message, .og-review")).toHaveCount(0);
@@ -1392,7 +1399,7 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     await expect(page.getByText("Globex 的 10 月账单能发吗？", { exact: true })).toBeVisible({ timeout: 35_000 });
     const cards = page.locator(".ch-file-links .ow-rc");
     await expect(cards).toHaveCount(3);
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator(".og-share-trigger, .og-share")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /Meet your (Workspace Agent|agent)/ })).toHaveCount(0);
     if (covers) await expect(cards.locator("img.ow-rc-cover-img")).toHaveCount(3);
     await info.attach("sample-team-chat", { body: await page.screenshot(), contentType: "image/png" });
@@ -1409,7 +1416,7 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     expect(team.locale).toBe("zh-CN");
     const people = (await members()).filter(member => member.source === "starter-team");
     expect(people).toHaveLength(20);
-    await checkSeats();
+    await checkSeats(20);
     expect(people.every((person, i) => person.picture && people.findIndex(p => p.picture === person.picture) === i)).toBe(true);
     expect(people.every(person => !person.email && person.name.endsWith(" · 模拟") && team.memberIds.includes(person.userId))).toBe(true);
     expect((await rooms()).map(room => room.kind).sort()).toEqual(["direct", "direct", "group", "space"]);
@@ -1419,7 +1426,7 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     expect(team.eventIds).toHaveLength(2);
     for (const event of team.eventIds) {
       const meeting = await call<{ attendees: unknown[]; attachments: { id: string }[] }>("calendar.event.get", { event });
-      expect(meeting.attendees).toEqual([]);
+      expect(meeting.attendees).toHaveLength(team.memberIds.length);
       expect(meeting.attachments.map(item => item.id).sort()).toEqual([...applied.resources.sampleFileIds].sort());
     }
     const project = await call<{ scheduleId: string; state: string }>("projects.project.get", { projectId: team.projectId });
@@ -1450,11 +1457,156 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     const next = await call<AppliedStarterPack>("organization.starterpack.apply", { packId: "manufacturing", withTeam: true, locale: "en-US" });
     const english = next.resources.team!;
     expect(english.memberIds).toHaveLength(12);
-    await checkSeats();
+    await checkSeats(12);
     expect((await messages(english.spaceId!)).some(post => post.text === "Will the night shift clear rework?")).toBe(true);
     expect((await members()).some(person => person.name === "Maya Brooks · Demo")).toBe(true);
     await call("organization.starterpack.remove", { packId: next.packId });
     expect(await members()).toEqual(original);
+  } finally {
+    await server.stop();
+  }
+});
+
+test("BP70: temporary logins join the installed organization and edit the same files", async ({ page, browser }) => {
+  test.setTimeout(160_000);
+  const server = await freshServer(`${SAMPLE_TEAM_MODULES},workbench`, "embedded");
+  const first = await browser.newPage();
+  const second = await browser.newPage({ locale: "zh-CN", viewport: { width: 390, height: 844 } });
+  try {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: server.origin });
+    const call = capabilityCaller(page, server.origin);
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await page.getByRole("combobox", { name: "Industry example" }).selectOption("simulated-company");
+    await page.getByRole("button", { name: "Open sample workspace" }).click();
+    await page.waitForURL(/#\/chat\/c\//, { timeout: 90_000 });
+    await expect(page.locator(".ch-file-links").first()).toBeVisible();
+    await expect(page.locator(".og-share-trigger, .og-share")).toHaveCount(0);
+    await page.goto(server.origin + "/#/admin/p/organization.starterPacks");
+    await page.getByRole("button", { name: "Share demo", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Share demo accounts" });
+    await expect(dialog).toContainText("This address opens on this device only.");
+    await expect(dialog).toContainText("20 sample teammates", { timeout: 90_000 });
+    await expect(dialog.getByRole("listitem")).toHaveCount(20);
+    const members = await call("organization.member.list");
+    const { people } = starterTeamScenario(STARTER_PACKS.find(pack => pack.id === "simulated-company")!, "en-US");
+    const search = dialog.getByRole("searchbox");
+    const copy = async (name: string) => {
+      await page.bringToFront();
+      await search.fill(name);
+      const button = dialog.getByRole("button", { name: "Copy login details for " + name });
+      await button.hover();
+      await expect(page.getByText("Copy the sign-in link, username and temporary password for " + name + ".", { exact: true })).toBeVisible();
+      await button.click();
+      await expect(dialog.getByRole("status")).toContainText("Login copied for " + name);
+      const lines = (await page.evaluate(() => navigator.clipboard.readText())).split("\n");
+      const address = lines[1].slice("Sign in at ".length);
+      const username = lines[2].slice("Username: ".length);
+      const password = lines[3].slice("Temporary password: ".length);
+      expect(address.startsWith(server.origin + "/#/chat/c/") && address.includes(encodeURIComponent(username))).toBe(true);
+      expect(password.length >= 16 && !address.includes(password)).toBe(true);
+      return { address, username, password };
+    };
+    const signIn = async (tab: Page, index: number) => {
+      const login = await copy(people[index].name);
+      await tab.goto(login.address);
+      const field = tab.locator('input[type="password"]');
+      await expect(field).toBeVisible();
+      await field.fill(login.password);
+      await field.press("Enter");
+      await expect(tab.locator(".ch-file-links").first()).toBeVisible({ timeout: 35_000 });
+      return login;
+    };
+    const session = async (tab: Page) => (await (await tab.request.get(server.origin + "/workspace-api/session")).json()).principal;
+    const pack = (await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list"))
+      .packs.find(p => p.id === "simulated-company")!.applied!;
+    const team = pack.resources.team!;
+    const login = await signIn(first, 0);
+    await signIn(second, 19);
+    for (const [tab, index] of [[first, 0], [second, 19]] as const) {
+      const person = await session(tab);
+      expect(person.user.id).toBe(team.memberIds[index]);
+      expect(person.workspace).toMatchObject({ id: pack.workspace, role: "member" });
+      await expect(tab.locator(".og-share-trigger")).toHaveCount(0);
+    }
+    const teammate = capabilityCaller(first, server.origin);
+    const message = "The revised renewal total is ready.";
+    await teammate("chat.message.send", { conversation: team.spaceId, text: message });
+    const messages = await call<{ messages: { text: string; sender: { id: string } }[] }>("chat.message.list", { conversation: team.spaceId });
+    expect(messages.messages.some(m => m.text === message && m.sender.id === team.memberIds[0])).toBe(true);
+    const sheet = pack.resources.sampleFileIds[STARTER_PACKS.find(p => p.id === pack.packId)!.samples.findIndex(s => s.kind === "sheet")];
+    await teammate("office.sheet.write", { id: sheet, cell: "B3", rows: [[321]] });
+    expect(await call("office.sheet.read", { id: sheet, range: "B3:B3" })).toMatchObject({ values: [[321]] });
+    expect(await teammate("calendar.event.get", { event: team.eventIds[0] })).toMatchObject({ id: team.eventIds[0] });
+    expect(await teammate("projects.project.get", { projectId: team.projectId })).toMatchObject({ id: team.projectId });
+    expect(await call("organization.member.list")).toEqual(members);
+    await page.bringToFront();
+    await search.fill(people[0].name);
+    await dialog.getByRole("button", { name: "Revoke access for " + people[0].name }).click();
+    await dialog.getByRole("button", { name: "Revoke access", exact: true }).click();
+    await expect(dialog.getByRole("status")).toContainText("Access revoked");
+    expect(await session(first)).toBeNull();
+    expect((await session(second)).user.id).toBe(team.memberIds[19]);
+    const expired = await first.request.post(server.origin + "/workspace-api/account/sign-in/password", {
+      headers: { origin: server.origin }, data: { email: login.username, password: login.password },
+    });
+    expect(expired.status()).toBe(401);
+    await call("organization.member.update", { userId: team.memberIds[19], state: "suspended" });
+    await call("organization.member.update", { userId: team.memberIds[19], state: "active" });
+    expect(await session(second)).toBeNull();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Share demo", exact: true }).click();
+    await expect(dialog.getByRole("listitem")).toHaveCount(20);
+    await signIn(second, 19);
+    await call("organization.starterpack.remove", { packId: pack.packId });
+    expect(await session(second)).toBeNull();
+  } finally {
+    await first.close();
+    await second.close();
+    await server.stop();
+  }
+});
+
+test("BP70: an administrator can hide and recover the sample member prompt", async ({ page }) => {
+  test.setTimeout(160_000);
+  const origin = "https://first-run.test";
+  const server = await freshServer(`${SAMPLE_TEAM_MODULES},workbench`, "embedded", { WORKSPACE_URL: origin });
+  try {
+    await page.route("https://first-run.test/**", async route => {
+      const url = new URL(route.request().url());
+      const response = await route.fetch({ url: server.origin + url.pathname + url.search });
+      await route.fulfill({ response });
+    });
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await page.getByRole("combobox", { name: "Industry example" }).selectOption("small-team");
+    await page.getByRole("button", { name: "Open sample workspace" }).click();
+    const modal = page.getByRole("dialog", { name: "Share demo accounts" });
+    await expect(modal).toContainText("5 sample teammates", { timeout: 90_000 });
+    await expect(modal).not.toContainText("This address opens on this device only.");
+    await modal.getByRole("button", { name: "Close" }).click();
+    await expect(modal).toHaveCount(0);
+    await page.goto(origin + "/#/workbench");
+    await page.reload();
+    const entry = page.getByRole("button", { name: "Share demo", exact: true });
+    await expect(entry).toBeVisible();
+    await expect(modal).toHaveCount(0);
+    await entry.click();
+    await modal.getByRole("checkbox", { name: "Don’t show again" }).check();
+    await page.keyboard.press("Escape");
+    await expect(entry).toHaveCount(0);
+    await expect.poll(async () => page.evaluate(async () => {
+      const result = await fetch("/workspace-api/capabilities/organization.starterpack.list", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+      });
+      const { packs } = await result.json();
+      return packs.find((pack: { id: string }) => pack.id === "small-team")?.sharing?.prompt;
+    })).toBe("hidden");
+    await page.reload();
+    await expect(page.locator(".og-share-trigger")).toHaveCount(0);
+    await page.goto(origin + "/#/admin/p/organization.starterPacks");
+    await entry.click();
+    await expect(modal.getByRole("listitem")).toHaveCount(5);
   } finally {
     await server.stop();
   }

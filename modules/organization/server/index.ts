@@ -74,6 +74,7 @@ import { createPrivacySettings, privacySettings } from "./privacy.ts";
 import { createScimDirectory } from "./scim-directory.ts";
 import { consumesSeat, createSeatManagement, seatSettings, type SeatManagement } from "./seats.ts";
 import { starterTeams } from "./starter-team.ts";
+import { demoSharing } from "./demo-sharing.ts";
 import { createStarterPacks, starterPackStep } from "./starter-packs.ts";
 import { createTrustedDomains, trustedDomainSettings } from "./trusted-domains.ts";
 import { ORGANIZATION_REPOSITORY, type AcceptedDestination, type InvitationFor, type OrganizationRepository } from "./repository.ts";
@@ -1526,6 +1527,27 @@ export const organization: ServerModule = {
     services.provide(MEMBERSHIPS, {
       registerDuties(provider) { duties.push(provider); },
       ...memberships,
+      async starterMemberIds(workspace, packId, spaceId) {
+        const pack = await repository.starterPack(workspace, packId);
+        const team = pack?.resources.team;
+        if (pack?.status !== "applied" || !team?.spaceId || team.spaceId !== spaceId) return;
+        const members = await repository.members(workspace, team.memberIds);
+        return members.filter(m => isStarterTeamMember(m) && m.state === "active" && m.role === "member").map(m => m.userId);
+      },
+      async starterPeers(workspace, userId, now) {
+        const installed = await repository.starterPacks(workspace);
+        const team = installed.find(pack => pack.status === "applied" && pack.resources.team?.memberIds.includes(userId))?.resources.team;
+        if (!team?.spaceId) return;
+        const members = await repository.members(workspace, team.memberIds);
+        const eligible = members.filter(m => isStarterTeamMember(m) && m.state === "active" && m.role === "member");
+        const grants = await services.find(ACCOUNT_PROVISIONING)?.sampleAccessTimes?.(eligible.map(m => m.userId), now);
+        if (!grants?.has(userId)) return;
+        const people = team.memberIds.flatMap((id, position) => {
+          const since = grants.get(id);
+          return since === undefined ? [] : [{ userId: id, position, since }];
+        });
+        return { spaceId: team.spaceId, people };
+      },
       memberDisplay: departed.memberDisplay,
       memberLabels: departed.memberLabels,
       memberIds: async (workspace) => (await repository.members(workspace)).map((entry) => entry.userId),
@@ -1871,10 +1893,11 @@ export const organization: ServerModule = {
     const privacy = createPrivacySettings({ configuration, events, adminPrivileges });
     services.provide(MINIMUM_GROUP_SIZE, privacy.port);
     const starterPacks = createStarterPacks({
+      demos: context.config.auth === "accounts" ? demoSharing(repository) : undefined,
       repository, leases: services.find(SHARED_LEASES),
       organizationLanguage: localization && (async workspace => String((await localization.defaultLanguage(workspace)).value)),
       teams: starterTeams({
-        repository, registry: () => services.find(CAPABILITIES),
+        repository, seats: seatManagement, registry: () => services.find(CAPABILITIES),
         authorization: () => services.find(AUTHORIZATION),
         provisioning: () => services.find(ACCOUNT_PROVISIONING),
         localChat: async workspace => await chatSpaces()?.supportsSampleTeam?.(workspace) ?? false,
