@@ -1,7 +1,7 @@
 import { useBrand } from "./brand";
 import { useEffect, useState } from "react";
 import {
-  accountRoutes,
+  accountRoutes, sampleUserId,
   ACTIVATION_CODE_LENGTH,
   OWN_ACCOUNTS,
   type AccountStep,
@@ -68,8 +68,13 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
     const initial = own ? readActivationHashToken() : undefined;
     return initial ? { token: initial, seq: 0 } : undefined;
   });
-  const [step, setStep] = useState<Step>(() => (pendingActivation ? "activateLookup" : "address"));
-  const [email, setEmail] = useState("");
+  const [sample] = useState(() => {
+    if (!own || !window.location.hash.startsWith("#/chat/c/")) return "";
+    const alias = new URLSearchParams(window.location.hash.split("?")[1]).get("sample");
+    return alias && sampleUserId(alias) ? alias : "";
+  });
+  const [step, setStep] = useState<Step>(() => pendingActivation ? "activateLookup" : sample ? "password" : "address");
+  const [email, setEmail] = useState(sample);
   const [orgProviders, setOrgProviders] = useState<PublicSsoProvider[]>([]);
   const [ssoOpen, setSsoOpen] = useState(false);
   const [password, setPassword] = useState("");
@@ -104,7 +109,8 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
 
   useEffect(() => {
     clearSignInError();
-  }, []);
+    if (sample) window.history.replaceState(null, "", window.location.hash.split("?")[0]);
+  }, [sample]);
 
   useEffect(() => {
     if (!own) return;
