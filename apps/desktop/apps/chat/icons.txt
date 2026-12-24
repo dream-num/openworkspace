@@ -46,6 +46,7 @@ open_in_full
 person_search
 picture_as_pdf-fill
 pip
+play_arrow-fill
 public
 rule
 slideshow-fill
