@@ -4,7 +4,7 @@ export default {
   ridgeview: {
     series: "North Range / Settembre", name: "Bilancio mensile",
     notes: "Aprire con il bilancio operativo di settembre dei tre centri escursionistici.",
-    kicker: "NORTH RANGE / SETTEMBRE", title: ["BILANCIO", "MENSILE", "ATTIVITÀ"],
+    kicker: "NORTH RANGE / SETTEMBRE", title: ["BILANCIO", "MENSILE", "DELLE ATTIVITÀ"],
     subtitle: "Operazioni / Tre centri escursionistici", metrics: "Più visitatori hanno scelto una guida",
     visits: "Visite ai sentieri", bookings: "Escursioni prenotate", rate: "Tasso di prenotazione",
     metricsNotes: "Due punti in più rispetto ad agosto. Contare ogni visita una volta.",

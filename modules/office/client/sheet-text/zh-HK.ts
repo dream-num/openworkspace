@@ -46,7 +46,7 @@ export default {
     budget: "預算", actual: "實際開支", remaining: "預算餘額", title: "秋季市集　/　活動預算", hint: "USD　·　修改數量和單價",
     breakdown: "開支分佈", comparison: "預算與實際開支", attendance: "預計出席人數", perGuest: "實際人均成本", category: "類別",
     units: "數量", price: "單價", share: "佔比", used: "使用率", venue: "場地", catering: "餐飲", lighting: "燈光",
-    signage: "指示牌", security: "指示牌", print: "保安", transport: "運輸",
+    signage: "指示牌", security: "保安", print: "印刷", transport: "運輸",
   },
   reconcile: {
     planned: "預計付款", paid: "實際付款", variance: "差額", title: "每月對賬", unmatched: "不符項目", plan: "01    /    預計付款",

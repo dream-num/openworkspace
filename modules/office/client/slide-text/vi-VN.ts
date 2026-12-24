@@ -2,9 +2,9 @@ import type { SlideTexts } from "../slide-texts.ts";
 
 export default {
   ridgeview: {
-    series: "North Range   /   Tháng 9", name: "Tổng kết kinh doanh tháng",
+    series: "North Range   /   Tháng 9", name: "Tổng kết kinh doanh tháng 9",
     notes: "Mở đầu với kết quả vận hành tháng 9 của ba trung tâm đi bộ đường dài.",
-    kicker: "NORTH RANGE   /   THÁNG 9", title: ["TỔNG KẾT", "KINH DOANH", "THÁNG"],
+    kicker: "NORTH RANGE   /   THÁNG 9", title: ["TỔNG KẾT", "KINH DOANH", "THÁNG 9"],
     subtitle: "Vận hành    /    Ba trung tâm đi bộ đường dài", metrics: "Nhiều khách chọn người dẫn đường hơn",
     visits: "Lượt đi bộ", bookings: "Lượt đặt tour có hướng dẫn", rate: "Tỷ lệ đặt",
     metricsNotes: "Tỷ lệ đặt tăng hai điểm phần trăm so với tháng 8. Mỗi lượt chỉ tính một lần.",

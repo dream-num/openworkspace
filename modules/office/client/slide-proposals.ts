@@ -98,9 +98,9 @@ export async function perspective({ perspective: t }: SlideTexts) {
   const cover = deck.start(t.name, "#f1c465", t.notes);
   const ink = "#362218";
   cover.text(t.kicker, 40, 43, 474, 12, { color: ink, bold: true });
-  cover.text(t.title[0], 37, 178, 539, 49, { face: "Georgia", color: ink });
-  cover.text(t.title[1], 37, 247, 539, 49, { face: "Georgia", color: ink, italic: true });
-  cover.text(t.subtitle, 41, 386, 519, 17, { color: ink });
+  cover.text(t.title[0], 37, 178, 505, 49, { face: "Georgia", color: ink });
+  cover.text(t.title[1], 37, 247, 505, 49, { face: "Georgia", color: ink, italic: true });
+  cover.text(t.subtitle, 41, 386, 501, 17, { color: ink });
   cover.shape(630, 76, 240, 356, "#fff0d2");
   cover.dot(586, 108, 111, "#ed7243");
   cover.shape(569, 229, 337, 195, ink, ShapeTypeEnum.RoundRect);

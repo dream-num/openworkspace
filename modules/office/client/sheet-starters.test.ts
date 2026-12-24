@@ -59,6 +59,15 @@ test("sales and editorial labels use the creator language and the chosen region 
   assert.equal(calendar[19][2]?.v, calendar[3][8]?.v);
 });
 
+test("event budgets keep signage, security and printing on separate cost lines", async () => {
+  for (const { tag } of interfaceLanguages) {
+    const { rows } = build("event", await loadSheetTexts(tag), tag);
+    const costs = [15, 16, 17, 18, 19, 20, 21].map(row => rows[row][1]?.v);
+    assert.ok(costs.every((cost, index) => cost && costs.indexOf(cost) === index), tag);
+    if (tag === "zh-HK") assert.deepEqual(costs.slice(3, 6), ["指示牌", "保安", "印刷"]);
+  }
+});
+
 test("a failed starter download is retryable, and simultaneous loads share one request per language", async () => {
   const calls: string[] = [];
   const load = starterTexts(async tag => {

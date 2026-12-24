@@ -8,7 +8,7 @@ export default {
     title: "Benda mati", primary: "Produk", by: "Menurut stok", photo: "Foto", stock: "Stok",
     reorder: "Pesan ulang", transit: "Dalam perjalanan", reserved: "Dipesan", available: "Tersedia",
     series: "Seri", objects: "Benda", lighting: "Lampu", furniture: "Furnitur", textiles: "Tekstil",
-    price: "Harga", hand: "Jumlah saat ini", sku: "Kode barang", arcLamp: "Lampu lengkung",
+    price: "Harga", hand: "Jumlah", sku: "Kode barang", arcLamp: "Lampu lengkung",
     duneSofa: "Sofa dua dudukan Bukit Pasir", orbitVessels: "Vas Orbit", mossStudy: "Studi lumut",
     swatches: "Sampel warna", spectrum: "Cetakan Spektrum", desk: "Meja kerja", lilies: "Tangkai lili",
     focus: "Isi ulang stok",
