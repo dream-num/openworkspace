@@ -19,7 +19,7 @@ const line = {
 };
 const configuration = {
   revision: integer(0, 2147483647), enabled: flag,
-  extensions: array(fields({ user, number: text(8, 4), seat: fields({ pack: text(64, 1), position: text(160, 1) }) }, ["user", "number"]), 1000),
+  extensions: array(fields({ user, number: text(8, 4) }), 1000),
   retention: integer(1, 3650), lines: array(fields({ ...line, connection: text(64), group: array(user, 31),
     region: { enum: ["", "US", "CN"] }, codec: { enum: [...phoneCodecs] }, secure: flag, password: text(1024), hasPassword: flag }, Object.keys(line)), 32),
 };
@@ -48,7 +48,7 @@ export function phoneCapabilities(service: PhoneService): Capability[] {
   };
   const configure: Capability<Record<string, unknown> & SettingsInput & { check?: boolean }> = {
     definition: { ...write, ...admin, id: "rtc.phone.configure", openWorld: true,
-      description: "Check or publish telephone extensions for active employees and SIP lines. An extension may fill a position in an industry starter pack. Checking never calls a number.",
+      description: "Check or publish telephone extensions for active employees and SIP lines. Temporary sign-ins can use internal extensions only. Checking never calls a number.",
       input: fields({ ...configuration, terminate: flag, check: flag, probe: text(64, 1) }, Object.keys(configuration)), output },
     retainResult: false,
     run: (input, ctx) => service.configure(ctx, input, !!input.check),

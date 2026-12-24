@@ -4,7 +4,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Config } from "@open-workspace/server-core/config";
 
 export type Installation = NonNullable<Config["phone"]>;
-export interface Extension { user: string; number: string; seat?: { pack: string; position: string } }
+export interface Extension { user: string; number: string }
 export interface Line {
   connection?: string;
   codec?: PhoneCodec;
@@ -30,7 +30,7 @@ export interface Line {
   maxMinutes: number;
   concurrency: number;
 }
-export interface Settings { revision: number; enabled: boolean; extensions: Extension[]; lines: Line[]; retention: number }
+export interface Settings { revision: number; enabled: boolean; extensions: Extension[]; initialized?: string[]; lines: Line[]; retention: number }
 export interface Destination { number: string; line?: string; recipient?: string; from: string }
 export const invalid = (reason: string) => new WorkspaceError("invalid_input", reason);
 export const denied = () => new WorkspaceError("forbidden", "This phone route is unavailable to you.");

@@ -6,7 +6,6 @@ import type { RtcRepository } from "./repository.ts";
 import { createPhone, type SettingsInput } from "./phone.ts";
 import { decodeSettings, encodeSettings } from "./phone-routing.ts";
 import type { EngineEvent } from "./phone-engine.ts";
-import { STARTER_PACKS, starterTeamScenario } from "@open-workspace/core/starter-packs";
 
 const actor = (id: string, workspace = "default"): ExecutionContext => ({
   actor: { id, kind: "person", name: id }, workspace, scopes: ["read", "write"], channel: "http",
@@ -22,9 +21,9 @@ function connection(): SettingsInput["lines"][number] {
     prefixes: ["+1202"], paused: false, pcma: false, maxMinutes: 30, concurrency: 1, office: false };
 }
 
-async function service(t: TestContext, installed = true, initial?: { saved: string; enabled?: boolean; failed?(): void }) {
+async function service(t: TestContext, installed = true, initial?: { saved: string; enabled?: boolean; failed?(): void; team?: { userId: string; position: number; since: number }[] }) {
   let time = 100, notify: (e: EngineEvent) => void = () => assert.fail("service did not start");
-  const grants: { userId: string; position: number; since: number }[] = [];
+  const grants = initial?.team ?? [];
   const state = { grants, enabled: initial?.enabled ?? true, mediaAllowed: true, occupied: "", removed: "", joining: "" };
   const operations: { op: string; line?: { rebind?: boolean; register: boolean; username: string; password: string } }[] = [];
   const events: object[] = [];
@@ -108,35 +107,39 @@ test("phone absence, organization membership, parent Calls switch and admin boun
   await assert.rejects(phone.control(admin, input));
 });
 
-test("industry positions bind to employee extensions only and survive a phone restart", async t => {
-  const { phone, settings, operations } = await service(t);
-  const seated = (pack: string, position: string, user = "ada") => ({
-    ...assignments, extensions: [assignments.extensions[0], { user, number: "1002", seat: { pack, position } }],
-  });
-  for (const pack of STARTER_PACKS) {
-    if (pack.id === "blank") continue;
-    const positions = (locale: string) => starterTeamScenario(pack, locale).people.map(person => person.id);
-    const ids = positions("en-US");
-    assert.deepEqual(positions("zh-CN"), ids);
-    assert.equal(new Set(ids).size, ids.length);
-    await phone.configure(admin, seated(pack.id, ids.at(-1)!), true);
-  }
-  const pack = STARTER_PACKS.find(pack => pack.id === "sales-support")!;
-  const position = starterTeamScenario(pack).people[0].id;
-  const valid = seated(pack.id, position);
-  await assert.rejects(phone.configure(admin, seated("blank", position), false));
-  await assert.rejects(phone.configure(admin, seated("finance", position), false));
-  await assert.rejects(phone.configure(admin, seated(pack.id, position, "sample-colleague"), false));
-  await assert.rejects(phone.configure(admin, {
-    ...valid, extensions: valid.extensions.map(e => ({ ...e, seat: { pack: pack.id, position } })),
-  }, false));
+test("a legacy position keeps the employee's extension across upgrades", async t => {
+  const legacy = { ...assignments, extensions: assignments.extensions.map(entry =>
+    ({ ...entry, seat: { pack: "sales-support", position: "sales" } })) };
+  const { phone } = await service(t, true, { saved: encodeSettings(legacy) });
+  assert.deepEqual((await phone.read(admin)).extensions, assignments.extensions);
+  assert.equal((await phone.prepare(admin, "1002", device)).recipient, "ada");
+});
+
+test("a phone upgrade saves existing team extensions once and preserves changes on restart", async t => {
+  const member = { userId: "sample-upgrade", position: 4, since: 100 };
+  const team = [member];
+  const { phone, settings } = await service(t, true, { saved: encodeSettings(assignments), team });
+  const migrated = await phone.read(admin);
+  assert.equal((await phone.status(actor(member.userId))).number, "8005");
+  assert.equal(migrated.revision, 1);
+  const extensions = [...assignments.extensions, { user: member.userId, number: "4321" }];
+  await phone.configure(admin, { ...assignments, revision: migrated.revision, extensions }, false);
+  const next = await service(t, true, { saved: settings.default, team });
+  assert.equal((await next.phone.read(admin)).revision, 2);
+  assert.equal((await next.phone.status(actor(member.userId))).number, "4321");
+  next.state.removed = member.userId;
+  await next.phone.syncExtensions("default");
+  assert.deepEqual((await next.phone.read(admin)).extensions, assignments.extensions);
+});
+
+test("a team installed before the phone service gets initial numbers on first setup", async t => {
+  const { phone, state, settings } = await service(t);
+  state.grants.push({ userId: "sample-before", position: 2, since: 100 });
+  const draft = await phone.read(admin);
+  assert.deepEqual(draft.extensions, [{ user: "sample-before", number: "8003" }]);
   assert.equal(settings.default, undefined);
-  await phone.configure(admin, valid, false);
-  assert.equal(operations.some(op => op.op === "dial"), false);
-  const restarted = await service(t, true, { saved: settings.default });
-  assert.deepEqual((await restarted.phone.read(admin)).extensions, valid.extensions);
-  assert.deepEqual((await restarted.phone.status(ada)).extensions, assignments.extensions);
-  assert.equal((await restarted.phone.prepare(admin, "1002", device)).recipient, "ada");
+  await phone.configure(admin, { ...assignments, extensions: [...assignments.extensions, ...draft.extensions] }, false);
+  assert.equal((await phone.prepare(admin, "8003", device)).recipient, "sample-before");
 });
 
 test("an unlisted temporary login cannot use a legacy extension", async t => {
@@ -152,27 +155,34 @@ test("an unlisted temporary login cannot use a legacy extension", async t => {
   assert.equal((await phone.status(actor("sample-real"))).number, "1003");
 });
 
-test("activating a team member replaces their temporary extension without granting outbound calls", async t => {
+test("activation keeps an edited extension and requires separate carrier permission", async t => {
   const { phone, state, operations } = await service(t);
   const person = actor("sample-team");
   const id = person.actor.id;
   state.grants.push({ userId: id, position: 0, since: 100 });
   const line = connection();
   const profile = { ...assignments, lines: [line] };
-  await phone.configure(admin, profile, false);
+  await phone.syncExtensions("default");
+  const seeded = await phone.read(admin);
+  await phone.configure(admin, { ...profile, revision: seeded.revision, extensions: [...assignments.extensions, ...seeded.extensions] }, false);
   const saved = (await phone.read(admin)).lines[0].id;
   assert.equal((await phone.status(person)).number, "8001");
   await assert.rejects(phone.prepare(person, number, device, saved));
   const extensions = [...assignments.extensions, { user: id, number: "1003" }];
-  await assert.rejects(phone.configure(admin, { ...profile, revision: 1, extensions }, true));
-
-  state.grants.length = 0;
   const existing = { ...line, id: saved, password: "" };
-  await phone.configure(admin, { ...assignments, revision: 1, extensions, lines: [existing] }, false);
+  for (const access of [{ callers: [id] }, { recipient: id }, { group: [id] }]) {
+    await assert.rejects(phone.configure(admin, { ...profile, revision: 2, extensions, lines: [{ ...existing, ...access }] }, false));
+  }
+  await phone.configure(admin, { ...assignments, revision: 2, extensions, lines: [existing] }, false);
+  assert.equal((await phone.status(person)).number, "1003");
+  assert.equal((await phone.prepare(admin, "1003", device)).recipient, id);
+  await assert.rejects(phone.prepare(person, number, device));
+  state.grants.length = 0;
+  await phone.syncExtensions("default");
   assert.equal((await phone.status(person)).number, "1003");
   await assert.rejects(phone.prepare(person, number, device, saved));
   await phone.configure(admin, {
-    ...assignments, revision: 2, extensions, lines: [{ ...existing, callers: [id] }],
+    ...assignments, revision: (await phone.read(admin)).revision, extensions, lines: [{ ...existing, callers: [id] }],
   }, false);
   assert.equal((await phone.prepare(person, number, device, saved)).from, line.number);
   assert.equal(operations.some(op => op.op === "dial"), false);
@@ -184,6 +194,7 @@ test("template employees share live organization extensions and lose access on r
   const a = actor("sample-a"), b = actor("sample-b");
   const peer = { userId: b.actor.id, position: 2, since: 100 };
   state.grants.push({ userId: a.actor.id, position: 0, since: 100 }, peer);
+  await phone.syncExtensions("default");
   const status = await phone.status(a);
   assert.deepEqual(status.lines, []);
   assert.deepEqual(status.extensions, [...assignments.extensions,
@@ -215,8 +226,9 @@ test("pending extensions stay visible, mixed calls follow both grants and never 
   const { phone, state, signal } = await service(t);
   const person = actor("sample-person");
   const peer = { userId: person.actor.id, position: 10, since: 0 };
-  state.grants.push(peer);
   await phone.configure(admin, { ...assignments, lines: [connection()] }, false);
+  state.grants.push(peer);
+  await phone.syncExtensions("default");
   assert.deepEqual((await phone.status(admin)).extensions?.at(-1), {
     user: peer.userId, number: "8011", internalOnly: true, inactive: true,
   });
@@ -251,12 +263,26 @@ test("pending extensions stay visible, mixed calls follow both grants and never 
   assert.equal(phone.busy("default", peer.userId), undefined);
 });
 
+test("unassigning an extension survives sign-in changes and repeated initialization", async t => {
+  const { phone, state } = await service(t);
+  const peer = { userId: "sample-peer", position: 0, since: 0 };
+  state.grants.push(peer);
+  await phone.syncExtensions("default");
+  assert.deepEqual((await phone.read(admin)).pending, [peer.userId]);
+  await phone.configure(admin, { ...assignments, revision: 1 }, false);
+  peer.since = 100;
+  await phone.syncExtensions("default");
+  assert.deepEqual((await phone.read(admin)).extensions, assignments.extensions);
+  assert.equal((await phone.status(actor(peer.userId))).enabled, false);
+});
+
 test("installed positions never shadow configured extensions or office prefixes", async t => {
   const { phone, state } = await service(t);
-  state.grants.push({ userId: "sample-first", position: 0, since: 100 }, { userId: "sample-second", position: 10, since: 100 });
   const extensions = [assignments.extensions[0], { user: "ada", number: "8001" }];
   const office = { ...connection(), office: true, provider: "sip" as const, server: "office.test", number: "4000", prefixes: ["801"] };
   await phone.configure(admin, { ...assignments, extensions, lines: [office] }, false);
+  state.grants.push({ userId: "sample-first", position: 0, since: 100 }, { userId: "sample-second", position: 10, since: 100 });
+  await phone.syncExtensions("default");
   assert.deepEqual((await phone.status(admin)).extensions, extensions);
   assert.equal((await phone.prepare(admin, "8001", device)).recipient, "ada");
   assert.ok((await phone.prepare(admin, "8011", device)).line);

@@ -61,7 +61,7 @@ interface Preview extends Destination {
   expires: number;
   revision: number;
 }
-export interface SettingsInput extends Omit<Settings, "lines"> {
+export interface SettingsInput extends Omit<Settings, "lines" | "initialized"> {
   lines: (Omit<Line, "secret"> & { password?: string; hasPassword?: boolean })[];
   terminate?: boolean;
   probe?: string;
@@ -125,24 +125,48 @@ export function createPhone(p: Ports) {
     return !!(await p.members?.people(ws, [user]))?.length;
   }
 
-  // The roster fixes the number even before sign-in. Only a current grant enables the route.
   async function directory(ws: string, user: string, base: Settings) {
-    const temporary = new Map<string, number | undefined>();
     const roster = base.enabled ? await p.members?.starterRoster?.(ws, now()) : undefined;
-    if (!roster?.length) return { cfg: base, temporary };
-    const ids = new Set(roster.map(person => person.userId));
-    const extensions = base.extensions.filter(entry => !ids.has(entry.user));
+    const temporary = new Map(roster?.map(person => [person.userId, person.since]));
+    return { cfg: temporary.has(user) ? { ...base, lines: [] } : base, temporary };
+  }
+
+  // Keep one list of numbers. Remember deliberate vacancies even after sign-in changes.
+  async function initialize(ws: string, current: Settings, team: { userId: string; position: number }[]) {
+    const initialized = new Set(current.initialized);
+    const active = new Set(team.map(person => person.userId));
+    const removed = new Set<string>();
+    let changed = false;
+    for (const id of initialized) {
+      if (active.has(id)) continue;
+      const entry = await p.members?.membership?.(ws, id);
+      if (entry?.sample && entry.state !== "departed") continue;
+      if (!entry || entry.state === "departed") removed.add(id);
+      initialized.delete(id);
+      changed = true;
+    }
+    if (!changed && team.every(person => initialized.has(person.userId))) return current;
+    const extensions = current.extensions.filter(entry => !removed.has(entry.user));
+    const assigned = new Set(extensions.map(entry => entry.user));
     const taken = new Set(extensions.map(entry => entry.number));
-    for (const person of roster) {
-      const number = starterExtension(person.position);
-      // Never shadow an administrator's extension or office switchboard.
-      if (taken.has(number) || base.lines.some(line => line.office && line.prefixes.some(prefix => number.startsWith(prefix)))) continue;
-      extensions.push({ user: person.userId, number });
-      temporary.set(person.userId, person.since);
+    for (const { userId, position } of team) {
+      if (initialized.has(userId)) continue;
+      initialized.add(userId);
+      const number = starterExtension(position);
+      if (assigned.has(userId) || taken.has(number) || extensions.length >= 1000) continue;
+      if (current.lines.some(line => line.office && line.prefixes.some(prefix => number.startsWith(prefix)))) continue;
+      extensions.push({ user: userId, number });
       taken.add(number);
     }
-    const lines = ids.has(user) ? [] : base.lines;
-    return { cfg: { ...base, extensions, lines }, temporary };
+    return { ...current, extensions, initialized: [...initialized] };
+  }
+
+  async function syncExtensions(ws: string) {
+    if (!installation || !p.members?.starterRoster || !p.members.membership) return;
+    const current = get(ws);
+    const next = await initialize(ws, current, await p.members.starterRoster(ws, now()));
+    if (next === current) return;
+    await persist(system(ws), { ...next, revision: current.revision + 1 }, current, false);
   }
 
   async function allowed(ws: string, user: string, temporary: Temporary, line?: string) {
@@ -367,9 +391,15 @@ export function createPhone(p: Ports) {
 
   async function read(ctx: ExecutionContext) {
     admin(ctx);
-    const cfg = get(ctx.workspace);
+    const current = get(ctx.workspace);
+    const team = installation ? await p.members?.starterRoster?.(ctx.workspace, now()) ?? [] : [];
+    // The phone service may have been installed after the team. Preview initial numbers until the first save.
+    const cfg = current.revision ? current : await initialize(ctx.workspace, current, team);
     const usage = cfg.lines.length ? await repository.phoneUsage(ctx.workspace, now() - Math.min(cfg.retention, 30) * 86400_000) : [];
-    return { ...cfg, usage, installed: !!installation, ready, sip: !!installation?.bind, sources: installation?.sources ?? [],
+    const pending = team.filter(person => person.since === undefined).map(person => person.userId);
+    return { enabled: cfg.enabled, revision: cfg.revision, retention: cfg.retention, pending,
+      extensions: cfg.extensions.map(({ user, number }) => ({ user, number })),
+      usage, installed: !!installation, ready, sip: !!installation?.bind, sources: installation?.sources ?? [],
       address: installation?.publicIp ?? "", bind: installation?.bind ?? "",
       tlsBind: installation?.tlsBind ?? "", self: ctx.actor.id,
       lines: cfg.lines.map(({ secret, ...line }) => {
@@ -413,21 +443,9 @@ export function createPhone(p: Ports) {
     }
     const roster = await p.members?.roles?.(ws, [...ids]);
     if ([...ids].some(id => !roster?.has(id) || roster.get(id) === "guest")) throw denied();
-    // Starter identities have active directory roles. Only these IDs need the extra
-    // membership read in a batch, and a prefix alone never disqualifies an employee.
+    const temporary = new Set((await p.members?.starterRoster?.(ws, now()))?.map(person => person.userId));
     for (const id of ids) {
-      if (id.startsWith("sample-") && !await member(ws, id)) throw denied();
-    }
-    if (input.extensions.some(extension => extension.seat)) {
-      const { starterPackById, starterTeamScenario } = await import("@open-workspace/core/starter-packs");
-      const vacancies = new Map<string, Set<string>>();
-      for (const { seat } of input.extensions) {
-        if (!seat) continue;
-        const pack = starterPackById(seat.pack);
-        if (!pack || pack.id === "blank") throw invalid("Choose an industry starter pack.");
-        if (!vacancies.has(pack.id)) vacancies.set(pack.id, new Set(starterTeamScenario(pack).people.map(person => person.id)));
-        if (!vacancies.get(pack.id)?.delete(seat.position)) throw invalid("Choose a unique position in this starter pack.");
-      }
+      if (id.startsWith("sample-") && !temporary.has(id) && !await member(ws, id)) throw denied();
     }
     const lines: Line[] = [];
     const passwords = new Map<string, string>();
@@ -453,7 +471,7 @@ export function createPhone(p: Ports) {
         passwords.set(connection, password);
       }
       if (!line.name.trim() || lines.some(l => l.id === line.id || l.number === line.number)) throw conflict();
-      if (recipients(line).some(u => !ids.has(u)) || line.callers.some(id => !ids.has(id))) throw denied();
+      if ([...recipients(line), ...line.callers].some(id => !ids.has(id) || temporary.has(id))) throw denied();
       validateLine(line, installation);
       if (line.office && [...numbers].some(n => line.prefixes.some(prefix => n.startsWith(prefix)))) throw conflict();
       if (line.recipient && [...settings.entries()].some(([other, state]) => other !== ws && state.lines.some(l => l.recipient && l.number === line.number))) throw conflict();
@@ -479,12 +497,13 @@ export function createPhone(p: Ports) {
       const secret = await p.secrets.write(password);
       for (const line of groups.get(key)!) line.secret = secret;
     }
-    const next: Settings = { enabled: input.enabled, revision: current.revision + 1, extensions: input.extensions, retention: input.retention, lines };
+    const next: Settings = { enabled: input.enabled, revision: current.revision + 1, extensions: input.extensions,
+      initialized: [...new Set([...(current.initialized ?? []), ...temporary])], retention: input.retention, lines };
     await commit(ctx, next, current, !!input.terminate);
     return read(ctx);
   }
 
-  async function commit(ctx: ExecutionContext, next: Settings, current: Settings, terminate: boolean) {
+  async function persist(ctx: ExecutionContext, next: Settings, current: Settings, terminate: boolean) {
     const ws = ctx.workspace;
     const ids = new Set(next.extensions.map(e => e.user));
     await repository.atomically(async store => {
@@ -493,9 +512,13 @@ export function createPhone(p: Ports) {
     });
     settings.set(ws, next);
     for (const c of calls.values()) {
-      if (c.workspace === ws && (terminate || !next.enabled || participants(c).some(u => !ids.has(u) && !c.grants?.has(u)))) await end(c, "ended");
+      if (c.workspace === ws && (terminate || !next.enabled || participants(c).some(u => !ids.has(u)))) await end(c, "ended");
     }
-    await publish(ws, current).catch(() => {
+  }
+
+  async function commit(ctx: ExecutionContext, next: Settings, current: Settings, terminate: boolean) {
+    await persist(ctx, next, current, terminate);
+    await publish(ctx.workspace, current).catch(() => {
       // The revision is committed. Restart the engine to discard partially applied routes.
       ready = false;
       engine?.close();
@@ -673,7 +696,7 @@ export function createPhone(p: Ports) {
     }
   }
   return {
-    status, read, configure, prepare, control, busy,
+    status, read, configure, prepare, control, busy, syncExtensions,
     async history(ctx: ExecutionContext, before = now() + 1) {
       if (ctx.actor.id.startsWith("sample-") && (await p.members?.membership?.(ctx.workspace, ctx.actor.id))?.sample) return { entries: [] };
       const rows = await repository.phoneRecords(ctx.workspace, ctx.actor.id, before, 30);
@@ -682,6 +705,7 @@ export function createPhone(p: Ports) {
     },
     async open() {
       for (const row of await repository.phoneSettings()) settings.set(row.workspace_id, decodeSettings(row.settings));
+      for (const ws of settings.keys()) await syncExtensions(ws);
       await start();
     },
     sweep,
