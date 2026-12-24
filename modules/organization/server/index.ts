@@ -74,7 +74,7 @@ import { createPrivacySettings, privacySettings } from "./privacy.ts";
 import { createScimDirectory } from "./scim-directory.ts";
 import { consumesSeat, createSeatManagement, seatSettings, type SeatManagement } from "./seats.ts";
 import { starterTeams } from "./starter-team.ts";
-import { demoSharing } from "./demo-sharing.ts";
+import { activeStarterMembers, demoSharing } from "./demo-sharing.ts";
 import { createStarterPacks, starterPackStep } from "./starter-packs.ts";
 import { createTrustedDomains, trustedDomainSettings } from "./trusted-domains.ts";
 import { ORGANIZATION_REPOSITORY, type AcceptedDestination, type InvitationFor, type OrganizationRepository } from "./repository.ts";
@@ -1538,19 +1538,14 @@ export const organization: ServerModule = {
         const pack = await repository.starterPack(workspace, packId);
         const team = pack?.resources.team;
         if (pack?.status !== "applied" || !team?.spaceId || team.spaceId !== spaceId) return;
-        const members = await repository.members(workspace, team.memberIds);
-        return members.filter(m => isStarterTeamMember(m) && m.state === "active" && m.role === "member").map(m => m.userId);
+        return (await activeStarterMembers(repository, workspace, [pack])).map(m => m.userId);
       },
       async starterRoster(workspace, now) {
-        // Installing a sample team requires an organization with just the administrator.
         const installed = await repository.starterPacks(workspace);
-        const team = installed.find(pack => pack.status === "applied" && pack.resources.team?.spaceId)?.resources.team;
-        if (!team) return [];
-        const members = await repository.members(workspace, team.memberIds);
-        const eligible = new Set(members.filter(m => isStarterTeamMember(m) && m.state === "active" && m.role === "member").map(m => m.userId));
-        const grants = await services.find(ACCOUNT_PROVISIONING)?.sampleAccessTimes?.([...eligible], now);
-        return team.memberIds.flatMap((userId, position) =>
-          eligible.has(userId) ? [{ userId, position, since: grants?.get(userId) }] : []);
+        const members = await activeStarterMembers(repository, workspace, installed);
+        if (!members.length) return [];
+        const grants = await services.find(ACCOUNT_PROVISIONING)?.sampleAccessTimes?.(members.map(m => m.userId), now);
+        return members.map(m => ({ ...m, since: grants?.get(m.userId) }));
       },
       memberDisplay: departed.memberDisplay,
       memberLabels: departed.memberLabels,

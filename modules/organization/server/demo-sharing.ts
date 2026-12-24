@@ -1,4 +1,5 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { isStarterTeamMember } from "@open-workspace/core/organization";
 import type {
   AppliedStarterPack, DemoShareAction, DemoShareStatus, StarterPackAppliedResources, StarterPackId,
 } from "@open-workspace/core/starter-packs";
@@ -6,6 +7,15 @@ import type { OrganizationRepository } from "./repository.ts";
 
 interface PrivateResources extends StarterPackAppliedResources {
   sharing?: { choices: Record<string, "hidden" | "minimized"> };
+}
+
+export async function activeStarterMembers(repository: OrganizationRepository, workspace: string, packs: AppliedStarterPack[]) {
+  // An older installation may still own files after its last employee left.
+  const ids = packs.flatMap(pack => pack.status === "applied" && pack.resources.team?.spaceId ? pack.resources.team.memberIds : []);
+  if (!ids.length) return [];
+  const members = await repository.members(workspace, ids);
+  const active = new Set(members.filter(m => isStarterTeamMember(m) && m.state === "active" && m.role === "member").map(m => m.userId));
+  return ids.flatMap((userId, position) => active.has(userId) ? [{ userId, position }] : []);
 }
 
 export function shareStatus(entry: AppliedStarterPack, user: string): DemoShareStatus | undefined {

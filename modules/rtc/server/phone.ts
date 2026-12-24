@@ -257,7 +257,8 @@ export function createPhone(p: Ports) {
   async function record(c: Call, result: string, ended?: number, users = participants(c), partial = false) {
     // Test accounts may be handed to a different person on the next grant.
     users = users.filter(user => !c.grants?.has(user));
-    if (!users.length) return;
+    const finished = ended !== undefined && !partial;
+    if (!users.length && !finished) return;
     await repository.atomically(async store => {
       for (const [index, user] of users.entries()) {
         const outcome = result === "missed" && c.caller === user ? "cancelled" : result;
@@ -266,7 +267,7 @@ export function createPhone(p: Ports) {
           firstAnswered: c.firstAnswered, originIncoming: c.originIncoming,
         }));
       }
-      if (ended && !partial) await p.events.publish(system(c.workspace), "rtc.phone.ended", { id: c.id },
+      if (finished) await p.events.publish(system(c.workspace), "rtc.phone.ended", { id: c.id },
         { subject: c.id, liveCandidates: users });
     });
   }

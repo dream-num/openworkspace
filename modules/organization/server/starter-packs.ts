@@ -39,7 +39,7 @@ import type { ConfigurationService } from "@open-workspace/server-core/config/se
 import type { Events } from "@open-workspace/server-core/events";
 import type { Setup } from "@open-workspace/server-core/setup";
 import type { OrganizationSkillSnapshot, Skills } from "@open-workspace/server-core/skills";
-import { preserveSharing, shareStatus, type demoSharing } from "./demo-sharing.ts";
+import { activeStarterMembers, preserveSharing, shareStatus, type demoSharing } from "./demo-sharing.ts";
 import type { starterTeams } from "./starter-team.ts";
 import type { OrganizationRepository } from "./repository.ts";
 
@@ -814,12 +814,14 @@ export function createStarterPacks(options: {
             ? field
             : { ...field, [locale.tag]: locale.text(field) };
         const stored = await repository.starterPacks(context.workspace);
+        const eligible = options.demos ? await activeStarterMembers(repository, context.workspace, stored) : [];
+        const shareable = new Set(eligible.map(m => m.userId));
         const byPackId = new Map(stored.map((entry) => [entry.packId, entry]));
         const packs: StarterPackSummary[] = STARTER_PACKS.map((pack) => {
           const preview = previewStarterPack(pack, pack.defaultComponents, locale);
           const record = byPackId.get(pack.id);
           const applied = record && cleanApplied(record);
-          const sharing = record && options.demos && shareStatus(record, context.actor.id);
+          const sharing = record?.resources.team?.memberIds.some(id => shareable.has(id)) ? shareStatus(record, context.actor.id) : undefined;
           return {
             id: pack.id,
             name: summary(pack.name),

@@ -103,7 +103,7 @@ The [versioned definitions](../../modules/rtc/server/phone-capabilities.ts) foll
 | `rtc.phone.control` | Start, answer, decline, hold, resume, transfer, renegotiate browser audio or end a call. Accept an audio offer only through the interactive HTTP path. A browser sends digits using its negotiated DTMF sender |
 | `rtc.phone.history` | Return the participant's own recent entries, optionally before a timestamp |
 
-The transactional event payloads for `rtc.phone.configured` and `rtc.phone.ended` contain a revision or call ID. Media and secrets stay out of those events. Status polling carries ringing, ownership and termination updates. The effective limits of background tabs and closed browsers still apply.
+The transactional event payloads for `rtc.phone.configured` and `rtc.phone.ended` contain a revision or call ID. A call between two temporary logins still produces one end event. Neither account retains a personal call record. Media and secrets stay out of those events. Status polling carries ringing, ownership and termination updates. The effective limits of background tabs and closed browsers still apply.
 
 The phone process runs on the workspace host. For deployments with a media residency policy, the declared RTC media region must also describe that host. The RTC policy is checked on incoming and outgoing calls and during active calls. Operators must separately qualify the carrier's media path. Switching off Calls withdraws the organization's published lines at the next service sweep. History expires on schedule even after the phone executable is removed.
 

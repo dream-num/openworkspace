@@ -26,7 +26,7 @@ async function service(t: TestContext, installed = true, initial?: { saved: stri
   const grants = initial?.team ?? [];
   const state = { grants, enabled: initial?.enabled ?? true, mediaAllowed: true, occupied: "", removed: "", joining: "" };
   const operations: { op: string; line?: { rebind?: boolean; register: boolean; username: string; password: string } }[] = [];
-  const events: object[] = [];
+  const events: { kind: string; data: object }[] = [];
   const settings: Record<string, string> = initial ? { default: initial.saved } : {};
   const secrets: Record<string, string> = {};
   const history: Record<string, { at: number; value: string }> = {};
@@ -61,7 +61,7 @@ async function service(t: TestContext, installed = true, initial?: { saved: stri
       },
     } as never,
     enabled: async () => state.enabled, mediaAllowed: async () => state.mediaAllowed, ice: async () => [], resolve: async () => undefined,
-    events: { async publish(_ctx: unknown, _kind: string, data: object) { events.push(data); } } as never,
+    events: { async publish(_ctx: unknown, kind: string, data: object) { events.push({ kind, data }); } } as never,
     secrets: {
       async write(value, key = crypto.randomUUID()) { secrets[key] = value; return key; },
       async read(key) { return secrets[key]; },
@@ -189,7 +189,7 @@ test("activation keeps an edited extension and requires separate carrier permiss
 });
 
 test("template employees share live organization extensions and lose access on rotation or expiry", async t => {
-  const { phone, state, signal, operations } = await service(t);
+  const { phone, state, signal, operations, events } = await service(t);
   await phone.configure(admin, { ...assignments, lines: [connection()] }, false);
   const a = actor("sample-a"), b = actor("sample-b");
   const peer = { userId: b.actor.id, position: 2, since: 100 };
@@ -219,6 +219,10 @@ test("template employees share live organization extensions and lose access on r
   assert.equal((await phone.status(b)).enabled, false);
   assert.ok(!phone.busy("default", a.actor.id));
   assert.deepEqual((await phone.history(a)).entries, []);
+  assert.deepEqual((await phone.history(b)).entries, []);
+  assert.deepEqual(events.filter(event => event.kind === "rtc.phone.ended"), [
+    { kind: "rtc.phone.ended", data: { id } },
+  ]);
   assert.equal(operations.some(op => op.op === "dial"), false);
 });
 
