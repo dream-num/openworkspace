@@ -39,6 +39,12 @@ const readActivationHashToken = (): string | undefined => {
   return match ? match[1] : undefined;
 };
 
+function readSampleAlias() {
+  if (typeof window === "undefined" || !window.location.hash.startsWith("#/chat/c/")) return "";
+  const alias = new URLSearchParams(window.location.hash.split("?")[1]).get("sample");
+  return alias && sampleUserId(alias) ? alias : "";
+}
+
 async function discoverOrgSso(email: string): Promise<PublicSsoProvider[]> {
   try {
     const response = await fetch(window.location.origin + ssoRoutes.discover, {
@@ -68,13 +74,8 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
     const initial = own ? readActivationHashToken() : undefined;
     return initial ? { token: initial, seq: 0 } : undefined;
   });
-  const [sample] = useState(() => {
-    if (!own || !window.location.hash.startsWith("#/chat/c/")) return "";
-    const alias = new URLSearchParams(window.location.hash.split("?")[1]).get("sample");
-    return alias && sampleUserId(alias) ? alias : "";
-  });
-  const [step, setStep] = useState<Step>(() => pendingActivation ? "activateLookup" : sample ? "password" : "address");
-  const [email, setEmail] = useState(sample);
+  const [email, setEmail] = useState(() => own ? readSampleAlias() : "");
+  const [step, setStep] = useState<Step>(() => pendingActivation ? "activateLookup" : email ? "password" : "address");
   const [orgProviders, setOrgProviders] = useState<PublicSsoProvider[]>([]);
   const [ssoOpen, setSsoOpen] = useState(false);
   const [password, setPassword] = useState("");
@@ -109,14 +110,28 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
 
   useEffect(() => {
     clearSignInError();
-    if (sample) window.history.replaceState(null, "", window.location.hash.split("?")[0]);
-  }, [sample]);
+  }, []);
 
   useEffect(() => {
     if (!own) return;
+    const openSharedLogin = () => {
+      const alias = readSampleAlias();
+      if (!alias) return;
+      window.history.replaceState(null, "", window.location.hash.split("?")[0]);
+      setPendingActivation(undefined);
+      setBusy(false);
+      setError("");
+      setEmail(alias);
+      setPassword("");
+      setShown(false);
+      setCode("");
+      setTicket("");
+      setStep("password");
+    };
+    openSharedLogin();
     const onHashChange = () => {
       const next = readActivationHashToken();
-      if (!next) return;
+      if (!next) return openSharedLogin();
       window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#/`);
       setError("");
       setActivationToken(next);

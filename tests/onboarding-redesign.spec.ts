@@ -1557,6 +1557,9 @@ test("BP70: temporary logins join the installed organization and edit the same f
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Share demo", exact: true }).click();
     await expect(dialog.getByRole("listitem")).toHaveCount(20);
+    // Reopening a link in a signed-out tab changes only the fragment.
+    await second.reload();
+    await expect(second.locator('input[type="email"]')).toBeVisible();
     await signIn(second, 19);
     await call("organization.starterpack.remove", { packId: pack.packId });
     expect(await session(second)).toBeNull();
