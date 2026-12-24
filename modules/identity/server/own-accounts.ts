@@ -955,6 +955,16 @@ export function ownAccounts(options: OwnAccountsOptions) {
           const taken = await store.claimActivationCode(found.record.id, now);
           if (!taken) return undefined;
           const existingEmail = await store.ownAccountOf(found.record.userId);
+          if (existingEmail && !constantTimeTextEqual(existingEmail, found.record.email)) {
+            throw new Refusal(409, { message: "This account already has a different sign-in email. Sign in with it.", reason: "exists" });
+          }
+          const [existingPassword, existingPasskeys] = await Promise.all([
+            store.password(found.record.userId),
+            store.passkeys(found.record.userId),
+          ]);
+          if (existingPassword || existingPasskeys.length > 0) {
+            throw new Refusal(409, { message: "This account already has a credential. Sign in with it.", reason: "exists" });
+          }
           if (!existingEmail) {
             const created = await store.createOwnAccount(found.record.email, found.record.userId, now);
             if (!created) {

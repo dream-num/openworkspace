@@ -845,6 +845,7 @@ export function scimService(options: ScimServiceOptions) {
         try {
           const managerId = await resolveManagerReference(dir, auth.token.workspace, ext.managerId);
           const account = await provisioning.ensureAccount(auth.token.workspace, { email, name }, now);
+          await provisioning.assertNotProtectedAccount(auth.token.workspace, account.userId, { allowOwner: false, allowMultiOrg: true });
           const member = await dir.upsertMember(auth.context, {
             userId: account.userId,
             role: "member",

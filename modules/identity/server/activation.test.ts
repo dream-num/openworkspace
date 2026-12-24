@@ -685,3 +685,73 @@ test("activation HTTP routes verify email+code, employeeId, password policy, nam
   assert.equal(throttled.json().reason, "slow-down");
   assert.ok(Number(throttled.headers["retry-after"]) > 0);
 });
+
+test("activation completion refuses to replace an existing password", async (t) => {
+  const { repository, ownSvc, call } = makeActivationHarness({
+    memberships: {
+      "u-existing": [{ id: "org-a", name: "Acme Corp", role: "member" }],
+    },
+  });
+  await repository.putUser({ id: "u-existing", name: "Existing", email: "existing@acme.example" }, NOW, false);
+  await repository.createOwnAccount("existing@acme.example", "u-existing", NOW);
+  await repository.putPassword("u-existing", "existing-hash", NOW);
+
+  const batch = await call<IssueActivationBatchOutput>(
+    accountCapabilities.issueActivationBatch.id,
+    { items: [{ userId: "u-existing", email: "existing@acme.example" }] },
+    adminContext("org-a"),
+  );
+  const app = fastify();
+  t.after(() => app.close());
+  ownSvc.serve(app);
+
+  const response = await app.inject({
+    method: "POST",
+    url: accountRoutes.activateComplete,
+    headers: { origin: ORIGIN },
+    payload: {
+      email: "existing@acme.example",
+      code: batch.issued[0].code,
+      password: "copper-kettle-sunrise-42",
+    },
+  });
+  assert.equal(response.statusCode, 409);
+  assert.equal(response.json().reason, "exists");
+  assert.match(response.json().message, /already has a credential/);
+  assert.equal((await repository.password("u-existing"))?.hash, "existing-hash");
+});
+
+test("activation completion refuses an existing own-account email mismatch", async (t) => {
+  const { repository, ownSvc, call } = makeActivationHarness({
+    memberships: {
+      "u-mismatch": [{ id: "org-a", name: "Acme Corp", role: "member" }],
+    },
+  });
+  await repository.putUser({ id: "u-mismatch", name: "Mismatch", email: "new@acme.example" }, NOW, false);
+  await repository.createOwnAccount("old@acme.example", "u-mismatch", NOW);
+
+  const batch = await call<IssueActivationBatchOutput>(
+    accountCapabilities.issueActivationBatch.id,
+    { items: [{ userId: "u-mismatch", email: "new@acme.example" }] },
+    adminContext("org-a"),
+  );
+  const app = fastify();
+  t.after(() => app.close());
+  ownSvc.serve(app);
+
+  const response = await app.inject({
+    method: "POST",
+    url: accountRoutes.activateComplete,
+    headers: { origin: ORIGIN },
+    payload: {
+      email: "new@acme.example",
+      code: batch.issued[0].code,
+      password: "copper-kettle-sunrise-42",
+    },
+  });
+  assert.equal(response.statusCode, 409);
+  assert.equal(response.json().reason, "exists");
+  assert.match(response.json().message, /different sign-in email/);
+  assert.equal(await repository.ownAccountOf("u-mismatch"), "old@acme.example");
+  assert.equal(await repository.password("u-mismatch"), undefined);
+});
