@@ -8,6 +8,14 @@ The picker and the first-run feature menu offer all 19 languages in Univer's loc
 
 Office requests each installed editor package in the selected language. Seven languages lack the SDK's structured-field export. The workspace supplies local catalogs for these controls, checked against the English SDK keys and placeholders. Run `node tests/verification/office-locales/qualify.mts` for the native Sheets and Docs browser checks.
 
+## Office starter content
+
+The [catalog test](../../modules/office/client/starter-texts.test.ts) checks 140 templates across 19 languages. It compares the fields, parameters and choice counts in every entry, rejects empty text and flags a whole untranslated entry. Review individual matches in context. Product names, contact details, formula names and currency codes can legitimately be the same. The [workbook tests](../../modules/office/client/sheet-starters.test.ts) exercise the formulas and source ranges. The [presentation and PDF tests](../../modules/office/client/slide-pdf-starters.test.ts) check exclusions, notes, amounts, units and regional vocabulary.
+
+With the full feature set, a production build produced 133 content chunks. Each language and kind adds one download of 3,958 to 14,860 bytes gzip on first creation. A Japanese workbook uses 5,176 bytes gzip or 4,232 bytes Brotli. The entry script remained at 10.7 KB gzip. Compared with `9a5b714b1` under Node 24.22.3 and pnpm 12.29.0, the built client grew by 2,381,961 bytes and the `openworkspace.io` npm archive by 1,025,943 bytes (2,361,694 bytes unpacked). The gallery reuses its 140 covers.
+
+Check the [saved headline in Drive and Sheets](../../tests/covers.spec.ts) with the optional renderer and fonts for the selected language. The [Japanese workbook](../../tests/sheet-starters.spec.ts) keeps its values and formulas when reopened in English. In the native PDF editor, the Arabic text is stored in reading order. The page canvas can still place words in left-to-right order even when the thumbnail and the editable text agree. Check this separately from catalog coverage when upgrading the editor.
+
 ## Historical baseline
 
 GAT-03 covers the first ten interface languages in GLB-004, module by module. Decision 0009 sets the full release target at nineteen languages. Its release decision also requires human review, font and layout checks, and real operating states. This report measures which message entries and editor packs are shipped. The numbers are from the private qualification of main `b373abf4`. No package, language pack or container was published.
