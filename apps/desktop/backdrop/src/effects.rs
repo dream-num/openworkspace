@@ -26,9 +26,10 @@ struct Kept {
     behind: Option<Behind>,
     /// Grows when it is switched on or tried again: everything begins anew then.
     turn: u64,
+    /// How it goes with each camera that is open, the newest last. That one counts: one may open while another closes.
+    stages: Vec<(u64, State)>,
+    /// What was told last.
     state: State,
-    /// Which stage says how it goes: the newest, where one camera opens while the other closes.
-    stage: u64,
     told: Vec<(u64, Told)>,
     count: u64,
 }
@@ -52,16 +53,12 @@ impl Effects {
 
     /// Another picture behind them takes the place of the one before without a gap.
     pub fn choose(&self, behind: Option<Behind>) {
-        let mut kept = self.kept();
-        if kept.behind.is_none() && behind.is_some() {
-            kept.turn += 1;
-        }
-        let off = behind.is_none();
-        kept.behind = behind;
-        drop(kept);
-        if off {
-            self.tell(None, State::Off);
-        }
+        self.change(|kept| {
+            if kept.behind.is_none() && behind.is_some() {
+                kept.turn += 1;
+            }
+            kept.behind = behind;
+        });
     }
     /// Tries again after it failed.
     pub fn retry(&self) {
@@ -91,29 +88,41 @@ impl Effects {
     pub(crate) fn on(&self) -> bool {
         self.kept().behind.is_some()
     }
-    /// A new stage says how it goes from now on.
+    /// Another stage begins, and says by this number how it goes.
     pub(crate) fn enter(&self) -> u64 {
-        let mut kept = self.kept();
-        kept.count += 1;
-        kept.stage = kept.count;
-        kept.stage
+        self.change(|kept| {
+            kept.count += 1;
+            kept.stages.push((kept.count, State::Preparing));
+            kept.count
+        })
     }
-    pub(crate) fn tell(&self, stage: Option<u64>, state: State) {
-        let told: Vec<_> = {
-            let mut kept = self.kept();
-            // Nothing is told of an effect that was switched off meanwhile.
-            let known = stage.is_none_or(|stage| stage == kept.stage && kept.behind.is_some());
-            if !known && state != State::Off || stage.is_some_and(|it| it != kept.stage) {
-                return;
+    pub(crate) fn tell(&self, stage: u64, state: State) {
+        self.change(|kept| {
+            for (_, was) in kept.stages.iter_mut().filter(|(id, _)| *id == stage) {
+                *was = state;
             }
-            if kept.state == state {
-                return;
-            }
-            kept.state = state;
+        });
+    }
+    pub(crate) fn leave(&self, stage: u64) {
+        self.change(|kept| kept.stages.retain(|(id, _)| *id != stage));
+    }
+
+    /// Changes something, and tells whoever listens if that changed how it goes.
+    fn change<T>(&self, change: impl FnOnce(&mut Kept) -> T) -> T {
+        let mut kept = self.kept();
+        let answer = change(&mut kept);
+        let newest = kept.stages.last().map(|(_, state)| *state);
+        let state = newest.filter(|_| kept.behind.is_some()).unwrap_or_default();
+        let told: Vec<_> = if std::mem::replace(&mut kept.state, state) == state {
+            vec![]
+        } else {
             kept.told.iter().map(|(_, told)| told.clone()).collect()
         };
+        // Whoever is told may ask something here.
+        drop(kept);
         for told in told {
             told(state);
         }
+        answer
     }
 }

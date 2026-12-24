@@ -24,8 +24,9 @@ use std::{
 /// Hands on a picture of this size, which is drawn where it will be read.
 pub type Outlet = dyn Fn((usize, usize), &mut dyn FnMut(Canvas)) + Send + Sync;
 /// Looks at 256 by 144 points and says of each how surely it shows a person.
-type Eye = Box<dyn FnMut(&Sample) -> Vec<f32> + Send>;
-type Open = dyn Fn() -> Result<Eye, String> + Send + Sync;
+pub type Eye = Box<dyn FnMut(&Sample) -> Vec<f32> + Send>;
+/// Makes one, or says why there is none. It is asked on a thread of its own.
+pub type Open = dyn Fn() -> Result<Eye, String> + Send + Sync;
 
 const MODEL: &[u8] = include_bytes!("../../../../modules/meet/client/call/selfie-landscape.tflite");
 
@@ -35,7 +36,8 @@ const WAIT: Duration = Duration::from_millis(12);
 /// How often somebody looks whether the network still answers, while no picture comes.
 const LOOK: Duration = Duration::from_millis(500);
 
-fn eye() -> Result<Eye, String> {
+/// The one there is: the network the page has as well.
+pub fn eye() -> Result<Eye, String> {
     let network = Network::read(MODEL)?;
     let mut room = network.room();
     Ok(Box::new(move |sample| {
@@ -54,9 +56,12 @@ pub struct Stage {
 struct Running {
     turn: u64,
     slot: Arc<Slot>,
+    effects: Effects,
+    id: u64,
 }
 impl Drop for Running {
     fn drop(&mut self) {
+        self.effects.leave(self.id);
         self.slot.kept().over = true;
         self.slot.came.notify_all();
     }
@@ -96,7 +101,8 @@ impl Stage {
     pub fn new(effects: Effects, outlet: Arc<Outlet>) -> Self {
         Self::with(effects, Arc::new(eye), outlet)
     }
-    fn with(effects: Effects, open: Arc<Open>, outlet: Arc<Outlet>) -> Self {
+    /// With another eye than [`eye`], for a test of what is slow or does not work.
+    pub fn with(effects: Effects, open: Arc<Open>, outlet: Arc<Outlet>) -> Self {
         Self {
             effects,
             open,
@@ -149,13 +155,16 @@ impl Stage {
         let (effects, open, outlet) =
             (self.effects.clone(), self.open.clone(), self.outlet.clone());
         let id = effects.enter();
-        effects.tell(Some(id), State::Preparing);
-        let told = Report(effects.clone(), id);
+        let report = Report {
+            effects: effects.clone(),
+            id,
+            over: false,
+        };
         let mine = slot.clone();
         let thread = thread::Builder::new().name("camera-background".into());
         // What cannot start drops the report, which says that it failed.
         let _ = thread.spawn(move || {
-            let mut told = told;
+            let mut report = report;
             let work = Work {
                 effects,
                 id,
@@ -166,24 +175,28 @@ impl Stage {
                 mixer: Mixer::default(),
             };
             work.run();
-            told.over();
+            report.over = true;
         });
-        Running { turn, slot }
+        Running {
+            turn,
+            slot,
+            effects: self.effects.clone(),
+            id,
+        }
     }
 }
 
-/// Says that an effect failed, should its thread end in any other way than by being told to.
-struct Report(Effects, u64);
-impl Report {
-    fn over(&mut self) {
-        self.0.tell(Some(self.1), State::Off);
-        self.1 = 0;
-    }
+/// Says that an effect failed, should its thread end in any other way than by being told to. Nothing is handed on then
+/// until it is tried again.
+struct Report {
+    effects: Effects,
+    id: u64,
+    over: bool,
 }
 impl Drop for Report {
     fn drop(&mut self) {
-        if self.1 != 0 {
-            self.0.tell(Some(self.1), State::Failed);
+        if !self.over {
+            self.effects.tell(self.id, State::Failed);
         }
     }
 }
@@ -254,7 +267,7 @@ impl Work {
                 self.slot.kept().spare.push(picture);
             }
             if course.failed() {
-                self.effects.tell(Some(self.id), State::Failed);
+                self.effects.tell(self.id, State::Failed);
             }
         }
     }
@@ -322,7 +335,7 @@ impl Work {
             } else {
                 State::Ready
             };
-            self.effects.tell(Some(self.id), state);
+            self.effects.tell(self.id, state);
         }
         true
     }

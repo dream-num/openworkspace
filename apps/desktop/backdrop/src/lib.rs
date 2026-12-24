@@ -10,12 +10,14 @@
 mod budget;
 mod course;
 mod effects;
+mod finish;
 mod mix;
 pub mod model;
 mod picture;
 mod stage;
 
 pub use effects::{Effects, Listening, State};
+pub use finish::{Finish, Touch};
 pub use mix::Behind;
-pub use picture::{Canvas, Picture, Plane};
-pub use stage::{Outlet, Stage};
+pub use picture::{Canvas, Picture, Plane, Sample};
+pub use stage::{Eye, Open, Outlet, Stage, eye};

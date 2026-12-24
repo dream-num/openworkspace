@@ -20,6 +20,17 @@ pub(crate) fn colour([red, green, blue]: [f32; 3]) -> [u8; 3] {
     .map(|part| (part + 0.5) as u8)
 }
 
+/// The way back: red, green and blue, which may lie a little outside of what can be shown.
+fn shown(light: u8, blue: u8, red: u8) -> [f32; 3] {
+    let light = 1.164_383 * (f32::from(light) - 16.);
+    let (blue, red) = (f32::from(blue) - 128., f32::from(red) - 128.);
+    [
+        light + 1.596_027 * red,
+        light - 0.391_762 * blue - 0.812_968 * red,
+        light + 2.017_232 * blue,
+    ]
+}
+
 /// How long and how high the plane of a picture of this size is.
 pub(crate) fn plane((width, height): (usize, usize), index: usize) -> (usize, usize) {
     if index == 0 {
@@ -84,6 +95,21 @@ impl Picture {
             let (width, height) = plane(self.size, index);
             points.resize(width * height, 0);
         }
+    }
+
+    /// What is seen, as a window draws it: blue, green, red and opacity for each point, row after row without a gap.
+    pub fn seen(&self) -> Vec<u8> {
+        let (width, height) = self.size;
+        let [light, blue, red] = &self.planes;
+        let mut points = Vec::with_capacity(width * height * 4);
+        for row in 0..height {
+            for column in 0..width {
+                let half = row / 2 * (width / 2) + column / 2;
+                let [red, green, blue] = shown(light[row * width + column], blue[half], red[half]);
+                points.extend([blue, green, red, 255.].map(|part| (part + 0.5) as u8));
+            }
+        }
+        points
     }
 
     pub(crate) fn points(&self, index: usize) -> (&[u8], (usize, usize)) {
@@ -200,7 +226,7 @@ pub(crate) const SEEN: (usize, usize) = (256, 144);
 
 /// The whole picture as the network takes it: small, red, green and blue, each from 0 to 1.
 #[derive(Default)]
-pub(crate) struct Sample {
+pub struct Sample {
     planes: [Vec<u8>; 3],
     sums: Vec<u32>,
 }
@@ -216,11 +242,7 @@ impl Sample {
         let [light, blue, red] = &self.planes;
         let points = to.as_chunks_mut::<3>().0.iter_mut();
         for (((to, light), blue), red) in points.zip(light).zip(blue).zip(red) {
-            let light = 1.164_383 * (f32::from(*light) - 16.);
-            let (blue, red) = (f32::from(*blue) - 128., f32::from(*red) - 128.);
-            to[0] = light + 1.596_027 * red;
-            to[1] = light - 0.391_762 * blue - 0.812_968 * red;
-            to[2] = light + 2.017_232 * blue;
+            *to = shown(*light, *blue, *red);
             for part in to {
                 *part = (*part * (1. / 255.)).clamp(0., 1.);
             }
@@ -242,6 +264,13 @@ mod tests {
             for (at, part) in colour.iter().enumerate() {
                 let far = (seen[3000 + at] * 255. - f32::from(*part)).abs();
                 assert!(far < 2.5, "{colour:?}: {far}");
+            }
+            let shown = &picture.seen()[4000..4004];
+            for (shown, meant) in shown.iter().zip([colour[2], colour[1], colour[0], 255]) {
+                assert!(
+                    shown.abs_diff(meant) < 3,
+                    "{colour:?}: {shown} and not {meant}"
+                );
             }
         }
     }
