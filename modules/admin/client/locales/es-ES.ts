@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Número repetido. Elige una extensión única.",
   "admin.phone.findMember": "Buscar por nombre o extensión",
   "admin.phone.noMembers": "No hay miembros coincidentes",
+  "admin.phone.setupLogin": "Configurar acceso temporal",
   "admin.phone.inactive": "Acceso pendiente",
   "admin.phone.activeLogin": "Acceso habilitado",
   "admin.phone.optional": "Opcional",

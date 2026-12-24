@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "分機號碼重複，請使用不同的號碼。",
   "admin.phone.findMember": "搜尋姓名或分機",
   "admin.phone.noMembers": "找不到符合的成員",
+  "admin.phone.setupLogin": "啟用臨時登入",
   "admin.phone.inactive": "待開通登入",
   "admin.phone.activeLogin": "已開通登入",
   "admin.phone.optional": "選用",

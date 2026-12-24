@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "شماره تکراری است. یک داخلی دیگر انتخاب کنید.",
   "admin.phone.findMember": "جستجوی نام یا داخلی",
   "admin.phone.noMembers": "عضوی پیدا نشد",
+  "admin.phone.setupLogin": "تنظیم ورود موقت",
   "admin.phone.inactive": "نیاز به فعال‌سازی ورود",
   "admin.phone.activeLogin": "ورود فعال است",
   "admin.phone.optional": "اختیاری",

@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Số bị trùng. Chọn một số máy lẻ khác.",
   "admin.phone.findMember": "Tìm tên hoặc số máy lẻ",
   "admin.phone.noMembers": "Không có thành viên phù hợp",
+  "admin.phone.setupLogin": "Thiết lập đăng nhập tạm thời",
   "admin.phone.inactive": "Cần cấp quyền đăng nhập",
   "admin.phone.activeLogin": "Đã bật đăng nhập",
   "admin.phone.optional": "Không bắt buộc",

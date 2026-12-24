@@ -85,6 +85,7 @@ export default {
   "admin.phone.duplicate": "This number is already in use. Choose a unique extension.",
   "admin.phone.findMember": "Search by name or extension",
   "admin.phone.noMembers": "No matching members",
+  "admin.phone.setupLogin": "Set up temporary sign-in",
   "admin.phone.inactive": "Sign-in needed",
   "admin.phone.activeLogin": "Sign-in enabled",
   "admin.phone.optional": "Optional",

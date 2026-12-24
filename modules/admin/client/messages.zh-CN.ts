@@ -85,6 +85,7 @@ export default {
   "admin.phone.duplicate": "分机号重复，请为每人分配不同的号码。",
   "admin.phone.findMember": "搜索姓名或分机号",
   "admin.phone.noMembers": "没有匹配的成员",
+  "admin.phone.setupLogin": "开通临时登录",
   "admin.phone.inactive": "待开通登录",
   "admin.phone.activeLogin": "已开通登录",
   "admin.phone.optional": "可选",

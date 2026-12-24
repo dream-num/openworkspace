@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Číslo sa opakuje. Vyberte jedinečnú klapku.",
   "admin.phone.findMember": "Hľadať meno alebo klapku",
   "admin.phone.noMembers": "Žiadni zodpovedajúci členovia",
+  "admin.phone.setupLogin": "Nastaviť dočasný prístup",
   "admin.phone.inactive": "Vyžaduje sa prístup",
   "admin.phone.activeLogin": "Prihlásenie povolené",
   "admin.phone.optional": "Voliteľné",

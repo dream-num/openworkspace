@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Nomor ganda. Pilih ekstensi unik.",
   "admin.phone.findMember": "Cari nama atau ekstensi",
   "admin.phone.noMembers": "Tidak ada anggota yang cocok",
+  "admin.phone.setupLogin": "Siapkan login sementara",
   "admin.phone.inactive": "Perlu akses",
   "admin.phone.activeLogin": "Akses aktif",
   "admin.phone.optional": "Opsional",

@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Numer się powtarza. Wybierz unikalny numer.",
   "admin.phone.findMember": "Wyszukaj osobę lub numer",
   "admin.phone.noMembers": "Nie znaleziono osób",
+  "admin.phone.setupLogin": "Skonfiguruj tymczasowy dostęp",
   "admin.phone.inactive": "Wymagany dostęp",
   "admin.phone.activeLogin": "Logowanie włączone",
   "admin.phone.optional": "Opcjonalne",

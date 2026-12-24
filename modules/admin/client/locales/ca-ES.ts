@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Número repetit. Tria una extensió única.",
   "admin.phone.findMember": "Cerca per nom o extensió",
   "admin.phone.noMembers": "Cap membre coincident",
+  "admin.phone.setupLogin": "Configura l’accés temporal",
   "admin.phone.inactive": "Accés pendent",
   "admin.phone.activeLogin": "Accés activat",
   "admin.phone.optional": "Opcional",

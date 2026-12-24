@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "番号が重複しています。別の内線番号を選んでください。",
   "admin.phone.findMember": "名前または内線番号で検索",
   "admin.phone.noMembers": "該当するメンバーはいません",
+  "admin.phone.setupLogin": "一時ログインを設定",
   "admin.phone.inactive": "ログインの設定が必要",
   "admin.phone.activeLogin": "ログイン有効",
   "admin.phone.optional": "任意",

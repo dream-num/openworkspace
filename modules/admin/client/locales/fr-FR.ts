@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Ce numéro est en double. Choisissez un numéro unique.",
   "admin.phone.findMember": "Rechercher un nom ou un poste",
   "admin.phone.noMembers": "Aucun membre correspondant",
+  "admin.phone.setupLogin": "Configurer l’accès temporaire",
   "admin.phone.inactive": "Accès requis",
   "admin.phone.activeLogin": "Accès activé",
   "admin.phone.optional": "Facultatif",

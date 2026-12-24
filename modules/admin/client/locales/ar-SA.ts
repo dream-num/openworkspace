@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "الرقم مكرر. اختر رقمًا داخليًا فريدًا.",
   "admin.phone.findMember": "البحث بالاسم أو الرقم الداخلي",
   "admin.phone.noMembers": "لا يوجد أعضاء مطابقون",
+  "admin.phone.setupLogin": "إعداد الدخول المؤقت",
   "admin.phone.inactive": "يلزم تفعيل الدخول",
   "admin.phone.activeLogin": "تم تفعيل الدخول",
   "admin.phone.optional": "اختياري",

@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Diese Nummer ist doppelt vergeben. Wählen Sie eine freie Durchwahl.",
   "admin.phone.findMember": "Nach Name oder Durchwahl suchen",
   "admin.phone.noMembers": "Keine passenden Mitglieder",
+  "admin.phone.setupLogin": "Temporäre Anmeldung einrichten",
   "admin.phone.inactive": "Zugang erforderlich",
   "admin.phone.activeLogin": "Zugang aktiviert",
   "admin.phone.optional": "Optional",

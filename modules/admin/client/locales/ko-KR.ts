@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "중복된 번호입니다. 다른 내선 번호를 선택하세요.",
   "admin.phone.findMember": "이름 또는 내선 검색",
   "admin.phone.noMembers": "일치하는 구성원 없음",
+  "admin.phone.setupLogin": "임시 로그인 설정",
   "admin.phone.inactive": "로그인 설정 필요",
   "admin.phone.activeLogin": "로그인 사용 가능",
   "admin.phone.optional": "선택 사항",

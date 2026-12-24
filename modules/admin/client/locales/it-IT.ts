@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Numero duplicato. Scegli un interno univoco.",
   "admin.phone.findMember": "Cerca per nome o interno",
   "admin.phone.noMembers": "Nessun membro corrispondente",
+  "admin.phone.setupLogin": "Configura accesso temporaneo",
   "admin.phone.inactive": "Accesso richiesto",
   "admin.phone.activeLogin": "Accesso attivato",
   "admin.phone.optional": "Facoltativo",

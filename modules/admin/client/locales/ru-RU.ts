@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Номер повторяется. Укажите уникальный номер.",
   "admin.phone.findMember": "Поиск по имени или номеру",
   "admin.phone.noMembers": "Участники не найдены",
+  "admin.phone.setupLogin": "Настроить временный вход",
   "admin.phone.inactive": "Нужен доступ",
   "admin.phone.activeLogin": "Вход разрешён",
   "admin.phone.optional": "Необязательно",

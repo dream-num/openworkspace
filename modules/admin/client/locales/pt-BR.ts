@@ -31,6 +31,7 @@ export default {
   "admin.phone.duplicate": "Número repetido. Escolha um ramal exclusivo.",
   "admin.phone.findMember": "Pesquisar nome ou ramal",
   "admin.phone.noMembers": "Nenhum membro encontrado",
+  "admin.phone.setupLogin": "Configurar acesso temporário",
   "admin.phone.inactive": "Acesso pendente",
   "admin.phone.activeLogin": "Acesso ativado",
   "admin.phone.optional": "Opcional",
