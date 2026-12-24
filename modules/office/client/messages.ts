@@ -2,6 +2,7 @@
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
   "office.loadFailure.doc": "The workspace server could not give this document.",
+  "office.pdf.exportFailedPrint": "Couldn’t export the PDF. Try saving as PDF from the print dialog.",
   "office.starter.failed": "Could not prepare the template. Try again.",
   "office.sheetAi.emptyPrompt": "AI: enter a prompt",
   "office.sheetAi.functionHelp": "Call the workspace AI model from a cell. Evaluate via the Sheets assistant.",

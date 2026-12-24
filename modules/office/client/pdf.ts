@@ -548,11 +548,13 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
         exports: {
           pdf: async () => {
             await runtime?.commitCanvasEdit(file.id);
-            if (together) {
-              await collaboration?.flush();
-              return api.exportPdfByUnitIdAsync(file.id);
-            }
-            return api.exportPdfBySnapshotAsync(pdf.save());
+            if (together) await collaboration?.flush();
+            const result = together
+              ? await api.exportPdfByUnitIdAsync(file.id)
+              : await api.exportPdfBySnapshotAsync(pdf.save());
+            // The print dialog uses the browser's fonts when Exchange cannot render the text.
+            if (!result && can(file, "canPrint")) throw new Error(translate("office.pdf.exportFailedPrint", locale));
+            return result;
           },
         },
       },

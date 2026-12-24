@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "سرور فضای کاری نتوانست این تخته سفید را ارائه کند.",
   "office.loadFailure.doc": "سرور فضای کاری نتوانست این سند را ارائه کند.",
   "office.loadFailure.pdf": "سرور فضای کاری نتوانست این فایل PDF را ارائه کند.",
+  "office.pdf.exportFailedPrint": "صدور فایل PDF انجام نشد. از پنجرهٔ چاپ، ذخیره به‌صورت PDF را امتحان کنید.",
   "office.starter.failed": "آماده‌سازی الگو انجام نشد. دوباره تلاش کنید.",
   "office.sheetAi.emptyPrompt": "هوش مصنوعی: درخواست را وارد کنید",
   "office.sheetAi.functionHelp": "مدل هوش مصنوعی فضای کاری را از یک سلول فراخوانی کنید. محاسبه را با دستیار صفحه‌گسترده انجام دهید.",

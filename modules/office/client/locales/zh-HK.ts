@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "工作區伺服器未能提供此白板。",
   "office.loadFailure.doc": "工作區伺服器未能提供此文件。",
   "office.loadFailure.pdf": "工作區伺服器未能提供此 PDF。",
+  "office.pdf.exportFailedPrint": "無法匯出 PDF。請嘗試在列印對話框中選擇「儲存為 PDF」。",
   "office.starter.failed": "無法載入範本，請再試一次。",
   "office.sheetAi.emptyPrompt": "AI：請輸入提示詞",
   "office.sheetAi.functionHelp": "從儲存格調用工作區的 AI 模型。請透過試算表助理執行運算。",

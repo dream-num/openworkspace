@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "Server pracovného priestoru nemohol poskytnúť túto tabuľu.",
   "office.loadFailure.doc": "Server pracovného priestoru nemohol poskytnúť tento dokument.",
   "office.loadFailure.pdf": "Server pracovného priestoru nemohol poskytnúť tento súbor PDF.",
+  "office.pdf.exportFailedPrint": "Export súboru PDF zlyhal. Skúste súbor uložiť ako PDF v dialógovom okne tlače.",
   "office.starter.failed": "Šablónu sa nepodarilo pripraviť. Skúste to znova.",
   "office.sheetAi.emptyPrompt": "AI: zadajte pokyn",
   "office.sheetAi.functionHelp": "Zavolajte model AI pracovného priestoru z bunky. Výpočet spustite pomocou asistenta tabuliek.",

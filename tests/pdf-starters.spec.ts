@@ -13,6 +13,11 @@ test("the PDF keeps Japanese editable text, captions and pictures when reopened 
     await page.goto("/#/pdf");
     await page.getByRole("button", { name: /^非営利団体の年次報告書/ }).click();
     await expect(page.locator(".save-status")).toContainText("ドライブに保存しました", { timeout: 60_000 });
+    // Exercise the failure path even on servers with fonts for this report.
+    await page.route("**/universer-api/exchange/*/export", route => route.fulfill({ json: { taskID: "pdf-export" } }));
+    await page.route("**/universer-api/exchange/task/pdf-export", route => route.fulfill({ json: { status: "failed" } }));
+    await menu(page, "ファイル", "ダウンロード", "PDF ドキュメント (.pdf)");
+    await expect(page.getByRole("alert")).toContainText("印刷ダイアログで「PDF に保存」をお試しください。");
     await setLanguage(request, "en-US");
     await page.reload();
     await saved(page, 30_000);

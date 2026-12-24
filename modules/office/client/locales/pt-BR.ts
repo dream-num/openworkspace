@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "O servidor do espaço de trabalho não conseguiu fornecer este quadro branco.",
   "office.loadFailure.doc": "O servidor do espaço de trabalho não conseguiu fornecer este documento.",
   "office.loadFailure.pdf": "O servidor do espaço de trabalho não conseguiu fornecer este PDF.",
+  "office.pdf.exportFailedPrint": "Não foi possível exportar o PDF. Tente salvar como PDF na janela de impressão.",
   "office.starter.failed": "Não foi possível preparar o modelo. Tente novamente.",
   "office.sheetAi.emptyPrompt": "IA: digite um comando",
   "office.sheetAi.functionHelp": "Chame o modelo de IA do espaço de trabalho a partir de uma célula. Use o assistente de planilhas para calcular.",

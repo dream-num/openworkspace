@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "El servidor de l’espai de treball no ha pogut proporcionar aquesta pissarra.",
   "office.loadFailure.doc": "El servidor de l’espai de treball no ha pogut proporcionar aquest document.",
   "office.loadFailure.pdf": "El servidor de l’espai de treball no ha pogut proporcionar aquest PDF.",
+  "office.pdf.exportFailedPrint": "No s’ha pogut exportar el PDF. Prova de desar-lo com a PDF des del quadre de diàleg d’impressió.",
   "office.starter.failed": "No s’ha pogut preparar la plantilla. Torna-ho a provar.",
   "office.sheetAi.emptyPrompt": "IA: introdueix una instrucció",
   "office.sheetAi.functionHelp": "Crida el model d’IA de l’espai de treball des d’una cel·la. Executa el càlcul amb l’assistent de fulls de càlcul.",

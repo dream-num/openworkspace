@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "El servidor del espacio de trabajo no pudo proporcionar esta pizarra.",
   "office.loadFailure.doc": "El servidor del espacio de trabajo no pudo proporcionar este documento.",
   "office.loadFailure.pdf": "El servidor del espacio de trabajo no pudo proporcionar este PDF.",
+  "office.pdf.exportFailedPrint": "No se pudo exportar el PDF. Prueba a guardarlo como PDF desde el cuadro de diálogo de impresión.",
   "office.starter.failed": "No se pudo preparar la plantilla. Inténtalo de nuevo.",
   "office.sheetAi.emptyPrompt": "IA: introduce una instrucción",
   "office.sheetAi.functionHelp": "Llama al modelo de IA del espacio de trabajo desde una celda. Ejecuta el cálculo con el asistente de hojas de cálculo.",

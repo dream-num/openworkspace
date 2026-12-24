@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "Le serveur de l’espace de travail n’a pas pu fournir ce tableau blanc.",
   "office.loadFailure.doc": "Le serveur de l’espace de travail n’a pas pu fournir ce document.",
   "office.loadFailure.pdf": "Le serveur de l’espace de travail n’a pas pu fournir ce PDF.",
+  "office.pdf.exportFailedPrint": "Échec de l’exportation du PDF. Essayez de l’enregistrer au format PDF depuis la fenêtre d’impression.",
   "office.starter.failed": "Impossible de préparer le modèle. Réessayez.",
   "office.sheetAi.emptyPrompt": "IA : saisissez une consigne",
   "office.sheetAi.functionHelp": "Appelez le modèle d’IA de l’espace de travail depuis une cellule. Lancez le calcul avec l’assistant du tableur.",

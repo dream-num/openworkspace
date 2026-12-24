@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "ワークスペース サーバーからこのホワイトボードを取得できませんでした。",
   "office.loadFailure.doc": "ワークスペース サーバーからこのドキュメントを取得できませんでした。",
   "office.loadFailure.pdf": "ワークスペース サーバーからこの PDF を取得できませんでした。",
+  "office.pdf.exportFailedPrint": "PDF をエクスポートできませんでした。印刷ダイアログで「PDF に保存」をお試しください。",
   "office.starter.failed": "テンプレートを準備できませんでした。もう一度お試しください。",
   "office.sheetAi.emptyPrompt": "AI: プロンプトを入力してください",
   "office.sheetAi.functionHelp": "セルからワークスペースの AI モデルを呼び出します。スプレッドシートのアシスタントで計算してください。",

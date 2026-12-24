@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "Server ruang kerja tidak dapat menyediakan papan tulis ini.",
   "office.loadFailure.doc": "Server ruang kerja tidak dapat menyediakan dokumen ini.",
   "office.loadFailure.pdf": "Server ruang kerja tidak dapat menyediakan PDF ini.",
+  "office.pdf.exportFailedPrint": "PDF tidak dapat diekspor. Coba simpan sebagai PDF melalui dialog cetak.",
   "office.starter.failed": "Templat tidak dapat disiapkan. Coba lagi.",
   "office.sheetAi.emptyPrompt": "AI: masukkan perintah",
   "office.sheetAi.functionHelp": "Panggil model AI ruang kerja dari sel. Jalankan perhitungan melalui asisten spreadsheet.",

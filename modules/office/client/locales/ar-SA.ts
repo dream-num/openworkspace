@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "تعذّر على خادم مساحة العمل توفير هذه السبورة.",
   "office.loadFailure.doc": "تعذّر على خادم مساحة العمل توفير هذا المستند.",
   "office.loadFailure.pdf": "تعذّر على خادم مساحة العمل توفير ملف PDF هذا.",
+  "office.pdf.exportFailedPrint": "تعذّر تصدير ملف PDF. جرّب حفظه بتنسيق PDF من نافذة الطباعة.",
   "office.starter.failed": "تعذّر تجهيز القالب. حاوِل مرة أخرى.",
   "office.sheetAi.emptyPrompt": "الذكاء الاصطناعي: أدخل طلبًا",
   "office.sheetAi.functionHelp": "استدعِ نموذج الذكاء الاصطناعي لمساحة العمل من خلية. نفّذ العملية الحسابية باستخدام مساعد جداول البيانات.",

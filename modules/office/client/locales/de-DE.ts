@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "Der Arbeitsbereichsserver konnte dieses Whiteboard nicht bereitstellen.",
   "office.loadFailure.doc": "Der Arbeitsbereichsserver konnte dieses Dokument nicht bereitstellen.",
   "office.loadFailure.pdf": "Der Arbeitsbereichsserver konnte diese PDF-Datei nicht bereitstellen.",
+  "office.pdf.exportFailedPrint": "PDF-Export fehlgeschlagen. Versuchen Sie, die Datei über den Druckdialog als PDF zu speichern.",
   "office.starter.failed": "Die Vorlage konnte nicht vorbereitet werden. Versuchen Sie es erneut.",
   "office.sheetAi.emptyPrompt": "KI: Prompt eingeben",
   "office.sheetAi.functionHelp": "Das KI-Modell des Arbeitsbereichs aus einer Zelle aufrufen. Die Berechnung über den Tabellenassistenten starten.",

@@ -362,6 +362,7 @@ export default {
   "office.loadFailure.board": "Serwer obszaru roboczego nie udostępnił tej tablicy.",
   "office.loadFailure.doc": "Serwer obszaru roboczego nie udostępnił tego dokumentu.",
   "office.loadFailure.pdf": "Serwer obszaru roboczego nie udostępnił tego pliku PDF.",
+  "office.pdf.exportFailedPrint": "Nie udało się wyeksportować pliku PDF. Spróbuj zapisać go jako PDF w oknie drukowania.",
   "office.starter.failed": "Nie udało się przygotować szablonu. Spróbuj ponownie.",
   "office.sheetAi.emptyPrompt": "AI: wpisz polecenie",
   "office.sheetAi.functionHelp": "Wywołaj model AI obszaru roboczego z komórki. Wykonaj obliczenie za pomocą asystenta arkuszy.",
