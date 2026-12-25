@@ -257,7 +257,7 @@ impl RenderOnce for Actions {
             .h(u(high))
             .px(u(side))
             .gap(u(8.))
-            .rounded(u(high / 2.))
+            .rounded(u(6.))
             .border_1()
             .border_color(clear)
             .bg(ground)
