@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use gpui::{
     AnyElement, App, Context, Entity, FontWeight, IntoElement, Render, SharedString, Subscription,
-    Window, canvas, div, prelude::*, px, relative,
+    Window, div, prelude::*, px, relative,
 };
 use gpui_component::button::ButtonVariants;
 use ows_api::projects::{self as api, ProjectDigestOutput, project_digest::Signal};
@@ -17,7 +17,8 @@ use ows_ui::{
     open, open_link,
     palette::AVATARS,
     parts::{
-        Pressed, card, column, glyph, quiet, row, small_button, symbol, tiny_button, waiting_rows,
+        Pressed, card, column, glyph, measured, quiet, row, small_button, symbol, tiny_button,
+        waiting_rows,
     },
     people::person,
     pieces::{app_color, ink_of, soft_tile},
@@ -438,24 +439,16 @@ impl Render for Brief {
                 })
                 .named("ask-project")
         });
-        let brief = cx.weak_entity();
-        let measure = canvas(
-            move |bounds, window, cx| {
-                let (now, brief) = (f32::from(bounds.size.width), brief.clone());
-                // A view cannot ask to be drawn again while it is drawn.
-                window.defer(cx, move |_, cx| {
-                    let _ = brief.update(cx, |brief, cx| {
-                        if brief.width != now {
-                            brief.width = now;
-                            cx.notify();
-                        }
-                    });
-                });
+        let measure = measured(
+            |brief: &mut Self, room, cx| {
+                let now = f32::from(room.width);
+                if brief.width != now {
+                    brief.width = now;
+                    cx.notify();
+                }
             },
-            |_, _, _, _| {},
-        )
-        .absolute()
-        .size_full();
+            cx,
+        );
         card(cx)
             .relative()
             .p(px(16.))

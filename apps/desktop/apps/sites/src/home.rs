@@ -6,7 +6,7 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, Context, Div, Entity, FontWeight, KeyDownEvent, ObjectFit, Pixels, Role,
-    SharedString, Size, Stateful, Window, canvas, div, prelude::*, px, size,
+    SharedString, Size, Stateful, Window, div, prelude::*, px, size,
 };
 use gpui_component::{
     button::ButtonVariants,
@@ -20,8 +20,8 @@ use ows_ui::{
     Loaded, Named, Paints, Route, When, Words, Workspace, beside,
     cards::{Tone, state},
     parts::{
-        column, empty, failed, heading, icon_button, lifted, main_head, menu_item, quiet, row,
-        side, side_head, side_row, side_section, small_button, symbol, waiting_rows,
+        column, empty, failed, heading, icon_button, lifted, main_head, measured, menu_item, quiet,
+        row, side, side_head, side_row, side_section, small_button, symbol, waiting_rows,
     },
     picture::picture,
     pieces::{finder, segment, segments},
@@ -90,18 +90,15 @@ impl Sites {
             .child(self.draw_layouts(cx))
             .children(build)
             .child(make);
-        let view = cx.entity();
         // How many cards stand beside each other is a matter of the width there is.
-        let measured = canvas(
-            move |bounds, _, cx| {
-                view.update(cx, |this, cx| {
-                    if (this.width - bounds.size.width).abs() > px(1.) {
-                        this.width = bounds.size.width;
-                        cx.notify();
-                    }
-                });
+        let measured = measured(
+            |this: &mut Self, room, cx| {
+                if (this.width - room.width).abs() > px(1.) {
+                    this.width = room.width;
+                    cx.notify();
+                }
             },
-            |_, _, _, _| {},
+            cx,
         );
         let width = f32::from(self.width) - 2. * EDGE;
         row()
@@ -119,7 +116,7 @@ impl Sites {
                             .relative()
                             .flex_1()
                             .min_h_0()
-                            .child(measured.absolute().size_full())
+                            .child(measured)
                             .children((width > 0.).then(|| self.draw_page(width, cx))),
                     ),
             )

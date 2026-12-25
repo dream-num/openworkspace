@@ -11,7 +11,7 @@ use super::{
 use crate::page::names::{agent_of, said};
 use gpui::{
     Animation, AnimationExt, AnyElement, App, Context, Div, Entity, FontWeight, Hsla, Render, Role,
-    SharedString, Size, Window, canvas, div, prelude::*, px, size,
+    SharedString, Size, Window, div, prelude::*, px, size,
 };
 use ows_api::rtc::call_get::Participant;
 use ows_calls::{contract::Source, engine::Track, session::Problem};
@@ -19,7 +19,7 @@ use ows_ui::{
     Named, Words,
     look::{hsla, over},
     palette::{AVATARS, Paint},
-    parts::{column, row, symbol},
+    parts::{column, measured, row, symbol},
     people,
 };
 use std::{
@@ -601,7 +601,6 @@ impl Render for Stage {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.keep(cx);
         let paint = dark(cx);
-        let stage = cx.weak_entity();
         let captions = self.captions(&paint, cx);
         let room = self.room.read(cx);
         // They would cover the names of the tiles above them. Where there is room they have a place of their own, for
@@ -623,26 +622,16 @@ impl Render for Stage {
             .w_full()
             .overflow_hidden()
             .text_color(paint.on_surface)
-            .child(
-                canvas(
-                    move |bounds, window, cx| {
-                        let now = bounds.size.map(f32::from);
-                        let stage = stage.clone();
-                        // A view cannot ask to be drawn again while it is drawn.
-                        window.defer(cx, move |_, cx| {
-                            let _ = stage.update(cx, |stage, cx| {
-                                if stage.size != now {
-                                    stage.size = now;
-                                    cx.notify();
-                                }
-                            });
-                        });
-                    },
-                    |_, _, _, _| {},
-                )
-                .absolute()
-                .size_full(),
-            )
+            .child(measured(
+                |stage: &mut Self, room, cx| {
+                    let now = room.map(f32::from);
+                    if stage.size != now {
+                        stage.size = now;
+                        cx.notify();
+                    }
+                },
+                cx,
+            ))
             .child(self.arranged(&paint, cx))
             .children(self.reactions(cx))
             .children(over);

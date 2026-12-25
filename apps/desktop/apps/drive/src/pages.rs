@@ -3,7 +3,7 @@
 
 use gpui::{
     AnyElement, Context, IntoElement, Pixels, Render, RenderImage, ScrollStrategy, SharedString,
-    Size, Window, canvas, div, img, prelude::*, px, size,
+    Size, Window, div, img, prelude::*, px, size,
 };
 use gpui_component::{
     Disableable, VirtualListScrollHandle, scroll::ScrollableElement, v_virtual_list,
@@ -15,7 +15,7 @@ use hayro::{
 use image::{Frame, RgbaImage};
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{column, icon_button, quiet, row},
+    parts::{column, icon_button, measured, quiet, row},
 };
 use std::{
     collections::HashMap,
@@ -232,23 +232,16 @@ impl Render for Pages {
         }
         let paint = cx.paint();
         let view = cx.entity();
-        let measured = canvas(
-            {
-                let view = view.clone();
-                move |bounds, _, cx| {
-                    view.update(cx, |this, cx| {
-                        if (this.width - bounds.size.width).abs() > px(1.) {
-                            this.width = bounds.size.width;
-                            this.lay_out();
-                            cx.notify();
-                        }
-                    });
+        let measured = measured(
+            |this: &mut Self, room, cx| {
+                if (this.width - room.width).abs() > px(1.) {
+                    this.width = room.width;
+                    this.lay_out();
+                    cx.notify();
                 }
             },
-            |_, _, _, _| {},
-        )
-        .absolute()
-        .size_full();
+            cx,
+        );
         let (page, count) = (self.page() + 1, self.sizes.len());
         let percent = SharedString::from(format!("{:.0}%", self.zoom() * 100.));
         let button = |id: &'static str, icon: &str, text: &str, cx: &gpui::App| {

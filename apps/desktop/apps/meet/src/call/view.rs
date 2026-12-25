@@ -11,14 +11,14 @@ use super::{
     stage::Stage,
 };
 use gpui::{
-    App, Context, Div, Entity, FocusHandle, FontWeight, Render, SharedString, Window, actions,
-    canvas, div, prelude::*, px,
+    App, Context, Div, Entity, FocusHandle, FontWeight, Render, SharedString, Window, actions, div,
+    prelude::*, px,
 };
 use gpui_component::{Sizable, WindowExt, button::ButtonVariants, spinner::Spinner};
 use ows_calls::local::{Choice, Control};
 use ows_ui::{
     Named, Paints, Route, Words, open,
-    parts::{button, column, row},
+    parts::{button, column, measured, row},
     pieces::{app_color, soft_tile},
 };
 
@@ -391,7 +391,6 @@ impl Render for CallView {
             (Stand::Elsewhere, None) => self.elsewhere(cx).into_any_element(),
             (_, None) => self.enters(cx).into_any_element(),
         };
-        let view = cx.weak_entity();
         div()
             .relative()
             .size_full()
@@ -409,25 +408,16 @@ impl Render for CallView {
                     view.room.update(cx, Room::hand);
                 }
             }))
-            .child(
-                canvas(
-                    move |bounds, window, cx| {
-                        let width = f32::from(bounds.size.width);
-                        let view = view.clone();
-                        window.defer(cx, move |_, cx| {
-                            let _ = view.update(cx, |view, cx| {
-                                if view.width != width {
-                                    view.width = width;
-                                    cx.notify();
-                                }
-                            });
-                        });
-                    },
-                    |_, _, _, _| {},
-                )
-                .absolute()
-                .size_full(),
-            )
+            .child(measured(
+                |view: &mut Self, room, cx| {
+                    let width = f32::from(room.width);
+                    if view.width != width {
+                        view.width = width;
+                        cx.notify();
+                    }
+                },
+                cx,
+            ))
             .child(content)
     }
 }

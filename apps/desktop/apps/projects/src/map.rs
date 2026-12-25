@@ -269,14 +269,23 @@ impl Map {
         canvas(
             |_, _, _| {},
             move |bounds, (), window, cx| {
-                let _ = view.update(cx, |this, cx| {
-                    let first = this.shown.size.width == px(0.);
-                    this.shown = bounds;
-                    if first {
-                        this.fit();
-                        cx.notify();
-                    }
+                let before = view.update(cx, |this, _| {
+                    std::mem::replace(&mut this.shown, bounds).size.width
                 });
+                if let Ok(before) = before
+                    && before != bounds.size.width
+                {
+                    let view = view.clone();
+                    // A view cannot ask to be drawn again while it is drawn.
+                    cx.defer(move |cx| {
+                        let _ = view.update(cx, |this, cx| {
+                            if before == px(0.) {
+                                this.fit();
+                            }
+                            cx.notify();
+                        });
+                    });
+                }
                 for (from, to, color, wide, dashed) in &lines {
                     let mut path = PathBuilder::stroke(px(*wide));
                     if *dashed {

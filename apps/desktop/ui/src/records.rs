@@ -5,7 +5,7 @@ use crate::{
     files,
     look::Paints,
     parts::{
-        Named, Parts, column, empty, failed, glyph, icon_button, menu_item, quiet, row,
+        Named, Parts, column, empty, failed, glyph, icon_button, measured, menu_item, quiet, row,
         small_button, symbol, waiting_rows,
     },
     pick::small_choice_button,
@@ -15,7 +15,7 @@ use crate::{
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, FocusHandle, Focusable, FontWeight,
     IntoElement, KeyDownEvent, Pixels, Render, Role, ScrollStrategy, SharedString, Subscription,
-    UniformListScrollHandle, Window, canvas, div, prelude::*, px, uniform_list,
+    UniformListScrollHandle, Window, div, prelude::*, px, uniform_list,
 };
 use gpui_component::{
     Disableable,
@@ -890,20 +890,15 @@ impl<R: Send + Clone + 'static> Render for Records<R> {
         } else {
             self.draw_chosen(cx)
         };
-        let list = cx.weak_entity();
-        let measured = canvas(
-            move |bounds, _, cx| {
-                let _ = list.update(cx, |list, cx| {
-                    if list.room != bounds.size.width {
-                        list.room = bounds.size.width;
-                        cx.notify();
-                    }
-                });
+        let measured = measured(
+            |list: &mut Self, room, cx| {
+                if list.room != room.width {
+                    list.room = room.width;
+                    cx.notify();
+                }
             },
-            |_, (), _, _| {},
-        )
-        .w_full()
-        .h(px(0.));
+            cx,
+        );
         let count = self.shown.len();
         let foot = (count > 0).then(|| {
             let id = if self.next.is_some() {
@@ -947,6 +942,7 @@ impl<R: Send + Clone + 'static> Render for Records<R> {
                 }
                 cx.stop_propagation();
             }))
+            .relative()
             .child(measured)
             .children(self.draw_tools(window, cx))
             .child(head)

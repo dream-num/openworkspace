@@ -8,10 +8,11 @@ use crate::{
     workspace::Words,
 };
 use gpui::{
-    Animation, AnimationExt, AnyElement, App, BoxShadow, ClickEvent, Div, ElementId, Entity,
-    FocusHandle, Focusable, FontWeight, Hsla, Image, ImageFormat, ImageSource, InteractiveElement,
-    IntoElement, ParentElement, RenderOnce, Role, SharedString, Stateful,
-    StatefulInteractiveElement, Styled, Window, div, ease_in_out, img, prelude::*, px, relative,
+    Animation, AnimationExt, AnyElement, App, BoxShadow, Canvas, ClickEvent, Context, Div,
+    ElementId, Entity, FocusHandle, Focusable, FontWeight, Hsla, Image, ImageFormat, ImageSource,
+    InteractiveElement, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString, Size,
+    Stateful, StatefulInteractiveElement, Styled, Window, div, ease_in_out, img, prelude::*, px,
+    relative,
 };
 use gpui_component::{
     Disableable, Icon, Sizable, WindowExt,
@@ -60,6 +61,29 @@ impl<E: ParentElement> Named for E {
             .size_full(),
         )
     }
+}
+
+/// Tells a view how much room a place has, each time that is drawn. It lies over the whole place, which is `.relative()`.
+///
+/// The view hears of it when the drawing is over. In the middle of one it must not change: a list would then ask for
+/// rows that are no longer there, which ends the program, and a wish to be drawn again is not heard.
+pub fn measured<V: 'static>(
+    told: impl Fn(&mut V, Size<Pixels>, &mut Context<V>) + 'static,
+    cx: &Context<V>,
+) -> Canvas<()> {
+    let view = cx.weak_entity();
+    gpui::canvas(
+        move |bounds, _, cx| {
+            cx.defer(move |cx| {
+                let _ = view.update(cx, |view, cx| told(view, bounds.size, cx));
+            });
+        },
+        |_, (), _, _| {},
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_full()
 }
 
 /// A field that cannot be written in now. The components fill it with the color of its line, too dark to read what it

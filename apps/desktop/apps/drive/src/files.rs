@@ -11,7 +11,7 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, Context, Div, ExternalPaths, FontWeight, IntoElement, MouseButton, Render,
-    Role, SharedString, Size, Stateful, Window, canvas, div, prelude::*, px, size,
+    Role, SharedString, Size, Stateful, Window, div, prelude::*, px, size,
 };
 use gpui_component::{
     button::ButtonVariants,
@@ -22,8 +22,8 @@ use gpui_component::{
 use ows_ui::{
     Loaded, Named, Paints, When, Words,
     parts::{
-        chip, empty, failed, glyph, icon_button, lifted, quiet, row, small_button, symbol,
-        waiting_rows,
+        chip, empty, failed, glyph, icon_button, lifted, measured, quiet, row, small_button,
+        symbol, waiting_rows,
     },
     people::person,
     when,
@@ -241,23 +241,16 @@ impl Drive {
             return asking.clone().into_any_element();
         }
         let view = cx.entity();
-        let measured = canvas(
-            {
-                let view = view.clone();
-                move |bounds, _, cx| {
-                    view.update(cx, |this, cx| {
-                        if (this.width - bounds.size.width).abs() > px(1.) {
-                            this.width = bounds.size.width;
-                            this.lay_out();
-                            cx.notify();
-                        }
-                    });
+        let measured = measured(
+            |this: &mut Self, room, cx| {
+                if (this.width - room.width).abs() > px(1.) {
+                    this.width = room.width;
+                    this.lay_out();
+                    cx.notify();
                 }
             },
-            |_, _, _, _| {},
-        )
-        .absolute()
-        .size_full();
+            cx,
+        );
         let body = if self.listing.is_empty() {
             self.draw_empty(cx)
         } else {
@@ -747,5 +740,74 @@ impl Drive {
             return self.preview(file, window, cx);
         }
         self.open_document(file, window, cx);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::catalog::tests::file;
+    use ows_client::{Address, Api, Client, Store};
+    use ows_ui::{
+        Language, Workspace,
+        tour::Tour,
+        when::Clock,
+        workspace::{Here, Me},
+    };
+
+    /// All rows are in sight in a high window, so that a list that still counts those of the old width asks for one
+    /// that is no longer there.
+    #[test]
+    fn a_window_of_another_width_draws_the_rows_it_has() {
+        crate::entry();
+        let mut clock = Clock::new(Language::English);
+        clock.fixed = Some(jiff::Timestamp::from_second(8_640_000).unwrap());
+        let files: Vec<_> = (0..14)
+            .map(|at| File {
+                opened_at: Some(8_640_000_000. - f64::from(at)),
+                ..file(&format!("Plan {at}"), "doc", None)
+            })
+            .collect();
+        let mut drive = None;
+        let mut tour = Tour::open(
+            "drive-width",
+            "clear:light",
+            Language::English,
+            (900., 1400.),
+            |window, cx| {
+                let address = Address::parse("http://127.0.0.1:9").unwrap();
+                let here = Here {
+                    api: Api::new(&Client::default(), address, None, "en-US"),
+                    store: Store::in_memory(),
+                    me: Me::default(),
+                    clock,
+                    modules: Default::default(),
+                    portraits: false,
+                };
+                Workspace::begin(here, |_, _, _| {}, cx);
+                let made = cx.new(|cx| {
+                    let mut drive = Drive::new(window, cx);
+                    drive.take(Ok(files), cx);
+                    drive
+                });
+                drive = Some(made.clone());
+                made
+            },
+        );
+        let drive = drive.unwrap();
+        let mut before = 0;
+        for width in [900., 1800., 1200.] {
+            tour.resize(width, 1400.);
+            tour.wait("file Plan 13");
+            let (columns, rows) = tour.update(|_, cx| {
+                let rows = &drive.read(cx).rows;
+                (rows.columns, rows.rows.len())
+            });
+            assert_ne!(columns, before, "at a width of {width}");
+            // A title, the cards, another title, the heads, and a line for each of the others.
+            assert_eq!(rows, 4 + 14 - columns);
+            before = columns;
+        }
+        tour.shot("wide");
     }
 }
