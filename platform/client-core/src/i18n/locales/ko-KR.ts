@@ -6,6 +6,8 @@ export default {
   "workspace.widget.failed": "위젯을 불러올 수 없습니다.",
   "workspace.widget.save": "저장",
   "workspace.widget.undone": "작업을 완료하지 못했습니다. 다시 시도하세요.",
+  "workspace.capability.notifications.notice.preview": "공지 및 수신자 미리보기",
+  "workspace.capability.copilot.adminreview.send": "관리자에게 검토 요청 보내기",
   "workspace.capability.organization.starterpack.share": "데모 작업공간 공유",
   "workspace.capability.rtc.phone.configure": "기업 전화 구성",
   "workspace.capability.rtc.phone.control": "전화 통화 제어",

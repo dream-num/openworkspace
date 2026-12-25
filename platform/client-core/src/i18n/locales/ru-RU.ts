@@ -6,6 +6,8 @@ export default {
   "workspace.widget.failed": "Не удалось загрузить этот виджет.",
   "workspace.widget.save": "Сохранить",
   "workspace.widget.undone": "Не получилось. Повторите попытку.",
+  "workspace.capability.notifications.notice.preview": "Проверить объявление и получателей",
+  "workspace.capability.copilot.adminreview.send": "Отправить администратору запрос на проверку",
   "workspace.capability.organization.starterpack.share": "Поделиться демопространством",
   "workspace.capability.rtc.phone.configure": "Настроить корпоративную телефонию",
   "workspace.capability.rtc.phone.control": "Управлять телефонным звонком",

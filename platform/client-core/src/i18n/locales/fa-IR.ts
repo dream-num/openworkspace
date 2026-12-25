@@ -6,6 +6,8 @@ export default {
   "workspace.widget.failed": "این ابزارک بارگیری نشد.",
   "workspace.widget.save": "ذخیره",
   "workspace.widget.undone": "انجام نشد. دوباره تلاش کنید.",
+  "workspace.capability.notifications.notice.preview": "پیش‌نمایش اطلاعیه و گیرندگان",
+  "workspace.capability.copilot.adminreview.send": "ارسال درخواست بازبینی به مدیر",
   "workspace.capability.organization.starterpack.share": "اشتراک فضای کاری نمایشی",
   "workspace.capability.rtc.phone.configure": "پیکربندی تلفن سازمانی",
   "workspace.capability.rtc.phone.control": "کنترل تماس تلفنی",

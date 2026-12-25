@@ -6,6 +6,8 @@ export default {
   "workspace.widget.failed": "このウィジェットを読み込めませんでした。",
   "workspace.widget.save": "保存",
   "workspace.widget.undone": "うまくいきませんでした。もう一度お試しください。",
+  "workspace.capability.notifications.notice.preview": "お知らせと宛先を確認",
+  "workspace.capability.copilot.adminreview.send": "管理者に確認を依頼",
   "workspace.capability.organization.starterpack.share": "デモ用ワークスペースを共有",
   "workspace.capability.rtc.phone.configure": "ビジネス電話を設定",
   "workspace.capability.rtc.phone.control": "電話の通話を操作",

@@ -6,6 +6,8 @@ export default {
   "workspace.widget.failed": "تعذّر تحميل هذه الأداة.",
   "workspace.widget.save": "حفظ",
   "workspace.widget.undone": "لم ينجح ذلك. أعِد المحاولة.",
+  "workspace.capability.notifications.notice.preview": "معاينة الإعلان والمستلمين",
+  "workspace.capability.copilot.adminreview.send": "إرسال طلب مراجعة إلى المشرف",
   "workspace.capability.organization.starterpack.share": "مشاركة مساحة عمل تجريبية",
   "workspace.capability.rtc.phone.configure": "إعداد هاتف الشركة",
   "workspace.capability.rtc.phone.control": "التحكم في مكالمة هاتفية",

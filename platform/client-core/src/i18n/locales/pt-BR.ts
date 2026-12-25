@@ -6,6 +6,8 @@ export default {
   "workspace.widget.failed": "Não foi possível carregar este widget.",
   "workspace.widget.save": "Salvar",
   "workspace.widget.undone": "Não deu certo. Tente novamente.",
+  "workspace.capability.notifications.notice.preview": "Revisar aviso e destinatários",
+  "workspace.capability.copilot.adminreview.send": "Enviar solicitação de revisão ao administrador",
   "workspace.capability.organization.starterpack.share": "Compartilhar espaço de demonstração",
   "workspace.capability.rtc.phone.configure": "Configurar a telefonia empresarial",
   "workspace.capability.rtc.phone.control": "Controlar chamada telefônica",

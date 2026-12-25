@@ -6,6 +6,8 @@ export default {
   "workspace.widget.failed": "Impossible de charger ce widget.",
   "workspace.widget.save": "Enregistrer",
   "workspace.widget.undone": "Échec. Réessayez.",
+  "workspace.capability.notifications.notice.preview": "Vérifier l’annonce et ses destinataires",
+  "workspace.capability.copilot.adminreview.send": "Envoyer une demande de vérification à un administrateur",
   "workspace.capability.organization.starterpack.share": "Partager un espace de démonstration",
   "workspace.capability.rtc.phone.configure": "Configurer la téléphonie d’entreprise",
   "workspace.capability.rtc.phone.control": "Gérer un appel téléphonique",

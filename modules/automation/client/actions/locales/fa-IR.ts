@@ -3,6 +3,7 @@ export default {
   "flows.actionDescription.workbench.desk.restore": "فضای کاری شما را به نسخه‌ای پیشین یا چیدمان پیش‌فرض برمی‌گرداند.",
   "flows.actionDescription.workbench.desk.update": "ابزارک‌ها را اضافه یا حذف می‌کند یا ترتیب و اندازهٔ آن‌ها را تغییر می‌دهد، بدون دست زدن به محتوای برنامه‌ها.",
   "flows.actionDescription.workbench.upload.prepare": "پوشهٔ Drive را برای تصویرهای پس‌زمینهٔ فضای کاری آماده می‌کند.",
+  "flows.actionDescription.notifications.notice.preview": "پیش‌نویس را بررسی و تعداد گیرندگان را بدون ارسال اطلاعیه محاسبه می‌کند.",
   "flows.actionDescription.rtc.phone.history": "تماس‌های تلفنی اخیر پیش از زمان تعیین‌شده را که مجاز به دیدنشان هستید فهرست می‌کند.",
   "flows.actionDescription.rtc.phone.prepare": "شمارهٔ مقصد مجاز و شمارهٔ تماس‌گیرنده را برای بررسی نشان می‌دهد و تماسی برقرار نمی‌کند.",
   "flows.actionDescription.rtc.phone.status": "شماره داخلی شما، خط‌های موجود و تماس‌های در حال زنگ خوردن یا در حال انجام را نشان می‌دهد.",

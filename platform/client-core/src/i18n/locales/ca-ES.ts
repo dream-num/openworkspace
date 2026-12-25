@@ -6,6 +6,8 @@ export default {
   "workspace.widget.failed": "No s'ha pogut carregar aquest giny.",
   "workspace.widget.save": "Desa",
   "workspace.widget.undone": "No ha funcionat. Torna-ho a provar.",
+  "workspace.capability.notifications.notice.preview": "Revisa l’avís i els destinataris",
+  "workspace.capability.copilot.adminreview.send": "Envia una sol·licitud de revisió a l’administrador",
   "workspace.capability.organization.starterpack.share": "Comparteix un espai de demostració",
   "workspace.capability.rtc.phone.configure": "Configura la telefonia d’empresa",
   "workspace.capability.rtc.phone.control": "Controla una trucada telefònica",

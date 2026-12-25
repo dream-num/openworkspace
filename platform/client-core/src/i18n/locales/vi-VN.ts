@@ -6,6 +6,8 @@ export default {
   "workspace.widget.failed": "Không thể tải tiện ích này.",
   "workspace.widget.save": "Lưu",
   "workspace.widget.undone": "Không thành công. Hãy thử lại.",
+  "workspace.capability.notifications.notice.preview": "Xem trước thông báo và người nhận",
+  "workspace.capability.copilot.adminreview.send": "Gửi yêu cầu xem xét cho quản trị viên",
   "workspace.capability.organization.starterpack.share": "Chia sẻ không gian làm việc mẫu",
   "workspace.capability.rtc.phone.configure": "Định cấu hình điện thoại doanh nghiệp",
   "workspace.capability.rtc.phone.control": "Điều khiển cuộc gọi điện thoại",

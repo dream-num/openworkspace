@@ -3,6 +3,7 @@ export default {
   "flows.actionDescription.workbench.desk.restore": "把你的工作台還原至較早版本，或還原預設佈局。",
   "flows.actionDescription.workbench.desk.update": "加入、移除小工具，或調整其次序和尺寸，不影響應用程式內的內容。",
   "flows.actionDescription.workbench.upload.prepare": "準備雲端硬碟中存放工作台背景圖片的資料夾。",
+  "flows.actionDescription.notifications.notice.preview": "檢查公告草稿及收件人數，不會發送公告。",
   "flows.actionDescription.rtc.phone.history": "列出指定時間前你可查看的近期電話記錄。",
   "flows.actionDescription.rtc.phone.prepare": "預覽允許撥打的目標號碼及外撥顯示號碼，不會實際撥號。",
   "flows.actionDescription.rtc.phone.status": "顯示你的分機、可用線路、正在響鈴的來電及進行中的通話。",

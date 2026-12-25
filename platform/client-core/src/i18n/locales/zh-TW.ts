@@ -6,6 +6,8 @@ export default {
   "workspace.widget.failed": "無法載入這個小工具。",
   "workspace.widget.save": "儲存",
   "workspace.widget.undone": "操作失敗，請再試一次。",
+  "workspace.capability.notifications.notice.preview": "預覽公告與收件範圍",
+  "workspace.capability.copilot.adminreview.send": "向管理員轉交審查要求",
   "workspace.capability.organization.starterpack.share": "分享示範工作區",
   "workspace.capability.rtc.phone.configure": "設定企業電話",
   "workspace.capability.rtc.phone.control": "控制電話通話",

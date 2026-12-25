@@ -3,6 +3,7 @@ export default {
   "flows.actionDescription.workbench.desk.restore": "يعيد لوحة عملك إلى إصدار سابق أو إلى الترتيب الافتراضي.",
   "flows.actionDescription.workbench.desk.update": "يضيف الأدوات أو يزيلها أو يغيّر ترتيبها وأحجامها من دون المساس بمحتوى التطبيقات.",
   "flows.actionDescription.workbench.upload.prepare": "يجهّز مجلد Drive الذي تُحفظ فيه صور خلفية لوحة العمل.",
+  "flows.actionDescription.notifications.notice.preview": "يراجع المسودة ويحسب عدد المستلمين دون إرسال الإعلان.",
   "flows.actionDescription.rtc.phone.history": "يسرد المكالمات الهاتفية الأخيرة التي يمكنك الاطلاع عليها والتي جرت قبل الوقت المحدد.",
   "flows.actionDescription.rtc.phone.prepare": "يعرض رقم الوجهة المسموح بها ورقم المتصل للمراجعة دون إجراء مكالمة.",
   "flows.actionDescription.rtc.phone.status": "يعرض رقمك الداخلي والخطوط المتاحة والمكالمات التي ترن الآن أو المكالمات الجارية.",
