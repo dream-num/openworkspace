@@ -155,7 +155,7 @@ impl Mail {
                         this.turn_chosen(key.clone(), cx);
                         this.cursor = Some(at);
                     } else {
-                        this.open_message(key.clone(), window, cx);
+                        this.press_message(key.clone(), window, cx);
                     }
                 }
             }));

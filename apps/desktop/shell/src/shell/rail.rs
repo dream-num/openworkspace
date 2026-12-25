@@ -272,8 +272,16 @@ impl Shell {
         } else {
             ("keep", "shell.rail.putOn")
         };
-        let (puts, resets) = (shell.clone(), shell.clone());
+        let (puts, resets, opens) = (shell.clone(), shell.clone(), shell.clone());
         menu.item(
+            menu_item("rail-apart", "pip", cx.text("shell.rail.apart")).on_click(
+                move |_, window, cx| {
+                    opens.update(cx, |shell, cx| shell.open_apart(app, window, cx));
+                },
+            ),
+        )
+        .separator()
+        .item(
             menu_item("rail-put", icon, cx.text(label)).on_click(move |_, window, cx| {
                 puts.update(cx, |shell, cx| shell.put_on_rail(app, !stands, window, cx));
             }),

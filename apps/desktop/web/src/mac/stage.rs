@@ -17,7 +17,7 @@ use gpui::{
 use gpui_component::Root;
 use image::RgbaImage;
 use ows_ui::{
-    Entry, Language, Look,
+    Entry, Language, Look, Route,
     assets::Assets,
     speak,
     tour::{Stands, Tour},
@@ -64,6 +64,7 @@ pub fn play(act: impl AsyncFnOnce(&Stages) + 'static) {
             // No icon in the Dock, and no place among the applications that are switched between.
             cx.set_activation_policy(ActivationPolicy::Accessory);
             assert_own_clipboard(cx);
+            ows_ui::apart::stay_out_of_sight(cx);
             gpui_component::init(cx);
             cx.spawn(async move |cx| {
                 act(&Stages { cx: cx.clone() }).await;
@@ -167,7 +168,7 @@ impl Stage {
     /// Lets what is under way come to an end, for a moment, and draws.
     async fn settle(&self) {
         self.pass(Duration::from_millis(30)).await;
-        Stands::begin_drawing();
+        Stands::begin_drawing(self.window);
         self.update(|window, _| window.refresh());
         self.screen.draw();
         self.pass(Duration::from_millis(50)).await;
@@ -213,7 +214,24 @@ impl Stage {
     }
     pub async fn click_at(&self, x: f32, y: f32) {
         self.screen.move_mouse(x.into(), y.into());
-        self.screen.click(x.into(), y.into());
+        self.screen.click(x.into(), y.into(), 1);
+        self.settle().await;
+    }
+    /// Two presses on the same place, the second where the first has left things.
+    pub async fn double_click(&self, name: &str) {
+        let at = self.wait(name).await.center();
+        self.click_at(at.x.into(), at.y.into()).await;
+        self.screen.click(at.x.into(), at.y.into(), 2);
+        self.settle().await;
+    }
+    /// Moves the pointer over a part of the client.
+    pub async fn hover(&self, name: &str) {
+        let at = self.wait(name).await.center();
+        self.screen.move_over_client(at.x.into(), at.y.into());
+        self.settle().await;
+    }
+    pub async fn resize(&self, width: f32, height: f32) {
+        self.update(|window, _| window.resize(size(px(width), px(height))));
         self.settle().await;
     }
 
@@ -244,6 +262,10 @@ impl Stage {
             "escape" => ("\u{1b}", 53),
             "tab" => ("\t", 48),
             "backspace" => ("\u{7f}", 51),
+            "left" => ("\u{f702}", 123),
+            "right" => ("\u{f703}", 124),
+            "down" => ("\u{f701}", 125),
+            "up" => ("\u{f700}", 126),
             "cmd-a" => ("a", 0),
             "cmd-c" => ("c", 8),
             "cmd-v" => ("v", 9),
@@ -294,6 +316,60 @@ impl Stage {
         println!("{}", file.display());
     }
 
+    /// Opens a place that has a window of its own, and goes on in that window.
+    pub async fn apart(&self, route: Route) -> Stage {
+        let place = Route {
+            path: route.path[..2].to_vec(),
+            query: vec![],
+        };
+        self.update(|window, cx| ows_ui::open(route, window, cx));
+        self.turn_to(&place).await
+    }
+    /// The window that a place has.
+    pub async fn turn_to(&self, place: &Route) -> Stage {
+        let window = self
+            .until("a window of its own", async || self.window_of(place))
+            .await;
+        let screen = window
+            .update(&mut self.cx.clone(), |_, window, _| Screen::of(window))
+            .expect("the window is open");
+        screen.show_out_of_sight();
+        screen.pretend_active();
+        let stage = Stage {
+            cx: self.cx.clone(),
+            window,
+            screen,
+            folder: self.folder.clone(),
+            prefix: self.prefix.clone(),
+        };
+        stage.settle().await;
+        stage
+    }
+    /// The window of a place, while it is open.
+    pub fn window_of(&self, place: &Route) -> Option<AnyWindowHandle> {
+        let windows = self.cx.update(|cx| ows_ui::apart::windows(cx));
+        let mut windows = windows.into_iter();
+        windows.find_map(|(at, window)| at.path.starts_with(&place.path).then_some(window))
+    }
+    /// The places that have windows of their own, and how many windows there are.
+    pub fn places(&self) -> Vec<Route> {
+        let windows = self.cx.update(|cx| ows_ui::apart::windows(cx));
+        windows.into_iter().map(|(place, _)| place).collect()
+    }
+    pub fn windows(&self) -> usize {
+        self.places().len()
+    }
+    /// Closes the window as its own button does. What it shows may have something to save first.
+    pub fn press_close(&self) {
+        self.screen.press_close();
+    }
+    /// Closes the window and leaves the workspace, as whoever signs out does.
+    pub async fn sign_out(self) {
+        self.update(|window, _| window.remove_window());
+        self.pass(Duration::from_millis(200)).await;
+        self.cx.clone().update(ows_ui::Workspace::end);
+        self.pass(Duration::from_secs(3)).await;
+    }
     pub fn close(self) {
         self.update(|window, _| window.remove_window());
     }

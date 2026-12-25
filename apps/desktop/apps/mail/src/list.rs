@@ -44,6 +44,13 @@ impl Mail {
         if let Some(instead) = self.draw_not_ready(cx) {
             return instead;
         }
+        if self.from.is_some() {
+            let reading = self.reading.clone();
+            let reading = reading.map(|reading| div().size_full().child(reading));
+            return reading
+                .unwrap_or_else(|| waiting_rows(8))
+                .into_any_element();
+        }
         let beside = self.reading.is_some();
         let panel = if self.panel.is_some() { PANEL } else { 0. };
         // Without room for both, the conversation stands in the list's place.

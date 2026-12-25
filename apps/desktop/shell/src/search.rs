@@ -181,6 +181,14 @@ impl Search {
                     this.again(cx);
                 }
             }),
+            cx.subscribe_in(
+                &Workspace::now(cx),
+                window,
+                |this, _, visited: &beside::Visited, window, cx| {
+                    this.recent.visited(&visited.0, cx);
+                    this.close(window, cx);
+                },
+            ),
             cx.observe_in(&Workspace::now(cx), window, |this, now, window, cx| {
                 let at = now.read(cx).at.clone();
                 if let Some(at) = &at {

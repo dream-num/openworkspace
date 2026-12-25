@@ -43,6 +43,7 @@ const Consent = lazy(() => import("./Consent"));
 const ConnectDesktop = lazy(() => import("./ConnectDesktop"));
 const GetDesktop = lazy(() => import("./GetDesktop"));
 const EndSession = lazy(() => import("./EndSession"));
+const Prepare = lazy(() => import("./editor/Prepare"));
 // The pages a link opens (K7): making an account from an invitation, getting back in with a recovery link.
 const FirstDayLink = lazy(() => import("./FirstDayLink"));
 const Join = lazy(() => import("./Join"));
@@ -392,6 +393,10 @@ function WorkspacePage({ route: requested }: { route: string }) {
   }
   if (/^\/desktop(\?|$)/.test(route) && who?.principal) {
     return <Suspense fallback={<main><LoadingBar/></main>}><ConnectDesktop key={route} route={route} who={who}/></Suspense>;
+  }
+  // The desktop client's way to have the editors loaded before a file is opened (DT5).
+  if (/^\/prepare(\?|$)/.test(route) && who?.principal) {
+    return <Suspense fallback={null}><Prepare route={route}/></Suspense>;
   }
   // A tool asking to sign the person out of the workspace is answered here too (K8).
   if (/^\/end-session(\?|$)/.test(route) && who?.principal) {

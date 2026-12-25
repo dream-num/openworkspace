@@ -79,4 +79,26 @@ fn apart(look: &str, language: Language, mark: &str) {
     });
     assert_eq!(windows, 1);
     tour.shot("back");
+
+    // A double click in a list takes a conversation out at once, and the client shows again what it showed before.
+    tour.click("go home");
+    tour.wait(&line);
+    tour.double_click(&line);
+    tour.wait(&line);
+    tour.wait_gone("composer");
+    tour.turn_to(1);
+    tour.wait("message Almost");
+    tour.keys("secondary-w");
+    tour.turn_to(0);
+    tour.until("one window", |cx| (cx.windows().len() == 1).then_some(()));
+    tour.double_click(&room);
+    tour.turn_to(1);
+    tour.wait("message Almost");
+    // Asked for again, it is the same window.
+    tour.turn_to(0);
+    tour.wait_gone("composer");
+    tour.double_click(&room);
+    tour.pass(Duration::from_millis(400));
+    assert_eq!(tour.update(|_, cx| cx.windows().len()), 2);
+    tour.shot("list");
 }

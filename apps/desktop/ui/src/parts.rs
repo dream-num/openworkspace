@@ -158,6 +158,22 @@ pub fn icon_button(id: impl Into<ElementId>, icon: &str, label: impl Into<Shared
         // Over the button it would cover the title or the field the button belongs to.
         .tooltip_placement(gpui_component::Placement::Bottom)
 }
+/// The same with a mark that has colors of its own.
+pub fn icon_mark(
+    id: impl Into<ElementId>,
+    mark: impl IntoElement,
+    label: impl Into<SharedString>,
+) -> Button {
+    let label = label.into();
+    Button::new(id)
+        .ghost()
+        .size(px(28.))
+        .p_0()
+        .child(mark)
+        .accessibility_label(label.clone())
+        .tooltip(label)
+        .tooltip_placement(gpui_component::Placement::Bottom)
+}
 /// The same where there is little room, such as in a line of a list or in a chip.
 pub fn tiny_icon_button(
     id: impl Into<ElementId>,

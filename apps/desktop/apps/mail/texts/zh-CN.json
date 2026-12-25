@@ -307,6 +307,7 @@
   "mail.provider.native": "组织的邮件服务器",
   "mail.read.answeredBy": "答复方：{host}",
   "mail.read.answers": "{count, plural, other {# 次答复}}",
+  "mail.read.apart": "在新窗口中打开",
   "mail.read.close": "关闭",
   "mail.read.date": "日期",
   "mail.read.delivery": "投递",

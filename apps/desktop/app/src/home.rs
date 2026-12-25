@@ -104,6 +104,7 @@ impl Home {
                         this.leave(*ended, window, cx)
                     });
                     this.shell = Some((shell, ended));
+                    ows_web::get_editors(window, cx);
                     this.setup = Setup::due(&this.store, cx).map(|setup| {
                         let done = cx.subscribe_in(&setup, window, |this, _, done, window, cx| {
                             this.setup = None;

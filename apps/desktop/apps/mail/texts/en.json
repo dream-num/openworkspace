@@ -307,6 +307,7 @@
   "mail.provider.native": "The organization's mail server",
   "mail.read.answeredBy": "Answered by {host}",
   "mail.read.answers": "{count, plural, one {# answer} other {# answers}}",
+  "mail.read.apart": "Open in a new window",
   "mail.read.close": "Close",
   "mail.read.date": "Date",
   "mail.read.delivery": "Delivery",

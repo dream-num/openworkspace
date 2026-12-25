@@ -1,10 +1,15 @@
 //! Pictures of the pages in a window, and keys and clicks for it, without the screen, the keyboard or the focus of
 //! whoever is at the computer: every event is made in this process and given to this window alone.
 
-use block2::RcBlock;
+use block2::{Block, RcBlock};
 use futures_channel::oneshot;
 use gpui::{Bounds, Pixels, point, px, size};
-use objc2::{MainThreadOnly, class, ffi, msg_send, rc::Retained, runtime::*, sel};
+use objc2::{
+    MainThreadOnly, class, ffi, msg_send,
+    rc::{Retained, Weak},
+    runtime::*,
+    sel,
+};
 use objc2_app_kit::{
     NSApplication, NSBitmapImageFileType, NSBitmapImageRep, NSEvent, NSEventMask,
     NSEventModifierFlags, NSEventType, NSImage, NSPasteboard, NSPasteboardNameGeneral,
@@ -18,6 +23,7 @@ use objc2_web_kit::{
     WKContentWorld, WKUserContentController, WKUserScript, WKUserScriptInjectionTime, WKWebView,
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use std::cell::RefCell;
 
 pub(crate) type Page = Retained<WKWebView>;
 
@@ -37,11 +43,56 @@ impl Screen {
     }
 
     /// Makes the window believe that it is the one in front, without a word to the system. A click then counts at
-    /// once, where AppKit would take the first one for a wish to bring the window forward.
+    /// once, where AppKit would take the first one for a wish to bring the window forward. The one that was in front
+    /// before hears that it is not any more.
     pub fn pretend_active(&self) {
         extern "C-unwind" fn yes(_: &AnyObject, _: Sel) -> Bool {
             Bool::YES
         }
+        extern "C-unwind" fn is_front(window: &AnyObject, _: Sel) -> Bool {
+            let front = FRONT.with_borrow(|front| front.load());
+            front
+                .is_some_and(|front| std::ptr::eq(Retained::as_ptr(&front).cast(), window))
+                .into()
+        }
+        // The input method of whoever is at the computer would take the letters. They go on as if it had not wanted them.
+        extern "C-unwind" fn not_wanted(
+            _: &AnyObject,
+            _: Sel,
+            _: *mut AnyObject,
+            done: &Block<dyn Fn(Bool)>,
+        ) {
+            done.call((Bool::NO,));
+        }
+        // The client's own fields ask in one go, and are given the letters as the plain keyboard does.
+        extern "C-unwind" fn writes(input: &AnyObject, _: Sel, event: &NSEvent) -> Bool {
+            if event.r#type() != NSEventType::KeyDown {
+                return Bool::NO;
+            }
+            let letters = event.characters().unwrap_or_default();
+            let plain =
+                |letter: char| !letter.is_control() && !('\u{f700}'..='\u{f8ff}').contains(&letter);
+            let text = letters.to_string();
+            let command = event
+                .modifierFlags()
+                .contains(NSEventModifierFlags::Command);
+            if text.is_empty() || command || !text.chars().all(plain) {
+                return Bool::NO;
+            }
+            let nowhere = NSRange::new(NSNotFound as usize, 0);
+            // SAFETY: Whom an input context writes for takes text this way.
+            unsafe {
+                let field: Option<Retained<AnyObject>> = msg_send![input, client];
+                let Some(field) = field else { return Bool::NO };
+                let () = msg_send![&field, insertText: &*letters, replacementRange: nowhere];
+            }
+            Bool::YES
+        }
+        let before = FRONT.with_borrow(|front| front.load());
+        if before.as_ref() == Some(&self.0) {
+            return;
+        }
+        FRONT.set(Weak::from_retained(&self.0));
         extern "C-unwind" fn yes_to(_: &AnyObject, _: Sel, _: *mut AnyObject) -> Bool {
             Bool::YES
         }
@@ -51,6 +102,7 @@ impl Screen {
         // SAFETY: Each stands in for a method that takes and answers the same. The classes are changed in this process.
         unsafe {
             let yes: Imp = std::mem::transmute(yes as extern "C-unwind" fn(_, _) -> _);
+            let is_front: Imp = std::mem::transmute(is_front as extern "C-unwind" fn(_, _) -> _);
             let yes_to: Imp = std::mem::transmute(yes_to as extern "C-unwind" fn(_, _, _) -> _);
             let answer = |class: &AnyClass, name: Sel, answer: Imp, kind: &std::ffi::CStr| {
                 ffi::class_replaceMethod(
@@ -60,8 +112,20 @@ impl Screen {
                     kind.as_ptr(),
                 );
             };
-            answer(AnyObject::class(&self.0), sel!(isKeyWindow), yes, c"B@:");
+            answer(
+                AnyObject::class(&self.0),
+                sel!(isKeyWindow),
+                is_front,
+                c"B@:",
+            );
             answer(AnyObject::class(&application), sel!(isActive), yes, c"B@:");
+            let not_wanted: Imp =
+                std::mem::transmute(not_wanted as extern "C-unwind" fn(_, _, _, _) -> _);
+            let writes: Imp = std::mem::transmute(writes as extern "C-unwind" fn(_, _, _) -> _);
+            let input = class!(NSTextInputContext);
+            let by_method = sel!(handleEventByInputMethod:completionHandler:);
+            answer(input, by_method, not_wanted, c"v@:@@?");
+            answer(input, sel!(handleEvent:), writes, c"B@:@");
             let first = sel!(acceptsFirstMouse:);
             answer(class!(WKWebView), first, yes_to, c"B@:@");
             for view in gpui.iter().flatten() {
@@ -69,6 +133,9 @@ impl Screen {
                     answer(view.class(), first, yes_to, c"B@:@");
                 }
             }
+        }
+        if let Some(before) = before {
+            Self(before).tell("NSWindowDidResignKeyNotification");
         }
         self.tell("NSWindowDidBecomeKeyNotification");
     }
@@ -150,12 +217,33 @@ impl Screen {
     pub fn move_mouse(&self, x: f64, y: f64) {
         self.mouse(NSEventType::MouseMoved, x, y);
     }
-    pub fn click(&self, x: f64, y: f64) {
-        for kind in [NSEventType::LeftMouseDown, NSEventType::LeftMouseUp] {
-            self.mouse(kind, x, y);
+    /// The same for the client's own surface. AppKit tells it of every move over the window, whoever has the keyboard,
+    /// where a move that is made here would only reach who has it.
+    pub fn move_over_client(&self, x: f64, y: f64) {
+        let event = self.mouse_event(NSEventType::MouseMoved, x, y, 1);
+        let content = self.0.contentView();
+        for view in content.iter().flat_map(|view| view.subviews()) {
+            if !view.isKindOfClass(class!(WKWebView)) {
+                // SAFETY: Every view answers it.
+                let _: () = unsafe { msg_send![&view, mouseMoved: &*event] };
+            }
         }
     }
+    /// `count` is 2 for the second press of a double click. A press brings the window to the front.
+    pub fn click(&self, x: f64, y: f64, count: isize) {
+        self.pretend_active();
+        for kind in [NSEventType::LeftMouseDown, NSEventType::LeftMouseUp] {
+            self.post(&self.mouse_event(kind, x, y, count));
+        }
+    }
+    /// Presses the button that closes the window.
+    pub fn press_close(&self) {
+        self.0.performClose(None);
+    }
     fn mouse(&self, kind: NSEventType, x: f64, y: f64) {
+        self.post(&self.mouse_event(kind, x, y, 1));
+    }
+    fn mouse_event(&self, kind: NSEventType, x: f64, y: f64, count: isize) -> Retained<NSEvent> {
         let height = self
             .0
             .contentView()
@@ -168,11 +256,10 @@ impl Screen {
             self.0.windowNumber(),
             None,
             0,
-            1,
+            count,
             1.,
         );
-        let event = event.expect("an event");
-        self.post(&event);
+        event.expect("an event")
     }
 
     /// Lets an event through this process's own queue, as the application takes one of the system's: only then is it
@@ -195,8 +282,9 @@ impl Screen {
         }
     }
 
-    /// A key with its letters.
+    /// A key with its letters, for the window in front.
     pub fn key(&self, letters: &str, code: u16, command: bool) {
+        self.pretend_active();
         let flags = if command {
             NSEventModifierFlags::Command
         } else {
@@ -217,7 +305,11 @@ impl Screen {
                 code,
             )
             .expect("an event");
-            self.post(&event);
+            if command {
+                self.post(&event);
+            } else {
+                self.0.sendEvent(&event);
+            }
         }
     }
 
@@ -233,6 +325,8 @@ impl Screen {
 }
 
 thread_local! {
+    /// The window that a walk has in front.
+    static FRONT: RefCell<Weak<NSWindow>> = RefCell::new(Weak::default());
     static CLIPBOARD: Retained<NSPasteboard> = NSPasteboard::pasteboardWithUniqueName();
 }
 

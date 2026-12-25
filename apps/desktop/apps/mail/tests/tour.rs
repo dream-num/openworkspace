@@ -50,8 +50,8 @@ impl Walk {
         let mark = format!("{mark}{}", now % 1_000_000);
         let folder = std::env::temp_dir().join(format!("ows-mail-{mark}"));
         std::fs::create_dir_all(&folder).unwrap();
-        tour.wait("card mail");
-        tour.click("card mail");
+        tour.wait("app mail");
+        tour.click("app mail");
         tour.wait("folder inbox");
         tour.wait("choose-all");
         tour.pass(Duration::from_millis(600));

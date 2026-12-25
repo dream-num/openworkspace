@@ -1,29 +1,127 @@
-//! A place of the workspace in a window of its own, beside the client's window: what a person keeps in sight while
-//! they go on elsewhere, such as a conversation. It goes with the client's window, and with the workspace.
+//! A place of the workspace in a window of its own, beside the client's window: a file, and what a person keeps in
+//! sight while they go on elsewhere, such as a conversation. Such a window goes when the client's own is closed for
+//! good, and with the workspace.
 
 use crate::{
     Named, Paints, Route, Words,
-    parts::{column, icon_button, row},
-    workspace::{Opened, open},
+    beside::{self, Asked, Beside, Now, Visited},
+    parts::{bar_button, bar_mark, column, icon_button, icon_mark, row},
+    pieces,
+    workspace::{Entry, Opened, Workspace, open},
 };
 use gpui::{
-    AnyWindowHandle, App, AppContext, Bounds, Context, FontWeight, Global, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, WeakEntity, Window, WindowBounds,
-    WindowOptions, div, point, px, size,
+    AnyElement, AnyWindowHandle, App, AppContext, Bounds, Context, Entity, FocusHandle, FontWeight,
+    Global, InteractiveElement, IntoElement, KeyBinding, MouseButton, MouseDownEvent,
+    ParentElement, Render, SharedString, Styled, Subscription, TitlebarOptions, WeakEntity, Window,
+    WindowBounds, WindowOptions, actions, div, point, prelude::FluentBuilder, px, size,
 };
 use gpui_component::{ActiveTheme, Root, TitleBar};
-use std::rc::Rc;
+use std::{
+    collections::HashMap,
+    rc::Rc,
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 
-const SIZE: (f32, f32) = (460., 640.);
-const LEAST: (f32, f32) = (360., 420.);
-/// How far each further window stands from the one before.
+actions!(apart, [Close]);
+const CONTEXT: &str = "Apart";
+
+/// How high the bar of such a window is.
+pub const BAR: f32 = 44.;
+/// How far each further window stands from the one before, and after how many they begin again.
 const STEP: f32 = 28.;
+const STEPS: usize = 6;
+
+/// What kind of window a place gets.
+#[derive(Clone, Copy)]
+pub struct Kind {
+    /// Under which name the client keeps how large the person made the last one.
+    pub name: &'static str,
+    pub size: (f32, f32),
+    pub least: (f32, f32),
+    /// Whether the client's own window has the place too, so that it can go back there.
+    pub returns: bool,
+    /// Whether the assistant has room beside the page.
+    pub beside: bool,
+}
+impl Kind {
+    /// One conversation, one message.
+    pub const CONVERSATION: Self = Self {
+        name: "conversation",
+        size: (460., 640.),
+        least: (360., 420.),
+        returns: true,
+        beside: false,
+    };
+    /// One mail with its answers.
+    pub const LETTER: Self = Self {
+        name: "letter",
+        size: (780., 720.),
+        least: (520., 420.),
+        returns: true,
+        beside: false,
+    };
+    /// A whole app.
+    pub const APP: Self = Self {
+        name: "app",
+        size: (1060., 720.),
+        least: (760., 480.),
+        returns: true,
+        beside: true,
+    };
+    /// A document.
+    pub const FILE: Self = Self {
+        name: "file",
+        size: (1180., 800.),
+        least: (680., 420.),
+        returns: false,
+        beside: true,
+    };
+
+    fn choice(&self) -> String {
+        format!("window.{}", self.name)
+    }
+}
+
+/// Places that are no part of the client's window: each of them has a window of its own, such as a file.
+#[derive(Clone, Copy)]
+pub struct Alone {
+    /// The first part of their addresses. The second says which one it is.
+    pub first: &'static str,
+    /// The module of the workspace they belong to.
+    pub module: &'static str,
+    pub kind: Kind,
+    pub page: fn(&mut Window, &mut App) -> Box<dyn Opened>,
+}
+static ALONE: Mutex<Vec<Alone>> = Mutex::new(vec![]);
+
+/// Brings such places. Once, when the client starts.
+pub fn alone(one: Alone) {
+    let mut all = ALONE.lock().unwrap();
+    if !all.iter().any(|known| known.first == one.first) {
+        all.push(one);
+    }
+}
+
+/// The keys of these windows, for the client's start.
+pub fn keys(cx: &mut App) {
+    cx.bind_keys([KeyBinding::new(crate::main_key!("w"), Close, Some(CONTEXT))]);
+}
 
 struct One {
     /// What it was opened for. It stays with everything below that place.
     place: Route,
+    /// The first parts of the other addresses it takes, where it shows a whole app.
+    routes: &'static [&'static str],
+    kind: Kind,
     /// None until the system has opened it.
-    window: Option<(AnyWindowHandle, WeakEntity<Apart>)>,
+    window: Option<(AnyWindowHandle, WeakEntity<Apart>, Entity<Now>)>,
+}
+impl One {
+    fn takes(&self, route: &Route) -> bool {
+        let first = route.part(0).unwrap_or_default();
+        route.path.starts_with(&self.place.path) || self.routes.contains(&first)
+    }
 }
 #[derive(Default)]
 struct Windows {
@@ -31,42 +129,150 @@ struct Windows {
     /// The client's own window.
     client: Option<AnyWindowHandle>,
     _closed: Option<Subscription>,
+    #[cfg(feature = "testing")]
+    out_of_sight: bool,
 }
 impl Global for Windows {}
 
-struct Apart {
-    at: Route,
-    page: Rc<dyn Opened>,
-    title: SharedString,
+impl Windows {
+    fn is_seen(&self) -> bool {
+        #[cfg(feature = "testing")]
+        return !self.out_of_sight;
+        #[cfg(not(feature = "testing"))]
+        true
+    }
+}
+
+/// Opens these windows without showing them, for a walk that nobody is to see.
+#[cfg(feature = "testing")]
+pub fn stay_out_of_sight(cx: &mut App) {
+    cx.default_global::<Windows>().out_of_sight = true;
+}
+/// The windows that are open, for a walk, in the order they were opened.
+#[cfg(feature = "testing")]
+pub fn windows(cx: &App) -> Vec<(Route, AnyWindowHandle)> {
+    let windows = cx.try_global::<Windows>();
+    let open = windows.into_iter().flat_map(|windows| &windows.open);
+    open.filter_map(|one| Some((one.place.clone(), one.window.as_ref()?.0)))
+        .collect()
+}
+
+/// Says which window is the client's own, once the workspace is shown in it.
+pub fn stands_in(client: &Window, cx: &mut App) {
+    cx.default_global::<Windows>().client = Some(client.window_handle());
+}
+/// The client's own window, where the workspace is open.
+pub fn client(cx: &App) -> Option<AnyWindowHandle> {
+    let client = cx.try_global::<Windows>()?.client;
+    client.filter(|client| cx.windows().contains(client))
+}
+
+/// Whether there is such a window.
+pub fn any(cx: &App) -> bool {
+    cx.try_global::<Windows>()
+        .is_some_and(|windows| !windows.open.is_empty())
+}
+
+/// Opens a place that has a window of its own always. Says whether it is one.
+pub fn opens(route: &Route, window: &Window, cx: &mut App) -> bool {
+    let (Some(first), Some(which)) = (route.part(0), route.part(1)) else {
+        return false;
+    };
+    let one = {
+        let all = ALONE.lock().unwrap();
+        all.iter().find(|one| one.first == first).copied()
+    };
+    let Some(one) = one.filter(|one| Workspace::of(cx).has(one.module)) else {
+        return false;
+    };
+    let place = Route::of([first, which]);
+    Workspace::now(cx).update(cx, |_, cx| cx.emit(Visited(route.clone())));
+    let what = What {
+        at: route.clone(),
+        name: SharedString::default(),
+        routes: &[],
+        kind: one.kind,
+        place,
+    };
+    open_what(what, one.page, window, cx);
+    true
+}
+
+/// Opens a whole app in a window of its own, with a page made anew.
+pub fn open_app(entry: &Entry, at: Option<Route>, window: &Window, cx: &mut App) {
+    let place = Route::of([entry.routes[0]]);
+    let what = What {
+        at: at.unwrap_or_else(|| place.clone()),
+        name: cx.text(entry.name),
+        routes: entry.routes,
+        kind: Kind::APP,
+        place,
+    };
+    open_what(what, entry.page, window, cx);
 }
 
 /// Opens a place in a window of its own, with a page made for it, or brings the window to the front that has it.
+/// `name` stands in its bar until the page has a title.
 pub fn open_apart(
     place: Route,
+    name: impl Into<SharedString>,
+    kind: Kind,
     page: impl FnOnce(&mut Window, &mut App) -> Box<dyn Opened> + 'static,
     window: &Window,
     cx: &mut App,
 ) {
+    let what = What {
+        at: place.clone(),
+        name: name.into(),
+        routes: &[],
+        kind,
+        place,
+    };
+    open_what(what, page, window, cx);
+}
+
+/// What a window is opened for.
+struct What {
+    place: Route,
+    /// Where in it the person goes first.
+    at: Route,
+    /// What it is called until its page has a title.
+    name: SharedString,
+    routes: &'static [&'static str],
+    kind: Kind,
+}
+
+fn open_what(
+    what: What,
+    page: impl FnOnce(&mut Window, &mut App) -> Box<dyn Opened> + 'static,
+    window: &Window,
+    cx: &mut App,
+) {
+    let (place, at, kind) = (what.place.clone(), what.at.clone(), what.kind);
     let windows = cx.default_global::<Windows>();
+    let seen = windows.is_seen();
     if let Some(one) = windows.open.iter().find(|one| one.place.path == place.path) {
-        if let Some((there, _)) = one.window {
+        if let Some((there, view, _)) = one.window.clone() {
             cx.defer(move |cx| {
-                let _ = there.update(cx, |_, window, _| window.activate_window());
+                let _ = there.update(cx, |_, window, cx| {
+                    if seen {
+                        window.activate_window();
+                    }
+                    if at != place
+                        && let Some(view) = view.upgrade()
+                    {
+                        go(&view, at, window, cx);
+                    }
+                });
             });
         }
         return;
     }
-    let own = window.window_handle();
-    let from_client = !windows
-        .open
-        .iter()
-        .any(|one| (one.window.as_ref()).is_some_and(|(window, _)| *window == own));
-    if from_client {
-        windows.client = Some(own);
-    }
-    let count = windows.open.len() as f32;
+    let count = (windows.open.len() % STEPS) as f32;
     windows.open.push(One {
         place: place.clone(),
+        routes: what.routes,
+        kind,
         window: None,
     });
     if windows._closed.is_none() {
@@ -74,7 +280,7 @@ pub fn open_apart(
             let windows = cx.global_mut::<Windows>();
             let gone = |one: &One| {
                 let window = one.window.as_ref();
-                window.is_some_and(|(window, _)| window.window_id() == id)
+                window.is_some_and(|(window, ..)| window.window_id() == id)
             };
             windows.open.retain(|one| !gone(one));
             if windows.client.is_some_and(|own| own.window_id() == id) {
@@ -84,27 +290,50 @@ pub fn open_apart(
         cx.global_mut::<Windows>()._closed = Some(closed);
     }
 
-    let mut bounds = Bounds::centered(None, size(px(SIZE.0), px(SIZE.1)), cx);
+    let kept: Option<(f32, f32)> = Workspace::of(cx).store.choice(&kind.choice());
+    let (width, height) = kept.unwrap_or(kind.size);
+    let display = window.display(cx);
+    // Under the menu bar of the system, and with an edge to take hold of.
+    let most = display.as_ref().map(|display| {
+        let room = display.bounds().size;
+        size(room.width - px(40.), room.height - px(90.))
+    });
+    let large = size(px(width.max(kind.least.0)), px(height.max(kind.least.1)));
+    let large = most.map_or(large, |most| large.min(&most));
+    let mut bounds = Bounds::centered(display.as_ref().map(|display| display.id()), large, cx);
     bounds.origin += point(px(STEP * count), px(STEP * count));
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
-        window_min_size: Some(size(px(LEAST.0), px(LEAST.1))),
+        window_min_size: Some(size(px(kind.least.0), px(kind.least.1))),
+        display_id: display.map(|display| display.id()),
+        show: seen,
+        focus: seen,
+        titlebar: Some(TitlebarOptions {
+            // In the middle of the bar, which is higher than the components'.
+            traffic_light_position: Some(point(px(14.), px(15.))),
+            ..TitleBar::title_bar_options()
+        }),
         ..TitleBar::window_options()
     };
-    let at = place.clone();
     let opened = cx.open_window(options, move |window, cx| {
         let page: Rc<dyn Opened> = Rc::from(page(window, cx));
-        page.go(&at, window, cx);
-        let view = cx.new(|_| Apart {
-            at: at.clone(),
-            page,
-            title: SharedString::default(),
+        let now = cx.new(|_| Now {
+            at: Some(at.clone()),
+            beside: None,
         });
-        let own = (window.window_handle(), view.downgrade());
+        let view = cx.new(|cx| Apart::new(what, page.clone(), now.clone(), window, cx));
+        let own = (window.window_handle(), view.downgrade(), now);
         let mut all = cx.global_mut::<Windows>().open.iter_mut();
-        if let Some(one) = all.find(|one| one.place == at) {
+        if let Some(one) = all.find(|one| one.place == place) {
             one.window = Some(own);
         }
+        page.go(&at, window, cx);
+        page.shown(true, window, cx);
+        let this = view.downgrade();
+        window.on_window_should_close(cx, move |window, cx| {
+            let this = this.upgrade();
+            this.is_none_or(|this| this.update(cx, |this, cx| this.may_close(window, cx)))
+        });
         cx.new(|cx| Root::new(view, window, cx))
     });
     cx.spawn(async move |cx| {
@@ -112,36 +341,64 @@ pub fn open_apart(
         if opened.await.is_err() {
             cx.update(|cx| {
                 let windows = cx.global_mut::<Windows>();
-                windows.open.retain(|one| one.place != place);
+                windows.open.retain(|one| one.window.is_some());
             });
         }
     })
     .detach();
 }
 
+/// The one that this window is.
+fn one_of<'a>(window: &Window, cx: &'a App) -> Option<&'a One> {
+    let own = window.window_handle();
+    let mut open = cx.try_global::<Windows>()?.open.iter();
+    open.find(|one| matches!(&one.window, Some((window, ..)) if *window == own))
+}
+
+/// Whether this is a window of its own, and not the client's.
+pub fn is_apart(window: &Window, cx: &App) -> bool {
+    one_of(window, cx).is_some()
+}
+
 /// Goes to a place in the window that asks for it, where that window is there for the place. Says whether it did.
 pub(crate) fn takes(route: &Route, window: &mut Window, cx: &mut App) -> bool {
-    let own = window.window_handle();
-    let windows = cx.try_global::<Windows>();
-    let view = windows
-        .into_iter()
-        .flat_map(|all| &all.open)
-        .find_map(|one| {
-            let (window, view) = one.window.as_ref()?;
-            let within = route.path.starts_with(&one.place.path);
-            view.upgrade().filter(|_| *window == own && within)
-        });
+    let Some(one) = one_of(window, cx).filter(|one| one.takes(route)) else {
+        return false;
+    };
+    let view = one.window.as_ref().and_then(|(_, view, _)| view.upgrade());
     let Some(view) = view else { return false };
     let route = route.clone();
     // An app may open a place from inside its own update.
-    window.defer(cx, move |window, cx| {
-        let page = view.update(cx, |apart, _| {
-            apart.at = route.clone();
-            apart.page.clone()
-        });
-        page.go(&route, window, cx);
-    });
+    window.defer(cx, move |window, cx| go(&view, route, window, cx));
     true
+}
+fn go(view: &Entity<Apart>, route: Route, window: &mut Window, cx: &mut App) {
+    let (page, now) = view.update(cx, |apart, _| {
+        apart.what.at = route.clone();
+        (apart.page.clone(), apart.now.clone())
+    });
+    page.go(&route, window, cx);
+    now.update(cx, |now, cx| {
+        now.at = Some(route);
+        cx.notify();
+    });
+}
+
+/// Where the person is in this window, where it is one of these with room for a panel beside its page.
+pub(crate) fn now(window: &Window, cx: &App) -> Option<Entity<Now>> {
+    let one = one_of(window, cx).filter(|one| one.kind.beside)?;
+    Some(one.window.as_ref()?.2.clone())
+}
+/// Brings the client's own window to the front, where something is to be shown there for another one.
+pub(crate) fn turn_to_client(from: &Window, cx: &mut App) {
+    let own = from.window_handle();
+    let seen = cx.default_global::<Windows>().is_seen();
+    let Some(client) = client(cx).filter(|client| *client != own && seen) else {
+        return;
+    };
+    cx.defer(move |cx| {
+        let _ = client.update(cx, |_, window, _| window.activate_window());
+    });
 }
 
 /// Closes these windows, before the workspace ends that they show.
@@ -150,39 +407,121 @@ pub(crate) fn close_all(cx: &mut App) {
         return;
     }
     let windows = std::mem::take(&mut cx.global_mut::<Windows>().open);
-    for (window, _) in windows.into_iter().filter_map(|one| one.window) {
+    for (window, ..) in windows.into_iter().filter_map(|one| one.window) {
         let _ = window.update(cx, |_, window, _| window.remove_window());
     }
 }
 
-impl Apart {
-    /// Shows in the client's window what this one shows, and closes this one.
-    fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let own = window.window_handle();
-        let windows = cx.global_mut::<Windows>();
-        let this = |one: &One| (one.window.as_ref()).is_some_and(|(window, _)| *window == own);
-        windows.open.retain(|one| !this(one));
-        open(self.at.clone(), window, cx);
-        window.remove_window();
-    }
+struct Apart {
+    what: What,
+    page: Rc<dyn Opened>,
+    title: SharedString,
+    focus: FocusHandle,
+    now: Entity<Now>,
+    /// The panels that were opened beside the page, by their ids.
+    panels: HashMap<&'static str, Box<dyn Opened>>,
+    beside: Option<&'static str>,
+    _heard: [Subscription; 2],
 }
 
-impl Render for Apart {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let paint = cx.paint();
-        let title = self.page.title(cx).unwrap_or_default();
-        if title != self.title {
-            window.set_window_title(&title);
-            self.title = title.clone();
+impl Apart {
+    fn new(
+        what: What,
+        page: Rc<dyn Opened>,
+        now: Entity<Now>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let turned = cx.observe_in(&now, window, |this, now, window, cx| {
+            let open = now.read(cx).beside;
+            this.put_beside(open, window, cx);
+        });
+        let asked = cx.subscribe_in(&now, window, |this, now, asked: &Asked, window, cx| {
+            let open = now.read(cx).beside;
+            this.put_beside(open, window, cx);
+            if let Some(panel) = open.and_then(|id| this.panels.get(id)) {
+                panel.go(&asked.0, window, cx);
+            }
+        });
+        // The window's keys are heard from the start on, also before its page takes the keyboard.
+        let focus = cx.focus_handle();
+        window.focus(&focus, cx);
+        Self {
+            what,
+            page,
+            title: SharedString::default(),
+            focus,
+            now,
+            panels: HashMap::new(),
+            beside: None,
+            _heard: [turned, asked],
         }
-        let back = icon_button("bring-back", "pip_exit", cx.text("ui.window.back"))
-            .on_click(cx.listener(|this, _, window, cx| this.back(window, cx)))
-            .named("bring-back");
-        let bar = TitleBar::new()
-            .h(px(40.))
-            .bg(paint.surface)
-            .border_color(paint.outline_variant)
-            .text_color(paint.on_surface)
+    }
+
+    /// Opens a panel beside the page, or closes the one that stands there.
+    fn put_beside(
+        &mut self,
+        open: Option<&'static str>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.beside == open {
+            return;
+        }
+        let before = std::mem::replace(&mut self.beside, open);
+        if let Some(panel) = before.and_then(|id| self.panels.get(id)) {
+            panel.shown(false, window, cx);
+        }
+        let brought = beside::all(cx).into_iter().find(|one| Some(one.id) == open);
+        if let Some(Beside { id, page, .. }) = brought {
+            let new = !self.panels.contains_key(id);
+            let panel = self.panels.entry(id).or_insert_with(|| page(window, cx));
+            if new {
+                panel.go(&Route::of([id]), window, cx);
+            }
+            panel.shown(true, window, cx);
+        }
+        cx.notify();
+    }
+
+    /// Whether the window may close now. Where the page has something to save first, it closes once that is done.
+    fn may_close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if !window.is_fullscreen() && !window.is_maximized() {
+            let large = window.bounds().size;
+            let large = (f32::from(large.width), f32::from(large.height));
+            let store = &Workspace::of(cx).store;
+            store.choose(&self.what.kind.choice(), &Some(large));
+        }
+        let Some(leaves) = self.page.leave(window, cx) else {
+            return true;
+        };
+        cx.spawn_in(window, async move |_, cx| {
+            if leaves.await {
+                let _ = cx.update(|window, _| window.remove_window());
+            }
+        })
+        .detach();
+        false
+    }
+
+    /// Shows in the client's window what this one shows, and closes this one.
+    fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let windows = cx.global_mut::<Windows>();
+        windows.open.retain(|one| one.place != self.what.place);
+        open(self.what.at.clone(), window, cx);
+        window.remove_window();
+    }
+
+    fn bar(&self, title: SharedString, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        // Over an app stands the same bar as in the client's window, in the palette's color.
+        let app = !self.what.routes.is_empty();
+        let paint = cx.paint();
+        bar(cx)
+            .when(app, |bar| {
+                bar.bg(paint.chrome)
+                    .border_color(paint.chrome)
+                    .text_color(paint.on_chrome)
+            })
             .child(
                 div()
                     .flex_1()
@@ -191,8 +530,135 @@ impl Render for Apart {
                     .font_weight(FontWeight::MEDIUM)
                     .child(crate::cut::cut(title)),
             )
-            .child(row().pr(px(8.)).relative().child(back));
+            .child(
+                row()
+                    .pr(px(8.))
+                    .gap(px(4.))
+                    .relative()
+                    .children(marks(app, window, cx))
+                    .children(back(app, window, cx)),
+            )
+            .into_any_element()
+    }
+
+    fn panel(&self, window: &Window, cx: &App) -> Option<AnyElement> {
+        let view = self.panels.get(self.beside?)?.view();
+        let width = beside::fitting(beside::kept(cx), window.viewport_size().width);
+        let panel = div()
+            .flex()
+            .flex_none()
+            .w(width)
+            .h_full()
+            .border_l_1()
+            .border_color(cx.paint().outline_variant);
+        Some(panel.child(view).into_any_element())
+    }
+}
+
+/// What a press in a list has just opened, and what was open before. The second press of a double click takes it into
+/// a window of its own. By then the list may stand elsewhere, so the app hears of it wherever it lands.
+pub struct Pressed<T, B> {
+    what: T,
+    before: B,
+    at: Instant,
+}
+impl<T, B> Pressed<T, B> {
+    pub fn now(what: T, before: B) -> Self {
+        let at = Instant::now();
+        Self { what, before, at }
+    }
+    /// What the second press is of, where this one is it.
+    pub fn again(pressed: &mut Option<Self>, press: &MouseDownEvent) -> Option<(T, B)> {
+        let is_second = press.button == MouseButton::Left && press.click_count == 2;
+        let first = pressed.take_if(|_| is_second)?;
+        (first.at.elapsed() < Duration::from_secs(1)).then_some((first.what, first.before))
+    }
+}
+
+/// The bar of a window of its own. What stands in it moves the window, apart from what can be pressed.
+pub fn bar(cx: &App) -> TitleBar {
+    let paint = cx.paint();
+    TitleBar::new()
+        .h(px(BAR))
+        .bg(paint.surface)
+        .border_color(paint.outline_variant)
+        .text_color(paint.on_surface)
+}
+
+/// The button that shows the place of this window in the client again, for its bar.
+pub fn back(chrome: bool, window: &Window, cx: &App) -> Option<AnyElement> {
+    let one = one_of(window, cx).filter(|one| one.kind.returns)?;
+    let view = one.window.as_ref()?.1.clone();
+    let label = cx.text("ui.window.back");
+    let back = if chrome {
+        bar_button("bring-back", "pip_exit", label, cx)
+    } else {
+        icon_button("bring-back", "pip_exit", label)
+    };
+    let back = back.on_click(move |_, window, cx| {
+        let _ = view.update(cx, |this, cx| this.back(window, cx));
+    });
+    Some(back.named("bring-back").into_any_element())
+}
+
+/// The buttons of what can stand beside the page of this window, such as the agents' star, for its bar. `chrome` says
+/// that the bar has the palette's color.
+pub fn marks(chrome: bool, window: &Window, cx: &App) -> Vec<AnyElement> {
+    let (Some(one), Some(now)) = (one_of(window, cx), now(window, cx)) else {
+        return vec![];
+    };
+    let (first, paint) = (one.place.part(0), cx.paint());
+    let open = now.read(cx).beside;
+    let all = beside::all(cx).into_iter();
+    all.filter(|one| first != Some(one.id))
+        .map(|one| {
+            let now = now.clone();
+            let (mark, name) = (pieces::app_mark(one.id, 20., cx), cx.text(one.name));
+            let button = if chrome {
+                bar_mark(one.id, mark, name, cx)
+            } else {
+                icon_mark(one.id, mark, name)
+            };
+            let ground = if chrome {
+                paint.on_chrome.opacity(0.2)
+            } else {
+                paint.state_hover
+            };
+            div()
+                .relative()
+                .rounded(px(6.))
+                .when(open == Some(one.id), |place| place.bg(ground))
+                .child(button.on_click(move |_, _, cx| {
+                    now.update(cx, |now, cx| {
+                        now.beside = (now.beside != Some(one.id)).then_some(one.id);
+                        cx.notify();
+                    });
+                }))
+                .named(format!("beside {}", one.id))
+                .into_any_element()
+        })
+        .collect()
+}
+
+impl Render for Apart {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let paint = cx.paint();
+        let title = self.page.title(cx);
+        let title = title.unwrap_or_else(|| self.what.name.clone());
+        if title != self.title {
+            window.set_window_title(&title);
+            self.title = title.clone();
+        }
+        let bar = self.page.bar(window, cx);
+        let bar = bar.unwrap_or_else(|| self.bar(title, window, cx));
         column()
+            .key_context(CONTEXT)
+            .track_focus(&self.focus)
+            .on_action(cx.listener(|this, _: &Close, window, cx| {
+                if this.may_close(window, cx) {
+                    window.remove_window();
+                }
+            }))
             .size_full()
             .bg(paint.surface)
             .text_color(paint.on_surface)
@@ -200,6 +666,13 @@ impl Render for Apart {
             .text_size(px(14.))
             .line_height(px(20.))
             .child(bar)
-            .child(div().flex_1().min_h_0().child(self.page.view()))
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .min_h_0()
+                    .child(div().flex_1().min_w_0().h_full().child(self.page.view()))
+                    .children(self.panel(window, cx)),
+            )
     }
 }

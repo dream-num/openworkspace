@@ -27,6 +27,7 @@ use ows_api::{
 use ows_client::CallError;
 use ows_ui::{
     Answer, Calls, Named, Paints, Route, Words, Workspace,
+    beside::Now,
     parts::{column, glyph, icon_button, lifted, menu_item, quiet, resting, row, symbol},
     voice::{Clip, Recorded, Recorder},
 };
@@ -114,7 +115,7 @@ pub struct Composer {
     pub left: Option<String>,
     /// What the person had open before they came here, and its address. Beside another app it is what they look at now.
     pub before: Option<(Route, Option<OnScreen>)>,
-    pub beside: bool,
+    pub beside: Option<Entity<Now>>,
     skills: Vec<Skill2>,
     known: Vec<Source>,
     projects: Vec<Source>,
@@ -176,7 +177,7 @@ impl Composer {
             kept: None,
             left: None,
             before: None,
-            beside: false,
+            beside: None,
             skills: vec![],
             known: vec![],
             projects: vec![],

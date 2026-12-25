@@ -1,4 +1,4 @@
-//! The files in the tabs of the app.
+//! Files in windows of their own.
 
 use ows_client::Api;
 use ows_ui::{Language, Route, Workspace};
@@ -9,21 +9,21 @@ use std::{
     time::Duration,
 };
 
-async fn at(stages: &Stages, look: &str, language: Language) -> Stage {
-    let entries = vec![ows_files::entry()];
+pub(crate) async fn at(stages: &Stages, look: &str, language: Language) -> Stage {
+    ows_files::offer();
     stages
-        .shell("files", look, language, (1280., 800.), entries)
+        .shell("files", look, language, (1180., 760.), vec![])
         .await
 }
-fn api(stage: &Stage) -> Api {
+pub(crate) fn api(stage: &Stage) -> Api {
     stage.update(|_, cx| Workspace::of(cx).api.clone())
 }
-fn call(api: &Api, id: &str, input: Value) -> Value {
+pub(crate) fn call(api: &Api, id: &str, input: Value) -> Value {
     api.call_value(id, &input)
         .unwrap_or_else(|error| panic!("{id}: {error}"))
 }
 /// A file of the test's own, and its name.
-fn make(api: &Api, kind: &str) -> (String, String) {
+pub(crate) fn make(api: &Api, kind: &str) -> (String, String) {
     let now = std::time::SystemTime::UNIX_EPOCH.elapsed().unwrap();
     let name = format!("Files {kind} {}", now.as_millis());
     let input = json!({ "kind": kind, "name": name });
@@ -31,7 +31,7 @@ fn make(api: &Api, kind: &str) -> (String, String) {
     (made["id"].as_str().unwrap().to_owned(), name)
 }
 /// Sends `page.pdf` as the workspace takes files.
-fn upload(api: &Api) -> (String, String) {
+pub(crate) fn upload(api: &Api) -> (String, String) {
     const PDF: &[u8] = include_bytes!("../page.pdf");
     const SUM: &str = "728124d9f6225e10b7b849df14e41c58a167ef896ede097959c87c6984241a9f";
     let now = std::time::SystemTime::UNIX_EPOCH.elapsed().unwrap();
@@ -62,47 +62,45 @@ fn upload(api: &Api) -> (String, String) {
         .unwrap_or_else(|| panic!("{answer}"));
     (file.to_owned(), name)
 }
-fn trash(api: &Api, id: &str) {
+pub(crate) fn trash(api: &Api, id: &str) {
     call(api, "drive.file.trash", json!({ "id": id }));
 }
-fn text_of(api: &Api, id: &str) -> String {
+pub(crate) fn text_of(api: &Api, id: &str) -> String {
     call(api, "office.doc.read", json!({ "id": id })).to_string()
 }
-fn go(stage: &Stage, route: Route) {
-    stage.update(|window, cx| ows_ui::open(route, window, cx));
+/// Opens a file, and goes on in its window.
+pub(crate) async fn file(client: &Stage, id: &str) -> Stage {
+    client.apart(Route::of(["file", id])).await
 }
 
 /// The language of the workspace's own person, which the pages follow: Chinese where `OWS_LANGUAGE` says so.
-fn language() -> Language {
+pub(crate) fn language() -> Language {
     match std::env::var("OWS_LANGUAGE").as_deref() {
         Ok("zh") => Language::Chinese,
         _ => Language::English,
     }
 }
 
-/// Files side by side: typing in one, another beside it, their names, links into them, and closing right after typing.
-async fn tabs(stages: &Stages) {
-    let stage = at(stages, "google:light", language()).await;
-    let api = api(&stage);
-    stage.click("card files").await;
-    stage.wait("empty").await;
-    stage.shot("none").await;
-
+/// Each file has a window: typing in one, another beside it, their names, links into them, and closing right after
+/// typing.
+async fn windows(stages: &Stages) {
+    let client = at(stages, "google:light", language()).await;
+    let api = api(&client);
     let (doc, name) = make(&api, "doc");
-    go(&stage, Route::of(["file", &doc]));
-    stage.wait(&format!("tab {name}")).await;
-    let page = stage.page().await;
+    let place = Route::of(["file", &doc]);
+    let text = file(&client, &doc).await;
+    text.wait(&format!("name {name}")).await;
+    let page = text.page().await;
     page.wait("document.querySelector('canvas')").await;
-    stage.pass(Duration::from_millis(1500)).await;
+    text.pass(Duration::from_millis(1500)).await;
     page.click_into_text(400., 250.).await;
-    stage.write("Agenda for Monday").await;
-    stage
-        .until("the text in the workspace", async || {
-            text_of(&api, &doc)
-                .contains("Agenda for Monday")
-                .then_some(())
-        })
-        .await;
+    text.write("Agenda for Monday").await;
+    text.until("the text in the workspace", async || {
+        text_of(&api, &doc)
+            .contains("Agenda for Monday")
+            .then_some(())
+    })
+    .await;
 
     // A comment, and the link a notification has for it, in the file that is open already.
     let said = call(
@@ -111,70 +109,90 @@ async fn tabs(stages: &Stages) {
         json!({ "id": doc, "quote": "Agenda", "text": "Shall we start earlier?" }),
     );
     let comment = said["commentId"].as_str().unwrap();
-    go(&stage, Route::of(["file", &doc]).with("commentId", comment));
-    stage
-        .page()
+    let count = client.windows();
+    client.apart(place.clone().with("commentId", comment)).await;
+    assert_eq!(client.windows(), count, "the file has a window already");
+    text.page()
         .await
         .wait("document.body.innerText.includes('Shall we start earlier?')")
         .await;
-    stage.shot("comment").await;
+    text.shot("comment").await;
 
-    // Another file beside it.
+    // Another file beside it, in a window of its own. The page renames it, and its window follows.
     let (sheet, sheets_name) = make(&api, "sheet");
-    go(&stage, Route::of(["file", &sheet]));
-    stage.wait(&format!("tab {sheets_name}")).await;
-    stage
-        .page()
-        .await
-        .wait("document.querySelector('canvas')")
-        .await;
-    stage.pass(Duration::from_millis(1500)).await;
-    stage.shot("two").await;
-
-    // The page renames the file, and the tab follows.
+    let cells = file(&client, &sheet).await;
+    assert_eq!(client.windows(), count + 1);
+    let page = cells.page().await;
+    page.wait("document.querySelector('canvas')").await;
+    cells.pass(Duration::from_millis(1500)).await;
+    // Written in turn, without a click in between: each window has a keyboard of its own.
+    let pages = text.page().await;
+    pages.click_into_text(400., 250.).await;
+    text.pass(Duration::from_millis(400)).await;
+    text.write(" and").await;
+    page.click_at(180., 88.).await;
+    cells.write("7").await;
+    cells.key("enter").await;
+    text.write(" Tuesday").await;
+    text.until("what was written in turn", async || {
+        let read = json!({ "id": sheet, "range": "A1:C4" });
+        let number = call(&api, "office.sheet.read", read)
+            .to_string()
+            .contains('7');
+        let words = text_of(&api, &doc).contains("Agenda for Monday and Tuesday");
+        (number && words).then_some(())
+    })
+    .await;
     let renamed = format!("{sheets_name} b");
     let input = json!({ "id": sheet, "name": renamed });
     call(&api, "drive.file.update", input);
-    stage.wait(&format!("tab {renamed}")).await;
+    cells.wait(&format!("name {renamed}")).await;
 
-    stage.click("more").await;
-    stage.wait("zoom-in").await;
-    stage.shot("menu").await;
-    stage.click("copy-link").await;
-    let copied = stage.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
+    cells.click("more").await;
+    cells.wait("zoom-in").await;
+    cells.shot("menu").await;
+    cells.click("copy-link").await;
+    let copied = cells.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
     assert!(copied.unwrap().ends_with(&format!("/#/file/{sheet}")));
     browsed();
-    stage.click("browser").await;
+    cells.click("more").await;
+    cells.click("browser").await;
     assert!(browsed()[0].ends_with(&format!("/#/file/{sheet}")));
+    // With its keys it closes, and the other one stays.
+    cells.key("cmd-w").await;
+    let gone = Route::of(["file", &sheet]);
+    client
+        .until("one window less", async || {
+            client.window_of(&gone).is_none().then_some(())
+        })
+        .await;
 
-    // Back to the text, and closed while the last word is still on its way.
-    stage.click(&format!("tab {name}")).await;
-    let page = stage.page().await;
-    page.click_into_text(400., 250.).await;
-    stage.write(" soon").await;
-    stage.click(&format!("close {name}")).await;
-    stage.wait_gone(&format!("tab {name}")).await;
+    // Closed while the last word is still on its way.
+    text.write(" soon").await;
+    text.press_close();
+    client
+        .until("no window", async || {
+            client.window_of(&place).is_none().then_some(())
+        })
+        .await;
     assert!(
         text_of(&api, &doc).contains(" soon"),
         "{}",
         text_of(&api, &doc)
     );
-    stage.key("cmd-w").await;
-    stage.wait("empty").await;
     trash(&api, &doc);
     trash(&api, &sheet);
-    stage.close();
+    client.close();
 }
 
-/// More files than stay awake, of every kind there is.
+/// Every kind of file there is, without the client's window in between.
 async fn kinds(stages: &Stages) {
-    let stage = at(stages, "slack.plum:dark", language()).await;
-    let api = api(&stage);
-    let mut made = vec![];
+    let client = at(stages, "slack.plum:dark", language()).await;
+    let api = api(&client);
     for kind in ["doc", "smartdoc", "sheet", "slide", "base", "board"] {
         let (id, name) = make(&api, kind);
-        go(&stage, Route::of(["file", &id]));
-        stage.wait(&format!("tab {name}")).await;
+        let stage = file(&client, &id).await;
+        stage.wait(&format!("name {name}")).await;
         stage
             .page()
             .await
@@ -182,43 +200,31 @@ async fn kinds(stages: &Stages) {
             .await;
         stage.pass(Duration::from_secs(2)).await;
         stage.shot(kind).await;
-        made.push((id, name));
-    }
-    // One that was made elsewhere and is only uploaded.
-    let (pdf, name) = upload(&api);
-    go(&stage, Route::of(["file", &pdf]));
-    stage.wait(&format!("tab {name}")).await;
-    let page = stage.page().await;
-    page.wait("document.body.innerText.includes('PDF')").await;
-    stage.pass(Duration::from_secs(2)).await;
-    stage.shot("pdf").await;
-    // The strip is full, and the shown tab is wholly in it.
-    let (tab, more) = (
-        stage.wait(&format!("tab {name}")).await,
-        stage.wait("browser").await,
-    );
-    assert!(tab.right() <= more.left(), "{tab:?} {more:?}");
-    stage.wait(&format!("close {name}")).await;
-    trash(&api, &pdf);
-    // The first one was put away, and comes back.
-    go(&stage, Route::of(["file", &made[0].0]));
-    stage.wait(&format!("tab {}", made[0].1)).await;
-    stage
-        .page()
-        .await
-        .wait("document.querySelector('canvas')")
-        .await;
-    for (id, _) in made {
+        stage.close();
         trash(&api, &id);
     }
+    // One that was made elsewhere and is only uploaded. Its page has no head that repeats the window's.
+    let (pdf, name) = upload(&api);
+    let stage = file(&client, &pdf).await;
+    stage.wait(&format!("name {name}")).await;
+    let page = stage.page().await;
+    page.wait("document.body.innerText.includes('PDF')").await;
+    page.wait(
+        "document.querySelector('.dv-bar') && !document.querySelector('.dv-bar > h1')?.offsetWidth",
+    )
+    .await;
+    stage.pass(Duration::from_secs(2)).await;
+    stage.shot("pdf").await;
     stage.close();
+    trash(&api, &pdf);
+    client.close();
 }
 
 /// What a comment says goes into a project from the page itself, which has the button and the dialog for it. The way to
 /// the project leaves the page, and the client opens it.
 async fn evidence(stages: &Stages) {
-    let stage = at(stages, "slack:light", language()).await;
-    let api = api(&stage);
+    let client = at(stages, "slack:light", language()).await;
+    let api = api(&client);
     let (doc, name) = make(&api, "doc");
     let input = json!({ "id": doc, "text": "The crane comes at ten." });
     call(&api, "office.doc.write", input);
@@ -232,7 +238,8 @@ async fn evidence(stages: &Stages) {
     let input = json!({ "id": doc, "quote": "crane", "text": "Is ten too early?" });
     let said = call(&api, "office.comment.add", input);
     let comment = said["commentId"].as_str().unwrap();
-    go(&stage, Route::of(["file", &doc]).with("commentId", comment));
+    let place = Route::of(["file", &doc]).with("commentId", comment);
+    let stage = client.apart(place).await;
     let page = stage.page().await;
     page.wait("document.body.innerText.includes('Is ten too early?')")
         .await;
@@ -276,6 +283,7 @@ async fn evidence(stages: &Stages) {
     call(&api, "projects.project.remove", input);
     trash(&api, &doc);
     stage.close();
+    client.close();
 }
 
 /// A recording of a meeting, which a walk cannot make by itself: `OWS_TOUR_RECORDING` names one that is there to be read.
@@ -283,8 +291,8 @@ async fn recording(stages: &Stages) {
     let Ok(id) = std::env::var("OWS_TOUR_RECORDING") else {
         return;
     };
-    let stage = at(stages, "slack:light", language()).await;
-    go(&stage, Route::of(["file", &id]));
+    let client = at(stages, "slack:light", language()).await;
+    let stage = file(&client, &id).await;
     let page = stage.page().await;
     let media = "document.querySelector('video, audio')";
     page.wait(media).await;
@@ -294,6 +302,7 @@ async fn recording(stages: &Stages) {
         .await;
     stage.shot("recording-plays").await;
     stage.close();
+    client.close();
 }
 
 pub fn main() {
@@ -307,6 +316,8 @@ pub fn main() {
                 }
             )*};
         }
-        run!(tabs kinds evidence recording);
+        run!(windows kinds evidence recording);
+        use super::frame::{cells, kept, others, words};
+        run!(words cells others kept);
     });
 }

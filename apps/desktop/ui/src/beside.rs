@@ -48,9 +48,13 @@ pub struct Now {
 /// The panel that is open is asked for a place in it.
 pub struct Asked(pub Route);
 impl EventEmitter<Asked> for Now {}
+/// The person opened a place that has a window of its own, such as a file. Where they are in this one stays as it was.
+pub struct Visited(pub Route);
+impl EventEmitter<Visited> for Now {}
 
-fn now(cx: &App) -> Entity<Now> {
-    Workspace::now(cx)
+/// Where the person is in this window, which may be one of its own for a file or a conversation.
+pub fn now(window: &Window, cx: &App) -> Entity<Now> {
+    crate::apart::now(window, cx).unwrap_or_else(|| Workspace::now(cx))
 }
 
 /// Opens the panel an address belongs to and leads it there. Without such a panel, or where the person is on that app's
@@ -58,19 +62,30 @@ fn now(cx: &App) -> Entity<Now> {
 pub fn ask(route: Route, window: &mut Window, cx: &mut App) {
     let first = route.part(0).unwrap_or_default();
     let panel = all(cx).into_iter().find(|one| one.id == first);
-    let there = now(cx).read(cx).at.as_ref().and_then(|at| at.part(0)) == Some(first);
+    let there = now(window, cx)
+        .read(cx)
+        .at
+        .as_ref()
+        .and_then(|at| at.part(0))
+        == Some(first);
     match panel {
-        Some(panel) if !there => now(cx).update(cx, |now, cx| {
-            now.beside = Some(panel.id);
-            cx.emit(Asked(route));
-            cx.notify();
-        }),
+        Some(panel) if !there => {
+            // A small window has no room for it. The client's own shows it then.
+            if crate::apart::now(window, cx).is_none() {
+                crate::apart::turn_to_client(window, cx);
+            }
+            now(window, cx).update(cx, |now, cx| {
+                now.beside = Some(panel.id);
+                cx.emit(Asked(route));
+                cx.notify();
+            });
+        }
         _ => open(route, window, cx),
     }
 }
 /// Closes the panel that is open.
-pub fn close(_: &mut Window, cx: &mut App) {
-    now(cx).update(cx, |now, cx| {
+pub fn close(window: &mut Window, cx: &mut App) {
+    now(window, cx).update(cx, |now, cx| {
         now.beside = None;
         cx.notify();
     });

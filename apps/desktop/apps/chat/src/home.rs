@@ -15,7 +15,7 @@ use gpui::{
 use gpui_component::{Selectable, Sizable};
 use ows_api::chat;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside, open,
+    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside,
     parts::{
         column, empty, failed, glyph, heading, icon_button, main_head, quiet, row, small_button,
         switch, symbol, waiting,
@@ -41,6 +41,12 @@ pub struct Asked {
     pub at: Point<Pixels>,
 }
 impl gpui::EventEmitter<Asked> for Home {}
+/// A line was pressed, which leads to its conversation.
+pub struct Chosen {
+    pub room: String,
+    pub route: Route,
+}
+impl gpui::EventEmitter<Chosen> for Home {}
 
 pub struct Home {
     book: Entity<Book>,
@@ -268,7 +274,7 @@ impl Home {
             .is_none()
             .then(|| ask_unread(room, entry.at, cx))
             .flatten();
-        let (route, asked) = (place.route(), room.id.clone());
+        let (route, asked, of) = (place.route(), room.id.clone(), room.id.clone());
         let mark = |words: &str| marks::note(cx.text(words), cx);
         let face = div()
             .relative()
@@ -377,7 +383,10 @@ impl Home {
                     .children(ask)
                     .children(toggle),
             )
-            .on_click(move |_, window, cx| open(route.clone(), window, cx))
+            .on_click(cx.listener(move |_, _, _, cx| {
+                let (room, route) = (of.clone(), route.clone());
+                cx.emit(Chosen { room, route });
+            }))
             .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(move |_, event: &MouseDownEvent, _, cx| {

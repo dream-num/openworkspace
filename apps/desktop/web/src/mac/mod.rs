@@ -3,6 +3,7 @@
 
 mod delegate;
 mod edit;
+mod kept;
 mod panel;
 #[cfg(feature = "testing")]
 pub(crate) mod stage;
@@ -27,8 +28,8 @@ use objc2_app_kit::{
     NSColor,
 };
 use objc2_foundation::{
-    NSDate, NSDictionary, NSError, NSHTTPCookie, NSNumber, NSPoint, NSRect, NSSize, NSString,
-    NSURL, NSURLRequest,
+    NSDictionary, NSError, NSHTTPCookie, NSNumber, NSPoint, NSRect, NSSize, NSString, NSURL,
+    NSURLRequest,
 };
 use objc2_web_kit::{
     WKContentRuleList, WKContentRuleListStore, WKContentWorld, WKFindConfiguration, WKFindResult,
@@ -42,11 +43,6 @@ use std::{cell::RefCell, ptr::NonNull, rc::Rc};
 pub(crate) const COVERS: bool = false;
 /// Whether a page stays on the screen when loading it again fails.
 pub(crate) const STAYS: bool = true;
-
-thread_local! {
-    /// What the pages of one session keep: cookies, storage, caches. It lives in memory, and goes with the session.
-    static STORE: RefCell<Option<Retained<WKWebsiteDataStore>>> = const { RefCell::new(None) };
-}
 
 pub(crate) struct Native {
     view: Retained<WKWebView>,
@@ -70,11 +66,7 @@ impl Native {
         // SAFETY: WebKit's own objects, made and set up on the main thread with values of the documented kinds.
         let (view, store) = unsafe {
             let store = match &plan.script {
-                Some(_) => STORE.with_borrow_mut(|store| {
-                    store
-                        .get_or_insert_with(|| WKWebsiteDataStore::nonPersistentDataStore(main))
-                        .clone()
-                }),
+                Some(_) => kept::store(&plan.address, main),
                 // Given text shares nothing with the workspace's pages: no cookie, no storage.
                 None => WKWebsiteDataStore::nonPersistentDataStore(main),
             };
@@ -148,7 +140,8 @@ impl Native {
         Ok(native)
     }
 
-    /// Loads an address of the workspace. The session is in the view's cookie store before anything is asked for.
+    /// Loads an address of the workspace. The session is in the view's cookie store before anything is asked for, and
+    /// nothing of an earlier one is.
     pub fn load(&self, address: &str, cookie: Option<ViewCookie>) {
         let Some(url) = NSURL::URLWithString(&NSString::from_str(address)) else {
             let fault = Fault::Other(format!("{address} is no address"));
@@ -162,7 +155,7 @@ impl Native {
             unsafe { view.loadRequest(&request) };
         };
         let Some(cookie) = cookie else {
-            return load();
+            return kept::when_clean(load);
         };
         let fields = NSDictionary::from_retained_objects(
             &[&*NSString::from_str("Set-Cookie")],
@@ -170,14 +163,17 @@ impl Native {
         );
         let cookies = NSHTTPCookie::cookiesWithResponseHeaderFields_forURL(&fields, &url);
         let done = RcBlock::new(load);
-        // SAFETY: Called on the main thread with cookies Foundation made.
-        unsafe {
-            let jar = self.store.httpCookieStore();
-            match cookies.firstObject() {
-                Some(cookie) => jar.setCookie_completionHandler(&cookie, Some(&done)),
-                None => done.call(()),
+        let store = self.store.clone();
+        kept::when_clean(move || {
+            // SAFETY: Called on the main thread with cookies Foundation made.
+            unsafe {
+                let jar = store.httpCookieStore();
+                match cookies.firstObject() {
+                    Some(cookie) => jar.setCookie_completionHandler(&cookie, Some(&done)),
+                    None => done.call(()),
+                }
             }
-        }
+        });
     }
 
     /// Shows given text, once the rules that keep it from the network are there. Without them it is not shown.
@@ -328,24 +324,15 @@ impl Native {
         window.focus(&self.element.focus_handle(cx), cx);
     }
 
+    /// The client shows the workspace at this address. Answers whether its page's files stay on the computer.
+    pub fn begin(address: &str) -> bool {
+        kept::begin(address);
+        kept::keeps()
+    }
     /// Gives up the session: its cookie, and all the pages kept with it. Views that are still open lose it too.
     pub fn forget() {
-        let Some(main) = MainThreadMarker::new() else {
-            return;
-        };
-        if let Some(store) = STORE.take() {
-            // The store lives until it has wiped itself.
-            let kept = store.clone();
-            let done = RcBlock::new(move || {
-                let _ = &kept;
-            });
-            unsafe {
-                store.removeDataOfTypes_modifiedSince_completionHandler(
-                    &WKWebsiteDataStore::allWebsiteDataTypes(main),
-                    &NSDate::distantPast(),
-                    &done,
-                );
-            }
+        if let Some(main) = MainThreadMarker::new() {
+            kept::forget(main);
         }
     }
 }

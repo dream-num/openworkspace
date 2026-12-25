@@ -20,7 +20,7 @@ use gpui_component::{
 };
 use ows_api::copilot::{AgentStop, AgentStopInput, session_list::Session};
 use ows_ui::{
-    Calls, Loaded, Named, Page, Paints, Route, When, Words, Workspace, beside, open,
+    Calls, Loaded, Named, Page, Paints, Route, When, Words, beside, open,
     parts::{
         column, empty, failed, icon_button, main_head, menu_item, quiet, row, symbol,
         toast_problem, waiting_rows,
@@ -49,15 +49,16 @@ pub struct Panel {
 
 impl Panel {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        // The window may be one of its own, for a file or a whole app.
+        let now = beside::now(window, cx);
         let talk = cx.new(|cx| Talk::new(Mode::Open, window, cx));
         let welcome = cx.new(|cx| Welcome::new(&talk, cx));
         talk.update(cx, |talk, cx| {
             talk.welcome = Some(welcome.into());
-            talk.stand_beside(cx);
+            talk.stand_beside(now.clone(), cx);
         });
         let past = cx.new(|cx| Past::new(&talk, cx));
         let who = Who::here(cx);
-        let now = Workspace::now(cx);
         Self {
             _observed: [
                 cx.observe(&past, |_, _, cx| cx.notify()),

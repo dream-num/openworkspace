@@ -13,19 +13,41 @@ use crate::{
     wire::Room,
 };
 use gpui::{
-    AnyElement, ClickEvent, Context, IntoElement, ParentElement, Pixels, Point, Styled, Window,
-    div, prelude::*, px,
+    AnyElement, ClickEvent, Context, Div, IntoElement, MouseButton, ParentElement, Pixels, Point,
+    Styled, Window, div, prelude::*, px,
 };
 use gpui_component::Selectable;
 use ows_api::chat;
 use ows_ui::{
-    Named, Paints, Words, Workspace, open,
+    Named, Paints, Words, Workspace, apart, open,
     parts::{column, heading, icon_button, main_head, quiet, row, small_button, symbol, toast},
 };
 
 impl Chat {
+    pub fn head(&self, room: &Room, narrow: bool, cx: &mut Context<Self>) -> Div {
+        main_head(cx)
+            // The picture stands over those of the messages, and the name over theirs.
+            .pl(px(20.))
+            .gap(px(8.))
+            .children(self.name_and_tools(room, narrow, cx))
+    }
+    /// The same in the bar of a window of its own.
+    pub fn window_head(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let room = self.shown_room(cx).filter(|_| self.apart)?;
+        let head = apart::bar(cx)
+            .child(
+                row()
+                    .flex_1()
+                    .min_w_0()
+                    .gap(px(8.))
+                    .children(self.name_and_tools(&room, true, cx)),
+            )
+            .child(div().pr(px(8.)).children(apart::back(false, window, cx)));
+        Some(head.into_any_element())
+    }
+
     /// `narrow` puts the tools behind one button, so that the name of the conversation stays to be read.
-    pub fn head(&self, room: &Room, narrow: bool, cx: &mut Context<Self>) -> AnyElement {
+    fn name_and_tools(&self, room: &Room, narrow: bool, cx: &mut Context<Self>) -> [Div; 3] {
         let members = room.member_count.unwrap_or(0);
         let lead = match room.kind() {
             "space" => Some(cx.text_with("chat.memberCount", &[("count", members.into())])),
@@ -79,6 +101,8 @@ impl Chat {
                     .size(px(16.))
                     .text_color(cx.paint().on_surface_variant),
             )
+            // In the bar of a window it is pressed, and does not move the window.
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                 this.head_menu(&id, event.position(), window, cx);
             }))
@@ -94,28 +118,21 @@ impl Chat {
             .children(gone)
             .children(external)
             .children(agent);
-        main_head(cx)
-            // The picture stands over those of the messages, and the name over theirs.
-            .pl(px(20.))
-            .gap(px(8.))
-            .child(room_face(room, 32., cx))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .items_start()
-                    .child(title)
-                    .child(under),
-            )
-            .child(
-                row()
-                    .flex_none()
-                    .gap(px(4.))
-                    .children(self.ephemeral_tools(room, cx))
-                    .children(self.call_buttons(room, cx))
-                    .children(self.tools(room, narrow, cx)),
-            )
-            .into_any_element()
+        [
+            div().flex_none().child(room_face(room, 32., cx)),
+            column()
+                .flex_1()
+                .min_w_0()
+                .items_start()
+                .child(title)
+                .child(under),
+            row()
+                .flex_none()
+                .gap(px(4.))
+                .children(self.ephemeral_tools(room, cx))
+                .children(self.call_buttons(room, cx))
+                .children(self.tools(room, narrow, cx)),
+        ]
     }
 
     fn ephemeral_tools(&self, room: &Room, cx: &mut Context<Self>) -> Vec<AnyElement> {

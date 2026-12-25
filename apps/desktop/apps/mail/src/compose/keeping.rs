@@ -239,6 +239,26 @@ impl Composer {
         !self.done && !self.keeps(cx) && self.is_written(cx)
     }
 
+    /// The window it is in is to be closed: what was written is kept first. Says whether the window may go.
+    pub fn put_away(this: Entity<Self>, window: &mut Window, cx: &mut gpui::App) -> Task<bool> {
+        this.update(cx, |this, cx| this.ask_close(window, cx));
+        cx.spawn(async move |cx| {
+            loop {
+                let stands = cx.update(|cx| {
+                    let this = this.read(cx);
+                    let stays = matches!(this.kept, Kept::Failed(_)) || this.would_lose(cx);
+                    (this.done || stays).then_some(this.done)
+                });
+                if let Some(done) = stands {
+                    return done;
+                }
+                cx.background_executor()
+                    .timer(Duration::from_millis(50))
+                    .await;
+            }
+        })
+    }
+
     pub(super) fn ask_close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.take_typed(window, cx);
         if !self.would_lose(cx) {

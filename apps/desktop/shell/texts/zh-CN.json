@@ -192,6 +192,7 @@
   "shell.palette.slack-emerald": "翡翠绿",
   "shell.palette.slack-plum": "梅紫",
   "shell.palette.slack-slate": "石板灰",
+  "shell.rail.apart": "在新窗口中打开",
   "shell.rail.putOn": "固定到侧边栏",
   "shell.rail.reset": "恢复默认侧边栏",
   "shell.rail.takeOff": "从侧边栏取消固定",

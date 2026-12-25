@@ -12,8 +12,8 @@ use first_run::Services;
 use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{
-    App, AppContext, Bounds, KeyBinding, Menu, MenuItem, TitlebarOptions, Window, WindowBounds,
-    WindowOptions, actions, point, px, size,
+    AnyWindowHandle, App, AppContext, Bounds, KeyBinding, Menu, MenuItem, TitlebarOptions, Window,
+    WindowBounds, WindowOptions, actions, point, px, size,
 };
 use gpui_component::{Root, TitleBar};
 use home::Home;
@@ -304,7 +304,7 @@ fn take_update(address: &str, folder: &std::path::Path) -> i32 {
 
 /// Ends the client, once every page that is open has saved.
 fn quit(cx: &mut App) {
-    let Some(window) = cx.windows().first().copied() else {
+    let Some(window) = own_window(cx) else {
         return cx.quit();
     };
     let asked = window.update(cx, |_, window, cx| {
@@ -320,19 +320,42 @@ fn quit(cx: &mut App) {
     }
 }
 
-/// Closing the window leaves the client running: macOS hides an application, elsewhere it goes to the taskbar.
+/// The client's own window, whatever other windows of files and of conversations there are.
+fn own_window(cx: &App) -> Option<AnyWindowHandle> {
+    ows_ui::apart::client(cx).or_else(|| cx.windows().first().copied())
+}
+
+/// Closing the window leaves the client running: macOS hides an application, elsewhere it goes to the taskbar. The
+/// files and the conversations that have windows of their own stay where they are.
 fn put_away(window: &Window, cx: &App) {
+    #[cfg(target_os = "macos")]
+    if ows_ui::apart::any(cx) {
+        return take_from_screen(window);
+    }
     if cfg!(target_os = "macos") {
         cx.hide();
     } else {
         window.minimize_window();
     }
 }
+/// `show` brings it back.
+#[cfg(target_os = "macos")]
+fn take_from_screen(window: &Window) {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    let handle = HasWindowHandle::window_handle(window).map(|handle| handle.as_raw());
+    if let Ok(RawWindowHandle::AppKit(handle)) = handle {
+        // SAFETY: the handle is of a window that is open, and this is the main thread.
+        let view: &objc2_app_kit::NSView = unsafe { handle.ns_view.cast().as_ref() };
+        if let Some(window) = view.window() {
+            window.orderOut(None);
+        }
+    }
+}
 
 /// Brings the client's window to the front, from wherever it was put away.
 fn show(cx: &mut App) {
     cx.activate(true);
-    if let Some(window) = cx.windows().first() {
+    if let Some(window) = own_window(cx) {
         let _ = window.update(cx, |_, window, _| window.activate_window());
     }
 }
