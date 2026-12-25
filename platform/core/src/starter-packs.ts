@@ -15,7 +15,7 @@ import { packLanguage, starterLanguage, starterPackTag, type StarterPackLanguage
 import { northstarSamples } from "./northstar-samples.ts";
 import { SIMULATED_COMPANY } from "./simulated-company.ts";
 
-export { starterCompany, starterTeamScenario, starterTeamSize } from "./starter-team.ts";
+export { starterCompany, starterTeamScenario, starterTeamSize, type StarterTeamRequest } from "./starter-team.ts";
 export { starterLanguage, starterPackTag, type StarterPackLanguage };
 
 /*
@@ -156,6 +156,10 @@ export interface StarterPackTeam {
   eventIds: string[];
   groupId?: string;
   spaceId?: string;
+  /** The space of the project that others lead. */
+  roomId?: string;
+  /** The administrator's Workbench desk as the sample left it, to take back only what nobody has arranged since. */
+  deskVersion?: number;
   projectId?: string;
   flowId?: string;
   /** The other projects under way beside the case. */
@@ -2333,7 +2337,7 @@ const appliedResourcesSchema: JsonSchema = {
         memberIds: { type: "array", items: { type: "string" } },
         directIds: { type: "array", items: { type: "string" } },
         eventIds: { type: "array", items: { type: "string" } },
-        groupId: { type: "string" }, spaceId: { type: "string" },
+        groupId: { type: "string" }, spaceId: { type: "string" }, roomId: { type: "string" }, deskVersion: { type: "integer" },
         projectId: { type: "string" }, flowId: { type: "string" }, 
         projectIds: { type: "array", items: { type: "string" } }, requestIds: { type: "array", items: { type: "string" } },
       },
