@@ -42,8 +42,12 @@ export function workspaceResearch(prompt: string) {
 }
 
 const chineseWorkReview = /(?:\u6211|\u81ea\u5df1)(?!\u4eec)[^\u3002\uff1f\n]{0,16}(?:[\u505a\u5e72\u5fd9\u5b8c\u5904\u6279]\u6210?\u7406?\u4e86|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e|\u8bb0\u5f55|\u60c5\u51b5))|[\u65e5\u5468\u6708]\u62a5|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e)/u;
+const chineseReview = "\u603b\u7ed3|\u56de\u987e|\u6c47\u603b|\u68b3\u7406|\u76d8\u70b9|\u590d\u76d8", chinesePeriod = "(?:\u8fd9|\u672c|\u4e0a)(?:\u4e00|\u4e2a|\u8fd9)?(?:\u5929|\u65e5|\u5468|\u661f\u671f|\u793c\u62dc|\u6708|\u5b63\u5ea6)|[\u4eca\u6628][\u5929\u65e5]|\u6700\u8fd1|\u8fc7\u53bb[^\u3002\uff1f\\n]{0,4}[\u5929\u5468\u6708]";
+/** "Sum up my work of this week" and "this week's work, summed up", unless somebody else stands before the period. */
+const chinesePeriodReview = new RegExp(
+  `(?:${chineseReview})(?:\u4e00\u4e0b|\u4e0b)?(?:\u6211|\u81ea\u5df1|\u672c\u4eba)?\u7684?(?:${chinesePeriod})[^\u3002\uff1f\\n]{0,6}(?:\u5de5\u4f5c|\u6210\u679c|\u8fdb\u5c55|\u4ea7\u51fa)|(?<!\u4eec)(?:${chinesePeriod})\u7684?\u5de5\u4f5c[^\u3002\uff1f\\n]{0,6}(?:${chineseReview})`, "u");
 /** A person asking what they themselves did: a review of a day, a week or a month, or a report of their work. */
-export const asksOwnWork = (prompt: string) => chineseWorkReview.test(prompt)
+export const asksOwnWork = (prompt: string) => chineseWorkReview.test(prompt) || chinesePeriodReview.test(prompt)
   || /\bwhat (?:did|have) i (?:do|done|work(?:ed)? on|finish(?:ed)?|complete[d]?|get done|gotten done|achieved?|accomplish(?:ed)?)\b|\bwhat i(?:['\u2019]ve| have)? (?:did|done|worked on|finished|completed|got(?:ten)? done|achieved|accomplished)\b|\b(?:review|recap|summari[sz]e|sum up) my (?:day|week|month|work)\b|\bmy (?:daily|weekly|monthly) (?:report|review|recap|summary)\b|\b(?:draft|write|prepare) (?:a |my |the )?(?:daily|weekly|monthly) report\b/iu.test(prompt);
 export const ownWorkGuide = [
   "For what the person did in a period call workbench_activity_summary once with that period before answering. It is their own record of finished tasks, files, approvals and chats.",

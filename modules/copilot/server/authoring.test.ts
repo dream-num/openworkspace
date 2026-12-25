@@ -51,11 +51,13 @@ test("authoring reads only the task-specific CLI reference and respects explicit
 test("a question about the person's own work in a period is recognized, and one about others or a plan is not", () => {
   for (const prompt of [
     "总结我这周做了什么", "我上周完成了哪些任务？", "我这个月批了多少审批", "帮我写周报", "工作总结",
+    "帮我总结一下我本周的工作", "总结一下这周的工作", "回顾我上个月的工作成果", "把本周的工作汇总一下", "梳理过去两周的进展",
     "Summarize what I did this week", "What have I finished in November?", "Recap my week", "Draft my monthly report",
     "List what I've finished since Monday",
   ]) assert.equal(asksOwnWork(prompt), true, prompt);
   for (const prompt of [
     "我们这周做了什么决定", "Ada 上周做了什么", "帮我安排下周的工作", "这份合同写了什么",
+    "总结我们本周的工作", "总结一下小李本周的工作", "总结这份工作计划", "总结本周的会议纪要", "总结这个文档",
     "What did Ada do last week?", "Plan my week", "What should I do today?", "Explain what I should do next", "Summarize this document",
   ]) assert.equal(asksOwnWork(prompt), false, prompt);
 });
