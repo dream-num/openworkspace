@@ -105,7 +105,11 @@ pub enum Kind {
     },
     Menu {
         icon: Option<SharedString>,
+        /// In place of the icon, or beside it where there are both.
         text: Option<SharedString>,
+        /// The small triangle that stands beside some of them.
+        #[serde(default)]
+        arrow: bool,
         /// Its button does the usual thing, and an arrow opens the list.
         #[serde(default)]
         primary: bool,
@@ -228,6 +232,21 @@ pub(crate) enum Framing {
         entries: Vec<Entry>,
     },
     Rename,
+    Keys {
+        of: Keys,
+    },
+    /// Of a newer page.
+    #[serde(other)]
+    Other,
+}
+/// What the person asked the frame for with keys, while the document had the keyboard.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Keys {
+    /// The search of the menus.
+    Search,
+    /// The menus go away, or come back.
+    Hide,
     /// Of a newer page.
     #[serde(other)]
     Other,
@@ -326,6 +345,8 @@ pub struct Frame {
     pub side: Vec<Tool>,
     /// What every color control offers, in rows.
     pub colors: Vec<Vec<String>>,
+    /// What was asked for with keys last, and how often that was until then: whoever heard of it does it once.
+    pub keys: Option<(u64, Keys)>,
     stands: HashMap<String, Stand>,
     icons: HashMap<SharedString, Arc<[u8]>>,
     asks: u64,
@@ -444,6 +465,10 @@ impl Frame {
                 return Heard::Nothing;
             }
             Framing::Rename => return Heard::Rename,
+            Framing::Keys { of } => {
+                let before = self.keys.map_or(0, |(count, _)| count);
+                self.keys = Some((before + 1, of));
+            }
             Framing::Other => return Heard::Nothing,
         }
         Heard::Changed
@@ -518,6 +543,12 @@ mod tests {
             Heard::Nothing
         );
         assert_eq!(heard(&mut frame, r#"{"kind":"rename"}"#), Heard::Rename);
+        for (count, of) in [(1, "search"), (2, "search"), (3, "hide")] {
+            let keys = format!(r#"{{"kind":"keys","of":"{of}"}}"#);
+            assert_eq!(heard(&mut frame, &keys), Heard::Changed);
+            assert_eq!(frame.keys.unwrap().0, count);
+        }
+        assert_eq!(frame.keys, Some((3, Keys::Hide)));
         heard(&mut frame, r#"{"kind":"head","head":null}"#);
         assert!(frame.head.is_none());
     }
@@ -539,6 +570,7 @@ mod tests {
             &mut frame,
             r##"{"kind":"tools","side":[],"colors":[["#000000"]],"groups":[[
             {"id":"tool.bold","label":"Bold","type":"button","icon":"format_bold"},
+            {"id":"tool.align","label":"Align","type":"menu","icon":"format_align_left","arrow":true},
             {"id":"tool.new","label":"New","type":"wheel"}]]}"##,
         );
         heard(
@@ -553,6 +585,22 @@ mod tests {
         assert!(!written.contains("Plan") && !written.contains("Grace"));
         let next = Frame::from(serde_json::from_str::<Kept>(&written).unwrap());
         assert_eq!(next.tools, frame.tools);
+        assert!(matches!(
+            next.tools[0][1].kind,
+            Kind::Menu {
+                arrow: true,
+                primary: false,
+                ..
+            }
+        ));
+        // One that an older client kept says nothing of the triangle.
+        let older = written.replace(r#""arrow":true,"#, "");
+        assert_ne!(older, written);
+        let older = Frame::from(serde_json::from_str::<Kept>(&older).unwrap());
+        assert!(matches!(
+            older.tools[0][1].kind,
+            Kind::Menu { arrow: false, .. }
+        ));
         assert!(next.stand("tool.bold").on);
         assert_eq!(next.drawing("format_bold"), frame.drawing("format_bold"));
         let shown = next.head.as_deref().unwrap();

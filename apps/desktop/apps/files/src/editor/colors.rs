@@ -1,18 +1,18 @@
 //! The colors of an editor: the page's own grid of them, none, and one that is typed.
 
+use super::pieces::{bare, popup};
 use gpui::{
-    App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, InteractiveElement,
-    IntoElement, KeyDownEvent, ParentElement, Render, Rgba, Role, SharedString,
+    App, AppContext, BoxShadow, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight,
+    InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Render, Rgba, Role, SharedString,
     StatefulInteractiveElement, Styled, Subscription, Window, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{
-    button::ButtonVariants,
     input::{InputEvent, InputState},
     tooltip::Tooltip,
 };
 use ows_ui::{
     Named, Paints,
-    parts::{column, glyph, lifted, row, small_button, small_input},
+    parts::{column, row},
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -49,7 +49,7 @@ impl Colors {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let typed = cx.new(|cx| InputState::new(window, cx).placeholder("#1A73E8"));
+        let typed = cx.new(|cx| InputState::new(window, cx).placeholder("#000000"));
         let _typing = cx.subscribe_in(&typed, window, |_, typed, event, _, cx| {
             if let InputEvent::PressEnter { .. } = event
                 && let Some(color) = color(&typed.read(cx).value())
@@ -134,6 +134,8 @@ pub fn drawn(value: &str) -> Option<Rgba> {
 impl Render for Colors {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
+        let ring = BoxShadow::new(px(0.), px(0.), paint.on_surface.opacity(0.25));
+        let ring = vec![ring.spread_radius(px(2.))];
         let rows = self.rows.iter().enumerate().map(|(at_row, colors)| {
             let cells = colors.iter().enumerate().map(|(at_column, name)| {
                 let (name, taken, tip) = (name.clone(), name.clone(), name.clone());
@@ -142,85 +144,89 @@ impl Render for Colors {
                     .as_ref()
                     .is_some_and(|value| value.eq_ignore_ascii_case(&name));
                 let chosen = self.at == Some((at_row, at_column));
-                let ring = if is_value || chosen {
-                    paint.primary
-                } else {
-                    gpui::transparent_black()
-                };
+                let ringed = ring.clone();
                 div()
                     .id(("color", at_row * 100 + at_column))
                     .role(Role::Button)
                     .aria_label(name.clone())
                     .relative()
-                    .p(px(2.))
-                    .rounded_full()
-                    .border_1()
-                    .border_color(ring)
-                    .hover(|cell| cell.border_color(paint.outline))
-                    .child(
-                        div()
-                            .size(px(16.))
-                            .rounded_full()
-                            .border_1()
-                            .border_color(paint.outline_variant.opacity(0.6))
-                            .when_some(drawn(&name), |cell, color| cell.bg(color)),
-                    )
+                    .size(px(18.))
+                    .rounded(px(4.))
+                    .when_some(drawn(&name), |cell, color| cell.bg(color))
+                    // White would not be seen on the ground of the list.
+                    .when(name.eq_ignore_ascii_case("#ffffff"), |cell| {
+                        cell.border_1().border_color(paint.outline_variant)
+                    })
+                    .when(is_value || chosen, |cell| cell.shadow(ring.clone()))
+                    .hover(move |cell| cell.shadow(ringed))
                     .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
                     .on_click(cx.listener(move |_, _, _, cx| {
                         cx.emit(Took::Color(taken.clone()));
                     }))
                     .named(format!("color {name}"))
             });
-            row()
-                .gap(px(1.))
-                .children(cells)
-                .mb(px(if at_row == 1 { 4. } else { 0. }))
+            row().gap(px(3.)).children(cells)
         });
-        let ready = color(&self.typed.read(cx).value());
-        column()
+        // The color that is typed, and until then the one at the selection. The page's field begins with black.
+        let typed = color(&self.typed.read(cx).value());
+        let shown = typed.as_deref().or(self.value.as_deref()).and_then(drawn);
+        let shown = shown.or_else(|| drawn("#000000"));
+        let reset = self.reset.clone().map(|reset| {
+            row()
+                .id("reset")
+                .role(Role::Button)
+                .aria_label(reset.clone())
+                .relative()
+                .h(px(30.))
+                .mb(px(6.))
+                .px(px(8.))
+                .rounded(px(4.))
+                .hover(|line| line.bg(paint.state_hover))
+                .child(reset)
+                .on_click(cx.listener(|_, _, _, cx| cx.emit(Took::Reset)))
+                .named("color-reset")
+        });
+        let custom = div()
+            .flex_none()
+            .text_size(px(11.))
+            .font_weight(FontWeight::BOLD)
+            .text_color(paint.on_surface_variant)
+            .child(SharedString::from(self.custom.to_uppercase()));
+        let field = bare(&self.typed, 13., 20.).aria_label(self.custom.clone());
+        let custom = row()
+            .h(px(31.))
+            .mt(px(6.))
+            .px(px(8.))
+            .gap(px(8.))
+            .border_t_1()
+            .border_color(paint.outline_variant)
+            .child(custom)
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_w_0()
+                    .child(field)
+                    .named("color-typed"),
+            )
+            .child(
+                div()
+                    .flex_none()
+                    .w(px(24.))
+                    .h(px(12.))
+                    .border_1()
+                    .border_color(paint.line())
+                    .when_some(shown, |place, color| place.bg(color)),
+            );
+        popup(cx)
             .id("editor-colors")
             .key_context("Popover")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key))
-            .occlude()
-            .p(px(10.))
-            .gap(px(8.))
-            .rounded(px(8.))
-            .border_1()
-            .border_color(paint.card_outline)
-            .bg(paint.raised())
-            .shadow(lifted())
-            .children(self.reset.clone().map(|reset| {
-                small_button("reset")
-                    .ghost()
-                    .icon(glyph("format_color_reset"))
-                    .label(reset)
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(Took::Reset)))
-                    .named("color-reset")
-            }))
-            .child(column().children(rows))
-            .child(
-                row()
-                    .gap(px(8.))
-                    .child(
-                        div()
-                            .size(px(20.))
-                            .flex_none()
-                            .rounded_full()
-                            .border_1()
-                            .border_color(paint.outline_variant)
-                            .when_some(ready.as_deref().and_then(drawn), |cell, color| {
-                                cell.bg(color)
-                            }),
-                    )
-                    .child(
-                        div()
-                            .flex_1()
-                            .child(small_input(&self.typed, cx).aria_label(self.custom.clone()))
-                            .relative()
-                            .named("color-typed"),
-                    ),
-            )
+            .p(px(8.))
+            .children(reset)
+            .child(column().gap(px(3.)).children(rows))
+            .child(custom)
     }
 }
 

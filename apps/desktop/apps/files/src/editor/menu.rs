@@ -2,7 +2,10 @@
 //! says. It is drawn here and not with the components' menu, which knows no second line, no pictures of list styles, no
 //! grid for the size of a table, and no reason why something is off.
 
-use super::{Lies, drawing, lies_here};
+use super::{
+    Lies,
+    pieces::{self, drawing, inks, onward, popup_at},
+};
 use gpui::{
     Anchor, AnyElement, App, Bounds, Context, EventEmitter, FocusHandle, Focusable, FontStyle,
     FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement, Pixels, Render, Role,
@@ -11,8 +14,8 @@ use gpui::{
 };
 use gpui_component::tooltip::Tooltip;
 use ows_ui::{
-    Named, Paints, Words,
-    parts::{column, lifted, row, symbol},
+    MEDIUM, Named, Paints, Words,
+    parts::{column, row},
 };
 use ows_web::frame::{Choice, Entry, Frame, Item, Layout, Panel};
 use std::{cell::Cell, collections::HashMap, rc::Rc, sync::Arc, time::Duration};
@@ -38,7 +41,17 @@ const CELLS: (usize, usize) = (5, 11);
 const MOST_CELLS: usize = 20;
 /// How long the pointer may cross other entries on its way into what is open beside.
 const CROSSING: Duration = Duration::from_millis(160);
-const LINE: f32 = 30.;
+
+/// Where a menu opens, which the page draws in measures of its own.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Wears {
+    /// One of the menus over the document, and whatever stands beside its entries.
+    Menu,
+    /// A list of the toolbar, at least as wide as the button it opens from.
+    List(f32),
+    /// What a button at the end of the head opens.
+    Popover,
+}
 
 /// One menu that is open. The first is the menu itself, and each other stands beside the entry it belongs to.
 #[derive(Default)]
@@ -54,6 +67,7 @@ pub struct Menu {
     layout: Layout,
     /// The menu is nothing but the size of a table, for the entry of this id.
     table: Option<String>,
+    wears: Wears,
     /// How the names of the first level are written.
     looks: Option<Arc<[Choice]>>,
     drawings: Drawings,
@@ -75,6 +89,8 @@ impl Focusable for Menu {
 pub type Drawings = HashMap<SharedString, Arc<[u8]>>;
 pub fn drawings(entries: &[Entry], frame: &Frame) -> Drawings {
     let mut drawings = Drawings::new();
+    let check = frame.drawing("Check").cloned();
+    drawings.extend(check.map(|drawn| ("Check".into(), drawn)));
     gather(entries, frame, &mut drawings);
     drawings
 }
@@ -97,6 +113,7 @@ impl Menu {
             entries: entries.into(),
             layout,
             table: None,
+            wears: Wears::Menu,
             looks: None,
             drawings,
             levels: vec![Level::default()],
@@ -104,6 +121,11 @@ impl Menu {
             crossing: Task::ready(()),
             focus: cx.focus_handle(),
         }
+    }
+
+    pub fn wearing(mut self, wears: Wears) -> Self {
+        self.wears = wears;
+        self
     }
 
     /// The size of a table alone.
@@ -118,6 +140,7 @@ impl Menu {
     pub fn choices(
         choices: &Arc<[Choice]>,
         value: Option<&str>,
+        drawings: Drawings,
         lies: Lies,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -130,7 +153,7 @@ impl Menu {
             })
         };
         let entries = choices.iter().map(item).collect();
-        let mut menu = Self::new(entries, Layout::List, Drawings::new(), lies, cx);
+        let mut menu = Self::new(entries, Layout::List, drawings, lies, cx);
         menu.looks = Some(choices.clone());
         let at = choices
             .iter()
@@ -371,62 +394,49 @@ impl Menu {
     // How it looks.
 
     fn level(&self, level: usize, window: &Window, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
-        let content =
-            match self.shown(level) {
-                Shown::Table(id) => self.cells(level, id.to_owned(), cx),
-                Shown::Entries(entries, Layout::List) => {
-                    let room = ows_ui::frame::inner(window).size.height - px(96.);
-                    let marks = entries
-                        .iter()
-                        .flatten()
-                        .any(|item| item.icon.is_some() || item.checked.is_some());
-                    div()
-                        .id(("level", level))
-                        .py(px(6.))
-                        .min_w(px(if self.looks.is_some() { 160. } else { 220. }))
-                        .max_w(px(380.))
-                        .max_h(room.min(px(if self.looks.is_some() { 420. } else { 720. })))
-                        .overflow_y_scroll()
-                        .track_scroll(&self.levels[level].scroll)
-                        .children(entries.iter().enumerate().map(|(at, entry)| {
-                            self.line(level, at, entry.as_ref(), marks, window, cx)
-                        }))
-                        .into_any_element()
-                }
-                Shown::Entries(entries, layout) => {
-                    let columns = if layout == Layout::Row {
-                        entries.len()
-                    } else {
-                        GRID
-                    };
-                    let tiles = entries.iter().flatten().enumerate();
-                    let tiles: Vec<_> = tiles
-                        .map(|(at, item)| self.tile(level, at, item, cx))
-                        .collect();
-                    let wide = tiles_width(columns, layout);
-                    row()
-                        .flex_wrap()
-                        .w(px(wide))
-                        .p(px(8.))
-                        .gap(px(6.))
-                        .children(tiles)
-                        .into_any_element()
-                }
-            };
-        div()
-            .occlude()
-            .relative()
-            .rounded(px(8.))
-            .border_1()
-            .border_color(paint.card_outline)
-            .bg(paint.raised())
-            .shadow(lifted())
-            .text_size(px(13.))
-            .text_color(paint.on_surface)
-            .child(content)
-            .child(lies_here(&self.lies))
-            .into_any_element()
+        let content = match self.shown(level) {
+            Shown::Table(id) => self.cells(level, id.to_owned(), cx),
+            Shown::Entries(entries, Layout::List) => {
+                let room = ows_ui::frame::inner(window).size.height - px(96.);
+                let (least, most) = match self.wears {
+                    Wears::Menu => (260., 720.),
+                    Wears::List(least) => (least.max(120.), 420.),
+                    Wears::Popover => (210., 420.),
+                };
+                let lines = entries.iter().enumerate();
+                let lines: Vec<_> = lines
+                    .map(|(at, entry)| self.line(level, at, entry.as_ref(), window, cx))
+                    .collect();
+                div()
+                    .id(("level", level))
+                    .py(px(6.))
+                    .min_w(px(least))
+                    .max_w(px(420.))
+                    .max_h(room.min(px(most)))
+                    .overflow_y_scroll()
+                    .track_scroll(&self.levels[level].scroll)
+                    .children(lines)
+                    .into_any_element()
+            }
+            Shown::Entries(entries, layout) => {
+                let (columns, gap, room) = match layout {
+                    Layout::Row => (entries.len(), 2., 4.),
+                    _ => (GRID, 6., 8.),
+                };
+                let tiles = entries.iter().flatten().enumerate();
+                let tiles: Vec<_> = tiles
+                    .map(|(at, item)| self.tile(level, at, item, layout, cx))
+                    .collect();
+                row()
+                    .flex_wrap()
+                    .w(px(tiles_width(columns, layout)))
+                    .p(px(room))
+                    .gap(px(gap))
+                    .children(tiles)
+                    .into_any_element()
+            }
+        };
+        popup_at(&self.lies, cx).child(content).into_any_element()
     }
 
     fn line(
@@ -434,37 +444,43 @@ impl Menu {
         level: usize,
         at: usize,
         item: Option<&Item>,
-        marks: bool,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let paint = cx.paint();
         let Some(item) = item else {
-            let line = div().h(px(1.)).bg(paint.divider_soft);
-            return div().py(px(5.)).child(line).into_any_element();
+            let line = div().h(px(1.)).bg(paint.outline_variant);
+            return div().py(px(6.)).child(line).into_any_element();
         };
-        let look = self
-            .looks
-            .as_ref()
-            .filter(|_| level == 0)
-            .map(|looks| &looks[at]);
+        let look = self.looks.as_ref().filter(|_| level == 0);
+        // A list that shows letters of several sizes or families gives all its lines the same room.
+        let roomy = look.is_some_and(|looks| {
+            let mut looks = looks.iter();
+            looks.any(|look| look.size.is_some() || look.family.is_some())
+        });
+        let look = look.map(|looks| &looks[at]);
         let off = item.off.is_some();
         let chosen = self.levels[level].chosen == Some(at);
         let open = chosen && self.levels.len() > level + 1;
-        let ink = if off {
-            paint.on_surface.opacity(0.4)
-        } else {
-            paint.on_surface
+        let is_popover = self.wears == Wears::Popover;
+        // What a button of the head opens has the color of what is pointed at, and not of what is chosen.
+        let filled = chosen && !is_popover;
+        let inks = inks(filled, off, cx);
+        // How wide the place of the icon is, and the room at both ends.
+        let (mark, before, after, apart) = match self.wears {
+            Wears::Menu => (24., 12., 14., 28.),
+            Wears::List(_) => (22., 12., 20., 24.),
+            Wears::Popover => (28., 16., 16., 24.),
         };
-        let quiet = if off { ink } else { paint.on_surface_variant };
-        let mark = match (item.checked, &item.icon) {
-            (Some(true), _) => Some(
-                symbol("check")
-                    .size(px(18.))
-                    .text_color(ink)
-                    .into_any_element(),
-            ),
-            (_, Some(icon)) => drawing(icon, self.drawings.get(icon), 18., quiet, cx),
+        let icon = |icon: &str| {
+            let drawn = self.drawings.get(icon);
+            drawing(icon, drawn, 18., Some(inks.icon), cx)
+        };
+        // Beside a name with a line under it, what is chosen has its mark at the other end.
+        let marked_at_end = item.note.is_some() && item.icon.is_some();
+        let picture = match (item.checked, &item.icon) {
+            (Some(true), _) if !marked_at_end => icon("Check"),
+            (_, Some(name)) => icon(name),
             _ => None,
         };
         let label = div()
@@ -474,97 +490,115 @@ impl Menu {
             .when_some(look, |label, look| {
                 label
                     .when_some(look.size, |label, size| {
-                        label.text_size(px(size.clamp(11., 24.)))
+                        let size = size.clamp(11., 24.);
+                        label
+                            .text_size(px(size))
+                            .line_height(px((size * 1.4).max(18.).round()))
                     })
                     .when_some(look.weight, |label, weight| {
-                        label.font_weight(FontWeight(weight))
+                        // The page says the weights of CSS, where a medium one is 500.
+                        label.font_weight(if weight == 500. {
+                            MEDIUM
+                        } else {
+                            FontWeight(weight)
+                        })
                     })
                     .when_some(look.family.clone(), |label, family| {
-                        label.font_family(family)
+                        label.font_family(family).line_height(px(30.))
                     })
                     .when(look.italic, |mut label| {
                         label.text_style().font_style = Some(FontStyle::Italic);
                         label
                     })
-                    .when(look.quiet, |label| label.text_color(quiet))
+                    .when(look.quiet && !filled && !off, |label| {
+                        label.text_color(paint.on_surface_variant)
+                    })
             });
         let name = item.id.clone();
         let why = item.off.clone();
-        row()
-            .id((SharedString::from(format!("line-{level}")), at))
-            .role(match item.checked {
-                Some(_) => Role::MenuItemCheckBox,
-                None => Role::MenuItem,
-            })
-            .aria_label(item.label.clone())
-            .relative()
-            .flex_none()
-            .min_h(px(LINE))
-            .when_some(look.and_then(|look| look.size), |line, size| {
-                line.min_h(px((size * 1.35 + 10.).max(LINE)))
-            })
-            .mx(px(6.))
-            .px(px(8.))
-            .gap(px(10.))
-            .rounded(px(5.))
-            .text_color(ink)
-            .when(chosen && !off, |line| line.bg(paint.state_hover))
-            .when(marks, |line| {
-                line.child(div().size(px(18.)).flex_none().children(mark))
-            })
-            .child(match &item.note {
-                Some(note) => column()
-                    .flex_1()
-                    .min_w_0()
-                    .py(px(5.))
-                    .child(label)
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .text_color(quiet)
-                            .child(note.clone()),
-                    )
-                    .into_any_element(),
-                None => div().flex_1().min_w_0().child(label).into_any_element(),
-            })
-            .children(item.path.clone().map(|path| {
-                div()
-                    .flex_none()
-                    .text_size(px(12.))
-                    .text_color(quiet)
-                    .child(path)
-            }))
-            .children(item.shortcut.as_deref().map(|shortcut| {
-                div()
-                    .flex_none()
-                    .pl(px(12.))
-                    .text_size(px(12.))
-                    .text_color(quiet)
-                    .child(super::keys(shortcut))
-            }))
-            .when(opens(item) || item.panel == Some(Panel::Page), |line| {
-                line.child(symbol("chevron_right").size(px(16.)).text_color(quiet))
-            })
-            .on_hover(cx.listener(move |this, over: &bool, window, cx| {
-                if *over {
-                    this.point(level, at, window, cx);
-                }
-            }))
-            .on_click(cx.listener(move |this, _, _, cx| {
-                cx.stop_propagation();
-                if this.levels.len() > level + 1 && this.levels[level].chosen == Some(at) {
-                    return;
-                }
-                this.levels.truncate(level + 1);
-                this.levels[level].chosen = Some(at);
-                this.activate(level, cx);
-            }))
-            .when_some(why, |line, why| {
-                line.tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
-            })
-            .when(open, |line| line.child(self.beside(level + 1, window, cx)))
-            .named(name)
-            .into_any_element()
+        let quiet = if filled {
+            inks.end
+        } else {
+            paint.on_surface_variant
+        };
+        pieces::line(
+            (SharedString::from(format!("line-{level}")), at),
+            filled,
+            off,
+            cx,
+        )
+        .role(match item.checked {
+            Some(_) => Role::MenuItemCheckBox,
+            None => Role::MenuItem,
+        })
+        .aria_label(item.label.clone())
+        .pl(px(before))
+        .pr(px(after))
+        .when(roomy, |line| line.min_h(px(40.)))
+        .when(item.note.is_some(), |line| line.min_h(px(42.)).gap(px(4.)))
+        .when(is_popover, |line| {
+            line.min_h(px(32.))
+                .text_size(px(14.))
+                .line_height(px(20.))
+                .when(chosen && !off, |line| line.bg(paint.state_hover))
+        })
+        .child(div().w(px(mark)).flex_none().children(picture))
+        .child(match &item.note {
+            Some(note) => column()
+                .min_w_0()
+                .child(label.font_weight(MEDIUM))
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(quiet)
+                        .child(note.clone()),
+                )
+                .into_any_element(),
+            None => div().flex_1().min_w_0().child(label).into_any_element(),
+        })
+        .children(item.path.clone().map(|path| {
+            div()
+                .flex_none()
+                .pl(px(20.))
+                .text_size(px(12.))
+                .text_color(quiet)
+                .child(path)
+        }))
+        .children(item.shortcut.as_deref().map(|shortcut| {
+            div()
+                .flex_none()
+                .pl(px(apart))
+                .text_color(inks.end)
+                .child(super::keys(shortcut))
+        }))
+        .when(marked_at_end && item.checked == Some(true), |line| {
+            let drawn = self.drawings.get("Check");
+            line.children(drawing("Check", drawn, 18., Some(inks.name), cx))
+        })
+        .when(opens(item) || item.panel == Some(Panel::Page), |line| {
+            let more = onward().text_color(inks.icon);
+            line.child(div().flex_none().ml(px(12.)).mr(px(-4.)).child(more))
+        })
+        .on_hover(cx.listener(move |this, over: &bool, window, cx| {
+            if *over {
+                this.point(level, at, window, cx);
+            }
+        }))
+        .on_click(cx.listener(move |this, _, _, cx| {
+            cx.stop_propagation();
+            if this.levels.len() > level + 1 && this.levels[level].chosen == Some(at) {
+                return;
+            }
+            this.levels.truncate(level + 1);
+            this.levels[level].chosen = Some(at);
+            this.activate(level, cx);
+        }))
+        .when_some(why, |line, why| {
+            line.tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
+        })
+        .when(open, |line| line.child(self.beside(level + 1, window, cx)))
+        .named(name)
+        .into_any_element()
     }
 
     /// The next level beside an entry, on its other side where the window ends.
@@ -574,8 +608,8 @@ impl Menu {
         canvas(
             move |line: Bounds<Pixels>, window, cx| {
                 let target = Bounds::new(
-                    point(line.left() - px(4.), line.top() - px(7.)),
-                    line.size + gpui::size(px(8.), px(14.)),
+                    point(line.left(), line.top() - px(7.)),
+                    line.size + gpui::size(px(0.), px(14.)),
                 );
                 let mut next = deferred(
                     anchored()
@@ -597,57 +631,91 @@ impl Menu {
     }
 
     /// An entry as a picture: three levels of a list style, or its icon.
-    fn tile(&self, level: usize, at: usize, item: &Item, cx: &mut Context<Self>) -> AnyElement {
+    fn tile(
+        &self,
+        level: usize,
+        at: usize,
+        item: &Item,
+        layout: Layout,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let paint = cx.paint();
         let off = item.off.is_some();
-        let chosen = self.levels[level].chosen == Some(at);
+        let chosen = self.levels[level].chosen == Some(at) && !off;
         let on = item.checked == Some(true);
-        let ink = if off {
-            paint.on_surface.opacity(0.4)
-        } else {
-            paint.on_surface
+        let is_row = layout == Layout::Row;
+        let ink = match (on, chosen) {
+            (true, _) => paint.on_primary_container,
+            (_, true) if is_row => paint.on_surface,
+            _ => paint.on_surface_variant,
         };
-        let tip = item.off.clone().unwrap_or_else(|| item.label.clone());
+        let tip = match &item.off {
+            Some(why) => format!("{}: {why}", item.label).into(),
+            None => item.label.clone(),
+        };
         let picture = match &item.preview {
-            Some(marks) => column()
-                .gap(px(6.))
-                .children(marks.iter().enumerate().map(|(step, mark)| {
+            Some(marks) => {
+                let lines = marks.iter().enumerate().map(|(step, mark)| {
+                    let mark = div()
+                        .flex_none()
+                        .text_size(px(9.))
+                        .line_height(px(9.))
+                        .font_weight(MEDIUM)
+                        .child(mark.clone());
+                    let line = div().flex_1().h(px(2.)).rounded(px(1.));
                     row()
-                        .gap(px(5.))
-                        .pl(px(step as f32 * 8.))
-                        .text_size(px(10.))
-                        .child(div().min_w(px(10.)).child(mark.clone()))
-                        .child(div().flex_1().h(px(1.)).bg(paint.outline_variant))
-                }))
-                .into_any_element(),
-            None => row()
-                .size_full()
-                .justify_center()
-                .children(
-                    item.icon
-                        .as_ref()
-                        .and_then(|icon| drawing(icon, self.drawings.get(icon), 18., ink, cx)),
-                )
-                .into_any_element(),
+                        .gap(px(4.))
+                        .pl(px(step as f32 * 6.))
+                        .child(mark)
+                        .child(line.bg(if on {
+                            paint.primary
+                        } else {
+                            paint.outline_variant
+                        }))
+                });
+                column()
+                    .w_full()
+                    .gap(px(4.))
+                    .children(lines)
+                    .into_any_element()
+            }
+            None => {
+                let icon = item.icon.as_ref();
+                let icon = icon.and_then(|icon| {
+                    let drawn = self.drawings.get(icon);
+                    drawing(icon, drawn, 18., Some(ink), cx)
+                });
+                row().children(icon).into_any_element()
+            }
         };
-        div()
+        row()
             .id((SharedString::from(format!("tile-{level}")), at))
             .role(Role::MenuItemCheckBox)
             .aria_label(item.label.clone())
             .relative()
-            .map(|tile| match item.preview {
-                Some(_) => tile.w(px(84.)).p(px(10.)).border_1(),
-                None => tile.size(px(28.)),
-            })
-            .rounded(px(5.))
-            .border_color(if on {
-                paint.primary
-            } else {
-                paint.divider_soft
-            })
+            .flex_none()
+            .justify_center()
+            .rounded(px(4.))
             .text_color(ink)
+            .map(|tile| {
+                if is_row {
+                    return tile.size(px(30.)).when(off, |tile| tile.opacity(0.38));
+                }
+                let line = match (on, chosen) {
+                    (true, _) => paint.primary,
+                    (_, true) => paint.outline,
+                    _ => paint.outline_variant,
+                };
+                tile.w(px(74.))
+                    .h(px(56.))
+                    .px(px(7.))
+                    .py(px(5.))
+                    .border_1()
+                    .border_color(line)
+                    .when(off, |tile| tile.opacity(0.45))
+            })
             .when(on, |tile| tile.bg(paint.primary_container))
-            .when(chosen && !off && !on, |tile| tile.bg(paint.state_hover))
+            .when(chosen && !on, |tile| tile.bg(paint.state_hover))
             .child(picture)
             .on_hover(cx.listener(move |this, over: &bool, window, cx| {
                 if *over {
@@ -675,7 +743,7 @@ impl Menu {
             div()
                 .id(("cell", at_row * 100 + at_column))
                 .p(px(1.))
-                .child(div().size(px(15.)).rounded(px(2.)).border_1().map(|cell| {
+                .child(div().size(px(16.)).border_1().map(|cell| {
                     if inside {
                         cell.bg(paint.primary_container).border_color(paint.primary)
                     } else {
@@ -697,23 +765,17 @@ impl Menu {
                 .named(format!("cell {at_row} {at_column}"))
         };
         column()
-            .p(px(10.))
-            .gap(px(8.))
+            .px(px(11.))
+            .py(px(9.))
             .children((1..=shown(rows, CELLS.0)).map(|at_row| {
-                row().mb(px(-8.)).children(
+                row().children(
                     (1..=shown(columns, CELLS.1)).map(|at_column| cell(at_row, at_column, cx)),
                 )
             }))
-            .child(
-                div()
-                    .pt(px(8.))
-                    .text_color(paint.on_surface_variant)
-                    .text_center()
-                    .child(cx.text_with(
-                        "files.editor.cells",
-                        &[("rows", rows.into()), ("columns", columns.into())],
-                    )),
-            )
+            .child(div().pt(px(7.)).text_center().child(cx.text_with(
+                "files.editor.cells",
+                &[("rows", rows.into()), ("columns", columns.into())],
+            )))
             .into_any_element()
     }
 }
@@ -721,8 +783,11 @@ impl Menu {
 /// How many list styles stand beside each other.
 const GRID: usize = 3;
 fn tiles_width(columns: usize, layout: Layout) -> f32 {
-    let one = if layout == Layout::Row { 28. } else { 84. };
-    columns as f32 * (one + 6.) - 6. + 18.
+    let columns = columns as f32;
+    match layout {
+        Layout::Row => columns * 32. - 2. + 8.,
+        _ => columns * 80. - 6. + 16.,
+    }
 }
 
 /// Whether more stands under an entry, here and not in the page.

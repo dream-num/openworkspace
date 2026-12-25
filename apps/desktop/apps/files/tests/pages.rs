@@ -4,6 +4,9 @@
 
 /// Only a Mac's window can be walked through without the screen, the keyboard or the focus of whoever is there.
 #[cfg(target_os = "macos")]
+#[path = "pages/bars.rs"]
+mod bars;
+#[cfg(target_os = "macos")]
 #[path = "pages/frame.rs"]
 mod frame;
 #[cfg(target_os = "macos")]

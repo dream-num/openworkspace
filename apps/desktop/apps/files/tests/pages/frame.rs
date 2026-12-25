@@ -1,6 +1,6 @@
 //! The menus, the toolbar and the name of an editor, which the client draws, over the document that the page draws.
 
-use super::walk::{api, at, call, file, language, make, text_of, trash, upload};
+use super::walk::{api, at, call, file, language, make, text_of, trash, uncovered, upload};
 use ows_client::Api;
 use ows_ui::{Route, Workspace, tour::Stands};
 use ows_web::testing::{OnPage, Stage, Stages};
@@ -161,6 +161,7 @@ pub(crate) async fn words(stages: &Stages) {
 
     // What the page has a window of its own for.
     stage.click("share").await;
+    stage.click("share-with").await;
     page.wait("document.querySelector('[role=dialog]')").await;
     stage.shot("words-share").await;
     stage.key("escape").await;
@@ -215,6 +216,7 @@ pub(crate) async fn cells(stages: &Stages) {
     stage.shot("cells-borders").await;
     stage.key("escape").await;
     // Under the button for what has no room: a list within the list.
+    stage.resize(900., 700.).await;
     stage.click("tools-more").await;
     stage.click("tool.functions").await;
     stage.pass(Duration::from_millis(500)).await;
@@ -223,8 +225,6 @@ pub(crate) async fn cells(stages: &Stages) {
     stage.key("escape").await;
     stage.wait_gone("tool.functions").await;
     // What has no room.
-    stage.resize(900., 700.).await;
-    stage.wait("tools-more").await;
     stage.click("tools-more").await;
     stage.pass(Duration::from_millis(500)).await;
     stage.shot("cells-narrow").await;
@@ -244,10 +244,12 @@ pub(crate) async fn others(stages: &Stages) {
             _ => make(&api, kind),
         };
         let mut stage = file(&client, &id).await;
+        let mut copied = None;
         stage.wait(&format!("name {name}")).await;
         if kind == "pdf" {
             // It is shown first, without a frame, and edited as a copy when the person says so. The copy is a file of
             // its own, and has a window of its own.
+            uncovered(&stage).await;
             let page = stage.page().await;
             for button in [
                 "[data-testid=drive-preview-edit-btn]:not(:disabled)",
@@ -263,6 +265,7 @@ pub(crate) async fn others(stages: &Stages) {
             let copy = client.until("the copy", async || there()).await;
             let before = std::mem::replace(&mut stage, client.turn_to(&copy).await);
             before.close();
+            copied = copy.part(1).map(str::to_owned);
         }
         stage.wait("acts").await;
         let page = stage.page().await;
@@ -280,7 +283,7 @@ pub(crate) async fn others(stages: &Stages) {
         stage.shot(&format!("frame-{kind}-menu")).await;
         stage.key("escape").await;
         stage.close();
-        trash(&api, &id);
+        copied.iter().chain([&id]).for_each(|id| trash(&api, id));
     }
     client.close();
 }
@@ -448,8 +451,9 @@ pub(crate) async fn turns(stages: &Stages) {
             ows_ui::open(Route::of(["file", id]), window, cx);
         });
         stage.wait(&format!("name {name}")).await;
-        // The outline goes when the document has been drawn, and not when the one before it has gone.
-        while Stands::place("outline").is_some() {
+        // The outline goes when the document has been drawn, and not when the one before it has gone. The name is there
+        // before both.
+        while Stands::place("page").is_none() || Stands::place("outline").is_some() {
             stage.draws_after(Duration::from_millis(4)).await;
         }
         let page = stage.page().await;

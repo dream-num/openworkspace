@@ -3,7 +3,7 @@
 
 use crate::{
     File,
-    editor::{Bar, MENUS, has_menus},
+    editor::{Bar, Shape, bare, between, has_menus, tile},
     outline::{breathing, pill},
 };
 use gpui::{
@@ -17,21 +17,60 @@ use gpui_component::{
     tooltip::Tooltip,
 };
 use ows_ui::{
-    Named, Paints, Words, Workspace, apart, kind,
-    parts::{bar_button, column, icon_button, main_head, menu_item, row, small_input},
+    MEDIUM, Named, Paints, Words, Workspace, apart, kind,
+    parts::{HEAD, bar_button, column, icon_button, main_head, menu_item, row},
     pieces::mark,
     workspace::open_in_browser,
 };
 use ows_web::{WebPage, Zoom, frame::Command};
 
-/// How wide the name may be, and the field it is written in.
-const NAME: f32 = 260.;
-/// The room at the left that is not the page's: the system's buttons on a Mac, and the file's mark.
-const LEFT: f32 = 80. + 30.;
-/// The same in the client's window: the mark alone.
-const LEFT_INSIDE: f32 = 16. + 28.;
-/// How high it is with the menus under the name.
-const LINES: f32 = 28. + MENUS + 8.;
+/// The room at the left that is not the page's: the system's buttons on a Mac.
+const SYSTEM: f32 = 80.;
+/// How high the head is with the menus under the name, and with everything in one line.
+const LINES: f32 = 57.;
+const LINE: f32 = 44.;
+
+/// How the name is written: over an editor as the page writes it there, and elsewhere as in the client's other heads.
+struct Writes {
+    size: f32,
+    line: f32,
+    weight: FontWeight,
+    /// How high it is, how wide at least where there is room, and at most.
+    high: f32,
+    least: f32,
+    most: f32,
+}
+impl Writes {
+    fn of(shape: Option<Shape>, head: f32) -> Self {
+        let weight = FontWeight::BOLD;
+        match shape {
+            Some(Shape::Lines | Shape::Row) => Self {
+                size: 16.,
+                line: 20.,
+                weight,
+                high: 24.,
+                least: if head > 900. { 206. } else { 0. },
+                most: (head * 0.44).min(560.),
+            },
+            Some(Shape::Board) => Self {
+                size: 14.,
+                line: 20.,
+                weight,
+                high: 26.,
+                least: if head > 900. { 183. } else { 0. },
+                most: (head * 0.24).clamp(160., 240.),
+            },
+            None => Self {
+                size: 14.,
+                line: 20.,
+                weight: MEDIUM,
+                high: 28.,
+                least: 0.,
+                most: 260.,
+            },
+        }
+    }
+}
 
 /// The name that is being written.
 pub(crate) struct Renames {
@@ -64,6 +103,8 @@ impl File {
         let field = cx.new(|cx| InputState::new(window, cx).default_value(name));
         let _typing = cx.subscribe_in(&field, window, |this, _, event, window, cx| match event {
             InputEvent::PressEnter { .. } | InputEvent::Blur => this.renamed(true, window, cx),
+            // The field is as wide as what stands in it.
+            InputEvent::Change => cx.notify(),
             _ => {}
         });
         field.update(cx, |field, cx| {
@@ -90,68 +131,75 @@ impl File {
     pub(crate) fn head(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let icon = kind::of(&self.kind, &self.name);
         let (icon, color) = kind::look(icon, cx);
-        // What of the bar is left for the menus and what stands beside them.
         let apart = apart::is_apart(window, cx);
         let mut marks = apart::marks(false, window, cx);
         marks.extend(apart::back(false, window, cx));
-        // The menus stand under the name, or beside it where there is one button for all of them.
-        let editor = self.editor.clone();
-        let lines = editor.as_ref().is_some_and(|it| it.read(cx).has_line(cx));
-        let name = match lines {
-            true => 0.,
-            false => f32::from(self.name_width(window, cx)),
-        };
-        let left = if apart { LEFT } else { LEFT_INSIDE };
-        let buttons = marks.len() + if apart { 1 } else { 2 };
-        let taken = left + name + buttons as f32 * 32. + 24.;
         let whole = f32::from(ows_ui::frame::inner(window).size.width);
-        let wide = match f32::from(self.wide) {
+        let whole = match f32::from(self.wide) {
             _ if apart => whole,
             // It was not drawn yet.
             0. => f32::from(Workspace::now(cx).read(cx).wide),
             wide => wide,
         };
-        let wide = wide - taken;
+        // What of the bar is left for the menus and what stands beside them.
+        let left = if apart { SYSTEM } else { 8. };
+        let buttons = marks.len() + if apart { 1 } else { 2 };
+        let wide = whole - left - 42. - buttons as f32 * 32. - 24.;
+        let editor = self.editor.clone();
+        let shape = editor.as_ref().and_then(|it| it.read(cx).shape(cx));
         let has = editor.map(|editor| editor.update(cx, |editor, cx| editor.bar(wide, cx)));
         let Bar {
+            lead,
             beside,
             menus,
             acts,
         } = has.unwrap_or_default();
-        let tools = self.editor.as_ref();
-        let tools = tools.is_some_and(|editor| editor.read(cx).has_tools(cx));
-        let surface = cx.paint().surface;
         // The page says the name itself: it stands there once.
         if self.heads_itself(cx) {
+            let surface = cx.paint().surface;
             let end = row().occlude().pr(px(8.)).gap(px(4.)).children(marks);
             let bar = apart::bar(cx).border_color(surface).child(div().flex_1());
             return bar
                 .child(end.child(self.more(false, cx)))
                 .into_any_element();
         }
-        let front = row()
-            .flex_1()
-            .min_w_0()
-            .h_full()
-            .gap(px(8.))
-            .child(mark(icon, color, if lines { 26. } else { 20. }, cx))
-            .child(if lines {
+        let writes = Writes::of(shape, whole);
+        let name = self.name(&writes, window, cx);
+        let front = row().flex_1().min_w_0().h_full();
+        let front = match shape {
+            Some(Shape::Lines) => front.child(tile(icon, color, 36., cx).mr(px(6.))).child(
                 column()
                     .flex_1()
                     .min_w_0()
-                    .child(
-                        row()
-                            .h(px(28.))
-                            .gap(px(4.))
-                            .child(self.name(cx))
-                            .children(beside),
-                    )
-                    // The words of the menus stand under those of the name.
-                    .child(row().ml(px(-2.)).children(menus))
-            } else {
-                let name = row().flex_1().min_w_0().gap(px(6.)).child(self.name(cx));
-                name.children(beside).children(menus)
-            });
+                    .gap(px(2.))
+                    .child(row().h(px(24.)).gap(px(8.)).child(name).children(beside))
+                    .children(menus),
+            ),
+            Some(Shape::Row) => front
+                .child(tile(icon, color, 28., cx).ml(px(2.)).mr(px(8.)))
+                .child(
+                    row()
+                        .flex_1()
+                        .min_w_0()
+                        .gap(px(8.))
+                        .child(name)
+                        .children(beside),
+                ),
+            Some(Shape::Board) => {
+                let mark = || tile(icon, color, 24., cx).mx(px(6.)).into_any_element();
+                let lead = lead.unwrap_or_else(mark);
+                front
+                    .gap(px(4.))
+                    .child(lead)
+                    .child(between(cx))
+                    .child(name)
+                    .children(beside)
+            }
+            None => front
+                .gap(px(8.))
+                .child(mark(icon, color, 20., cx))
+                .child(name),
+        };
         let end = row()
             .flex_none()
             .occlude()
@@ -161,31 +209,33 @@ impl File {
             .children(marks)
             .child(self.more(false, cx))
             .children(apart::leave(false, window, cx));
-        // The row of the tools ends the bar.
+        let high = match shape {
+            Some(Shape::Lines) => LINES,
+            Some(Shape::Row) => LINE,
+            _ => HEAD,
+        };
         if apart {
-            let bar = apart::bar(cx)
-                .when(lines, |bar| bar.h(px(LINES)))
-                .when(tools, |bar| bar.border_color(surface));
+            let bar = apart::bar(cx).h(px(high));
             return bar.child(front).child(end).into_any_element();
         }
         main_head(cx)
             .pr_0()
-            .gap_0()
-            .when(lines, |bar| bar.h(px(LINES)))
-            .when(tools, |bar| bar.border_color(surface))
+            .gap(px(12.))
+            .h(px(high))
+            .when(shape.is_some(), |bar| bar.pl(px(8.)))
             .child(front)
             .child(end)
             .into_any_element()
     }
 
     /// How wide the name is drawn: as wide as its letters, up to where it is cut.
-    fn name_width(&self, window: &Window, cx: &App) -> gpui::Pixels {
-        if self.renames.is_some() {
-            return px(NAME);
-        }
-        let name = self.called(cx);
+    fn name_width(&self, writes: &Writes, window: &Window, cx: &App) -> f32 {
+        let name = match &self.renames {
+            Some(Renames { field, .. }) => field.read(cx).value(),
+            None => self.called(cx),
+        };
         let mut font = window.text_style().font();
-        font.weight = FontWeight::MEDIUM;
+        font.weight = writes.weight;
         let run = gpui::TextRun {
             len: name.len(),
             font,
@@ -195,47 +245,60 @@ impl File {
             strikethrough: None,
         };
         let text = window.text_system();
-        let line = text.shape_line(name.replace('\n', " ").into(), px(14.), &[run], None);
-        (line.width + px(14.)).min(px(NAME))
+        let name = name.replace('\n', " ").into();
+        let line = text.shape_line(name, px(writes.size), &[run], None);
+        // The room and the line around it, and the place of the caret.
+        let wide = f32::from(line.width).ceil() + 16.;
+        wide.max(writes.least).min(writes.most)
     }
 
-    fn name(&self, cx: &mut Context<Self>) -> AnyElement {
+    fn name(&self, writes: &Writes, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
+        if self.name.is_empty() && self.page.is_none() {
+            return breathing("name-comes", row().px(px(6.)).child(pill(140., 12., cx)));
+        }
+        let place = row()
+            .relative()
+            .flex_shrink_1()
+            .min_w_0()
+            .w(px(self.name_width(writes, window, cx)))
+            .h(px(writes.high))
+            .px(px(6.))
+            .rounded(px(4.))
+            .border_1()
+            .border_color(gpui::transparent_black())
+            .text_size(px(writes.size))
+            .line_height(px(writes.line))
+            .font_weight(writes.weight);
         if let Some(Renames { field, .. }) = &self.renames {
-            let label = cx.text("files.rename");
-            return div()
-                .relative()
-                .flex_none()
-                .w(px(NAME))
+            let field = bare(field, writes.size, writes.line).font_weight(writes.weight);
+            return place
                 .occlude()
-                .child(small_input(field, cx).aria_label(label))
+                .border_color(paint.focus_ring)
+                .bg(paint.surface)
+                .child(field.aria_label(cx.text("files.rename")))
                 .on_action(cx.listener(|this, _: &Escape, window, cx| {
                     this.renamed(false, window, cx);
                 }))
                 .named("rename-field")
                 .into_any_element();
         }
-        if self.name.is_empty() && self.page.is_none() {
-            return breathing("name-comes", row().px(px(6.)).child(pill(140., 12., cx)));
-        }
         let (name, can) = (self.called(cx), self.can_rename(cx));
         let whole = name.clone();
-        div()
+        place
             .id("name")
-            .relative()
-            .flex_none()
-            .max_w(px(NAME))
-            .px(px(6.))
-            .py(px(3.))
-            .rounded(px(4.))
-            .truncate()
-            .font_weight(FontWeight::MEDIUM)
-            .child(ows_ui::cut::cut(name.clone()))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .child(ows_ui::cut::cut(name.clone())),
+            )
             .tooltip(move |window, cx| Tooltip::new(whole.clone()).build(window, cx))
             .when(can, |name| {
                 name.occlude()
                     .cursor_text()
-                    .hover(|name| name.bg(paint.state_hover))
+                    .hover(|name| name.border_color(paint.outline_variant))
                     .on_click(cx.listener(|this, click: &ClickEvent, window, cx| {
                         if click.standard_click() {
                             this.rename(window, cx);

@@ -6,37 +6,39 @@ mod bar;
 mod colors;
 mod find;
 mod menu;
+mod pieces;
 mod tools;
 
-use crate::outline::{breathing, pill};
-pub(crate) use bar::{Bar, MENUS};
+use crate::{
+    copy_link,
+    outline::{breathing, pill},
+};
+pub(crate) use bar::{Bar, Shape, between};
 use colors::{Colors, Took};
 use find::{Find, Found};
 use gpui::{
-    AnyElement, App, AppContext, Bounds, Context, Entity, Focusable, Hsla, InteractiveElement,
-    IntoElement, MouseButton, MouseDownEvent, ParentElement, Pixels, Render, SharedString, Styled,
-    Subscription, Task, Window, anchored, canvas, deferred, div, prelude::FluentBuilder, px,
+    Anchor, AnyElement, App, AppContext, Bounds, Context, Entity, FocusHandle, Focusable,
+    InteractiveElement, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, ParentElement,
+    Pixels, Render, SharedString, Styled, Subscription, Task, Window, anchored, canvas, deferred,
+    div, prelude::FluentBuilder, px,
 };
-use gpui_component::{
-    Icon,
-    button::{Button, ButtonCustomVariant, ButtonVariants},
-    input::InputState,
-};
-use menu::{Chose, Menu};
+use gpui_component::{button::Button, input::InputState};
+use menu::{Chose, Menu, Wears};
 use ows_ui::{
     Named, Paints, Words, Workspace,
-    look::over,
-    parts::{self, column, row},
+    parts::{column, row},
 };
 use ows_web::{
     Happened, WebPage,
-    frame::{self, Command, Entry, Frame, Item, Kept, Kind, Layout, Panel, Place, Tool, Value},
+    frame::{
+        self, Command, Entry, Frame, Item, Kept, Keys, Kind, Layout, Panel, Place, Tool, Value,
+    },
 };
+pub(crate) use pieces::{bare, tile};
 use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
     rc::Rc,
-    sync::Arc,
     time::Duration,
 };
 
@@ -96,7 +98,12 @@ enum At {
     Rest,
     Find,
     People,
+    Share,
 }
+/// Entries of the client's own: the star among the menus of a board, and what Share offers.
+const STAR: &str = "own.star";
+const SHARE_WITH: &str = "share-with";
+const SHARE_LINK: &str = "share-link";
 enum Shown {
     Menu(Entity<Menu>),
     Colors(Entity<Colors>),
@@ -124,6 +131,15 @@ pub struct Editor {
     lists: Lies,
     /// Counts what was asked for, so that an answer to an earlier question opens nothing.
     asked: usize,
+    shape: Shape,
+    /// The person has put the name and the menus away.
+    hidden: bool,
+    /// The keys that were pressed in the page last and are done.
+    keyed: Option<(u64, Keys)>,
+    /// The field of a number that is typed in.
+    typed_in: Option<FocusHandle>,
+    /// What is open and drawn with the frame itself has the keyboard with this.
+    focus: FocusHandle,
     /// Whose list the page was asked for and has not said yet.
     coming: Option<At>,
     /// One of the frame's own controls was pressed, and does what it does.
@@ -149,8 +165,14 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let framed = cx.subscribe_in(&page, window, |this, page, happened, _, cx| {
+        let framed = cx.subscribe_in(&page, window, |this, page, happened, window, cx| {
             if let Happened::Framed = happened {
+                let keyed = page.read(cx).frame().keys;
+                if std::mem::replace(&mut this.keyed, keyed) != keyed
+                    && let Some((_, keys)) = keyed
+                {
+                    return this.heed(keys, window, cx);
+                }
                 let frame = page.read(cx).frame();
                 if let Some(head) = &frame.head {
                     SPEAKS.set(true);
@@ -211,8 +233,14 @@ impl Editor {
             kept.map(Frame::from)
         };
         let kept = waits.then(kept).flatten();
+        let keyed = page.read(cx).frame().keys;
         Self {
             page,
+            shape: Shape::of(kind),
+            hidden: false,
+            keyed,
+            typed_in: None,
+            focus: cx.focus_handle(),
             open: None,
             lies: Rc::default(),
             wide: 0.,
@@ -305,7 +333,7 @@ impl Editor {
         };
         // A list of a tool that had no room stands within the others that had none.
         let within = matches!(&next.at, At::Tool(id)
-            if self.room(cx).rest.iter().any(|tool| tool.id == *id));
+            if self.room(cx).rest.iter().flatten().any(|tool| tool.id == *id));
         if let Some(open) = &mut self.open
             && open.at == At::Rest
             && within
@@ -347,8 +375,8 @@ impl Editor {
                 self.list(at, entries, Layout::List, with_keys, window, cx);
             }
             At::Find => {
-                let page = self.page.clone();
-                let find = cx.new(|cx| Find::new(page, window, cx));
+                let (page, lies) = (self.page.clone(), self.lists.clone());
+                let find = cx.new(|cx| Find::new(page, lies, window, cx));
                 let heard =
                     cx.subscribe_in(&find, window, |this, _, found, window, cx| match found {
                         Found::Entry(id) => this.tell(Command::Run { id: id.clone() }, window, cx),
@@ -357,8 +385,58 @@ impl Editor {
                 find.focus_handle(cx).focus(window, cx);
                 self.show(at, Shown::Find(find), Some(heard), cx);
             }
-            At::Rest | At::People => self.show(at, Shown::Own, None, cx),
+            At::Rest | At::People => {
+                self.focus.focus(window, cx);
+                self.show(at, Shown::Own, None, cx);
+            }
+            At::Share => {
+                let head = self.frame(cx).head.as_ref();
+                let off = head.and_then(|head| head.off.share.clone());
+                let entry = |id: &str, icon: &'static str, text, off| {
+                    Some(Item {
+                        id: id.into(),
+                        label: cx.text(text),
+                        icon: Some(icon.into()),
+                        off,
+                        ..Item::default()
+                    })
+                };
+                let entries = vec![
+                    entry(SHARE_WITH, "UserPlus", "files.editor.shareWith", off),
+                    entry(SHARE_LINK, "Link", "files.copyLink", None),
+                ];
+                self.list(at, entries, Layout::List, with_keys, window, cx);
+            }
         }
+    }
+    /// The search of the menus, while it is open.
+    fn finding(&self) -> Option<Entity<Find>> {
+        match &self.open {
+            Some(Open {
+                shown: Shown::Find(find),
+                ..
+            }) => Some(find.clone()),
+            _ => None,
+        }
+    }
+
+    /// Keys that the person pressed in the document, for something of the frame.
+    fn heed(&mut self, keys: Keys, window: &mut Window, cx: &mut Context<Self>) {
+        match keys {
+            Keys::Search if self.has_tools(cx) && !self.is_open(&At::Find) => {
+                self.toggle(At::Find, true, window, cx);
+            }
+            Keys::Hide if self.has_tools(cx) => self.hide_menus(!self.hidden, window, cx),
+            _ => {}
+        }
+    }
+    /// Whether the name and the menus are away, so that the document has their room.
+    pub(crate) fn is_hidden(&self) -> bool {
+        self.hidden
+    }
+    pub(crate) fn hide_menus(&mut self, hidden: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.hidden = hidden;
+        self.close(window, cx);
     }
 
     fn tool(&self, id: &str, cx: &App) -> Option<Tool> {
@@ -390,7 +468,11 @@ impl Editor {
             Kind::Select { options, .. } => {
                 let value = value.map(|value| written(&value));
                 let lies = self.lists.clone();
-                let menu = cx.new(|cx| Menu::choices(&options, value.as_deref(), lies, cx));
+                let drawings = menu::drawings(&[], frame);
+                let wears = self.wears(&at, cx);
+                let menu = cx.new(|cx| {
+                    Menu::choices(&options, value.as_deref(), drawings, lies, cx).wearing(wears)
+                });
                 self.list_of(at, menu, with_keys, window, cx);
             }
             Kind::Color { reset, custom, .. } => {
@@ -471,9 +553,24 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let mut entries = entries;
+        if self.shape == Shape::Board
+            && at == At::Menu(bar::ALL.to_owned())
+            && let Some(head) = &self.frame(cx).head
+        {
+            // A board has no place for the star but this.
+            let (icon, text) = bar::star_of(head);
+            let star = Item {
+                id: STAR.into(),
+                label: cx.text(text),
+                icon: Some(icon.into()),
+                ..Item::default()
+            };
+            entries.splice(0..0, [Some(star), None]);
+        }
         let drawings = menu::drawings(&entries, self.page.read(cx).frame());
-        let lies = self.lists.clone();
-        let menu = cx.new(|cx| Menu::new(entries, layout, drawings, lies, cx));
+        let (lies, wears) = (self.lists.clone(), self.wears(&at, cx));
+        let menu = cx.new(|cx| Menu::new(entries, layout, drawings, lies, cx).wearing(wears));
         self.list_of(at, menu, with_keys, window, cx);
     }
     fn list_of(
@@ -495,6 +592,25 @@ impl Editor {
         self.show(at, Shown::Menu(menu), Some(heard), cx);
     }
 
+    /// Whether a control stands in the head and not in the toolbar.
+    fn is_action(&self, id: &str, cx: &App) -> bool {
+        let head = self.frame(cx).head.as_ref();
+        head.is_some_and(|head| head.actions.iter().any(|tool| tool.id == id))
+    }
+    /// What the list of a control is drawn like.
+    fn wears(&self, at: &At, cx: &App) -> Wears {
+        match at {
+            At::Tool(id) => {
+                let frame = self.frame(cx);
+                let tool = self.tool(id, cx);
+                let width = tool.map(|tool| tools::button_width(&tool, &frame.stand(id), cx));
+                Wears::List(width.unwrap_or_default())
+            }
+            At::Share => Wears::Popover,
+            _ => Wears::Menu,
+        }
+    }
+
     fn chosen(&mut self, from: &At, chose: &Chose, window: &mut Window, cx: &mut Context<Self>) {
         let place = match from {
             At::Tool(_) => Place::Tool,
@@ -502,6 +618,16 @@ impl Editor {
         };
         match (chose, from) {
             (Chose::Nothing, _) => self.close(window, cx),
+            (Chose::Entry(id), At::Share) if id == SHARE_LINK => {
+                let head = self.frame(cx).head.as_ref();
+                let file = head.map(|head| head.file.id.clone());
+                self.close(window, cx);
+                if let Some(file) = file {
+                    copy_link(&file, window, cx);
+                }
+            }
+            (Chose::Entry(_), At::Share) => self.tell(Command::Share, window, cx),
+            (Chose::Entry(id), At::Menu(_)) if id == STAR => self.tell(Command::Star, window, cx),
             (Chose::Entry(id), At::Menus) => self.unfold(At::Menu(id.clone()), false, window, cx),
             (Chose::Entry(item), At::Tool(id)) => {
                 let (id, item) = (id.clone(), item.clone());
@@ -623,28 +749,71 @@ impl Editor {
         let content = match &open.shown {
             Shown::Menu(menu) => menu.clone().into_any_element(),
             Shown::Colors(colors) => colors.clone().into_any_element(),
-            Shown::Find(find) => find.clone().into_any_element(),
-            Shown::Own => match at {
-                At::Rest => self.rest(cx),
-                _ => self.people(cx),
-            },
+            // It stands in the row of the tools, and not under its button.
+            Shown::Find(_) => return None,
+            Shown::Own => {
+                let own = match at {
+                    At::Rest => self.rest(cx),
+                    _ => self.people(cx),
+                };
+                div()
+                    .key_context("Popover")
+                    .track_focus(&self.focus)
+                    .on_key_down(cx.listener(|this, press: &KeyDownEvent, window, cx| {
+                        if press.keystroke.key == "escape" {
+                            this.close(window, cx);
+                        }
+                    }))
+                    .child(own)
+                    .into_any_element()
+            }
+        };
+        let apart = match (at, &open.shown) {
+            (_, Shown::Colors(_)) => 4.,
+            (At::Share | At::People, _) => 5.,
+            (At::Menu(id), _) if id == bar::ALL && self.shape == Shape::Board => 12.,
+            (At::Menu(id), _) if id == bar::ALL => 10.,
+            (At::Menu(_) | At::Menus, _) => 0.,
+            (At::Tool(id), _) if self.is_action(id, cx) => 4.,
+            _ => 2.,
+        };
+        // What stands at the end of its row opens towards the middle.
+        let at_end = match at {
+            At::Share | At::People | At::Rest => true,
+            At::Menu(id) => id == bar::ALL && self.shape != Shape::Board,
+            At::Tool(id) => {
+                let frame = self.frame(cx);
+                let mut in_row = frame.tools.iter().flatten();
+                !in_row.any(|tool| tool.id == *id)
+            }
+            _ => false,
         };
         Some(
             div()
                 .absolute()
-                .left_0()
+                .map(|place| match at_end {
+                    true => place.right_0(),
+                    false => place.left_0(),
+                })
                 .top_full()
-                .pt(px(2.))
+                .pt(px(apart))
                 .child(
                     deferred(
-                        anchored().snap_to_window_with_margin(px(8.)).child(
-                            div()
-                                .occlude()
-                                .relative()
-                                .child(content)
-                                .child(lies_here(&self.lists))
-                                .on_mouse_down_out(cx.listener(Self::press_outside)),
-                        ),
+                        anchored()
+                            .anchor(if at_end {
+                                Anchor::TopRight
+                            } else {
+                                Anchor::TopLeft
+                            })
+                            .snap_to_window_with_margin(px(8.))
+                            .child(
+                                div()
+                                    .occlude()
+                                    .relative()
+                                    .child(content)
+                                    .child(lies_here(&self.lists))
+                                    .on_mouse_down_out(cx.listener(Self::press_outside)),
+                            ),
                     )
                     .with_priority(depth),
                 )
@@ -659,38 +828,6 @@ fn written(value: &Value) -> SharedString {
         Value::Number(number) => number.to_string().into(),
         Value::Text(text) => text.clone(),
     }
-}
-
-/// An icon of the page's own set, or the mark of a kind of file.
-fn drawing(
-    icon: &str,
-    drawn: Option<&Arc<[u8]>>,
-    size: f32,
-    color: Hsla,
-    cx: &App,
-) -> Option<AnyElement> {
-    if let Some(kind) = icon.strip_prefix("kind:") {
-        return Some(ows_ui::kind::mark(kind, size, cx));
-    }
-    let icon = Icon::empty().data(drawn?).size(px(size)).flex_none();
-    Some(icon.text_color(color).into_any_element())
-}
-
-/// A button of the frame: without a ground until the pointer is on it, and in the color of what is chosen while its
-/// format is on.
-fn quiet_button(id: impl Into<gpui::ElementId>, on: bool, cx: &App) -> Button {
-    let paint = cx.paint();
-    let button = parts::small_button(id).px(px(8.)).text_size(px(13.));
-    if !on {
-        return button.ghost();
-    }
-    let (ground, ink) = (paint.primary_container, paint.on_primary_container);
-    let own = ButtonCustomVariant::new(cx)
-        .color(ground)
-        .foreground(ink)
-        .hover(over(ink, 0.08, ground))
-        .active(over(ink, 0.16, ground));
-    button.custom(own).bg(ground)
 }
 
 /// The keys that are held, as the page names them, in the order in which the Mac writes them.
@@ -715,18 +852,6 @@ fn muted(part: gpui::Div, is_muted: bool) -> gpui::Div {
     part.when(is_muted, |part| part.opacity(0.45))
 }
 
-/// How wide a text of the frame is, near enough to know how much has room.
-fn wide(text: &str) -> f32 {
-    text.chars()
-        .map(|letter| match letter {
-            '%' | '@' | 'M' | 'W' | 'm' | 'w' => 12.,
-            '0'..='9' | 'A'..='Z' => 9.,
-            letter if letter.is_ascii() => 7.,
-            _ => 13.,
-        })
-        .sum()
-}
-
 impl Render for Editor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.follow_numbers(window, cx);
@@ -745,7 +870,6 @@ impl Render for Editor {
         let rows = column()
             .relative()
             .flex_none()
-            .bg(paint.surface)
             .text_color(paint.on_surface)
             .child(canvas(keep, |_, _, _, _| {}).absolute().inset_0());
         if !has_head {
@@ -754,8 +878,9 @@ impl Render for Editor {
                 let tools = [22., 60., 46., 22., 22., 84., 72., 22., 22., 22., 64.];
                 let tools = tools.map(|width| pill(width, 12., cx));
                 rows.h(px(self.high))
+                    .bg(paint.surface_container_low)
                     .border_b_1()
-                    .border_color(paint.divider_soft)
+                    .border_color(paint.outline_variant)
                     .child(breathing(
                         "tools-come",
                         row().h_full().px(px(16.)).gap(px(16.)).children(tools),

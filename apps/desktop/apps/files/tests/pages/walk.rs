@@ -73,6 +73,18 @@ pub(crate) async fn file(client: &Stage, id: &str) -> Stage {
     client.apart(Route::of(["file", id])).await
 }
 
+/// Waits until the outline of a file has gone. Until then it takes the clicks, and what is in the page takes none.
+pub(crate) async fn uncovered(stage: &Stage) {
+    let shown = "the file without its outline";
+    stage
+        .until(shown, async || {
+            let covered = ["outline", "outline-fades"].map(Stands::place);
+            let there = Stands::place("page").is_some();
+            (there && covered.iter().all(Option::is_none)).then_some(())
+        })
+        .await;
+}
+
 /// The language of the workspace's own person, which the pages follow: Chinese where `OWS_LANGUAGE` says so.
 pub(crate) fn language() -> Language {
     match std::env::var("OWS_LANGUAGE").as_deref() {
@@ -242,14 +254,7 @@ async fn inside(stages: &Stages) {
         };
         let place = Route::of(["file", &id]);
         client.update(|window, cx| ows_ui::open(place.clone(), window, cx));
-        let shown = "the file without its outline";
-        client
-            .until(shown, async || {
-                let covered = ["outline", "outline-fades"].map(Stands::place);
-                let there = Stands::place("page").is_some();
-                (there && covered.iter().all(Option::is_none)).then_some(())
-            })
-            .await;
+        uncovered(&client).await;
         let page = client.page().await;
         let outline = "document.querySelector('[data-u-comp=workbench-skeleton-content]')";
         let another = page
@@ -400,5 +405,7 @@ pub fn main() {
         run!(windows kinds inside evidence recording);
         use super::frame::{cells, kept, others, timed, turns, words};
         run!(words cells others turns timed kept);
+        use super::bars::bars;
+        run!(bars);
     });
 }

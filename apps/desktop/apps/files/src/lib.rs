@@ -219,7 +219,17 @@ impl File {
                         }
                         cx.notify();
                     }
-                    Happened::Rename => this.rename(window, cx),
+                    Happened::Rename => {
+                        // The name is written in the head.
+                        if let Some(editor) = &this.editor {
+                            editor.update(cx, |editor, cx| {
+                                if editor.is_hidden() {
+                                    editor.hide_menus(false, window, cx);
+                                }
+                            });
+                        }
+                        this.rename(window, cx)
+                    }
                     Happened::Moved(route) => this.route = route.clone(),
                     Happened::Drawn => {}
                 },
@@ -322,11 +332,15 @@ impl File {
     }
 
     fn copy_link(&self, window: &mut Window, cx: &mut Context<Self>) {
-        let route = Route::of(["file", &self.id]);
-        let link = format!("{}/{route}", Workspace::of(cx).api.address());
-        cx.write_to_clipboard(ClipboardItem::new_string(link));
-        toast(cx.text("files.linkCopied"), window, cx);
+        copy_link(&self.id, window, cx);
     }
+}
+
+fn copy_link(id: &str, window: &mut Window, cx: &mut App) {
+    let route = Route::of(["file", id]);
+    let link = format!("{}/{route}", Workspace::of(cx).api.address());
+    cx.write_to_clipboard(ClipboardItem::new_string(link));
+    toast(cx.text("files.linkCopied"), window, cx);
 }
 
 impl Page for File {
@@ -383,8 +397,10 @@ impl Focusable for File {
 
 impl Render for File {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // In a window of its own the head is the window's bar.
-        let heads = !apart::is_apart(window, cx) && !self.heads_itself(cx);
+        // In a window of its own the head is the window's bar. Here the person can put it away.
+        let editor = self.editor.as_ref();
+        let hidden = editor.is_some_and(|editor| editor.read(cx).is_hidden());
+        let heads = !apart::is_apart(window, cx) && !self.heads_itself(cx) && !hidden;
         let head = heads.then(|| self.head(window, cx));
         let wide = |this: &mut Self, place: gpui::Size<Pixels>, cx: &mut Context<Self>| {
             if std::mem::replace(&mut this.wide, place.width) != place.width {
@@ -432,6 +448,7 @@ mod tests {
                 include_str!("editor/bar.rs"),
                 include_str!("editor/find.rs"),
                 include_str!("editor/menu.rs"),
+                include_str!("editor/pieces.rs"),
                 include_str!("editor/tools.rs"),
             ],
             &["files."],

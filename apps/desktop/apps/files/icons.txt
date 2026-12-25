@@ -25,18 +25,20 @@ zoom_out_map
 edit
 # The frame around an editor.
 add
-arrow_drop_down
+chat
 check
-chevron_right
 cloud_done
-cloud_off
 cloud_sync
-comment
+drive_file_move
 error
-format_color_reset
 history
+keyboard_arrow_down
+keyboard_arrow_up
+link
+lock
 more_horiz
 person_add
 remove
 star
 star-fill
+visibility
