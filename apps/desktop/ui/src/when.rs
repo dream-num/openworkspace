@@ -78,12 +78,7 @@ impl Clock {
         self.time_of(&self.at(ms))
     }
     pub fn time_of(&self, time: &ZonedDateTime) -> String {
-        time.strftime(if self.twelve_hours {
-            "%-I:%M %p"
-        } else {
-            "%H:%M"
-        })
-        .to_string()
+        self.time_as(time.time())
     }
 
     /// `Dec 23`, with the year where it is another.
@@ -175,13 +170,21 @@ impl Clock {
         time.strftime(if self.twelve_hours {
             "%-I:%M %p"
         } else {
-            "%H:%M"
+            "%-H:%M"
         })
         .to_string()
     }
-    /// `9:30 – 10:30 AM`, `09:30 – 10:30`.
+    /// `9:30 – 10:30 AM`, `09:30 – 10:30`. The page's format writes both hours of a day of 24 with two figures in a
+    /// span, and an hour alone as it is said.
     pub fn times(&self, start: Time, end: Time) -> String {
-        let (from, to) = (self.time_as(start), self.time_as(end));
+        let written = |time: Time| {
+            if self.twelve_hours {
+                self.time_as(time)
+            } else {
+                time.strftime("%H:%M").to_string()
+            }
+        };
+        let (from, to) = (written(start), written(end));
         let same_half = (start.hour() < 12) == (end.hour() < 12);
         let from = match from.split_once(' ') {
             Some((from, _)) if same_half => from,
@@ -307,7 +310,7 @@ mod tests {
         let today = ms("2026-12-23T01:05:00Z");
         assert_eq!(
             (english.short(today), chinese.short(today)),
-            ("9:05 AM".into(), "09:05".into())
+            ("9:05 AM".into(), "9:05".into())
         );
         let late = ms("2026-12-22T15:59:00Z");
         assert_eq!(
