@@ -42,7 +42,7 @@ mod unanswered;
 
 use ows_client::{Address, Api, Client};
 use ows_shell::testing::tour;
-use ows_ui::{Language, Route, tour::Tour};
+use ows_ui::{Entry, Language, Route, tour::Tour};
 use serde_json::{Value, json};
 use std::{
     env,
@@ -91,9 +91,17 @@ fn place(name: &str, look: &str) -> Option<(String, String)> {
     place
 }
 
+/// The app alone, behind its card. A client that has it among those at the top of the rail would start with it.
+fn entries() -> Vec<Entry> {
+    vec![Entry {
+        pinned: false,
+        ..ows_flows::entry()
+    }]
+}
+
 fn begin(name: &str, look: &str, language: Language) -> Option<Tour> {
     place(name, look)?;
-    let mut tour = tour(name, look, language, SIZE, vec![ows_flows::entry()])?;
+    let mut tour = tour(name, look, language, SIZE, entries())?;
     tour.wait("card flows");
     tour.click("card flows");
     Some(tour)

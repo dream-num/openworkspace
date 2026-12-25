@@ -1,7 +1,7 @@
 //! What is shown while the workspace does not answer: each place says so and offers to try again, which works once the
 //! workspace is back.
 
-use crate::{SIZE, Server, fill, go, own_name, place};
+use crate::{SIZE, Server, entries, fill, go, own_name, place};
 use ows_client::testing::Relay;
 use ows_shell::testing::tour_at;
 use ows_ui::{Language, tour::Tour};
@@ -19,9 +19,8 @@ fn unanswered(look: &str, language: Language) {
     server.ended(&run);
 
     let relay = Relay::to(address.strip_prefix("http://").expect("without encryption"));
-    let entries = vec![ows_flows::entry()];
     let by_relay = relay.address.to_string();
-    let mut tour = tour_at(&by_relay, &cookie, name, look, language, SIZE, entries);
+    let mut tour = tour_at(&by_relay, &cookie, name, look, language, SIZE, entries());
     tour.wait("card flows");
     relay.cut();
     tour.wait("offline");

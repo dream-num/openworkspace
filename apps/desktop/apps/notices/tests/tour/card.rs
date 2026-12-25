@@ -136,6 +136,7 @@ fn a_card_left_alone_goes() {
     tour.wait("card P1");
     // While someone points at it, it stays.
     tour.hover("card P1");
+    tour.shot("pointed-at");
     tour.pass(Duration::from_secs(7));
     assert!(tour.sees("card P1"));
     tour.hover("bell");
