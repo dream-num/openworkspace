@@ -9,21 +9,21 @@ use std::{
     time::Duration,
 };
 
-async fn at(stages: &Stages, look: &str, language: Language) -> Stage {
+pub(crate) async fn at(stages: &Stages, look: &str, language: Language) -> Stage {
     let entries = vec![ows_files::entry()];
     stages
         .shell("files", look, language, (1280., 800.), entries)
         .await
 }
-fn api(stage: &Stage) -> Api {
+pub(crate) fn api(stage: &Stage) -> Api {
     stage.update(|_, cx| Workspace::of(cx).api.clone())
 }
-fn call(api: &Api, id: &str, input: Value) -> Value {
+pub(crate) fn call(api: &Api, id: &str, input: Value) -> Value {
     api.call_value(id, &input)
         .unwrap_or_else(|error| panic!("{id}: {error}"))
 }
 /// A file of the test's own, and its name.
-fn make(api: &Api, kind: &str) -> (String, String) {
+pub(crate) fn make(api: &Api, kind: &str) -> (String, String) {
     let now = std::time::SystemTime::UNIX_EPOCH.elapsed().unwrap();
     let name = format!("Files {kind} {}", now.as_millis());
     let input = json!({ "kind": kind, "name": name });
@@ -31,7 +31,7 @@ fn make(api: &Api, kind: &str) -> (String, String) {
     (made["id"].as_str().unwrap().to_owned(), name)
 }
 /// Sends `page.pdf` as the workspace takes files.
-fn upload(api: &Api) -> (String, String) {
+pub(crate) fn upload(api: &Api) -> (String, String) {
     const PDF: &[u8] = include_bytes!("../page.pdf");
     const SUM: &str = "728124d9f6225e10b7b849df14e41c58a167ef896ede097959c87c6984241a9f";
     let now = std::time::SystemTime::UNIX_EPOCH.elapsed().unwrap();
@@ -62,18 +62,18 @@ fn upload(api: &Api) -> (String, String) {
         .unwrap_or_else(|| panic!("{answer}"));
     (file.to_owned(), name)
 }
-fn trash(api: &Api, id: &str) {
+pub(crate) fn trash(api: &Api, id: &str) {
     call(api, "drive.file.trash", json!({ "id": id }));
 }
-fn text_of(api: &Api, id: &str) -> String {
+pub(crate) fn text_of(api: &Api, id: &str) -> String {
     call(api, "office.doc.read", json!({ "id": id })).to_string()
 }
-fn go(stage: &Stage, route: Route) {
+pub(crate) fn go(stage: &Stage, route: Route) {
     stage.update(|window, cx| ows_ui::open(route, window, cx));
 }
 
 /// The language of the workspace's own person, which the pages follow: Chinese where `OWS_LANGUAGE` says so.
-fn language() -> Language {
+pub(crate) fn language() -> Language {
     match std::env::var("OWS_LANGUAGE").as_deref() {
         Ok("zh") => Language::Chinese,
         _ => Language::English,
@@ -308,5 +308,7 @@ pub fn main() {
             )*};
         }
         run!(tabs kinds evidence recording);
+        use super::frame::{cells, kept, others, words};
+        run!(words cells others kept);
     });
 }
