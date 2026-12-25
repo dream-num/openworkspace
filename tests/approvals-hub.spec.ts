@@ -1352,7 +1352,9 @@ test("What waits for a person says when there is more than a page, and goes on t
       formSchema: { fields: [{ id: "what", label: "What", type: "short_text" }] },
       chainSpec: { nodes: [{ id: "review", kind: "step", label: "Review", mode: "any_one", target: { kind: "users", userIds: [ada.id] } }] },
     });
-    // One more than a page holds. The first is the one a reader reaches last.
+    // One more than a page holds. The first is the one a reader reaches last. An open page would ask again at each of
+    // the notifications, and still be at it when the test looks.
+    await page.goto("about:blank");
     for (let i = 0; i <= 100; i++) await postCap(requester.page, origin, "approvals.request.create", { templateId: template.id, title: `Chair ${i}`, formValues: { what: "Chair" } });
 
     await page.goto(origin + "/#/approvals");
@@ -1365,6 +1367,21 @@ test("What waits for a person says when there is more than a page, and goes on t
     await expect(page.getByText("Chair 0", { exact: true })).toBeVisible();
     // The second page has one, and the badge still counts all.
     await expect(badge).toHaveText("100+");
+
+    // The number stays in one piece beside the view's name, in each pack and mode, at a desk and on a phone.
+    for (const [pack, mode, width] of [["google", "dark", 1440], ["slack", "light", 1440], ["slack", "dark", 390], ["google", "light", 390]] as const) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.emulateMedia({ colorScheme: mode });
+      await page.goto(`${origin}/?pack=${pack}#/approvals`);
+      await expect(badge).toHaveText("100+");
+      await expect(page.getByText("Chair 100", { exact: true })).toBeVisible();
+      expect(await badge.evaluate(node => {
+        const words = document.createRange();
+        words.selectNodeContents(node);
+        return { lines: new Set(Array.from(words.getClientRects(), rect => Math.round(rect.top))).size, spills: words.getBoundingClientRect().width > node.getBoundingClientRect().width };
+      }), `${pack} ${mode} ${width}`).toEqual({ lines: 1, spills: false });
+      await test.info().attach(`more-than-a-page-${pack}-${mode}-${width}`, { body: await page.screenshot({ animations: "disabled" }), contentType: "image/png" });
+    }
   } finally {
     await requester?.ctx.close();
     await server.stop();

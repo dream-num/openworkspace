@@ -29,9 +29,9 @@
 .ap-nav .ap-active { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
 .ap-nav-divider { height: 1px; background: var(--ow-color-outline-variant); margin: 8px 12px; }
 .ap-badge-count {
-  margin-inline-start: auto; padding: 0 8px; height: 20px; border-radius: var(--ow-radius-12);
+  flex: none; margin-inline-start: auto; padding: 0 8px; height: 20px; border-radius: var(--ow-radius-12);
   background: var(--ow-color-primary); color: var(--ow-color-on-primary);
-  font-size: var(--ow-font-size-12); line-height: 20px;
+  font-size: var(--ow-font-size-12); line-height: 20px; white-space: nowrap;
 }
 
 .ap-panel {
