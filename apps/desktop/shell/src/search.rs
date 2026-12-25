@@ -76,6 +76,7 @@ pub fn keys(cx: &mut App) {
 
 pub struct Search {
     entries: Rc<Vec<Entry>>,
+    administers: bool,
     input: Entity<InputState>,
     scope: Scope,
     /// Each scope has its own, for when the person comes back to it.
@@ -129,7 +130,12 @@ pub struct Search {
 }
 
 impl Search {
-    pub fn new(entries: Rc<Vec<Entry>>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        entries: Rc<Vec<Entry>>,
+        administers: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let placeholder = cx.text("shell.find.placeholder");
         let input = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
         let anyone = cx.text("shell.find.person");
@@ -188,6 +194,7 @@ impl Search {
         ];
         Self {
             entries,
+            administers,
             input,
             scope: Scope::All,
             filters: HashMap::new(),
