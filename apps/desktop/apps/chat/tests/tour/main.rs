@@ -21,6 +21,7 @@ mod groups;
 mod guests;
 mod invited;
 mod kept;
+mod kinds;
 mod line;
 mod list;
 mod lists;
@@ -100,6 +101,12 @@ impl Sample {
         let input = json!({ "conversation": self.room, "text": text });
         ask(who, "chat.message.send", input)
     }
+    /// The workspace's id, which every address of a thing begins with.
+    fn workspace(&self) -> String {
+        let session: Value = self.me.get("/workspace-api/session").unwrap();
+        let workspace = &session["principal"]["workspace"]["id"];
+        workspace.as_str().unwrap().to_owned()
+    }
     /// What was said last.
     fn last(&self) -> Value {
         let list = ask(
@@ -142,6 +149,10 @@ impl Sample {
 
 impl Drop for Sample {
     fn drop(&mut self) {
+        // The page can be looked at beside: whoever asked for that takes the rooms away.
+        if std::env::var_os("OWS_TOUR_KEEP").is_some() {
+            return;
+        }
         // What was sent lies in a folder of the person's own Drive that is called like the conversation, and what a walk
         // made there carries the name, too. Each finds what the other shared as well, and clears away their own alone.
         for who in [&self.me, &self.other] {
