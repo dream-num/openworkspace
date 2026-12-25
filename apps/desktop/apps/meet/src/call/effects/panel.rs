@@ -7,9 +7,8 @@ use super::{
 };
 use crate::call::picture::{Manner, Picture};
 use gpui::{
-    AnyElement, ClickEvent, Context, Div, Entity, FocusHandle, Focusable, FontWeight, ObjectFit,
-    Render, Role, SharedString, Window, div, img, linear_color_stop, linear_gradient, prelude::*,
-    px, rgb,
+    AnyElement, ClickEvent, Context, Div, Entity, FocusHandle, Focusable, ObjectFit, Render, Role,
+    SharedString, Window, div, img, linear_color_stop, linear_gradient, prelude::*, px, rgb,
 };
 use gpui_component::{Disableable, scroll::ScrollableElement, tooltip::Tooltip};
 use ows_api::meet::PreferencesUpdateInput;
@@ -342,7 +341,7 @@ fn section(title: SharedString, cx: &gpui::App) -> Div {
     column().gap(px(GAP)).child(
         div()
             .text_size(px(13.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(ows_ui::MEDIUM)
             .text_color(cx.paint().on_surface_variant)
             .child(title),
     )

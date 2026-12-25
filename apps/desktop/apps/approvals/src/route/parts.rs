@@ -6,7 +6,7 @@ use crate::{
     edit::{self, is_on, list, text},
     model::Named as Entry,
 };
-use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
+use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
 use ows_api::Value;
 use ows_ui::{
@@ -245,7 +245,7 @@ impl Designer {
             .gap(px(8.))
             .child(
                 div()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(cx.text("approvals.routing.if")),
             )
             .child(what)

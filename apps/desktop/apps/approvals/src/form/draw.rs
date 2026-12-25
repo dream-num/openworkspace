@@ -403,7 +403,7 @@ impl Form {
             })
             .collect();
         let label = (field.r#type != "checkbox")
-            .then(|| quiet(self.label(field), cx).font_weight(FontWeight::MEDIUM));
+            .then(|| quiet(self.label(field), cx).font_weight(ows_ui::MEDIUM));
         column()
             .min_w_0()
             .gap(px(4.))

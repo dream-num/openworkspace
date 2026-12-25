@@ -9,8 +9,8 @@ use crate::{
     },
 };
 use gpui::{
-    AnyElement, App, Context, Div, FontWeight, MouseButton, Role, SharedString, TextAlign, Window,
-    deferred, div, prelude::*, px,
+    AnyElement, App, Context, Div, MouseButton, Role, SharedString, TextAlign, Window, deferred,
+    div, prelude::*, px,
 };
 use gpui_component::{
     Disableable, Sizable,
@@ -86,7 +86,7 @@ impl Dialer {
                 div()
                     .min_w_0()
                     .truncate()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(ows_ui::cut::cut(one.name.clone())),
             )
             .child(quiet(number.clone(), cx).flex_none())
@@ -153,7 +153,7 @@ impl Dialer {
         let status = self.phone.read(cx).status.clone();
         let strong = |text: SharedString| {
             let line = div().max_w_full().truncate();
-            line.font_weight(FontWeight::MEDIUM).child(text)
+            line.font_weight(ows_ui::MEDIUM).child(text)
         };
         let contact = self.contacts.iter().find(|one| one.number == self.digits);
         let contact = contact.map(|one| SharedString::from(one.name.clone()));

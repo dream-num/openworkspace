@@ -259,7 +259,7 @@ impl Analytics {
                 .gap(px(6.))
                 .child(
                     div()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .child(cx.text("approvals.author.insights")),
                 )
                 .children(words.into_iter().map(|words| banner("info", words, cx)))

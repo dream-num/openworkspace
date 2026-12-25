@@ -2,8 +2,8 @@
 
 use crate::draw::typed;
 use gpui::{
-    AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString, Subscription,
-    Window, div, prelude::*, px,
+    AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Subscription, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{WindowExt, button::ButtonVariants, input::InputState};
 use ows_api::automation::{
@@ -217,11 +217,7 @@ impl Data {
                         row()
                             .flex_wrap()
                             .gap(px(6.))
-                            .child(
-                                div()
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .child(one.name.clone()),
-                            )
+                            .child(div().font_weight(ows_ui::MEDIUM).child(one.name.clone()))
                             .child(plain(cx.text(&format!("flows.datasync.kind.{}", one.kind))))
                             .child(plain(
                                 cx.text(&format!("flows.datasync.mode.{}", one.access_mode)),

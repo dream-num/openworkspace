@@ -4,7 +4,7 @@ use crate::{
     edit::{list, text},
     tools::Names,
 };
-use gpui::{App, Div, FontWeight, SharedString, div, prelude::*, px};
+use gpui::{App, Div, SharedString, div, prelude::*, px};
 use ows_api::Value;
 use ows_ui::{
     Paints, Words,
@@ -143,7 +143,7 @@ fn stop_words(rule: &Value, names: &Names, cx: &App) -> String {
 /// The whole route, set in where a condition leads another way.
 pub fn draw(nodes: &[Value], fields: &[Value], names: &Names, cx: &App) -> Div {
     let paint = cx.paint();
-    let strong = |words: SharedString| div().font_weight(FontWeight::MEDIUM).child(words);
+    let strong = |words: SharedString| div().font_weight(ows_ui::MEDIUM).child(words);
     let lane = || {
         column()
             .gap(px(6.))

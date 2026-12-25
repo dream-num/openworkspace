@@ -76,7 +76,7 @@ impl Hit {
                                 div()
                                     .min_w_0()
                                     .truncate()
-                                    .font_weight(FontWeight::MEDIUM)
+                                    .font_weight(ows_ui::MEDIUM)
                                     .child(marked(self.title, words, cx)),
                             )
                             .children(self.position.map(|at| quiet(at, cx).flex_none())),

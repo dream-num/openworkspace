@@ -6,9 +6,8 @@ use super::{
     look::{Tone, dark, filled, round},
 };
 use gpui::{
-    Anchor, AnyElement, AnyView, AnyWindowHandle, App, AppContext, Context, Div, Entity,
-    FontWeight, Render, Role, SharedString, Subscription, Task, Window, anchored, deferred, div,
-    point, prelude::*, px,
+    Anchor, AnyElement, AnyView, AnyWindowHandle, App, AppContext, Context, Div, Entity, Render,
+    Role, SharedString, Subscription, Task, Window, anchored, deferred, div, point, prelude::*, px,
 };
 use gpui_component::Disableable;
 use ows_api::{
@@ -254,7 +253,7 @@ impl Over {
                                     .truncate()
                                     .text_size(px(20.))
                                     .line_height(px(28.))
-                                    .font_weight(FontWeight::MEDIUM)
+                                    .font_weight(ows_ui::MEDIUM)
                                     .child(ows_ui::cut::cut(name)),
                             )
                             .child(div().text_color(paint.on_surface_variant).child(title)),
@@ -352,7 +351,7 @@ impl Over {
                         div()
                             .max_w(px(280.))
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(ows_ui::cut::cut(title)),
                     )
                     .children(waits.then(|| {

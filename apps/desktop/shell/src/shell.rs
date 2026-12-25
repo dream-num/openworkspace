@@ -770,7 +770,7 @@ impl Shell {
                     .bg(paint.warning_container)
                     .text_color(paint.on_warning_container)
                     .text_size(px(12.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(symbol("cloud_off").size(px(16.)))
                     .child(say)
                     .named("offline")
@@ -840,7 +840,7 @@ impl Shell {
                                 .flex_1()
                                 .min_w_0()
                                 .truncate()
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(ows_ui::cut::cut(name)),
                         )
                         .children(at.is_none().then(|| {

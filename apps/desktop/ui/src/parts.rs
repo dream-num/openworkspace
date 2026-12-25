@@ -133,21 +133,21 @@ pub fn button(id: impl Into<ElementId>) -> Button {
     base_button(id)
         .h(px(36.))
         .px(px(14.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(crate::MEDIUM)
 }
 pub fn small_button(id: impl Into<ElementId>) -> Button {
     base_button(id)
         .small()
         .h(px(28.))
         .px(px(10.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(crate::MEDIUM)
 }
 pub fn tiny_button(id: impl Into<ElementId>) -> Button {
     base_button(id)
         .xsmall()
         .h(px(24.))
         .px(px(8.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(crate::MEDIUM)
 }
 /// A field of one line, in the same sizes. `Input::h` is about fields of several lines, so the style's is named.
 pub fn input(state: &Entity<InputState>, cx: &App) -> Input {
@@ -430,7 +430,7 @@ pub fn side_section(title: impl Into<SharedString>) -> Div {
         .pb(px(4.))
         .text_size(px(12.))
         .line_height(px(18.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(crate::MEDIUM)
         .opacity(0.76)
         .child(title.into())
 }
@@ -451,7 +451,7 @@ pub fn side_row(id: impl Into<ElementId>, open: bool, cx: &App) -> Stateful<Div>
             if open {
                 row.bg(paint.side_selected)
                     .text_color(paint.on_side_selected)
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(crate::MEDIUM)
             } else {
                 row.hover(|row| row.bg(paint.chrome_hover))
             }
@@ -521,7 +521,7 @@ pub fn chip(text: impl Into<SharedString>, ground: Hsla, ink: Hsla) -> Div {
         .text_color(ink)
         .text_size(px(12.))
         .line_height(px(16.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(crate::MEDIUM)
         .child(text.into())
 }
 
@@ -590,7 +590,7 @@ impl RenderOnce for Avatar {
                     .bg(ground)
                     .text_color(ink)
                     .text_size(size * 0.45)
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(crate::MEDIUM)
                     .child(letter.unwrap_or('?').to_uppercase().to_string()),
             })
     }

@@ -50,7 +50,7 @@ pub fn tab(
         .gap(px(6.))
         .cursor_pointer()
         .border_b_2()
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(crate::MEDIUM)
         .focus_visible(|tab| tab.bg(paint.state_hover))
         .map(|tab| {
             if open {
@@ -107,7 +107,7 @@ pub fn segment(
                     .bg(shown_ground(cx))
                     .shadow(resting())
                     .text_color(paint.on_surface)
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(crate::MEDIUM)
             } else {
                 segment
                     .text_color(paint.on_surface_variant)
@@ -154,7 +154,7 @@ pub fn filter(
                     .border_color(gpui::transparent_black())
                     .bg(paint.primary_container)
                     .text_color(paint.on_primary_container)
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(crate::MEDIUM)
             } else {
                 filter
                     .border_color(paint.soft_line())
@@ -268,7 +268,7 @@ pub fn list_head(cx: &App) -> Div {
         .border_color(paint.outline_variant)
         .text_size(px(12.))
         .line_height(px(18.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(crate::MEDIUM)
         .text_color(paint.on_surface_variant)
 }
 /// One line of a list, which opens something. A hairline is between two of them.
@@ -318,7 +318,7 @@ pub fn group(title: Option<SharedString>, lines: Vec<AnyElement>, cx: &App) -> D
         div()
             .px(px(2.))
             .text_size(px(13.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(crate::MEDIUM)
             .text_color(paint.on_surface_variant)
             .child(title)
     });
@@ -343,7 +343,7 @@ pub fn choice(
                 .flex_1()
                 .min_w_0()
                 .gap(px(1.))
-                .child(div().font_weight(FontWeight::MEDIUM).child(label.into()))
+                .child(div().font_weight(crate::MEDIUM).child(label.into()))
                 .children(lead.map(|lead| quiet(lead, cx))),
         )
         .child(div().flex_none().child(control))

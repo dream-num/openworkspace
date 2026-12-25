@@ -3,8 +3,8 @@
 use super::{clock_of, files::play, transcript::Speech};
 use crate::page::{names::chip as person_chip, parts::link};
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement,
-    Role, SharedString, Styled, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Role,
+    SharedString, Styled, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants, input::TextareaState};
 use ows_api::transcription::{TranscriptEdit, TranscriptEditInput, transcript_get::Segment};
@@ -209,7 +209,7 @@ impl Speech {
                                 row()
                                     .flex_wrap()
                                     .gap(px(8.))
-                                    .child(div().font_weight(FontWeight::MEDIUM).child(speaker))
+                                    .child(div().font_weight(ows_ui::MEDIUM).child(speaker))
                                     .child(quiet(clock_of(segment.start_ms), cx))
                                     .children(marks),
                             )

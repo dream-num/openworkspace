@@ -7,7 +7,7 @@ use crate::call::{
     look::{CONTROL, Tone, dark, filled, icon_of, round},
     network::check,
 };
-use gpui::{Anchor, App, Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
+use gpui::{Anchor, App, Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
     Sizable,
     button::ButtonVariants,
@@ -75,7 +75,7 @@ impl Lobby {
                     .rounded(px(4.))
                     .bg(gpui::black().opacity(0.6))
                     .text_color(gpui::white())
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .children(
                         level.map(|level| meter(level, paint.primary, gpui::white().opacity(0.3))),
                     )

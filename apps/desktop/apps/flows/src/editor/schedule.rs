@@ -11,7 +11,7 @@ use crate::{
     model::schedule::{Length, Repeat, Timing, Unit, metadata},
     words,
 };
-use gpui::{App, Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
+use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
 use jiff::civil;
 use ows_api::Capability;
 use ows_ui::{
@@ -405,7 +405,7 @@ impl Editor {
             .child(
                 div()
                     .text_size(px(12.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(title),
             )
             .children(lines);

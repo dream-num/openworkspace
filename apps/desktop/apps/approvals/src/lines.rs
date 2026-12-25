@@ -7,8 +7,8 @@ use crate::{
     way::takes_total,
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, EventEmitter, FontWeight, IntoElement, Render,
-    SharedString, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, EventEmitter, IntoElement, Render, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -197,7 +197,7 @@ impl Render for Lines {
             .then(|| quiet(cx.text("approvals.form.noLineItems"), cx));
         let total = self.total.map(|total| {
             let sum = money(total, self.currency.as_deref(), cx);
-            div().font_weight(FontWeight::MEDIUM).child(cx.text_with(
+            div().font_weight(ows_ui::MEDIUM).child(cx.text_with(
                 "approvals.preview.total",
                 &[("amount", sum.as_ref().into())],
             ))

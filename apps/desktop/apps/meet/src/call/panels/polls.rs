@@ -3,8 +3,8 @@
 use super::{super::Room, Does, Doing, nothing};
 use crate::page::parts::trouble;
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, div, prelude::*, px, relative,
+    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render,
+    SharedString, Styled, Subscription, Window, div, prelude::*, px, relative,
 };
 use gpui_component::{
     Disableable,
@@ -405,7 +405,7 @@ impl Polls {
                 .bg(paint.surface_container)
                 .child(
                     div()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .child(cx.text_with("meet.interaction.quizScoreSummary", &given)),
                 )
                 .children(scores)
@@ -472,7 +472,7 @@ impl Polls {
                         div()
                             .flex_1()
                             .min_w_0()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(poll.question.clone()),
                     )
                     .child(state),

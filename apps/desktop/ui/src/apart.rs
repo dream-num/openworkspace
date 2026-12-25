@@ -568,7 +568,7 @@ impl Apart {
                     .flex_1()
                     .min_w_0()
                     .truncate()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(crate::MEDIUM)
                     .child(crate::cut::cut(title)),
             )
             .child(

@@ -63,7 +63,7 @@ fn draw_findings(review: &Review, cx: &App) -> Div {
         .children(issues)
 }
 fn strong(words: impl Into<SharedString>) -> Div {
-    div().font_weight(FontWeight::MEDIUM).child(words.into())
+    div().font_weight(ows_ui::MEDIUM).child(words.into())
 }
 /// Whether something has to be put right first. A trial may name another requester, so that one does not count there.
 fn is_blocked(review: &Review, trial: bool) -> bool {

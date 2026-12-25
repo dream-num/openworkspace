@@ -625,7 +625,7 @@ impl FirstRun {
                             .gap(px(6.))
                             .child(
                                 div()
-                                    .font_weight(FontWeight::MEDIUM)
+                                    .font_weight(ows_ui::MEDIUM)
                                     .child(self.text("address.label")),
                             )
                             .child(Styled::h(field, px(40.)))

@@ -6,8 +6,8 @@ use super::{
     stage::{Stage, badge},
 };
 use gpui::{
-    AnyElement, Context, Div, FontWeight, InteractiveElement, IntoElement, ParentElement, Role,
-    SharedString, StatefulInteractiveElement, Styled, div, prelude::*, px,
+    AnyElement, Context, Div, InteractiveElement, IntoElement, ParentElement, Role, SharedString,
+    StatefulInteractiveElement, Styled, div, prelude::*, px,
 };
 use ows_calls::contract::Caption;
 use ows_ui::{
@@ -139,7 +139,7 @@ impl Stage {
                     .child(
                         row()
                             .gap(px(6.))
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(name)
                             .when(line.by_agent, |name| {
                                 name.child(badge(cx.text("meet.agent.mark"), paint))

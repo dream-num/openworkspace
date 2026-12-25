@@ -304,7 +304,7 @@ fn card(
                         .truncate()
                         .text_size(px(13.))
                         .line_height(px(20.))
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .child(ows_ui::cut::cut(name)),
                 )
                 .child(quiet(about, cx).truncate()),

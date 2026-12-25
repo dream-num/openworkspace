@@ -11,8 +11,8 @@ use crate::{
     },
 };
 use gpui::{
-    AnyElement, Context, FontWeight, IntoElement, ParentElement, Role, SharedString, Styled, div,
-    prelude::*, px,
+    AnyElement, Context, IntoElement, ParentElement, Role, SharedString, Styled, div, prelude::*,
+    px,
 };
 use gpui_component::{
     Disableable, button::ButtonVariants, menu::DropdownMenu, scroll::ScrollableElement,
@@ -175,7 +175,7 @@ impl Home {
                     .flex_none()
                     .child(
                         div()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .when(over && !runs, |time| time.text_color(soft))
                             .child(time),
                     )
@@ -201,7 +201,7 @@ impl Home {
                                 div()
                                     .min_w_0()
                                     .truncate()
-                                    .font_weight(FontWeight::MEDIUM)
+                                    .font_weight(ows_ui::MEDIUM)
                                     .child(ows_ui::cut::cut(title.clone())),
                             )
                             .children(

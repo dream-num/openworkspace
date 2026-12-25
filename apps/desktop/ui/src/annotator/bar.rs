@@ -9,8 +9,8 @@ use crate::{
     parts::{glyph, row},
 };
 use gpui::{
-    AnyElement, Context, Div, FontWeight, IntoElement, ParentElement, SharedString, Stateful,
-    Styled, Window, div, prelude::*, px, rgb, rgba,
+    AnyElement, Context, Div, IntoElement, ParentElement, SharedString, Stateful, Styled, Window,
+    div, prelude::*, px, rgb, rgba,
 };
 use gpui_component::{Sizable, spinner::Spinner, tooltip::Tooltip};
 
@@ -252,7 +252,7 @@ impl Annotator {
                 .h(px(36.))
                 .px(px(16.))
                 .rounded(px(8.))
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(crate::MEDIUM)
                 .cursor_pointer()
                 .role(gpui::accesskit::Role::Button)
                 .child(label)
@@ -286,7 +286,7 @@ impl Annotator {
                     .flex_1()
                     .min_w_0()
                     .truncate()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(crate::MEDIUM)
                     .child(cx.text("ui.annotator.title")),
             )
             .child(

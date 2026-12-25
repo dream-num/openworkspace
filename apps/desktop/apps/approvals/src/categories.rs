@@ -8,8 +8,8 @@ use crate::{
     tone::{cards, category_tile},
 };
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    AnyElement, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Subscription,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, Selectable, button::ButtonVariants, input::InputState};
 use ows_api::approvals as api;
@@ -395,7 +395,7 @@ impl Categories {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(ows_ui::cut::cut(category.name.clone())),
                     )
                     .child(quiet(state, cx)),

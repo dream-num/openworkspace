@@ -4,7 +4,7 @@ use crate::{
     inbox::{stages, state_colors},
     model::{Assigned, Comment, Decision, Progress, Request, Step},
 };
-use gpui::{App, Div, FontWeight, SharedString, div, prelude::*, px};
+use gpui::{App, Div, SharedString, div, prelude::*, px};
 use ows_ui::{
     Named, Paints, When, Words,
     parts::{chip, column, quiet, row, symbol},
@@ -132,11 +132,7 @@ fn draw_step(step: &Step, last: bool, cx: &App) -> Div {
                         .flex_wrap()
                         .gap_x(px(8.))
                         .min_h(px(24.))
-                        .child(
-                            div()
-                                .font_weight(FontWeight::MEDIUM)
-                                .child(step.label.clone()),
-                        )
+                        .child(div().font_weight(ows_ui::MEDIUM).child(step.label.clone()))
                         .child(quiet(
                             cx.text(&format!("approvals.stepStatus.{}", step.status)),
                             cx,
@@ -221,7 +217,7 @@ fn draw_decision(given: &Decision, cx: &App) -> Div {
                 .flex_wrap()
                 .gap(px(8.))
                 .child(person(&given.user_id, name.clone(), None, 24., cx))
-                .child(div().font_weight(FontWeight::MEDIUM).child(name))
+                .child(div().font_weight(ows_ui::MEDIUM).child(name))
                 .children(
                     given
                         .on_behalf_of_name
@@ -283,7 +279,7 @@ pub fn draw_comment(comment: &Comment, cx: &App) -> Div {
                         .gap(px(8.))
                         .child(
                             div()
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(comment.author_name.clone()),
                         )
                         .children(model.then(|| {

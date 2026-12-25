@@ -2,7 +2,7 @@
 //! (`modules/meet/client/phone.css`).
 
 use crate::call::look::filled;
-use gpui::{Div, FontWeight, SharedString, Window, div, prelude::*, px};
+use gpui::{Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::button::Button;
 use ows_ui::{
     Named, Words,
@@ -94,7 +94,7 @@ pub fn keys(
                                 .h(px(12.))
                                 .text_size(px(10.))
                                 .line_height(px(12.))
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .text_color(paint.on_surface_variant)
                                 .child(letters),
                         )

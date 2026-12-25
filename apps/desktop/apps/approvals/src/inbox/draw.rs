@@ -2,7 +2,7 @@
 
 use super::{Inbox, place, stages, state_chip};
 use crate::{decide, model::HubItem, tone::due};
-use gpui::{AnyElement, App, Context, Div, FontWeight, SharedString, div, prelude::*, px};
+use gpui::{AnyElement, App, Context, Div, SharedString, div, prelude::*, px};
 use gpui_component::{Disableable, Selectable, button::ButtonVariants, checkbox::Checkbox};
 use ows_ui::{
     Loaded, Named, Paints, When, Words,
@@ -339,13 +339,13 @@ impl Inbox {
         let sum = item.amount.map(|sum| {
             div()
                 .truncate()
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .child(ows_ui::cut::cut(money(sum, item.currency.as_deref(), cx)))
         });
         let title = div()
             .min_w_0()
             .truncate()
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(ows_ui::MEDIUM)
             .child(ows_ui::cut::cut(item.title.clone()));
         let changed = small(cx.short(item.updated_at)).flex_none();
         let words = small(Self::words(item, narrow, cx).into());

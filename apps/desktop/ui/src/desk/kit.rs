@@ -9,7 +9,7 @@ use crate::{
     parts::{column, row, symbol, waiting},
 };
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, FontWeight, Hsla, Role, SharedString, Stateful,
+    AnyElement, App, ClickEvent, Div, ElementId, Hsla, Role, SharedString, Stateful,
     Window, div, prelude::*, px,
 };
 use gpui_component::tooltip::Tooltip;
@@ -75,7 +75,7 @@ pub fn kicker(words: impl Into<SharedString>, tints: &Tints) -> Div {
         .text_color(tints.ink)
         .text_size(u(13.))
         .line_height(u(18.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(crate::MEDIUM)
         .child(div().min_w_0().child(cut(words)))
 }
 /// The one sentence of a widget, of at most `lines` lines.
@@ -99,7 +99,7 @@ pub fn head(words: impl Into<SharedString>) -> Div {
         .min_w_0()
         .text_size(u(14.))
         .line_height(u(20.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(crate::MEDIUM)
         .child(cut(words))
 }
 /// What is said about it, quieter, of at most `lines` lines.
@@ -264,7 +264,7 @@ impl RenderOnce for Actions {
             .text_color(ink)
             .text_size(u(size))
             .line_height(u(20.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(crate::MEDIUM)
             .whitespace_nowrap()
             .when(self.off, |button| button.opacity(0.45))
             .when(live, |button| {

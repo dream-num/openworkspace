@@ -9,9 +9,7 @@ use super::{
     share,
     view::Card,
 };
-use gpui::{
-    Anchor, App, Context, Div, Entity, FontWeight, SharedString, Window, div, prelude::*, px,
-};
+use gpui::{Anchor, App, Context, Div, Entity, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
     Disableable, Sizable, WindowExt,
     button::{Button, ButtonCustomVariant, ButtonVariants},
@@ -491,7 +489,7 @@ impl CallView {
                     .text_color(paint.on_primary)
                     .text_size(px(12.))
                     .line_height(px(16.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(mark)
             });
             div()
@@ -664,7 +662,7 @@ impl CallView {
         let name = (width >= WIDE + 160.).then(|| {
             div()
                 .truncate()
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .child(ows_ui::cut::cut(title))
         });
         bar.child(

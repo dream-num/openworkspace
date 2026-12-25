@@ -3,8 +3,8 @@
 use super::{super::Room, Does, Doing, nothing};
 use crate::page::parts::trouble;
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render,
+    SharedString, Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -238,7 +238,7 @@ impl Questions {
             )
             .child(
                 div()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(question.text.clone()),
             )
             .children(answer.map(|answer| div().child(answer)))

@@ -7,9 +7,9 @@ use super::{
 };
 use crate::{Named, Words};
 use gpui::{
-    AnyElement, Bounds, Context, CursorStyle, FontWeight, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, ParentElement, PinchEvent, Pixels, Point, RenderImage,
-    ScrollEvent, Styled, Window, canvas, div, img, point, prelude::*, px, rgb, rgba, size,
+    AnyElement, Bounds, Context, CursorStyle, MouseButton, MouseDownEvent, MouseMoveEvent,
+    MouseUpEvent, ParentElement, PinchEvent, Pixels, Point, RenderImage, ScrollEvent, Styled,
+    Window, canvas, div, img, point, prelude::*, px, rgb, rgba, size,
 };
 use gpui_component::{Size, input::Textarea};
 use std::sync::Arc;
@@ -543,7 +543,7 @@ impl Annotator {
             .text_color(rgb(writing.colour))
             .text_size(px(letters))
             .line_height(px(letters * LINE))
-            .font_weight(FontWeight::MEDIUM);
+            .font_weight(crate::MEDIUM);
         // The library's field has a margin inside, and the frame a line.
         let (left, top) = (Size::Medium.input_px(), Size::Medium.input_py());
         Some(

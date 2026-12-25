@@ -22,9 +22,8 @@ use crate::{
     },
 };
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight,
-    IntoElement, ParentElement, Render, Role, SharedString, Styled, Subscription, Window, div,
-    prelude::*, px,
+    AnyElement, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, IntoElement,
+    ParentElement, Render, Role, SharedString, Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::{
@@ -238,7 +237,7 @@ impl Held {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(ows_ui::cut::cut(title.clone())),
                     )
                     .child(

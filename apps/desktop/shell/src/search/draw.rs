@@ -188,7 +188,7 @@ impl Search {
             .child(
                 quiet(cx.text(name), cx)
                     .flex_1()
-                    .font_weight(FontWeight::MEDIUM),
+                    .font_weight(ows_ui::MEDIUM),
             )
             .children(action)
             .into_any_element()
@@ -364,7 +364,7 @@ impl Search {
                     .h(px(32.))
                     .pt(px(8.))
                     .px(px(16.))
-                    .child(quiet(cx.text("shell.find.apps"), cx).font_weight(FontWeight::MEDIUM)),
+                    .child(quiet(cx.text("shell.find.apps"), cx).font_weight(ows_ui::MEDIUM)),
             )
             .child(row().px(px(8.)).pb(px(4.)).children(apps))
             .into_any_element()

@@ -8,8 +8,8 @@ use crate::{
     words,
 };
 use gpui::{
-    App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Focusable, FontWeight,
-    IntoElement, KeyDownEvent, Render, Role, ScrollStrategy, SharedString, Subscription,
+    App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Focusable, IntoElement,
+    KeyDownEvent, Render, Role, ScrollStrategy, SharedString, Subscription,
     UniformListScrollHandle, Window, div, prelude::*, px, uniform_list,
 };
 use gpui_component::{
@@ -406,7 +406,7 @@ impl Picker {
                     .pb(px(6.))
                     .px(px(8.))
                     .text_size(px(12.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .text_color(paint.on_surface_variant)
                     .child(text.clone())
                     .into_any_element();

@@ -11,8 +11,8 @@ use crate::{
     model::schedule::metadata,
 };
 use gpui::{
-    AppContext, ClipboardItem, Context, Div, Entity, EventEmitter, FontWeight, Render,
-    SharedString, Window, div, prelude::*, px,
+    AppContext, ClipboardItem, Context, Div, Entity, EventEmitter, Render, SharedString, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -446,7 +446,7 @@ impl Webhook {
             .child(
                 div()
                     .text_size(px(12.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(cx.text("flows.webhook.url")),
             )
             .child(copied("copy-url", "flows.webhook.copyUrl", url, cx))
@@ -580,7 +580,7 @@ impl Render for Webhook {
                 .child(
                     row()
                         .justify_between()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .child(cx.text("flows.webhook.secretOnceTitle"))
                         .child(dismiss.named("dismiss-secret")),
                 )

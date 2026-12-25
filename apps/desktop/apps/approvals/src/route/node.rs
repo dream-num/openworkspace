@@ -6,7 +6,7 @@ use crate::{
     edit::{self, fresh, list, renew, text},
     outline::{condition_words, target_words},
 };
-use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
+use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::{Disableable, Selectable, Sizable, button::ButtonVariants};
 use ows_ui::{
     Named, Paints, Words,
@@ -131,7 +131,7 @@ impl Designer {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(ows_ui::cut::cut(format!("{}. {label}", at + 1))),
                     )
                     .child(quiet(words, cx)),
@@ -310,7 +310,7 @@ impl Designer {
                 lane()
                     .child(
                         div()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(cx.text("approvals.routing.otherwise")),
                     )
                     .children(none)

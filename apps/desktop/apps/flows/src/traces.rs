@@ -5,8 +5,8 @@ use crate::{
     record, words,
 };
 use gpui::{
-    App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, Role, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    App, AppContext, Context, Div, Entity, IntoElement, Render, Role, SharedString, Subscription,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     button::ButtonVariants,
@@ -176,7 +176,7 @@ impl Traces {
                 row()
                     .flex_wrap()
                     .gap(px(8.))
-                    .child(div().font_weight(FontWeight::MEDIUM).child(name))
+                    .child(div().font_weight(ows_ui::MEDIUM).child(name))
                     .child(chip(status, ground, ink))
                     .children(failed)
                     .child(div().flex_1())
@@ -262,7 +262,7 @@ impl Traces {
                         .gap(px(8.))
                         .child(
                             div()
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(cx.text_with(by, &given)),
                         )
                         .child(plain(cx.text(&format!(
@@ -304,7 +304,7 @@ impl Traces {
                     .child(symbol("language").size(px(18.)))
                     .child(
                         div()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(record.display_label.clone()),
                     )
                     .child(quiet(record.status_as_of_text.clone(), cx))

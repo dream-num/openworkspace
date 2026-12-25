@@ -10,8 +10,8 @@ use crate::{
     tone::cards,
 };
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    AnyElement, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Subscription,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -558,7 +558,7 @@ impl Delegations {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(ows_ui::cut::cut(name.clone())),
                     )
                     .child(quiet(words, cx)),

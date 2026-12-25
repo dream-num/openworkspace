@@ -2,7 +2,7 @@
 //! version that was read, so that a decision never lands on something newer.
 
 use crate::model::HubItem;
-use gpui::{AnyElement, App, AppContext, Context, Entity, FontWeight, Window, div, prelude::*, px};
+use gpui::{AnyElement, App, AppContext, Context, Entity, Window, div, prelude::*, px};
 use gpui_component::input::InputState;
 use ows_api::{Capability, Value, approvals::RequestDecide};
 use ows_client::CallError;
@@ -131,7 +131,7 @@ fn draw_question(title: &str, lead: &str, note: &Entity<InputState>, cx: &App) -
                 .child(
                     div()
                         .min_w_0()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .child(title.to_owned()),
                 ),
         )

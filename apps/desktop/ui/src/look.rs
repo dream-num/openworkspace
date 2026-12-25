@@ -4,6 +4,14 @@ use crate::palette::{Colors, PALETTES, Paint, Palette};
 use gpui::{Anchor, App, Global, Hsla, WindowAppearance, px, rgba};
 use gpui_component::{Theme, ThemeMode};
 
+/// The weight of heads, names and buttons, between the text's and a bold one. A system without such a face draws the
+/// text's. macOS says 530 of its own, and asking for 500 there would find the text's 400 first, by the rules of CSS.
+pub const MEDIUM: gpui::FontWeight = gpui::FontWeight(if cfg!(target_os = "macos") {
+    510.
+} else {
+    500.
+});
+
 /// The palette in use, and light or dark.
 #[derive(Clone, Copy)]
 pub struct Look {

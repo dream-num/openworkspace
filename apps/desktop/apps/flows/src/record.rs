@@ -259,7 +259,7 @@ impl RecordPage {
                 .child(
                     div()
                         .min_w_0()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .when(is_code, |value| {
                             value.font_family("Menlo").text_size(px(12.))
                         })
@@ -332,7 +332,7 @@ impl RecordPage {
             .border_color(paint.divider_soft)
             .child(
                 div()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(cx.text("flows.extref.refreshLabel")),
             )
             .child(

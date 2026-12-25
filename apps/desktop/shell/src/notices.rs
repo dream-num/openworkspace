@@ -258,7 +258,7 @@ impl Notices {
                     .min_w_0()
                     .child(
                         div()
-                            .when(new, |title| title.font_weight(FontWeight::MEDIUM))
+                            .when(new, |title| title.font_weight(ows_ui::MEDIUM))
                             .child(notice.title.clone()),
                     )
                     .children(notice.body.clone().map(|body| {

@@ -182,7 +182,7 @@ impl RequestView {
                 });
                 column()
                     .gap(px(2.))
-                    .child(div().font_weight(FontWeight::MEDIUM).child(cx.text(label)))
+                    .child(div().font_weight(ows_ui::MEDIUM).child(cx.text(label)))
                     .children(lines)
             })
         };

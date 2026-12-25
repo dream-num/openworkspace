@@ -6,8 +6,8 @@ use super::{
 };
 use crate::meeting::External;
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, Render, SharedString, Window,
-    div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, Render, SharedString, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{
     button::ButtonVariants, input::InputState, menu::DropdownMenu, scroll::ScrollableElement,
@@ -210,7 +210,7 @@ impl People {
             .h(px(36.))
             .px(px(16.))
             .justify_between()
-            .child(div().font_weight(FontWeight::MEDIUM).child(title))
+            .child(div().font_weight(ows_ui::MEDIUM).child(title))
             .children(actions)
     }
 

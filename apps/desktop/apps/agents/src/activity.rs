@@ -3,8 +3,8 @@
 
 use crate::{draw::nothing, phrase};
 use gpui::{
-    AnyElement, App, Context, Div, FontWeight, IntoElement, ParentElement, SharedString, Styled,
-    Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, IntoElement, ParentElement, SharedString, Styled, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::Capability;
@@ -258,7 +258,7 @@ impl Sheet for Activity {
             let day = quiet(day, cx)
                 .px(px(2.))
                 .text_size(px(13.))
-                .font_weight(FontWeight::MEDIUM);
+                .font_weight(ows_ui::MEDIUM);
             let rows = card(cx).w_full().p(px(4.)).children(rows);
             parts.push(
                 column()
@@ -426,7 +426,7 @@ fn row_of(task: &Told, first: bool, last: bool, cx: &mut Context<Board<Activity>
         .min_w_0()
         .py(px(10.))
         .gap(px(2.))
-        .child(div().font_weight(FontWeight::MEDIUM).child(what(task, cx)))
+        .child(div().font_weight(ows_ui::MEDIUM).child(what(task, cx)))
         .child(quiet(under, cx));
     let end = row()
         .flex_none()
@@ -568,7 +568,7 @@ fn done(
             div()
                 .flex_1()
                 .min_w_0()
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .child(words),
         )
         .child(chip(outcome, cx));

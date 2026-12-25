@@ -8,8 +8,8 @@ use super::{
 };
 use crate::page::names::said;
 use gpui::{
-    AnyElement, App, Context, Div, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    SharedString, StatefulInteractiveElement, Styled, div, prelude::*, px,
+    AnyElement, App, Context, Div, InteractiveElement, IntoElement, ParentElement, SharedString,
+    StatefulInteractiveElement, Styled, div, prelude::*, px,
 };
 use ows_ui::{
     Named, Words,
@@ -121,7 +121,7 @@ impl CallView {
                     div()
                         .min_w_0()
                         .truncate()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .child(ows_ui::cut::cut(title)),
                 )
                 .children(left)
@@ -246,7 +246,7 @@ impl CallView {
                     row()
                         .gap(px(8.))
                         .child(self.mark(cx))
-                        .child(div().font_weight(FontWeight::MEDIUM).child(title.clone())),
+                        .child(div().font_weight(ows_ui::MEDIUM).child(title.clone())),
                 )
                 .child(div().child(message))
                 .children(

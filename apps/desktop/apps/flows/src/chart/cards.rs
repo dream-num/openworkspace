@@ -183,7 +183,7 @@ impl Chart {
                                 .min_w_0()
                                 .truncate()
                                 .text_size(at(14.))
-                                .font_weight(gpui::FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(ows_ui::cut::cut(title)),
                         ),
                     )
@@ -391,12 +391,7 @@ impl Chart {
                         .on_click(cx.listener(move |_, _, _, cx| {
                             cx.emit(Act::Select(pointer.clone()));
                         }))
-                        .child(
-                            div()
-                                .flex_none()
-                                .font_weight(gpui::FontWeight::MEDIUM)
-                                .child(words),
-                        )
+                        .child(div().flex_none().font_weight(ows_ui::MEDIUM).child(words))
                         .when(!more.is_empty(), |label| {
                             label.child(
                                 div()

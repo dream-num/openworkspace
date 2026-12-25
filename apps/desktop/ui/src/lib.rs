@@ -49,7 +49,7 @@ pub mod when;
 pub mod work;
 pub mod workspace;
 
-pub use look::{Look, Paints};
+pub use look::{Look, MEDIUM, Paints};
 pub use ows_client::{CallError, api::Answer};
 pub use parts::{Named, Off};
 pub use route::Route;

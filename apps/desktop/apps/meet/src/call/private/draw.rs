@@ -2,8 +2,8 @@
 
 use super::{super::CallView, Phase, Private};
 use gpui::{
-    AnyElement, App, Context, Div, Entity, FontWeight, IntoElement, ParentElement, SharedString,
-    Styled, Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, Entity, IntoElement, ParentElement, SharedString, Styled,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -130,7 +130,7 @@ impl CallView {
                             div()
                                 .flex_1()
                                 .min_w_0()
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(title),
                         )
                         .child(

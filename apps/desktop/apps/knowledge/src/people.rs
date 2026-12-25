@@ -3,8 +3,8 @@
 
 use crate::model::{self, Contribution, Contributions};
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, Role,
-    SharedString, Stateful, Window, div, prelude::*, px,
+    AnyElement, AppContext, Context, Div, Entity, IntoElement, Render, Role, SharedString,
+    Stateful, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -231,7 +231,7 @@ impl People {
                         .child(
                             div()
                                 .flex_none()
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(name.clone()),
                         )
                         .child(self.draw_subject("found", entry, cx))

@@ -199,7 +199,7 @@ impl Activity {
                                     .gap(px(4.))
                                     .child(
                                         div()
-                                            .font_weight(FontWeight::MEDIUM)
+                                            .font_weight(ows_ui::MEDIUM)
                                             .child(decision.message.clone()),
                                     )
                                     .child(

@@ -10,8 +10,8 @@ use crate::{
     flow,
 };
 use gpui::{
-    App, AppContext, ClipboardItem, Context, Div, Entity, FontWeight, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    App, AppContext, ClipboardItem, Context, Div, Entity, Render, SharedString, Subscription,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
 use ows_api::automation::{
@@ -120,7 +120,7 @@ impl Editor {
             .pb(px(24.))
             .child(
                 div()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(cx.text("flows.judgments.title")),
             );
         let none = known.is_none_or(Vec::is_empty);

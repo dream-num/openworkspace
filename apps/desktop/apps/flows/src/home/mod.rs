@@ -394,7 +394,7 @@ impl Discover {
             .gap(px(6.))
             .text_size(px(12.))
             .line_height(px(18.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(ows_ui::MEDIUM)
             .text_color(paint.primary)
             .child(symbol(if is_for_you { "wand_stars" } else { "star" }).size(px(16.)))
             .child(label);

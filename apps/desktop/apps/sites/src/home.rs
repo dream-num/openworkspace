@@ -422,7 +422,7 @@ impl Sites {
             .child(
                 div()
                     .truncate()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(ows_ui::cut::cut(site.name.clone())),
             )
             .child(

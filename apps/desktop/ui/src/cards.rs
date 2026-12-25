@@ -120,7 +120,7 @@ pub fn line(
                 .flex_1()
                 .min_w_0()
                 .gap(px(2.))
-                .child(div().font_weight(FontWeight::MEDIUM).child(title.into()))
+                .child(div().font_weight(crate::MEDIUM).child(title.into()))
                 .children(
                     under
                         .into_iter()
@@ -153,7 +153,7 @@ pub fn table(titles: Vec<(SharedString, Option<f32>)>, rows: Vec<Parts>, cx: &Ap
         .child(
             line()
                 .text_size(px(12.))
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(crate::MEDIUM)
                 .text_color(paint.on_surface_variant)
                 .children(head),
         )

@@ -10,7 +10,7 @@ use super::{
 };
 use crate::page::names::{agent_of, said};
 use gpui::{
-    Animation, AnimationExt, AnyElement, App, Context, Div, Entity, FontWeight, Hsla, Render, Role,
+    Animation, AnimationExt, AnyElement, App, Context, Div, Entity, Hsla, Render, Role,
     SharedString, Size, Window, div, prelude::*, px, size,
 };
 use ows_api::rtc::call_get::Participant;
@@ -542,7 +542,7 @@ fn label_of(width: f32) -> Div {
         .text_color(gpui::white())
         .text_size(px(12.))
         .line_height(px(18.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(ows_ui::MEDIUM)
 }
 /// A color for somebody, always the same one.
 fn color_of(id: &str) -> Hsla {
@@ -585,7 +585,7 @@ pub(super) fn badge(text: SharedString, paint: &Paint) -> Div {
         .text_color(paint.on_secondary_container)
         .text_size(px(12.))
         .line_height(px(16.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(ows_ui::MEDIUM)
         .child(text)
 }
 /// That this is no person, and what it does.

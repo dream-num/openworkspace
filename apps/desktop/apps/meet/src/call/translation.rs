@@ -4,10 +4,7 @@ use super::{
     CallView,
     room::translated::{LANGUAGES, name_of},
 };
-use gpui::{
-    App, Context, Div, FontWeight, IntoElement, ParentElement, SharedString, Styled, Window, div,
-    px,
-};
+use gpui::{App, Context, Div, IntoElement, ParentElement, SharedString, Styled, Window, div, px};
 use gpui_component::Disableable;
 use ows_ui::{
     Named, Paints, Words,
@@ -98,7 +95,7 @@ impl CallView {
                     .justify_between()
                     .child(
                         div()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(cx.text("meet.translation.title")),
                     )
                     .child(

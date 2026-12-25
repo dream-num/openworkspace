@@ -31,7 +31,7 @@ pub fn labeled(label: impl Into<SharedString>, control: impl IntoElement, cx: &A
             div()
                 .text_size(px(12.))
                 .line_height(px(18.))
-                .font_weight(gpui::FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .text_color(cx.paint().on_surface_variant)
                 .child(label.into()),
         )

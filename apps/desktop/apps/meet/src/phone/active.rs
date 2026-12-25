@@ -10,7 +10,7 @@ use crate::{
     page::names::Names,
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FocusHandle, FontWeight, KeyDownEvent, Role,
+    AnyElement, App, AppContext, Context, Div, Entity, FocusHandle, KeyDownEvent, Role,
     SharedString, Subscription, Task, Window, div, prelude::*, px,
 };
 use gpui_component::{
@@ -160,7 +160,7 @@ impl Active {
             .role(if counts { Role::Timer } else { Role::Status })
             .relative()
             .text_size(px(16.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(ows_ui::MEDIUM)
             .child(status)
             .named("telephone-state");
         let face = fit.map(|fit| self.draw_face(call, fit.face, cx));
@@ -185,7 +185,7 @@ impl Active {
                     .truncate()
                     .text_size(px(if small { 22. } else { 28. }))
                     .line_height(px(if small { 28. } else { 36. }))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(ows_ui::cut::cut(name)),
             )
             .child(div().text_color(paint.on_surface_variant).child(under))

@@ -14,8 +14,8 @@ use crate::{
     page::names::Names,
 };
 use gpui::{
-    Anchor, AnyElement, AnyView, App, AppContext, Context, Div, Entity, FontWeight, Render, Role,
-    SharedString, Subscription, Task, Window, anchored, deferred, div, point, prelude::*, px,
+    Anchor, AnyElement, AnyView, App, AppContext, Context, Div, Entity, Render, Role, SharedString,
+    Subscription, Task, Window, anchored, deferred, div, point, prelude::*, px,
 };
 use gpui_component::Disableable;
 use ows_ui::{
@@ -180,7 +180,7 @@ impl Over {
                                     .truncate()
                                     .text_size(px(20.))
                                     .line_height(px(28.))
-                                    .font_weight(FontWeight::MEDIUM)
+                                    .font_weight(ows_ui::MEDIUM)
                                     .child(ows_ui::cut::cut(name)),
                             )
                             .child(
@@ -275,7 +275,7 @@ impl Over {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(ows_ui::cut::cut(title(call, self.names.read(cx), cx))),
                     )
                     .children(held),

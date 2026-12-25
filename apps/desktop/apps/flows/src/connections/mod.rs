@@ -533,7 +533,7 @@ impl Connections {
                 row().gap(px(12.)).child(front("link", cx)).child(
                     column()
                         .min_w_0()
-                        .child(div().font_weight(FontWeight::MEDIUM).child(name.to_owned()))
+                        .child(div().font_weight(ows_ui::MEDIUM).child(name.to_owned()))
                         .child(quiet(line, cx)),
                 ),
             )

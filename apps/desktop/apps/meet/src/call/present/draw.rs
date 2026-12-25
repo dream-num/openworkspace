@@ -4,8 +4,8 @@
 use super::{Aside, Presented, Slide, place};
 use crate::call::look::{dark, filled};
 use gpui::{
-    AnyElement, App, Context, Div, FontWeight, IntoElement, ParentElement, Render, Role,
-    SharedString, Styled, Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, IntoElement, ParentElement, Render, Role, SharedString, Styled,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::Button, scroll::ScrollableElement};
 use ows_ui::{
@@ -190,7 +190,7 @@ impl Presented {
                 div()
                     .min_w_0()
                     .truncate()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(ows_ui::cut::cut(now.file.name.clone())),
             )
             .children(self.who(cx).map(|who| {
@@ -347,7 +347,7 @@ impl Presented {
             .child(
                 div()
                     .text_size(px(16.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(cx.text("meet.present.temporaryAccessOnly")),
             )
             .child(
@@ -386,7 +386,7 @@ impl Presented {
     fn heading(icon: &str, text: SharedString) -> Div {
         row()
             .gap(px(6.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(ows_ui::MEDIUM)
             .child(symbol(icon).size(px(16.)))
             .child(text)
     }

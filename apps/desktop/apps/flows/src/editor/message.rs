@@ -13,7 +13,7 @@ use crate::{
     },
     words,
 };
-use gpui::{Context, Div, FontWeight, Role, SharedString, Window, div, prelude::*, px};
+use gpui::{Context, Div, Role, SharedString, Window, div, prelude::*, px};
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::Capability;
 use ows_ui::{
@@ -456,7 +456,7 @@ impl Editor {
             let name = one["name"].as_str().unwrap_or_default().to_owned();
             column()
                 .gap(px(2.))
-                .child(div().font_weight(FontWeight::MEDIUM).child(name))
+                .child(div().font_weight(ows_ui::MEDIUM).child(name))
                 .child(div().child(text))
         });
         let lines: Vec<Div> = lines.collect();

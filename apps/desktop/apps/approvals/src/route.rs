@@ -8,7 +8,7 @@ use crate::{
     designer::{Designer, step},
     edit::{self, fresh, is_on, list, renew, text},
 };
-use gpui::{Context, Div, FontWeight, Window, div, prelude::*, px};
+use gpui::{Context, Div, Window, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
 use ows_api::Value;
 use ows_ui::{
@@ -261,7 +261,7 @@ impl Designer {
                         .gap(px(8.))
                         .child(
                             div()
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(format!("{}. {label}", at + 1)),
                         )
                         .child(self.draw_target(&place, window, cx))
@@ -318,7 +318,7 @@ impl Designer {
                         .child(
                             div()
                                 .flex_1()
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(name.clone()),
                         )
                         .child(
@@ -372,7 +372,7 @@ impl Designer {
         let head = |word: &str, help: &str| {
             column()
                 .gap(px(4.))
-                .child(div().font_weight(FontWeight::MEDIUM).child(cx.text(word)))
+                .child(div().font_weight(ows_ui::MEDIUM).child(cx.text(word)))
                 .child(quiet(cx.text(help), cx))
         };
         column()

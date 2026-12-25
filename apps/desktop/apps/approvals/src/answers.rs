@@ -136,7 +136,7 @@ pub fn table(head: &[(String, bool)], rows: Vec<Vec<AnyElement>>, cx: &App) -> D
     };
     let titles = head.iter().map(|(title, right)| {
         cell(*right)
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(ows_ui::MEDIUM)
             .child(title.clone())
     });
     let last = rows.len().saturating_sub(1);

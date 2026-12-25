@@ -3,8 +3,8 @@
 use super::agenda::AgendaPane;
 use crate::page::names::{Names, chip as person_chip};
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement,
-    Render, Styled, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Styled,
+    Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     checkbox::Checkbox,
@@ -83,7 +83,7 @@ impl AgendaPane {
                         div()
                             .flex_1()
                             .min_w_0()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(item.title.clone()),
                     )
                     .children(changes),

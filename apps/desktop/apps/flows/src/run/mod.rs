@@ -11,8 +11,8 @@ use crate::{
     words,
 };
 use gpui::{
-    AnyElement, App, Context, Div, EventEmitter, FontWeight, IntoElement, SharedString,
-    Subscription, Task, Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, EventEmitter, IntoElement, SharedString, Subscription, Task,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::automation::{
@@ -391,11 +391,7 @@ impl Watched {
         let failure =
             step.error.as_ref().map(|error| {
                 box_(paint.error_container, paint.on_error_container)
-                    .child(
-                        div()
-                            .font_weight(FontWeight::MEDIUM)
-                            .child(failure(error, cx)),
-                    )
+                    .child(div().font_weight(ows_ui::MEDIUM).child(failure(error, cx)))
                     .child(words::failure(
                         &error.code,
                         error.detail.as_deref(),
@@ -445,7 +441,7 @@ impl Watched {
             box_(paint.warning_container, paint.on_warning_container)
                 .child(
                     div()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .child(waiting.reason.clone()),
                 )
                 .child(if waiting.r#for == "approval" {
@@ -476,7 +472,7 @@ impl Watched {
                 };
                 Some(
                     box_(paint.surface_container, paint.on_surface)
-                        .child(div().font_weight(FontWeight::MEDIUM).child(cx.text(id)))
+                        .child(div().font_weight(ows_ui::MEDIUM).child(cx.text(id)))
                         .child(reason.to_owned()),
                 )
             });
@@ -567,7 +563,7 @@ impl Watched {
             run.state == "waiting" && approvers.iter().any(|approver| approver.id == *me)
         });
         let title = cx.text(&format!("flows.run.awaiting.{}", awaiting.r#for));
-        box_.child(div().font_weight(FontWeight::MEDIUM).child(title))
+        box_.child(div().font_weight(ows_ui::MEDIUM).child(title))
             .child(line)
             .children(asked.map(|id| {
                 let button = |key: &'static str, yes: bool| {
@@ -604,7 +600,7 @@ fn rows(output: &Value, cx: &App) -> Option<Div> {
         row()
             .border_b_1()
             .border_color(paint.divider_soft)
-            .when(head, |line| line.font_weight(FontWeight::MEDIUM))
+            .when(head, |line| line.font_weight(ows_ui::MEDIUM))
             .children(cells.into_iter().map(|cell| {
                 div()
                     .w(px(120.))

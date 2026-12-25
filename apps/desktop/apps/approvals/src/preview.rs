@@ -4,7 +4,7 @@ use crate::{
     chain::{behalf_of, someone},
     model::{Approver, Preview, PreviewStep},
 };
-use gpui::{App, Div, FontWeight, div, prelude::*, px};
+use gpui::{App, Div, div, prelude::*, px};
 use ows_ui::{
     Named, Paints, Words,
     money::money,
@@ -110,11 +110,7 @@ fn draw_step(step: &PreviewStep, last: bool, cx: &App) -> Div {
                 .flex_wrap()
                 .gap(px(8.))
                 .min_h(px(24.))
-                .child(
-                    div()
-                        .font_weight(FontWeight::MEDIUM)
-                        .child(step.label.clone()),
-                )
+                .child(div().font_weight(ows_ui::MEDIUM).child(step.label.clone()))
                 .children(mode),
         )
         .map(|card| match skipped {
@@ -132,7 +128,7 @@ fn draw_step(step: &PreviewStep, last: bool, cx: &App) -> Div {
         .bg(paint.primary_container)
         .text_color(paint.on_primary_container)
         .text_size(px(12.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(ows_ui::MEDIUM)
         .child((step.step_order + 1).to_string());
     let line = (!last).then(|| div().w(px(1.)).flex_1().bg(paint.outline_variant));
     row()

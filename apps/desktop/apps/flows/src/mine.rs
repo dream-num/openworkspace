@@ -8,8 +8,8 @@ use crate::{
     home, start, words,
 };
 use gpui::{
-    App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Subscription, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -310,7 +310,7 @@ impl Mine {
                                 .child(
                                     div()
                                         .truncate()
-                                        .font_weight(FontWeight::MEDIUM)
+                                        .font_weight(ows_ui::MEDIUM)
                                         .child(ows_ui::cut::cut(flow.name.clone())),
                                 )
                                 .children(shared),

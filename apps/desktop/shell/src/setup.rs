@@ -3,8 +3,8 @@
 
 use crate::computer::{line, refused};
 use gpui::{
-    AnyElement, AnyView, App, Context, Div, Entity, EventEmitter, FontWeight, Render, WeakEntity,
-    Window, div, prelude::*, px,
+    AnyElement, AnyView, App, Context, Div, Entity, EventEmitter, Render, WeakEntity, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{Sizable, button::ButtonVariants};
 use ows_client::Store;
@@ -204,7 +204,7 @@ impl Setup {
                     )
                     .child(
                         div()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(cx.text("shell.setup")),
                     ),
             )

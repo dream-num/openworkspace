@@ -12,8 +12,8 @@ use crate::{
     start::Fields,
 };
 use gpui::{
-    AppContext, Context, Entity, FontWeight, Render, Role, SharedString, Subscription, WeakEntity,
-    Window, div, prelude::*, px,
+    AppContext, Context, Entity, Render, Role, SharedString, Subscription, WeakEntity, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::Capability;
@@ -226,7 +226,7 @@ impl Render for Test {
         let head = |text: SharedString| {
             div()
                 .text_size(px(12.))
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .text_color(paint.on_surface_variant)
                 .child(text)
         };

@@ -314,7 +314,7 @@ pub fn source_line(
                     div()
                         .min_w_0()
                         .truncate()
-                        .font_weight(gpui::FontWeight::MEDIUM)
+                        .font_weight(crate::MEDIUM)
                         .child(marked_line(title, query, cx)),
                 )
                 .child(quiet(about, cx).flex_none().text_size(px(12.))),

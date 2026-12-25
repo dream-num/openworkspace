@@ -5,7 +5,7 @@ use crate::{
     trouble::{asked, stands, what, why},
     view::SyncFolder,
 };
-use gpui::{AnyElement, App, Context, Div, FontWeight, Hsla, SharedString, div, prelude::*, px};
+use gpui::{AnyElement, App, Context, Div, Hsla, SharedString, div, prelude::*, px};
 use gpui_component::{button::ButtonVariants, menu::DropdownMenu, progress::Progress};
 use ows_sync::{
     known::What,
@@ -429,7 +429,7 @@ impl SyncFolder {
                         .flex_1()
                         .min_w_0()
                         .truncate()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .child(ows_ui::cut::cut(place.name.clone())),
                 )
                 .named(format!("kept {}", place.name))
@@ -471,7 +471,7 @@ fn line(
                             div()
                                 .min_w_0()
                                 .truncate()
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(ows_ui::cut::cut(title.to_owned())),
                         )
                         // Where it is gives way before what it is called.

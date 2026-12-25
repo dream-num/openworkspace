@@ -319,7 +319,7 @@ impl Shell {
         let weight = if open {
             FontWeight::BOLD
         } else {
-            FontWeight::MEDIUM
+            ows_ui::MEDIUM
         };
         let button = row()
             .id(id)

@@ -12,7 +12,7 @@ use crate::model::{
     tree::Filter,
     variables::{schema_of, types},
 };
-use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
+use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use ows_ui::{
     Named, Paints, Words,
     parts::{column, quiet, row},
@@ -136,7 +136,7 @@ impl Editor {
                 row().justify_between().child(
                     div()
                         .text_size(px(12.))
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .text_color(paint.on_surface_variant)
                         .child(label),
                 )

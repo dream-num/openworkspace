@@ -172,7 +172,7 @@ impl Library {
             .into_iter()
             .flatten()
             .map(|kind| chip(kind, paint.surface_container_high, paint.on_surface_variant));
-        let head = |id: &str| div().font_weight(FontWeight::MEDIUM).child(cx.text(id));
+        let head = |id: &str| div().font_weight(ows_ui::MEDIUM).child(cx.text(id));
         let refused = function
             .as_ref()
             .filter(|_| !entry.is_ready())
@@ -266,7 +266,7 @@ impl Library {
             .child(
                 column()
                     .gap(px(4.))
-                    .child(div().font_weight(FontWeight::MEDIUM).child(count))
+                    .child(div().font_weight(ows_ui::MEDIUM).child(count))
                     .children(links),
             )
             .when(!templates.is_empty(), |detail| {

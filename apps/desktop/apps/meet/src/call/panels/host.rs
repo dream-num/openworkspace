@@ -5,9 +5,7 @@ use crate::{
     after::attendance::Attendance,
     meeting::after::{After, Chosen},
 };
-use gpui::{
-    AppContext, Context, Div, Entity, FontWeight, Render, SharedString, Window, div, prelude::*, px,
-};
+use gpui::{AppContext, Context, Div, Entity, Render, SharedString, Window, div, prelude::*, px};
 use gpui_component::Disableable;
 use ows_api::{
     meet::{MeetingUpdate, MeetingUpdateInput},
@@ -165,7 +163,7 @@ impl Render for Host {
             everyone(&policy.publish.video),
             everyone(&policy.publish.screen),
         );
-        let title = |text: SharedString| div().font_weight(FontWeight::MEDIUM).child(text);
+        let title = |text: SharedString| div().font_weight(ows_ui::MEDIUM).child(text);
         let lock = self.switch(
             "lock",
             cx.text("meet.host.lock"),

@@ -686,7 +686,7 @@ impl<R: Send + Clone + 'static> Records<R> {
             .border_b_1()
             .border_color(paint.outline_variant)
             .text_size(px(12.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(crate::MEDIUM)
             .text_color(paint.on_surface_variant)
             .children(self.takes_many().then(|| {
                 let every: Vec<_> = (0..self.shown.len())

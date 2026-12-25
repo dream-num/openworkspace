@@ -3,8 +3,8 @@
 use super::{hosting::Hosting, nothing, who_reads};
 use crate::page::{cited::Cited, parts::trouble};
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, Render, SharedString, Styled, Subscription, Window, div, px,
+    AnyElement, AppContext, Context, Div, Entity, InteractiveElement, IntoElement, ParentElement,
+    Render, SharedString, Styled, Subscription, Window, div, px,
 };
 use gpui_component::{
     Disableable,
@@ -168,7 +168,7 @@ impl Assistant {
                     .gap(px(6.))
                     .child(
                         div()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(cx.text(&format!("meet.assistant.mode.{}", reply.mode))),
                     )
                     .child(super::mark(cx))

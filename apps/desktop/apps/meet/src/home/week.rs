@@ -69,7 +69,7 @@ impl Home {
                             .font_weight(if open || day == today {
                                 FontWeight::BOLD
                             } else {
-                                FontWeight::MEDIUM
+                                ows_ui::MEDIUM
                             })
                             .child(day.day().to_string()),
                     )

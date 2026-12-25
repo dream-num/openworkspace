@@ -4,7 +4,7 @@ use super::{super::Room, attached::Attached, files, files::Files, mark};
 use crate::page::{names::said, parts::link};
 use gpui::{
     AnyElement, App, AppContext, ClipboardEntry, ClipboardItem, Context, Entity, ExternalPaths,
-    FontWeight, ListAlignment, ListState, Render, Subscription, Window, div, list, prelude::*, px,
+    ListAlignment, ListState, Render, Subscription, Window, div, list, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -215,7 +215,7 @@ fn draw(chat: &Entity<Chat>, at: usize, window: &mut Window, cx: &mut App) -> An
         .child(
             div()
                 .truncate()
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .child(ows_ui::cut::cut(shown)),
         )
         .children(agent)

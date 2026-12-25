@@ -395,7 +395,7 @@ impl Forms {
                             .child(
                                 div()
                                     .truncate()
-                                    .font_weight(FontWeight::MEDIUM)
+                                    .font_weight(ows_ui::MEDIUM)
                                     .child(ows_ui::cut::cut(form.title.clone())),
                             )
                             .child(
@@ -465,7 +465,7 @@ impl Forms {
                                 div()
                                     .min_w_0()
                                     .truncate()
-                                    .font_weight(FontWeight::MEDIUM)
+                                    .font_weight(ows_ui::MEDIUM)
                                     .child(ows_ui::cut::cut(form.title.clone())),
                             )
                             .children(form.quiz_enabled.then(|| {

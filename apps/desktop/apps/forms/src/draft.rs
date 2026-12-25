@@ -2,8 +2,8 @@
 
 use crate::{Forms, named_button, place};
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, FontWeight, IntoElement, ParentElement, Render,
-    Styled, Window, div, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
+    Window, div, px,
 };
 use gpui_component::{checkbox::Checkbox, input::TextareaState, scroll::ScrollableElement};
 use ows_api::forms::{AiDraft, AiDraftInput, FormCreateInput};
@@ -106,7 +106,7 @@ impl Draft {
                     .overflow_y_scrollbar()
                     .child(
                         div()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(text(draft, "title")),
                     )
                     .child(quiet(text(draft, "description"), cx))

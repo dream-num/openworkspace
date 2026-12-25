@@ -3,8 +3,8 @@
 
 use super::Desk;
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, FontWeight, Render, SharedString, Task, Window, div,
-    prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Render, SharedString, Task, Window, div, prelude::*,
+    px,
 };
 use gpui_component::Disableable;
 use ows_api::rtc::{NetworkCheck as Check, NetworkCheckInput};
@@ -130,7 +130,7 @@ impl NetworkCheck {
                     .child(
                         div()
                             .min_w_0()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(cx.text(&format!("meet.network.item.{}", item.id))),
                     )
                     .child(state),

@@ -103,7 +103,7 @@ impl Sources {
             )
             .child(
                 gpui::div()
-                    .font_weight(gpui::FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(answer.question.clone()),
             )
             .child(answer.answer.clone())
