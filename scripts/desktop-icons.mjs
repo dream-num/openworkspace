@@ -13,7 +13,17 @@ const apps = fileURLToPath(new URL("../apps/desktop/apps", import.meta.url));
 const lists = [join(folder, "names.txt"), ...readdirSync(apps).map((app) => join(apps, app, "icons.txt")).filter(existsSync)];
 const read = (list) => readFileSync(list, "utf8").split("\n").map((line) => line.replace(/#.*/, "").trim()).filter(Boolean);
 const names = [...new Set(lists.flatMap(read))];
-const missing = names.filter((name) => !existsSync(join(symbols, `${name}.svg`)));
+// The page draws a symbol in the form that is made for small sizes, with stronger lines. The package has the form for
+// large ones alone, so what the page draws too is taken from the page.
+const page = fileURLToPath(new URL("../platform/client-core/src/ui/icons", import.meta.url));
+const small = new Map(readdirSync(page).flatMap((file) => {
+  const code = readFileSync(join(page, file), "utf8");
+  const [, name, paths] = code.match(/\/\*\* ([a-z0-9_]+) \*\/\nexport const \w+ = \/\*#__PURE__\*\/ symbol\((\{.*\})\);/) ?? [];
+  if (!name) return [];
+  const { d20, f20 } = JSON.parse(paths);
+  return [[name, d20], ...(f20 ? [[`${name}-fill`, f20]] : [])];
+}));
+const missing = names.filter((name) => !small.has(name) && !existsSync(join(symbols, `${name}.svg`)));
 if (missing.length) { console.error(`Material Symbols has no ${missing.join(", ")}.`); process.exit(1); }
 const root = fileURLToPath(new URL("..", import.meta.url));
 const text = (path) => readFileSync(join(root, path), "utf8");
@@ -34,6 +44,10 @@ for (const file of readdirSync(folder)) {
   const name = file.slice(0, -4);
   if (file.endsWith(".svg") && !names.includes(name) && !marks.has(name)) rmSync(join(folder, file));
 }
-for (const name of names) copyFileSync(join(symbols, `${name}.svg`), join(folder, `${name}.svg`));
+for (const name of names) {
+  const [path, to] = [small.get(name), join(folder, `${name}.svg`)];
+  if (path) writeFileSync(to, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="${path}"/></svg>\n`);
+  else copyFileSync(join(symbols, `${name}.svg`), to);
+}
 for (const [name, mark] of marks) writeFileSync(join(folder, `${name}.svg`), mark);
-console.log(`${names.length} icons, ${marks.size} marks of the page`);
+console.log(`${names.length} icons, ${names.filter((name) => small.has(name)).length} of them as the page draws them, ${marks.size} marks of the page`);
