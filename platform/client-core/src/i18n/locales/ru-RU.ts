@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.notifications.notice.preview": "Проверить объявление и получателей",
+  "workspace.capability.copilot.adminreview.send": "Отправить администратору запрос на проверку",
   "workspace.capability.organization.starterpack.share": "Поделиться демопространством",
   "workspace.capability.rtc.phone.configure": "Настроить корпоративную телефонию",
   "workspace.capability.rtc.phone.control": "Управлять телефонным звонком",
@@ -3344,6 +3346,9 @@ export default {
   "workspace.picker.uploading": "Загрузка…",
   "workspace.picker.uploaded": "Загружено",
   "workspace.picker.again": "Загрузить «{name}» повторно",
+  "workspace.picker.remove": "Снять выделение с «{name}»",
+  "workspace.picker.removeUpload": "Убрать файл «{name}», который не удалось загрузить",
+  "workspace.picker.reviewUploads": "Повторить загрузку или убрать незагруженные файлы",
   "workspace.picker.unreached": "Не удалось связаться с сервером. Проверьте подключение и повторите попытку.",
   "workspace.fileAccess.title": "Открыть им доступ?",
   "workspace.fileAccess.externalTitle": "Здесь есть люди не из вашей организации",

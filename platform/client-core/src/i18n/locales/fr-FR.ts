@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.notifications.notice.preview": "Vérifier l’annonce et ses destinataires",
+  "workspace.capability.copilot.adminreview.send": "Envoyer une demande de vérification à un administrateur",
   "workspace.capability.organization.starterpack.share": "Partager un espace de démonstration",
   "workspace.capability.rtc.phone.configure": "Configurer la téléphonie d’entreprise",
   "workspace.capability.rtc.phone.control": "Gérer un appel téléphonique",
@@ -3344,6 +3346,9 @@ export default {
   "workspace.picker.uploading": "Importation en cours…",
   "workspace.picker.uploaded": "Importé",
   "workspace.picker.again": "Importer à nouveau « {name} »",
+  "workspace.picker.remove": "Désélectionner « {name} »",
+  "workspace.picker.removeUpload": "Retirer « {name} » après l’échec de l’importation",
+  "workspace.picker.reviewUploads": "Réessayer ou retirer les importations en échec",
   "workspace.picker.unreached": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
   "workspace.fileAccess.title": "Partager avec ces personnes ?",
   "workspace.fileAccess.externalTitle": "Des personnes extérieures à votre organisation sont présentes",

@@ -14,7 +14,9 @@ import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
 import { COLLABORATION_STORAGE, type CollaborationStorage } from "@open-workspace/office-server/storage";
 import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { createZipArchive } from "@open-workspace/server-core/data-export";
 import type { Caller } from "@open-workspace/server-core/documents";
+import { readArchiveSafely } from "@open-workspace/server-core/export-import/zip";
 import { OFFICE_UPLOAD_PASSAGES, PASSAGE_SOURCES, type CanonicalPassages, type OfficeUploadPassages, type PassageSources } from "@open-workspace/server-core/knowledge";
 import { MODELS, type ModelService } from "@open-workspace/server-core/models";
 import type { ServerModule } from "@open-workspace/server-core/module";
@@ -86,10 +88,21 @@ for (const engine of ["sqlite", "postgres"] as const) test(engine + ": original 
   const binary = await upload("Binary.md", Buffer.from("Hiddenbinary\x00"));
   await find(binary, "Binary", "file");
   assert.deepEqual(await search("Hiddenbinary"), []);
-  const cached = await upload("Cached.xlsx", await readFile(join(import.meta.dirname, "../../../modules/translation/server/fixtures/array-cache.xlsx")));
+  const workbook = await readFile(join(import.meta.dirname, "../../../modules/translation/server/fixtures/array-cache.xlsx"));
+  const cached = await upload("Cached.xlsx", workbook);
   await find(cached, "Ocean", "cell");
   assert.ok((await search("Lake")).some(p => p.resource.id === cached && p.text === "Lake"));
-  assert.ok((await search("Red")).some(p => p.resource.id === cached && p.text === "Red"));
+  assert.ok(!(await search("Red")).some(p => p.resource.id === cached && p.text === "Red"));
+  // A stale scalar and both array cells must still cite exactly what was saved.
+  const parts = readArchiveSafely(workbook);
+  const sheet = parts.find(part => part.path === "xl/worksheets/sheet1.xml")!;
+  sheet.data = Buffer.from(sheet.data.toString().replace("<t>boat</t>", "<t>train</t>")
+    .replace('<c r="B1">', '<c r="B1" t="str">').replace("<v></v>", "<v>Amberword</v>"));
+  const stale = await upload("Stale.xlsx", createZipArchive(parts));
+  await find(stale, "Amberword", "cell");
+  assert.ok((await search("Ocean")).some(p => p.resource.id === stale && p.text === "Ocean"));
+  assert.ok((await search("Lake")).some(p => p.resource.id === stale && p.text === "Lake"));
+  assert.ok(!(await search("Blue")).some(p => p.resource.id === stale && p.text === "Blue"));
   const letter = await upload("Letter.docx", await readFile(join(import.meta.dirname, "fixtures/office-picture.docx")));
   await find(letter, "picture", "paragraph");
   const deck = getSlidesEmptySnapshot("presentation", LocaleType.EN_US, "Notes");

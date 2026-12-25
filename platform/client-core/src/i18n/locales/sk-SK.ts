@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.notifications.notice.preview": "Skontrolovať oznam a príjemcov",
+  "workspace.capability.copilot.adminreview.send": "Odoslať žiadosť o kontrolu správcovi",
   "workspace.capability.organization.starterpack.share": "Zdieľať ukážkový priestor",
   "workspace.capability.rtc.phone.configure": "Nastaviť firemnú telefóniu",
   "workspace.capability.rtc.phone.control": "Ovládať telefonický hovor",
@@ -3344,6 +3346,9 @@ export default {
   "workspace.picker.uploading": "Nahráva sa…",
   "workspace.picker.uploaded": "Nahrané",
   "workspace.picker.again": "Znova nahrať „{name}“",
+  "workspace.picker.remove": "Zrušiť výber súboru {name}",
+  "workspace.picker.removeUpload": "Odstrániť neúspešné nahrávanie súboru {name}",
+  "workspace.picker.reviewUploads": "Zopakovať alebo odstrániť neúspešné nahrávania",
   "workspace.picker.unreached": "Nepodarilo sa pripojiť k serveru. Skontrolujte pripojenie a skúste to znova.",
   "workspace.fileAccess.title": "Zdieľať s týmito ľuďmi?",
   "workspace.fileAccess.externalTitle": "Sú tu ľudia mimo vašej organizácie",

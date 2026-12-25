@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.notifications.notice.preview": "Revisar el aviso y sus destinatarios",
+  "workspace.capability.copilot.adminreview.send": "Enviar una solicitud de revisión al administrador",
   "workspace.capability.organization.starterpack.share": "Compartir un espacio de demostración",
   "workspace.capability.rtc.phone.configure": "Configurar la telefonía de empresa",
   "workspace.capability.rtc.phone.control": "Controlar una llamada telefónica",
@@ -3344,6 +3346,9 @@ export default {
   "workspace.picker.uploading": "Subiendo…",
   "workspace.picker.uploaded": "Subido",
   "workspace.picker.again": "Volver a subir «{name}»",
+  "workspace.picker.remove": "Deseleccionar {name}",
+  "workspace.picker.removeUpload": "Quitar la subida fallida de {name}",
+  "workspace.picker.reviewUploads": "Reintentar o quitar las subidas fallidas",
   "workspace.picker.unreached": "No se ha podido conectar con el servidor. Comprueba la conexión y vuelve a intentarlo.",
   "workspace.fileAccess.title": "¿Compartir con estas personas?",
   "workspace.fileAccess.externalTitle": "Hay personas externas a tu organización",

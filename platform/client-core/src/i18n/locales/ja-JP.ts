@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.notifications.notice.preview": "お知らせと宛先を確認",
+  "workspace.capability.copilot.adminreview.send": "管理者に確認を依頼",
   "workspace.capability.organization.starterpack.share": "デモ用ワークスペースを共有",
   "workspace.capability.rtc.phone.configure": "ビジネス電話を設定",
   "workspace.capability.rtc.phone.control": "電話の通話を操作",
@@ -3344,6 +3346,9 @@ export default {
   "workspace.picker.uploading": "アップロード中…",
   "workspace.picker.uploaded": "アップロード済み",
   "workspace.picker.again": "「{name}」を再アップロード",
+  "workspace.picker.remove": "「{name}」の選択を解除",
+  "workspace.picker.removeUpload": "アップロードに失敗した「{name}」を削除",
+  "workspace.picker.reviewUploads": "失敗したアップロードを再試行または削除",
   "workspace.picker.unreached": "サーバーに接続できませんでした。接続を確認してからもう一度お試しください。",
   "workspace.fileAccess.title": "このユーザーと共有しますか？",
   "workspace.fileAccess.externalTitle": "組織外のユーザーがいます",

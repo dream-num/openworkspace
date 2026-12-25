@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.notifications.notice.preview": "معاينة الإعلان والمستلمين",
+  "workspace.capability.copilot.adminreview.send": "إرسال طلب مراجعة إلى المشرف",
   "workspace.capability.organization.starterpack.share": "مشاركة مساحة عمل تجريبية",
   "workspace.capability.rtc.phone.configure": "إعداد هاتف الشركة",
   "workspace.capability.rtc.phone.control": "التحكم في مكالمة هاتفية",
@@ -3344,6 +3346,9 @@ export default {
   "workspace.picker.uploading": "جارٍ الرفع…",
   "workspace.picker.uploaded": "تم الرفع",
   "workspace.picker.again": "إعادة رفع «{name}»",
+  "workspace.picker.remove": "إلغاء تحديد {name}",
+  "workspace.picker.removeUpload": "إزالة الملف {name} الذي تعذّر رفعه",
+  "workspace.picker.reviewUploads": "إعادة محاولة رفع الملفات أو إزالة الملفات التي تعذّر رفعها",
   "workspace.picker.unreached": "تعذّر الاتصال بالخادم. تحقّق من اتصالك وحاوِل مجددًا.",
   "workspace.fileAccess.title": "هل تريد المشاركة معهم؟",
   "workspace.fileAccess.externalTitle": "يوجد هنا أشخاص من خارج مؤسستك",

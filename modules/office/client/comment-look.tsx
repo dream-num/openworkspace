@@ -1,5 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
-import { DefaultUserInfo, ISidebarService, USER_INFO_COMPONENT, useDependency, type IUserInfoProps } from "@univerjs/ui";
+import {
+  DefaultUserInfo, DesktopSidebarService, ISidebarService, USER_INFO_COMPONENT, useDependency,
+  type ISidebarMethodOptions, type IUniverUIConfig, type IUserInfoProps,
+} from "@univerjs/ui";
 import type { FUniver } from "@univerjs/core/facade";
 import {
   THREAD_COMMENT_EDITOR_COMPONENT, THREAD_COMMENT_HEADER_COMPONENT, THREAD_COMMENT_LINK_COMPONENT, ThreadCommentEditor,
@@ -32,7 +35,7 @@ export function commentTexts(locale: Locale): ILanguagePack {
   const text = (id: string, english: string) => translateText(`office.comments.${id}`, english, locale);
   const title = text("title", "Comments"), open = { addComment: text("insert", "Add comment"), openComments: title };
   return {
-    "docs-thread-comment-ui": { panel: open }, "sheets-thread-comment-ui": { menu: open },
+    "docs-thread-comment-ui": { panel: { ...open, title } }, "sheets-thread-comment-ui": { menu: open, panel: { title } },
     "slides-thread-comment-ui": open, "bases-thread-comment-ui": open, "boards-thread-comment-ui": open,
     "thread-comment-ui": {
       panel: {
@@ -54,6 +57,21 @@ export function commentTexts(locale: Locale): ILanguagePack {
     },
   };
 }
+
+// These plugins reuse the action's label for the panel. Keep "Add comment" on
+// the action and choose the panel title before Univer freezes its options.
+class CommentSidebarService extends DesktopSidebarService {
+  override open(options: ISidebarMethodOptions) {
+    const title = options.header?.title;
+    if (title === "slides-thread-comment-ui.addComment" || title === "boards-thread-comment-ui.addComment"
+      || title === "bases-thread-comment-ui.addComment") {
+      return super.open({ ...options, header: { ...options.header, title: "thread-comment-ui.panel.title" } });
+    }
+    return super.open(options);
+  }
+}
+
+export const commentSidebar: IUniverUIConfig["override"] = [[ISidebarService, { useClass: CommentSidebarService, lazy: true }]];
 
 function CommentPerson(props: IUserInfoProps) {
   const { scene } = props.context;
@@ -133,25 +151,10 @@ export function dressComments(univer: Univer, api: FUniver, container: HTMLEleme
   api.registerComponent(USER_INFO_COMPONENT, CommentPerson);
   api.registerComponent(THREAD_COMMENT_HEADER_COMPONENT, CommentHeader);
   api.registerComponent(THREAD_COMMENT_LINK_COMPONENT, CommentLink);
-  const sidebar = injector.get(ISidebarService);
-  const title = "thread-comment-ui.panel.title";
-  let active = true;
-  const watching = sidebar.sidebarOptions$.subscribe((options) => {
-    const comments = Boolean(options.visible) && /comment/i.test(`${options.id ?? ""} ${options.children?.label ?? ""}`);
-    container.toggleAttribute("data-comments-open", comments);
-    // Each editor's plugin names the panel its own way, some by the button that opens it. It is one panel in all of them.
-    // Univer 1.7 freezes emitted sidebar options, so replace the active snapshot instead of mutating header.title.
-    if (comments && options.header && options.header.title !== title) {
-      queueMicrotask(() => {
-        if (active && sidebar.visible && sidebar.options === options) {
-          sidebar.open({ ...options, header: { ...options.header, title } });
-        }
-      });
-    }
+  const watching = injector.get(ISidebarService).sidebarOptions$.subscribe((options) => {
+    const comments = /comment/i.test(`${options.id ?? ""} ${options.children?.label ?? ""}`);
+    container.toggleAttribute("data-comments-open", Boolean(options.visible && comments));
   });
-  univer.onDispose(() => {
-    active = false;
-    watching.unsubscribe();
-  });
+  univer.onDispose(() => watching.unsubscribe());
   return registerCommentEditors(api, univer);
 }

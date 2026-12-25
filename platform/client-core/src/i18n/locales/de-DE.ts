@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.notifications.notice.preview": "Mitteilung und Empfänger prüfen",
+  "workspace.capability.copilot.adminreview.send": "Prüfanfrage an die Administration senden",
   "workspace.capability.organization.starterpack.share": "Demo-Arbeitsbereich teilen",
   "workspace.capability.rtc.phone.configure": "Unternehmenstelefonie konfigurieren",
   "workspace.capability.rtc.phone.control": "Telefonanruf steuern",
@@ -3344,6 +3346,9 @@ export default {
   "workspace.picker.uploading": "Wird hochgeladen…",
   "workspace.picker.uploaded": "Hochgeladen",
   "workspace.picker.again": "„{name}“ erneut hochladen",
+  "workspace.picker.remove": "Auswahl von „{name}“ aufheben",
+  "workspace.picker.removeUpload": "Fehlgeschlagenen Upload „{name}“ entfernen",
+  "workspace.picker.reviewUploads": "Fehlgeschlagene Uploads wiederholen oder entfernen",
   "workspace.picker.unreached": "Der Server war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "workspace.fileAccess.title": "Mit diesen Personen teilen?",
   "workspace.fileAccess.externalTitle": "Personen außerhalb Ihrer Organisation sind anwesend",

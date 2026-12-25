@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.notifications.notice.preview": "預覽公告及收件範圍",
+  "workspace.capability.copilot.adminreview.send": "向管理員轉交審核要求",
   "workspace.capability.organization.starterpack.share": "分享示範工作區",
   "workspace.capability.rtc.phone.configure": "設定企業電話",
   "workspace.capability.rtc.phone.control": "控制電話通話",
@@ -3344,6 +3346,9 @@ export default {
   "workspace.picker.uploading": "正在上載…",
   "workspace.picker.uploaded": "已上載",
   "workspace.picker.again": "重新上載「{name}」",
+  "workspace.picker.remove": "取消選取「{name}」",
+  "workspace.picker.removeUpload": "移除上載失敗的檔案「{name}」",
+  "workspace.picker.reviewUploads": "重試或移除上載失敗的檔案",
   "workspace.picker.unreached": "無法連接伺服器。請檢查網絡連線，然後再試一次。",
   "workspace.fileAccess.title": "要與他們分享嗎？",
   "workspace.fileAccess.externalTitle": "這裏有機構外部的人員",

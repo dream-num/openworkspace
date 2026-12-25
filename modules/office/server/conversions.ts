@@ -1,6 +1,6 @@
 import { setTimeout as wait } from "node:timers/promises";
 import {
-  ExchangeServiceError, type ExchangeTask, type ExchangeTaskError, type ExchangeTaskErrorCode, type ExportInput, type ExportTaskResult, type ImportInput, type ImportTaskResult, type IUniverExchangeService,
+  ExchangeServiceError, type ExchangeTask, type ExchangeTaskError, type ExportInput, type ExportTaskResult, type ImportInput, type ImportTaskResult, type IUniverExchangeService,
 } from "@univerjs-pro/collaboration-exchange-service";
 import type { IUniverFileService } from "@univerjs-pro/collaboration-file-service";
 import { token } from "@open-workspace/server-core/module";
@@ -8,6 +8,7 @@ import { buffer } from "node:stream/consumers";
 import type { CollabContext } from "@univerjs-pro/collaboration-service";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { errorCodes, type ErrorCode, WorkspaceError } from "@open-workspace/core/errors";
+import type { TaskView } from "@open-workspace/core/task";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 
 /*
@@ -39,30 +40,6 @@ export interface ConversionOptions {
 /** The SDK's view of the caller, from the workspace's context of a task. */
 const collabContext = (context: ExecutionContext): CollabContext => ({ userID: context.actor.id, customData: { context } });
 
-const EXCHANGE_TASK_ERROR_CODES = new Set<ExchangeTaskErrorCode>([
-  "INVALID_REQUEST", "UNAUTHENTICATED", "FILE_NOT_FOUND", "TASK_NOT_FOUND", "SERVICE_BUSY", "SERVICE_DISPOSED",
-  "PERMISSION_DENIED", "UNIT_NOT_FOUND", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_FORMAT", "INVALID_FILE",
-  "INCOMPLETE_SNAPSHOT", "CONVERSION_FAILED", "TASK_EXPIRED",
-  "LICENSE_EXPORT_QUOTA_EXCEEDED", "LICENSE_INVALID", "LICENSE_POLICY_INVALID", "LICENSE_NOT_YET_EFFECTIVE",
-  "LICENSE_UNIT_TYPE_REJECTED", "LICENSE_VERSION_NOT_ALLOWED", "LICENSE_DOMAIN_REJECTED",
-  "LICENSE_CONCURRENCY_TIMEOUT", "LICENSE_USAGE_STATE_INVALID", "LICENSE_USAGE_STORAGE_ERROR", "INTERNAL_ERROR",
-]);
-
-/** Maps workspace task errors to the closed set of serializable codes accepted by ExchangeTask (1.7+). */
-function exchangeTaskError(error: { code: string; message: string } | undefined): ExchangeTaskError {
-  if (!error) return { code: "CONVERSION_FAILED", message: "The conversion was stopped." };
-  if (EXCHANGE_TASK_ERROR_CODES.has(error.code as ExchangeTaskErrorCode)) {
-    return { code: error.code as ExchangeTaskErrorCode, message: error.message };
-  }
-  const code: ExchangeTaskErrorCode = error.code === "forbidden" ? "PERMISSION_DENIED"
-    : error.code === "not_found" ? "FILE_NOT_FOUND"
-      : error.code === "invalid_input" ? "INVALID_REQUEST"
-        : error.code === "unauthenticated" ? "UNAUTHENTICATED"
-          : error.code === "unavailable" ? "INTERNAL_ERROR"
-            : "CONVERSION_FAILED";
-  return { code, message: error.message };
-}
-
 /** Why the SDK's conversion failed, as a refusal the task keeps. */
 function refusal(error: unknown): WorkspaceError {
   if (error instanceof WorkspaceError) return error;
@@ -71,14 +48,50 @@ function refusal(error: unknown): WorkspaceError {
   const message = typeof detail === "string" ? detail : typeof error === "string" ? error : "The file could not be converted.";
   if (errorCodes.includes(code as ErrorCode)) return new WorkspaceError(code as ErrorCode, message);
   // A conversion the SDK refused stays refused; only one that broke down is worth another attempt.
-  return new WorkspaceError(
-    code === "PERMISSION_DENIED" ? "forbidden"
-      : code === "FILE_NOT_FOUND" ? "not_found"
-        : code === "UNAUTHENTICATED" ? "unauthenticated"
-          : code === "INTERNAL_ERROR" ? "unavailable"
-            : code ? "invalid_input" : "unavailable",
-    message,
-  );
+  switch (code) {
+    case "PERMISSION_DENIED": return new WorkspaceError("forbidden", message);
+    case "UNAUTHENTICATED": return new WorkspaceError("unauthenticated", message);
+    case "UNIT_NOT_FOUND":
+    case "FILE_NOT_FOUND": return new WorkspaceError("not_found", message);
+    case "UNSUPPORTED_FORMAT": return new WorkspaceError("unsupported", message);
+    case "SERVICE_BUSY":
+    case "SERVICE_DISPOSED":
+    case "INTERNAL_ERROR": return new WorkspaceError("unavailable", message);
+    default: return new WorkspaceError(code ? "invalid_input" : "unavailable", message);
+  }
+}
+
+// Exchange persists a closed set of error codes. Keep workspace guidance and
+// cancellation state on the original task, outside the SDK response.
+function conversionError(task: TaskView): ExchangeTaskError {
+  if (task.state === "cancelled") return { code: "CONVERSION_FAILED", message: "The conversion was stopped." };
+  const message = task.error?.message ?? "The file could not be converted.";
+  switch (task.error?.code) {
+    case "forbidden": return { code: "PERMISSION_DENIED", message };
+    case "unauthenticated": return { code: "UNAUTHENTICATED", message };
+    case "not_found": return { code: "FILE_NOT_FOUND", message };
+    case "invalid_input": return { code: "INVALID_REQUEST", message };
+    case "unsupported": return { code: "UNSUPPORTED_FORMAT", message };
+    case "rate_limited":
+    case "unavailable": return { code: "SERVICE_BUSY", message };
+    case "internal": return { code: "INTERNAL_ERROR", message };
+    default: return { code: "CONVERSION_FAILED", message };
+  }
+}
+
+/** Report the last recorded transition, so polling alone never advances the task clock. */
+export function exchangeTask(task: TaskView, kind: ExchangeTask["kind"]): ExchangeTask {
+  const times = { createdAt: task.createdAt, updatedAt: task.endedAt ?? task.startedAt ?? task.createdAt };
+  const taskID = task.id;
+  if (task.state === "done") {
+    return kind === "import"
+      ? { taskID, kind, ...times, status: "done", result: task.output as ImportTaskResult }
+      : { taskID, kind, ...times, status: "done", result: task.output as ExportTaskResult };
+  }
+  if (task.state === "failed" || task.state === "cancelled") {
+    return { taskID, kind, ...times, status: "failed", error: conversionError(task) };
+  }
+  return { taskID, kind, ...times, status: task.state === "running" ? "running" : "pending" };
 }
 
 /** The Exchange Service the endpoint serves, with every conversion queued as a task. */
@@ -136,17 +149,7 @@ export function queuedConversions(service: IUniverExchangeService, tasks: Tasks,
       if (!task || !kind || !caller || task.workspace !== caller.workspace || task.actor.id !== caller.actor.id) {
         throw new ExchangeServiceError("TASK_NOT_FOUND", "There is no such conversion of yours.");
       }
-      const createdAt = task.createdAt;
-      const updatedAt = task.endedAt ?? task.startedAt ?? task.createdAt;
-      if (task.state === "done") {
-        return kind === "import"
-          ? { taskID, kind, status: "done", result: task.output as ImportTaskResult, createdAt, updatedAt }
-          : { taskID, kind, status: "done", result: task.output as ExportTaskResult, createdAt, updatedAt };
-      }
-      if (task.state === "failed" || task.state === "cancelled") {
-        return { taskID, kind, status: "failed", error: exchangeTaskError(task.error), createdAt, updatedAt };
-      }
-      return { taskID, kind, status: "pending", createdAt, updatedAt };
+      return exchangeTask(task, kind);
     },
     dispose: () => service.dispose(),
   };

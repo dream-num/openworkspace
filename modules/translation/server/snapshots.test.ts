@@ -95,17 +95,16 @@ test("XLSX translation preserves array caches and the SDK can recalculate them f
     assert.deepEqual(parts, ["boat"]);
     return ["bateau"];
   });
-  // Before export, snapshot translation keeps the original array formula cache untouched.
-  const translatedRow = Object.values((out as import("@univerjs/core").IWorkbookData).sheets)[0]!.cellData![0]!;
-  assert.equal(translatedRow[0].v, "bateau");
-  assert.equal(translatedRow[2].ref, "C1:D1");
-  assert.deepEqual([translatedRow[2].v, translatedRow[3].v], ["Ocean", "Lake"]);
-  // The array formula compares A1 with "boat". On XLSX round-trip, the SDK recalculates from translated text.
+  function checkRow(book: import("@univerjs/core").IWorkbookData, expected: string[]) {
+    const row = Object.values(book.sheets)[0]!.cellData![0]!;
+    assert.equal(row[0].v, "bateau");
+    assert.match(row[1].f!, /^=IF\(/u);
+    assert.equal(row[2].ref, "C1:D1");
+    assert.deepEqual([row[2].v, row[3].v], expected);
+  }
+  // Translation leaves caches intact. During the XLSX round trip Univer recalculates
+  // the array formula comparing A1 to "boat", which now selects the other branch.
+  checkRow(out, ["Ocean", "Lake"]);
   const bytes = await exportToBuffer(out, { type, format: ExchangeFormat.XLSX });
-  const reopened = await importBuffer(bytes, options);
-  const row = Object.values((reopened as import("@univerjs/core").IWorkbookData).sheets)[0]!.cellData![0]!;
-  assert.equal(row[0].v, "bateau");
-  assert.match(row[1].f!, /^=IF\(/u);
-  assert.equal(row[2].ref, "C1:D1");
-  assert.deepEqual([row[2].v, row[3].v], ["Left", "Right"]);
+  checkRow(await importBuffer(bytes, options), ["Left", "Right"]);
 });

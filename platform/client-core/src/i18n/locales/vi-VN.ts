@@ -1,4 +1,6 @@
 export default {
+  "workspace.capability.notifications.notice.preview": "Xem trước thông báo và người nhận",
+  "workspace.capability.copilot.adminreview.send": "Gửi yêu cầu xem xét cho quản trị viên",
   "workspace.capability.organization.starterpack.share": "Chia sẻ không gian làm việc mẫu",
   "workspace.capability.rtc.phone.configure": "Định cấu hình điện thoại doanh nghiệp",
   "workspace.capability.rtc.phone.control": "Điều khiển cuộc gọi điện thoại",
@@ -3344,6 +3346,9 @@ export default {
   "workspace.picker.uploading": "Đang tải lên…",
   "workspace.picker.uploaded": "Đã tải lên",
   "workspace.picker.again": "Tải lại “{name}” lên",
+  "workspace.picker.remove": "Bỏ chọn {name}",
+  "workspace.picker.removeUpload": "Xóa tệp {name} tải lên không thành công",
+  "workspace.picker.reviewUploads": "Thử lại hoặc xóa các tệp tải lên không thành công",
   "workspace.picker.unreached": "Không thể kết nối với máy chủ. Kiểm tra kết nối rồi thử lại.",
   "workspace.fileAccess.title": "Chia sẻ với họ?",
   "workspace.fileAccess.externalTitle": "Có người bên ngoài tổ chức của bạn ở đây",
