@@ -56,6 +56,7 @@
     "./drive-ai": "./src/drive-ai.ts",
     "./drive-approvals": "./src/drive-approvals.ts",
     "./dynamic-groups": "./src/dynamic-groups.ts",
+    "./editor-chrome": "./src/editor-chrome.ts",
     "./embedding": "./src/embedding.ts",
     "./errors": "./src/errors.ts",
     "./event": "./src/event.ts",
