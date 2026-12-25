@@ -2,11 +2,17 @@
 //! press for a screen reader, so that nothing but the mouse and the keyboard opened it.
 
 use gpui::{
-    Context, IntoElement, ParentElement, Render, TestAppContext, VisualTestContext, Window, div,
+    AppContext, Context, Entity, IntoElement, ParentElement, Render, TestAppContext,
+    VisualTestContext, Window, div,
 };
-use gpui_component::menu::DropdownMenu;
-use ows_ui::parts::{button, icon_button, small_button};
+use gpui_component::{input::InputState, menu::DropdownMenu};
+use ows_ui::{
+    Language, Named,
+    parts::{Ask, button, icon_button, input, small_button},
+    tour::Tour,
+};
 use serde_json::Value;
+use std::{cell::RefCell, rc::Rc};
 
 struct Bar;
 impl Render for Bar {
@@ -46,6 +52,57 @@ fn enter_opens_the_menu_once(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     let menu = |nodes: &[Value]| nodes.iter().any(|node| node["aria"]["role"] == "Menu");
     assert!(menu(&read(cx)));
+}
+
+/// A button that opens a small form of one field, and what was written in it.
+struct Form {
+    field: Entity<InputState>,
+    said: Rc<RefCell<Option<String>>>,
+}
+impl Render for Form {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let (field, said) = (self.field.clone(), self.said.clone());
+        div().child(
+            button("ask")
+                .label("Ask")
+                .named("ask")
+                .on_click(move |_, window, cx| {
+                    let (shown, written, said) = (field.clone(), field.clone(), said.clone());
+                    Ask::new("A new list", "Create").open(
+                        move |_, cx| input(&shown, cx).into_any_element(),
+                        move |_, cx| {
+                            *said.borrow_mut() = Some(written.read(cx).value().to_string());
+                            true
+                        },
+                        window,
+                        cx,
+                    );
+                }),
+        )
+    }
+}
+
+/// The cross in the head stands before the field and is not what the form begins at.
+#[test]
+fn a_form_is_written_and_entered_without_a_click() {
+    let said = Rc::new(RefCell::new(None));
+    let given = said.clone();
+    let mut tour = Tour::open(
+        "form",
+        "clear:light",
+        Language::English,
+        (700., 400.),
+        |window, cx| {
+            let field = cx.new(|cx| InputState::new(window, cx));
+            cx.new(|_| Form { field, said: given })
+        },
+    );
+    tour.click("ask");
+    tour.wait("confirm");
+    tour.write("Groceries");
+    tour.keys("enter");
+    tour.wait_gone("confirm");
+    assert_eq!(said.borrow().as_deref(), Some("Groceries"));
 }
 
 /// What a screen reader finds in the window as it is drawn now.

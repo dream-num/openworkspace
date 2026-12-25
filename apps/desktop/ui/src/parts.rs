@@ -1064,6 +1064,8 @@ impl RenderOnce for DialogHead {
         let close = gpui_base::DialogClose::new().trigger(|button| {
             button
                 .accessibility_label(label)
+                // A dialog begins at what comes first in the order of Tab: at its field or its action, and not here.
+                .tab_index(100)
                 .flex()
                 .items_center()
                 .justify_center()
