@@ -33,6 +33,11 @@ fn given(look: &str, language: Language, mark: &str) {
     ask(ada, "chat.survey.create", survey);
     let call = json!({ "conversation": room, "huddle": true });
     ask(ada, "chat.call.start", call);
+    // A meeting that says when it is, and one that says nothing but where.
+    let meeting = json!({ "title": "Walk through the hall", "code": "abc-defg-hij", "agenda": "Lights, sound, chairs",
+        "start": "2027-01-15T10:00:00Z", "end": "2027-01-15T10:30:00Z" });
+    let input = json!({ "conversation": room, "text": "Shall we?", "meeting": meeting });
+    ask(grace, "chat.message.send", input);
     let renamed = json!({ "conversation": room, "description": "The hall and what stands in it" });
     ask(ada, "chat.conversation.update", renamed);
     sample.say(grace, "What is said last");

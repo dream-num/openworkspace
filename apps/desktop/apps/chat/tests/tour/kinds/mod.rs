@@ -2,6 +2,7 @@
 //! is made from the page's code. `OWS_TOUR_KEEP=1` leaves the rooms standing, so that the page can be looked at beside.
 
 mod acts;
+mod approval;
 mod attached;
 mod formats;
 mod given;
