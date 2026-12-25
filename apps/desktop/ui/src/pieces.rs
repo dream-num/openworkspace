@@ -14,7 +14,7 @@ use gpui::{
     Stateful, div, linear_color_stop, linear_gradient, prelude::*, px,
 };
 use gpui_component::{
-    button::Button,
+    button::{Button, ButtonCustomVariant, ButtonVariants},
     input::{Input, InputState},
 };
 
@@ -168,15 +168,18 @@ pub fn filter(
 /// The same as a button: it can have an icon, open a menu, or say who was chosen.
 pub fn pill(id: impl Into<ElementId>, chosen: bool, cx: &App) -> Button {
     let paint = cx.paint();
-    small_button(id).rounded(px(14.)).px(px(12.)).map(|pill| {
-        if chosen {
-            pill.bg(paint.primary_container)
-                .text_color(paint.on_primary_container)
-                .border_color(paint.primary_container)
-        } else {
-            pill.border_color(paint.soft_line())
-        }
-    })
+    let pill = small_button(id).rounded(px(14.)).px(px(12.));
+    if !chosen {
+        return pill.border_color(paint.soft_line());
+    }
+    // It looks chosen under the pointer as well, which is where it is right after it was chosen.
+    let (ground, ink) = (paint.primary_container, paint.on_primary_container);
+    let own = ButtonCustomVariant::new(cx)
+        .color(ground)
+        .foreground(ink)
+        .hover(over(ink, 0.08, ground))
+        .active(over(ink, 0.16, ground));
+    pill.custom(own).bg(ground).border_color(ground)
 }
 
 /// A color as ink on the content or on a tint of itself. The set is made for a light ground, and is lifted on a dark.
