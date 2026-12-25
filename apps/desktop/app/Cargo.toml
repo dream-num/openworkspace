@@ -65,6 +65,10 @@ serde_json.workspace = true
 name = "pages"
 harness = false
 
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSResponder", "NSView", "NSWindow", "std"] }
+raw-window-handle = "0.6"
+
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 gpui_platform_apple = "=0.3.0"
 

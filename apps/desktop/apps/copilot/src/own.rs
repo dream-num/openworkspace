@@ -20,7 +20,7 @@ use gpui::{
     Context, Entity, IntoElement, ParentElement, Render, Styled, Subscription, Window, div, px,
 };
 use ows_ui::{
-    Named, Page, Route, Words, open, page,
+    Named, Page, Route, Words, apart, open, page,
     parts::{column, row, side, side_section},
 };
 
@@ -122,8 +122,11 @@ fn renamed(name: &str) -> &str {
 impl Page for Own {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         let mut route = route.clone();
-        // What it does is a part of Copilot.
+        // What it does is a part of Copilot. A window of its own begins with the talk instead of leading out of it.
         match route.part(1) {
+            None | Some("") if apart::is_apart(window, cx) => {
+                route = Route::of(["agent", "talk"]);
+            }
             None | Some("") => return open(Route::of(["copilot", "tasks"]), window, cx),
             Some("search" | "tasks" | "approvals") => {
                 route.path[0] = "copilot".into();

@@ -21,6 +21,7 @@ pub use shell::{Appearance, Begin, Ended, Shell};
 pub fn keys(cx: &mut gpui::App) {
     shell::keys(cx);
     search::keys(cx);
+    ows_ui::apart::keys(cx);
 }
 
 /// Adds the shell's texts. Called once, before a window opens.

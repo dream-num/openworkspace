@@ -232,6 +232,7 @@ impl Shell {
             .filter(|module| module.on != Some(false));
         let modules = modules.map(|module| module.id.clone()).collect();
         let (shell, own) = (cx.weak_entity(), window.window_handle());
+        ows_ui::apart::stands_in(window, cx);
         let telling = Rc::new(Cell::new(false));
         let told = telling.clone();
         Workspace::begin(
@@ -357,6 +358,11 @@ impl Shell {
     /// Goes to a place of the workspace. One the client has no app for opens in the browser, where the person is
     /// signed in too.
     pub fn go(&mut self, route: Route, window: &mut Window, cx: &mut Context<Self>) {
+        // A file has a window of its own, also where a notice or a link leads to it.
+        if ows_ui::apart::opens(&route, window, cx) {
+            self.notices_open = false;
+            return cx.notify();
+        }
         let first = route.part(0).unwrap_or_default().to_owned();
         if first == "settings" {
             if let Some(part) = route.part(1) {
@@ -378,6 +384,15 @@ impl Shell {
                 cx.notify();
             }
         }
+    }
+
+    /// Opens an app in a window of its own, at the place where the person is in it.
+    fn open_apart(&mut self, app: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(at) = self.entries.iter().position(|entry| entry.id == app) else {
+            return;
+        };
+        let place = self.places.get(&at).cloned();
+        ows_ui::apart::open_app(&self.entries[at], place, window, cx);
     }
 
     /// A page that was told its address leads on to `route`, since what was there has moved. The address is left out of
@@ -818,7 +833,7 @@ const GROUPS: [(&str, &[&str]); 5] = [
     ),
     (
         "shell.all.content",
-        &["drive", "sync", "files", "forms", "sites", "company"],
+        &["drive", "sync", "forms", "sites", "company"],
     ),
     (
         "shell.all.work",

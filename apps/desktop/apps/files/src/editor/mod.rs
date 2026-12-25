@@ -1,6 +1,6 @@
 //! The frame around an editor: its menus, its toolbar and what stands beside them, drawn by the client. The page draws
-//! the document, says what the frame holds and does what is chosen in it (`ows_web::frame`). The file's name stands in
-//! its tab.
+//! the document, says what the frame holds and does what is chosen in it (`ows_web::frame`). The menus and what is done
+//! with the file stand in the window's bar, beside its name.
 
 mod bar;
 mod colors;
@@ -61,10 +61,10 @@ pub fn is_edited(kind: &str) -> bool {
     frame::DRAWN && EDITED.contains(&kind)
 }
 
-/// How high the rows of a kind are. A base and a board have tools of their own in the page, and one row over it.
-fn rows_of(kind: &str) -> f32 {
+/// How high the row over a kind is. A base and a board have tools of their own in the page.
+fn row_of(kind: &str) -> f32 {
     let tools = !matches!(kind, "base" | "board");
-    bar::HEIGHT + if tools { tools::HEIGHT } else { 0. }
+    if tools { tools::HEIGHT } else { 0. }
 }
 
 /// The control whose menu is open.
@@ -99,8 +99,10 @@ struct Open {
 pub struct Editor {
     page: Entity<WebPage>,
     open: Option<Open>,
-    /// Where the frame lies, as it was drawn last.
+    /// Where the row of the tools lies, as it was drawn last.
     lies: Rc<Cell<Bounds<Pixels>>>,
+    /// How much of the window's bar is the menus' and of what stands beside them.
+    wide: f32,
     /// The fields of the numbers in the toolbar, by the control's id.
     numbers: HashMap<String, (Entity<InputState>, Subscription)>,
     lists: Lies,
@@ -110,7 +112,7 @@ pub struct Editor {
     coming: Option<At>,
     /// One of the frame's own controls was pressed, and does what it does.
     pressed: bool,
-    /// The rows have their place, this high, before the page says what stands in them.
+    /// The row has its place, this high, before the page says what stands in it.
     waits: bool,
     high: f32,
     patience: Option<Task<()>>,
@@ -156,6 +158,7 @@ impl Editor {
             page,
             open: None,
             lies: Rc::default(),
+            wide: 0.,
             numbers: HashMap::new(),
             lists: Lies::default(),
             asked: 0,
@@ -163,7 +166,7 @@ impl Editor {
             pressed: false,
             // A PDF is shown as it is, without a frame, until the person chooses to edit it.
             waits: SPEAKS.get() && kind != "pdf",
-            high: rows_of(kind),
+            high: row_of(kind),
             patience: None,
             _heard: [framed, shown],
         }
@@ -617,10 +620,9 @@ fn wide(text: &str) -> f32 {
 
 impl Render for Editor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.lists.borrow_mut().clear();
         self.follow_numbers(window, cx);
         let paint = cx.paint();
-        let head = self.page.read(cx).frame().head.clone();
+        let has_head = self.page.read(cx).frame().head.is_some();
         let (lies, this) = (self.lies.clone(), cx.weak_entity());
         // How much has room is known once the rows were drawn, and again when the window is another size.
         let keep = move |bounds: Bounds<Pixels>, window: &mut Window, _: &mut App| {
@@ -637,22 +639,16 @@ impl Render for Editor {
             .bg(paint.surface)
             .text_color(paint.on_surface)
             .child(canvas(keep, |_, _, _, _| {}).absolute().inset_0());
-        let Some(head) = head else {
-            // The rows have their place before the page says what stands in them, so that the document does not jump.
+        if !has_head {
+            // The row has its place before the page says what stands in it, so that the document does not jump.
             let waits = self.waits && self.page.read(cx).is_coming();
             return rows.when(waits, |rows| {
                 rows.h(px(self.high))
                     .border_b_1()
                     .border_color(paint.divider_soft)
             });
-        };
-        let room = self.room(cx);
-        let tools = room.tools > 0 || !room.rest.is_empty();
-        let rows = rows.child(self.bar(&head, &room, cx));
-        if tools {
-            rows.child(self.toolbar(&room, cx))
-        } else {
-            rows.border_b_1().border_color(paint.divider_soft)
         }
+        let room = self.room(cx);
+        rows.when(room.has_tools(), |rows| rows.child(self.toolbar(&room, cx)))
     }
 }

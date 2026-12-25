@@ -7,12 +7,13 @@ use crate::{
     sources::{self, Source},
 };
 use gpui::{
-    AnyElement, Context, IntoElement, ParentElement, Role, SharedString, Styled, Window, div,
-    prelude::*, px,
+    AnyElement, Context, Entity, IntoElement, ParentElement, Role, SharedString, Styled, Window,
+    div, prelude::*, px,
 };
 use gpui_component::button::ButtonVariants;
 use ows_ui::{
     Answer, Calls, Named, Paints, Words, Workspace,
+    beside::Now,
     parts::{column, quiet, row, symbol, tiny_button, tiny_icon_button, toast_note, toast_problem},
 };
 
@@ -130,20 +131,19 @@ impl Composer {
     }
 
     /// Beside another app, what can be asked about is what is open there, and changes as the person goes on.
-    pub fn stand_beside(&mut self, cx: &mut Context<Self>) {
-        self.beside = true;
+    pub fn stand_beside(&mut self, now: Entity<Now>, cx: &mut Context<Self>) {
         self.before = None;
-        cx.observe(&Workspace::now(cx), |this, _, cx| this.look_back(cx))
-            .detach();
+        cx.observe(&now, |this, _, cx| this.look_back(cx)).detach();
+        self.beside = Some(now);
         self.look_back(cx);
     }
 
     /// Asks what the person had open before they came here, where a question can be about it.
     pub fn look_back(&mut self, cx: &mut Context<Self>) {
         let workspace = Workspace::of(cx);
-        let left = match self.beside {
-            true => Workspace::at(cx),
-            false => workspace.left.clone(),
+        let left = match &self.beside {
+            Some(now) => now.read(cx).at.clone(),
+            None => workspace.left.clone(),
         };
         let Some(left) = left else {
             return;
@@ -197,7 +197,7 @@ impl Composer {
         });
         let seen = self.before.as_ref().and_then(|(_, seen)| seen.clone());
         // The conversation of the page began where it is about. Beside an app the person goes on while they talk.
-        let settled = !self.beside && (self.about.is_some() || self.session.is_some());
+        let settled = self.beside.is_none() && (self.about.is_some() || self.session.is_some());
         let known = |seen: &OnScreen| {
             let about = self.about.as_ref();
             about.is_some_and(|about| about.context.surface_id == seen.context.surface_id)

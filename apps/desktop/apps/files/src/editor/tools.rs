@@ -69,7 +69,7 @@ impl Editor {
         let menus = frame
             .head
             .as_ref()
-            .map_or(0, |head| bar::menus_with_room(head, frame, wide));
+            .map_or(0, |head| bar::menus_with_room(head, frame, self.wide));
         // The search of the menus stands before the tools, and the mode after them.
         let wide_as = |tool: &Tool| width(tool, &frame.stand(&tool.id));
         let side: f32 = frame.side.iter().map(wide_as).sum();

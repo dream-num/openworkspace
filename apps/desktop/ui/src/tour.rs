@@ -27,6 +27,8 @@ thread_local! {
     /// Where each named element stood when the window was last drawn, and in which drawing.
     static STANDS: RefCell<HashMap<String, (Bounds<Pixels>, usize)>> = RefCell::default();
     static DRAWN: RefCell<usize> = const { RefCell::new(0) };
+    /// The window whose elements count. Another one may draw at the same time, with names of the same kind.
+    static WINDOW: RefCell<Option<gpui::WindowId>> = const { RefCell::new(None) };
     /// What the person will answer when they are asked for files, and what was opened in the browser.
     static ANSWERS: RefCell<VecDeque<Vec<PathBuf>>> = RefCell::default();
     static OPENED: RefCell<Vec<String>> = RefCell::default();
@@ -44,6 +46,10 @@ pub(crate) fn stands(name: String, bounds: Bounds<Pixels>, window: &Window) {
     // Something scrolled out of its list is no longer there to be clicked.
     let seen = bounds.intersect(&window.content_mask().bounds);
     let drawn = DRAWN.with_borrow(|drawn| *drawn);
+    let own = window.window_handle().window_id();
+    if WINDOW.with_borrow(|toured| toured.is_some_and(|toured| toured != own)) {
+        return;
+    }
     if seen.size.width > px(1.) && seen.size.height > px(1.) {
         STANDS.with_borrow_mut(|stands| stands.insert(name, (seen, drawn)));
     }
@@ -53,7 +59,8 @@ pub(crate) fn stands(name: String, bounds: Bounds<Pixels>, window: &Window) {
 /// begins a drawing before it draws, so that what is gone is not found.
 pub struct Stands;
 impl Stands {
-    pub fn begin_drawing() {
+    pub fn begin_drawing(window: AnyWindowHandle) {
+        WINDOW.set(Some(window.window_id()));
         DRAWN.with_borrow_mut(|drawn| *drawn += 1);
     }
     pub fn place(name: &str) -> Option<Bounds<Pixels>> {
@@ -194,7 +201,7 @@ impl Tour {
     fn settle(&mut self) {
         self.cx.advance_clock(Duration::from_millis(40));
         self.cx.run_until_parked();
-        Stands::begin_drawing();
+        Stands::begin_drawing(self.window);
         // What was clicked last may have closed the window: the tour turns to another one then.
         let _ = self
             .cx

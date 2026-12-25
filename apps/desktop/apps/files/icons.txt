@@ -16,7 +16,6 @@ print
 refresh
 search
 slideshow-fill
-tab_close_right
 table-fill
 video_file-fill
 web-fill

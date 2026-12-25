@@ -34,6 +34,7 @@ use ows_api::{
 use ows_client::CallError;
 use ows_ui::{
     Answer, Calls, Loaded, Route, Words, Workspace,
+    beside::Now,
     parts::{column, failed, quiet, toast_problem, waiting_rows},
     work,
 };
@@ -158,10 +159,11 @@ impl Talk {
     }
 
     /// Takes the measures of the panel, and looks at what is open beside it.
-    pub fn stand_beside(&mut self, cx: &mut Context<Self>) {
+    pub fn stand_beside(&mut self, now: Entity<Now>, cx: &mut Context<Self>) {
         self.beside = true;
         if self.mode == Mode::Open {
-            self.composer.update(cx, Composer::stand_beside);
+            let composer = &self.composer;
+            composer.update(cx, |composer, cx| composer.stand_beside(now, cx));
         }
     }
     /// How far the conversation stands from the edges.

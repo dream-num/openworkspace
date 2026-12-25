@@ -111,6 +111,7 @@ pen_size_1
 pending_actions
 person
 person_add
+pip
 pip_exit
 play_arrow
 progress_activity

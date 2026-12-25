@@ -11,8 +11,8 @@ use crate::{
 use futures_channel::{mpsc, oneshot};
 use futures_util::StreamExt;
 use gpui::{
-    AnyView, App, AppContext, AsyncApp, AsyncWindowContext, Context, Entity, EntityId,
-    EventEmitter, Global, SharedString, Subscription, WeakEntity, Window,
+    AnyElement, AnyView, App, AppContext, AsyncApp, AsyncWindowContext, Context, Entity, EntityId,
+    EventEmitter, Global, SharedString, Subscription, Task, WeakEntity, Window,
 };
 use ows_api::Capability;
 use ows_client::{
@@ -246,7 +246,7 @@ impl Workspace {
 
 /// Opens a place of the workspace: in the client where it has that place, and in the browser otherwise.
 pub fn open(route: Route, window: &mut Window, cx: &mut App) {
-    if crate::apart::takes(&route, window, cx) {
+    if crate::apart::takes(&route, window, cx) || crate::apart::opens(&route, window, cx) {
         return;
     }
     if let Some(open) = Workspace::try_of(cx).map(|workspace| workspace.open.clone()) {
@@ -341,6 +341,15 @@ pub trait Page: gpui::Render + 'static {
     }
     /// The person came to the app, or went elsewhere in the workspace. The page is kept either way.
     fn shown(&mut self, _shown: bool, _window: &mut Window, _cx: &mut Context<Self>) {}
+    /// The bar of a window that shows nothing else, where more stands in it than a title: `apart::bar`, and what
+    /// belongs under it at the head of the window.
+    fn bar(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> Option<AnyElement> {
+        None
+    }
+    /// Its window is to be closed. What has to be saved first is waited for, and the answer says whether it may be.
+    fn leave(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> Option<Task<bool>> {
+        None
+    }
 }
 
 pub trait Opened {
@@ -349,6 +358,8 @@ pub trait Opened {
     fn waiting(&self, cx: &App) -> usize;
     fn title(&self, cx: &App) -> Option<SharedString>;
     fn shown(&self, shown: bool, window: &mut Window, cx: &mut App);
+    fn bar(&self, window: &mut Window, cx: &mut App) -> Option<AnyElement>;
+    fn leave(&self, window: &mut Window, cx: &mut App) -> Option<Task<bool>>;
 }
 impl<P: Page> Opened for Entity<P> {
     fn view(&self) -> AnyView {
@@ -365,6 +376,12 @@ impl<P: Page> Opened for Entity<P> {
     }
     fn shown(&self, shown: bool, window: &mut Window, cx: &mut App) {
         self.update(cx, |page, cx| page.shown(shown, window, cx));
+    }
+    fn bar(&self, window: &mut Window, cx: &mut App) -> Option<AnyElement> {
+        self.update(cx, |page, cx| page.bar(window, cx))
+    }
+    fn leave(&self, window: &mut Window, cx: &mut App) -> Option<Task<bool>> {
+        self.update(cx, |page, cx| page.leave(window, cx))
     }
 }
 

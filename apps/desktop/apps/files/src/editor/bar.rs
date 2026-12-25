@@ -1,4 +1,5 @@
-//! The first row over the document: the menus, whether it is saved, who else is there, and what is done with the file.
+//! What an editor has in the bar of its window: the menus, whether the file is saved, who else is there, and what is
+//! done with it.
 
 use super::{At, Editor, quiet_button, wide};
 use gpui::{
@@ -14,7 +15,6 @@ use ows_web::frame::{Command, Frame, Head, Named as Person, Saving, Tool};
 
 /// How many people are shown before their number.
 const FACES: usize = 4;
-pub(super) const HEIGHT: f32 = 40.;
 /// The id of the one menu that holds all others.
 const ALL: &str = "all";
 
@@ -27,6 +27,11 @@ pub(super) struct Room {
     pub tools: usize,
     /// The other controls.
     pub rest: Vec<Tool>,
+}
+impl Room {
+    pub fn has_tools(&self) -> bool {
+        self.tools > 0 || !self.rest.is_empty()
+    }
 }
 
 /// How wide a menu's button is.
@@ -57,8 +62,8 @@ fn beside_menus(head: &Head, frame: &Frame) -> f32 {
         .iter()
         .map(|tool| super::tools::width(tool, &frame.stand(&tool.id)));
     let people = head.people.len().min(FACES + 1) as f32 * 22. + 12.;
-    // Saved, the star, the history, the comments and Share.
-    260. + badges.sum::<f32>() + actions.sum::<f32>() + people
+    // Saved, the star, the history, the comments and Share, and a piece of the bar to take hold of the window.
+    290. + badges.sum::<f32>() + actions.sum::<f32>() + people
 }
 pub(super) fn menus_with_room(head: &Head, frame: &Frame, width: f32) -> usize {
     let widths = head.menus.iter().map(|menu| menu_width(&menu.label));
@@ -66,8 +71,20 @@ pub(super) fn menus_with_room(head: &Head, frame: &Frame, width: f32) -> usize {
 }
 
 impl Editor {
-    pub(super) fn bar(&self, head: &Head, room: &Room, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
+    /// The menus, and what stands at the other end of the bar, where there are `wide` for both. Nothing until the page
+    /// says what its frame holds.
+    pub(crate) fn bar(
+        &mut self,
+        wide: f32,
+        cx: &mut Context<Self>,
+    ) -> (Option<AnyElement>, Option<AnyElement>) {
+        // The bar is drawn before anything else of the frame.
+        self.lists.borrow_mut().clear();
+        self.wide = wide;
+        let Some(head) = self.page.read(cx).frame().head.clone() else {
+            return (None, None);
+        };
+        let (head, room, paint) = (&head, self.room(cx), cx.paint());
         let menus: Vec<_> = head
             .menus
             .iter()
@@ -112,48 +129,48 @@ impl Editor {
             .iter()
             .map(|tool| self.tool_button(tool, cx))
             .collect();
-        row()
+        let front = row()
             .flex_none()
-            .h(px(HEIGHT))
-            .px(px(8.))
             .gap(px(1.))
-            .children(menus)
-            .children(others)
             .child(
                 row()
-                    .pl(px(6.))
+                    .pr(px(6.))
                     .gap(px(2.))
                     .child(star)
                     .children(self.saved(head, cx)),
             )
-            .child(row().pl(px(4.)).gap(px(4.)).children(badges))
-            .child(div().flex_1())
-            .children(self.faces(head, cx))
-            .child(
-                row()
-                    .gap(px(4.))
-                    .child(self.act(
-                        "history",
-                        "history",
-                        "files.editor.history",
-                        head.has.history,
-                        head.off.history.as_ref(),
-                        Command::History,
-                        cx,
-                    ))
-                    .child(self.act(
-                        "comments",
-                        "comment",
-                        "files.editor.comments",
-                        head.has.comments,
-                        None,
-                        Command::Comments,
-                        cx,
-                    ))
-                    .children(actions)
-                    .child(self.share(head, cx)),
-            )
-            .into_any_element()
+            .children(menus)
+            .children(others)
+            .child(row().pl(px(6.)).gap(px(4.)).children(badges));
+        let end = row().flex_none().children(self.faces(head, cx)).child(
+            row()
+                .gap(px(4.))
+                .child(self.act(
+                    "history",
+                    "history",
+                    "files.editor.history",
+                    head.has.history,
+                    head.off.history.as_ref(),
+                    Command::History,
+                    cx,
+                ))
+                .child(self.act(
+                    "comments",
+                    "comment",
+                    "files.editor.comments",
+                    head.has.comments,
+                    None,
+                    Command::Comments,
+                    cx,
+                ))
+                .children(actions)
+                .child(self.share(head, cx)),
+        );
+        (Some(front.into_any_element()), Some(end.into_any_element()))
+    }
+    /// Whether a row of tools stands under the bar.
+    pub(crate) fn has_tools(&self, cx: &gpui::App) -> bool {
+        self.room(cx).has_tools()
     }
 
     /// One of the page's own buttons, where the editor has it.
