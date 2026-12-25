@@ -325,6 +325,8 @@ export interface EditorModule<S = EditorSession> {
   mount: MountEditor<S>;
   /** Prepare native strings before a language change replaces this editor. */
   prepareLocale?: (locale: Locale, collaborating: boolean) => Promise<unknown>;
+  /** Loads the rest of what a mounted editor would load, before there is a file (Prepare.tsx). */
+  prepare?: () => Promise<unknown>;
   /** Whether it can be mounted for collaboration (`MountOptions.collaboration`). */
   collaborates?: boolean;
   /** Desktop shell chrome arrangement (defaults to `"full"`). */
