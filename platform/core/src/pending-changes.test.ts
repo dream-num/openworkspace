@@ -47,12 +47,16 @@ test("an amount with more than one reading, a scale or only a symbol stays as wr
     "EUR 1.500", "EUR 1 500",
     "USD 1,50,000", "EUR 1.500.00", "USD 12345678901234567",
     "USD 1.5 million", "USD 2M", "EUR 3 Mio", "CNY 3\u4e07", "CNY 1.2 \u4ebf", "USD 100-200",
+    // Several units, or a range with them, are one amount.
+    "CNY 3\u4e075\u5343", "CNY 3\u4e075", "\u00a51\u4ebf2000\u4e07", "CNY 3\u4e07-5\u4e07", "CNY 3\u4e07\u52305\u4e07", "USD 500k-1M", "USD 3 to 5 million", "USD 1 million 500 thousand", "USD 1.2e6",
     "$40", "\u00a53\u4e07", "\u20ac1.500,00", "R$ 1.500,00", "HK$500",
   ]) assert.deepEqual(read(`Pay ${written}, please.`), [[written, written]], written);
 });
 
 test("an amount ends where the sentence goes on", () => {
   assert.deepEqual(read("USD 500 by mail, EUR 20.Then JPY 1000, 2000 pieces and USD 7 2026-12-25").map(([taken]) => taken), ["USD 500", "EUR 20", "JPY 1000", "USD 7"]);
+  assert.deepEqual(read("\u4ed8USD 500\u767e\u8d27\uff0c\u8fd0CNY 3\u5343\u514b").map(([taken]) => taken), ["USD 500", "CNY 3"]);
+  assert.deepEqual(read("Give USD 3 to 5 people. RMB 8600"), [["USD 3", "USD=3"], ["RMB 8600", "CNY=8600"]]);
   assert.deepEqual(read("\u4ed8\u6b3eUSD 8600\u7ed9\u4f9b\u5e94\u5546"), [["USD 8600", "USD=8600"]]);
 });
 

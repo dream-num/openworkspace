@@ -929,9 +929,14 @@ export function computeDocumentFacts(kind: string, beforeSnapshot: unknown, afte
 const EMAIL_PATTERN = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 // An amount is taken whole, with every separator, a range and a word such as "million", because one cut short names another sum.
 // A plain space joins only a group of three digits, as in "1 500,00".
-const AMOUNT_NUMBER = String.raw`\d+(?:[.,'\u2019\u00a0\u202f]\d+| \d{3}(?!\d))*`;
-const AMOUNT_SCALE = String.raw`(?:k|mm?|bn?|mn|mio|mln|mld|mrd|tsd|tys|thousand|lakh|crore|(?:m|b|tr)illions?|millionen|milliarden?|milliards?|mill[o\u00f3]n(?:es)?|milion[ei]|milh(?:\u00e3o|\u00f5es)|mil|\u0442\u044b\u0441|\u043c\u043b\u043d|\u043c\u043b\u0440\u0434)(?!\p{L})|[\u5341\u767e\u5343\u4edf\u4e07\u842c\u4ebf\u5104\u5146\ucc9c\ub9cc\uc5b5\uc870]+`;
-const AMOUNT_PATTERN = new RegExp(String.raw`(?:(?:\b[a-z]{1,2})?[$€£¥]|\b(?:USD|EUR|GBP|JPY|CNY))\s?${AMOUNT_NUMBER}(?:[-\u2013~]${AMOUNT_NUMBER})?(?:\s?(?:${AMOUNT_SCALE}))?`, "giu");
+const AMOUNT_NUMBER = String.raw`\d+(?:[.,'\u2019\u00a0\u202f]\d+| \d{3}(?!\d))*(?:e[+-]?\d+)?`;
+// A unit that begins a word is none: "500 \u767e\u8d27" is goods from a store, "3 \u5343\u514b" three kilograms.
+const AMOUNT_SCALE = String.raw`(?:(?:k|mm?|bn?|mn|mio|mln|mld|mrd|tsd|tys|thousand|lakh|crore|(?:m|b|tr)illions?|millionen|milliarden?|milliards?|mill[o\u00f3]n(?:es)?|milion[ei]|milh(?:\u00e3o|\u00f5es)|mil|\u0442\u044b\u0441|\u043c\u043b\u043d|\u043c\u043b\u0440\u0434)(?!\p{L})|(?:[\u5341\u767e\u5343\u4edf\u4e07\u842c\u4ebf\u5104\u5146\ucc9c\ub9cc\uc5b5\uc870](?![\u8d27\u8ca8\u514b\u74e6\u7c73]))+)`;
+// "1 million 500 thousand", "3\u4e075\u5343" and "3\u4e075", where the last digit counts a tenth of the unit before it.
+const AMOUNT_SUM = String.raw`${AMOUNT_NUMBER}(?:\s?${AMOUNT_SCALE}(?:\s?${AMOUNT_NUMBER}\s?${AMOUNT_SCALE})*(?:(?<=[\u767e\u5343\u4edf\u4e07\u842c\u4ebf\u5104\u5146])\d(?!\d|[.,]\d))?)?`;
+const AMOUNT_UNIT = String.raw`(?:(?:\b[a-z]{1,2})?[$€£¥]|\b(?:USD|EUR|GBP|JPY|CNY|RMB))\s?`;
+// "3 to 5 million" is one range, and "3 to 5 people" is not.
+const AMOUNT_PATTERN = new RegExp(String.raw`${AMOUNT_UNIT}${AMOUNT_SUM}(?:\s?[-\u2013~\uff5e\u81f3\u5230]\s?(?:${AMOUNT_UNIT})?${AMOUNT_SUM}| to (?:${AMOUNT_UNIT})?${AMOUNT_NUMBER}\s?${AMOUNT_SCALE})?`, "giu");
 
 const IRREVERSIBLE_CAPABILITY_PATTERNS = [
   /^mail\.(message|draft)\.(send|reply|forward)$/,
@@ -987,7 +992,7 @@ export function readAmount(text: string, money: MoneyFormat): string {
   const [, code, digits] = /^([A-Z]{3})\s?(\d[\d.,'\u2019\u00a0\u202f ]*)$/i.exec(text) ?? [];
   // Beyond fifteen digits a number no longer holds every one of them.
   const amount = code && digits.replace(/\D/g, "").length <= 15 ? readNumber(digits) : undefined;
-  return amount === undefined ? text : money(amount, code.toUpperCase());
+  return amount === undefined ? text : money(amount, /^rmb$/i.test(code) ? "CNY" : code.toUpperCase());
 }
 
 // The English lines are part of what is signed and stored, so they stay as they are in every language.
