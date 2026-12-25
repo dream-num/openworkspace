@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { starterInCurrency } from "./approval-starters.ts";
 import {
-  answersInCurrency, approvalStarterTemplates, currencyChoice, formInCurrency, limitCurrency, validateAndComputeFormValues,
-  type ApprovalFormSchema,
+  answersInCurrency, approvalStarterTemplates, changedFormInCurrency, currencyChoice, formInCurrency, limitCurrency, startCurrency, validateAndComputeFormValues,
+  type ApprovalChainSpec, type ApprovalFormSchema,
 } from "./approvals.ts";
 import { questionInCurrency, type FormQuestion } from "./forms.ts";
 import { STARTER_PACKS } from "./starter-packs.ts";
@@ -36,8 +36,42 @@ test("a form that does not offer the organization's currency decides itself", ()
   assert.equal(currencyChoice(form, "CNY"), undefined);
   const answers = { amount: 10 };
   assert.equal(answersInCurrency(form, answers, "CNY"), answers);
-  assert.equal(limitCurrency(form, "CNY"), "USD");
+  assert.equal(limitCurrency(form, "CNY"), "EUR", "its own, which it offers");
   assert.equal(answersInCurrency(fixed(), answers, "CNY"), answers);
+});
+
+test("a request starts in the template's own currency, then in the organization's, and where its route can be compared", () => {
+  const options = ["USD", "CNY", "EUR"];
+  assert.equal(startCurrency(expense(options, { defaultCurrency: "EUR" }), "CNY"), "EUR");
+  assert.equal(limitCurrency(expense(options, { defaultCurrency: "EUR" }), "CNY"), "EUR");
+  // Every template had USD before one could start in the organization's currency, so it is nobody's choice.
+  assert.equal(startCurrency(expense(options, { defaultCurrency: "USD" }), "CNY"), "CNY");
+  assert.equal(startCurrency(expense(["USD", "CNY"], { defaultCurrency: "EUR" }), "CNY"), "CNY", "not a currency people can choose there");
+
+  const route = (stop: object = {}): ApprovalChainSpec => ({ nodes: [{
+    kind: "branch", id: "b", branches: [{ id: "large", label: "Large", condition: { field: "amount", operator: "gt", value: 1 }, steps: [{
+      id: "s", kind: "step", label: "Sign", mode: "any_one", target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain", ...stop } },
+    }] }], defaultSteps: [],
+  }] } as unknown as ApprovalChainSpec);
+  const starts = (chainSpec: ApprovalChainSpec, currencies: string[]) => startCurrency(expense(options), "CNY", { chainSpec, currencies });
+  // Limits still in dollars keep requests in dollars, as before the organization had a currency.
+  assert.equal(starts(route(), ["USD"]), "USD");
+  assert.equal(starts(route(), ["USD", "CNY"]), "CNY");
+  assert.equal(starts(route({ exchangeRates: { USD: 1, CNY: 0.14 } }), ["USD"]), "CNY");
+  assert.equal(starts(route({ currency: "EUR" }), ["EUR"]), "EUR");
+  // Nothing to compare with, or nothing the form offers that could be: the organization's.
+  for (const [chain, currencies] of [[{ nodes: [] }, ["USD"]], [route(), []], [route(), ["GBP"]]] as [ApprovalChainSpec, string[]][]) assert.equal(starts(chain, currencies), "CNY");
+});
+
+test("a changed form keeps the currency it was in when the change names none", () => {
+  assert.equal(changedFormInCurrency(fixed(), fixed({ defaultCurrency: "CNY" }), "EUR").defaultCurrency, "CNY");
+  assert.equal(changedFormInCurrency(fixed({ defaultCurrency: "GBP" }), fixed({ defaultCurrency: "CNY" }), "EUR").defaultCurrency, "GBP");
+  assert.equal(changedFormInCurrency(fixed(), fixed(), "EUR").defaultCurrency, undefined, "it was in USD all along");
+  const words: ApprovalFormSchema = { fields: [{ id: "why", label: "Why", type: "paragraph" }] };
+  assert.equal(changedFormInCurrency(fixed(), words, "EUR").defaultCurrency, "EUR", "its first amount is new");
+  const lines = (lineItemCurrency?: string): ApprovalFormSchema => ({ amountFieldId: "items", fields: [{ id: "items", label: "Items", type: "line_items", ...(lineItemCurrency ? { lineItemCurrency } : {}) }] });
+  assert.equal(changedFormInCurrency(lines(), lines("JPY"), "EUR").fields[0].lineItemCurrency, "JPY");
+  assert.equal(changedFormInCurrency(lines("KRW"), lines("JPY"), "EUR").fields[0].lineItemCurrency, "KRW");
 });
 
 test("a currency question on a skipped section is not answered for the requester", () => {

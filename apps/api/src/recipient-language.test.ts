@@ -79,6 +79,28 @@ test("each approver's direct message is in their own language, with the amount i
   }
 });
 
+test("a decision shows its amount as each reader writes it, and whoever decided sees their own decision", async (context) => {
+  const { ok, people } = await start(context);
+  const template = await ok<ApprovalTemplateView>("approvals.template.create", {
+    name: "Fee", category: "finance", publish: true,
+    formSchema: { amountFieldId: "amount", defaultCurrency: "USD", fields: [{ id: "amount", label: "Amount", type: "currency", required: true }] },
+    chainSpec: { nodes: [{ id: "sign", kind: "step", label: "Sign", mode: "any_one", target: { kind: "users", userIds: ["cleo", "dora"] } }] },
+  }, people.ada);
+  await ok("approvals.request.create", { templateId: template.id, formValues: { amount: 12500 } }, people.grace);
+  const waiting = async (user: "cleo" | "dora") => (await ok<{ items: AttentionItemView[] }>("notifications.attention.list", { status: "todo" }, people[user]))
+    .items.filter(({ kind }) => /^(?:approvals\.request\.assigned|notifications\.request\.pending)$/.test(kind));
+  const figure = (items: AttentionItemView[]) => items.find(({ kind }) => kind === "approvals.request.assigned")!.effect?.figure?.value.replace(/\u00a0/g, " ");
+  const [cleo, dora] = [await waiting("cleo"), await waiting("dora")];
+  // Both read English.
+  assert.deepEqual([figure(cleo), figure(dora)], ["$12,500", "12.500 $"]);
+
+  const { capability, input } = cleo.find(({ kind }) => kind === "approvals.request.assigned")!.actions[0];
+  await ok(capability!, input as object, people.cleo);
+  const ended = async (user: "cleo" | "dora", items: AttentionItemView[]) => Promise.all(items.filter(({ kind }) => kind === "approvals.request.assigned")
+    .map(async ({ id }) => { const { item } = await ok<{ item: AttentionItemView }>("notifications.attention.get", { id }, people[user]); return [item.state, item.decidedAction]; }));
+  assert.deepEqual([await ended("cleo", cleo), await ended("dora", dora)], [[["decided", "approve"]], [["expired", undefined]]]);
+});
+
 test("a proposed action tells its owner the facts in their language and keeps the signed lines", async (context) => {
   const { ok, people, pending } = await start(context);
   const propose = async (user: "bob" | "cleo", shown: Record<string, unknown>, target: string) => {

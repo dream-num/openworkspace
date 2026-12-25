@@ -18,6 +18,7 @@ import {
   answersInCurrency,
   approvalFormFieldsOf,
   currencyChoice,
+  startCurrency,
   normalizeFieldOptions,
   type ApprovalAttachment,
   type ApprovalRequestDetail,
@@ -52,11 +53,14 @@ function initialValuesFor(template?: ApprovalTemplateView): Record<string, unkno
       init[field.id] = field.lineItemColumns && !field.columns ? { rows: [row], total: 0 } : [row];
     } else if (field.type === "checkbox") init[field.id] = false;
   }
-  // The organization's own currency comes before the first one the form happens to list.
-  const own = currencyChoice(template.formSchema, defaultCurrency());
+  // The currency requests start in comes before the first one the form happens to list.
+  const start = startOf(template);
+  const own = currencyChoice(template.formSchema, start);
   if (own && Object.hasOwn(init, own.fieldId)) init[own.fieldId] = own.label;
-  return answersInCurrency(template.formSchema, init, defaultCurrency());
+  return answersInCurrency(template.formSchema, init, start);
 }
+
+const startOf = (template: ApprovalTemplateView) => template.requestCurrency ?? startCurrency(template.formSchema, defaultCurrency());
 
 function OnBehalfOf({ userId, name, template }: { userId?: string; name: string; template: string }) {
   const [before, after = ""] = template.split("\u0000");
@@ -118,7 +122,7 @@ function RequestForm({ props, template, scope, draftKey, select, reset, definiti
   const [submitted, setSubmitted] = useState(false);
   const [title, setTitle] = useState(saved?.title ?? initialTitle);
   // Kept from when the form opened: a setting changed meanwhile is for the next request, not for the one being written.
-  const [initial] = useState(() => !host ? initialValuesFor(template) : template ? answersInCurrency(template.formSchema, {}, defaultCurrency()) : {});
+  const [initial] = useState(() => !host ? initialValuesFor(template) : template ? answersInCurrency(template.formSchema, {}, startOf(template)) : {});
   const [formValues, setFormValues] = useState<Record<string, unknown>>(saved?.formValues ?? initial);
   const [cover, setCover] = useState<ApprovalCover | undefined>(saved?.cover);
   const [files, setFiles] = useState<ApprovalAttachment[]>(saved?.files ?? []);

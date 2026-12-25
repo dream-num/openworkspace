@@ -1168,7 +1168,13 @@ export function createFormsService(options: FormsServiceOptions) {
       const savedQuestions = new Map(existing.questions.map((q) => [q.id, q]));
       const nextQuestions = input.questions?.map((question) => {
         // A question that was already about money and names no currency is in USD; only one that is new to it gets a default.
-        const q = savedQuestions.get(question.id)?.type === question.type ? question : questionInCurrency(question, defaultCurrencyOf(context.localization));
+        // Sent back without its currency, it keeps the one it was saved with.
+        const before = savedQuestions.get(question.id);
+        const q = before?.type !== question.type ? questionInCurrency(question, defaultCurrencyOf(context.localization)) : {
+          ...question,
+          ...(!question.currencyCode && before.currencyCode ? { currencyCode: before.currencyCode } : {}),
+          ...(!question.lineItemCurrency && before.lineItemCurrency ? { lineItemCurrency: before.lineItemCurrency } : {}),
+        };
         if (!existing.publishing.mappedFieldsOnly) return q;
         const saved = savedQuestions.get(q.id);
         if (!saved?.baseFieldId || (q.baseFieldId && q.baseFieldId !== saved.baseFieldId)) return q;

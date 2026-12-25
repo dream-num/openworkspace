@@ -228,9 +228,13 @@ export const notifications: ServerModule = {
       service.source(REQUEST_APP);
       requests.listen(async (news) => {
         const context = requestContext(news.request.workspace);
-        const { id } = news.request;
-        // Decided in another place, taken back or lapsed: it no longer waits in anybody's list.
-        for (const decider of news.deciders ?? []) await service.resolveDecision?.(context, decider, "notifications.request.pending", { type: REQUEST_RESOURCE, id }, "superseded");
+        const { id, state, decidedBy, approvals } = news.request;
+        // Decided in another place, taken back or lapsed: it no longer waits in anybody's list. Whoever decided sees their decision.
+        for (const decider of news.deciders ?? []) {
+          const action = approvals?.some((vote) => vote.id === decider) || state === "approved" && decidedBy?.id === decider ? "approve"
+            : state === "declined" && decidedBy?.id === decider ? "decline" : "superseded";
+          await service.resolveDecision?.(context, decider, "notifications.request.pending", { type: REQUEST_RESOURCE, id }, action);
+        }
         const notification = news.recipients.length ? requestNotification(news) : undefined;
         if (notification) await service.notify(context, notification);
       });

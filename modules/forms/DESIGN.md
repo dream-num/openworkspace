@@ -30,7 +30,7 @@ Existing `headerImageUrl` values take precedence in the editor, response and con
 
 A currency question holds `currencyCode` and a table of lines `lineItemCurrency`; an answer is saved with its currency. A question saved without one is shown, prefilled and checked in USD (GLB-039).
 
-A new question starts in the organization's currency ([decision 0143](../../docs/decisions/0143-organization-currency.md), **prepare**): `questionInCurrency` fills a missing one in the builder, when a smart table's money column becomes a question, for starters, and on the server in `forms.form.create`, `forms.form.update` and AI drafts and suggestions. The model is told the currency and may use another the author names. On an update only a question that is new, or newly about money, is filled; one saved without a currency stays in USD, and so does a copy of it or an import into another form.
+A new question starts in the organization's currency ([decision 0143](../../docs/decisions/0143-organization-currency.md), **prepare**): `questionInCurrency` fills a missing one in the builder, when a smart table's money column becomes a question, for starters, and on the server in `forms.form.create`, `forms.form.update` and AI drafts and suggestions. The model is told the currency and may use another the author names. On an update only a question that is new, or newly about money, is filled. A question sent back without its currency keeps the one it was saved with. One saved without a currency stays in USD, and so does a copy of it or an import into another form.
 
 ## Existing fields (FRM-BP-001, FRM-BP-004, FRM-BP-008)
 

@@ -136,8 +136,15 @@ test("a program's requests, templates and limits start in the organization's cur
   assert.equal(abroad.formSchema.defaultCurrency, "CNY");
   assert.equal((await capability("approvals.request.create", { templateId: abroad.id, formValues: { amount: 1 } }, lee)).status, 412);
 
-  assert.equal((await publish("New fee", fee)).formSchema.defaultCurrency, "CNY");
+  const own = await publish("New fee", fee);
+  assert.equal(own.formSchema.defaultCurrency, "CNY");
+  // A program that sends the fields alone changes the fields alone.
+  const reworded = await ok<ApprovalTemplateView>("approvals.template.update", { id: own.id, publish: true, formSchema: { ...fee, fields: [...fee.fields, { id: "why", label: "Why", type: "paragraph" }] } });
+  assert.equal(reworded.formSchema.defaultCurrency, "CNY");
+  assert.equal((await ok<ApprovalRoutePreview>("approvals.request.preview", { templateId: own.id, formValues: { amount: 8600 } }, lee)).currency, "CNY");
   assert.equal((await publish("Named", { ...fee, defaultCurrency: "EUR" })).formSchema.defaultCurrency, "EUR");
+  const european = await publish("European", expense(["EUR", "CNY"], { defaultCurrency: "EUR" }));
+  assert.equal((await ok<ApprovalRoutePreview>("approvals.request.preview", { templateId: european.id, formValues: { amount: 5 } }, lee)).currency, "EUR", "a currency chosen for the template comes first");
   const words = await publish("Words", { fields: [{ id: "why", label: "Why", type: "paragraph" }] });
   assert.equal(words.formSchema.defaultCurrency, undefined);
   assert.equal((await ok<ApprovalTemplateView>("approvals.template.update", { id: words.id, formSchema: fee })).formSchema.defaultCurrency, "CNY");
@@ -171,6 +178,22 @@ test("an industry pack's purchase requests can be compared with the limits it gi
   assert.deepEqual(preview.blockingErrors, []);
 });
 
+test("an organization whose limits are still in dollars keeps filing in dollars until they are rewritten", async (context) => {
+  const { ok, set, lee } = await setup(context, ",approvals,authorization");
+  await ok("organization.starterpack.apply", { packId: "small-team", components: ["departments", "approvals"] });
+  const purchase = async () => (await ok<{ templates: ApprovalTemplateView[] }>("approvals.template.list", {}, lee)).templates.find(({ slug }) => slug === "purchase-request")!;
+  const file = async () => ok<ApprovalRoutePreview>("approvals.request.preview", { templateId: (await purchase()).id, formValues: {
+    vendor: "Office supplier", category: "Office supplies", items: [{ item: "Desk", quantity: 4, subtotal: 8600 }], justification: "New colleagues",
+  } }, lee);
+  await set(keys.formatLocale, "zh-CN");
+  const before = await file();
+  assert.deepEqual([before.currency, before.blockingErrors, (await purchase()).requestCurrency], ["USD", [], "USD"]);
+  const { roles } = await ok<{ roles: OrganizationRole[] }>("organization.role.list", {});
+  for (const role of roles) if (role.approvalLimit) await ok("organization.role.update", { id: role.id, expectedVersion: (role as { version?: number }).version, approvalLimit: { ...role.approvalLimit, currency: "CNY" } });
+  const after = await file();
+  assert.deepEqual([after.currency, after.blockingErrors, (await purchase()).requestCurrency], ["CNY", [], "CNY"]);
+});
+
 test("a program's questions about money start in the organization's currency, and saved ones keep theirs", async (context) => {
   const { ok, set, database } = await setup(context, ",files,drive,office,authorization,forms");
   await set(keys.defaultCurrency, "CNY");
@@ -185,6 +208,9 @@ test("a program's questions about money start in the organization's currency, an
   assert.ok(await database.forms.updateForm({ ...stored, questions: [unnamed, stored.questions[1]], version: stored.version + 1 }, stored.version));
   const updated = await ok("forms.form.update", { id: form.id, questions: [unnamed, stored.questions[1], cost("later", { order: 2 })] });
   assert.deepEqual(codes(updated.questions), { own: undefined, named: "EUR", later: "CNY" });
+  // Sent back without its currency, a question keeps the one it was saved with.
+  const reworded = await ok("forms.form.update", { id: form.id, questions: updated.questions.map(({ currencyCode: _code, ...question }: FormQuestion) => ({ ...question, title: question.title + "?" })) });
+  assert.deepEqual(codes(reworded.questions), { own: undefined, named: "EUR", later: "CNY" });
 
   const fromTemplate = await ok("forms.form.create", { title: "Purchases", templateId: "expense-request" });
   assert.equal(codes(fromTemplate.questions)["q-items"], "CNY");

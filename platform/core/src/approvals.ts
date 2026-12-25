@@ -394,6 +394,8 @@ export interface ApprovalTemplateView {
   createdAt: number;
   updatedAt: number;
   publishedAt: number | null;
+  /** The currency a new request starts in where the form lets people choose one (`startCurrency`), on list results. */
+  requestCurrency?: string;
 }
 
 export const approvalCategoryIcons = ["folder", "people", "money", "cart", "office", "shield", "travel", "project", "key", "tag"] as const;
@@ -854,6 +856,19 @@ export function formInCurrency(schema: ApprovalFormSchema, currency: string): Ap
   return schema.defaultCurrency?.trim() || !asksForMoney(schema) ? schema : { ...schema, defaultCurrency: currency };
 }
 
+/**
+ * A changed form with the currency its amounts were in, where the change names none: a program that sends the fields
+ * alone does not turn a saved amount's yuan into dollars. One saved without a currency was in USD all along, and stays so.
+ */
+export function changedFormInCurrency(schema: ApprovalFormSchema, saved: ApprovalFormSchema, currency: string): ApprovalFormSchema {
+  if (!asksForMoney(saved)) return formInCurrency(schema, currency);
+  const tables = new Map(approvalFormFieldsOf(saved).map((field) => [field.id, field.lineItemCurrency]));
+  const fields = approvalFormFieldsOf(schema).map((field) =>
+    field.type === "line_items" && !field.lineItemCurrency && tables.get(field.id) ? { ...field, lineItemCurrency: tables.get(field.id) } : field);
+  const kept = saved.defaultCurrency?.trim();
+  return kept ? formInCurrency({ ...schema, fields }, kept) : { ...schema, fields };
+}
+
 const choiceTypes: readonly ApprovalFieldType[] = ["single_select", "dropdown", "multiple_choice"];
 function currencyChoices(schema: ApprovalFormSchema) {
   const field = approvalFormFieldsOf(schema).find((item) => item.id === schema.currencyFieldId);
@@ -865,6 +880,33 @@ export function currencyChoice(schema: ApprovalFormSchema, currency: string): { 
   const choices = currencyChoices(schema);
   const option = choices?.options.find(({ label }) => label.trim().toUpperCase() === currency);
   return choices && option && { fieldId: choices.fieldId, label: option.label };
+}
+
+/** The limits a request's route is compared with, by the currencies they are in. */
+export interface RouteLimits { chainSpec: ApprovalChainSpec; currencies: readonly string[] }
+
+/**
+ * The currency a new request starts in where people choose one: the template's own, else the organization's. A template
+ * in USD chose nothing, since every template had that before one could start in the organization's currency. Where the
+ * route ends at a limit no role has in that currency, it starts in the first the form offers that can be compared, so
+ * that an organization whose limits are still in dollars is not stopped by its new default.
+ */
+export function startCurrency(schema: ApprovalFormSchema, currency: string, route?: RouteLimits): string {
+  const own = schema.defaultCurrency?.trim().toUpperCase();
+  if (own && own !== FALLBACK_CURRENCY && currencyChoice(schema, own)) return own;
+  const stops = route?.currencies.length ? limitStops(route.chainSpec.nodes) : [];
+  const compares = (code: string) => stops.every(({ currency: unit = code, exchangeRates }) =>
+    convertCurrencyAmount(1, code, unit, exchangeRates) !== undefined
+    && route!.currencies.some((limit) => convertCurrencyAmount(1, limit, unit, exchangeRates) !== undefined));
+  if (!stops.length || compares(currency)) return currency;
+  return currencyChoices(schema)?.options.map(({ label }) => label.trim().toUpperCase()).find(compares) ?? currency;
+}
+
+type LimitStop = Extract<ApprovalChainStopRule, { kind: "until_approval_limit" }>;
+function limitStops(nodes: ApprovalChainNode[]): LimitStop[] {
+  return nodes.flatMap((node) => node.kind === "branch"
+    ? [...node.branches.flatMap(({ steps }) => limitStops(steps)), ...limitStops(node.defaultSteps ?? [])]
+    : "stopRule" in node.target && node.target.stopRule?.kind === "until_approval_limit" ? [node.target.stopRule] : []);
 }
 
 /**
@@ -885,7 +927,7 @@ export function answersInCurrency(schema: ApprovalFormSchema, values: Record<str
  */
 export function limitCurrency(schema: ApprovalFormSchema, currency: string): string {
   const options = currencyChoices(schema)?.options;
-  if (options?.length) return currencyChoice(schema, currency)?.label ?? options[0].label;
+  if (options?.length) return currencyChoice(schema, startCurrency(schema, currency))?.label ?? options[0].label;
   if (schema.currencyFieldId || !asksForMoney(schema)) return currency;
   const amount = approvalFormFieldsOf(schema).find((field) => field.id === schema.amountFieldId);
   return amount?.lineItemCurrency || schema.defaultCurrency?.trim() || FALLBACK_CURRENCY;

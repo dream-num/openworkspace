@@ -32,9 +32,10 @@ Considered and left:
 
 - An organization whose format region is already set, and is not one that uses dollars, starts new amounts in its own currency after the upgrade. Nothing saved changes.
 - A program that creates a template or a question without a currency, or leaves a request's currency question out, gets the organization's instead of dollars or a refusal. One that names a currency gets what it names.
+- A template's own currency comes before the organization's. USD does not count as one, because every template had it before; to have requests start in USD elsewhere, leave the organization's currency out of the options or put USD in the default currency.
 - A form that does not offer the organization's currency starts at its first option, as before.
 - No amount is converted. An industry pack installed later writes its roles' approval limits with the same numbers in the organization's currency, because a route compares a request only with limits in its own currency.
-- Role limits that exist keep the currency they are written in. An organization that has them in dollars and works in another currency finds its purchase requests stopped with "cannot compare", as anyone who picked that currency did before. An administrator writes the limits in the new currency, or sets the default currency to USD.
+- Role limits that exist keep the currency they are written in. A request whose route ends at such a limit starts in a currency the limits can be compared with, so an organization that has them in dollars and works in another currency goes on filing in dollars. Its requests start in its own currency once an administrator writes the limits in it.
 - The table of currencies is updated by hand when a country changes its currency.
 
 The [localization design](../../modules/localization/DESIGN.md#the-organizations-currency) describes the resolution, [Approvals](../../modules/approvals/DESIGN.md#currencies) and [Forms](../../modules/forms/DESIGN.md#currencies) what each starts with it. [organization-currency.test.ts](../../apps/api/src/organization-currency.test.ts) and [organization-currency.spec.ts](../../tests/organization-currency.spec.ts) prove it.

@@ -22,14 +22,15 @@ import {
   APPROVAL_REQUEST_RESOURCE,
   APPROVAL_TEMPLATE_RESOURCE,
   answersInCurrency,
+  changedFormInCurrency,
   approvalFormFieldsOf,
   approvalsEvents,
   approvalStarterTemplates,
-  asksForMoney,
   defaultSpecialCases,
   defaultTimeoutConfig,
   formInCurrency,
   limitCurrency,
+  startCurrency,
   normalizeSpecialCases,
   validateApprovalFormStructure,
   type ApprovalDesign,
@@ -1015,9 +1016,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       if (!effectiveFields.length) {
         throw new WorkspaceError("invalid_input", await message(context, "approvals.error.fields"));
       }
-      nextFormSchema = { ...input.formSchema, fields: effectiveFields };
-      // Its first amount is new. A form that had one and named no currency was in USD all along, and stays so.
-      if (!asksForMoney(existing.formSchema)) nextFormSchema = formInCurrency(nextFormSchema, defaultCurrencyOf(context.localization));
+      nextFormSchema = changedFormInCurrency({ ...input.formSchema, fields: effectiveFields }, existing.formSchema, defaultCurrencyOf(context.localization));
       const explain = await approvalMessages(context);
       const structureIssues = validateApprovalFormStructure(nextFormSchema, (issue, params) => explain(`approvals.structure.${issue}`, params));
       if (structureIssues.length) {
@@ -1174,6 +1173,14 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     return templateViewOf(updated);
   }
 
+  /** In which currency a template's new request starts for the caller, given the limits the organization's roles have. */
+  async function startCurrencies(context: ExecutionContext) {
+    const roles = await options.orgRoles?.()?.listRoles(context.workspace).catch(() => []) ?? [];
+    const currencies = [...new Set(roles.flatMap(({ approvalLimit }) => approvalLimit?.currency ?? []))];
+    return ({ formSchema, chainSpec }: Pick<EffectiveTemplateRules, "formSchema" | "chainSpec">) =>
+      startCurrency(formSchema, defaultCurrencyOf(context.localization), { chainSpec, currencies });
+  }
+
   async function listTemplates(
     context: ExecutionContext,
     filter: { status?: ApprovalTemplateStatus; category?: string; includeAll?: boolean } = {},
@@ -1225,6 +1232,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       const active = published.get(t.id);
       if (active) t.publishedCategory = effective(active);
     }
+    const start = await startCurrencies(context);
+    for (const t of out) if (t.formSchema.currencyFieldId) t.requestCurrency = start(t);
     return filter.category ? out.filter(t => t.category === filter.category) : out;
   }
 
@@ -1320,7 +1329,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       context.workspace,
       context.actor.id,
       rules,
-      answersInCurrency(rules.formSchema, input.formValues ?? {}, defaultCurrencyOf(context.localization)),
+      answersInCurrency(rules.formSchema, input.formValues ?? {}, (await startCurrencies(context))(rules)),
     );
   }
 
@@ -1401,7 +1410,11 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       const localization = await options.localization?.resolve({ workspace: request.workspaceId, user }).catch(() => undefined)
         ?? context.localization;
       const locale = localization?.uiLocale ?? "";
-      let delivery = deliveries.get(locale);
+      const display = formatters(localization ?? productLocalization);
+      const value = typeof amount === "number" && Number.isFinite(amount)
+        ? formatMoney(display, amount, typeof currency === "string" ? currency : "", Number.isInteger(amount) ? { maximumFractionDigits: 0 } : {}) : undefined;
+      const kind = `${locale}\n${value ?? ""}`;
+      let delivery = deliveries.get(kind);
       if (!delivery) {
         const name = templateSlug && templateName ? savedStarterText(templateSlug, "name", templateName, locale) : templateName;
         delivery = {
@@ -1409,17 +1422,14 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           t: await approvalMessages({ localization }),
           label: displayStep({ localization }, request, step, templateSlug),
           summary: summaryTextOf(request, name),
-          ...(typeof amount === "number" && Number.isFinite(amount) ? { figure: {
-            value: formatMoney(formatters(localization ?? productLocalization), amount, typeof currency === "string" ? currency : "", Number.isInteger(amount) ? { maximumFractionDigits: 0 } : {}),
-            label: name || request.title,
-          } } : {}),
+          ...(value === undefined ? {} : { figure: { value, label: name || request.title } }),
           users: [],
         };
-        deliveries.set(locale, delivery);
+        deliveries.set(kind, delivery);
       }
       delivery.users.push(user);
       byUser.set(user, delivery);
-      formats.set(user, formatters(localization ?? productLocalization));
+      formats.set(user, display);
     }
 
     // 1. Issue per-approver AP3 confirmation requests so every approver (including `"all"`-mode & dynamically added approvers)
@@ -1632,11 +1642,13 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
   }
 
-  /** The step no longer waits for these people: neither their to-do nor the decision in their notifications stays open. */
-  async function settleForUsers(workspaceId: string, requestId: string, userIds: string[]): Promise<void> {
+  /** The step no longer waits for these people: neither their to-do nor the decision in their notifications stays open. Whoever decided sees their own decision there. */
+  async function settleForUsers(workspaceId: string, requestId: string, userIds: string[], decided?: { by: ExecutionContext["actor"]; action: "approve" | "reject" | "return" }): Promise<void> {
     const system: ExecutionContext = { workspace: workspaceId, actor: SYSTEM_ACTOR, scopes: [], channel: "automation", requestId: randomUUID() };
     for (const uid of userIds) {
-      await notifications?.resolveDecision?.(system, uid, "approvals.request.assigned", { type: APPROVAL_REQUEST_RESOURCE, id: requestId }, "superseded").catch(() => undefined);
+      const own = decided?.by.id === uid ? decided : undefined;
+      await notifications?.resolveDecision?.(own ? { ...system, actor: own.by } : system, uid, "approvals.request.assigned",
+        { type: APPROVAL_REQUEST_RESOURCE, id: requestId }, own?.action ?? "superseded").catch(() => undefined);
     }
     const todos = options.todos?.();
     if (!todos) return;
@@ -1956,7 +1968,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       context.workspace,
       context.actor.id,
       rules,
-      answersInCurrency(rules.formSchema, input.formValues ?? {}, defaultCurrencyOf(context.localization)),
+      answersInCurrency(rules.formSchema, input.formValues ?? {}, (await startCurrencies(context))(rules)),
     );
 
     if (preview.blockingErrors.length > 0) {
@@ -2542,7 +2554,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     if (cover?.transferPending && cover.startsAt <= at && cover.endsAt >= at) {
       await refreshPending(context, request.requesterId);
     }
-    await settleForUsers(context.workspace, request.id, stepDone ? activeStep.assignedUserIds : [context.actor.id]);
+    await settleForUsers(context.workspace, request.id, stepDone ? activeStep.assignedUserIds : [context.actor.id],
+      { by: context.actor, action: input.decision === "approved" ? "approve" : "reject" });
 
     if (nextActiveStep) {
       await notifyStepAssigned(context, updatedRequest, nextActiveStep, versionSnap?.name ?? template?.name, template?.slug);
@@ -2665,7 +2678,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       comment,
     );
     await withdrawStepAp3Requests(context.workspace, activeStep, `Returned to submitter: ${comment}`);
-    await settleForUsers(context.workspace, request.id, activeStep.assignedUserIds);
+    await settleForUsers(context.workspace, request.id, activeStep.assignedUserIds, { by: context.actor, action: "return" });
 
     if (notifications) {
       await notifications.notify(context, {
