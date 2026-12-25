@@ -50,6 +50,7 @@ test("an organizer enables meeting extraction and opens a cited decision at its 
     await call("todos.item.confirm", { item: proposal.id, title: "Staffing forecast follow-up" });
     await script(model, { text: JSON.stringify({ observations: [{ point: 3, kind: "Decision", quote: decision, confidence: 0.93 }] }) });
     await page.goto(server.origin + "/#/admin/knowledge");
+    await page.getByRole("button", { name: /Advanced settings · OCR/ }).click();
     const setting = page.getByRole("region", { name: "Extract decisions and actions from meeting minutes" });
     await setting.getByRole("button", { name: "Change" }).click();
     await setting.getByRole("switch").check();
