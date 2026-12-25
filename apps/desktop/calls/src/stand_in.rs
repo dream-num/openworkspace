@@ -35,7 +35,7 @@ pub fn silently(sound: &Sound, over: Tell<()>) -> Watch {
 }
 
 /// What the stand-in's camera shows, `step` thirtieths of a second after it began: somebody with a face, swaying before
-/// a wall of this colour, and a mark that runs along the lower edge.
+/// a wall of this colour with books on it, and a mark that runs along the lower edge.
 pub fn picture(step: u64, width: u32, height: u32, colour: [u8; 3]) -> Frame {
     let (across, down) = (width as f32, height as f32);
     let turn = step as f32 / 30.;
@@ -50,9 +50,16 @@ pub fn picture(step: u64, width: u32, height: u32, colour: [u8; 3]) -> Frame {
     for row in 0..height {
         let light = 1.15 - 0.45 * row as f32 / down;
         let wall = colour.map(|part| (f32::from(part) * light).min(255.) as u8);
+        let books = wall.map(|part| part / 2);
+        let shelf = (0.22..0.52).contains(&(row as f32 / down));
         let own = Row::of((row as f32 - y) * size);
         for column in 0..width {
             let at = column as f32;
+            let wall = if shelf && is_book(at / across) {
+                books
+            } else {
+                wall
+            };
             let seen = if row as f32 > down * 0.97 && (at - mark).abs() < across * 0.04 {
                 [255, 255, 255]
             } else {
@@ -66,6 +73,12 @@ pub fn picture(step: u64, width: u32, height: u32, colour: [u8; 3]) -> Frame {
         height,
         points: Arc::new(points),
     }
+}
+
+/// Whether a book stands here on the shelves to both sides of the person, which a blur has to make out as nothing.
+fn is_book(across: f32) -> bool {
+    let from_edge = across.min(1. - across);
+    (0.1..0.26).contains(&from_edge) && (((from_edge - 0.1) / 0.02) as u32).is_multiple_of(2)
 }
 
 /// A row through the person of [`picture`], this far under the middle of their face. They are drawn well enough for the
@@ -466,10 +479,10 @@ mod tests {
         let frame = newest.lock().unwrap().take().unwrap();
         let red = |x: u32, y: u32| frame.points[((y * frame.width + x) * 4 + 2) as usize];
         let blue = |x: u32, y: u32| frame.points[((y * frame.width + x) * 4) as usize];
-        // The wall in a corner, the face in the middle, and the shoulders at the foot.
+        // The wall in a corner, the forehead wherever they sway, and the shoulders at the foot.
         assert!(red(20, 20) > 180 && blue(20, 20) < 60, "the wall is gone");
         assert!(
-            red(320, 150) > 200 && blue(320, 150) > 130,
+            red(320, 124) > 170 && blue(320, 124) > 80,
             "the face is there"
         );
         assert!(blue(320, 330) > 110, "and so are the shoulders");

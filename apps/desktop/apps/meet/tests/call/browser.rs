@@ -152,11 +152,10 @@ impl Page {
                     });
                 }
             }
-            let state = &before["received"];
-            assert!(
-                began.elapsed() < Duration::from_secs(30),
-                "the page sees nothing: {state}"
-            );
+            if began.elapsed() > Duration::from_secs(30) {
+                self.shot(tour, "trouble");
+                panic!("the page sees nothing: {before}");
+            }
             tour.pass(Duration::from_millis(300));
         }
     }
@@ -181,9 +180,20 @@ fn track(tour: &mut Tour, source: Source) -> Arc<dyn Track> {
         all.find(|it| it.producer.source == source)?.track.clone()
     })
 }
-/// Counts the pictures that arrive here in a second, and says how large they are.
+/// Counts the pictures of Grace's that arrive here in a second, and says how large they are.
 fn seen(tour: &mut Tour, source: Source) -> (usize, (u32, u32)) {
     let track = track(tour, source);
+    count(tour, &track)
+}
+/// The same of what Ada's camera gives into the call, behind her what she chose.
+fn sent(tour: &mut Tour) -> (usize, (u32, u32)) {
+    let track = tour.until("the camera of one's own", |cx| {
+        let room = Desk::of(cx).read(cx).room.clone()?;
+        room.read(cx).own.tracks.get(&Source::Camera).cloned()
+    });
+    count(tour, &track)
+}
+fn count(tour: &mut Tour, track: &Arc<dyn Track>) -> (usize, (u32, u32)) {
     let began = Instant::now();
     loop {
         let (told, frames) = channel();
@@ -199,7 +209,7 @@ fn seen(tour: &mut Tour, source: Source) -> (usize, (u32, u32)) {
         }
         assert!(
             began.elapsed() < Duration::from_secs(30),
-            "no pictures of {source:?} arrive"
+            "no pictures arrive"
         );
     }
 }
@@ -384,6 +394,27 @@ fn a_call_with_a_page_without_h264() {
     with_the_page(false);
 }
 
+/// How many pictures of Ada go out here, and how many arrive at the page: the effect answers for the first alone.
+fn sent_and_seen(tour: &mut Tour, page: &mut Page, what: &str) {
+    let there = page.sees(tour, false);
+    let (here, size) = sent(tour);
+    println!("Ada {what}: {here} pictures in a second go out, {size:?}, at the page {there}");
+}
+/// How much there is to be seen of the books on the wall behind Ada, where the page shows her: how far the light of a
+/// line through them goes up and down.
+fn books(name: &str) -> Option<f32> {
+    let folder = PathBuf::from(std::env::var_os("OWS_PICTURES")?);
+    let shown = image::open(folder.join(format!("page-{name}.png")));
+    let shown = shown.expect("the page's picture").to_luma8();
+    let (wide, high) = shown.dimensions();
+    // Her picture fills the page but for its edges, and the books stand to the left of her.
+    let line = (wide / 8..wide / 4).map(|x| f32::from(shown.get_pixel(x, high * 3 / 8).0[0]));
+    let line: Vec<f32> = line.collect();
+    let middle = line.iter().sum::<f32>() / line.len() as f32;
+    let away = line.iter().map(|it| (it - middle).powi(2)).sum::<f32>();
+    Some((away / line.len() as f32).sqrt())
+}
+
 /// What stands behind the person reaches the others with their camera, and is changed while it runs.
 #[test]
 #[ignore = "needs a workspace with a media service, and Chrome"]
@@ -412,15 +443,27 @@ fn the_page_sees_what_stands_behind_the_person() {
     tour.click("join");
     tour.wait("camera on");
     page.does(&mut tour, json!({ "act": "join", "code": code }));
-    let there = page.sees(&mut tour, false);
-    println!("Ada before a lake at the page: {there}");
+    sent_and_seen(&mut tour, &mut page, "before a lake");
     tour.shot("lake");
     page.shot(&mut tour, "behind-lake");
-    for name in ["blur", "off"] {
+    for name in ["behind-blur", "behind-off"] {
         tour.click("choose-camera");
         tour.click("quick-blur");
         tour.pass(Duration::from_secs(3));
-        page.shot(&mut tour, &format!("behind-{name}"));
+        sent_and_seen(&mut tour, &mut page, name);
+        page.shot(&mut tour, name);
+    }
+    // A call sends fewer pictures at first, until it knows how much the network carries.
+    tour.click("choose-camera");
+    tour.click("all effects");
+    tour.wait("effect vintage");
+    tour.click("effect vintage");
+    tour.pass(Duration::from_secs(3));
+    sent_and_seen(&mut tour, &mut page, "in a vintage room");
+    page.shot(&mut tour, "behind-vintage");
+    if let (Some(blurred), Some(plain)) = (books("behind-blur"), books("behind-off")) {
+        println!("the books behind Ada at the page: {plain:.1}, and {blurred:.1} with a blur");
+        assert!(plain > 20. && blurred < plain / 3.);
     }
     page.does(&mut tour, json!({ "act": "leave" }));
     leaves(&mut tour);

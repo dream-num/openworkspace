@@ -162,5 +162,8 @@ debug = false
 # It works on every picture of a camera, thirty times a second, in a walk through a call as well.
 [profile.dev.package.ows-backdrop]
 opt-level = 3
+# Its stand-in draws thirty pictures of a camera a second.
+[profile.dev.package.ows-calls]
+opt-level = 3
 [profile.dev.package.ows-capture]
 opt-level = 3
