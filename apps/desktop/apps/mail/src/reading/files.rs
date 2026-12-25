@@ -16,7 +16,7 @@ use ows_client::{
     transfer::{self, Destination},
 };
 use ows_ui::{
-    Answer, Named, Paints, Route, Words, Workspace, kind, open_link,
+    Answer, MEDIUM, Named, Paints, Route, Words, Workspace, kind, open_link,
     parts::{column, icon_button, menu_item, quiet, row, toast, toast_problem, toast_with},
     pieces::{app_color, app_symbol, soft_tile},
     when, work,
@@ -322,7 +322,7 @@ pub fn draw(files: &[&Attachment], key: &Key, cx: &App) -> Option<Div> {
                         div()
                             .w_full()
                             .truncate()
-                            .font_weight(gpui::FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(ows_ui::cut::cut(file.name.clone())),
                     )
                     .child(quiet(when::size(file.size), cx)),

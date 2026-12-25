@@ -18,7 +18,7 @@ use ows_api::mail::{
     LabelCreateInput, LabelDelete, LabelDeleteInput, LabelRename, LabelRenameInput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
     parts::{
         Ask, avatar, button, column, confirm, count, glyph, input, menu_item, on_row, row, side,
         side_button, side_head, side_main, side_row, side_section, symbol, toast, toast_problem,
@@ -143,7 +143,7 @@ impl Mail {
                                     .truncate()
                                     .text_left()
                                     .line_height(px(20.))
-                                    .font_weight(gpui::FontWeight::MEDIUM)
+                                    .font_weight(MEDIUM)
                                     .child(ows_ui::cut::cut(name)),
                             )
                             .child(

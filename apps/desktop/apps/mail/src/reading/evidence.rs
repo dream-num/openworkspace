@@ -3,10 +3,10 @@
 
 use super::{Reading, paragraphs::Paragraph};
 use crate::known::Message;
-use gpui::{AnyElement, App, Context, FontWeight, IntoElement, Window, div, prelude::*, px};
+use gpui::{AnyElement, App, Context, IntoElement, Window, div, prelude::*, px};
 use gpui_component::menu::{DropdownMenu, PopupMenu, PopupMenuItem};
 use ows_ui::{
-    Paints, Words, Workspace,
+    MEDIUM, Paints, Words, Workspace,
     collect::collect,
     parts::{Named, column, icon_button},
 };
@@ -66,7 +66,7 @@ impl Reading {
                         .child(
                             div()
                                 .text_size(px(12.))
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(MEDIUM)
                                 .text_color(cx.paint().primary)
                                 .child(number.clone()),
                         )

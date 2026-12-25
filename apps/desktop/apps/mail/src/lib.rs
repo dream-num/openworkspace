@@ -4,6 +4,7 @@
 mod act;
 mod body;
 mod compose;
+mod desk;
 mod help;
 mod known;
 mod list;
@@ -54,6 +55,15 @@ pub fn entry() -> Entry {
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    ows_ui::desk::offer(&[ows_ui::desk::Widget {
+        id: "mail.inbox",
+        app: "mail",
+        icon: None,
+        color: 0xd93025ff,
+        label: "mail.widget.inbox.label",
+        about: "mail.widget.inbox.description",
+        view: ows_ui::tile!(desk::Inbox),
+    }]);
     Entry {
         id: "mail",
         name: "mail.name",

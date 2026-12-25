@@ -17,7 +17,7 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    Named, Paints, Words, main_key,
+    MEDIUM, Named, Paints, Words, main_key,
     parts::{button, column, icon_button, quiet, row, small_button, waiting},
     pick::{People, small_choice_button},
 };
@@ -439,7 +439,7 @@ impl Composer {
             .h(px(32.))
             .p_0()
             .text_size(px(14.))
-            .font_weight(FontWeight::MEDIUM);
+            .font_weight(MEDIUM);
         let subject = div().relative().child(subject).named("subject");
         let subject = self.line("mail.compose.subject", cx, subject);
         let notes = self.draw_notes(cx);

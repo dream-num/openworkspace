@@ -2,11 +2,13 @@
 
 #[test]
 fn every_text_is_there_and_used() {
+    // The widget of the desk has a name that begins like a text's.
+    let lib = include_str!("lib.rs").replace("\"mail.inbox\"", "\"\"");
     ows_ui::texts::check(
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
         &[
-            include_str!("lib.rs"),
+            &lib,
             include_str!("act.rs"),
             include_str!("body/draw.rs"),
             include_str!("compose.rs"),
@@ -20,6 +22,11 @@ fn every_text_is_there_and_used() {
             include_str!("compose/cards/picker.rs"),
             include_str!("compose/sending.rs"),
             include_str!("compose/writing.rs"),
+            include_str!("desk.rs"),
+            include_str!("desk/answer.rs"),
+            include_str!("desk/draw.rs"),
+            include_str!("desk/letter.rs"),
+            include_str!("desk/sheet.rs"),
             include_str!("help.rs"),
             include_str!("help/panel.rs"),
             include_str!("list.rs"),
@@ -51,7 +58,7 @@ fn every_made_up_name_has_its_text() {
     let folders = ["inbox", "sent", "drafts", "all", "spam", "trash"];
     let answers = ["accepted", "tentative", "declined"];
     let moves = ["inbox", "archive", "spam", "trash"];
-    let families: [(&str, &[&str]); 17] = [
+    let families: [(&str, &[&str]); 18] = [
         ("mail.folder", &folders),
         ("mail.web.empty", &folders),
         ("mail.web.moved", &moves),
@@ -92,6 +99,26 @@ fn every_made_up_name_has_its_text() {
             &["denied", "unknown", "expired", "failed"],
         ),
         ("mail.web.empty", &["label"]),
+        (
+            "mail.desk.sample",
+            &[
+                "offer",
+                "offerFrom",
+                "offerText",
+                "expenses",
+                "expensesFrom",
+                "expensesText",
+                "notes",
+                "notesFrom",
+                "notesText",
+                "checks",
+                "checksFrom",
+                "checksText",
+                "leave",
+                "leaveFrom",
+                "leaveText",
+            ],
+        ),
     ];
     for texts in [
         include_str!("../texts/en.json"),

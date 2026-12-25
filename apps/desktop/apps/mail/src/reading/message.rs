@@ -20,7 +20,7 @@ use gpui_component::{
 };
 use ows_api::mail::{MessageOriginalGet, MessageOriginalGetInput, SenderBlock, SenderBlockInput};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, When, Words,
     cut::{self, Said},
     parts::{
         avatar, column, confirm, failed, glyph, icon_button, menu_item, quiet, row, symbol, toast,
@@ -130,7 +130,7 @@ impl Reading {
                     .w(px(150.))
                     .flex_none()
                     .truncate()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .child(ows_ui::cut::cut(name)),
             )
             .children((message.draft == Some(true)).then(|| draft_mark(cx)))

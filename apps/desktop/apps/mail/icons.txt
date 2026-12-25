@@ -6,6 +6,7 @@ block
 close_fullscreen
 code
 diamond_shine
+drafts
 format_align_center
 format_align_left
 format_align_right
@@ -25,10 +26,10 @@ forward
 keyboard_arrow_up
 mark_email_read
 mark_email_unread
-remove
 move_to_inbox
 open_in_full
 redo
+remove
 reply_all
 report
 strikethrough_s
