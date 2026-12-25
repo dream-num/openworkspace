@@ -834,6 +834,10 @@ mod tests {
             "chat.why.",
             "adminsOnly agentEncrypted agentsNotInstalled callsOff departed direct directUnavailable encrypted ephemeral ephemeralEnded ephemeralOff externalMessagingOff externalSpacesOff fileSharingExternalOff fileSharingOff groupManagers guest guestsNobody guestsOff historyLocked later managers noGuests notEphemeral notGroupOrSpace notSpace owners self spaceNoGuests thirdPartyAppsOff voiceMessagesOff",
         ),
+        (
+            "chat.files.",
+            "any doc sheet slide smartdoc pdf image video",
+        ),
     ];
 
     #[test]

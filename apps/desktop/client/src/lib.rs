@@ -33,6 +33,8 @@ pub use vault::{Keychain, Unavailable, Vault};
 /// How the client names itself. The server reads the part before the slash.
 pub const AGENT: &str = concat!("OpenWorkspaceDesktop/", env!("OWS_VERSION"));
 pub const VERSION: &str = env!("OWS_VERSION");
+/// The release of the editors' SDK the page has, which a document that is taken along names.
+pub const UNIVER_RELEASE: &str = env!("OWS_UNIVER_RELEASE");
 /// The version of what an address must speak: `DESKTOP_PROTOCOL` in the contract.
 pub const PROTOCOL: u32 = 1;
 

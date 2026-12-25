@@ -2,7 +2,7 @@
 //! is its bytes, and what the workspace's editors made is their portable snapshot.
 
 use ows_client::{
-    Api,
+    Api, UNIVER_RELEASE,
     api::{Answer, CallError},
     transfer,
 };
@@ -12,8 +12,6 @@ use std::path::Path;
 
 /// The kinds whose versions the editors keep.
 const EDITED: [&str; 7] = ["sheet", "doc", "smartdoc", "slide", "base", "board", "pdf"];
-/// The release of the editors' SDK a portable snapshot is of, as `platform/core/src/files.ts` says it.
-const RELEASE: &str = "1.7.0-alpha.2";
 
 /// A file that may be taken along.
 #[derive(Clone)]
@@ -41,21 +39,10 @@ pub fn take(api: &Api, folder: &Path, load: &Load) -> Answer<()> {
     } else {
         api.get::<Value>(&content)?
     };
-    let portable = json!({ "sdk": RELEASE, "kind": load.kind, "name": load.name, "data": data });
+    let portable =
+        json!({ "sdk": UNIVER_RELEASE, "kind": load.kind, "name": load.name, "data": data });
     let to = files::free(folder, &format!("{}.univer.json", load.name));
     let words = serde_json::to_vec_pretty(&portable).unwrap_or_default();
     let failed = |error| CallError::Unreadable(format!("{}: {error}", to.display()));
     std::fs::write(&to, words).map_err(failed)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// The snapshot opens where Drive's own does only while both name the same release.
-    #[test]
-    fn names_the_release_the_workspace_names() {
-        let files = include_str!("../../../../../platform/core/src/files.ts");
-        assert!(files.contains(&format!("UNIVER_RELEASE = \"{RELEASE}\"")));
-    }
 }

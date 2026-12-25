@@ -10,7 +10,7 @@ use gpui::{App, Context, IntoElement, PathPromptOptions, Window, div, prelude::*
 use gpui_component::WindowExt;
 use ows_api::drive::{FolderCreate, FolderCreateInput};
 use ows_client::{
-    Api, CallError,
+    Api, CallError, UNIVER_RELEASE,
     transfer::{self, Destination},
 };
 use ows_ui::{
@@ -26,9 +26,6 @@ use std::{
     sync::Arc,
 };
 
-/// The version the page writes into a downloaded document, so that both make the same file: `UNIVER_RELEASE` of
-/// platform/core/src/files.ts.
-const RELEASE: &str = "1.7.0-alpha.2";
 /// The folder downloads go to, among the client's choices.
 const DOWNLOADS: &str = "downloads folder";
 /// Whether Office files become documents of the workspace as they are sent, among the choices too.
@@ -166,7 +163,8 @@ pub fn fetch(api: &Api, file: &File, folder: &Path, progress: &Progress) -> Answ
         if !progress.at(0, 0) {
             return Ok(None);
         }
-        let copy = json!({ "sdk": RELEASE, "kind": file.kind, "name": file.name, "data": data });
+        let copy =
+            json!({ "sdk": UNIVER_RELEASE, "kind": file.kind, "name": file.name, "data": data });
         let path = free_path(&folder.join(format!("{name}.univer.json")));
         let text = serde_json::to_vec_pretty(&copy).expect("a value is plain data");
         fs::write(&path, text).map_err(failed)?;
@@ -549,11 +547,5 @@ mod tests {
         assert_eq!(names, ["a.txt", "b.txt"]);
         assert_eq!(found.files[1].within, ["top", "in"]);
         assert!(taken.ends_with("a (1).txt"));
-    }
-
-    #[test]
-    fn a_downloaded_document_names_the_pages_release() {
-        let page = include_str!("../../../../../platform/core/src/files.ts");
-        assert!(page.contains(&format!("UNIVER_RELEASE = \"{RELEASE}\"")));
     }
 }
