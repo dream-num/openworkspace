@@ -1,133 +1,242 @@
-//! One field that finds everything: apps and commands of the client at once, then people, conversations, files and
-//! mail of the workspace as the person may read them. Arrow keys choose, Enter opens.
+//! One field that finds everything: apps and commands of the client at once, then people, conversations, messages,
+//! files and whatever else the workspace has, as the person may read it. What is looked through is chosen under the
+//! field; the arrows choose a line, and Enter opens it.
 
-use crate::shell::{Appearance, palettes};
+mod ask;
+mod chips;
+mod draw;
+mod faces;
+mod filters;
+mod known;
+mod line;
+mod looking;
+mod own;
+mod rank;
+mod recent;
+mod room;
+mod scope;
+mod shown;
+mod ways;
+
+use crate::shell::Appearance;
+use ask::Found;
+use filters::{Chip, Filters, Picked, Span};
 use gpui::{
-    App, Bounds, Context, ElementId, Entity, FontWeight, IntoElement, Pixels, Render, Role,
-    ScrollHandle, SharedString, Subscription, Task, Window, actions, div, prelude::*, px,
+    AnyWindowHandle, App, Bounds, Context, Entity, FocusHandle, Focusable, ListAlignment,
+    ListState, Pixels, SharedString, Subscription, Task, Window, actions, prelude::*, px,
 };
 use gpui_component::{
     WindowExt,
-    button::ButtonVariants,
-    input::{Input, InputEvent, InputState},
-    spinner::Spinner,
+    dialog::DialogId,
+    input::{InputEvent, InputState},
 };
-use ows_api::{contacts, drive, mail};
-use ows_client::Api;
+use known::Kept;
+use line::{Act, Line};
+use looking::Asked;
+use ows_client::CallError;
 use ows_ui::{
-    Calls, Entry, Named, Paints, Route, Words, Workspace,
-    cut::{self, Cut},
+    Entry, Loaded, News, Route, Words, Workspace, beside,
+    fields::Days,
     open,
-    parts::{column, glyph, quiet, row, small_button, symbol},
-    people::person as face,
-    pieces,
-    texts::Language,
+    pick::{Chosen, People},
+    workspace::open_in_browser,
 };
-use std::{rc::Rc, time::Duration};
+use rank::Group;
+use recent::Recent;
+use room::RoomField;
+use scope::Scope;
+use shown::Row;
+use std::{collections::HashMap, rc::Rc, sync::Arc, time::Instant};
 
-actions!(search, [Up, Down]);
+actions!(search, [Up, Down, Onward, Backward, Right, Left, Leave]);
 const CONTEXT: &str = "Search";
-/// How long the person pauses before the workspace is asked.
-const PAUSE: Duration = Duration::from_millis(160);
-const EACH: usize = 4;
+/// The field where one types, and the row of the scopes: some keys mean something else there than in the dialog.
+const FIELD: &str = "SearchField";
+const SCOPES: &str = "SearchScopes";
 /// Where it begins. A dialog keeps 16 from the window's edge by itself.
 const TOP: f32 = 5.;
+/// The least width that has room for the scopes.
+const WIDTH: f32 = 680.;
 
 pub fn keys(cx: &mut App) {
+    let key = gpui::KeyBinding::new::<Leave>;
     cx.bind_keys([
-        gpui::KeyBinding::new("up", Up, Some(CONTEXT)),
-        gpui::KeyBinding::new("down", Down, Some(CONTEXT)),
+        key("escape", Leave, Some(CONTEXT)),
+        gpui::KeyBinding::new("up", Up, Some(FIELD)),
+        gpui::KeyBinding::new("down", Down, Some(FIELD)),
+        // The field would take them itself.
+        gpui::KeyBinding::new("tab", Onward, Some("SearchField > Input")),
+        gpui::KeyBinding::new("shift-tab", Backward, Some("SearchField > Input")),
+        gpui::KeyBinding::new("right", Right, Some("SearchField > Input")),
+        gpui::KeyBinding::new("left", Left, Some("SearchField > Input")),
+        gpui::KeyBinding::new("right", Onward, Some(SCOPES)),
+        gpui::KeyBinding::new("left", Backward, Some(SCOPES)),
     ]);
-}
-
-#[derive(Clone)]
-enum Act {
-    Go(Route),
-    Look(Appearance),
-}
-
-#[derive(Clone)]
-struct Found {
-    group: &'static str,
-    title: SharedString,
-    lead: SharedString,
-    face: Face,
-    act: Act,
-}
-#[derive(Clone)]
-enum Face {
-    /// An app, by its id.
-    App(&'static str),
-    /// A thing of an app: the icon, and the app.
-    Icon(&'static str, &'static str),
-    Person(String, Option<String>),
-    /// A file, by its kind and its name.
-    File(String, String),
-}
-
-/// A message as one line: what it says, without the marks it is written with.
-fn one_line(text: &str) -> String {
-    let words: Vec<_> = text.split_whitespace().collect();
-    words.join(" ").replace(['*', '`', '~'], "")
 }
 
 pub struct Search {
     entries: Rc<Vec<Entry>>,
     input: Entity<InputState>,
-    here: Vec<Found>,
-    /// The answer of each part of the workspace, in the order they are shown.
-    there: Vec<Option<Vec<Found>>>,
-    chosen: usize,
-    asking: usize,
+    scope: Scope,
+    /// Each scope has its own, for when the person comes back to it.
+    filters: HashMap<Scope, Filters>,
+    /// The filter whose field stands open under the others.
+    filling: Option<Chip>,
+    person: Entity<People>,
+    room: Entity<RoomField>,
+    days: Days,
+    chips: FocusHandle,
+    /// What contents can be of.
+    sources: Vec<String>,
+    /// The person's agent, by its name.
+    agent: Option<SharedString>,
+    own: Vec<Line>,
+    known: Kept,
+    /// Why the conversations are not known, once it was tried.
+    rooms: Loaded<()>,
+    recent: Recent,
+    answers: HashMap<Asked, Loaded<Found>>,
+    shown: Vec<Group>,
+    /// Whether what is shown is what was found. Before that it is what is known here, and what still fits.
+    settled: bool,
+    /// Whether the answers that are there need not wait for the others any longer.
+    hurried: bool,
+    rows: Vec<Row>,
+    /// What tells these rows from others.
+    signs: Vec<String>,
+    list: ListState,
+    /// The line Enter opens, by its key.
+    chosen: Option<String>,
+    /// Whether the person chose it, by the arrows or the pointer. What is shown then stays where it is.
+    moved: bool,
+    /// The way to the chosen person that Enter takes instead of opening their page.
+    way: Option<usize>,
+    /// The window in which Enter was pressed before anything was found.
+    enters: Option<AnyWindowHandle>,
+    /// Whether the next lines are on their way, and why they did not come.
+    more: bool,
+    /// How often it was read on without anyone scrolling.
+    reads: usize,
+    stuck: Option<CallError>,
     turn: usize,
+    /// When the conversations and the files were read last.
+    read_at: Option<Instant>,
     pause: Option<Task<()>>,
-    scroll: ScrollHandle,
-    _subscription: Subscription,
+    /// The dialog it is in, and the place that is open under it.
+    dialog: Option<DialogId>,
+    under: Option<Route>,
+    _heard: Vec<Subscription>,
 }
 
 impl Search {
     pub fn new(entries: Rc<Vec<Entry>>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let placeholder = cx.text("shell.find.placeholder");
         let input = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
-        let _subscription = cx.subscribe_in(
-            &input,
-            window,
-            |this, _, event: &InputEvent, window, cx| match event {
-                InputEvent::Change => this.typed(cx),
-                InputEvent::PressEnter { .. } => this.choose(this.chosen, window, cx),
+        let anyone = cx.text("shell.find.person");
+        let person = cx.new(|cx| People::new(anyone, window, cx).one().patient());
+        let room = cx.new(|cx| RoomField::new(window, cx));
+        let list = ListState::new(0, ListAlignment::Top, px(400.));
+        let view = cx.weak_entity();
+        list.set_scroll_handler(move |event, _, cx| {
+            if event.visible_range.end + 6 >= event.count {
+                // The list tells it while it is at work itself, and cannot be given other rows then.
+                let view = view.clone();
+                cx.defer(move |cx| {
+                    let _ = view.update(cx, |this, cx| this.further(cx));
+                });
+            }
+        });
+        let _heard = vec![
+            cx.subscribe_in(&input, window, |this, _, event, window, cx| match event {
+                InputEvent::Change => this.look(cx),
+                InputEvent::PressEnter { secondary, .. } => this.enter(*secondary, window, cx),
                 _ => {}
-            },
-        );
+            }),
+            cx.subscribe_in(&person, window, |this, field, _: &Chosen, window, cx| {
+                let person = field.read(cx).chosen().first();
+                let Some(person) = person.map(|one| Picked {
+                    id: one.id.clone(),
+                    name: one.name.clone(),
+                    email: one.email.clone(),
+                }) else {
+                    return;
+                };
+                this.fill(|filters| filters.person = Some(person), window, cx);
+                // Whoever was chosen stands in the pill, and the field is empty for the next one.
+                field.update(cx, |field, cx| field.clear(window, cx));
+            }),
+            cx.subscribe_in(&room, window, |this, _, picked: &Picked, window, cx| {
+                let room = Some(picked.clone());
+                this.fill(|filters| filters.room = room, window, cx);
+            }),
+            cx.subscribe(&Workspace::hub(cx), |this, _, news, cx| {
+                // What failed for want of the workspace is asked again once it is back.
+                if matches!(news, News::Online(true)) && this.has_failed() {
+                    this.again(cx);
+                }
+            }),
+            cx.observe_in(&Workspace::now(cx), window, |this, now, window, cx| {
+                let at = now.read(cx).at.clone();
+                if let Some(at) = &at {
+                    this.recent.visited(at, cx);
+                }
+                let before = std::mem::replace(&mut this.under, at.clone());
+                if is_left(before.as_ref(), at.as_ref()) {
+                    this.close(window, cx);
+                }
+            }),
+        ];
         Self {
             entries,
             input,
-            here: vec![],
-            there: vec![],
-            chosen: 0,
-            asking: 0,
+            scope: Scope::All,
+            filters: HashMap::new(),
+            filling: None,
+            person,
+            room,
+            days: Days::new(None, None, window, cx),
+            chips: cx.focus_handle(),
+            sources: vec![],
+            agent: None,
+            own: vec![],
+            known: Arc::default(),
+            rooms: Loaded::Waiting,
+            recent: Recent::read(cx),
+            answers: HashMap::new(),
+            shown: vec![],
+            settled: true,
+            hurried: false,
+            rows: vec![],
+            signs: vec![],
+            list,
+            chosen: None,
+            moved: false,
+            way: None,
+            enters: None,
+            read_at: None,
+            more: false,
+            reads: 0,
+            stuck: None,
             turn: 0,
             pause: None,
-            scroll: ScrollHandle::new(),
-            _subscription,
+            dialog: None,
+            under: Workspace::at(cx),
+            _heard,
         }
     }
 
     /// Opens it over `field`, the bar's: one goes on where one clicked.
     pub fn open(this: &Entity<Self>, field: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
-        this.update(cx, |search, cx| {
-            search
-                .input
-                .update(cx, |input, cx| input.set_value("", window, cx));
-            search.typed(cx);
-        });
+        this.update(cx, |search, cx| search.begin(window, cx));
         let view = this.clone();
-        window.open_dialog(cx, move |dialog, window, _| {
+        let dialog = window.open_dialog(cx, move |dialog, window, _| {
             // The field stands beside the middle, since the window's own buttons do on one side alone.
             let room = window.viewport_size().width;
-            let width = (field.size.width + px(16.))
-                .max(px(560.))
-                .min(room - px(32.));
-            let aside = field.center().x - room / 2.;
+            let width = (field.size.width + px(16.)).max(px(WIDTH));
+            let width = width.min(room - px(32.));
+            // Where it is wider than the field, it must not run out of the window.
+            let most = (room - width) / 2. - px(8.);
+            let aside = (field.center().x - room / 2.).clamp(-most, most);
             dialog
                 .w(width)
                 .ml(if field.size.width > px(0.) {
@@ -142,508 +251,272 @@ impl Search {
                 .p_0()
                 .child(view.clone())
         });
+        this.update(cx, |search, _| search.dialog = Some(dialog));
         let input = this.read(cx).input.clone();
         input.update(cx, |input, cx| input.focus(window, cx));
+        #[cfg(feature = "testing")]
+        cx.set_global(Field(input));
     }
 
-    fn typed(&mut self, cx: &mut Context<Self>) {
-        let typed = self.input.read(cx).value().trim().to_owned();
-        self.turn += 1;
-        self.chosen = 0;
-        self.here = self.here(&typed, cx);
-        self.there.clear();
-        self.asking = 0;
-        self.pause = None;
-        if !typed.is_empty() {
-            let turn = self.turn;
-            self.asking = 1;
-            self.pause = Some(cx.spawn(async move |this, cx| {
-                cx.background_executor().timer(PAUSE).await;
-                let _ = this.update(cx, |this, cx| {
-                    if this.turn == turn {
-                        this.asking = 0;
-                        this.ask(typed, cx);
-                    }
-                });
-            }));
-        }
-        cx.notify();
-    }
-
-    /// What the client finds by itself.
-    fn here(&self, typed: &str, cx: &App) -> Vec<Found> {
-        let lower = typed.to_lowercase();
-        let fits = |id: &str| {
-            Language::ALL
-                .iter()
-                .any(|language| language.text(id).to_lowercase().contains(&lower))
+    /// Closes it where the person went on by something else, such as a notice over it.
+    fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(dialog) = self.dialog.take() else {
+            return;
         };
-        let mut found: Vec<Found> = self
-            .entries
-            .iter()
-            .filter(|entry| fits(entry.name))
-            .map(|entry| Found {
-                group: "shell.find.apps",
-                title: cx.text(entry.name),
-                lead: SharedString::default(),
-                face: Face::App(entry.id),
-                act: Act::Go(Route::of([entry.routes[0]])),
-            })
+        let own = self.input.focus_handle(cx);
+        let taken = window.focused(cx).filter(|focus| *focus != own);
+        window.close_dialog_by_id(dialog, cx);
+        // The place that is open now may have the keys already.
+        if let Some(focus) = taken {
+            focus.focus(window, cx);
+        }
+    }
+
+    /// Begins anew: nothing typed, everything looked through, and what is known read again.
+    fn begin(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.scope = Scope::All;
+        self.filters.clear();
+        self.filling = None;
+        self.answers.clear();
+        self.own = own::all(&self.entries, self.administers, cx);
+        self.input
+            .update(cx, |input, cx| input.set_value("", window, cx));
+        self.person
+            .update(cx, |person, cx| person.clear(window, cx));
+        self.look(cx);
+        self.know(cx);
+    }
+
+    fn typed(&self, cx: &App) -> String {
+        self.input.read(cx).value().trim().to_owned()
+    }
+    fn filters(&self) -> Filters {
+        self.filters.get(&self.scope).cloned().unwrap_or_default()
+    }
+    fn walk(&mut self, by: isize, window: &mut Window, cx: &mut Context<Self>) {
+        // The arrows are the ones of whoever composes a letter.
+        if self.input.read(cx).is_composing() {
+            return;
+        }
+        let lines: Vec<_> = self
+            .lines()
+            .map(|(at, line)| (at, line.key.clone()))
             .collect();
-        if fits("shell.settings") {
-            found.push(Found {
-                group: "shell.find.apps",
-                title: cx.text("shell.settings"),
-                lead: SharedString::default(),
-                face: Face::App("settings"),
-                act: Act::Go(Route::of(["settings"])),
-            });
+        let chosen = self.chosen.as_ref();
+        let at = lines.iter().position(|(_, key)| Some(key) == chosen);
+        let at = at.unwrap_or(0);
+        if by < 0 && at == 0 && !self.scope.chips().is_empty() {
+            // Over the first line are the filters.
+            self.chips.focus(window, cx);
+            return window.focus_next(cx);
         }
-        if typed.is_empty() {
-            return found;
-        }
-        let kept = Appearance::kept(&Workspace::of(cx).store);
-        for (id, icon, dark) in [
-            ("shell.look.light", "light_mode", Some(false)),
-            ("shell.look.dark", "dark_mode", Some(true)),
-        ] {
-            if fits(id) {
-                let palette = kept.palette.clone();
-                found.push(self.command(cx.text(id), icon, Appearance { palette, dark }));
-            }
-        }
-        for (palette, name) in palettes(cx) {
-            if name.to_lowercase().contains(&lower) || palette.contains(&lower) {
-                let look = Appearance {
-                    palette: palette.into(),
-                    dark: kept.dark,
-                };
-                let title = cx.text_with("shell.find.palette", &[("name", name.as_ref().into())]);
-                found.push(self.command(title, "palette", look));
-            }
-        }
-        found
-    }
-    fn command(&self, title: SharedString, icon: &'static str, look: Appearance) -> Found {
-        Found {
-            group: "shell.find.commands",
-            title,
-            lead: SharedString::default(),
-            face: Face::Icon(icon, "settings"),
-            act: Act::Look(look),
+        let to = at
+            .saturating_add_signed(by)
+            .min(lines.len().saturating_sub(1));
+        if let Some((row, key)) = lines.into_iter().nth(to) {
+            (self.chosen, self.moved, self.way) = (Some(key), true, None);
+            // The head over the first line comes along, or nobody knew that it is the first.
+            self.list
+                .scroll_to_reveal_item(if to == 0 { 0 } else { row });
+            self.list.scroll_to_reveal_item(row);
+            cx.notify();
         }
     }
-
-    /// What the workspace finds. Every part is asked at once. An answer is shown after those that stand above it, so that
-    /// nothing moves away from under the pointer.
-    fn ask(&mut self, typed: String, cx: &mut Context<Self>) {
-        let workspace = Workspace::of(cx);
-        let has = |module: &str| workspace.has(module);
-        let clock = workspace.clock.clone();
-        type Ask = Box<dyn FnOnce(Api) -> Vec<Found> + Send>;
-        let mut asks: Vec<Ask> = vec![];
-        if has("contacts") {
-            let query = typed.clone();
-            asks.push(Box::new(move |api| people(&api, query)));
-        }
-        if has("chat") {
-            let (query, clock) = (typed.clone(), clock.clone());
-            asks.push(Box::new(move |api| messages(&api, query, &clock)));
-        }
-        if has("files") || has("drive") {
-            let (query, clock) = (typed.clone(), clock.clone());
-            asks.push(Box::new(move |api| files(&api, query, &clock)));
-        }
-        if has("mail") {
-            asks.push(Box::new(move |api| mails(&api, typed, &clock)));
-        }
-        let turn = self.turn;
-        self.asking = asks.len();
-        self.there = asks.iter().map(|_| None).collect();
-        for (part, ask) in asks.into_iter().enumerate() {
-            cx.work(ask, move |this, found, _| {
-                if this.turn == turn {
-                    this.asking -= 1;
-                    this.there[part] = Some(found);
-                }
-            });
-        }
-    }
-
-    fn found(&self) -> impl Iterator<Item = &Found> {
-        let there = self.there.iter().map_while(Option::as_ref);
-        self.here.iter().chain(there.flatten())
-    }
-
-    fn walk(&mut self, by: isize, cx: &mut Context<Self>) {
-        let count = self.found().count();
-        if count > 0 {
-            self.chosen = self.chosen.saturating_add_signed(by).min(count - 1);
-            self.scroll.scroll_to_item(self.chosen);
+    fn point_at(&mut self, key: &str, cx: &mut Context<Self>) {
+        if self.chosen.as_deref() != Some(key) {
+            (self.chosen, self.moved, self.way) = (Some(key.to_owned()), true, None);
             cx.notify();
         }
     }
 
-    /// The keys, and the way to all that the workspace holds with these words.
-    fn foot(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let paint = cx.paint();
-        let typed = self.input.read(cx).value().trim().to_owned();
-        let key = |sign: &'static str, does: &str| {
-            row()
-                .gap(px(5.))
-                .child(
-                    row()
-                        .justify_center()
-                        .min_w(px(20.))
-                        .h(px(18.))
-                        .px(px(4.))
-                        .rounded(px(4.))
-                        .border_1()
-                        .border_color(paint.outline_variant)
-                        .bg(paint.surface)
-                        .child(sign),
-                )
-                .child(cx.text(does))
-        };
-        // The search with answers is the assistant's, for who has it.
-        let all = Workspace::of(cx).has("knowledge") && !typed.is_empty();
-        let all = all.then(|| {
-            small_button("everything")
-                .ghost()
-                .text_color(paint.primary)
-                .icon(glyph("search"))
-                .label(cx.text("shell.find.everything"))
-                .on_click(move |_, window, cx| {
-                    window.close_dialog(cx);
-                    open(
-                        Route::of(["copilot", "search"]).with("q", &typed),
-                        window,
-                        cx,
-                    );
-                })
-        });
-        row()
-            .h(px(40.))
-            .flex_none()
-            .px(px(16.))
-            .gap(px(14.))
-            .border_t_1()
-            .border_color(paint.outline_variant)
-            .bg(paint.content)
-            .rounded_b(px(9.))
-            .text_size(px(12.))
-            .text_color(paint.on_surface_variant)
-            .child(key("\u{2191}\u{2193}", "shell.find.move"))
-            .child(key("\u{21b5}", "shell.find.open"))
-            .child(key("esc", "shell.find.close"))
-            .child(div().flex_1())
-            .children(all.map(|all| div().relative().child(all.named("find everything"))))
+    fn go_to(&mut self, scope: Scope, window: &mut Window, cx: &mut Context<Self>) {
+        self.input.update(cx, |input, cx| input.focus(window, cx));
+        self.turn_to(scope, cx);
     }
-
-    fn choose(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(act) = self.found().nth(at).map(|found| found.act.clone()) else {
+    fn turn_to(&mut self, scope: Scope, cx: &mut Context<Self>) {
+        if self.scope != scope {
+            self.scope = scope;
+            self.filling = None;
+            self.look(cx);
+        }
+    }
+    /// From one scope to the next, by the keys of the field or by the arrows on the scopes themselves.
+    fn step(&mut self, by: isize, window: &mut Window, cx: &mut Context<Self>) {
+        let all = Scope::there(cx);
+        if self.input.focus_handle(cx).is_focused(window) {
+            if !self.input.read(cx).is_composing() {
+                self.turn_to(scope::beside(&all, self.scope, by), cx);
+            }
             return;
-        };
-        window.close_dialog(cx);
-        match act {
-            Act::Go(route) => open(route, window, cx),
-            Act::Look(look) => {
-                look.keep(&Workspace::of(cx).store);
-                look.apply(cx);
-            }
         }
-    }
-}
-
-fn people(api: &Api, query: String) -> Vec<Found> {
-    let input = contacts::AddressbookSearchInput {
-        query: Some(query),
-        limit: Some(EACH as i64),
-        ..Default::default()
-    };
-    let Ok(answer) = api.call::<contacts::AddressbookSearch>(&input) else {
-        return vec![];
-    };
-    let found = answer.results.into_iter().map(|person| Found {
-        group: "shell.find.people",
-        act: Act::Go(Route::of(["contacts", "person", person.id.as_str()])),
-        title: person.name.into(),
-        lead: person.title.or(person.email).unwrap_or_default().into(),
-        face: Face::Person(person.id, person.picture),
-    });
-    found.collect()
-}
-
-/// What a conversation is called: its name, or the people in it.
-fn name_of(conversation: &ows_api::chat::conversation_list::Conversation) -> String {
-    match &conversation.name {
-        Some(name) if !name.is_empty() => name.clone(),
-        _ => {
-            let names = conversation.people.iter().flatten();
-            let names: Vec<_> = names.map(|person| person.name.as_str()).collect();
-            names.join(", ")
+        // The others are in a menu, which the arrows do not go through.
+        let row: Vec<_> = all.into_iter().filter(|scope| scope.is_first()).collect();
+        let to = scope::beside(&row, self.scope, by);
+        match by {
+            1 => window.focus_next(cx),
+            _ => window.focus_prev(cx),
         }
+        self.turn_to(to, cx);
     }
-}
-
-fn messages(api: &Api, query: String, clock: &ows_ui::when::Clock) -> Vec<Found> {
-    use ows_api::chat;
-    let conversations: Vec<_> = api
-        .call::<chat::ConversationList>(&chat::ConversationListInput::default())
-        .unwrap_or_default()
-        .into_iter()
-        .filter_map(ows_api::OrId::whole)
-        .collect();
-    let lower = query.to_lowercase();
-    let named = conversations
-        .iter()
-        .filter(|conversation| name_of(conversation).to_lowercase().contains(&lower))
-        .take(EACH)
-        .map(|conversation| Found {
-            group: "shell.find.messages",
-            title: name_of(conversation).into(),
-            lead: one_line(&conversation.description.clone().unwrap_or_default()).into(),
-            face: Face::Icon("tag", "chat"),
-            act: Act::Go(Route::of(["chat", "c", conversation.id.as_str()])),
-        });
-    let mut found: Vec<Found> = named.collect();
-    let input = chat::MessageSearchInput {
-        query: Some(query),
-        limit: Some(EACH as i64),
-        ..Default::default()
-    };
-    if let Ok(answer) = api.call::<chat::MessageSearch>(&input) {
-        found.extend(answer.results.into_iter().map(|message| {
-            let place = conversations
-                .iter()
-                .find(|conversation| conversation.id == message.conversation)
-                .map(name_of)
-                .unwrap_or_default();
-            Found {
-                group: "shell.find.messages",
-                title: one_line(&message.text).into(),
-                lead: format!(
-                    "{} · {place} · {}",
-                    message.sender.name,
-                    clock.short(message.sent_at)
-                )
-                .into(),
-                face: Face::Person(message.sender.id, message.sender.picture),
-                act: Act::Go(Route::of([
-                    "chat",
-                    "c",
-                    message.conversation.as_str(),
-                    "m",
-                    message.id.as_str(),
-                ])),
-            }
-        }));
+    /// Changes the filters of the scope, and looks again.
+    fn fill(
+        &mut self,
+        change: impl FnOnce(&mut Filters),
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let filters = self.filters.entry(self.scope).or_default();
+        let before = filters.clone();
+        change(filters);
+        self.filling = None;
+        self.input.update(cx, |input, cx| input.focus(window, cx));
+        if self.filters() != before {
+            self.look(cx);
+        }
+        cx.notify();
     }
-    found
-}
 
-fn files(api: &Api, query: String, clock: &ows_ui::when::Clock) -> Vec<Found> {
-    let input = drive::FileSearchInput {
-        q: Some(query),
-        limit: Some(EACH as i64),
-        ..Default::default()
-    };
-    let Ok(answer) = api.call::<drive::FileSearch>(&input) else {
-        return vec![];
-    };
-    let found = answer.files.into_iter().map(|file| Found {
-        group: "shell.find.files",
-        lead: clock.long(file.modified_at as i64).into(),
-        face: Face::File(file.kind.clone(), file.name.clone()),
-        act: Act::Go(Route::of(["file", file.id.as_str()])),
-        title: file.name.into(),
-    });
-    found.collect()
-}
-
-fn mails(api: &Api, query: String, clock: &ows_ui::when::Clock) -> Vec<Found> {
-    let mailboxes = api
-        .call::<mail::MailboxList>(&Default::default())
-        .map(|answer| answer.mailboxes)
-        .unwrap_or_default();
-    let mut found = vec![];
-    for mailbox in mailboxes {
-        let input = mail::MessageSearchInput {
-            mailbox: mailbox.address.clone(),
-            text: Some(query.clone()),
-            limit: Some(EACH as i64),
-            ..Default::default()
-        };
-        let Ok(answer) = api.call::<mail::MessageSearch>(&input) else {
-            continue;
-        };
-        found.extend(answer.messages.into_iter().map(|message| Found {
-            group: "shell.find.mail",
-            title: message.subject.into(),
-            lead: format!("{} · {}", message.from, clock.short(message.received_at)).into(),
-            face: Face::Icon("mail", "mail"),
-            act: Act::Go(Route::of(["mail", "m", message.id.as_str()])),
-        }));
-    }
-    found.truncate(EACH);
-    found
-}
-
-/// A title with what was typed set off in it.
-fn lit(title: &SharedString, typed: &str, cx: &App) -> Cut {
-    let ink = cx.paint().primary;
-    // Letters may change their length when they are made small, and then the place is another one.
-    let lower = title.to_lowercase();
-    let at = (lower.len() == title.len() && !typed.is_empty())
-        .then(|| lower.find(typed))
-        .flatten()
-        .map(|at| at..at + typed.len())
-        .filter(|at| title.is_char_boundary(at.start) && title.is_char_boundary(at.end));
-    cut::cut_lit(title, at, |found| found.ink(ink).weight(FontWeight::BOLD))
-}
-
-impl Render for Search {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let paint = cx.paint();
-        let typed = self.input.read(cx).value().trim().to_lowercase();
-        let mut group = "";
-        let mut rows = vec![];
-        for (at, found) in self
-            .found()
-            .cloned()
-            .collect::<Vec<_>>()
-            .into_iter()
-            .enumerate()
-        {
-            let head = (found.group != group).then(|| {
-                quiet(cx.text(found.group), cx)
-                    .font_weight(FontWeight::MEDIUM)
-                    .px(px(16.))
-                    .pt(px(12.))
-                    .pb(px(4.))
+    fn enter(&mut self, secondary: bool, window: &mut Window, cx: &mut Context<Self>) {
+        // An Enter that ends a composition is not one that opens something.
+        if self.input.read(cx).is_composing() {
+            return;
+        }
+        if secondary {
+            return self.everything(window, cx);
+        }
+        let line = self.line().cloned();
+        if !self.settled && !self.moved {
+            let typed = self.typed(cx);
+            let sure = line.as_ref().is_some_and(|line| {
+                !line.is_ask() && rank::fit_of(line, &typed) == rank::Fit::Whole
             });
-            group = found.group;
-            let face = match &found.face {
-                Face::App(app) => pieces::app_tile(app, 28., cx).into_any_element(),
-                Face::Icon(icon, app) => {
-                    pieces::soft_tile(icon, pieces::app_color(app), 28., cx).into_any_element()
-                }
-                Face::Person(id, picture) => {
-                    face(id, found.title.clone(), picture.clone(), 28., cx)
-                        .square()
-                        .into_any_element()
-                }
-                Face::File(kind, name) => row()
-                    .flex_none()
-                    .size(px(28.))
-                    .justify_center()
-                    .child(ows_ui::kind::mark(ows_ui::kind::of(kind, name), 22., cx))
-                    .into_any_element(),
-            };
-            let chosen = self.chosen == at;
-            rows.push(
-                column().children(head).child(
-                    row()
-                        .id(ElementId::Integer(at as u64))
-                        .role(Role::ListBoxOption)
-                        .aria_label(found.title.clone())
-                        .aria_selected(chosen)
-                        .relative()
-                        .mx(px(8.))
-                        .px(px(8.))
-                        .py(px(5.))
-                        .gap(px(10.))
-                        .rounded(px(6.))
-                        .cursor_pointer()
-                        .when(chosen, |row| row.bg(paint.state_hover))
-                        .child(face)
-                        .child(
-                            column()
-                                .flex_1()
-                                .min_w_0()
-                                .child(div().truncate().child(lit(&found.title, &typed, cx)))
-                                .when(!found.lead.is_empty(), |text| {
-                                    text.child(quiet(found.lead.clone(), cx).truncate())
-                                }),
-                        )
-                        .when(chosen, |row| {
-                            let enter = symbol("subdirectory_arrow_right").size(px(16.));
-                            row.child(enter.text_color(paint.on_surface_variant))
-                        })
-                        .named(format!("found {}", found.title))
-                        .on_mouse_move(cx.listener(move |this, _, _, cx| {
-                            if this.chosen != at {
-                                this.chosen = at;
-                                cx.notify();
-                            }
-                        }))
-                        .on_click(
-                            cx.listener(move |this, _, window, cx| this.choose(at, window, cx)),
-                        ),
-                ),
-            );
+            if !sure {
+                self.enters = Some(window.window_handle());
+                return;
+            }
         }
-        let nothing = rows.is_empty() && self.asking == 0;
-        column()
-            .key_context(CONTEXT)
-            .on_action(cx.listener(|this, _: &Up, _, cx| this.walk(-1, cx)))
-            .on_action(cx.listener(|this, _: &Down, _, cx| this.walk(1, cx)))
-            .text_color(paint.on_surface)
-            .child(
-                row()
-                    .h(px(44.))
-                    .px(px(16.))
-                    .gap(px(10.))
-                    .border_b_1()
-                    .border_color(paint.outline_variant)
-                    // Over the pictures and the titles of what is found.
-                    .child(
-                        row()
-                            .flex_none()
-                            .size(px(28.))
-                            .justify_center()
-                            .child(symbol("search").size(px(20.))),
-                    )
-                    .child(
-                        div().flex_1().ml(px(-12.)).child(
-                            Input::new(&self.input)
-                                .appearance(false)
-                                .cleanable(true)
-                                .aria_label(cx.text("shell.find")),
-                        ),
-                    )
-                    .when(self.asking > 0, |bar| bar.child(Spinner::new())),
-            )
-            .child(
-                column()
-                    .id("results")
-                    .role(Role::ListBox)
-                    .max_h((window.viewport_size().height - px(160.)).min(px(560.)))
-                    .pb(px(8.))
-                    .overflow_y_scroll()
-                    .track_scroll(&self.scroll)
-                    .children(rows)
-                    .when(nothing, |list| {
-                        list.child(
-                            quiet(cx.text("shell.find.none"), cx)
-                                .p(px(24.))
-                                .text_center()
-                                .named("nothing found"),
-                        )
-                    }),
-            )
-            .child(self.foot(cx))
-            .named("search-all")
+        let Some(line) = line else { return };
+        match self.way {
+            Some(way) => self.take(&line, way, window, cx),
+            None => self.choose(&line, window, cx),
+        }
+    }
+    fn choose(&mut self, line: &Line, window: &mut Window, cx: &mut Context<Self>) {
+        if let Act::Words(words) = &line.act {
+            let words = words.clone();
+            self.input.update(cx, |input, cx| {
+                input.set_value(words, window, cx);
+                input.focus(window, cx);
+            });
+            return self.look(cx);
+        }
+        self.remember(cx);
+        open_line(line, window, cx);
+    }
+    fn remember(&mut self, cx: &mut Context<Self>) {
+        let typed = self.typed(cx);
+        self.recent.searched(&typed, cx);
+    }
+    /// The page that searches everything and answers questions, with the same words and filters.
+    fn everything(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let typed = self.typed(cx);
+        if typed.is_empty() || !Workspace::of(cx).has("knowledge") {
+            return;
+        }
+        self.remember(cx);
+        window.close_dialog(cx);
+        open(self.page(&typed), window, cx);
+    }
+    fn page(&self, typed: &str) -> Route {
+        let route = Route::of(["copilot", "search"]).with("q", typed);
+        let source = match self.scope {
+            Scope::Contents => self.filters().kind,
+            Scope::Files => ows_ui::passage::FILE.into(),
+            Scope::Messages => "chat.message".into(),
+            Scope::Mail => "mail.message".into(),
+            Scope::Events => "calendar.event".into(),
+            Scope::Tasks => "todos.item".into(),
+            Scope::Projects => "projects.project".into(),
+            Scope::Sites => "sites.site".into(),
+            _ => String::new(),
+        };
+        // An empty name takes out what that page was narrowed by before.
+        let source = Some(source).filter(|source| self.sources.contains(source));
+        let filters = self.filters();
+        let person = filters.person.map(|person| person.id);
+        let route = route
+            .with("type", source.unwrap_or_default())
+            .with("person", person.unwrap_or_default());
+        match filters.span {
+            Span::Today => route.with("date", "today"),
+            Span::Past(..=7) => route.with("date", "week"),
+            Span::Past(_) => route.with("date", "month"),
+            Span::Between(first, last) => {
+                let day = |day: Option<jiff::civil::Date>| day.map(|day| day.to_string());
+                let route = route.with("date", "custom");
+                let route = route.with("from", day(first).unwrap_or_default());
+                route.with("through", day(last).unwrap_or_default())
+            }
+            Span::Any | Span::Coming(_) => route.with("date", "any"),
+        }
+    }
+
+    /// Escape takes back one thing at a time: the field of a filter or a pill one went to, what was typed, and then the
+    /// search.
+    fn leave(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.input.read(cx).is_composing() {
+            return;
+        }
+        let was_there = self.input.focus_handle(cx).is_focused(window);
+        self.input.update(cx, |input, cx| input.focus(window, cx));
+        if self.filling.take().is_some() || !was_there {
+            return cx.notify();
+        }
+        if self.input.read(cx).value().is_empty() {
+            return window.close_dialog(cx);
+        }
+        self.input
+            .update(cx, |input, cx| input.set_value("", window, cx));
+        self.look(cx);
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_message_is_found_as_one_line() {
-        let message = "*Decided:*\n1. freeze at 18:00\n\n2. ship `3.0`";
-        assert_eq!(one_line(message), "Decided: 1. freeze at 18:00 2. ship 3.0");
+/// Composes `letters` in the field, as a keyboard for Chinese does before the words are chosen, for the tour.
+#[cfg(feature = "testing")]
+pub fn compose(letters: &str, window: &mut Window, cx: &mut App) {
+    use gpui::EntityInputHandler;
+    if let Some(Field(input)) = cx.try_global::<Field>() {
+        input.clone().update(cx, |input, cx| {
+            input.replace_and_mark_text_in_range(None, letters, None, window, cx);
+        });
     }
+}
+#[cfg(feature = "testing")]
+struct Field(Entity<InputState>);
+#[cfg(feature = "testing")]
+impl gpui::Global for Field {}
+
+/// Whether another place was opened. An app that finds its own first page, from its bare address, leaves nothing.
+fn is_left(before: Option<&Route>, at: Option<&Route>) -> bool {
+    let Some(before) = before else {
+        return false;
+    };
+    let is_same_app = at.is_some_and(|at| at.part(0) == before.part(0));
+    at != Some(before) && !(is_same_app && before.path.len() <= 1)
+}
+
+/// Goes where a line leads, and closes the search.
+fn open_line(line: &Line, window: &mut Window, cx: &mut App) {
+    window.close_dialog(cx);
+    match &line.act {
+        Act::Go(route) => open(route.clone(), window, cx),
+        Act::Ask(route) => beside::ask(route.clone(), window, cx),
+        Act::Browse(route) => open_in_browser(route, cx),
+        Act::Look(look) => put_on(look, cx),
+        Act::Words(_) => {}
+    }
+}
+fn put_on(look: &Appearance, cx: &mut App) {
+    look.keep(&Workspace::of(cx).store);
+    look.apply(cx);
 }
