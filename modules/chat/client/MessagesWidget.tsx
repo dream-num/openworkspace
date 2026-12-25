@@ -45,6 +45,8 @@ interface Talk {
   group?: GroupAvatarSource;
   /** Who said the last thing in a group. */
   by?: Somebody;
+  /** Those whose words this person does not want to see. */
+  blocked?: string[];
   answerable: boolean;
   /** Plain text whose content the list keeps to itself: it is read in Chat alone. */
   sealed: boolean;
@@ -71,27 +73,32 @@ async function lately() {
   }));
 }
 
+const hidden = (author: ChatAuthor, blocked?: readonly string[]) => author.kind === "person" && !!blocked?.includes(author.id);
+
 function talkOf(view: ConversationView, me: string, t: T): Talk | undefined {
   const { last } = view;
   if (!last || view.kind === "self" || (last.expiresAt ?? Infinity) <= Date.now()) return;
   const alone = view.kind === "direct" || view.kind === "ephemeral";
   const sealed = view.kind === "ephemeral" || !!view.encrypted;
   const mine = last.sender.kind === "person" && last.sender.id === me;
-  const text = last.sender.kind === "person" && view.blockedSenders?.includes(last.sender.id) ? t("chat.dm.hiddenPost")
+  const unwanted = hidden(last.sender, view.blockedSenders);
+  const text = unwanted ? t("chat.dm.hiddenPost")
     : view.kind === "ephemeral" ? t("chat.ephemeral.preview")
     : last.card ? last.card.state === "ok" ? t("chat.desk.file", { name: last.card.name }) : t("chat.preview.sharedFile")
     : plain(last.snippet) || t(last.voice ? "chat.voice.message" : "chat.attachment");
   return {
     id: view.id, name: nameOf(view, me, t), text, at: last.sentAt, mine, last: last.id, read: view.readPosition, sealed,
     waiting: !view.muted && !mine && (view.unread > 0 || view.mentions > 0 || !!view.markedUnread),
-    person: alone ? view.people.find(({ id }) => id !== me) : undefined, group: alone ? undefined : view, by: mine ? undefined : somebody(last.sender),
+    person: alone ? view.people.find(({ id }) => id !== me) : undefined, group: alone ? undefined : view, by: mine || unwanted ? undefined : somebody(last.sender), blocked: view.blockedSenders,
     answerable: !sealed && view.may.post.allowed && !view.peerDeparted && !view.blockedByMe,
     takesBack: view.messageWindows?.deleteEnabled !== false,
   };
 }
 
-function lineOf(message: ChatMessage, me: string, t: T): Line | undefined {
+function lineOf(message: ChatMessage, me: string, t: T, blocked?: readonly string[]): Line | undefined {
   if (message.notice || message.removed || message.unavailable) return;
+  // As in Chat, where one press shows it: that something was said, but neither what nor by whom.
+  if (hidden(message.sender, blocked)) return { id: message.id, at: message.sentAt, mine: false, text: t("chat.dm.hiddenPost"), files: [], emojis: [] };
   const files = [...message.files.map(({ card }) => card), ...message.links ?? []].filter((card): card is ResolvedCardOk => card?.state === "ok");
   // The address of a file that is drawn below says nothing more.
   const said = files.reduce((text, { url }) => url ? text.split(url).join("") : text, message.text);
@@ -162,7 +169,7 @@ function Exchange({ talk, me, said, wide, preview }: { talk: Talk; me: string; s
   const { data } = useWidgetData(load, { events: EVENTS, sample: preview && { id, messages: [] as ChatMessage[] } });
   const known = data?.id === id;
   const lines = useMemo(() => {
-    const told = preview && id === "maya" ? sampleLines(t) : known ? data.messages.map(message => lineOf(message, me, t)).filter(line => !!line) : [];
+    const told = preview && id === "maya" ? sampleLines(t) : known ? data.messages.map(message => lineOf(message, me, t, talk.blocked)).filter(line => !!line) : [];
     // Until they are here, and where they stay sealed, the last thing said stands alone.
     if (!told.length) told.push({ id: talk.last, text: talk.text, mine: talk.mine, at: talk.at, by: talk.by, files: [], emojis: [] });
     if (said?.text && !told.some(line => line.id === said.id)) told.push({ id: said.id!, text: said.text, mine: true, at: Date.now(), files: [], emojis: [] });
