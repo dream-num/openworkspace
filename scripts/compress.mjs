@@ -2,7 +2,7 @@
 // (WORKSPACE_WEB_ROOT) sends the smaller copy to whoever takes it, at no cost at the time of the request: opening a
 // spreadsheet asks for about 5 MB then, instead of 22. The image is built with it. It takes a folder other than dist.
 import { readdirSync } from "node:fs";
-import { readFile, stat, utimes, writeFile } from "node:fs/promises";
+import { readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -16,25 +16,41 @@ const LEAST = 1024;
 const QUALITY = 9;
 const [asBrotli, asGzip] = [promisify(brotliCompress), promisify(gzip)];
 
-/** Compresses the files below a folder that gain from it, and says how many bytes they had and have as Brotli. */
+/**
+ * The text files in a folder and the folders in it. A link is passed over, whatever it leads to: a copy of what lies
+ * outside the page would be handed out with it. `readdir` with `recursive` goes into a linked folder.
+ */
+function textIn(folder) {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name);
+    return entry.isDirectory() ? textIn(path) : entry.isFile() && TEXT.test(entry.name) ? [path] : [];
+  });
+}
+
+/** Compresses the files below a folder that gain from it, and says how many those are and their bytes, before and as Brotli. */
 export async function compress(folder) {
-  const files = readdirSync(folder, { recursive: true }).filter((name) => TEXT.test(name)).map((name) => join(folder, name));
+  const files = textIn(folder);
   const sum = { files: 0, before: 0, after: 0 };
   async function work() {
     for (let file = files.pop(); file; file = files.pop()) {
       const whole = await readFile(file);
-      if (whole.length < LEAST) continue;
-      const [small, common] = await Promise.all([
+      const [small, common] = whole.length < LEAST ? [whole, whole] : await Promise.all([
         asBrotli(whole, { params: { [constants.BROTLI_PARAM_QUALITY]: QUALITY, [constants.BROTLI_PARAM_SIZE_HINT]: whole.length } }),
         asGzip(whole, { level: 9 }),
       ]);
       const { atime, mtime } = await stat(file);
+      let copies = 0;
       for (const [end, bytes] of [["br", small], ["gz", common]]) {
+        const copy = `${file}.${end}`;
+        // One from an earlier time goes first: the server would hand it out as this file, also when there is no new one.
+        await rm(copy, { force: true });
         if (bytes.length >= whole.length) continue;
-        await writeFile(`${file}.${end}`, bytes);
+        await writeFile(copy, bytes);
         // A page asks whether a file has changed by its time, whichever copy it got.
-        await utimes(`${file}.${end}`, atime, mtime);
+        await utimes(copy, atime, mtime);
+        copies += 1;
       }
+      if (!copies) continue;
       sum.files += 1;
       sum.before += whole.length;
       sum.after += Math.min(small.length, whole.length);
