@@ -12,9 +12,9 @@ use ows_ui::{
     Loaded, Named, Paints, Route, When, Words,
     look::over,
     open,
-    parts::{card, column, empty, glyph, quiet, row, small_button},
+    parts::{card, column, empty, quiet, row, small_button},
     passage::{Passage, marked, source_name},
-    pieces::{app_color, soft_tile},
+    pieces::{app_color, app_tile, star},
     report::report_button,
 };
 
@@ -246,7 +246,7 @@ impl Search {
                         .gap(px(12.))
                         .p(px(16.))
                         .bg(over(color, 0.05, paint.card))
-                        .child(soft_tile("wand_stars", color, 28., cx))
+                        .child(app_tile("copilot", 28., cx))
                         .child(div().flex_1().min_w_0().child(content)),
                 )
                 .children(sources)
@@ -281,11 +281,16 @@ impl Search {
             ows_ui::cards::note("info", text, ows_ui::cards::Tone::Look, cx)
         });
         let asking = matches!(self.answer, Some(Loaded::Waiting));
+        // It is the person's agent who answers, by its name where they have one.
+        let label = match self.agent.clone() {
+            Some(name) => cx.text_with("knowledge.askNamed", &[("name", name.into())]),
+            None => cx.text("knowledge.answer"),
+        };
         let ask = (self.can_answer && !page.passages.is_empty()).then(|| {
             small_button("ask")
-                .primary()
-                .icon(glyph("wand_stars"))
-                .label(cx.text("knowledge.answer"))
+                .accessibility_label(label.clone())
+                .child(star(16.))
+                .child(label)
                 .disabled(asking)
                 .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
                 .named("ask")
@@ -330,9 +335,9 @@ impl Search {
 }
 
 impl Results {
-    /// The file a passage stands in, where its name was found too.
+    /// The file a passage stands in.
     fn file(&self, passage: &Passage) -> Option<&NamedFile> {
-        let mut files = self.files.iter();
+        let mut files = self.files.iter().chain(&self.others);
         files.find(|file| passage.is_file() && file.id == passage.resource.id)
     }
 }

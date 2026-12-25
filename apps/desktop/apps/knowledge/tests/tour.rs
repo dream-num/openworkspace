@@ -180,12 +180,26 @@ fn search(look: &str, language: Language) {
     tour.click("source todos.item");
     until(&mut tour, "the to-do alone", |tour| source(tour) == 1);
     tour.shot("todos-alone");
+    // The client's own search leads here with what it was narrowed by, and with nothing where it was not.
+    let lead = |kind: &str, tour: &mut Tour| {
+        let route = Route::of(["copilot", "search"]).with("q", word);
+        let route = route.with("type", kind);
+        tour.update(|window, cx| open(route, window, cx));
+    };
+    lead("", &mut tour);
+    until(&mut tour, "both by an address", |tour| source(tour) >= 2);
+    lead("todos.item", &mut tour);
+    until(&mut tour, "one by an address", |tour| source(tour) == 1);
     tour.click("source all");
     until(&mut tour, "both again", |tour| source(tour) >= 2);
     tour.click("more-filters");
     tour.wait("date");
     choose(&mut tour, "date", "today");
-    choose(&mut tour, "field", "body");
+    choose(
+        &mut tour,
+        "field",
+        &language.text("knowledge.search.fields.body"),
+    );
     tour.shot("filters");
     choose(&mut tour, "date", "custom");
     tour.wait("from");

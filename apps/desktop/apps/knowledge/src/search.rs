@@ -19,10 +19,11 @@ use gpui_component::{
 use jiff::{ToSpan, civil::Date, tz::TimeZone};
 use ows_api::{
     Capability,
+    copilot::{AgentGet, AgentGetInput},
     drive::{FileSearch, FileSearchInput},
     knowledge::{Answer as Ask, SourceList, SourceListInput},
 };
-use ows_client::CallError;
+use ows_client::{Api, CallError};
 use ows_ui::{
     Answer, Calls, Loaded, Named, Page, Route, When, Words,
     cited::Answered,
@@ -34,8 +35,9 @@ use ows_ui::{
     pieces::{ground, middle, page_title},
     report::SUBMIT,
 };
+use serde::Deserialize;
 use serde_json::{Value, json};
-use std::time::Duration;
+use std::{collections::HashSet, time::Duration};
 
 /// While one types, a search waits this long for the next letter, as on the page.
 const PAUSE: Duration = Duration::from_millis(250);
@@ -79,11 +81,43 @@ struct NamedFile {
     kind: String,
     changed: i64,
 }
+/// A file as the page's list has it. Its other fields are left where they are.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Listed {
+    id: String,
+    name: String,
+    kind: String,
+    modified_at: f64,
+}
 struct Results {
     /// What was asked, which an answer and the next page ask again.
     request: Value,
+    /// Those found by their names, and the others that something was found in.
     files: Vec<NamedFile>,
+    others: Vec<NamedFile>,
     page: model::Page,
+}
+
+/// The names of the files that something was found in, but for those that are `known`. Without them, a passage stands
+/// for itself.
+fn others(api: &Api, page: &model::Page, known: &HashSet<String>) -> Vec<NamedFile> {
+    let found = page.passages.iter().filter(|passage| passage.is_file());
+    let found = found.map(|passage| &passage.resource.id);
+    let unknown: HashSet<_> = found.filter(|id| !known.contains(*id)).collect();
+    if unknown.is_empty() {
+        return vec![];
+    }
+    let all: Vec<Listed> = api.get("/workspace-api/files").unwrap_or_default();
+    let named = all.into_iter().filter(|file| unknown.contains(&file.id));
+    named
+        .map(|file| NamedFile {
+            kind: ows_ui::kind::of(&file.kind, &file.name).to_owned(),
+            id: file.id,
+            name: file.name,
+            changed: file.modified_at as i64,
+        })
+        .collect()
 }
 
 pub struct Search {
@@ -99,6 +133,8 @@ pub struct Search {
     reading_more: bool,
     answer: Option<Loaded<Answered>>,
     can_answer: bool,
+    /// The name of the person's agent, which gives the answer.
+    agent: Option<SharedString>,
     /// Whether a problem with what is found can be told.
     reports: bool,
     /// Raised by every search: what an older one answers is dropped.
@@ -157,6 +193,11 @@ impl Search {
             this.can_answer = usable;
             cx.notify();
         });
+        cx.read::<AgentGet>("search", AgentGetInput::default(), |this, answer, cx| {
+            let there = answer.ok().filter(|agent| agent.state == "active");
+            this.agent = there.map(|agent| agent.name.into());
+            cx.notify();
+        });
         cx.usable(SUBMIT, |this, usable, cx| {
             this.reports = usable;
             cx.notify();
@@ -173,6 +214,7 @@ impl Search {
             reading_more: false,
             answer: None,
             can_answer: false,
+            agent: None,
             reports: false,
             turn: 0,
             _subscriptions,
@@ -184,10 +226,40 @@ impl Search {
         self.field.read(cx).value().trim().to_owned()
     }
 
-    /// Looks for the words of an address, and leaves what was found before where it has none.
-    fn show(&mut self, line: String, window: &mut Window, cx: &mut Context<Self>) {
+    /// Looks for the words of an address, and leaves what was found before where it has none. A filter counts where
+    /// the address names it, and an empty name takes it out.
+    fn show(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         self.field.focus_handle(cx).focus(window, cx);
-        if !line.is_empty() && line != self.line(cx) {
+        let line = route.get("q").unwrap_or_default().to_owned();
+        if line.is_empty() {
+            return;
+        }
+        let mut filters = self.filters.clone();
+        if let Some(source) = route.get("type") {
+            filters.source = source.to_owned();
+        }
+        if let Some(date) = route.get("date") {
+            let named = DATES.iter().find(|named| **named == date);
+            filters.date = named.unwrap_or(&DATES[0]).to_string();
+        }
+        let day = |name: &str| route.get(name).and_then(|day| day.parse::<Date>().ok());
+        let days = (day("from"), day("through"));
+        let own = filters.date == "custom" && days != self.days.read(cx);
+        if own {
+            self.days = Days::new(days.0, days.1, window, cx);
+        }
+        let person = route.get("person").map(|id| {
+            let ids = Some(id.to_owned()).filter(|id| !id.is_empty());
+            ids.into_iter().collect::<Vec<_>>()
+        });
+        let person = person.filter(|ids| *ids != self.person.read(cx).ids());
+        let changed = own || person.is_some() || filters != self.filters || line != self.line(cx);
+        if let Some(ids) = person {
+            self.person
+                .update(cx, |field, cx| field.set_ids("person", ids, cx));
+        }
+        self.filters = filters;
+        if changed {
             self.field
                 .update(cx, |field, cx| field.set_value(line, window, cx));
             self.search(cx);
@@ -277,9 +349,12 @@ impl Search {
                         })
                         .collect();
                 }
+                let known = files.iter().map(|file: &NamedFile| file.id.clone());
+                let others = others(&api, &page, &known.collect());
                 Ok(Results {
                     request,
                     files,
+                    others,
                     page,
                 })
             },
@@ -303,15 +378,24 @@ impl Search {
         };
         let (mut request, turn) = (results.request.clone(), self.turn);
         request["cursor"] = json!(results.page.next_cursor);
+        let known = results.files.iter().chain(&results.others);
+        let known = known.map(|file| file.id.clone()).collect();
         self.reading_more = true;
         cx.work(
-            move |api| model::search(&api, &request),
+            move |api| {
+                let page = model::search(&api, &request)?;
+                let others = others(&api, &page, &known);
+                Ok::<_, CallError>((page, others))
+            },
             move |this, answer, cx| {
                 if this.turn != turn {
                     return;
                 }
                 this.reading_more = false;
-                if let (Some(Loaded::Ready(results)), Ok(page)) = (&mut this.results, answer) {
+                if let (Some(Loaded::Ready(results)), Ok((page, others))) =
+                    (&mut this.results, answer)
+                {
+                    results.others.extend(others);
                     results.page.next_cursor = page.next_cursor;
                     results.page.passages.extend(page.passages);
                 }
@@ -380,8 +464,7 @@ impl Search {
 
 impl Page for Search {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
-        let line = route.get("q").unwrap_or_default().to_owned();
-        self.show(line, window, cx);
+        self.show(route, window, cx);
     }
     fn title(&self, cx: &App) -> Option<SharedString> {
         Some(cx.text("knowledge.search.title"))

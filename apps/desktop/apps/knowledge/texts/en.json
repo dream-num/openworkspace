@@ -1,5 +1,6 @@
 {
   "knowledge.answer": "Answer from these sources",
+  "knowledge.askNamed": "Ask {name}",
   "knowledge.date.any": "Any time",
   "knowledge.date.custom": "Custom dates",
   "knowledge.date.month": "Past 30 days",

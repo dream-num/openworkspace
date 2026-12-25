@@ -2,17 +2,13 @@
 
 use super::{DATES, FIELDS, Search};
 use gpui::{AnyElement, App, Context, IntoElement, SharedString, div, prelude::*, px};
-use gpui_component::{
-    button::{Button, ButtonVariants},
-    menu::DropdownMenu,
-};
+use gpui_component::{button::ButtonVariants, menu::DropdownMenu};
 use ows_ui::{
-    Named, Paints, Route, Words,
-    fields::{Offer, select},
-    open,
+    Named, Route, Words, open,
     parts::{card, column, field, glyph, menu_item, row, small_button, symbol},
     passage::{Passage, Resource},
-    pieces::{app_mark, app_symbol},
+    pick::choice_field,
+    pieces::{app_mark, app_symbol, pill},
 };
 
 /// The apps that stand beside each other, as on the page. The others are behind "More".
@@ -34,24 +30,6 @@ pub(super) fn named(kind: &str, cx: &App) -> SharedString {
     passage.source(cx)
 }
 
-/// A filter as a pill that fills when it is chosen, like [`ows_ui::pieces::filter`], as a button: it can have an icon
-/// and open a menu.
-fn pill(id: impl Into<SharedString>, on: bool, cx: &App) -> Button {
-    let paint = cx.paint();
-    small_button(id.into())
-        .rounded(px(14.))
-        .px(px(12.))
-        .map(|pill| {
-            if on {
-                pill.bg(paint.primary_container)
-                    .text_color(paint.on_primary_container)
-                    .border_color(paint.primary_container)
-            } else {
-                pill.border_color(paint.soft_line())
-            }
-        })
-}
-
 impl Search {
     fn choose_source(&mut self, kind: &str, cx: &mut Context<Self>) {
         // The chosen one again takes the choice back.
@@ -68,12 +46,18 @@ impl Search {
         let one = |kind: &str, icon: AnyElement, text: SharedString, cx: &mut Context<Self>| {
             let name = if kind.is_empty() { "all" } else { kind };
             let kind = kind.to_owned();
-            pill(format!("source {name}"), chosen == kind, cx)
-                .child(icon)
-                .label(text)
-                .on_click(cx.listener(move |this, _, _, cx| this.choose_source(&kind, cx)))
-                .named(format!("source {name}"))
-                .into_any_element()
+            pill(
+                SharedString::from(format!("source {name}")),
+                chosen == kind,
+                cx,
+            )
+            .accessibility_label(text.clone())
+            // A label of its own would stand before the picture.
+            .child(icon)
+            .child(text)
+            .on_click(cx.listener(move |this, _, _, cx| this.choose_source(&kind, cx)))
+            .named(format!("source {name}"))
+            .into_any_element()
         };
         let all = cx.text("knowledge.search.allSources");
         let mut pills = vec![one(
@@ -212,19 +196,19 @@ impl Search {
             part => cx.text(&format!("knowledge.search.fields.{part}")),
         };
         let parts = std::iter::once("").chain(FIELDS);
-        let parts: Vec<_> = parts.map(|part| Offer::new(part, text(part))).collect();
+        let parts: Vec<_> = parts.map(|part| (part.to_owned(), text(part))).collect();
         let view = cx.entity();
-        let part = select(
+        let part = choice_field(
             "field",
             &self.filters.field,
             parts,
-            false,
-            move |part, _, cx| {
+            move |part, _, cx: &mut App| {
                 view.update(cx, |this, cx| {
                     this.alter(|filters| filters.field = part, cx);
                 });
             },
         );
+        let part = part.w(px(260.));
         let person = div()
             .relative()
             .w(px(260.))

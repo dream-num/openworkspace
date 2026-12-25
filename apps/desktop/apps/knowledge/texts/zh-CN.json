@@ -1,5 +1,6 @@
 {
   "knowledge.answer": "根据这些来源回答",
+  "knowledge.askNamed": "询问{name}",
   "knowledge.date.any": "不限时间",
   "knowledge.date.custom": "自定义日期",
   "knowledge.date.month": "过去 30 天",

@@ -15,5 +15,4 @@ picture_as_pdf-fill
 slideshow-fill
 table-fill
 visibility_off
-wand_stars
 web-fill
