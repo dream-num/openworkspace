@@ -420,6 +420,10 @@ impl Tour {
         let at = self.wait(name).center();
         self.move_to(at, None);
     }
+    /// Rests the mouse on a place within something, such as a window on a picture of the screen.
+    pub fn hover_at(&mut self, at: Point<Pixels>) {
+        self.move_to(at, None);
+    }
     /// Scrolls the page something is on until it stands well within the window, or the page goes no further.
     pub fn bring(&mut self, name: &str) {
         let size = self.update(|window, _| window.viewport_size());

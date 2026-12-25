@@ -6,6 +6,7 @@ pub mod assets;
 pub mod beside;
 pub mod board;
 pub mod cards;
+pub mod capture;
 pub mod cells;
 pub mod cited;
 pub mod collect;
