@@ -8,7 +8,7 @@ mod formats;
 mod given;
 mod links;
 mod lost;
-mod made;
+pub mod made;
 mod outside;
 
 use crate::Sample;
