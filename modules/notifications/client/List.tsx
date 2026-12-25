@@ -92,13 +92,16 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
         const read = (from?: string) => listAttention({ limit: app ? 100 : limit, before: from, status, ...(kind ? { kind } : {}) });
         let page = await read(before);
         // The server filters by kind, not by app: one app's part is picked here, from longer pages.
-        while (app && page.next && !page.items.some(item => item.app === app)) page = await read(page.next);
+        // So many at a time, and none for a reader who has gone on.
+        for (let more = 4; more && current && app && page.next && !page.items.some(item => item.app === app); more--) page = await read(page.next);
         const found = app ? page.items.filter(item => item.app === app) : page.items;
         if (!current) return;
         setResult(previous => ({
           status, kind, app, items: before && previous ? [...previous.items, ...found] : found,
         }));
         if (page.next) setLoadMore(() => () => void load(page.next));
+        // Scrolling goes on by itself only while it brings something.
+        if (before && !found.length) setScrollEnabled(false);
         setUnread(page.unread);
         setFailure("");
       } catch (error) {
@@ -145,8 +148,9 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
     if (result.status === "todo") message = t("notifications.noTasks");
     if (result.status === "unread") message = t("notifications.noneUnread");
     return <>
-      {changing && <LoadingBar label={t("notifications.loading")}/>}
+      {(changing || loadingMore) && <LoadingBar label={t("notifications.loading")}/>}
       <p className="nt-empty" aria-busy={changing}><Bell size={48} aria-hidden/>{message}</p>
+      {loadMore && !changing && <button type="button" className="nt-more" onClick={loadMore}>{t("notifications.showMore")}</button>}
     </>;
   }
   // The task queue is ordered by priority, so dates do not form contiguous groups there.

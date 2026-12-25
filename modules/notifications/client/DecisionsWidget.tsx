@@ -12,8 +12,9 @@ import { Menu } from "@open-workspace/client-core/ui/Menu";
 import { Figure, QuickField, Widget, WidgetEmpty } from "@open-workspace/client-core/widget-kit";
 import { ATTENTION_LIVE_EVENTS, type AttentionAction, type AttentionFigure, type AttentionItemView } from "@open-workspace/core/attention";
 import { readAmount } from "@open-workspace/core/pending-changes";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { actAttention, listAttention, refresh, snoozeAttention, undoAttention } from "./data";
+import { useFresh, useHold } from "./desk-order";
 import "./decisions-widget.css";
 
 const HOUR = 3600000;
@@ -88,7 +89,8 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
   const t = useT();
   const locale = useLocale();
   const now = useMinute();
-  const { asks, failed, retry, change, again } = useAsks(preview);
+  const { asks: found, failed, retry, change } = useAsks(preview);
+  const { shown: asks, hold } = useHold(found);
   const { busy, run } = useWidgetAction();
   const [front, setFront] = useState<string>();
   const [noting, setNoting] = useState<{ ask: string; action: AttentionAction }>();
@@ -97,6 +99,9 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
   const timer = useRef<number>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const count = asks?.length;
+  const many = size === "xlarge" && !!count && count > 1;
+  const at = asks ? Math.max(0, asks.findIndex(({ id }) => id === front)) : 0;
+  const { fresh, known } = useFresh(many ? asks!.slice(0, 4).map(({ id }) => id).join() : asks?.[at]?.id ?? "");
   useWidgetReport({ empty: count === 0 && !thanks, headline: count ? t("notifications.desk.waiting", { count }) : undefined });
   if (!asks) return <Widget compact={compact}><WidgetWaiting failed={failed} retry={retry}/></Widget>;
 
@@ -114,6 +119,7 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
       void refresh();
     }, () => ({ text: t("notifications.desk.decided", { action: attentionDefaultText(t, action.label), title: ask.question }), undo }));
   }
+  const turnTo = ({ id }: Ask) => { setFront(id); known(id); };
   function later(ask: Ask, until: number) {
     void run(ask.id + "later", async () => {
       await snoozeAttention(ask.id, until);
@@ -132,8 +138,8 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
     const act = (action: AttentionAction) => action.requiresNote ? setNoting({ ask: ask.id, action }) : void decide(ask, action);
     return <div className="wk-do">
       {ask.review ? <Button variant="filled" size={small ? "sm" : "md"} onClick={() => openAttentionDetail(ask.id)}>{t("notifications.desk.read")}</Button>
-        : <Button variant="filled" size={small ? "sm" : "md"} disabled={!!busy} aria-busy={busy === ask.id + first.id} onClick={() => act(first)}>{attentionDefaultText(t, first.label)}</Button>}
-      {second && !(compact && size === "small") && <Button variant="tonal" size={small ? "sm" : "md"} disabled={!!busy} aria-busy={busy === ask.id + second.id} onClick={() => act(second)}>{attentionDefaultText(t, second.label)}</Button>}
+        : <Button variant="filled" size={small ? "sm" : "md"} disabled={!!busy || fresh} aria-busy={busy === ask.id + first.id} onClick={() => act(first)}>{attentionDefaultText(t, first.label)}</Button>}
+      {second && !(compact && size === "small") && <Button variant="tonal" size={small ? "sm" : "md"} disabled={!!busy || fresh} aria-busy={busy === ask.id + second.id} onClick={() => act(second)}>{attentionDefaultText(t, second.label)}</Button>}
       {extra}
     </div>;
   };
@@ -146,14 +152,18 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
     return <p className="nd-by">{ask.by && face > 0 && <PersonChip {...ask.by} size={face} avatarOnly/>}<span className="nd-line">{ask.by ? <UserText>{ask.by.name}</UserText> : ask.source}{when && <span>{" · "}{when}</span>}</span></p>;
   };
 
-  if (!asks.length) return <Widget compact={compact} className="nd">
+  const frame = {
+    ...hold, compact,
+    // Enter held down presses a button again and again.
+    onKeyDown: (event: KeyboardEvent) => { if (event.repeat && event.target instanceof HTMLButtonElement) event.preventDefault(); },
+  };
+  if (!asks.length) return <Widget {...frame} className="nd">
     {size === "icon" ? <span className="nd-done"><Check size={24} aria-label={t("notifications.desk.none")}/></span>
       : <WidgetEmpty title={t("notifications.desk.none")} text={size === "small" && compact ? undefined : t("notifications.desk.noneText")}/>}
   </Widget>;
-  const at = Math.max(0, asks.findIndex(({ id }) => id === front));
   const ask = asks[at];
   const rest = asks.filter(entry => entry !== ask);
-  const next = rest.length > 0 && <Button variant="text" size={compact ? "sm" : "md"} className="nd-next" onClick={() => setFront(asks[(at + 1) % asks.length].id)}>
+  const next = rest.length > 0 && <Button variant="text" size={compact ? "sm" : "md"} className="nd-next" onClick={() => turnTo(asks[(at + 1) % asks.length])}>
     {t("notifications.desk.more", { count: rest.length })}<ChevronRight size={18} aria-hidden/></Button>;
 
   if (size === "icon") return <Widget surface="solid" compact={compact}>
@@ -161,13 +171,13 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
       <Figure>{displayNumber(asks.length)}</Figure><span>{t("notifications.desk.short")}</span>
     </button>
   </Widget>;
-  if (size === "small") return <Widget compact={compact} className="nd">
+  if (size === "small") return <Widget {...frame} className="nd">
     {ask.figure ? <><p className="wk-note nd-line">{ask.figure.label}</p><Figure>{ask.figure.value}</Figure>{title(ask, compact ? 2 : 1, "wk-head")}</>
       : <>{by(ask, compact ? 0 : 24)}{title(ask, compact ? 3 : 2)}</>}
     {buttons(ask, true)}
   </Widget>;
   // On one side what it is about, a figure where there is one and else the person who asks; on the other the question and its answers.
-  if (size === "medium") return <Widget compact={compact} className="nd nd-hero">
+  if (size === "medium") return <Widget {...frame} className="nd nd-hero">
     {ask.figure ? <div className="nd-big"><p className="wk-note nd-line">{ask.figure.label}</p><Figure>{ask.figure.value}</Figure>{!compact && by(ask, 24)}</div>
       : ask.by && !compact && <div className="nd-who"><PersonChip {...ask.by} size={72} avatarOnly/>{by(ask, 0)}</div>}
     <div className="nd-say">
@@ -177,7 +187,7 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
       {buttons(ask, compact, next)}
     </div>
   </Widget>;
-  if (size === "xlarge" && asks.length > 1) return <Widget compact={compact} className="nd">
+  if (many) return <Widget {...frame} className="nd">
     <div className="nd-lanes" style={{ "--lanes": columns === 4 ? 2 : Math.min(4, asks.length) } as CSSProperties}>
       {asks.slice(0, 4).map(each => <section key={each.id} aria-label={each.question}>
         <p className="wk-note nd-line">{each.figure?.label ?? each.source}</p>
@@ -188,7 +198,7 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
       </section>)}
     </div>
   </Widget>;
-  return <Widget compact={compact} className="nd nd-full">
+  return <Widget {...frame} className="nd nd-full">
     <div className="nd-top">
       {ask.figure ? <><p className="wk-note nd-line">{ask.figure.label}</p><Figure>{ask.figure.value}</Figure></>
         : ask.by && !compact && <span className="nd-face"><PersonChip {...ask.by} size={72} avatarOnly/></span>}
@@ -201,7 +211,7 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
       ]}/>)}
     </div>
     {rest.length > 0 && <ul className="nd-rest">{rest.slice(0, compact ? 2 : 3).map(each => <li key={each.id}>
-      <button type="button" onClick={() => setFront(each.id)} aria-label={t("notifications.desk.first", { title: each.question })}>
+      <button type="button" onClick={() => turnTo(each)} aria-label={t("notifications.desk.first", { title: each.question })}>
         <b>{each.figure?.value ?? each.source}</b><span><UserText>{each.question}</UserText></span>
       </button>
     </li>)}</ul>}
