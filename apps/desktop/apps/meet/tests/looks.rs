@@ -8,11 +8,15 @@
 //!
 //! `OWS_MEETING` is the code of a meeting whose host is the one who is signed in.
 
+use gpui::px;
 use ows_calls::{contract::Source, stand_in::StandIn};
 use ows_meet::call::{Desk, Ending, Room, Stand};
 use ows_ui::{Language, Route, Workspace, tour::Tour};
 use serde_json::{Value, json};
 use std::{env, sync::Arc, time::Duration};
+
+#[path = "looks/effects.rs"]
+mod effects;
 
 const MICROPHONE: Source = Source::Microphone;
 const CAMERA: Source = Source::Camera;
@@ -91,25 +95,24 @@ impl Walk {
     }
 }
 
-#[test]
-#[ignore = "takes pictures of a made-up call"]
-fn of_a_call() {
+/// Walks through a lobby in each of the looks the environment names.
+fn in_each_look(name: &str, engine: fn() -> StandIn, walk: fn(Walk)) {
     let looks = env::var("OWS_LOOKS").unwrap_or_else(|_| "slack:light,slack:dark".into());
     let language = env::var("OWS_LANGUAGE").unwrap_or_else(|_| "zh-CN".into());
     let language = Language::of([language]);
     for look in looks.split(',') {
         let entries = vec![ows_meet::entry()];
-        let Some(tour) = ows_shell::testing::tour("screen", look, language, (1440., 900.), entries)
+        let Some(tour) = ows_shell::testing::tour(name, look, language, (1440., 900.), entries)
         else {
             return;
         };
-        walk(tour);
+        walk(lobby(tour, engine()));
     }
 }
 
-fn walk(mut tour: Tour) {
+fn lobby(mut tour: Tour, engine: StandIn) -> Walk {
     let code = env::var("OWS_MEETING").expect("OWS_MEETING says which meeting");
-    tour.update(|_, cx| ows_meet::call::use_engine(Arc::new(StandIn::default()), cx));
+    tour.update(|_, cx| ows_meet::call::use_engine(Arc::new(engine), cx));
     tour.wait("new-meeting");
     let api = tour.update(|_, cx| Workspace::of(cx).api.clone());
     let me = tour.update(|_, cx| Workspace::of(cx).me.user.id.clone());
@@ -124,7 +127,16 @@ fn walk(mut tour: Tour) {
     let route = Route::parse(&format!("#/meet/{code}"), "").expect("a place of the workspace");
     tour.update(|window, cx| ows_ui::open(route, window, cx));
     tour.wait("lobby");
-    let mut walk = Walk { tour, members };
+    Walk { tour, members }
+}
+
+#[test]
+#[ignore = "takes pictures of a made-up call"]
+fn of_a_call() {
+    in_each_look("screen", StandIn::default, call);
+}
+
+fn call(mut walk: Walk) {
     walk.tour.pass(Duration::from_millis(900));
     walk.shot("lobby");
     walk.tour.click("camera");

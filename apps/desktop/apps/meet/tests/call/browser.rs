@@ -383,3 +383,45 @@ fn the_page_without_its_network() {
 fn a_call_with_a_page_without_h264() {
     with_the_page(false);
 }
+
+/// What stands behind the person reaches the others with their camera, and is changed while it runs.
+#[test]
+#[ignore = "needs a workspace with a media service, and Chrome"]
+fn the_page_sees_what_stands_behind_the_person() {
+    let Some(place) = Workspace::known() else {
+        return;
+    };
+    let (code, link) = meeting(&place.api("ada"), "Garden plan", "open");
+    let mut tour = place.tour(
+        "browser-behind",
+        "google:light",
+        Language::English,
+        (1440., 900.),
+    );
+    let mut page = Page::new(&place, &mut tour, true, None);
+    enter(&mut tour, &link);
+    tour.wait("join");
+    tour.click("effects");
+    tour.bring("effect lake");
+    tour.click("effect lake");
+    tour.click("camera");
+    tour.wait("seen myself");
+    tour.pass(Duration::from_secs(1));
+    tour.shot("lobby");
+    tour.click("close-panel");
+    tour.click("join");
+    tour.wait("camera on");
+    page.does(&mut tour, json!({ "act": "join", "code": code }));
+    let there = page.sees(&mut tour, false);
+    println!("Ada before a lake at the page: {there}");
+    tour.shot("lake");
+    page.shot(&mut tour, "behind-lake");
+    for name in ["blur", "off"] {
+        tour.click("choose-camera");
+        tour.click("quick-blur");
+        tour.pass(Duration::from_secs(3));
+        page.shot(&mut tour, &format!("behind-{name}"));
+    }
+    page.does(&mut tour, json!({ "act": "leave" }));
+    leaves(&mut tour);
+}
