@@ -32,7 +32,7 @@ pub struct Connected;
 
 impl Sheet for Connected {
     type Read = AppsStatusOutput;
-    const FOLLOWS: &'static [&'static str] = &["automation.connector.", "workspace.module."];
+    const FOLLOWS: &'static [&'static str] = &["automation.connector.", "models."];
 
     fn read(&self, _: &Route, _: &App) -> Reading<AppsStatusOutput> {
         reading(|api| api.call::<AppsStatus>(&AppsStatusInput::default()))

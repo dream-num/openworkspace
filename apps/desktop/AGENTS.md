@@ -65,7 +65,7 @@ pub fn entry() -> Entry {
 
 - Add a capability's id to `api/used/<module>.txt` and run `pnpm desktop:api`. Its types are then `ows_api::<module>::<Noun><Verb>` with `Input` and `Output`, and what is inside of those stands in a module of the capability's own: `drive.file.search` answers `ows_api::drive::file_search::File`. No name changes when the client calls something else.
 - `cx.read::<C>(name, input, …)` for what a view shows: the kept answer first, then the new one. `cx.call::<C>` and `cx.call_in::<C>(window, …)` for everything else. `cx.work(|api| …, |view, answer, cx| …)` for several calls or files.
-- `cx.follow(&["todos."], Self::read)` reads again when something changed. The kinds are the events' types.
+- `cx.follow(&["todos."], Self::read)` reads again when something changed. The kinds are the events' types or their beginnings, and `pnpm check` names one that no event of the server has.
 - A field that `null` clears is `Option<Option<T>>` in an input: `None` leaves it, `Some(None)` clears it.
 - Nothing blocks the main thread. Long blocking work, such as a file, is `work::apart`.
 - A refusal's `message` is in the person's language already: `cx.problem(&error)`.

@@ -194,7 +194,7 @@ impl Composer {
             "copilot.skill.",
             "knowledge.",
             "automation.connect",
-            "models.voice.",
+            "models.",
         ];
         let changed = cx.follow(kinds, Self::read);
         this._subscriptions.push(changed);

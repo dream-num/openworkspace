@@ -20,7 +20,7 @@ pub struct Info {
 
 impl Info {
     pub fn new(room: Entity<Room>, cx: &mut Context<Self>) -> Self {
-        let kinds = &["meet.message.", "meet.meeting.", "meet.present."];
+        let kinds = &["meet.message.", "meet.meeting.", "meet.presentation."];
         let subscriptions = vec![
             cx.observe(&room, |_, _, cx| cx.notify()),
             cx.follow(kinds, Self::read),

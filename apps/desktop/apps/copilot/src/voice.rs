@@ -32,7 +32,7 @@ pub struct Heard {
 
 impl Sheet for Voice {
     type Read = Heard;
-    const FOLLOWS: &'static [&'static str] = &["models.voice.", "copilot.speech."];
+    const FOLLOWS: &'static [&'static str] = &["models."];
 
     fn read(&self, _: &Route, _: &App) -> Reading<Heard> {
         reading(|api| {

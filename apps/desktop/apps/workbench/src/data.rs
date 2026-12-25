@@ -144,7 +144,7 @@ impl Part {
     /// The changes that make it another.
     pub fn hears(self, kind: &str) -> bool {
         let begins: &[&str] = match self {
-            Self::Evidence => &["drive.", "todos.", "approvals.", "chat.message."],
+            Self::Evidence => &["files.", "drive.", "todos.", "approvals.", "chat.message."],
             Self::Tasks => &["todos."],
             Self::Calendar | Self::Agenda | Self::Insights => &["calendar."],
             Self::Approvals | Self::Sent | Self::Approved => &["approvals."],
@@ -154,7 +154,7 @@ impl Part {
             Self::Requests => &["workspace.request.", "authorization."],
             Self::Chat => &["chat."],
             Self::Mail => &["mail."],
-            Self::Files => &["drive."],
+            Self::Files => &["files.", "drive."],
         };
         begins.iter().any(|begin| kind.starts_with(begin))
     }

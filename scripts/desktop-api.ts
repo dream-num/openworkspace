@@ -4,7 +4,7 @@
 //
 // `pnpm desktop:api` after adding an id to apps/desktop/api/used/<module>.txt or changing a capability in one;
 // `pnpm desktop:api --check` says what is out of date and writes nothing, as `pnpm check` does.
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { glob, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -80,6 +80,30 @@ export async function desktopApi(described: Described, check: boolean): Promise<
     else { await writeFile(path, text); console.log(`schema/${module}.json: ${capabilities.length} capabilities`); }
   }
   return problems;
+}
+
+/**
+ * The names in one source of the client that it waits for and no event begins with. A view with such a name compiles,
+ * and never reads again when something changed.
+ */
+export function unheard(source: string, events: readonly string[]): string[] {
+  const names = (lists: Iterable<RegExpMatchArray>, name: RegExp) => [...lists].flatMap(([, list]) => [...list!.matchAll(name)].map(([, found]) => found!));
+  const named = [
+    ...names(source.matchAll(/\bfollow\(\s*&\[([^\]]*)\]/g), /"([a-z.]+)"/g),
+    ...names(source.matchAll(/\bevent\.kind(?:\.starts_with\(|\.strip_prefix\(| == )("[^"]*")/g), /"([a-z.]+)"/g),
+    // A list that is chosen first, or compared with later. Lists of other things have such names too, without a dot at the end.
+    ...names(source.matchAll(/\b(?:let (?:kinds|begins)|const FOLLOWS)\b([^;]*);/g), /"([a-z.]+\.)"/g),
+  ];
+  return [...new Set(named)].filter((name) => !events.some((event) => event.startsWith(name)));
+}
+export async function desktopFollows(events: readonly string[]): Promise<string[]> {
+  const problems: string[] = [];
+  for await (const file of glob("**/src/**/*.rs", { cwd: join(root, "apps/desktop"), exclude: ["target"] })) {
+    for (const name of unheard(await readFile(join(root, "apps/desktop", file), "utf8"), events)) {
+      problems.push(`apps/desktop/${file}: follows ${name}, and no event of this server begins so`);
+    }
+  }
+  return problems.sort();
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

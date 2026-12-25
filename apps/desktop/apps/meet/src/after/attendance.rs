@@ -40,7 +40,7 @@ impl Attendance {
             report: Loaded::Waiting,
             _subscriptions: [
                 cx.observe(&names, |_, _, cx| cx.notify()),
-                cx.follow(&["rtc.call.", "meet.attendance."], Self::read),
+                cx.follow(&["rtc.call."], Self::read),
             ],
             names,
         };

@@ -126,7 +126,7 @@ impl Talk {
         list.set_follow_mode(FollowMode::Tail);
         let kinds = &["copilot.run.", "copilot.session.", "authorization.access."];
         let changed = cx.follow(kinds, Self::again);
-        let readers = cx.follow(&["models.speech.", "copilot.speech."], Self::ask_who_reads);
+        let readers = cx.follow(&["models."], Self::ask_who_reads);
         let who = Who::here(cx);
         let named = cx.observe(&who, |_, _, cx| cx.notify());
         let mut this = Self {
