@@ -1,10 +1,10 @@
-import { readDraft, rememberChoices, savedChoices, useApprovalScope, writeDraft } from "./drafts";
+import { readDraft, rememberChoices, savedChoices, startOf, useApprovalScope, writeDraft } from "./drafts";
 import { DefinitionChoice, DefinitionRequest, useDefinitions } from "./DefinitionRequest";
 import { formKey, TemplateChooser } from "./TemplateChooser";
 import { LeaveCover } from "./CoverFields";
 import type { ApprovalCover } from "@open-workspace/core/approvals";
 import type { ApprovalFormProps } from "@open-workspace/client-core/apps";
-import { defaultCurrency, displayMoney } from "@open-workspace/client-core/localization";
+import { displayMoney } from "@open-workspace/client-core/localization";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
@@ -18,7 +18,6 @@ import {
   answersInCurrency,
   approvalFormFieldsOf,
   currencyChoice,
-  startCurrency,
   normalizeFieldOptions,
   type ApprovalAttachment,
   type ApprovalRequestDetail,
@@ -59,8 +58,6 @@ function initialValuesFor(template?: ApprovalTemplateView): Record<string, unkno
   if (own && Object.hasOwn(init, own.fieldId)) init[own.fieldId] = own.label;
   return answersInCurrency(template.formSchema, init, start);
 }
-
-const startOf = (template: ApprovalTemplateView) => template.requestCurrency ?? startCurrency(template.formSchema, defaultCurrency());
 
 function OnBehalfOf({ userId, name, template }: { userId?: string; name: string; template: string }) {
   const [before, after = ""] = template.split("\u0000");

@@ -178,20 +178,44 @@ test("an industry pack's purchase requests can be compared with the limits it gi
   assert.deepEqual(preview.blockingErrors, []);
 });
 
-test("an organization whose limits are still in dollars keeps filing in dollars until they are rewritten", async (context) => {
+test("an organization whose limits are still in dollars keeps filing in dollars until all are rewritten", async (context) => {
   const { ok, set, lee } = await setup(context, ",approvals,authorization");
   await ok("organization.starterpack.apply", { packId: "small-team", components: ["departments", "approvals"] });
-  const purchase = async () => (await ok<{ templates: ApprovalTemplateView[] }>("approvals.template.list", {}, lee)).templates.find(({ slug }) => slug === "purchase-request")!;
-  const file = async () => ok<ApprovalRoutePreview>("approvals.request.preview", { templateId: (await purchase()).id, formValues: {
-    vendor: "Office supplier", category: "Office supplies", items: [{ item: "Desk", quantity: 4, subtotal: 8600 }], justification: "New colleagues",
-  } }, lee);
+  const templates = async () => (await ok<{ templates: ApprovalTemplateView[] }>("approvals.template.list", {}, lee)).templates;
+  const file = async (templateId: string, subtotal = 8600) => {
+    const preview = await ok<ApprovalRoutePreview>("approvals.request.preview", { templateId, formValues: {
+      vendor: "Office supplier", category: "Office supplies", items: [{ item: "Desk", quantity: 4, subtotal }], justification: "New colleagues",
+    } }, lee);
+    return [preview.currency, preview.blockingErrors, (await templates()).find(({ id }) => id === templateId)!.requestCurrency];
+  };
   await set(keys.formatLocale, "zh-CN");
-  const before = await file();
-  assert.deepEqual([before.currency, before.blockingErrors, (await purchase()).requestCurrency], ["USD", [], "USD"]);
-  const { roles } = await ok<{ roles: OrganizationRole[] }>("organization.role.list", {});
-  for (const role of roles) if (role.approvalLimit) await ok("organization.role.update", { id: role.id, expectedVersion: (role as { version?: number }).version, approvalLimit: { ...role.approvalLimit, currency: "CNY" } });
-  const after = await file();
-  assert.deepEqual([after.currency, after.blockingErrors, (await purchase()).requestCurrency], ["CNY", [], "CNY"]);
+  const installed = (await templates()).find(({ slug }) => slug === "purchase-request")!;
+  // A template added since then says yuan because the organization does, not because anybody chose it.
+  const { starters } = await ok<{ starters: ApprovalStarterTemplate[] }>("approvals.template.starters", {});
+  const { category, formSchema, chainSpec: route } = starters.find(({ slug }) => slug === "purchase-request")!;
+  const starter = { category, formSchema, chainSpec: route };
+  const added = await ok<ApprovalTemplateView>("approvals.template.create", { ...starter, name: "Purchase", publish: true });
+  assert.equal(added.formSchema.defaultCurrency, "CNY");
+  for (const { id } of [installed, added]) assert.deepEqual(await file(id), ["USD", [], "USD"]);
+  // An agent's limit is in the currency its requests are in.
+  assert.equal((await ok<ApprovalAgentDelegationView>("approvals.agent.delegation.set", { templateId: installed.id, maxAmount: 100 }, lee)).currency, "USD");
+
+  // Only where the caller's own department ends at a limit does it matter.
+  const team = await ok("organization.department.create", { name: "Purchasing" });
+  const other = await ok<ApprovalTemplateView>("approvals.template.create", { ...starter, name: "Elsewhere", publish: true, chainSpec, departmentOverrides: [{ departmentId: team.id, chainSpec: starter.chainSpec }] });
+  assert.deepEqual(await file(other.id), ["CNY", [], "CNY"]);
+  await ok("organization.member.departments.set", { userId: "lee", primaryDepartmentId: team.id });
+  assert.deepEqual(await file(other.id), ["USD", [], "USD"]);
+
+  const { roles } = await ok<{ roles: (OrganizationRole & { version?: number })[] }>("organization.role.list", {});
+  const limited = roles.filter(({ approvalLimit }) => approvalLimit).sort((a, b) => a.approvalLimit!.amount - b.approvalLimit!.amount);
+  assert.ok(limited.length > 1);
+  await ok("organization.role.holder.assign", { roleId: limited.at(-1)!.id, userId: "ada" });
+  for (const [index, role] of limited.entries()) {
+    await ok("organization.role.update", { id: role.id, expectedVersion: role.version, approvalLimit: { ...role.approvalLimit, currency: "CNY" } });
+    const expected = index < limited.length - 1 ? "USD" : "CNY";
+    assert.deepEqual(await file(installed.id), [expected, [], expected]);
+  }
 });
 
 test("a program's questions about money start in the organization's currency, and saved ones keep theirs", async (context) => {

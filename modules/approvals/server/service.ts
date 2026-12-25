@@ -1232,8 +1232,18 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       const active = published.get(t.id);
       if (active) t.publishedCategory = effective(active);
     }
-    const start = await startCurrencies(context);
-    for (const t of out) if (t.formSchema.currencyFieldId) t.requestCurrency = start(t);
+    // By the rules a request of the caller's would follow: those published, for their department.
+    const asking = out.filter(({ formSchema }) => formSchema.currencyFieldId);
+    if (asking.length) {
+      const start = await startCurrencies(context);
+      const departments = await memberships?.departmentChain?.(context.workspace, { user: context.actor.id }).catch(() => []) ?? [];
+      const stored = new Map(all.map((template) => [template.id, template]));
+      await Promise.all(asking.map(async (t) => {
+        const template = stored.get(t.id)!;
+        const version = template.activeVersion > 0 ? await repository.getTemplateVersion(context.workspace, t.id, template.activeVersion) : undefined;
+        t.requestCurrency = start(resolveEffectiveTemplateConfig(template, version, departments));
+      }));
+    }
     return filter.category ? out.filter(t => t.category === filter.category) : out;
   }
 
@@ -3915,9 +3925,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     let currency = input.currency?.trim() ? input.currency.trim().toUpperCase() : null;
     // A limit without a word about its currency: a changed one keeps what it had, a new one starts where requests do.
     if (input.currency === undefined && maxAmount !== null) {
-      const published = await repository.getTemplateVersion(context.workspace, template.id, template.activeVersion);
+      const rules = await loadRulesForRequest(context.workspace, template, template.activeVersion, context.actor.id);
       currency = existing && existing.maxAmount !== null ? existing.currency
-        : limitCurrency((published ?? template).formSchema, defaultCurrencyOf(context.localization)).toUpperCase();
+        : limitCurrency(rules.formSchema, (await startCurrencies(context))(rules)).toUpperCase();
     }
     const stored: StoredApprovalAgentDelegation = {
       id: existing?.id ?? randomUUID(),

@@ -36,14 +36,13 @@ test("a form that does not offer the organization's currency decides itself", ()
   assert.equal(currencyChoice(form, "CNY"), undefined);
   const answers = { amount: 10 };
   assert.equal(answersInCurrency(form, answers, "CNY"), answers);
-  assert.equal(limitCurrency(form, "CNY"), "EUR", "its own, which it offers");
+  assert.equal(limitCurrency(form, "CNY"), "USD");
   assert.equal(answersInCurrency(fixed(), answers, "CNY"), answers);
 });
 
 test("a request starts in the template's own currency, then in the organization's, and where its route can be compared", () => {
   const options = ["USD", "CNY", "EUR"];
   assert.equal(startCurrency(expense(options, { defaultCurrency: "EUR" }), "CNY"), "EUR");
-  assert.equal(limitCurrency(expense(options, { defaultCurrency: "EUR" }), "CNY"), "EUR");
   // Every template had USD before one could start in the organization's currency, so it is nobody's choice.
   assert.equal(startCurrency(expense(options, { defaultCurrency: "USD" }), "CNY"), "CNY");
   assert.equal(startCurrency(expense(["USD", "CNY"], { defaultCurrency: "EUR" }), "CNY"), "CNY", "not a currency people can choose there");
@@ -56,7 +55,14 @@ test("a request starts in the template's own currency, then in the organization'
   const starts = (chainSpec: ApprovalChainSpec, currencies: string[]) => startCurrency(expense(options), "CNY", { chainSpec, currencies });
   // Limits still in dollars keep requests in dollars, as before the organization had a currency.
   assert.equal(starts(route(), ["USD"]), "USD");
-  assert.equal(starts(route(), ["USD", "CNY"]), "CNY");
+  assert.equal(starts(route(), ["CNY"]), "CNY");
+  // Nor does one limit rewritten before the others change that.
+  assert.equal(starts(route(), ["CNY", "USD"]), "USD");
+  assert.equal(starts(route({ exchangeRates: { USD: 1, CNY: 0.14 } }), ["CNY", "USD"]), "CNY");
+  // The currency a new template was given is no better than the organization's, and one chosen for it comes first where it can.
+  for (const [own, currencies, expected] of [["CNY", ["USD"], "USD"], ["EUR", ["USD"], "USD"], ["EUR", ["EUR"], "EUR"]] as [string, string[], string][]) {
+    assert.equal(startCurrency(expense(options, { defaultCurrency: own }), "CNY", { chainSpec: route(), currencies }), expected);
+  }
   assert.equal(starts(route({ exchangeRates: { USD: 1, CNY: 0.14 } }), ["USD"]), "CNY");
   assert.equal(starts(route({ currency: "EUR" }), ["EUR"]), "EUR");
   // Nothing to compare with, or nothing the form offers that could be: the organization's.

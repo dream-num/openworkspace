@@ -20,6 +20,7 @@ import {
 } from "@open-workspace/core/approvals";
 import { savedStarterText } from "@open-workspace/core/approval-starters";
 import { DateField } from "./DateField";
+import { startOf } from "./drafts";
 import { approvalsApi } from "./api";
 
 interface DelegationModalProps {
@@ -49,7 +50,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
   // Until someone types one, it follows the template: a limit in a currency its requests are never in would not apply.
   const [typedCurrency, setCurrency] = useState<string>();
   const template = published.find(item => item.id === agentTemplateId);
-  const startCurrency = template ? limitCurrency(template.formSchema, defaultCurrency()) : defaultCurrency();
+  const startCurrency = template ? limitCurrency(template.formSchema, startOf(template)) : defaultCurrency();
   const currency = typedCurrency ?? startCurrency;
 
   const [busy, setBusy] = useState(false);

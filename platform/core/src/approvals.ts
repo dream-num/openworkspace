@@ -888,18 +888,25 @@ export interface RouteLimits { chainSpec: ApprovalChainSpec; currencies: readonl
 /**
  * The currency a new request starts in where people choose one: the template's own, else the organization's. A template
  * in USD chose nothing, since every template had that before one could start in the organization's currency. Where the
- * route ends at a limit no role has in that currency, it starts in the first the form offers that can be compared, so
- * that an organization whose limits are still in dollars is not stopped by its new default.
+ * route ends at a sufficient limit, it starts in the first of these, or of the form's others, that every role's limit
+ * can be compared with, so that an organization whose limits are still in dollars is not stopped by its new default.
+ * While only some limits are rewritten, it stays in dollars as long as those reach as far.
  */
 export function startCurrency(schema: ApprovalFormSchema, currency: string, route?: RouteLimits): string {
   const own = schema.defaultCurrency?.trim().toUpperCase();
-  if (own && own !== FALLBACK_CURRENCY && currencyChoice(schema, own)) return own;
+  const options = currencyChoices(schema)?.options.map(({ label }) => label.trim().toUpperCase()) ?? [];
+  // The organization's stands even where the form does not offer it: the form then decides what a missing answer means.
+  const usual = own && own !== FALLBACK_CURRENCY && options.includes(own) ? own : currency;
   const stops = route?.currencies.length ? limitStops(route.chainSpec.nodes) : [];
-  const compares = (code: string) => stops.every(({ currency: unit = code, exchangeRates }) =>
-    convertCurrencyAmount(1, code, unit, exchangeRates) !== undefined
-    && route!.currencies.some((limit) => convertCurrencyAmount(1, limit, unit, exchangeRates) !== undefined));
-  if (!stops.length || compares(currency)) return currency;
-  return currencyChoices(schema)?.options.map(({ label }) => label.trim().toUpperCase()).find(compares) ?? currency;
+  if (!stops.length || !options.length) return usual;
+  /** How many of the limits' currencies a request in this one is compared with, at the step that knows the fewest. */
+  const reach = (code: string) => Math.min(...stops.map(({ currency: unit = code, exchangeRates }) =>
+    convertCurrencyAmount(1, code, unit, exchangeRates) === undefined ? 0
+      : route!.currencies.filter((limit) => convertCurrencyAmount(1, limit, unit, exchangeRates) !== undefined).length));
+  const whole = [usual, currency, ...options].filter((code) => options.includes(code)).find((code) => reach(code) === route!.currencies.length);
+  if (whole) return whole;
+  const furthest = [FALLBACK_CURRENCY, ...options].filter((code) => options.includes(code)).reduce((best, code) => reach(code) > reach(best) ? code : best);
+  return reach(furthest) ? furthest : usual;
 }
 
 type LimitStop = Extract<ApprovalChainStopRule, { kind: "until_approval_limit" }>;
@@ -922,12 +929,12 @@ export function answersInCurrency(schema: ApprovalFormSchema, values: Record<str
 }
 
 /**
- * The currency a limit on a form's requests starts in. Where people choose one it is `currency`, or the first they can
- * choose without it. Where they cannot, it is the one every request is in, since a limit in another would never apply.
+ * The currency a limit on a form's requests starts in. Where people choose one it is `currency`, the one new requests
+ * start in, or the first they can choose without it. Where they cannot, it is the one every request is in, since a limit in another would never apply.
  */
 export function limitCurrency(schema: ApprovalFormSchema, currency: string): string {
   const options = currencyChoices(schema)?.options;
-  if (options?.length) return currencyChoice(schema, startCurrency(schema, currency))?.label ?? options[0].label;
+  if (options?.length) return currencyChoice(schema, currency)?.label ?? options[0].label;
   if (schema.currencyFieldId || !asksForMoney(schema)) return currency;
   const amount = approvalFormFieldsOf(schema).find((field) => field.id === schema.amountFieldId);
   return amount?.lineItemCurrency || schema.defaultCurrency?.trim() || FALLBACK_CURRENCY;
