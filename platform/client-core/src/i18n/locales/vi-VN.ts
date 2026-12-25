@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Xem bàn làm việc của tôi",
   "workspace.capability.workbench.desk.restore": "Khôi phục bàn làm việc của tôi",
   "workspace.capability.workbench.desk.update": "Sắp xếp bàn làm việc của tôi",
+  "workspace.capability.workbench.upload.prepare": "Chuẩn bị tải ảnh lên bàn làm việc",
   "workspace.widget.failed": "Không thể tải tiện ích này.",
   "workspace.widget.save": "Lưu",
   "workspace.widget.undone": "Không thành công. Hãy thử lại.",

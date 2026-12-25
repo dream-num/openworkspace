@@ -19,7 +19,7 @@
 .wd[data-picture] { position: relative; }
 .wd-picture > i { position: sticky; inset-block-start: 0; display: block; height: min(100%, 100dvh); background: center / cover no-repeat; }
 .wd-picture > i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--wd-veil) 72%, transparent) 0 72px, color-mix(in srgb, var(--wd-veil) 22%, transparent) 240px); }
-:root[data-theme="dark"] .wd-picture > i::after { background: linear-gradient(color-mix(in srgb, var(--wd-veil) 86%, transparent) 0 72px, color-mix(in srgb, var(--wd-veil) 72%, transparent) 240px); }
+:root[data-theme="dark"] .wd-picture > i::after { background: linear-gradient(color-mix(in srgb, var(--wd-veil) 86%, transparent) 0 72px, color-mix(in srgb, var(--wd-veil) var(--wd-veil-dark, 72%), transparent) 240px); }
 @media (forced-colors: active), (prefers-contrast: more) { .wd-picture { display: none; } }
 /* The light covers the whole page, however few widgets there are. */
 .wb-page:has(> .wb-body > .wd) { display: flex; flex-direction: column; }
@@ -70,7 +70,7 @@
   position: absolute; inset-block-start: 0; inset-inline-start: 0; width: var(--gw); height: var(--gh); max-width: none; object-fit: cover;
   translate: calc(var(--turn) * -1 * var(--gx)) calc(-1 * var(--gy)); transform: translate(calc(var(--turn) * -1 * var(--tx)), calc(-1 * var(--ty)));
 }
-.wd-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; opacity: .74; }
+.wd-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; opacity: var(--wd-card, .74); }
 .wd-glass::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ow-color-on-surface) 10%, transparent); }
 :root[data-theme="dark"] .wd-glass::after { opacity: .84; }
 .wd-body:has(> .wk[data-surface="solid"]) > .wd-glass { display: none; }
@@ -117,6 +117,9 @@
   border: 2px dashed color-mix(in srgb, var(--wd-ink) 26%, transparent); background: none; color: var(--wd-soft); font: inherit; font-size: var(--ow-font-size-14);
 }
 .wd-plus:hover { background: var(--wd-wash); color: var(--wd-ink); }
+/* On a picture their words need a ground of their own, whatever the picture is. */
+.wd[data-picture] :is(.wd-plus, .wd-empty) { background: color-mix(in srgb, var(--ow-color-surface) 84%, transparent); }
+.wd[data-picture] .wd-plus:hover { background: var(--ow-color-surface); }
 .wd-empty { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 200px; text-align: center; color: var(--wd-soft); font-size: var(--ow-font-size-15); }
 .wd-board > .wd-empty { position: absolute; inset: 0; border-radius: var(--ow-radius-16); border: 1px dashed color-mix(in srgb, var(--wd-ink) 20%, transparent); }
 .wd-note { position: fixed; z-index: 40; inset-block-end: 24px; inset-inline: 16px; margin-inline: auto; width: max-content; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box; }
@@ -170,14 +173,20 @@
   background: var(--wd-ground);
 }
 .wd-scene .wd-picture > i::after { background: color-mix(in srgb, var(--wd-veil) 22%, transparent); }
-:root[data-theme="dark"] .wd-scene .wd-picture > i::after { background: color-mix(in srgb, var(--wd-veil) 72%, transparent); }
+:root[data-theme="dark"] .wd-scene .wd-picture > i::after { background: color-mix(in srgb, var(--wd-veil) var(--wd-veil-dark, 72%), transparent); }
 .wd-scene .wd-board { transform-origin: 0 0; }
 .wd-scene .wd-board:dir(rtl) { transform-origin: 100% 0; }
 .wd-looks .wd-backdrops { flex: none; display: flex; flex-wrap: wrap; gap: 10px; }
 .wd-looks .wd-backdrops legend { float: inline-start; width: 100%; margin-block-end: 0; }
+.wd-pick {
+  flex: 1 1 64px; max-width: 104px; height: 58px; box-sizing: border-box; padding: 0 4px; display: grid; place-content: center; justify-items: center; gap: 2px; cursor: pointer;
+  border: 1px dashed var(--ow-color-outline); border-radius: var(--ow-radius-12); background: none; color: var(--ow-color-on-surface-variant); font: inherit; font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16);
+}
+.wd-pick:hover { background: var(--wd-wash); color: var(--ow-color-on-surface); }
+.wd-problem { flex: none; margin: 0; color: var(--ow-color-error); font-size: var(--ow-font-size-13); line-height: var(--ow-font-line-18); }
 .wd-frost { flex: none; }
-  .wd-frost small { display: block; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); }
-.wd-backdrops > label { position: relative; flex: 1 1 72px; max-width: 104px; height: 58px; border-radius: var(--ow-radius-12); cursor: pointer; }
+.wd-frost small { display: block; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); }
+.wd-backdrops > label { position: relative; flex: 1 1 64px; max-width: 104px; height: 58px; border-radius: var(--ow-radius-12); cursor: pointer; }
 .wd-backdrops i { position: absolute; inset: 0; border-radius: inherit; background: var(--wd-ground) center / cover; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ow-color-on-surface) 10%, transparent); }
 .wd-backdrops label:has(:checked) { outline: 2px solid var(--ow-color-primary); outline-offset: 2px; }
 .wd-backdrops label:has(:focus-visible) { outline: 3px solid var(--ow-color-focus-ring); outline-offset: 2px; }
@@ -198,9 +207,7 @@
   .wd-scene { flex: none; height: min(420px, 46dvh); padding: 12px; }
   .wd-looks .wd-backdrops { flex-wrap: nowrap; overflow-x: auto; margin: -4px; padding: 4px; }
   .wd-looks .wd-backdrops legend { display: none; }
-  .wd-frost { flex: none; }
-.wd-frost small { display: block; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); }
-  .wd-backdrops > label { flex: none; width: 84px; }
+  .wd-backdrops > label, .wd-pick { flex: none; width: 84px; }
 }
 @media (max-width: 640px) {
   /* Within the page's own margin, which is 12 px here. */
@@ -231,8 +238,11 @@
   .wd-tile:not([data-held="move"]) > .wd-body > .wd-glass > img { transition: transform .34s var(--ow-motion-easing); }
   .wd-more { transition: opacity .12s; }
   .wd-model .wd-tile { transition: none; }
+  /* It comes after the page, once it is read and made smaller. */
+  .wd[data-own] > .wd-picture { animation: wd-show .4s; }
   .wd-scene > .wd-model { animation: wd-arrive .32s var(--ow-motion-easing); }
 }
+@keyframes wd-show { from { opacity: 0; } }
 @keyframes wd-arrive { from { opacity: 0; translate: 0 10px; } }
 @media (forced-colors: active) {
   .wd-body, .wd-choice { border: 1px solid CanvasText; }

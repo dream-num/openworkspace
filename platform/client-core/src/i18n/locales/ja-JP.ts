@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "ワークベンチの自分のデスクを表示",
   "workspace.capability.workbench.desk.restore": "ワークベンチの自分のデスクを復元",
   "workspace.capability.workbench.desk.update": "ワークベンチの自分のデスクを整理",
+  "workspace.capability.workbench.upload.prepare": "ワークベンチへのアップロードを準備",
   "workspace.widget.failed": "このウィジェットを読み込めませんでした。",
   "workspace.widget.save": "保存",
   "workspace.widget.undone": "うまくいきませんでした。もう一度お試しください。",

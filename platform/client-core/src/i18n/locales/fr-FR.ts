@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Afficher mon bureau du tableau de bord",
   "workspace.capability.workbench.desk.restore": "Restaurer mon bureau du tableau de bord",
   "workspace.capability.workbench.desk.update": "Organiser mon bureau du tableau de bord",
+  "workspace.capability.workbench.upload.prepare": "Préparer l’importation dans le tableau de bord",
   "workspace.widget.failed": "Impossible de charger ce widget.",
   "workspace.widget.save": "Enregistrer",
   "workspace.widget.undone": "Échec. Réessayez.",

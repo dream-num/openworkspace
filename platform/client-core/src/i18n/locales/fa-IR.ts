@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "مشاهدهٔ میز من در فضای کاری",
   "workspace.capability.workbench.desk.restore": "بازگرداندن میز من در فضای کاری",
   "workspace.capability.workbench.desk.update": "چیدن میز من در فضای کاری",
+  "workspace.capability.workbench.upload.prepare": "آماده‌سازی بارگذاری در فضای کاری",
   "workspace.widget.failed": "این ابزارک بارگیری نشد.",
   "workspace.widget.save": "ذخیره",
   "workspace.widget.undone": "انجام نشد. دوباره تلاش کنید.",

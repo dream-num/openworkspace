@@ -2,6 +2,7 @@ export default {
   "flows.actionDescription.workbench.desk.get": "Menampilkan widget di Ruang kerja Anda, urutan dan ukurannya, serta widget yang dapat ditambahkan.",
   "flows.actionDescription.workbench.desk.restore": "Mengembalikan Ruang kerja Anda ke versi sebelumnya atau ke tata letak default.",
   "flows.actionDescription.workbench.desk.update": "Menambah atau menghapus widget, atau mengubah urutan dan ukurannya, tanpa menyentuh isi aplikasi.",
+  "flows.actionDescription.workbench.upload.prepare": "Menyiapkan folder Drive untuk gambar latar belakang Ruang kerja.",
   "flows.actionDescription.rtc.phone.history": "Menampilkan panggilan telepon terbaru sebelum waktu yang ditentukan yang dapat Anda lihat.",
   "flows.actionDescription.rtc.phone.prepare": "Menampilkan pratinjau nomor tujuan yang diizinkan dan nomor penelepon tanpa melakukan panggilan.",
   "flows.actionDescription.rtc.phone.status": "Menampilkan ekstensi Anda, saluran yang tersedia, serta panggilan yang sedang berdering atau berlangsung.",

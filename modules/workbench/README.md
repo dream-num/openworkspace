@@ -24,5 +24,5 @@ Open tasks, approval requests, upcoming events, running flows, groups and recent
 | --- | --- |
 | Requirements | HOME-001 to HOME-004, MOD-01, GLB-021 |
 | Depends on | Core, client-core, server-core and intl |
-| Today | The app and its start page registration are available. A card is omitted if the corresponding app is absent or disabled. **My work** has its grid, its saved arrangement, seven templates, seven pictures and the widgets of Notifications (decisions, statistics), Calendar (agenda, to-dos, focus time), Chat, Mail, the secretary, Drive, Projects and work rhythm, each used where it stands. |
-| Next | Widgets for Meet and Flows, colleagues' time, a person's own picture, and the desk as the first view: [steps](PLAN.md#widget-desk). |
+| Today | The app and its start page registration are available. A card is omitted if the corresponding app is absent or disabled. **My work** has its grid, its saved arrangement, seven templates, seven pictures, a picture of the person's own from Drive, and the widgets of Notifications (decisions, statistics), Calendar (agenda, to-dos, focus time), Chat, Mail, the secretary, Drive, Projects and work rhythm, each used where it stands. |
+| Next | Widgets for Meet and Flows, colleagues' time, and the desk as the first view: [steps](PLAN.md#widget-desk). |

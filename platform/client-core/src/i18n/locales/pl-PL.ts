@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Wyświetl moje biurko w obszarze roboczym",
   "workspace.capability.workbench.desk.restore": "Przywróć moje biurko w obszarze roboczym",
   "workspace.capability.workbench.desk.update": "Ułóż moje biurko w obszarze roboczym",
+  "workspace.capability.workbench.upload.prepare": "Przygotuj przesyłanie do obszaru roboczego",
   "workspace.widget.failed": "Nie udało się wczytać tego widżetu.",
   "workspace.widget.save": "Zapisz",
   "workspace.widget.undone": "Nie udało się. Spróbuj ponownie.",

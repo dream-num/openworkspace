@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "عرض مكتبي في لوحة العمل",
   "workspace.capability.workbench.desk.restore": "استعادة مكتبي في لوحة العمل",
   "workspace.capability.workbench.desk.update": "ترتيب مكتبي في لوحة العمل",
+  "workspace.capability.workbench.upload.prepare": "تجهيز التحميل إلى لوحة العمل",
   "workspace.widget.failed": "تعذّر تحميل هذه الأداة.",
   "workspace.widget.save": "حفظ",
   "workspace.widget.undone": "لم ينجح ذلك. أعِد المحاولة.",

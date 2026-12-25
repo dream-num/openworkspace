@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Lihat meja saya di Ruang kerja",
   "workspace.capability.workbench.desk.restore": "Pulihkan meja saya di Ruang kerja",
   "workspace.capability.workbench.desk.update": "Atur meja saya di Ruang kerja",
+  "workspace.capability.workbench.upload.prepare": "Siapkan upload ke Ruang kerja",
   "workspace.widget.failed": "Widget ini tidak dapat dimuat.",
   "workspace.widget.save": "Simpan",
   "workspace.widget.undone": "Tidak berhasil. Coba lagi.",

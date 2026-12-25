@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Ver minha mesa no painel de trabalho",
   "workspace.capability.workbench.desk.restore": "Restaurar minha mesa no painel de trabalho",
   "workspace.capability.workbench.desk.update": "Organizar minha mesa no painel de trabalho",
+  "workspace.capability.workbench.upload.prepare": "Preparar upload no painel de trabalho",
   "workspace.widget.failed": "Não foi possível carregar este widget.",
   "workspace.widget.save": "Salvar",
   "workspace.widget.undone": "Não deu certo. Tente novamente.",

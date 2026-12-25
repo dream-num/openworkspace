@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Mostra el meu escriptori de l'espai de treball",
   "workspace.capability.workbench.desk.restore": "Restaura el meu escriptori de l'espai de treball",
   "workspace.capability.workbench.desk.update": "Organitza el meu escriptori de l'espai de treball",
+  "workspace.capability.workbench.upload.prepare": "Prepara la pujada a l’espai de treball",
   "workspace.widget.failed": "No s'ha pogut carregar aquest giny.",
   "workspace.widget.save": "Desa",
   "workspace.widget.undone": "No ha funcionat. Torna-ho a provar.",

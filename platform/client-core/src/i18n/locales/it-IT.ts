@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Mostra la mia scrivania dell'area di lavoro",
   "workspace.capability.workbench.desk.restore": "Ripristina la mia scrivania dell'area di lavoro",
   "workspace.capability.workbench.desk.update": "Disponi la mia scrivania dell'area di lavoro",
+  "workspace.capability.workbench.upload.prepare": "Prepara il caricamento nell’area di lavoro",
   "workspace.widget.failed": "Impossibile caricare questo widget.",
   "workspace.widget.save": "Salva",
   "workspace.widget.undone": "Non ha funzionato. Riprova.",

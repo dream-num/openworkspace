@@ -4,7 +4,9 @@ import type { Desk } from "@open-workspace/core/desk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** What a person decides about their desk, saved together. */
-export type DeskLook = Pick<Desk, "widgets" | "backdrop" | "glass">;
+export type DeskLook = Pick<Desk, "widgets" | "backdrop" | "picture" | "pictureVersion" | "glass">;
+/** A picture is named only while the desk stands on it: the server remembers it, and does not ask again whether it can be read. */
+const asked = ({ widgets, backdrop, picture, glass }: DeskLook) => ({ widgets, backdrop, glass, ...(backdrop === "own" && { picture }) });
 /** `changed`: another window or the person's agent was first, and the desk now shows theirs. */
 export type DeskProblem = "changed" | "failed";
 
@@ -45,7 +47,7 @@ export function useDesk(report: (problem: DeskProblem) => void) {
       try {
         at.saved = want === "default"
           ? await callCapability<Desk>("workbench.desk.restore", { version: 0, expectedVersion })
-          : await callCapability<Desk>("workbench.desk.update", { ...want, expectedVersion });
+          : await callCapability<Desk>("workbench.desk.update", { ...asked(want), expectedVersion });
       } catch (error) {
         at.want = undefined;
         problem = error instanceof CapabilityRefusal && error.code === "conflict" ? "changed" : "failed";
@@ -77,9 +79,9 @@ export function useDesk(report: (problem: DeskProblem) => void) {
 
   return useMemo(() => ({
     desk, holding, retry: () => { setDesk(undefined); void read(); },
-    set({ widgets, backdrop, glass }: DeskLook) {
-      now.current.want = { widgets, backdrop, glass };
-      setDesk(current => current && { ...current, widgets, backdrop, glass, isDefault: false });
+    set({ widgets, backdrop, picture, pictureVersion, glass }: DeskLook) {
+      now.current.want = { widgets, backdrop, picture, glass };
+      setDesk(current => current && { ...current, widgets, backdrop, picture, pictureVersion, glass, isDefault: false });
       void save();
     },
     reset() {

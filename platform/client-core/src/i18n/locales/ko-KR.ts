@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "업무 홈의 내 데스크 보기",
   "workspace.capability.workbench.desk.restore": "업무 홈의 내 데스크 복원",
   "workspace.capability.workbench.desk.update": "업무 홈의 내 데스크 정리",
+  "workspace.capability.workbench.upload.prepare": "업무 홈 업로드 준비",
   "workspace.widget.failed": "위젯을 불러올 수 없습니다.",
   "workspace.widget.save": "저장",
   "workspace.widget.undone": "작업을 완료하지 못했습니다. 다시 시도하세요.",

@@ -1,14 +1,21 @@
 import { widgetSource, widgetText } from "@open-workspace/client-core/desk";
+import { callCapability } from "@open-workspace/client-core/capabilities";
+import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
+import { ImagePlus } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Switch } from "@open-workspace/client-core/ui/Switch";
-import { deskBackdrops, type DeskBackdrop, type DeskTemplate, type DeskWidget, type WidgetDeclaration } from "@open-workspace/core/desk";
+import { deskBackdrops, deskPictureTypes, MAX_DESK_PICTURE_BYTES, type DeskBackdrop, type DeskTemplate, type DeskWidget, type WidgetDeclaration } from "@open-workspace/core/desk";
+import { contentRevision } from "@open-workspace/core/files";
 import { useLayoutEffect, useState, type CSSProperties } from "react";
-import { Backdrop, Glass, picture } from "./Backdrop";
+import { Backdrop, builtIn, Glass, thumbnail } from "./Backdrop";
 import { place, type Columns } from "./layout";
 import { appColor, spanStyle, WidgetBody } from "./Tile";
+import type { DeskLook } from "./useDesk";
 import type { Grid } from "./useDrag";
+import { useOwn } from "./useOwn";
 
 const same = (left: readonly DeskWidget[], right: readonly DeskWidget[]) => left.length === right.length && left.every(({ widget, size }, index) => widget === right[index].widget && size === right[index].size);
 
@@ -27,8 +34,8 @@ function Plan({ widgets, columns }: { widgets: DeskWidget[]; columns: Columns })
 
 /** The desks to start from and what a desk can stand on, seen on a whole desk of sample content before either is taken. */
 export function Looks({ now, templates, known, grid, close, choose }: {
-  now: { widgets: DeskWidget[]; backdrop: DeskBackdrop; glass: boolean }; templates: DeskTemplate[]; known: ReadonlyMap<string, WidgetDeclaration>; grid: Grid & { compact: boolean };
-  close(): void; choose(look: { template?: DeskTemplate; backdrop: DeskBackdrop; glass: boolean }): void;
+  now: DeskLook; templates: DeskTemplate[]; known: ReadonlyMap<string, WidgetDeclaration>; grid: Grid & { compact: boolean };
+  close(): void; choose(look: Omit<DeskLook, "widgets"> & { template?: DeskTemplate }): void;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -36,7 +43,12 @@ export function Looks({ now, templates, known, grid, close, choose }: {
   const offers = templates.map(template => ({ template, widgets: template.widgets.filter(({ widget }) => known.has(widget)) })).filter(({ widgets }) => widgets.length);
   const present = offers.find(({ widgets }) => same(widgets, now.widgets));
   const [chosen, setChosen] = useState<string>(present?.template.id ?? "mine");
-  const [backdrop, setBackdrop] = useState(now.backdrop);
+  // A picture that cannot be read any more is not offered: the desk looks clean, and so does its choice here.
+  const [picked, setPicked] = useState(now.pictureVersion === undefined ? undefined : { picture: now.picture!, pictureVersion: now.pictureVersion });
+  const [backdrop, setBackdrop] = useState(now.backdrop === "own" && !picked ? "calm" : now.backdrop);
+  const [picking, setPicking] = useState(false);
+  const [refusal, setRefusal] = useState<"tooLarge">();
+  const own = useOwn(picked?.picture, picked?.pictureVersion);
   const [glass, setGlass] = useState(now.glass);
   const offer = offers.find(({ template }) => template.id === chosen);
   const widgets = offer?.widgets ?? now.widgets;
@@ -60,10 +72,16 @@ export function Looks({ now, templates, known, grid, close, choose }: {
   const scale = room ? Math.min((room[0] - 2 * pad) / width, 1) : 1;
   const name = (id: string, field: "label" | "description", text: string) => translateText(`workbench.template.${id}.${field}`, text, locale);
   const label = offer ? name(offer.template.id, "label", offer.template.label) : t("workbench.desk.mine");
-  const unchanged = backdrop === now.backdrop && glass === now.glass && (!offer || same(offer.widgets, now.widgets));
-  const url = picture(backdrop);
+  const unchanged = backdrop === now.backdrop && (backdrop !== "own" || picked?.picture === now.picture) && glass === now.glass && (!offer || same(offer.widgets, now.widgets));
+  const mine = backdrop === "own";
+  const scene = mine ? own.scene : builtIn(backdrop);
+  const problem = refusal ?? (mine && own.state === "failed" ? "unreadable" : undefined);
+  const tile = (each: DeskBackdrop) => <label key={each} title={t(`workbench.backdrop.${each}`)}>
+    <input type="radio" name="wd-backdrop" checked={backdrop === each} onChange={() => { setBackdrop(each); setRefusal(undefined); }} aria-label={t(`workbench.backdrop.${each}`)}/>
+    <i style={each === "calm" ? undefined : { backgroundImage: `url("${each === "own" ? own.scene?.url ?? "" : thumbnail(each)}")` }}/>
+  </label>;
   return <Dialog open onOpenChange={open => { if (!open) close(); }} className="wd-looks" title={t("workbench.desk.looks")} closeLabel={t("workspace.close")}
-    actions={<Button variant="filled" disabled={unchanged} onClick={() => choose({ template: offer?.template, backdrop, glass })}>{t(unchanged ? "workbench.desk.inUse" : "workbench.desk.use")}</Button>}>
+    actions={<Button variant="filled" disabled={unchanged || mine && !scene} onClick={() => choose({ template: offer?.template, backdrop, ...picked, glass })}>{t(unchanged ? "workbench.desk.inUse" : "workbench.desk.use")}</Button>}>
     <fieldset className="wd-templates">
       <legend>{t("workbench.desk.templates")}</legend>
       {!present && <label className="wd-template">
@@ -76,27 +94,38 @@ export function Looks({ now, templates, known, grid, close, choose }: {
       </label>)}
     </fieldset>
     <div className="wd-look">
-      <div ref={setStage} className="wd-scene" data-picture={url ? "" : undefined} role="img"
+      <div ref={setStage} className="wd-scene" data-picture={scene ? "" : undefined} style={scene?.style} role="img"
         aria-label={t("workbench.desk.preview", { template: label, widgets: widgets.map(({ widget }) => widgetText(known.get(widget)!, "label", locale)).join(", ") })}>
-        <Backdrop backdrop={backdrop}/>
+        {mine && own.state === "loading" && <LoadingBar placement="overlay" label={t("workbench.desk.pictureLoading")}/>}
+        <Backdrop scene={scene}/>
         {room && <div key={chosen} className="wd-model" inert style={{ width: width * scale, height: height * scale }}>
-          <div className="wd-board" data-compact={compact || undefined} data-picture={url ? "" : undefined}
+          <div className="wd-board" data-compact={compact || undefined} data-picture={scene ? "" : undefined}
             style={{ "--columns": columns, "--rows": rows, "--gap": gap + "px", width, scale,
               "--gw": room[0] / scale + "px", "--gh": room[1] / scale + "px", "--gx": pad / scale + "px", "--gy": pad / scale + "px" } as CSSProperties}>
             {widgets.map(({ widget, size }) => <div key={widget} className="wd-tile" data-size={size} style={{ ...appColor(widget), ...spanStyle(places.get(widget)!) }}>
-              <div className="wd-body">{url && glass && <Glass backdrop={backdrop}/>}<WidgetBody id={widget} size={size} columns={columns} compact={compact} preview/></div>
+              <div className="wd-body">{scene && glass && <Glass scene={scene}/>}<WidgetBody id={widget} size={size} columns={columns} compact={compact} preview/></div>
             </div>)}
           </div>
         </div>}
       </div>
       <fieldset className="wd-backdrops">
         <legend>{t("workbench.desk.backdrop")}</legend>
-        {deskBackdrops.map(each => <label key={each} title={t(`workbench.backdrop.${each}`)}>
-          <input type="radio" name="wd-backdrop" checked={backdrop === each} onChange={() => setBackdrop(each)} aria-label={t(`workbench.backdrop.${each}`)}/>
-          <i style={each === "calm" ? undefined : { backgroundImage: `url("${picture(each, "-thumb")}")` }}/>
-        </label>)}
+        {tile("calm")}
+        {own.state !== "none" && tile("own")}
+        <button type="button" className="wd-pick" onClick={() => setPicking(true)}><ImagePlus size={20} aria-hidden/>{t("workbench.desk.pick")}</button>
+        {deskBackdrops.filter(each => each !== "calm" && each !== "own").map(tile)}
       </fieldset>
-      <Switch className="wd-frost" checked={glass && !!url} disabled={!url} onCheckedChange={setGlass} label={<span>{t("workbench.desk.glass")}<small>{t(url ? "workbench.desk.glassText" : "workbench.desk.glassNone")}</small></span>}/>
+      {problem && <p className="wd-problem" role="alert">{t(`workbench.desk.${problem}`)}</p>}
+      <Switch className="wd-frost" checked={glass && !!scene} disabled={!scene} onCheckedChange={setGlass} label={<span>{t("workbench.desk.glass")}<small>{t(scene ? "workbench.desk.glassText" : "workbench.desk.glassNone")}</small></span>}/>
+      {picking && <FilePicker title={t("workbench.desk.pickTitle")} kinds={["upload"]} mediaTypes={deskPictureTypes}
+        uploadFolder={async () => (await callCapability<{ folder: string }>("workbench.upload.prepare", {})).folder}
+        onClose={() => setPicking(false)} onPick={({ files: [file] }) => {
+          setPicking(false);
+          if ((file.size ?? 0) > MAX_DESK_PICTURE_BYTES) return setRefusal("tooLarge");
+          setRefusal(undefined);
+          setPicked({ picture: file.id, pictureVersion: contentRevision(file) });
+          setBackdrop("own");
+        }}/>}
     </div>
   </Dialog>;
 }

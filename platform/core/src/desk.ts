@@ -39,9 +39,13 @@ export interface DeskWidget {
 /** The most widgets one desk holds. */
 export const MAX_DESK_WIDGETS = 40;
 
-/** What a desk stands on. `calm` is the quiet wash of the interface; the others are pictures the client ships. */
-export const deskBackdrops = ["calm", "alps", "dusk", "fjord", "lake", "peak", "sea", "dunes"] as const;
+/** What a desk stands on. `calm` is the quiet ground of the interface, `own` a picture of the person's; the others are pictures the client ships. */
+export const deskBackdrops = ["calm", "alps", "dusk", "fjord", "lake", "peak", "sea", "dunes", "own"] as const;
 export type DeskBackdrop = typeof deskBackdrops[number];
+
+/** What a person's own picture can be: a file of theirs in Drive, which stays there. The largest is what Google Meet takes for a background. */
+export const deskPictureTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+export const MAX_DESK_PICTURE_BYTES = 16 * 1024 * 1024;
 
 /** A desk someone can start from. Taking one is an ordinary change of the desk. */
 export interface DeskTemplate {
@@ -62,7 +66,11 @@ export interface Desk {
   /** Whether the person has not arranged it yet, or went back to the default. */
   isDefault: boolean;
   backdrop: DeskBackdrop;
-  /** Whether the cards let a picture behind them shine through, blurred. On the calm backdrop there is nothing to see. */
+  /** The Drive file of the person's own picture. It is remembered while the desk stands on something else. */
+  picture?: string;
+  /** The version of its content, for a copy kept by the page. Left out when the person cannot read it now: then `own` shows the calm backdrop. */
+  pictureVersion?: number;
+  /** Whether the cards let a picture behind them shine through, blurred. On until the person turns it off, which then holds for every picture. On the calm backdrop there is nothing to see. */
   glass: boolean;
   /** The widgets that can be on the desk now. */
   available: WidgetDeclaration[];

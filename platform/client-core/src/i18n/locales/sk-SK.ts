@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Zobraziť môj stôl v pracovnom priestore",
   "workspace.capability.workbench.desk.restore": "Obnoviť môj stôl v pracovnom priestore",
   "workspace.capability.workbench.desk.update": "Usporiadať môj stôl v pracovnom priestore",
+  "workspace.capability.workbench.upload.prepare": "Pripraviť nahratie do pracovného priestoru",
   "workspace.widget.failed": "Túto miniaplikáciu sa nepodarilo načítať.",
   "workspace.widget.save": "Uložiť",
   "workspace.widget.undone": "Nepodarilo sa to. Skúste to znova.",

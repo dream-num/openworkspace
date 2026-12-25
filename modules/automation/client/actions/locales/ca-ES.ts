@@ -2,6 +2,7 @@ export default {
   "flows.actionDescription.workbench.desk.get": "Mostra els ginys del teu espai de treball, el seu ordre i mida, i els que hi pots afegir.",
   "flows.actionDescription.workbench.desk.restore": "Torna el teu espai de treball a una versió anterior o a la disposició predeterminada.",
   "flows.actionDescription.workbench.desk.update": "Afegeix o treu ginys, o en canvia l'ordre i la mida, sense tocar el contingut de les aplicacions.",
+  "flows.actionDescription.workbench.upload.prepare": "Prepara la carpeta de Drive on es desen les imatges de fons de l’espai de treball.",
   "flows.actionDescription.rtc.phone.history": "Enumera les trucades telefòniques recents que pots veure i que es van fer abans de la data i l’hora indicades.",
   "flows.actionDescription.rtc.phone.prepare": "Mostra el número de destinació permès i el de qui truca per revisar-los sense fer la trucada.",
   "flows.actionDescription.rtc.phone.status": "Mostra la teva extensió, les línies disponibles i les trucades entrants o en curs.",

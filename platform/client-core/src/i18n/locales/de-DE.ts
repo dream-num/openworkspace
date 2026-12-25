@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Meinen Schreibtisch in der Arbeitsübersicht anzeigen",
   "workspace.capability.workbench.desk.restore": "Meinen Schreibtisch in der Arbeitsübersicht wiederherstellen",
   "workspace.capability.workbench.desk.update": "Meinen Schreibtisch in der Arbeitsübersicht anordnen",
+  "workspace.capability.workbench.upload.prepare": "Hochladen für die Arbeitsübersicht vorbereiten",
   "workspace.widget.failed": "Dieses Widget konnte nicht geladen werden.",
   "workspace.widget.save": "Speichern",
   "workspace.widget.undone": "Das hat nicht geklappt. Versuchen Sie es noch einmal.",

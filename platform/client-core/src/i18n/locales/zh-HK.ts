@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "查看我的工作台佈局",
   "workspace.capability.workbench.desk.restore": "還原我的工作台佈局",
   "workspace.capability.workbench.desk.update": "調整我的工作台佈局",
+  "workspace.capability.workbench.upload.prepare": "準備上載工作台圖片",
   "workspace.widget.failed": "無法載入此小工具。",
   "workspace.widget.save": "儲存",
   "workspace.widget.undone": "操作失敗，請再試一次。",

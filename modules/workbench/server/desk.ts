@@ -1,14 +1,20 @@
 import type { JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { deskBackdrops, MAX_DESK_WIDGETS, WIDGET_ID, widgetSizes, type Desk, type DeskBackdrop, type DeskWidget, type WidgetDeclaration, type WidgetSize } from "@open-workspace/core/desk";
+import { deskBackdrops, deskPictureTypes, MAX_DESK_PICTURE_BYTES, MAX_DESK_WIDGETS, WIDGET_ID, widgetSizes, type Desk, type DeskBackdrop, type DeskWidget, type WidgetDeclaration, type WidgetSize } from "@open-workspace/core/desk";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
+import { contentRevision, type WorkspaceFile } from "@open-workspace/core/files";
+import { agentCall } from "@open-workspace/server-core/agents";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
+import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
+import { moduleMessages } from "@open-workspace/server-core/localization";
 import { deskSettingTranslations } from "./desk-settings.translations.ts";
 import { deskTemplates } from "./desk-templates.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 
 /*
  * The desk (decision 0141): which widgets a person has on their Workbench, in which order and size. The arrangement is
@@ -23,7 +29,7 @@ const KEY = "workbench.desk.widgets";
 export const defaultDesk: readonly DeskWidget[] = deskTemplates[0].widgets;
 
 /** What is stored: the list alone while the desk looks as everyone's does, as desks were saved at first. */
-type Arrangement = Pick<Desk, "widgets" | "backdrop" | "glass">;
+type Arrangement = Pick<Desk, "widgets" | "backdrop" | "picture" | "glass">;
 
 function parseBackdrop(value: unknown): DeskBackdrop {
   if (!deskBackdrops.includes(value as DeskBackdrop)) throw new WorkspaceError("invalid_input", `The backdrop is one of ${deskBackdrops.join(", ")}.`);
@@ -31,9 +37,12 @@ function parseBackdrop(value: unknown): DeskBackdrop {
 }
 function parseArrangement(value: unknown): Arrangement {
   const kept: Partial<Arrangement> | null = Array.isArray(value) ? { widgets: value } : value as Partial<Arrangement> | null;
-  return { widgets: parse(kept?.widgets), backdrop: parseBackdrop(kept?.backdrop ?? "calm"), glass: kept?.glass === true };
+  return { widgets: parse(kept?.widgets), backdrop: parseBackdrop(kept?.backdrop ?? "calm"), ...(typeof kept?.picture === "string" && { picture: kept.picture }), glass: kept?.glass !== false };
 }
-const written = ({ widgets, backdrop, glass }: Arrangement) => JSON.stringify(backdrop === "calm" && !glass ? widgets : { widgets, backdrop, ...(glass && { glass }) });
+const written = ({ widgets, backdrop, picture, glass }: Arrangement) =>
+  JSON.stringify(backdrop === "calm" && !picture && glass ? widgets : { widgets, backdrop, ...(picture && { picture }), ...(!glass && { glass }) });
+const isPicture = ({ kind, mediaType, protected: closed }: WorkspaceFile) => kind === "upload" && !closed && (deskPictureTypes as readonly string[]).includes(mediaType ?? "");
+const texts = moduleMessages(english, { "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
 
 function parse(value: unknown): DeskWidget[] {
   const refuse = (reason: string): never => { throw new WorkspaceError("invalid_input", reason); };
@@ -82,12 +91,14 @@ const widgetsSchema: JsonSchema = {
   } },
 };
 const version: JsonSchema = { type: "integer", minimum: 0, description: "The version workbench.desk.get answered with." };
-const backdropSchema: JsonSchema = { type: "string", enum: [...deskBackdrops], description: "What the desk stands on: calm is the interface's own quiet background, the others are pale pictures of landscapes." };
-const glassSchema: JsonSchema = { type: "boolean", description: "Whether the cards let a picture behind them shine through, blurred. It shows nothing on calm." };
+const backdropSchema: JsonSchema = { type: "string", enum: [...deskBackdrops], description: "What the desk stands on: calm is the interface's own quiet background, own is a picture from the person's Drive, given as picture, and the others are pale pictures of landscapes." };
+const pictureSchema: JsonSchema = { type: "string", minLength: 1, maxLength: 100, description: "The Drive file of the person's own picture for the backdrop own: a JPEG, PNG or WebP file of up to 16 MB that they may open and download. The desk names the file and keeps no copy." };
+const glassSchema: JsonSchema = { type: "boolean", description: "Whether the cards let a picture behind them shine through, blurred. On until it is turned off, which then holds for every picture. It shows nothing on calm." };
 const output: JsonSchema = {
   type: "object", additionalProperties: false, required: ["widgets", "version", "isDefault", "backdrop", "glass", "available", "templates"],
   properties: {
-    widgets: widgetsSchema, backdrop: backdropSchema, glass: glassSchema,
+    widgets: widgetsSchema, backdrop: backdropSchema, glass: glassSchema, picture: pictureSchema,
+    pictureVersion: { type: "integer", description: "The version of the picture's content. Absent when it cannot be shown: its file is in Trash, gone or no longer open to the person. The desk then looks calm." },
     version: { type: "integer", description: "Give it back as expectedVersion with a change." },
     isDefault: { type: "boolean", description: "Whether the desk is the default one." },
     available: {
@@ -112,9 +123,11 @@ interface Dependencies {
   events: Pick<Events, "publish">;
   /** What the loaded modules declare, each with its module. */
   widgets: readonly { module: string; widget: WidgetDeclaration }[];
+  /** Where a person's own picture is. Without it there are only the built-in ones. */
+  documents?: Pick<Documents, "find" | "allowed" | "uploadFolder">;
 }
 
-export function deskCapabilities({ configuration, events, widgets }: Dependencies): Capability[] {
+export function deskCapabilities({ configuration, events, widgets, documents }: Dependencies): Capability[] {
   const declared = new Map(widgets.map(({ widget }) => [widget.id, widget]));
 
   function owner({ actor, workspace }: ExecutionContext) {
@@ -130,11 +143,13 @@ export function deskCapabilities({ configuration, events, widgets }: Dependencie
       configuration.value<string[]>("workspace.servicesOff", { organization: context.workspace }),
     ]);
     const own = stored.value === undefined ? undefined : parseArrangement(JSON.parse(String(stored.value)));
+    const picture = own?.picture ? await documents?.find(callerOf(context), own.picture) : undefined;
     const known = (list: readonly DeskWidget[]) => list.filter(({ widget }) => declared.has(widget));
     const available = widgets.filter(({ module }) => !off?.includes(module)).map(({ widget }) => ({ ...widget, sizes: [...widget.sizes] }));
     const offered = new Set(available.map(({ id }) => id));
     return {
-      backdrop: own?.backdrop ?? "calm", glass: own?.glass ?? false,
+      backdrop: own?.backdrop ?? "calm", glass: own?.glass ?? true,
+      ...(own?.picture && { picture: own.picture }), ...(picture && isPicture(picture) && { pictureVersion: contentRevision(picture) }),
       templates: deskTemplates.map(template => ({ ...template, widgets: template.widgets.filter(({ widget }) => offered.has(widget)) })).filter(({ widgets }) => widgets.length > 0),
       widgets: (own?.widgets ?? known(defaultDesk)).map(({ widget, size }) => {
         const declaration = declared.get(widget);
@@ -162,6 +177,17 @@ export function deskCapabilities({ configuration, events, widgets }: Dependencie
     return read(context);
   }
 
+  /** A picture the page could not show later is refused now, with the reason. */
+  async function usable(context: ExecutionContext, id: string) {
+    if (!documents) throw new WorkspaceError("unsupported", "A picture of one's own needs Drive, which this server does not run.");
+    const refuse = (reason: string): never => { throw new WorkspaceError("invalid_input", reason); };
+    const file = await documents.find(callerOf(context), id);
+    if (!file) throw new WorkspaceError("not_found", "There is no such file in the caller's Drive.", { hint: "`drive.file.search` finds one.", hintCapabilities: ["drive.file.search"] });
+    if (!isPicture(file)) refuse("A desk stands on a JPEG, PNG or WebP picture that is not protected.");
+    if ((file.size ?? 0) > MAX_DESK_PICTURE_BYTES) refuse(`The picture is at most ${MAX_DESK_PICTURE_BYTES / 1024 / 1024} MB.`);
+    if (!await documents.allowed(callerOf(context), id, "download")) throw new WorkspaceError("forbidden", "The owner of this file does not let the caller download it, and showing it does that.");
+  }
+
   const same = (left: DeskWidget[], right: DeskWidget[]) => JSON.stringify(left) === JSON.stringify(right);
   const base = { version: 1, module: "workbench", execution: "inline", openWorld: false, idempotent: true, channels: ["http", "mcp", "cli", "automation"], output } as const;
   const write = { ...base, kind: "command", effect: "write", requires: { scopes: ["write"] } } as const;
@@ -176,16 +202,21 @@ export function deskCapabilities({ configuration, events, widgets }: Dependencie
   }, {
     definition: {
       ...write, id: "workbench.desk.update", acts: [{ act: "edit", resource: DESK, undo: "workbench.desk.restore" }],
-      description: "Replaces the arrangement of the caller's own Workbench desk: give every widget that should be on it, in order, each with its size. Leaving one out removes it from the desk and touches nothing in its app. The backdrop and the glass stay unless they are given. Needs the version the desk was read at, and answers with the new desk. workbench.desk.restore goes back.",
-      input: { type: "object", additionalProperties: false, required: ["widgets", "expectedVersion"], properties: { widgets: widgetsSchema, backdrop: backdropSchema, glass: glassSchema, expectedVersion: version } },
+      description: "Replaces the arrangement of the caller's own Workbench desk: give every widget that should be on it, in order, each with its size. Leaving one out removes it from the desk and touches nothing in its app. The backdrop, the picture and the glass stay unless they are given, and a picture given alone is also stood on. Needs the version the desk was read at, and answers with the new desk. workbench.desk.restore goes back.",
+      input: { type: "object", additionalProperties: false, required: ["widgets", "expectedVersion"], properties: { widgets: widgetsSchema, backdrop: backdropSchema, picture: pictureSchema, glass: glassSchema, expectedVersion: version } },
     },
+    // The picture is part of what an agent's call reaches, so that its reach must hold the file.
+    resources: (input, context) => agentCall(context) && typeof input.picture === "string"
+      ? { targets: [{ workspace: context.workspace, type: "drive.file", id: input.picture }], uses: [] } : [],
     async run(input, context) {
       const { expectedVersion } = input as { expectedVersion: number };
       const wanted = parse(input.widgets);
       const current = await read(context);
-      const backdrop = input.backdrop === undefined ? current.backdrop : parseBackdrop(input.backdrop);
+      const picture = input.picture === undefined ? current.picture : String(input.picture);
+      const backdrop = input.backdrop !== undefined ? parseBackdrop(input.backdrop) : input.picture !== undefined ? "own" : current.backdrop;
+      if (backdrop === "own" && !picture) throw new WorkspaceError("invalid_input", "The backdrop own needs picture, the Drive file to stand on.");
       const glass = input.glass === undefined ? current.glass : input.glass === true;
-      if (!current.isDefault && backdrop === current.backdrop && glass === current.glass && same(wanted, current.widgets)) return current;
+      if (!current.isDefault && backdrop === current.backdrop && picture === current.picture && glass === current.glass && same(wanted, current.widgets)) return current;
       const kept = new Set(current.widgets.map(({ widget }) => widget));
       for (const { widget, size } of wanted) {
         const declaration = declared.get(widget);
@@ -199,7 +230,8 @@ export function deskCapabilities({ configuration, events, widgets }: Dependencie
           });
         }
       }
-      return save(context, { widgets: wanted, backdrop, glass }, expectedVersion);
+      if (picture && picture !== current.picture) await usable(context, picture);
+      return save(context, { widgets: wanted, backdrop, ...(picture && { picture }), glass }, expectedVersion);
     },
   }, {
     definition: {
@@ -217,6 +249,20 @@ export function deskCapabilities({ configuration, events, widgets }: Dependencie
       const earlier = (await configuration.history(KEY, "user", owner(context))).find(entry => entry.version === to);
       if (!earlier) throw new WorkspaceError("not_found", `The desk had no version ${to}.`);
       return save(context, earlier.value === undefined ? undefined : parseArrangement(JSON.parse(String(earlier.value))), expectedVersion);
+    },
+  }, {
+    definition: {
+      ...write, id: "workbench.upload.prepare", acts: [{ act: "create", resource: "drive.folder" }],
+      description: "Gives the folder of the caller's Drive where pictures uploaded for their Workbench are kept, a folder for Workbench with one for backgrounds, making them when needed. Upload into it through Drive, then give the file to workbench.desk.update as picture.",
+      input: { type: "object", additionalProperties: false, properties: {} },
+      output: { type: "object", additionalProperties: false, required: ["folder"], properties: { folder: { type: "string", description: "The id of the folder in the caller's Drive." } } },
+    },
+    async run(_input, context) {
+      owner(context);
+      if (!documents?.uploadFolder) throw new WorkspaceError("unsupported", "Uploading needs Drive, which this server does not run.");
+      const t = await texts(context);
+      const { folder } = await documents.uploadFolder(callerOf(context), { app: "workbench", place: "backgrounds", appName: t("workbench.upload.app"), placeName: t("workbench.upload.backgrounds") });
+      return { folder };
     },
   }];
 }

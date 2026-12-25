@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Ver mi escritorio del panel de trabajo",
   "workspace.capability.workbench.desk.restore": "Restaurar mi escritorio del panel de trabajo",
   "workspace.capability.workbench.desk.update": "Organizar mi escritorio del panel de trabajo",
+  "workspace.capability.workbench.upload.prepare": "Preparar subida al panel de trabajo",
   "workspace.widget.failed": "No se ha podido cargar este widget.",
   "workspace.widget.save": "Guardar",
   "workspace.widget.undone": "No ha funcionado. Inténtalo de nuevo.",

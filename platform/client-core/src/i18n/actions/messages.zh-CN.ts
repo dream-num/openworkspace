@@ -1652,6 +1652,7 @@ export default {
   "workspace.capability.workbench.desk.get": "查看我的工作台布局",
   "workspace.capability.workbench.desk.restore": "还原我的工作台布局",
   "workspace.capability.workbench.desk.update": "调整我的工作台布局",
+  "workspace.capability.workbench.upload.prepare": "准备工作台图片上传",
   "workspace.capability.workspace.address.configure": "设置工作区访问地址",
   "workspace.capability.workspace.address.get": "查看工作区访问地址",
   "workspace.capability.workspace.cluster.enable": "启用集群",

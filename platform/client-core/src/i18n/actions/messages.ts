@@ -1652,6 +1652,7 @@ export default {
   "workspace.capability.workbench.desk.get": "View my Workbench desk",
   "workspace.capability.workbench.desk.restore": "Restore my Workbench desk",
   "workspace.capability.workbench.desk.update": "Arrange my Workbench desk",
+  "workspace.capability.workbench.upload.prepare": "Prepare Workbench upload",
   "workspace.capability.workspace.address.configure": "Configure workspace address",
   "workspace.capability.workspace.address.get": "View workspace address",
   "workspace.capability.workspace.cluster.enable": "Enable cluster",

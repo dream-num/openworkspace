@@ -3,6 +3,7 @@ import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import { eventStorageDays } from "@open-workspace/server-core/config/platform";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
+import { DOCUMENTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
 import { DESK, deskCapabilities, deskChanged, deskSetting } from "./desk.ts";
@@ -10,7 +11,7 @@ import { personalHistory } from "./history.ts";
 
 export const workbench: ServerModule = {
   manifest: {
-    id: "workbench", version: "0.1.0", platform: PLATFORM_API, requires: [CAPABILITIES, AUDIT_LOG, EVENTS, CONFIGURATION], optional: [AUTHORIZATION],
+    id: "workbench", version: "0.1.0", platform: PLATFORM_API, requires: [CAPABILITIES, AUDIT_LOG, EVENTS, CONFIGURATION], optional: [AUTHORIZATION, DOCUMENTS],
     configuration: [deskSetting],
     events: [deskChanged],
     resourceRoles: [{ resourceKind: DESK, label: "Workbench desk", roles: [{ role: "manager", coreRole: "manager", description: "Arranges their own desk. Nobody else has access to it." }] }],
@@ -33,7 +34,7 @@ export const workbench: ServerModule = {
       },
     });
     const desk = deskCapabilities({
-      configuration, events, widgets: modules.flatMap(({ id, widgets = [] }) => widgets.map(widget => ({ module: id, widget }))),
+      configuration, events, documents: services.find(DOCUMENTS), widgets: modules.flatMap(({ id, widgets = [] }) => widgets.map(widget => ({ module: id, widget }))),
     });
     return { capabilities: [history, ...desk], status: () => ({ ready: true }) };
   },

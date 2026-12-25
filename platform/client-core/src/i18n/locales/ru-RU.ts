@@ -2,6 +2,7 @@ export default {
   "workspace.capability.workbench.desk.get": "Просмотреть мой стол в рабочей области",
   "workspace.capability.workbench.desk.restore": "Восстановить мой стол в рабочей области",
   "workspace.capability.workbench.desk.update": "Расположить виджеты на моём столе",
+  "workspace.capability.workbench.upload.prepare": "Подготовить загрузку в рабочую область",
   "workspace.widget.failed": "Не удалось загрузить этот виджет.",
   "workspace.widget.save": "Сохранить",
   "workspace.widget.undone": "Не получилось. Повторите попытку.",

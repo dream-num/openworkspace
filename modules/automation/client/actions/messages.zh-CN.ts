@@ -393,6 +393,7 @@ export default {
   "flows.actionDescription.workbench.desk.get": "查看本人工作台上的挂件、顺序和尺寸，以及还能添加哪些挂件。",
   "flows.actionDescription.workbench.desk.restore": "把本人工作台恢复到之前的某个版本，或恢复默认布局。",
   "flows.actionDescription.workbench.desk.update": "添加、移除挂件，或调整它们的顺序和尺寸，不影响应用里的内容。",
+  "flows.actionDescription.workbench.upload.prepare": "准备云端硬盘中存放工作台背景图片的文件夹。",
   "flows.actionDescription.projects.project.archive": "归档已完成的项目，保留不可改写的完成记录。",
   "flows.actionDescription.projects.project.bind": "将文件、会议、聊天或其他资源关联到项目。",
   "flows.actionDescription.projects.project.create": "按组织允许的发起范围建立项目。",

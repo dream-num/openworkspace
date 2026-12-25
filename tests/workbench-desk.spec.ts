@@ -148,7 +148,7 @@ test("a person takes a template and a background after seeing both, and takes th
   // Glass needs a picture to show, and one switch turns it on for every card.
   await expect(again.getByRole("switch", { name: "Frosted glass" })).toBeDisabled();
   await again.getByRole("radio", { name: "Dunes" }).check();
-  await again.getByRole("switch", { name: "Frosted glass" }).click();
+  await expect(again.getByRole("switch", { name: "Frosted glass" }), "a picture brings the glass with it").toBeChecked();
   await again.getByRole("button", { name: "Use this" }).click();
   await expect.poll(async () => (await desk(request)).backdrop).toBe("dunes");
   expect((await desk(request)).glass).toBe(true);
@@ -173,9 +173,98 @@ test("a person takes a template and a background after seeing both, and takes th
   // The first template on the clean background is what everyone starts with.
   const last = await looks();
   await last.getByRole("radio", { name: /^Everyday/ }).check();
+  // Glass turned off is a wish of the person's, so only without one is this the desk everyone has.
+  await last.getByRole("switch", { name: "Frosted glass" }).click();
   await last.getByRole("radio", { name: "Clean" }).check();
   await last.getByRole("button", { name: "Use this" }).click();
   await expect.poll(async () => (await desk(request)).isDefault).toBe(true);
+});
+
+test("a person's own picture comes from Drive, stays on the device, and goes when its file does", async ({ page, request }) => {
+  await open(page);
+  const looks = async () => {
+    await page.getByRole("button", { name: "Edit layout", exact: true }).click();
+    await page.getByRole("button", { name: "Templates and background", exact: true }).click();
+    return page.getByRole("dialog", { name: "Templates and background" });
+  };
+  const upload = async (dialog: Locator, file: { name: string; mimeType: string; buffer: Buffer }) => {
+    await dialog.getByRole("button", { name: "My picture" }).click();
+    const picker = page.getByRole("dialog", { name: "Choose a background" });
+    await picker.getByRole("tab", { name: "Upload" }).click();
+    await picker.locator('input[type="file"]').setInputFiles(file);
+    await expect(picker.getByText("Uploaded", { exact: true })).toBeVisible();
+    await picker.getByRole("button", { name: "Select", exact: true }).click();
+    await expect(picker).toHaveCount(0);
+  };
+  // A night picture: nearly black, with a bright moon.
+  const night = Buffer.from((await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 1600, height: 1000 });
+    const paint = canvas.getContext("2d")!;
+    paint.fillStyle = "#060a14";
+    paint.fillRect(0, 0, 1600, 1000);
+    paint.fillStyle = "#fffbe6";
+    paint.fillRect(1100, 100, 200, 200);
+    return canvas.toDataURL("image/jpeg").split(",")[1];
+  })), "base64");
+  const dialog = await looks();
+  await expect(dialog.getByRole("radio", { name: "My picture" })).toHaveCount(0);
+  await upload(dialog, { name: "not-a-picture.png", mimeType: "image/png", buffer: Buffer.from("text") });
+  await expect(dialog.getByRole("alert")).toHaveText("This picture can’t be opened. Choose a JPEG, PNG or WebP picture.");
+  await expect(dialog.getByRole("button", { name: "Use this" })).toBeDisabled();
+  await upload(dialog, { name: "night.jpg", mimeType: "image/jpeg", buffer: night });
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await expect(dialog.getByRole("radio", { name: "My picture" })).toBeChecked();
+  await expect(dialog.locator(".wd-scene .wd-picture > i")).toHaveCSS("background-image", /blob:/);
+  await expect(dialog.getByRole("switch", { name: "Frosted glass" })).toBeChecked();
+  expect((await desk(request)).backdrop, "nothing is saved while one looks").toBe("calm");
+  await dialog.getByRole("button", { name: "Use this" }).click();
+  await expect(page.locator(".wd-picture > i")).toHaveCSS("background-image", /blob:/);
+  await expect(page.locator(".wd-glass > img")).toHaveCount(2);
+  await expect.poll(async () => (await desk(request)).backdrop).toBe("own");
+
+  // The picture is an ordinary file in the person's Drive, in a folder of the Workbench. The desk only names it.
+  const { picture } = await desk(request);
+  const files = await (await capability(request, "drive.file.list")).json() as { id: string; name: string; parentId: string | null }[];
+  const named = (id: string | null | undefined) => files.find(file => file.id === id);
+  const [file, folder] = [named(picture), named(named(picture)?.parentId)];
+  expect([file?.name, folder?.name, named(folder?.parentId)?.name]).toEqual(["night.jpg", "Backgrounds", "Workbench"]);
+
+  // Over black, the words of the header and of the cards stay readable in both themes.
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator(":root")).toHaveAttribute("data-theme", colorScheme);
+    for (const text of await page.locator(".wd h1, .wd-head time:visible, .wb-entry, .wd .wk-note:visible, .wd .wk-title:visible").all()) await expectContrast(text);
+  }
+
+  // The device has it now: a page opened again does not read the file a second time, which Drive records as a download.
+  const readings: string[] = [];
+  page.on("request", asked => { if (asked.url().includes(`/files/${picture}/content`)) readings.push(asked.url()); });
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("open-workspace.workbench.picture"))).not.toBeNull();
+  await page.reload();
+  await expect(page.locator(".wd-picture > i")).toHaveCSS("background-image", /blob:/);
+  expect(readings).toEqual([]);
+
+  // Glass that was turned off stays off with the next picture.
+  const plain = await looks();
+  await plain.getByRole("switch", { name: "Frosted glass" }).click();
+  await plain.getByRole("button", { name: "Use this" }).click();
+  await expect(page.locator(".wd-glass")).toHaveCount(0);
+  const other = await looks();
+  await other.getByRole("radio", { name: "Morning sea" }).check();
+  await expect(other.getByRole("switch", { name: "Frosted glass" })).not.toBeChecked();
+  await other.getByRole("radio", { name: "My picture" }).check();
+  await page.keyboard.press("Escape");
+  await expect(other).toHaveCount(0);
+
+  // Moved to Trash, it leaves the desk and the device, and is not offered any more.
+  expect((await capability(request, "drive.file.trash", { id: picture })).ok()).toBe(true);
+  await page.reload();
+  await expect(tile(page, "workbench.rhythm")).toBeVisible();
+  await expect(page.locator(".wd-picture")).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("open-workspace.workbench.picture"))).toBeNull();
+  const after = await looks();
+  await expect(after.getByRole("radio", { name: "Clean" })).toBeChecked();
+  await expect(after.getByRole("radio", { name: "My picture" })).toHaveCount(0);
 });
 
 test("the desk is arranged from the keyboard, with each step announced", async ({ page, request }) => {

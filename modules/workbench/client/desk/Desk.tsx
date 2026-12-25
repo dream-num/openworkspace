@@ -6,16 +6,18 @@ import { ArrowDown, ArrowUp, Check, Ellipsis, LayoutGrid, LayoutTemplate, Pencil
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { Snackbar } from "@open-workspace/client-core/ui/Snackbar";
-import type { Desk as DeskState, DeskBackdrop, DeskTemplate, DeskWidget, WidgetDeclaration, WidgetSize } from "@open-workspace/core/desk";
+import type { Desk as DeskState, DeskTemplate, DeskWidget, WidgetDeclaration, WidgetSize } from "@open-workspace/core/desk";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { Entry, useWaitingForMe } from "../Entry";
 import { AddWidget } from "./AddWidget";
-import { Backdrop, Glass, picture, useGlass } from "./Backdrop";
+import { Backdrop, builtIn, Glass, useGlass } from "./Backdrop";
 import { moved, place, resized, withHidden } from "./layout";
 import { Looks } from "./Looks";
+import { dropPicture } from "./own-store";
 import { appColor, Shape, spanStyle, WidgetBody } from "./Tile";
-import { useDesk } from "./useDesk";
+import { useDesk, type DeskLook } from "./useDesk";
 import { useDrag, type Grid } from "./useDrag";
+import { useOwn } from "./useOwn";
 import "./desk.css";
 
 /** Six columns, four where the page is narrow, and on a phone smaller square cells. */
@@ -121,10 +123,10 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
     setNote({ text: t("workbench.desk.removed", { widget: name(id) }), undo: backTo(before) });
   }
   /** A template takes the place of the whole arrangement; the first, on the quiet backdrop, is what everyone starts with. */
-  function look({ template, backdrop, glass }: { template?: DeskTemplate; backdrop: DeskBackdrop; glass: boolean }) {
+  function look({ template, backdrop, picture, pictureVersion, glass }: Omit<DeskLook, "widgets"> & { template?: DeskTemplate }) {
     const before = desk!;
-    if (template && template === before.templates[0] && backdrop === "calm" && !glass) reset();
-    else set({ widgets: template?.widgets ?? before.widgets, backdrop, glass });
+    if (template && template === before.templates[0] && backdrop === "calm" && !picture && glass) reset();
+    else set({ widgets: template?.widgets ?? before.widgets, backdrop, picture, pictureVersion, glass });
     setLooking(false);
     setEditing(false);
     setNote({ text: t(template ? "workbench.desk.taken" : "workbench.desk.painted", { template: template ? translateText(`workbench.template.${template.id}.label`, template.label, locale) : "" }), undo: backTo(before) });
@@ -160,16 +162,22 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
     ];
   }
 
-  const painted = desk && picture(desk.backdrop) ? "" : undefined;
-  const frosted = painted !== undefined && desk!.glass;
+  const mine = desk?.backdrop === "own";
+  const own = useOwn(mine ? desk.picture : undefined, desk?.pictureVersion, true);
+  const scene = mine ? own.scene : desk ? builtIn(desk.backdrop) : undefined;
+  const painted = scene ? "" : undefined;
+  const frosted = !!scene && desk!.glass;
+  // The device keeps no picture the desk has given up or the person may not see any more.
+  const given = !!desk && desk.pictureVersion === undefined;
+  useEffect(() => { if (given) void dropPicture(); }, [given]);
   useGlass(board, frosted);
-  return <main className="wd" data-picture={painted} aria-label={t("workbench.desk.title")} onKeyDown={event => {
+  return <main className="wd" data-picture={painted} data-own={mine || undefined} style={scene?.style} aria-label={t("workbench.desk.title")} onKeyDown={event => {
     if (event.key === "Escape" && editing && !event.defaultPrevented && event.currentTarget.contains(event.target as Node)) {
       setEditing(false);
       editButton.current?.focus();
     }
   }}>
-    {desk && <Backdrop backdrop={desk.backdrop}/>}
+    <Backdrop scene={scene}/>
     <header className="wd-head">
       <h1>{t("workbench.desk.title")}</h1>
       <time>{displayDate(Date.now(), locale, { month: "long", day: "numeric", weekday: "long" })}</time>
@@ -210,7 +218,7 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
             onPointerDown={event => { if (editing && !(event.target as Element).closest("button")) start(event, widget, "move"); }}
             onContextMenu={event => { if (editing) event.preventDefault(); }}>
             <div className="wd-body" inert={editing}>
-              {frosted && <Glass backdrop={desk.backdrop}/>}
+              {frosted && <Glass scene={scene}/>}
               <WidgetHostContext value={hostOf(widget)}><WidgetBody id={widget} size={at.size} columns={columns} compact={grid.compact}/></WidgetHostContext>
             </div>
             {editing && <button type="button" className="wd-remove" onClick={() => remove(widget)}
