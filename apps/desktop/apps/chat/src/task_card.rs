@@ -177,7 +177,10 @@ impl Timeline {
             .and_then(|day| day.parse().ok());
         let due = due.map(|day: jiff::civil::Date| {
             let time = details["due"]["time"].as_str().unwrap_or_default();
-            let words = format!("{} {time}", cx.clock().date_of(day));
+            // A time is meant where the task says, which need not be where the reader is.
+            let place = details["due"]["timeZone"].as_str();
+            let place = place.filter(|_| !time.is_empty()).unwrap_or_default();
+            let words = format!("{} {time} {place}", cx.clock().date_of(day));
             row()
                 .h(px(20.))
                 .px(px(6.))
