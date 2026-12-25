@@ -21,6 +21,7 @@ impl Drive {
         div()
             .id(SharedString::from(file.id.clone()))
             .role(Role::ListItem)
+            .group("file")
             .w_full()
             .overflow_hidden()
             .rounded(px(8.))
@@ -52,7 +53,7 @@ impl Drive {
                 .pl(px(12.))
                 .pr(px(4.))
                 .gap(px(8.))
-                .child(file.mark(20., cx))
+                .child(self.mark_or_box(file, cx))
                 .child(
                     row()
                         .flex_1()
@@ -114,7 +115,7 @@ impl Drive {
                         .pl(px(12.))
                         .pr(px(4.))
                         .gap(px(8.))
-                        .child(file.mark(20., cx))
+                        .child(self.mark_or_box(file, cx))
                         .child(
                             column()
                                 .flex_1()

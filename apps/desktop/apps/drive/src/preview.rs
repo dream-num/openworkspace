@@ -23,7 +23,8 @@ use gpui_component::{
 use ows_api::{Capability, drive::ArchiveRead, knowledge::PassageGet};
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Route, Words,
+    Answer, Calls, Loaded, Named, Paints, Words, Workspace, apart,
+    beside::Leaves,
     fields::{hint, problem},
     markdown::markdown,
     parts::{
@@ -32,7 +33,6 @@ use ows_ui::{
     },
     passage::Passage,
     when,
-    workspace::open_in_browser,
 };
 use serde_json::json;
 use std::{collections::HashMap, rc::Rc, sync::Arc};
@@ -194,7 +194,8 @@ impl Preview {
         cx.notify();
     }
 
-    fn draw_bar(&self, cx: &mut Context<Self>) -> AnyElement {
+    /// Its head, which is the bar of its window where it has one of its own.
+    pub fn draw_bar(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         let file = &self.file;
         let format = file.extension().to_uppercase();
@@ -262,15 +263,10 @@ impl Preview {
                 })
         });
         let (drive, chosen) = (self.drive.clone(), file.clone());
-        main_head(cx)
-            .child(
-                icon_button("close-preview", "arrow_back", cx.text("drive.close"))
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.drive
-                            .update(cx, |drive, cx| drive.close_preview(window, cx));
-                    }))
-                    .named("close-preview"),
-            )
+        let front = row()
+            .flex_1()
+            .min_w_0()
+            .gap(px(8.))
             .child(file.mark(20., cx))
             .child(div().min_w_0().truncate().child(heading(file.name.clone())))
             .children(version)
@@ -278,16 +274,12 @@ impl Preview {
                 let text =
                     cx.text_with("drive.preview.originalBadge", &[("format", format.into())]);
                 bar.child(chip(text, paint.surface_container_high, paint.on_surface))
-            })
-            .child(div().flex_1())
+            });
+        let end = row()
+            .flex_none()
+            .occlude()
+            .gap(px(4.))
             .children(edit)
-            .child(
-                icon_button("in-browser", "open_in_new", cx.text("drive.openInBrowser"))
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        open_in_browser(&Route::of(["file", &this.file.id]), cx);
-                    }))
-                    .named("in-browser"),
-            )
             .child(
                 icon_button("fetch", "download", cx.text("drive.download"))
                     .disabled(!file.capabilities.can_download)
@@ -309,7 +301,15 @@ impl Preview {
                     )
                     .named("preview-more"),
             )
-            .into_any_element()
+            .children(apart::marks(false, window, cx))
+            .children(apart::back(false, window, cx))
+            .children(apart::leave(false, window, cx));
+        if apart::is_apart(window, cx) {
+            let bar = apart::bar(cx).child(front).child(end.pr(px(8.)));
+            return bar.into_any_element();
+        }
+        let head = main_head(cx).pr(px(8.)).child(front).child(end);
+        head.into_any_element()
     }
 
     /// In place of what cannot be shown: what it is, and what else can be done with it.
@@ -542,7 +542,8 @@ fn written(path: &str, text: &str) -> SharedString {
 }
 
 impl Render for Preview {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let apart = apart::is_apart(window, cx);
         let forbidden = !self.file.capabilities.can_download && self.file.source.is_none();
         let body = if forbidden {
             self.draw_card("drive.preview.restricted", None, cx)
@@ -559,13 +560,12 @@ impl Render for Preview {
         column()
             .size_full()
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, window, cx| {
-                if event.keystroke.key == "escape" {
-                    this.drive
-                        .update(cx, |drive, cx| drive.close_preview(window, cx));
+            .on_key_down(move |event: &gpui::KeyDownEvent, _, cx| {
+                if event.keystroke.key == "escape" && !apart {
+                    Workspace::now(cx).update(cx, |_, cx| cx.emit(Leaves));
                 }
-            }))
-            .child(self.draw_bar(cx))
+            })
+            .children((!apart).then(|| self.draw_bar(window, cx)))
             .when(self.outdated, |view| {
                 view.child(banner("info", cx.text("drive.citationChanged"), cx).named("outdated"))
             })
@@ -585,19 +585,38 @@ impl Drive {
     /// Opens a file as it is.
     pub fn preview(&mut self, file: &File, window: &mut Window, cx: &mut Context<Self>) {
         self.mark_opened(file, cx);
-        let seen = Seen {
-            id: file.id.clone(),
-            ..Default::default()
-        };
-        crate::go(&Place::Preview(seen), window, cx);
+        crate::go(&Place::Preview(Seen::now(file)), window, cx);
     }
-    /// Back to where the file was opened, or to the folder it is in.
-    pub fn close_preview(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let place = self.before.take().unwrap_or_else(|| {
-            let preview = self.preview.as_ref().map(|preview| preview.read(cx));
-            let folder = preview.and_then(|preview| preview.file.parent_id.clone());
-            folder.map_or(Place::Mine, Place::Folder)
-        });
-        crate::go(&place, window, cx);
+
+    /// The page of one file that is shown here: what is in it, with its details beside it.
+    pub(crate) fn draw_alone(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let preview = self.preview.clone().filter(|_| self.asking.is_none());
+        let has_head = preview.is_some() || apart::is_apart(window, cx);
+        let body = match (&self.asking, preview, &self.catalog) {
+            (Some(asking), ..) => asking.clone().into_any_element(),
+            (None, Some(preview), _) => preview.into_any_element(),
+            (None, None, Loaded::Failed(error)) => {
+                failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
+            }
+            _ => waiting(cx).into_any_element(),
+        };
+        row()
+            .size_full()
+            .items_stretch()
+            .bg(cx.paint().surface)
+            .child(
+                column()
+                    .relative()
+                    .flex_1()
+                    .min_w_0()
+                    .children((!has_head).then(|| {
+                        let head = main_head(cx).pr(px(8.)).child(div().flex_1());
+                        head.children(apart::leave(false, window, cx))
+                    }))
+                    .child(div().flex_1().min_h_0().child(body))
+                    .child(self.transfers.clone()),
+            )
+            .children(self.details.clone())
+            .into_any_element()
     }
 }

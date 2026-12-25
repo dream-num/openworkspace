@@ -156,12 +156,9 @@ impl Render for Transfers {
         } else {
             ("keyboard_arrow_down", "drive.collapse")
         };
-        div()
-            .absolute()
-            .right(px(20.))
-            // Above the place where notes about what was done appear.
-            .bottom(px(76.))
-            .w(px(360.))
+        let panel = div()
+            .w_full()
+            .max_w(px(360.))
             .rounded(px(8.))
             .border_1()
             .border_color(paint.outline_variant)
@@ -209,6 +206,14 @@ impl Render for Transfers {
                         .child(column().size_full().overflow_y_scrollbar().children(lines)),
                 )
             })
-            .named("transfers")
+            .named("transfers");
+        row()
+            .absolute()
+            .left(px(12.))
+            .right(px(20.))
+            // Above the place where notes about what was done appear.
+            .bottom(px(76.))
+            .justify_end()
+            .child(panel)
     }
 }

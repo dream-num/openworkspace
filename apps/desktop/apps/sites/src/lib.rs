@@ -167,7 +167,16 @@ impl Sites {
                 let Some(shown) = this.shown.as_mut().filter(|shown| shown.turn == turn) else {
                     return;
                 };
-                let page = cx.new(|cx| WebPage::framing(&["sites/"], route, origins, window, cx));
+                let page = cx.new(|cx| {
+                    WebPage::framing(
+                        &["sites/"],
+                        route,
+                        origins,
+                        ows_web::Part::default(),
+                        window,
+                        cx,
+                    )
+                });
                 page.update(cx, |page, cx| page.take_keyboard(window, cx));
                 shown.page = Some(page);
                 cx.notify();

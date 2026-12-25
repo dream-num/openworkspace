@@ -282,7 +282,7 @@ impl Presented {
         let part = Part {
             still: looks,
             hides: if looks { HIDDEN } else { &HIDDEN[..1] },
-            framed: false,
+            ..Part::default()
         };
         let page = cx.new(|cx| WebPage::within(&[&place], to, part, window, cx));
         cx.observe(&page, |_, _, cx| cx.notify()).detach();

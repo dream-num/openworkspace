@@ -69,6 +69,8 @@ pub(crate) enum Said {
     Color { value: String },
     /// Something was typed or clicked in the page, so that it may have changes that are not saved.
     Touched,
+    /// What the page was opened for is drawn (`Part::until`), and whether a head of the page's own is over it.
+    Drawn { heads: bool },
     /// What an editor has around it, for a view whose frame the client draws.
     Editor { value: Framing },
 }

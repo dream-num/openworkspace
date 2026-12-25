@@ -47,7 +47,7 @@ fn sharing(look: &str, language: Language) {
     tour.wait("close-transfers");
     tour.click("close-transfers");
     assert_eq!(other.file(&file), None);
-    tour.click(&format!("file {file}"));
+    choose(&mut tour, &file);
     tour.click("do share");
     tour.wait("general");
     tour.shot("alone");
@@ -260,7 +260,7 @@ fn receiving(look: &str, language: Language) {
     let file = format!("file {mark}");
     tour.wait(&file);
     tour.shot("arrived");
-    tour.click(&file);
+    choose(&mut tour, &mark);
     tour.wait("do info");
     tour.click("do info");
     tour.pass(Duration::from_millis(900));

@@ -73,7 +73,7 @@ fn files(look: &str, language: Language) {
     tour.wait("close-transfers");
     tour.click("close-transfers");
     // Choosing: one, one more, a range, all, none.
-    tour.click("file alpha.txt");
+    choose(&mut tour, "alpha.txt");
     let one_more = tour.update(|_, cx| Modifiers::secondary_key(cx));
     tour.click_with("file gamma.csv", one_more);
     tour.shot("two-chosen");
@@ -114,7 +114,7 @@ fn many(look: &str, language: Language) {
         me.0.post::<Value>("/workspace-api/files", &input).unwrap();
     }
     tour.click("place files");
-    tour.double_click(&format!("file {mark}"));
+    tour.click(&format!("file {mark}"));
     tour.wait("file Part 0001");
     // Live events of what was just made still arrive: nothing else is measured than the scrolling.
     tour.pass(Duration::from_secs(2));

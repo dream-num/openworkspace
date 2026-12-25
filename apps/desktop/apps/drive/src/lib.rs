@@ -9,6 +9,7 @@ mod advanced;
 mod approve;
 mod ask;
 mod bar;
+mod beside;
 mod cards;
 mod catalog;
 mod choosing;
@@ -52,8 +53,8 @@ use details::{Details, Part, Told};
 use file::File;
 use find::Finder;
 use gpui::{
-    App, AppContext, Context, Entity, FocusHandle, Focusable, IntoElement, Pixels, Render,
-    ScrollStrategy, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, FocusHandle, Focusable, IntoElement, Pixels,
+    Render, ScrollStrategy, SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::VirtualListScrollHandle;
 use listing::{Asked, Found, Listing, Sort};
@@ -64,7 +65,10 @@ use ows_api::drive::{
     label_definition_list::Definition,
 };
 use ows_ui::{
-    Answer, CallError, Calls, Entry, Loaded, Page, Paints, Route, Words, Workspace, open, page,
+    Answer, CallError, Calls, Entry, Loaded, Page, Paints, Route, Words, Workspace,
+    apart::{self, Alone, Kind},
+    beside::Leaves,
+    open, page,
     parts::{column, row},
 };
 use place::{Also, Place};
@@ -79,6 +83,13 @@ pub fn entry() -> Entry {
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    // A file that is shown here stands alone as a document does: at the right of the list, or in a window.
+    apart::alone(Alone {
+        under: &["drive", "preview"],
+        module: "drive",
+        kind: Kind::FILE,
+        page: page!(Drive),
+    });
     Entry {
         id: "drive",
         name: "drive.name",
@@ -127,10 +138,10 @@ pub struct Drive {
     leaving: leaving::Leaving,
     /// The details of a file beside the list, which follow the one that is chosen.
     details: Option<Entity<Details>>,
-    /// The file that is shown in place of the list.
+    /// The file that is shown, where this page stands alone for one.
     preview: Option<Entity<Preview>>,
-    /// Where the person was when they opened it.
-    before: Option<Place>,
+    /// The file that is open at the right of the list.
+    beside: Option<beside::Open>,
     /// Stands in place of the files where an address leads to nothing the person can open.
     asking: Option<Entity<Asking>>,
     /// The shared drives in the list on the left are shown.
@@ -186,7 +197,7 @@ impl Drive {
             leaving: leaving::Leaving::default(),
             details: None,
             preview: None,
-            before: None,
+            beside: None,
             asking: None,
             drives_shown: true,
             turn: 0,
@@ -331,6 +342,10 @@ impl Drive {
 
     /// Shows the details of a file, or another part of those that are shown.
     fn inform(&mut self, file: &File, part: Part, window: &mut Window, cx: &mut Context<Self>) {
+        // Beside a document there is no room for them.
+        if self.beside.is_some() {
+            Workspace::now(cx).update(cx, |_, cx| cx.emit(Leaves));
+        }
         let told = self.told(file, cx);
         let (file, drive) = (file.clone(), cx.entity().downgrade());
         self.details = Some(cx.new(|cx| Details::new(file, told, part, drive, window, cx)));
@@ -466,11 +481,8 @@ impl Drive {
         if self.place == place {
             return;
         }
-        let before = std::mem::replace(&mut self.place, place);
+        self.place = place;
         self.preview = None;
-        if !matches!(before, Place::Preview(_)) {
-            self.before = self.files().is_some().then_some(before);
-        }
         self.filter = Query::default();
         self.drive_name = self.name_drives(window, cx);
         self.home = HOME;
@@ -535,6 +547,24 @@ impl Page for Drive {
             Also::Share(_) | Also::Nothing => {}
         }
     }
+    fn beside(
+        &mut self,
+        other: Option<(&Route, Pixels)>,
+        cx: &mut Context<Self>,
+    ) -> Option<Pixels> {
+        self.stand_beside(other, cx)
+    }
+    fn title(&self, cx: &App) -> Option<SharedString> {
+        let preview = self.preview.as_ref()?.read(cx);
+        Some(preview.file.name.clone().into())
+    }
+    fn bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let preview = self.preview.clone().filter(|_| self.asking.is_none())?;
+        Some(preview.update(cx, |preview, cx| preview.draw_bar(window, cx)))
+    }
+    fn keeps(&self, route: &Route) -> bool {
+        matches!(Place::of(route), Some((place, Also::Nothing)) if place.lists_files())
+    }
 }
 
 /// Goes to a place as a link does, so that the arrows of the bar lead back.
@@ -547,8 +577,12 @@ impl Render for Drive {
         self.settle(window, cx);
         self.keep_holding(false, cx);
         self.keep_details(window, cx);
-        let preview = self.preview.clone().filter(|_| self.asking.is_none());
-        let list = preview.is_none();
+        if matches!(self.place, Place::Preview(_)) {
+            return self.draw_alone(window, cx);
+        }
+        if let Some(open) = &self.beside {
+            return self.draw_beside(open, cx);
+        }
         row()
             .size_full()
             .items_stretch()
@@ -559,17 +593,15 @@ impl Render for Drive {
                     .relative()
                     .flex_1()
                     .min_w_0()
-                    .children(preview.map(|preview| div().flex_1().min_h_0().child(preview)))
-                    .when(list, |main| {
-                        main.child(self.draw_head(cx))
-                            .child(div().flex_1().min_h_0().child(match &self.activity {
-                                Some(activity) => activity.clone().into_any_element(),
-                                None => self.draw_files(cx),
-                            }))
-                    })
+                    .child(self.draw_head(cx))
+                    .child(div().flex_1().min_h_0().child(match &self.activity {
+                        Some(activity) => activity.clone().into_any_element(),
+                        None => self.draw_files(cx),
+                    }))
                     .child(self.transfers.clone()),
             )
             .children(self.details.clone())
+            .into_any_element()
     }
 }
 
@@ -590,6 +622,7 @@ mod tests {
                 include_str!("approve/who.rs"),
                 include_str!("ask.rs"),
                 include_str!("bar.rs"),
+                include_str!("beside.rs"),
                 include_str!("content.rs"),
                 include_str!("convert.rs"),
                 include_str!("details.rs"),

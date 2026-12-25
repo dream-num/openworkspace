@@ -12,7 +12,7 @@ fn details(look: &str, language: Language) {
     folder(&mut tour, &mark);
     let file = format!("{mark}.txt");
     send(&mut tour, &file, "to be approved");
-    tour.click(&format!("file {file}"));
+    choose(&mut tour, &file);
     tour.click("do info");
     tour.wait("details");
     tour.pass(Duration::from_millis(800));
@@ -99,7 +99,7 @@ fn labels(look: &str, language: Language) {
     folder(&mut tour, &mark);
     let file = format!("{mark}.txt");
     send(&mut tour, &file, "to be labelled");
-    tour.click(&format!("file {file}"));
+    choose(&mut tour, &file);
     tour.click("do info");
     tour.wait("choose-label");
     tour.click("choose-label");

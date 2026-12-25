@@ -97,6 +97,46 @@
     });
   }
 
+  // The client shows what stands here until the page has drawn what it was opened for, and a head over it unless the page
+  // has one of its own. A page with much to draw says that it is there a while after it has begun.
+  if (given.until) {
+    let looks = false;
+    let heads;
+    let before = [];
+    const look = () => {
+      looks = false;
+      const drawn = () => [...document.querySelectorAll(given.until)].some((one) => !before.includes(one));
+      if (heads === undefined && !drawn()) return;
+      before = [];
+      const now = Boolean(given.heads && document.querySelector(given.heads));
+      if (now === heads) return;
+      const first = heads === undefined;
+      heads = now;
+      let said = false;
+      const tell = () => {
+        if (!said) say({ kind: "drawn", heads: now });
+        said = true;
+      };
+      if (!first) return tell();
+      // Two pictures later it is seen. Where nobody looks, there are no pictures.
+      requestAnimationFrame(() => requestAnimationFrame(tell));
+      setTimeout(tell, 250);
+    };
+    const seen = new MutationObserver(() => {
+      if (looks) return;
+      looks = true;
+      setTimeout(look, heads === undefined ? 20 : 250);
+    });
+    seen.observe(document, { childList: true, subtree: true });
+    // The client shows another file in this page, where it draws the frame. What stands here is the file before.
+    if (given.frame) globalThis.openWorkspaceTurn = (to) => {
+      before = [...document.querySelectorAll(given.until)];
+      heads = undefined;
+      given.places = to.places;
+      location.replace(to.hash);
+    };
+  }
+
   // What the client shows itself is not shown twice. A sheet of this kind is not the page's to allow.
   if (given.hides.length) {
     const sheet = new CSSStyleSheet();

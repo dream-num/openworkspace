@@ -8,6 +8,8 @@ mod find;
 mod menu;
 mod tools;
 
+use crate::outline::{breathing, pill};
+pub(crate) use bar::{Bar, MENUS};
 use colors::{Colors, Took};
 use find::{Find, Found};
 use gpui::{
@@ -22,13 +24,13 @@ use gpui_component::{
 };
 use menu::{Chose, Menu};
 use ows_ui::{
-    Paints,
+    Named, Paints, Words, Workspace,
     look::over,
-    parts::{self, column},
+    parts::{self, column, row},
 };
 use ows_web::{
     Happened, WebPage,
-    frame::{self, Command, Entry, Item, Kind, Layout, Panel, Place, Tool, Value},
+    frame::{self, Command, Entry, Frame, Item, Kept, Kind, Layout, Panel, Place, Tool, Value},
 };
 use std::{
     cell::{Cell, RefCell},
@@ -47,11 +49,15 @@ fn lies_here(lies: &Lies) -> impl IntoElement + use<> {
     canvas(keep, |_, _, _, _| {}).absolute().inset_0()
 }
 
-/// How long an open page may take to say what its frame holds. One that says nothing until then is of an older server
-/// and draws it itself, or shows something else than the file.
-const PATIENCE: Duration = Duration::from_secs(8);
+/// How long a page that has drawn may take to say what its frame holds. One that says nothing until then shows something
+/// else than the file.
+const PATIENCE: Duration = Duration::from_millis(1500);
+/// How long a page that has its document may take to say all of its frame.
+const SAYS: Duration = Duration::from_millis(400);
+/// How long after that the frame is kept, with everything that came later.
+const SETTLES: Duration = Duration::from_secs(2);
 thread_local! {
-    /// Whether the pages of this server speak of their frames, as far as is known.
+    /// Whether the pages of this server speak of their frames, as far as is known. Those of an older one draw them.
     static SPEAKS: Cell<bool> = const { Cell::new(true) };
 }
 
@@ -59,6 +65,16 @@ thread_local! {
 const EDITED: [&str; 7] = ["doc", "smartdoc", "sheet", "slide", "base", "board", "pdf"];
 pub fn is_edited(kind: &str) -> bool {
     frame::DRAWN && EDITED.contains(&kind)
+}
+
+/// Whether the page draws the name, the menus and the tools of this kind itself, as far as is known before it is there.
+pub fn heads_itself(kind: &str) -> bool {
+    EDITED.contains(&kind) && kind != "pdf" && !(frame::DRAWN && SPEAKS.get())
+}
+
+/// Whether there are menus of an editor over this kind, the client's or the page's.
+pub fn has_menus(kind: &str) -> bool {
+    is_edited(kind) || heads_itself(kind)
 }
 
 /// How high the row over a kind is. A base and a board have tools of their own in the page.
@@ -114,6 +130,13 @@ pub struct Editor {
     pressed: bool,
     /// The row has its place, this high, before the page says what stands in it.
     waits: bool,
+    /// Whether the page has said anything of its frame.
+    said: bool,
+    /// The frame of the last file of this kind, until this one's page says its own.
+    kept: Option<Frame>,
+    /// What that is called in the store.
+    known_as: String,
+    settles: Option<Task<()>>,
     high: f32,
     patience: Option<Task<()>>,
     _heard: [Subscription; 2],
@@ -128,32 +151,66 @@ impl Editor {
     ) -> Self {
         let framed = cx.subscribe_in(&page, window, |this, page, happened, _, cx| {
             if let Happened::Framed = happened {
-                if page.read(cx).frame().head.is_some() {
+                let frame = page.read(cx).frame();
+                if let Some(head) = &frame.head {
                     SPEAKS.set(true);
                     this.patience = None;
-                    this.waits = true;
+                    (this.waits, this.said) = (true, true);
+                    if this
+                        .kept
+                        .as_ref()
+                        .is_some_and(|kept| frame.takes_over(kept))
+                    {
+                        this.kept = None;
+                    } else if let Some(kept) =
+                        this.kept.as_mut().and_then(|kept| kept.head.as_mut())
+                    {
+                        // What is said of the file holds already.
+                        (kept.file, kept.has) = (head.file.clone(), head.has);
+                    }
+                    if frame.is_whole() {
+                        this.settle(cx);
+                    }
                 } else {
-                    // A menu of what is gone.
+                    // A menu of what is gone. A page that begins says that it has no head yet.
                     this.open = None;
+                    if std::mem::take(&mut this.said) {
+                        this.kept = None;
+                    }
                 }
                 cx.notify();
             }
         });
         let shown = cx.observe(&page, |this, page, cx| {
             let page = page.read(cx);
-            if page.is_shown() && page.frame().head.is_none() && this.waits {
+            if page.heads() == Some(true) && this.waits {
+                SPEAKS.set(false);
+                (this.waits, this.kept) = (false, None);
+                return cx.notify();
+            }
+            if page.is_drawn() && page.frame().head.is_none() && this.waits {
                 this.patience.get_or_insert_with(|| {
                     cx.spawn(async move |this, cx| {
                         cx.background_executor().timer(PATIENCE).await;
                         let _ = this.update(cx, |this, cx| {
-                            SPEAKS.set(false);
-                            this.waits = false;
+                            (this.waits, this.kept) = (false, None);
                             cx.notify();
                         });
                     })
                 });
             }
         });
+        // A PDF is shown as it is, without a frame, until the person chooses to edit it.
+        let waits = SPEAKS.get() && kind != "pdf";
+        let known_as = format!("frame {kind} {}", cx.language().tag());
+        let workspace = Workspace::of(cx);
+        let kept = || {
+            let kept = workspace
+                .store
+                .answer::<Kept>(&workspace.account(), &known_as);
+            kept.map(Frame::from)
+        };
+        let kept = waits.then(kept).flatten();
         Self {
             page,
             open: None,
@@ -164,12 +221,56 @@ impl Editor {
             asked: 0,
             coming: None,
             pressed: false,
-            // A PDF is shown as it is, without a frame, until the person chooses to edit it.
-            waits: SPEAKS.get() && kind != "pdf",
+            waits,
+            said: false,
+            kept,
+            known_as,
+            settles: None,
             high: row_of(kind),
             patience: None,
             _heard: [framed, shown],
         }
+    }
+
+    /// What stands around the document: what its page says, and until then what stood around the last one.
+    fn frame<'a>(&'a self, cx: &'a App) -> &'a Frame {
+        match &self.kept {
+            Some(kept) if self.is_expected(cx) => kept,
+            _ => self.page.read(cx).frame(),
+        }
+    }
+    /// Whether the page may still say what its frame holds.
+    fn is_expected(&self, cx: &App) -> bool {
+        self.waits && self.page.read(cx).is_coming()
+    }
+    /// Whether the document is there, so that the menus and tools do what they say.
+    fn is_ready(&self, cx: &App) -> bool {
+        self.kept.is_none() && self.page.read(cx).frame().is_whole()
+    }
+    /// The page has said that the document is there. What it does not say in a moment, this file does not have. What it
+    /// has said then is kept for the next file.
+    fn settle(&mut self, cx: &mut Context<Self>) {
+        if self.settles.is_some() {
+            return;
+        }
+        self.settles = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(SAYS).await;
+            let _ = this.update(cx, |this, cx| {
+                this.kept = None;
+                cx.notify();
+            });
+            cx.background_executor().timer(SETTLES).await;
+            let _ = this.update(cx, |this, cx| {
+                let Some(frame) = this.page.read(cx).frame().keep() else {
+                    return;
+                };
+                let workspace = Workspace::of(cx);
+                let (store, account) = (workspace.store.clone(), workspace.account());
+                let name = this.known_as.clone();
+                let keep = async move { store.keep(&account, &name, &frame) };
+                cx.background_executor().spawn(keep).detach();
+            });
+        }));
     }
 
     /// Whether a list of this control is open.
@@ -181,7 +282,9 @@ impl Editor {
     /// Tells the page what was chosen, and gives it the keyboard back.
     fn tell(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
         self.close(window, cx);
-        self.page.read(cx).tell(&command);
+        if self.is_ready(cx) {
+            self.page.read(cx).tell(&command);
+        }
     }
     fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open = None;
@@ -219,7 +322,9 @@ impl Editor {
         if self.is_open(&at) {
             return self.close(window, cx);
         }
-        self.unfold(at, with_keys, window, cx);
+        if self.is_ready(cx) {
+            self.unfold(at, with_keys, window, cx);
+        }
     }
     fn unfold(&mut self, at: At, with_keys: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.asked += 1;
@@ -228,8 +333,7 @@ impl Editor {
             At::Menu(id) => self.ask(at, Place::Menu, id, Layout::List, with_keys, window, cx),
             At::Tool(id) => self.unfold_tool(id, with_keys, window, cx),
             At::Menus => {
-                let page = self.page.read(cx);
-                let menus = page.frame().head.iter().flat_map(|head| &head.menus);
+                let menus = self.frame(cx).head.iter().flat_map(|head| &head.menus);
                 let entries = menus
                     .skip(self.room(cx).menus)
                     .map(|menu| {
@@ -606,6 +710,11 @@ fn keys(written: &str) -> String {
     signs.map(|(_, sign)| *sign).chain([key]).collect()
 }
 
+/// What does nothing yet, since the document is not there.
+fn muted(part: gpui::Div, is_muted: bool) -> gpui::Div {
+    part.when(is_muted, |part| part.opacity(0.45))
+}
+
 /// How wide a text of the frame is, near enough to know how much has room.
 fn wide(text: &str) -> f32 {
     text.chars()
@@ -622,7 +731,7 @@ impl Render for Editor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.follow_numbers(window, cx);
         let paint = cx.paint();
-        let has_head = self.page.read(cx).frame().head.is_some();
+        let has_head = self.frame(cx).head.is_some();
         let (lies, this) = (self.lies.clone(), cx.weak_entity());
         // How much has room is known once the rows were drawn, and again when the window is another size.
         let keep = move |bounds: Bounds<Pixels>, window: &mut Window, _: &mut App| {
@@ -641,14 +750,23 @@ impl Render for Editor {
             .child(canvas(keep, |_, _, _, _| {}).absolute().inset_0());
         if !has_head {
             // The row has its place before the page says what stands in it, so that the document does not jump.
-            let waits = self.waits && self.page.read(cx).is_coming();
-            return rows.when(waits, |rows| {
+            return rows.when(self.is_expected(cx) && self.high > 0., |rows| {
+                let tools = [22., 60., 46., 22., 22., 84., 72., 22., 22., 22., 64.];
+                let tools = tools.map(|width| pill(width, 12., cx));
                 rows.h(px(self.high))
                     .border_b_1()
                     .border_color(paint.divider_soft)
+                    .child(breathing(
+                        "tools-come",
+                        row().h_full().px(px(16.)).gap(px(16.)).children(tools),
+                    ))
             });
         }
         let room = self.room(cx);
-        rows.when(room.has_tools(), |rows| rows.child(self.toolbar(&room, cx)))
+        let ready = self.is_ready(cx);
+        rows.when(room.has_tools(), |rows| {
+            let tools = muted(div().relative(), !ready).child(self.toolbar(&room, cx));
+            rows.child(tools.named(if ready { "tools" } else { "tools-waiting" }))
+        })
     }
 }

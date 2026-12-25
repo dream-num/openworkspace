@@ -35,6 +35,11 @@ const CONTEXT: &str = "WebPage";
 const SCRIPT: &str = include_str!("page.js");
 /// For every page of the workspace, beside the client's script.
 pub(crate) const NOTICES: &str = include_str!("notices.js");
+/// How long a page that has everything it asked for at first may take to draw what it was opened for. An older page, or
+/// one that shows something else instead, says nothing of it.
+const DRAWS: Duration = Duration::from_secs(5);
+/// A picture of the client.
+const FIRST: Duration = Duration::from_millis(16);
 /// The steps of a browser's zoom.
 const ZOOMS: [f64; 11] = [0.5, 0.67, 0.75, 0.8, 0.9, 1., 1.1, 1.25, 1.5, 1.75, 2.];
 const NORMAL: usize = 5;
@@ -70,6 +75,8 @@ pub enum Happened {
     Framed,
     /// The person chose in the editor to give the file another name.
     Rename,
+    /// What the page was opened for is there to be seen (`Part::until`).
+    Drawn,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -96,6 +103,11 @@ pub struct Part {
     pub hides: &'static [&'static str],
     /// The client draws an editor's name, menus and toolbar, where it can and the page speaks of them.
     pub framed: bool,
+    /// What the page draws when it has what it was opened for, as a selector. Until then whoever opened it shows what
+    /// stands there, and hears of it by `Happened::Drawn`.
+    pub until: Option<&'static str>,
+    /// The head that the page may have of its own over it, with the name and a way back, as a selector.
+    pub heads: Option<&'static str>,
 }
 
 /// A place of the workspace, drawn by the workspace's page. It is signed in as the person is, and follows their
@@ -108,6 +120,13 @@ pub struct WebPage {
     frame: Frame,
     native: Option<Native>,
     state: State,
+    /// Whether what it was opened for is there to be seen.
+    drawn: bool,
+    heads: Option<bool>,
+    /// Ends the wait for that.
+    draws: Option<Task<()>>,
+    /// The file it went to from another one, until it says something of that one's frame.
+    turns_to: Option<String>,
     title: SharedString,
     /// What the page was started with.
     language: Language,
@@ -131,7 +150,7 @@ impl WebPage {
     /// `places` are the beginnings of the routes this view shows itself: `file/<id>` for one file, or `forms/` for
     /// what is under the forms' home but not the home. Any other place the page leads to is opened by the client.
     pub fn new(places: &[&str], route: Route, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        Self::framing(places, route, vec![], window, cx)
+        Self::within(places, route, Part::default(), window, cx)
     }
 
     /// The same for a page within something else.
@@ -150,10 +169,11 @@ impl WebPage {
         places: &[&str],
         route: Route,
         frames: Vec<String>,
+        part: Part,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        Self::make(places, route, frames, Part::default(), window, cx)
+        Self::make(places, route, frames, part, window, cx)
     }
 
     fn make(
@@ -179,6 +199,10 @@ impl WebPage {
             frame: Frame::default(),
             native: None,
             state: State::Waiting(false),
+            drawn: false,
+            heads: None,
+            draws: None,
+            turns_to: None,
             title: SharedString::default(),
             language: cx.language(),
             dark: cx.global::<Look>().dark,
@@ -194,7 +218,22 @@ impl WebPage {
             _news,
         };
         Opened::add(cx.weak_entity(), cx);
-        this.load(window, cx);
+        if this.part.until.is_none() {
+            this.load(window, cx);
+            return this;
+        }
+        // Making a view takes the client a moment. What stands in its place is seen before that.
+        this.listens = cx.spawn_in(window, async move |this, cx| {
+            cx.background_executor().timer(FIRST).await;
+            let _ = this.update_in(cx, |_, window, cx| {
+                // Not from inside of the task that it takes the place of.
+                cx.defer_in(window, |this, window, cx| {
+                    if this.native.is_none() && this.state == State::Waiting(false) {
+                        this.load(window, cx);
+                    }
+                });
+            });
+        });
         this
     }
 
@@ -232,6 +271,28 @@ impl WebPage {
     /// Whether the page is there to be typed into.
     pub fn is_shown(&self) -> bool {
         self.state == State::Shown
+    }
+    /// Whether what it was opened for can be seen, or what is wrong with it. Where the system draws the view in front of
+    /// everything, nothing of the client could stand over it until then.
+    pub fn is_drawn(&self) -> bool {
+        self.drawn || !self.is_coming() || (COVERS && self.is_shown())
+    }
+    /// Whether the page has a head of its own (`Part::heads`). None until it has drawn.
+    pub fn heads(&self) -> Option<bool> {
+        self.heads
+    }
+    fn draws(&mut self, cx: &mut Context<Self>) {
+        self.draws = None;
+        if !std::mem::replace(&mut self.drawn, true) {
+            cx.emit(Happened::Drawn);
+            cx.notify();
+        }
+    }
+    fn waits_to_draw(&mut self, cx: &mut Context<Self>) {
+        self.draws = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(DRAWS).await;
+            let _ = this.update(cx, Self::draws);
+        }));
     }
     /// For a page that saves some time after the last key, and does not object to being closed until then.
     pub fn holds_for(&mut self, holds: Duration) {
@@ -271,6 +332,29 @@ impl WebPage {
         }
     }
 
+    /// Shows another file in the same page, which has all it is made of already: a fraction of the time that a new page
+    /// takes. For one that was made for a file with the same `Part`, is out of sight and has saved (`rests`).
+    pub fn turn(&mut self, place: &str, route: Route, cx: &mut Context<Self>) {
+        debug_assert!(Self::can_turn(self));
+        self.places = vec![place.to_owned()];
+        self.turns_to = route.part(1).map(str::to_owned);
+        self.route = route;
+        self.title = SharedString::default();
+        self.find = None;
+        self.touched = false;
+        (self.drawn, self.heads) = (false, None);
+        self.forget_frame(cx);
+        self.zoom(Zoom::Normal, cx);
+        let to = serde_json::json!({ "places": self.places, "hash": self.route.to_string() });
+        let _ = self.run(&format!("openWorkspaceTurn({to}); 0"));
+        self.waits_to_draw(cx);
+        cx.notify();
+    }
+    /// Whether it can do that. Where the view covers the client, the file before would be seen until the next is there.
+    pub fn can_turn(&self) -> bool {
+        !COVERS && self.is_shown() && self.drawn && self.turns_to.is_none()
+    }
+
     /// The page's own window, with the Google pack: that one draws an editor without the workspace's rail and bar.
     fn address(&self, cx: &App) -> String {
         let home = &Workspace::of(cx).api;
@@ -289,6 +373,8 @@ impl WebPage {
             "still": self.part.still,
             "frame": (self.part.framed && frame::DRAWN).then_some(frame::VERSION),
             "hides": self.part.hides,
+            "until": self.part.until,
+            "heads": self.part.heads,
         });
         Script {
             text: script(&given),
@@ -300,6 +386,7 @@ impl WebPage {
         self.language = cx.language();
         self.dark = cx.global::<Look>().dark;
         self.touched = false;
+        (self.drawn, self.heads, self.turns_to) = (false, None, None);
         self.forget_frame(cx);
         self.state = State::Waiting(false);
         let (tell, mut told) = mpsc::unbounded();
@@ -371,7 +458,7 @@ impl WebPage {
 
     fn hear(&mut self, told: Told, window: &mut Window, cx: &mut Context<Self>) {
         match told {
-            Told::Done => {}
+            Told::Done => self.waits_to_draw(cx),
             Told::Shown => {
                 self.state = State::Shown;
                 // The keyboard goes to the page where the person left it to this view.
@@ -431,6 +518,19 @@ impl WebPage {
                 }
             }
             Said::Touched => self.touched = true,
+            Said::Drawn { heads } => {
+                if self.heads.replace(heads) != Some(heads) {
+                    cx.notify();
+                }
+                self.draws(cx);
+            }
+            // What the file before still says is not this one's. The first word of this one asks for all of it again.
+            Said::Editor { value } if self.turns_to.is_some() => {
+                if value.speaks_of() == self.turns_to.as_deref() {
+                    self.turns_to = None;
+                    self.tell(&Command::Say);
+                }
+            }
             Said::Editor { value } => match self.frame.hear(value) {
                 Heard::Changed => cx.emit(Happened::Framed),
                 Heard::Rename => cx.emit(Happened::Rename),
@@ -650,15 +750,19 @@ impl Render for WebPage {
                 // The page's place, until it draws.
                 div().absolute().inset_0().bg(paint.surface)
             }))
-            .children(matches!(self.state, State::Waiting(true)).then(|| {
-                div()
-                    .id("web-waiting")
-                    .aria_label(cx.text("web.opening"))
-                    .absolute()
-                    .inset_0()
-                    .child(bar::loading(cx))
-                    .named("web-waiting")
-            }))
+            .children(
+                (matches!(self.state, State::Waiting(true)) && self.part.until.is_none()).then(
+                    || {
+                        div()
+                            .id("web-waiting")
+                            .aria_label(cx.text("web.opening"))
+                            .absolute()
+                            .inset_0()
+                            .child(bar::loading(cx))
+                            .named("web-waiting")
+                    },
+                ),
+            )
             .children(self.leaving.then(|| {
                 parts::waiting(cx)
                     .absolute()

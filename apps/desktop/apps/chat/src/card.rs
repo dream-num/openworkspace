@@ -107,11 +107,11 @@ fn open_file(file: &chat::message_get::File, window: &mut Window, cx: &mut App) 
     if has(file) && is_upload(file) && viewer::shows(&name, kind) {
         viewer::show(&file.id, name, kind, window, cx);
     } else if has(file) {
-        open(
-            route_of(&file.id, file.kind.as_deref().unwrap_or_default()),
-            window,
-            cx,
-        );
+        let kind = file.kind.as_deref().unwrap_or_default();
+        if !kind.is_empty() && !is_upload(file) {
+            Workspace::expect_file(&file.id, &name, kind, cx);
+        }
+        open(route_of(&file.id, kind), window, cx);
     }
 }
 

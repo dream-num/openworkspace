@@ -36,7 +36,7 @@ pub struct Item {
 /// An entry of a menu, or a line between two.
 pub type Entry = Option<Item>;
 
-#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Layout {
     #[default]
@@ -45,7 +45,7 @@ pub enum Layout {
     Row,
 }
 /// What an entry opens besides more entries.
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Panel {
     /// Rows and columns to choose.
@@ -55,7 +55,7 @@ pub enum Panel {
 }
 
 /// One choice of a list, written as it looks.
-#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct Choice {
     pub value: String,
@@ -68,7 +68,7 @@ pub struct Choice {
 }
 
 /// One control of the toolbar.
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Tool {
     pub id: String,
     pub label: SharedString,
@@ -77,7 +77,7 @@ pub struct Tool {
     #[serde(flatten)]
     pub kind: Kind,
 }
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum Kind {
     Button {
@@ -119,7 +119,7 @@ pub enum Kind {
 }
 
 /// How a control stands at the selection.
-#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct Stand {
     pub off: Option<SharedString>,
@@ -127,14 +127,14 @@ pub struct Stand {
     pub value: Option<Value>,
     pub icon: Option<SharedString>,
 }
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(untagged)]
 pub enum Value {
     Number(f64),
     Text(SharedString),
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Head {
     pub file: File,
     #[serde(default)]
@@ -151,7 +151,7 @@ pub struct Head {
     #[serde(default)]
     pub actions: Vec<Tool>,
 }
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct File {
     pub id: String,
     pub name: SharedString,
@@ -160,7 +160,7 @@ pub struct File {
     pub starred: bool,
 }
 /// Why the person may not do something with the file.
-#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct Off {
     pub rename: Option<SharedString>,
@@ -169,18 +169,18 @@ pub struct Off {
     pub share: Option<SharedString>,
     pub history: Option<SharedString>,
 }
-#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct Has {
     pub history: bool,
     pub comments: bool,
 }
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Save {
     pub state: Saving,
     pub text: SharedString,
 }
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Saving {
     Saved,
@@ -188,18 +188,18 @@ pub enum Saving {
     Connecting,
     Error,
 }
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Badge {
     pub id: String,
     pub text: SharedString,
     pub hint: SharedString,
 }
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Named {
     pub id: String,
     pub name: SharedString,
 }
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Labeled {
     pub id: String,
     pub label: SharedString,
@@ -232,6 +232,15 @@ pub(crate) enum Framing {
     #[serde(other)]
     Other,
 }
+impl Framing {
+    /// Which file it is about, where it says so.
+    pub(crate) fn speaks_of(&self) -> Option<&str> {
+        match self {
+            Self::Head { head } => head.as_ref().map(|head| head.file.id.as_str()),
+            _ => None,
+        }
+    }
+}
 
 /// Where a list or a panel is asked for: in the menus, or in a control.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -245,6 +254,8 @@ pub enum Place {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "do", rename_all = "lowercase")]
 pub enum Command {
+    /// All that there is to say of the frame, once more.
+    Say,
     List {
         ask: u64,
         #[serde(rename = "in")]
@@ -321,6 +332,34 @@ pub struct Frame {
     waiting: HashMap<u64, oneshot::Sender<Vec<Entry>>>,
 }
 
+/// What stands around every file of a kind until the page of the next one says what stands around it: the client draws it
+/// at once from the last one.
+#[derive(Deserialize, Serialize)]
+pub struct Kept {
+    head: Box<Head>,
+    tools: Vec<Vec<Tool>>,
+    side: Vec<Tool>,
+    colors: Vec<Vec<String>>,
+    stands: HashMap<String, Stand>,
+    icons: HashMap<SharedString, String>,
+}
+impl From<Kept> for Frame {
+    fn from(kept: Kept) -> Self {
+        let icons = kept.icons.into_iter();
+        Self {
+            head: Some(kept.head),
+            tools: kept.tools,
+            side: kept.side,
+            colors: kept.colors,
+            stands: kept.stands,
+            icons: icons
+                .map(|(name, drawing)| (name, drawing.into_bytes().into()))
+                .collect(),
+            ..Self::default()
+        }
+    }
+}
+
 /// What came of a message.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Heard {
@@ -338,6 +377,48 @@ impl Frame {
     /// The drawing of an icon that the page named.
     pub fn drawing(&self, icon: &str) -> Option<&Arc<[u8]>> {
         self.icons.get(icon)
+    }
+
+    /// Whether the editor is there. Before that the page knows the file and says nothing of what can be done with it.
+    pub fn is_whole(&self) -> bool {
+        self.head.as_ref().is_some_and(|head| head.save.is_some())
+    }
+    /// Whether it says as much as the kept one that stood in for it, so that nothing goes and comes back.
+    pub fn takes_over(&self, kept: &Self) -> bool {
+        self.is_whole()
+            && (!self.tools.is_empty() || kept.tools.is_empty())
+            && (!self.stands.is_empty() || kept.stands.is_empty())
+    }
+    /// What of it holds for the next file of the kind, without what is said of this one.
+    pub fn keep(&self) -> Option<Kept> {
+        let head = self.head.as_ref().filter(|_| self.is_whole())?;
+        let icons = self.icons.iter();
+        Some(Kept {
+            head: Box::new(Head {
+                file: File {
+                    id: String::new(),
+                    name: SharedString::default(),
+                    kind: head.file.kind.clone(),
+                    starred: false,
+                },
+                off: Off::default(),
+                has: head.has,
+                save: None,
+                badges: vec![],
+                people: vec![],
+                menus: head.menus.clone(),
+                actions: head.actions.clone(),
+            }),
+            tools: self.tools.clone(),
+            side: self.side.clone(),
+            colors: self.colors.clone(),
+            stands: self.stands.clone(),
+            icons: icons
+                .filter_map(|(name, drawing)| {
+                    Some((name.clone(), String::from_utf8(drawing.to_vec()).ok()?))
+                })
+                .collect(),
+        })
     }
 
     pub(crate) fn hear(&mut self, said: Framing) -> Heard {
@@ -439,6 +520,44 @@ mod tests {
         assert_eq!(heard(&mut frame, r#"{"kind":"rename"}"#), Heard::Rename);
         heard(&mut frame, r#"{"kind":"head","head":null}"#);
         assert!(frame.head.is_none());
+    }
+
+    #[test]
+    fn the_next_file_of_a_kind_has_the_frame_and_nothing_of_the_file() {
+        let mut frame = Frame::default();
+        let head = |save: &str| {
+            format!(
+                r#"{{"kind":"head","head":{{"file":{{"id":"a","name":"Plan","kind":"sheet","starred":true}},
+                "has":{{"history":true}},"save":{save},"badges":[],"people":[{{"id":"g","name":"Grace"}}],
+                "menus":[{{"id":"file","label":"File"}}],"actions":[]}}}}"#
+            )
+        };
+        heard(&mut frame, &head("null"));
+        assert!(frame.keep().is_none(), "the editor is not there yet");
+        heard(&mut frame, &head(r#"{"state":"saved","text":"Saved"}"#));
+        heard(
+            &mut frame,
+            r##"{"kind":"tools","side":[],"colors":[["#000000"]],"groups":[[
+            {"id":"tool.bold","label":"Bold","type":"button","icon":"format_bold"},
+            {"id":"tool.new","label":"New","type":"wheel"}]]}"##,
+        );
+        heard(
+            &mut frame,
+            r#"{"kind":"states","states":{"tool.bold":{"on":true}}}"#,
+        );
+        heard(
+            &mut frame,
+            r#"{"kind":"icons","icons":{"format_bold":"M1 2-3.5h4Z"}}"#,
+        );
+        let written = serde_json::to_string(&frame.keep().unwrap()).unwrap();
+        assert!(!written.contains("Plan") && !written.contains("Grace"));
+        let next = Frame::from(serde_json::from_str::<Kept>(&written).unwrap());
+        assert_eq!(next.tools, frame.tools);
+        assert!(next.stand("tool.bold").on);
+        assert_eq!(next.drawing("format_bold"), frame.drawing("format_bold"));
+        let shown = next.head.as_deref().unwrap();
+        assert_eq!(shown.menus, frame.head.as_ref().unwrap().menus);
+        assert!(!shown.file.starred && !next.is_whole());
     }
 
     #[test]

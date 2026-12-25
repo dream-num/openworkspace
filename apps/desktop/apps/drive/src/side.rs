@@ -164,7 +164,7 @@ impl Drive {
     }
 
     /// Whether a place is the open one, or holds the folder that is.
-    fn is_open(&self, place: &Place) -> bool {
+    pub fn is_open(&self, place: &Place) -> bool {
         if self.place == *place {
             return true;
         }

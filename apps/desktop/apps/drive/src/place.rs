@@ -19,7 +19,7 @@ pub enum Place {
     /// A folder or a shared drive.
     Folder(String),
     Search(Query),
-    /// A file shown here: a picture, a text, a sound.
+    /// A file shown here: a picture, a text, a sound. It has a page of its own beside the list.
     Preview(Seen),
 }
 
@@ -29,6 +29,14 @@ pub struct Seen {
     pub id: String,
     pub version: Option<String>,
     pub cited: Option<Cited>,
+}
+impl Seen {
+    pub fn now(file: &crate::file::File) -> Self {
+        Self {
+            id: file.id.clone(),
+            ..Self::default()
+        }
+    }
 }
 /// A passage of the file and the revision it was read from.
 #[derive(Clone, Debug, PartialEq)]

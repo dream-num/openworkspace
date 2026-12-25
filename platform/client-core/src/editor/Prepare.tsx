@@ -6,8 +6,8 @@ import type { Kind } from "../model";
 
 /**
  * `#/prepare?kinds=sheet,doc`: loads what the editors of these kinds are made of and shows nothing. The desktop client
- * calls it where nobody looks (DT5): once for each version of the page, so that the files are on the computer before a
- * person opens one, and in the page it holds ready for the next file. It says on the document's element when it is done.
+ * calls it where nobody looks (DT5), once for each version of the page, so that the files are on the computer before a
+ * person opens one. It says on the document's element when it is done.
  * What cannot be loaded is loaded again with the file, which says then what is wrong.
  */
 export default function Prepare({ route }: { route: string }) {

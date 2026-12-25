@@ -5,7 +5,7 @@ use ows_ui::Entry;
 pub fn all() -> Vec<Entry> {
     // The search with answers is a part of the assistant.
     ows_knowledge::offer();
-    // Files open in windows of their own, and have no place on the rail.
+    // Files open from every app, and have no place on the rail.
     ows_files::offer();
     // Those that stand on the rail at first come in the page's order (`interfaces/slack/arrange/navigation.ts`).
     vec![

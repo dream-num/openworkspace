@@ -15,6 +15,7 @@ use gpui::{
 };
 use gpui_component::{
     button::ButtonVariants,
+    checkbox::Checkbox,
     menu::{ContextMenuExt, DropdownMenu},
     scroll::ScrollableElement,
     v_virtual_list,
@@ -31,6 +32,8 @@ use ows_ui::{
 use std::{ops::Range, rc::Rc};
 
 const LINE: f32 = 44.;
+/// A line beside a document, which has the name alone.
+const SHORT: f32 = 36.;
 const TITLE: f32 = 40.;
 /// What a card has under its picture, with its lines.
 const CAPTION: f32 = 64.;
@@ -117,9 +120,10 @@ impl Row {
             Self::Title(_) | Self::Heads | Self::More => 0..0,
         }
     }
-    fn height(&self, cover: f32) -> f32 {
+    fn height(&self, cover: f32, short: bool) -> f32 {
         match self {
             Self::Title(_) => TITLE,
+            Self::Line(_) if short => SHORT,
             Self::Heads => 32.,
             Self::Line(_) => LINE,
             Self::Cards(_) => cover + CAPTION + GAP,
@@ -173,6 +177,8 @@ impl Drive {
         // The shape of a slide, which is the widest of the pictures, over a line of its own.
         let inside = (width / columns as f32 - GAP - 2.).max(CARD_WIDTH);
         let cover = (inside * 9. / 16.).round() + 1.;
+        // Beside a document there is room for names alone.
+        let short = self.beside.is_some();
         let (mut rows, mut files): (Vec<Row>, Vec<File>) = (vec![], vec![]);
         for group in &self.listing.groups {
             if let Some(title) = group.title {
@@ -181,7 +187,7 @@ impl Drive {
             let mut at = files.len();
             files.extend(group.files.iter().cloned());
             let end = files.len();
-            if self.grid {
+            if self.grid && !short {
                 while at < end {
                     let is_folder = files[at].is_folder();
                     let alike = files[at..end]
@@ -200,7 +206,7 @@ impl Drive {
                 continue;
             }
             // The home opens with what one had to do with last, as pictures. The list goes on under them.
-            let opens = self.place == Place::Home && self.filter.is_empty();
+            let opens = self.place == Place::Home && self.filter.is_empty() && !short;
             if opens && end - at > columns {
                 rows.push(Row::Title("drive.suggestedFiles".to_owned()));
                 rows.push(Row::Cards(at..at + columns));
@@ -218,7 +224,10 @@ impl Drive {
                 (row, rows.get(at + 1)),
                 (Row::Folders(_), Some(Row::Cards(_))) | (Row::Cards(_), Some(Row::Folders(_)))
             );
-            size(px(0.), px(row.height(cover) + if ends { PART } else { 0. }))
+            size(
+                px(0.),
+                px(row.height(cover, short) + if ends { PART } else { 0. }),
+            )
         });
         self.rows = Rows {
             columns,
@@ -240,6 +249,7 @@ impl Drive {
         if let (Place::Folder(_), None, Some(asking)) = (&self.place, self.folder(), &self.asking) {
             return asking.clone().into_any_element();
         }
+        let grid = self.grid && self.beside.is_none();
         let view = cx.entity();
         let measured = measured(
             |this: &mut Self, room, cx| {
@@ -266,7 +276,7 @@ impl Drive {
             )
             .track_scroll(&self.scroll)
             .px(px(EDGE))
-            .pt(px(if self.grid { 16. } else { 4. }))
+            .pt(px(if grid { 16. } else { 4. }))
             .pb(px(24.))
             .into_any_element()
         };
@@ -278,7 +288,7 @@ impl Drive {
             .role(Role::List)
             .size_full()
             .relative()
-            .when(self.grid, |area| area.bg(cx.paint().content))
+            .when(grid, |area| area.bg(cx.paint().content))
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key))
             // A click beside the files lets go of those that are chosen.
@@ -431,6 +441,9 @@ impl Drive {
                     .map(|file| self.draw_folder(file, cx).into_any_element())
                     .collect(),
             ),
+            Row::Line(at) if self.beside.is_some() => self
+                .draw_short(&self.rows.files[*at], cx)
+                .into_any_element(),
             Row::Line(at) => self
                 .draw_line(&self.rows.files[*at], window, cx)
                 .into_any_element(),
@@ -670,7 +683,7 @@ impl Drive {
         let line = row()
             .id(SharedString::from(file.id.clone()))
             .role(Role::ListItem)
-            .group("line")
+            .group("file")
             .h(px(LINE))
             .w_full()
             .gap(px(12.))
@@ -690,7 +703,7 @@ impl Drive {
                     line.hover(|line| line.bg(paint.state_hover))
                 }
             })
-            .child(file.mark(20., cx))
+            .child(self.mark_or_box(file, cx))
             .child(
                 row()
                     .flex_1()
@@ -724,6 +737,120 @@ impl Drive {
                     .child(text.min_w_0())
             }))
             .child(self.more_button(file, cx));
+        self.active(line, file, cx)
+            .named(format!("file {}", file.name))
+    }
+
+    /// The mark of a file, which gives way to the box that chooses it: under the pointer, and while any is chosen.
+    pub(crate) fn mark_or_box(
+        &self,
+        file: &File,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let choosing = self.choice.count() > 0;
+        let id = file.id.clone();
+        let tick = Checkbox::new(SharedString::from(format!("choose {id}")))
+            .accessibility_label(file.name.clone())
+            .checked(self.choice.has(&id))
+            // The arrows and Space do it from the list.
+            .tab_stop(false)
+            .on_change(cx.listener(move |this, _: &bool, window, cx| {
+                this.focus.focus(window, cx);
+                this.pick(&id, window.modifiers().shift);
+                cx.notify();
+            }));
+        let tick = div()
+            .relative()
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(tick)
+            .named(format!("choose {}", file.name));
+        let mark = div().child(file.mark(20., cx)).map(|mark| match choosing {
+            true => mark.opacity(0.),
+            false => mark.group_hover("file", |mark| mark.opacity(0.)),
+        });
+        div()
+            .relative()
+            .flex_none()
+            .size(px(20.))
+            .child(mark)
+            .child(
+                row()
+                    .absolute()
+                    .inset_0()
+                    .justify_center()
+                    .when(!choosing, |place| {
+                        place
+                            .opacity(0.)
+                            .group_hover("file", |place| place.opacity(1.))
+                    })
+                    .child(tick),
+            )
+    }
+    /// The box over them, for all.
+    pub(crate) fn all_box(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let count = self.choice.count();
+        let all = count > 0 && count == self.listing.files().count();
+        let tick = Checkbox::new("choose-all")
+            .accessibility_label(cx.text("ui.chooseAll"))
+            .checked(all)
+            .indeterminate(count > 0 && !all)
+            .on_change(cx.listener(move |this, _: &bool, window, cx| {
+                this.focus.focus(window, cx);
+                if all {
+                    this.choice.clear();
+                } else {
+                    this.choice.all(&this.listing);
+                }
+                cx.notify();
+            }));
+        row()
+            .absolute()
+            .left(px(16.))
+            .top_0()
+            .bottom_0()
+            .w(px(20.))
+            .justify_center()
+            .when(count == 0, |place| {
+                place
+                    .opacity(0.)
+                    .group_hover("heads", |place| place.opacity(1.))
+            })
+            .child(div().relative().child(tick).named("choose-all"))
+    }
+
+    /// A line beside a document. A click shows the file there.
+    fn draw_short(&self, file: &File, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let paint = cx.paint();
+        let open = self
+            .beside
+            .as_ref()
+            .is_some_and(|open| open.file == file.id);
+        let chosen = self.choice.has(&file.id);
+        let line = row()
+            .id(SharedString::from(file.id.clone()))
+            .role(Role::ListItem)
+            .h(px(SHORT - 2.))
+            .w_full()
+            .gap(px(10.))
+            .px(px(8.))
+            .rounded(px(6.))
+            .cursor_pointer()
+            .map(|line| match (open, chosen) {
+                (true, _) => line
+                    .bg(paint.primary_container)
+                    .text_color(paint.on_primary_container)
+                    .font_weight(FontWeight::MEDIUM),
+                (_, true) => line.bg(paint.state_hover),
+                _ => line.hover(|line| line.bg(paint.state_hover)),
+            })
+            .child(file.mark(18., cx))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .child(ows_ui::cut::cut(file.name.clone())),
+            );
         self.active(line, file, cx)
             .named(format!("file {}", file.name))
     }

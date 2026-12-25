@@ -57,6 +57,20 @@ impl WebPage {
     }
 }
 
+impl WebPage {
+    /// Whether the page has saved, once nobody looks at it any more. It asks the person nothing. None where there was
+    /// nothing to save.
+    pub fn rests(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<Task<bool>> {
+        self.may_have_changes().then(|| {
+            cx.spawn_in(window, async move |page, cx| {
+                let saved = saves(&page, cx).await;
+                let _ = page.update(cx, |page, cx| page.set_leaving(false, cx));
+                saved
+            })
+        })
+    }
+}
+
 /// Waits until the page has saved. False when it takes too long.
 async fn saves(page: &WeakEntity<WebPage>, cx: &mut AsyncWindowContext) -> bool {
     let started = Instant::now();

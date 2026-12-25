@@ -160,16 +160,21 @@ fn folder(tour: &mut Tour, name: &str) {
     tour.write(name);
     tour.keys("enter");
     tour.wait(&format!("file {name}"));
-    tour.double_click(&format!("file {name}"));
+    tour.click(&format!("file {name}"));
     tour.wait("step files");
     tour.wait("empty");
+}
+
+/// Chooses a file by the box before its name. A click on the name opens it.
+fn choose(tour: &mut Tour, name: &str) {
+    tour.click(&format!("choose {name}"));
 }
 
 /// Moves the tour's folder to the trash, and deletes it there for good.
 fn clean(tour: &mut Tour, name: &str) {
     tour.click("place files");
     tour.wait(&format!("file {name}"));
-    tour.click(&format!("file {name}"));
+    choose(tour, name);
     tour.shot("before-trash");
     tour.click("do trash");
     tour.wait_gone(&format!("file {name}"));

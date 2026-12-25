@@ -163,15 +163,22 @@ impl Drive {
     }
 
     /// The way from the top to the folder that is open. Each step leads there, and takes files dragged onto it.
+    /// What a place is called.
+    pub fn title_of(&self, place: &Place, cx: &App) -> SharedString {
+        match place {
+            Place::Folder(id) => {
+                let folder = self.get(id);
+                folder.map_or_else(SharedString::default, |folder| folder.name.clone().into())
+            }
+            Place::Search(_) => cx.text("drive.searchResults"),
+            Place::Drives => cx.text("drive.page.projects"),
+            place => cx.text(&format!("drive.page.{}", place.name())),
+        }
+    }
+
     fn draw_path(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let Place::Folder(id) = &self.place else {
-            let title = match &self.place {
-                Place::Search(_) => cx.text("drive.searchResults"),
-                Place::Drives => cx.text("drive.page.projects"),
-                // The file has a head of its own as soon as it is known.
-                Place::Preview(_) => return vec![],
-                place => cx.text(&format!("drive.page.{}", place.name())),
-            };
+            let title = self.title_of(&self.place, cx);
             return vec![heading(title).into_any_element()];
         };
         let (Some(files), Some(folder)) = (self.files(), self.get(id)) else {
@@ -745,6 +752,7 @@ impl Drive {
             .border_b_1()
             .border_color(paint.outline_variant)
             .child(div().flex_1().child(head("name", cx)));
+        heads = heads.relative().group("heads").child(self.all_box(cx));
         for (column, width) in self.columns() {
             heads = heads.child(div().w(px(*width)).flex_none().child(head(column, cx)));
         }

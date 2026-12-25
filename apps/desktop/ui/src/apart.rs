@@ -4,7 +4,7 @@
 
 use crate::{
     Named, Paints, Route, Words,
-    beside::{self, Asked, Beside, Now, Visited},
+    beside::{self, Asked, Beside, Leaves, Now, Visited},
     frame::{inner, on_close, window_bar, window_options},
     parts::{bar_button, bar_mark, column, icon_button, icon_mark, row},
     pieces,
@@ -75,7 +75,7 @@ impl Kind {
         name: "file",
         size: (1180., 800.),
         least: (680., 420.),
-        returns: false,
+        returns: true,
         beside: true,
     };
 
@@ -84,11 +84,12 @@ impl Kind {
     }
 }
 
-/// Places that are no part of the client's window: each of them has a window of its own, such as a file.
+/// Places that are no part of an app: each stands alone, such as a file. The client's window shows it in the place of
+/// the app the person came from, and it can have a window of its own.
 #[derive(Clone, Copy)]
 pub struct Alone {
-    /// The first part of their addresses. The second says which one it is.
-    pub first: &'static str,
+    /// How their addresses begin. The part after it says which one it is.
+    pub under: &'static [&'static str],
     /// The module of the workspace they belong to.
     pub module: &'static str,
     pub kind: Kind,
@@ -99,7 +100,7 @@ static ALONE: Mutex<Vec<Alone>> = Mutex::new(vec![]);
 /// Brings such places. Once, when the client starts.
 pub fn alone(one: Alone) {
     let mut all = ALONE.lock().unwrap();
-    if !all.iter().any(|known| known.first == one.first) {
+    if !all.iter().any(|known| known.under == one.under) {
         all.push(one);
     }
 }
@@ -174,19 +175,43 @@ pub fn any(cx: &App) -> bool {
         .is_some_and(|windows| !windows.open.is_empty())
 }
 
-/// Opens a place that has a window of its own always. Says whether it is one.
+/// The place that stands alone to which a route leads, and how it is shown.
+pub fn alone_at(route: &Route, cx: &App) -> Option<(Alone, Route)> {
+    let one = kind_of(route).filter(|one| Workspace::of(cx).has(one.module))?;
+    let path = route.path.get(..=one.under.len())?.to_vec();
+    let place = Route {
+        path,
+        query: vec![],
+    };
+    Some((one, place))
+}
+fn kind_of(route: &Route) -> Option<Alone> {
+    let all = ALONE.lock().unwrap();
+    let mut all = all.iter();
+    all.find(|one| {
+        let begins = one.under.iter().enumerate();
+        begins
+            .into_iter()
+            .all(|(at, part)| route.part(at) == Some(*part))
+    })
+    .copied()
+}
+/// The module that such a place belongs to: `drive` for a file.
+pub fn module_of(place: &Route) -> Option<&'static str> {
+    kind_of(place).map(|one| one.module)
+}
+/// Whether a place has a window of its own now.
+pub fn has_window(place: &Route, cx: &App) -> bool {
+    let windows = cx.try_global::<Windows>();
+    windows.is_some_and(|windows| windows.open.iter().any(|one| one.place.path == place.path))
+}
+
+/// Opens a place that stands alone in a window of its own, or brings the window to the front that it has. Says whether
+/// it is such a place.
 pub fn opens(route: &Route, window: &Window, cx: &mut App) -> bool {
-    let (Some(first), Some(which)) = (route.part(0), route.part(1)) else {
+    let Some((one, place)) = alone_at(route, cx) else {
         return false;
     };
-    let one = {
-        let all = ALONE.lock().unwrap();
-        all.iter().find(|one| one.first == first).copied()
-    };
-    let Some(one) = one.filter(|one| Workspace::of(cx).has(one.module)) else {
-        return false;
-    };
-    let place = Route::of([first, which]);
     Workspace::now(cx).update(cx, |_, cx| cx.emit(Visited(route.clone())));
     let what = What {
         at: route.clone(),
@@ -320,7 +345,7 @@ fn open_what(
         let page: Rc<dyn Opened> = Rc::from(page(window, cx));
         let now = cx.new(|_| Now {
             at: Some(at.clone()),
-            beside: None,
+            ..Now::default()
         });
         let view = cx.new(|cx| Apart::new(what, page.clone(), now.clone(), window, cx));
         let own = (window.window_handle(), view.downgrade(), now);
@@ -366,6 +391,10 @@ pub(crate) fn takes(route: &Route, window: &mut Window, cx: &mut App) -> bool {
     let Some(one) = one_of(window, cx).filter(|one| one.takes(route)) else {
         return false;
     };
+    // What stands alone is no part of the app that this window shows.
+    if alone_at(route, cx).is_some_and(|(_, place)| place.path != one.place.path) {
+        return false;
+    }
     let view = one.window.as_ref().and_then(|(_, view, _)| view.upgrade());
     let Some(view) = view else { return false };
     let route = route.clone();
@@ -505,8 +534,19 @@ impl Apart {
         false
     }
 
-    /// Shows in the client's window what this one shows, and closes this one.
+    /// Shows in the client's window what this one shows, once that is saved, and closes this one.
     fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(leaves) = self.page.leave(window, cx) else {
+            return self.bring_back(window, cx);
+        };
+        cx.spawn_in(window, async move |this, cx| {
+            if leaves.await {
+                let _ = this.update_in(cx, Self::bring_back);
+            }
+        })
+        .detach();
+    }
+    fn bring_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let windows = cx.global_mut::<Windows>();
         windows.open.retain(|one| one.place != self.what.place);
         open(self.what.at.clone(), window, cx);
@@ -597,6 +637,22 @@ pub fn back(chrome: bool, window: &Window, cx: &App) -> Option<AnyElement> {
         let _ = view.update(cx, |this, cx| this.back(window, cx));
     });
     Some(back.named("bring-back").into_any_element())
+}
+
+/// The button that closes a place which stands alone in the client's window, at the end of its head or of the client's
+/// bar. `chrome` says that it stands in the color of that bar.
+pub fn leave(chrome: bool, window: &Window, cx: &App) -> Option<AnyElement> {
+    if is_apart(window, cx) {
+        return None;
+    }
+    let label = cx.text("ui.window.leave");
+    let leave = if chrome {
+        bar_button("leave-place", "close", label, cx)
+    } else {
+        icon_button("leave-place", "close", label)
+    };
+    let leave = leave.on_click(|_, _, cx| Workspace::now(cx).update(cx, |_, cx| cx.emit(Leaves)));
+    Some(leave.named("leave-place").into_any_element())
 }
 
 /// The buttons of what can stand beside the page of this window, such as the agents' star, for its bar. `chrome` says

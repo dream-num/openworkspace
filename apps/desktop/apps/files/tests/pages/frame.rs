@@ -2,7 +2,7 @@
 
 use super::walk::{api, at, call, file, language, make, text_of, trash, upload};
 use ows_client::Api;
-use ows_ui::Workspace;
+use ows_ui::{Route, Workspace, tour::Stands};
 use ows_web::testing::{OnPage, Stage, Stages};
 use serde_json::json;
 use std::{
@@ -14,7 +14,7 @@ use std::{
 async fn open(client: &Stage, id: &str, name: &str) -> Stage {
     let stage = file(client, id).await;
     stage.wait(&format!("name {name}")).await;
-    stage.wait("share").await;
+    stage.wait("acts").await;
     stage
 }
 /// The document has the keyboard still, after something was pressed over it.
@@ -264,7 +264,7 @@ pub(crate) async fn others(stages: &Stages) {
             let before = std::mem::replace(&mut stage, client.turn_to(&copy).await);
             before.close();
         }
-        stage.wait("share").await;
+        stage.wait("acts").await;
         let page = stage.page().await;
         page.wait(
             "document.querySelector('.univer-host canvas, .univer-host [contenteditable=true]')",
@@ -285,14 +285,8 @@ pub(crate) async fn others(stages: &Stages) {
     client.close();
 }
 
-/// The files of the page stay on the computer and are fetched ahead, and the session is not among them. It leaves both
-/// where a client would, so it runs where `OWS_KEEP_FILES` asks for it, and it wipes them at the end.
-pub(crate) async fn kept(stages: &Stages) {
-    if std::env::var_os("OWS_KEEP_FILES").is_none() {
-        return;
-    }
-    let stage = at(stages, "google:light", language()).await;
-    let api = api(&stage);
+/// Fetches the editors ahead, as the client does a while after it has started.
+async fn have_editors(stage: &Stage) {
     let store = stage.update(|_, cx| Workspace::of(cx).store.clone());
     let began = Instant::now();
     stage.update(ows_web::get_editors);
@@ -309,6 +303,22 @@ pub(crate) async fn kept(stages: &Stages) {
         stage.pass(Duration::from_millis(500)).await;
     }
     println!("the editors were here after {:.1?}", began.elapsed());
+}
+
+/// The files of the page stay on the computer and are fetched ahead, and the session is not among them. It leaves both
+/// where a client would, so it runs where `OWS_KEEP_FILES` asks for it, and it wipes them at the end.
+pub(crate) async fn kept(stages: &Stages) {
+    if std::env::var_os("OWS_KEEP_FILES").is_none() {
+        return;
+    }
+    let stage = at(stages, "google:light", language()).await;
+    let api = api(&stage);
+    have_editors(&stage).await;
+    let store = stage.update(|_, cx| Workspace::of(cx).store.clone());
+    let here = || {
+        let mark = store.choice::<String>("web.editors");
+        mark.filter(|mark| !mark.is_empty())
+    };
     for kind in ["sheet", "doc", "slide", "sheet"] {
         let (id, name) = make(&api, kind);
         let asked = Instant::now();
@@ -354,4 +364,134 @@ fn below(folder: &Path, files: &mut Vec<PathBuf>) {
             path => files.push(path),
         }
     }
+}
+
+/// When the parts of a file are there after it was opened in the client's window: its name, its menus, the file itself,
+/// the end of its outline, and the use of the menus. The first of a kind has no menus to begin with, the next one has
+/// those of the first, and going back to that one is at once.
+pub(crate) async fn timed(stages: &Stages) {
+    const PARTS: [&str; 5] = ["name", "menus", "file", "clear", "menus work"];
+    let stage = at(stages, "clear:light", language()).await;
+    let api = api(&stage);
+    let kinds = std::env::var("OWS_KINDS").unwrap_or("sheet doc slide".to_owned());
+    if std::env::var_os("OWS_KEEP_FILES").is_some() {
+        have_editors(&stage).await;
+    }
+    for kind in kinds.split(' ') {
+        let files = [make(&api, kind), make(&api, kind)];
+        for (turn, (id, name)) in [
+            ("first", &files[0]),
+            ("next", &files[1]),
+            ("back", &files[0]),
+        ] {
+            let mut took = [None; PARTS.len()];
+            let mut pictures = 0;
+            let asked = Instant::now();
+            stage.update(|window, cx| {
+                Workspace::expect_file(id, name, kind, cx);
+                ows_ui::open(Route::of(["file", id]), window, cx);
+            });
+            while took.iter().any(Option::is_none) {
+                stage.draws_after(Duration::from_millis(4)).await;
+                let there = |name: &str| Stands::place(name).is_some();
+                let named = there(&format!("name {name}"));
+                let now = [
+                    named,
+                    named && (there("menu file") || there("menu all")),
+                    named && !there("outline"),
+                    named && !there("outline") && !there("outline-fades"),
+                    named && there("acts"),
+                ];
+                for (took, now) in took.iter_mut().zip(now) {
+                    if now && took.is_none() {
+                        *took = Some(asked.elapsed().as_millis());
+                    }
+                }
+                // A picture takes a while: none is taken where the next thing is about to come.
+                if std::env::var_os("OWS_STAGES").is_some() && pictures == 0 && named {
+                    pictures = 1;
+                    stage.shot(&format!("stages-{kind}-{turn}-1")).await;
+                }
+                if asked.elapsed() > Duration::from_secs(20) {
+                    stage.shot("lost").await;
+                    panic!("{kind}, {turn}: {took:?}, there are {:?}", Stands::names());
+                }
+            }
+            let said = PARTS.iter().zip(took);
+            let said: Vec<_> = said
+                .map(|(part, took)| format!("{part} {}", took.unwrap()))
+                .collect();
+            println!("{kind}, {turn}: {} ms", said.join(", "));
+            stage.shot(&format!("stages-{kind}-{turn}-2")).await;
+            stage.pass(Duration::from_millis(3000)).await;
+            stage.shot(&format!("stages-{kind}-{turn}-3")).await;
+        }
+        files.iter().for_each(|(id, _)| trash(&api, id));
+    }
+    stage.close();
+}
+
+/// Two documents one after the other in the client's window share one page. What was typed last into the first is saved
+/// before the second has the page, each shows its own text, name and menus, and the first is there again after it.
+pub(crate) async fn turns(stages: &Stages) {
+    const MARK: &str = "window.openWorkspaceWalk";
+    let stage = at(stages, "clear:light", language()).await;
+    let api = api(&stage);
+    let files = [make(&api, "doc"), make(&api, "doc"), make(&api, "sheet")];
+    let words = ["Alpha is the first", "Beta is the second"];
+    let mut turned = vec![];
+    // The last two rounds look at what the first two wrote. A sheet between them has the same page too.
+    for (round, at) in [0, 1, 0, 2, 1].into_iter().enumerate() {
+        let (id, name) = &files[at];
+        stage.update(|window, cx| {
+            Workspace::expect_file(id, name, if at == 2 { "sheet" } else { "doc" }, cx);
+            ows_ui::open(Route::of(["file", id]), window, cx);
+        });
+        stage.wait(&format!("name {name}")).await;
+        // The outline goes when the document has been drawn, and not when the one before it has gone.
+        while Stands::place("outline").is_some() {
+            stage.draws_after(Duration::from_millis(4)).await;
+        }
+        let page = stage.page().await;
+        let drawn = "return document.querySelector('.univer-host canvas') ? 'drawn' : document.body.innerText + document.querySelector('.message, .mi-host, .editor-lost, [contenteditable=true]')?.outerHTML.slice(0, 300)";
+        assert_eq!(page.run(drawn).await, "drawn", "round {round}");
+        stage.wait("acts").await;
+        turned.push(page.run(&format!("return String({MARK} ?? 'new')")).await);
+        page.run(&format!("{MARK} = 'used'; return ''")).await;
+        let at_file = page.run("return location.hash").await;
+        assert_eq!(at_file, format!("#/file/{id}"), "round {round}");
+        // One document is in the page, and the toolbar is that of its kind.
+        let open = "return String(document.querySelectorAll('.univer-host').length)";
+        assert_eq!(page.run(open).await, "1", "round {round}");
+        let currency = Stands::place("tool.currency").is_some();
+        stage.shot(&format!("turns-{round}")).await;
+        if round < 2 {
+            stage.pass(Duration::from_millis(1200)).await;
+            page.click_into_text(400., 200.).await;
+            stage.write(words[at]).await;
+        } else if at < 2 {
+            assert!(
+                !currency,
+                "round {round}: a document has the tools of a sheet"
+            );
+            stage.pass(Duration::from_millis(800)).await;
+            stage.click("tool.bold").await;
+        }
+        stage.click("leave-place").await;
+        stage.wait_gone("page").await;
+        if round < 2 {
+            has(&stage, &api, id, words[at]).await;
+        }
+        // Whoever goes on before the page has saved gets a new one.
+        stage.pass(Duration::from_millis(1500)).await;
+    }
+    println!("the pages were {}", turned.join(", "));
+    assert_eq!(turned[1..], ["used"; 4], "a page was made anew");
+    for (at, words) in words.iter().enumerate() {
+        let text = text_of(&api, &files[at].0);
+        assert!(text.contains(words), "{text}");
+        assert!(!text.contains(["Beta", "Alpha"][at]), "{text}");
+    }
+    files.iter().for_each(|(id, _)| trash(&api, id));
+    stage.close();
 }

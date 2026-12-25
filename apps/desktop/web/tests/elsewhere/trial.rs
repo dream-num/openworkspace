@@ -380,7 +380,8 @@ impl Trial {
         self.update(|window, cx| {
             let route = Route::of(["file", "trial"]);
             let frames = vec![format!("http://127.0.0.1:{}", server.frames)];
-            let page = cx.new(|cx| WebPage::framing(&["file"], route, frames, window, cx));
+            let page = cx
+                .new(|cx| WebPage::framing(&["file"], route, frames, Part::default(), window, cx));
             self.put(Some(page.clone()), None, cx);
             page
         })

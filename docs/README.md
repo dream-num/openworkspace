@@ -204,7 +204,7 @@ A record number identifies a decision. Its context describes the system at that 
 | [0140](decisions/0140-command-line-in-rust.md) | The `ows` that the desktop client brings, in Rust beside `apps/cli`: no Node.js in the package, one set of tests for both |
 | [0141](decisions/0141-web-views-in-the-desktop-client.md) | The desktop client's web views: the system's own, beneath the client on macOS and beside it on Windows and Linux, locked to the workspace |
 | [0142](decisions/0142-the-client-draws-the-editors-frame.md) | The desktop client draws the menus, the toolbar and the name of an editor from what the page says of them, keeps the page's files by version, and leaves converting to the server |
-| [0143](decisions/0143-windows-of-their-own.md) | In the desktop client a file has a window of its own instead of a tab, and a conversation, a mail or an app gets one by a double click |
+| [0143](decisions/0143-windows-of-their-own.md) | In the desktop client a file, a conversation, a mail and an app open in the client's window without tabs, and get one of their own when the person asks |
 
 ## Rules
 

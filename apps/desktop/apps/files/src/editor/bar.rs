@@ -1,7 +1,8 @@
 //! What an editor has in the bar of its window: the menus, whether the file is saved, who else is there, and what is
 //! done with it.
 
-use super::{At, Editor, quiet_button, wide};
+use super::{At, Editor, muted, quiet_button, wide};
+use crate::outline::{breathing, pill};
 use gpui::{
     AnyElement, Context, FontWeight, InteractiveElement, IntoElement, ParentElement, SharedString,
     StatefulInteractiveElement, Styled, div, prelude::FluentBuilder, px,
@@ -17,6 +18,18 @@ use ows_web::frame::{Command, Frame, Head, Named as Person, Saving, Tool};
 const FACES: usize = 4;
 /// The id of the one menu that holds all others.
 const ALL: &str = "all";
+/// How high the line of the menus is.
+pub(crate) const MENUS: f32 = 26.;
+
+/// What an editor has in the bar over it.
+#[derive(Default)]
+pub(crate) struct Bar {
+    /// Beside the name: the star, whether it is saved, and what is said of it.
+    pub beside: Option<AnyElement>,
+    pub menus: Option<AnyElement>,
+    /// At the other end: who is there, and what is done with the file.
+    pub acts: Option<AnyElement>,
+}
 
 /// What has room in the width there is.
 #[derive(Default)]
@@ -62,8 +75,15 @@ fn beside_menus(head: &Head, frame: &Frame) -> f32 {
         .iter()
         .map(|tool| super::tools::width(tool, &frame.stand(&tool.id)));
     let people = head.people.len().min(FACES + 1) as f32 * 22. + 12.;
-    // Saved, the star, the history, the comments and Share, and a piece of the bar to take hold of the window.
-    290. + badges.sum::<f32>() + actions.sum::<f32>() + people
+    // The history, the comments and Share, and a piece of the bar to take hold of the window.
+    let acts = 220. + actions.sum::<f32>() + people;
+    // In a line of their own the menus have the star, whether it is saved and the badges over them.
+    let beside = 70. + badges.sum::<f32>();
+    if lines(head) { acts } else { acts + beside }
+}
+/// Whether the menus stand in a line of their own under the name. One button for all of them stands beside it.
+fn lines(head: &Head) -> bool {
+    head.menus.first().is_some_and(|menu| menu.id != ALL)
 }
 pub(super) fn menus_with_room(head: &Head, frame: &Frame, width: f32) -> usize {
     let widths = head.menus.iter().map(|menu| menu_width(&menu.label));
@@ -71,19 +91,34 @@ pub(super) fn menus_with_room(head: &Head, frame: &Frame, width: f32) -> usize {
 }
 
 impl Editor {
-    /// The menus, and what stands at the other end of the bar, where there are `wide` for both. Nothing until the page
-    /// says what its frame holds.
-    pub(crate) fn bar(
-        &mut self,
-        wide: f32,
-        cx: &mut Context<Self>,
-    ) -> (Option<AnyElement>, Option<AnyElement>) {
+    /// Whether the menus have a line under the name, or will have one.
+    pub(crate) fn has_line(&self, cx: &gpui::App) -> bool {
+        let frame = self.frame(cx);
+        match &frame.head {
+            Some(head) if frame.is_whole() || !head.menus.is_empty() => lines(head),
+            _ => self.is_expected(cx) && self.high > 0.,
+        }
+    }
+
+    /// What stands in the bar, where there are `wide` for the menus and the acts. Nothing until the page says what its
+    /// frame holds.
+    pub(crate) fn bar(&mut self, wide: f32, cx: &mut Context<Self>) -> Bar {
         // The bar is drawn before anything else of the frame.
         self.lists.borrow_mut().clear();
         self.wide = wide;
-        let Some(head) = self.page.read(cx).frame().head.clone() else {
-            return (None, None);
+        let head = self.frame(cx).head.clone();
+        let Some(head) = head.filter(|head| !head.menus.is_empty()) else {
+            let bars = row().flex_none().h(px(MENUS)).gap(px(18.)).px(px(8.));
+            let menus = self.has_line(cx).then(|| {
+                let menus = [26., 30., 34., 40., 46., 34.].map(|width| pill(width, 10., cx));
+                breathing("menus-come", bars.children(menus))
+            });
+            return Bar {
+                menus,
+                ..Bar::default()
+            };
         };
+        let ready = self.is_ready(cx);
         let (head, room, paint) = (&head, self.room(cx), cx.paint());
         let menus: Vec<_> = head
             .menus
@@ -97,6 +132,7 @@ impl Editor {
                     icon_button("all", "more_horiz", menu.label.clone())
                 } else {
                     quiet_button(SharedString::from(menu.id.clone()), false, cx)
+                        .h(px(MENUS))
                         .label(menu.label.clone())
                         .font_weight(FontWeight::NORMAL)
                 };
@@ -129,45 +165,54 @@ impl Editor {
             .iter()
             .map(|tool| self.tool_button(tool, cx))
             .collect();
-        let front = row()
+        let beside = muted(row(), !ready)
+            .flex_none()
+            .occlude()
+            .gap(px(2.))
+            .child(star)
+            .children(self.saved(head, cx))
+            .child(row().pl(px(4.)).gap(px(4.)).children(badges));
+        let menus = muted(row(), !ready)
             .flex_none()
             .occlude()
             .gap(px(1.))
+            .children(menus)
+            .children(others);
+        let end = muted(row(), !ready)
+            .flex_none()
+            .children(self.faces(head, cx))
             .child(
                 row()
-                    .pr(px(6.))
-                    .gap(px(2.))
-                    .child(star)
-                    .children(self.saved(head, cx)),
-            )
-            .children(menus)
-            .children(others)
-            .child(row().pl(px(6.)).gap(px(4.)).children(badges));
-        let end = row().flex_none().children(self.faces(head, cx)).child(
-            row()
-                .gap(px(4.))
-                .child(self.act(
-                    "history",
-                    "history",
-                    "files.editor.history",
-                    head.has.history,
-                    head.off.history.as_ref(),
-                    Command::History,
-                    cx,
-                ))
-                .child(self.act(
-                    "comments",
-                    "comment",
-                    "files.editor.comments",
-                    head.has.comments,
-                    None,
-                    Command::Comments,
-                    cx,
-                ))
-                .children(actions)
-                .child(self.share(head, cx)),
-        );
-        (Some(front.into_any_element()), Some(end.into_any_element()))
+                    .gap(px(4.))
+                    .child(self.act(
+                        "history",
+                        "history",
+                        "files.editor.history",
+                        head.has.history,
+                        head.off.history.as_ref(),
+                        Command::History,
+                        cx,
+                    ))
+                    .child(self.act(
+                        "comments",
+                        "comment",
+                        "files.editor.comments",
+                        head.has.comments,
+                        None,
+                        Command::Comments,
+                        cx,
+                    ))
+                    .children(actions)
+                    .child(self.share(head, cx)),
+            );
+        let end = end
+            .relative()
+            .named(if ready { "acts" } else { "acts-waiting" });
+        Bar {
+            beside: Some(beside.into_any_element()),
+            menus: Some(menus.into_any_element()),
+            acts: Some(end.into_any_element()),
+        }
     }
     /// Whether a row of tools stands under the bar.
     pub(crate) fn has_tools(&self, cx: &gpui::App) -> bool {

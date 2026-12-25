@@ -173,6 +173,13 @@ impl Stage {
         self.screen.draw();
         self.pass(Duration::from_millis(50)).await;
     }
+    /// Draws the window as it is, after `time` has passed.
+    pub async fn draws_after(&self, time: Duration) {
+        self.pass(time).await;
+        Stands::begin_drawing(self.window);
+        self.update(|window, _| window.refresh());
+        self.screen.draw();
+    }
     /// Takes the window from the screen, or brings it back.
     pub fn set_away(&self, away: bool) {
         self.screen.set_away(away);
@@ -217,6 +224,12 @@ impl Stage {
         self.screen.move_mouse(x.into(), y.into());
         self.screen.click(x.into(), y.into(), 1);
         self.settle().await;
+    }
+    /// Clicks what ends this window.
+    pub async fn click_last(&self, name: &str) {
+        let at = self.wait(name).await.center();
+        self.screen.move_mouse(at.x.into(), at.y.into());
+        self.screen.click(at.x.into(), at.y.into(), 1);
     }
     /// Two presses on the same place, the second where the first has left things.
     pub async fn double_click(&self, name: &str) {
@@ -323,7 +336,7 @@ impl Stage {
             path: route.path[..2].to_vec(),
             query: vec![],
         };
-        self.update(|window, cx| ows_ui::open(route, window, cx));
+        self.update(|window, cx| ows_ui::apart::opens(&route, window, cx));
         self.turn_to(&place).await
     }
     /// The window that a place has.

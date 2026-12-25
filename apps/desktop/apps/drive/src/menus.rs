@@ -99,19 +99,32 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
         [file] => Some(file.clone()),
         _ => None,
     };
+    // The page of one file has it open.
+    let is_open = matches!(drive.place, Place::Preview(_));
     if let Some(file) = one.clone() {
-        let opened = file.clone();
-        out.push(action(
-            "open",
-            if file.is_folder() {
-                "folder"
-            } else {
-                "visibility"
-            },
-            cx.text("drive.open"),
-            move |this, window, cx| this.open_file(&opened, window, cx),
-        ));
+        if !is_open {
+            let opened = file.clone();
+            out.push(action(
+                "open",
+                if file.is_folder() {
+                    "folder"
+                } else {
+                    "visibility"
+                },
+                cx.text("drive.open"),
+                move |this, window, cx| this.open_file(&opened, window, cx),
+            ));
+        }
         if !file.is_folder() {
+            if !is_open {
+                let shown = file.clone();
+                out.push(action(
+                    "window",
+                    "pip",
+                    cx.text("ui.window.apart"),
+                    move |this, window, cx| this.open_apart(&shown, window, cx),
+                ));
+            }
             let shown = file.clone();
             out.push(action(
                 "browser",

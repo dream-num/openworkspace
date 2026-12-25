@@ -6,7 +6,7 @@ use crate::{
     disk::{downloads, fetch, free_path, name_on_disk},
     file::File,
     go,
-    place::Place,
+    place::{Place, Seen},
     transfers::{Job, Way},
 };
 use gpui::{App, ClipboardItem, Context, SharedString, Window, div, prelude::*};
@@ -419,7 +419,19 @@ impl Drive {
     /// Opens a file in the app of its kind.
     pub fn open_document(&mut self, file: &File, window: &mut Window, cx: &mut Context<Self>) {
         self.mark_opened(file, cx);
+        Workspace::expect_file(&file.id, &file.name, &file.kind, cx);
         open(Route::of(["file", &file.id]), window, cx);
+    }
+    /// Opens a file in a window of its own.
+    pub fn open_apart(&mut self, file: &File, window: &mut Window, cx: &mut Context<Self>) {
+        self.mark_opened(file, cx);
+        Workspace::expect_file(&file.id, &file.name, &file.kind, cx);
+        let route = if crate::content::is_shown_here(file) {
+            Place::Preview(Seen::now(file)).route()
+        } else {
+            Route::of(["file", &file.id])
+        };
+        ows_ui::apart::opens(&route, window, cx);
     }
 
     /// Fetches files to the computer. A folder becomes a folder, with everything in it.

@@ -10,8 +10,8 @@ use crate::{
 };
 use gpui::{
     AnyElement, AnyView, App, Bounds, ClickEvent, Context, DragMoveEvent, EmptyView, Entity,
-    EventEmitter, FocusHandle, FontWeight, Hsla, Pixels, Role, SharedString, Stateful,
-    Subscription, Window, actions, canvas, div, prelude::*, px,
+    EventEmitter, FocusHandle, FontWeight, Hsla, MouseDownEvent, Pixels, Role, SharedString,
+    Stateful, Subscription, Window, actions, canvas, div, prelude::*, px,
 };
 use gpui_component::{
     ActiveTheme, Disableable, menu::ContextMenuExt, popover::Popover, scroll::ScrollableElement,
@@ -26,7 +26,8 @@ use ows_api::{
 use ows_client::{Api, CallError, Store};
 use ows_ui::{
     Entry, Look, Named, News, Paints, Route, Words, Workspace,
-    beside::{self, Asked, Beside},
+    apart::{self, alone_at, has_window},
+    beside::{self, Asked, Beside, Leaves, Visited},
     frame::{inner, window_bar},
     look::over,
     offer::{Offer, asking},
@@ -43,7 +44,9 @@ use ows_ui::{
 };
 use std::{cell::Cell, collections::HashMap, rc::Rc};
 
+mod alone;
 mod rail;
+use alone::Alone;
 
 actions!(shell, [Find, OpenSettings, Back, Forward, CloseBeside]);
 const CONTEXT: &str = "Shell";
@@ -168,9 +171,11 @@ pub enum Ended {
     SignOut,
 }
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 enum At {
     App(usize),
+    /// A place that is no part of an app, such as a file.
+    Alone(Route),
     All,
     Settings,
 }
@@ -178,6 +183,12 @@ enum At {
 pub struct Shell {
     entries: Rc<Vec<Entry>>,
     pages: HashMap<usize, Box<dyn Opened>>,
+    /// The places that stand alone and have a page still, the one that was looked at last at the end.
+    alone: Vec<Alone>,
+    /// The app that stays at the left of such a place, so that the person goes on from there.
+    with: Option<usize>,
+    /// Such a place that a press has just opened. The second press of a double click gives it a window.
+    pressed: Option<apart::Pressed<Route, ()>>,
     at: At,
     /// The address each app was last opened with.
     places: HashMap<usize, Route>,
@@ -233,7 +244,7 @@ impl Shell {
             .filter(|module| module.on != Some(false));
         let modules = modules.map(|module| module.id.clone()).collect();
         let (shell, own) = (cx.weak_entity(), window.window_handle());
-        ows_ui::apart::stands_in(window, cx);
+        apart::stands_in(window, cx);
         let telling = Rc::new(Cell::new(false));
         let told = telling.clone();
         Workspace::begin(
@@ -315,6 +326,16 @@ impl Shell {
                     }
                 },
             ),
+            cx.subscribe_in(
+                &Workspace::now(cx),
+                window,
+                |this, _, _: &Leaves, window, cx| this.close_alone(window, cx),
+            ),
+            cx.subscribe_in(
+                &Workspace::now(cx),
+                window,
+                |this, _, visited: &Visited, window, cx| this.is_out(&visited.0, window, cx),
+            ),
             // The field that had it is gone with its page, and the page that came has none.
             cx.on_focus_lost(window, |this, window, cx| this.focus.focus(window, cx)),
         ];
@@ -323,6 +344,9 @@ impl Shell {
         let mut this = Self {
             entries,
             pages: HashMap::new(),
+            alone: vec![],
+            with: None,
+            pressed: None,
             at: At::All,
             places: HashMap::new(),
             trail: vec![],
@@ -359,10 +383,15 @@ impl Shell {
     /// Goes to a place of the workspace. One the client has no app for opens in the browser, where the person is
     /// signed in too.
     pub fn go(&mut self, route: Route, window: &mut Window, cx: &mut Context<Self>) {
-        // A file has a window of its own, also where a notice or a link leads to it.
-        if ows_ui::apart::opens(&route, window, cx) {
-            self.notices_open = false;
-            return cx.notify();
+        if let Some((_, place)) = alone_at(&route, cx) {
+            // One that was taken out stays there, also where a notice or a link leads to it.
+            if has_window(&place, cx) {
+                apart::opens(&route, window, cx);
+                self.notices_open = false;
+                return cx.notify();
+            }
+            self.pressed = Some(apart::Pressed::now(route.clone(), ()));
+            return self.open(At::Alone(place), Some(route), window, cx);
         }
         let first = route.part(0).unwrap_or_default().to_owned();
         if first == "settings" {
@@ -377,6 +406,9 @@ impl Shell {
             .iter()
             .position(|entry| entry.routes.contains(&first.as_str()));
         match entry {
+            Some(entry) if self.stays_beside(entry, &route, cx) => {
+                self.lead_beside(entry, route, window, cx);
+            }
             Some(entry) => self.open(At::App(entry), Some(route), window, cx),
             None => {
                 // The list of notices would otherwise stay over the window that the person leaves for the browser.
@@ -393,12 +425,16 @@ impl Shell {
             return;
         };
         let place = self.places.get(&at).cloned();
-        ows_ui::apart::open_app(&self.entries[at], place, window, cx);
+        apart::open_app(&self.entries[at], place, window, cx);
     }
 
     /// A page that was told its address leads on to `route`, since what was there has moved. The address is left out of
     /// where the person was: going back to it would lead on once more, and they would never get past it.
     fn forget(&mut self, route: &Route) {
+        // Where the person was in the app that stands beside a file is no step of its own.
+        if matches!(self.at, At::Alone(_)) {
+            return;
+        }
         let first = route.part(0).unwrap_or_default();
         if (self.entries.iter()).any(|entry| entry.routes.contains(&first)) {
             self.trail.truncate(self.step);
@@ -415,33 +451,18 @@ impl Shell {
     }
 
     fn show(&mut self, at: At, route: Option<Route>, window: &mut Window, cx: &mut Context<Self>) {
-        if let At::App(before) = self.at
-            && self.at != at
-        {
-            if let Some(page) = self.pages.get(&before) {
-                page.shown(false, window, cx);
-            }
-            if let Some(left) = self.places.get(&before) {
-                Workspace::leave(left.clone(), cx);
-            }
+        if self.at != at {
+            self.leave(window, cx);
         }
         self.at = at;
         self.notices_open = false;
-        if let At::App(entry) = self.at {
-            let page = self.entries[entry].page;
-            let new = !self.pages.contains_key(&entry);
-            let page = self.pages.entry(entry).or_insert_with(|| page(window, cx));
-            if new || route.is_some() {
-                let route = route.unwrap_or_else(|| Route::of([self.entries[entry].routes[0]]));
-                self.telling.set(true);
-                page.go(&route, window, cx);
-                self.telling.set(false);
-                self.places.insert(entry, route);
+        self.accompany(window, cx);
+        let place = match self.at.clone() {
+            At::App(entry) => {
+                self.lead(entry, route, window, cx).shown(true, window, cx);
+                self.places.get(&entry).cloned()
             }
-            page.shown(true, window, cx);
-        }
-        let place = match self.at {
-            At::App(entry) => self.places.get(&entry).cloned(),
+            At::Alone(place) => self.show_alone(place, route, window, cx),
             At::All | At::Settings => None,
         };
         // The panel's own app shows the same, and more of it.
@@ -453,6 +474,27 @@ impl Shell {
         }
         Workspace::arrive(place, cx);
         cx.notify();
+    }
+
+    /// The page of an app, which is made when it is first asked for, at a place in it.
+    fn lead(
+        &mut self,
+        entry: usize,
+        route: Option<Route>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> &dyn Opened {
+        let page = self.entries[entry].page;
+        let new = !self.pages.contains_key(&entry);
+        let page = self.pages.entry(entry).or_insert_with(|| page(window, cx));
+        if new || route.is_some() {
+            let route = route.unwrap_or_else(|| Route::of([self.entries[entry].routes[0]]));
+            self.telling.set(true);
+            page.go(&route, window, cx);
+            self.telling.set(false);
+            self.places.insert(entry, route);
+        }
+        &**page
     }
 
     /// Opens a panel beside the app that is open, or closes the one that stands there.
@@ -498,7 +540,12 @@ impl Shell {
         Search::open(&self.search, self.field.get(), window, cx);
     }
 
-    fn bar(&self, room: Pixels, cx: &mut Context<Self>) -> impl IntoElement {
+    fn bar(
+        &self,
+        room: Pixels,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
         let paint = cx.paint();
         let online = Workspace::hub(cx).read(cx).online;
         let unread = self.notices.read(cx).unread;
@@ -525,6 +572,11 @@ impl Shell {
             1,
             ends,
         );
+        let aside = match &self.at {
+            At::Alone(place) => self.alone_of(place).map(Alone::page),
+            _ => None,
+        };
+        let aside = aside.and_then(|page| page.aside(window, cx));
         let field = self.field.clone();
         let (ground, line) = paint.field(paint.chrome, on, 0.18);
         window_bar(BAR, paint.chrome, on)
@@ -584,6 +636,7 @@ impl Shell {
                         }),
                     )
                     .child(self.connection(online, cx))
+                    .children(aside.map(|aside| div().relative().occlude().child(aside)))
                     .children(self.beside_buttons(cx))
                     .child(
                         div()
@@ -631,7 +684,7 @@ impl Shell {
         let on = cx.paint().on_chrome;
         let at = match self.at {
             At::App(entry) => self.entries[entry].id,
-            At::All | At::Settings => "",
+            _ => "",
         };
         let there = self.besides.clone().into_iter();
         there
@@ -662,14 +715,28 @@ impl Shell {
             })
             .collect()
     }
+    /// Goes back to the last place that is none of these. Says whether there was one.
+    fn back_past(
+        &mut self,
+        these: impl Fn(&At) -> bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let before = &self.trail[..=self.step];
+        let Some(step) = before.iter().rposition(|(at, _)| !these(at)) else {
+            return false;
+        };
+        let (at, route) = self.trail[step].clone();
+        self.step = step;
+        self.show(at, route, window, cx);
+        true
+    }
     /// Goes back to the last place that was no page of this app, or to the first app where there was none.
     fn back_from(&mut self, app: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let of = |at: &At| matches!(at, At::App(entry) if self.entries[*entry].id == app);
-        let before = self.trail[..=self.step].iter().rposition(|(at, _)| !of(at));
-        if let Some(step) = before {
-            let (at, route) = self.trail[step].clone();
-            self.step = step;
-            return self.show(at, route, window, cx);
+        let entries = self.entries.clone();
+        let of = move |at: &At| matches!(at, At::App(entry) if entries[*entry].id == app);
+        if self.back_past(of, window, cx) {
+            return;
         }
         let first = self
             .entries
@@ -992,9 +1059,20 @@ impl Render for Shell {
         let whole = inner(window).size.width;
         let rail = rail::fitting(self.rail, whole);
         let room = whole - rail;
-        let page: Option<AnyView> = match &self.at {
-            At::App(entry) => self.pages.get(entry).map(|page| page.view()),
-            At::Settings => Some(self.settings.clone().into()),
+        // A panel that has no room beside the page lies over it.
+        let panel = self.beside.map(|_| beside::fitting(self.width, room));
+        let panel = panel.filter(|panel| room - *panel >= px(APP));
+        let taken = panel.unwrap_or_default();
+        let page: Option<AnyElement> = match &self.at {
+            At::App(entry) => self
+                .pages
+                .get(entry)
+                .map(|page| page.view().into_any_element()),
+            At::Alone(place) => {
+                let (place, free) = (place.clone(), room - taken - px(RIM));
+                self.draw_alone(&place, free, cx)
+            }
+            At::Settings => Some(self.settings.clone().into_any_element()),
             At::All => None,
         };
         column()
@@ -1013,20 +1091,15 @@ impl Render for Shell {
             .line_height(px(20.))
             // A place of its own, without a size: a click beside a field leaves the focus where it is.
             .child(div().absolute().track_focus(&self.focus))
-            .child(self.bar(whole, cx))
+            .child(second_press(cx.entity()))
+            .child(self.bar(whole, window, cx))
             .child(
                 self.with_panel(room, cx)
                     .child(self.rail(rail, inner(window).size.height, cx))
                     .child(sheet(
                         match page {
-                            Some(page) => page.into_any_element(),
-                            None => {
-                                let taken = match self.beside {
-                                    Some(_) => beside::fitting(self.width, room),
-                                    None => px(0.),
-                                };
-                                self.all(room - taken, cx).into_any_element()
-                            }
+                            Some(page) => page,
+                            None => self.all(room - taken, cx).into_any_element(),
                         },
                         cx,
                     ))
@@ -1035,6 +1108,28 @@ impl Render for Shell {
             )
             .children(self.over.clone())
     }
+}
+
+/// Hears the second press of a double click wherever it lands: what the search found is in a layer over the client, which
+/// keeps presses from what lies under it.
+fn second_press(shell: Entity<Shell>) -> impl IntoElement {
+    canvas(
+        |_, _, _| {},
+        move |_, _, window, _| {
+            window.on_mouse_event(move |press: &MouseDownEvent, phase, window, cx| {
+                if !phase.capture() {
+                    return;
+                }
+                shell.update(cx, |this, cx| {
+                    if apart::Pressed::again(&mut this.pressed, press).is_some() {
+                        cx.stop_propagation();
+                        this.take_out(window, cx);
+                    }
+                });
+            });
+        },
+    )
+    .absolute()
 }
 
 /// The palettes, light and dark, with their names, for settings and commands.

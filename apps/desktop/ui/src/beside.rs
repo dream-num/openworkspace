@@ -44,13 +44,20 @@ pub fn all(cx: &App) -> Vec<Beside> {
 pub struct Now {
     pub at: Option<Route>,
     pub beside: Option<&'static str>,
+    /// How wide a place that stands alone is, such as a file, with the app that stays at its left.
+    pub wide: Pixels,
 }
 /// The panel that is open is asked for a place in it.
 pub struct Asked(pub Route);
 impl EventEmitter<Asked> for Now {}
-/// The person opened a place that has a window of its own, such as a file. Where they are in this one stays as it was.
+/// The person opened a place in a window of its own, such as a file. Where they are in this one stays as it was.
 pub struct Visited(pub Route);
 impl EventEmitter<Visited> for Now {}
+/// The person closes a place that stands alone in the client's window, such as a file. The app that stood beside it has
+/// the whole room again.
+#[derive(Clone, Copy, Debug)]
+pub struct Leaves;
+impl EventEmitter<Leaves> for Now {}
 
 /// Where the person is in this window, which may be one of its own for a file or a conversation.
 pub fn now(window: &Window, cx: &App) -> Entity<Now> {

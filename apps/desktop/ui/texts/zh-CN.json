@@ -187,6 +187,8 @@
   "ui.voice.wordsReview": "停止并检查转写文字",
   "ui.voice.wordsSend": "发送转写文字",
   "ui.voice.wordsStopped": "麦克风已停止。已识别的文字可供检查。",
+  "ui.window.apart": "在新窗口中打开",
   "ui.window.back": "在主窗口中显示",
+  "ui.window.leave": "关闭",
   "ui.yesterday": "昨天"
 }

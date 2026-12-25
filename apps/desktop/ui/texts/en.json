@@ -187,6 +187,8 @@
   "ui.voice.wordsReview": "Stop and review transcript",
   "ui.voice.wordsSend": "Send transcript",
   "ui.voice.wordsStopped": "The microphone stopped. Recognized words are available for review.",
+  "ui.window.apart": "Open in a new window",
   "ui.window.back": "Show in the main window",
+  "ui.window.leave": "Close",
   "ui.yesterday": "Yesterday"
 }

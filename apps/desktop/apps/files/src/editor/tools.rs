@@ -63,7 +63,7 @@ fn shown(tool: &Tool, stand: &Stand) -> SharedString {
 impl Editor {
     /// What has room now, in the width that was drawn last.
     pub(super) fn room(&self, cx: &gpui::App) -> Room {
-        let frame = self.page.read(cx).frame();
+        let frame = self.frame(cx);
         let wide = f32::from(self.lies.get().size.width);
         let wide = if wide > 0. { wide } else { 1000. };
         let menus = frame
@@ -87,9 +87,8 @@ impl Editor {
 
     pub(super) fn toolbar(&self, room: &Room, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
-        let page = self.page.clone();
         let (groups, side) = {
-            let frame = page.read(cx).frame();
+            let frame = self.frame(cx);
             (frame.tools.clone(), frame.side.clone())
         };
         let mut left = room.tools;
@@ -154,7 +153,7 @@ impl Editor {
 
     /// One control, as it stands at the selection.
     pub(super) fn tool_button(&self, tool: &Tool, cx: &mut Context<Self>) -> AnyElement {
-        let frame = self.page.read(cx).frame();
+        let frame = self.frame(cx);
         let stand = frame.stand(&tool.id);
         let off = stand.off.is_some();
         let id = tool.id.clone();
@@ -375,7 +374,7 @@ impl Editor {
 
     /// The fields of the numbers there are, with the value at the selection while nobody types in them.
     pub(super) fn follow_numbers(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let frame = self.page.read(cx).frame();
+        let frame = self.frame(cx);
         let numbers: Vec<_> = frame
             .tools
             .iter()

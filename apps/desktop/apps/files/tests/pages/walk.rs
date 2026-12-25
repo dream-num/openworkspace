@@ -1,7 +1,7 @@
 //! Files in windows of their own.
 
 use ows_client::Api;
-use ows_ui::{Language, Route, Workspace};
+use ows_ui::{Language, Route, Workspace, apart, tour::Stands};
 use ows_web::testing::{Stage, Stages, browsed, play};
 use serde_json::{Value, json};
 use std::{
@@ -149,13 +149,13 @@ async fn windows(stages: &Stages) {
     cells.wait(&format!("name {renamed}")).await;
 
     cells.click("more").await;
-    cells.wait("zoom-in").await;
+    cells.wait("reload").await;
     cells.shot("menu").await;
-    cells.click("copy-link").await;
-    let copied = cells.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
-    assert!(copied.unwrap().ends_with(&format!("/#/file/{sheet}")));
+    // The menus of the editor have these.
+    for again in ["zoom-in", "print", "copy-link", "rename"] {
+        assert!(Stands::place(again).is_none(), "{again} stands there twice");
+    }
     browsed();
-    cells.click("more").await;
     cells.click("browser").await;
     assert!(browsed()[0].ends_with(&format!("/#/file/{sheet}")));
     // With its keys it closes, and the other one stays.
@@ -217,6 +217,81 @@ async fn kinds(stages: &Stages) {
     stage.shot("pdf").await;
     stage.close();
     trash(&api, &pdf);
+    client.close();
+}
+
+/// Each kind of file in the client's own window, which has one head: the client's, or that of the page where the page
+/// draws one. Then into a window of its own and back.
+async fn inside(stages: &Stages) {
+    let kinds = std::env::var("OWS_KINDS").unwrap_or("doc sheet base site pdf".to_owned());
+    let look = std::env::var("OWS_LOOK").unwrap_or("clear:light".to_owned());
+    let client = at(stages, &look, language()).await;
+    let api = api(&client);
+    let count = client.windows();
+    for kind in kinds.split(' ') {
+        let (id, name) = match kind {
+            "pdf" => upload(&api),
+            "site" => {
+                let name = "Files of a site".to_owned();
+                let files = json!([{ "path": "index.html", "content": "<h1>Opening hours</h1>" }]);
+                let input = json!({ "name": name, "files": files });
+                let made = call(&api, "sites.project.create", input);
+                (made["id"].as_str().unwrap().to_owned(), name)
+            }
+            _ => make(&api, kind),
+        };
+        let place = Route::of(["file", &id]);
+        client.update(|window, cx| ows_ui::open(place.clone(), window, cx));
+        let shown = "the file without its outline";
+        client
+            .until(shown, async || {
+                let covered = ["outline", "outline-fades"].map(Stands::place);
+                let there = Stands::place("page").is_some();
+                (there && covered.iter().all(Option::is_none)).then_some(())
+            })
+            .await;
+        client.pass(Duration::from_millis(2500)).await;
+        client.shot(&format!("inside-{kind}")).await;
+        assert_eq!(client.windows(), count, "{kind} opened a window");
+        // The name stands in one head.
+        let page = client.page().await;
+        let heads = "document.querySelector('a.editor-home, .editor-float, .ss-bar')";
+        let own = page.run(&format!("return String(Boolean({heads}))")).await == "true";
+        let said = Stands::place(&format!("name {name}")).is_some();
+        assert!(
+            own != said,
+            "{kind}: the page has a head: {own}, the client: {said}"
+        );
+        client.wait("more").await;
+        // Into a window of its own, and back.
+        if kind == "site" {
+            client.click("more").await;
+            client.wait("zoom-in").await;
+            client.shot("menu-site").await;
+            client.click("copy-link").await;
+            let copied = client.update(|_, cx| cx.read_from_clipboard()?.text());
+            assert!(copied.unwrap().ends_with(&format!("/#/file/{id}")));
+        }
+        let taken = place.clone();
+        client.update(move |window, cx| apart::opens(&taken, window, cx));
+        let apart = client.turn_to(&place).await;
+        apart.wait("page").await;
+        client.wait_gone("page").await;
+        apart.pass(Duration::from_millis(2500)).await;
+        apart.shot(&format!("inside-{kind}-window")).await;
+        apart.click_last("bring-back").await;
+        client.wait("page").await;
+        client
+            .until("the end of its window", async || {
+                (client.windows() == count).then_some(())
+            })
+            .await;
+        client
+            .click(if said { "leave-place" } else { "back" })
+            .await;
+        client.wait_gone("page").await;
+        trash(&api, &id);
+    }
     client.close();
 }
 
@@ -316,8 +391,8 @@ pub fn main() {
                 }
             )*};
         }
-        run!(windows kinds evidence recording);
-        use super::frame::{cells, kept, others, words};
-        run!(words cells others kept);
+        run!(windows kinds inside evidence recording);
+        use super::frame::{cells, kept, others, timed, turns, words};
+        run!(words cells others turns timed kept);
     });
 }

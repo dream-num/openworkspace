@@ -115,6 +115,8 @@ pub fn entry() -> Entry {
 
 pub struct Chat {
     apart: bool,
+    /// A file is open at the right of the conversation, which has so much room then and stands without the lists.
+    with: Option<Pixels>,
     book: Entity<Book>,
     place: Place,
     home: Entity<Home>,
@@ -184,6 +186,7 @@ impl Chat {
         );
         let mut this = Self {
             apart,
+            with: None,
             book,
             place: Place::Home,
             home,
@@ -400,13 +403,17 @@ impl Chat {
 
     /// How the width of the window is shared now.
     fn shares(&self, window: &Window, cx: &App) -> Shares {
-        let lists = if self.apart { px(0.) } else { APPS + LISTS };
-        let free = ows_ui::frame::inner(window).size.width - lists;
+        let whole = ows_ui::frame::inner(window).size.width;
+        let free = match self.with {
+            Some(room) => room,
+            None if self.apart => whole,
+            None => whole - APPS - LISTS,
+        };
         let beside =
             matches!(self.place, Place::Room(_)) && (self.thread.is_some() || self.panel.is_some());
         let pane = (free * 0.43).clamp(px(320.), px(400.));
         let left = if beside { free - pane } else { free };
-        let home = !self.apart && left >= HOME + LEAST;
+        let home = !self.apart && self.with.is_none() && left >= HOME + LEAST;
         let list = split::width(self.home_share, left);
         let room = if self.split && home {
             left - list
@@ -427,7 +434,7 @@ impl Chat {
     }
 
     /// What stands to the right of the conversation, or in its place: a thread, or one of its tools.
-    fn beside(&self, shares: &Shares, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn pane(&self, shares: &Shares, cx: &mut Context<Self>) -> Option<AnyElement> {
         let Place::Room(place) = &self.place else {
             return None;
         };
@@ -650,6 +657,23 @@ impl Page for Chat {
     fn bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.window_head(window, cx)
     }
+    /// People go on talking about the file that is open.
+    fn beside(
+        &mut self,
+        other: Option<(&Route, Pixels)>,
+        cx: &mut Context<Self>,
+    ) -> Option<Pixels> {
+        let other = other.filter(|_| matches!(self.place, Place::Room(_)));
+        let with = other.map(|(_, room)| (room * 0.34).clamp(px(320.), px(440.)));
+        if self.with != with {
+            self.with = with;
+            cx.notify();
+        }
+        with
+    }
+    fn keeps(&self, route: &Route) -> bool {
+        matches!(Place::read(route), Place::Room(_))
+    }
 }
 
 impl Render for Chat {
@@ -668,9 +692,9 @@ impl Render for Chat {
             }))
             .items_start()
             .size_full()
-            .children((!self.apart).then(|| self.side(cx)))
+            .children((!self.apart && self.with.is_none()).then(|| self.side(cx)))
             .children(main)
-            .children(self.beside(&shares, cx))
+            .children(self.pane(&shares, cx))
             .children(self.menu.as_ref().map(Popped::draw))
     }
 }

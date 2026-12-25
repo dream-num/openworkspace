@@ -92,7 +92,16 @@ impl Company {
             let origins = origins.await;
             let _ = this.update_in(cx, |this, window, cx| {
                 let route = this.route.clone();
-                let page = cx.new(|cx| WebPage::framing(&["company"], route, origins, window, cx));
+                let page = cx.new(|cx| {
+                    WebPage::framing(
+                        &["company"],
+                        route,
+                        origins,
+                        ows_web::Part::default(),
+                        window,
+                        cx,
+                    )
+                });
                 page.update(cx, |page, cx| page.take_keyboard(window, cx));
                 this.page = Some((site, page));
                 cx.notify();

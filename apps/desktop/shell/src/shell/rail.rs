@@ -16,7 +16,7 @@ use ows_client::Store;
 use ows_ui::{
     Named, Paints, Words, Workspace,
     cut::cut,
-    parts::{Pressed, brand, column, count, menu_item, row, symbol},
+    parts::{Pressed, column, count, menu_item, row, symbol},
     pieces::{app_shape, app_tile},
 };
 
@@ -47,26 +47,39 @@ fn names(width: Pixels) -> Names {
         _ => Names::Beside,
     }
 }
-/// How far its marks stand from each other, and how many apps have room between the workspace and the foot.
+/// How large the grounds of its icons are, how far its marks stand from each other, and how many apps have room over the
+/// foot.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Room {
+    tile: f32,
     gap: f32,
     holds: usize,
 }
-/// They stand closer before one is left out. What has no room even so is among all apps, whose mark is always there.
+/// With names they stand as far from each other as in Slack: the ground that lights up under an icon keeps clear of the
+/// name over it. Before an app is left out they stand closer, on smaller grounds. What has no room even so is among all
+/// apps, whose mark is always there.
 fn room(names: Names, window: Pixels, apps: usize) -> Room {
-    let mark = if names == Names::Under { 56. } else { 36. };
-    let holds = |gap: f32| {
+    let (far, close) = match names {
+        Names::None => ((36., 8.), (32., 6.)),
+        Names::Under => ((36., 12.), (32., 6.)),
+        Names::Beside => ((36., 2.), (36., 2.)),
+    };
+    let holds = |(tile, gap): (f32, f32)| {
+        let mark = if names == Names::Under {
+            tile + 20.
+        } else {
+            tile
+        };
         // The settings and the person have no name under them.
-        let foot = 9. + mark + 2. * (gap + 36.);
-        let rest = f32::from(window) - super::BAR - (4. + 36. + 8.) - 8. - (8. + foot + 14.);
+        let foot = 9. + mark + gap + tile + gap + 36.;
+        let rest = f32::from(window) - super::BAR - 4. - 8. - (8. + foot + 14.);
         ((rest + gap) / (mark + gap)).floor().max(1.) as usize
     };
-    let far = if names == Names::Beside { 2. } else { 6. };
-    let gap = if holds(far) < apps { 2. } else { far };
+    let (tile, gap) = if holds(far) < apps { close } else { far };
     Room {
+        tile,
         gap,
-        holds: holds(gap),
+        holds: holds((tile, gap)),
     }
 }
 /// The width it has in a window. Most of a small window stays the app's, and without names no room is given away.
@@ -133,12 +146,9 @@ impl Shell {
         let of = |id: &str| entries.iter().position(|entry| entry.id == id);
         let mut stand: Vec<usize> = self.on_rail().iter().filter_map(|id| of(id)).collect();
         // The one that is open is there as long as it is.
-        let open = match self.at {
-            At::App(open) => Some(open),
-            _ => None,
-        };
+        let open = self.app_of(&self.at);
         let more = usize::from(open.is_some_and(|open| !stand.contains(&open)));
-        let Room { gap, holds } = room(names(width), window, stand.len() + more);
+        let Room { tile, gap, holds } = room(names(width), window, stand.len() + more);
         let mut left = stand.split_off(holds.min(stand.len()));
         if let Some(open) = open.filter(|open| !stand.contains(open)) {
             if stand.len() == holds {
@@ -176,7 +186,7 @@ impl Shell {
         };
         let marks: Vec<_> = marks
             .into_iter()
-            .map(|mark| self.mark(mark, width, cx))
+            .map(|mark| self.mark(mark, width, tile, cx))
             .collect();
         let beside = names(width) == Names::Beside;
         column()
@@ -189,7 +199,6 @@ impl Shell {
             .pb(px(10.))
             .bg(paint.chrome)
             .text_color(paint.on_chrome)
-            .child(self.workspace(width, cx))
             .child(
                 column()
                     .flex_1()
@@ -209,8 +218,8 @@ impl Shell {
                     .pt(px(8.))
                     .border_t_1()
                     .border_color(paint.on_chrome.opacity(0.14))
-                    .child(self.mark(all, width, cx))
-                    .child(self.mark(settings, width, cx))
+                    .child(self.mark(all, width, tile, cx))
+                    .child(self.mark(settings, width, tile, cx))
                     .child(account_button(
                         &self.settings,
                         self.administers,
@@ -297,10 +306,15 @@ impl Shell {
         })
     }
 
-    fn mark(&self, mark: Mark, width: Pixels, cx: &mut Context<Self>) -> AnyElement {
+    /// `large` is how large the ground of its icon is.
+    fn mark(&self, mark: Mark, width: Pixels, large: f32, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         let at = mark.at;
-        let (id, label, open) = (mark.id, mark.label, self.at == at);
+        let open = match self.app_of(&self.at) {
+            Some(app) => at == At::App(app),
+            None => self.at == at,
+        };
+        let (id, label) = (mark.id, mark.label);
         let icon = symbol(if open { mark.filled } else { mark.icon }).size(px(20.));
         let weight = if open {
             FontWeight::BOLD
@@ -322,7 +336,10 @@ impl Shell {
             let count = self.badge(mark.waiting, cx);
             count.map(|count| count.absolute().top(px(-6.)).left(px(right)))
         };
-        let tile = |icon| self.tile(id, open, cx).child(icon).children(over(20.));
+        let tile = |icon| {
+            let tile = self.tile(id, large, open, cx).child(icon);
+            tile.children(over(large - 16.))
+        };
         // The settings stand at the foot, where a name under each would take the room of an app.
         let names = match names(width) {
             Names::Under if mark.id == "settings" => Names::None,
@@ -404,12 +421,12 @@ impl Shell {
     }
 
     /// The ground of an icon. `group` is what lights it up when the pointer is over any of it.
-    fn tile(&self, group: &'static str, open: bool, cx: &App) -> Div {
+    fn tile(&self, group: &'static str, large: f32, open: bool, cx: &App) -> Div {
         let paint = cx.paint();
         row()
             .relative()
             .justify_center()
-            .size(px(36.))
+            .size(px(large))
             .rounded(px(8.))
             .map(|tile| {
                 if open {
@@ -419,50 +436,6 @@ impl Shell {
                     tile.group_hover(group, |tile| tile.bg(paint.on_chrome.opacity(0.14)))
                 }
             })
-    }
-
-    /// The workspace itself, at the head. It leads to where the client begins.
-    fn workspace(&self, width: Pixels, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let on = cx.paint().on_chrome;
-        let name = Workspace::of(cx).me.workspace.as_ref();
-        let name = SharedString::from(name.map(|here| here.name.clone()).unwrap_or_default());
-        let first = self.entries.iter().position(|entry| entry.pinned);
-        let first = first.map_or(At::All, At::App);
-        let badge = row()
-            .id("home")
-            .role(Role::Button)
-            .aria_label(name.clone())
-            .relative()
-            .flex_none()
-            .h(px(36.))
-            .rounded(px(8.))
-            .pressed(on);
-        let badge = match names(width) {
-            Names::Beside => badge
-                .w(width - px(16.))
-                .px(px(9.))
-                .gap(px(9.))
-                .hover(|badge| badge.bg(on.opacity(0.14)))
-                .child(brand(22.))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .truncate()
-                        .font_weight(FontWeight::BOLD)
-                        .child(cut(name)),
-                ),
-            _ => badge
-                .w(px(36.))
-                .justify_center()
-                .bg(on.opacity(0.08))
-                .hover(|badge| badge.bg(on.opacity(0.14)))
-                .tooltip(move |window, cx| Tooltip::new(name.clone()).build(window, cx))
-                .child(brand(22.)),
-        };
-        badge.named("home").on_click(
-            cx.listener(move |this, _, window, cx| this.open(first.clone(), None, window, cx)),
-        )
     }
 
     /// The edge of the rail, which is drawn to where the person wants it, or moved with the arrows. Two clicks take it
@@ -537,15 +510,15 @@ mod tests {
     fn what_has_no_room_is_left_out() {
         let at = |names, window: f32, apps| {
             let room = room(names, px(window), apps);
-            (room.gap, room.holds)
+            (room.tile, room.gap, room.holds)
         };
-        assert_eq!(at(Names::Under, 1000., 10), (6., 11));
+        assert_eq!(at(Names::Under, 1000., 10), (36., 12., 11));
         // Closer first, and only then fewer.
-        assert_eq!(at(Names::Under, 860., 10), (2., 10));
-        assert_eq!(at(Names::Under, 760., 10), (2., 8));
-        assert_eq!(at(Names::None, 760., 10), (6., 12));
-        assert_eq!(at(Names::Beside, 760., 10), (2., 13));
-        assert_eq!(at(Names::Under, 100., 10), (2., 1));
+        assert_eq!(at(Names::Under, 800., 10), (32., 6., 10));
+        assert_eq!(at(Names::Under, 760., 10), (32., 6., 9));
+        assert_eq!(at(Names::None, 760., 10), (36., 8., 12));
+        assert_eq!(at(Names::Beside, 760., 10), (36., 2., 14));
+        assert_eq!(at(Names::Under, 100., 10), (32., 6., 1));
     }
     #[test]
     fn the_names_stand_where_there_is_room() {

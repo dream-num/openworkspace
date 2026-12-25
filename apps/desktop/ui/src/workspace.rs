@@ -12,7 +12,7 @@ use futures_channel::{mpsc, oneshot};
 use futures_util::StreamExt;
 use gpui::{
     AnyElement, AnyView, App, AppContext, AsyncApp, AsyncWindowContext, Context, Entity, EntityId,
-    EventEmitter, Global, SharedString, Subscription, Task, WeakEntity, Window,
+    EventEmitter, Global, Pixels, SharedString, Subscription, Task, WeakEntity, Window,
 };
 use ows_api::Capability;
 use ows_client::{
@@ -117,6 +117,8 @@ pub struct Workspace {
     shown: HashSet<(EntityId, String)>,
     /// The pictures that could not be had, and after which return of the connection they were last asked for.
     pub(crate) missing: HashMap<SharedString, usize>,
+    /// The name and the kind of the files that were opened from where both were on the screen.
+    files: HashMap<String, (SharedString, SharedString)>,
 }
 impl Global for Workspace {}
 
@@ -179,6 +181,7 @@ impl Workspace {
             open: Rc::new(open),
             shown: HashSet::new(),
             missing: HashMap::new(),
+            files: HashMap::new(),
         });
     }
 
@@ -218,6 +221,16 @@ impl Workspace {
             }
         });
     }
+    /// Said by whoever opens a file and knows what it is, so that it has its name and its frame at once and not when
+    /// the server has answered.
+    pub fn expect_file(id: &str, name: &str, kind: &str, cx: &mut App) {
+        let known = (name.to_owned().into(), kind.to_owned().into());
+        cx.global_mut::<Self>().files.insert(id.to_owned(), known);
+    }
+    /// The name and the kind of a file, as far as they were on the screen.
+    pub fn file(id: &str, cx: &App) -> Option<(SharedString, SharedString)> {
+        Self::of(cx).files.get(id).cloned()
+    }
     /// Where the person is, for what stands beside the app that is open: `cx.observe` it.
     pub fn now(cx: &App) -> Entity<Now> {
         Self::of(cx).now.clone()
@@ -244,9 +257,12 @@ impl Workspace {
     }
 }
 
-/// Opens a place of the workspace: in the client where it has that place, and in the browser otherwise.
+/// Opens a place of the workspace: in the client where it has that place, and in the browser otherwise. A file opens in
+/// the client's own window, and beside a window that was taken out of it in another such window.
 pub fn open(route: Route, window: &mut Window, cx: &mut App) {
-    if crate::apart::takes(&route, window, cx) || crate::apart::opens(&route, window, cx) {
+    let apart = crate::apart::is_apart(window, cx);
+    if apart && (crate::apart::takes(&route, window, cx) || crate::apart::opens(&route, window, cx))
+    {
         return;
     }
     if let Some(open) = Workspace::try_of(cx).map(|workspace| workspace.open.clone()) {
@@ -346,9 +362,27 @@ pub trait Page: gpui::Render + 'static {
     fn bar(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> Option<AnyElement> {
         None
     }
+    /// What it has in the client's bar, for a place that has no head of its own to hold it.
+    fn aside(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> Option<AnyElement> {
+        None
+    }
     /// Its window is to be closed. What has to be saved first is waited for, and the answer says whether it may be.
     fn leave(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> Option<Task<bool>> {
         None
+    }
+    /// Something that stands alone, such as a file, is open at its right, and both have so much room; or nothing is any
+    /// more. An app whose list leads from one such place to the next, or that talks about them, answers how wide it stays
+    /// there. None gives the other the whole room.
+    fn beside(
+        &mut self,
+        _other: Option<(&Route, Pixels)>,
+        _cx: &mut Context<Self>,
+    ) -> Option<Pixels> {
+        None
+    }
+    /// Whether it shows this place of its own without what is open at its right being closed.
+    fn keeps(&self, _route: &Route) -> bool {
+        false
     }
 }
 
@@ -359,7 +393,10 @@ pub trait Opened {
     fn title(&self, cx: &App) -> Option<SharedString>;
     fn shown(&self, shown: bool, window: &mut Window, cx: &mut App);
     fn bar(&self, window: &mut Window, cx: &mut App) -> Option<AnyElement>;
+    fn aside(&self, window: &mut Window, cx: &mut App) -> Option<AnyElement>;
     fn leave(&self, window: &mut Window, cx: &mut App) -> Option<Task<bool>>;
+    fn beside(&self, other: Option<(&Route, Pixels)>, cx: &mut App) -> Option<Pixels>;
+    fn keeps(&self, route: &Route, cx: &App) -> bool;
 }
 impl<P: Page> Opened for Entity<P> {
     fn view(&self) -> AnyView {
@@ -380,8 +417,17 @@ impl<P: Page> Opened for Entity<P> {
     fn bar(&self, window: &mut Window, cx: &mut App) -> Option<AnyElement> {
         self.update(cx, |page, cx| page.bar(window, cx))
     }
+    fn aside(&self, window: &mut Window, cx: &mut App) -> Option<AnyElement> {
+        self.update(cx, |page, cx| page.aside(window, cx))
+    }
     fn leave(&self, window: &mut Window, cx: &mut App) -> Option<Task<bool>> {
         self.update(cx, |page, cx| page.leave(window, cx))
+    }
+    fn beside(&self, other: Option<(&Route, Pixels)>, cx: &mut App) -> Option<Pixels> {
+        self.update(cx, |page, cx| page.beside(other, cx))
+    }
+    fn keeps(&self, route: &Route, cx: &App) -> bool {
+        self.read(cx).keeps(route)
     }
 }
 

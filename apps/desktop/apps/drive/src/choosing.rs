@@ -1,8 +1,10 @@
-//! Which files are chosen, and how the keyboard moves through them: a click, one more with the main modifier, a
-//! range with Shift, and the arrows, as in the computer's own file manager.
+//! A click opens a file at the right of the list, and a double click in a window of its own. Which files are chosen: by
+//! the box before their names, by a click with the main modifier for one more or with Shift for a range, and with the
+//! arrows.
 
 use crate::{Drive, file::File, listing::Listing, place::Place};
 use gpui::{Context, KeyDownEvent, Modifiers, ScrollStrategy, Window};
+use ows_ui::apart::is_apart;
 use std::collections::HashSet;
 
 #[derive(Clone, Debug, Default)]
@@ -26,6 +28,12 @@ impl Choice {
     }
     pub fn only(&mut self, id: &str) {
         self.ids = [id.to_owned()].into();
+        self.from = Some(id.to_owned());
+        self.at = Some(id.to_owned());
+    }
+    /// Remembers where one is, and lets go of what is chosen.
+    fn go_to(&mut self, id: &str) {
+        self.ids.clear();
         self.from = Some(id.to_owned());
         self.at = Some(id.to_owned());
     }
@@ -92,17 +100,35 @@ impl Drive {
         cx: &mut Context<Self>,
     ) {
         self.focus.focus(window, cx);
-        if times > 1 {
-            return self.open_file(file, window, cx);
-        }
-        if keys.shift {
-            self.choice.range(&file.id, &self.listing);
-        } else if keys.secondary(cx) {
-            self.choice.toggle(&file.id);
-        } else {
-            self.choice.only(&file.id);
+        let is_plain = !keys.shift && !keys.secondary(cx);
+        // What lies in the trash opens nowhere: a click chooses it.
+        let opens = !self.files().is_some_and(|files| files.in_trash(&file.id));
+        match (is_plain, opens) {
+            (true, true) if times == 1 => {
+                self.choice.go_to(&file.id);
+                self.open_file(file, window, cx);
+            }
+            // The first click has opened it, and a list may stand here by now that nobody has pressed. In the client's
+            // window its second press is heard before it comes here.
+            (true, true) => {
+                let is_it = self.choice.at.as_ref() == Some(&file.id);
+                if is_it && !file.is_folder() && is_apart(window, cx) {
+                    self.open_apart(file, window, cx);
+                }
+            }
+            (true, false) if times > 1 => self.open_file(file, window, cx),
+            (true, false) => self.choice.only(&file.id),
+            (false, _) => self.pick(&file.id, keys.shift),
         }
         cx.notify();
+    }
+    /// One more of them or one less, or all from the last one to this one.
+    pub fn pick(&mut self, id: &str, range: bool) {
+        if range {
+            self.choice.range(id, &self.listing);
+        } else {
+            self.choice.toggle(id);
+        }
     }
 
     /// A menu is about the file under the pointer, or about all that are chosen where that is one of them.

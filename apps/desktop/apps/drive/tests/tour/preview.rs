@@ -90,7 +90,7 @@ fn preview(look: &str, language: Language) {
         ("trip.zip", "archive"),
         ("broken.pdf", "preview-card"),
     ] {
-        tour.double_click(&format!("file {name}"));
+        tour.click(&format!("file {name}"));
         tour.wait(shown);
         tour.pass(settle);
         if name == "trip.zip" {
@@ -101,10 +101,10 @@ fn preview(look: &str, language: Language) {
             tour.pass(settle);
         }
         tour.shot(name.split('.').next().unwrap());
-        tour.click("close-preview");
-        tour.wait(&format!("file {name}"));
+        // The list stands beside it, and the next click goes on from there.
+        assert!(tour.sees(&format!("file {name}")));
     }
-    tour.double_click("file letter.pdf");
+    tour.click("file letter.pdf");
     tour.wait("painted 1");
     tour.pass(settle);
     tour.shot("letter");
@@ -124,11 +124,13 @@ fn preview(look: &str, language: Language) {
     tour.pass(settle);
     tour.shot("beside-details");
     tour.click("close-details");
-    // Escape leads back to the folder.
+    // Escape gives the list the whole room again.
+    tour.click("preview-more");
     tour.keys("escape");
-    tour.wait("file wave.mp3");
+    tour.keys("escape");
+    tour.wait("column name");
     // A sound goes to the system's player, which a test only takes note of.
-    tour.double_click("file wave.mp3");
+    tour.click("file wave.mp3");
     tour.wait("play");
     tour.shot("wave");
     tour.click("play");
@@ -136,10 +138,11 @@ fn preview(look: &str, language: Language) {
     tour.pass(settle);
     let played = std::env::temp_dir().join("open-workspace-played/wave.mp3");
     assert!(played.exists());
-    tour.click("close-preview");
+    tour.click("leave-place");
+    tour.wait("column name");
     // The table is edited in a copy.
     tour.wait("file seats.csv");
-    tour.double_click("file seats.csv");
+    tour.click("file seats.csv");
     tour.wait("text");
     tour.pass(settle);
     tour.shot("seats");

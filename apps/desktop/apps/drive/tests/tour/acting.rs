@@ -20,7 +20,7 @@ fn menu(tour: &mut Tour, file: &str, act: &str) {
 }
 fn enter(tour: &mut Tour, mark: &str) {
     tour.click("place files");
-    tour.double_click(&format!("file {mark}"));
+    tour.click(&format!("file {mark}"));
     tour.wait("step files");
     tour.pass(SETTLE);
 }
@@ -101,7 +101,7 @@ fn acting(look: &str, language: Language) {
     tour.shot("smallest-first");
 
     // To another folder: chosen in a list, taken back, and dragged there.
-    tour.click(&format!("file {beta}"));
+    choose(&mut tour, &beta);
     tour.click("do move");
     tour.wait("into Trip");
     tour.pass(SETTLE);
@@ -132,7 +132,7 @@ fn acting(look: &str, language: Language) {
     let ready = ready.join(id.as_str().unwrap()).join(&beta);
     assert!(std::fs::read_to_string(ready).unwrap().contains("Second"));
 
-    tour.click("file Trip");
+    choose(&mut tour, "Trip");
     tour.click("do info");
     tour.wait("close-details");
     tour.pass(SETTLE);
@@ -143,7 +143,8 @@ fn acting(look: &str, language: Language) {
     let into = std::env::temp_dir().join(format!("{mark} downloads"));
     std::fs::create_dir_all(&into).unwrap();
     downloads_to(&mut tour, &into);
-    tour.click(&format!("file {omega}"));
+    tour.keys("escape");
+    choose(&mut tour, &omega);
     let one_more = tour.update(|_, cx| Modifiers::secondary_key(cx));
     tour.click_with("file Trip", one_more);
     tour.click("do download");
@@ -159,7 +160,7 @@ fn acting(look: &str, language: Language) {
 
     // To the trash and back.
     tour.keys("escape");
-    tour.click(&format!("file {omega}"));
+    choose(&mut tour, &omega);
     tour.keys("delete");
     tour.wait_gone(&format!("file {omega}"));
     on_the_server(&mut tour, &omega, |file| file["trashedAt"].is_number());

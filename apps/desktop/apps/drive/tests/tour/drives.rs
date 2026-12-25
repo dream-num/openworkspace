@@ -29,7 +29,7 @@ fn shared_drive(look: &str, language: Language) {
     tour.write(&mark);
     tour.wait(&line);
     tour.shot("named");
-    tour.click(&line);
+    choose(&mut tour, &mark);
     tour.click("do info");
     tour.wait("close-details");
     tour.pass(Duration::from_millis(500));
@@ -97,10 +97,10 @@ fn shared_drive(look: &str, language: Language) {
     tour.wait("see-request");
     tour.shot("published");
     tour.click("done");
-    tour.click(&format!("file {file}"));
+    choose(&mut tour, &file);
     tour.click("do trash");
     tour.click("place shared-drives");
-    tour.click(&line);
+    choose(&mut tour, &mark);
     tour.click("do trash");
     tour.wait_gone(&line);
     tour.shot("trashed");
