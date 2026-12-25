@@ -2,7 +2,7 @@ import { attentionDefaultText, attentionSource, attentionText, notifyAttentionCh
 import type { WidgetProps } from "@open-workspace/client-core/apps";
 import { useMinute, useWidgetAction, useWidgetData, useWidgetReport, WidgetWaiting } from "@open-workspace/client-core/desk";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
+import { displayInputNumber, displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { UserText } from "@open-workspace/client-core/text";
@@ -11,6 +11,7 @@ import { Check, ChevronRight, Clock3 } from "@open-workspace/client-core/ui/icon
 import { Menu } from "@open-workspace/client-core/ui/Menu";
 import { Figure, QuickField, Widget, WidgetEmpty } from "@open-workspace/client-core/widget-kit";
 import { ATTENTION_LIVE_EVENTS, type AttentionAction, type AttentionFigure, type AttentionItemView } from "@open-workspace/core/attention";
+import { readAmount } from "@open-workspace/core/pending-changes";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { actAttention, listAttention, refresh, snoozeAttention, undoAttention } from "./data";
 import "./decisions-widget.css";
@@ -69,7 +70,7 @@ function useAsks(preview?: true) {
   useEffect(() => preview ? undefined : subscribeAttentionChanged(again), [preview, again]);
   const asks = useMemo(() => sample ?? (read.data && once(read.data).map((item): Ask => {
     const source = attentionSource(t, item);
-    const figure = item.effect?.figure ?? (item.facts?.amounts?.length ? { value: item.facts.amounts[0], label: source } : undefined);
+    const figure = item.effect?.figure ?? (item.facts?.amounts?.length ? { value: readAmount(item.facts.amounts[0], displayInputNumber), label: source } : undefined);
     const told = item.effect?.because ?? item.body ?? item.account ?? item.effect?.summary;
     return {
       id: item.id, source, figure, actions: item.actions, due: item.deadlineAt,

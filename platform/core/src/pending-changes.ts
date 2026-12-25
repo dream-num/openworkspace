@@ -962,8 +962,8 @@ type MoneyFormat = (amount: number, currency: string) => string;
 
 const LISTED_FACTS = 5;
 
-// Only a code names its currency, and only whole or grouped thousands read as one number. Anything else stays as written.
-function readAmount(text: string, money: MoneyFormat): string {
+/** An amount as a reader writes it. Only a code names its currency, and only whole or grouped thousands read as one number. Anything else stays as written. */
+export function readAmount(text: string, money: MoneyFormat): string {
   const [, code, whole, minor = ""] = /^([A-Z]{3})\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?$/i.exec(text) ?? [];
   return code ? money(Number(whole.replaceAll(",", "") + minor), code.toUpperCase()) : text;
 }

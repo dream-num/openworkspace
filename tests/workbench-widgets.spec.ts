@@ -35,6 +35,8 @@ test("a decision is made in its tile, the next one takes its place, and the head
     await expect(decisions.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
     await expect(page.locator(".wd-head")).toContainText("2 decisions");
     const first = await decisions.locator(".nd-title").innerText();
+    // The amount is in the reader's format, not as the program wrote it.
+    await expect(decisions.locator(".wk-figure")).toHaveText(first.startsWith("Raise") ? "$8,600.00" : "$120.00");
     await decisions.getByRole("button", { name: "Approve", exact: true }).click();
     await expect(decisions.locator(".nd-title")).not.toHaveText(first);
     await decisions.getByRole("button", { name: "Approve", exact: true }).click();
