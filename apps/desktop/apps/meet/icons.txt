@@ -26,6 +26,7 @@ volume_up
 add_to_drive
 chat_bubble
 graphic_eq
+groups
 hourglass
 keyboard
 link_off
