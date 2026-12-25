@@ -165,9 +165,22 @@ fn folder(tour: &mut Tour, name: &str) {
     tour.wait("empty");
 }
 
-/// Chooses a file by the box before its name. A click on the name opens it.
+/// Chooses this file alone by the box before its name. A click on the name opens it.
 fn choose(tour: &mut Tour, name: &str) {
-    tour.click(&format!("choose {name}"));
+    let wanted = format!("chosen {name}");
+    while let Some(other) = other_chosen(tour, &wanted) {
+        tour.click(&other);
+        tour.wait_gone(&other);
+    }
+    // One that was just sent is chosen already.
+    if !tour.sees(&wanted) {
+        tour.click(&format!("choose {name}"));
+        tour.wait(&wanted);
+    }
+}
+fn other_chosen(tour: &Tour, wanted: &str) -> Option<String> {
+    let mut names = tour.names().into_iter();
+    names.find(|name| name.starts_with("chosen ") && name != wanted)
 }
 
 /// Moves the tour's folder to the trash, and deletes it there for good.
@@ -203,7 +216,7 @@ fn local(name: &str, files: &[(&str, &str)]) -> PathBuf {
 fn send(tour: &mut Tour, name: &str, text: &str) {
     let here = local(name, &[(name, text)]);
     tour.drop_files(vec![here.join(name)], "files", |_| {});
-    tour.wait(&format!("file {name}"));
+    tour.wait(&format!("chosen {name}"));
     tour.wait("close-transfers");
     tour.click("close-transfers");
     std::fs::remove_dir_all(here).unwrap();

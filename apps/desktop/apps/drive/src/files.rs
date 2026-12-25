@@ -764,7 +764,10 @@ impl Drive {
             .relative()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(tick)
-            .named(format!("choose {}", file.name));
+            .named(match chosen {
+                true => format!("chosen {}", file.name),
+                false => format!("choose {}", file.name),
+            });
         let mark = div().child(file.mark(20., cx)).map(|mark| match chosen {
             true => mark.opacity(0.),
             false => mark.group_hover("file", |mark| mark.opacity(0.)),

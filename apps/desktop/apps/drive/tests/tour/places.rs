@@ -81,8 +81,13 @@ fn files(look: &str, language: Language) {
     tour.keys("secondary-a");
     tour.shot("all-chosen");
     tour.keys("escape");
+    // What Enter opens stands beside the list, which has the whole room again when it is closed.
     tour.keys("down down enter");
+    tour.wait("leave-place");
     tour.pass(Duration::from_millis(300));
+    tour.shot("beside");
+    tour.click("leave-place");
+    tour.wait_gone("leave-place");
     std::fs::remove_dir_all(here).unwrap();
     clean(&mut tour, &mark);
 }
