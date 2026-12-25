@@ -1419,12 +1419,13 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     await checkSeats(20);
     expect(people.every((person, i) => person.picture && people.findIndex(p => p.picture === person.picture) === i)).toBe(true);
     expect(people.every(person => !person.email && person.name.endsWith(" · 模拟") && team.memberIds.includes(person.userId))).toBe(true);
-    expect((await rooms()).map(room => room.kind).sort()).toEqual(["direct", "direct", "group", "space"]);
+    // Each of the three requests also writes to the administrator, in a conversation of its own.
+    await expect.poll(async () => (await rooms()).map(room => room.kind).sort()).toEqual([...Array(5).fill("direct"), "group", "space"]);
     const posts = await messages(team.spaceId!);
     for (const person of people) expect(posts.some(post => post.sender.id === person.userId)).toBe(true);
     for (const room of [team.groupId!, ...team.directIds]) expect((await messages(room)).length).toBeGreaterThan(0);
-    expect(team.eventIds).toHaveLength(2);
-    for (const event of team.eventIds) {
+    expect(team.eventIds).toHaveLength(8);
+    for (const event of team.eventIds.slice(0, 2)) {
       const meeting = await call<{ attendees: unknown[]; attachments: { id: string }[] }>("calendar.event.get", { event });
       expect(meeting.attendees).toHaveLength(team.memberIds.length);
       expect(meeting.attachments.map(item => item.id).sort()).toEqual([...applied.resources.sampleFileIds].sort());
@@ -1432,6 +1433,8 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     const project = await call<{ scheduleId: string; state: string }>("projects.project.get", { projectId: team.projectId });
     expect(project.state).toBe("active");
     expect((await call<{ items: unknown[] }>("todos.item.list", { list: project.scheduleId })).items).toHaveLength(3);
+    expect(team.projectIds).toHaveLength(2);
+    expect(team.requestIds).toHaveLength(3);
     const flow = await call<{ enabled: boolean; definition: { do: unknown[] } }>("automation.flow.get", { id: team.flowId });
     expect(flow.enabled).toBe(false);
     expect(flow.definition.do).toHaveLength(3);
