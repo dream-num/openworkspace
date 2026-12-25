@@ -322,10 +322,15 @@
   color: inherit;
   transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing);
 }
-/* A low window keeps as many apps in sight. The smaller tile keeps clear of the name over it. */
+/* In a low window, or with more apps than usual, they stand closer before one is out of sight. The smaller tile keeps
+   clear of the name over it. */
 @media (max-height: 860px) {
   .ow-slack-rail-items { gap: 6px; }
   .ow-slack-rail-items .ow-slack-rail-tile { width: 32px; height: var(--ow-control-height-32); }
+}
+@media (max-height: 1000px) {
+  .ow-slack-rail-items:has(> :nth-child(11)) { gap: 6px; }
+  .ow-slack-rail-items:has(> :nth-child(11)) .ow-slack-rail-tile { width: 32px; height: var(--ow-control-height-32); }
 }
 .ow-slack-rail-item:hover .ow-slack-rail-tile {
   background: color-mix(in srgb, var(--ow-color-on-chrome) 14%, transparent);
