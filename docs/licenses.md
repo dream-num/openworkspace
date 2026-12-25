@@ -203,7 +203,7 @@ What the designs name, with the license it comes under. "Ours" is code or binari
 
 ## Models
 
-Meet's [Selfie Segmenter landscape weights](https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/1/selfie_segmenter_landscape.tflite) by Google are [Apache-2.0](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Landscape). The unchanged float16 v1 file in `modules/meet/client/call/selfie-landscape.tflite` is 250,177 bytes, SHA-256 `490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e`. The web build serves it as a versioned static asset.
+Meet's [Selfie Segmenter landscape weights](https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/1/selfie_segmenter_landscape.tflite) by Google are [Apache-2.0](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Landscape). The unchanged float16 v1 file in `modules/meet/client/call/selfie-landscape.tflite` is 250,177 bytes, SHA-256 `490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e`. The web build serves it as a versioned static asset, and the desktop client has it built in.
 
 Weights are licensed apart from the code that runs them. The optional services' catalogs offer only models whose license allows commercial use, and record each one's source, version and license.
 

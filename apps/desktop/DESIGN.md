@@ -13,8 +13,9 @@ The choices and their reasons are in [decision 0138](../../docs/decisions/0138-n
 | `ows-command` in `command/` | The command line `ows`, a program of its own beside the client | `ows-client` |
 | `ows-web` in `web/` | What is made of web content: a place of the workspace's page, and given text with a layout of its own | `ows-client`, `ows-ui`; the shell only in its tests |
 | `ows-sync` in `sync/` | The sync folder: what both sides have, what follows from it, and carrying it out without losing anything. No interface | `ows-api`, `ows-client` |
-| `ows-calls` in `calls/` | A call without a window: signaling, the negotiation of formats and connections, and this device's part. What captures, encodes and plays is a trait | `ows-client` |
-| `ows-engine` in `engine/` | That trait on Google's WebRTC library, as the crate `libwebrtc` brings it. Nothing of the library is known outside | `ows-calls` |
+| `ows-calls` in `calls/` | A call without a window: signaling, the negotiation of formats and connections, and this device's part. What captures, encodes and plays is a trait | `ows-client`, `ows-backdrop` |
+| `ows-engine` in `engine/` | That trait on Google's WebRTC library, as the crate `libwebrtc` brings it. Nothing of the library is known outside | `ows-calls`, `ows-backdrop` |
+| `ows-backdrop` in `backdrop/` | What stands behind a person in the picture of their camera: the network that finds the person, the mixing, and its rules for a slow computer | nothing |
 | `ows-capture` in `capture/` | Pictures of the screen, recordings and films behind `ows_ui::capture`: the systems' own capture, encoders and decoders | `ows-calls`, `ows-engine`, `ows-sound`, `ows-ui` for its traits |
 | `ows-shell` | The window around the apps: the bar, the rail, search, notices, settings, and the way from place to place | `ows-api`, `ows-client`, `ows-ui`, `ows-computer` |
 | `ows-<app>` in `apps/` | One app each | `ows-ui`, `ows-api`, `ows-client`; the shell only in its tests |
@@ -129,6 +130,8 @@ One arrangement (decision 0138, item 6): a bar over the whole window with back, 
 - **What the program leaves out of it**: FFmpeg, whose license the project does not take, and OpenH264, whose patent fees are paid only for the build its maker hands out. The program defines the functions the library calls them by, so the linker takes neither, and a test looks through the program for both.
 - **H.264 where the system has it**, as on a Mac. Nothing on the way converts a picture, so everyone sends a format that each receiving device of the call can show. The server says which those are, and says it again when someone comes or goes.
 - **Sharing** goes through the system's own picker on macOS 14 and Wayland, which hands over what the person chose there and nothing else.
+- **A blur or a picture behind the person** is put there by `ows-backdrop`, before the library takes the camera's pictures. It runs the page's own network, a file of 250 KB, without a runtime for it; its test compares three pictures with what MediaPipe answers. Where the person is not known, a dark ground is sent and never the room. On a slow computer the pictures become fewer and smaller, and the person is told.
+- **The check of the network** before a call gathers the library's own ways out for 1800 ms with the servers the workspace names, opens no device and calls nobody. It says how the media service, the direct way and the relay stand, by the page's rules.
 - **Without the feature `webrtc`** the client builds without the library. It follows a call then, without sound and pictures.
 
 ## Pictures and recordings
