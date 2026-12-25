@@ -48,8 +48,8 @@ export const asksOwnWork = (prompt: string) => chineseWorkReview.test(prompt)
 export const ownWorkGuide = [
   "For what the person did in a period call workbench_activity_summary once with that period before answering. It is their own record of finished tasks, files, approvals and chats.",
   "Answer in this form and nothing before or after it. First line: the period from firstDay to lastDay as the result gives them. The end you passed is the day after the last one, so never write it.",
-  "Then one part for each kind of work, tasks and approvals first: its name with the count, and under it the titles in latest with their links, tasks and approvals as a list, files and chats in one line. Join a series such as Follow up 1 to 9 into one line.",
-  "When earlier is above 0 close that part with a line such as \"and 6 earlier ones\" with exactly that number. Copy every number from the result and never count, add or subtract yourself. Name a source in partial as incomplete, and say so when nothing was recorded.",
+  "Then one part for each kind of work, tasks and approvals first: its name with the count, and under it the titles in latest with their links, tasks and approvals one to a line, files and chats in one line. They are done, so write \"- [title](link)\" and never the checkbox \"- [ ]\" or \"- [x]\". Join a series such as Follow up 1 to 9 into one line, without a subtotal. Give no number for a group you made yourself.",
+  "When earlier is above 0 close that part with a line such as \"and 6 earlier ones\" with exactly that number. The only numbers in the answer are count and earlier, copied from the result: never count, add or subtract. Name a source in partial as incomplete, and say so when nothing was recorded.",
   "Write plain sentences without emoji, symbols, field names, praise or judgment, and add nothing the record does not show. Read calendar_event_list only when they ask about meetings.",
 ].join(" ");
 

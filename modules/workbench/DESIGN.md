@@ -20,7 +20,7 @@ The worker and both capabilities use the same organization setting, `workspace.e
 
 | Source | Facts | In a summary |
 | --- | --- | --- |
-| Tasks | Completion events, without skipped occurrences. A completion stays when the task is reopened. | Tasks that are still complete |
+| Tasks | Completion events, without skipped occurrences. A completion stays when the task is reopened, marked as such, and the widget leaves it out of the week's total. | Tasks that are still complete |
 | Drive | Creation and edits of files the person can still open, without untouched starter files | One item per file. The edits of a file created in the period belong to its creation. |
 | Chat | Messages the person posted, by conversation | One item per conversation, without any message text. A direct conversation is called by the others in it. |
 | Approvals | Submission, decision and return | One item per request and action |

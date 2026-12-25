@@ -131,7 +131,7 @@ test("Workbench history retains a completion after reopening and agrees over HTT
   expect(response.ok()).toBe(true);
   const result = await response.json();
   expect(result.partial).toEqual([]);
-  expect(result.facts).toEqual([expect.objectContaining({ action: "completed", id: task.id })]);
+  expect(result.facts).toEqual([expect.objectContaining({ action: "completed", id: task.id, reopened: true })]);
   expect(await tool(request, "workbench_activity_list", input)).toEqual(result);
   const invalid = await request.post(SERVER + "/workspace-api/capabilities/workbench.activity.list", { data: { ...input, actorId: "another" } });
   expect(invalid.ok()).toBe(false);

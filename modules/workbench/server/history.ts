@@ -18,6 +18,8 @@ interface Fact {
   id: string;
   at: number;
   title?: string;
+  /** A completed task that is open again now. */
+  reopened?: true;
 }
 interface Dependencies {
   events: Pick<Events, "list">;
@@ -112,8 +114,7 @@ async function history(deps: Dependencies, input: Input, context: ExecutionConte
   const older = new Map<string, Fact>();
   if (input.from < from) for (const source of requested) partial.add(source);
   const names = new Map<string, string>();
-  const reopened = new Set<string>();
-  if (from >= to || !requested.size) return { retentionDays, facts: [], partial: [...partial], names, reopened };
+  if (from >= to || !requested.size) return { retentionDays, facts: [], partial: [...partial], names };
   // Even after an increase, only the shortest policy is guaranteed across older deployments.
   // Past that point, match successful writes to retained events before claiming full coverage.
   const guaranteed = now - Math.min(...EVENT_STORAGE_DAYS.options) * day;
@@ -185,8 +186,7 @@ async function history(deps: Dependencies, input: Input, context: ExecutionConte
       for (const row of rows) {
         const item = readable.get(row.id);
         if (!item) continue;
-        facts.push(row);
-        if (item.state === "open") reopened.add(row.id);
+        facts.push(item.state === "open" ? { ...row, reopened: true } : row);
         // A direct conversation has no name of its own: it is called by the others in it.
         names.set(row.id, item.title || item.name || (item.people ?? []).filter(({ id }) => id !== actor.id).map(({ name }) => name).filter(Boolean).join(", "));
       }
@@ -195,7 +195,7 @@ async function history(deps: Dependencies, input: Input, context: ExecutionConte
     }
   }
   for (const { id, title } of facts) if (title) names.set(id, title);
-  return { retentionDays, facts, partial: [...partial], names, reopened };
+  return { retentionDays, facts, partial: [...partial], names };
 }
 
 interface Period { start: string; end: string; sources?: Source[] }
@@ -206,15 +206,15 @@ async function summary(deps: Dependencies, { start, end, sources: asked = review
   const timeZone = context.localization?.timeZone ?? "UTC";
   const days = calendarDays(timeZone as TimeZoneId, deps.now());
   if (start >= end) throw new WorkspaceError("invalid_input", "The end is the day after the last one, so it has to come after the start.");
-  const { facts, partial, retentionDays, names, reopened } = await history(deps, {
+  const { facts, partial, retentionDays, names } = await history(deps, {
     from: days.start(start), to: days.start(end), sources: asked,
   }, context);
   const made = new Set(facts.filter(({ action }) => action === "created").map(({ id }) => id));
   const seen = new Set<string>();
   const groups = new Map<string, { source: Source; action: Fact["action"]; count: number; named: Map<string, Named> }>();
-  for (const { source, action, id, at } of facts.sort((a, b) => b.at - a.at)) {
+  for (const { source, action, id, at, reopened } of facts.sort((a, b) => b.at - a.at)) {
     // A task that is open again is no result of the period, and the edits of a new file are part of making it.
-    if (action === "completed" && reopened.has(id) || action === "edited" && made.has(id)) continue;
+    if (reopened || action === "edited" && made.has(id)) continue;
     const item = [source, action, id].join();
     if (seen.has(item)) continue;
     seen.add(item);
@@ -308,7 +308,8 @@ export function personalHistory(deps: Dependencies): Capability[] {
           partial: { type: "array", items: { type: "string", enum: [...sources] } },
           facts: { type: "array", items: { type: "object", required: ["source", "action", "id", "at"], additionalProperties: false,
             properties: { source: { type: "string", enum: [...sources] }, action: { type: "string" }, id: { type: "string" },
-              at: { type: "integer" }, title: { type: "string" } } } },
+              at: { type: "integer" }, title: { type: "string" },
+              reopened: { type: "boolean", description: "True for a completed task that is open again now." } } } },
         },
       },
     },

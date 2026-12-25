@@ -23,6 +23,7 @@ test("a file or conversation counts once a day, and a day is the person's own ac
     fact("chat", "sent", "room", "2026-03-12T15:00:00Z"),
     fact("chat", "sent", "room", "2026-03-12T16:00:00Z"),
     fact("tasks", "completed", "check", "2026-03-10T15:00:00Z"),
+    { ...fact("tasks", "completed", "again", "2026-03-11T15:00:00Z"), reopened: true },
     // Still Sunday there: the clocks went forward that morning.
     fact("tasks", "completed", "late", "2026-03-09T03:30:00Z"),
     fact("approvals", "submitted", "mine", "2026-03-10T15:00:00Z"),
@@ -32,8 +33,8 @@ test("a file or conversation counts once a day, and a day is the person's own ac
   assert.equal(days.length, 81);
   assert.equal(weeks, 12);
   const on = Object.fromEntries(days.filter(({ count }) => count).map(({ date, count }) => [date, count]));
-  assert.deepEqual(on, { "2026-03-08": 1, "2026-03-10": 3, "2026-03-11": 1, "2026-03-12": 2 });
-  assert.equal(total, 7);
+  assert.deepEqual(on, { "2026-03-08": 1, "2026-03-10": 3, "2026-03-11": 2, "2026-03-12": 2 });
+  assert.equal(total, 8);
   assert.deepEqual(week, { tasks: 1, files: 1, decisions: 1 });
 });
 

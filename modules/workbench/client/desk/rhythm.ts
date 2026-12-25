@@ -29,14 +29,15 @@ export function rhythm(facts: readonly Fact[], zone: string, now: number, firstD
   const { today, week, weeks, from } = firstShown(zone, now, firstDay, retentionDays);
   const byDay = new Map<string, Set<string>>();
   const thisWeek = { tasks: new Set<string>(), files: new Set<string>(), decisions: new Set<string>() };
-  for (const { source, action, id, at } of facts) {
+  for (const { source, action, id, at, reopened } of facts) {
     const date = calendar.day(at);
     if (date < from || date > today) continue;
     const day = byDay.get(date) ?? new Set();
     byDay.set(date, day);
     day.add(source === "drive" || source === "chat" ? source + id : [source, id, action, at].join());
     if (date < week) continue;
-    if (source === "tasks") thisWeek.tasks.add(id);
+    // The square keeps what was done that day. A task that is open again is not among the week's results.
+    if (source === "tasks") { if (!reopened) thisWeek.tasks.add(id); }
     else if (source === "drive") thisWeek.files.add(id);
     else if (source === "approvals" && action !== "submitted") thisWeek.decisions.add(id);
   }
