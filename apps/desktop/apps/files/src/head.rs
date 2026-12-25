@@ -147,7 +147,7 @@ impl File {
                             .children(beside),
                     )
                     // The words of the menus stand under those of the name.
-                    .child(row().ml(px(-11.)).children(menus))
+                    .child(row().ml(px(-2.)).children(menus))
             } else {
                 let name = row().flex_1().min_w_0().gap(px(6.)).child(self.name(cx));
                 name.children(beside).children(menus)

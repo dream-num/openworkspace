@@ -32,7 +32,7 @@ impl Choice {
         self.at = Some(id.to_owned());
     }
     /// Remembers where one is, and lets go of what is chosen.
-    fn go_to(&mut self, id: &str) {
+    pub fn go_to(&mut self, id: &str) {
         self.ids.clear();
         self.from = Some(id.to_owned());
         self.at = Some(id.to_owned());

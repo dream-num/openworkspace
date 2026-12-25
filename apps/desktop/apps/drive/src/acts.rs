@@ -425,6 +425,8 @@ impl Drive {
     /// Opens a file in a window of its own.
     pub fn open_apart(&mut self, file: &File, window: &mut Window, cx: &mut Context<Self>) {
         self.mark_opened(file, cx);
+        // The menu of its line has chosen it.
+        self.choice.go_to(&file.id);
         Workspace::expect_file(&file.id, &file.name, &file.kind, cx);
         let route = if crate::content::is_shown_here(file) {
             Place::Preview(Seen::now(file)).route()

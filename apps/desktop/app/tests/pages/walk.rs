@@ -91,9 +91,13 @@ async fn leaving(stages: &Stages) {
 /// of a double click.
 async fn opening(stages: &Stages) {
     let size = (1280., 800.);
-    let look = "clear:light";
+    let look = std::env::var("OWS_LOOK").unwrap_or_else(|_| "clear:light".into());
+    let language = match std::env::var("OWS_LANGUAGE").as_deref() {
+        Ok("zh") => Language::Chinese,
+        _ => Language::English,
+    };
     let client = stages
-        .shell("client", look, Language::English, size, apps::all())
+        .shell("client", &look, language, size, apps::all())
         .await;
     let api = client.update(|_, cx| Workspace::of(cx).api.clone());
     let call = |id: &str, input: Value| {

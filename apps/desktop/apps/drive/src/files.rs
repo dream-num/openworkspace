@@ -741,17 +741,18 @@ impl Drive {
             .named(format!("file {}", file.name))
     }
 
-    /// The mark of a file, which gives way to the box that chooses it: under the pointer, and while any is chosen.
+    /// The mark of a file, which gives way to the box that chooses it: under the pointer, and while it is chosen. The
+    /// others keep their marks, so that one sees what else to take.
     pub(crate) fn mark_or_box(
         &self,
         file: &File,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let choosing = self.choice.count() > 0;
+        let chosen = self.choice.has(&file.id);
         let id = file.id.clone();
         let tick = Checkbox::new(SharedString::from(format!("choose {id}")))
             .accessibility_label(file.name.clone())
-            .checked(self.choice.has(&id))
+            .checked(chosen)
             // The arrows and Space do it from the list.
             .tab_stop(false)
             .on_change(cx.listener(move |this, _: &bool, window, cx| {
@@ -764,7 +765,7 @@ impl Drive {
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(tick)
             .named(format!("choose {}", file.name));
-        let mark = div().child(file.mark(20., cx)).map(|mark| match choosing {
+        let mark = div().child(file.mark(20., cx)).map(|mark| match chosen {
             true => mark.opacity(0.),
             false => mark.group_hover("file", |mark| mark.opacity(0.)),
         });
@@ -778,7 +779,7 @@ impl Drive {
                     .absolute()
                     .inset_0()
                     .justify_center()
-                    .when(!choosing, |place| {
+                    .when(!chosen, |place| {
                         place
                             .opacity(0.)
                             .group_hover("file", |place| place.opacity(1.))
