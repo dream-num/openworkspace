@@ -500,6 +500,8 @@ for (const path of ["Format", "menu search"]) {
     await blank(page, "PDF");
     await page.getByRole("button", { name: "Text box", exact: true }).click();
     await expect(page.locator('[data-u-comp="editor"][contenteditable="true"]:focus')).toBeAttached();
+    // The SDK's editor has the focus some milliseconds before it hears keys, and nothing on the page says when it does.
+    await page.waitForTimeout(300);
     await page.keyboard.type("Sample text");
     await page.keyboard.press("ControlOrMeta+a");
     if (path === "Format") await menu(page, "Format", "Text", "Bold");
