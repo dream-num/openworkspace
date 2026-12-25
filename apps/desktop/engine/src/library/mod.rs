@@ -4,6 +4,8 @@ mod access;
 mod audio;
 mod camera;
 mod connection;
+#[cfg(any(target_os = "linux", test, feature = "testing"))]
+pub mod film;
 mod gather;
 mod levels;
 mod own;

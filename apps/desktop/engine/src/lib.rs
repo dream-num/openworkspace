@@ -9,6 +9,8 @@ use std::sync::Arc;
 
 #[cfg(feature = "webrtc")]
 mod library;
+#[cfg(all(feature = "webrtc", any(target_os = "linux", test, feature = "testing")))]
+pub use library::film;
 #[cfg(all(feature = "webrtc", any(test, feature = "testing")))]
 pub use library::pretended;
 
