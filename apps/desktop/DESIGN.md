@@ -114,7 +114,7 @@ The client draws the whole window, with one bar on every system (`ui/src/frame.r
 - **Closing** is asked first with `frame::on_close`, whichever button it was: a page saves, and a client that is to go on running only puts its window away.
 - **A window on Linux is larger than what is seen**, by the shadow around it. `frame::inner` is the client's part, and everything measures that.
 
-What this looks like on a real Windows or Linux desktop has not been seen yet.
+What this looks like on a real Windows or Linux desktop has not been seen yet. One thing is known to be open: on Wayland the windows in which one chooses a part of the screen, and the bar of a recording, are ordinary windows. The desktop places them and may put a bar of its own over them. On X11 it leaves them alone.
 
 ## Pages in the client
 
