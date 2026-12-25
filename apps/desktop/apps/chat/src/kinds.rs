@@ -137,12 +137,12 @@ pub fn call(post: &Post, notice: &Notice, cx: &App) -> AnyElement {
                 }),
         )
         .child(div().font_weight(FontWeight::MEDIUM).child(words))
-        .children(lasted.map(|lasted| quiet(lasted, cx)))
         .children(link);
     let head = row()
         .gap(px(8.))
         .child(quiet(post.sender.name.clone(), cx))
-        .child(quiet(cx.clock().time(post.sent_at), cx));
+        .child(quiet(cx.clock().time(post.sent_at), cx))
+        .children(lasted.map(|lasted| quiet(lasted, cx)));
     // It stands where the messages stand, though nobody wrote it.
     column()
         .w_full()
