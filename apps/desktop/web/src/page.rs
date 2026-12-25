@@ -303,8 +303,10 @@ impl WebPage {
         self.forget_frame(cx);
         self.state = State::Waiting(false);
         let (tell, mut told) = mpsc::unbounded();
+        let address = Workspace::of(cx).api.address().to_string();
         let plan = Plan {
-            lock: Lock::to(&Workspace::of(cx).api.address().to_string(), &self.frames),
+            lock: Lock::to(&address, &self.frames),
+            address,
             script: Some(self.script(cx)),
             dark: self.dark,
         };
@@ -363,7 +365,7 @@ impl WebPage {
         self.touched = false;
         self.forget_frame(cx);
         self.state = State::SignedOut;
-        Native::forget();
+        crate::forget();
         cx.notify();
     }
 

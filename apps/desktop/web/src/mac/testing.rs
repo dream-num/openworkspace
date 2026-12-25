@@ -150,12 +150,27 @@ impl Screen {
     pub fn move_mouse(&self, x: f64, y: f64) {
         self.mouse(NSEventType::MouseMoved, x, y);
     }
+    /// The same for the client's own surface. AppKit tells it of every move over the window, whoever has the keyboard,
+    /// where a move that is made here would only reach who has it.
+    pub fn move_over_client(&self, x: f64, y: f64) {
+        let event = self.mouse_event(NSEventType::MouseMoved, x, y);
+        let content = self.0.contentView();
+        for view in content.iter().flat_map(|view| view.subviews()) {
+            if !view.isKindOfClass(class!(WKWebView)) {
+                // SAFETY: Every view answers it.
+                let _: () = unsafe { msg_send![&view, mouseMoved: &*event] };
+            }
+        }
+    }
     pub fn click(&self, x: f64, y: f64) {
         for kind in [NSEventType::LeftMouseDown, NSEventType::LeftMouseUp] {
             self.mouse(kind, x, y);
         }
     }
     fn mouse(&self, kind: NSEventType, x: f64, y: f64) {
+        self.post(&self.mouse_event(kind, x, y));
+    }
+    fn mouse_event(&self, kind: NSEventType, x: f64, y: f64) -> Retained<NSEvent> {
         let height = self
             .0
             .contentView()
@@ -171,8 +186,7 @@ impl Screen {
             1,
             1.,
         );
-        let event = event.expect("an event");
-        self.post(&event);
+        event.expect("an event")
     }
 
     /// Lets an event through this process's own queue, as the application takes one of the system's: only then is it

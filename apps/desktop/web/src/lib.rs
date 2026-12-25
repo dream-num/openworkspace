@@ -4,6 +4,7 @@
 //!
 //! macOS is in `mac/`, and Windows and Linux are in `other.rs`. Nothing outside them knows which system it is.
 
+mod ahead;
 mod bar;
 pub mod frame;
 mod frames;
@@ -23,6 +24,7 @@ pub mod testing;
 mod text;
 mod told;
 
+pub use ahead::get_editors;
 pub use frames::origins_of_site;
 pub use leave::{leave_all, may_close};
 pub use page::{Happened, Part, WebPage, Zoom};
@@ -49,10 +51,16 @@ fn get_ready(cx: &mut App) {
     native::keys(cx);
     cx.observe_global::<Workspace>(|cx| {
         if Workspace::try_of(cx).is_none() {
-            native::Native::forget();
+            forget();
         }
     })
     .detach();
+}
+
+/// The session is over: what its pages kept goes with it.
+fn forget() {
+    native::Native::forget();
+    ahead::forget();
 }
 
 #[cfg(test)]

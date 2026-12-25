@@ -247,6 +247,10 @@ impl Native {
         let _ = self.view.read(cx).focus();
     }
 
+    /// Whether the page's files stay on the computer from one start to the next: here a view has them in memory.
+    pub fn begin(_: &str) -> bool {
+        false
+    }
     /// Each view keeps its session in memory for itself, and gives it up when it goes.
     pub fn forget() {}
 }

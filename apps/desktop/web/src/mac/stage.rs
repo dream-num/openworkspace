@@ -216,6 +216,16 @@ impl Stage {
         self.screen.click(x.into(), y.into());
         self.settle().await;
     }
+    /// Moves the pointer over a part of the client.
+    pub async fn hover(&self, name: &str) {
+        let at = self.wait(name).await.center();
+        self.screen.move_over_client(at.x.into(), at.y.into());
+        self.settle().await;
+    }
+    pub async fn resize(&self, width: f32, height: f32) {
+        self.update(|window, _| window.resize(size(px(width), px(height))));
+        self.settle().await;
+    }
 
     /// The page that is on the screen.
     pub async fn page(&self) -> OnPage<'_> {
@@ -244,6 +254,10 @@ impl Stage {
             "escape" => ("\u{1b}", 53),
             "tab" => ("\t", 48),
             "backspace" => ("\u{7f}", 51),
+            "left" => ("\u{f702}", 123),
+            "right" => ("\u{f703}", 124),
+            "down" => ("\u{f701}", 125),
+            "up" => ("\u{f700}", 126),
             "cmd-a" => ("a", 0),
             "cmd-c" => ("c", 8),
             "cmd-v" => ("v", 9),
@@ -294,6 +308,13 @@ impl Stage {
         println!("{}", file.display());
     }
 
+    /// Closes the window and leaves the workspace, as whoever signs out does.
+    pub async fn sign_out(self) {
+        self.update(|window, _| window.remove_window());
+        self.pass(Duration::from_millis(200)).await;
+        self.cx.clone().update(ows_ui::Workspace::end);
+        self.pass(Duration::from_secs(3)).await;
+    }
     pub fn close(self) {
         self.update(|window, _| window.remove_window());
     }

@@ -98,6 +98,8 @@ One arrangement (decision 0138, item 6): a bar over the whole window with back, 
   - What only the page can draw, such as the gallery of shapes, stands in the page under the client's button.
   - A press in the frame leaves the keyboard in the document, so that typing, an input method and the selection go on.
   - With a server whose page says nothing of its frame, the page's own rows are shown. So they are on Windows and Linux, where the page lies over the client's menus.
+- **The page's files stay on the computer** on macOS 14 and later, in a store for each address (`web/src/mac/kept.rs`). Every file has its version in its name, so a new version of the workspace asks for new files and an old one is never shown. Cookies, databases and everything else a page keeps are cleared when the client starts, and all of it when the person signs out. The server marks what holds a person's content `no-store`, and that is not kept.
+- **The editors are fetched ahead** (`web/src/ahead.rs`): 20 seconds after the start, once for each version of the page, a view nobody sees opens the place `#/prepare`, which loads what each editor is made of, and goes.
 - **Beneath the client on macOS.** Elsewhere the view covers the client and is hidden while a menu, a dialog or the search lies over it.
 - **Mail** draws most letters itself. One with a layout of its own shows its words first, and "Show the layout" opens it over the conversation: in the midst of what scrolls, a web view would keep the wheel to itself. It gets the pictures that are here as data and fetches nothing.
 - **Before the client goes**, `offer::leave` in `ows-ui` asks everything that was registered with `before_leaving`. Closing the window, quitting, taking an update and signing out go through it.
