@@ -14,6 +14,7 @@ mod cards;
 mod departed;
 mod direct;
 mod emoji;
+mod enclose;
 mod evidence;
 mod feeds;
 mod forwarding;

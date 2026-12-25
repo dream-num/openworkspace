@@ -28,6 +28,9 @@ pub struct Draft {
     pub preview: Option<Option<chat::message_edit::LinkPreview>>,
     /// A video that was recorded for the message, which is its only file.
     pub clip: Option<Clip>,
+    /// It is no message that was written: its files go by themselves, and what is being written stays.
+    #[serde(skip)]
+    pub alone: bool,
 }
 /// Someone or something named in the text: `kind:id`, and its place in bytes.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -46,6 +49,9 @@ pub struct Quoted {
 pub struct File {
     pub id: String,
     pub name: String,
+    /// What it is in Drive. An uploaded file is told by its name.
+    #[serde(default)]
+    pub kind: String,
 }
 
 impl Draft {

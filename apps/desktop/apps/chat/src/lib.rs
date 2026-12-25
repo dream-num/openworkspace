@@ -20,6 +20,7 @@ mod dated;
 mod draft;
 mod drive;
 mod emoji;
+mod enclose;
 mod evidence;
 mod faces;
 mod feeds;

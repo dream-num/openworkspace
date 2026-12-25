@@ -7,7 +7,7 @@ use crate::{
     card::route_of,
     composer::Composer,
     draft::{Draft, File},
-    drive, viewer,
+    enclose, viewer,
 };
 use gpui::{
     AnyElement, App, ClipboardItem, Context, Image, IntoElement, ObjectFit, ParentElement,
@@ -57,6 +57,8 @@ enum Step {
 pub struct Attached {
     key: u64,
     name: String,
+    /// What it is in Drive, where it comes from there.
+    kind: String,
     /// Where it lies on this computer. One from Drive has none.
     path: Option<PathBuf>,
     size: u64,
@@ -101,6 +103,7 @@ impl Attached {
         Self {
             key: key(),
             name: file.name,
+            kind: file.kind,
             path: None,
             size: 0,
             step: Step::There(file.id),
@@ -117,6 +120,7 @@ impl Attached {
         Some(File {
             id: id.clone(),
             name: self.name.clone(),
+            kind: self.kind.clone(),
         })
     }
 }
@@ -281,6 +285,7 @@ impl Composer {
             let mut file = Attached {
                 key,
                 name: new.name,
+                kind: String::new(),
                 path: Some(new.path),
                 size,
                 step: Step::Going(Arc::default()),
@@ -602,38 +607,38 @@ impl Composer {
         });
     }
 
-    /// Asks for files of Drive, found by name.
+    /// Asks for files of Drive. They join what is written, or go by themselves.
     pub fn ask_drive(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let view = cx.entity().downgrade();
-        drive::ask(
-            false,
-            move |file, window, cx| {
-                let file = File {
-                    id: file.id.clone(),
-                    name: file.name.clone(),
+        let ready = self.files.iter().filter_map(|file| file.ready());
+        let there = ready.map(|file| file.id.clone()).collect();
+        let room = MOST.saturating_sub(self.files.len());
+        // The dialog gives the focus back to where it was, and the menu that asks for it is gone by then.
+        self.field.update(cx, |field, cx| field.focus(window, cx));
+        enclose::ask(there, room, window, cx, |this, taken, window, cx| {
+            let files = taken.files.into_iter().map(|file| File {
+                id: file.id,
+                name: file.name,
+                kind: file.kind,
+            });
+            if taken.now {
+                let draft = Draft {
+                    files: files.collect(),
+                    alone: true,
+                    ..Default::default()
                 };
-                view.update(cx, |this, cx| {
-                    let there = this
-                        .files
-                        .iter()
-                        .any(|one| one.ready().is_some_and(|one| one.id == file.id));
-                    if !there && this.files.len() < MOST {
-                        this.files.push(Attached::there(file));
-                        this.changed(window, cx);
-                    }
-                })
-                .ok();
-            },
-            window,
-            cx,
-        );
+                return this.check(draft, window, cx);
+            }
+            let left = MOST.saturating_sub(this.files.len());
+            this.files.extend(files.take(left).map(Attached::there));
+            this.changed(window, cx);
+        });
     }
 }
 
 /// What a file shows, or the sign of its kind.
 fn look_of(file: &Attached, cx: &App) -> AnyElement {
     let Some(look) = &file.look else {
-        return kind::mark(kind::of("", &file.name), 20., cx).into_any_element();
+        return kind::mark(kind::of(&file.kind, &file.name), 20., cx).into_any_element();
     };
     // Over a picture, so in the same colours in a light and a dark look.
     let plays = file.recorded.is_some().then(|| {

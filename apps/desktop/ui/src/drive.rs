@@ -73,7 +73,11 @@ impl Shelf {
                 this.look(cx);
             }
         });
-        input.update(cx, |input, cx| input.focus(window, cx));
+        // A menu that asked for the list gives the focus back as it closes, which is after this.
+        let field = input.clone();
+        window.defer(cx, move |window, cx| {
+            field.update(cx, |field, cx| field.focus(window, cx));
+        });
         let mut this = Self {
             input,
             found: Loaded::Waiting,
@@ -150,7 +154,8 @@ impl Shelf {
             this.found.take(files);
         });
     }
-    fn take(&mut self, file: &File, cx: &mut Context<Self>) {
+    /// Takes a file, or puts it back where it is taken already.
+    pub fn take(&mut self, file: &File, cx: &mut Context<Self>) {
         let there = self.chosen.iter().position(|known| known.id == file.id);
         match there {
             Some(at) => {
@@ -219,7 +224,7 @@ impl Render for Shelf {
             }
             Loaded::Ready(files) => {
                 let files: Vec<_> = files.iter().map(|file| self.draw_file(file, cx)).collect();
-                column().children(files).into_any_element()
+                column().gap(px(2.)).children(files).into_any_element()
             }
         };
         column()

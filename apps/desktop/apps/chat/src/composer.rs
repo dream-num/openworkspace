@@ -211,6 +211,7 @@ impl Composer {
                 _ => None,
             },
             clip: None,
+            alone: false,
             text,
         }
     }
@@ -363,8 +364,8 @@ impl Composer {
     }
     /// Lets a message go, once nothing speaks against it, and begins the next.
     pub fn let_go(&mut self, draft: Draft, window: &mut Window, cx: &mut Context<Self>) {
-        if draft.clip.is_some() {
-            // A video message goes by itself. What is written here stays, but for the message that was answered.
+        if draft.clip.is_some() || draft.alone {
+            // It goes by itself. What is written here stays, but for the message that was answered.
             if self.quote == draft.quote {
                 self.quote = None;
             }

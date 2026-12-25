@@ -114,7 +114,14 @@ impl Video {
             let nothing = || Err(CallError::Unreadable(String::new()));
             let answer = answer.unwrap_or_else(|_| nothing());
             let _ = this.update_in(cx, |this, window, cx| match answer {
-                Ok(Some(id)) => this.arrived(File { id, name }, &made, window, cx),
+                Ok(Some(id)) => {
+                    let file = File {
+                        id,
+                        name,
+                        ..File::default()
+                    };
+                    this.arrived(file, &made, window, cx)
+                }
                 other => {
                     this.sending = false;
                     let error = other.err();
