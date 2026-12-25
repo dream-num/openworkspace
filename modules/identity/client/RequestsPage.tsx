@@ -13,6 +13,7 @@ import { currentSession, sessionScope } from "@open-workspace/client-core/accoun
 import type { NoticeView } from "@open-workspace/core/notification";
 import { ADMIN_REVIEW_DUTY, adminReviewPages, adminReviewTarget, requestEvents, requestOperations as ops, requestPage, type RequestDecider, type WorkspaceRequest } from "@open-workspace/core/request";
 import { SERVICE_ACCOUNT_RESOURCE } from "@open-workspace/core/service-account";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ArrowLeft, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, Layers, MessageSquareText, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
 import { meetingHighlightsPreview, personalReplyPreview } from "./RequestReply.tsx";
@@ -302,10 +303,10 @@ function Decision({ id, request, identity, error, setRequest, setError }: {
       {request.mayDecide && <section className="rq-decision" aria-label={t("identity.request.decision")}>
         <h2>{t("identity.request.decision")}</h2>
         {chooseNotice && <label className="rq-notice-picker">{t("identity.request.admin.notice")}
-          <select disabled={busy} value={resultRef} onChange={event => setResultRef(event.target.value)}>
+          <SelectControl disabled={busy} value={resultRef} onChange={event => setResultRef(event.target.value)}>
             <option value="">{t("identity.request.admin.notice")}</option>
             {notices.map(item => <option key={item.id} value={item.id}>{item.title} · {displayDate(item.createdAt, locale, { dateStyle: "medium", timeStyle: "short" })}</option>)}
-          </select>
+          </SelectControl>
         </label>}
         {chooseNotice && earlier && <div className="rq-actions"><button type="button" className="rq-secondary" disabled={busy} onClick={() => {
           setBefore(earlier);
