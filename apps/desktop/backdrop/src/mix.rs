@@ -41,6 +41,8 @@ pub fn ground(canvas: Canvas) {
 pub struct Mixer {
     /// How surely each point shows the person, 256 by 144.
     mask: Vec<u8>,
+    /// How surely each shows nothing of them.
+    room: Vec<u8>,
     /// What stands behind, once for the size and the choice. For a blur it is small and made for every picture.
     behind: Picture,
     painted: Option<(Behind, (usize, usize))>,
@@ -48,17 +50,17 @@ pub struct Mixer {
     ways: [[Stretch; 3]; 3],
     rows: [Vec<u8>; 3],
     sums: Vec<u32>,
-    blurred: Vec<f32>,
+    blurred: Blurred,
 }
 
 impl Mixer {
     /// Takes what the network says. A narrow seam around the person keeps what is not sure behind them.
     pub fn mask(&mut self, sure: &[f32]) {
+        let of = |value: f32| (value * 850.).clamp(0., 255.) as u8;
         self.mask.clear();
-        let values = sure
-            .iter()
-            .map(|value| ((value - 0.45) * 850.).clamp(0., 255.) as u8);
-        self.mask.extend(values);
+        self.mask.extend(sure.iter().map(|value| of(value - 0.45)));
+        self.room.clear();
+        self.room.extend(sure.iter().map(|value| of(0.45 - value)));
     }
 
     /// Draws the person before what they chose, over all of the canvas. Without a mask there is no person.
@@ -136,7 +138,8 @@ impl Mixer {
     }
 
     /// Makes the room small, blurs it there, and leaves it to be drawn large again. The room is drawn a little larger
-    /// than it is, so that its edge does not grow dark.
+    /// than it is, so that its edge does not grow dark. The person is left out of it: their hair and their clothes would
+    /// lie around them like a shadow.
     fn blur(&mut self, picture: &Picture, across: usize, by: f32) {
         const EDGE: usize = 4;
         self.painted = None;
@@ -153,7 +156,7 @@ impl Mixer {
             let edge = EDGE >> usize::from(index > 0);
             let by = if index > 0 { by / 2. } else { by };
             let larger = (made.0 + 2 * edge, made.1 + 2 * edge);
-            let small = &mut self.rows[0];
+            let [small, room, _] = &mut self.rows;
             small.resize(larger.0 * larger.1, 0);
             shrink(
                 points,
@@ -163,7 +166,16 @@ impl Mixer {
                 larger,
                 &mut self.sums,
             );
-            soften(small, larger, by, &mut self.blurred);
+            room.resize(small.len(), 0);
+            shrink(
+                &self.room,
+                SEEN.0,
+                ((0, 0), SEEN),
+                room,
+                larger,
+                &mut self.sums,
+            );
+            soften(small, room, larger, by, &mut self.blurred);
             for (row, to) in to.points.chunks_exact_mut(made.0).enumerate() {
                 let from = &small[(row + edge) * larger.0 + edge..][..made.0];
                 to.copy_from_slice(from);
@@ -225,29 +237,50 @@ fn gradient(colours: &[[u8; 3]; 3], canvas: Canvas, size: (usize, usize)) {
     }
 }
 
-/// Blurs a small plane where it is, as a lens would.
-fn soften(points: &mut [u8], (width, height): (usize, usize), by: f32, aside: &mut Vec<f32>) {
+/// What a blur works with: how much each point counts, and what it is and counts after the rows.
+#[derive(Default)]
+struct Blurred {
+    counts: Vec<f32>,
+    rows: Vec<(f32, f32)>,
+}
+
+/// Blurs a small plane where it is, as a lens would. What shows nothing but the room counts, and the rest only where
+/// there is nothing else near.
+fn soften(
+    points: &mut [u8],
+    room: &[u8],
+    (width, height): (usize, usize),
+    by: f32,
+    aside: &mut Blurred,
+) {
     let far = (by * 3.).ceil() as isize;
-    let weight = |away: isize| (-((away * away) as f32) / (2. * by * by)).exp();
-    let all: f32 = (-far..=far).map(weight).sum();
     let weights: Vec<_> = (-far..=far)
-        .map(|away| (away, weight(away) / all))
+        .map(|away| (away, (-((away * away) as f32) / (2. * by * by)).exp()))
         .collect();
     let near = |at: usize, away: isize, long: usize| at.saturating_add_signed(away).min(long - 1);
-    aside.clear();
-    for row in points.chunks_exact(width) {
-        aside.extend((0..width).map(|column| {
-            let of =
-                |(away, weight): &(isize, f32)| f32::from(row[near(column, *away, width)]) * weight;
-            weights.iter().map(of).sum::<f32>()
+    let Blurred { counts, rows } = aside;
+    counts.clear();
+    counts.extend(
+        room.iter()
+            .map(|room| ((f32::from(*room) - 230.) / 25.).max(0.001)),
+    );
+    rows.clear();
+    for (row, counts) in points.chunks_exact(width).zip(counts.chunks_exact(width)) {
+        rows.extend((0..width).map(|column| {
+            weights.iter().fold((0., 0.), |sum, (away, weight)| {
+                let at = near(column, *away, width);
+                let count = counts[at] * weight;
+                (sum.0 + f32::from(row[at]) * count, sum.1 + count)
+            })
         }));
     }
     for row in 0..height {
         for column in 0..width {
-            let of = |(away, weight): &(isize, f32)| {
-                aside[near(row, *away, height) * width + column] * weight
-            };
-            points[row * width + column] = (weights.iter().map(of).sum::<f32>() + 0.5) as u8;
+            let sum = weights.iter().fold((0., 0.), |sum, (away, weight)| {
+                let (point, count) = rows[near(row, *away, height) * width + column];
+                (sum.0 + point * weight, sum.1 + count * weight)
+            });
+            points[row * width + column] = (sum.0 / sum.1 + 0.5) as u8;
         }
     }
 }
@@ -353,6 +386,26 @@ mod tests {
             let row = &made.points(0).0[100 * SIZE.0..][..SIZE.0];
             let (least, most) = (row.iter().min().unwrap(), row.iter().max().unwrap());
             assert!(most - least < most_left, "{behind:?}: {least} to {most}");
+        }
+    }
+
+    #[test]
+    fn a_person_casts_no_shadow_on_a_blurred_room() {
+        let (person, room) = ([200, 30, 30], [20, 40, 220]);
+        let row = |_| [person.repeat(SIZE.0 / 2), room.repeat(SIZE.0 / 2)].concat();
+        let points: Vec<u8> = (0..SIZE.1).flat_map(row).collect();
+        let picture = Picture::of(SIZE.0, SIZE.1, &points).unwrap();
+        let mut mixer = Mixer::default();
+        mixer.mask(&left());
+        for behind in [Behind::Soft, Behind::Blur] {
+            let made = drawn(&mut mixer, &picture, &behind, SIZE);
+            // The mask is made larger, so its edge is a few points wide.
+            for x in [326, 340, 400, 639] {
+                let (seen, meant) = (at(&made, x, 180), colour(room.map(f32::from)));
+                for (seen, meant) in seen.iter().zip(meant) {
+                    assert!(seen.abs_diff(meant) < 3, "{behind:?} {x}: {seen}, {meant}");
+                }
+            }
         }
     }
 
