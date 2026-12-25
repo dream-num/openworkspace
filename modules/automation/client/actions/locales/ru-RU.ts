@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "Переводит сообщения чата на язык, выбранный читателем.",
   "flows.actionDescription.translation.status.get": "Проверяет, доступна ли вам служба перевода рабочего пространства.",
   "flows.actionDescription.workbench.activity.list": "Показывает вашу рабочую активность и статистику за выбранный период.",
+  "flows.actionDescription.workbench.activity.summary": "Подводит итоги вашей работы между двумя датами: выполненные задачи, созданные и изменённые файлы, отправленные и рассмотренные согласования, а также чаты, в которых вы писали.",
   "flows.actionDescription.workspace.delivery.list": "Показывает события подписки, число попыток и результаты, начиная с последней доставки.",
   "flows.actionDescription.workspace.event.list": "Продолжает чтение событий организации с последней позиции, по умолчанию от старых к новым.",
   "flows.actionDescription.workspace.request.cancel": "Отзывает ваш запрос, который ещё ожидает решения, и прекращает согласование.",

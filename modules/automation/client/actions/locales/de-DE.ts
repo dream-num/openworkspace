@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "Übersetzt Chatnachrichten in die von der lesenden Person gewählte Sprache.",
   "flows.actionDescription.translation.status.get": "Prüft, ob du den Übersetzungsdienst des Arbeitsbereichs nutzen kannst.",
   "flows.actionDescription.workbench.activity.list": "Zeigt deine Arbeitsaktivitäten und Statistiken für einen Datumsbereich an.",
+  "flows.actionDescription.workbench.activity.summary": "Fasst deine Arbeit zwischen zwei Daten zusammen: erledigte Aufgaben, erstellte und bearbeitete Dateien, eingereichte und entschiedene Genehmigungen sowie Chats, in denen du geschrieben hast.",
   "flows.actionDescription.workspace.delivery.list": "Zeigt Ereignisse, Anzahl der Zustellversuche und Ergebnisse eines Abonnements an, die letzte Zustellung zuerst.",
   "flows.actionDescription.workspace.event.list": "Liest die Ereignisse der Organisation ab der letzten Leseposition weiter, standardmäßig die ältesten zuerst.",
   "flows.actionDescription.workspace.request.cancel": "Zieht deine noch offene Anfrage zurück und beendet die weitere Genehmigung.",

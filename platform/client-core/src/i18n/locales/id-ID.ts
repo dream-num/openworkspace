@@ -1698,6 +1698,7 @@ export default {
   "workspace.capability.translation.message.translate": "Terjemahkan pesan",
   "workspace.capability.translation.status.get": "Lihat status terjemahan",
   "workspace.capability.workbench.activity.list": "Lihat aktivitas kerja pribadi",
+  "workspace.capability.workbench.activity.summary": "Ringkas pekerjaan saya",
   "workspace.capability.workspace.cluster.enable": "Aktifkan kluster",
   "workspace.capability.workspace.cluster.get": "Lihat kluster",
   "workspace.capability.workspace.cluster.node.remove": "Hapus simpul kluster",

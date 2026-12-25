@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "完成的任務",
   "workbench.rhythm.total": "{weeks, plural, other {# 星期}}處理了 {count, plural, other {# 件事}}",
   "workbench.rhythm.week": "本星期",
+  "workbench.rhythm.ask": "總結我本星期做了甚麼",
+  "workbench.noDesk": "此帳戶不能使用「我的工作」。",
   "workbench.widget.rhythm.description": "以熱力圖回顧你十二星期的工作記錄，每天一格。",
   "workbench.widget.rhythm.label": "工作節奏",
   "workbench.app.workbench.name": "工作台",

@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "Preloží správy četu do jazyka zvoleného čitateľom.",
   "flows.actionDescription.translation.status.get": "Overí, či môžete používať prekladateľskú službu pracovného priestoru.",
   "flows.actionDescription.workbench.activity.list": "Zobrazí vaše pracovné aktivity a štatistiky za vybrané obdobie.",
+  "flows.actionDescription.workbench.activity.summary": "Zhrnie vašu prácu medzi dvoma dátumami: dokončené úlohy, vytvorené a upravené súbory, odoslané a rozhodnuté schválenia a čety, do ktorých ste písali.",
   "flows.actionDescription.workspace.delivery.list": "Zobrazí udalosti odberu, počet pokusov a výsledky od najnovšieho doručenia.",
   "flows.actionDescription.workspace.event.list": "Pokračuje v načítaní udalostí organizácie od poslednej pozície, predvolene od najstarších.",
   "flows.actionDescription.workspace.request.cancel": "Stiahne vašu čakajúcu žiadosť a zastaví ďalšie schvaľovanie.",

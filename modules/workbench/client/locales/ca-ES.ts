@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "Tasques fetes",
   "workbench.rhythm.total": "{count, plural, one {# cosa feta} other {# coses fetes}} en {weeks, plural, one {# setmana} other {# setmanes}}",
   "workbench.rhythm.week": "Aquesta setmana",
+  "workbench.rhythm.ask": "Resumeix què he fet aquesta setmana",
+  "workbench.noDesk": "«La meva feina» no està disponible per a aquest compte.",
   "workbench.widget.rhythm.description": "Dotze setmanes de la teva feina registrada en un mapa de calor, un quadrat per dia.",
   "workbench.widget.rhythm.label": "Ritme de treball",
   "workbench.app.workbench.name": "Espai de treball",

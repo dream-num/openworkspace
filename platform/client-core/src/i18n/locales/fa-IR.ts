@@ -1698,6 +1698,7 @@ export default {
   "workspace.capability.translation.message.translate": "ترجمهٔ پیام",
   "workspace.capability.translation.status.get": "مشاهدهٔ وضعیت ترجمه",
   "workspace.capability.workbench.activity.list": "مشاهدهٔ فعالیت کاری شخصی",
+  "workspace.capability.workbench.activity.summary": "خلاصهٔ کار من",
   "workspace.capability.workspace.cluster.enable": "فعال کردن خوشه",
   "workspace.capability.workspace.cluster.get": "مشاهدهٔ خوشه",
   "workspace.capability.workspace.cluster.node.remove": "حذف گره خوشه",

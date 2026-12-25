@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "チャットメッセージを読み手が選んだ言語に翻訳します。",
   "flows.actionDescription.translation.status.get": "ワークスペースの翻訳サービスを利用できるか確認します。",
   "flows.actionDescription.workbench.activity.list": "指定した期間の自分の作業履歴と統計情報を表示します。",
+  "flows.actionDescription.workbench.activity.summary": "2 つの日付の間の自分の仕事を要約します。完了したタスク、作成・編集したファイル、申請・判断した承認、発言したチャットが対象です。",
   "flows.actionDescription.workspace.delivery.list": "サブスクリプションのイベント、配信試行回数、結果を最新の配信から順に表示します。",
   "flows.actionDescription.workspace.event.list": "前回の読み取り位置から組織のイベントを取得します。既定では古い順に返します。",
   "flows.actionDescription.workspace.request.cancel": "自分が出した保留中のリクエストを取り下げ、以後の承認処理を停止します。",

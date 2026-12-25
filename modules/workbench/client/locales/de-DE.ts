@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "Erledigte Aufgaben",
   "workbench.rhythm.total": "{count, plural, one {# Sache} other {# Dinge}} in {weeks, plural, one {# Woche} other {# Wochen}} erledigt",
   "workbench.rhythm.week": "Diese Woche",
+  "workbench.rhythm.ask": "Fasse zusammen, was ich diese Woche gemacht habe",
+  "workbench.noDesk": "„Meine Arbeit“ ist für dieses Konto nicht verfügbar.",
   "workbench.widget.rhythm.description": "Zwölf Wochen Ihrer erfassten Arbeit als Heatmap, ein Quadrat pro Tag.",
   "workbench.widget.rhythm.label": "Arbeitsrhythmus",
   "workbench.app.workbench.name": "Arbeitsübersicht",

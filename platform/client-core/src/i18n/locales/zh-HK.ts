@@ -1698,6 +1698,7 @@ export default {
   "workspace.capability.translation.message.translate": "翻譯訊息",
   "workspace.capability.translation.status.get": "查看翻譯狀態",
   "workspace.capability.workbench.activity.list": "查看個人工作動態",
+  "workspace.capability.workbench.activity.summary": "總結我的工作",
   "workspace.capability.workspace.cluster.enable": "啟用叢集",
   "workspace.capability.workspace.cluster.get": "查看叢集",
   "workspace.capability.workspace.cluster.node.remove": "移除叢集節點",

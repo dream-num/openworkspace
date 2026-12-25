@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "پیام‌های گفتگو را به زبان انتخابی خواننده ترجمه می‌کند.",
   "flows.actionDescription.translation.status.get": "بررسی می‌کند که آیا می‌توانید از سرویس ترجمهٔ فضای کاری استفاده کنید یا خیر.",
   "flows.actionDescription.workbench.activity.list": "فعالیت کاری و آمار شما را در بازهٔ تاریخی انتخاب‌شده نشان می‌دهد.",
+  "flows.actionDescription.workbench.activity.summary": "کار شما را میان دو تاریخ خلاصه می‌کند: کارهای انجام‌شده، فایل‌های ایجادشده و ویرایش‌شده، تأییدهای ارسال‌شده و تصمیم‌گیری‌شده و گفتگوهایی که در آن‌ها نوشته‌اید.",
   "flows.actionDescription.workspace.delivery.list": "رویدادهای اشتراک، تعداد تلاش‌ها و نتایج را از آخرین تحویل به بعد نشان می‌دهد.",
   "flows.actionDescription.workspace.event.list": "خواندن رویدادهای سازمان را از آخرین موقعیت ادامه می‌دهد و پیش‌فرض آن از قدیمی‌ترین به جدیدترین است.",
   "flows.actionDescription.workspace.request.cancel": "درخواست در انتظار شما را پس می‌گیرد و فرایند تأیید را متوقف می‌کند.",

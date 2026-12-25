@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "يترجم رسائل المحادثة إلى اللغة التي يختارها القارئ.",
   "flows.actionDescription.translation.status.get": "يتحقق مما إذا كان بإمكانك استخدام خدمة الترجمة في مساحة العمل.",
   "flows.actionDescription.workbench.activity.list": "يعرض نشاطك في العمل وإحصاءاتك ضمن نطاق زمني محدّد.",
+  "flows.actionDescription.workbench.activity.summary": "يلخّص عملك بين تاريخين: المهام المنجزة والملفات المُنشأة والمعدّلة والموافقات المقدّمة والمبتوت فيها والمحادثات التي كتبت فيها.",
   "flows.actionDescription.workspace.delivery.list": "يعرض أحداث الاشتراك وعدد المحاولات والنتائج بدءًا من آخر تسليم.",
   "flows.actionDescription.workspace.event.list": "يستأنف قراءة أحداث المؤسسة من آخر موضع، من الأقدم إلى الأحدث افتراضيًا.",
   "flows.actionDescription.workspace.request.cancel": "يسحب طلبك المعلّق ويوقف إجراءات الموافقة اللاحقة.",

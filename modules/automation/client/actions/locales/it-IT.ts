@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "Traduce i messaggi di chat nella lingua scelta da chi legge.",
   "flows.actionDescription.translation.status.get": "Verifica se puoi usare il servizio di traduzione dell’area di lavoro.",
   "flows.actionDescription.workbench.activity.list": "Mostra la tua attività lavorativa e le statistiche per intervallo di date.",
+  "flows.actionDescription.workbench.activity.summary": "Riassume il tuo lavoro tra due date: attività completate, file creati e modificati, approvazioni inviate e decise e chat in cui hai scritto.",
   "flows.actionDescription.workspace.delivery.list": "Mostra gli eventi della sottoscrizione, il numero di tentativi e gli esiti a partire dalla consegna più recente.",
   "flows.actionDescription.workspace.event.list": "Riprende la lettura degli eventi dell’organizzazione dall’ultima posizione, per impostazione predefinita dal meno recente.",
   "flows.actionDescription.workspace.request.cancel": "Ritira la tua richiesta in sospeso e interrompe il processo di approvazione.",

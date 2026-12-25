@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "المهام المنجزة",
   "workbench.rhythm.total": "{count, plural, zero {لم يُنجز شيء} one {أُنجز أمر واحد} two {أُنجز أمران} few {أُنجزت # أمور} many {أُنجز # أمرًا} other {أُنجز # أمر}} خلال {weeks, plural, zero {# أسبوع} one {أسبوع واحد} two {أسبوعين} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}",
   "workbench.rhythm.week": "هذا الأسبوع",
+  "workbench.rhythm.ask": "لخّص ما أنجزته هذا الأسبوع",
+  "workbench.noDesk": "“عملي” غير متاح لهذا الحساب.",
   "workbench.widget.rhythm.description": "خريطة حرارية لاثني عشر أسبوعًا من عملك المسجّل، بمربع لكل يوم.",
   "workbench.widget.rhythm.label": "إيقاع العمل",
   "workbench.app.workbench.name": "لوحة العمل",

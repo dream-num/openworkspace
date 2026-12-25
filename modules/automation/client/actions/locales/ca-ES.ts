@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "Tradueix els missatges de xat a la llengua triada pel lector.",
   "flows.actionDescription.translation.status.get": "Comprova si pots utilitzar el servei de traducció de l’espai de treball.",
   "flows.actionDescription.workbench.activity.list": "Mostra la teva activitat laboral i les estadístiques per interval de dates.",
+  "flows.actionDescription.workbench.activity.summary": "Resumeix la teva feina entre dues dates: tasques fetes, fitxers creats i editats, aprovacions enviades i resoltes, i xats on has escrit.",
   "flows.actionDescription.workspace.delivery.list": "Mostra els esdeveniments de la subscripció, el nombre d’intents i els resultats des del lliurament més recent.",
   "flows.actionDescription.workspace.event.list": "Reprèn la lectura dels esdeveniments de l’organització des de l’última posició, per defecte del més antic al més recent.",
   "flows.actionDescription.workspace.request.cancel": "Retira la teva sol·licitud pendent i atura el procés d’aprovació.",

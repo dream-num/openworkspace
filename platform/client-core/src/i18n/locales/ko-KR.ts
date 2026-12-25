@@ -1698,6 +1698,7 @@ export default {
   "workspace.capability.translation.message.translate": "메시지 번역",
   "workspace.capability.translation.status.get": "번역 상태 보기",
   "workspace.capability.workbench.activity.list": "내 업무 활동 보기",
+  "workspace.capability.workbench.activity.summary": "내 업무 요약",
   "workspace.capability.workspace.cluster.enable": "클러스터 사용 설정",
   "workspace.capability.workspace.cluster.get": "클러스터 보기",
   "workspace.capability.workspace.cluster.node.remove": "클러스터 노드 삭제",

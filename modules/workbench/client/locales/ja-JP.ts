@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "完了したタスク",
   "workbench.rhythm.total": "{weeks, plural, other {# 週間}}で {count, plural, other {# 件}}完了",
   "workbench.rhythm.week": "今週",
+  "workbench.rhythm.ask": "今週やったことを要約して",
+  "workbench.noDesk": "このアカウントでは「自分の仕事」を利用できません。",
   "workbench.widget.rhythm.description": "記録された 12 週間の作業を、1 日 1 マスのヒートマップで表示します。",
   "workbench.widget.rhythm.label": "作業リズム",
   "workbench.app.workbench.name": "ワークベンチ",

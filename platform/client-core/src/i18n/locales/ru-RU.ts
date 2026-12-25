@@ -1698,6 +1698,7 @@ export default {
   "workspace.capability.translation.message.translate": "Перевести сообщение",
   "workspace.capability.translation.status.get": "Просмотреть статус перевода",
   "workspace.capability.workbench.activity.list": "Просмотреть свою рабочую активность",
+  "workspace.capability.workbench.activity.summary": "Подвести итоги моей работы",
   "workspace.capability.workspace.cluster.enable": "Включить кластер",
   "workspace.capability.workspace.cluster.get": "Просмотреть кластер",
   "workspace.capability.workspace.cluster.node.remove": "Удалить узел кластера",

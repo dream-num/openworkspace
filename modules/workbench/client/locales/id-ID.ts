@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "Tugas selesai",
   "workbench.rhythm.total": "{count, plural, other {# hal}} selesai dalam {weeks, plural, other {# minggu}}",
   "workbench.rhythm.week": "Minggu ini",
+  "workbench.rhythm.ask": "Ringkas apa yang saya kerjakan minggu ini",
+  "workbench.noDesk": "“Pekerjaan saya” tidak tersedia untuk akun ini.",
   "workbench.widget.rhythm.description": "Dua belas minggu pekerjaan Anda yang tercatat sebagai peta panas, satu kotak per hari.",
   "workbench.widget.rhythm.label": "Ritme kerja",
   "workbench.app.workbench.name": "Ruang kerja",

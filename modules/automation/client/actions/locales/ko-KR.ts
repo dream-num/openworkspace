@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "채팅 메시지를 읽는 사람이 선택한 언어로 번역합니다.",
   "flows.actionDescription.translation.status.get": "워크스페이스의 번역 서비스를 사용할 수 있는지 확인합니다.",
   "flows.actionDescription.workbench.activity.list": "날짜 범위별로 내 업무 활동과 통계를 확인합니다.",
+  "flows.actionDescription.workbench.activity.summary": "두 날짜 사이의 내 업무를 요약합니다. 완료한 할 일, 만들고 편집한 파일, 요청하고 결정한 승인, 글을 쓴 채팅이 포함됩니다.",
   "flows.actionDescription.workspace.delivery.list": "구독한 이벤트, 전송 시도 횟수 및 결과를 최근 전송부터 표시합니다.",
   "flows.actionDescription.workspace.event.list": "마지막으로 읽은 위치부터 조직 이벤트를 가져오며 기본적으로 오래된 순서로 반환합니다.",
   "flows.actionDescription.workspace.request.cancel": "내가 보낸 대기 중인 요청을 철회하고 후속 승인을 중지합니다.",

@@ -1698,6 +1698,7 @@ export default {
   "workspace.capability.translation.message.translate": "メッセージを翻訳",
   "workspace.capability.translation.status.get": "翻訳のステータスを表示",
   "workspace.capability.workbench.activity.list": "自分の作業履歴を表示",
+  "workspace.capability.workbench.activity.summary": "自分の仕事を要約",
   "workspace.capability.workspace.cluster.enable": "クラスターを有効化",
   "workspace.capability.workspace.cluster.get": "クラスターを表示",
   "workspace.capability.workspace.cluster.node.remove": "クラスターノードを削除",

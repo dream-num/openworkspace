@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "Menerjemahkan pesan chat ke bahasa pilihan pembaca.",
   "flows.actionDescription.translation.status.get": "Memeriksa apakah Anda dapat menggunakan layanan terjemahan ruang kerja.",
   "flows.actionDescription.workbench.activity.list": "Menampilkan aktivitas kerja dan statistik Anda berdasarkan rentang tanggal.",
+  "flows.actionDescription.workbench.activity.summary": "Meringkas pekerjaan Anda di antara dua tanggal: tugas yang selesai, file yang dibuat dan diedit, persetujuan yang diajukan dan diputuskan, serta chat tempat Anda menulis.",
   "flows.actionDescription.workspace.delivery.list": "Menampilkan peristiwa langganan, jumlah percobaan, dan hasil mulai dari pengiriman terbaru.",
   "flows.actionDescription.workspace.event.list": "Melanjutkan pembacaan peristiwa organisasi dari posisi terakhir, secara default dari yang terlama.",
   "flows.actionDescription.workspace.request.cancel": "Menarik permintaan Anda yang masih tertunda dan menghentikan proses persetujuan.",

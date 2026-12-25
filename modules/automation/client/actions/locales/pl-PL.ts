@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "Tłumaczy wiadomości czatu na język wybrany przez czytelnika.",
   "flows.actionDescription.translation.status.get": "Sprawdza, czy możesz korzystać z usługi tłumaczenia obszaru roboczego.",
   "flows.actionDescription.workbench.activity.list": "Pokazuje Twoją aktywność w pracy i statystyki z wybranego zakresu dat.",
+  "flows.actionDescription.workbench.activity.summary": "Podsumowuje Twoją pracę między dwiema datami: ukończone zadania, utworzone i edytowane pliki, wysłane i rozpatrzone akceptacje oraz czaty, w których coś napisano.",
   "flows.actionDescription.workspace.delivery.list": "Pokazuje zdarzenia subskrypcji, liczbę prób i wyniki, zaczynając od ostatniej dostawy.",
   "flows.actionDescription.workspace.event.list": "Wznawia odczyt zdarzeń organizacji od ostatniej pozycji, domyślnie od najstarszych do najnowszych.",
   "flows.actionDescription.workspace.request.cancel": "Wycofuje Twój oczekujący wniosek i zatrzymuje dalsze zatwierdzanie.",

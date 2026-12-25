@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "將聊天訊息翻譯成讀者選擇的語言。",
   "flows.actionDescription.translation.status.get": "檢查你能否使用工作區的翻譯服務。",
   "flows.actionDescription.workbench.activity.list": "依日期範圍查看你的工作動態與統計資料。",
+  "flows.actionDescription.workbench.activity.summary": "依起訖日期總結你的工作：完成的工作、建立與編輯的檔案、送出與決定的簽核，以及你發言的對話。",
   "flows.actionDescription.workspace.delivery.list": "從最近一次傳送開始，查看訂閱的事件、嘗試次數和結果。",
   "flows.actionDescription.workspace.event.list": "從上次讀取的位置繼續取得機構事件，預設依時間從舊到新傳回。",
   "flows.actionDescription.workspace.request.cancel": "撤回你提出且仍待處理的要求，停止後續核准流程。",

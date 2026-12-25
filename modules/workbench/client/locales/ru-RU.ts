@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "Выполнено задач",
   "workbench.rhythm.total": "{count, plural, one {# дело сделано} few {# дела сделано} many {# дел сделано} other {# дела сделано}} за {weeks, plural, one {# неделю} few {# недели} many {# недель} other {# недели}}",
   "workbench.rhythm.week": "Эта неделя",
+  "workbench.rhythm.ask": "Подведи итоги моей работы за эту неделю",
+  "workbench.noDesk": "Раздел «Моя работа» недоступен для этого аккаунта.",
   "workbench.widget.rhythm.description": "Двенадцать недель вашей учтённой работы на тепловой карте, один квадрат на день.",
   "workbench.widget.rhythm.label": "Ритм работы",
   "workbench.app.workbench.name": "Рабочая область",

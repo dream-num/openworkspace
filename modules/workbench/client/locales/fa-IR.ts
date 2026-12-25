@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "کارهای انجام‌شده",
   "workbench.rhythm.total": "{count, plural, one {# کار} other {# کار}} در {weeks, plural, one {# هفته} other {# هفته}} انجام شد",
   "workbench.rhythm.week": "این هفته",
+  "workbench.rhythm.ask": "کارهای این هفتهٔ من را خلاصه کن",
+  "workbench.noDesk": "«کار من» برای این حساب در دسترس نیست.",
   "workbench.widget.rhythm.description": "دوازده هفته از کارهای ثبت‌شدهٔ شما به شکل نقشهٔ حرارتی، هر روز یک خانه.",
   "workbench.widget.rhythm.label": "ضرباهنگ کار",
   "workbench.app.workbench.name": "فضای کاری",

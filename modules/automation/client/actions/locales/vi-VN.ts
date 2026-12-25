@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "Dịch tin nhắn trò chuyện sang ngôn ngữ do người đọc chọn.",
   "flows.actionDescription.translation.status.get": "Kiểm tra xem bạn có thể dùng dịch vụ dịch thuật của không gian làm việc hay không.",
   "flows.actionDescription.workbench.activity.list": "Hiển thị hoạt động công việc và số liệu thống kê của bạn theo khoảng ngày.",
+  "flows.actionDescription.workbench.activity.summary": "Tóm tắt công việc của bạn giữa hai ngày: việc đã xong, tệp đã tạo và chỉnh sửa, phê duyệt đã gửi và đã quyết định, cùng các cuộc trò chuyện bạn đã viết.",
   "flows.actionDescription.workspace.delivery.list": "Hiển thị sự kiện đã đăng ký, số lần thử và kết quả từ lần gửi gần nhất.",
   "flows.actionDescription.workspace.event.list": "Tiếp tục lấy sự kiện của tổ chức từ vị trí đọc cuối cùng, mặc định từ cũ đến mới.",
   "flows.actionDescription.workspace.request.cancel": "Rút yêu cầu đang chờ do bạn gửi và dừng quy trình phê duyệt.",

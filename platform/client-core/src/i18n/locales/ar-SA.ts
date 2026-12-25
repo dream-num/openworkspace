@@ -1698,6 +1698,7 @@ export default {
   "workspace.capability.translation.message.translate": "ترجمة رسالة",
   "workspace.capability.translation.status.get": "عرض حالة الترجمة",
   "workspace.capability.workbench.activity.list": "عرض نشاط عملي الشخصي",
+  "workspace.capability.workbench.activity.summary": "تلخيص عملي",
   "workspace.capability.workspace.cluster.enable": "تفعيل مجموعة الخوادم",
   "workspace.capability.workspace.cluster.get": "عرض مجموعة الخوادم",
   "workspace.capability.workspace.cluster.node.remove": "إزالة عقدة من مجموعة الخوادم",

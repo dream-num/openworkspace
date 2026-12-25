@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "Tarefas concluídas",
   "workbench.rhythm.total": "{count, plural, one {# coisa feita} other {# coisas feitas}} em {weeks, plural, one {# semana} other {# semanas}}",
   "workbench.rhythm.week": "Esta semana",
+  "workbench.rhythm.ask": "Resuma o que eu fiz esta semana",
+  "workbench.noDesk": "“Meu trabalho” não está disponível para esta conta.",
   "workbench.widget.rhythm.description": "Doze semanas do seu trabalho registrado em um mapa de calor, um quadrado por dia.",
   "workbench.widget.rhythm.label": "Ritmo de trabalho",
   "workbench.app.workbench.name": "Painel de trabalho",

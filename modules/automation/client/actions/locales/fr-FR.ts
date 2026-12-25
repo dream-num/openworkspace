@@ -1044,6 +1044,7 @@ export default {
   "flows.actionDescription.translation.message.translate": "Traduit les messages de chat dans la langue choisie par le lecteur.",
   "flows.actionDescription.translation.status.get": "Vérifie si vous pouvez utiliser le service de traduction de l’espace de travail.",
   "flows.actionDescription.workbench.activity.list": "Affiche vos activités professionnelles et vos statistiques pour une période donnée.",
+  "flows.actionDescription.workbench.activity.summary": "Résume votre travail entre deux dates : tâches terminées, fichiers créés et modifiés, approbations envoyées et traitées, et discussions où vous avez écrit.",
   "flows.actionDescription.workspace.delivery.list": "Affiche les événements de l’abonnement, le nombre de tentatives et les résultats, en commençant par le dernier envoi.",
   "flows.actionDescription.workspace.event.list": "Reprend la lecture des événements de l’organisation au dernier point lu, par défaut du plus ancien au plus récent.",
   "flows.actionDescription.workspace.request.cancel": "Retire votre demande encore en attente et arrête la procédure d’approbation.",

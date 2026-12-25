@@ -1698,6 +1698,7 @@ export default {
   "workspace.capability.translation.message.translate": "Preložiť správu",
   "workspace.capability.translation.status.get": "Zobraziť stav prekladu",
   "workspace.capability.workbench.activity.list": "Zobraziť moju pracovnú aktivitu",
+  "workspace.capability.workbench.activity.summary": "Zhrnúť moju prácu",
   "workspace.capability.workspace.cluster.enable": "Povoliť klaster",
   "workspace.capability.workspace.cluster.get": "Zobraziť klaster",
   "workspace.capability.workspace.cluster.node.remove": "Odobrať uzol klastra",

@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "Việc đã xong",
   "workbench.rhythm.total": "Đã xong {count, plural, other {# việc}} trong {weeks, plural, other {# tuần}}",
   "workbench.rhythm.week": "Tuần này",
+  "workbench.rhythm.ask": "Tóm tắt những việc tôi đã làm trong tuần này",
+  "workbench.noDesk": "Tài khoản này không dùng được “Công việc của tôi”.",
   "workbench.widget.rhythm.description": "Mười hai tuần công việc đã ghi nhận của bạn dưới dạng bản đồ nhiệt, mỗi ngày một ô.",
   "workbench.widget.rhythm.label": "Nhịp làm việc",
   "workbench.app.workbench.name": "Không gian làm việc",

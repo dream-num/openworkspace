@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "Dokončené úlohy",
   "workbench.rhythm.total": "{count, plural, one {# vybavená vec} few {# vybavené veci} many {# vybavenej veci} other {# vybavených vecí}} za {weeks, plural, one {# týždeň} few {# týždne} many {# týždňa} other {# týždňov}}",
   "workbench.rhythm.week": "Tento týždeň",
+  "workbench.rhythm.ask": "Zhrň moju prácu za tento týždeň",
+  "workbench.noDesk": "„Moja práca“ nie je pre tento účet dostupná.",
   "workbench.widget.rhythm.description": "Dvanásť týždňov vašej zaznamenanej práce na tepelnej mape, jeden štvorec na deň.",
   "workbench.widget.rhythm.label": "Pracovný rytmus",
   "workbench.app.workbench.name": "Pracovný priestor",

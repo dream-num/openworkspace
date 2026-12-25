@@ -1698,6 +1698,7 @@ export default {
   "workspace.capability.translation.message.translate": "Dịch tin nhắn",
   "workspace.capability.translation.status.get": "Xem trạng thái dịch",
   "workspace.capability.workbench.activity.list": "Xem hoạt động công việc cá nhân",
+  "workspace.capability.workbench.activity.summary": "Tóm tắt công việc của tôi",
   "workspace.capability.workspace.cluster.enable": "Bật cụm máy chủ",
   "workspace.capability.workspace.cluster.get": "Xem cụm máy chủ",
   "workspace.capability.workspace.cluster.node.remove": "Xóa nút của cụm máy chủ",

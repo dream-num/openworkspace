@@ -51,6 +51,8 @@ export default {
   "workbench.rhythm.tasks": "완료한 할 일",
   "workbench.rhythm.total": "{weeks, plural, other {#주}} 동안 {count, plural, other {#건}} 처리",
   "workbench.rhythm.week": "이번 주",
+  "workbench.rhythm.ask": "이번 주에 내가 한 일을 요약해 줘",
+  "workbench.noDesk": "이 계정에서는 ‘내 업무’를 사용할 수 없습니다.",
   "workbench.widget.rhythm.description": "기록된 12주간의 업무를 하루 한 칸의 히트맵으로 보여 줍니다.",
   "workbench.widget.rhythm.label": "업무 리듬",
   "workbench.app.workbench.name": "업무 홈",

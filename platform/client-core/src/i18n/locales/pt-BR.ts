@@ -1698,6 +1698,7 @@ export default {
   "workspace.capability.translation.message.translate": "Traduzir uma mensagem",
   "workspace.capability.translation.status.get": "Ver status da tradução",
   "workspace.capability.workbench.activity.list": "Ver minha atividade de trabalho",
+  "workspace.capability.workbench.activity.summary": "Resumir meu trabalho",
   "workspace.capability.workspace.cluster.enable": "Ativar cluster",
   "workspace.capability.workspace.cluster.get": "Ver cluster",
   "workspace.capability.workspace.cluster.node.remove": "Remover nó do cluster",
