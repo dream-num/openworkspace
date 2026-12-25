@@ -45,7 +45,13 @@ const chineseWorkReview = /(?:\u6211|\u81ea\u5df1)(?!\u4eec)[^\u3002\uff1f\n]{0,
 /** A person asking what they themselves did: a review of a day, a week or a month, or a report of their work. */
 export const asksOwnWork = (prompt: string) => chineseWorkReview.test(prompt)
   || /\bwhat (?:did|have) i (?:do|done|work(?:ed)? on|finish(?:ed)?|complete[d]?|get done|gotten done|achieved?|accomplish(?:ed)?)\b|\bwhat i(?:['\u2019]ve| have)? (?:did|done|worked on|finished|completed|got(?:ten)? done|achieved|accomplished)\b|\b(?:review|recap|summari[sz]e|sum up) my (?:day|week|month|work)\b|\bmy (?:daily|weekly|monthly) (?:report|review|recap|summary)\b|\b(?:draft|write|prepare) (?:a |my |the )?(?:daily|weekly|monthly) report\b/iu.test(prompt);
-export const ownWorkGuide = "For what the person did in a period call workbench_activity_summary once with that period before answering. It is their own record of finished tasks, files, approvals and chats. Name the period by firstDay and lastDay. Lead with the tasks and approvals and list each of them by title with its link, one line for a series such as Follow up 1 to 9. Then give the files and chats by their count with the names. After the named ones say how many more there are. Say in plain words which sources are incomplete, or that nothing was recorded. Write plainly, without emoji. Read calendar_event_list only when they ask about meetings. Never ask which source to read, never praise or judge the work, and add nothing the record does not show.";
+export const ownWorkGuide = [
+  "For what the person did in a period call workbench_activity_summary once with that period before answering. It is their own record of finished tasks, files, approvals and chats.",
+  "Answer in this form and nothing before or after it. First line: the period from firstDay to lastDay as the result gives them. The end you passed is the day after the last one, so never write it.",
+  "Then one part for each kind of work, tasks and approvals first: its name with the count, and under it the titles in latest with their links, tasks and approvals as a list, files and chats in one line. Join a series such as Follow up 1 to 9 into one line.",
+  "When earlier is above 0 close that part with a line such as \"and 6 earlier ones\" with exactly that number. Copy every number from the result and never count, add or subtract yourself. Name a source in partial as incomplete, and say so when nothing was recorded.",
+  "Write plain sentences without emoji, symbols, field names, praise or judgment, and add nothing the record does not show. Read calendar_event_list only when they ask about meetings.",
+].join(" ");
 
 export const researchTools = ["knowledge.search", "knowledge.graph.context", "knowledge.passage.get", "drive.file.lookup"];
 

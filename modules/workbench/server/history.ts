@@ -233,15 +233,16 @@ async function summary(deps: Dependencies, { start, end, sources: asked = review
   let room = pageBudget - page.heads;
   const work = present.map(({ source, action, count, named }, index) => {
     const items: Named[] = [];
-    let more = count;
+    let earlier = count;
     for (const item of named.values()) {
       const cost = textCost(JSON.stringify(item));
       if (cost > room - page.kept * (present.length - index - 1)) break;
       room -= cost;
-      more -= item.same ?? 1;
+      earlier -= item.same ?? 1;
       items.push(item);
     }
-    return { source, action, count, more, named: items };
+    // Called "named" and "more", they were told to people as "29 unnamed tasks".
+    return { source, action, count, latest: items, earlier };
   });
   // The last day itself: read back as an exclusive end, it was told to people as one day too many.
   return { firstDay: start, lastDay: addDays(end, -1), timeZone, retentionDays, partial, work };
@@ -252,7 +253,7 @@ const summaryOf = (deps: Dependencies): Capability => ({
     id: "workbench.activity.summary", version: 1, module: "workbench", execution: "inline", openWorld: false,
     kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
     channels: ["http", "mcp", "cli", "automation"], acts: [{ act: "read", resource: "identity.activity" }],
-    description: "Summarizes the caller's own work between two dates: tasks completed and still complete, files created and edited, approval requests submitted, decided and returned, and chats posted in. Use it for a review of a day, a week or a month, or for a work report. Tells for each kind of work how many items there are and names the latest with their date and link. Only items the caller can read now are included, without the work of their agents. Partial names sources whose record is incomplete.",
+    description: "Summarizes the caller's own work between two dates: tasks completed and still complete, files created and edited, approval requests submitted, decided and returned, and chats posted in. Use it for a review of a day, a week or a month, or for a work report. Tells for each kind of work how many items there are and lists the latest with title, date and link. Only items the caller can read now are included, without the work of their agents. Partial names sources whose record is incomplete.",
     input: {
       type: "object", additionalProperties: false, required: ["start", "end"],
       properties: {
@@ -268,12 +269,12 @@ const summaryOf = (deps: Dependencies): Capability => ({
         retentionDays: { type: "integer", description: "How many days back the organization keeps this record." },
         partial: { type: "array", items: { type: "string", enum: [...sources] } },
         work: { type: "array", description: "One entry for each kind of work, results first.", items: {
-          type: "object", required: ["source", "action", "count", "more", "named"], additionalProperties: false,
+          type: "object", required: ["source", "action", "count", "latest", "earlier"], additionalProperties: false,
           properties: {
             source: { type: "string", enum: [...sources] }, action: { type: "string" },
             count: { type: "integer", description: "All items of this kind in the period." },
-            more: { type: "integer", description: "How many further items there are besides the named ones." },
-            named: { type: "array", items: { type: "object", required: ["title", "date", "link"], additionalProperties: false, properties: {
+            earlier: { type: "integer", description: "How many earlier items there are besides the latest ones listed here. They have titles too." },
+            latest: { type: "array", items: { type: "object", required: ["title", "date", "link"], additionalProperties: false, properties: {
               title: { type: "string" }, date: { type: "string", description: "The last day it happened." }, link: { type: "string" },
               same: { type: "integer", description: "How many items have this same title. One when left out." },
             } } },

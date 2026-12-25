@@ -156,9 +156,9 @@ test("a summary of a person's own work names what is finished and agrees over HT
   const { ok, body } = await call(input);
   expect(ok).toBe(true);
   expect([body.firstDay, body.lastDay]).toEqual([today, today]);
-  const named = (source: string, action: string) => body.work.find((entry: { source: string; action: string }) => entry.source === source && entry.action === action);
-  expect(named("tasks", "completed").named[0]).toEqual({ title: "Sign the lease " + stamp, date: today, link: "#/tasks/item/" + done.id });
-  expect(named("drive", "created").named[0]).toEqual({ title: "Lease notes " + stamp, date: today, link: "#/file/" + file.id });
+  const kind = (source: string, action: string) => body.work.find((entry: { source: string; action: string }) => entry.source === source && entry.action === action);
+  expect(kind("tasks", "completed").latest[0]).toEqual({ title: "Sign the lease " + stamp, date: today, link: "#/tasks/item/" + done.id });
+  expect(kind("drive", "created").latest[0]).toEqual({ title: "Lease notes " + stamp, date: today, link: "#/file/" + file.id });
   expect(JSON.stringify(body)).not.toContain("Read the contract " + stamp);
   expect(await tool(request, "workbench_activity_summary", input)).toEqual(body);
   expect((await call({ start: today, end: today })).ok).toBe(false);

@@ -19,7 +19,7 @@ const at = Date.parse(time);
 const range = { from: at, to: at + 1 };
 
 interface Named { title: string; date: string; link: string; same?: number }
-interface Summary { firstDay: string; lastDay: string; timeZone: string; partial: string[]; work: { source: string; action: string; count: number; more: number; named: Named[] }[] }
+interface Summary { firstDay: string; lastDay: string; timeZone: string; partial: string[]; work: { source: string; action: string; count: number; earlier: number; latest: Named[] }[] }
 const zoned = (timeZone: string): ExecutionContext => ({ ...person, localization: deriveContext({ uiLocale: "en-US", formatLocale: "en-US", timeZone }).context });
 
 function fixture(now = at, days: EventStorageDays = 90, chat = false) {
@@ -135,11 +135,11 @@ test("a summary counts each item once per action, names it, and leaves out what 
   // Results come first, whatever happened last.
   assert.deepEqual(work.map(({ source }) => source), ["tasks", "approvals", "drive", "drive", "chat"]);
   assert.deepEqual(new Map(work.map(({ source, action, ...rest }) => [source + "." + action, rest])), new Map(Object.entries({
-    "tasks.completed": { count: 1, more: 0, named: [{ title: "Sign the lease", date, link: "#/tasks/item/one" }] },
-    "approvals.decided": { count: 1, more: 0, named: [{ title: "Renewal", date, link: "#/approvals/public" }] },
-    "drive.created": { count: 1, more: 0, named: [{ title: "Scan 1", date, link: "#/file/file1" }] },
-    "drive.edited": { count: 1, more: 0, named: [{ title: "Budget", date, link: "#/file/doc" }] },
-    "chat.sent": { count: 1, more: 0, named: [{ title: "Grace", date, link: "#/chat/c/direct" }] },
+    "tasks.completed": { count: 1, earlier: 0, latest: [{ title: "Sign the lease", date, link: "#/tasks/item/one" }] },
+    "approvals.decided": { count: 1, earlier: 0, latest: [{ title: "Renewal", date, link: "#/approvals/public" }] },
+    "drive.created": { count: 1, earlier: 0, latest: [{ title: "Scan 1", date, link: "#/file/file1" }] },
+    "drive.edited": { count: 1, earlier: 0, latest: [{ title: "Budget", date, link: "#/file/doc" }] },
+    "chat.sent": { count: 1, earlier: 0, latest: [{ title: "Grace", date, link: "#/chat/c/direct" }] },
   })));
   assert.deepEqual((await summarize("2026-12-14", "2026-12-15", "UTC", ["chat"])).work.map(({ source }) => source), ["chat"]);
 });
@@ -148,24 +148,24 @@ test("the dates of a summary are the days of the caller's time zone", async () =
   const { publish, summarize } = fixture();
   // 09:00 in UTC is still the evening before in Honolulu.
   await publish("done", "todos.item.completed", { item: "one" });
-  assert.equal((await summarize("2026-12-14", "2026-12-15", "Asia/Shanghai")).work[0].named[0].date, "2026-12-14");
+  assert.equal((await summarize("2026-12-14", "2026-12-15", "Asia/Shanghai")).work[0].latest[0].date, "2026-12-14");
   await assert.rejects(summarize("2026-12-14", "2026-12-15", "Pacific/Honolulu"), /valid work activity range/);
   const { work, firstDay, lastDay } = await summarize("2026-12-07", "2026-12-14", "Pacific/Honolulu");
-  assert.deepEqual([work[0].named[0].date, firstDay, lastDay], ["2026-12-13", "2026-12-07", "2026-12-13"]);
+  assert.deepEqual([work[0].latest[0].date, firstDay, lastDay], ["2026-12-13", "2026-12-07", "2026-12-13"]);
   await assert.rejects(summarize("2026-12-14", "2026-12-14"), /day after the last/);
 });
 
-test("many files hide no task, one name is one line, and what is not named is counted", async () => {
+test("many files hide no task, one name is one line, and what is not listed is counted", async () => {
   const { publish, summarize } = fixture();
   await publish("done", "todos.item.completed", { item: "one" });
   for (let i = 0; i < 90; i++) await publish("made" + i, "files.file.created", { id: "file" + i });
   const answer = await summarize("2026-12-14", "2026-12-15");
   const [tasks, files] = answer.work;
-  assert.equal(tasks.named[0].title, "Sign the lease");
+  assert.equal(tasks.latest[0].title, "Sign the lease");
   assert.equal(files.count, 90);
-  assert.ok(files.named.length > 20);
-  assert.equal(files.named.reduce((sum, { same = 1 }) => sum + same, files.more), 90);
-  assert.equal(files.named.find(({ title }) => title === "Untitled")?.same ?? 30, 30);
+  assert.ok(files.latest.length > 20);
+  assert.equal(files.latest.reduce((sum, { same = 1 }) => sum + same, files.earlier), 90);
+  assert.equal(files.latest.find(({ title }) => title === "Untitled")?.same ?? 30, 30);
   // An assistant is given one page of an answer at a time, and has left the other pages unread.
   assert.ok(textCost(JSON.stringify(answer)) <= pageBudget);
 });
@@ -183,10 +183,10 @@ test("the longest names in every kind of work still fit one page", async () => {
   }
   const answer = await summarize("2026-12-14", "2026-12-15");
   assert.equal(answer.work.length, 7);
-  for (const { source, action, count, named } of answer.work) {
+  for (const { source, action, count, latest } of answer.work) {
     assert.equal(count, 40, source + action);
-    assert.ok(named.length, source + action);
-    assert.ok(named.every(({ title }) => title.length === 80 && title.endsWith("\u2026")));
+    assert.ok(latest.length, source + action);
+    assert.ok(latest.every(({ title }) => title.length === 80 && title.endsWith("\u2026")));
   }
   assert.ok(textCost(JSON.stringify(answer)) <= pageBudget);
 });

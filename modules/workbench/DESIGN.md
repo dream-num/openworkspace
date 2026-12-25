@@ -25,7 +25,7 @@ The worker and both capabilities use the same organization setting, `workspace.e
 | Chat | Messages the person posted, by conversation | One item per conversation, without any message text. A direct conversation is called by the others in it. |
 | Approvals | Submission, decision and return | One item per request and action |
 
-A summary is one page of what the secretary reads at a time, 2,400 tokens by its own estimate, which is some 25 to 35 names. With more, it had told people about the first nine tasks only. Tasks and approvals come first, and each earlier kind of work leaves room for at least one name of every later one, so that many files hide no task. Names are cut at 80 characters. Items of one name, such as new files without a title, are one line with their number. How many items of a kind are not named is returned with it.
+A summary is one page of what the secretary reads at a time, 2,400 tokens by its own estimate, which is some 25 to 35 names. With more, it had told people about the first nine tasks only. Tasks and approvals come first, and each earlier kind of work leaves room for at least one name of every later one, so that many files hide no task. Names are cut at 80 characters. Items of one name, such as new files without a title, are one line with their number. How many earlier items of a kind are left out is returned with it.
 
 The secretary is offered the summary and the calendar with its first tools when somebody asks what they did in a period or wants a work report ([decision 0141](../../docs/decisions/0141-workbench-desk.md)). It answers from the record and says what is incomplete. A former address, `#/workbench?view=statistics`, opens the desk.
 
