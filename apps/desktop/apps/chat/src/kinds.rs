@@ -201,7 +201,7 @@ fn said_of(id: &str, name: &str, words: String, cx: &App) -> Div {
         .items_start()
         .gap(px(6.))
         .children(face)
-        .child(words.min_w_0().line_clamp(2).text_ellipsis())
+        .child(words.min_w_0().truncate())
 }
 
 /// A meeting: when it is and what it is about, or, where only its address was sent, an invitation to it.
@@ -289,27 +289,22 @@ impl Timeline {
                 .as_ref()
                 .map(|answer| self.feedback(post, answer, cx)),
         );
-        cards.extend(
+        let asked = [
             post.todo_reminder
                 .as_ref()
                 .map(|reminder| self.reminder(post, reminder, cx)),
-        );
-        cards.extend(
             post.approval_card
                 .as_ref()
                 .map(|request| self.approval(post, request, cx)),
-        );
-        cards.extend(
             post.meeting_proposal
                 .as_ref()
                 .map(|meeting| self.proposal(post, meeting, cx)),
-        );
-        cards.extend(post.poll.as_ref().map(|poll| self.poll_card(poll, cx)));
-        cards.extend(
+            post.poll.as_ref().map(|poll| self.poll_card(poll, cx)),
             post.survey
                 .as_ref()
                 .map(|survey| self.survey_card(survey, cx)),
-        );
+        ];
+        cards.extend(asked.into_iter().flatten().map(frame::fitted));
         let meeting = post.meeting.as_ref().filter(|_| !post.is_plain());
         cards.extend(meeting.map(|meeting| meeting_card(&post.id, meeting, cx)));
         cards

@@ -26,6 +26,10 @@ fn approval(look: &str, language: Language, mark: &str) {
     tour.click("room Grace Hopper");
     tour.wait(&format!("approval {}", sample.name));
     still(&mut tour, "approval-waits");
+    // Where the line has no room, it ends in an ellipsis.
+    tour.resize(760., 960.);
+    still(&mut tour, "approval-narrow");
+    tour.resize(1280., 960.);
     tour.click("approved");
     tour.wait_gone("approved");
     still(&mut tour, "approval-given");

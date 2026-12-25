@@ -3,7 +3,7 @@
 
 use crate::{
     card::route_of,
-    kinds,
+    frame, kinds,
     resource::{self, is_file},
     timeline::Timeline,
     wire::{Post, Room},
@@ -78,7 +78,7 @@ impl Timeline {
     /// The cards of the links in a message.
     pub fn links(&self, post: &Post, window: &mut Window, cx: &mut Context<Self>) -> Parts {
         if let Some(task) = self.task_of(post) {
-            return vec![self.task_card(post, task, cx)];
+            return vec![frame::fitted(self.task_card(post, task, cx))];
         }
         // A message that is set as a whole has its links in it.
         let links = post.links.iter().flatten();

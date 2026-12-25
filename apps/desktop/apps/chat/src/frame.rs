@@ -13,6 +13,17 @@ use ows_ui::{
     parts::{column, quiet, row, small_button, symbol, tiny_button},
 };
 
+/// A card is no wider than this, however much it says.
+const WIDEST: f32 = 640.;
+/// A card as wide as its lines ask for, where there is room for it.
+pub fn fitted(card: AnyElement) -> AnyElement {
+    div().flex().w_full().child(card).into_any_element()
+}
+/// Keeps a card so wide inside where its lines are shorter.
+fn at_least(width: f32) -> Div {
+    div().w(px(width)).h_0()
+}
+
 /// The frame of a card in a conversation: what it is, a state where it has one, and what stands below.
 pub fn card(icon: &str, title: &str, about: String, state: Option<SharedString>, cx: &App) -> Div {
     let about = (!about.is_empty()).then(|| quiet(about, cx).into_any_element());
@@ -41,8 +52,8 @@ pub fn card_of(
     let name = div().font_weight(FontWeight::SEMIBOLD);
     column()
         .relative()
-        .w(px(460.))
-        .max_w_full()
+        .max_w(px(WIDEST))
+        .min_w_0()
         .gap(px(10.))
         .p(px(12.))
         .mt(px(4.))
@@ -50,6 +61,7 @@ pub fn card_of(
         .border_color(paint.outline_variant)
         .rounded(px(12.))
         .bg(paint.surface)
+        .child(at_least(434.).mb(px(-10.)))
         .child(
             row()
                 .items_start()
@@ -105,31 +117,30 @@ pub fn inline_action(
 /// A card of one line: a thing, whose it is, and what can be done about it.
 pub fn line(title: &str, about: impl IntoElement, end: Vec<AnyElement>, cx: &App) -> Div {
     let paint = cx.paint();
-    row()
+    let said = column()
+        .flex_1()
+        .min_w_0()
+        .gap(px(2.))
+        .child(
+            div()
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(title.to_owned()),
+        )
+        .child(about);
+    let end = row().flex_none().gap(px(4.)).children(end);
+    column()
         .relative()
-        .w(px(420.))
-        .max_w_full()
+        .max_w(px(WIDEST))
+        .min_w_0()
         .mt(px(4.))
-        .gap(px(12.))
         .px(px(12.))
         .py(px(8.))
         .rounded(px(12.))
         .border_1()
         .border_color(paint.outline_variant)
         .bg(paint.surface_container)
-        .child(
-            column()
-                .flex_1()
-                .min_w_0()
-                .gap(px(2.))
-                .child(
-                    div()
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(title.to_owned()),
-                )
-                .child(about),
-        )
-        .child(row().flex_none().gap(px(4.)).children(end))
+        .child(at_least(394.))
+        .child(row().gap(px(12.)).child(said).child(end))
 }
 
 /// An answer with how many gave it, drawn as a bar behind its words, and who gave it.
