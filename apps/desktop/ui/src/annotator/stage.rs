@@ -313,7 +313,7 @@ impl Annotator {
                     &renderer,
                 ),
             };
-            if let Some(image) = image {
+            if let Some(image) = image.and_then(|image| render::edged(&image)) {
                 all.push((image.clone(), area));
                 self.sprites.push(Sprite { of, share, image });
             }
@@ -377,7 +377,7 @@ impl Annotator {
             .min_h_0()
             .overflow_hidden()
             .cursor(self.cursor(window))
-            .child(measured.absolute().size_full())
+            .child(measured.absolute().inset_0().size_full())
             .on_mouse_down(MouseButton::Left, cx.listener(Self::press))
             .on_mouse_down(MouseButton::Middle, cx.listener(Self::press))
             .on_mouse_move(cx.listener(|this, _, _, cx| {
@@ -401,7 +401,28 @@ impl Annotator {
                 this.zoom(this.zoom * (1. + event.delta), event.position, cx);
             }));
         if known {
-            let sprites = sprites.into_iter().map(|(image, area)| laid(image, area));
+            // The outermost points are only there for the edges, and are not seen.
+            let sprites = sprites.into_iter().map(|(image, area)| {
+                let (at, own) = (self.box_of(area), image.size(0));
+                let point = size(
+                    at.size.width / (own.width.0 - 2) as f32,
+                    at.size.height / (own.height.0 - 2) as f32,
+                );
+                let whole = img(image)
+                    .absolute()
+                    .left(-point.width)
+                    .top(-point.height)
+                    .w(at.size.width + point.width * 2.)
+                    .h(at.size.height + point.height * 2.);
+                div()
+                    .absolute()
+                    .left(at.origin.x)
+                    .top(at.origin.y)
+                    .w(at.size.width)
+                    .h(at.size.height)
+                    .overflow_hidden()
+                    .child(whole)
+            });
             all = all.child(laid(self.shown.clone(), whole)).children(sprites);
             all = all.children(self.dimmed()).children(self.frames());
             all = all.children(self.field(cx));
@@ -431,7 +452,7 @@ impl Annotator {
                 });
             },
         );
-        Some(heard.absolute().size_full().into_any_element())
+        Some(heard.absolute().inset_0().size_full().into_any_element())
     }
 
     /// What a crop leaves out is half as bright, and what it keeps has a white edge.

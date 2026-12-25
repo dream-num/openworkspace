@@ -1,7 +1,7 @@
 //! The tools, the colours and the widths over the picture, and what the tool does below it.
 
 use super::{
-    ACCENT, Annotator, BAR, CHOSEN, FAINT, INK, LINE, ON_ACCENT, ON_CHOSEN,
+    ACCENT, Annotator, BAR, CHOSEN, FAINT, INK, LINE, ON_ACCENT, ON_CHOSEN, ROUND,
     model::{COLOURS, Tool, WIDTHS, whole},
 };
 use crate::{
@@ -279,6 +279,7 @@ impl Annotator {
             .pl(px(before))
             .pr(px(16.))
             .gap(px(8.))
+            .rounded_t(px(ROUND))
             .bg(rgb(BAR))
             .child(
                 div()
@@ -332,6 +333,7 @@ impl Annotator {
             .h(px(40.))
             .px(px(16.))
             .gap(px(4.))
+            .rounded_b(px(ROUND))
             .bg(rgb(BAR))
             .text_size(px(13.))
             .text_color(rgb(FAINT))

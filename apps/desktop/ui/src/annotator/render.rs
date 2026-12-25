@@ -200,6 +200,21 @@ pub fn sprite(
     renderer.render_parsed(&parsed, SvgSize::ExactSize(to)).ok()
 }
 
+/// The same with one more point on each side, equal to the one beside it. A picture that is not drawn point for point is
+/// mixed at its edges with whatever stands next to it in the memory of the screen.
+pub fn edged(image: &RenderImage) -> Option<Arc<RenderImage>> {
+    let (from, size) = (image.as_bytes(0)?, image.size(0));
+    let (width, height) = (size.width.0 as usize, size.height.0 as usize);
+    let mut points = Vec::with_capacity((width + 2) * (height + 2) * 4);
+    for y in 0..height + 2 {
+        let row = &from[(y.clamp(1, height) - 1) * width * 4..][..width * 4];
+        points.extend_from_slice(&row[..4]);
+        points.extend_from_slice(row);
+        points.extend_from_slice(&row[width * 4 - 4..]);
+    }
+    Some(Picture::new(width as u32 + 2, height as u32 + 2, points).image())
+}
+
 /// A part of the picture in whole points.
 type Part = ((u32, u32), (u32, u32));
 
@@ -502,5 +517,19 @@ mod tests {
         };
         assert!(red(10..55) > 100, "the first line is there");
         assert!(red(55..100) > 100, "and the second");
+    }
+
+    #[test]
+    fn an_edge_is_as_what_it_ends() {
+        let points: Vec<u8> = (0..6).flat_map(|point| [point; 4]).collect();
+        let image = edged(&Picture::new(3, 2, points).image()).unwrap();
+        let of = image.as_bytes(0).unwrap().iter().step_by(4).copied();
+        #[rustfmt::skip]
+        assert_eq!(of.collect::<Vec<_>>(), [
+            0, 0, 1, 2, 2,
+            0, 0, 1, 2, 2,
+            3, 3, 4, 5, 5,
+            3, 3, 4, 5, 5,
+        ]);
     }
 }

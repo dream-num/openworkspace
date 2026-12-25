@@ -1,5 +1,5 @@
-//! Drawing on a picture before it is sent: a new screenshot, or a picture that is attached or open. It covers the
-//! window on a dark ground in both themes, as the page's does, so that the picture is what one sees. What comes out is a
+//! Drawing on a picture before it is sent: a new screenshot, or a picture that is attached or open. It fills
+//! the window on a dark ground in both themes, as the page's does, so that the picture is what one sees. What comes out is a
 //! new picture. The one that went in is never changed.
 
 mod bar;
@@ -13,7 +13,10 @@ use gpui::{
     ParentElement, Pixels, Point, Render, RenderImage, SharedString, Styled, Subscription, Window,
     div, point, prelude::*, px, rgb,
 };
-use gpui_component::{WindowExt, input::TextareaState};
+use gpui_component::{
+    WindowExt,
+    input::{Enter, TextareaState},
+};
 use model::{Area, COLOURS, History, LETTERS, Mark, Place, Shape, Tool, WIDTHS, at};
 use std::{cell::Cell, rc::Rc, sync::Arc};
 
@@ -28,6 +31,10 @@ const ON_ACCENT: u32 = 0x062e6f;
 const CHOSEN: u32 = 0x004a77;
 const ON_CHOSEN: u32 = 0xc2e7ff;
 
+/// A dialog keeps this distance from the window's edges.
+const MARGIN: f32 = 16.;
+/// What holds the bars only cuts straight, so they round their own corners.
+const ROUND: f32 = 12.;
 const MOST: f32 = 8.;
 /// How far a mark goes with one press of an arrow, in points of the picture, and with Shift.
 const PACE: (f32, f32) = (1., 10.);
@@ -46,15 +53,21 @@ pub fn annotate(
     cx: &mut App,
 ) {
     let action = action.into();
-    let view = cx.new(|cx| Annotator::new(picture, action, Box::new(done), window, cx));
+    // Each dialog stands a little lower than the one it covers.
+    let under = if window.has_active_dialog(cx) {
+        MARGIN
+    } else {
+        0.
+    };
+    let view = cx.new(|cx| Annotator::new(picture, action, Box::new(done), under, cx));
     let focus = view.read(cx).focus.clone();
     window.open_dialog(cx, move |dialog, window, _| {
         let whole = window.viewport_size();
         dialog
             .p_0()
             .border_0()
-            .rounded_none()
-            .margin_top(px(0.))
+            .rounded(px(ROUND))
+            .margin_top(px(MARGIN))
             .w(whole.width)
             .max_w(whole.width)
             .h(whole.height)
@@ -133,6 +146,8 @@ pub struct Annotator {
     /// The finished picture is being made.
     ends: bool,
     pans: bool,
+    /// How much of the window's height another dialog takes.
+    under: f32,
     focus: FocusHandle,
 }
 
@@ -141,7 +156,7 @@ impl Annotator {
         picture: Picture,
         action: SharedString,
         done: Done,
-        _: &mut Window,
+        under: f32,
         cx: &mut Context<Self>,
     ) -> Self {
         // Finding the system's fonts takes a moment, which is better taken now than at the first letter.
@@ -176,6 +191,7 @@ impl Annotator {
             stage: Rc::default(),
             ends: false,
             pans: false,
+            under,
             focus: cx.focus_handle(),
         }
     }
@@ -313,6 +329,7 @@ impl Annotator {
         let field = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .auto_grow(1, 12)
+                .submit_on_enter(true)
                 .default_value(text)
         });
         field.update(cx, |field, cx| field.focus(window, cx));
@@ -393,12 +410,11 @@ impl Annotator {
         let (key, held) = (event.keystroke.key.as_str(), event.keystroke.modifiers);
         let main = held.secondary(cx);
         if self.writing.is_some() {
-            // The field has every key but these two.
-            match key {
-                "escape" => self.writing = None,
-                "enter" if !held.shift => self.write_down(cx),
-                _ => return,
+            // The field has every other key, and hands Enter on by itself.
+            if key != "escape" {
+                return;
             }
+            self.writing = None;
             cx.stop_propagation();
             window.focus(&self.focus, cx);
             cx.notify();
@@ -441,17 +457,27 @@ impl Annotator {
 
 impl Render for Annotator {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let high = window.viewport_size().height - px(2. * MARGIN + self.under);
         div()
             .flex()
             .flex_col()
             .w_full()
-            .h(window.viewport_size().height)
+            .h(high)
+            .rounded(px(ROUND))
+            .overflow_hidden()
             .bg(rgb(GROUND))
             .text_color(rgb(INK))
             .text_size(px(14.))
             .track_focus(&self.focus)
             .key_context("Annotator")
             .capture_key_down(cx.listener(Self::key))
+            // Whatever does not answer it lets the dialog do so, which would close it.
+            .on_action(cx.listener(|this, _: &Enter, window, cx| {
+                if this.writing.is_some() {
+                    this.write_down(cx);
+                    window.focus(&this.focus, cx);
+                }
+            }))
             .on_key_up(cx.listener(|this, event: &gpui::KeyUpEvent, _, cx| {
                 if event.keystroke.key == "space" {
                     this.pans = false;
