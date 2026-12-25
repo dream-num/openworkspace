@@ -4,7 +4,10 @@
 use crate::{catalog::Catalog, file::File, place::Place, query::Query};
 use ows_ui::when::Clock;
 use serde::{Deserialize, Serialize};
-use std::{cmp::Ordering, collections::HashSet};
+use std::{
+    cmp::Ordering,
+    collections::{HashMap, HashSet},
+};
 
 /// By what files are sorted. Their texts are `drive.column.<name>`.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
@@ -108,6 +111,48 @@ impl Listing {
     }
     pub fn is_empty(&self) -> bool {
         self.groups.iter().all(|group| group.files.is_empty())
+    }
+    /// The same files where they stood before, for a person who goes from one to the next: a list by the time of opening
+    /// would put each one on top as it is opened, and another one under the pointer. What is new comes after the file
+    /// that it follows by the order, and at the end where all that were there come before it.
+    pub fn staying(self, before: &Self) -> Self {
+        let (more, files) = (self.more, self.files().cloned().collect::<Vec<_>>());
+        let was: HashSet<&str> = before.files().map(|file| file.id.as_str()).collect();
+        let Some(last) = files
+            .iter()
+            .rposition(|file| was.contains(file.id.as_str()))
+        else {
+            return self;
+        };
+        let now: HashMap<&str, &File> = files.iter().map(|file| (file.id.as_str(), file)).collect();
+        let stay = |group: &Group| Group {
+            title: group.title,
+            files: group
+                .files
+                .iter()
+                .filter_map(|file| now.get(file.id.as_str()).copied().cloned())
+                .collect(),
+        };
+        let mut groups: Vec<Group> = before.groups.iter().map(stay).collect();
+        for (at, file) in files.iter().enumerate() {
+            if was.contains(file.id.as_str()) {
+                continue;
+            }
+            let over = (at < last).then(|| at.checked_sub(1).map(|over| &files[over].id));
+            let place = match over {
+                None => groups.last_mut().map(|group| (group.files.len(), group)),
+                Some(None) => groups.first_mut().map(|group| (0, group)),
+                Some(Some(over)) => groups.iter_mut().find_map(|group| {
+                    let over = group.files.iter().position(|file| file.id == *over)?;
+                    Some((over + 1, group))
+                }),
+            };
+            if let Some((at, group)) = place {
+                group.files.insert(at, file.clone());
+            }
+        }
+        groups.retain(|group| !group.files.is_empty());
+        Self { groups, more }
     }
 }
 
@@ -380,6 +425,44 @@ mod tests {
                     .chain(group.files.iter().map(|file| file.id.clone()))
             })
             .collect()
+    }
+
+    #[test]
+    fn files_stay_where_they_are_while_one_after_the_other_is_opened() {
+        let of = |ids: &[&str]| Listing {
+            groups: vec![Group {
+                title: None,
+                files: ids.iter().map(|id| file(id, "doc", None)).collect(),
+            }],
+            more: true,
+        };
+        let stays = |now: &[&str], before: &[&str]| -> String {
+            let listing = of(now).staying(&of(before));
+            assert!(listing.more);
+            listing.files().map(|file| file.id.as_str()).collect()
+        };
+        assert_eq!(stays(&["c", "a", "b"], &["a", "b", "c"]), "abc");
+        // One that is gone, one that is new on top, one between two, and more at the end.
+        assert_eq!(stays(&["c", "a"], &["a", "b", "c"]), "ac");
+        assert_eq!(stays(&["n", "c", "a", "b"], &["a", "b", "c"]), "nabc");
+        assert_eq!(stays(&["c", "a", "n", "b"], &["a", "b", "c"]), "anbc");
+        assert_eq!(stays(&["c", "a", "b", "m", "n"], &["a", "b", "c"]), "abcmn");
+        assert_eq!(stays(&["m", "n"], &["a"]), "mn");
+        // A day keeps its files, and goes with the last of them.
+        let day = |title, id: &str| Group {
+            title: Some(title),
+            files: vec![file(id, "doc", None)],
+        };
+        let before = Listing {
+            groups: vec![day("today", "a"), day("yesterday", "b")],
+            more: false,
+        };
+        let titles = |now: &[&str]| -> Vec<_> {
+            let listing = of(now).staying(&before);
+            listing.groups.iter().map(|group| group.title).collect()
+        };
+        assert_eq!(titles(&["b", "a"]), [Some("today"), Some("yesterday")]);
+        assert_eq!(titles(&["b"]), [Some("yesterday")]);
     }
 
     #[test]

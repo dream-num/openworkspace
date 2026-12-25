@@ -106,6 +106,8 @@ pub struct Part {
     /// What the page draws when it has what it was opened for, as a selector. Until then whoever opened it shows what
     /// stands there, and hears of it by `Happened::Drawn`.
     pub until: Option<&'static str>,
+    /// What the page shows while it still waits for that itself, as a selector.
+    pub waits: Option<&'static str>,
     /// The head that the page may have of its own over it, with the name and a way back, as a selector.
     pub heads: Option<&'static str>,
 }
@@ -374,6 +376,7 @@ impl WebPage {
             "frame": (self.part.framed && frame::DRAWN).then_some(frame::VERSION),
             "hides": self.part.hides,
             "until": self.part.until,
+            "waits": self.part.waits,
             "heads": self.part.heads,
         });
         Script {

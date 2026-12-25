@@ -170,6 +170,30 @@ async fn opening(stages: &Stages) {
     client.click("beside-place").await;
     client.click("to files").await;
     client.wait(&format!("name {next}")).await;
+    // In the order of opening too the lines stay where they are, until the document is left.
+    client.click("beside-place").await;
+    client.click("to recent").await;
+    let tops = || {
+        let names = [format!("file {next}"), line.clone()];
+        client.update(move |_, _| {
+            names.map(|name| ows_ui::tour::Stands::place(&name).map(|place| place.top()))
+        })
+    };
+    client.wait(&line).await;
+    client.pass(Duration::from_millis(600)).await;
+    let stood = tops();
+    assert!(stood[0] < stood[1], "the last one opened comes first");
+    client.click(&line).await;
+    client.wait(&head).await;
+    client.pass(Duration::from_millis(2000)).await;
+    assert_eq!(tops(), stood, "the lines moved under the pointer");
+    client.click("leave-place").await;
+    client.wait("column name").await;
+    client.pass(Duration::from_millis(600)).await;
+    let [below, above] = tops();
+    assert!(above < below, "the whole list has its order again");
+    client.click(&format!("file {next}")).await;
+    client.wait(&format!("name {next}")).await;
     client.click("beside-place").await;
     client.click("to starred").await;
     client.wait(&line).await;

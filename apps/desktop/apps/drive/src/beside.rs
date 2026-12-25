@@ -44,6 +44,10 @@ impl Drive {
         let before = std::mem::replace(&mut self.beside, open);
         if before != self.beside {
             if before.is_some() != self.beside.is_some() {
+                // The whole list has its order again.
+                if self.beside.is_none() {
+                    self.arrange(cx);
+                }
                 self.lay_out();
                 // The lines are of another height now: the file stays in sight.
                 let file = before.as_ref().or(self.beside.as_ref());

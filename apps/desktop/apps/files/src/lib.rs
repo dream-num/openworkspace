@@ -46,6 +46,8 @@ const DRAWS: &str = concat!(
     ".dv-stage :is(canvas, img, video, audio, iframe), .dv-card, .dv-paper, .mr-transcript, ",
     ".mr-file-body video, .mr-file-body audio, .ss-app"
 );
+/// What Univer has over a document until it is loaded.
+const WAITS: &str = "[data-u-comp=workbench-skeleton-content]";
 /// The head of an editor that draws it itself, and of a site's: with the name, a way back and what is done with the file.
 /// The client has none over it then.
 const HEADS: &str = "a.editor-home, .editor-float, .ss-bar";
@@ -190,6 +192,7 @@ impl File {
                 _ => HEAD,
             },
             until: Some(DRAWS),
+            waits: Some(WAITS),
             heads: Some(HEADS),
             ..Part::default()
         };

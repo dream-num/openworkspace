@@ -250,6 +250,12 @@ async fn inside(stages: &Stages) {
                 (there && covered.iter().all(Option::is_none)).then_some(())
             })
             .await;
+        let page = client.page().await;
+        let outline = "document.querySelector('[data-u-comp=workbench-skeleton-content]')";
+        let another = page
+            .run(&format!("return String(Boolean({outline}))"))
+            .await;
+        assert_eq!(another, "false", "{kind}: one outline gave way to another");
         client.pass(Duration::from_millis(2500)).await;
         client.shot(&format!("inside-{kind}")).await;
         assert_eq!(client.windows(), count, "{kind} opened a window");

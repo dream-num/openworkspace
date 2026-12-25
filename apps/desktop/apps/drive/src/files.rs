@@ -424,7 +424,7 @@ impl Drive {
                         .label(cx.text("drive.viewMore"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.home += 50;
-                            this.arrange(cx);
+                            this.arrange_again(cx);
                         }))
                         .named("more"),
                 )

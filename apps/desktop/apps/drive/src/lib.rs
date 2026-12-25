@@ -267,7 +267,7 @@ impl Drive {
     fn take(&mut self, answer: Answer<Vec<File>>, cx: &mut Context<Self>) {
         self.catalog
             .take(answer.map(|files| Arc::new(Catalog::new(files))));
-        self.arrange(cx);
+        self.arrange_again(cx);
     }
 
     /// Changes the list here at once, before the workspace has. What it answers comes after.
@@ -280,7 +280,7 @@ impl Drive {
                 .filter(|file| ids.contains(&file.id))
                 .for_each(change);
             self.catalog = Loaded::Ready(Arc::new(Catalog::new(files)));
-            self.arrange(cx);
+            self.arrange_again(cx);
         }
     }
 
@@ -315,10 +315,18 @@ impl Drive {
             .unwrap_or_else(|| Sort::of(&self.place))
     }
 
-    /// Works out what is shown anew, after the files, the place, a filter or the order changed.
+    /// Works out what is shown anew, after the place, a filter or the order changed.
     fn arrange(&mut self, cx: &mut Context<Self>) {
+        self.arrange_as(false, cx);
+    }
+    /// The same after the files alone changed. Beside a document the lines stay where they are: the person goes from one
+    /// to the next.
+    fn arrange_again(&mut self, cx: &mut Context<Self>) {
+        self.arrange_as(self.beside.is_some(), cx);
+    }
+    fn arrange_as(&mut self, stay: bool, cx: &mut Context<Self>) {
         if let Some(catalog) = self.catalog.ready() {
-            self.listing = listing::list(&Asked {
+            let listing = listing::list(&Asked {
                 catalog,
                 place: &self.place,
                 filter: &self.filter,
@@ -327,6 +335,12 @@ impl Drive {
                 clock: &Workspace::of(cx).clock,
                 most: self.home,
             });
+            let before = std::mem::take(&mut self.listing);
+            self.listing = if stay {
+                listing.staying(&before)
+            } else {
+                listing
+            };
             self.choice.keep(&self.listing);
         }
         self.lay_out();

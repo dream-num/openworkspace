@@ -102,10 +102,13 @@
   if (given.until) {
     let looks = false;
     let heads;
+    let since = Date.now();
     let before = [];
     const look = () => {
       looks = false;
-      const drawn = () => [...document.querySelectorAll(given.until)].some((one) => !before.includes(one));
+      // One outline gives way to the document, and not to another outline. A page that keeps its own too long shows it.
+      const waits = given.waits && Date.now() - since < 5000 && document.querySelector(given.waits);
+      const drawn = () => !waits && [...document.querySelectorAll(given.until)].some((one) => !before.includes(one));
       if (heads === undefined && !drawn()) return;
       before = [];
       const now = Boolean(given.heads && document.querySelector(given.heads));
@@ -128,10 +131,13 @@
       setTimeout(look, heads === undefined ? 20 : 250);
     });
     seen.observe(document, { childList: true, subtree: true });
+    if (given.waits) setTimeout(look, 5100);
     // The client shows another file in this page, where it draws the frame. What stands here is the file before.
     if (given.frame) globalThis.openWorkspaceTurn = (to) => {
       before = [...document.querySelectorAll(given.until)];
       heads = undefined;
+      since = Date.now();
+      setTimeout(look, 5100);
       given.places = to.places;
       location.replace(to.hash);
     };
