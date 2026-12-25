@@ -9,8 +9,8 @@ use crate::{
     wire::{Post, Room},
 };
 use gpui::{
-    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, Pixels, Point, SharedString,
-    Styled, Window, div, prelude::*, px,
+    AnyElement, App, Context, FontWeight, IntoElement, ObjectFit, ParentElement, Pixels, Point,
+    SharedString, Styled, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -310,22 +310,27 @@ fn preview(
         .image_key
         .as_ref()
         .map(|key| format!("{PREVIEWS}{key}"));
-    let cover = cover
-        .and_then(|cover| picture(&cover, window, cx))
-        .map(|cover| {
-            div()
-                .w_full()
-                .max_h(px(200.))
-                .rounded(px(8.))
-                .overflow_hidden()
-                .child(cover.w_full().flex_none())
-        });
+    // As wide as the card, and of a high picture what is in its middle.
+    let cover = cover.and_then(|path| {
+        let shown = picture(&path, window, cx)?;
+        let (wide, high) = resource::size_of(&path, window, cx)?;
+        let shape = (wide / high).max(374. / 200.);
+        let shown = shown
+            .size_full()
+            .object_fit(ObjectFit::Cover)
+            .rounded(px(8.));
+        Some(div().w_full().flex_none().aspect_ratio(shape).child(shown))
+    });
     let icon = page
         .favicon_url
         .as_ref()
         .and_then(|icon| picture(icon, window, cx));
     let icon = match icon {
-        Some(icon) => icon.size(px(16.)).flex_none().into_any_element(),
+        Some(icon) => icon
+            .size(px(16.))
+            .flex_none()
+            .rounded(px(4.))
+            .into_any_element(),
         None => symbol("language").size(px(16.)).into_any_element(),
     };
     let url = page.url.clone();
