@@ -88,6 +88,23 @@ impl Picture {
         Some(file.into_inner())
     }
 
+    /// A small one of it as a `data:` address, no wider than this: how the workspace keeps what a file looks like.
+    pub fn address(&self, width: u32) -> Option<String> {
+        use base64::Engine;
+        use image::{DynamicImage, codecs::jpeg::JpegEncoder};
+        let points = swapped(self.points.to_vec());
+        let picture = RgbaImage::from_raw(self.width, self.height, points)?;
+        let mut picture = DynamicImage::from(picture);
+        if width < self.width {
+            picture = picture.resize(width, u32::MAX, image::imageops::FilterType::Triangle);
+        }
+        let mut file = vec![];
+        let coder = JpegEncoder::new_with_quality(&mut file, 75);
+        picture.into_rgb8().write_with_encoder(coder).ok()?;
+        let words = base64::engine::general_purpose::STANDARD.encode(file);
+        Some(format!("data:image/jpeg;base64,{words}"))
+    }
+
     /// What GPUI draws. Both have their points in the same order.
     pub fn image(self) -> Arc<RenderImage> {
         let points = Arc::unwrap_or_clone(self.points);
@@ -220,6 +237,8 @@ pub struct Made {
     pub file: Arc<Scrap>,
     pub length: Duration,
     pub size: (u32, u32),
+    /// What it shows near its beginning, for wherever it does not play yet.
+    pub poster: Picture,
 }
 /// A file that is only needed for a while, alone in a folder nobody else can look into.
 #[derive(Debug)]
@@ -323,6 +342,22 @@ pub fn in_call(cx: &mut App) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_small_picture_goes_into_an_address() {
+        use base64::Engine;
+        let blue = Picture::new(40, 20, [255, 0, 0, 255].repeat(800));
+        let read = |address: String| {
+            let words = address.strip_prefix("data:image/jpeg;base64,").unwrap();
+            let file = base64::engine::general_purpose::STANDARD.decode(words);
+            Picture::read(&file.unwrap()).unwrap()
+        };
+        let small = read(blue.address(10).unwrap());
+        assert_eq!((small.width, small.height), (10, 5));
+        assert!(small.points[0] > 200 && small.points[2] < 40);
+        // It is never made larger than it is.
+        assert_eq!(read(blue.address(400).unwrap()).width, 40);
+    }
 
     #[test]
     fn a_picture_goes_into_a_file_and_comes_back() {

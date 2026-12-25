@@ -231,9 +231,10 @@ impl Player {
                     .child(
                         canvas(move |bounds, _, _| line.set(bounds), |_, _, _, _| {})
                             .absolute()
+                            .inset_0()
                             .size_full(),
                     )
-                    .children(held.map(|held| held.absolute().size_full()))
+                    .children(held.map(|held| held.absolute().inset_0().size_full()))
                     .child(
                         div()
                             .relative()
@@ -276,6 +277,7 @@ impl Render for Player {
         let stands = film.as_ref().is_some_and(|film| !film.plays());
         let big = div()
             .absolute()
+            .inset_0()
             .size_full()
             .flex()
             .items_center()
@@ -294,6 +296,7 @@ impl Render for Player {
         let problem = self.trouble.is_some().then(|| {
             div()
                 .absolute()
+                .inset_0()
                 .size_full()
                 .p(px(16.))
                 .flex()
@@ -318,6 +321,7 @@ impl Render for Player {
                     .w_full()
                     .aspect_ratio(wide as f32 / high.max(1) as f32)
                     .max_h(px(420.))
+                    .rounded(px(super::live::ROUND))
                     .overflow_hidden()
                     .bg(rgb(0x000000))
                     .children(self.live.clone())

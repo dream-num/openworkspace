@@ -78,6 +78,7 @@ where
     let shown = match picture {
         Some(picture) => img(picture.clone())
             .size_full()
+            .rounded(px(4.))
             .object_fit(ObjectFit::Contain)
             .into_any_element(),
         None => glyph(icon).into_any_element(),

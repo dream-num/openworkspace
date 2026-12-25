@@ -5,9 +5,12 @@ use futures_channel::mpsc::{Receiver, channel};
 use futures_util::StreamExt;
 use gpui::{
     Context, IntoElement, ObjectFit, ParentElement, Render, RenderImage, Styled, Task, Window, div,
-    img, prelude::*,
+    img, prelude::*, px,
 };
 use std::sync::{Arc, Mutex};
+
+/// How round the corners of a moving picture are. What holds it only cuts straight, so the picture rounds itself.
+pub const ROUND: f32 = 12.;
 
 /// The newest picture, drawn.
 pub struct Live {
@@ -94,9 +97,12 @@ impl Render for Live {
             }
         }
         let shown = self.shown.clone();
-        div()
-            .size_full()
-            .children(shown.map(|shown| img(shown).size_full().object_fit(ObjectFit::Contain)))
+        div().size_full().children(shown.map(|shown| {
+            img(shown)
+                .size_full()
+                .rounded(px(ROUND))
+                .object_fit(ObjectFit::Contain)
+        }))
     }
 }
 
