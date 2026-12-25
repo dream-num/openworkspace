@@ -1,6 +1,10 @@
 //! What every computer can prove of the library, also one without a camera, a microphone, a speaker and a workspace, as
 //! those of CI are: it starts, it names the formats of a call, and two connections of it carry sound and pictures from
 //! one to the other. They reach each other over an address of this computer, so it has to be in some network.
+//!
+//! The system reads the whole folder a program stands in before its encoder takes the first picture. In a build cache
+//! that has grown for weeks this may take longer than a test waits: `cargo clean -p ows-engine` helps, and so does a
+//! copy of the test's program in a folder of its own.
 
 use super::{Line, RtcStats, State};
 use crate::library::{pretended::Pretended, wait};
