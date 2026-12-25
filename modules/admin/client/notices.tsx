@@ -156,8 +156,11 @@ export default function Notices() {
     await load();
   }
 
-  const recipient = review?.audience.kind === "organization" ? t("admin.notices.everyone")
-    : review?.audience.name ?? review?.audience.id;
+  const draftRecipient = kind === "organization" ? t("admin.notices.everyone")
+    : kind === "group" ? groups.find(group => group.id === target)?.name
+    : kind === "person" ? members.find(person => person.userId === target)?.name : undefined;
+  const recipient = !review ? "" : review.audience.kind === "organization" ? t("admin.notices.everyone")
+    : review.audience.name ?? review.audience.id;
   const audience = (notice: NoticeView) => notice.audience.kind === "organization" ? t("admin.notices.everyone")
     : t(`admin.notices.audience.${notice.audience.kind}`, { name: notice.audience.name ?? notice.audience.id });
   return <>
@@ -198,7 +201,7 @@ export default function Notices() {
       <label className="ad-switch"><input type="checkbox" checked={urgent} onChange={(event) => setUrgent(event.target.checked)}/>{t("admin.notices.urgent")}</label>
       </fieldset>
       <div className="om-actions">
-        <span>{recipient ?? t("admin.notices.choose")} · {channelNames(channels)} · {t(urgent ? "admin.notices.urgent" : "admin.notices.normal")}</span>
+        <span>{draftRecipient ?? t("admin.notices.choose")} · {channelNames(channels)} · {t(urgent ? "admin.notices.urgent" : "admin.notices.normal")}</span>
         <button ref={previewButton} type="submit" className="ad-button primary" disabled={busy || !ready || Boolean(uncertain || review)}>{t("admin.notices.preview")}</button>
       </div>
       {uncertain && <p role="alert">{t("admin.notices.uncertain")}
@@ -210,9 +213,9 @@ export default function Notices() {
     </form>
 
     {review && <ImpactDialog title={t("admin.review.title", { name: workspace?.name ?? t("admin.notices.title") })}
-      action={t("admin.notices.confirm", { name: kind === "organization" ? (workspace?.name ?? "") + " · " + recipient : recipient ?? target })}
+      action={t("admin.notices.confirm", { name: review.audience.kind === "organization" ? (workspace?.name ?? "") + " · " + recipient : recipient })}
       busy={busy} onCancel={() => { setReview(undefined); requestAnimationFrame(() => previewButton.current?.focus()); }} onConfirm={() => void send()}>
-      <p>{recipient} · {t("admin.notices.count", { count: review.count })} · {channelNames(channels)} · {t(urgent ? "admin.notices.urgent" : "admin.notices.normal")}</p>
+      <p>{recipient} · {t("admin.notices.count", { count: review.count })} · {channelNames(review.draft.channels)} · {t(review.draft.urgency === "high" ? "admin.notices.urgent" : "admin.notices.normal")}</p>
       <strong>{review.draft.title}</strong>
       <p className="ad-notice-body">{review.draft.text}</p>
       <p>{t("admin.notices.irreversible")}</p>

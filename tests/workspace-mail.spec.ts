@@ -118,6 +118,8 @@ test("Directory › Notices: a notice to a group reaches each member under the b
     const form = hedy.getByRole("form", { name: "Write a notice" });
     await form.getByRole("radio", { name: "A group" }).check();
     await form.getByRole("combobox").selectOption({ label: `Engineering ${stamp}` });
+    const summary = form.locator(".om-actions");
+    await expect(summary).toContainText(`Engineering ${stamp}`);
     await form.getByRole("textbox", { name: "Title", exact: true }).fill(`Server maintenance ${stamp}`);
     await form.getByRole("textbox", { name: "Notice", exact: true }).fill("The servers are down for maintenance on Saturday from 08:00 to 10:00.");
     await expect(form.getByRole("checkbox", { name: "In notifications" })).toBeChecked();
@@ -131,6 +133,7 @@ test("Directory › Notices: a notice to a group reaches each member under the b
     await expect(preview).toContainText("Recipients: 2");
     await expect(preview.getByRole("button", { name: "Cancel" })).toBeFocused();
     await preview.getByRole("button", { name: "Cancel" }).click();
+    await expect(summary).toContainText(`Operations ${stamp}`);
     await expect(form.getByRole("checkbox", { name: "By mail" })).toBeChecked();
     await form.getByRole("button", { name: "Review notice" }).click();
     await preview.getByRole("button", { name: /Send to Operations/ }).click();
