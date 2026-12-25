@@ -1,4 +1,5 @@
 import { validationMessages } from "./form-validation.ts";
+import { FALLBACK_CURRENCY } from "./localization.ts";
 import type { EventDefinition } from "./event.ts";
 import {
   evaluateFormPath,
@@ -157,7 +158,10 @@ export interface ApprovalFormSchema {
   amountFieldId?: string;
   /** Optional field id representing the currency code (ISO 4217, e.g. USD, CNY). */
   currencyFieldId?: string;
-  /** Fallback currency code when `currencyFieldId` is unset. */
+  /**
+   * The currency of an amount whose request names none. A new form that asks for money is given the organization's
+   * (`formInCurrency`); one saved without it was shown and checked in USD, and is still read that way.
+   */
   defaultCurrency?: string;
 }
 
@@ -835,6 +839,58 @@ export function validateApprovalFormStructure(schema: ApprovalFormSchema, explai
   return validateFormStructure(shared, explain);
 }
 
+/*
+ * Where an organization's own currency (`LocalizationContext.defaultCurrency`) enters an approval: as the first value of
+ * something new, on the page and for programs alike. Nothing here is used to read what is saved.
+ */
+
+/** Whether a form has an amount in it, and so a currency that amount is in. */
+export function asksForMoney(schema: ApprovalFormSchema): boolean {
+  return Boolean(schema.amountFieldId) || approvalFormFieldsOf(schema).some((field) => field.type === "currency" || field.type === "line_items");
+}
+
+/** A new form with the currency its amounts start in. One that names a currency, or asks for no money, stays as it is. */
+export function formInCurrency(schema: ApprovalFormSchema, currency: string): ApprovalFormSchema {
+  return schema.defaultCurrency?.trim() || !asksForMoney(schema) ? schema : { ...schema, defaultCurrency: currency };
+}
+
+const choiceTypes: readonly ApprovalFieldType[] = ["single_select", "dropdown", "multiple_choice"];
+function currencyChoices(schema: ApprovalFormSchema) {
+  const field = approvalFormFieldsOf(schema).find((item) => item.id === schema.currencyFieldId);
+  return field && choiceTypes.includes(field.type) ? { fieldId: field.id, options: normalizeFieldOptions(field.options) ?? [] } : undefined;
+}
+
+/** The form's currency question with the option that is `currency`, or nothing when the form does not offer it. */
+export function currencyChoice(schema: ApprovalFormSchema, currency: string): { fieldId: string; label: string } | undefined {
+  const choices = currencyChoices(schema);
+  const option = choices?.options.find(({ label }) => label.trim().toUpperCase() === currency);
+  return choices && option && { fieldId: choices.fieldId, label: option.label };
+}
+
+/**
+ * A new request's answers, with `currency` where the form asks for one and the answers leave the question out. An empty
+ * answer was given and stays empty, a question on a section these answers skip is not asked, and a form that does not
+ * offer the currency decides itself what a missing answer means.
+ */
+export function answersInCurrency(schema: ApprovalFormSchema, values: Record<string, unknown>, currency: string): Record<string, unknown> {
+  const choice = currencyChoice(schema, currency);
+  if (!choice || Object.hasOwn(values, choice.fieldId)) return values;
+  const { reachableQuestionIds } = evaluateFormPath(toSharedFormDefinition(schema), values as FormAnswers);
+  return reachableQuestionIds.has(choice.fieldId) ? { ...values, [choice.fieldId]: choice.label } : values;
+}
+
+/**
+ * The currency a limit on a form's requests starts in. Where people choose one it is `currency`, or the first they can
+ * choose without it. Where they cannot, it is the one every request is in, since a limit in another would never apply.
+ */
+export function limitCurrency(schema: ApprovalFormSchema, currency: string): string {
+  const options = currencyChoices(schema)?.options;
+  if (options?.length) return currencyChoice(schema, currency)?.label ?? options[0].label;
+  if (schema.currencyFieldId || !asksForMoney(schema)) return currency;
+  const amount = approvalFormFieldsOf(schema).find((field) => field.id === schema.amountFieldId);
+  return amount?.lineItemCurrency || schema.defaultCurrency?.trim() || FALLBACK_CURRENCY;
+}
+
 /**
  * Server-side form validation and computed total enforcement powered by the shared 19-question-type
  * form engine (`@open-workspace/core/forms`, Part C.3).
@@ -1199,7 +1255,6 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     formSchema: {
       amountFieldId: "totalAmount",
       currencyFieldId: "currency",
-      defaultCurrency: "USD",
       fields: [
         { id: "title", label: "Expense title", type: "short_text", required: true, placeholder: "Q4 client travel reimbursement" },
         { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP", "JPY"] },
@@ -1301,7 +1356,6 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     formSchema: {
       amountFieldId: "estimatedCost",
       currencyFieldId: "currency",
-      defaultCurrency: "USD",
       fields: [
         { id: "destination", label: "Destination", type: "short_text", required: true },
         { id: "startDate", label: "Departure date", type: "date", required: true },
@@ -1344,7 +1398,6 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     formSchema: {
       amountFieldId: "totalAmount",
       currencyFieldId: "currency",
-      defaultCurrency: "USD",
       fields: [
         { id: "vendor", label: "Vendor name", type: "short_text", required: true },
         { id: "category", label: "Purchase category", type: "single_select", required: true, options: ["Software", "Hardware", "Services", "Office supplies", "Other"] },
@@ -1392,7 +1445,6 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     formSchema: {
       amountFieldId: "contractValue",
       currencyFieldId: "currency",
-      defaultCurrency: "USD",
       fields: [
         { id: "counterparty", label: "Counterparty", type: "short_text", required: true },
         { id: "contractType", label: "Contract type", type: "single_select", required: true, options: ["MSA", "NDA", "Order Form", "DPA", "Vendor Agreement"] },
