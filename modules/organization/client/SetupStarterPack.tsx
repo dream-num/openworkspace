@@ -169,7 +169,7 @@ function totalTrackedCount(applied: AppliedStarterPack): number {
   const r = applied.resources;
   const team = r.team;
   const teamItems = team ? team.memberIds.length + team.eventIds.length + team.directIds.length + (team.projectIds?.length ?? 0) + (team.requestIds?.length ?? 0)
-    + [team.spaceId, team.groupId, team.projectId, team.flowId].filter(Boolean).length : 0;
+    + [team.spaceId, team.roomId, team.groupId, team.projectId, team.flowId].filter(Boolean).length : 0;
   return (
     teamItems
     + r.departmentIds.length

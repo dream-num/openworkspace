@@ -1,10 +1,12 @@
 import { APPROVAL_REQUEST_RESOURCE, type ApprovalRequestDetail, type ApprovalTemplateView } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import type { Desk } from "@open-workspace/core/desk";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { mentionHoldCapabilities, type PendingMentions } from "@open-workspace/core/mention";
 import { isStarterTeamMember } from "@open-workspace/core/organization";
 import {
   starterTeamScenario, type StarterPackAppliedResources, type StarterPackDefinition, type StarterPackLanguage, type StarterPackTeam,
+  type StarterTeamRequest,
 } from "@open-workspace/core/starter-packs";
 import { addDays, calendarDays, weekDayOf } from "@open-workspace/intl/time";
 import type { Authorization } from "@open-workspace/server-core/authorization";
@@ -24,6 +26,8 @@ interface TeamOptions {
 
 const source = "starter-team";
 const HOUR = 60 * 60 * 1000;
+/** As many decisions as the Workbench shows side by side. */
+const ASKED = 4;
 
 // Callers supply only freshly provisioned sample identities or verified members of this installation.
 // No administrator scopes, credentials or delegated permissions carry over.
@@ -107,7 +111,8 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
     const capabilities = await ready(context, [
       "office.comment.add", "calendar.event.create", "projects.project.create",
       "todos.item.create", "todos.item.complete", "automation.flow.create",
-      "approvals.template.get", "approvals.request.create",
+      "approvals.template.get", "approvals.request.create", "chat.reaction.add",
+      "workbench.desk.get", "workbench.desk.update",
     ]);
     const access = authorization();
     if (access) {
@@ -128,14 +133,14 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       }
     }
 
-    const conversation = async (kind: "space" | "group" | "direct", indices: number[]) => {
+    const conversation = async (kind: "space" | "group" | "direct", indices: number[], room?: { name: string; description?: string }) => {
       const { id } = await call<{ id: string }>("chat.conversation.create", {
-        kind, people: indices.map(i => people[i].id),
-        ...(kind === "space" ? { name: title + " · " + marker, description: question, discoverable: false } : {}),
+        kind, people: indices.map(i => people[i].id), ...(room && { ...room, discoverable: false }),
       });
-      if (kind === "space") team.spaceId = id;
+      if (kind === "direct") team.directIds.push(id);
       else if (kind === "group") team.groupId = id;
-      else team.directIds.push(id);
+      else if (team.spaceId) team.roomId = id;
+      else team.spaceId = id;
       await save();
       const joined = await call<{ id: string }[]>("chat.member.list", { conversation: id });
       for (const index of indices) {
@@ -146,12 +151,12 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       }
       return id;
     };
-    const post = async (room: string, index: number, text: string, ...kinds: ("sheet" | "doc" | "slide")[]) => {
+    const post = async (room: string, index: number, text: string, kinds: readonly ("sheet" | "doc" | "slide")[] = []) => {
       const links = kinds.map(kind => {
         const id = file(kind);
         return { url: "#/file/" + id, ref: { workspace, type: "drive.file", id } };
       });
-      await call("chat.message.send", { conversation: room, text, links }, speakers[index]);
+      return call<{ id: string }>("chat.message.send", { conversation: room, text, links }, speakers[index]);
     };
 
     // The day of the person who opens the workspace: a sample at one in the morning looks like a mistake.
@@ -162,39 +167,61 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
     const firstMeeting = atWork ? soon : startOf(soon < startOf(today) + 9 * HOUR ? today : addDays(today, 1)) + 10 * HOUR;
 
     /** Something for the administrator to decide, sent in as anyone would, on a form the pack has just brought. */
-    const ask = async ({ speaker, title, kind, reason, amount, currency, vendor, quantity }: typeof story.requests[number]) => {
-      for (const id of resources.approvalTemplateIds) {
-        const { template: { slug = "", formSchema: form } } = await call<{ template: ApprovalTemplateView }>("approvals.template.get", { id });
-        const claim = slug.startsWith("expense-claim");
-        if (!claim && !slug.startsWith("purchase-request")) continue;
-        const formValues = claim
-          ? { title, currency, items: [{ description: title, category: kind, date: today, amount }], notes: reason }
-          : { vendor, category: form.fields.find(field => field.id === "category")?.options?.[1], currency, items: [{ item: title, quantity, subtotal: amount }], justification: reason };
-        const request = await call<{ id: string }>("approvals.request.create", { templateId: id, title, formValues }, speakers[speaker]);
-        (team.requestIds ??= []).push(request.id);
-        return save();
-      }
+    const templates = new Map<string, ApprovalTemplateView>();
+    const ask = async ({ speaker, title, kind = title, reason, amount, vendor, quantity }: StarterTeamRequest, form: StarterTeamRequest["forms"][number]) => {
+      const { id, formSchema } = templates.get(form)!;
+      const option = (field: string, index: number) => formSchema.fields.find(({ id }) => id === field)?.options?.[index];
+      const [from, to] = [addDays(today, 9), addDays(today, 10)];
+      const formValues = {
+        "expense-claim": { title, currency: "USD", items: [{ description: title, category: kind, date: today, amount }], notes: reason },
+        "purchase-request": { vendor, category: option("category", 1), currency: "USD", items: [{ item: title, quantity, subtotal: amount }], justification: reason },
+        "business-trip": { destination: story.visit.title, startDate: addDays(today, 5), endDate: addDays(today, 5), currency: "USD", estimatedCost: amount, purpose: reason },
+        "contract-review": { counterparty: vendor, contractType: option("contractType", 4), currency: "USD", contractValue: amount, effectiveDate: from, summary: reason },
+        "leave-request": { leaveType: option("leaveType", 0), startDate: from, endDate: to, days: 2, reason },
+      }[form];
+      const request = await call<{ id: string }>("approvals.request.create", { templateId: id, title, formValues }, speakers[speaker]);
+      (team.requestIds ??= []).push(request.id);
+      await save();
     };
 
     // Before the conversations: each request also writes to the administrator in Chat, and what people say belongs on top.
     if (capabilities.has("approvals.request.create") && capabilities.has("approvals.template.get")) {
-      for (const request of story.requests) await ask(request);
+      for (const id of resources.approvalTemplateIds) {
+        const { template } = await call<{ template: ApprovalTemplateView }>("approvals.template.get", { id });
+        // A pack applied again names its copies "expense-claim-2".
+        const slug = /^[a-z]+(?:-[a-z]+)*/.exec(template.slug ?? "")?.[0];
+        if (slug && !templates.has(slug)) templates.set(slug, template);
+      }
+      const asked = story.requests.flatMap(request => {
+        const form = request.forms.find(slug => templates.has(slug));
+        return form ? [{ request, form }] : [];
+      }).slice(0, ASKED);
+      // The last to arrive is read first, and that is the largest one.
+      for (const { request, form } of asked.reverse()) await ask(request, form);
     }
 
-    const space = await conversation("space", people.map((_, index) => index));
+    const space = await conversation("space", people.map((_, index) => index), { name: title + " · " + marker, description: question });
     const group = await conversation("group", [0, 1, 2]);
     const direct = await conversation("direct", [1]);
     const follow = await conversation("direct", [2]);
-    await post(direct, 1, story.greeting, "doc");
-    await post(direct, 1, story.evidence);
-    await post(follow, 2, story.spreadsheet, "sheet");
-    await post(group, 1, story.slides, "slide");
+    const room = await conversation("space", story.room.people, { name: story.room.name });
+    await post(group, 1, story.slides, ["slide"]);
     for (const message of story.group) await post(group, message.speaker, message.text);
+    if (team.requestIds) for (const note of story.notes) await post(await conversation("direct", [note.speaker]), note.speaker, note.text);
+    await post(follow, 2, story.spreadsheet, ["sheet"]);
+    await post(direct, 1, story.greeting, ["doc"]);
+    await post(direct, 1, story.evidence);
+    for (const { speaker, text, reactions = [] } of story.room.messages) {
+      const message = await post(room, speaker, text);
+      if (capabilities.has("chat.reaction.add")) {
+        for (const { speaker, emoji } of reactions) await call("chat.reaction.add", { conversation: room, message: message.id, emoji }, speakers[speaker]);
+      }
+    }
 
-    const meet = async (start: number, hours: number, event: { title: string; attendees: string[]; description?: string; attachments?: object[] }) => {
+    const hidden = { visibility: "private", busy: false, writeToExternal: false };
+    const meet = async (start: number, hours: number, event: { title: string; attendees: string[]; color?: string; description?: string; attachments?: object[] }) => {
       const { id } = await call<{ id: string }>("calendar.event.create", {
-        ...event, time: { kind: "instant", start: new Date(start).toISOString(), end: new Date(start + hours * HOUR).toISOString() },
-        visibility: "private", busy: false, writeToExternal: false,
+        ...hidden, ...event, time: { kind: "instant", start: new Date(start).toISOString(), end: new Date(start + hours * HOUR).toISOString() },
       });
       team.eventIds.push(id);
       await save();
@@ -225,7 +252,7 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
     };
     if (capabilities.has("projects.project.create")) {
       const project = await call<{ id: string; scheduleId?: string }>("projects.project.create", {
-        title: title + " · " + marker, summary: story.summary,
+        title, summary: story.summary,
         participants: profiles.map(person => ({ userId: person.id, role: "contributor", responsibility: person.title })),
         bindings: [
           { resource: { workspace, type: "chat.conversation", id: space }, bindingRole: "chat_space" },
@@ -237,11 +264,12 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       team.projectId = project.id;
       await save();
       await schedule(project.scheduleId, story.steps);
-      for (const { title, people: who, milestones, steps } of story.projects) {
+      // Led by others: someone who opens the workspace also has a part in work that is not their own.
+      for (const { title, owner, people: who, milestones, steps } of story.projects) {
         const other = await call<{ id: string; scheduleId?: string }>("projects.project.create", {
-          title: title + " · " + marker, plan: plan(milestones),
-          participants: who.map(i => ({ userId: people[i].id, role: "contributor", responsibility: profiles[i].title })),
-        });
+          title, plan: plan(milestones),
+          participants: [{ userId: context.actor.id, role: "decider" }, ...who.map(i => ({ userId: people[i].id, role: "contributor", responsibility: profiles[i].title }))],
+        }, speakers[owner]);
         (team.projectIds ??= []).push(other.id);
         await save();
         await schedule(other.scheduleId, steps);
@@ -251,19 +279,23 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
     if (capabilities.has("calendar.event.create")) {
       const first = day(firstMeeting);
       const workday = weekDayOf(first) > 5 ? addDays(first, 8 - weekDayOf(first)) : first;
-      const standUp = await call<{ id: string }>("calendar.event.create", {
+      const others = [{
         title: story.standUp, attendees: [0, 1, 2, 3].map(i => people[i].id),
         time: { kind: "zoned", start: workday + "T09:30:00", end: workday + "T09:45:00", timeZone: zone },
         recurrence: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;COUNT=20",
-        visibility: "private", busy: false, writeToExternal: false,
-      });
-      team.eventIds.push(standUp.id);
-      await save();
-      for (const { title, people: who, day: after, hour, hours } of story.events) {
+      }, {
+        title: story.visit.title, attendees: story.visit.people.map(i => people[i].id),
+        time: { kind: "allDay", start: addDays(first, story.visit.day), end: addDays(first, story.visit.day + story.visit.days) },
+      }];
+      for (const event of others) {
+        team.eventIds.push((await call<{ id: string }>("calendar.event.create", { ...hidden, ...event })).id);
+        await save();
+      }
+      for (const { title, people: who, day: after, hour, hours, color } of story.events) {
         let start = startOf(addDays(first, after)) + hour * HOUR;
         const taken = firstMeeting + after * 24 * HOUR;
         if (after < story.meetings.length && start < taken + HOUR / 2 && taken < start + hours * HOUR) start = taken + HOUR;
-        await meet(start, hours, { title, attendees: who.map(i => people[i].id) });
+        await meet(start, hours, { title, color, attendees: who.map(i => people[i].id) });
       }
     }
     if (capabilities.has("automation.flow.create")) {
@@ -279,7 +311,15 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       team.flowId = flow.id;
       await save();
     }
-    for (const message of story.discussion) await post(space, message.speaker, message.text, ...message.files ?? []);
+    // The desk of a sample stands on a picture, to show that it can. Everyone else's begins on the quiet ground.
+    if (capabilities.has("workbench.desk.update") && capabilities.has("workbench.desk.get")) {
+      const desk = await call<Desk>("workbench.desk.get", {});
+      if (desk.isDefault) {
+        team.deskVersion = (await call<Desk>("workbench.desk.update", { widgets: desk.widgets, backdrop: "alps", expectedVersion: desk.version })).version;
+        await save();
+      }
+    }
+    for (const message of story.discussion) await post(space, message.speaker, message.text, message.files);
   }
 
   async function remove(context: ExecutionContext, team: StarterPackTeam, appliedAt: number, fileIds: string[]) {
@@ -292,24 +332,34 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
         if (!isWorkspaceError(error) || error.code !== "not_found") throw error;
       }
     };
+    /** Someone of the sample still acts for themself. Whoever took an account over keeps what is theirs. */
+    const asSample = async (id: string) => {
+      const member = await repository.member(context.workspace, id);
+      return member && isStarterTeamMember(member) ? sampleContext(context, { id, name: member.name }) : undefined;
+    };
     for (const projectId of [team.projectId, ...team.projectIds ?? []]) {
       if (!projectId) continue;
       const input = { projectId };
-      const project = await run("projects.project.get", input) as { state: string } | undefined;
-      if (project?.state === "active") await run("projects.project.archive", input);
+      const project = await run("projects.project.get", input) as { state: string; ownerId: string } | undefined;
+      const owner = project?.state === "active" && (project.ownerId === context.actor.id ? context : await asSample(project.ownerId));
+      if (owner) await run("projects.project.archive", input, owner);
     }
     if (team.flowId) await run("automation.flow.delete", { id: team.flowId });
     const requesters = new Set<string>();
     for (const id of team.requestIds ?? []) {
       const request = await run("approvals.request.get", { id }) as ApprovalRequestDetail | undefined;
-      const asked = request && await repository.member(context.workspace, request.requesterId);
-      if (request) requesters.add(request.requesterId);
+      if (!request) continue;
+      requesters.add(request.requesterId);
       // What was decided stays in the records, like every other decision.
-      if (asked && isStarterTeamMember(asked) && ["pending", "returned"].includes(request.status)) {
-        await run("approvals.request.withdraw", { id }, sampleContext(context, { id: asked.userId, name: asked.name }));
-      }
+      const requester = ["pending", "returned"].includes(request.status) && await asSample(request.requesterId);
+      if (requester) await run("approvals.request.withdraw", { id }, requester);
     }
     for (const event of team.eventIds) await run("calendar.event.delete", { event });
+    // A desk arranged since then is the person's own and stays.
+    if (team.deskVersion !== undefined && (await ready(context, ["workbench.desk.get"])).size) {
+      const desk = await run("workbench.desk.get", {}) as Desk;
+      if (desk.version === team.deskVersion) await run("workbench.desk.restore", { version: 0, expectedVersion: desk.version });
+    }
     const { pending, undo } = mentionHoldCapabilities;
     const unclaimed = new Set((await repository.members(context.workspace, team.memberIds))
       .filter(isStarterTeamMember).map(member => member.userId));
@@ -331,7 +381,7 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
     }
     if (notices.has("notifications.notification.list") && notices.has("notifications.notification.remove")) {
       // A real person might have joined a demo room later. Leave their notifications alone.
-      const rooms = [team.spaceId, team.groupId, ...team.directIds];
+      const rooms = [team.spaceId, team.roomId, team.groupId, ...team.directIds];
       const ids: string[] = [];
       let before: string | undefined;
       do {
@@ -359,7 +409,7 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       await run("chat.conversation.clear", { conversation, hide: true });
     }
     if (team.groupId) await run("chat.conversation.leave", { conversation: team.groupId });
-    if (team.spaceId) await run("chat.conversation.leave", { conversation: team.spaceId });
+    for (const conversation of [team.roomId, team.spaceId]) if (conversation) await run("chat.conversation.leave", { conversation });
     for (const userId of unclaimed) await run("organization.member.remove", { userId, onlyIfUnclaimed: true });
   }
 
