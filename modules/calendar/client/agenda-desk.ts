@@ -6,8 +6,8 @@ import { displayDate } from "@open-workspace/client-core/model";
 import type { PlainDate } from "@open-workspace/core/localization";
 import { addDays, calendarDays, createTimeService, instant } from "@open-workspace/intl/time";
 import { useCallback, useMemo } from "react";
-import { agendaEvents, type AgendaEvent } from "./agenda";
-import { calendarApi, type EventChanges, type Response } from "./api";
+import { agendaEvents, movedBy, onlyThis, type AgendaEvent } from "./agenda";
+import { calendarApi, type EventChanges, type EventView, type Response } from "./api";
 
 /* What the two calendar widgets of the Workbench desk share: the person's own events, and what is done to them in place. */
 
@@ -65,7 +65,7 @@ export function useAgendaActions({ again, change }: Pick<ReturnType<typeof useAg
   const when = (at: number) => displayDate(at, locale, { weekday: "short", hour: "numeric", minute: "2-digit" });
   const place = async (event: AgendaEvent, start: number, end: number) => {
     const { version } = await calendarApi.event(event.event);
-    await calendarApi.update({ event: event.event, expectedVersion: version, time: span(start, end), ...(event.recurring && { scope: "this" as const, recurrenceId: event.occurrence }) });
+    await calendarApi.update({ event: event.event, expectedVersion: version, time: span(start, end), ...onlyThis(event) });
     again();
   };
   return {
@@ -77,13 +77,25 @@ export function useAgendaActions({ again, change }: Pick<ReturnType<typeof useAg
         again();
       }, () => ({ text: t("calendar.desk.added", { title, when: when(start) }), undo: async () => { await calendarApi.remove({ event: made }); again(); } }));
     },
-    move(event: AgendaEvent, start: number) {
-      const end = start + event.end - event.start;
+    move(event: AgendaEvent, days: number, minutes: number) {
+      const { start, end } = movedBy(event, days, minutes, zone);
       change(all => all.map(item => item.id === event.id ? { ...item, start, end } : item).sort((a, b) => a.start - b.start));
       return run(event.id, () => place(event, start, end), { text: t("calendar.desk.moved", { title: event.title, when: when(start) }), undo: () => place(event, event.start, event.end) })
         .then(done => { if (!done) again(); return done; });
     },
-    remove: (event: AgendaEvent) => run(event.id, async () => { await calendarApi.remove({ event: event.event }); again(); }, { text: t("calendar.desk.removed", { title: event.title }) }),
+    /** Gives back time kept for oneself, of a series only what is shown. Undoing keeps the same time again, as an event of its own. */
+    release(event: AgendaEvent) {
+      let was: EventView;
+      return run(event.id, async () => {
+        was = await calendarApi.event(event.event);
+        await calendarApi.remove({ event: event.event, ...onlyThis(event) });
+        again();
+      }, () => ({ text: t("calendar.desk.removed", { title: event.title }), undo: async () => {
+        const { calendar, title, description, location, color, eventKind, autoDecline, declineMessage, busy, visibility, attendees } = was;
+        await calendarApi.create({ calendar, title, description, location, color, eventKind, autoDecline, declineMessage, busy, visibility, attendees: attendees.map(({ id }) => id), time: span(event.start, event.end) });
+        again();
+      } }));
+    },
     answer: (event: AgendaEvent, response: Response) => run(event.id, async () => {
       await calendarApi.respond({ event: event.event, response, ...(event.recurring && { recurrenceId: event.occurrence }) });
       change(all => all.map(item => item.id === event.id ? { ...item, response } : item));

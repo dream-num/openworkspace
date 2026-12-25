@@ -38,7 +38,7 @@ export default function FocusWidget({ size, compact, preview }: WidgetProps) {
   const { today } = calendarDays(zone, now);
   const agenda = useAgenda(today, addDays(today, DAYS), useSampleAgenda(preview, today));
   const { data, failed, retry } = agenda;
-  const { busy, add, remove } = useAgendaActions(agenda);
+  const { busy, add, release } = useAgendaActions(agenda);
   if (!data) return <Widget compact={compact}><WidgetWaiting failed={failed} retry={retry}/></Widget>;
   const days = agendaDays(data, zone, now, DAYS);
   const day = days[0];
@@ -85,7 +85,7 @@ export default function FocusWidget({ size, compact, preview }: WidgetProps) {
     </div>
     {!narrow && line(day.start, whole, kept)}
     <div className="wk-do">
-      {next ? <Button variant="tonal" size="sm" disabled={!!busy} onClick={() => void remove(next)}>{t("calendar.focusDesk.release")}</Button>
+      {next ? <Button variant="tonal" size="sm" disabled={!!busy} onClick={() => void release(next)}>{t("calendar.focusDesk.release")}</Button>
         : best && <Button variant="tonal" size="sm" disabled={!!busy} onClick={() => keep(best)}>{compact ? t("calendar.focusDesk.keep") : t("calendar.focusDesk.keepRange", { range: piece(best) })}</Button>}
       {!next && other?.best && <Button size="sm" variant="tonal" disabled={!!busy} onClick={() => keep(other.best!)}>{compact ? t("calendar.focusDesk.keepShort", { day: displayDate(other.day.start, locale, { weekday: "short" }) }) : t("calendar.focusDesk.keepDay", { day: weekday(other.day), range: piece(other.best) })}</Button>}
     </div>
@@ -99,7 +99,7 @@ export default function FocusWidget({ size, compact, preview }: WidgetProps) {
       const name = displayDate(day.start, locale, { weekday: "long", month: "long", day: "numeric" });
       return <li key={day.date}><button type="button" className="fo-day" data-kept={kept.length > 0 || undefined} disabled={!!busy || !best && !kept.length}
         title={kept[0] ? t("calendar.focusDesk.releaseOn", { day: name, range: range(kept[0]) }) : best ? t("calendar.focusDesk.keepOn", { day: name, range: piece(best) }) : undefined}
-        onClick={() => kept[0] ? void remove(kept[0]) : best && keep(best)}>
+        onClick={() => kept[0] ? void release(kept[0]) : best && keep(best)}>
         <span>{displayDate(day.start, locale, { weekday: "short" })}</span>
         {line(day.start, whole, kept)}
         <small>{kept.length ? range(kept[0]) : t("calendar.focusDesk.short", { hours: hoursOf(total) })}</small>

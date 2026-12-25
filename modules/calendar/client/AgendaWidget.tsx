@@ -94,9 +94,9 @@ function Time({ event, actions, short }: { event: AgendaEvent; actions: AgendaAc
   const text = <bdi>{short ? clock(event.start, locale) : t("calendar.desk.range", { from: clock(event.start, locale), to: clock(event.end, locale) })}</bdi>;
   if (!event.editable) return <span className="ag-time">{text}</span>;
   return <Menu trigger={text} triggerLabel={t("calendar.desk.change", { title: event.title })} triggerClassName="ag-time" entries={[
-    { id: "15", label: t("calendar.desk.later", { minutes: 15 }), onSelect: () => void actions.move(event, event.start + 15 * MINUTE) },
-    { id: "30", label: t("calendar.desk.later", { minutes: 30 }), onSelect: () => void actions.move(event, event.start + 30 * MINUTE) },
-    { id: "day", label: t("calendar.desk.nextDay"), onSelect: () => void actions.move(event, event.start + 24 * HOUR) },
+    { id: "15", label: t("calendar.desk.later", { minutes: 15 }), onSelect: () => void actions.move(event, 0, 15) },
+    { id: "30", label: t("calendar.desk.later", { minutes: 30 }), onSelect: () => void actions.move(event, 0, 30) },
+    { id: "day", label: t("calendar.desk.nextDay"), onSelect: () => void actions.move(event, 1, 0) },
     { id: "line", separator: true },
     { id: "open", label: t("calendar.desk.open"), onSelect: () => { location.hash = event.href; } },
   ]}/>;
@@ -312,8 +312,7 @@ function Week({ days, now, compact, actions }: Shared & { days: AgendaDay[] }) {
     const quit = (key: KeyboardEvent) => { if (key.key === "Escape") { to = undefined; stop(); } };
     const drop = () => {
       stop();
-      const start = to && days[to.column].start + event.start - days[column].start + to.minutes * MINUTE;
-      if (start && start !== event.start) void actions.move(event, start);
+      if (to && (to.minutes || to.column !== column)) void actions.move(event, daysBetween(days[column].date, days[to.column].date), to.minutes);
     };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", drop); window.addEventListener("keydown", quit);
   }
@@ -342,7 +341,11 @@ function Week({ days, now, compact, actions }: Shared & { days: AgendaDay[] }) {
             const low = (Math.min(event.end, day.end) - event.start) / HOUR / hours * 100;
             return <a key={event.id} href={event.href} draggable={false} className="ag-event" data-past={event.end <= now || undefined} data-short={(event.end - event.start) / HOUR / hours * 330 < 34 || undefined} data-drag={shift ? "" : undefined} data-grab={event.editable || undefined}
               title={`${clock(event.start, locale)} – ${clock(event.end, locale)} ${event.title}`}
-              onPointerDown={down => grab(down, event, column)} onClick={click => { if (dragged.current) click.preventDefault(); }}
+              onPointerDown={down => grab(down, event, column)} onClick={click => {
+                // Letting go of it is no press on it. Enter, which comes without a pointer, always opens it.
+                if (dragged.current && click.detail) click.preventDefault();
+                dragged.current = false;
+              }}
               style={{ ...tint(event.color), insetBlockStart: place(event.start, day) + "%", height: `max(18px, calc(${low}% - 2px))`, insetInlineStart: lane / of * 100 + "%", width: `calc(${100 / of}% - 3px)`,
                 ...(shift && { translate: `${(shift.column - column) * 100 * of}% ${shift.minutes / 60 / hours * (board.current?.clientHeight ?? 0)}px` }) }}>
               <b><UserText>{event.title}</UserText></b><small>{clock(event.start + (shift?.minutes ?? 0) * MINUTE, locale)}</small>

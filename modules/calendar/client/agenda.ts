@@ -1,8 +1,11 @@
-import type { PlainDate } from "@open-workspace/core/localization";
-import { addDays, calendarDays, epochMilliseconds, weekDayOf } from "@open-workspace/intl/time";
+import type { LocalDateTime, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
+import { addDays, calendarDays, createTimeService, epochMilliseconds, icalendarDstPolicy, instant, weekDayOf } from "@open-workspace/intl/time";
 import type { CalendarView, EventKind, Occurrence, Response } from "./api";
 
 /* What Calendar shows on the Workbench desk: the person's own events and the ones they are invited to. */
+
+const MINUTE = 60000;
+const HOUR = 60 * MINUTE;
 
 export interface AgendaEvent {
   id: string;
@@ -47,6 +50,19 @@ export function agendaEvents(occurrences: readonly Shown[], calendars: readonly 
   })).sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start - b.start || a.end - b.end);
 }
 
+/** Names the one occurrence a widget shows. Without it Calendar takes a change to be for the whole series. */
+export const onlyThis = ({ recurring, occurrence }: Pick<AgendaEvent, "recurring" | "occurrence">) => recurring ? { scope: "this" as const, recurrenceId: occurrence } : {};
+
+const service = createTimeService();
+/** Another day or time by the clock on the wall, as in Calendar: a day on which the clocks change has no 24 hours. */
+export function movedBy({ start, end }: Pick<AgendaEvent, "start" | "end">, days: number, minutes: number, zone: TimeZoneId) {
+  const shift = (at: number) => {
+    const wall = new Date(Date.parse(service.toLocal(instant(at), zone).slice(0, 19) + "Z") + days * 24 * HOUR + minutes * MINUTE).toISOString().slice(0, 19);
+    return epochMilliseconds(service.toInstant(wall as LocalDateTime, zone, icalendarDstPolicy).instant!);
+  };
+  return { start: shift(start), end: shift(end) };
+}
+
 export interface AgendaDay { date: PlainDate; start: number; end: number; events: AgendaEvent[] }
 
 /** The next days with their events, today first. An event over several days is on each of them. */
@@ -70,8 +86,6 @@ export function daysAhead(days: readonly AgendaDay[], count: number): AgendaDay[
   return [...worth, ...days.filter(day => !worth.includes(day))].slice(0, count).sort((a, b) => a.start - b.start);
 }
 
-const MINUTE = 60000;
-const HOUR = 60 * MINUTE;
 /** The hours a gap or an uninterrupted stretch is looked for in, and the shortest that is worth naming. */
 export const WORKDAY = { from: 9, to: 18 };
 const WORTH = 30 * MINUTE;

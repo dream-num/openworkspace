@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { epochMilliseconds } from "@open-workspace/intl/time";
-import { agendaDays, agendaEvents, daysAhead, gaps, lanes, named, nextOf, ribbon } from "./agenda.ts";
+import { agendaDays, agendaEvents, daysAhead, gaps, lanes, movedBy, named, nextOf, onlyThis, ribbon } from "./agenda.ts";
 
 const zone = "Europe/Berlin";
 const now = epochMilliseconds("2026-12-25T10:20:00Z");
@@ -76,4 +76,19 @@ test("a time written before a title says when, and everything else is the title"
 test("events that overlap stand side by side, and only they share the width", () => {
   const at = (start: number, end: number) => ({ start, end });
   assert.deepEqual(lanes([at(1, 3), at(2, 4), at(3, 5), at(6, 7)]).map(({ lane, of }) => [lane, of]), [[0, 2], [1, 2], [0, 2], [0, 1]]);
+});
+
+test("a widget names the one occurrence it shows", () => {
+  const [once, weekly] = agendaEvents([item("a", "2026-12-25T08:00:00Z", "2026-12-25T10:00:00Z"), item("b", "2026-12-26T08:00:00Z", "2026-12-26T10:00:00Z", { recurring: true })], calendars, "ada", "");
+  assert.deepEqual(onlyThis(once), {});
+  assert.deepEqual(onlyThis(weekly), { scope: "this", recurrenceId: "2026-12-26T08:00:00Z" });
+});
+
+test("an event keeps its time by the clock when it moves over a day the clocks change", () => {
+  // Berlin goes to summer time on 2027-03-28 and back on 2027-10-31.
+  const at = (start: string, end: string) => ({ start: epochMilliseconds(start as never), end: epochMilliseconds(end as never) });
+  assert.deepEqual(movedBy(at("2027-03-27T09:00:00Z", "2027-03-27T10:00:00Z"), 1, 0, zone), at("2027-03-28T08:00:00Z", "2027-03-28T09:00:00Z"));
+  assert.deepEqual(movedBy(at("2027-10-30T08:00:00Z", "2027-10-30T09:00:00Z"), 2, 30, zone), at("2027-11-01T09:30:00Z", "2027-11-01T10:30:00Z"));
+  assert.deepEqual(movedBy(at("2026-12-25T22:45:00Z", "2026-12-25T23:15:00Z"), 0, 30, zone), at("2026-12-25T23:15:00Z", "2026-12-25T23:45:00Z"));
+  assert.deepEqual(movedBy(at("2027-10-31T08:00:00Z", "2027-10-31T09:00:00Z"), -1, 0, zone), at("2027-10-30T07:00:00Z", "2027-10-30T08:00:00Z"));
 });
