@@ -145,17 +145,22 @@ pub fn draw(
         .child(ows_ui::cut::cut(name));
     let copy = card.url.clone().map(|url| copy_link(&url, cx));
     let tools: Parts = more.tools.into_iter().chain(copy).collect();
-    // They keep their room, so that the name does not move when they appear.
-    let tools = (!tools.is_empty()).then(|| {
+    // They lie over the end of the line, so that the name has the room until they appear and does not move then.
+    let covers = !tools.is_empty();
+    let tools = covers.then(|| {
         row()
+            .absolute()
+            .top(px(8.))
+            .right(px(12.))
+            .pl(px(6.))
             .gap(px(2.))
-            .my(px(-2.))
-            .flex_none()
+            .bg(paint.surface)
             .opacity(0.)
             .group_hover(CARD, |tools| tools.opacity(1.))
             .children(tools)
     });
     let head = row()
+        .relative()
         .gap(px(10.))
         .px(px(12.))
         .py(px(10.))
@@ -165,7 +170,11 @@ pub fn draw(
         .children(
             more.size
                 .filter(|_| bare)
-                .map(|size| quiet(size, cx).flex_none()),
+                .map(|size| quiet(size, cx).flex_none())
+                .map(|size| match covers {
+                    true => size.group_hover(CARD, |size| size.opacity(0.)),
+                    false => size,
+                }),
         )
         .children(tools);
     if dated::is_dated(card) {
