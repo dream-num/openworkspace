@@ -315,11 +315,10 @@ fn preview(
         let shown = picture(&path, window, cx)?;
         let (wide, high) = resource::size_of(&path, window, cx)?;
         let shape = (wide / high).max(374. / 200.);
-        let shown = shown
-            .size_full()
-            .object_fit(ObjectFit::Cover)
-            .rounded(px(8.));
-        Some(div().w_full().flex_none().aspect_ratio(shape).child(shown))
+        // Placed inside a frame of its own: a picture in the flow keeps the height that goes with its width.
+        let shown = shown.absolute().size_full().rounded(px(8.));
+        let frame = div().relative().w_full().flex_none().aspect_ratio(shape);
+        Some(frame.child(shown.object_fit(ObjectFit::Cover)))
     });
     let icon = page
         .favicon_url
