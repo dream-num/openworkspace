@@ -32,5 +32,5 @@ export const deskTemplates: readonly DeskTemplate[] = [{
   widgets: desk(`calendar.focus:m calendar.agenda:s todos.tasks:l chat.messages:s projects.progress:s drive.recent:m notifications.decisions:s`),
 }, {
   id: "quiet", label: "Quiet", description: "Your list and the next meeting. Everything else is a number.",
-  widgets: desk(`todos.tasks:l calendar.agenda:s notifications.decisions:i chat.messages:i mail.inbox:i projects.progress:i`),
+  widgets: desk(`todos.tasks:l calendar.agenda:s notifications.decisions:i chat.messages:i projects.progress:i notifications.statistics:i`),
 }];
