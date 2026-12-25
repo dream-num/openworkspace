@@ -188,7 +188,7 @@ fn main() {
             focus: !start.background,
             titlebar: Some(TitlebarOptions {
                 // In the middle of the shell's bar, which is higher than the components'.
-                traffic_light_position: Some(point(px(13.), px(13.))),
+                traffic_light_position: Some(point(px(13.), px(12.))),
                 ..TitleBar::title_bar_options()
             }),
             ..TitleBar::window_options()

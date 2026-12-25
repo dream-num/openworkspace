@@ -22,7 +22,7 @@ use ows_ui::{
     pieces,
     texts::Language,
 };
-use std::{sync::Arc, thread};
+use std::{sync::Arc, thread, time::Duration};
 
 /// What the window needs of the world outside it.
 #[derive(Clone)]
@@ -70,6 +70,9 @@ struct Problem {
     plain: Option<Address>,
 }
 
+/// How long the start looks for the last session before it says so.
+const QUIET: Duration = Duration::from_millis(400);
+
 pub struct FirstRun {
     services: Services,
     input: Entity<InputState>,
@@ -80,6 +83,9 @@ pub struct FirstRun {
     /// A link that came while the session of the last start is still looked at, which would be lost to it.
     early: Option<Link>,
     resuming: bool,
+    /// For the first moment nothing is said of the last session. Most often it is found, or missing, before one can read
+    /// that it is looked for.
+    quiet: bool,
     /// Raised by whatever the person does. An answer to an earlier turn is dropped.
     turn: usize,
     stop: Option<Stop>,
@@ -142,6 +148,7 @@ impl FirstRun {
             problem: None,
             early: None,
             resuming: true,
+            quiet: true,
             turn: 0,
             stop: None,
             _subscriptions: vec![entered],
@@ -189,6 +196,14 @@ impl FirstRun {
     /// The session kept from the last start, if there is one that still stands.
     fn resume(&mut self, cx: &mut Context<Self>) {
         self.go(Step::Waiting { text: "working" }, cx);
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(QUIET).await;
+            this.update(cx, |this, cx| {
+                this.quiet = false;
+                cx.notify();
+            })
+        })
+        .detach_and_log_err(cx);
         self.aside(
             |services| {
                 let session = services.vault.kept().ok().flatten()?;
@@ -753,15 +768,17 @@ impl Render for FirstRun {
             .text_color(paint.on_surface)
             .text_size(px(14.))
             .line_height(px(20.))
-            .child(
-                parts::card(cx)
-                    .w(px(440.))
-                    .max_w_full()
-                    .p(px(32.))
-                    .rounded(px(12.))
-                    .shadow(parts::lifted())
-                    .child(self.body(cx)),
-            )
+            .when(!(self.resuming && self.quiet), |page| {
+                page.child(
+                    parts::card(cx)
+                        .w(px(440.))
+                        .max_w_full()
+                        .p(px(32.))
+                        .rounded(px(12.))
+                        .shadow(parts::lifted())
+                        .child(self.body(cx)),
+                )
+            })
     }
 }
 
