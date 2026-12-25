@@ -92,6 +92,7 @@ export type ToolEntry<C> =
     entries?: readonly ToolMenuEntry<C>[];
     /** Custom interactive panel shown as the dropdown popup (for example, a categorized shape gallery). */
     panel?: (context: C, close: () => void) => ReactNode;
+    table?: MenuAction<C>["table"];
   }
   | "separator";
 
@@ -203,14 +204,19 @@ function flatten<C>(menus: MenuGroup<C>[], context: C, messages: string, locale:
   return found;
 }
 
+/** The first commands whose name holds what was typed. */
+export function findCommands<C>(menus: MenuGroup<C>[], context: C, messages: string, locale: Locale, query: string) {
+  const words = query.trim().toLowerCase();
+  return words ? flatten(menus, context, messages, locale).filter((entry) => entry.label.toLowerCase().includes(words)).slice(0, 8) : [];
+}
+
 /** The "Menus" box at the left end of Google's toolbars: type a few letters and run the entry (Alt+/). */
 function MenuSearch<C>({ menus, locale, messages, context, run, t, back }: Shared<C> & { menus: MenuGroup<C>[] }) {
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [focused, setFocused] = useState(false);
-  const words = query.trim().toLowerCase();
-  const results = words ? flatten(menus, context, messages, locale).filter((entry) => entry.label.toLowerCase().includes(words)).slice(0, 8) : [];
+  const results = findCommands(menus, context, messages, locale, query);
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (event.altKey && event.code === "Slash" && !composing(event)) { event.preventDefault(); input.current?.focus(); }

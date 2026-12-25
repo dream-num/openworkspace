@@ -11,6 +11,12 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "ref"> {
   filled?: boolean;
 }
 
+/** The drawings of the symbols, for a frame that draws them outside the page (editor/outside.tsx). */
+const drawings = new WeakMap<object, SymbolPaths>();
+
+/** A symbol's path in its smaller size, in the view box `0 -960 960 960`. None for artwork. */
+export const symbolPath = (icon: object) => drawings.get(icon)?.d20;
+
 export type IconComponent = ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>;
 
 /** A workspace identity mark from an SVG sprite, with the same sizing and pack overrides as a symbol. */
@@ -50,5 +56,6 @@ export function symbol(paths: SymbolPaths): IconComponent {
     </svg>;
   });
   Symbol.displayName = paths.name;
+  drawings.set(Symbol, paths);
   return Symbol;
 }

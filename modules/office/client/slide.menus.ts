@@ -13,7 +13,7 @@ import type { MenuGroup } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
 import type { EditorContext } from "./session";
 import { ShapeGallery } from "./ShapeGallery";
-import { TableGridPicker } from "./TableGridPicker";
+import { tableSize } from "./TableGridPicker";
 import {
   accessibilityEntry, commandEntry, driveImageEntry, driveImageTool, exportEntry, noExport, notificationSettingsEntry,
   commandRun, fileMenu, fontOptions, fullScreen, helpMenu, historyTools, pickImage, sizeOptions, unavailable, undoRedo,
@@ -170,10 +170,7 @@ export function menus(session: SlideSession): MenuGroup<Context>[] {
       unavailable("insert.diagram", "Diagram", "planned"),
       {
         id: "insert.table", label: "Table",
-        panel: ({ session: current }, close) => createElement(TableGridPicker, {
-          onClose: close,
-          onSelect: (rows, cols) => void current.addTable(rows, cols),
-        }),
+        ...tableSize<Context>(({ session: current }, rows, cols) => current.addTable(rows, cols)),
       },
       command("insert.chart", "Chart", commands.chart),
       unavailable("insert.word-art", "Word art", "unsupported"),

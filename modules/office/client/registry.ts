@@ -106,6 +106,8 @@ export async function load(kind: OfficeKind): Promise<EditorModule> {
         collaborating && import("./collaboration").then(module => module.collaborationTexts(kind, locale)),
       ]);
     },
+    // What a document loads while it opens and right after it, besides its product.
+    prepare: () => Promise.all([import("./mentions"), ...(kind === "pdf" ? [] : [import("./comment-media"), import("./parts-ui")])]),
     // A draft kept on a conflict is compared with the file cell by cell or paragraph by paragraph (ENT-001).
     ...(comparisonOf(kind) ? { compare: comparisonOf(kind) } : {}),
     async mount(container, file, data, options) {
