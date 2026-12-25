@@ -45,7 +45,7 @@ const chineseReview = "\u603b\u7ed3|\u56de\u987e|\u6c47\u603b|\u68b3\u7406|\u76d
 const chineseMine = "(?:\u6211|\u81ea\u5df1|\u672c\u4eba)";
 const chineseWorkReview = new RegExp([
   // "What did I finish last week": their own doing, not that of a colleague, nor what someone is asked to do for them.
-  `(?<![\u5e2e\u7ed9\u66ff\u8ddf]|\u544a\u8bc9|\u8ba9)${chineseMine}(?!\u4eec|\u7684(?!\u5de5\u4f5c))[^\u3002\uff1f\\n]{0,16}(?:[\u505a\u5e72\u5fd9\u5b8c\u5904\u6279]\u6210?\u7406?\u4e86|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e|\u8bb0\u5f55|\u60c5\u51b5))`,
+  `(?<![\u5e2e\u7ed9\u66ff\u8ddf]|\u544a\u8bc9|\u8ba9)${chineseMine}(?!\u7684(?!\u5de5\u4f5c))(?:(?![\u4ed6\u5979\u5b83\u8c01\u8ab0\u4eec\u5011]|\u5927\u5bb6|\u7ecf\u7406|\u7ecf\u7406|\u8001\u677f|\u540c\u4e8b|\u9886\u5bfc|\u5ba2\u6237|\u56e2\u961f|\u90e8\u95e8|\u4e0b\u5c5e|\u7ec4\u5458|\u5bf9\u65b9)[^\u3002\uff1f\\n]){0,16}(?:[\u505a\u5e72\u5fd9\u5b8c\u5904\u6279]\u6210?\u7406?\u4e86|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e|\u8bb0\u5f55|\u60c5\u51b5))`,
   `(?:^|(?:${chineseReview})(?:\u4e00\u4e0b|\u4e0b)?)(?:${chinesePeriod})\u90fd?[\u505a\u5e72\u5fd9\u5b8c]\u6210?\u4e86`,
   // A report by its name alone is their own. One of a colleague or on a topic, and one to send or translate, is a document.
   `(?:^|[\u5199\u5beb\u51fa\u505a\u53d1\u8d77\u8349\u751f\u6210\u6574\u7406\u51c6\u5907])(?:\u4e00?[\u4efd\u7bc7\u4e0b\u4e2a])?${chineseMine}?\u7684?(?:${chinesePeriod})?\u7684?(?:(?:\u5de5\u4f5c)?[\u65e5\u5468\u6708]\u62a5|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e|\u5c0f\u7ed3))(?=$|[\\s\\p{P}])`,

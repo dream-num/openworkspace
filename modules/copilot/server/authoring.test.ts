@@ -58,7 +58,7 @@ test("a question about the person's own work in a period is recognized, and one 
   for (const prompt of [
     "我们这周做了什么决定", "Ada 上周做了什么", "帮我安排下周的工作", "这份合同写了什么",
     "总结我们本周的工作", "总结一下小李本周的工作", "总结这份工作计划", "总结本周的会议纪要", "总结这个文档",
-    "本月报销了多少", "今日报价单在哪里", "总结小李的周报", "把这份周报翻译成英文", "我的同事做了什么", "帮我看看小李做了什么", "写一份销售月报",
+    "本月报销了多少", "今日报价单在哪里", "总结小李的周报", "把这份周报翻译成英文", "我的同事做了什么", "我经理上周做了什么", "我想知道他完成了没有", "帮我看看小李做了什么", "写一份销售月报",
     "Write a monthly report on sales for the board", "Translate my weekly report into French", "Summarize Lee's weekly report",
     "What did Ada do last week?", "Plan my week", "What should I do today?", "Explain what I should do next", "Summarize this document",
   ]) assert.equal(asksOwnWork(prompt), false, prompt);

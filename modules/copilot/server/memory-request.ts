@@ -9,6 +9,8 @@ export const MEMORY_SAVE = "copilot.memory.save";
 
 /** "Remember that...", said to the agent as a request. Not "remember to attach it", nor "do you remember...?", nor "ask them to remember". */
 const remember = /(?:^|[.!?,;:\n]\s*|\b(?:please|and|also|then|you|just)\s+)(?:remember\b(?!\s+(?:to|when (?:we|you|i)|what|which|who|whether|if)\b)|memori[sz]e\b)|\b(?:save|keep|store|put|add) [^.!?\n]{0,60}\b(?:in|to) (?:your )?memory\b|(?:^|[\s,\uff0c\u3002;\uff1b!\uff01?\uff1f:\uff1a\u3001]|\u8bf7|\u8acb|\u4f60|\u5e2e\u6211|\u5e6b\u6211|\u7ed9\u6211|\u7d66\u6211|\u66ff\u6211|\u5e76|\u4e26|\u4e5f|\u518d|\u8981|\u80fd|\u53ef\u4ee5|\u80fd\u5426|\u5148|\u53e6\u5916|\u540c\u65f6|\u540c\u6642|\u987a\u4fbf|\u9806\u4fbf|\u9ebb\u70e6|\u9ebb\u7169)(?:\u8bb0\u4f4f|\u8a18\u4f4f)(?!\u4e86?(?:\u5417|\u55ce|\u6ca1|\u6c92))|(?:\u8bb0|\u8a18|\u5b58|\u4fdd\u5b58|\u5199|\u5beb|\u653e|\u52a0)(?:\u5230|\u8fdb|\u9032|\u5165|\u5728)(?:\u4f60\u7684?)?(?:\u8bb0\u5fc6|\u8a18\u61b6)/iu;
+/** "Don't remember this" is the opposite. */
+const forget = /\b(?:don't|do not|never|no need to|stop)\s+(?:\p{L}+\s+){0,2}(?:(?:remember|memori[sz])|(?:sav|keep|stor|record|put|add)[^.!?\n]{0,60}\bmemory\b)|(?:\u4e0d\u8981|\u4e0d\u5fc5|\u4e0d\u7528|\u4e0d\u80fd|\u4e0d\u8bb8|\u4e0d\u8a31|\u4e0d\u60f3|\u522b|\u5225|\u52ff|\u65e0\u9700|\u7121\u9700|\u505c\u6b62)[^\uff0c\u3002\uff01\uff1f,.!?\n]{0,8}(?:\u8bb0\u4f4f|\u8a18\u4f4f|\u8bb0\u5fc6|\u8a18\u61b6)/iu;
 /** How a sentence begins that is a rule for later. A bare "after", "only" or "no need to ask" inside an ordinary question is none. */
 const polite = "(?:(?:please|ok(?:ay)?|hi|hey|and|also|so|then|yes)[,\\s]+)*";
 const rule = new RegExp(`(?:^|;\\s*)${polite}(?:\\p{L}[\\p{L}\\p{M}'-]{1,20},\\s+)?(?:from (?:now|today) on|going forward|in (?:the )?future|whenever|every ?time|each time|any ?time)\\b|^${polite}(?:always|never)\\s+(?!mind\\b)\\p{L}`, "iu");
@@ -70,6 +72,7 @@ function asked(prompt: string): Said[] {
     if (textWork.test(part)) { writing = true; return { part, line, from: 0 }; }
     const said = part.replace(tag, "");
     if (question.test(said) && !politeRequest.test(said)) return { part, line, from: 0 };
+    if (forget.test(said)) return { part, line, from: 0 };
     if (remember.test(said)) return { part, line, as: "remember", from: said.search(remember) };
     // "Look up the order; from now on...": the work of now ends at the semicolon.
     let from = 0;
@@ -96,14 +99,17 @@ export function besidesMemory(prompt: string) {
 const plain = (text: string) => text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 /** What stands before the thing to keep: "please remember that", "from now on". */
 const opening = new RegExp(`^(?:${polite}(?:remember(?: this| that| the following)?|memori[sz]e(?: this| that)?|from (?:now|today) on|going forward)|${politeChinese}(?:\u8bb0\u4f4f|\u8a18\u4f4f|\u4ee5\u540e|\u4ee5\u5f8c|\u4eca\u540e|\u4eca\u5f8c|\u4ece\u73b0\u5728\u8d77|\u5f9e\u73fe\u5728\u8d77)(?:\u4e00\u4e0b|\u8fd9\u6761|\u9019\u689d|\u8fd9\u4e2a|\u9019\u500b)?)[\\s,:\uff0c\uff1a]*`, "iu");
-const courtesy = /^(?:thanks?|thank you|hi|hello|hey|ok(?:ay)?|please|\u8c22\u8c22|\u8b1d\u8b1d|\u591a\u8c22|\u591a\u8b1d|\u4f60\u597d|\u60a8\u597d|\u597d\u7684?)(?:[,\uff0c]?\s*[\p{L}\p{M}]{1,12})?[\s\p{P}]*$/iu;
-/** A condition before "remember" belongs to what is kept. */
-const provisional = /^(?:if|when|unless|once|only|except|until)\b|^(?:\u5982\u679c|\u8981\u662f|\u5047\u5982|\u9664\u975e|\u53ea\u6709|\u5f53|\u7576|\u7b49)/iu;
+const courtesy = /^(?:thanks?|thank you|hi|hello|hey|ok(?:ay)?|please|\u8c22\u8c22|\u8b1d\u8b1d|\u591a\u8c22|\u591a\u8b1d|\u4f60\u597d|\u60a8\u597d|\u597d\u7684?)(?: (?:so much|very much|a lot|in advance)|\u4f60|\u60a8|\u5566|\u4e86)?[\s\p{P}]*$/iu;
+/** What may stand before "remember" and says nothing. A condition, or whose words these are, belongs to what is kept. */
+const politeOnly = new RegExp(`^(?:${polite}(?:(?:can|could|would|will) you\\s+)?(?:(?:please|also|just)\\s+)*|(?:\u8bf7|\u8acb|\u9ebb\u70e6|\u9ebb\u7169|\u4f60|\u60a8|\u90a3|\u597d\u7684?|\u5e2e\u6211|\u5e6b\u6211|\u7ed9\u6211|\u7d66\u6211|\u66ff\u6211|\u4e5f|\u518d|\u8981|\u80fd|\u53ef\u4ee5|\u80fd\u5426|\u80fd\u4e0d\u80fd|\u53ef\u4e0d\u53ef\u4ee5|\u5148|\u53e6\u5916|\u8fd8\u6709|\u9084\u6709|\u540c\u65f6|\u540c\u6642|\u987a\u4fbf|\u9806\u4fbf|[\\s,\uff0c])*)$`, "iu");
+/** "Ada, whenever...": somebody is called by name, and it may be this person, in a mail to them. */
+const called = new RegExp(`^${polite}(?!(?:always|never|please|today|later|whenever|remember|memori[sz]e)\\b)\\p{L}[\\p{L}\\p{M}'-]{1,20},\\s|^(?!\u4ee5\u540e|\u4ee5\u5f8c|\u4eca\u540e|\u4eca\u5f8c|\u5f80\u540e|\u5f80\u5f8c|\u53e6\u5916|\u8fd8\u6709|\u9084\u6709|\u4f60\u597d|\u60a8\u597d|\u597d\u7684|\u9ebb\u70e6|\u9ebb\u7169|\u4e0d\u7528|\u4e0d\u5fc5)\\p{Script=Han}{2,4}[\uff0c,]\\s*(?:\u4ee5\u540e|\u4ee5\u5f8c|\u4eca\u540e|\u4eca\u5f8c|\u6bcf|\u53ea\u8981|\u4e00\u65e6|\u5982\u679c|\u6709\u4eba|\u5f53|\u7576)`, "iu");
 
 /**
  * Whether a note holds only what its person said to their agent, in whole sentences. Nothing read, pasted or quoted can
  * pass as theirs, nor half a sentence, which can say the opposite of the whole. Where the message says anything besides,
- * a rule in it may be somebody else's that it asks about, or be limited by the next sentence, so the person confirms it.
+ * be it another rule, the first may be somebody else's that it speaks of, or be limited by the next, so the person
+ * confirms it.
  */
 export function ownWords(note: unknown, prompt: string) {
   const wanted = typeof note === "string" ? plain(note) : "";
@@ -116,13 +122,15 @@ export function ownWords(note: unknown, prompt: string) {
   if (colon >= 0 && !remember.test(line.slice(0, colon))) return false;
   const said = all.filter(({ line }) => !line);
   // Without "no need to ask" a rule is only the stricter.
-  const besides = all.filter(({ part, as }) => !as && !courtesy.test(part) && !(unasked.test(part) && plain(part.replace(unasked, "")).length < 5));
+  const besides = all.filter(({ part }) => !courtesy.test(part) && !(unasked.test(part) && plain(part.replace(unasked, "")).length < 5));
   for (let from = 0; from < said.length; from++) {
     for (let to = from + 1; to <= said.length; to++) {
       const taken = said.slice(from, to), whole = taken.map(({ part }) => part).join(" ");
       if (to > from + 1 && plain(whole).length > wanted.length + 120) break;
       const at = whole.search(remember);
-      const kept = [whole, ...at >= 0 && !provisional.test(whole) ? [whole.slice(at).replace(/^[\s,.;:!?\uff0c\u3002\uff1b\uff1a]*(?:(?:and|also|then|please|you|just)\s+)*/iu, "").replace(new RegExp(`^(?:\u8bf7|\u8acb|\u4f60|\u5e2e\u6211|\u5e6b\u6211|\u7ed9\u6211|\u7d66\u6211|\u66ff\u6211|\u5e76|\u4e26|\u4e5f|\u518d|\u8981|\u80fd|\u53ef\u4ee5|\u80fd\u5426|\u5148|\u53e6\u5916|\u540c\u65f6|\u540c\u6642|\u987a\u4fbf|\u9806\u4fbf|\u9ebb\u70e6|\u9ebb\u7169)(?=[\u8bb0\u8a18])`, "u"), "")] : []].flatMap(text => {
+      if (called.test(whole)) return false;
+      const start = at < 0 ? -1 : whole.slice(at).search(/remember|memori[sz]e|save|keep|store|put|add|[\u8bb0\u8a18\u5b58\u4fdd\u5199\u5beb\u653e\u52a0]/iu) + at;
+      const kept = [whole, ...at >= 0 && politeOnly.test(whole.slice(0, start)) ? [whole.slice(start)] : []].flatMap(text => {
         for (let next = text.replace(opening, ""); next !== text; next = text.replace(opening, "")) text = next;
         return [text, text.replace(tag, ""), text.replace(/[\u5417\u55ce]\s*[?\uff1f\u3002.]?\s*$/u, "")];
       });
