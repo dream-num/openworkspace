@@ -953,6 +953,53 @@ function collectStrings(value: unknown, target: string[], depth = 0): void {
   }
 }
 
+/** What a line of a request says, for the message of the same key in the reader's catalog. */
+export interface RequestFact {
+  key: "recipients" | "external" | "externalNames" | "amounts" | "people" | "irreversible";
+  params: Record<string, string | number>;
+}
+type MoneyFormat = (amount: number, currency: string) => string;
+
+const LISTED_FACTS = 5;
+
+// Only a code names its currency, and only whole or grouped thousands read as one number. Anything else stays as written.
+function readAmount(text: string, money: MoneyFormat): string {
+  const [, code, whole, minor = ""] = /^([A-Z]{3})\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?$/i.exec(text) ?? [];
+  return code ? money(Number(whole.replaceAll(",", "") + minor), code.toUpperCase()) : text;
+}
+
+// The English lines are part of what is signed and stored, so they stay as they are in every language.
+function requestLines(facts: Omit<PendingChangeComputedFacts, "summaryLines">, money?: MoneyFormat): (RequestFact & { line: string })[] {
+  const lines: (RequestFact & { line: string })[] = [];
+  const { recipients = [], outsideRecipients = [], amounts = [], affectedPeopleCount: count = 0 } = facts;
+  if (recipients.length) {
+    const names = recipients.slice(0, LISTED_FACTS).join(", ");
+    const more = Math.max(0, recipients.length - LISTED_FACTS);
+    lines.push({ key: "recipients", params: { names, more }, line: `Recipients: ${names}${more ? ` (+${more} more)` : ""}` });
+  }
+  if (facts.reachesExternal && outsideRecipients.length) {
+    const names = outsideRecipients.join(", ");
+    lines.push({ key: "externalNames", params: { names }, line: `Reaches outside organization (${names})` });
+  } else if (facts.reachesExternal) lines.push({ key: "external", params: {}, line: "Reaches outside organization" });
+  if (amounts.length) {
+    const listed = amounts.slice(0, LISTED_FACTS);
+    lines.push({
+      key: "amounts", params: { amounts: listed.map(text => money ? readAmount(text, money) : text).join(", ") },
+      line: `Amounts: ${listed.join(", ")}`,
+    });
+  }
+  if (count) lines.push({ key: "people", params: { count }, line: `Affects ${plural(count, "person", "people")}` });
+  if (facts.irreversible) lines.push({ key: "irreversible", params: {}, line: "Cannot be undone once confirmed" });
+  return lines;
+}
+
+/** Like documentCount, for a request: only a line backed by the computed fields is matched. */
+export function requestFact(facts: PendingChangeComputedFacts, line: string, money: MoneyFormat): RequestFact | undefined {
+  if (facts.kind !== "request") return;
+  const found = requestLines(facts, money).find(entry => entry.line === line);
+  return found && { key: found.key, params: found.params };
+}
+
 /**
  * Deterministically computes facts for a non-document confirmation request (mail send, external share, webhook, etc.).
  */
@@ -1015,16 +1062,8 @@ export function computeRequestFacts(input: {
   const amounts = [...amountSet];
   const affectedPeopleCount = recipientList.length;
 
-  const summaryLines: string[] = [];
-  if (recipientList.length > 0) summaryLines.push(`Recipients: ${recipientList.slice(0, 5).join(", ")}${recipientList.length > 5 ? ` (+${recipientList.length - 5} more)` : ""}`);
-  if (reachesExternal) summaryLines.push(outsideRecipients.length > 0 ? `Reaches outside organization (${outsideRecipients.join(", ")})` : "Reaches outside organization");
-  if (amounts.length > 0) summaryLines.push(`Amounts: ${amounts.slice(0, 5).join(", ")}`);
-  if (affectedPeopleCount > 0) summaryLines.push(`Affects ${plural(affectedPeopleCount, "person", "people")}`);
-  if (irreversible) summaryLines.push("Cannot be undone once confirmed");
-  if (!summaryLines.length && input.capability) summaryLines.push(`Action: ${input.capability}`);
-
-  return {
-    kind: "request",
+  const facts = {
+    kind: "request" as const,
     ...(input.capability ? { capability: input.capability } : {}),
     ...(recipientList.length ? { recipients: recipientList } : {}),
     ...(outsideRecipients.length ? { outsideRecipients } : {}),
@@ -1033,8 +1072,10 @@ export function computeRequestFacts(input: {
     affectedPeopleCount,
     reachesExternal,
     irreversible,
-    summaryLines,
   };
+  const summaryLines = requestLines(facts).map(({ line }) => line);
+  if (!summaryLines.length && input.capability) summaryLines.push(`Action: ${input.capability}`);
+  return { ...facts, summaryLines };
 }
 
 /**
