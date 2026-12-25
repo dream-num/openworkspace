@@ -89,6 +89,17 @@ One arrangement (decision 0139, item 6): a bar over the whole window with back, 
 - **An app in reach.** What goes on while another app is open, such as a call, is drawn by its app over every page (`workspace::over`).
 - **Settings** hold the palette, light or dark or the system's, the language, notifications, and the account with signing out.
 
+## The desk of the Workbench
+
+`apps/workbench` lays out the page's desk ([decision 0141](../../docs/decisions/0141-workbench-desk.md), [its design](../../modules/workbench/DESIGN.md#widget-desk)): the same grid, sizes, templates, backgrounds and sample content, the same saved arrangement and the same capabilities. A desk that is changed in one of them stands so in the other.
+
+- **An app says its widgets when it starts**, with `ows_ui::desk::offer`, and draws them as views with the trait `Tile`. The desk lays out only what the server offers this person and an installed app of the client can draw. A widget of the server that this version does not know keeps its place in the order when the desk is saved.
+- **The kit** is `ui/src/desk`: the card and its room, the four sizes of type, buttons, checks, lines, a field, rings, and the waiting, empty and failed states. Its measures are written in `u`, so that the dialogs show whole desks smaller with one number, `desk::scaled`.
+- **A widget in a dialog is a sample**: made-up content of the page, no reads, no clicks and no stops for the keyboard.
+- **A widget with nothing to show gives up its place** outside of editing (`Tile::is_empty`), and the first with a `headline` says it at the top. A desk that was left for two minutes or more reads again (`Tile::back`).
+- **The glass is prepared, not painted.** The client cannot blur what lies behind a view, and the page does not either. One picture is blurred once, and each card shows its part of it. A person's own picture is read once from Drive and measured for its brightness by the page's formula (`desk/scene.rs`).
+- **Everything a pointer does has keys**: arrows move, plus and minus change the size, Delete removes, Escape puts a held widget back. Each change shows at once, is saved behind it and offers to be undone.
+
 ## Windows of their own
 
 `ui/src/apart.rs` opens a place beside the client's window ([decision 0145](../../docs/decisions/0145-windows-of-their-own.md)).
@@ -225,6 +236,8 @@ TLS stays with `ring`: `aws-lc-rs` offers a post-quantum key exchange and needs 
 The components of `gpui-component` get these colors by role in `look.rs`; nothing else names a color. Texts are `texts/en.json` and `texts/zh-CN.json`, with the same ids; a test refuses an id that one of them lacks, or whose arguments differ. The first of the system's languages that has texts is used, and English where none has.
 
 **The measures are the Slack pack's** ([docs/ui/](../../docs/ui/README.md)), since the arrangement is fixed: a bar of 40, a rail of 70 whose apps begin 68 apart, a list of 260, heads of 49 on one line, rows of 28, controls of 36 and 28, radii of 4, 6, 8 and 12, text of 14 on 20. They stand once, in `parts.rs` (controls, heads, rows) and `pieces.rs` (tabs, segments, tiles, cards, groups of lines). Pages made of cards lie on the grey ground, lists and conversations on white. One color is the client's own: `soft_line`, the outline of a button, is quieter than that of a field, which has to reach 3:1.
+
+**The medium weight is `ows_ui::MEDIUM`**, and never `FontWeight::MEDIUM`. The system font of macOS says 530 for that face, and the rules for a missing weight look for 400 before anything over 500: who asks for 500 there gets the weight of the text.
 
 **What the page has taken away the client does not carry.** Some addresses of the page serve old bookmarks alone, with nothing that leads there, such as the research notebooks. This client has no old bookmarks: it opens such an address in the browser.
 
