@@ -263,11 +263,11 @@ fn eased(time: f32) -> f32 {
     along(low, 0., 1.)
 }
 
-/// How far a page of this width keeps its content from its edges.
+/// How far a page keeps its content from its edges, in a window of this width.
 pub fn margin(window: f32) -> f32 {
     (window * 0.022).clamp(12., 48.)
 }
-/// The grid of a page of this width, between its margins.
+/// The grid of a page of this width, between the margins that its window gives it.
 pub fn grid_of(room: f32, window: f32) -> Grid {
     Grid::of((room - 2. * margin(window)).max(280.))
 }

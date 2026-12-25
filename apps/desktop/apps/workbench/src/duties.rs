@@ -1,24 +1,25 @@
 //! What the person answers for: the resources they own or manage in every app, and what waits for them there.
 
 use crate::{
+    desk::margin,
     held::{Duty, Held, Source, read},
-    rows::{arrow, card, copy, head, line, note, way},
+    rows::{arrow, bar, card, colors, copy, line, note, role, sign, title, way, words},
 };
 use gpui::{
-    App, AppContext, Context, Div, Entity, FocusHandle, KeyDownEvent, ScrollHandle, SharedString,
-    Stateful, Subscription, Window, div, prelude::*, px,
+    App, AppContext, Context, Div, Entity, FocusHandle, FontWeight, KeyDownEvent, Role,
+    ScrollHandle, SharedString, Stateful, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
-    button::ButtonVariants,
     input::{InputEvent, InputState},
     menu::{DropdownMenu, PopupMenuItem},
     scroll::ScrollableElement,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, Workspace, open,
-    parts::{column, heading, icon_button, main_head, quiet, row, small_button, waiting_rows},
-    pieces::{app_color, finder, page, soft_tile},
+    Calls, Loaded, Named, Paints, Route, Words, Workspace,
+    cut::cut,
+    open, open_link,
+    parts::{button, column, icon_button, row, symbol, waiting},
+    pieces::finder,
     texts::grouped,
 };
 
@@ -80,7 +81,7 @@ impl Duties {
 
     fn sources(cx: &App) -> Vec<Source> {
         let mut sources = Source::ALL.to_vec();
-        sources.retain(|source| Workspace::of(cx).has(source.face().3));
+        sources.retain(|source| Workspace::of(cx).has(source.module()));
         sources
     }
 
@@ -109,29 +110,43 @@ impl Duties {
         self.held[source as usize].ready()
     }
 
-    fn draw_duty(source: Source, duty: &Duty, cx: &App) -> impl IntoElement + use<> {
-        let (id, icon, color, _) = source.face();
+    /// `beside` is for what waits, in the card beside the resources.
+    fn draw_duty(
+        source: Source,
+        duty: &Duty,
+        first: bool,
+        beside: bool,
+        cx: &App,
+    ) -> Stateful<Div> {
+        let paint = cx.paint();
+        let id = source.id();
         let app = cx.text(&format!("workbench.manage.{id}"));
         let under = match (source, duty.detail.is_empty()) {
             (Source::Requests, _) => duty.detail.clone(),
             (_, true) => app.to_string(),
             (_, false) => format!("{app} \u{b7} {}", duty.detail),
         };
-        let role = cx.text_with(
+        let what = cx.text_with(
             &format!("workbench.manage.{}", duty.role),
             &[("count", duty.count.into())],
         );
+        let tone = if beside {
+            (paint.primary_container, paint.primary)
+        } else if duty.role == "owner" {
+            (paint.primary_container, paint.on_primary_container)
+        } else {
+            (paint.surface_container, paint.on_surface_variant)
+        };
         let title = if duty.title.is_empty() {
             cx.text("workbench.untitled")
         } else {
             duty.title.clone().into()
         };
-        line(SharedString::from(duty.link.clone()), &duty.link, cx)
-            .min_h(px(48.))
-            .child(soft_tile(icon, color, 32., cx))
-            .child(copy(title.clone(), Some(under.into()), cx))
-            .child(quiet(role, cx).flex_none())
-            .child(arrow(cx))
+        line(SharedString::from(duty.link.clone()), &duty.link, first, cx)
+            .child(sign(source.sign(), colors(id, cx)))
+            .child(copy(title.clone(), under, cx))
+            .child(role(what, tone))
+            .child(row().text_color(paint.on_surface_variant).child(arrow()))
             .named(format!("duty {title}"))
     }
 
@@ -152,11 +167,18 @@ impl Duties {
             }))
             .collect();
         div().relative().named("duty-filter").child(
-            small_button("duty-filter")
-                .ghost()
-                .label(label)
+            button("duty-filter")
+                .px(px(8.))
+                .border_color(cx.paint().outline)
+                .rounded(px(8.))
                 .accessibility_label(cx.text("workbench.manage.filter"))
-                .dropdown_caret(true)
+                .child(
+                    row()
+                        .gap(px(6.))
+                        .text_size(px(13.))
+                        .child(label)
+                        .child(symbol("arrow_drop_down").size(px(18.))),
+                )
                 .dropdown_menu(move |menu, _, _| {
                     options.iter().fold(menu, |menu, (source, label)| {
                         let (this, source) = (this.clone(), *source);
@@ -181,7 +203,12 @@ impl Duties {
         )
     }
 
-    fn draw_resources(&self, sources: &[Source], cx: &mut Context<Self>) -> Stateful<Div> {
+    fn draw_resources(
+        &self,
+        sources: &[Source],
+        close: bool,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
         let shown: Vec<_> = sources
             .iter()
             .filter_map(|source| Some((*source, self.of(*source)?.rows.len())))
@@ -190,7 +217,7 @@ impl Duties {
         let chosen = self
             .chosen
             .filter(|chosen| shown.iter().any(|(source, _)| source == chosen));
-        let words = self.query.read(cx).value().trim().to_lowercase();
+        let asked = self.query.read(cx).value().trim().to_lowercase();
         let total: usize = shown.iter().map(|(_, count)| count).sum();
         let mut rows: Vec<(Source, &Duty)> = vec![];
         for (source, _) in &shown {
@@ -200,7 +227,7 @@ impl Duties {
             let app = cx.text(&format!("workbench.manage.{}", source.id()));
             let held = self.of(*source).expect("it was counted");
             rows.extend(held.rows.iter().filter_map(|duty| {
-                let has = |text: &str| text.to_lowercase().contains(&words);
+                let has = |text: &str| text.to_lowercase().contains(&asked);
                 let fits = has(&duty.title) || has(&duty.detail) || has(&app);
                 fits.then_some((*source, duty))
             }));
@@ -214,95 +241,130 @@ impl Duties {
             })
             .collect();
         let waits = self.reading > 0;
-        let lines: Vec<_> = rows
-            .iter()
-            .take(self.limit)
-            .map(|(source, duty)| Self::draw_duty(*source, duty, cx))
+        let lines: Vec<_> = (rows.iter().take(self.limit).enumerate())
+            .map(|(at, (source, duty))| Self::draw_duty(*source, duty, at == 0, false, cx))
             .collect();
         let nothing = rows.is_empty() && !waits && missing.is_empty();
         let left = rows.len() > self.limit;
-        let has = |source: Source| sources.contains(&source);
         let more = self
             .of(Source::Projects)
             .is_some_and(|projects| projects.more);
-        card("resources", cx)
+        let count = (!waits && total > 0).then(|| grouped(total as i64));
+        card("resources", close, cx)
             .child(
-                head(
-                    cx.text("workbench.manage.resources"),
-                    (!waits && total > 0).then(|| grouped(total as i64)),
-                    cx,
-                )
-                .children((shown.len() > 1).then(|| self.draw_filter(&shown, cx))),
+                title(cx.text("workbench.manage.resources"), count, cx)
+                    .flex_none()
+                    .w_full()
+                    .min_h(px(51.))
+                    .pb(px(14.))
+                    .mb(px(6.))
+                    .border_b_1()
+                    .border_color(cx.paint().outline_variant)
+                    .child(div().flex_1())
+                    .children((shown.len() > 1).then(|| self.draw_filter(&shown, cx))),
             )
-            .child(column().children(lines))
+            .children(lines)
             .children(left.then(|| {
-                row().ml(px(-10.)).child(
-                    small_button("duties-more")
-                        .ghost()
-                        .label(cx.text("workbench.loadMore"))
+                row().child(
+                    words("duties-more", cx)
+                        .role(Role::Button)
+                        .child(cx.text("workbench.loadMore"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.limit += PAGE;
                             cx.notify();
-                        }))
-                        .named("duties-more"),
+                        })),
                 )
             }))
-            .children((waits && rows.is_empty()).then(|| waiting_rows(4)))
-            .children(nothing.then(|| {
-                let none = column().w_full().items_center().py(px(32.)).gap(px(12.));
-                let none = none.child(soft_tile("assignment", cx.paint().primary, 48., cx));
-                if words.is_empty() {
-                    none.child(quiet(cx.text("workbench.manage.empty"), cx))
-                        .child(
-                            row()
-                                .gap(px(8.))
-                                .children(has(Source::Groups).then(|| {
-                                    let label = cx.text("workbench.manage.openGroups");
-                                    way("browse-groups", label, "#/groups", cx)
-                                }))
-                                .children(has(Source::Projects).then(|| {
-                                    let label = cx.text("workbench.manage.openProjects");
-                                    way("browse-projects", label, "#/projects", cx)
-                                })),
-                        )
-                } else {
-                    none.child(quiet(cx.text("workbench.manage.noMatch"), cx))
-                        .child(
-                            small_button("clear-filters")
-                                .label(cx.text("workbench.manage.reset"))
-                                .on_click(cx.listener(|this, _, window, cx| {
-                                    this.chosen = None;
-                                    this.query
-                                        .update(cx, |query, cx| query.set_value("", window, cx));
-                                    cx.notify();
-                                }))
-                                .named("clear-filters"),
-                        )
-                }
-            }))
+            .children(waits.then(|| div().w_full().h(px(3.)).child(waiting(cx))))
+            .children(nothing.then(|| self.draw_nothing(sources, !asked.is_empty(), cx)))
             .children((!missing.is_empty()).then(|| {
                 let apps = missing.join(" \u{b7} ");
                 let said = cx.text_with("workbench.manage.failed", &[("apps", apps.into())]);
-                div()
+                note(said, cx)
                     .relative()
+                    .pt(px(12.))
+                    .pb(px(18.))
                     .text_color(cx.paint().error)
-                    .child(said)
                     .named("missing")
             }))
             .children(more.then(|| {
                 let label = cx.text("workbench.manage.moreProjects");
-                row().child(way("all-projects", label, "#/projects", cx))
+                row().child(way("all-projects", "#/projects", cx).child(label))
             }))
     }
 
-    fn draw_waiting(&self, sources: &[Source], cx: &mut Context<Self>) -> Div {
+    /// Nothing is held, or nothing is called what was asked for.
+    fn draw_nothing(&self, sources: &[Source], asked: bool, cx: &mut Context<Self>) -> Div {
+        let has = |source: Source| sources.contains(&source);
+        let said = if asked { "noMatch" } else { "empty" };
+        let said = cx.text(&format!("workbench.manage.{said}"));
+        let none = column().w_full().items_center().px(px(16.)).py(px(28.));
+        let none = none
+            .child(
+                row()
+                    .justify_center()
+                    .size(px(44.))
+                    .child(symbol("assignment").size(px(24.))),
+            )
+            .child(
+                note(said, cx)
+                    .max_w(px(340.))
+                    .pt(px(12.))
+                    .pb(px(8.))
+                    .text_center(),
+            );
+        if asked {
+            return none.child(
+                words("clear-filters", cx)
+                    .role(Role::Button)
+                    .child(cx.text("workbench.manage.reset"))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.chosen = None;
+                        this.query
+                            .update(cx, |query, cx| query.set_value("", window, cx));
+                        cx.notify();
+                    })),
+            );
+        }
+        let to = |name: &'static str, text: &str, icon: &'static str, link: &str| {
+            way(name, link, cx)
+                .child(symbol(icon).size(px(16.)))
+                .child(cx.text(&format!("workbench.manage.{text}")))
+        };
+        none.child(
+            row()
+                .gap(px(8.))
+                .children(
+                    has(Source::Groups)
+                        .then(|| to("browse-groups", "openGroups", "group", "#/groups")),
+                )
+                .children(has(Source::Projects).then(|| {
+                    to(
+                        "browse-projects",
+                        "openProjects",
+                        "folder_special",
+                        "#/projects",
+                    )
+                })),
+        )
+    }
+
+    /// What waits for the person, agents without an owner, and the way to Admin: one card, or none.
+    fn draw_beside(
+        &self,
+        sources: &[Source],
+        close: bool,
+        cx: &mut Context<Self>,
+    ) -> Option<Stateful<Div>> {
+        let paint = cx.paint();
         let waiting = |handover: bool| -> Vec<_> {
             let held = sources
                 .iter()
                 .filter_map(|source| Some((*source, self.of(*source)?)));
             held.flat_map(|(source, held)| held.waiting.iter().map(move |duty| (source, duty)))
                 .filter(|(_, duty)| (duty.role == "handover") == handover)
-                .map(|(source, duty)| Self::draw_duty(source, duty, cx))
+                .enumerate()
+                .map(|(at, (source, duty))| Self::draw_duty(source, duty, at == 0, true, cx))
                 .collect()
         };
         let (asked, handovers) = (waiting(false), waiting(true));
@@ -314,96 +376,191 @@ impl Duties {
             && !is_out(Source::Requests)
             && !is_out(Source::Groups)
             && !more;
+        let decides = has(Source::Requests) || has(Source::Groups);
         let hands_over = self.of(Source::Agents).is_some_and(|held| held.hands_over);
         let admin = self.of(Source::Admin).and_then(|held| held.admin.clone());
-        let paint = cx.paint();
-        column()
-            .w_full()
-            .gap(px(16.))
-            .children((has(Source::Requests) || has(Source::Groups)).then(|| {
-                card("waiting", cx)
-                    .child(
-                        head(cx.text("workbench.manage.pending"), None, cx).children(
-                            has(Source::Requests).then(|| {
-                                let label = cx.text("workbench.manage.requests");
-                                way("all-requests", label, "#/requests", cx)
-                            }),
-                        ),
-                    )
-                    .children((self.reading > 0 && asked.is_empty()).then(|| waiting_rows(1)))
-                    .children(asked)
-                    .children(clear.then(|| {
-                        row()
-                            .gap(px(8.))
-                            .child(soft_tile("check_circle", paint.success, 28., cx))
-                            .child(note(cx.text("workbench.manage.clear"), cx))
-                    }))
-                    .children(more.then(|| {
-                        let label = cx.text("workbench.manage.moreRequests");
-                        row().child(way("more-requests", label, "#/requests", cx))
-                    }))
-            }))
-            .children(hands_over.then(|| {
-                let none = handovers.is_empty();
-                card("handovers", cx)
-                    .child(head(cx.text("workbench.manage.transfer"), None, cx))
-                    .children(handovers)
-                    .children(none.then(|| note(cx.text("workbench.manage.noTransfer"), cx)))
-            }))
-            .children(admin.map(|admin| {
-                card("to-admin", cx).py(px(8.)).child(
-                    line("admin", &admin, cx)
-                        .child(soft_tile(
-                            "admin_panel_settings",
-                            app_color("admin"),
-                            28.,
-                            cx,
-                        ))
-                        .child(copy(cx.text("workbench.manage.admin"), None, cx))
-                        .child(arrow(cx))
-                        .named("admin"),
+        if !decides && !hands_over && admin.is_none() {
+            return None;
+        }
+        let asks = decides.then(|| {
+            column()
+                .relative()
+                .w_full()
+                .pb(px(12.))
+                .child(
+                    title(cx.text("workbench.manage.pending"), None, cx)
+                        .flex_none()
+                        .w_full()
+                        .when(has(Source::Requests), |head| head.min_h(px(38.)))
+                        .mb(px(10.))
+                        .child(div().flex_1())
+                        .children(has(Source::Requests).then(|| {
+                            way("all-requests", "#/requests", cx)
+                                .child(cx.text("workbench.manage.requests"))
+                                .child(arrow())
+                        })),
                 )
-            }))
+                .children(asked)
+                .children(clear.then(|| {
+                    row()
+                        .w_full()
+                        .p(px(16.))
+                        .gap(px(10.))
+                        .rounded(px(8.))
+                        .bg(paint.surface_container)
+                        .text_color(paint.on_surface_variant)
+                        .child(symbol("check_circle").size(px(18.)))
+                        .child(note(cx.text("workbench.manage.clear"), cx))
+                }))
+                .children(more.then(|| {
+                    let label = cx.text("workbench.manage.moreRequests");
+                    row().child(way("more-requests", "#/requests", cx).child(label))
+                }))
+                .named("waiting-for-me")
+        });
+        let agents = hands_over.then(|| {
+            let none = handovers.is_empty();
+            column()
+                .relative()
+                .w_full()
+                .pb(px(12.))
+                .when(decides, |part| {
+                    part.pt(px(20.))
+                        .border_t_1()
+                        .border_color(paint.outline_variant)
+                })
+                .child(title(cx.text("workbench.manage.transfer"), None, cx).min_h(px(23.)))
+                .children(handovers)
+                .children(none.then(|| {
+                    note(cx.text("workbench.manage.noTransfer"), cx)
+                        .pt(px(12.))
+                        .pb(px(18.))
+                }))
+                .named("handovers")
+        });
+        let admin = admin.map(|admin| {
+            row()
+                .id("admin")
+                .role(Role::Link)
+                .relative()
+                .w_full()
+                .tab_index(0)
+                .min_h(px(44.))
+                .px(px(11.))
+                .gap(px(10.))
+                .rounded(px(8.))
+                .border_1()
+                .border_color(gpui::transparent_black())
+                .cursor_pointer()
+                .bg(paint.surface_container)
+                .text_color(paint.primary)
+                .hover(|line| {
+                    line.bg(paint.primary_container)
+                        .text_color(paint.on_primary_container)
+                })
+                .focus_visible(|line| line.border_color(paint.focus_ring))
+                .on_click(move |_, window, cx| open_link(&admin, window, cx))
+                .child(symbol("admin_panel_settings").size(px(20.)))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .truncate()
+                        .child(cx.text("workbench.manage.admin")),
+                )
+                .child(arrow())
+                .named("admin")
+        });
+        let card = card("beside", close, cx);
+        Some(
+            card.pb(px(20.))
+                .children(asks)
+                .children(agents)
+                .children(admin),
+        )
     }
+
+    fn draw_head(&self, narrow: bool, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let reads = self.reading > 0;
+        row()
+            .w_full()
+            .pt(px(if narrow { 14. } else { 20. }))
+            .gap(px(if narrow { 8. } else { 14. }))
+            .child(
+                icon_button("back", "arrow_back", cx.text("workbench.desk.title"))
+                    .size(px(40.))
+                    .rounded_full()
+                    .on_click(|_, window, cx| back(window, cx))
+                    .named("back"),
+            )
+            .child(
+                div()
+                    .id("duties-title")
+                    .role(Role::Heading)
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .text_size(px(26.))
+                    .line_height(px(38.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(cut(cx.text("workbench.manage.title"))),
+            )
+            .child(
+                words("refresh", cx)
+                    .role(Role::Button)
+                    .px(px(12.))
+                    .when(reads, |words| words.opacity(0.6).cursor_default())
+                    .when(!reads, |words| {
+                        words.on_click(cx.listener(|this, _, _, cx| this.read(cx)))
+                    })
+                    .text_color(paint.primary)
+                    .child(symbol("refresh").size(px(16.)))
+                    .child(cx.text("workbench.refresh")),
+            )
+    }
+}
+
+/// Back to the desk.
+fn back(window: &mut Window, cx: &mut App) {
+    open(Route::of(["workbench"]), window, cx);
 }
 
 impl Render for Duties {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let sources = Self::sources(cx);
-        let back = |window: &mut Window, cx: &mut App| {
-            open(Route::of(["workbench"]), window, cx);
-        };
-        let top = main_head(cx)
-            .child(
-                icon_button("back", "arrow_back", cx.text("workbench.desk.title"))
-                    .on_click(move |_, window, cx| back(window, cx))
-                    .named("back"),
-            )
-            .child(heading(cx.text("workbench.manage.title")).flex_1())
-            .child(
-                div()
-                    .relative()
-                    .named("duty-search")
-                    .child(finder(&self.query, cx).cleanable(true)),
-            )
-            .child(
-                icon_button("refresh", "refresh", cx.text("workbench.refresh"))
-                    .loading(self.reading > 0)
-                    .disabled(self.reading > 0)
-                    .on_click(cx.listener(|this, _, _, cx| this.read(cx)))
-                    .named("refresh"),
-            );
-        let resources = self.draw_resources(&sources, cx);
-        let waiting = self.draw_waiting(&sources, cx);
-        let body = if ows_ui::frame::inner(window).size.width < px(940.) {
-            column().gap(px(16.)).child(waiting).child(resources)
+        let wide = f32::from(ows_ui::frame::inner(window).size.width);
+        let (close, narrow) = (wide <= 940., wide <= 740.);
+        let top = bar(cx).child(
+            div()
+                .relative()
+                .named("duty-search")
+                .child(finder(&self.query, cx).cleanable(true)),
+        );
+        let resources = self.draw_resources(&sources, close, cx);
+        let beside = self.draw_beside(&sources, close, cx);
+        let gap = px((wide * 0.013).clamp(14., 24.));
+        let cards = if narrow {
+            column().children(beside).child(resources)
         } else {
+            let (share, least) = if close { (1.6, 280.) } else { (1.9, 316.) };
+            let first = div().flex_basis(px(0.)).min_w_0().child(resources);
+            let beside = beside.map(|beside| {
+                let part = div().flex_basis(px(0.)).min_w(px(least));
+                part.flex_grow(1.).child(beside)
+            });
             row()
                 .items_start()
-                .gap(px(16.))
-                .child(div().flex_1().min_w_0().child(resources))
-                .child(div().flex_none().w(gpui::relative(0.36)).child(waiting))
+                .child(first.flex_grow(share))
+                .children(beside)
         };
+        let page = column()
+            .w_full()
+            .px(px(margin(wide)))
+            .pb(px(32.))
+            .gap(gap)
+            .child(self.draw_head(narrow, cx))
+            .child(cards.w_full().gap(gap));
         div()
             .track_focus(&self.focus)
             .on_key_down(cx.listener(move |this, event: &KeyDownEvent, window, cx| {
@@ -429,14 +586,14 @@ impl Render for Duties {
                     .relative()
                     .flex_1()
                     .min_h_0()
-                    .bg(cx.paint().content)
+                    .bg(cx.paint().page)
                     .child(
                         div()
                             .id("duties-scroll")
                             .size_full()
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
-                            .child(page(1240.).child(body)),
+                            .child(page),
                     )
                     .vertical_scrollbar(&self.scroll),
             )

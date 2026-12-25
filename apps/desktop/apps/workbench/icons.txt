@@ -1,4 +1,10 @@
 # Material Symbols this app draws beyond ui/icons/names.txt.
+assignment
+auto_awesome
+cloud
+comment
+flowchart
+folder_special
 grid_view
 image
 insert_chart

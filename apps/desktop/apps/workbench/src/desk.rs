@@ -10,7 +10,7 @@ pub mod rhythm;
 mod scene;
 mod state;
 
-use crate::held::waits_for_me;
+use crate::{held::waits_for_me, rows::bar};
 use gpui::{
     Animation, AnimationExt, AnyElement, AnyWindowHandle, App, AppContext, Bounds, Context, Div,
     Entity, FocusHandle, FontWeight, Hsla, KeyDownEvent, MouseButton, MouseDownEvent, Pixels, Role,
@@ -21,7 +21,8 @@ use gpui_component::{
     menu::{DropdownMenu, PopupMenu, PopupMenuItem},
     scroll::ScrollableElement,
 };
-use hold::{Hand, Held, Motion, grid_of, margin};
+pub use hold::margin;
+use hold::{Hand, Held, Motion, grid_of};
 use ows_ui::{
     Calls, Loaded, Named, News, Paints, Route, When, Words, Workspace,
     desk::{
@@ -70,6 +71,8 @@ pub struct Desk {
     tiles: Vec<Tile>,
     /// How wide the page is. Nothing stands on it until that is known.
     room: f32,
+    /// How wide its window is, which is what the page goes by for its margins and for what its head has room for.
+    wide: f32,
     /// The width the cards were last placed for.
     placed: f32,
     /// How many rows there are.
@@ -117,6 +120,7 @@ impl Desk {
             keep: Keep::default(),
             tiles: vec![],
             room: 0.,
+            wide: 0.,
             placed: 0.,
             rows: 0,
             plus: [0.; 4],
@@ -163,7 +167,7 @@ impl Desk {
     }
 
     fn grid(&self) -> Grid {
-        grid_of(self.room, self.room)
+        grid_of(self.room, self.wide)
     }
     fn declared(&self, id: &str) -> Option<&Declared> {
         let available = &self.state.ready()?.available;
@@ -455,7 +459,7 @@ impl Desk {
 
     fn draw_head(&self, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
-        let (wide, narrow) = (self.room >= 820., self.room < 640.);
+        let (wide, narrow) = (self.wide > 820., self.wide <= 640.);
         let today = cx.clock().now().date();
         let headline = (self.tiles.iter())
             .filter(|_| !self.editing && wide)
@@ -548,7 +552,7 @@ impl Desk {
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(cx.text("workbench.desk.title")),
             )
-            .children((self.room >= 520.).then(|| {
+            .children((self.wide > 520.).then(|| {
                 div()
                     .text_color(paint.on_surface_variant)
                     .child(cx.clock().day_of(today))
@@ -1018,6 +1022,7 @@ impl Desk {
 
 impl Render for Desk {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.wide = f32::from(ows_ui::frame::inner(window).size.width);
         let measures = measured(
             |this: &mut Self, size, cx| {
                 let room = f32::from(size.width);
@@ -1057,14 +1062,16 @@ impl Render for Desk {
             .state
             .ready()
             .is_some_and(|state| state.backdrop != CALM);
-        div()
+        let desk = div()
             .id("desk")
             .track_focus(&self.focus)
             .role(Role::Main)
             .aria_label(cx.text("workbench.desk.title"))
             .on_key_down(cx.listener(Self::on_escape))
             .relative()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .w_full()
             .overflow_hidden()
             .bg(if scene.is_some() {
                 cx.paint().surface
@@ -1092,7 +1099,7 @@ impl Render for Desk {
                     .child(
                         column()
                             .w_full()
-                            .px(px(margin(self.room)))
+                            .px(px(margin(self.wide)))
                             .pb(px(72.))
                             .child(self.draw_head(cx))
                             .child(body),
@@ -1100,7 +1107,8 @@ impl Render for Desk {
             )
             .vertical_scrollbar(&self.scroll)
             .children(self.hears(cx))
-            .named("desk")
+            .named("desk");
+        column().size_full().child(bar(cx)).child(desk)
     }
 }
 

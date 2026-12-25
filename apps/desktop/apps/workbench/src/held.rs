@@ -1,16 +1,11 @@
 //! What the person answers for in each app, read as them.
 
 use crate::file::{self, File};
-use gpui::Hsla;
 use ows_api::{
     OrId, admin, approvals, automation, calendar, chat, identity, organization, projects, workspace,
 };
 use ows_client::Api;
-use ows_ui::{
-    Answer, CallError,
-    pieces::{app_color, app_symbol},
-    route::encode,
-};
+use ows_ui::{Answer, CallError, route::encode};
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::Value;
 
@@ -41,24 +36,29 @@ impl Source {
         Self::Projects,
         Self::Admin,
     ];
-    /// The end of its text's id, its icon, its color, and the module that answers.
-    pub fn face(self) -> (&'static str, &'static str, Hsla, &'static str) {
-        let (id, module) = match self {
-            Self::Requests => ("requests", "authorization"),
-            Self::Agents => ("agents", "identity"),
-            Self::Groups => ("groups", "organization"),
-            Self::Chat => ("chat", "chat"),
-            Self::Calendar => ("calendar", "calendar"),
-            Self::Drive => ("drive", "drive"),
-            Self::Approvals => ("approvals", "approvals"),
-            Self::Flows => ("flows", "automation"),
-            Self::Projects => ("projects", "projects"),
-            Self::Admin => ("admin", "admin"),
-        };
-        (id, app_symbol(id), app_color(id), module)
+    /// The end of its text's id, the sign before its things, and the module that answers.
+    fn face(self) -> (&'static str, &'static str, &'static str) {
+        match self {
+            Self::Requests => ("requests", "admin_panel_settings", "authorization"),
+            Self::Agents => ("agents", "auto_awesome", "identity"),
+            Self::Groups => ("groups", "group", "organization"),
+            Self::Chat => ("chat", "comment", "chat"),
+            Self::Calendar => ("calendar", "calendar_month", "calendar"),
+            Self::Drive => ("drive", "cloud", "drive"),
+            Self::Approvals => ("approvals", "assignment", "approvals"),
+            Self::Flows => ("flows", "flowchart", "automation"),
+            Self::Projects => ("projects", "folder_special", "projects"),
+            Self::Admin => ("admin", "admin_panel_settings", "admin"),
+        }
     }
     pub fn id(self) -> &'static str {
         self.face().0
+    }
+    pub fn sign(self) -> &'static str {
+        self.face().1
+    }
+    pub fn module(self) -> &'static str {
+        self.face().2
     }
 }
 
