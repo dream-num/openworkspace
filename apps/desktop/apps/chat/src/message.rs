@@ -5,8 +5,8 @@ use crate::{
     profile::open_person, rich, sending::Unsent, stickers, timeline::Timeline, wire::Post,
 };
 use gpui::{
-    AnyElement, App, Context, Div, FontWeight, IntoElement, ParentElement, SharedString, Styled,
-    Window, div, prelude::*, px,
+    AnyElement, App, BoxShadow, Context, Div, FontWeight, IntoElement, ParentElement, SharedString,
+    Styled, Window, canvas, div, point, prelude::*, px,
 };
 use ows_api::chat;
 use ows_ui::{
@@ -134,13 +134,18 @@ pub fn draw(
     let gutter = if headed {
         sender_face(&post.sender, 36., cx)
     } else {
-        quiet(cx.clock().time(post.sent_at), cx)
+        // `10:32 AM` is wider than a face. On a second line it would push the next message away.
+        let time = quiet(cx.clock().time(post.sent_at), cx)
+            .absolute()
+            .left(px(-8.))
+            .right(px(-8.))
             .text_size(px(11.))
             .line_height(px(20.))
+            .whitespace_nowrap()
             .text_center()
             .opacity(0.)
-            .group_hover(MESSAGE, |time| time.opacity(1.))
-            .into_any_element()
+            .group_hover(MESSAGE, |time| time.opacity(1.));
+        div().relative().h(px(20.)).child(time).into_any_element()
     };
     // How far it came stands beside its time, and behind its words where the time is not told again.
     let mut state: Vec<_> = timeline.receipt(post, cx).into_iter().collect();
@@ -207,8 +212,40 @@ pub fn draw(
             .w(px(3.))
             .bg(paint.primary)
     });
+    // Tab reaches a message, and Enter opens there what the right button does. A click leaves the field its focus.
+    let focus = SharedString::from(format!("focus {id}"));
+    let focus = window.use_keyed_state(focus, cx, |_, cx| cx.focus_handle().tab_stop(true));
+    let focus = focus.read(cx).clone();
+    let at = timeline.focused_at.clone();
+    let place = focus.is_focused(window).then(|| {
+        let told = at.clone();
+        canvas(
+            move |place, _, _| told.set(place.origin + point(px(66.), px(28.))),
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .size_full()
+    });
+    let ring = BoxShadow::new(px(0.), px(0.), paint.focus_ring);
+    let ring = ring.spread_radius(px(2.)).inset();
     frame(headed, gutter)
         .id(SharedString::from(format!("row {id}")))
+        .track_focus(&focus)
+        .focus_visible(|row| row.shadow(vec![ring]))
+        .capture_any_mouse_down(|_, window, _| window.prevent_default())
+        .on_key_down(cx.listener({
+            let id = id.clone();
+            move |this, event: &gpui::KeyDownEvent, window, cx| {
+                let key = &event.keystroke;
+                let asks = matches!(key.key.as_str(), "enter" | "space" | "menu")
+                    || key.key == "f10" && key.modifiers.shift;
+                if asks && focus.is_focused(window) {
+                    cx.stop_propagation();
+                    this.open_menu(&id, at.get(), window, cx);
+                }
+            }
+        }))
+        .children(place)
         .map(|row| {
             let lit = lit.then_some(paint.surface_container);
             let hover = lit.unwrap_or(paint.state_hover);
@@ -243,7 +280,7 @@ pub fn draw(
                 .gap(px(2.))
                 .children(head)
                 .children(kinds::origin(post, cx))
-                .children(quote(post, cx))
+                .children(quote(timeline, post, cx))
                 .children(voice)
                 .children(words)
                 .when(post.edited.is_some() && post.is_whole(), |body| {
@@ -322,13 +359,18 @@ fn hidden(post: &Post, cx: &mut Context<Timeline>) -> AnyElement {
 fn gone(timeline: &Timeline, post: &Post, cx: &mut Context<Timeline>) -> Div {
     let paint = cx.paint();
     let removed = post.removed.as_ref();
-    let recalled = removed.is_some_and(|removed| removed.mode.as_deref() == Some("recall"));
-    let by_manager = removed.and_then(|removed| removed.by.as_deref()) == Some("manager");
+    let is = |what: Option<&String>, one: &str| what.is_some_and(|what| what == one);
+    let recalled = removed.is_some_and(|removed| is(removed.kind.as_ref(), "recall"));
+    // Whoever looks after the space or the workspace may take back what others said, where that is what taking back is.
+    let by_another = removed.is_some_and(|removed| {
+        let by = removed.by.as_ref();
+        is(removed.mode.as_ref(), "recall") && (is(by, "manager") || is(by, "administrator"))
+    });
     let name = [("name", (&post.sender.name).into())];
-    let words = if !recalled {
-        post.line(cx)
-    } else if by_manager {
+    let words = if by_another && !recalled {
         cx.text_with("chat.managerRemoved", &name)
+    } else if !recalled {
+        post.line(cx)
     } else if post.is_mine(&Workspace::of(cx).me.user.id) {
         cx.text("chat.youRecalled")
     } else {
@@ -350,8 +392,13 @@ fn gone(timeline: &Timeline, post: &Post, cx: &mut Context<Timeline>) -> Div {
 }
 
 /// The message this one answers.
-fn quote(post: &Post, cx: &App) -> Option<Div> {
+fn quote(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
     let quote = post.quote.as_ref().filter(|_| post.is_whole())?;
+    let sender = quote.sender.as_ref();
+    if sender.is_some_and(|sender| timeline.room.blocks(&sender.id)) {
+        let words = quiet(cx.text("chat.dm.hiddenPost"), cx);
+        return Some(div().child(words.relative().named("quote hidden")));
+    }
     let text = quote
         .text
         .as_deref()

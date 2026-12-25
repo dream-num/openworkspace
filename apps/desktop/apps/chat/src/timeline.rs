@@ -21,9 +21,10 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FollowMode, FontWeight, IntoElement,
-    ListAlignment, ListOffset, ListState, ParentElement, Render, SharedString, Styled,
-    Subscription, Window, div, linear_color_stop, linear_gradient, list, px,
+    ListAlignment, ListOffset, ListState, ParentElement, Pixels, Point, Render, SharedString,
+    Styled, Subscription, Window, div, linear_color_stop, linear_gradient, list, px,
 };
+use gpui_component::button::{Button, ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, Workspace,
@@ -74,6 +75,8 @@ pub struct Timeline {
     /// What the person recalled just now, to be written again as long as the workspace allows it.
     pub recalled: HashMap<String, Draft>,
     pub hovered: Option<String>,
+    /// Where the menu opens of the message that Tab came to.
+    pub focused_at: Rc<Cell<Point<Pixels>>>,
     pub held: Option<Held>,
     /// The person marked something unread here: it stays so until they go on.
     pub kept_unread: bool,
@@ -171,6 +174,7 @@ impl Timeline {
             composer,
             recalled: HashMap::new(),
             hovered: None,
+            focused_at: Rc::default(),
             held: None,
             kept_unread: false,
             target: message.clone(),
