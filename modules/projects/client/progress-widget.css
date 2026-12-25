@@ -90,7 +90,6 @@
 .wk[data-compact] .pgw-time .pgw-name .wk-note { display: none; }
 .wk[data-compact] .pgw-mark i { width: 11px; height: 11px; }
 .wk[data-compact] .pgw-mark[data-done] i { width: 14px; height: 14px; }
-.wk[data-compact] .pgw-mark[data-done] svg { width: 10px; height: 10px; }
 .wk[data-compact] .pgw-time[data-stacked] > .pgw-lane { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 6px 10px; }
 
 .pgw-pop { display: flex; flex-direction: column; gap: 3px; padding: 16px 18px; min-width: 268px; box-sizing: border-box; color: var(--ow-color-on-surface); font: var(--ow-font-weight-regular) var(--wk-body); }

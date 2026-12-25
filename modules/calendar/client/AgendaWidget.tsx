@@ -7,6 +7,7 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { ChevronLeft, ChevronRight, Plus, Video } from "@open-workspace/client-core/ui/icons";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Menu } from "@open-workspace/client-core/ui/Menu";
 import { Figure, QuickField, Widget } from "@open-workspace/client-core/widget-kit";
 import type { PlainDate, WeekDay } from "@open-workspace/core/localization";
@@ -186,7 +187,7 @@ function Ahead({ events, days, now, compact, actions }: Shared & { events: Agend
       return <section key={day.date} data-today={!index || undefined}>
         <header>
           <a href={dayHref(day.date)} aria-label={full}><b>{dayNumber(day.date, format)}</b><span>{displayDate(day.start, locale, { weekday: "short" })}</span></a>
-          {!compact && <button type="button" aria-label={t("calendar.desk.addOn", { day: full })} title={t("calendar.desk.add")} aria-expanded={adding === day.date} onClick={() => setAdding(adding === day.date ? undefined : day.date)}><Plus size={18} aria-hidden/></button>}
+          {!compact && <IconButton icon={Plus} label={t("calendar.desk.addOn", { day: full })} size="sm" title={t("calendar.desk.add")} aria-expanded={adding === day.date} onClick={() => setAdding(adding === day.date ? undefined : day.date)}/>}
         </header>
         {adding === day.date && <Adding day={day} gap={firstGap(day, now)} actions={actions} close={() => setAdding(undefined)}/>}
         {shown.map(event => <div key={event.id} className="ag-chip" style={tint(event.color)}>
@@ -214,8 +215,8 @@ function Month({ events, date, today, chosen, firstDay, zone, go, choose }: {
   return <div className="ag-month">
     <header>
       <a className="wk-title" href={"#/calendar/month/" + date}>{dateText(date, locale, { month: "long", year: "numeric" })}</a>
-      <button type="button" aria-label={t("calendar.desk.monthBefore")} onClick={() => go(-1)}><ChevronLeft size={20} aria-hidden/></button>
-      <button type="button" aria-label={t("calendar.desk.monthAfter")} onClick={() => go(1)}><ChevronRight size={20} aria-hidden/></button>
+      <IconButton icon={ChevronLeft} label={t("calendar.desk.monthBefore")} size="sm" onClick={() => go(-1)}/>
+      <IconButton icon={ChevronRight} label={t("calendar.desk.monthAfter")} size="sm" onClick={() => go(1)}/>
     </header>
     <div style={{ "--weeks": dates.length / 7 } as CSSProperties}>
       {dates.slice(0, 7).map(day => <span key={day} aria-hidden>{dateText(day, locale, { weekday: "narrow" })}</span>)}
@@ -324,7 +325,7 @@ function Week({ days, now, compact, actions }: Shared & { days: AgendaDay[] }) {
       return <header key={day.date} data-today={!index || undefined}>
         <a href={dayHref(day.date)} aria-label={full}><b>{dayNumber(day.date, format)}</b><span>{displayDate(day.start, locale, { weekday: "short" })}</span></a>
         {whole[0] && <a className="ag-chip" href={whole[0].href} style={tint(whole[0].color)} title={whole.map(({ title }) => title).join(", ")}><UserText>{whole[0].title}</UserText></a>}
-        <button type="button" aria-label={t("calendar.desk.addOn", { day: full })} title={t("calendar.desk.add")} onClick={() => setAdding({ date: day.date, start: firstGap(day, now).start })}><Plus size={18} aria-hidden/></button>
+        <IconButton icon={Plus} label={t("calendar.desk.addOn", { day: full })} size="sm" title={t("calendar.desk.add")} onClick={() => setAdding({ date: day.date, start: firstGap(day, now).start })}/>
       </header>;
     })}</div>
     <div className="ag-table">

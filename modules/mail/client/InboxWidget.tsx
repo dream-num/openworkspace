@@ -7,6 +7,8 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { composing, UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Archive, MailOpen, Reply } from "@open-workspace/client-core/ui/icons";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
+import { TextArea } from "@open-workspace/client-core/ui/TextArea";
 import { Figure, Widget, WidgetEmpty } from "@open-workspace/client-core/widget-kit";
 import type { HeldSend, Mailbox, MailMessage, MailSummary } from "@open-workspace/mail-contracts";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -76,7 +78,7 @@ function Answer({ to, start = "", focus, busy, send, cancel, more }: {
   const [text, setText] = useState(start);
   const ready = !!text.trim() && !busy;
   return <form className="iw-answer" onSubmit={event => { event.preventDefault(); if (ready) send(text.trim()); }}>
-    <textarea aria-label={t("mail.desk.to", { name: to })} placeholder={t("mail.desk.write")} value={text} autoFocus={focus} readOnly={busy} onChange={event => setText(event.target.value)}
+    <TextArea aria-label={t("mail.desk.to", { name: to })} placeholder={t("mail.desk.write")} value={text} autoFocus={focus} readOnly={busy} onChange={event => setText(event.target.value)}
       onKeyDown={event => {
         if (composing(event)) return;
         if (event.key === "Escape" && cancel) { event.preventDefault(); event.stopPropagation(); cancel(); }
@@ -178,9 +180,9 @@ export default function InboxWidget({ size, compact, preview }: WidgetProps) {
   const letter = letters.find(({ key }) => key === (writing?.letter ?? front)) ?? first;
   const face = (each: Letter, large: number) => <PersonChip id={each.person} name={each.from} picture={each.picture} size={large} avatarOnly embedded defer={preview}/>;
   const icons = (each: Letter, answer: boolean) => <>
-    {answer && answerable(each) && <button type="button" className="iw-act" aria-label={t("mail.desk.to", { name: each.from })} title={t("mail.web.reply")} onClick={() => setWriting({ letter: each.key })}><Reply size={20} aria-hidden/></button>}
-    {may(each, "archive") && <button type="button" className="iw-act" disabled={!!busy} aria-label={t("mail.desk.archive", { subject: each.subject })} title={t("mail.web.archive")} onClick={() => archive(each)}><Archive size={20} aria-hidden/></button>}
-    {may(each, "read") && <button type="button" className="iw-act" disabled={!!busy} aria-label={t("mail.desk.read", { subject: each.subject })} title={t("mail.files.markRead")} onClick={() => mark(each)}><MailOpen size={20} aria-hidden/></button>}
+    {answer && answerable(each) && <IconButton icon={Reply} label={t("mail.desk.to", { name: each.from })} size="sm" className="iw-act" title={t("mail.web.reply")} onClick={() => setWriting({ letter: each.key })}/>}
+    {may(each, "archive") && <IconButton icon={Archive} label={t("mail.desk.archive", { subject: each.subject })} size="sm" className="iw-act" disabled={!!busy} title={t("mail.web.archive")} onClick={() => archive(each)}/>}
+    {may(each, "read") && <IconButton icon={MailOpen} label={t("mail.desk.read", { subject: each.subject })} size="sm" className="iw-act" disabled={!!busy} title={t("mail.files.markRead")} onClick={() => mark(each)}/>}
   </>;
 
   if (size === "icon") return <Widget compact={compact} className="iw">

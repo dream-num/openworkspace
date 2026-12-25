@@ -6,6 +6,7 @@ import { displayNumber, displayTimeZone, useFormatLocale } from "@open-workspace
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { CalendarDays, Plus } from "@open-workspace/client-core/ui/icons";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { CheckButton, Figure, QuickField, Rings, Widget, WidgetEmpty } from "@open-workspace/client-core/widget-kit";
 import type { PlainDate } from "@open-workspace/core/localization";
@@ -168,7 +169,7 @@ export default function TasksWidget({ size, compact, preview }: WidgetProps) {
         <header>
           <h3>{name}</h3>
           {tasks.length > 0 && <span>{displayNumber(tasks.length)}</span>}
-          <button type="button" aria-label={t("calendar.todoDesk.addTo", { list: name })} title={t("calendar.todoDesk.addTo", { list: name })} aria-expanded={adding === index} onClick={() => setAdding(adding === index ? undefined : index)}><Plus size={18} aria-hidden/></button>
+          <IconButton icon={Plus} label={t("calendar.todoDesk.addTo", { list: name })} size="sm" aria-expanded={adding === index} onClick={() => setAdding(adding === index ? undefined : index)}/>
         </header>
         {adding === index && <div className="tw-add">{field(date, () => setAdding(undefined))}</div>}
         {shown.length > 0 && <ul>{shown.map(task => row(task, true))}</ul>}

@@ -9,6 +9,7 @@ import { canPreviewResource, ResourceCardThumbnail } from "@open-workspace/clien
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { MarkChatRead, Users, X } from "@open-workspace/client-core/ui/icons";
 import { Figure, QuickField, Widget, WidgetEmpty } from "@open-workspace/client-core/widget-kit";
 import { chatRoute, DEFAULT_QUICK_REACTIONS, type ChatAuthor, type ChatMessage, type ConversationView } from "@open-workspace/chat-contracts";
@@ -296,7 +297,7 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
   </div>;
   const acts = (talk: Talk): ReactNode => talk.waiting && !talk.sealed && <>
     {!compact && <button type="button" className="cm-act" disabled={!!busy} aria-label={t("chat.desk.like")} title={t("chat.desk.like")} onClick={() => like(talk)}><span aria-hidden>{LIKE}</span></button>}
-    <button type="button" className="cm-act" disabled={!!busy} aria-label={t("chat.markAsRead")} title={t("chat.markAsRead")} onClick={() => mark(talk)}><MarkChatRead size={20} aria-hidden/></button>
+    <IconButton icon={MarkChatRead} label={t("chat.markAsRead")} size="sm" className="cm-act" disabled={!!busy} onClick={() => mark(talk)}/>
   </>;
   const words = (talk: Talk) => <UserText>{talk.mine ? t("chat.desk.mine", { text: talk.text }) : talk.text}</UserText>;
   const open = (talk: Talk) => ({ href: href(talk.id), title: t("chat.desk.open", { name: talk.name }) });
@@ -338,7 +339,7 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
     </div>
     <div className="cm-foot">
       {field(held, true, () => leave(held))}{!own && acts(held)}
-      <button type="button" className="cm-act" aria-label={t("chat.desk.back")} title={t("chat.desk.back")} onClick={() => leave(held)}><X size={20} aria-hidden/></button>
+      <IconButton icon={X} label={t("chat.desk.back")} size="sm" className="cm-act" onClick={() => leave(held)}/>
     </div>
   </div></Widget>;
   if (size === "medium") {
@@ -348,7 +349,7 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
         {each.answerable ? <button type="button" className="cm-bubble" data-talk={each.id} title={t("chat.desk.replyTo", { name: each.name })} onClick={() => hold(each)}><span>{words(each)}</span></button>
           : <a className="cm-bubble" {...open(each)}><span>{words(each)}</span></a>}
         <a className="cm-under" {...open(each)}><Face talk={each} size={compact ? 38 : 46} speaker still={preview}>{each.waiting && <i className="cm-dot" role="img" aria-label={t("chat.desk.unread")}/>}</Face><b><UserText>{each.name}</UserText></b></a>
-        {each.waiting && !compact && <button type="button" className="cm-tick" disabled={!!busy} aria-label={t("chat.desk.markOne", { name: each.name })} title={t("chat.markAsRead")} onClick={() => mark(each)}><MarkChatRead size={16} aria-hidden/></button>}
+        {each.waiting && !compact && <IconButton icon={MarkChatRead} label={t("chat.desk.markOne", { name: each.name })} title={t("chat.markAsRead")} size="sm" className="cm-tick" disabled={!!busy} onClick={() => mark(each)}/>}
       </li>)}
     </ul></div></Widget>;
   }

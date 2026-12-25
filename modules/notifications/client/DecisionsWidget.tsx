@@ -146,7 +146,7 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
   };
 
   if (!asks.length) return <Widget compact={compact} className="nd">
-    {size === "icon" ? <span className="nd-done"><Check size={30} aria-label={t("notifications.desk.none")}/></span>
+    {size === "icon" ? <span className="nd-done"><Check size={24} aria-label={t("notifications.desk.none")}/></span>
       : <WidgetEmpty title={t("notifications.desk.none")} text={size === "small" && compact ? undefined : t("notifications.desk.noneText")}/>}
   </Widget>;
   const at = Math.max(0, asks.findIndex(({ id }) => id === front));

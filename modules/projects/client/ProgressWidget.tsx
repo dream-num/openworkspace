@@ -170,7 +170,7 @@ export default function ProgressWidget({ size, columns, compact, preview }: Widg
       <div className="pgw-track" data-none={share === undefined || undefined} style={{ "--pgw-share": share ?? 0 } as CSSProperties} role="img"
         aria-label={share === undefined ? t("projects.desk.noPlan") : t("projects.desk.share", { name: project.title, share: percent(share) })}>
         {share !== undefined && <span className="wk-note" data-fill={share > 0 || undefined}>{percent(share)}</span>}
-        {marks.map((mark, at) => <i key={mark.id} style={{ "--pgw-at": (at + 1) / marks.length } as CSSProperties} data-state={mark.done ? "done" : mark === next ? "next" : undefined} title={mark.title}>{mark.done && <Check size={12} aria-hidden/>}</i>)}
+        {marks.map((mark, at) => <i key={mark.id} style={{ "--pgw-at": (at + 1) / marks.length } as CSSProperties} data-state={mark.done ? "done" : mark === next ? "next" : undefined} title={mark.title}>{mark.done && <Check size={14} aria-hidden/>}</i>)}
       </div>
       {nextStep(project)}
     </section>;
