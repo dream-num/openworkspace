@@ -20,7 +20,7 @@ for (const engine of ["sqlite", "postgres"] as const) test(engine + ": queued no
     },
   };
   const site = await accountsServerOn(t, engine, {
-    WORKSPACE_TESTING: "1", WORKSPACE_MODULES: "files,drive,admin,authorization,organization,notifications,noticeprobe",
+    WORKSPACE_TESTING: "1", WORKSPACE_MODULES: "files,drive,admin,authorization,organization,localization,notifications,noticeprobe",
   }, [...installed, probe]);
   const owner = await site.person("ada", "owner");
   let sender = await site.person("grace", "admin");
@@ -73,6 +73,48 @@ for (const engine of ["sqlite", "postgres"] as const) test(engine + ": queued no
   await failed(demoted, 0);
   assert.equal((await site.capability("notifications.notice.list", { id: demoted }, sender)).status, 403);
   assert.equal((await site.capability("notifications.notice.preview", draft, sender)).status, 403);
+  await ok("organization.member.update", { userId: "grace", role: "admin" });
+
+  // Before recipient review was introduced, the task had its own id and only the notice id in its input.
+  const legacy = async (id: string, told: number) => {
+    const createdAt = Date.now();
+    await site.database.notifications.putNotice({
+      id, createdAt, workspace: "default", author: { id: "grace", name: "Grace" },
+      audience: { kind: "organization" }, title: "Before the upgrade", text: "Prior notice", channels: ["bell"],
+      state: "sending", urgency: "normal",
+    });
+    return site.database.work.tasks.add({
+      id: "task-" + id, workspace: "default", actor: { id: "grace", name: "Grace", kind: "person" },
+      scopes: ["read", "write"], queue: "notifications.notices", kind: "notifications.notice.send",
+      requestId: id, correlationId: id, input: { notice: id }, state: "queued", priority: "interactive",
+      ...(told ? { checkpoint: { told } } : {}), attempts: 0, maxAttempts: 5, runAfter: createdAt, createdAt, cancelRequested: false,
+    });
+  };
+  await legacy("unstarted", 0);
+  await legacy("partly-sent", 200);
+  await legacy("cancelled", 200);
+  await tasks.cancel("task-cancelled");
+  await deliver();
+  await legacy("role-lost", 0);
+  await demote();
+  await deliver();
+  for (let i = 0; i < 10; i++) {
+    await events.dispatch();
+    await deliver();
+    if ((await site.database.notifications.notice("default", "cancelled"))?.state === "failed") break;
+  }
+  await failed("cancelled", 200);
+  await failed("unstarted", 0);
+  await failed("partly-sent", 200);
+  await failed("role-lost", 0);
+  const detail = async (id: string) => (await ok("notifications.notice.list", {})).notices
+    .find((entry: NoticeView) => entry.id === id).detail;
+  assert.match(await detail("unstarted"), /upgrade/);
+  assert.match(await detail("cancelled"), /cancelled/);
+  await ok("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: 0 } } });
+  assert.match(await detail("partly-sent"), /升级/);
+  assert.match(await detail("cancelled"), /取消/);
+  assert.match(await detail(changed), /受众/);
   await ok("organization.member.update", { userId: "grace", role: "admin" });
 
   const suspended = await send();
