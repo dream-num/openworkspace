@@ -6,56 +6,32 @@ The server manifest makes the module known to the platform and the start page re
 
 ## Reads
 
-Management responsibilities serves **notice**, **carry out** and **review**. It reads installed apps on demand with the current session and up to three concurrent reads. A failed read names the affected app. Navigation, focus, relevant live events and manual refresh re-evaluate the list. Statistics and the desk read pending access requests and the groups a person looks after for the mark on their link, without loading the management view. Both reads use the existing request decision check.
+Management responsibilities serves **notice**, **carry out** and **review**. It reads installed apps on demand with the current session and up to three concurrent reads. A failed read names the affected app. Navigation, focus, relevant live events and manual refresh re-evaluate the list. The desk reads pending access requests and the groups a person looks after for the mark on their link, without loading the management view. Both reads use the existing request decision check.
 
 Groups and rooms require a management role. Calendars require management access to a non-primary shared calendar. Shared drives require access management at the drive root. Approval templates and flows use the server's per-item edit flag. Active projects use management access. Shared agents distinguish the responsible member and named maintainers from a broader administrative scope. The project and request lists link to their apps when a response reaches its limit. This view stores no grants or business settings. Each app checks its own target and all writes still use the original capabilities.
 
-The inspector takes a selection from the dashboard's loaded records. It applies its own period, category and secondary filter. Opening or closing it does not change the main feed or require another event store.
+The names a search offers are read when somebody searches, at most three lists at a time, under the current session. An app that does not answer adds nothing. Workbench has no cross-user storage, no task model of its own and no server mutation besides the desk.
 
-The shell supplies the file catalog. The client runs at most three source readers concurrently. The time window starts at local midnight using the viewer’s time zone and week preference. It ends at the next midnight after the last selected date or the current instant, inclusive, for today. Each range uses a half-open interval in epoch milliseconds. The upcoming agenda covers today and six more local dates. The page refreshes on a date change and on return after two minutes. Changing ranges cancels obsolete requests.
+## The record of a person's work
 
-## Current task distribution
+`workbench.activity.list` takes a time interval in epoch milliseconds and source types and returns single facts, which the widget **Work rhythm** counts by day. `workbench.activity.summary` takes two dates in the caller's time zone, the second being the day after the last, and returns the first and the last day and, for each kind of work, the count and named items with their links. It exists for questions in words: an assistant should neither calculate instants nor look up the title of every id. Both serve **review**. HTTP, MCP, CLI and automation use the same implementation. The execution context supplies the actor and workspace. Existing event and audit repositories filter and paginate. The outbox supplies confirmed changes. Audit attribution excludes identified delegated agent work. Every resource is checked again under the caller’s current access through its owning capability. These reads create no activity table, snapshots or additional tracking events.
 
-Read the existing Tasks list once. Use one row per task id, with the assignee taking precedence over the owner. Exclude dismissed items and tasks without due dates from the distribution. Date-only deadlines keep their civil date. Timed deadlines use the viewer's local date. Use the task service's overdue flag and put each remaining item in exactly one of done, overdue or pending. The current week and month include future deadlines up to their last calendar day. Refresh at midnight and at the next deadline. Status selection filters the live task list independently of the history chart.
+The worker and both capabilities use the same organization setting, `workspace.events.storageDays`. The server returns the effective number of days even when the client requests no event sources. It clips earlier timestamps and marks clipped reads partial. Increasing retention cannot recover deleted events. Beyond the shortest retention option, compare successful writes against retained events by request ID. Only explicit resource-bound audit facts can supplement missing events. A gap marks the affected source partial. See [decision 0123](../../docs/decisions/0123-activity-retention.md).
 
-The creation highlight uses distinct accessible file ids and original creation timestamps before daily folding. The approvals highlight uses the same final resolution query as the secretary report, even without an assistant. Both open the source list. A failed read never becomes a zero. A bounded list needs a confirmed additional item before showing a plus.
+| Source | Facts | In a summary |
+| --- | --- | --- |
+| Tasks | Completion events, without skipped occurrences. A completion stays when the task is reopened. | Tasks that are still complete |
+| Drive | Creation and edits of files the person can still open, without untouched starter files | One item per file. The edits of a file created in the period belong to its creation. |
+| Chat | Messages the person posted, by conversation | One item per conversation, without any message text. A direct conversation is called by the others in it. |
+| Approvals | Submission, decision and return | One item per request and action |
 
-## Statistics
+A summary is one page of what the secretary reads at a time, 2,400 tokens by its own estimate, which is some 25 to 35 names. With more, it had told people about the first nine tasks only. Tasks and approvals come first, and each earlier kind of work leaves room for at least one name of every later one, so that many files hide no task. Names are cut at 80 characters. Items of one name, such as new files without a title, are one line with their number. How many items of a kind are not named is returned with it.
 
-The read-only capability `workbench.activity.list` takes the time interval and source types. HTTP, MCP, CLI and automation use the same implementation. The execution context supplies the actor and workspace. Existing event and audit repositories filter and paginate before the UI aggregates. The outbox supplies confirmed changes. Audit attribution excludes identified delegated agent work. Every resource is checked again under the caller’s current access through its owning capability. This read creates no activity table, snapshots or additional tracking events.
-
-The worker and the history capability use the same organization setting, `workspace.events.storageDays`. The server returns the effective number of days even when the client requests no event sources. It clips earlier timestamps and marks clipped reads partial. The picker counts local dates including today. On refresh, a selection that no longer fits resets to this week. Periods over 31 days group the chart by month. Selecting one of those months shows the dates in the selected interval.
-
-Increasing retention cannot recover deleted events. Beyond the shortest retention option, compare successful writes against retained events by request ID. Only explicit resource-bound audit facts can supplement missing events. A gap marks the affected source partial. A plus sign identifies a known lower bound and a dash indicates an unavailable value. A failed service or an unconnected mailbox cannot establish zero. The same dated entries feed the metrics, chart and history list. See [decision 0123](../../docs/decisions/0123-activity-retention.md).
-
-| Source | Counted records |
-| --- | --- |
-| Tasks | Completion events, including work later reopened. Skipped occurrences are excluded. Current work uses the assignee, falling back to the owner, and excludes dismissed items. |
-| Calendar | Scheduled starts on owned calendars and invitations, excluding declined or hidden occurrences. The agenda includes events still in progress. Only the next event requests attendee details. Optional Calendar insights supply scheduled meeting and focus minutes on the primary calendar and invitations. They do not establish attendance. |
-| Drive | One creation or edit per file per local day. Creation takes precedence over edits. The current catalog supplies file names and links. Recent opens are separate and omit untouched starter files. |
-| Mail | Page through Inbox and Sent for each readable personal mailbox by received time. Changed totals, duplicate pages and incomplete reads flag partial coverage. Moving a message out of those folders changes the count. |
-| Chat | One conversation per day in which the viewer posted. Mentions, threads and manual unread marks contribute to current unread indicators independently. |
-| Approvals | Submission, decision and return actions. The current pending inbox and sent requests are independent of this count. |
-
-Only subjects, conversation names and correspondents appear in the communication list. It places mentions first, then unread items. No message body appears on this page.
-
-## Connections and current work
-
-Workbench matches the activity rows to the first 200 active projects returned for the viewer using resource type and ID. A file linked at several versions contributes once per project. Linking both a calendar and a series on it counts each occurrence once. The global total counts each source entry once, even across several projects. Project names and activity titles require separate successful reads. Cards show the latest linked work, member counts and outstanding tasks. The agenda and project lists allow scrolling and show more in batches of twelve.
-
-The activity list starts with five rows and can expand. The Files category can filter the list and chart by registered file kind. Period and project selections leave open tasks, pending requests, active flows, the agenda and the three most recently opened files unchanged. Links lead to the owning apps for the full lists.
-
-## Actions
-
-Creation controls live in the section they affect. The task form writes through Tasks. New and uploaded files use the shared creation policy and storage API. Project and group creation check the viewer’s existing permissions. Calendar, Chat, Mail, Projects, Groups and Studio open their own editors or dialogs.
-
-The secretary menu builds an editable draft for the selected period with source links, incomplete coverage and omitted row counts. Confirm completed tasks against current state, completion time and the person who completed them. Read the viewer’s approved requests by final resolution time, including requests opened earlier. The list returns up to 200 approved requests for that period. The footer and reports show 200 at the limit and 200+ only when the service confirms another matching record. The editable draft links up to eight requests and avoids an exact omitted count when the total is unknown. An approval establishes authorization only. Changed primary project files are references for verification. Open work is a separate follow-up section. Missing outcomes prompt the author to confirm deliverables. The menu never sends or publishes automatically.
-
-Switching workspace, principal or available sections replaces the view and cancels pending reads. Each failed section reports its own status. Refresh starts a new read without any writes. Source apps own the data, permissions, notifications and actions. Workbench has no cross-user storage, separate task model or server mutation.
+The secretary is offered the summary and the calendar with its first tools when somebody asks what they did in a period or wants a work report ([decision 0141](../../docs/decisions/0141-workbench-desk.md)). It answers from the record and says what is incomplete. A former address, `#/workbench?view=statistics`, opens the desk.
 
 ## Widget desk
 
-The desk of [decision 0141](../../docs/decisions/0141-workbench-desk.md), at `#/workbench?view=desk`, called **My work** in the interface. The grid, the saved arrangement, templates, backgrounds and the widgets of Notifications, Calendar, Tasks, Chat, Mail, Drive, Projects and the secretary are built. The rest of this section says which [step](PLAN.md#widget-desk) brings it. The sections above describe Statistics, at `#/workbench?view=statistics`, which `#/workbench` opens on until HP5. The choice of a period stays there: each widget brings its own dates. The desk serves **notice** and **decide**.
+The desk of [decision 0141](../../docs/decisions/0141-workbench-desk.md), at `#/workbench`, called **My work** in the interface. The grid, the saved arrangement, templates, backgrounds and the widgets of Notifications, Calendar, Tasks, Chat, Mail, Drive, Projects and the secretary are built. The rest of this section says which [step](PLAN.md#widget-desk) brings it. Each widget brings its own dates, so the page has no choice of a period. The desk serves **notice** and **decide**.
 
 ### Grid and sizes
 
@@ -315,6 +291,5 @@ Members see no notice about the missing model. Administrators find the setup in 
 
 ### Open
 
-- Where do today's metrics, history and reports go? Proposed: a second view at `#/workbench?view=activity`, with the desk as the first view once the default widgets are ready. Management responsibilities keep their address.
 - Should an organization set the desk new members begin with? Proposed: not now. The shipped default works without setup, and there is no request that needs the setting.
 - Requirement ids for the desk are assigned by the owner of the requirements.

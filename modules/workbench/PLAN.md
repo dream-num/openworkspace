@@ -2,22 +2,15 @@
 
 | Scenario | Evidence |
 | --- | --- |
-| Inspect a summary total, switch to a secondary count or select a chart date. Keep the dashboard in place when dismissing the details. Distinguish zero activity from a failed read, open a pending task and start a task in an empty workspace. | [Workbench](../../tests/workbench.spec.ts) |
-| Open a recent document and see the same saved thumbnail in Drive and Projects. | [File covers](../../tests/covers.spec.ts) |
 | An administrator chooses the organization start page. Deep links, group settings and personal preferences continue to apply. | [Start page](../../tests/start-page.spec.ts) |
-| Open the app without a model, follow a real project, search by title, filter tasks and mail, check a task link and keep using available sections while Calendar fails. | [Workbench](../../tests/workbench.spec.ts) |
-| Search by file name and document body, exclude trashed folders and their contents, find an event outside the overview period, filter by app and clear search without losing the period. | [Workbench](../../tests/workbench.spec.ts) |
+| Without workspace search, find tasks, projects and files by name, in one order, while Calendar fails. | [Workbench](../../tests/workbench.spec.ts) |
+| Search by file name and document body, exclude trashed folders and their contents, find an event years ahead, filter by app and return to the desk by clearing the field. | [Workbench](../../tests/workbench.spec.ts) |
 | Browse by file type without a keyword, refine workspace results and reach matches by keyboard from Workbench or Agent. | [Workspace search](../../tests/workspace-search.spec.ts) |
-| Check status changes, upcoming deadlines, local week boundaries, unique task ids, inaccessible sources and final approval counts with and without overflow. | [Activity](client/activity.test.ts) and [Workbench](../../tests/workbench.spec.ts) |
-| Switch between local periods, select a day and project, follow a completed task and keep the next event visible. | [Workbench](../../tests/workbench.spec.ts) |
-| Filter actual Drive files by kind, prioritize unread personal mail and count past the first 50 messages. | [Workbench](../../tests/workbench.spec.ts) |
-| Two members land on their own work histories and groups. | [Start page](../../tests/start-page.spec.ts) |
-| Handle a daylight saving transition and deduplicate linked project revisions. | [Activity](client/activity.test.ts) |
+| Two members land on their own desks. | [Start page](../../tests/start-page.spec.ts) |
 | Retain a reopened completion, exclude delegated and inaccessible records and verify HTTP and MCP agree. | [History](server/history.test.ts) and [Workbench](../../tests/workbench.spec.ts) |
-| Open each section’s own creation control, add a task and create a file in an empty workspace. | [Workbench](../../tests/workbench.spec.ts) |
-| Change retention in Admin, reject invalid choices, adjust the date picker and drill from a year into one month. Preserve the subscription replay period. | [Workbench](../../tests/workbench.spec.ts) and [event storage](../../platform/server-core/src/events/testing.ts) |
-| Distinguish 200 from 200+ by final approval date, move reopened tasks out of outcomes and keep communication counts out of weekly and monthly drafts. | [Reports](client/activity.test.ts) and [secretary drafts](../../tests/agent.spec.ts) |
-| With a configured assistant, pass text or a linked report to the secretary as an editable draft. | [Secretary handoff](../../tests/agent.spec.ts) |
+| Summarize a period by the dates of the caller's time zone, leave out what is open again, name results first, and agree over HTTP and MCP. | [History](server/history.test.ts) and [Workbench](../../tests/workbench.spec.ts) |
+| Change retention in Admin, reject invalid choices, and mark an older period incomplete. Preserve the subscription replay period. | [Workbench](../../tests/workbench.spec.ts) and [event storage](../../platform/server-core/src/events/testing.ts) |
+| With a secretary, this week's numbers on the desk put the question in its composer and nothing is sent. | [Secretary handoff](../../tests/agent.spec.ts) |
 | Workbench leads the Slack rail when installed and is omitted from More. | [Rail tests](../../interfaces/slack/arrange/navigation.test.ts) |
 | The Google launcher starts with Workbench beside Admin or a full-width Workbench link for members without Admin. | [Launcher](../../tests/home.spec.ts) and [member access](../../tests/start-page.spec.ts) |
 | Keep both language catalogs in sync. | [Messages](client/messages.test.ts) |
@@ -25,12 +18,12 @@
 
 ## Widget desk
 
-Steps for [decision 0141](../../docs/decisions/0141-workbench-desk.md) and the [design](DESIGN.md#widget-desk). Statistics stays the first view until HP5 is done, because the default desk contains notification statistics.
+Steps for [decision 0141](../../docs/decisions/0141-workbench-desk.md) and the [design](DESIGN.md#widget-desk). The desk became the first view on 2026-12-25, and the page of statistics is gone.
 
 - [x] **HP2 Contracts and grid.** `ModuleManifest.widgets` with the declaration, `AppManifest.widgets` with the drawing, the arrangement's schema in core, `workbench.desk.{get,update,restore}` with their event, and the grid with the quiet background and Workbench's own widget, work rhythm. Calendar's widget in its first three sizes proves the contract across modules.
 - [x] **HP3 Arranging.** Drag, resize, the menu, the dialog for adding, undo, and the phone layout.
 - [ ] **HP4 App widgets.** Decisions, Calendar's month and week, Chat, Tasks, Mail, secretary, Drive, Projects, Meet and Flows, each in its own module. Done: all but Meet and Flows.
-- [ ] **HP5 General widgets.** Notification statistics with `notifications.attention.summary`, focus time and colleagues' time. The desk becomes the first view. Done: notification statistics and focus time.
+- [ ] **HP5 General widgets.** Notification statistics with `notifications.attention.summary`, focus time and colleagues' time. The desk becomes the first view. Done: all but colleagues' time.
 - [ ] **HP6 Background and color.** Own picture, color modes, and the secretary's use of the desk. Done: seven built-in backgrounds, a picture of one's own from Drive, frosted glass and seven templates, chosen on a preview of the whole desk.
 - [ ] **HP7 Parts and watches.** The part contract in core and its renderer in client-core, taken over by Copilot's answers. `workbench.watch.*`, the recipes for a project, a file and a person, and the condition that ends a watch. Works without a model.
 - [ ] **HP8 The secretary's share.** A watch from a sentence, the written conclusion with its sources, and the first tile that follows the day.

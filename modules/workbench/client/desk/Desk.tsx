@@ -8,7 +8,7 @@ import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { Snackbar } from "@open-workspace/client-core/ui/Snackbar";
 import type { Desk as DeskState, DeskTemplate, DeskWidget, WidgetDeclaration, WidgetSize } from "@open-workspace/core/desk";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
-import { Entry, useWaitingForMe } from "../Entry";
+import { ManagementEntry, useWaitingForMe } from "../Entry";
 import { AddWidget } from "./AddWidget";
 import { Backdrop, builtIn, Glass, useGlass } from "./Backdrop";
 import { moved, place, resized, withHidden } from "./layout";
@@ -183,10 +183,7 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
       <time>{displayDate(Date.now(), locale, { month: "long", day: "numeric", weekday: "long" })}</time>
       {!editing && headline && <p className="wd-now">{headline}</p>}
       <div className="wd-actions">
-        {!editing && <>
-          <Entry to="statistics"/>
-          <Entry to="management" from="desk" waiting={waiting}/>
-        </>}
+        {!editing && <ManagementEntry waiting={waiting}/>}
         {desk && editing && <>
           <Button icon={LayoutTemplate} variant="tonal" onClick={() => setLooking(true)}>{t("workbench.desk.looks")}</Button>
           <Button icon={Plus} variant="tonal" className="wd-add" onClick={() => setAdding(true)}>{t("workbench.desk.add")}</Button>

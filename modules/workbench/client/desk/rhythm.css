@@ -6,9 +6,10 @@
 .wr-map [data-depth="2"] { --deep: 48%; }
 .wr-map [data-depth="3"] { --deep: 72%; }
 .wr-map [data-depth="4"] { --deep: 100%; }
-.wr-total { color: inherit; text-decoration: none; font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); font-weight: var(--ow-font-weight-medium); border-radius: var(--ow-radius-4); }
-.wr-total:hover { text-decoration: underline; }
-.wr-total:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
+.wr-total { font: var(--ow-font-weight-medium) var(--wk-body); border-radius: var(--ow-radius-4); }
+button.wr-total { padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; }
+button.wr-total:hover { text-decoration: underline; }
+button.wr-total:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
 /* On a phone the cells are as high as they are wide: the days stay square, and the small widget's sentence keeps the lower edge. */
 .wr[data-compact]:not(.wr-wide) { justify-content: space-between; }
 .wr[data-compact]:not(.wr-wide) .wr-map { flex: 0 0 auto; gap: 3px; }
@@ -19,6 +20,13 @@
 .wr-wide .wr-none { flex: 1; min-width: 0; align-self: center; }
 .wr-week { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
 .wr-week .wr-total { color: var(--ow-color-on-surface-variant); font-weight: var(--ow-font-weight-regular); }
+/* The question is about the week, so all the week's numbers ask it. */
+.wr-week { position: relative; }
+.wr-week button.wr-total::after { content: ""; position: absolute; inset: -8px; border-radius: var(--ow-radius-md); }
+.wr-week button.wr-total:hover { text-decoration: none; }
+.wr-week button.wr-total:hover::after { background: var(--wk-fill); }
+.wr-week button.wr-total:focus-visible { outline: none; }
+.wr-week button.wr-total:focus-visible::after { outline: 2px solid var(--ow-color-focus-ring); }
 .wr-week dl { margin: 0; display: grid; }
 .wr-week dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-block: 5px; }
 .wr-week dl > div + div { border-block-start: 1px solid var(--ow-color-divider-soft); }

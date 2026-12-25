@@ -5,9 +5,11 @@ import { useMinute, useWidgetData, WidgetWaiting } from "@open-workspace/client-
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber, displayTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
+import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import type { EventStorageDays } from "@open-workspace/core/event";
 import { calendarDays } from "@open-workspace/intl/time";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import type { Fact, Recorded } from "../activity";
 import { areaOffered } from "../offered";
 import { depth, firstShown, rhythm, WEEKS, type Rhythm } from "./rhythm";
@@ -21,6 +23,14 @@ function sample(days: Rhythm["days"], weeks: number): Rhythm {
     date, count: index % 7 > 4 ? 0 : Math.max(0, Math.round(4 + 3.5 * Math.sin(Math.floor(index / 7) * 1.7 + index % 7 * 2.3) + index / 40)),
   }));
   return { days: counted, weeks, total: counted.reduce((sum, { count }) => sum + count, 0), week: { tasks: 9, files: 14, decisions: 5 } };
+}
+
+/** Asks the secretary what the week held. The question waits in the composer for the person to send it. */
+function Ask({ children }: { children: ReactNode }) {
+  const t = useT();
+  if (!useAssistantAvailable()) return <span className="wr-total">{children}</span>;
+  return <button type="button" className="wr-total" title={t("workbench.rhythm.ask")}
+    onClick={() => focusSecretaryComposer({ starter: t("workbench.rhythm.ask") })}>{children}</button>;
 }
 
 /** Workbench's own widget: twelve weeks of the person's recorded work, a square a day. */
@@ -56,13 +66,13 @@ export default function RhythmWidget({ size, compact, preview }: WidgetProps) {
   </div>;
   if (size === "small") return <div className="wr" data-compact={compact || undefined}>
     {map}
-    <a className="wr-total" href="#/workbench?view=statistics">{data.total ? total : t("workbench.rhythm.none")}</a>
+    {data.total ? <Ask>{total}</Ask> : <span className="wr-total">{t("workbench.rhythm.none")}</span>}
   </div>;
   return <div className="wr wr-wide" data-compact={compact || undefined}>
     {map}
     {/* Three zeros say nothing: until something was recorded, the sentence stands in their place. */}
-    {data.total === 0 ? <a className="wr-total wr-none" href="#/workbench?view=statistics">{t("workbench.rhythm.none")}</a> : <div className="wr-week">
-      <a className="wr-total" href="#/workbench?view=statistics">{t("workbench.rhythm.week")}</a>
+    {data.total === 0 ? <span className="wr-total wr-none">{t("workbench.rhythm.none")}</span> : <div className="wr-week">
+      <Ask>{t("workbench.rhythm.week")}</Ask>
       <dl>{(["tasks", "files", "decisions"] as const).map(id => <div key={id}>
         <dt>{t(`workbench.rhythm.${id}`)}</dt><dd>{displayNumber(data.week[id])}</dd>
       </div>)}</dl>

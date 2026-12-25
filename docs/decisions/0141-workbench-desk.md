@@ -4,7 +4,7 @@ Date: 2026-12-25. Status: accepted. Decision stages **notice** and **decide**.
 
 ## Context
 
-HOME-001 to HOME-004 let an organization or a person start the day in Workbench. Today's page reports a period: six metrics, a chart, history and lists. Someone who opens it in the morning first needs what is waiting for them, and people in different roles need different things. Every person gets the same arrangement.
+HOME-001 to HOME-004 let an organization or a person start the day in Workbench. The page reported a period: six metrics, a chart, history and lists. Someone who opens it in the morning first needs what is waiting for them, and people in different roles need different things. Every person gets the same arrangement.
 
 [Decision 0107](0107-interface-packs-slack-and-organization-choice.md) lets the organization choose the interface pack and leaves comfort settings to the person. A start page a person can arrange has to fit that split. Modules may not depend on each other, so Workbench cannot draw the insides of Calendar or Mail itself.
 
@@ -23,6 +23,7 @@ HOME-001 to HOME-004 let an organization or a person start the day in Workbench.
 11. **Only the first tile changes by itself.** It shows the pending decision, the papers shortly before a meeting, or the to-dos right after one. Fixed rules choose, and the reason is shown. The order of all other widgets belongs to the person. Refused: a desk that rearranges itself, because people find things by their place.
 12. **Templates are starting points.** Seven arrangements for kinds of work, not for job titles, are offered with a preview of the whole desk. Taking one copies it. Refused: a template that stays linked, because a later change to it would move a person's widgets.
 13. **An empty widget says which kind of empty it is**, and never draws a chart of zeros or sample data. **Without a model** the desk works in full, except for the secretary's own parts, which are absent without a notice. A concern can still be watched by choosing a project, file or person.
+14. **The desk is the page, and there is no page of statistics.** The page this decision replaces counted six kinds of activity over a chosen period, with a chart and a history. Counting files saved and mails received helps nobody decide what to do next, and the two questions it did answer have a better place. How the last weeks went is a glance at the widget **Work rhythm**. What was done in a period is a question to the secretary, which reads `workbench.activity.summary` and answers with names and links. Before the page was removed the secretary was asked both questions with a real model. It could answer neither from the older capability, which takes milliseconds and returns no titles, hence the new one. Refused: keeping the page behind a link, because about two thousand lines would be maintained for a look back that few need. What it cost: without a model there is no list of what was done, only the widget's numbers and each app's own history. The recorded events stay as they are.
 
 ## Consequences
 
@@ -32,4 +33,4 @@ HOME-001 to HOME-004 let an organization or a person start the day in Workbench.
 - The parts extend the data contract that Copilot's answers already use, `modules/copilot/contracts/visual.ts`. Two modules need it then, so the contract moves to `platform/core` and its renderer to `platform/client-core`.
 - Watching costs model calls only when something changed, under the budget of the proactive agent (WSA-010, WSA-011).
 - Text over a picture needs a veil whose strength follows the picture. The tests cover every built-in wallpaper at the 4.5:1 contrast required by [accessibility](../ui/accessibility.md).
-- The [design](../../modules/workbench/DESIGN.md#widget-desk) describes the contracts and lists the open choices, among them where today's statistics go. The [plan](../../modules/workbench/PLAN.md#widget-desk) has the steps, HP2 to HP8 in the [roadmap](../roadmap.md#business-plus-parity).
+- The [design](../../modules/workbench/DESIGN.md#widget-desk) describes the contracts and lists the open choices. The [plan](../../modules/workbench/PLAN.md#widget-desk) has the steps, HP2 to HP8 in the [roadmap](../roadmap.md#business-plus-parity).

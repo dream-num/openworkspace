@@ -36,14 +36,13 @@ async function box(control: Locator) {
 /** What earlier tests left in the calendar does not reach the page. */
 const emptyCalendar = (page: Page) => page.route("**/capabilities/calendar.event.list", route => route.fulfill({ json: { occurrences: [] } }));
 async function open(page: Page, pack = "google") {
-  await page.goto(`/?pack=${pack}#/workbench?view=desk`);
+  await page.goto(`/?pack=${pack}#/workbench`);
   await expect(tile(page, "calendar.agenda").or(tile(page, "workbench.rhythm")).first()).toBeVisible();
 }
 
 test("a person arranges the desk with the mouse, and it is the same after a reload and for programs", async ({ page, request }) => {
   await emptyCalendar(page);
   await page.goto("/#/workbench");
-  await page.getByRole("link", { name: "My work", exact: true }).click();
   const agenda = tile(page, "calendar.agenda");
   const rhythm = tile(page, "workbench.rhythm");
   await expect(agenda).toContainText("Nothing planned for the next seven days");
@@ -387,7 +386,7 @@ test("a widget that cannot be read says so and tries again, and the rest of the 
   await expect(rhythm.getByRole("img")).toBeVisible();
 });
 
-test("the desk, the statistics and the responsibilities lead to each other, on a phone by their symbols", async ({ page }) => {
+test("the desk and the responsibilities lead to each other, on a phone by a symbol", async ({ page }) => {
   await emptyCalendar(page);
   // Somebody waits for this person's decision.
   await page.route("**/capabilities/workspace.request.list", route => route.fulfill({ json: [{ id: "r1", kind: "access", mayDecide: true, state: "waiting" }] }));
@@ -398,31 +397,17 @@ test("the desk, the statistics and the responsibilities lead to each other, on a
     await page.goto("about:blank");
     await open(page);
     await expect(title("My work")).toBeVisible();
-    // A widget brings its own dates: the choice of a period belongs to the statistics.
-    await expect(page.getByRole("button", { name: "This week", exact: true })).toHaveCount(0);
     await expect(link("My responsibilities").getByRole("img", { name: "Needs my review" })).toBeVisible();
-    for (const name of ["Statistics", "My responsibilities"]) {
-      const { width: wide, height } = await box(link(name));
-      expect(height).toBeGreaterThanOrEqual(40);
-      if (width === 390) expect(wide).toBe(40);
-    }
-    // The title keeps its place from one page to the other.
-    const before = await box(title("My work"));
-    await link("Statistics").click();
-    await expect(page.getByRole("button", { name: "This week", exact: true })).toBeVisible();
-    const after = await box(title("Statistics"));
-    if (width === 1280) expect([Math.abs(after.x - before.x), Math.abs(after.y - before.y)].map(Math.round)).toEqual([0, 0]);
-    await link("My responsibilities").click();
-    await expect(title("My responsibilities")).toBeVisible();
-    await link("Statistics").click();
-    await link("My work").click();
+    const { width: wide, height } = await box(link("My responsibilities"));
+    expect(height).toBeGreaterThanOrEqual(40);
+    if (width === 390) expect(wide).toBe(40);
     await link("My responsibilities").click();
     await expect(title("My responsibilities")).toBeVisible();
     await link("My work").click();
     await expect(tile(page, "workbench.rhythm")).toBeVisible();
     // While the layout is edited nothing in the header leads away.
     await page.getByRole("button", { name: "Edit layout", exact: true }).click();
-    await expect(link("Statistics")).toHaveCount(0);
+    await expect(link("My responsibilities")).toHaveCount(0);
     await page.getByRole("button", { name: "Done", exact: true }).click();
   }
 });
@@ -440,6 +425,8 @@ test("work rhythm shows its totals once something was recorded, and a sentence u
   await page.reload();
   await expect(rhythm).toContainText("Tasks done");
   await expect(rhythm).not.toContainText("Your recorded work will appear here");
+  // Without a secretary the numbers are only numbers.
+  await expect(rhythm.getByRole("button", { name: "This week" })).toHaveCount(0);
 });
 
 test("the calendar widget shows the next event and joins a meeting that is about to begin", async ({ page, request }) => {
@@ -544,7 +531,7 @@ test("from right to left the desk begins at the right, and the pointer and the a
   const calendar = tile(page, "calendar.agenda"), rhythm = tile(page, "workbench.rhythm");
   expect((await box(calendar)).x).toBeGreaterThan((await box(rhythm)).x);
   // The title begins at the right, and what can be done follows it to the left.
-  expect((await box(page.locator(".wd-head h1"))).x).toBeGreaterThan((await box(page.locator(".wb-entry").first())).x);
+  expect((await box(page.locator(".wd-head h1"))).x).toBeGreaterThan((await box(page.locator(".wb-entry"))).x);
   await page.locator(".wd-actions button").last().click();
   const from = await box(calendar), to = await box(rhythm);
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
