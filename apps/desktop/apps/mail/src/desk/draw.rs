@@ -3,13 +3,13 @@
 
 use super::{ACTS, Inbox, letter::Letter};
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, ElementId, Hsla, IntoElement, Role, SharedString,
-    Stateful, Window, div, prelude::*, px,
+    AnyElement, App, ClickEvent, Context, Div, Hsla, IntoElement, Role, SharedString, Window, div,
+    prelude::*, px,
 };
 use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     MEDIUM, Named, Route, When, Words,
-    desk::{Tints, figure, head, icon_act, note, says, shaded, text, title, u},
+    desk::{figure, head, icon_act, note, says, shaded, text, title, u},
     open,
     parts::{avatar, column, row, symbol},
 };

@@ -453,7 +453,7 @@ impl Contacts {
                                         switch("compact", cx)
                                             .accessibility_label(cx.text("contacts.compact"))
                                             .checked(looks.compact)
-                                            .on_change(move |on, _, cx| {
+                                            .on_click(move |on, _, cx| {
                                                 let compact = *on;
                                                 dense.update(cx, |this, cx| {
                                                     let looks = Looks {

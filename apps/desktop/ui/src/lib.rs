@@ -40,6 +40,7 @@ pub mod records;
 pub mod report;
 pub mod route;
 pub mod setup;
+pub mod switch;
 pub mod telephone;
 pub mod texts;
 #[cfg(feature = "testing")]

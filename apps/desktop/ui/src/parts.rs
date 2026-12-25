@@ -5,6 +5,7 @@ use crate::{
     look::{Paints, contrast, of_person, over},
     palette::AVATARS,
     picture::picture,
+    switch::Switch,
     workspace::Words,
 };
 use gpui::{
@@ -23,7 +24,6 @@ use gpui_component::{
     notification::Notification,
     scroll::ScrollableElement,
     skeleton::Skeleton,
-    switch::Switch,
 };
 use ows_client::CallError;
 use std::{
@@ -168,9 +168,9 @@ pub fn small_input(state: &Entity<InputState>, cx: &App) -> Input {
 pub fn area(state: &Entity<TextareaState>, cx: &App) -> Textarea {
     Textarea::new(state).border_color(cx.paint().line())
 }
-/// On or off at once, without a button that saves it. On is green, as the pack has it.
-pub fn switch(id: impl Into<ElementId>, cx: &App) -> Switch {
-    Switch::new(id).color(cx.paint().success)
+/// On or off at once, without a button that saves it.
+pub fn switch(id: impl Into<ElementId>, _: &App) -> Switch {
+    Switch::new(id)
 }
 
 /// A button that is only an icon: its label is read aloud and shown on hover.
