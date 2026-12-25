@@ -29,7 +29,7 @@ type Tool = Exclude<ToolEntry<Context>, "separator">;
 type ToolMenu = Extract<Tool, { type: "menu" }>;
 
 /** The editing mode of a document, which has no entry of its own in the toolbar. */
-const MODE = "workspace.mode";
+const MODE = "editing-mode";
 
 /** What the shell tells the frame about, with what the frame's own buttons do. */
 export interface Outside {
