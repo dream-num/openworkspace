@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
-  EDITOR_CHROME, EDITOR_HEARS, EDITOR_SAYS,
+  CHROME_OWN_ICONS, EDITOR_CHROME, EDITOR_HEARS, EDITOR_SAYS,
   type ChromeCommand, type ChromeEntry, type ChromeHead, type ChromeIcons, type ChromeItem, type ChromeSaid, type ChromeState, type ChromeTool,
 } from "../platform/core/src/editor-chrome";
 import { resetPreferences, setLanguage } from "./support/localization";
@@ -18,6 +18,7 @@ interface Heard {
   icons: ChromeIcons;
   lists: Record<number, ChromeEntry[]>;
   renames: number;
+  keys: string[];
 }
 
 /** Stands around the page as the client does: says that it draws the frame, and gathers what it is told. */
@@ -28,7 +29,7 @@ async function around(page: Page, version = EDITOR_CHROME) {
     // Chrome runs this before the document has an element.
     if (document.documentElement) say();
     else new MutationObserver((_, seen) => { if (document.documentElement) { say(); seen.disconnect(); } }).observe(document, { childList: true });
-    const heard: Heard = { head: null, tools: { groups: [], colors: [], side: [] }, states: {}, icons: {}, lists: {}, renames: 0 };
+    const heard: Heard = { head: null, tools: { groups: [], colors: [], side: [] }, states: {}, icons: {}, lists: {}, renames: 0, keys: [] };
     Object.assign(window, { heard });
     window.addEventListener("message", (event) => {
       const said = (event.data as Record<string, ChromeSaid> | null)?.[says];
@@ -39,6 +40,7 @@ async function around(page: Page, version = EDITOR_CHROME) {
       if (said.kind === "icons") Object.assign(heard.icons, said.icons);
       if (said.kind === "list") heard.lists[said.ask] = said.entries;
       if (said.kind === "rename") heard.renames += 1;
+      if (said.kind === "keys") heard.keys.push(said.of);
     });
   }, { version, says: EDITOR_SAYS });
   let asks = 0;
@@ -80,6 +82,11 @@ test("a spreadsheet leaves its name, menus and toolbar to the program around it"
   expect(bold).toMatchObject({ type: "button", label: "Bold" });
   // Every icon that is named can be drawn.
   for (const one of all) if ("icon" in one && one.icon) expect(icons[one.icon], one.id).toMatch(/^[Mm][\d.]/);
+  for (const name of CHROME_OWN_ICONS) expect(icons[name], name).toMatch(/^[Mm][\d.]/);
+  // Some lists have the triangle beside their icon, as in the page's own toolbar, and some have words in its place.
+  expect(all.find((one) => one.id === "tool.align")).toMatchObject({ type: "menu", arrow: true });
+  expect(all.find((one) => one.id === "tool.borders")).not.toHaveProperty("arrow");
+  expect(all.find((one) => one.id === "tool.number")).toMatchObject({ text: "123" });
 
   // A cell, a button of the toolbar, and what the button then says of itself.
   await page.locator(".univer-host canvas:visible").last().click({ position: { x: 90, y: 60 } });
@@ -94,6 +101,11 @@ test("a spreadsheet leaves its name, menus and toolbar to the program around it"
   expect(flat(format).length).toBeGreaterThan(20);
   await client.tell({ do: "run", id: "edit.undo" });
   await expect.poll(async () => (await client.state(size.id)).value).not.toBe(18);
+
+  // Keys for what the frame holds are handed to it.
+  await page.keyboard.press("Alt+Slash");
+  await page.keyboard.press("Control+Shift+F");
+  await expect.poll(async () => (await client.heard()).keys).toEqual(["search", "hide"]);
 
   // What is typed next is the sheet's: the frame has taken no key.
   await page.keyboard.type("Paper");
@@ -123,7 +135,12 @@ test("a document takes a table's size and shows the shapes itself", async ({ pag
   const client = await around(page);
   await page.goto(`/#/file/${made.id}`);
   await client.ready();
-  const { tools } = await client.heard();
+  const { tools, icons } = await client.heard();
+  // The mode of editing has its icon beside its name, and one for each mode there is.
+  expect(tools.side).toMatchObject([{ type: "menu", text: "Editing", arrow: true }]);
+  const modes = (await client.list(tools.side[0].id)).filter((one) => one !== null);
+  expect(modes).toHaveLength(3);
+  for (const one of [tools.side[0] as { icon?: string }, ...modes]) expect(icons[one.icon!] ?? (await client.heard()).icons[one.icon!]).toMatch(/^[Mm][\d.]/);
   // The styles of a paragraph are written in themselves.
   const styles = tools.groups.flat().find((one) => one.type === "select" && one.options.some((option) => option.label === "Heading 1"))!;
   expect(styles.type === "select" && styles.options.find((option) => option.label === "Heading 1")).toMatchObject({ size: 19 });

@@ -1,12 +1,17 @@
 import { Menu } from "@base-ui/react/menu";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  EDITOR_CHROME, EDITOR_HEARS, EDITOR_SAYS, readChromeCommand,
+  CHROME_OWN_ICONS, EDITOR_CHROME, EDITOR_HEARS, EDITOR_SAYS, readChromeCommand,
   type ChromeAct, type ChromeCommand, type ChromeEntry, type ChromeHead, type ChromeIcons, type ChromeItem, type ChromeOption, type ChromePanel, type ChromeSaid,
   type ChromeState, type ChromeTool,
 } from "@open-workspace/core/editor-chrome";
 import type { EditorFrameProps } from "../frames/places";
 import { translate, translateText, type Locale } from "../i18n";
+import { composing } from "../text";
+import {
+  Check, ChevronDown, ChevronUp, CircleAlert, CloudCheck, CloudUpload, Ellipsis, Eye, FolderInput, History, Link, Lock, MessageSquareDiff,
+  MessageSquareText, Minus, Pencil, Plus, Search, Star, StarFilled, UserPlus,
+} from "../ui/icons";
 import { entryLabel, groupLabel, isAvailable, reasonFor, reasonText, shortcutText, type MenuAction, type MenuEntry, type MenuGroup } from "../ui/menu";
 import { Entries, flattenMenuGroups } from "../ui/MenuBar";
 import { menuIcon } from "../ui/menuIcons";
@@ -33,6 +38,12 @@ type ToolMenu = Extract<Tool, { type: "menu" }>;
 const WITHIN = "#";
 /** The editing mode of a document, which has no entry of its own in the toolbar. */
 const MODE = "editing-mode";
+
+/** The icons of what every frame has itself. The frame asks for them by name alone, so each stands here. */
+const OWN: Record<(typeof CHROME_OWN_ICONS)[number], MenuAction<Context>["icon"]> = {
+  Star, StarFilled, FolderInput, CloudCheck, CloudUpload, CircleAlert, Eye, MessageSquareText, History, Lock, UserPlus, Link,
+  Ellipsis, Search, ChevronUp, ChevronDown, Minus, Plus, Check,
+};
 
 /** What the shell tells the frame about, with what the frame's own buttons do. */
 export interface Outside {
@@ -74,6 +85,7 @@ export function useOutside(active: boolean, given: Outside): ReactNode {
   const tell = () => {
     const words = describe(now.current);
     const { shown } = now.current;
+    if (shown) words.own();
     const head: ChromeHead | null = shown ? { ...shown.head, menus: words.menus(), actions: words.tools(shown.actions).flat() } : null;
     const tools = shown ? { groups: words.tools(shown.tools), colors: palette, side: shown.modes ? [words.mode()] : [] } : { groups: [], colors: [], side: [] };
     const states = shown ? words.states([...shown.tools, ...shown.actions]) : {};
@@ -162,9 +174,20 @@ export function useOutside(active: boolean, given: Outside): ReactNode {
       const tool = toolOf(id);
       return tool?.type === "menu" ? tool : undefined;
     };
+    // The document has the keyboard, and the frame what these keys are for.
+    const keys = (event: KeyboardEvent) => {
+      if (composing(event)) return;
+      const of = event.altKey && event.code === "Slash" ? "search"
+        : (event.ctrlKey || event.metaKey) && event.shiftKey && event.code === "KeyF" ? "hide" : undefined;
+      if (!of) return;
+      event.preventDefault();
+      post({ kind: "keys", of });
+    };
     window.addEventListener("message", hear);
+    window.addEventListener("keydown", keys);
     return () => {
       window.removeEventListener("message", hear);
+      window.removeEventListener("keydown", keys);
       last.current = { icons: new Set() };
       post({ kind: "head", head: null });
     };
@@ -274,8 +297,8 @@ function describe({ shown, locale, messages }: Outside) {
       case "stepper": return { ...own, type: "stepper", min: one.min, max: one.max, decrease: tl(`${one.id}.decrease`, one.decrease), increase: tl(`${one.id}.increase`, one.increase) };
       case "color": return { ...own, type: "color", ...icon(one.icon), custom: t("workspace.custom"), ...(one.reset ? { reset: tl(`${one.id}.reset`, one.reset.label) } : {}) };
       case "menu": return {
-        ...own, type: "menu", ...icon(one.icon), ...(one.text ? { text: one.text } : {}), ...(one.primary ? { primary: true } : {}),
-        ...(one.layout ? { layout: one.layout } : {}), ...panelOf(one),
+        ...own, type: "menu", ...(one.text ? { text: one.text } : icon(one.icon)), ...(one.arrow ? { arrow: true } : {}),
+        ...(one.primary ? { primary: true } : {}), ...(one.layout ? { layout: one.layout } : {}), ...panelOf(one),
       };
     }
   };
@@ -291,12 +314,13 @@ function describe({ shown, locale, messages }: Outside) {
       ...turned,
     };
   };
-  const modes = (): ChromeItem[] => (["editing", "suggesting", "viewing"] as const).map((mode) => ({
-    id: mode, label: t(`workspace.mode.${mode}`), note: t(`workspace.mode.${mode}.note`), checked: mode === "editing",
+  const modes = (): ChromeItem[] => ([["editing", Pencil], ["suggesting", MessageSquareDiff], ["viewing", Eye]] as const).map(([mode, drawn]) => ({
+    id: mode, label: t(`workspace.mode.${mode}`), note: t(`workspace.mode.${mode}.note`), checked: mode === "editing", ...icon(drawn),
     ...(mode === "editing" ? {} : { off: t("workspace.notSupportedByTheInstalledEditor") }),
   }));
   return {
     icons,
+    own: () => { for (const name of CHROME_OWN_ICONS) icon(OWN[name]); },
     menus: () => !shown || !shown.menus.length ? [] : shown.single ? [{ id: "all", label: shown.single }]
       : shown.menus.map((group) => ({ id: group.id, label: groupLabel(messages, group, locale) })),
     menu(id: string): ChromeEntry[] {
@@ -321,7 +345,7 @@ function describe({ shown, locale, messages }: Outside) {
     }, [[]]).filter((group) => group.length),
     states: (all: readonly ToolEntry<Context>[]) => Object.fromEntries(all.filter((one): one is Tool => one !== "separator")
       .map((one) => [one.id, state(one)] as const).filter(([, one]) => Object.keys(one).length)),
-    mode: (): ChromeTool => ({ id: MODE, label: t("workspace.editingMode"), type: "menu", text: t("workspace.editing") }),
+    mode: (): ChromeTool => ({ id: MODE, label: t("workspace.editingMode"), type: "menu", ...icon(Pencil), text: t("workspace.editing"), arrow: true }),
   };
 }
 

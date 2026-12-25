@@ -37,6 +37,7 @@ Univer's converters for Office files and PDF are add-ons for Node. The client ha
 ## Decision
 
 - **The page describes an editor's frame, and the client draws it.** The words are in `platform/core/src/editor-chrome.ts`, with a version. A client that speaks another version, or none, gets the page's own frame.
+- **The page gives the drawing of every icon**, also of those that no message names, such as the star and the search of the menus. The frame looks the same on both sides because it is the same drawing in the same measures.
 - **Only the page's own window is heard**, on both sides, and the client passes nothing on but the commands of this list. A frame inside the page cannot give one.
 - **The page's files are kept on the computer by address and version**, and fetched ahead when the client is idle. What a page stores besides them is cleared at each start. Signing out clears everything.
 - **Converting stays on the server.**

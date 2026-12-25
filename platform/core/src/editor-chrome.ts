@@ -62,8 +62,11 @@ export type ChromeTool = { id: string; label: string; shortcut?: string } & (
   | { type: "select"; placeholder: string; options: ChromeOption[]; width?: number }
   | { type: "stepper"; min: number; max: number; decrease: string; increase: string }
   | { type: "color"; icon?: string; reset?: string; custom: string }
-  /** `text` in place of the icon. With `primary` its button does the usual thing, and an arrow opens the list. */
-  | { type: "menu"; icon?: string; text?: string; primary?: true; layout?: ChromeLayout; panel?: ChromePanel }
+  /**
+   * `text` in place of the icon, or beside it where there are both. With `primary` its button does the usual thing, and
+   * an arrow opens the list. `arrow` is the small triangle that stands beside some of the others.
+   */
+  | { type: "menu"; icon?: string; text?: string; arrow?: true; primary?: true; layout?: ChromeLayout; panel?: ChromePanel }
 );
 
 /** How a control stands at the selection. */
@@ -97,6 +100,12 @@ export interface ChromeHead {
 
 /** The icons by name, each a path in Material Symbols' view box (`0 -960 960 960`). */
 export type ChromeIcons = Record<string, string>;
+/** The icons of what no message names, as every frame has it: the star, the way to another folder, whether it is saved,
+ *  the history, the comments, sharing, the search of the menus, and what hides them. */
+export const CHROME_OWN_ICONS = [
+  "Star", "StarFilled", "FolderInput", "CloudCheck", "CloudUpload", "CircleAlert", "Eye", "MessageSquareText", "History", "Lock", "UserPlus", "Link",
+  "Ellipsis", "Search", "ChevronUp", "ChevronDown", "Minus", "Plus", "Check",
+] as const;
 
 /** What the page says. */
 export type ChromeSaid =
@@ -106,12 +115,16 @@ export type ChromeSaid =
   | { kind: "tools"; groups: ChromeTool[][]; colors: string[][]; side: ChromeTool[] }
   /** How the controls of the toolbar and of the head's actions stand, by id. One that is not named has no state. */
   | { kind: "states"; states: Record<string, ChromeState> }
-  /** Said before the first message that names them. */
+  /** Said before the first message that names them. Those of what every frame has itself come before the head, in the
+   *  drawing for a small size: `CHROME_OWN_ICONS`. */
   | { kind: "icons"; icons: ChromeIcons }
   /** The answer to `list` and `find`. */
   | { kind: "list"; ask: number; entries: ChromeEntry[] }
   /** The person chose File › Rename: the frame holds the name. */
-  | { kind: "rename" };
+  | { kind: "rename" }
+  /** Keys for something that the frame holds, pressed in the document: the search of the menus (Alt+/), or the menus
+   *  that go away and come back (Ctrl+Shift+F). */
+  | { kind: "keys"; of: "search" | "hide" };
 
 /** What the page's own buttons do. `save` tries again after a failure. */
 export type ChromeAct = "star" | "move" | "share" | "link" | "history" | "comments" | "save";
