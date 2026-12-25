@@ -345,9 +345,12 @@ impl Timeline {
         });
         let kept = task.kept.as_ref().filter(|_| task.state == "completed");
         let kept = kept.map(|why| quiet(cx.text(&format!("chat.task.kept.{why}")), cx));
+        // Beside a conversation there is not always room for all of it in one line.
         let line = row()
             .relative()
-            .gap(px(8.))
+            .flex_wrap()
+            .gap_x(px(8.))
+            .gap_y(px(4.))
             .child(state_of(&task.state, cx))
             .child(there)
             .children(stop);
