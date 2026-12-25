@@ -66,6 +66,14 @@ thread_local! {
 pub fn lost() -> BTreeSet<String> {
     LOST.take()
 }
+/// Notes a text that shows the names of its values, since nobody gave them.
+#[cfg(feature = "testing")]
+fn lacks(id: &str, message: &str) {
+    let names = values(message).collect::<Vec<_>>().join(", ");
+    if !names.is_empty() {
+        LOST.with_borrow_mut(|lost| lost.insert(format!("{id} without {names}")));
+    }
+}
 
 fn parse(file: &str) -> Texts {
     serde_json::from_str(file).expect("texts are JSON")
@@ -164,7 +172,10 @@ impl Language {
 
     /// The text of an id. An id without a text is a mistake the tests find; it shows itself instead of nothing.
     pub fn text(self, id: &str) -> SharedString {
-        self.message_or_id(id).into()
+        let message = self.message_or_id(id);
+        #[cfg(feature = "testing")]
+        lacks(id, &message);
+        message.into()
     }
     /// Whether there is a text of this id.
     pub fn has(self, id: &str) -> bool {
@@ -180,13 +191,29 @@ impl Language {
 
     /// A text by an id that may have none, such as one made from what the server names.
     pub fn text_if(self, id: &str) -> Option<SharedString> {
-        self.message(id).map(Into::into)
+        let message = self.message(id)?;
+        #[cfg(feature = "testing")]
+        lacks(id, &message);
+        Some(message.into())
+    }
+    /// Whether the text of this id is asked for with values: without them it shows their names in braces.
+    pub fn takes_values(self, id: &str) -> bool {
+        self.message(id)
+            .is_some_and(|message| values(&message).next().is_some())
     }
 
     pub fn text_with(self, id: &str, given: &[(&str, Given)]) -> SharedString {
         let message = self.message_or_id(id);
         let mut out = String::new();
         self.write(&message, given, None, &mut out);
+        #[cfg(feature = "testing")]
+        for name in values(&message) {
+            // What another case of the message is given need not be there.
+            let braced = format!("{{{name}}}");
+            if out.contains(&braced) && !given.iter().any(|(given, _)| *given == name) {
+                lacks(id, &braced);
+            }
+        }
         out.into()
     }
 
@@ -315,6 +342,14 @@ fn arguments(message: &str) -> BTreeSet<String> {
     names
 }
 
+/// The same without what a message shows in braces of its own, as `'{{name}}'`.
+fn values(message: &str) -> impl Iterator<Item = String> {
+    arguments(message).into_iter().filter(|name| {
+        name.bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+    })
+}
+
 /// What a crate's test asks of its texts: the same ids and arguments in every language, and a text for every id its
 /// code names, its own or a shared one. `prefixes` are the beginnings of the crate's ids; a string in the code that
 /// begins with one, or with `ui.`, is an id.
@@ -431,6 +466,28 @@ mod tests {
             "rest"
         );
         assert_eq!(arguments(files), ["n", "who"].map(str::to_owned).into());
+    }
+
+    /// A walk fails by a text that shows the name of a value in braces, and not by one that writes braces on purpose.
+    #[test]
+    fn a_text_without_its_values_is_noted() {
+        let braces = r#"{"texts.pause": "Pause {agent}", "texts.write": "Write {{name}}", "texts.plain": "Pause"}"#;
+        add(braces, braces);
+        let english = Language::English;
+        assert!(english.takes_values("texts.pause"));
+        assert!(!english.takes_values("texts.write") && !english.takes_values("texts.plain"));
+        lost();
+        english.text_with("texts.pause", &[("agent", "Juniper".into())]);
+        english.text("texts.write");
+        english.text_if("texts.plain");
+        assert!(lost().is_empty());
+        english.text("texts.pause");
+        assert_eq!(
+            lost().into_iter().collect::<Vec<_>>(),
+            ["texts.pause without agent"]
+        );
+        english.text_with("texts.pause", &[("name", "Juniper".into())]);
+        assert_eq!(lost().len(), 1);
     }
 
     #[test]

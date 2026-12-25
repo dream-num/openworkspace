@@ -550,7 +550,11 @@ where
 
 /// A button of a page: its id, which the tour clicks, and the id of its name.
 pub fn press(id: &'static str, name: &str, cx: &App) -> gpui_component::button::Button {
-    small_button(id).worded(cx.text(name)).named(id)
+    press_said(id, cx.text(name))
+}
+/// The same, where its name says something of its own. Words put on a button that has some already stand beside them.
+pub fn press_said(id: &'static str, name: SharedString) -> gpui_component::button::Button {
+    small_button(id).worded(name).named(id)
 }
 /// The one that matters most.
 pub fn press_first(id: &'static str, name: &str, cx: &App) -> gpui_component::button::Button {

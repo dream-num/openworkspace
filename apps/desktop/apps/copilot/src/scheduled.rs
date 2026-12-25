@@ -22,7 +22,7 @@ use ows_api::{
 };
 use ows_ui::{
     Named, Route, When, Words,
-    board::{Board, Body, Reading, Sheet, press, press_first, reading},
+    board::{Board, Body, Reading, Sheet, press, press_first, press_said, reading},
     cards::{Tone, block, line, lines, note, state},
     form::{Choice, Form, Given, choices},
     open,
@@ -312,10 +312,12 @@ fn planned(
             ("state", (&run.state).into()),
             ("when", cx.clock().short(run.at as i64).into()),
         ];
-        press("last-run", "copilot.scheduled.lastRun", cx)
-            .label(cx.text_with("copilot.scheduled.lastRun", &given))
-            .ghost()
-            .on_click(move |_, window, cx| open(place.clone(), window, cx))
+        press_said(
+            "last-run",
+            cx.text_with("copilot.scheduled.lastRun", &given),
+        )
+        .ghost()
+        .on_click(move |_, window, cx| open(place.clone(), window, cx))
     });
     let stands = if on {
         ("on", Tone::Good)

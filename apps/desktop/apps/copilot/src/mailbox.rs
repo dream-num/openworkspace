@@ -16,7 +16,7 @@ use ows_api::{
 use ows_client::Api;
 use ows_ui::{
     Named, Off, Paints, Route, Words,
-    board::{Board, Body, Reading, Sheet, press, press_first, reading},
+    board::{Board, Body, Reading, Sheet, press_first, press_said, reading},
     cards::block,
     open,
     parts::{card, column, empty, field, input, quiet, row},
@@ -163,8 +163,7 @@ fn shown(answer: &MailAnswerOutput, cx: &App) -> gpui::AnyElement {
     let given = [("subject", (&*subject).into())];
     let label = cx.text_with("copilot.mail.historySource", &given);
     let to = Route::of(["mail", &source.mailbox, "all", &source.message]);
-    let link = press("open-answer", "copilot.mail.historySource", cx)
-        .label(label)
+    let link = press_said("open-answer", label)
         .on_click(move |_, window, cx| open(to.clone(), window, cx));
     let words = div()
         .pl(px(12.))

@@ -22,7 +22,7 @@ use ows_api::identity::{
 use ows_client::Api;
 use ows_ui::{
     Language, Named, Paints, Route, When, Words, Workspace,
-    board::{Board, Body, Reading, Sheet, press, reading},
+    board::{Board, Body, Reading, Sheet, press, press_said, reading},
     cards::{Tone, front, line, lines, listed, state},
     open,
     parts::{Parts, Pressed, card, column, confirm, glyph, heading, quiet, row, symbol},
@@ -442,8 +442,7 @@ fn actions(
             "agents.pauseOf"
         };
         let label = cx.text_with(id, &[("agent", (&agent.name).into())]);
-        let turn = press("pause", "agents.pauseOf", cx)
-            .label(label)
+        let turn = press_said("pause", label)
             .disabled(board.busy)
             .on_click(cx.listener(move |board, _, window, cx| pause(board, paused, window, cx)));
         actions.push(turn.into_any_element());

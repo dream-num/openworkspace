@@ -542,6 +542,12 @@ mod tests {
                 {
                     lost.insert(format!("{word} in {}", path.display()));
                 }
+                if at % 2 == 1
+                    && before.trim_end().ends_with(".text(")
+                    && Language::English.takes_values(word)
+                {
+                    lost.insert(format!("the values of {word} in {}", path.display()));
+                }
                 before = word;
             }
         }

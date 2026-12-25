@@ -28,7 +28,7 @@ use ows_api::{
 use ows_client::{Api, api::Answer};
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, Route, Words,
-    board::{Board, Body, Reading, Sheet, press, press_first, reading},
+    board::{Board, Body, Reading, Sheet, press, press_first, press_said, reading},
     cards::lines,
     open, open_link,
     parts::{Parts, column, glyph, quiet, row, symbol},
@@ -216,8 +216,7 @@ impl Sheet for Approvals {
             } else {
                 cx.text_with("copilot.pending.showSnoozed", &given)
             };
-            press("put-off", "copilot.pending.later", cx)
-                .label(label)
+            press_said("put-off", label)
                 .on_click(cx.listener(|board, _, _, cx| {
                     board.sheet.all = !board.sheet.all;
                     cx.notify();
