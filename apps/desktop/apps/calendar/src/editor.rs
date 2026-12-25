@@ -40,7 +40,7 @@ impl Form {
 
     fn draw_small(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         // The head and the foot stay, and what is between them scrolls where the window is low.
-        let most = window.viewport_size().height - px(150.);
+        let most = ows_ui::frame::inner(window).size.height - px(150.);
         let task = self.kind == Kind::Task;
         let more = self.event.is_none();
         let body = column()

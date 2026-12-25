@@ -423,7 +423,7 @@ impl Render for Over {
         let strip = room.map(|room| self.strip(&room, cx));
         let card = self.rings.first().cloned().map(|ring| self.card(&ring, cx));
         // The card stands in the upper corner, and what the shell says shortly in the lower one.
-        let corner = point(window.viewport_size().width - px(16.), px(56.));
+        let corner = ows_ui::frame::inner(window).top_right() + point(px(-16.), px(56.));
         let card = card.map(|card| {
             let place = anchored().anchor(Anchor::TopRight).position(corner);
             deferred(place.child(card)).with_priority(1)

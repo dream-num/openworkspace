@@ -405,7 +405,7 @@ pub fn tell(
     cx: &mut App,
 ) {
     let (title, done) = (title.into(), cx.text("ui.done"));
-    let most = window.viewport_size().height - px(220.);
+    let most = crate::frame::inner(window).size.height - px(220.);
     window.open_dialog(cx, move |dialog, window, cx| {
         framed(dialog, title.clone(), width)
             .child(

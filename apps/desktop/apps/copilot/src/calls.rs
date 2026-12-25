@@ -471,7 +471,7 @@ impl Render for Ringing {
                     .children(take),
             );
         // Under the head of the page, so that neither its tools nor the field below are covered.
-        let at = gpui::point(window.viewport_size().width - px(20.), px(112.));
+        let at = ows_ui::frame::inner(window).top_right() + gpui::point(px(-20.), px(112.));
         let card = div().relative().child(card.named("agent-rings"));
         div().child(
             deferred(

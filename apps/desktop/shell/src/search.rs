@@ -246,7 +246,7 @@ impl Search {
         let view = this.clone();
         let dialog = window.open_dialog(cx, move |dialog, window, _| {
             // The field stands beside the middle, since the window's own buttons do on one side alone.
-            let room = window.viewport_size().width;
+            let room = ows_ui::frame::inner(window).size.width;
             let width = (field.size.width + px(16.)).max(px(WIDTH));
             let width = width.min(room - px(32.));
             // Where it is wider than the field, it must not run out of the window.

@@ -238,7 +238,7 @@ impl Shell {
     ) {
         let mut apps = self.on_rail();
         if on {
-            let whole = window.viewport_size();
+            let whole = ows_ui::frame::inner(window).size;
             let names = names(fitting(self.rail, whole.width));
             let holds = room(names, whole.height, apps.len() + 1).holds;
             let before = apps.get(holds - 1).cloned();
@@ -497,7 +497,7 @@ impl Shell {
                     Names::None if by > 0. => px(UNDER),
                     _ => width + px(by),
                 };
-                this.draw_rail(to, window.viewport_size().width, cx);
+                this.draw_rail(to, ows_ui::frame::inner(window).size.width, cx);
                 this.keep_rail(cx);
             }))
             .named("rail-edge")

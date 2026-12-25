@@ -516,7 +516,7 @@ impl Overview {
         let mut secretary = copilot.then(|| self.draw_secretary(cx));
         let gap = px(16.);
         let pile = || column().gap(gap).min_w_0();
-        let width = window.viewport_size().width.as_f32();
+        let width = ows_ui::frame::inner(window).size.width.as_f32();
         if width >= WIDE {
             let line = || row().w_full().items_stretch().gap(gap);
             // The outer columns keep their widths from line to line.

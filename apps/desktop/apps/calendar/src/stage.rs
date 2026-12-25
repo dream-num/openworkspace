@@ -116,9 +116,10 @@ impl Calendar {
             }
             Card::Details(details) => (details.clone().into(), DETAILS),
         };
-        let size = window.viewport_size();
-        let width = width.min(f32::from(size.width) - 32.);
-        let left = layout::beside(float.beside, width, (0., f32::from(size.width)));
+        let room = ows_ui::frame::inner(window);
+        let width = width.min(f32::from(room.size.width) - 32.);
+        let sides = (f32::from(room.left()), f32::from(room.right()));
+        let left = layout::beside(float.beside, width, sides);
         let card = div()
             .w(px(width))
             .occlude()
@@ -131,18 +132,20 @@ impl Calendar {
             .overflow_hidden()
             .child(view);
         // What is outside of the card closes it, and hears nothing else.
-        let ground = div().occlude().w(size.width).h(size.height).on_mouse_down(
-            MouseButton::Left,
-            cx.listener(|this, _, window, cx| {
-                cx.stop_propagation();
-                this.leave(window, cx);
-            }),
-        );
+        let ground = div()
+            .occlude()
+            .w(room.size.width)
+            .h(room.size.height)
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, window, cx| {
+                    cx.stop_propagation();
+                    this.leave(window, cx);
+                }),
+            );
         Some(
             div()
-                .child(deferred(
-                    anchored().position(point(px(0.), px(0.))).child(ground),
-                ))
+                .child(deferred(anchored().position(room.origin).child(ground)))
                 .child(
                     deferred(
                         anchored()
@@ -472,8 +475,8 @@ impl Calendar {
 
     /// Where a day stands in the window, for a card that no press opened.
     pub(crate) fn place_of(&self, day: Date, window: &Window) -> Point<Pixels> {
-        let size = window.viewport_size();
-        let middle = point(size.width / 2., size.height / 4.);
+        let room = ows_ui::frame::inner(window);
+        let middle = point(room.center().x, room.top() + room.size.height / 4.);
         let Some(at) = self.drawn.days.iter().position(|one| *one == day) else {
             return middle;
         };

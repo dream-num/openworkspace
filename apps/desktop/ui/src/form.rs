@@ -968,7 +968,7 @@ fn ask_for(
     cx: &mut App,
 ) {
     let shown = form.clone();
-    let most = window.viewport_size().height - px(220.);
+    let most = crate::frame::inner(window).size.height - px(220.);
     form.update(cx, |form, _| form.most = Some(most));
     ask.open(
         move |_, _| shown.clone().into_any_element(),

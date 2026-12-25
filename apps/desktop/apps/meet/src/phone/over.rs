@@ -299,7 +299,7 @@ impl Render for Over {
             call => (None, call),
         };
         let strip = goes_on.map(|call| self.draw_strip(&call, cx));
-        let corner = point(window.viewport_size().width - px(16.), px(56.));
+        let corner = ows_ui::frame::inner(window).top_right() + point(px(-16.), px(56.));
         let card = rings.map(|call| {
             let place = anchored().anchor(Anchor::TopRight).position(corner);
             deferred(place.child(self.draw_card(&call, cx))).with_priority(1)

@@ -376,7 +376,7 @@ impl Menu {
             match self.shown(level) {
                 Shown::Table(id) => self.cells(level, id.to_owned(), cx),
                 Shown::Entries(entries, Layout::List) => {
-                    let room = window.viewport_size().height - px(96.);
+                    let room = ows_ui::frame::inner(window).size.height - px(96.);
                     let marks = entries
                         .iter()
                         .flatten()

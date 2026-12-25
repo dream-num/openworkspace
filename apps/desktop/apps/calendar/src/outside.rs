@@ -676,7 +676,7 @@ impl Render for Outside {
         column()
             .id("outside")
             .relative()
-            .max_h(window.viewport_size().height - px(240.))
+            .max_h(ows_ui::frame::inner(window).size.height - px(240.))
             .gap(px(16.))
             .child(banner("lock", cx.text("calendar.coex.privacyNote"), cx).rounded(px(8.)))
             .children(problem_text(self.problem.as_ref(), cx))

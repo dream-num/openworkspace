@@ -9,7 +9,7 @@ use crate::{assets::Assets, look::Look, texts::Language, workspace::speak};
 use gpui::{
     AnyWindowHandle, App, Bounds, Entity, ExternalPaths, FileDropEvent, KeyUpEvent, Keystroke,
     Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, PlatformInput,
-    Point, Render, ScrollDelta, ScrollEvent, Window, point, px, size,
+    Point, Render, ScrollDelta, ScrollEvent, Styled, Window, point, px, size,
 };
 use gpui_component::Root;
 use std::{
@@ -32,6 +32,8 @@ thread_local! {
     /// What the person will answer when they are asked for files, and what was opened in the browser.
     static ANSWERS: RefCell<VecDeque<Vec<PathBuf>>> = RefCell::default();
     static OPENED: RefCell<Vec<String>> = RefCell::default();
+    /// The part of each window's bar that moves the window.
+    static HANDLES: RefCell<HashMap<gpui::WindowId, gpui::Hitbox>> = RefCell::default();
 }
 
 /// The next answer to a dialog for files. None is a dialog that was closed.
@@ -55,6 +57,16 @@ pub(crate) fn stands(name: String, bounds: Bounds<Pixels>, window: &Window) {
     }
 }
 
+/// Lies in a window's bar under everything else there.
+pub(crate) fn handle() -> impl gpui::IntoElement {
+    let keep = |bounds, window: &mut Window, _: &mut App| {
+        let handle = window.insert_hitbox(bounds, gpui::HitboxBehavior::Normal);
+        let own = window.window_handle().window_id();
+        HANDLES.with_borrow_mut(|handles| handles.insert(own, handle));
+    };
+    gpui::canvas(keep, |_, _, _, _| {}).absolute().inset_0()
+}
+
 /// The named elements of the last drawing, for a tour of a window of its own, such as one with a web view in it. It
 /// begins a drawing before it draws, so that what is gone is not found.
 pub struct Stands;
@@ -70,6 +82,16 @@ impl Stands {
                 .get(name)
                 .and_then(|(bounds, at)| (*at == drawn).then_some(*bounds))
         })
+    }
+    /// A press on something in the bar must not be the bar's as well: Windows would move the window, and what was
+    /// pressed would never hear of it.
+    pub fn assert_pressed(name: &str, at: Point<Pixels>, window: &Window) {
+        let own = window.window_handle().window_id();
+        let moves = HANDLES.with_borrow(|handles| {
+            let handle = handles.get(&own);
+            handle.is_some_and(|handle| handle.is_hovered_at(at, window))
+        });
+        assert!(!moves, "{name} is in the window's bar without `.occlude()`");
     }
     /// The names that are on the screen, for a stop that does not find its own.
     pub fn names() -> Vec<String> {
@@ -349,6 +371,7 @@ impl Tour {
     }
     pub fn click(&mut self, name: &str) {
         let at = self.steady(name).center();
+        self.update(|window, _| Stands::assert_pressed(name, at, window));
         self.press(at, MouseButton::Left);
     }
     /// Clicks a place within something, such as a time in a day.

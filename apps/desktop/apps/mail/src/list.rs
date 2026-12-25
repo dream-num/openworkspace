@@ -32,7 +32,7 @@ pub(crate) const PANEL: f32 = 320.;
 
 /// The room for the mail beside the rail and the folders.
 fn room(window: &Window) -> f32 {
-    f32::from(window.viewport_size().width) - 272. - 60.
+    f32::from(ows_ui::frame::inner(window).size.width) - 272. - 60.
 }
 /// Whether the window is too small for a conversation with the assistant's panel beside it.
 pub(crate) fn panel_alone(window: &Window) -> bool {

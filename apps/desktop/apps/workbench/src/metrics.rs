@@ -221,7 +221,7 @@ impl Overview {
         let kinds = self.kinds(cx);
         let line = cx.paint().outline_variant;
         // Where six do not fit side by side, two rows of three do.
-        let across = if window.viewport_size().width < px(1080.) {
+        let across = if ows_ui::frame::inner(window).size.width < px(1080.) {
             3
         } else {
             kinds.len().max(1)

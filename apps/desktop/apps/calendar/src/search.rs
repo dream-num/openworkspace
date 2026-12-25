@@ -401,7 +401,7 @@ impl Search {
                     .child(div().truncate().child(ows_ui::cut::cut(title.clone())))
                     .children(place.map(|place| div().flex_1().truncate().child(quiet(place, cx))))
                     .on_click(cx.listener(move |_, event: &gpui::ClickEvent, window, cx| {
-                        let middle = window.viewport_size().width / 2.;
+                        let middle = ows_ui::frame::inner(window).center().x;
                         let at = event.position();
                         cx.emit(Found::Open(Box::new(one.clone()), point(middle, at.y)));
                     }))

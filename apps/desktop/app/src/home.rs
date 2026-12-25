@@ -6,12 +6,12 @@ use crate::{
     first_run::{Connected, FirstRun, Services},
 };
 use gpui::{AnyView, Context, Entity, Render, Subscription, Window, div, prelude::*};
-use gpui_component::{TitleBar, WindowExt, notification::Notification};
+use gpui_component::{WindowExt, notification::Notification};
 use ows_client::{Address, Api, Link, Store};
 use ows_computer::reports::Report;
 use ows_shell::{Begin, Ended, Setup, Shell, report};
 use ows_sync::link::DocumentLink;
-use ows_ui::{Paints, Route, Words, Workspace, parts::column, work};
+use ows_ui::{Paints, Route, Words, Workspace, frame::window_bar, parts::column, work};
 use std::time::Duration;
 
 /// How long the start waits for the workspace before it asks about the last run without one.
@@ -233,7 +233,7 @@ impl Render for Home {
         column()
             .size_full()
             .bg(paint.page)
-            .child(TitleBar::new().bg(paint.page).border_color(paint.page))
+            .child(window_bar(34., paint.page, paint.on_surface))
             .child(div().flex_1().min_h_0().child(page))
     }
 }

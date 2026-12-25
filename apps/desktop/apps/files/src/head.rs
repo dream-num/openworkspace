@@ -4,8 +4,8 @@
 use crate::File;
 use gpui::{
     AnyElement, App, AppContext, ClickEvent, Context, Entity, FontWeight, InteractiveElement,
-    IntoElement, MouseButton, ParentElement, SharedString, StatefulInteractiveElement, Styled,
-    Subscription, Window, div, prelude::FluentBuilder, px,
+    IntoElement, ParentElement, SharedString, StatefulInteractiveElement, Styled, Subscription,
+    Window, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{
     input::{Escape, InputEvent, InputState},
@@ -86,7 +86,7 @@ impl File {
         let marks = apart::marks(false, window, cx);
         let name = f32::from(self.name_width(window, cx));
         let taken = LEFT + name + (marks.len() + 1) as f32 * 32. + 24.;
-        let wide = f32::from(window.viewport_size().width) - taken;
+        let wide = f32::from(ows_ui::frame::inner(window).size.width) - taken;
         let editor = self.editor.clone();
         let (menus, acts) = editor
             .map(|editor| editor.update(cx, |editor, cx| editor.bar(wide, cx)))
@@ -109,6 +109,7 @@ impl File {
             .child(
                 row()
                     .flex_none()
+                    .occlude()
                     .pr(px(8.))
                     .gap(px(4.))
                     .children(acts)
@@ -147,8 +148,7 @@ impl File {
                 .relative()
                 .flex_none()
                 .w(px(NAME))
-                // What is pressed in the field is not the window's.
-                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .occlude()
                 .child(small_input(field, cx).aria_label(label))
                 .on_action(cx.listener(|this, _: &Escape, window, cx| {
                     this.renamed(false, window, cx);
@@ -171,7 +171,8 @@ impl File {
             .child(ows_ui::cut::cut(name.clone()))
             .tooltip(move |window, cx| Tooltip::new(whole.clone()).build(window, cx))
             .when(can, |name| {
-                name.cursor_text()
+                name.occlude()
+                    .cursor_text()
                     .hover(|name| name.bg(paint.state_hover))
                     .on_click(cx.listener(|this, click: &ClickEvent, window, cx| {
                         if click.standard_click() {

@@ -80,7 +80,7 @@ pub fn group_title(text: impl Into<SharedString>) -> Div {
 }
 /// How many cards stand beside each other in a window of this width.
 pub fn beside(window: &Window) -> u16 {
-    let width = f32::from(window.viewport_size().width);
+    let width = f32::from(ows_ui::frame::inner(window).size.width);
     ((width - 380.) / 320.).clamp(1., 3.) as u16
 }
 

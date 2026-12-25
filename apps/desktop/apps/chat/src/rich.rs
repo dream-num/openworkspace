@@ -224,7 +224,7 @@ pub fn blocks(id: &str, blocks: &[Block], people: &[Person], window: &Window, cx
     let paint = cx.paint();
     let whole = column().min_w_0().line_height(px(20.));
     if let Some(rows) = text::table(blocks) {
-        let height = window.viewport_size().height * 0.42;
+        let height = ows_ui::frame::inner(window).size.height * 0.42;
         return whole.child(table(id, &rows, height, cx));
     }
     let me = &Workspace::of(cx).me.user.id;

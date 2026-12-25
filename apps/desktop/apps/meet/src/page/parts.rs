@@ -14,7 +14,7 @@ use ows_ui::{
 
 /// Whether the window has no room for two columns beside the app's list. The client may be as narrow as 860.
 pub fn is_narrow(window: &Window) -> bool {
-    window.viewport_size().width < px(1080.)
+    ows_ui::frame::inner(window).size.width < px(1080.)
 }
 
 /// One of the places a pane has, over it.

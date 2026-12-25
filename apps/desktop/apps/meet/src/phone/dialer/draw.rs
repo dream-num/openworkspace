@@ -322,7 +322,7 @@ impl Render for Dialer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
         let measure = Measure::of(window);
-        let low = f32::from(window.viewport_size().height) <= LOW;
+        let low = f32::from(ows_ui::frame::inner(window).size.height) <= LOW;
         let size = match self.digits.len() {
             0 => 22.,
             1..=9 => 40.,

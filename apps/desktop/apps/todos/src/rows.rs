@@ -369,7 +369,7 @@ impl Todos {
     /// The room for the list beside the rail, the lists and an open to-do.
     fn room(&self, window: &Window) -> f32 {
         let beside = self.open.as_ref().map_or(0., |_| crate::detail::WIDE);
-        f32::from(window.viewport_size().width) - RAIL - SIDE - beside
+        f32::from(ows_ui::frame::inner(window).size.width) - RAIL - SIDE - beside
     }
 
     pub(super) fn draw_list(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {

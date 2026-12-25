@@ -32,7 +32,7 @@ impl Overview {
     pub(crate) fn draw_files(&self, window: &mut Window, cx: &mut Context<Self>) -> Stateful<Div> {
         let all = self.data.files.ready().map_or(&[][..], |files| files);
         // The board's third column is beside the files in a wide window.
-        let width = window.viewport_size().width.as_f32();
+        let width = ows_ui::frame::inner(window).size.width.as_f32();
         let width = if width >= WIDE {
             width * 0.62
         } else {

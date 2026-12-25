@@ -14,8 +14,7 @@ use gpui::{
     Subscription, Window, actions, canvas, div, prelude::*, px,
 };
 use gpui_component::{
-    ActiveTheme, Disableable, TitleBar, menu::ContextMenuExt, popover::Popover,
-    scroll::ScrollableElement,
+    ActiveTheme, Disableable, menu::ContextMenuExt, popover::Popover, scroll::ScrollableElement,
 };
 use ows_api::{
     Capability,
@@ -28,6 +27,7 @@ use ows_client::{Api, CallError, Store};
 use ows_ui::{
     Entry, Look, Named, News, Paints, Route, Words, Workspace,
     beside::{self, Asked, Beside},
+    frame::{inner, window_bar},
     look::over,
     offer::{Offer, asking},
     palette::PALETTES,
@@ -508,7 +508,7 @@ impl Shell {
         let step = |id: &'static str, icon: &str, label: SharedString, by: isize, ends: bool| {
             let go = cx.listener(move |this, _: &ClickEvent, window, cx| this.walk(by, window, cx));
             let button = bar_button(id, icon, label, cx).disabled(ends).on_click(go);
-            div().relative().child(button).named(id)
+            div().relative().occlude().child(button).named(id)
         };
         let back = step(
             "back",
@@ -527,11 +527,7 @@ impl Shell {
         );
         let field = self.field.clone();
         let (ground, line) = paint.field(paint.chrome, on, 0.18);
-        TitleBar::new()
-            .h(px(BAR))
-            .bg(paint.chrome)
-            .border_color(paint.chrome)
-            .text_color(on)
+        window_bar(BAR, paint.chrome, on)
             .child(
                 row()
                     .flex_1()
@@ -547,6 +543,7 @@ impl Shell {
                     .role(Role::Search)
                     .aria_label(cx.text("shell.find"))
                     .relative()
+                    .occlude()
                     .flex_none()
                     // What stands on both sides of it needs its place: the window's own buttons, and the bell.
                     .w((room - px(360.)).max(px(220.)).min(px(643.)))
@@ -581,14 +578,17 @@ impl Shell {
                     .pr(px(16.))
                     // A newer client is there: one click, whenever it suits the person.
                     .children(
-                        matches!(self.updates.read(cx).state, State::Ready { .. })
-                            .then(|| div().relative().child(restart_button(&self.updates, cx))),
+                        matches!(self.updates.read(cx).state, State::Ready { .. }).then(|| {
+                            let restart = restart_button(&self.updates, cx);
+                            div().relative().occlude().child(restart)
+                        }),
                     )
                     .child(self.connection(online, cx))
                     .children(self.beside_buttons(cx))
                     .child(
                         div()
                             .relative()
+                            .occlude()
                             .child(
                                 Popover::new("notices")
                                     .anchor(gpui::Anchor::TopRight)
@@ -651,6 +651,7 @@ impl Shell {
                 });
                 div()
                     .relative()
+                    .occlude()
                     .rounded(px(6.))
                     .when(open, |button| button.bg(on.opacity(0.2)))
                     .child(
@@ -865,7 +866,7 @@ impl Shell {
             .min_h_0()
             .on_drag_move(
                 cx.listener(move |this, drag: &DragMoveEvent<Grip>, window, cx| {
-                    let (at, whole) = (drag.event.position.x, window.viewport_size().width);
+                    let (at, whole) = (drag.event.position.x, inner(window).size.width);
                     match drag.drag(cx) {
                         Grip::Rail => this.draw_rail(at - drag.bounds.left(), whole, cx),
                         Grip::Panel => {
@@ -988,7 +989,7 @@ const FIND: &str = if cfg!(target_os = "macos") {
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let whole = window.viewport_size().width;
+        let whole = inner(window).size.width;
         let rail = rail::fitting(self.rail, whole);
         let room = whole - rail;
         let page: Option<AnyView> = match &self.at {
@@ -1015,7 +1016,7 @@ impl Render for Shell {
             .child(self.bar(whole, cx))
             .child(
                 self.with_panel(room, cx)
-                    .child(self.rail(rail, window.viewport_size().height, cx))
+                    .child(self.rail(rail, inner(window).size.height, cx))
                     .child(sheet(
                         match page {
                             Some(page) => page.into_any_element(),

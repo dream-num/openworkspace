@@ -5,6 +5,7 @@
 use crate::{
     Named, Paints, Route, Words,
     beside::{self, Asked, Beside, Now, Visited},
+    frame::{inner, on_close, window_bar, window_options},
     parts::{bar_button, bar_mark, column, icon_button, icon_mark, row},
     pieces,
     workspace::{Entry, Opened, Workspace, open},
@@ -313,7 +314,7 @@ fn open_what(
             traffic_light_position: Some(point(px(14.), px(15.))),
             ..TitleBar::title_bar_options()
         }),
-        ..TitleBar::window_options()
+        ..window_options()
     };
     let opened = cx.open_window(options, move |window, cx| {
         let page: Rc<dyn Opened> = Rc::from(page(window, cx));
@@ -330,7 +331,7 @@ fn open_what(
         page.go(&at, window, cx);
         page.shown(true, window, cx);
         let this = view.downgrade();
-        window.on_window_should_close(cx, move |window, cx| {
+        on_close(window, cx, move |window, cx| {
             let this = this.upgrade();
             this.is_none_or(|this| this.update(cx, |this, cx| this.may_close(window, cx)))
         });
@@ -535,6 +536,7 @@ impl Apart {
                     .pr(px(8.))
                     .gap(px(4.))
                     .relative()
+                    .occlude()
                     .children(marks(app, window, cx))
                     .children(back(app, window, cx)),
             )
@@ -543,7 +545,7 @@ impl Apart {
 
     fn panel(&self, window: &Window, cx: &App) -> Option<AnyElement> {
         let view = self.panels.get(self.beside?)?.view();
-        let width = beside::fitting(beside::kept(cx), window.viewport_size().width);
+        let width = beside::fitting(beside::kept(cx), inner(window).size.width);
         let panel = div()
             .flex()
             .flex_none()
@@ -575,14 +577,10 @@ impl<T, B> Pressed<T, B> {
     }
 }
 
-/// The bar of a window of its own. What stands in it moves the window, apart from what can be pressed.
+/// The bar of a window of its own, which moves it: see [`window_bar`].
 pub fn bar(cx: &App) -> TitleBar {
     let paint = cx.paint();
-    TitleBar::new()
-        .h(px(BAR))
-        .bg(paint.surface)
-        .border_color(paint.outline_variant)
-        .text_color(paint.on_surface)
+    window_bar(BAR, paint.surface, paint.on_surface).border_color(paint.outline_variant)
 }
 
 /// The button that shows the place of this window in the client again, for its bar.

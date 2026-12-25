@@ -95,10 +95,26 @@ One arrangement (decision 0139, item 6): a bar over the whole window with back, 
 
 - **A place that always has a window** is registered with `apart::alone`: a file is one. `open` asks for such places first, wherever the route comes from, so that a notice, a link in a message and a search result all lead to the window that is open already.
 - **A place that may have one** is opened with `open_apart`, a whole app with `open_app`. While its window is open, a route within it goes there from that window, and in the client from anywhere else.
-- **The bar** is 44 high with the system's buttons at its left. A page draws its own with `Page::bar`; without one it holds the title. `apart::marks` are the buttons of the panels, such as the assistant's, and `apart::back` is the way back into the client.
+- **The bar** is 44 high. A page draws its own with `Page::bar`; without one it holds the title. `apart::marks` are the buttons of the panels, such as the assistant's, and `apart::back` is the way back into the client.
 - **The panels stand beside its page too**, where the kind of window has room for them: `beside::now` is what this window looks at, and so the assistant is asked about this file and not about the client's page.
 - **Closing** asks `Page::leave`, which answers once what is written is saved. The size is kept for each kind.
 - **A double click** is `apart::Pressed`: the first press opens the thing at once and is remembered with what stood there before; the second, wherever it lands, takes it into a window.
+
+## The frame of a window
+
+The client draws the whole window, with one bar on every system (`ui/src/frame.rs`). Only the buttons that make it smaller, larger or close it stand where the system has them:
+
+| System | The buttons | Who presses them |
+| --- | --- | --- |
+| macOS | The system's own, at the left of the bar, which leaves them their place | The system |
+| Windows | Drawn at the right end of the bar, in its colors | The system, which is told where they stand |
+| Linux | Drawn where the desktop is set to have them, left or right, and only those the window manager offers. A desktop that insists on a bar of its own keeps it, and the client draws no buttons | The client |
+
+- **A press on the bar moves the window**, so what can be pressed on it keeps the press from the bar (`.occlude()`). Without that Windows would take the press for itself, and the button would hear nothing. A tour fails on such a button.
+- **Closing** is asked first with `frame::on_close`, whichever button it was: a page saves, and a client that is to go on running only puts its window away.
+- **A window on Linux is larger than what is seen**, by the shadow around it. `frame::inner` is the client's part, and everything measures that.
+
+What this looks like on a real Windows or Linux desktop has not been seen yet.
 
 ## Pages in the client
 

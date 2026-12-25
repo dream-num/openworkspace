@@ -62,7 +62,7 @@ pub fn annotate(
     let view = cx.new(|cx| Annotator::new(picture, action, Box::new(done), under, cx));
     let focus = view.read(cx).focus.clone();
     window.open_dialog(cx, move |dialog, window, _| {
-        let whole = window.viewport_size();
+        let whole = crate::frame::inner(window).size;
         dialog
             .p_0()
             .border_0()
@@ -457,7 +457,7 @@ impl Annotator {
 
 impl Render for Annotator {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let high = window.viewport_size().height - px(2. * MARGIN + self.under);
+        let high = crate::frame::inner(window).size.height - px(2. * MARGIN + self.under);
         div()
             .flex()
             .flex_col()

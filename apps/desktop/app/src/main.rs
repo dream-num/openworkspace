@@ -20,7 +20,11 @@ use home::Home;
 use ows_client::{Address, Client, Keychain, Store};
 use ows_computer::{Installed, once, reports, start_up, update};
 use ows_shell::{Appearance, keeps_running};
-use ows_ui::{Language, Look, assets::Assets};
+use ows_ui::{
+    Language, Look,
+    assets::Assets,
+    frame::{on_close, window_options},
+};
 use std::sync::Arc;
 
 actions!(open_workspace, [Quit]);
@@ -193,7 +197,7 @@ fn main() {
                 traffic_light_position: Some(point(px(13.), px(12.))),
                 ..TitleBar::title_bar_options()
             }),
-            ..TitleBar::window_options()
+            ..window_options()
         };
         let quits = folder.clone();
         let (once, look, background) = (start.once, start.look, start.background);
@@ -207,7 +211,7 @@ fn main() {
             window.set_window_title(&title);
             let kept = store.clone();
             let choices = store.clone();
-            window.on_window_should_close(cx, move |window, cx| {
+            on_close(window, cx, move |window, cx| {
                 let stays = keeps_running(&choices) && !once;
                 if stays {
                     put_away(window, cx);

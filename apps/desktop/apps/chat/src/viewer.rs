@@ -47,7 +47,7 @@ pub fn show(
     let kind = media_type.or_else(|| transfer::media_type(&name));
     let text = kind.is_some_and(is_text);
     let view = cx.new(|cx| Viewer::new(id.to_owned(), name, text, window, cx));
-    let size = window.viewport_size();
+    let size = ows_ui::frame::inner(window).size;
     let focus = view.read(cx).focus.clone();
     window.open_dialog(cx, move |dialog, _, cx| {
         let head = view.update(cx, Viewer::head);
@@ -86,7 +86,7 @@ impl Viewer {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let whole = window.viewport_size();
+        let whole = ows_ui::frame::inner(window).size;
         let mut this = Self {
             id,
             name,

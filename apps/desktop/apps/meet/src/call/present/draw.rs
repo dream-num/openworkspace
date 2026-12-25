@@ -634,7 +634,7 @@ impl Presented {
 impl Render for Presented {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = dark(cx);
-        let beside = f32::from(window.viewport_size().width) >= BESIDE;
+        let beside = f32::from(ows_ui::frame::inner(window).size.width) >= BESIDE;
         let page = match &self.page {
             Some((_, page)) => div().size_full().child(page.clone()).into_any_element(),
             None if self.now().is_some() && !self.may_open(cx) => {

@@ -486,7 +486,7 @@ impl Render for Discover {
             cx,
         );
         // What the list at the left and the rail leave, in cards that can be read.
-        let room = f32::from(window.viewport_size().width) - 360.;
+        let room = f32::from(ows_ui::frame::inner(window).size.width) - 360.;
         let across = (room.min(1040.) / 300.).floor().clamp(1., 3.) as u16;
         let body = middle(1040.)
             .gap(px(24.))

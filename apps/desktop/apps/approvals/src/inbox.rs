@@ -426,7 +426,7 @@ impl Inbox {
 
 impl Render for Inbox {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.roomy = window.viewport_size().width >= px(1240.);
+        self.roomy = ows_ui::frame::inner(window).size.width >= px(1240.);
         let narrowing = self.narrowing.then(|| {
             div()
                 .flex_none()

@@ -131,6 +131,7 @@ impl Editor {
             .collect();
         let front = row()
             .flex_none()
+            .occlude()
             .gap(px(1.))
             .child(
                 row()

@@ -242,7 +242,7 @@ impl Place {
 
 impl Render for Place {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let low = f32::from(window.viewport_size().height) <= LOW;
+        let low = f32::from(ows_ui::frame::inner(window).size.height) <= LOW;
         let calls = self.phone.read(cx).call().is_some();
         let shown = if calls {
             self.active.clone().into_any_element()

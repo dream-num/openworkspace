@@ -210,6 +210,7 @@ impl Stage {
     /// Clicks a part of the client, as the system would tell the window.
     pub async fn click(&self, name: &str) {
         let at = self.wait(name).await.center();
+        self.update(|window, _| Stands::assert_pressed(name, at, window));
         self.click_at(at.x.into(), at.y.into()).await;
     }
     pub async fn click_at(&self, x: f32, y: f32) {

@@ -401,7 +401,7 @@ impl Chat {
     /// How the width of the window is shared now.
     fn shares(&self, window: &Window, cx: &App) -> Shares {
         let lists = if self.apart { px(0.) } else { APPS + LISTS };
-        let free = window.viewport_size().width - lists;
+        let free = ows_ui::frame::inner(window).size.width - lists;
         let beside =
             matches!(self.place, Place::Room(_)) && (self.thread.is_some() || self.panel.is_some());
         let pane = (free * 0.43).clamp(px(320.), px(400.));

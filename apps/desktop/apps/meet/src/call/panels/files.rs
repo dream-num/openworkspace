@@ -97,7 +97,7 @@ fn is_picture(file: &File) -> bool {
 /// A picture as large as the window allows.
 fn grow(id: &str, name: &str, window: &mut Window, cx: &mut App) {
     let (id, name) = (id.to_owned(), SharedString::from(name.to_owned()));
-    let stage = window.viewport_size();
+    let stage = ows_ui::frame::inner(window).size;
     let (width, height) = (stage.width * 0.8, stage.height * 0.68);
     window.open_dialog(cx, move |dialog, window, cx| {
         let shown = picture(&transfer::content_of(&id), window, cx);

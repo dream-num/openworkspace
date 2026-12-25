@@ -36,7 +36,7 @@ pub struct Measure {
 pub const LOW: f32 = 760.;
 impl Measure {
     pub fn of(window: &Window) -> Self {
-        let height = f32::from(window.viewport_size().height);
+        let height = f32::from(ows_ui::frame::inner(window).size.height);
         let within = |share: f32, least: f32, most: f32| (height * share).clamp(least, most);
         if height <= LOW {
             return Self {

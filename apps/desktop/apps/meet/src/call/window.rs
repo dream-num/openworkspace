@@ -6,9 +6,10 @@ use gpui::{
     App, AppContext, Bounds, Context, Entity, Render, Window, WindowBounds, WindowKind,
     WindowOptions, point, prelude::*, px, size,
 };
-use gpui_component::{ActiveTheme, Root, TitleBar};
+use gpui_component::{ActiveTheme, Root};
 use ows_ui::{
     Named, Words,
+    frame::{on_close, window_bar, window_options},
     parts::{column, icon_button, row},
 };
 
@@ -43,12 +44,12 @@ pub fn open_apart(cx: &mut App) {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         window_min_size: Some(size(px(300.), px(320.))),
         kind: WindowKind::Floating,
-        ..TitleBar::window_options()
+        ..window_options()
     };
     let title = room.read(cx).title(cx);
     let opened = cx.open_window(options, move |window, cx| {
         window.set_window_title(&title);
-        window.on_window_should_close(cx, |_, cx| {
+        on_close(window, cx, |_, cx| {
             forget(cx);
             true
         });
@@ -105,11 +106,7 @@ impl Render for Apart {
             .text_size(px(14.))
             .line_height(px(20.))
             .child(
-                TitleBar::new()
-                    .h(px(40.))
-                    .bg(paint.page)
-                    .border_color(paint.page)
-                    .text_color(paint.on_surface)
+                window_bar(40., paint.page, paint.on_surface)
                     .child(
                         gpui::div()
                             .flex_1()
@@ -119,7 +116,7 @@ impl Render for Apart {
                             .child(ows_ui::cut::cut(title)),
                     )
                     .child(
-                        row().pr(px(8.)).relative().child(
+                        row().pr(px(8.)).relative().occlude().child(
                             icon_button("bring-back", "pip_exit", cx.text("meet.window.back"))
                                 .text_color(paint.on_surface)
                                 .on_click(|_, _, cx| bring_back(cx))

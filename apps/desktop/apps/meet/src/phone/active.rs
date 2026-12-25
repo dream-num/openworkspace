@@ -40,7 +40,7 @@ struct Fit {
 }
 impl Fit {
     fn of(window: &Window) -> Self {
-        let height = f32::from(window.viewport_size().height);
+        let height = f32::from(ows_ui::frame::inner(window).size.height);
         if height > LOW {
             return Self {
                 face: 96.,
@@ -485,7 +485,7 @@ impl Active {
             }));
         let fit = Fit::of(window);
         // More of it than elsewhere is needed for the keys.
-        let low = f32::from(window.viewport_size().height) <= LOW;
+        let low = f32::from(ows_ui::frame::inner(window).size.height) <= LOW;
         let pad = if low { 12. } else { fit.pad };
         self.ground(paint.surface, pad, fit.gap)
             .child(self.draw_party(call, None, Self::status(call, cx), cx))

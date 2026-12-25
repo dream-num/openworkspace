@@ -461,7 +461,7 @@ impl Reading {
         });
         let title = cx.text("mail.read.original");
         window.open_dialog(cx, move |dialog, window, _| {
-            let height = f32::from(window.viewport_size().height) - 160.;
+            let height = f32::from(ows_ui::frame::inner(window).size.height) - 160.;
             crate::framed(dialog, title.clone(), 860.).child(
                 div()
                     .h(px(height.clamp(240., 760.)))

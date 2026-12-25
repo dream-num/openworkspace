@@ -105,7 +105,7 @@ impl Contacts {
             Loaded::Ready(_) => {}
         }
         let beside = if self.shown.is_some() { 380. } else { 0. };
-        let room = f32::from(window.viewport_size().width) - 272. - 60. - beside;
+        let room = f32::from(ows_ui::frame::inner(window).size.width) - 272. - 60. - beside;
         let columns = match room {
             ..480. => 1,
             ..760. => 2,

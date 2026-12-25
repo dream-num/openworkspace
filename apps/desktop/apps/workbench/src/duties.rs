@@ -395,7 +395,7 @@ impl Render for Duties {
             );
         let resources = self.draw_resources(&sources, cx);
         let waiting = self.draw_waiting(&sources, cx);
-        let body = if window.viewport_size().width < px(940.) {
+        let body = if ows_ui::frame::inner(window).size.width < px(940.) {
             column().gap(px(16.)).child(waiting).child(resources)
         } else {
             row()

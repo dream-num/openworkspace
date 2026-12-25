@@ -383,7 +383,7 @@ impl Map {
 impl Render for Map {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let room = f32::from(window.viewport_size().height) - 240.;
+        let room = f32::from(ows_ui::frame::inner(window).size.height) - 240.;
         self.high = if self.wide { room.max(HEIGHT) } else { HEIGHT };
         let chosen = self.chosen();
         let mut near = HashMap::new();

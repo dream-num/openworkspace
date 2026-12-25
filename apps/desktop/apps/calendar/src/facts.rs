@@ -527,7 +527,7 @@ impl Render for Details {
                 self.draw_body(&event, cx).into_any_element()
             }
         };
-        let most = window.viewport_size().height - px(240.);
+        let most = ows_ui::frame::inner(window).size.height - px(240.);
         let label: SharedString = title_of(&self.shown.it, cx);
         column()
             .id("details")

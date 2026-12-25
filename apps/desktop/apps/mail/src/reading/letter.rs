@@ -244,7 +244,7 @@ impl Letter {
             WebText::new(html, held, follow, window, cx)
         });
         window.open_dialog(cx, move |dialog, window, cx| {
-            let height = f32::from(window.viewport_size().height) - 160.;
+            let height = f32::from(ows_ui::frame::inner(window).size.height) - 160.;
             let text = div().relative().size_full().child(text.clone());
             crate::framed(dialog, cx.text("mail.body.layout"), 860.).child(
                 div()

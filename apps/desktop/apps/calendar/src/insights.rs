@@ -249,7 +249,7 @@ impl Render for Insights {
             Loaded::Ready(found) => self.draw_found(found, cx).into_any_element(),
         };
         column()
-            .max_h(window.viewport_size().height - px(260.))
+            .max_h(ows_ui::frame::inner(window).size.height - px(260.))
             .gap(px(16.))
             .child(field(
                 cx.text("calendar.insights.weeklyTarget"),

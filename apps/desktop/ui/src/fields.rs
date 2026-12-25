@@ -29,7 +29,7 @@ pub fn panel(
     let view = view.into();
     window.open_dialog(cx, move |dialog, window, cx| {
         // As high as the window lets it, and scrolling inside.
-        let most = window.viewport_size().height - px(200.);
+        let most = crate::frame::inner(window).size.height - px(200.);
         framed(dialog, title(cx), width).child(
             div()
                 .id("panel")

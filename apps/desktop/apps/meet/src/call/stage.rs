@@ -607,7 +607,7 @@ impl Render for Stage {
         // They would cover the names of the tiles above them. Where there is room they have a place of their own, for
         // as long as they are on. A page of a system whose views stand in front of everything would even hide them.
         let apart = room.captions_on
-            && window.viewport_size().height > px(TALL)
+            && ows_ui::frame::inner(window).size.height > px(TALL)
             && room.people().count() > 2;
         let (over, under) = if self.file.is_some() {
             (None, captions)

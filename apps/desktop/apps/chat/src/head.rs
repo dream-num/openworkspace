@@ -13,8 +13,8 @@ use crate::{
     wire::Room,
 };
 use gpui::{
-    AnyElement, ClickEvent, Context, Div, IntoElement, MouseButton, ParentElement, Pixels, Point,
-    Styled, Window, div, prelude::*, px,
+    AnyElement, ClickEvent, Context, Div, IntoElement, ParentElement, Pixels, Point, Styled,
+    Window, div, prelude::*, px,
 };
 use gpui_component::Selectable;
 use ows_api::chat;
@@ -42,7 +42,12 @@ impl Chat {
                     .gap(px(8.))
                     .children(self.name_and_tools(&room, true, cx)),
             )
-            .child(div().pr(px(8.)).children(apart::back(false, window, cx)));
+            .child(
+                div()
+                    .occlude()
+                    .pr(px(8.))
+                    .children(apart::back(false, window, cx)),
+            );
         Some(head.into_any_element())
     }
 
@@ -87,6 +92,7 @@ impl Chat {
         let title = row()
             .id("room-title")
             .relative()
+            .occlude()
             .max_w_full()
             .min_w_0()
             .gap(px(2.))
@@ -101,8 +107,6 @@ impl Chat {
                     .size(px(16.))
                     .text_color(cx.paint().on_surface_variant),
             )
-            // In the bar of a window it is pressed, and does not move the window.
-            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                 this.head_menu(&id, event.position(), window, cx);
             }))
@@ -117,7 +121,7 @@ impl Chat {
             .children(ephemeral)
             .children(gone)
             .children(external)
-            .children(agent);
+            .children(agent.map(|agent| div().occlude().child(agent)));
         [
             div().flex_none().child(room_face(room, 32., cx)),
             column()
@@ -128,6 +132,7 @@ impl Chat {
                 .child(under),
             row()
                 .flex_none()
+                .occlude()
                 .gap(px(4.))
                 .children(self.ephemeral_tools(room, cx))
                 .children(self.call_buttons(room, cx))

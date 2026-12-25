@@ -615,7 +615,7 @@ impl Render for Lobby {
         };
         // In the middle by what stands here as a rule, not by what is there already. The agents come a moment later, and
         // the way in must not move from under the pointer then.
-        let free = f32::from(window.viewport_size().height) - FRAME - tall - BELOW;
+        let free = f32::from(ows_ui::frame::inner(window).size.height) - FRAME - tall - BELOW;
         let top = if narrow { 24. } else { (free / 2.).max(24.) };
         let lobby = div()
             .id("lobby")

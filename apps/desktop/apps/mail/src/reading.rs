@@ -351,9 +351,14 @@ impl Reading {
     pub fn window_head(&self, mail: &Mail, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let (acts, fold) = self.tools(self.allowed(mail), cx);
         apart::bar(cx)
-            .child(row().flex_1().gap(px(4.)).children(acts))
             .child(
                 row()
+                    .flex_1()
+                    .child(row().occlude().gap(px(4.)).children(acts)),
+            )
+            .child(
+                row()
+                    .occlude()
                     .pr(px(8.))
                     .gap(px(4.))
                     .children(fold)

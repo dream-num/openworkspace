@@ -55,6 +55,7 @@ pub fn entry() -> Entry {
 - **Ask before what destroys or reaches others**: `parts::confirm`, and `parts::Ask` for a small form.
 - **Every read shows waiting, nothing, failure with "Try again", and the content.** `Loaded<T>`, `parts::{waiting, waiting_rows, empty, failed}`.
 - **A window of its own**, beside the client's, is `ows_ui::apart`: `open_apart` with a `Kind` for a place such as a conversation, `alone` for one that always has a window, as a file does. A list whose lines open in one by a double click keeps `apart::Pressed`. In such a window the page's head is its bar, `Page::bar`, with one line and not two, and `Page::leave` saves before it closes. A route that the window does not hold opens in the client's.
+- **The bar over a window moves the window.** It is `apart::bar`, or `frame::window_bar` for one of its own color, and what can be pressed on it, or the row that holds it, says `.occlude()`. Without it Windows moves the window and the button hears nothing. A tour that clicks such a button fails and names it.
 - **Voice** is `ows_ui::voice`: a `Recorder` in a composer and a `Player` for a recording. A tour has a pretended microphone, and no app opens a real one.
 - **The assistant beside an app** is `ows_ui::beside::ask(Route::of(["copilot"]), window, cx)`, where the page opens its panel. A part that stands in another app's page is `ows_ui::inside`.
 - **Until when nothing is to disturb the person** says `ows_ui::quiet::Quiet`.

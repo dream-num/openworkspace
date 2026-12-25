@@ -619,7 +619,7 @@ fn draw_waiting(at: usize) -> AnyElement {
 impl Render for Search {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let tall = (window.viewport_size().height - px(72.)).min(px(TALL));
+        let tall = (ows_ui::frame::inner(window).size.height - px(72.)).min(px(TALL));
         let waiting = !self.settled || self.is_waiting(cx);
         let field = row()
             .key_context(FIELD)

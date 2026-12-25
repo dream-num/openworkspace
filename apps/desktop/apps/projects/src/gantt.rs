@@ -373,7 +373,7 @@ impl Render for Gantt {
         let high = DAYS + if self.events { EVENTS } else { 0. };
         let rows = self.lines.len().max(1);
         let offset = self.scroll.offset();
-        let room = (f32::from(window.viewport_size().height) - 330.).max(280.);
+        let room = (f32::from(ows_ui::frame::inner(window).size.height) - 330.).max(280.);
         let tall = (rows as f32 * ROW + high + 14.).clamp(240., room);
         let first = (-f32::from(offset.y) / ROW).floor().max(0.) as usize;
         let last = (first + (tall / ROW) as usize + 3).min(self.lines.len());

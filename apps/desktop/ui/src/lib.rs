@@ -18,6 +18,7 @@ pub mod fields;
 pub mod files;
 pub mod form;
 pub mod formatted;
+pub mod frame;
 pub mod inside;
 pub mod kind;
 pub mod look;

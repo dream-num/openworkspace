@@ -521,7 +521,7 @@ impl Render for Inbox {
             }
         };
         // On a narrow window the details take the list's place.
-        let narrow = window.viewport_size().width < px(1120.);
+        let narrow = ows_ui::frame::inner(window).size.width < px(1120.);
         let detail = self.detail.as_ref().map(|(detail, _)| detail.clone());
         div()
             .flex()
