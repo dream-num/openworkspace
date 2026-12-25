@@ -3,8 +3,8 @@
 use crate::card::route_of;
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FocusHandle, IntoElement, KeyDownEvent,
-    ObjectFit, ParentElement, Pixels, Render, ScrollHandle, SharedString, Size, Styled, Window,
-    div, point, prelude::*, px, uniform_list,
+    ObjectFit, ParentElement, Pixels, Point, Render, ScrollHandle, SharedString, Size, Styled,
+    Window, div, point, prelude::*, px, uniform_list,
 };
 use gpui_component::{ActiveTheme, Disableable, WindowExt};
 use ows_client::{Api, transfer};
@@ -16,7 +16,10 @@ use ows_ui::{
 use std::io::Read;
 
 const STEP: f32 = 0.5;
-const MOST: f32 = 4.;
+const LEAST: f32 = 0.5;
+const MOST: f32 = 5.;
+/// How far an arrow moves a picture that is larger than its place.
+const PACE: f32 = 40.;
 /// How much of a text file is shown.
 const TEXT: u64 = 2 * 1024 * 1024;
 /// What a line shows at the most. Nobody reads further, and drawing it would take long.
@@ -69,6 +72,8 @@ struct Viewer {
     zoom: f32,
     stage: Size<Pixels>,
     scroll: ScrollHandle,
+    /// Where the picture was taken hold of, to move it.
+    held: Option<Point<Pixels>>,
     focus: FocusHandle,
 }
 impl Viewer {
@@ -90,6 +95,7 @@ impl Viewer {
                 height: whole.height * 0.68,
             },
             scroll: ScrollHandle::new(),
+            held: None,
             focus: cx.focus_handle(),
         };
         if text {
@@ -111,7 +117,7 @@ impl Viewer {
         );
     }
     fn zoom(&mut self, to: f32, cx: &mut Context<Self>) {
-        let to = to.clamp(1., MOST);
+        let to = to.clamp(LEAST, MOST);
         // What is in the middle stays there.
         let middle = point(self.stage.width * 0.5, self.stage.height * 0.5);
         let from = self.scroll.offset() - middle;
@@ -119,6 +125,14 @@ impl Viewer {
         self.scroll
             .set_offset(point(from.x * ratio, from.y * ratio) + middle);
         self.zoom = to;
+        cx.notify();
+    }
+
+    /// Moves a picture that is larger than its place, no further than its edges.
+    fn move_to(&mut self, to: Point<Pixels>, cx: &mut Context<Self>) {
+        let most = self.scroll.max_offset();
+        let to = point(to.x.clamp(-most.x, px(0.)), to.y.clamp(-most.y, px(0.)));
+        self.scroll.set_offset(to);
         cx.notify();
     }
 
@@ -142,7 +156,7 @@ impl Viewer {
                     "zoom-out",
                     "zoom_out",
                     "chat.media.zoomOut",
-                    now <= 1.,
+                    now <= LEAST,
                     now - STEP,
                     cx,
                 ))
@@ -200,17 +214,57 @@ impl Viewer {
         let Some(shown) = picture(&path, window, cx) else {
             return waiting(cx).into_any_element();
         };
-        let size = self.stage;
-        let shown = shown.w(size.width * self.zoom).h(size.height * self.zoom);
+        let stage = self.stage;
+        // It is shown as large as it is, and made smaller where the window is smaller.
+        let own = crate::resource::size_of(&path, window, cx);
+        let (wide, high) = own.unwrap_or((f32::from(stage.width), f32::from(stage.height)));
+        let fits = (stage.width / px(wide))
+            .min(stage.height / px(high))
+            .min(1.);
+        let size = |own: f32| px(own * fits * self.zoom);
+        let shown = shown.w(size(wide)).h(size(high)).flex_none();
+        let place = div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .w(size(wide).max(stage.width))
+            .h(size(high).max(stage.height));
         div()
             .id("picture-stage")
             .size_full()
             .overflow_scroll()
             .track_scroll(&self.scroll)
-            .child(shown.object_fit(ObjectFit::Contain))
+            // The wheel makes a picture larger, as on the page. With Shift it moves it.
+            .on_scroll(cx.listener(|this, event: &gpui::ScrollEvent, window, cx| {
+                let by = event.delta.pixel_delta(window.line_height()).y;
+                if event.modifiers.shift || by == px(0.) {
+                    return;
+                }
+                cx.stop_propagation();
+                let step = (f32::from(by) / 200.).clamp(-STEP / 2., STEP / 2.);
+                this.zoom(this.zoom + step, cx);
+            }))
+            .on_pinch(cx.listener(|this, event: &gpui::PinchEvent, _, cx| {
+                this.zoom(this.zoom * (1. + event.delta), cx);
+            }))
+            .on_mouse_down(
+                gpui::MouseButton::Left,
+                cx.listener(|this, event: &gpui::MouseDownEvent, _, _| {
+                    this.held = Some(event.position - this.scroll.offset());
+                }),
+            )
+            .on_mouse_move(cx.listener(|this, event: &gpui::MouseMoveEvent, _, cx| {
+                let Some(held) = this.held.filter(|_| event.dragging()) else {
+                    this.held = None;
+                    return;
+                };
+                this.move_to(event.position - held, cx);
+            }))
+            .child(place.child(shown.object_fit(ObjectFit::Contain)))
             .on_click(cx.listener(|this, event: &gpui::ClickEvent, _, cx| {
                 if event.click_count() == 2 {
-                    this.zoom(if this.zoom > 1. { 1. } else { 2. }, cx);
+                    this.zoom(if this.zoom == 1. { 2. } else { 1. }, cx);
                 }
             }))
             .into_any_element()
@@ -270,6 +324,18 @@ impl Render for Viewer {
             .w_full()
             .h(self.stage.height)
             .on_key_down(cx.listener(move |this, event: &KeyDownEvent, _, cx| {
+                let pace = match event.keystroke.key.as_str() {
+                    "left" => point(px(PACE), px(0.)),
+                    "right" => point(px(-PACE), px(0.)),
+                    "up" => point(px(0.), px(PACE)),
+                    "down" => point(px(0.), px(-PACE)),
+                    _ => Point::default(),
+                };
+                if zooms && pace != Point::default() {
+                    cx.stop_propagation();
+                    this.move_to(this.scroll.offset() + pace, cx);
+                    return;
+                }
                 let to = match event.keystroke.key.as_str() {
                     "+" | "=" => this.zoom + STEP,
                     "-" => this.zoom - STEP,
