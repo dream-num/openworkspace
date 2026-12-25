@@ -4,7 +4,7 @@ Date: 2026-12-25. Status: accepted.
 
 ## Context
 
-[Decision 0140](0140-web-views-in-the-desktop-client.md) shows the Univer editors in a web view. Their name, menus and toolbar came with the page. In the client they stood under its own tabs as a second program with other buttons, menus and focus, and an editor was slow to appear: with the view's files in memory alone, each start fetched 363 files, 22 MB, again.
+[Decision 0140](0140-web-views-in-the-desktop-client.md) shows the Univer editors in a web view. Their name, menus and toolbar came with the page. In the client they stood under its own bar as a second program with other buttons, menus and focus, and an editor was slow to appear: with the view's files in memory alone, each start fetched 363 files, 22 MB, again.
 
 Univer draws the document. The workspace's page has always drawn the frame around it, from lists of commands (`platform/client-core/src/ui/menu.ts`, `modules/office/client/*.menus.ts`).
 
@@ -14,7 +14,7 @@ Four questions had to be answered: who draws the frame, how the client learns wh
 
 | Way | For | Against |
 | --- | --- | --- |
-| The page draws it, in the client's colors | Nothing to build | Menus end at the view's edge, and tabs, menus and dialogs keep looking like two programs |
+| The page draws it, in the client's colors | Nothing to build | Menus end at the view's edge, and the bar, menus and dialogs keep looking like two programs |
 | The client has the lists of commands itself | No talk between the two | Every command twice, in two languages and two programming languages, and a client that is older than its server shows the wrong ones |
 | The page says what is in the frame, the client draws it | One list. An editor in the client is as new as the server | A protocol of a version |
 
