@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_api::{Value, projects::project_get::Binding};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
     drive::ask_files,
     kind, open,
     parts::{
@@ -175,7 +175,7 @@ impl Materials {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(ows_ui::cut::cut(name.clone())),
                     )
                     .child(small(detail, false, cx)),
@@ -329,11 +329,7 @@ impl Render for Versions {
         };
         column()
             .gap(px(12.))
-            .child(
-                div()
-                    .font_weight(FontWeight::MEDIUM)
-                    .child(self.name.clone()),
-            )
+            .child(div().font_weight(MEDIUM).child(self.name.clone()))
             .child(choice)
             .child(quiet(cx.text("projects.accessNote"), cx))
     }

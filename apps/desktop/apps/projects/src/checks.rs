@@ -1,14 +1,14 @@
 //! What the project's check found: things that do not fit together, steps that are missing, reminders that are due.
 
 use gpui::{
-    AnyElement, Context, Entity, FontWeight, IntoElement, Render, SharedString, Subscription,
-    Window, div, prelude::*, px,
+    AnyElement, Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::projects::{self as api, project_advisor_list::Finding};
 use ows_client::Api;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, open,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Words, open,
     parts::{
         card, chip, column, failed, glyph, quiet, row, small_button, tiny_button, toast,
         toast_problem, waiting_rows,
@@ -238,7 +238,7 @@ impl Checks {
                         div()
                             .flex_1()
                             .min_w_0()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(of.title.clone()),
                     )
                     .children(acts),

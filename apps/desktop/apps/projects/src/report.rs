@@ -8,7 +8,7 @@ use gpui_component::{
 };
 use ows_api::{Value, projects::project_report_generate::Report};
 use ows_ui::{
-    Calls, Named, Paints, Words, open_link,
+    Calls, MEDIUM, Named, Paints, Words, open_link,
     parts::{
         Ask, Pressed, button, column, field, glyph, pointed, quiet, row, symbol, toast_problem,
     },
@@ -249,7 +249,7 @@ impl Render for Draft {
                     cx.notify();
                 }))
                 .child(symbol(icon).size(px(20.)))
-                .child(div().font_weight(FontWeight::MEDIUM).child(cx.text(label)))
+                .child(div().font_weight(MEDIUM).child(cx.text(label)))
                 .child(div().text_size(px(12.)).child(cx.text(hint)))
                 .named(format!("format {format}"))
         });

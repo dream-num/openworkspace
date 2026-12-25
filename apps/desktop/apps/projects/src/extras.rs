@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, FontWeight, IntoElement, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     Selectable,
@@ -16,7 +16,7 @@ use gpui_component::{
 use jiff::civil::Date;
 use ows_api::projects::project_get::{Baseline, Dependency, Milestone, Plan, Project};
 use ows_ui::{
-    Named, Paints, When, Words,
+    MEDIUM, Named, Paints, When, Words,
     parts::{
         Pressed, column, glyph, quiet, row, small_button, small_input, symbol, tiny_icon_button,
     },
@@ -462,15 +462,11 @@ impl Render for Extras {
                 .p(px(12.))
                 .rounded(px(8.))
                 .bg(paint.surface_container)
-                .child(
-                    div()
-                        .font_weight(FontWeight::MEDIUM)
-                        .child(cx.text(match at {
-                            0 => "projects.plan.baseline",
-                            1 => "projects.plan.before",
-                            _ => "projects.plan.chooseMark",
-                        })),
-                )
+                .child(div().font_weight(MEDIUM).child(cx.text(match at {
+                    0 => "projects.plan.baseline",
+                    1 => "projects.plan.before",
+                    _ => "projects.plan.chooseMark",
+                })))
                 .child(body)
         };
         let plan = self.shown[0].then(|| self.draw_plan(cx));

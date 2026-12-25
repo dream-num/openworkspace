@@ -17,7 +17,7 @@ use gpui_component::{WindowExt, button::ButtonVariants};
 use jiff::civil::Date;
 use ows_api::projects::project_get::{Milestone, Project};
 use ows_ui::{
-    Named, Paints, Route, When, Words, open,
+    MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{Ask, column, icon_button, quiet, row, small_button, symbol},
     pieces::filter,
 };
@@ -278,7 +278,7 @@ impl Gantt {
                     .on_click(cx.listener(|this, _, _, cx| this.fit(cx)))
                     .named("fit"),
             )
-            .child(div().font_weight(gpui::FontWeight::MEDIUM).children(middle))
+            .child(div().font_weight(MEDIUM).children(middle))
             .child(div().flex_1())
             .children(undated)
             .child(events)

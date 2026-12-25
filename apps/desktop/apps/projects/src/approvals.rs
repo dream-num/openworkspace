@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_api::Value;
 use ows_ui::{
-    Loaded, Named, Paints, Route, When, Words, open,
+    Loaded, MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{
         Ask, Pressed, card, column, confirm, glyph, icon_button, quiet, row, small_button,
         waiting_rows,
@@ -95,7 +95,7 @@ impl Requests {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(ows_ui::cut::cut(request.title.clone())),
                     )
                     .children(template.map(|name| small(name, false, cx))),
@@ -325,11 +325,7 @@ fn draw_step(step: &Step, cx: &App) -> impl IntoElement + use<> {
         .child(
             row()
                 .justify_between()
-                .child(
-                    div()
-                        .font_weight(FontWeight::MEDIUM)
-                        .child(step.label.clone()),
-                )
+                .child(div().font_weight(MEDIUM).child(step.label.clone()))
                 .child(small(state, false, cx)),
         )
         .child(row().flex_wrap().gap(px(12.)).children(waits))

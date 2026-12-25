@@ -4,13 +4,13 @@
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, FontWeight, IntoElement, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::InputState};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace,
     beside::ask,
     open,
     parts::{
@@ -264,7 +264,7 @@ impl Links {
                     .flex_1()
                     .min_w_0()
                     .truncate()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .child(ows_ui::cut::cut(item.title.clone())),
             )
             .child(row().w(px(170.)).children(owner))
@@ -427,7 +427,7 @@ impl Links {
                 .gap(px(6.))
                 .child(
                     div()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(MEDIUM)
                         .child(cx.text("projects.links.workflows")),
                 )
                 .child(quiet(cx.text("projects.panel.flowCopyNotice"), cx))
@@ -439,7 +439,7 @@ impl Links {
         );
         column()
             .gap(px(8.))
-            .child(div().font_weight(FontWeight::MEDIUM).child(plan))
+            .child(div().font_weight(MEDIUM).child(plan))
             .child(
                 row()
                     .flex_wrap()

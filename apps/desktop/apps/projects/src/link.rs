@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, FontWeight, IntoElement, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     WindowExt,
@@ -12,7 +12,7 @@ use gpui_component::{
 };
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, When, Words,
     parts::{
         Ask, Pressed, column, empty, failed, input, quiet, row, small_button, symbol, waiting_rows,
     },
@@ -189,7 +189,7 @@ impl Offers {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(ows_ui::cut::cut(title.clone())),
                     )
                     .child(div().truncate().text_size(px(12.)).child(ows_ui::cut::cut(

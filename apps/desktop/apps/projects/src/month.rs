@@ -1,13 +1,13 @@
 //! The project's month: what lasts several days as one bar over them, and what does not fit behind a number.
 
 use gpui::{
-    AnyElement, App, Context, Entity, FontWeight, IntoElement, MouseButton, MouseDownEvent, Render,
+    AnyElement, App, Context, Entity, IntoElement, MouseButton, MouseDownEvent, Render,
     SharedString, Window, div, prelude::*, px, relative,
 };
 use gpui_component::button::ButtonVariants;
 use jiff::{ToSpan, civil::Date, tz::TimeZone};
 use ows_ui::{
-    Calls, Named, Paints, Route, When, Words, open,
+    Calls, MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{Pressed, column, glyph, icon_button, row, small_button, symbol, tiny_button},
 };
 
@@ -397,7 +397,7 @@ impl Render for Month {
                         after,
                         cx,
                     ))
-                    .child(div().font_weight(FontWeight::MEDIUM).child(month))
+                    .child(div().font_weight(MEDIUM).child(month))
                     .child(div().flex_1())
                     .children(calendar),
             )

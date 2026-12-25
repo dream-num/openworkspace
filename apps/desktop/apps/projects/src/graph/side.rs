@@ -10,7 +10,7 @@ use crate::{
 use gpui::{AnyElement, App, Context, Div, FontWeight, SharedString, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
 use ows_ui::{
-    Named, Paints, When, Words, Workspace,
+    MEDIUM, Named, Paints, When, Words, Workspace,
     beside::ask,
     open,
     parts::{Pressed, card, column, glyph, icon_button, quiet, row, small_button, symbol},
@@ -248,7 +248,7 @@ impl Graph {
 }
 
 pub(super) fn title(words: SharedString) -> Div {
-    div().font_weight(FontWeight::MEDIUM).child(words)
+    div().font_weight(MEDIUM).child(words)
 }
 pub(super) fn draw_face(item: &Path, size: f32, cx: &App) -> AnyElement {
     match &item.person {

@@ -9,8 +9,8 @@ use crate::{
     sources::{GROUP, Kind},
 };
 use gpui::{
-    AnyElement, App, Context, Entity, FontWeight, IntoElement, Render, SharedString, Subscription,
-    Window, div, prelude::*, px,
+    AnyElement, App, Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::TextareaState};
 use joining::{begin, join};
@@ -22,7 +22,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, Named, Off, Paints, Route, Words,
+    Calls, Loaded, MEDIUM, Named, Off, Paints, Route, Words,
     parts::{Ask, card, column, confirm, field, glyph, quiet, row, small_button, symbol},
     people::person,
     pick::{Chosen, People, choice_button},
@@ -147,7 +147,7 @@ impl Team {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(ows_ui::cut::cut(name.clone())),
                     )
                     .children(email.map(|email| small(email, false, cx))),
@@ -406,7 +406,7 @@ impl Render for Member {
             Some(one) => row()
                 .gap(px(8.))
                 .child(person(&one.user_id, name_of(one), None, 32., cx))
-                .child(div().font_weight(FontWeight::MEDIUM).child(name_of(one)))
+                .child(div().font_weight(MEDIUM).child(name_of(one)))
                 .into_any_element(),
             None => div()
                 .relative()

@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::{Selectable, button::ButtonVariants};
 use ows_api::projects::{self as api, project_get::Project, project_report_list::Report};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
     look::over,
     open, open_link,
     parts::{
@@ -161,7 +161,7 @@ impl Overview {
         let label = row()
             .gap(px(8.))
             .text_size(px(13.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(MEDIUM)
             .text_color(paint.primary)
             .child(symbol("checklist").size(px(18.)))
             .child(cx.text("projects.summary.next"));

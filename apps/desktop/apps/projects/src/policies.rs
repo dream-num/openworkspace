@@ -13,7 +13,7 @@ use gpui_component::{
 };
 use ows_api::projects::{self as api, PolicyAnswerForDateOutput, policy_get::Policy};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, open,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{
         Pressed, card, chip, column, empty, failed, glyph, heading, main_head, quiet, row,
         small_button, small_input, symbol, toast_problem, waiting_rows,
@@ -213,7 +213,7 @@ impl Policies {
                             .flex_1()
                             .min_w_0()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(ows_ui::cut::cut(policy.title.clone())),
                     )
                     .child(plain_chip(version, cx))
@@ -292,7 +292,7 @@ impl Policies {
                 .gap(px(8.))
                 .child(
                     div()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(MEDIUM)
                         .child(cx.text("projects.policies.limitsHeading")),
                 )
                 .child(card(cx).children(lines.collect::<Vec<_>>()))

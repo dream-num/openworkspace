@@ -9,6 +9,7 @@ mod brief;
 mod checks;
 mod communication;
 mod dashboard;
+mod desk;
 mod excerpt;
 mod extras;
 mod facts;
@@ -52,8 +53,11 @@ use gpui_component::scroll::ScrollableElement;
 use list::List;
 use ows_api::Value;
 use ows_ui::{
-    Calls, Entry, Named, News, Page, Paints, Route, Words, Workspace, open, page,
+    Calls, Entry, Named, News, Page, Paints, Route, Words, Workspace,
+    desk::Widget,
+    open, page,
     parts::{column, side, side_button, side_head, side_row, symbol},
+    tile,
 };
 use policies::Policies;
 
@@ -62,6 +66,15 @@ pub fn entry() -> Entry {
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    ows_ui::desk::offer(&[Widget {
+        id: "projects.progress",
+        app: "projects",
+        icon: None,
+        color: 0x3267_daff,
+        label: "projects.widget.progress.label",
+        about: "projects.widget.progress.description",
+        view: tile!(desk::Progress),
+    }]);
     Entry {
         id: "projects",
         name: "projects.nav.goals",
@@ -278,6 +291,8 @@ mod tests {
     /// Every text the code names is there, in both languages.
     #[test]
     fn texts_are_complete() {
+        // The widget's id is what the server calls it, and no text.
+        let lib = include_str!("lib.rs").replace("\"projects.progress\"", "");
         ows_ui::texts::check(
             include_str!("../texts/en.json"),
             include_str!("../texts/zh-CN.json"),
@@ -290,6 +305,10 @@ mod tests {
                 include_str!("checks.rs"),
                 include_str!("communication.rs"),
                 include_str!("dashboard.rs"),
+                include_str!("desk.rs"),
+                include_str!("desk/draw.rs"),
+                include_str!("desk/reckon.rs"),
+                include_str!("desk/time.rs"),
                 include_str!("extras.rs"),
                 include_str!("facts.rs"),
                 include_str!("files.rs"),
@@ -329,7 +348,7 @@ mod tests {
                 include_str!("task/timing.rs"),
                 include_str!("team.rs"),
                 include_str!("team/joining.rs"),
-                include_str!("lib.rs"),
+                &lib,
             ],
             &["projects."],
         );

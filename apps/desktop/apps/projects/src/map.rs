@@ -9,7 +9,7 @@ use gpui::{
     ScrollEvent, SharedString, Window, canvas, div, hsla, point, prelude::*, px,
 };
 use ows_ui::{
-    Named, Paints, Words,
+    MEDIUM, Named, Paints, Words,
     parts::{column, icon_button, row, symbol},
     people::person,
 };
@@ -442,7 +442,7 @@ impl Render for Map {
                                 div()
                                     .min_w_0()
                                     .truncate()
-                                    .font_weight(FontWeight::MEDIUM)
+                                    .font_weight(MEDIUM)
                                     .child(ows_ui::cut::cut(project.1.clone())),
                             ),
                     )

@@ -11,7 +11,7 @@ use gpui_component::button::ButtonVariants;
 use ows_api::projects::{self as api, ProjectDigestOutput, project_digest::Signal};
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Named, Paints, When, Words, Workspace,
+    Calls, MEDIUM, Named, Paints, When, Words, Workspace,
     beside::ask,
     look::hsla,
     open, open_link,
@@ -392,7 +392,7 @@ impl Render for Brief {
                         .child(symbol(icon).size(px(18.)).text_color(color))
                         .child(
                             div()
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(MEDIUM)
                                 .child(cx.text(&format!("projects.brief.{kind}"))),
                         )
                         .children(count),
