@@ -20,24 +20,31 @@ type Subject = { target: AdminReviewTarget; service?: "office" | "files" };
 function subjectOf(prompt: string): Subject | undefined {
   const review = adminReview(prompt);
   if (!review || /[?\uff1f]|(?:how|why|whether|could I|what happens|\u5982\u4f55|\u80fd\u5426|\u662f\u5426|\u600e\u4e48|\u4f1a\u600e\u6837)/iu.test(prompt)) return;
+  // A card delegates only a fixed, organization-wide action. Fail closed on a narrower scope, exclusions or a reversal.
+  if (/(?:\u6211\u7684|\u4e2a\u4eba|\u8d26\u53f7|\u8d26\u6237|\u56e2\u961f|\u7ec4(?!\u7ec7)|\u90e8\u95e8|\u90e8\u7684?(?:\u5168\u5458|\u6240\u6709\u4eba)|\u8303\u56f4\u5185|\u4f46\u4e0d|\u9664\u5916|\u9664\u4e86|\u6392\u9664|\u4e0d\u5305\u542b|\u4e0d\u5305\u62ec|\u90e8\u5206|\u4ec5\u4e3a|\u53ea\u4e3a|\u4ec5\u5bf9|\u53ea\u5bf9|\b(?:me|my|personal|account|teams?|groups?|departments?|except|excluding|unless|subset|selected|individual|without)\b)/iu.test(prompt)) return;
+  if (/(?:\u4e0d\u518d|\u89e3\u9664|\u64a4\u9500|\u53bb\u6389|\u79fb\u9664|\u5173\u95ed\u9650\u5236|\u653e\u5bbd|\u53d6\u6d88|\b(?:remove|stop|lift|undo|relax|reverse|turn back on|revoke)\b)/iu.test(prompt)) return;
+  if (/\b(?:everyone|all employees)\s+(?:in|on|at|from|within|who|with|of)\b(?! (?:our|the|this) (?:organization|workspace|company)\b)/iu.test(prompt)) return;
+  const disable = /(?:\u505c\u7528|\u7981\u7528|\u5173\u95ed|\b(?:disable|turn off|switch off)\b)/iu.test(prompt);
+  const organization = /(?:\u672c\u7ec4\u7ec7|\u5f53\u524d\u7ec4\u7ec7|\u6574\u4e2a\u7ec4\u7ec7|\u5168\u5458|\u5168\u516c\u53f8|\u6240\u6709\u4eba|\b(?:(?:this|the|our) (?:organization|workspace|company)|organization-wide|company-wide|everyone|all employees)\b)/iu.test(prompt);
   switch (review.id) {
     case "notice":
-      if (/(?:\u5168\u5458|\u5168\u516c\u53f8|\u6240\u6709\u4eba|everyone|organization-wide|all employees)/iu.test(prompt) && /(?:\u7d27\u6025|urgent)/iu.test(prompt)) return { target: "notice" };
+      if (organization && /(?:\u7d27\u6025|\burgent\b)/iu.test(prompt)) return { target: "notice" };
       break;
     case "service": {
+      if (!organization || !disable) return;
       const service = reviewFocus(review.id, prompt);
       if (service === "office" || service === "files") return { target: review.id, service };
       break;
     }
     case "suite":
-      if (/(?:\u5173\u95ed|\u505c\u7528|\u7981\u7528|disable|turn off|switch off)/iu.test(prompt) && /(?:\bAI|\u4eba\u5de5\u667a\u80fd)/iu.test(prompt)
-        && !/(?:\u8fd0\u8425|operations)/iu.test(prompt)) return { target: "suite" };
+      if (organization && disable && /(?:\bAI\b|\u4eba\u5de5\u667a\u80fd)/iu.test(prompt)
+        && !/(?:\u8fd0\u8425|operations|\u5f00\u542f|\u542f\u7528|\b(?:enable|turn on)\b)/iu.test(prompt)) return { target: "suite" };
       break;
     case "domains":
-      if (/(?:\u53ea\u5141\u8bb8|\u4ec5\u9650|\u53ea\u9650|only|restrict)/iu.test(prompt)) return { target: "domains" };
+      if (!disable && /(?:\u53ea\u5141\u8bb8|\u4ec5\u5141\u8bb8|\u4ec5\u9650|\u53ea\u9650|\b(?:only|restrict)\b)/iu.test(prompt)) return { target: "domains" };
       break;
     case "transport":
-      return { target: "transport" };
+      if (!disable && organization && /(?:\u5f3a\u5236|\u5fc5\u987b|\u4ec5\u5141\u8bb8|\b(?:require|enforce|force|mandatory)\b)/iu.test(prompt)) return { target: "transport" };
   }
 }
 

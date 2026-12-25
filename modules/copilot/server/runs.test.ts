@@ -2340,6 +2340,39 @@ test("Admin handoff · cancellation, refusal and expiration never act as success
   assert.equal(messages.filter(item => item.what === "approved").length, 0);
 });
 
+test("Admin handoff · a narrower audience or the opposite policy never becomes a request for the organization", async () => {
+  const { runs, messages } = reviewFixture();
+  for (const prompt of [
+    "关闭强制 HTTPS", "Disable mandatory HTTPS for everyone", "Stop requiring HTTPS", "不再强制 HTTPS",
+    "给项目组所有人发送紧急公告", "Send an urgent notice to everyone in my team",
+    "给市场组全员发布紧急公告", "Send an urgent notice to everyone in Sales",
+    "强制销售部所有人使用 HTTPS", "Require HTTPS for all employees at HQ",
+    "给全员发送紧急公告，但不包括销售部", "Send an urgent notice to everyone except contractors",
+    "Disable Document tools for my account", "为我的账号停用文档工具",
+    "Disable the AI suite for my team", "只为财务部关闭 AI 功能套件",
+    "解除仅限受信任网域协作的限制", "Remove the restriction to trusted domains only",
+  ]) {
+    const run = await runs.start({ prompt, session: personalAgentSession(ada.actor.id) }, ada);
+    assert.equal(run.adminReview?.forward, undefined, prompt);
+  }
+  assert.deepEqual(messages, []);
+});
+
+test("Admin handoff · a fresh invitation reaches the replacement administrator without retargeting the earlier one", async () => {
+  const { admin, owner, requests, offer, roles, messages } = reviewFixture();
+  const first = await (await offer("只允许与可信网域协作")).send();
+  roles.delete("zoe");
+  const replacement = await offer("只允许与可信网域协作");
+  const second = await replacement.send();
+  assert.notEqual(second.id, first.id);
+  assert.equal((await requests.get(ada, first.id)).state, "cancelled");
+  assert.equal((await replacement.send()).id, second.id);
+  assert.equal((await requests.get(admin, second.id)).mayDecide, true);
+  await assert.rejects(requests.decide(admin, first.id, "decline"));
+  await assert.rejects(requests.decide(owner, first.id, "decline"));
+  assert.deepEqual(messages, [{ what: "asked", to: ["zoe"] }, { what: "asked", to: ["ben"] }]);
+});
+
 test("Admin handoff · revoked reviewer, missing recipient, lost membership and disabled delivery fail closed", async () => {
   const { owner, requests, runs, offer, roles, services, enable, messages } = reviewFixture();
   const first = await offer("只允许与可信网域协作");
