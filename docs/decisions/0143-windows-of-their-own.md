@@ -4,7 +4,7 @@ Date: 2026-12-25. Status: accepted.
 
 ## Context
 
-The desktop client kept every open file in an app "Open files", as tabs in its one window ([decision 0139](0139-native-desktop-client.md)). A tab hides the conversation or the to-do a person came from, two files cannot stand side by side, and the strip repeated what the system's own window list does. The owner asked for windows, by a double click, as Microsoft Teams and Lark do it. A first version gave every file a window at once. The owner tried it and asked for the window only when a person wants one: whoever reads one file after another does not want to put windows away. In a second version the file covered the app it was opened from, and the owner asked for the list to stay, so that one can go on to the next file from there.
+The desktop client kept every open file in an app "Open files", as tabs in its one window ([decision 0139](0139-native-desktop-client.md)). A tab hides the conversation or the to-do a person came from, two files cannot stand side by side, and the strip repeated what the system's own window list does. Microsoft Teams and Lark open a window by a double click. A first version here gave every file a window at once: whoever reads one file after another then has windows to put away. In a second version the file covered the app it was opened from, and each next file took a way back to the list first.
 
 | Way | For | Against |
 | --- | --- | --- |
