@@ -33,6 +33,7 @@ pub struct Write {
     raised: bool,
     most: Rc<Cell<usize>>,
     label: SharedString,
+    hint: SharedString,
     action: SharedString,
     icon: &'static str,
     busy: bool,
@@ -58,12 +59,11 @@ impl Write {
         cx: &mut Context<Self>,
     ) -> Self {
         let label = label.into();
-        let (hint, value) = (label.clone(), value.into());
+        let value = value.into();
         let most = Rc::new(Cell::new(2000));
         let longest = most.clone();
         let input = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder(hint)
                 .default_value(value)
                 .validate(move |text, _| text.chars().count() <= longest.get())
         });
@@ -80,6 +80,7 @@ impl Write {
             low: false,
             raised: false,
             most,
+            hint: label.clone(),
             label,
             action: action.into(),
             icon,
@@ -108,25 +109,14 @@ impl Write {
         self
     }
     /// What stands in the empty line, where that is shorter than what it is called.
-    pub fn hint(
-        mut self,
-        hint: impl Into<SharedString>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Self {
-        self.say(hint, window, cx);
+    pub fn hint(mut self, hint: impl Into<SharedString>) -> Self {
+        self.hint = hint.into();
         self
     }
     /// The same for a line that is there already. What is written in it stays.
-    pub fn say(
-        &mut self,
-        hint: impl Into<SharedString>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let hint = hint.into();
-        self.input
-            .update(cx, |input, cx| input.set_placeholder(hint, window, cx));
+    pub fn say(&mut self, hint: impl Into<SharedString>, cx: &mut Context<Self>) {
+        self.hint = hint.into();
+        cx.notify();
     }
     /// The longest text the workspace takes there, in letters.
     pub fn most(self, most: usize) -> Self {
@@ -182,7 +172,8 @@ impl Render for Write {
             (40., 16., 38., 30.)
         };
         let paint = cx.paint();
-        let there = !self.input.read(cx).value().trim().is_empty();
+        let value = self.input.read(cx).value();
+        let (there, empty) = (!value.trim().is_empty(), value.is_empty());
         let live = there && !self.busy;
         let written = self.input.read(cx).focus_handle(cx).is_focused(window);
         let said = self.action.clone();
@@ -218,12 +209,26 @@ impl Render for Write {
                 }
             }))
             .child(
-                gpui::div().flex_1().min_w_0().child(
-                    Input::new(&self.input)
-                        .appearance(false)
-                        .p(px(0.))
-                        .text_size(u(14.)),
-                ),
+                row()
+                    .relative()
+                    .flex_1()
+                    .min_w_0()
+                    // The component draws a hint in the theme's gray, which nobody can read on a card in a color.
+                    .children(empty.then(|| {
+                        let hint = gpui::div().absolute().left_0().right_0().truncate();
+                        hint.text_size(u(14.))
+                            .line_height(u(20.))
+                            .text_color(tints.soft)
+                            .child(crate::cut::cut(self.hint.clone()))
+                    }))
+                    .child(
+                        Input::new(&self.input)
+                            .aria_label(self.label.clone())
+                            .appearance(false)
+                            .p(px(0.))
+                            .text_size(u(14.))
+                            .text_color(tints.on),
+                    ),
             )
             .child(
                 row()

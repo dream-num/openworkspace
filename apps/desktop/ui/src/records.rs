@@ -13,8 +13,8 @@ use crate::{
     workspace::{Calls, Loaded, Words},
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FocusHandle, Focusable, FontWeight,
-    IntoElement, KeyDownEvent, Pixels, Render, Role, ScrollStrategy, SharedString, Subscription,
+    AnyElement, App, AppContext, Context, Div, Entity, FocusHandle, Focusable, IntoElement,
+    KeyDownEvent, Pixels, Render, Role, ScrollStrategy, SharedString, Subscription,
     UniformListScrollHandle, Window, div, prelude::*, px, uniform_list,
 };
 use gpui_component::{

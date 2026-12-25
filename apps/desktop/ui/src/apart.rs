@@ -11,10 +11,10 @@ use crate::{
     workspace::{Entry, Opened, Workspace, open},
 };
 use gpui::{
-    AnyElement, AnyWindowHandle, App, AppContext, Bounds, Context, Entity, FocusHandle, FontWeight,
-    Global, InteractiveElement, IntoElement, KeyBinding, MouseButton, MouseDownEvent,
-    ParentElement, Render, SharedString, Styled, Subscription, TitlebarOptions, WeakEntity, Window,
-    WindowBounds, WindowOptions, actions, div, point, prelude::FluentBuilder, px, size,
+    AnyElement, AnyWindowHandle, App, AppContext, Bounds, Context, Entity, FocusHandle, Global,
+    InteractiveElement, IntoElement, KeyBinding, MouseButton, MouseDownEvent, ParentElement,
+    Render, SharedString, Styled, Subscription, TitlebarOptions, WeakEntity, Window, WindowBounds,
+    WindowOptions, actions, div, point, prelude::FluentBuilder, px, size,
 };
 use gpui_component::{ActiveTheme, Root, TitleBar};
 use std::{
