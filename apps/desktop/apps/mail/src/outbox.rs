@@ -164,9 +164,12 @@ impl Mail {
         self.refresh(cx);
     }
 
-    /// Asks after the mails that were on their way when the client was closed.
+    /// Asks after the mails that were on their way when the client was closed, or a window of its own.
     pub(crate) fn ask_after_kept(&mut self, cx: &mut Context<Self>) {
-        for receipt in kept(cx).into_iter().take(MOST) {
+        let kept = kept(cx).into_iter().take(MOST);
+        let asked = |one: &Receipt| (one.draft.as_ref()).is_some_and(|one| self.held.contains(one));
+        let kept: Vec<_> = kept.filter(|one| !asked(one)).collect();
+        for receipt in kept {
             self.held.extend(receipt.draft.clone());
             self.ask_after(receipt, Duration::ZERO, cx);
         }

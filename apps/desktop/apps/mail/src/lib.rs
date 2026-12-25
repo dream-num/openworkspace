@@ -20,8 +20,9 @@ mod told;
 use crate::known::{Folder, Label, Mailbox};
 use compose::{Composer, Start};
 use gpui::{
-    AnyWindowHandle, AppContext, Context, Entity, FocusHandle, IntoElement, Render, SharedString,
-    Subscription, UniformListScrollHandle, Window, div, prelude::*, px,
+    AnyElement, AnyWindowHandle, App, AppContext, Context, Entity, FocusHandle, IntoElement,
+    MouseDownEvent, Render, SharedString, Subscription, Task, UniformListScrollHandle, WeakEntity,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     dialog::Dialog,
@@ -34,9 +35,11 @@ use ows_api::mail::{
 };
 use ows_ui::{
     CallError, Calls, Entry, Loaded, News, Page, Route, When, Words, Workspace,
+    apart::{Kind, Pressed, open_apart},
     collect::ask_collects,
     page,
     parts::{column, row, toast},
+    workspace::Opened,
 };
 use pages::{Key, Pages};
 use reading::Reading;
@@ -101,6 +104,10 @@ impl View {
 }
 
 pub struct Mail {
+    /// One conversation in a window of its own, without the folders and the list around it: the mail it came from.
+    from: Option<WeakEntity<Mail>>,
+    /// What a press in the list has just opened, and what was open before.
+    pressed: Option<Pressed<Key, Option<Key>>>,
     status: Loaded<StatusGetOutput>,
     mailboxes: Loaded<Vec<Mailbox>>,
     /// The address of the mailbox that is open, or `ALL`.
@@ -141,6 +148,12 @@ pub struct Mail {
 
 impl Mail {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let mut this = Self::make(None, window, cx);
+        this.keep_watched(cx);
+        this.ask_after_kept(cx);
+        this
+    }
+    fn make(from: Option<WeakEntity<Mail>>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let hint = cx.text("mail.web.searchMail");
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
         let subscriptions = vec![
@@ -167,6 +180,8 @@ impl Mail {
             }),
         ];
         let mut this = Self {
+            from,
+            pressed: None,
             status: Loaded::Waiting,
             mailboxes: Loaded::Waiting,
             mailbox: String::new(),
@@ -197,9 +212,44 @@ impl Mail {
         this.read(window, cx);
         this.ask_collects(cx);
         compose::draw::keys(cx);
-        this.keep_watched(cx);
-        this.ask_after_kept(cx);
         this
+    }
+
+    /// Opens a conversation in a window of its own.
+    pub(crate) fn take_out(&mut self, key: &Key, window: &mut Window, cx: &mut Context<Self>) {
+        let from = cx.entity().downgrade();
+        let page = |window: &mut Window, cx: &mut App| -> Box<dyn Opened> {
+            Box::new(cx.new(|cx| Self::make(Some(from), window, cx)))
+        };
+        let place = Route::of(["mail", "message", &key.1]).with("mailbox", &key.0);
+        open_apart(place, cx.text("mail.name"), Kind::LETTER, page, window, cx);
+        if self
+            .reading
+            .as_ref()
+            .is_some_and(|one| one.read(cx).is_of(key))
+        {
+            self.close_reading(window, cx);
+        }
+    }
+    /// A message was pressed in the list. It opens beside it, and a second press takes it into its own window.
+    pub(crate) fn press_message(&mut self, key: Key, window: &mut Window, cx: &mut Context<Self>) {
+        let before = self.reading.as_ref().map(|one| one.read(cx).key());
+        self.pressed = Some(Pressed::now(key.clone(), before));
+        self.open_message(key, window, cx);
+    }
+    fn press_again(&mut self, press: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((key, before)) = Pressed::again(&mut self.pressed, press) else {
+            return;
+        };
+        cx.stop_propagation();
+        // A draft is written on, and has no window of its own.
+        if self.view == View::Drafts {
+            return;
+        }
+        self.take_out(&key, window, cx);
+        if let Some(before) = before.filter(|before| *before != key) {
+            self.open_message(before, window, cx);
+        }
     }
 
     fn read(&mut self, window: &Window, cx: &mut Context<Self>) {
@@ -288,7 +338,9 @@ impl Mail {
             self.folders.clear();
             self.labels.clear();
         }
-        Workspace::of(cx).store.choose(LAST, &mailbox);
+        if self.from.is_none() {
+            Workspace::of(cx).store.choose(LAST, &mailbox);
+        }
         self.pages = if mailbox == ALL {
             Pages::of(self.readable().map(|mailbox| mailbox.address.clone()))
         } else {
@@ -490,6 +542,10 @@ impl Mail {
     }
     pub(crate) fn close_reading(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.reading = None;
+        if self.from.is_some() && self.composer.is_none() {
+            // Its window showed nothing else.
+            return cx.on_next_frame(window, |_, window, _| window.remove_window());
+        }
         self.focus.focus(window, cx);
         cx.notify();
     }
@@ -632,8 +688,41 @@ impl Page for Mail {
         }
     }
 
-    fn waiting(&self, _: &gpui::App) -> usize {
+    fn waiting(&self, _: &App) -> usize {
         self.unread.values().map(|unread| *unread as usize).sum()
+    }
+
+    fn title(&self, cx: &App) -> Option<SharedString> {
+        let subject = &self.reading.as_ref()?.read(cx).thread()?.subject;
+        Some(list::subject(subject, cx))
+    }
+
+    fn bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let reading = self.reading.clone().filter(|_| self.from.is_some())?;
+        Some(reading.update(cx, |reading, cx| reading.window_head(self, window, cx)))
+    }
+
+    fn leave(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<Task<bool>> {
+        let (composer, from) = (self.composer.clone(), self.from.clone());
+        if composer.is_none() && from.is_none() {
+            return None;
+        }
+        Some(cx.spawn_in(window, async move |_, cx| {
+            if let Some(composer) = composer {
+                // It asks this app for its mailbox, which has to be free for that.
+                let leaves = cx.update(|window, cx| Composer::put_away(composer, window, cx));
+                if let Ok(leaves) = leaves
+                    && !leaves.await
+                {
+                    return false;
+                }
+            }
+            // How a mail went that was sent here is told where the others are.
+            if let Some(from) = from {
+                let _ = from.update(cx, |mail, cx| mail.ask_after_kept(cx));
+            }
+            true
+        }))
     }
 }
 
@@ -646,10 +735,11 @@ impl Render for Mail {
         let main = (!covered).then(|| self.draw_main(window, cx));
         let composer = self.composer.clone();
         row()
+            .capture_any_mouse_down(cx.listener(Self::press_again))
             .relative()
             .size_full()
             .items_start()
-            .child(self.draw_side(cx))
+            .children(self.from.is_none().then(|| self.draw_side(cx)))
             .child(
                 column()
                     .relative()

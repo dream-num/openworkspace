@@ -20,8 +20,8 @@ use crate::{
     side::able,
 };
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, ScrollHandle,
-    SharedString, Subscription, WeakEntity, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render,
+    ScrollHandle, SharedString, Subscription, WeakEntity, Window, div, prelude::*, px,
 };
 use gpui_component::{
     button::{ButtonCustomVariant, ButtonVariants},
@@ -34,7 +34,7 @@ use ows_api::mail::{
     StatusGetOutput, ThreadGet, ThreadGetInput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words,
+    Calls, Loaded, Named, Paints, Words, apart,
     look::over,
     parts::{chip, column, failed, glyph, icon_button, quiet, row, small_button, waiting_rows},
 };
@@ -119,6 +119,10 @@ impl Reading {
     /// whole conversation.
     pub fn is_of(&self, key: &Key) -> bool {
         key.0 == self.mailbox && key.1 == self.message
+    }
+    /// The message it was opened at.
+    pub fn key(&self) -> Key {
+        (self.mailbox.clone(), self.message.clone())
     }
     fn messages(&self) -> &[Message] {
         self.thread.ready().map_or(&[], |thread| &thread.messages)
@@ -247,16 +251,19 @@ impl Reading {
         });
     }
 
-    fn draw_tools(&self, cx: &mut Context<Self>) -> Div {
-        let mail = self.mail.upgrade();
-        let shown = mail.as_ref().map(|mail| {
-            let mail = mail.read(cx);
-            let mailbox = mail.mailbox_of(&self.mailbox);
-            let labels = mailbox.is_some_and(|mailbox| able(mailbox, "labels").is_ok())
-                && mail.mailbox != ALL;
-            (acts(mailbox, &self.place(), false), labels)
-        });
-        let (acts, labels) = shown.unwrap_or_default();
+    /// What its mailbox lets be done with the conversation, and whether it has labels.
+    fn allowed(&self, mail: &Mail) -> (Vec<Act>, bool) {
+        let mailbox = mail.mailbox_of(&self.mailbox);
+        let labels = mailbox.is_some_and(|mailbox| able(mailbox, "labels").is_ok());
+        let acts = acts(mailbox, &self.place(), false);
+        (acts, labels && mail.mailbox != ALL)
+    }
+    /// The buttons for that, and the one that unfolds every message.
+    fn tools(
+        &self,
+        (acts, labels): (Vec<Act>, bool),
+        cx: &mut Context<Self>,
+    ) -> (Vec<AnyElement>, Option<AnyElement>) {
         let buttons = acts.into_iter().map(|act| {
             let (name, icon, text) = act.looks();
             icon_button(name, icon, cx.text(text))
@@ -270,7 +277,7 @@ impl Reading {
             .iter()
             .map(|one| one.labels.clone().unwrap_or_default())
             .collect();
-        let label = mail.filter(|_| labels).map(|mail| {
+        let label = self.mail.upgrade().filter(|_| labels).map(|mail| {
             div().relative().named("open label").child(
                 icon_button("label", "label", cx.text("mail.label.labels")).dropdown_menu(
                     move |menu, _, cx| {
@@ -299,6 +306,15 @@ impl Reading {
                 }))
                 .named("fold")
         });
+        let acts = buttons.into_iter().map(IntoElement::into_any_element);
+        let acts = acts.chain(label.map(IntoElement::into_any_element));
+        (acts.collect(), fold.map(IntoElement::into_any_element))
+    }
+
+    fn draw_tools(&self, cx: &mut Context<Self>) -> Div {
+        let allowed = self.mail.upgrade();
+        let allowed = allowed.map(|mail| self.allowed(mail.read(cx)));
+        let (acts, fold) = self.tools(allowed.unwrap_or_default(), cx);
         row()
             .flex_none()
             .h(px(40.))
@@ -317,10 +333,38 @@ impl Reading {
                     }))
                     .named("to-list"),
             )
-            .children(buttons)
-            .children(label)
+            .children(acts)
             .child(div().flex_1())
             .children(fold)
+            .child(
+                icon_button("apart", "pip", cx.text("mail.read.apart"))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        let (mail, key) = (this.mail.clone(), this.key());
+                        window.defer(cx, move |window, cx| {
+                            let _ = mail.update(cx, |mail, cx| mail.take_out(&key, window, cx));
+                        });
+                    }))
+                    .named("mail-apart"),
+            )
+    }
+    /// The same in the bar of a window of its own.
+    pub fn window_head(&self, mail: &Mail, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let (acts, fold) = self.tools(self.allowed(mail), cx);
+        apart::bar(cx)
+            .child(row().flex_1().gap(px(4.)).children(acts))
+            .child(
+                row()
+                    .pr(px(8.))
+                    .gap(px(4.))
+                    .children(fold)
+                    .children(apart::back(false, window, cx)),
+            )
+            .into_any_element()
+    }
+    /// Whether the conversation has a window of its own.
+    fn is_apart(&self, cx: &App) -> bool {
+        let mail = self.mail.upgrade();
+        mail.is_some_and(|mail| mail.read(cx).from.is_some())
     }
 
     /// Where the conversation is, for what can be done with it: a search and a label hold messages of all folders.
@@ -439,7 +483,7 @@ impl Render for Reading {
             .relative()
             .size_full()
             .bg(paint.surface)
-            .child(self.draw_tools(cx))
+            .children((!self.is_apart(cx)).then(|| self.draw_tools(cx)))
             .children(subject)
             .child(
                 div()
