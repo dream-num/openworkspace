@@ -39,8 +39,6 @@ use std::{
     rc::Rc,
 };
 
-/// Messages of one person closer together than this stand under one head.
-const TOGETHER: i64 = 5 * 60 * 1000;
 const PAGE: i64 = 50;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -452,11 +450,7 @@ impl Timeline {
                 rows.push(Row::New);
                 marked = true;
             }
-            let follows = before.is_some_and(|before| {
-                before.sender.id == post.sender.id
-                    && before.notice.is_none()
-                    && post.sent_at - before.sent_at < TOGETHER
-            });
+            let follows = before.is_some_and(|before| post.continues(before));
             rows.push(Row::Post {
                 id: post.id.clone(),
                 headed: new_day || begins || !follows,

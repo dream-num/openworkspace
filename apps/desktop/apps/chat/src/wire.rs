@@ -260,6 +260,9 @@ impl Attachment {
     }
 }
 
+/// Messages of one person that are closer than this stand together, in milliseconds.
+const TOGETHER: i64 = 5 * 60 * 1000;
+
 impl Post {
     /// How the message is set, where that says all it says.
     pub fn presented(&self) -> Option<&Presentation> {
@@ -269,6 +272,16 @@ impl Post {
     }
     pub fn is_mine(&self, me: &str) -> bool {
         self.sender.kind == "person" && self.sender.platform.is_none() && self.sender.id == me
+    }
+    /// Whether it stands under the name of the message before it. Apps speak for several, such as everybody on a chat
+    /// platform the room is connected to: each of their messages says who it is of.
+    pub fn continues(&self, before: &Self) -> bool {
+        let people = [&before.sender, &self.sender].map(|sender| sender.kind == "person");
+        people == [true, true]
+            && before.sender.id == self.sender.id
+            && before.notice.is_none()
+            && self.removed.is_none()
+            && self.sent_at - before.sent_at < TOGETHER
     }
     /// Text and what it carries, as a person wrote it: no notice, and neither removed nor out of reach.
     pub fn is_whole(&self) -> bool {
@@ -430,6 +443,23 @@ pub struct Found {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn only_a_person_goes_on_under_one_name() {
+        let said = |minute: i64, kind: &str, name: &str| -> Post {
+            serde_json::from_value(json!({
+                "id": "m", "conversation": "c", "position": minute, "sentAt": minute * 60_000, "text": "Here",
+                "sender": { "kind": kind, "id": "a", "name": name }, "mentions": [], "everyone": false,
+                "files": [], "reactions": [],
+            }))
+            .unwrap()
+        };
+        let first = said(0, "person", "Ada");
+        assert!(said(4, "person", "Ada").continues(&first));
+        assert!(!said(5, "person", "Ada").continues(&first));
+        // Two people of another platform come through the same app.
+        assert!(!said(1, "app", "Priya").continues(&said(0, "app", "Theo")));
+    }
 
     #[test]
     fn a_notice_is_read_whole_and_a_message_keeps_its_fields() {
