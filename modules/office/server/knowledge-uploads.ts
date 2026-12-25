@@ -1,5 +1,5 @@
 import { DataStreamTreeTokenType, DrawingTypeEnum, ImageSourceType, PositionedObjectLayoutType, UniverInstanceType, type IDocumentData } from "@univerjs/core";
-import { ExchangeFormat, FormulaCalculationMode, importBuffer } from "@univerjs-pro/exchange-node";
+import { ExchangeFormat, importBuffer } from "@univerjs-pro/exchange-node";
 import { readArchiveSafely } from "@open-workspace/server-core/export-import/zip";
 import type { SourcePassage } from "@open-workspace/core/knowledge";
 import type { OfficeUploadPassages, RecognizeOfficeImage } from "@open-workspace/server-core/knowledge";
@@ -53,7 +53,7 @@ export const officeUploadPassages: OfficeUploadPassages = {
       switch (format) {
         case "xlsx":
           return officePassages("sheet", await importBuffer(data, { ...source, type: UniverInstanceType.UNIVER_SHEET,
-            format: ExchangeFormat.XLSX, formulaCalculation: FormulaCalculationMode.NO }), false);
+            format: ExchangeFormat.XLSX }), false);
         case "xls":
           return officePassages("sheet", await importBuffer(data, { ...source, type: UniverInstanceType.UNIVER_SHEET, format: ExchangeFormat.XLS }), false);
         case "doc": case "docx": {

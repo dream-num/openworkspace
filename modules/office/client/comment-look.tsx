@@ -133,12 +133,25 @@ export function dressComments(univer: Univer, api: FUniver, container: HTMLEleme
   api.registerComponent(USER_INFO_COMPONENT, CommentPerson);
   api.registerComponent(THREAD_COMMENT_HEADER_COMPONENT, CommentHeader);
   api.registerComponent(THREAD_COMMENT_LINK_COMPONENT, CommentLink);
-  const watching = injector.get(ISidebarService).sidebarOptions$.subscribe((options) => {
-    const comments = /comment/i.test(`${options.id ?? ""} ${options.children?.label ?? ""}`);
+  const sidebar = injector.get(ISidebarService);
+  const title = "thread-comment-ui.panel.title";
+  let active = true;
+  const watching = sidebar.sidebarOptions$.subscribe((options) => {
+    const comments = Boolean(options.visible) && /comment/i.test(`${options.id ?? ""} ${options.children?.label ?? ""}`);
+    container.toggleAttribute("data-comments-open", comments);
     // Each editor's plugin names the panel its own way, some by the button that opens it. It is one panel in all of them.
-    if (comments && options.header) options.header.title = "thread-comment-ui.panel.title";
-    container.toggleAttribute("data-comments-open", Boolean(options.visible && comments));
+    // Univer 1.7 freezes emitted sidebar options, so replace the active snapshot instead of mutating header.title.
+    if (comments && options.header && options.header.title !== title) {
+      queueMicrotask(() => {
+        if (active && sidebar.visible && sidebar.options === options) {
+          sidebar.open({ ...options, header: { ...options.header, title } });
+        }
+      });
+    }
   });
-  univer.onDispose(() => watching.unsubscribe());
+  univer.onDispose(() => {
+    active = false;
+    watching.unsubscribe();
+  });
   return registerCommentEditors(api, univer);
 }
