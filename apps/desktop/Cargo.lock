@@ -6587,6 +6587,7 @@ dependencies = [
  "ows-agents",
  "ows-approvals",
  "ows-calendar",
+ "ows-capture",
  "ows-chat",
  "ows-client",
  "ows-computer",

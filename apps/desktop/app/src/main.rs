@@ -152,6 +152,8 @@ fn main() {
         texts();
         ows_shell::init();
         ows_ui::voice::use_sound(ows_sound::devices(), cx);
+        ows_ui::capture::use_capture(ows_capture::devices(), cx);
+        ows_ui::capture::use_calls(ows_meet::call::goes_on, cx);
         ows_shell::keys(cx);
         // A computer whose disk takes nothing still runs the client: it only forgets.
         let store = Store::open(&folder).unwrap_or_else(|_| Store::in_memory());
