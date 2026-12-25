@@ -1,7 +1,7 @@
 //! The controls of a call. Where there is no room for all of them, the lesser ones are in a menu.
 
 use super::{
-    CallView, Room, bring_back, devices,
+    CallView, Room, bring_back, devices, effects,
     look::{CHOICE, CONTROL, Tone, dark, icon_of, round},
     open_apart,
     panels::Panel,
@@ -124,7 +124,7 @@ impl CallView {
         } else {
             "meet.control.audioSettings"
         });
-        let menu = self.room.clone();
+        let (menu, view) = (self.room.clone(), cx.entity());
         let list = move |of: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
             let chosen = menu.read(cx).own.chosen.clone();
             let entry = |kind, now: Option<String>, of: PopupMenu, cx: &mut App| {
@@ -137,7 +137,12 @@ impl CallView {
                 devices::list(of, kind, now.as_deref(), then, cx)
             };
             if camera {
-                return entry(DeviceKind::Camera, chosen.camera, of, cx);
+                let of = entry(DeviceKind::Camera, chosen.camera, of, cx).separator();
+                let view = view.clone();
+                let open = move |window: &mut Window, cx: &mut App| {
+                    view.update(cx, |view, cx| view.command("effects", window, cx));
+                };
+                return effects::entries(of, open, cx);
             }
             let of = entry(DeviceKind::Microphone, chosen.microphone, of, cx).separator();
             entry(DeviceKind::Speaker, chosen.speaker, of, cx)

@@ -120,9 +120,7 @@ impl Stage {
                 _ => {}
             }
         }
-        if room.own.camera == ows_calls::local::Held::On
-            && let Some(track) = room.own.tracks.get(&Source::Camera)
-        {
+        if let Some(track) = room.own_camera() {
             let you = Tile::Person(room.you().to_owned());
             wanted.push((you, track.clone(), camera(true)));
         }

@@ -1,5 +1,6 @@
 //! Moving pictures: what a camera or a screen shows, drawn as it comes.
 
+use super::effects::Backgrounds;
 use futures_channel::mpsc::channel;
 use futures_util::{
     StreamExt,
@@ -9,6 +10,7 @@ use gpui::{
     Context, ObjectFit, Pixels, Render, RenderImage, Task, Window, canvas, div, img, prelude::*, px,
 };
 use image::{Frame as Page, RgbaImage};
+use ows_backdrop::Finish;
 use ows_calls::engine::{Frame, Track, Watch};
 use std::{
     sync::{Arc, Mutex},
@@ -21,7 +23,7 @@ const STOPS: Duration = Duration::from_secs(2);
 /// How a picture stands in its place.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Manner {
-    /// As in a mirror: that is how people know themselves.
+    /// As in a mirror: that is how people know themselves. What they change of their own preview is seen here alone.
     pub mirrored: bool,
     /// All of it is shown, as a shared screen needs. A camera fills its place instead.
     pub whole: bool,
@@ -46,7 +48,15 @@ impl Picture {
         // One wake is enough for any number of pictures: the newest is the one that is drawn.
         let (wake, mut wakes) = channel::<()>(0);
         let (kept, wake) = (newest.clone(), Mutex::new(wake));
-        let watch = track.watch(Box::new(move |frame| {
+        let finish = manner
+            .mirrored
+            .then(|| Backgrounds::of(cx).read(cx).finish());
+        let watch = track.watch(Box::new(move |mut frame| {
+            let finish = finish.as_ref().map(|finish| *finish.lock().unwrap());
+            if let Some(finish) = finish.filter(|finish| *finish != Finish::default()) {
+                let points = Arc::make_mut(&mut frame.points);
+                finish.draw(points, frame.width as usize);
+            }
             *kept.lock().unwrap() = Some(frame);
             let _ = wake.lock().unwrap().try_send(());
         }));

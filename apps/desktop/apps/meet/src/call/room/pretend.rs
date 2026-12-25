@@ -2,9 +2,12 @@
 //! no microphone and no camera is opened.
 
 use super::{Room, Stand};
+use crate::call::library;
+use futures_util::FutureExt;
 use gpui::{Context, Subscription, Task};
 use ows_calls::{
     contract::{Caption, Producer, Source},
+    engine::{Camera, Track},
     local::Held,
     session::{Phase, Remote},
     stand_in::Moving,
@@ -40,6 +43,10 @@ impl Room {
         self.own.camera = Held::Off;
         self.own.microphone = Held::Off;
         let you = self.you().to_owned();
+        // The engine's own, with what stands behind the person in it.
+        let camera = library(cx).map(|engine| engine.camera(Camera::default()));
+        let camera = camera.and_then(FutureExt::now_or_never);
+        let camera = camera.and_then(Result::ok);
         self.media.producers = sent
             .iter()
             .enumerate()
@@ -53,9 +60,12 @@ impl Room {
             })
             .collect();
         for (producer, (participant, source, colour)) in self.media.producers.iter().zip(sent) {
-            let track = match (source, colour) {
+            let track: Arc<dyn Track> = match (source, colour) {
                 (Source::Screen, _) => Moving::screen(),
-                (Source::Camera, Some(colour)) => Moving::camera(*colour),
+                (Source::Camera, Some(colour)) => {
+                    let own = camera.clone().filter(|_| *participant == you);
+                    own.unwrap_or_else(|| Moving::camera(*colour))
+                }
                 _ => Moving::sound(),
             };
             if *participant != you {
@@ -71,7 +81,7 @@ impl Room {
                 Source::Microphone => self.own.microphone = Held::On,
                 _ => {}
             }
-            self.own.tracks.insert(*source, track as Arc<_>);
+            self.own.tracks.insert(*source, track);
         }
         cx.notify();
     }

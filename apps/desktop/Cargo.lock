@@ -6764,6 +6764,7 @@ dependencies = [
  "image",
  "jiff 1.1.1",
  "ows-api",
+ "ows-backdrop",
  "ows-calls",
  "ows-client",
  "ows-contacts",

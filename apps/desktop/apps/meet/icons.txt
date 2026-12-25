@@ -46,3 +46,7 @@ stop_circle
 arrow_outward
 backspace
 dialpad
+blur_on
+add_photo_alternate
+background_replace
+network_check

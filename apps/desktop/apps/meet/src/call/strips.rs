@@ -4,6 +4,7 @@ mod rooms;
 
 use super::{
     CallView, Room,
+    effects::{Backgrounds, Told},
     look::{self, dark, filled},
     panels::{Panel, Recording, admit},
 };
@@ -79,7 +80,11 @@ impl CallView {
 
     /// What the person has to know now: what does not work and why, who waits, what of theirs others see.
     pub(super) fn strips(&self, cx: &mut Context<Self>) -> Vec<Div> {
+        let effects = Backgrounds::of(cx);
+        let hidden = effects.read(cx).told();
         let room = self.room.read(cx);
+        let hidden =
+            hidden.filter(|_| room.own_camera().is_some() && self.opened() != Some(Panel::Effects));
         let mut strips = vec![];
         let panels = self.panels.as_ref().map(|it| it.recording.read(cx));
         let lost = panels.and_then(|recording| recording.trouble(cx));
@@ -119,6 +124,26 @@ impl CallView {
             strips.push(
                 self.strip(icon, text, vec![], cx)
                     .named(format!("notice {notice}")),
+            );
+        }
+        // The picture the others get of the person is another one than their camera's now.
+        if let Some(told) = hidden {
+            let paint = dark(cx);
+            let again = (told == Told::Failed).then(|| {
+                self.action(
+                    "effects-again",
+                    "meet.effects.retry",
+                    cx,
+                    move |_, _, cx| {
+                        effects.update(cx, Backgrounds::again);
+                    },
+                )
+            });
+            let mark = told.mark(paint.on_surface, paint.error);
+            let again = again.into_iter().collect();
+            strips.push(
+                self.strip_of(mark, cx.text(told.text()), again, cx)
+                    .named(told.name()),
             );
         }
         // Everyone sees that they are recorded, for as long as they are.

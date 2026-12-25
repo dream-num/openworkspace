@@ -15,7 +15,10 @@ pub use before::There;
 pub use breakout::Rooms;
 
 use self::{breakout::Main, interpreted::Interpreter, seat::Seat};
-use super::joining::{self, At, Joined, Way};
+use super::{
+    Desk,
+    joining::{self, At, Joined, Way},
+};
 use futures_channel::mpsc::unbounded;
 use futures_util::StreamExt;
 use gpui::{Context, SharedString, Subscription, Task};
@@ -30,7 +33,8 @@ use ows_calls::{
     call::{Call, News, Start},
     captions::Captions,
     contract::{Reaction, Source},
-    local::{Choice, Control, Own},
+    engine::Track,
+    local::{Choice, Control, Held, Own},
     session::{Media, Phase},
     signaling::Place,
 };
@@ -350,6 +354,12 @@ impl Room {
         why.any(|why| why == "stopped" || why == "policy")
     }
 
+    /// The person's own camera, while the others see it.
+    pub fn own_camera(&self) -> Option<&Arc<dyn Track>> {
+        let on = self.own.camera == Held::On;
+        self.own.tracks.get(&Source::Camera).filter(|_| on)
+    }
+
     /// The state of the media, where it is not simply there.
     pub fn notice(&self) -> Option<&'static str> {
         let joined = self.joined.as_ref()?;
@@ -521,7 +531,7 @@ impl Room {
             },
             grant,
             servers: joined.ice_servers.clone().unwrap_or_default(),
-            relay_only: false,
+            relay_only: Desk::of(cx).read(cx).relay_only,
             meeting: joined.call.mode == "meeting",
             again: Arc::new(move || {
                 let (api, at, endpoint) = &again;

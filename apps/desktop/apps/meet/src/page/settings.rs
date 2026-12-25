@@ -1,8 +1,10 @@
 //! The person's own settings for their calls: what the workspace does with their microphone and camera, and how fine
 //! a recording they start is. The page keeps the same ones, and the call reads them.
 
+use crate::call::network::check;
 use gpui::{
-    AnyElement, Context, IntoElement, ParentElement, Render, Styled, Subscription, Window, div, px,
+    AnyElement, Context, Div, IntoElement, ParentElement, Render, Styled, Subscription, Window,
+    div, px,
 };
 use gpui_component::scroll::ScrollableElement;
 use ows_api::meet::{
@@ -11,7 +13,10 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Words,
-    parts::{column, failed, heading, main_head, quiet, switch, toast_problem, waiting_rows},
+    parts::{
+        column, failed, heading, main_head, quiet, small_button, switch, toast_problem,
+        waiting_rows,
+    },
     pick::small_choice_button,
     pieces::{choice, ground, group, page},
 };
@@ -136,6 +141,17 @@ impl Settings {
             .child(quiet(cx.text("meet.settings.lead"), cx))
             .child(group(Some(cx.text("meet.settings.audio")), audio, cx))
             .child(group(Some(cx.text("meet.settings.video")), video, cx))
+            .child(Self::draw_network(cx))
+    }
+
+    /// Whether calls work from here.
+    fn draw_network(cx: &mut Context<Self>) -> Div {
+        let button = small_button("check-network")
+            .label(cx.text("meet.network.checkButton"))
+            .on_click(|_, window, cx| check(window, cx));
+        let button = div().relative().child(button.named("check-network"));
+        let line = choice(cx.text("meet.network.title"), None, button, cx);
+        group(None, vec![line.into_any_element()], cx)
     }
 
     /// One thing that is on or off in every call.

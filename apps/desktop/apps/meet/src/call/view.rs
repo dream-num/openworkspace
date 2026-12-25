@@ -5,7 +5,7 @@ use super::{
     joining::Way,
     lobby::Lobby,
     look::dark,
-    panels::{Panel, Panels},
+    panels::{self, Panel, Panels, framed},
     present::{self, Presented},
     private::Private,
     stage::Stage,
@@ -18,7 +18,7 @@ use gpui_component::{Sizable, WindowExt, button::ButtonVariants, spinner::Spinne
 use ows_calls::local::{Choice, Control};
 use ows_ui::{
     Named, Paints, Route, Words, open,
-    parts::{button, column, heading, icon_button, row},
+    parts::{button, column, row},
     pieces::{app_color, soft_tile},
 };
 
@@ -33,10 +33,6 @@ pub(super) fn keys(cx: &mut App) {
         gpui::KeyBinding::new(ows_ui::main_key!("shift-h"), Hand, Some(CONTEXT)),
     ]);
 }
-
-const PANEL: f32 = 360.;
-/// Under this width a panel covers the stage, which would have no room beside it.
-const BESIDE: f32 = 820.;
 
 /// What is chosen just over the bar. One of them at a time is open.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -173,8 +169,13 @@ impl CallView {
     /// Opens a panel, or closes it if it is the one that is open.
     pub(super) fn show(&mut self, panel: Panel, window: &mut Window, cx: &mut Context<Self>) {
         let panel = (self.opened() != Some(panel)).then_some(panel);
+        let effects = self.opened() == Some(Panel::Effects);
         if let Some(panels) = &mut self.panels {
             panels.show(panel, window, cx);
+        }
+        // It had the focus. The keys of the call work on from here.
+        if effects && panel.is_none() {
+            window.focus(&self.focus, cx);
         }
         cx.notify();
     }
@@ -196,43 +197,23 @@ impl CallView {
     fn panel(&self, over: bool, cx: &mut Context<Self>) -> Option<Div> {
         let panels = self.panels.as_ref()?;
         let (panel, body) = (panels.open()?, panels.body()?);
-        let paint = cx.paint();
         let (_, _, title) = panel.named(self.room.read(cx).is_meeting());
+        let view = cx.entity();
+        let close = move |window: &mut Window, cx: &mut App| {
+            view.update(cx, |view, cx| view.show(panel, window, cx));
+        };
+        let escape = close.clone();
         Some(
-            column()
-                .flex_none()
-                .h_full()
-                .map(|frame| {
-                    if over {
-                        frame.absolute().size_full().inset_0()
-                    } else {
-                        frame.w(px(PANEL))
-                    }
-                })
+            framed(title, !over, close, cx)
                 .rounded(px(8.))
-                .overflow_hidden()
-                .bg(paint.card)
-                .text_color(paint.on_surface)
-                .child(
-                    row()
-                        .flex_none()
-                        .h(px(49.))
-                        .pl(px(16.))
-                        .pr(px(12.))
-                        .justify_between()
-                        .border_b_1()
-                        .border_color(paint.outline_variant)
-                        .child(heading(cx.text(title)))
-                        .child(
-                            div().relative().child(
-                                icon_button("close-panel", "close", cx.text("meet.close"))
-                                    .on_click(cx.listener(move |view, _, window, cx| {
-                                        view.show(panel, window, cx);
-                                    }))
-                                    .named("close-panel"),
-                            ),
-                        ),
-                )
+                .when(panel == Panel::Effects, |frame| {
+                    frame.on_key_down(move |event, window, cx| {
+                        if event.keystroke.key == "escape" {
+                            cx.stop_propagation();
+                            escape(window, cx);
+                        }
+                    })
+                })
                 .child(
                     div()
                         .relative()
@@ -248,7 +229,7 @@ impl CallView {
 
     fn live(&self, cx: &mut Context<Self>) -> Div {
         let paint = dark(cx);
-        let over = self.width < BESIDE;
+        let over = self.width < panels::BESIDE;
         let strips = self.strips(cx);
         let panel = self.panel(over, cx);
         let card = self.card.and_then(|card| match card {

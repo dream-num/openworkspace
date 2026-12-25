@@ -10,10 +10,12 @@
 mod band;
 mod bar;
 pub(crate) mod devices;
+pub(crate) mod effects;
 mod joining;
 mod led;
 mod lobby;
 pub(crate) mod look;
+pub mod network;
 mod over;
 mod panels;
 mod picture;
@@ -34,6 +36,7 @@ pub use room::{Ending, Room, Stand, Wish};
 pub use view::CallView;
 pub use window::{bring_back, open_apart};
 
+use self::effects::Backgrounds;
 use crate::phone::Phone;
 use gpui::{AnyWindowHandle, App, AppContext, Context, Entity, Global, Subscription, Task, Window};
 use ows_calls::engine::{Device, DeviceKind, Engine, Watch};
@@ -50,6 +53,10 @@ pub struct Desk {
     /// Hears that a device came or went.
     watch: Option<(Watch, Task<()>)>,
     pub room: Option<Entity<Room>>,
+    /// What stands behind the person in the pictures of their camera.
+    backgrounds: Option<Entity<Backgrounds>>,
+    /// Calls go through the relay alone, for a network that lets nothing else out.
+    relay_only: bool,
     /// Where the call has a window of its own.
     pub window: Option<AnyWindowHandle>,
     /// Whether the app shows the call now.
@@ -140,13 +147,16 @@ impl Desk {
     }
 }
 
+/// What carries the sound and the pictures. Whatever may open a camera asks here, and what is to stand behind the person
+/// is known to it by then.
 pub(crate) fn library(cx: &mut App) -> Option<Arc<dyn Engine>> {
+    Backgrounds::of(cx);
     let desk = Desk::of(cx);
     desk.read(cx).engine()
 }
 
 /// Whether the person is in a call of the workspace, or about to be.
-pub(crate) fn goes_on(cx: &mut App) -> bool {
+pub fn goes_on(cx: &mut App) -> bool {
     let room = Desk::of(cx).read(cx).room.clone();
     room.is_some_and(|room| room.read(cx).goes_on())
 }
@@ -240,5 +250,7 @@ fn leave_all(cx: &mut App) {
         });
         desk.update(cx, |desk, cx| desk.take(None, cx));
     }
+    // A picture of theirs goes with them.
+    desk.update(cx, |desk, _| desk.backgrounds = None);
     window::close(cx);
 }

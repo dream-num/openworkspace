@@ -28,18 +28,22 @@ use self::{
     activities::Activities, assistant::Assistant, chat::Chat, host::Host, info::Info,
     people::People, used::Used,
 };
-use super::Room;
+use super::{Room, effects::EffectsPanel};
 use gpui::{
-    AnyElement, AnyView, App, AppContext, Context, Div, Entity, InteractiveElement, IntoElement,
-    ParentElement, SharedString, Styled, Subscription, Task, Window, div, px,
+    AnyElement, AnyView, App, AppContext, Context, Div, Entity, Focusable, SharedString,
+    Subscription, Task, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, Selectable, scroll::ScrollableElement};
 use ows_api::Capability;
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{chip, column, glyph, quiet, row, small_button},
+    parts::{chip, column, glyph, heading, icon_button, quiet, row, small_button},
 };
 use std::time::Duration;
+
+pub const WIDE: f32 = 360.;
+/// Under this width a panel covers what it would stand beside.
+pub const BESIDE: f32 = 820.;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Panel {
@@ -52,6 +56,8 @@ pub enum Panel {
     Activities,
     Host,
     Recording,
+    /// What stands behind the person in the picture of their camera.
+    Effects,
 }
 
 impl Panel {
@@ -74,6 +80,7 @@ impl Panel {
             // What is recorded of a meeting becomes its notes.
             Self::Recording if meeting => ("recording", "edit_note", "meet.recording.notesTitle"),
             Self::Recording => ("recording", "radio_button_checked", "meet.recording.title"),
+            Self::Effects => ("effects", "background_replace", "meet.panel.effects"),
         }
     }
 }
@@ -121,6 +128,7 @@ impl Panels {
             (Panel::Activities, meeting),
             (Panel::Host, room.hosts() && meeting),
             (Panel::Recording, self.recording.read(cx).is_there()),
+            (Panel::Effects, true),
         ];
         let there = all.into_iter().filter(|(_, there)| *there);
         there.map(|(panel, _)| panel).collect()
@@ -141,6 +149,7 @@ impl Panels {
                 Panel::Chat => self.chat.clone().into(),
                 Panel::Host => cx.new(|cx| Host::new(room, hosting, window, cx)).into(),
                 Panel::Recording => self.recording.clone().into(),
+                Panel::Effects => effects(room, window, cx).into(),
             };
             (panel, view)
         });
@@ -159,7 +168,9 @@ impl Panels {
         let place = div().id(("panel", *panel as usize)).size_full();
         let body = div().size_full();
         Some(match panel {
-            Panel::Chat | Panel::People => place.child(view.clone()).into_any_element(),
+            Panel::Chat | Panel::People | Panel::Effects => {
+                place.child(view.clone()).into_any_element()
+            }
             _ => {
                 let inner = column().px(px(16.)).pb(px(20.)).child(view.clone());
                 let body = body.overflow_y_scrollbar().child(inner);
@@ -167,6 +178,60 @@ impl Panels {
             }
         })
     }
+}
+
+/// The backgrounds, beside the camera of this call. It takes the focus: it is walked through with the keys at once.
+fn effects(room: Entity<Room>, window: &mut Window, cx: &mut App) -> Entity<EffectsPanel> {
+    let camera = room.read(cx).own_camera().cloned();
+    let panel = cx.new(|cx| {
+        let follows = |panel: &mut EffectsPanel, room: Entity<Room>, cx: &mut Context<_>| {
+            let camera = room.read(cx).own_camera().cloned();
+            panel.follow(camera.as_ref(), cx);
+        };
+        cx.observe(&room, follows).detach();
+        let mut panel = EffectsPanel::new(cx);
+        panel.follow(camera.as_ref(), cx);
+        panel
+    });
+    window.focus(&panel.focus_handle(cx), cx);
+    panel
+}
+
+/// A panel with its title and what closes it, `beside` as wide as every panel is, or over what it stands in.
+pub fn framed(
+    title: &str,
+    beside: bool,
+    close: impl Fn(&mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Div {
+    let paint = cx.paint();
+    let close = icon_button("close-panel", "close", cx.text("meet.close"))
+        .on_click(move |_, window, cx| close(window, cx))
+        .named("close-panel");
+    let head = row()
+        .flex_none()
+        .h(px(49.))
+        .pl(px(16.))
+        .pr(px(12.))
+        .justify_between()
+        .border_b_1()
+        .border_color(paint.outline_variant)
+        .child(heading(cx.text(title)))
+        .child(div().relative().child(close));
+    column()
+        .flex_none()
+        .h_full()
+        .map(|frame| {
+            if beside {
+                frame.w(px(WIDE))
+            } else {
+                frame.absolute().size_full().inset_0()
+            }
+        })
+        .overflow_hidden()
+        .bg(paint.card)
+        .text_color(paint.on_surface)
+        .child(head)
 }
 
 /// What a panel does when something is pressed: the workspace is asked, what went wrong is said in the panel, and what
