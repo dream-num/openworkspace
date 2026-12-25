@@ -20,6 +20,7 @@ impl Colours {
         full: false,
     };
     /// What a film has that says nothing about it, as browsers take it.
+    #[cfg(windows)]
     pub fn usual(height: u32) -> Self {
         if height < 720 {
             Self::SMALL
