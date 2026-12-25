@@ -19,6 +19,9 @@ fn links() {
     let released = is("PROFILE", "release");
     if is("CARGO_CFG_TARGET_OS", "macos") {
         println!("cargo::rustc-link-arg-bins=-Wl,-no_exported_symbols");
+        // The sound library names functions that only newer systems have, for the computer's own sound. Named in the
+        // ordinary way they would keep the client from starting on an older one, which never calls them.
+        println!("cargo::rustc-link-arg-bins=-Wl,-weak_framework,CoreAudio");
     }
     // Where Rust links with its own linker, which is on this one of Linux's systems.
     if released && is("CARGO_CFG_TARGET_OS", "linux") && is("CARGO_CFG_TARGET_ARCH", "x86_64") {

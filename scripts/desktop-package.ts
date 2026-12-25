@@ -244,10 +244,18 @@ ${entries}	<key>CFBundleLocalizations</key>
   if (identity) run("codesign", ["--timestamp", "--sign", identity, to]);
   if (process.env.OWS_NOTARY_KEY) { notarize(to); run("xcrun", ["stapler", "staple", to]); }
 }
-/** Why macOS is asked for the microphone and the camera, in the words of its own question. */
+/** What macOS shows in its own question before it lets the client hear, see or record. */
 const purposes: Record<"en" | "zh-Hans", Record<string, string>> = {
-  en: { NSMicrophoneUsageDescription: "In calls and voice messages, others hear you.", NSCameraUsageDescription: "In calls, others see you." },
-  "zh-Hans": { NSMicrophoneUsageDescription: "用于在通话和语音消息中让对方听到你。", NSCameraUsageDescription: "用于在通话中让对方看到你。" },
+  en: {
+    NSMicrophoneUsageDescription: "For your voice in calls, voice and video messages, and screen recordings.",
+    NSCameraUsageDescription: "For your picture in calls and video messages.",
+    NSAudioCaptureUsageDescription: "For the sound of this computer in a screen recording, when you ask for it.",
+  },
+  "zh-Hans": {
+    NSMicrophoneUsageDescription: "用于在通话、语音消息、视频消息和录屏中录入你的声音。",
+    NSCameraUsageDescription: "用于在通话和视频消息中拍摄你的画面。",
+    NSAudioCaptureUsageDescription: "用于在你选择时，把这台电脑的声音录进录屏。",
+  },
 };
 const notarize = (file: string) => run("xcrun", ["notarytool", "submit", file, "--wait", "--key", process.env.OWS_NOTARY_KEY!, "--key-id", process.env.OWS_NOTARY_KEY_ID!, "--issuer", process.env.OWS_NOTARY_ISSUER!]);
 
