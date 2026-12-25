@@ -62,10 +62,12 @@ pub fn new_in_side(count: i64, open: bool, cx: &App) -> Option<Div> {
     (count > 0).then(|| pill(number(count), on.opacity(0.2), on))
 }
 
-/// A quiet word beside a name: what a conversation or whoever is in it has become.
+/// A quiet word beside a name: what a conversation or whoever is in it has become. Its ground is a shade of what it
+/// stands on, for the line under the pointer has the color that a chip has elsewhere.
 pub fn note(words: impl Into<SharedString>, cx: &App) -> Div {
     let paint = cx.paint();
-    chip(words, paint.surface_container, paint.on_surface_variant)
+    let ground = paint.on_surface.opacity(0.1);
+    chip(words, ground, paint.on_surface_variant)
         .h(px(18.))
         .px(px(6.))
         .text_size(px(11.))
