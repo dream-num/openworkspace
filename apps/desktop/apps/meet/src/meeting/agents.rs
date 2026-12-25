@@ -13,7 +13,8 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
-    parts::{button, chip, column, field, quiet, row, toast_problem},
+    parts::{button, column, field, quiet, row, toast_problem},
+    pieces::app_tile,
 };
 
 /// The longest update an agent reads out for its person.
@@ -124,13 +125,13 @@ impl Agents {
         cx.notify();
     }
 
+    /// The star of the agents, which is how the whole workspace shows them.
     fn mark(&self, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
-        chip(
-            cx.text("meet.hosting.mark"),
-            paint.tertiary_container,
-            paint.on_surface,
-        )
+        let size = match self.place {
+            Place::Lobby => 36.,
+            Place::Details => 28.,
+        };
+        app_tile("agents", size, cx)
     }
 
     /// What an agent does or may do, with the button for it: one line in the lobby, where other things stand around it.
