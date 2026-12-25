@@ -1080,7 +1080,8 @@ impl RenderOnce for DialogHead {
                 .child(symbol("close").size(px(20.)))
         });
         row()
-            .h(px(36.))
+            // A long name of a thing takes a second line, and the head grows with it.
+            .min_h(px(36.))
             .mb(px(4.))
             .gap(px(12.))
             .child(
