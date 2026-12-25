@@ -5,8 +5,8 @@
 //! nothing of what is missing. These measure the lines as they are drawn.
 
 use gpui::{
-    App, AvailableSpace, Bounds, Div, Element, ElementId, FontWeight, GlobalElementId, Hsla,
-    InspectorElementId, LayoutId, Pixels, ShapedLine, SharedString, Size, Style, TextRun,
+    App, AvailableSpace, Bounds, ContentMask, Div, Element, ElementId, FontWeight, GlobalElementId,
+    Hsla, InspectorElementId, LayoutId, Pixels, ShapedLine, SharedString, Size, Style, TextRun,
     TextStyle, Window, WrappedLine, div, point, prelude::*, px, size,
 };
 use std::{cell::RefCell, ops::Range, panic::Location, rc::Rc};
@@ -141,6 +141,8 @@ impl Element for Cut {
         let dots = text.shape_line("…".into(), size, &[style.to_run("…".len())], None);
         let end = line.index_for_x((room - dots.width()).max(px(0.)));
         let end = said[..end.unwrap_or(said.len())].trim_end().len();
+        // The first letter always stays, as in a browser: where not even that has room, the edge cuts it.
+        let end = end.max(said.chars().next().map_or(0, char::len_utf8));
         let short = format!("{}…", &said[..end]);
         text.shape_line(short.into(), size, &runs(&self.0, end, "…", style), None)
     }
@@ -157,8 +159,12 @@ impl Element for Cut {
     ) {
         let height = style.line_height_in_pixels(window.rem_size());
         let room = Some(bounds.size.width);
-        let _ = line.paint_background(bounds.origin, height, style.text_align, room, window, cx);
-        let _ = line.paint(bounds.origin, height, style.text_align, room, window, cx);
+        let edge = (line.width() > bounds.size.width + px(0.5)).then_some(ContentMask { bounds });
+        window.with_content_mask(edge, |window| {
+            let at = bounds.origin;
+            let _ = line.paint_background(at, height, style.text_align, room, window, cx);
+            let _ = line.paint(at, height, style.text_align, room, window, cx);
+        });
     }
 }
 
