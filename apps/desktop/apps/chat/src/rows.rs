@@ -277,7 +277,7 @@ impl Chat {
             })
             .named(format!("huddle {name}"))
         });
-        let (menu, hint) = (room.id.clone(), room.id.clone());
+        let (menu, hint, own) = (room.id.clone(), room.id.clone(), room.id.clone());
         let pressed = move |this: &mut Self,
                             at: Point<Pixels>,
                             window: &mut Window,
@@ -369,7 +369,9 @@ impl Chat {
             .child(states)
             .children(threads)
             .children(over)
-            .on_click(move |_, window, cx| open(route.clone(), window, cx))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.press_room(&own, route.clone(), window, cx);
+            }))
             .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(move |this, event: &MouseDownEvent, window, cx| {

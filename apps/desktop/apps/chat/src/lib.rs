@@ -76,15 +76,15 @@ use feeds::{Counts, Feed};
 use forwarding::Rules;
 use found::{Found, Of};
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Pixels, Render,
-    SharedString, Styled, Subscription, Window, div, px,
+    AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
+    Pixels, Render, SharedString, Styled, Subscription, Window, div, px,
 };
 use home::Home;
 use menus::Popped;
 use ows_api::chat;
 use ows_ui::{
     Calls, Entry, Loaded, Named, Page, Paints, Route, Words, Workspace,
-    apart::open_apart,
+    apart::{Kind, Pressed, open_apart},
     open, page,
     parts::{column, empty, failed, heading, icon_button, main_head, quiet, row, waiting},
     workspace::Opened,
@@ -131,6 +131,8 @@ pub struct Chat {
     /// The panel takes the conversation's place, too.
     wide: bool,
     menu: Option<Popped>,
+    /// The conversation that a press in a list has just opened, and where the person was before.
+    pressed: Option<Pressed<String, Place>>,
     /// What is dragged is a section, and no conversation.
     moves_section: bool,
     /// A call is being started.
@@ -172,6 +174,13 @@ impl Chat {
         let asked = cx.subscribe_in(&home, window, |this, _, asked: &home::Asked, window, cx| {
             this.room_menu(&asked.room, asked.at, window, cx);
         });
+        let went = cx.subscribe_in(
+            &home,
+            window,
+            |this, _, chosen: &home::Chosen, window, cx| {
+                this.press_room(&chosen.room, chosen.route.clone(), window, cx);
+            },
+        );
         let mut this = Self {
             apart,
             book,
@@ -186,6 +195,7 @@ impl Chat {
             panel: None,
             wide: false,
             menu: None,
+            pressed: None,
             moves_section: false,
             calling: false,
             whole: HashSet::new(),
@@ -193,7 +203,7 @@ impl Chat {
             branches,
             split: false,
             home_share: split::kept(cx),
-            _follows: vec![follows, asked, counted, unfolded],
+            _follows: vec![follows, asked, went, counted, unfolded],
             gone: None,
             rules: None,
             _kept_up: None,
@@ -204,13 +214,26 @@ impl Chat {
 
     /// Opens a conversation in a window of its own. The client goes on with the others.
     fn pop_out(&mut self, room: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.take_out(room, Place::Home, window, cx);
+    }
+    /// The same, and shows `then` where the conversation stood here.
+    fn take_out(&mut self, room: &str, then: Place, window: &mut Window, cx: &mut Context<Self>) {
         let page = |window: &mut Window, cx: &mut App| -> Box<dyn Opened> {
             Box::new(cx.new(|cx| Self::make(true, window, cx)))
         };
-        open_apart(RoomPlace::of(room).route(), page, window, cx);
-        if matches!(&self.place, Place::Room(now) if now.room == room) {
-            open(Place::Home.route(), window, cx);
+        let name = self.book.read(cx).room(room).map(|room| room.name(cx));
+        let (place, kind) = (RoomPlace::of(room).route(), Kind::CONVERSATION);
+        open_apart(place, name.unwrap_or_default(), kind, page, window, cx);
+        let of = |place: &Place| matches!(place, Place::Room(one) if one.room == room);
+        if of(&self.place) {
+            let then = if of(&then) { Place::Home } else { then };
+            open(then.route(), window, cx);
         }
+    }
+    /// A conversation was pressed in a list. It opens here, and a second press takes it into its own window.
+    fn press_room(&mut self, room: &str, to: Route, window: &mut Window, cx: &mut Context<Self>) {
+        self.pressed = Some(Pressed::now(room.to_owned(), self.place.clone()));
+        open(to, window, cx);
     }
 
     fn set_split(&mut self, split: bool, cx: &mut Context<Self>) {
@@ -510,9 +533,10 @@ impl Chat {
                     unsent += thread.read(cx).unsent.len();
                 }
                 let above = self.shown_room(cx).map(|room| {
-                    let head = self.head(&room, shares.narrow, cx).into_any_element();
+                    // A window of its own has it in its bar.
+                    let head = (!self.apart).then(|| self.head(&room, shares.narrow, cx));
                     let banners = self.banners(&room, unsent, cx);
-                    column().flex_none().child(head).children(banners)
+                    column().flex_none().children(head).children(banners)
                 });
                 column()
                     .size_full()
@@ -622,6 +646,9 @@ impl Page for Chat {
     fn title(&self, cx: &App) -> Option<SharedString> {
         self.shown_room(cx).map(|room| room.name(cx))
     }
+    fn bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        self.window_head(window, cx)
+    }
 }
 
 impl Render for Chat {
@@ -632,6 +659,12 @@ impl Render for Chat {
             div().flex_1().min_w_0().h_full().child(main)
         });
         row()
+            .capture_any_mouse_down(cx.listener(|this, press, window, cx| {
+                if let Some((room, before)) = Pressed::again(&mut this.pressed, press) {
+                    cx.stop_propagation();
+                    this.take_out(&room, before, window, cx);
+                }
+            }))
             .items_start()
             .size_full()
             .children((!self.apart).then(|| self.side(cx)))
