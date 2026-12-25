@@ -8,8 +8,8 @@ use crate::{
     wire::Presentation,
 };
 use gpui::{
-    AnyElement, App, ClickEvent, FontWeight, IntoElement, ParentElement, SharedString, Styled,
-    Window, div, prelude::*, px,
+    AnyElement, App, ClickEvent, FontWeight, IntoElement, ParentElement, Pixels, SharedString,
+    Styled, Window, div, prelude::*, px,
 };
 use ows_api::chat::message_get::Card;
 use ows_ui::{
@@ -20,6 +20,11 @@ use std::rc::Rc;
 
 /// What a click on a link of it does.
 type Opens = Rc<dyn Fn(&Card, &mut Window, &mut App)>;
+
+/// How wide a message that is set as a whole gets, what it leaves free at both sides, and what a button needs.
+const WIDE: f32 = 520.;
+const SIDE: f32 = 16.;
+const BUTTON: f32 = 184.;
 
 impl Presentation {
     /// Whether it says all that the message says, with every link in its order. Else the text is shown.
@@ -35,10 +40,12 @@ impl Presentation {
         lines.join("\n") == text
     }
 
+    /// `room` is how wide it may be.
     pub fn draw(
         &self,
         id: &str,
         cards: &[Card],
+        room: Pixels,
         opens: impl Fn(&Card, &mut Window, &mut App) + 'static,
         window: &mut Window,
         cx: &mut App,
@@ -65,33 +72,59 @@ impl Presentation {
             .filter(|_| invites)
             .or_else(|| (pictures.len() == 1).then(|| pictures[0]));
         let gallery = front.is_none() && pictures.len() > 1;
+        let wide = room.min(px(WIDE));
+        let inside = wide - px(2. * SIDE + 2.);
+        // Things with pictures stand beside each other where all of them fit in one line, else under each other.
+        let side_by_side = match shown.len() {
+            2 => wide >= px(311.),
+            3 => wide >= px(441.),
+            _ => false,
+        };
+        let columns = match (gallery, side_by_side) {
+            (true, true) => shown.len(),
+            (true, false) => 1,
+            (false, _) => resource::columns(shown.len(), inside, BUTTON),
+        };
 
-        let cover = front.and_then(|card| {
-            let cover = resource::cover(card, window, cx)?;
+        let cover = front.map(|card| {
+            let cover = resource::cover_or_sign(card, 56., window, cx);
             let (opened, opens) = (card.clone(), opens.clone());
-            Some(
-                div()
-                    .id(SharedString::from(format!("{id} cover")))
-                    .h(px(162.))
-                    .mb(px(12.))
-                    .rounded(px(8.))
-                    .bg(paint.surface_container)
-                    .overflow_hidden()
-                    .cursor_pointer()
-                    .on_click(move |_, window, cx| opens(&opened, window, cx))
-                    .child(cover),
-            )
+            div()
+                .id(SharedString::from(format!("{id} cover")))
+                .w_full()
+                .aspect_ratio(3.)
+                .min_h(px(88.))
+                .mb(px(12.))
+                .rounded(px(8.))
+                .bg(paint.surface_container)
+                .overflow_hidden()
+                .cursor_pointer()
+                .on_click(move |_, window, cx| opens(&opened, window, cx))
+                .child(cover)
         });
-        let points = self.points.iter().map(|point| {
+        let words = |at: &str, words: Vec<Inline>, window: &Window, cx: &App| {
+            blocks(
+                &format!("{id} {at}"),
+                &[Block::Paragraph(words)],
+                &[],
+                window,
+                cx,
+            )
+            .line_height(px(22.))
+        };
+        let lead = words("lead", vec![Inline::Text(self.lead.clone())], window, cx);
+        let points = self.points.iter().enumerate().map(|(at, point)| {
             let label = Inline::Text(point.label.clone());
             let label = Inline::Marked(Mark::Bold, vec![label]);
-            vec![label, Inline::Text(format!(" {}", point.detail))]
+            let detail = Inline::Text(format!("  {}", point.detail));
+            let sign = div().size(px(5.)).rounded_full().bg(paint.primary);
+            let sign = div().w(px(20.)).pt(px(8.5)).pl(px(4.5)).child(sign);
+            let sign = sign.flex_none();
+            let words = words(&at.to_string(), vec![label, detail], window, cx);
+            let words = words.flex_1();
+            row().items_start().child(sign).child(words)
         });
-        let points = Block::List {
-            ordered: false,
-            items: points.collect(),
-        };
-        let lead = Block::Paragraph(vec![Inline::Text(self.lead.clone())]);
+        let points = column().mt(px(8.)).gap(px(6.)).children(points);
         let links = shown.iter().map(|card| {
             let id = SharedString::from(format!("{id} {}", card.r#ref.id));
             if card.state != "ok" || card.url.is_none() {
@@ -102,7 +135,7 @@ impl Presentation {
                 opens(&opened, window, cx);
             };
             if gallery {
-                asset(card, id, shown.len() > 3, press, window, cx)
+                asset(card, id, !side_by_side, press, window, cx)
             } else {
                 let first = invites && of_kind("form")(card);
                 action(card, id, first, press, cx)
@@ -123,19 +156,29 @@ impl Presentation {
                 .named("restricted")
         });
         let links = (!links.is_empty() || restricted.is_some()).then(|| {
-            row()
+            // A last line that is not full does not make its things wider.
+            let gaps = 8. * (columns - 1) as f32;
+            let each = ((f32::from(inside) - gaps) / columns as f32).floor();
+            let links = links.into_iter().map(|link| {
+                let place = div().flex().flex_none().w(px(each)).max_w_full();
+                place.child(link)
+            });
+            let links = row()
                 .flex_wrap()
                 .items_stretch()
+                .gap(px(8.))
+                .children(links);
+            column()
                 .gap(px(8.))
                 .mt(px(12.))
                 .pt(px(12.))
                 .border_t_1()
                 .border_color(paint.outline_variant)
-                .children(links)
+                .child(links)
                 .children(restricted)
         });
         column()
-            .w(px(520.))
+            .w(wide)
             .max_w_full()
             .rounded(px(12.))
             .border_1()
@@ -144,8 +187,10 @@ impl Presentation {
             .overflow_hidden()
             .child(
                 div()
-                    .px(px(16.))
+                    .px(px(SIDE))
                     .py(px(12.))
+                    // What is cut off at the edge of the card is cut off squarely.
+                    .rounded_t(px(11.))
                     .bg(paint.primary_container)
                     .text_color(paint.on_primary_container)
                     .text_size(px(16.))
@@ -155,11 +200,12 @@ impl Presentation {
             )
             .child(
                 column()
-                    .px(px(16.))
+                    .px(px(SIDE))
                     .pt(px(14.))
                     .pb(px(16.))
                     .children(cover)
-                    .child(blocks(id, &[lead, points], &[], window, cx))
+                    .child(lead)
+                    .child(points)
                     .children(links),
             )
             .into_any_element()
@@ -182,10 +228,10 @@ fn action(
         .aria_label(name.clone())
         .tab_index(0)
         .relative()
-        .flex_grow(1.)
-        .flex_basis(px(184.))
+        .w_full()
         .min_h(px(32.))
         .px(px(12.))
+        .py(px(4.))
         .gap(px(6.))
         .justify_center()
         .rounded(px(6.))
@@ -194,13 +240,16 @@ fn action(
         .cursor_pointer()
         .map(|button| match first {
             true => button
-                .bg(paint.primary_container)
-                .text_color(paint.on_primary_container),
-            false => button.border_1().border_color(paint.soft_line()),
+                .bg(paint.secondary_container)
+                .text_color(paint.on_secondary_container)
+                .hover(|button| button.opacity(0.85)),
+            false => button
+                .border_1()
+                .border_color(paint.soft_line())
+                .hover(|button| button.bg(paint.state_hover)),
         })
-        .hover(|button| button.bg(paint.state_hover))
         .on_click(press)
-        .child(div().min_w_0().child(name.clone()))
+        .child(div().min_w_0().text_center().child(name.clone()))
         .child(symbol("open_in_new").size(px(14.)).flex_none())
         .named(format!("link {name}"))
         .into_any_element()
@@ -217,50 +266,48 @@ fn asset(
 ) -> AnyElement {
     let paint = cx.paint();
     let name = card.name.clone().unwrap_or_default();
-    let cover = resource::cover(card, window, cx);
-    let icon = resource::icon(card, 18., cx);
+    let cover = resource::cover_or_sign(card, if lines { 28. } else { 48. }, window, cx);
     let preview = div()
         .flex_none()
         .flex()
-        .items_center()
-        .justify_center()
+        .flex_col()
+        .aspect_ratio(16. / 9.)
         .bg(paint.surface_container)
+        .border_color(paint.outline_variant)
         .overflow_hidden()
-        .children(cover);
+        .child(cover);
+    let outside = symbol("open_in_new").size(px(14.)).flex_none();
     let label = row()
         .flex_1()
         .min_w_0()
         .p(px(8.))
         .gap(px(6.))
-        .child(icon)
+        .line_height(px(22.))
+        .child(div().flex_none().child(resource::icon(card, 18., cx)))
         .child(
             div()
                 .flex_1()
                 .min_w_0()
-                .truncate()
                 .font_weight(FontWeight::MEDIUM)
-                .child(ows_ui::cut::cut(name.clone())),
+                .child(name.clone()),
         )
-        .child(symbol("open_in_new").size(px(14.)).flex_none());
-    let frame = div().id(id).relative().flex().overflow_hidden();
-    let frame = if lines {
-        let preview = preview.w(px(80.)).h(px(45.)).items_start();
-        frame.w_full().flex_row().child(preview).child(label)
-    } else {
-        let preview = preview.w_full().h(px(90.)).items_start();
-        frame
-            .flex_1()
-            .min_w(px(140.))
+        .child(outside.text_color(paint.on_surface_variant));
+    let frame = div().id(id).relative().w_full().flex().overflow_hidden();
+    let frame = match lines {
+        true => frame
+            .child(preview.w(px(80.)).rounded_l(px(7.)).border_r_1())
+            .child(label),
+        false => frame
             .flex_col()
-            .child(preview)
-            .child(label)
+            .child(preview.w_full().rounded_t(px(7.)).border_b_1())
+            .child(label),
     };
     frame
         .rounded(px(8.))
         .border_1()
         .border_color(paint.outline_variant)
         .cursor_pointer()
-        .hover(|card| card.border_color(paint.outline).bg(paint.state_hover))
+        .hover(|card| card.border_color(paint.primary).bg(paint.state_hover))
         .on_click(press)
         .named(format!("link {name}"))
         .into_any_element()

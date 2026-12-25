@@ -215,6 +215,9 @@ impl Timeline {
         );
         let presentation = input.post.as_ref();
         let presentation = presentation.filter(|shown| shown.matches(&draft.text, &draft.cards));
+        // The whole text stays there as long as one of its links leads to nothing that could be shown.
+        let presentation =
+            presentation.filter(|_| draft.cards.iter().all(|card| card.state == "ok"));
         // Where the links are all there is, their cards say it.
         let links: Vec<_> = draft
             .cards
@@ -226,7 +229,8 @@ impl Timeline {
             let opens = |card: &chat::message_get::Card, window: &mut Window, cx: &mut App| {
                 links::follow(card, window, cx);
             };
-            Some(shown.draw(&draft.request, &draft.cards, opens, window, cx))
+            let room = self.room_for_cards();
+            Some(shown.draw(&draft.request, &draft.cards, room, opens, window, cx))
         } else if only_links {
             None
         } else {
@@ -267,8 +271,10 @@ impl Timeline {
             .loading(busy)
             .disabled(busy)
             .on_click(decide("approve"));
+        let framed = presentation.is_none();
         let head = row()
             .gap(px(8.))
+            .when(!framed, |head| head.justify_between())
             .child(
                 div()
                     .font_weight(FontWeight::SEMIBOLD)
@@ -278,16 +284,20 @@ impl Timeline {
         Some(
             column()
                 .relative()
-                .w(px(420.))
+                .w(px(if framed { 420. } else { 520. }))
                 .max_w_full()
                 .gap(px(8.))
                 .mt(px(8.))
-                .px(px(16.))
-                .py(px(12.))
-                .rounded(px(12.))
-                .border_1()
-                .border_color(paint.outline_variant)
-                .bg(paint.surface)
+                // What is set as a card has a frame of its own.
+                .when(framed, |review| {
+                    review
+                        .px(px(16.))
+                        .py(px(12.))
+                        .rounded(px(12.))
+                        .border_1()
+                        .border_color(paint.outline_variant)
+                        .bg(paint.surface)
+                })
                 .child(head)
                 .children(lines)
                 .child(

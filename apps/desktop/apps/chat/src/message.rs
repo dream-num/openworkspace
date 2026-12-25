@@ -176,7 +176,8 @@ pub fn draw(
         Some(gone(timeline, post, cx).into_any_element())
     } else if let Some(shown) = post.presented() {
         let cards = post.links.as_deref().unwrap_or_default();
-        Some(shown.draw(&post.id, cards, links::follow, window, cx))
+        let room = timeline.room_for_cards();
+        Some(shown.draw(&post.id, cards, room, links::follow, window, cx))
     } else if voice.is_some() || post.text.is_empty() || timeline.task_of(post).is_some() {
         None
     } else {

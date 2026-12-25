@@ -92,16 +92,16 @@ pub fn frame(id: SharedString, among: bool, cx: &App) -> gpui::Stateful<Div> {
 }
 /// What the parts of a card that appear under the pointer listen to.
 const CARD: &str = "resource";
-/// How many cards share a line of this width. They stay as wide as the others where a line is not full.
-fn columns(cards: usize, room: Pixels) -> usize {
-    let fit = (f32::from(room) + GAP) / (NARROW + GAP);
+/// How many cards that need so much share a line of this width. They stay as wide as the others where a line is not full.
+pub fn columns(cards: usize, room: Pixels, need: f32) -> usize {
+    let fit = (f32::from(room) + GAP) / (need + GAP);
     (fit as usize).clamp(1, cards.max(1))
 }
 /// Cards in columns of one width, in the room there is.
 pub fn side_by_side(cards: Parts, room: Pixels, columns: Option<usize>) -> Div {
     let columns = columns
         .unwrap_or(usize::MAX)
-        .min(self::columns(cards.len(), room));
+        .min(self::columns(cards.len(), room, NARROW));
     let gaps = GAP * (columns - 1) as f32;
     let wide = (f32::from(room) - gaps) / columns as f32;
     let wide = px(if columns == 1 {
@@ -236,10 +236,15 @@ fn well(
     Some(well.into_any_element())
 }
 
-/// The picture of a card, as wide as its place. The top of a page says more than its middle: what does not fit is cut
-/// off below.
-pub fn cover(card: &Card, window: &mut Window, cx: &mut App) -> Option<AnyElement> {
-    drawn_cover(card, false, window, cx)
+/// The picture of a card, as wide as its place, or its icon in the middle while there is none. The top of a page says
+/// more than its middle: what does not fit is cut off below.
+pub fn cover_or_sign(card: &Card, sign: f32, window: &mut Window, cx: &mut App) -> AnyElement {
+    drawn_cover(card, false, window, cx).unwrap_or_else(|| {
+        let (icon, color) = look(card, card.name.as_deref().unwrap_or_default(), cx);
+        let sign = soft_tile(icon, color, sign, cx);
+        let middle = row().size_full().justify_center();
+        middle.child(sign).into_any_element()
+    })
 }
 /// Where the picture of a card is, if there may be one. It can show a draft that nobody published, which is not for
 /// whoever may only look at the thing.
@@ -480,16 +485,16 @@ mod tests {
     #[test]
     fn as_many_cards_share_a_line_as_have_room() {
         assert_eq!(
-            [1, 2, 3, 4, 9].map(|cards| columns(cards, px(LINE))),
+            [1, 2, 3, 4, 9].map(|cards| columns(cards, px(LINE), NARROW)),
             [1, 2, 3, 4, 4]
         );
-        assert_eq!(columns(4, px(860.)), 3);
+        assert_eq!(columns(4, px(860.), NARROW), 3);
         assert_eq!(
-            columns(4, px(340.)),
+            columns(4, px(340.), NARROW),
             1,
             "a thread has one beside the other nowhere"
         );
-        assert_eq!(columns(0, px(LINE)), 1);
+        assert_eq!(columns(0, px(LINE), NARROW), 1);
     }
 
     #[test]
