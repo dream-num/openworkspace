@@ -994,7 +994,8 @@ export function createChat(deps: ChatDeps) {
               ...(last.voice && !last.removedAt ? { voice: true } : {}),
             };
           } else {
-            const text = last.removedAt ? "" : await textOf(context, conversation, last, events).catch(() => "");
+            // A card's last line is the address of what it is about. In a preview it is only a long address.
+            const text = last.removedAt ? "" : (await textOf(context, conversation, last, events).catch(() => "")).replace(/\n[^\n]*\/#\/\S*$/, "");
             lastView = { id: last.id, sender: authorOf(people, last, organizations, ownerDisplays), sentAt: last.sentAt, snippet: last.removedAt ? "" : snippet(text), ...(last.voice && !last.removedAt ? { voice: true } : {}) };
           }
         }
