@@ -1,18 +1,20 @@
-//! One line of text that ends with an ellipsis exactly where its room ends.
+//! Text of one line, or of a few, that ends with an ellipsis exactly where its room ends.
 //!
 //! The framework's own `truncate` adds up the widths of the single letters to find that place. The Mac draws a
 //! full-width comma that stands alone at half its width, so a Chinese line would end in the middle of a letter and say
-//! nothing of what is missing. This one measures the line as it is drawn.
+//! nothing of what is missing. These measure the lines as they are drawn.
 
 use gpui::{
-    App, Bounds, Div, Element, ElementId, FontWeight, GlobalElementId, Hsla, InspectorElementId,
-    LayoutId, Pixels, ShapedLine, SharedString, Style, TextRun, TextStyle, Window, div, prelude::*,
-    px, size,
+    App, AvailableSpace, Bounds, Div, Element, ElementId, FontWeight, GlobalElementId, Hsla,
+    InspectorElementId, LayoutId, Pixels, ShapedLine, SharedString, Size, Style, TextRun,
+    TextStyle, Window, WrappedLine, div, point, prelude::*, px, size,
 };
-use std::{ops::Range, panic::Location};
+use std::{cell::RefCell, ops::Range, panic::Location, rc::Rc};
 
 /// More than any window has room for in one line.
 const MOST: usize = 400;
+/// And more than there is room for where a text has a few.
+const MOST_IN: usize = 1200;
 
 /// Words of a line that look alike.
 #[derive(Clone)]
@@ -110,9 +112,9 @@ impl Element for Cut {
                 let line = whole(&words, &said, &look, window);
                 let width = line.width().ceil();
                 let width = known.width.unwrap_or(match room.width {
-                    gpui::AvailableSpace::Definite(room) => width.min(room),
-                    gpui::AvailableSpace::MinContent => px(0.),
-                    gpui::AvailableSpace::MaxContent => width,
+                    AvailableSpace::Definite(room) => width.min(room),
+                    AvailableSpace::MinContent => px(0.),
+                    AvailableSpace::MaxContent => width,
                 });
                 size(width, look.line_height_in_pixels(window.rem_size()))
             });
@@ -190,6 +192,164 @@ fn runs(words: &[Said], end: usize, after: &str, style: &TextStyle) -> Vec<TextR
     runs
 }
 
+/// A text in at most `lines` lines, as wide as it is or as its room allows.
+pub fn cut_in(text: impl Into<SharedString>, lines: usize) -> CutIn {
+    let text: SharedString = text.into();
+    let end = text.char_indices().nth(MOST_IN).map(|(end, _)| end);
+    let text = end.map_or_else(|| text.clone(), |end| text[..end].to_owned().into());
+    CutIn { text, lines }
+}
+
+pub struct CutIn {
+    text: SharedString,
+    lines: usize,
+}
+
+/// The lines as they were broken last, and for which room.
+type Broken = Rc<RefCell<Option<(Pixels, Vec<WrappedLine>)>>>;
+
+impl Element for CutIn {
+    type RequestLayoutState = (TextStyle, Broken);
+    type PrepaintState = ();
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+    fn source_location(&self) -> Option<&'static Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        window: &mut Window,
+        _: &mut App,
+    ) -> (LayoutId, Self::RequestLayoutState) {
+        let (look, broken) = (window.text_style(), Broken::default());
+        let (text, most) = (self.text.clone(), self.lines);
+        let (style, kept) = (look.clone(), broken.clone());
+        let layout =
+            window.request_measured_layout(Style::default(), move |known, room, window, _| {
+                let high = style.line_height_in_pixels(window.rem_size());
+                let room = known.width.or(match room.width {
+                    AvailableSpace::Definite(room) => Some(room),
+                    AvailableSpace::MinContent => Some(px(0.)),
+                    AvailableSpace::MaxContent => None,
+                });
+                let Some(room) = room else {
+                    return takes(&broken_at(&text, None, &style, window), high);
+                };
+                if room <= px(0.) {
+                    return Size::default();
+                }
+                let lines = fitted(&text, most, room, &style, window);
+                let mut size = takes(&lines, high);
+                size.width = known.width.unwrap_or(size.width.min(room));
+                *kept.borrow_mut() = Some((room, lines));
+                size
+            });
+        (layout, (look, broken))
+    }
+
+    fn prepaint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        (look, broken): &mut Self::RequestLayoutState,
+        window: &mut Window,
+        _: &mut App,
+    ) {
+        // It is asked more than once how much room it takes, and what it was asked last need not be what it got.
+        let room = bounds.size.width;
+        let last = broken.borrow().as_ref().map(|(room, _)| *room);
+        if last.is_none_or(|last| (last - room).abs() > px(0.5)) {
+            // It may be as wide as its longest line, which must not be broken again.
+            let lines = fitted(&self.text, self.lines, room + px(0.5), look, window);
+            *broken.borrow_mut() = Some((room, lines));
+        }
+    }
+
+    fn paint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        (look, broken): &mut Self::RequestLayoutState,
+        (): &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let high = look.line_height_in_pixels(window.rem_size());
+        let mut top = bounds.top();
+        for line in broken.borrow().iter().flat_map(|(_, lines)| lines) {
+            let at = point(bounds.left(), top);
+            let _ = line.paint(at, high, look.text_align, Some(bounds), window, cx);
+            top += line.size(high).height;
+        }
+    }
+}
+
+/// The lines a text has in a room, or without one.
+fn broken_at(
+    text: &str,
+    room: Option<Pixels>,
+    style: &TextStyle,
+    window: &Window,
+) -> Vec<WrappedLine> {
+    let size = style.font_size.to_pixels(window.rem_size());
+    let runs = [style.to_run(text.len())];
+    let text = text.to_owned().into();
+    let lines = window
+        .text_system()
+        .shape_text(text, size, &runs, room, None);
+    lines.map_or_else(|_| vec![], |lines| lines.into_iter().collect())
+}
+/// The longest beginning of a text that has room, with an ellipsis where something is left out.
+fn fitted(
+    text: &str,
+    most: usize,
+    room: Pixels,
+    style: &TextStyle,
+    window: &Window,
+) -> Vec<WrappedLine> {
+    let fits = |lines: &[WrappedLine]| {
+        let lines = lines.iter().map(|line| line.wrap_boundaries().len() + 1);
+        lines.sum::<usize>() <= most
+    };
+    let all = broken_at(text, Some(room), style, window);
+    if fits(&all) {
+        return all;
+    }
+    let ends: Vec<usize> = text.char_indices().map(|(at, _)| at).collect();
+    let short = |letters: usize| {
+        let text = format!("{}…", text[..ends[letters]].trim_end());
+        broken_at(&text, Some(room), style, window)
+    };
+    short(longest(ends.len(), |letters| fits(&short(letters))))
+}
+/// The largest number under `all` that fits, where each smaller one does too. None at all always does.
+fn longest(all: usize, fits: impl Fn(usize) -> bool) -> usize {
+    let (mut least, mut over) = (0, all);
+    while over - least > 1 {
+        let middle = usize::midpoint(least, over);
+        if fits(middle) {
+            least = middle;
+        } else {
+            over = middle;
+        }
+    }
+    least
+}
+/// How much room lines take.
+fn takes(lines: &[WrappedLine], high: Pixels) -> Size<Pixels> {
+    lines.iter().fold(Size::default(), |all, line| {
+        let line = line.size(high);
+        size(all.width.max(line.width.ceil()), all.height + line.height)
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -213,5 +373,20 @@ mod tests {
     #[test]
     fn a_line_has_no_breaks() {
         assert_eq!(Said::new("one\r\ntwo").text, "one  two");
+    }
+
+    #[test]
+    fn a_text_is_as_long_as_has_room() {
+        assert_eq!(longest(10, |letters| letters <= 6), 6);
+        assert_eq!(longest(10, |_| true), 9);
+        assert_eq!(longest(10, |_| false), 0);
+        assert_eq!(longest(1, |_| true), 0);
+    }
+
+    #[test]
+    fn a_long_text_is_not_measured_to_its_end() {
+        let text = "\u{5b57}".repeat(MOST_IN + 5);
+        assert_eq!(cut_in(text, 3).text.chars().count(), MOST_IN);
+        assert_eq!(cut_in("One\ntwo", 3).text, "One\ntwo");
     }
 }

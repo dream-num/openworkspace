@@ -4,7 +4,7 @@
 use super::{Frame, Tints, u};
 use crate::{
     Look, Named, Paints, Words,
-    cut::cut,
+    cut::{cut, cut_in},
     look::over,
     parts::{column, row, symbol, waiting},
 };
@@ -90,7 +90,7 @@ pub fn title(words: impl Into<SharedString>, lines: usize, frame: &Frame) -> Div
     if lines == 1 {
         title.child(cut(words))
     } else {
-        title.line_clamp(lines).text_ellipsis().child(words)
+        title.overflow_hidden().child(cut_in(words, lines))
     }
 }
 /// The name of one thing among others.
@@ -116,7 +116,7 @@ pub fn says(words: impl Into<SharedString>, lines: usize, size: f32, high: f32) 
     if lines == 1 {
         said.child(cut(words))
     } else {
-        said.line_clamp(lines).text_ellipsis().child(words)
+        said.overflow_hidden().child(cut_in(words, lines))
     }
 }
 
