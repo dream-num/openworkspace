@@ -315,7 +315,7 @@ pub struct Beside {
 /// What plays a recording, on a ground of its own. Before it was fetched nobody knows how loud it is where.
 fn deck(player: Entity<Player>, cx: &App) -> AnyElement {
     let paint = cx.paint();
-    let dots = (0..32).map(|_| {
+    let dots = (0..150).map(|_| {
         div()
             .size(px(3.))
             .flex_none()
