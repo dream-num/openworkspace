@@ -121,24 +121,29 @@ pub fn glyph(name: &str) -> Icon {
     symbol(name).min_size(px(18.))
 }
 
+/// The button the others are made of. One that opens a menu hears nothing itself, as the menu hears the press, and a
+/// button that hears nothing is one that a screen reader cannot press. What `on_click` says later takes its place.
+pub fn base_button(id: impl Into<ElementId>) -> Button {
+    Button::new(id).on_click(|_, _, _| {})
+}
 /// The pack's sizes of a control (`interfaces/slack/skin/controls.css`): 36 pixels in a form or a dialog, 28 in a head,
 /// a card or a line, 24 inside of something small. A button that is a link in a text keeps the text's own size, with
 /// `Button::new(…).link()`.
 pub fn button(id: impl Into<ElementId>) -> Button {
-    Button::new(id)
+    base_button(id)
         .h(px(36.))
         .px(px(14.))
         .font_weight(FontWeight::MEDIUM)
 }
 pub fn small_button(id: impl Into<ElementId>) -> Button {
-    Button::new(id)
+    base_button(id)
         .small()
         .h(px(28.))
         .px(px(10.))
         .font_weight(FontWeight::MEDIUM)
 }
 pub fn tiny_button(id: impl Into<ElementId>) -> Button {
-    Button::new(id)
+    base_button(id)
         .xsmall()
         .h(px(24.))
         .px(px(8.))
@@ -171,7 +176,7 @@ pub fn switch(id: impl Into<ElementId>, cx: &App) -> Switch {
 /// A button that is only an icon: its label is read aloud and shown on hover.
 pub fn icon_button(id: impl Into<ElementId>, icon: &str, label: impl Into<SharedString>) -> Button {
     let label = label.into();
-    Button::new(id)
+    base_button(id)
         .ghost()
         .size(px(28.))
         // A button with a child, such as the tour's name, has the padding of one with words.
@@ -189,7 +194,7 @@ pub fn icon_mark(
     label: impl Into<SharedString>,
 ) -> Button {
     let label = label.into();
-    Button::new(id)
+    base_button(id)
         .ghost()
         .size(px(28.))
         .p_0()
@@ -227,7 +232,7 @@ pub fn bar_mark(
     cx: &App,
 ) -> Button {
     let label = label.into();
-    let button = Button::new(id)
+    let button = base_button(id)
         .size(px(28.))
         .p_0()
         .child(mark)

@@ -6,12 +6,12 @@ use gpui::{
     App, BoxShadow, Context, Entity, FontWeight, Pixels, Role, SharedString, div, prelude::*, px,
 };
 use gpui_component::{
-    button::{Button, ButtonCustomVariant, ButtonVariants},
+    button::{ButtonCustomVariant, ButtonVariants},
     popover::{Popover, PopoverState},
 };
 use ows_ui::{
     Named, Paints, Route, When, Words, Workspace, open,
-    parts::{Pressed, column, quiet as small, row, symbol},
+    parts::{Pressed, base_button, column, quiet as small, row, symbol},
     people::person,
     pieces,
     quiet::{self, Quiet},
@@ -59,7 +59,7 @@ pub fn account_button(
     let picture = div().relative().child(picture).children(moon);
     // It stands in the middle of the rail.
     let away = (rail - wide.unwrap_or(px(36.))) / 2. + px(AWAY);
-    let button = Button::new("me")
+    let button = base_button("me")
         .custom(
             ButtonCustomVariant::new(cx)
                 .foreground(on)

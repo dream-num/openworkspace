@@ -15,7 +15,8 @@ use ows_ui::{
     cut::cut,
     kind,
     parts::{
-        column, empty, failed, glyph, heading, main_head, row, small_button, small_input, symbol,
+        base_button, column, empty, failed, glyph, heading, main_head, row, small_button,
+        small_input, symbol,
     },
     pieces::{app_color, filter, finder, ground, page, soft_tile},
 };
@@ -62,7 +63,7 @@ pub fn entered(name: &str, state: &Entity<InputState>, cx: &App) -> Div {
 /// A field that holds one of several values: its line, its height and where its words begin are those of the fields
 /// that are typed in, and it is as wide as its room.
 pub fn holds(name: impl Into<SharedString>, value: SharedString, cx: &App) -> Button {
-    Button::new(name.into())
+    base_button(name.into())
         .border_color(cx.paint().line())
         .h(px(FIELD))
         .px(px(12.))
