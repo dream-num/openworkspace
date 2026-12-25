@@ -251,6 +251,8 @@ pub fn card(
             .flex_none()
             .rounded_full()
             .bg(paint.primary)
+            .relative()
+            .named(format!("new {}", notice.title))
     });
     let head = row()
         .gap(px(8.))

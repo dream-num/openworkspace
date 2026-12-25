@@ -61,6 +61,8 @@ fn feeds(look: &str, language: Language, mark: &str) {
     let line = told(&mut tour, &tables);
     tour.until("the new one to be read", |_| (unread() == 0).then_some(()));
     let title = line.trim_start_matches("notice ").to_owned();
+    // The button does what is right for what is shown, which follows a moment later.
+    tour.wait_gone(&format!("new {title}"));
     tour.click(&format!("mark {title}"));
     tour.until("one to be unread again", |_| (unread() == 1).then_some(()));
     // The client's own word of what is new stands over this corner for a while.
