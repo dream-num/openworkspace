@@ -90,5 +90,10 @@ test("an event keeps its time by the clock when it moves over a day the clocks c
   assert.deepEqual(movedBy(at("2027-03-27T09:00:00Z", "2027-03-27T10:00:00Z"), 1, 0, zone), at("2027-03-28T08:00:00Z", "2027-03-28T09:00:00Z"));
   assert.deepEqual(movedBy(at("2027-10-30T08:00:00Z", "2027-10-30T09:00:00Z"), 2, 30, zone), at("2027-11-01T09:30:00Z", "2027-11-01T10:30:00Z"));
   assert.deepEqual(movedBy(at("2026-12-25T22:45:00Z", "2026-12-25T23:15:00Z"), 0, 30, zone), at("2026-12-25T23:15:00Z", "2026-12-25T23:45:00Z"));
+  // Half past two is skipped on one of these days and comes twice on the other. The half hour stays one.
+  assert.deepEqual(movedBy(at("2027-03-27T01:30:00Z", "2027-03-27T02:00:00Z"), 1, 0, zone), at("2027-03-28T01:30:00Z", "2027-03-28T02:00:00Z"));
+  assert.deepEqual(movedBy(at("2027-10-31T01:30:00Z", "2027-10-31T02:00:00Z"), 0, 15, zone), at("2027-10-31T01:45:00Z", "2027-10-31T02:15:00Z"));
+  // One that goes on past midnight ends at the hour it did.
+  assert.deepEqual(movedBy(at("2027-03-27T21:00:00Z", "2027-03-28T04:00:00Z"), 1, 0, zone), at("2027-03-28T20:00:00Z", "2027-03-29T04:00:00Z"));
   assert.deepEqual(movedBy(at("2027-10-31T08:00:00Z", "2027-10-31T09:00:00Z"), -1, 0, zone), at("2027-10-30T07:00:00Z", "2027-10-30T08:00:00Z"));
 });

@@ -62,6 +62,7 @@ export function useAgendaActions({ again, change }: Pick<ReturnType<typeof useAg
   const zone = displayTimeZone();
   const { busy, run } = useWidgetAction();
   const span = (start: number, end: number) => ({ kind: "zoned" as const, start: service.toLocal(instant(start), zone), end: service.toLocal(instant(end), zone), timeZone: zone });
+  const date = (at: number) => service.toLocal(instant(at), zone).slice(0, 10);
   const when = (at: number) => displayDate(at, locale, { weekday: "short", hour: "numeric", minute: "2-digit" });
   const place = async (event: AgendaEvent, start: number, end: number) => {
     const { version } = await calendarApi.event(event.event);
@@ -91,8 +92,11 @@ export function useAgendaActions({ again, change }: Pick<ReturnType<typeof useAg
         await calendarApi.remove({ event: event.event, ...onlyThis(event) });
         again();
       }, () => ({ text: t("calendar.desk.removed", { title: event.title }), undo: async () => {
-        const { calendar, title, description, location, color, eventKind, autoDecline, declineMessage, busy, visibility, attendees } = was;
-        await calendarApi.create({ calendar, title, description, location, color, eventKind, autoDecline, declineMessage, busy, visibility, attendees: attendees.map(({ id }) => id), time: span(event.start, event.end) });
+        const { calendar, title, description, location, color, eventKind, autoDecline, declineMessage, busy, visibility, attendees, attachments, reminderMinutes, time } = was;
+        await calendarApi.create({
+          calendar, title, description, location, color, eventKind, autoDecline, declineMessage, busy, visibility, attachments, reminderMinutes, attendees: attendees.map(({ id }) => id),
+          time: time.kind === "allDay" ? { kind: "allDay", start: date(event.start), end: date(event.end) } : span(event.start, event.end),
+        });
         again();
       } }));
     },

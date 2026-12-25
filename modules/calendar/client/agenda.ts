@@ -54,13 +54,20 @@ export function agendaEvents(occurrences: readonly Shown[], calendars: readonly 
 export const onlyThis = ({ recurring, occurrence }: Pick<AgendaEvent, "recurring" | "occurrence">) => recurring ? { scope: "this" as const, recurrenceId: occurrence } : {};
 
 const service = createTimeService();
-/** Another day or time by the clock on the wall, as in Calendar: a day on which the clocks change has no 24 hours. */
+/**
+ * Another day by the clock on the wall, as in Calendar, since a day on which the clocks change has no 24 hours, and minutes
+ * as they pass. An event within one day keeps its length, also where the hour it moves to is skipped or comes twice.
+ */
 export function movedBy({ start, end }: Pick<AgendaEvent, "start" | "end">, days: number, minutes: number, zone: TimeZoneId) {
+  const local = (at: number) => service.toLocal(instant(at), zone).slice(0, 19);
   const shift = (at: number) => {
-    const wall = new Date(Date.parse(service.toLocal(instant(at), zone).slice(0, 19) + "Z") + days * 24 * HOUR + minutes * MINUTE).toISOString().slice(0, 19);
+    if (!days) return at;
+    const wall = new Date(Date.parse(local(at) + "Z") + days * 24 * HOUR).toISOString().slice(0, 19);
     return epochMilliseconds(service.toInstant(wall as LocalDateTime, zone, icalendarDstPolicy).instant!);
   };
-  return { start: shift(start), end: shift(end) };
+  const from = shift(start);
+  const to = local(start).slice(0, 10) === local(end - 1).slice(0, 10) ? from + end - start : shift(end);
+  return { start: from + minutes * MINUTE, end: to + minutes * MINUTE };
 }
 
 export interface AgendaDay { date: PlainDate; start: number; end: number; events: AgendaEvent[] }
