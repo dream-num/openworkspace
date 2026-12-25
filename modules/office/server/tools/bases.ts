@@ -436,7 +436,7 @@ export async function syncReportingRecords(
 
   const fields = new Map(table.getFields().map((f) => [f.getName().toLowerCase(), f]));
   const synced = new Map<string, TableRecord>();
-  const added: { key: string; values: { [id: string]: BaseCellValue } }[] = [];
+  const added = new Map<string, { [id: string]: BaseCellValue }>();
 
   for (const row of input.records) {
     const cellValues: { [id: string]: BaseCellValue } = {};
@@ -447,7 +447,8 @@ export async function syncReportingRecords(
 
     const existing = existingByKey.get(row.externalKey);
     if (!existing) {
-      added.push({ key: row.externalKey, values: cellValues });
+      // One row for a key, however often it is given: a second one would be left out of the lock below.
+      added.set(row.externalKey, { ...added.get(row.externalKey), ...cellValues });
       continue;
     }
     synced.set(row.externalKey, existing);
@@ -460,8 +461,9 @@ export async function syncReportingRecords(
     existing.setValues(cellValues);
   }
   // For the same reason the new rows are one change together.
-  if (added.length) {
-    table.addRecords(added.map(({ values }) => ({ values }))).forEach((record, index) => synced.set(added[index].key, record));
+  if (added.size) {
+    const keys = [...added.keys()];
+    table.addRecords([...added.values()].map((values) => ({ values }))).forEach((record, index) => synced.set(keys[index], record));
   }
   const syncedRecords = [...synced.values()];
   const recordIdByExternalKey = Object.fromEntries([...synced].map(([key, record]) => [key, record.getId()]));

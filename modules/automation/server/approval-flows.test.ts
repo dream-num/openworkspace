@@ -5,7 +5,7 @@ import { durableEvents } from "@open-workspace/automation-contracts/durable";
 import { approvalStarterTemplates, type ApprovalChainSpec } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { createTimeService, epochMilliseconds, fixedClock } from "@open-workspace/intl/time";
-import { createRegistry } from "@open-workspace/server-core/capabilities";
+import { createRegistry, type Capability } from "@open-workspace/server-core/capabilities";
 import { createEvents } from "@open-workspace/server-core/events";
 import { memoryOutbox } from "@open-workspace/server-core/events/repository";
 import { createTasks } from "@open-workspace/server-core/tasks";
@@ -467,4 +467,26 @@ test("real Flows engine waits for dynamically inserted step from insertApprovalS
     done?.steps.some((s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-extra-2"),
     "Inserted after_current step MUST be completed in Flow run history",
   );
+});
+
+test("a decision someone looks for is found behind newer ones, and no limit reads more than the most (BP55 B.2)", async () => {
+  const read: { state: string; limit: number }[] = [];
+  const all = Array.from({ length: 300 }, (_, i) => ({ id: `d-${i}`, state: "pending", askedAt: 1000 - i, asker: i === 299 ? linus : carol }));
+  const list = {
+    definition: { id: "automation.decision.list" },
+    run: async (input: { state: string; limit: number }) => { read.push(input); return all.filter((entry) => entry.state === input.state).slice(0, input.limit); },
+  } as unknown as Capability;
+  const { port } = createApprovalFlowEngine({
+    repository: memoryAutomation(), runner: {} as Parameters<typeof createApprovalFlowEngine>[0]["runner"],
+    flows: {} as Parameters<typeof createApprovalFlowEngine>[0]["flows"], durableCapabilities: [list], waitDays: async () => 30, now: () => 0,
+  });
+  const found = await port.listDecisions(person(ada), { state: "pending", matching: (entry) => entry.asker.id === "linus", limit: 5 });
+  assert.deepEqual(found.map((entry) => entry.id), ["d-299"]);
+  assert.deepEqual(read.map((entry) => entry.limit), [5, 20, 80, 320]);
+  read.length = 0;
+  assert.equal((await port.listDecisions(person(ada), { limit: 3 })).length, 3);
+  assert.deepEqual(read.map((entry) => entry.state), ["pending", "approved", "declined", "expired", "cancelled"]);
+  read.length = 0;
+  await port.listDecisions(person(ada), { state: "pending", limit: Number.MAX_SAFE_INTEGER });
+  assert.deepEqual(read.map((entry) => entry.limit), [10_000]);
 });

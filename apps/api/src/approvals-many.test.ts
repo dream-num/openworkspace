@@ -107,6 +107,30 @@ for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: a busy wo
     assert.deepEqual(items.map(item => item.subjectRefId), [access.id]);
   });
 
+  await t.test("nor by newer requests of another kind", async () => {
+    const asked = await api.database.work.requests.get(access.id);
+    assert.ok(asked);
+    for (let i = 0; i < 30; i++) {
+      await api.database.work.requests.add({
+        ...asked, id: `confirm-${i}`, key: `confirm-${i}`, kind: "confirmation", createdAt: now + i, asker: { ...asked.asker, id: "bob", name: "bob" },
+      });
+    }
+    const found = async (input: object) => (await listed({ view: "awaiting_me", limit: 1, ...input }, grace)).items.map(item => item.subjectRefId);
+    assert.deepEqual(await found({ kind: "agent" }), ["confirm-29"]);
+    assert.deepEqual(await found({ kind: "access" }), [access.id]);
+    assert.deepEqual(await found({ kind: "access", state: "pending", dateTo: now - 1 }), [access.id]);
+    const linusAsked = await listed({ view: "awaiting_me", personId: "linus", limit: 200 }, grace);
+    assert.ok(linusAsked.items.some(item => item.subjectRefId === access.id) && linusAsked.items.every(item => item.kind !== "agent"));
+  });
+
+  await t.test("a page goes only so far back, and says so", async () => {
+    for (const offset of [Number.MAX_SAFE_INTEGER, 9_801, -1]) {
+      const { status, body } = await api.capability("approvals.hub.list", { view: "all", offset }, grace);
+      assert.deepEqual([status, body.code], [400, "invalid_input"], JSON.stringify(body));
+    }
+    assert.deepEqual(await listed({ view: "all", offset: 9_800, limit: 200 }, grace), { items: [] });
+  });
+
   await t.test("a sweep of the retention rules looks at the oldest", async () => {
     const swept = await ok<{ inspected: number; purged: number }>("approvals.retention.sweep", { olderThanDays: 365, dryRun: true }, ada);
     assert.deepEqual([swept.inspected, swept.purged], [3, 3]);

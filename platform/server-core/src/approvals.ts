@@ -179,9 +179,10 @@ export interface ApprovalFlowRunSnapshot {
 
 /** Provided by `modules/automation/server` so `modules/approvals` runs chains on the real Flows engine (Part B.3). */
 export interface ApprovalFlowPort {
+  /** Up to `limit` of each state, the newest first. `matching` applies before the limit, as in a list of requests. */
   listDecisions(
     context: ExecutionContext,
-    filter?: { state?: "pending" | "approved" | "declined" | "expired" | "cancelled"; limit?: number },
+    filter?: { state?: FlowDecisionSummary["state"]; matching?: (decision: FlowDecisionSummary) => boolean; limit?: number },
   ): Promise<FlowDecisionSummary[]>;
   answerDecision(
     context: ExecutionContext,
