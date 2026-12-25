@@ -1,5 +1,6 @@
 export default {
   "flows.event.identity.desktop.connected": "Aplikácia pre počítač sa pripojila",
+  "flows.event.identity.desktop.ended": "Hlásenie aplikácie pre počítač bolo odoslané",
   "flows.event.organization.starterpack.sharing": "Zdieľanie ukážky sa zmenilo",
   "flows.event.rtc.phone.configured": "Nastavenia firemnej telefónie sa zmenili",
   "flows.event.rtc.phone.ended": "Firemný hovor sa skončil",

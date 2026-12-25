@@ -1,4 +1,5 @@
 export default {
+  "workspace.capability.identity.desktop.report": "Odoslať hlásenie aplikácie pre počítač",
   "workspace.desktop.for.linux.archive": "Linux (archív)",
   "workspace.desktop.for.linux.deb": "Debian alebo Ubuntu",
   "workspace.desktop.for.macos.aarch64": "Mac s čipom Apple",

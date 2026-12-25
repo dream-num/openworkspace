@@ -310,6 +310,7 @@ export default {
   "flows.event.identity.delegation.ended": "Delegation ended",
   "flows.event.identity.delegation.updated": "Delegation updated",
   "flows.event.identity.desktop.connected": "Desktop app connected",
+  "flows.event.identity.desktop.ended": "Desktop app report sent",
   "flows.event.identity.grant.item.created": "Grant item created",
   "flows.event.identity.grant.item.narrowed": "Grant item narrowed",
   "flows.event.identity.grant.item.revoked": "Grant item revoked",

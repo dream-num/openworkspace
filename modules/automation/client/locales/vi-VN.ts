@@ -1,5 +1,6 @@
 export default {
   "flows.event.identity.desktop.connected": "Đã kết nối ứng dụng máy tính",
+  "flows.event.identity.desktop.ended": "Đã gửi báo cáo của ứng dụng máy tính",
   "flows.event.organization.starterpack.sharing": "Đã đổi cài đặt chia sẻ bản mẫu",
   "flows.event.rtc.phone.configured": "Đã thay đổi cài đặt điện thoại doanh nghiệp",
   "flows.event.rtc.phone.ended": "Đã kết thúc cuộc gọi công việc",

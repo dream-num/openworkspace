@@ -1,5 +1,6 @@
 export default {
   "flows.event.identity.desktop.connected": "Desktop-App verbunden",
+  "flows.event.identity.desktop.ended": "Bericht der Desktop-App gesendet",
   "flows.event.organization.starterpack.sharing": "Einstellungen für Demofreigabe geändert",
   "flows.event.rtc.phone.configured": "Einstellungen für Geschäftstelefonie geändert",
   "flows.event.rtc.phone.ended": "Geschäftlicher Anruf beendet",

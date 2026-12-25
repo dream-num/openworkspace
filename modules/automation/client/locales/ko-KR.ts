@@ -1,5 +1,6 @@
 export default {
   "flows.event.identity.desktop.connected": "데스크톱 앱 연결됨",
+  "flows.event.identity.desktop.ended": "데스크톱 앱 보고서 전송됨",
   "flows.event.organization.starterpack.sharing": "데모 공유 설정 변경됨",
   "flows.event.rtc.phone.configured": "업무용 전화 설정이 변경됨",
   "flows.event.rtc.phone.ended": "업무용 전화 통화 종료됨",

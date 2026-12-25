@@ -1,5 +1,6 @@
 export default {
   "flows.event.identity.desktop.connected": "Application de bureau connectée",
+  "flows.event.identity.desktop.ended": "Rapport de l’application de bureau envoyé",
   "flows.event.organization.starterpack.sharing": "Paramètres de partage de la démo modifiés",
   "flows.event.rtc.phone.configured": "Paramètres de téléphonie professionnelle modifiés",
   "flows.event.rtc.phone.ended": "Appel professionnel terminé",

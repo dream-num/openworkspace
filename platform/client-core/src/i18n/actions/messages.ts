@@ -833,6 +833,7 @@ export default {
   "workspace.capability.identity.connection.get": "View connection",
   "workspace.capability.identity.delegation.list": "List delegations",
   "workspace.capability.identity.delegation.revoke": "Revoke delegation",
+  "workspace.capability.identity.desktop.report": "Send desktop app report",
   "workspace.capability.identity.embed.session.create": "Create embedded session",
   "workspace.capability.identity.grant.item.list": "List grant items",
   "workspace.capability.identity.grant.list": "List grants",

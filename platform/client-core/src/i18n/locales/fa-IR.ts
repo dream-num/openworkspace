@@ -1,4 +1,5 @@
 export default {
+  "workspace.capability.identity.desktop.report": "ارسال گزارش برنامهٔ دسکتاپ",
   "workspace.desktop.for.linux.archive": "Linux (فایل فشرده)",
   "workspace.desktop.for.linux.deb": "Debian یا Ubuntu",
   "workspace.desktop.for.macos.aarch64": "Mac با تراشهٔ Apple",

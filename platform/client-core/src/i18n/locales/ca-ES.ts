@@ -1,4 +1,5 @@
 export default {
+  "workspace.capability.identity.desktop.report": "Envia l’informe de l’aplicació d’escriptori",
   "workspace.desktop.for.linux.archive": "Linux (arxiu comprimit)",
   "workspace.desktop.for.linux.deb": "Debian o Ubuntu",
   "workspace.desktop.for.macos.aarch64": "Mac amb xip d’Apple",

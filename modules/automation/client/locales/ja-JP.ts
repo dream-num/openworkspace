@@ -1,5 +1,6 @@
 export default {
   "flows.event.identity.desktop.connected": "デスクトップ アプリが接続された",
+  "flows.event.identity.desktop.ended": "デスクトップ アプリのレポートが送信された",
   "flows.event.organization.starterpack.sharing": "デモの共有設定を変更しました",
   "flows.event.rtc.phone.configured": "ビジネス電話の設定が変更されました",
   "flows.event.rtc.phone.ended": "ビジネス電話の通話が終了しました",

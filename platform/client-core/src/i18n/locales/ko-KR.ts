@@ -1,4 +1,5 @@
 export default {
+  "workspace.capability.identity.desktop.report": "데스크톱 앱 보고서 보내기",
   "workspace.desktop.for.linux.archive": "Linux(압축 파일)",
   "workspace.desktop.for.linux.deb": "Debian 또는 Ubuntu",
   "workspace.desktop.for.macos.aarch64": "Apple Silicon 탑재 Mac",

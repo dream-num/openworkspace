@@ -833,6 +833,7 @@ export default {
   "workspace.capability.identity.connection.get": "查看连接",
   "workspace.capability.identity.delegation.list": "列出委托",
   "workspace.capability.identity.delegation.revoke": "撤销委托",
+  "workspace.capability.identity.desktop.report": "发送桌面应用报告",
   "workspace.capability.identity.embed.session.create": "创建嵌入会话",
   "workspace.capability.identity.grant.item.list": "列出授权项",
   "workspace.capability.identity.grant.list": "列出授权",

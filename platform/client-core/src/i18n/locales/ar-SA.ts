@@ -1,4 +1,5 @@
 export default {
+  "workspace.capability.identity.desktop.report": "إرسال تقرير تطبيق الكمبيوتر",
   "workspace.desktop.for.linux.archive": "Linux (أرشيف مضغوط)",
   "workspace.desktop.for.linux.deb": "Debian أو Ubuntu",
   "workspace.desktop.for.macos.aarch64": "جهاز Mac مزوّد بسيليكون Apple",

@@ -1,4 +1,5 @@
 export default {
+  "workspace.capability.identity.desktop.report": "Wyślij raport aplikacji na komputer",
   "workspace.desktop.for.linux.archive": "Linux (archiwum)",
   "workspace.desktop.for.linux.deb": "Debian lub Ubuntu",
   "workspace.desktop.for.macos.aarch64": "Mac z układem Apple",

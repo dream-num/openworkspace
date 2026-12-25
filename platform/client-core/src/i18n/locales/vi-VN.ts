@@ -1,4 +1,5 @@
 export default {
+  "workspace.capability.identity.desktop.report": "Gửi báo cáo của ứng dụng máy tính",
   "workspace.desktop.for.linux.archive": "Linux (tệp nén)",
   "workspace.desktop.for.linux.deb": "Debian hoặc Ubuntu",
   "workspace.desktop.for.macos.aarch64": "Máy Mac dùng chip Apple",

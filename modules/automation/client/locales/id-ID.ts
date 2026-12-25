@@ -1,5 +1,6 @@
 export default {
   "flows.event.identity.desktop.connected": "Aplikasi desktop terhubung",
+  "flows.event.identity.desktop.ended": "Laporan aplikasi desktop terkirim",
   "flows.event.organization.starterpack.sharing": "Setelan berbagi demo berubah",
   "flows.event.rtc.phone.configured": "Setelan telepon bisnis diubah",
   "flows.event.rtc.phone.ended": "Panggilan bisnis berakhir",

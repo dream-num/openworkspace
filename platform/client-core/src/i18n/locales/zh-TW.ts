@@ -1,4 +1,5 @@
 export default {
+  "workspace.capability.identity.desktop.report": "傳送電腦版應用程式報告",
   "workspace.desktop.for.linux.archive": "Linux（壓縮檔）",
   "workspace.desktop.for.linux.deb": "Debian 或 Ubuntu",
   "workspace.desktop.for.macos.aarch64": "配備 Apple 晶片的 Mac",
