@@ -174,6 +174,10 @@ export interface Tasks {
   get(id: string): Promise<TaskView | undefined>;
   /** A completion receipt for the owning module's exact input. Waiting work needs no queue-position lookup. */
   completed(id: string, workspace: string, kind: string, input: unknown): Promise<TaskView | undefined>;
+  /** Let the owning module settle its pending record when a task stops before its handler can run. */
+  stoppedTask(id: string, workspace: string, kind: string): Promise<{
+    state: "cancelled" | "failed"; actorId: string; input: unknown; checkpoint?: unknown;
+  } | undefined>;
   /** The original input of a person's refused task, for its owning module to settle the exact private resource. */
   refusedInput(id: string, workspace: string, kind: string): Promise<unknown>;
   /** An owning module can authorize access to a private result, for its original principal only. */
@@ -867,6 +871,12 @@ export function createTasks(options: TaskOptions): Tasks {
         }
         throw error;
       }
+    },
+    async stoppedTask(id, workspace, kind) {
+      const task = await repository.get(id);
+      if (!task || task.workspace !== workspace || task.kind !== kind ||
+        (task.state !== "failed" && task.state !== "cancelled")) return;
+      return { state: task.state, actorId: task.actor.id, input: task.input, checkpoint: task.checkpoint };
     },
     async refusedInput(id, workspace, kind) {
       const task = await repository.get(id);
