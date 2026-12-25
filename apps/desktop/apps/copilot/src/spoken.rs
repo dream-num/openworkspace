@@ -7,8 +7,8 @@ use crate::{
     talk::{Row, Talk, Talked},
 };
 use gpui::{
-    AnyElement, AnyView, AppContext, Context, Entity, IntoElement, ParentElement, SharedString,
-    Subscription, prelude::*, px,
+    AnyElement, AnyView, App, AppContext, Context, Entity, IntoElement, ParentElement,
+    SharedString, Subscription, prelude::*, px,
 };
 use gpui_component::{Disableable, Sizable};
 use ows_api::{
@@ -20,8 +20,8 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Named, Route, Words,
-    parts::{column, icon_button, quiet, toast},
+    Answer, Calls, Named, Paints, Route, Words,
+    parts::{column, glyph, icon_button, quiet, toast},
     voice::{Clip, Player},
     workspace::open_in_browser,
 };
@@ -184,6 +184,13 @@ impl Talk {
         }
     }
 
+    /// Whether an answer is read now.
+    pub fn reads_now(&self, at: usize, cx: &App) -> bool {
+        let reading = self.aloud.reading.as_ref();
+        let of = &self.rows[at].turn.run.id;
+        reading.is_some_and(|reading| reading.run == *of && reading.player.read(cx).plays())
+    }
+
     /// The button that reads an answer aloud, and stops.
     pub fn reads(&self, at: usize, cx: &mut Context<Self>) -> AnyElement {
         let run = self.rows[at].turn.run.id.clone();
@@ -215,6 +222,8 @@ impl Talk {
         let off = none.is_some();
         let words = none.unwrap_or_else(|| cx.text("copilot.read.start"));
         icon_button(("aloud", at), "volume_up", words)
+            .icon(glyph("volume_up").text_color(cx.paint().on_surface_variant))
+            .small()
             .disabled(off)
             .on_click(cx.listener(move |this, _, _, cx| this.read_aloud(&run, cx)))
             .named("read-aloud")

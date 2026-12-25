@@ -20,7 +20,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace, files,
-    parts::{Parts, column, glyph, input, quiet, row, small_button, toast, waiting},
+    parts::{Parts, Worded, column, glyph, input, quiet, row, small_button, toast, waiting},
     pick::choice_button,
 };
 use std::ops::Range;
@@ -373,7 +373,7 @@ impl Render for Picker {
         let packs = PACKS.map(|(pack, label)| {
             small_button(label)
                 .ghost()
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .selected(!searching && self.pack == pack)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     (this.pack, this.group) = (pack, BEST);
@@ -395,7 +395,7 @@ impl Render for Picker {
         let upload = (upload && self.pack == Pack::Own && !searching).then(|| {
             let button = small_button("upload-emoji")
                 .icon(glyph("upload"))
-                .label(cx.text("chat.emoji.upload"))
+                .worded(cx.text("chat.emoji.upload"))
                 .on_click(cx.listener(|this, _, window, cx| this.upload(window, cx)));
             row().child(button.named("upload-emoji"))
         });

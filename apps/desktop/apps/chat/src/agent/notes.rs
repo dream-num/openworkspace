@@ -9,7 +9,7 @@ use gpui::{
 use gpui_component::{button::ButtonVariants, input::InputState};
 use ows_ui::{
     Calls, Named, Words,
-    parts::{column, confirm, input, quiet, row, small_button, toast_problem},
+    parts::{Worded, column, confirm, input, quiet, row, small_button, toast_problem},
     pick::choice_button,
 };
 use serde::Deserialize;
@@ -227,7 +227,7 @@ impl Render for Notes {
             let clear = small_button("clear-notes")
                 .danger()
                 .ghost()
-                .label(cx.text("chat.spaceMemory.clear"))
+                .worded(cx.text("chat.spaceMemory.clear"))
                 .on_click(cx.listener(|this, _, window, cx| this.clear(window, cx)));
             div().flex().child(clear.named("clear-notes"))
         });

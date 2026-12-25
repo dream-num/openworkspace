@@ -6,9 +6,8 @@ use crate::{
     visual::{Field, Item, Series, Visual, amount},
 };
 use gpui::{
-    AnyElement, App, AppContext, ClipboardItem, Context, Entity, EventEmitter, FontWeight, Hsla,
-    IntoElement, ParentElement, Render, SharedString, Styled, Window, div, prelude::*, px,
-    relative,
+    AnyElement, App, AppContext, ClipboardItem, Context, Entity, EventEmitter, Hsla, IntoElement,
+    ParentElement, Render, SharedString, Styled, Window, div, prelude::*, px, relative,
 };
 use gpui_component::{
     ActiveTheme, Disableable,
@@ -20,7 +19,9 @@ use gpui_component::{
 use ows_ui::{
     Named, Paints, Words,
     markdown::markdown,
-    parts::{button, card, column, glyph, icon_button, input, quiet, row, small_button, symbol},
+    parts::{
+        Worded, button, card, column, glyph, icon_button, input, quiet, row, small_button, symbol,
+    },
     pick::choice_button,
     picture::picture,
 };
@@ -134,7 +135,7 @@ impl Shown {
                         .child(
                             row()
                                 .bg(paint.surface_container)
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .children(head.map(cell)),
                         )
                         .children(labels.iter().enumerate().map(|(at, label)| {
@@ -156,7 +157,7 @@ impl Shown {
             } else {
                 "table_chart"
             }))
-            .label(cx.text("copilot.visual.data"))
+            .worded(cx.text("copilot.visual.data"))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.numbers = !this.numbers;
                 cx.notify();
@@ -229,7 +230,7 @@ impl Shown {
             "tabs" => {
                 let chosen = self.chosen.min(items.len() - 1);
                 let tabs = items.iter().enumerate().map(|(at, item)| {
-                    let tab = small_button(("tab", at)).label(item.label.clone());
+                    let tab = small_button(("tab", at)).worded(item.label.clone());
                     let tab = if at == chosen {
                         tab.secondary()
                     } else {
@@ -440,7 +441,7 @@ impl Render for Shown {
 }
 
 fn strong(text: impl Into<SharedString>) -> gpui::Div {
-    div().font_weight(FontWeight::MEDIUM).child(text.into())
+    div().font_weight(ows_ui::MEDIUM).child(text.into())
 }
 
 /// Colors that are told apart next to each other, unlike the shades of one that charts have by default.

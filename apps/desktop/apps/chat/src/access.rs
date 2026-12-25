@@ -1,14 +1,19 @@
 //! Before files are shared, whoever could not open them is named, and the person decides what to do about it.
 
-use crate::wire::Room;
+use crate::{frame::refusal, wire::Room};
 use gpui::{
-    AppContext, Context, IntoElement, ParentElement, Render, Styled, Window, div, prelude::*, px,
+    AppContext, Context, IntoElement, ParentElement, Render, SharedString, Styled, Window, div,
+    prelude::*, px,
 };
-use gpui_component::radio::{Radio, RadioGroup};
+use gpui_component::{
+    Disableable, WindowExt,
+    button::ButtonVariants,
+    radio::{Radio, RadioGroup},
+};
 use ows_api::chat;
 use ows_ui::{
-    Calls, Named, Words,
-    parts::{Ask, column, quiet, row, toast_problem},
+    CallError, Calls, Named, Words,
+    parts::{button, column, framed, quiet, row, toast_problem},
     pick::choice_button,
 };
 
@@ -27,35 +32,91 @@ pub fn settle<V: 'static>(
     if !access.found.external && access.shut().next().is_none() {
         return goes(view, window, cx);
     }
-    let title = if access.found.external {
+    ask(access, room, "chat.shareFilesTitle", goes, window, cx);
+}
+
+/// Who cannot open the files of something that is not sent yet. Sharing them holds at once.
+pub fn manage<V: 'static>(
+    files: Vec<String>,
+    room: &Room,
+    shared: impl Fn(&mut V, &mut Window, &mut Context<V>) + Clone + 'static,
+    window: &mut Window,
+    cx: &mut Context<V>,
+) {
+    let input = chat::FileCheckInput {
+        conversation: room.id.clone(),
+        files,
+    };
+    let room = room.clone();
+    cx.call_in::<chat::FileCheck>(window, input, move |_, found, window, cx| match found {
+        Ok(found) => {
+            let mut access = Access::new(found, room.external == Some(true));
+            access.sends = false;
+            ask(access, &room, "chat.cardAccess.manage", shared, window, cx);
+        }
+        Err(error) => toast_problem(&error, window, cx),
+    });
+}
+
+fn ask<V: 'static>(
+    access: Access,
+    room: &Room,
+    title: &str,
+    goes: impl Fn(&mut V, &mut Window, &mut Context<V>) + Clone + 'static,
+    window: &mut Window,
+    cx: &mut Context<V>,
+) {
+    let title = cx.text(if access.found.external {
         "chat.externalWarningTitle"
     } else {
-        "chat.shareFilesTitle"
-    };
-    let ask = Ask::new(cx.text(title), cx.text("chat.send")).width(520.);
+        title
+    });
     let access = cx.new(|_| access);
-    let (shown, view, room) = (access.clone(), cx.entity(), room.id.clone());
-    ask.open(
-        move |_, _| shown.clone().into_any_element(),
-        move |window, cx| {
-            let grant = access.read(cx).grant(&room);
-            let goes = goes.clone();
-            view.update(cx, |this, cx| {
-                let Some(input) = grant else {
-                    return goes(this, window, cx);
-                };
-                cx.call_in::<chat::FileGrant>(window, input, move |this, answer, window, cx| {
-                    match answer {
-                        Ok(_) => goes(this, window, cx),
-                        Err(error) => toast_problem(&error, window, cx),
-                    }
+    let (view, room) = (cx.entity(), room.id.clone());
+    window.open_dialog(cx, move |dialog, _, cx| {
+        let (shares, sends) = (access.read(cx).to.is_some(), access.read(cx).sends);
+        let label = match (sends, shares) {
+            (true, true) => "chat.shareAndSend",
+            (true, false) => "chat.sendAnyway",
+            (false, true) => "chat.secretary.shareFiles",
+            (false, false) => "chat.secretary.backToDraft",
+        };
+        let cancel = button("cancel")
+            .label(cx.text("ui.cancel"))
+            .on_click(|_, window, cx| window.close_dialog(cx))
+            .named("cancel");
+        let (asked, view, room, goes) = (access.clone(), view.clone(), room.clone(), goes.clone());
+        let agree = button("confirm")
+            .primary()
+            .label(cx.text(label))
+            .disabled(access.read(cx).busy)
+            .on_click(move |_, window, cx| {
+                let grant = asked.read(cx).grant(&room);
+                let (asked, goes) = (asked.clone(), goes.clone());
+                view.update(cx, |this, cx| {
+                    let Some(input) = grant else {
+                        window.close_dialog(cx);
+                        return goes(this, window, cx);
+                    };
+                    asked.update(cx, |asked, cx| asked.begins(cx));
+                    cx.call_in::<chat::FileGrant>(
+                        window,
+                        input,
+                        move |this, answer, window, cx| match answer {
+                            Ok(_) => {
+                                window.close_dialog(cx);
+                                goes(this, window, cx);
+                            }
+                            Err(error) => asked.update(cx, |asked, cx| asked.fails(&error, cx)),
+                        },
+                    );
                 });
-            });
-            true
-        },
-        window,
-        cx,
-    );
+            })
+            .named("confirm");
+        framed(dialog, title.clone(), 520.)
+            .child(access.clone())
+            .footer(row().justify_end().gap(px(8.)).child(cancel).child(agree))
+    });
 }
 
 /// Who cannot open the files of a message, and what to do about it.
@@ -65,6 +126,10 @@ struct Access {
     /// `conversation`, `members`, or nothing for sending without sharing.
     to: Option<&'static str>,
     role: &'static str,
+    /// The files go out with a message once this is settled.
+    sends: bool,
+    busy: bool,
+    refused: Option<SharedString>,
 }
 impl Access {
     fn new(found: chat::FileCheckOutput, guests: bool) -> Self {
@@ -73,9 +138,22 @@ impl Access {
             guests,
             to: None,
             role: "viewer",
+            sends: true,
+            busy: false,
+            refused: None,
         };
         this.to = (!this.shareable().is_empty()).then_some("conversation");
         this
+    }
+    fn begins(&mut self, cx: &mut Context<Self>) {
+        self.busy = true;
+        self.refused = None;
+        cx.notify();
+    }
+    fn fails(&mut self, error: &CallError, cx: &mut Context<Self>) {
+        self.busy = false;
+        self.refused = Some(cx.problem(error));
+        cx.notify();
     }
     fn shut(
         &self,
@@ -135,7 +213,7 @@ impl Render for Access {
                 "chat.shareWithConversation",
             ),
             (Some("members"), "access-people", "chat.shareWithPeople"),
-            (None, "access-none", "chat.sendAnyway"),
+            (None, "access-none", "chat.dontShare"),
         ];
         let at = ways.iter().position(|way| way.0 == self.to);
         let choices = RadioGroup::vertical("access")
@@ -166,12 +244,15 @@ impl Render for Access {
             .relative()
             .gap(px(12.))
             .children(self.found.external.then(|| cx.text("chat.externalWarning")))
-            .children(self.guests.then(|| quiet(cx.text("chat.guestPolicy"), cx)))
             .children(shut.into_iter().map(|words| div().child(words)))
-            .when(can, |form| form.child(choices).child(role))
+            .when(can, |form| form.child(choices))
+            .when(can && self.to.is_some(), |form| form.child(role))
             .when(!can && self.shut().next().is_some(), |form| {
                 form.child(quiet(cx.text("chat.cannotShare"), cx))
             })
+            .children(self.guests.then(|| quiet(cx.text("chat.guestPolicy"), cx)))
+            .children((!self.sends).then(|| quiet(cx.text("chat.secretary.shareNote"), cx)))
+            .children(self.refused.clone().map(|why| refusal(why, cx)))
             .named("access")
     }
 }

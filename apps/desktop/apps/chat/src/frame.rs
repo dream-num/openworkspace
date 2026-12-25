@@ -5,31 +5,24 @@
 use crate::marks;
 use gpui::{
     AnyElement, App, Div, FontWeight, Hsla, IntoElement, ParentElement, SharedString, Styled, div,
-    px, relative,
+    prelude::*, px, relative,
 };
 use gpui_component::button::{Button, ButtonVariants};
 use ows_ui::{
-    Paints, Words,
-    parts::{column, quiet, row, small_button, symbol, tiny_button},
+    Named, Paints, Words,
+    parts::{Worded, column, quiet, row, small_button, symbol, tiny_button},
 };
 
-/// A card is no wider than this, however much it says.
-const WIDEST: f32 = 640.;
-/// A card as wide as its lines ask for, where there is room for it.
+/// A card that is answered in the conversation is so wide.
+const WIDE: f32 = 460.;
+/// One that says a single thing is as wide as this, and one that shows files or times has their width.
+const LINE: f32 = 420.;
+pub const NARROW: f32 = 440.;
+/// A card as wide as it wants to be, where there is room for it.
 pub fn fitted(card: AnyElement) -> AnyElement {
     div().flex().w_full().child(card).into_any_element()
 }
-/// Keeps a card so wide inside where its lines are shorter.
-fn at_least(width: f32) -> Div {
-    div().w(px(width)).h_0()
-}
 
-/// The frame of a card in a conversation: what it is, a state where it has one, and what stands below.
-pub fn card(icon: &str, title: &str, about: String, state: Option<SharedString>, cx: &App) -> Div {
-    let about = (!about.is_empty()).then(|| quiet(about, cx).into_any_element());
-    let ink = cx.paint().on_surface_variant;
-    card_of((icon, ink), title, about, state, cx)
-}
 /// One more thing said under a title, with a sign of its own before it.
 pub fn fact(icon: &str, words: impl Into<SharedString>, cx: &App) -> Div {
     let sign = symbol(icon).size(px(14.)).flex_none();
@@ -39,7 +32,8 @@ pub fn fact(icon: &str, words: impl Into<SharedString>, cx: &App) -> Div {
         .child(sign.text_color(cx.paint().on_surface_variant))
         .child(quiet(words, cx))
 }
-/// The same with something else than words under its title.
+/// The frame of a card in a conversation: what it is, what is known of it at once, a state where it has one, and what
+/// stands below.
 pub fn card_of(
     (icon, ink): (&str, Hsla),
     title: &str,
@@ -52,8 +46,8 @@ pub fn card_of(
     let name = div().font_weight(FontWeight::SEMIBOLD);
     column()
         .relative()
-        .max_w(px(WIDEST))
-        .min_w_0()
+        .w(px(WIDE))
+        .max_w_full()
         .gap(px(10.))
         .p(px(12.))
         .mt(px(4.))
@@ -61,12 +55,11 @@ pub fn card_of(
         .border_color(paint.outline_variant)
         .rounded(px(12.))
         .bg(paint.surface)
-        .child(at_least(434.).mb(px(-10.)))
         .child(
             row()
                 .items_start()
                 .gap(px(10.))
-                .child(symbol(icon).size(px(20.)).flex_none().text_color(ink))
+                .child(symbol(icon).size(px(18.)).flex_none().text_color(ink))
                 .child(
                     column()
                         .flex_1()
@@ -100,7 +93,7 @@ pub fn quiet_action(
     small_button(id.into())
         .ghost()
         .text_color(cx.paint().primary)
-        .label(label.into())
+        .worded(label.into())
 }
 
 /// The same among the words of a message.
@@ -114,33 +107,51 @@ pub fn inline_action(
         .text_color(cx.paint().primary)
         .label(label.into())
 }
-/// A card of one line: a thing, whose it is, and what can be done about it.
-pub fn line(title: &str, about: impl IntoElement, end: Vec<AnyElement>, cx: &App) -> Div {
+/// Why the workspace did not do what was asked, beside what it was asked with.
+pub fn refusal(why: SharedString, cx: &App) -> AnyElement {
+    div()
+        .id("refusal")
+        .relative()
+        .role(gpui::Role::Alert)
+        .text_size(px(13.))
+        .line_height(px(18.))
+        .text_color(cx.paint().error)
+        .child(why)
+        .named("refusal")
+        .into_any_element()
+}
+
+/// A card of one line: a thing, whose it is, and what can be done about it. Why something could not be done stands
+/// below.
+pub fn line(
+    title: &str,
+    about: impl IntoElement,
+    end: Vec<AnyElement>,
+    refused: Option<AnyElement>,
+    cx: &App,
+) -> Div {
     let paint = cx.paint();
     let said = column()
         .flex_1()
         .min_w_0()
         .gap(px(2.))
-        .child(
-            div()
-                .font_weight(FontWeight::SEMIBOLD)
-                .child(title.to_owned()),
-        )
+        .child(div().font_weight(ows_ui::MEDIUM).child(title.to_owned()))
         .child(about);
     let end = row().flex_none().gap(px(4.)).children(end);
     column()
         .relative()
-        .max_w(px(WIDEST))
-        .min_w_0()
-        .mt(px(4.))
+        .w(px(LINE))
+        .max_w_full()
+        .mt(px(6.))
+        .gap(px(6.))
         .px(px(12.))
         .py(px(8.))
         .rounded(px(12.))
         .border_1()
         .border_color(paint.outline_variant)
         .bg(paint.surface_container)
-        .child(at_least(394.))
         .child(row().gap(px(12.)).child(said).child(end))
+        .children(refused)
 }
 
 /// An answer with how many gave it, drawn as a bar behind its words, and who gave it.
@@ -165,7 +176,7 @@ pub fn share(
         .w(relative(part))
         .bg(paint.primary_container)
         .opacity(0.45);
-    let told = quiet(told, cx).flex_none().font_weight(FontWeight::MEDIUM);
+    let told = quiet(told, cx).flex_none().font_weight(ows_ui::MEDIUM);
     let people = people.map(|people| quiet(people, cx).text_size(px(11.)).line_height(px(16.)));
     div()
         .relative()

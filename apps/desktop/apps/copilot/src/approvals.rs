@@ -1,17 +1,19 @@
 //! What waits for the person's word: the requests of their agent, and the changes it prepared. Each says what it would
-//! do and to whom; nothing is chosen beforehand, and what weighs more is looked at before it can be confirmed.
+//! do and to whom; nothing is chosen beforehand, and what weighs more is looked at before it can be confirmed. The
+//! page's are `AgentPage.tsx` and `PendingChangesPanel.tsx` in `modules/copilot/client`.
 
 use crate::{
-    change::{facts, summary, title},
-    change_details::{Details, Evidence},
+    change::summary,
     drawn::capability_title,
-    frame::front,
+    evidence::Evidence,
+    panel::{clear, detail, done, fold, link, section, wrong},
+    references::References,
 };
 use gpui::{
-    AnyElement, App, ClickEvent, Context, IntoElement, ParentElement, SharedString, Styled, Window,
-    div, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, SharedString, Styled,
+    Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants};
+use gpui_component::{Disableable, button::Button, input::InputState};
 use ows_api::{
     copilot::{
         AgentGet, AgentGetInput, PendingchangeConfirm, PendingchangeConfirmInput,
@@ -25,28 +27,91 @@ use ows_api::{
 };
 use ows_client::{Api, api::Answer};
 use ows_ui::{
-    Named, Route, When, Words,
+    Calls, MEDIUM, Named, Paints, Route, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
-    cards::{Tone, block, line, lines, note, state},
+    cards::lines,
     open, open_link,
-    parts::{column, empty, quiet, row, toast},
+    parts::{Parts, column, glyph, quiet, row, symbol},
 };
-use serde_json::{Value, json};
-use std::collections::HashSet;
+use serde_json::Value;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Default)]
 pub struct Approvals {
     /// Changes the person put off for half an hour.
-    later: HashSet<String>,
-    /// Requests whose reason is unfolded.
-    told: HashSet<String>,
+    pub later: HashSet<String>,
+    /// Whether those are shown all the same.
     all: bool,
+    /// Requests whose reason is unfolded, and what their flows are about.
+    told: HashSet<String>,
+    evidence: HashMap<String, Entity<Evidence>>,
+    /// Whether the changes that belong to requests are unfolded.
+    related: bool,
+    /// The change whose details are open, with the sources that can be linked to its document.
+    pub open: Option<String>,
+    pub references: Option<Entity<References>>,
+    /// The change that is sent back, and what is written for it.
+    pub note: Option<(String, Entity<InputState>)>,
+    /// Changes whose confirmation is kept out of what the agent learns from.
+    pub apart: HashSet<String>,
+    /// What is being done, what came of the last thing, and why it was not done: for the requests, and for the changes.
+    doing: Option<String>,
+    said: Option<SharedString>,
+    refused: [Option<SharedString>; 2],
 }
+
+/// Where a refusal stands.
+#[derive(Clone, Copy)]
+pub enum Of {
+    Requests,
+    Changes,
+}
+
+/// What came of something, in words, or why it came to nothing.
+pub type Outcome = Result<Option<SharedString>, SharedString>;
 
 pub struct Waiting {
     requests: Vec<Request>,
     changes: Vec<Change>,
     edits: Vec<DirectEdit>,
+}
+
+/// Does something with what waits, and says in its list what came of it.
+pub fn does<T: Send + 'static>(
+    board: &mut Board<Approvals>,
+    (of, key): (Of, String),
+    window: &mut Window,
+    cx: &mut Context<Board<Approvals>>,
+    work: impl FnOnce(&Api) -> Answer<T> + Send + 'static,
+    then: impl FnOnce(&mut Board<Approvals>, T, &mut Window, &mut Context<Board<Approvals>>) -> Outcome
+    + 'static,
+) {
+    board.busy = true;
+    let sheet = &mut board.sheet;
+    (sheet.doing, sheet.said, sheet.refused) = (Some(key), None, [None, None]);
+    cx.notify();
+    cx.work_in(
+        window,
+        move |api| work(&api),
+        move |board, answer, window, cx| {
+            board.busy = false;
+            board.sheet.doing = None;
+            let outcome = match answer {
+                Ok(answer) => then(board, answer, window, cx),
+                Err(error) => Err(cx.problem(&error)),
+            };
+            match outcome {
+                Ok(said) => board.sheet.said = said,
+                Err(why) => board.sheet.refused[of as usize] = Some(why),
+            }
+            board.touched(cx);
+        },
+    );
+}
+/// A button of the list while something is being done.
+pub fn held(button: Button, key: &str, board: &Board<Approvals>) -> Button {
+    let doing = board.sheet.doing.as_deref() == Some(key);
+    button.loading(doing).disabled(board.busy)
 }
 
 pub fn waits(change: &Change) -> bool {
@@ -122,86 +187,134 @@ impl Sheet for Approvals {
             })
             .take(5)
             .collect();
-        let mut parts: Vec<AnyElement> = vec![];
-        let nothing = read.requests.is_empty()
-            && linked.is_empty()
-            && alone.is_empty()
-            && count == 0
-            && undone.is_empty()
-            && read.edits.is_empty();
-        if nothing {
-            let clear = cx.text("copilot.work.clear");
-            return Body::Whole(empty("check_circle", clear, None, cx).into_any_element());
-        }
+        let recent = !undone.is_empty() || !read.edits.is_empty();
+        let any = !linked.is_empty() || !alone.is_empty() || count > 0;
+        let [of_requests, of_changes] = board.sheet.refused.clone();
+        let mut parts: Parts = of_requests.map(|why| wrong(why, cx)).into_iter().collect();
         if !read.requests.is_empty() {
             let requests = read.requests.iter();
             let requests = requests.map(|request| proposal(board, request, &read.changes, cx));
             let requests = lines(requests.collect(), cx);
             let title = cx.text("copilot.work.proposals");
             parts.push(
-                block(title, None, vec![], cx)
+                section(title, read.requests.len(), vec![], cx)
                     .child(requests)
                     .into_any_element(),
             );
         }
-        if !alone.is_empty() || !linked.is_empty() || count > 0 {
-            let put_off = (count > 0).then(|| {
-                let given = [("count", count.into())];
-                let label = if board.sheet.all {
-                    cx.text("copilot.pending.hideSnoozed")
-                } else {
-                    cx.text_with("copilot.pending.showSnoozed", &given)
-                };
-                press("put-off", "copilot.pending.later", cx)
-                    .label(label)
-                    .on_click(cx.listener(|board, _, _, cx| {
-                        board.sheet.all = !board.sheet.all;
-                        cx.notify();
-                    }))
-                    .into_any_element()
-            });
-            let title = cx.text("copilot.pending.title");
-            let changes = alone.into_iter().map(|change| card(board, change, cx));
-            let changes = lines(changes.collect(), cx);
-            let more = (!linked.is_empty()).then(|| {
-                let given = [("count", linked.len().into())];
-                let title = cx.text_with("copilot.pending.relatedChanges", &given);
-                let linked = linked.iter().map(|change| card(board, change, cx));
-                let linked = lines(linked.collect(), cx);
-                column().gap(px(6.)).child(quiet(title, cx)).child(linked)
-            });
-            parts.push(
-                block(title, None, put_off.into_iter().collect(), cx)
-                    .child(changes)
-                    .children(more)
-                    .into_any_element(),
-            );
+        let told = board.sheet.said.is_some() || of_changes.is_some();
+        if !any && !recent && !told {
+            if read.requests.is_empty() {
+                parts.push(clear(cx.text("copilot.work.clear"), cx));
+            }
+            return Body::Parts(parts);
         }
-        if !undone.is_empty() || !read.edits.is_empty() {
+        let put_off = (count > 0).then(|| {
+            let given = [("count", count.into())];
+            let label = if board.sheet.all {
+                cx.text("copilot.pending.hideSnoozed")
+            } else {
+                cx.text_with("copilot.pending.showSnoozed", &given)
+            };
+            press("put-off", "copilot.pending.later", cx)
+                .label(label)
+                .on_click(cx.listener(|board, _, _, cx| {
+                    board.sheet.all = !board.sheet.all;
+                    cx.notify();
+                }))
+                .into_any_element()
+        });
+        let only_recent = recent && !any;
+        let title = cx.text(if only_recent {
+            "copilot.pending.recentUndoHeading"
+        } else {
+            "copilot.pending.title"
+        });
+        let mut list: Parts = vec![];
+        list.extend(of_changes.map(|why| wrong(why, cx)));
+        list.extend(board.sheet.said.clone().map(|said| done(said, cx)));
+        if linked.is_empty() && alone.is_empty() && !recent {
+            list.push(quiet(cx.text("copilot.pending.empty"), cx).into_any_element());
+        }
+        let shown = alone.len();
+        list.extend(
+            alone
+                .into_iter()
+                .map(|change| crate::change_details::draw(board, change, cx)),
+        );
+        if !linked.is_empty() {
+            let given = [("count", linked.len().into())];
+            let words = cx.text_with("copilot.pending.relatedChanges", &given);
+            let open = board.sheet.related;
+            let line = fold("related-changes", words, open, cx)
+                .on_click(cx.listener(|board, _, _, cx| {
+                    board.sheet.related = !board.sheet.related;
+                    cx.notify();
+                }))
+                .named("related-changes");
+            list.push(line.into_any_element());
+            let linked = linked.into_iter().filter(|_| open);
+            list.extend(linked.map(|change| crate::change_details::draw(board, change, cx)));
+        }
+        if recent {
             let edits = read.edits.iter().map(|edit| edited(board, edit, cx));
             let edits: Vec<_> = edits.collect();
             let confirmed = undone.iter().map(|change| {
                 let back = undo(board, &change.id, "pending_change", cx);
                 let under = cx.text("copilot.pending.confirmedCanUndo");
-                line(
-                    Some(front("check", cx)),
-                    summary(change, cx),
-                    [under],
-                    vec![back],
-                    cx,
-                )
-                .into_any_element()
+                line(&change.id, summary(change, cx), under, vec![back], cx)
             });
-            let recent = lines(edits.into_iter().chain(confirmed).collect(), cx);
-            let title = cx.text("copilot.pending.recentUndoHeading");
-            parts.push(
-                block(title, None, vec![], cx)
-                    .child(recent)
-                    .into_any_element(),
-            );
+            let rows = column().children(edits).children(confirmed);
+            let title = (!only_recent).then(|| {
+                div()
+                    .mb(px(8.))
+                    .font_weight(MEDIUM)
+                    .child(cx.text("copilot.pending.recentUndoHeading"))
+            });
+            let mut under = column().w_full().children(title).child(rows);
+            if !only_recent {
+                under = under
+                    .mt(px(4.))
+                    .pt(px(12.))
+                    .border_t_1()
+                    .border_color(cx.paint().outline_variant);
+            }
+            list.push(under.into_any_element());
         }
+        parts.push(
+            section(title, shown, put_off.into_iter().collect(), cx)
+                .children(list)
+                .into_any_element(),
+        );
         Body::Parts(parts)
     }
+}
+
+/// One thing of a list: what it is, a word on it, and what can be done with it.
+fn line(
+    id: &str,
+    title: SharedString,
+    under: SharedString,
+    actions: Parts,
+    cx: &App,
+) -> AnyElement {
+    row()
+        .id(SharedString::from(id.to_owned()))
+        .w_full()
+        .flex_wrap()
+        .min_h(px(48.))
+        .gap_x(px(12.))
+        .gap_y(px(8.))
+        .py(px(8.))
+        .child(
+            column()
+                .flex_1()
+                .min_w(px(200.))
+                .child(div().font_weight(MEDIUM).child(title))
+                .child(detail(under, cx)),
+        )
+        .children(actions)
+        .into_any_element()
 }
 
 /// Says yes or no to a request. One that belongs to a prepared change is decided through the change.
@@ -231,25 +344,34 @@ fn decide(api: &Api, request: &str, change: Option<&str>, yes: bool) -> Answer<(
     }
 }
 
-/// What a button that answers a request does.
-fn says(
-    request: &str,
-    change: Option<&str>,
+/// A button that answers a request.
+fn answers(
+    board: &Board<Approvals>,
+    button: Button,
+    (request, change): (&str, Option<&str>),
     yes: bool,
-) -> impl Fn(&mut Board<Approvals>, &ClickEvent, &mut Window, &mut Context<Board<Approvals>>)
-+ 'static
-+ use<> {
+    cx: &mut Context<Board<Approvals>>,
+) -> Button {
+    let key = format!("{} {request}", if yes { "approve" } else { "decline" });
     let (request, change) = (request.to_owned(), change.map(str::to_owned));
-    move |board, _, window, cx| {
+    held(button, &key, board).on_click(cx.listener(move |board, _, window, cx| {
         let (request, change) = (request.clone(), change.clone());
-        board.act("", window, cx, move |api| {
-            decide(api, &request, change.as_deref(), yes)
-        });
-    }
+        does(
+            board,
+            (Of::Requests, key.clone()),
+            window,
+            cx,
+            move |api| decide(api, &request, change.as_deref(), yes),
+            |_, (), _, _| Ok(None),
+        );
+    }))
 }
 
 /// What the request is about beside its action: the name in what the call is given.
 fn subject(request: &Request) -> Option<String> {
+    if request.kind == "plan" {
+        return None;
+    }
     let input = request.input.as_ref()?;
     let capability = request.capability.as_deref()?;
     let said = request
@@ -308,84 +430,126 @@ fn proposal(
         (true, Some(subject)) => (subject.into(), Some(cx.text("copilot.work.flowSuggestion"))),
         (_, subject) => (title, subject.map(SharedString::from)),
     };
-    let draft = saves_flow.then(|| cx.text("copilot.work.approveDraft"));
-    let reason = request.message.clone().map(SharedString::from);
-    let told = board.sheet.told.contains(&request.id);
-    let under = [
-        about.clone(),
-        to,
-        acts,
-        draft,
-        reason.clone().filter(|_| told),
-    ];
-    let of = request.id.clone();
-    let why = reason.map(|_| {
-        press("why", "copilot.work.requestNote", cx)
-            .ghost()
+    let paint = cx.paint();
+    let id = request.id.clone();
+    let sign = |icon: &str, size: f32| symbol(icon).size(px(size)).flex_none();
+    let mut said: Parts = vec![];
+    if saves_flow {
+        said.push(
+            row()
+                .gap(px(6.))
+                .text_color(paint.primary)
+                .font_weight(MEDIUM)
+                .child(sign("account_tree", 18.))
+                .child(cx.text("copilot.work.flowSuggestion"))
+                .into_any_element(),
+        );
+    }
+    let name = div().font_weight(MEDIUM).child(title.clone());
+    let name = match saves_flow {
+        true => name.text_size(px(16.)).line_height(px(24.)),
+        false => name,
+    };
+    said.push(name.into_any_element());
+    let under = [about.clone(), to, acts].into_iter().flatten();
+    said.extend(under.map(|words| detail(words, cx).into_any_element()));
+    if let Some(reason) = &request.message {
+        let open = board.sheet.told.contains(&id);
+        let of = id.clone();
+        let words = cx.text("copilot.work.requestNote");
+        let line = fold(format!("why {id}"), words, open, cx)
+            .text_size(px(12.))
+            .text_color(paint.on_surface_variant)
             .on_click(cx.listener(move |board, _, _, cx| {
                 let told = &mut board.sheet.told;
                 if !told.remove(&of) {
                     told.insert(of.clone());
                 }
                 cx.notify();
-            }))
-    });
+            }));
+        said.push(line.named("why").into_any_element());
+        said.extend(open.then(|| detail(reason.clone(), cx).into_any_element()));
+    }
+    if let Some(entity) = request.input.as_ref().and_then(entity) {
+        let shown = board.sheet.evidence.get(&id);
+        let of = id.clone();
+        let words = cx.text("copilot.work.evidence");
+        let line = fold(format!("evidence {id}"), words, shown.is_some(), cx)
+            .min_h(px(36.))
+            .font_weight(MEDIUM)
+            .on_click(cx.listener(move |board, _, _, cx| {
+                let evidence = &mut board.sheet.evidence;
+                if evidence.remove(&of).is_none() {
+                    let entity = entity.clone();
+                    evidence.insert(of.clone(), cx.new(|cx| Evidence::new(entity, cx)));
+                }
+                cx.notify();
+            }));
+        said.push(line.named("see-evidence").into_any_element());
+        said.extend(shown.map(|shown| shown.clone().into_any_element()));
+    }
+    if saves_flow {
+        said.push(
+            row()
+                .gap(px(6.))
+                .text_size(px(13.))
+                .text_color(paint.on_surface_variant)
+                .child(sign("pause_circle", 16.))
+                .child(cx.text("copilot.work.approveDraft"))
+                .into_any_element(),
+        );
+    }
     let change = changes.iter().find(|change| {
         change.request_id.as_ref() == Some(&request.id)
             && change.worktree_id.is_none()
             && waits(change)
     });
-    let change = change.map(|change| change.id.clone());
+    let of = (request.id.as_str(), change.map(|change| change.id.as_str()));
     let accept = if saves_flow { "saveDraft" } else { "accept" };
-    let link = request.link.clone();
-    let open = press("open-request", "copilot.work.openRequest", cx)
-        .ghost()
-        .on_click(move |_, window, cx| open_link(&link, window, cx));
-    let decline = press("decline", "copilot.work.decline", cx)
-        .disabled(board.busy)
-        .on_click(cx.listener(says(&request.id, change.as_deref(), false)))
-        .named(format!("decline {}", request.id));
-    let approve = press_first("approve", &format!("copilot.work.{accept}"), cx)
-        .disabled(board.busy)
-        .on_click(cx.listener(says(&request.id, change.as_deref(), true)))
-        .named(format!("approve {}", request.id));
-    let evidence = request.input.as_ref().and_then(entity).map(|entity| {
-        press("evidence", "copilot.work.evidence", cx)
-            .ghost()
-            .on_click(cx.listener(move |board, _, window, cx| {
-                let entity = entity.clone();
-                board.beside("evidence", window, cx, |_, _| Evidence(entity));
-            }))
-            .into_any_element()
-    });
-    column()
-        .child(line(
-            Some(front(
-                if saves_flow {
-                    "account_tree"
-                } else {
-                    "approval"
-                },
-                cx,
-            )),
-            title.clone(),
-            under.into_iter().flatten(),
-            vec![],
-            cx,
-        ))
-        .child(
-            row()
-                .flex_wrap()
-                .pl(px(44.))
-                .pb(px(8.))
-                .gap(px(8.))
-                .child(approve)
-                .child(decline)
-                .child(open)
-                .children(evidence)
-                .children(why),
-        )
+    let approve =
+        press_first("approve", &format!("copilot.work.{accept}"), cx).icon(glyph("check"));
+    let approve = answers(board, approve, of, true, cx).named(format!("approve {id}"));
+    let decline = press("decline", "copilot.work.decline", cx).icon(glyph("close"));
+    let decline = answers(board, decline, of, false, cx).named(format!("decline {id}"));
+    let page = request.link.clone();
+    let words = cx.text("copilot.work.openRequest");
+    let page = link(format!("open {id}"), Some("open_in_new"), words, cx)
+        .on_click(move |_, window, cx| open_link(&page, window, cx))
+        .named("open-request");
+    let (inside, beside) = match saves_flow {
+        true => (None, Some(page.mr_auto())),
+        false => (Some(page), None),
+    };
+    let said = column()
+        .min_w(px(200.))
+        .gap(px(if saves_flow { 6. } else { 0. }))
+        .children(said)
+        .children(inside);
+    let actions = row()
+        .flex_wrap()
+        .gap(px(8.))
+        .children(beside)
+        .child(approve)
+        .child(decline);
+    // A flow is told at length, and what is done with it stands below.
+    let whole = match saves_flow {
+        true => column()
+            .items_stretch()
+            .gap(px(12.))
+            .child(said)
+            .child(actions),
+        false => row()
+            .flex_wrap()
+            .gap_x(px(12.))
+            .gap_y(px(8.))
+            .child(said.flex_1())
+            .child(actions),
+    };
+    whole
         .relative()
+        .w_full()
+        .min_h(px(48.))
+        .py(px(8.))
         .named(format!("proposal {}", about.unwrap_or(title)))
         .into_any_element()
 }
@@ -407,233 +571,30 @@ fn entity(input: &Value) -> Option<String> {
     right.then(|| id.to_owned())
 }
 
-/// The change as it stands in the list.
-fn card(
-    board: &Board<Approvals>,
-    change: &Change,
-    cx: &mut Context<Board<Approvals>>,
-) -> AnyElement {
-    let title = title(change, cx);
-    let label = change
-        .target_label
-        .clone()
-        .filter(|label| *label != title.as_ref());
-    let facts = facts(&change.computed_facts, cx).into_iter();
-    let facts = facts
-        .filter(|fact| *fact != title)
-        .map(|fact| quiet(fact, cx));
-    let facts: Vec<_> = facts.collect();
-    let gate = change.requires_detail_review && change.detail_opened_at.is_none();
-    let of = change.id.clone();
-    let look = press("view-details", "copilot.pending.viewDetails", cx).on_click(cx.listener(
-        move |board, _, window, cx| {
-            let id = of.clone();
-            board.beside(of.clone(), window, cx, |_, _| Details::new(id));
-        },
-    ));
-    let look = look.named(format!("look {}", change.id));
-    let of = change.id.clone();
-    let confirm = (!gate).then(|| {
-        press_first("confirm-change", "copilot.pending.confirm", cx)
-            .disabled(board.busy)
-            .on_click(cx.listener(move |board, _, window, cx| {
-                let id = of.clone();
-                confirm(board, id, true, false, window, cx);
-            }))
-            .named(format!("confirm {}", change.id))
-    });
-    let of = change.id.clone();
-    let later = press("later", "copilot.pending.later", cx)
-        .ghost()
-        .disabled(board.busy)
-        .on_click(cx.listener(move |board, _, window, cx| {
-            let (id, off) = (of.clone(), of.clone());
-            board.act_then(
-                window,
-                cx,
-                move |api| put_off(api, &id),
-                move |board, (), window, cx| {
-                    board.sheet.later.insert(off);
-                    toast(cx.text("copilot.pending.snoozedNotice"), window, cx);
-                },
-            );
-        }))
-        .named(format!("later {}", change.id));
-    let of = change.id.clone();
-    let discard = press("discard", "copilot.pending.discard", cx)
-        .disabled(board.busy)
-        .on_click(cx.listener(move |board, _, window, cx| {
-            discard(board, of.clone(), window, cx);
-        }))
-        .named(format!("discard {}", change.id));
-    let icon = match change.worktree_id {
-        Some(_) => "edit_note",
-        None => "approval",
-    };
-    let words = column()
-        .flex_1()
-        .min_w_0()
-        .gap(px(4.))
-        .child(
-            row()
-                .flex_wrap()
-                .gap_x(px(12.))
-                .gap_y(px(4.))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w(px(160.))
-                        .font_weight(gpui::FontWeight::MEDIUM)
-                        .child(title.clone()),
-                )
-                .child(badges(change, cx).flex_none()),
-        )
-        .children(label.map(|label| div().text_size(px(13.)).child(label)))
-        .children(facts)
-        .children(gate.then(|| {
-            let gate = cx.text("copilot.pending.detailsRequired");
-            note("info", gate, Tone::Look, cx)
-        }))
-        .child(
-            row()
-                .flex_wrap()
-                .pt(px(4.))
-                .gap(px(8.))
-                .children(confirm)
-                .child(discard)
-                .child(look)
-                .child(later),
-        );
-    row()
-        .relative()
-        .w_full()
-        .items_start()
-        .gap(px(12.))
-        .py(px(12.))
-        .child(front(icon, cx))
-        .child(words)
-        .named(format!("change {title}"))
-        .into_any_element()
-}
-
-pub fn badges(change: &Change, cx: &App) -> gpui::Div {
-    let mut badges = vec![(SharedString::from(&change.priority), Tone::Plain)];
-    let mut badge = |is: bool, id: &str, tone: Tone| {
-        if is {
-            badges.push((cx.text(id), tone));
-        }
-    };
-    let conflict = change.sibling_conflict == Some(true) || change.conflict_message.is_some();
-    let by_content = change.provenance.suggested_by_content;
-    badge(by_content, "copilot.pending.suggestedByContent", Tone::Look);
-    badge(!change.can_undo, "copilot.pending.cannotUndo", Tone::Look);
-    badge(conflict, "copilot.pending.conflictBadge", Tone::Bad);
-    let asked = change.status == "changes_requested";
-    badge(asked, "copilot.pending.changesRequestedBadge", Tone::Plain);
-    row()
-        .flex_wrap()
-        .gap(px(6.))
-        .children(badges.into_iter().map(|(text, tone)| state(text, tone, cx)))
-        .child(quiet(cx.clock().short(change.created_at as i64), cx))
-}
-
-pub fn confirm<S: Sheet>(
-    board: &mut Board<S>,
-    id: String,
-    from_card: bool,
-    apart: bool,
-    window: &mut Window,
-    cx: &mut Context<Board<S>>,
-) {
-    board.act_then(
-        window,
-        cx,
-        move |api| {
-            api.call::<PendingchangeConfirm>(&PendingchangeConfirmInput {
-                id,
-                from_card: Some(from_card),
-                exclude_from_learning: apart.then_some(true),
-                ..Default::default()
-            })
-        },
-        move |board, answer, window, cx| {
-            if answer.status == "conflict" {
-                let why = answer.conflict_message.map(SharedString::from);
-                let why = why.unwrap_or_else(|| cx.text("copilot.pending.conflict"));
-                return ows_ui::cards::tell(
-                    cx.text("copilot.pending.conflictBadge"),
-                    440.,
-                    move |_, cx| note("error", why.clone(), Tone::Bad, cx).into_any_element(),
-                    window,
-                    cx,
-                );
-            }
-            let said = if apart {
-                "copilot.reference.confirmed"
-            } else {
-                "copilot.pending.confirmedNotice"
-            };
-            toast(cx.text(said), window, cx);
-            board.close(window, cx);
-        },
-    );
-}
-
-pub fn discard<S: Sheet>(
-    board: &mut Board<S>,
-    id: String,
-    window: &mut Window,
-    cx: &mut Context<Board<S>>,
-) {
-    board.act_then(
-        window,
-        cx,
-        move |api| {
-            api.call::<PendingchangeDiscard>(&PendingchangeDiscardInput { id, reason: None })
-        },
-        |board, _, window, cx| {
-            toast(cx.text("copilot.pending.discardedNotice"), window, cx);
-            board.close(window, cx);
-        },
-    );
-}
-
-/// Half an hour later the workspace reminds of it. One the workspace does not list yet is only put aside here.
-fn put_off(api: &Api, id: &str) -> Answer<()> {
-    let kind = "copilot.pending_change";
-    let input = json!({ "status": "todo", "kind": kind, "limit": 100 });
-    let list = api.call_value("notifications.attention.list", &input)?;
-    let entries = list["items"].as_array().cloned().unwrap_or_default();
-    let entry = entries
-        .iter()
-        .find(|entry| entry["resource"]["type"] == kind && entry["resource"]["id"] == id);
-    if let Some(entry) = entry {
-        let until = jiff::Timestamp::now().as_millisecond() + 30 * 60_000;
-        let input = json!({ "id": entry["id"], "until": until });
-        api.call_value("notifications.attention.snooze", &input)?;
-    }
-    Ok(())
-}
-
 fn undo(
     board: &Board<Approvals>,
     id: &str,
     kind: &'static str,
     cx: &mut Context<Board<Approvals>>,
 ) -> AnyElement {
-    let (id, name) = (id.to_owned(), id.to_owned());
-    press("undo", "copilot.pending.undo", cx)
-        .disabled(board.busy)
+    let key = format!("undo {id}");
+    let (id, doing) = (id.to_owned(), key.clone());
+    held(press("undo", "copilot.pending.undo", cx), &key, board)
         .on_click(cx.listener(move |board, _, window, cx| {
             let input = PendingchangeUndoInput {
                 id: id.clone(),
                 kind: Some(kind.into()),
             };
-            board.act("copilot.pending.undoneNotice", window, cx, move |api| {
-                api.call::<PendingchangeUndo>(&input)
-            });
+            does(
+                board,
+                (Of::Changes, doing.clone()),
+                window,
+                cx,
+                move |api| api.call::<PendingchangeUndo>(&input),
+                |_, _, _, cx| Ok(Some(cx.text("copilot.pending.undoneNotice"))),
+            );
         }))
-        .named(format!("undo {name}"))
+        .named(key)
         .into_any_element()
 }
 
@@ -648,9 +609,13 @@ fn edited(
     let name = edit.file_name.clone().unwrap_or(edit.file_id.clone());
     let file = edit.file_id.clone();
     let look = press("open-edited", "copilot.pending.openDocument", cx)
-        .ghost()
         .on_click(move |_, window, cx| open(Route::of(["file", &file]), window, cx));
     let back = undo(board, &edit.id, "direct_edit", cx);
-    let actions = vec![look.into_any_element(), back];
-    line(Some(front("edit", cx)), name, [under], actions, cx).into_any_element()
+    line(
+        &edit.id,
+        name.into(),
+        under,
+        vec![look.into_any_element(), back],
+        cx,
+    )
 }

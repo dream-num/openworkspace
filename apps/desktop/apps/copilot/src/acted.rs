@@ -1,16 +1,16 @@
-//! What the assistant did on the way to an answer. That it went well is one quiet line, which opens to the calls; a
-//! call that runs, waits or did not do what it was made for stays in sight.
+//! What the assistant did on the way to an answer: each call as a line with how it ended, as the page has them
+//! (`Step` in `modules/copilot/client/Conversation.tsx`).
 
-use crate::{drawn::capability_title, talk::Talk, turn::Part};
+use crate::{drawn::capability_title, panel::triangle, talk::Talk, turn::Part};
 use gpui::{
-    AnyElement, App, Context, Div, IntoElement, ParentElement, Role, SharedString, Stateful,
-    Styled, div, prelude::*, px,
+    AnyElement, App, Context, IntoElement, ParentElement, Role, SharedString, Styled, div,
+    prelude::*, px,
 };
-use gpui_component::{Sizable, spinner::Spinner};
+use gpui_component::{ActiveTheme, Sizable, spinner::Spinner};
 use ows_api::copilot::run_read::Step;
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, quiet, row, symbol},
+    parts::{column, row, symbol},
 };
 
 /// What a step does, in the words of the page.
@@ -39,149 +39,93 @@ fn title_of(step: &Step, variant: &str, scoped: bool, cx: &App) -> SharedString 
     }
 }
 
-/// A line that opens to more: as quiet as the words around an answer, since the answer is what was asked for.
-fn quiet_line(id: impl Into<gpui::ElementId>, open: bool, cx: &App) -> Stateful<Div> {
-    let paint = cx.paint();
-    row()
-        .id(id)
-        .role(Role::Button)
-        .aria_expanded(open)
-        .relative()
-        .max_w_full()
-        .min_h(px(28.))
-        .ml(px(-6.))
-        .px(px(6.))
-        .gap(px(6.))
-        .rounded(px(6.))
-        .text_size(px(13.))
-        .text_color(paint.on_surface_variant)
-        .cursor_pointer()
-        .hover(|line| line.bg(paint.state_hover))
-}
-fn arrow(open: bool) -> impl IntoElement {
-    let icon = if open {
-        "keyboard_arrow_down"
-    } else {
-        "chevron_right"
+/// Why it ended as it did: what the person reads at once, and what stands with the name of the capability. What a tool
+/// that failed says can be a whole report. A refusal says what to do.
+fn why(step: &Step, cx: &App) -> (Option<SharedString>, Option<SharedString>) {
+    let Some(why) = step.reason.as_ref().filter(|why| !why.is_empty()) else {
+        return (None, None);
     };
-    symbol(icon).size(px(16.)).flex_none()
+    let flow = match step.capability.as_str() {
+        "automation.flow.run" => "copilot.step.flowFailed",
+        "automation.flow.get" => "copilot.step.flowUnavailable",
+        _ => "",
+    };
+    match step.outcome.as_str() {
+        "done" => (None, None),
+        "failed" if !flow.is_empty() => (Some(cx.text(flow)), None),
+        "failed" => (None, Some(why.into())),
+        _ => (Some(why.into()), None),
+    }
+}
+
+/// The name of something in the workspace's own language.
+pub fn code(words: impl Into<SharedString>, cx: &App) -> gpui::Div {
+    div()
+        .text_size(px(12.))
+        .font_family(cx.theme().mono_font_family.clone())
+        .text_color(cx.paint().on_surface_variant)
+        .child(words.into())
+}
+/// What a tool said, as it said it.
+pub fn report(id: impl Into<gpui::ElementId>, words: SharedString, cx: &App) -> AnyElement {
+    let paint = cx.paint();
+    code(words, cx)
+        .id(id)
+        .mt(px(4.))
+        .px(px(12.))
+        .py(px(8.))
+        .rounded(px(8.))
+        .bg(paint.surface_container_low)
+        .line_height(px(20.))
+        .max_h(px(168.))
+        .overflow_y_scroll()
+        .into_any_element()
 }
 
 impl Talk {
-    /// Calls that were made one after the other. `places` says where they stand among the parts of the turn.
-    pub fn steps(
-        &self,
-        at: usize,
-        places: &[usize],
-        scoped: bool,
-        cx: &mut Context<Self>,
-    ) -> Vec<AnyElement> {
-        let parts = &self.rows[at].turn.parts;
-        let steps = places.iter().filter_map(|place| match &parts[*place] {
-            Part::Step { step, variant } => Some((*place, &**step, *variant)),
-            _ => None,
-        });
-        let steps: Vec<_> = steps.collect();
-        type Drawn<'a> = (usize, &'a Step, &'static str);
-        let (done, others): (Vec<&Drawn>, Vec<&Drawn>) = steps
-            .iter()
-            .partition(|(_, step, _)| step.outcome == "done");
-        let draw = |steps: Vec<&Drawn>, cx: &mut Context<Self>| {
-            let steps = steps.into_iter();
-            let steps = steps
-                .map(|(place, step, variant)| self.step(at, *place, step, variant, scoped, cx));
-            steps.collect::<Vec<_>>()
-        };
-        // One line stands for itself.
-        if done.len() < 2 {
-            return draw(steps.iter().collect(), cx);
-        }
-        let first = done[0].0;
-        let key = format!("steps {} {first}", self.rows[at].turn.run.id);
-        let open = self.open.contains(&key);
-        let words = format!("{} \u{b7} {}", cx.text("copilot.steps"), done.len());
-        let paint = cx.paint();
-        let head = quiet_line(("steps", first), open, cx)
-            .child(
-                symbol("check_circle")
-                    .size(px(16.))
-                    .flex_none()
-                    .text_color(paint.success),
-            )
-            .child(div().min_w_0().truncate().child(ows_ui::cut::cut(words)))
-            .child(arrow(open))
-            .on_click(cx.listener(move |this, _, _, cx| {
-                if !this.open.remove(&key) {
-                    this.open.insert(key.clone());
-                }
-                this.grew(at, cx);
-            }))
-            .named("steps");
-        let mut drawn = vec![row().child(head).into_any_element()];
-        if open {
-            let steps = draw(done, cx);
-            let steps = column()
-                .ml(px(7.))
-                .pl(px(14.))
-                .border_l_1()
-                .border_color(paint.outline_variant)
-                .children(steps);
-            drawn.push(steps.into_any_element());
-        }
-        drawn.extend(draw(others, cx));
-        drawn
-    }
-
-    fn step(
+    /// A call among the parts of the turn.
+    pub fn step(
         &self,
         at: usize,
         place: usize,
-        step: &Step,
-        variant: &str,
         scoped: bool,
         cx: &mut Context<Self>,
-    ) -> AnyElement {
+    ) -> Option<AnyElement> {
+        let Part::Step { step, variant } = &self.rows[at].turn.parts[place] else {
+            return None;
+        };
         let paint = cx.paint();
         let (icon, ink) = match step.outcome.as_str() {
-            "done" | "proposed" => ("check_circle", paint.success),
-            "waiting" => ("schedule", paint.warning),
-            "conflict" => ("warning", paint.warning),
-            _ => ("error", paint.error),
+            "done" => ("check_circle", paint.success),
+            "waiting" => ("schedule", paint.on_surface_variant),
+            "conflict" => ("warning", paint.error),
+            "failed" | "refused" | "declined" => ("error", paint.error),
+            _ => ("error", paint.on_surface_variant),
         };
         let mark = if step.outcome == "running" {
             Spinner::new().small().into_any_element()
         } else {
-            let mark = symbol(icon).size(px(16.)).flex_none().text_color(ink);
-            mark.into_any_element()
+            symbol(icon).size(px(18.)).flex_none().into_any_element()
         };
-        // What a tool that failed says is for whoever looks into it. A refusal says what to do.
-        let (reason, detail) = match (step.outcome.as_str(), &step.reason) {
-            // That one declined it is said already; the reason is for the model.
-            ("done" | "declined", _) | (_, None) => (None, None),
-            ("failed", Some(why)) => match step.capability.as_str() {
-                "automation.flow.run" => (Some(cx.text("copilot.step.flowFailed")), None),
-                "automation.flow.get" => (Some(cx.text("copilot.step.flowUnavailable")), None),
-                _ => (None, Some(why.clone())),
-            },
-            (_, Some(why)) => (Some(SharedString::from(why.clone())), None),
-        };
+        let word = cx.text(&format!("copilot.step.{}", step.outcome));
+        let (reason, detail) = why(step, cx);
         let open = self.open.contains(&step.call);
         let call = step.call.clone();
-        // The mark says that it went well. What it is otherwise takes a word.
-        let word = cx.text(&format!("copilot.step.{}", step.outcome));
-        let went_well = step.outcome == "done";
-        let line = quiet_line(("step", place), open, cx)
-            .when(went_well, |line| line.aria_label(word.clone()))
-            .child(mark)
-            .child(
-                div()
-                    .min_w_0()
-                    .truncate()
-                    .when(!went_well, |title| title.text_color(paint.on_surface))
-                    .child(ows_ui::cut::cut(title_of(step, variant, scoped, cx))),
-            )
-            .when(!went_well, |line| line.child(quiet(word, cx).flex_none()))
-            .child(arrow(open))
+        let title = title_of(step, variant, scoped, cx);
+        let head = row()
+            .id(("step", place))
+            .relative()
+            .role(Role::Button)
+            .aria_label(title.clone())
+            .aria_expanded(open)
+            .tab_index(0)
+            .self_start()
+            .max_w_full()
+            .items_start()
+            .cursor_pointer()
+            .gap(px(3.))
+            .child(triangle(open).mt(px(3.)))
+            .child(div().min_w_0().child(title))
             .on_click(cx.listener(move |this, _, _, cx| {
                 if !this.open.remove(&call) {
                     this.open.insert(call.clone());
@@ -189,20 +133,46 @@ impl Talk {
                 this.grew(at, cx);
             }))
             .named(format!("step {}", step.capability));
-        let more = open.then(|| std::iter::once(step.capability.clone()).chain(detail));
-        let more = more.into_iter().flatten().map(|line| quiet(line, cx));
-        column()
-            .child(row().child(line))
+        let more = open.then(|| {
+            let detail = detail.map(|words| report(("report", place), words, cx));
+            column()
+                .child(code(step.capability.clone(), cx))
+                .children(detail)
+        });
+        let words = column()
+            .flex_1()
+            .min_w_0()
+            .child(head)
+            .children(more)
+            .children(reason.map(|reason| {
+                div()
+                    .mt(px(2.))
+                    .text_color(paint.on_error_container)
+                    .child(reason)
+            }));
+        let line = row()
+            .items_start()
+            .w_full()
+            .gap(px(8.))
+            .px(px(8.))
+            .py(px(6.))
+            .rounded(px(8.))
+            .bg(paint.page)
+            .text_size(px(13.))
+            .line_height(px(24.))
+            .text_color(paint.on_surface_variant)
+            .child(symbol("build").size(px(18.)).flex_none().mt(px(1.)))
+            .child(words)
             .child(
-                column()
-                    .pl(px(22.))
-                    .gap(px(2.))
-                    .children(reason.map(|reason| {
-                        let line = div().pb(px(4.)).text_size(px(13.));
-                        line.text_color(paint.on_surface_variant).child(reason)
-                    }))
-                    .children(more),
-            )
-            .into_any_element()
+                row()
+                    .flex_none()
+                    .max_w(gpui::relative(0.5))
+                    .h(px(24.))
+                    .gap(px(4.))
+                    .text_color(ink)
+                    .child(mark)
+                    .child(word),
+            );
+        Some(line.into_any_element())
     }
 }

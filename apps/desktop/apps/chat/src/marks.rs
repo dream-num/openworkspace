@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Paints, Words,
-    parts::{chip, row},
+    parts::{chip, row, symbol},
 };
 
 fn pill(words: impl Into<SharedString>, ground: Hsla, ink: Hsla) -> Div {
@@ -76,10 +76,27 @@ pub fn note(words: impl Into<SharedString>, cx: &App) -> Div {
 /// Someone or something from outside the organization.
 pub fn outside(words: impl Into<SharedString>, cx: &App) -> Div {
     let paint = cx.paint();
-    chip(words, paint.warning_container, paint.on_warning_container)
+    chip(words, paint.error_container, paint.on_error_container)
         .h(px(18.))
         .px(px(6.))
         .text_size(px(11.))
+}
+/// The same where the person did their part: it was answered, or it is done.
+pub fn did(words: impl Into<SharedString>, cx: &App) -> Div {
+    let paint = cx.paint();
+    row()
+        .flex_none()
+        .h(px(20.))
+        .px(px(6.))
+        .gap(px(4.))
+        .rounded(px(4.))
+        .bg(paint.surface_container)
+        .text_color(paint.on_surface_variant)
+        .text_size(px(12.))
+        .line_height(px(16.))
+        .font_weight(ows_ui::MEDIUM)
+        .child(symbol("check").size(px(14.)).flex_none())
+        .child(words.into())
 }
 /// How something stands: a poll that runs, a task that is done.
 pub fn state(words: impl Into<SharedString>, cx: &App) -> Div {

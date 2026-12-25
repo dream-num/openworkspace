@@ -12,7 +12,7 @@ use ows_api::models::{VoiceTidy, VoiceTidyInput};
 use ows_client::dictation::fitted;
 use ows_ui::{
     Calls, Named, Route, Words,
-    parts::{icon_button, quiet, row, small_button, toast},
+    parts::{Worded, icon_button, quiet, row, small_button, toast},
     voice::{Dictated, Dictation},
     workspace::open_in_browser,
 };
@@ -200,7 +200,7 @@ impl Composer {
         let said = dictates.proposal.as_ref()?.said.clone();
         let says = SharedString::from(format!("{} {said}", cx.text("copilot.tidy.proposal")));
         let back = small_button("as-said")
-            .label(cx.text("copilot.tidy.undo"))
+            .worded(cx.text("copilot.tidy.undo"))
             .on_click(cx.listener(|this, _, window, cx| {
                 let proposal = this.dictates.as_mut().and_then(|it| it.proposal.take());
                 if let Some(proposal) = proposal {

@@ -1,48 +1,72 @@
 //! What can be made at once of the projects a notice names: a table to follow them up with, and slides for the talk about
 //! them. The person sees every row and slide first; nothing is written before they keep it.
 
-use crate::frame::front;
-use crate::notices::Notices;
-use gpui::{
-    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, Window,
-    div, px,
+use crate::{
+    attach,
+    notices::{Notices, named},
+    panel::{dated, detail},
+    proposed::ordered,
 };
-use gpui_component::Sizable;
-use ows_api::copilot::agent_conversation_get::{AgendaItem, Project};
+use gpui::{
+    AnyElement, App, AppContext, Context, Entity, FontWeight, IntoElement, ParentElement, Render,
+    SharedString, Styled, Window, div, prelude::*, px,
+};
+use gpui_component::{WindowExt, button::ButtonVariants, scroll::ScrollableElement};
+use ows_api::{
+    copilot::{
+        AgentConversationGet, AgentConversationGetInput,
+        agent_conversation_get::{AgendaItem, Project},
+    },
+    office::{DocumentCreate, DocumentCreateInput},
+};
 use ows_ui::{
-    Calls, Named, Paints, Route, When, Words,
-    board::press,
-    cards::{line, lines},
-    open,
-    parts::{Ask, column, heading, quiet, row, toast_problem},
+    Language, MEDIUM, Named, Paints, Route, When, Words,
+    parts::{button, column, framed, row, symbol, tonal},
+    workspace::open_link,
 };
 use serde_json::{Value, json};
 use std::collections::HashSet;
 
 #[derive(Clone, Debug, PartialEq)]
-struct Slide {
+pub struct Slide {
     title: String,
     body: Vec<String>,
     notes: Vec<String>,
 }
 #[derive(Clone, Debug, PartialEq)]
-enum Draft {
+pub enum Draft {
     Table(Vec<Vec<String>>),
     Slides(Vec<Slide>),
 }
 
-/// The time the agent suggests for a task, or why there is none.
-pub fn time(slot: &AgendaItem, cx: &App) -> String {
-    let at = |text: &str| text.parse::<jiff::Timestamp>().ok();
-    let block = slot.block.as_ref();
-    let block = block.and_then(|block| Some((at(&block.start_at)?, at(&block.end_at)?)));
-    match (block, slot.blocked) {
-        (Some((start, end)), _) => {
-            let clock = cx.clock();
-            clock.span(start.as_millisecond(), end.as_millisecond())
+/// The time the agent suggests for a task, or why there is none. The times are said in the zone they are meant in, which
+/// is named where `zone` says so.
+pub fn time(slot: &AgendaItem, zone: bool, cx: &App) -> String {
+    let Some(block) = &slot.block else {
+        let why = if slot.blocked == Some(true) {
+            "blocked"
+        } else {
+            "noTime"
+        };
+        return cx.text(&format!("copilot.projectAlert.{why}")).to_string();
+    };
+    let at = |text: &str| text.parse::<jiff::civil::DateTime>().ok();
+    let clock = cx.clock();
+    let said = match (at(&block.start), at(&block.end)) {
+        (Some(start), Some(end)) => {
+            let join = match cx.language() {
+                Language::English => ", ",
+                Language::Chinese => " ",
+            };
+            let day = clock.date_of(start.date());
+            let (start, end) = (clock.time_as(start.time()), clock.time_as(end.time()));
+            format!("{day}{join}{start} \u{2013} {end}")
         }
-        (None, Some(true)) => cx.text("copilot.projectAlert.blocked").to_string(),
-        (None, _) => cx.text("copilot.projectAlert.noTime").to_string(),
+        _ => format!("{} \u{2013} {}", block.start, block.end),
+    };
+    match zone {
+        true => format!("{said} ({})", block.time_zone),
+        false => said,
     }
 }
 fn on_one_line(text: &str) -> String {
@@ -59,7 +83,13 @@ fn literal(text: String) -> String {
     }
 }
 
-fn drafts(projects: &[Project], agenda: &[AgendaItem], cx: &App) -> Vec<Draft> {
+/// `asked`: the kind that is wanted whether the projects press or not.
+fn drafts(
+    projects: &[Project],
+    agenda: &[AgendaItem],
+    asked: Option<&str>,
+    cx: &App,
+) -> Vec<Draft> {
     let head = ["project", "issue", "target", "action", "time", "source"];
     let head = head.map(|name| cx.text(&format!("copilot.material.{name}")).to_string());
     let mut rows = vec![head.to_vec()];
@@ -71,8 +101,7 @@ fn drafts(projects: &[Project], agenda: &[AgendaItem], cx: &App) -> Vec<Draft> {
         let page = Route::of(["projects", "p", &project.id]).with("section", "progress");
         let (mut body, mut notes) = (vec![], vec![]);
         for item in &project.items {
-            let date = item.date.parse::<jiff::civil::Date>();
-            let date = date.map_or(item.date.clone(), |date| cx.clock().date_of(date));
+            let date = dated(&item.date, cx);
             let given = [("title", (&item.title).into()), ("date", date.into())];
             let issue = format!("copilot.projectAlert.{}", item.kind);
             let mut issue = cx.text_with(&issue, &given).to_string();
@@ -93,7 +122,7 @@ fn drafts(projects: &[Project], agenda: &[AgendaItem], cx: &App) -> Vec<Draft> {
             let slot = agenda.iter().find(|slot| Some(&slot.task_id) == first);
             let when = slot.map_or(String::new(), |slot| {
                 match covered.insert(slot.task_id.as_str()) {
-                    true => time(slot, cx),
+                    true => time(slot, true, cx),
                     false => titled("copilot.material.sameBlock", &slot.title),
                 }
             });
@@ -113,7 +142,7 @@ fn drafts(projects: &[Project], agenda: &[AgendaItem], cx: &App) -> Vec<Draft> {
                     &slot.title,
                     "",
                     &action,
-                    &time(slot, cx),
+                    &time(slot, true, cx),
                     &task(&slot.task_id),
                 ];
                 rows.push(cells.map(|cell| literal(cell.to_owned())).to_vec());
@@ -137,15 +166,21 @@ fn drafts(projects: &[Project], agenda: &[AgendaItem], cx: &App) -> Vec<Draft> {
     let mut items = projects.iter().flat_map(|project| &project.items);
     let review = projects.len() > 1 || items.any(|item| pressing.contains(&item.kind.as_str()));
     let mut drafts = vec![];
-    if rows.len() > 2 || review {
+    if rows.len() > 2 || review || asked == Some("sheet") {
         drafts.push(Draft::Table(rows));
     }
-    if review && !slides.is_empty() {
+    let talk = review || asked == Some("slide");
+    if talk && (1..100).contains(&slides.len()) {
         let first = |slide: &Slide| format!("{} \u{b7} {}", slide.title, slide.body[0]);
         let order: Vec<_> = slides.iter().map(first).collect();
         let times = agenda.iter().filter(|slot| slot.block.is_some()).take(3);
-        let times =
-            times.map(|slot| format!("{} \u{b7} {}", on_one_line(&slot.title), time(slot, cx)));
+        let times = times.map(|slot| {
+            format!(
+                "{} \u{b7} {}",
+                on_one_line(&slot.title),
+                time(slot, true, cx)
+            )
+        });
         let times: Vec<_> = times.collect();
         let body = match times.is_empty() {
             true => order.iter().take(3).cloned().collect(),
@@ -200,118 +235,337 @@ impl Draft {
             }
         }
     }
-    fn preview(&self, cx: &App) -> AnyElement {
+    /// What it is told by, so that another draft of the same kind begins anew.
+    fn key(&self) -> String {
+        let mut hasher = std::hash::DefaultHasher::new();
+        std::hash::Hash::hash(&format!("{self:?}"), &mut hasher);
+        format!("draft {:x}", std::hash::Hasher::finish(&hasher))
+    }
+}
+
+/// A draft as it will be, in its dialog.
+pub struct Preview {
+    draft: Draft,
+    /// The slides whose notes are unfolded.
+    open: HashSet<usize>,
+}
+impl Preview {
+    fn slides(&self, slides: &[Slide], cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
-        let framed = |inner: gpui::Div| {
-            inner
+        let count = slides.len();
+        let slides = slides.iter().enumerate().map(|(at, slide)| {
+            let points = slide.body.iter().map(|point| {
+                let words = div().flex_1().min_w_0().child(SharedString::from(point));
+                row()
+                    .items_start()
+                    .child(crate::panel::point(cx))
+                    .child(words)
+            });
+            let open = self.open.contains(&at);
+            let words = cx.text("copilot.slideDraft.notes");
+            let fold = crate::panel::fold(format!("notes-{at}"), words, open, cx);
+            let fold = fold.py(px(6.)).on_click(cx.listener(move |this, _, _, cx| {
+                if !this.open.remove(&at) {
+                    this.open.insert(at);
+                }
+                cx.notify();
+            }));
+            let title = row()
+                .gap(px(12.))
+                .text_size(px(16.))
+                .line_height(px(24.))
+                .font_weight(MEDIUM)
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(paint.on_surface_variant)
+                        .child(format!("{} / {count}", at + 1)),
+                )
+                .child(SharedString::from(&slide.title));
+            column()
+                .p(px(16.))
+                .gap(px(8.))
+                .bg(paint.surface)
                 .border_1()
                 .border_color(paint.outline_variant)
-                .rounded(px(8.))
-        };
-        match self {
-            Self::Table(rows) => {
-                // The last column is where it is from, which a person does not read.
-                let rows = rows.iter().enumerate().map(|(at, cells)| {
-                    let cells = cells.iter().take(cells.len() - 1);
-                    let cells = cells.map(|cell| {
-                        let cell = SharedString::from(cell);
-                        div().flex_1().min_w_0().px(px(8.)).py(px(6.)).child(cell)
-                    });
-                    let line = row().items_start().text_size(px(13.)).children(cells);
-                    match at {
-                        0 => line
-                            .bg(paint.surface_container)
-                            .font_weight(FontWeight::MEDIUM),
-                        _ => line.border_t_1().border_color(paint.outline_variant),
-                    }
-                });
-                framed(column().children(rows)).into_any_element()
-            }
-            Self::Slides(slides) => {
-                let count = slides.len();
-                let slides = slides.iter().enumerate().map(|(at, slide)| {
-                    let points = slide.body.iter().map(|point| {
-                        let words = div().flex_1().min_w_0().child(SharedString::from(point));
-                        row()
-                            .items_start()
-                            .gap(px(8.))
-                            .child("\u{2022}")
-                            .child(words)
-                    });
-                    framed(column())
-                        .p(px(12.))
-                        .gap(px(6.))
-                        .child(quiet(format!("{} / {count}", at + 1), cx))
-                        .child(heading(slide.title.clone()))
-                        .children(points)
-                        .child(quiet(slide.notes.join("\n"), cx))
-                });
-                column().gap(px(10.)).children(slides).into_any_element()
-            }
+                .rounded(px(16.))
+                .child(title)
+                .children(points)
+                .child(fold)
+                .children(open.then(|| detail(slide.notes.join("\n"), cx)))
+        });
+        column().gap(px(12.)).children(slides).into_any_element()
+    }
+}
+/// The columns of the table, as wide as the page has them.
+const WIDTHS: [f32; 6] = [1.2, 2.7, 1.1, 2.2, 1.8, 1.2];
+
+fn table(rows: &[Vec<String>], cx: &App) -> AnyElement {
+    let paint = cx.paint();
+    let rows = rows.iter().enumerate().map(|(at, cells)| {
+        let first = cells.first().cloned().unwrap_or_default();
+        let cells = cells.iter().enumerate().map(|(column, cell)| {
+            let cell = match at > 0 && column + 1 == cells.len() {
+                true => {
+                    let to = cell.clone();
+                    div()
+                        .id(("source", at))
+                        .text_color(paint.primary)
+                        .cursor_pointer()
+                        .hover(|source| source.underline())
+                        .child(first.clone())
+                        .on_click(move |_, window, cx| open_link(&to, window, cx))
+                        .into_any_element()
+                }
+                false => SharedString::from(cell).into_any_element(),
+            };
+            div()
+                .flex_grow(WIDTHS[column.min(5)])
+                .flex_basis(px(0.))
+                .min_w_0()
+                .px(px(12.))
+                .py(px(12.))
+                .child(cell)
+        });
+        let line = row().items_start().children(cells);
+        match at {
+            0 => line.bg(paint.surface_container_low).font_weight(MEDIUM),
+            _ => line.border_t_1().border_color(paint.outline_variant),
         }
+    });
+    let rows: Vec<_> = rows.collect();
+    column()
+        .overflow_hidden()
+        .border_1()
+        .border_color(paint.outline_variant)
+        .rounded(px(12.))
+        .children(rows)
+        .into_any_element()
+}
+impl Render for Preview {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let shown = match &self.draft {
+            Draft::Table(rows) => table(rows, cx),
+            Draft::Slides(slides) => self.slides(&slides.clone(), cx),
+        };
+        div().text_size(px(14.)).line_height(px(22.)).child(shown)
     }
 }
 
 /// The drafts under a notice. None where there is nothing worth a file.
 pub fn material(
+    notices: &mut Notices,
     projects: &[Project],
     agenda: &[AgendaItem],
     cx: &mut Context<Notices>,
 ) -> Option<AnyElement> {
-    let drafts = drafts(projects, agenda, cx);
+    let drafts = drafts(projects, agenda, None, cx);
     if drafts.is_empty() {
         return None;
     }
-    let rows = drafts.into_iter().map(|draft| {
-        let (icon, named) = match draft {
-            Draft::Table(_) => ("table_chart", "look at tracker"),
-            Draft::Slides(_) => ("slideshow", "look at briefing"),
-        };
-        let (name, count) = (draft.name(cx), draft.count(cx));
-        let look = press("look-at-draft", "copilot.sheetAi.preview", cx)
-            .small()
-            .on_click(cx.listener(move |_, _, window, cx| keep(draft.clone(), window, cx)))
-            .named(named);
-        let actions = vec![look.into_any_element()];
-        line(Some(front(icon, cx)), name, [count], actions, cx).into_any_element()
+    let files = drafts.into_iter().map(|draft| {
+        let file = div().flex_grow(1.).flex_basis(px(232.)).min_w_0();
+        file.child(notices.material(draft, cx))
     });
-    let rows = rows.collect();
+    let files: Vec<_> = files.collect();
+    let title = cx.text("copilot.material.prepared");
     let prepared = column()
-        .gap(px(6.))
-        .child(heading(cx.text("copilot.material.prepared")))
-        .child(lines(rows, cx));
+        .gap(px(8.))
+        .child(div().font_weight(FontWeight::BOLD).child(title))
+        .child(row().flex_wrap().items_start().gap(px(12.)).children(files));
     Some(prepared.into_any_element())
 }
 
-/// Shows a draft whole, and makes the file once the person says so.
-fn keep(draft: Draft, window: &mut Window, cx: &mut Context<Notices>) {
-    let name = draft.name(cx);
-    let view = cx.entity();
-    let shown = draft.clone();
-    Ask::new(name.clone(), cx.text("copilot.material.save"))
-        .width(720.)
-        .open(
-            move |_, cx| shown.preview(cx),
-            move |window, cx| {
-                let file = draft.file(&name);
-                view.update(cx, |_, cx| {
-                    cx.work_in(
-                        window,
-                        move |api| api.call_value("office.document.create", &file),
-                        |_, made, window, cx| match made {
-                            Ok(made) => {
-                                let id = made["id"].as_str().unwrap_or_default();
-                                open(Route::of(["file", id]), window, cx);
-                            }
-                            Err(error) => toast_problem(&error, window, cx),
-                        },
-                    );
-                });
-                true
-            },
+impl Notices {
+    /// Makes a draft a file, unless what it was made of is different by now.
+    fn keep(&mut self, key: &str, file: &Value, window: &mut Window, cx: &mut Context<Self>) {
+        let (about, file) = (key.to_owned(), file.clone());
+        self.act(
+            key,
             window,
             cx,
+            |api| {
+                let now = api.call::<AgentConversationGet>(&AgentConversationGetInput::default());
+                Ok(now.ok())
+            },
+            move |this, now, window, cx| {
+                let Some(now) = now else {
+                    let failed = cx.text("copilot.material.failed");
+                    this.wrong.insert(about, failed);
+                    return;
+                };
+                let mut told = now.notices;
+                told.sort_by_key(|notice| notice.at);
+                let latest = told.iter().enumerate().find_map(|(at, notice)| {
+                    Some((named(&told, at)?, notice.agenda.clone().unwrap_or_default()))
+                });
+                let (projects, agenda) = latest.unwrap_or_default();
+                let projects = ordered(projects.iter(), &agenda);
+                let mut current = drafts(&projects, &agenda, None, cx).into_iter();
+                if !current.any(|draft| draft.file(&draft.name(cx)) == file) {
+                    let changed = cx.text("copilot.material.changed");
+                    this.wrong.insert(about, changed);
+                    return;
+                }
+                this.write(about, file, window, cx);
+            },
         );
+    }
+    fn write(&mut self, about: String, file: Value, window: &mut Window, cx: &mut Context<Self>) {
+        let once = self.once(&about);
+        let key = about.clone();
+        self.act(
+            &about,
+            window,
+            cx,
+            move |api| {
+                let input = serde_json::from_value::<DocumentCreateInput>(file);
+                let made = input.map(|input| api.call_once::<DocumentCreate>(&input, &once));
+                Ok(made.ok().and_then(Result::ok))
+            },
+            move |this, made, _, cx| match made {
+                Some(made) => drop(this.made.insert(key, made.id)),
+                None => {
+                    let failed = cx.text("copilot.material.failed");
+                    this.wrong.insert(key, failed);
+                }
+            },
+        );
+    }
+
+    /// One draft: what it holds behind its name, the file once it was kept, or that it was done away with.
+    fn material(&mut self, draft: Draft, cx: &mut Context<Self>) -> AnyElement {
+        let paint = cx.paint();
+        let key = draft.key();
+        if let Some(file) = self.made.get(&key).cloned() {
+            return self.file(&file, cx);
+        }
+        let (kind, named) = match draft {
+            Draft::Table(_) => ("sheet", "tracker"),
+            Draft::Slides(_) => ("slide", "briefing"),
+        };
+        let (name, count) = (draft.name(cx), draft.count(cx));
+        if self.discarded.contains(&key) {
+            let again = format!("{} \u{b7} {name}", cx.text("copilot.next.restore"));
+            let again = button("prepare-again")
+                .ghost()
+                .label(again)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.discarded.remove(&key);
+                    cx.notify();
+                }));
+            return column()
+                .gap(px(4.))
+                .child(cx.text("copilot.next.discarded"))
+                .child(row().child(again.named(format!("prepare again {named}"))))
+                .into_any_element();
+        }
+        let wrong = self.wrong(&key, cx);
+        let look = row()
+            .id(SharedString::from(&key))
+            .relative()
+            .role(gpui::Role::Button)
+            .aria_label(name.clone())
+            .tab_index(0)
+            .w_full()
+            .gap(px(10.))
+            .p(px(12.))
+            .border_1()
+            .border_color(paint.outline)
+            .rounded(px(16.))
+            .cursor_pointer()
+            .hover(|look| look.bg(paint.state_hover))
+            .child(attach::sign("", kind, 24., cx))
+            .child(
+                column()
+                    .flex_1()
+                    .min_w_0()
+                    .line_height(px(20.))
+                    .child(div().font_weight(MEDIUM).child(name))
+                    .child(detail(count, cx).line_height(px(20.))),
+            )
+            .child(
+                symbol("chevron_right")
+                    .size(px(18.))
+                    .flex_none()
+                    .text_color(paint.on_surface_variant),
+            )
+            .on_click(cx.listener(move |_, _, window, cx| keep(draft.clone(), window, cx)))
+            .named(format!("look at {named}"));
+        column()
+            .gap(px(8.))
+            .child(look)
+            .children(wrong)
+            .into_any_element()
+    }
+}
+
+/// Shows a draft whole. It is made a file, or done away with, once the person says so.
+fn keep(draft: Draft, window: &mut Window, cx: &mut Context<Notices>) {
+    let (name, key) = (draft.name(cx), draft.key());
+    let file = draft.file(&name);
+    let shown = cx.new(|_| Preview {
+        draft,
+        open: HashSet::new(),
+    });
+    let view = cx.entity();
+    let inner = ows_ui::frame::inner(window).size;
+    let (width, most) = (inner.width - px(32.), inner.height - px(220.));
+    window.open_dialog(cx, move |dialog, _, cx| {
+        let (gone, away) = (view.clone(), key.clone());
+        let discard = button("discard")
+            .ghost()
+            .label(cx.text("copilot.next.discard"))
+            .on_click(move |_, window, cx| {
+                window.close_dialog(cx);
+                gone.update(cx, |this, cx| {
+                    this.discarded.insert(away.clone());
+                    cx.notify();
+                });
+            });
+        let (saved, about, file) = (view.clone(), key.clone(), file.clone());
+        let save = tonal(
+            button("confirm").label(cx.text("copilot.material.save")),
+            cx,
+        );
+        let save = save.on_click(move |_, window, cx| {
+            window.close_dialog(cx);
+            saved.update(cx, |this, cx| this.keep(&about, &file, window, cx));
+        });
+        framed(dialog, name.clone(), f32::from(width).min(1000.))
+            .child(
+                div()
+                    .max_h(most)
+                    .overflow_y_scrollbar()
+                    .child(shown.clone()),
+            )
+            .footer(
+                row()
+                    .w_full()
+                    .justify_end()
+                    .gap(px(8.))
+                    .child(discard.named("discard"))
+                    .child(save.named("confirm")),
+            )
+    });
+}
+
+/// The draft of one project that a step asks for.
+pub fn of_project(project: &Project, kind: &str, cx: &App) -> Option<(Draft, Value)> {
+    let mut drafts = drafts(std::slice::from_ref(project), &[], Some(kind), cx).into_iter();
+    let draft = drafts.find(|draft| match draft {
+        Draft::Table(_) => kind == "sheet",
+        Draft::Slides(_) => kind == "slide",
+    })?;
+    let file = draft.file(&draft.name(cx));
+    Some((draft, file))
+}
+/// The same as it is shown.
+pub fn shown(draft: Draft, cx: &mut App) -> Entity<Preview> {
+    cx.new(|_| Preview {
+        draft,
+        open: HashSet::new(),
+    })
 }
 
 #[cfg(test)]

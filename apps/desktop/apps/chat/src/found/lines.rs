@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_component::button::ButtonVariants;
 use ows_api::chat;
-use ows_ui::parts::{column, icon_button, quiet, row, small_button, symbol, toast_problem};
+use ows_ui::parts::{Worded, column, icon_button, quiet, row, small_button, symbol, toast_problem};
 use ows_ui::{Calls, Named, Paints, When, Words, open};
 
 impl Found {
@@ -36,7 +36,7 @@ impl Found {
                 .pb(px(4.))
                 .text_size(px(12.))
                 .line_height(px(18.))
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .text_color(cx.paint().on_surface_variant)
                 .child(cx.text(words))
                 .into_any_element(),
@@ -238,7 +238,7 @@ impl Found {
         let route = RoomPlace::of(&id).route();
         let waits = self.requested.contains(&id);
         let button = |word: &'static str, label: &str| {
-            small_button(SharedString::from(format!("{word} {id}"))).label(cx.text(label))
+            small_button(SharedString::from(format!("{word} {id}"))).worded(cx.text(label))
         };
         let action = if space.joined {
             let to = route.clone();

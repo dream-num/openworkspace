@@ -16,7 +16,7 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace, open,
     parts::{
-        Parts, count, failed, side, side_button, side_head, side_row, side_waiting_rows,
+        Parts, Worded, count, failed, side, side_button, side_head, side_row, side_waiting_rows,
         small_button, symbol,
     },
     people::agent,
@@ -179,7 +179,7 @@ impl Chat {
                 let (id, room) = (invitation.id.clone(), invitation.conversation.clone());
                 let word = if accept { "accept" } else { "decline" };
                 let button = small_button(SharedString::from(format!("{word} {id}")));
-                let button = button.label(cx.text(label));
+                let button = button.worded(cx.text(label));
                 let button = if accept { button.primary() } else { button };
                 button
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -525,7 +525,7 @@ impl Chat {
             .gap(px(4.))
             .rounded(px(6.))
             .text_size(px(12.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(ows_ui::MEDIUM)
             .cursor_pointer()
             .hover(|line| line.bg(paint.chrome_hover))
             .drag_over::<Dragged>(|line, _, _, cx| line.bg(cx.paint().side_selected))

@@ -12,7 +12,7 @@ use ows_ui::{
     Named, Paints, Route, Words, Workspace,
     capture::roll::{self, Roll, Step, rolls},
     open,
-    parts::{SIDE, glyph, icon_button, lifted, row, small_button},
+    parts::{SIDE, Worded, glyph, icon_button, lifted, row, small_button},
 };
 
 /// How wide the rail is that the person has not changed. It is never so wide that this would lie over it.
@@ -119,14 +119,14 @@ impl Render for Dock {
         let discard = icon_button("dock-discard", "delete", cx.text("chat.capture.discard"));
         let back = back.map(|route| {
             small_button("dock-back")
-                .label(cx.text("chat.capture.back"))
+                .worded(cx.text("chat.capture.back"))
                 .on_click(move |_, window, cx| open(route.clone(), window, cx))
                 .named("dock-back")
         });
         let stop = runs.then(|| {
             small_button("dock-stop")
                 .danger()
-                .label(cx.text("chat.capture.stop"))
+                .worded(cx.text("chat.capture.stop"))
                 .on_click(|_, _, cx| stop(cx))
                 .named("dock-stop")
         });

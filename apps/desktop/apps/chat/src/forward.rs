@@ -9,8 +9,8 @@ use crate::{
     wire::Post,
 };
 use gpui::{
-    AnyElement, Context, Entity, FontWeight, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Window, div, prelude::*, px,
+    AnyElement, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
+    Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable, WindowExt, button::ButtonVariants, checkbox::Checkbox, input::TextareaState,
@@ -269,9 +269,7 @@ impl Forward {
             .iter()
             .enumerate()
             .map(|(at, place)| {
-                let head = div()
-                    .font_weight(FontWeight::MEDIUM)
-                    .child(place.name.clone());
+                let head = div().font_weight(ows_ui::MEDIUM).child(place.name.clone());
                 let frame = column()
                     .relative()
                     .gap(px(6.))

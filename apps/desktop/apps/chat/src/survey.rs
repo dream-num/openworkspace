@@ -7,11 +7,11 @@ use crate::{
     wire::Room,
 };
 use gpui::{
-    AnyElement, App, Context, Entity, FontWeight, IntoElement, ParentElement, Render, SharedString,
-    Styled, Window, div, prelude::*, px,
+    AnyElement, App, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
-    WindowExt,
+    Disableable, WindowExt,
     button::ButtonVariants,
     checkbox::Checkbox,
     input::{InputState, TextareaState},
@@ -20,7 +20,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
-    parts::{Ask, column, field, icon_button, input, quiet, row, small_button},
+    parts::{Ask, Worded, column, field, icon_button, input, quiet, row, small_button, symbol},
     pick::choice_button,
 };
 use std::collections::BTreeMap;
@@ -224,7 +224,7 @@ impl Draft {
                         div()
                             .flex_1()
                             .min_w_0()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(title),
                     )
                     .child(kind)
@@ -421,15 +421,24 @@ impl Render for Answers {
                 .gap(px(6.))
                 .child(
                     div()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .child(question.prompt.clone()),
                 )
                 .child(body)
         });
         let questions: Vec<_> = questions.collect();
-        let notice = survey
-            .anonymous
-            .then(|| quiet(cx.text("chat.survey.anonymousNotice"), cx));
+        let notice = survey.anonymous.then(|| {
+            let sign = symbol("lock").size(px(14.)).flex_none();
+            let words = quiet(cx.text("chat.survey.anonymousNotice"), cx);
+            row()
+                .gap(px(6.))
+                .px(px(10.))
+                .py(px(8.))
+                .rounded(px(8.))
+                .bg(cx.paint().surface_container)
+                .child(sign.text_color(cx.paint().on_surface_variant))
+                .child(words.flex_1().min_w_0())
+        });
         let problem = self.problem.clone().map(|problem| {
             div()
                 .relative()
@@ -438,7 +447,7 @@ impl Render for Answers {
                 .named("form-problem")
         });
         column()
-            .gap(px(14.))
+            .gap(px(12.))
             .children(notice)
             .children(survey.description.clone().map(|about| quiet(about, cx)))
             .children(questions)
@@ -462,7 +471,7 @@ impl Timeline {
             let hint = hint.clone();
             let text = cx.new(|cx| {
                 TextareaState::new(window, cx)
-                    .auto_grow(2, 6)
+                    .auto_grow(3, 6)
                     .placeholder(hint)
             });
             (question.id.clone(), text)
@@ -477,7 +486,7 @@ impl Timeline {
         });
         let (shown, timeline) = (answers.clone(), cx.entity());
         Ask::new(survey.title.clone(), cx.text("chat.survey.submitAnswer"))
-            .width(520.)
+            .width(680.)
             .open(
                 move |_, _| shown.clone().into_any_element(),
                 move |window, cx| {
@@ -506,12 +515,12 @@ impl Timeline {
         let answer = open.then(|| {
             if survey.has_answered {
                 let words = cx.text("chat.survey.answered");
-                return marks::state(words, cx).into_any_element();
+                return marks::did(words, cx).into_any_element();
             }
             let survey = survey.clone();
             small_button(SharedString::from(format!("answer {}", survey.id)))
                 .primary()
-                .label(cx.text("chat.survey.answerPrivately"))
+                .worded(cx.text("chat.survey.answerPrivately"))
                 .on_click(
                     cx.listener(move |this, _, window, cx| this.answer_survey(&survey, window, cx)),
                 )
@@ -522,12 +531,14 @@ impl Timeline {
             let survey = survey.clone();
             let label = cx.text("chat.survey.closeAndCompile");
             quiet_action(format!("close {}", survey.id), label, cx)
-                .on_click(cx.listener(move |_, _, window, cx| {
+                .disabled(self.busy.contains(&survey.message_id))
+                .on_click(cx.listener(move |this, _, window, cx| {
                     let input = chat::SurveyCloseInput {
                         conversation: survey.conversation.clone(),
                         survey: survey.id.clone(),
                     };
                     let message = survey.message_id.clone();
+                    this.begins(&message, cx);
                     cx.call_in::<chat::SurveyClose>(
                         window,
                         input,
@@ -555,6 +566,7 @@ impl Timeline {
             .children(survey.description.clone().map(|about| quiet(about, cx)))
             .children(overview.map(|overview| div().child(overview)))
             .children(results)
+            .children(self.refusal(&survey.message_id, cx))
             .child(foot(
                 quiet(responses, cx),
                 row().children(answer).children(close),
@@ -579,11 +591,7 @@ fn compiled(item: &chat::survey_get::CompiledItem, cx: &App) -> AnyElement {
     let none = item.kind == "text" && texts.is_empty();
     column()
         .gap(px(4.))
-        .child(
-            div()
-                .font_weight(FontWeight::MEDIUM)
-                .child(item.prompt.clone()),
-        )
+        .child(div().font_weight(ows_ui::MEDIUM).child(item.prompt.clone()))
         .children(choices)
         .children(item.summary.clone().map(|summary| quiet(summary, cx)))
         .children(texts)

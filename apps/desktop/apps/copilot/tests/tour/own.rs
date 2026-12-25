@@ -352,12 +352,11 @@ fn follows(look: &str, language: Language) {
     let mark = stamp();
     let (title, late) = (format!("Supplier {mark}"), format!("Confirm {mark}"));
     let project = call("projects.project.create", json!({ "title": title }));
-    let yesterday = jiff::ZonedDateTime::now()
-        .date()
-        .yesterday()
-        .unwrap()
-        .to_string();
-    let task = json!({ "list": project["scheduleId"], "title": late, "due": yesterday });
+    // Late wherever the workspace counts its days.
+    let late_since = jiff::ZonedDateTime::now().date();
+    let late_since = late_since.yesterday().unwrap().yesterday().unwrap();
+    let task =
+        json!({ "list": project["scheduleId"], "title": late, "due": late_since.to_string() });
     call("todos.item.create", task);
     tells("the agent tells of the project", || {
         let read = call("copilot.agent.conversation.get", json!({}));
@@ -366,8 +365,9 @@ fn follows(look: &str, language: Language) {
     go(&mut tour, "agent/profile");
     tour.wait("agent-head");
     tour.click("part talk");
-    let report = format!("next report {title}");
-    tour.bring(&report);
+    // The model behind the agent says which steps come next; all of them are behind the dots.
+    let steps = format!("steps {title}");
+    tour.bring(&steps);
     tour.pass(SOON);
     tour.shot("notice");
     // A notification leads to what it was about, and that alone.
@@ -381,7 +381,7 @@ fn follows(look: &str, language: Language) {
     let (id, one) = told.iter().rfind(|(_, one)| one["title"] == title).unwrap();
     let reference = one["reminder"].as_str().or(id.as_str()).unwrap();
     go(&mut tour, &format!("agent/talk?notice={reference}"));
-    tour.wait(&report);
+    tour.wait(&steps);
     tour.bring("history");
     tour.pass(SOON);
     tour.shot("reminder");
@@ -391,8 +391,15 @@ fn follows(look: &str, language: Language) {
     tour.shot("caught-up");
     tour.click("history");
     tour.wait_gone("caught-up");
-    tour.bring(&report);
-    tour.click(&report);
+    let report = format!("next report {title}");
+    tour.bring(&steps);
+    if tour.sees(&report) {
+        tour.click(&report);
+    } else {
+        tour.click(&steps);
+        tour.wait("step report");
+        tour.click("step report");
+    }
     tour.wait("confirm");
     tour.shot("report");
     tour.click("confirm");
@@ -402,10 +409,22 @@ fn follows(look: &str, language: Language) {
     };
     until("the report is written", || !files().is_empty());
     tour.wait_gone("confirm");
+    // What came of it is shown where the person stands.
+    tour.wait(&format!("output {}", files()[0]["name"].as_str().unwrap()));
+    tour.pass(SOON);
+    tour.shot("made");
+    tour.keys("escape");
+    let done = format!("done report {title}");
+    if tour.sees(&done) {
+        tour.bring(&done);
+        tour.pass(SOON);
+        tour.shot("done");
+    }
 
     go(&mut tour, "agent/talk");
-    let steps = format!("steps {title}");
     tour.bring(&steps);
+    // The field takes the focus once all is read, which would close the menu.
+    tour.pass(SOON);
     tour.click(&steps);
     tour.wait("step flow");
     tour.shot("steps");
@@ -438,7 +457,10 @@ fn proposes(look: &str, language: Language) {
     };
     let mark = stamp();
     let today = jiff::ZonedDateTime::now().date();
-    let (due, late) = (today.tomorrow().unwrap(), today.yesterday().unwrap());
+    let (due, late) = (
+        today.tomorrow().unwrap(),
+        today.yesterday().unwrap().yesterday().unwrap(),
+    );
     let (due, late) = (due.to_string(), late.to_string());
     let names = ["Line", "Hall"].map(|name| format!("{name} {mark}"));
     let mut projects = vec![];
@@ -456,43 +478,60 @@ fn proposes(look: &str, language: Language) {
         names.iter().all(|name| told.contains(name))
     });
     go(&mut tour, "agent/talk");
-    tour.bring("look at tracker");
-    tour.pass(SOON);
-    tour.shot("proposed");
-    tour.click("look at tracker");
-    tour.wait("confirm");
-    tour.shot("tracker");
-    let files = |kind: &str| {
-        let files = call("drive.file.list", json!({}));
-        let made = files.as_array().unwrap().iter();
-        let made = made.filter(|file| file["kind"] == kind);
-        made.map(|file| file["id"].clone()).collect::<Vec<_>>()
-    };
-    let before = files("sheet");
-    tour.click("confirm");
-    until("the table is made", || files("sheet").len() > before.len());
-    let table = files("sheet");
-    let table = table.iter().find(|id| !before.contains(id)).unwrap();
-    tour.wait_gone("confirm");
-    go(&mut tour, "agent/talk");
-    tour.bring("look at briefing");
-    tour.click("look at briefing");
-    tour.wait("confirm");
-    tour.shot("briefing");
-    tour.keys("escape");
-    tour.wait_gone("confirm");
+    // Where the agent decided on steps for one of the projects, they stand in the place of the drafts.
+    let mut projects_told = read()["notices"].as_array().unwrap().clone();
+    projects_told.retain(|notice| notice["projects"].is_array());
+    let projects_told = projects_told
+        .iter()
+        .flat_map(|one| one["projects"].as_array().unwrap());
+    let decided = projects_told.into_iter().any(|one| one["steps"].is_array());
+    let table = (!decided).then(|| {
+        tour.bring("look at tracker");
+        tour.pass(SOON);
+        tour.shot("proposed");
+        tour.click("look at tracker");
+        tour.wait("confirm");
+        tour.shot("tracker");
+        let files = |kind: &str| {
+            let files = call("drive.file.list", json!({}));
+            let made = files.as_array().unwrap().iter();
+            let made = made.filter(|file| file["kind"] == kind);
+            made.map(|file| file["id"].clone()).collect::<Vec<_>>()
+        };
+        let before = files("sheet");
+        tour.click("confirm");
+        // The client asks first whether the draft still holds, so it has to go on meanwhile.
+        tour.until("the table is made", |_| {
+            (files("sheet").len() > before.len()).then_some(())
+        });
+        let table = files("sheet");
+        let table = table.iter().find(|id| !before.contains(id)).unwrap();
+        tour.wait_gone("confirm");
+        go(&mut tour, "agent/talk");
+        tour.bring("look at briefing");
+        tour.click("look at briefing");
+        tour.wait("confirm");
+        tour.shot("briefing");
+        tour.keys("escape");
+        tour.wait_gone("confirm");
+        table.clone()
+    });
 
-    let task = format!("schedule Order parts for {}", names[0]);
+    // The first few times are shown, in the order of their names.
+    let task = format!("schedule Order parts for {}", names[1]);
+    // What was told of meanwhile lies over the times for a few seconds, for as long as the pointer is not on it.
+    tour.hover("field");
+    tour.pass(Duration::from_secs(6));
     tour.bring(&task);
     tour.click(&task);
     let planned = || {
         let items = call(
             "todos.item.list",
-            json!({ "list": projects[0]["scheduleId"] }),
+            json!({ "list": projects[1]["scheduleId"] }),
         );
         items["items"][0]["planned"].is_object()
     };
-    until("the task has its time", planned);
+    tour.until("the task has its time", |_| planned().then_some(()));
     tour.pass(SOON);
     tour.shot("scheduled");
     // The question is written, and asked by nobody but the person.
@@ -518,7 +557,9 @@ fn proposes(look: &str, language: Language) {
     tour.wait_gone("leave-projects");
     tour.pass(SOON);
     tour.shot("left");
-    call("drive.file.trash", json!({ "id": table }));
+    if let Some(table) = table {
+        call("drive.file.trash", json!({ "id": table }));
+    }
     for project in projects {
         end(&project);
     }

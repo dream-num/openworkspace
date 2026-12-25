@@ -12,6 +12,7 @@ mod panel;
 mod parts;
 mod seen;
 mod spoken;
+mod steps;
 mod support;
 mod talks;
 
@@ -120,11 +121,14 @@ fn works(look: &str, language: Language) {
         delete(&second, "Then I keep the list and tell you its name."),
     );
     ask(&mut tour, "Delete the older errands");
-    tour.wait("change");
-    tour.click("change");
+    tour.wait("allow");
+    tour.click("ask-details");
+    tour.click("field");
     tour.write("Only tell me its name");
     tour.shot("change");
     tour.keys("enter");
+    tour.pass(std::time::Duration::from_millis(500));
+    tour.click("deny");
     tour.wait("copy-answer");
     assert!(there(&second), "a changed call is not made");
     tour.shot("changed");
@@ -236,7 +240,7 @@ fn shows(look: &str, language: Language) {
         [search, json!({ "text": "The roadmap says so [1]." })],
     );
     ask(&mut tour, "Which file is about the roadmap?");
-    tour.wait("ask-again");
+    tour.wait("copy-answer");
     tour.shot("source");
     // The next question is limited to nothing again.
     assert!(!tour.sees(&format!("source {name}")));

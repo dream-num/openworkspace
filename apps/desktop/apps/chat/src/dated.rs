@@ -5,7 +5,7 @@ use jiff::{Timestamp, civil::DateTime, tz::TimeZone};
 use ows_api::chat::message_get::Card;
 use ows_ui::{
     Named, Paints, When, Words, Workspace, open_link,
-    parts::{column, quiet, row, small_button, symbol, toast_problem},
+    parts::{Worded, column, quiet, row, small_button, symbol, toast_problem},
     work,
 };
 use serde_json::{Value, json};
@@ -67,7 +67,7 @@ pub fn body(card: &Card, cx: &App) -> AnyElement {
             false => ("chat.join", "videocam"),
         };
         small_button(SharedString::from(format!("there {id}")))
-            .label(cx.text(label))
+            .worded(cx.text(label))
             .icon(symbol(icon).size(px(16.)))
             .on_click(move |_, window, cx| {
                 cx.stop_propagation();
@@ -81,7 +81,7 @@ pub fn body(card: &Card, cx: &App) -> AnyElement {
     let meeting = meeting.map(|meeting| {
         let meeting = meeting.to_owned();
         small_button(SharedString::from(format!("meeting {id}")))
-            .label(cx.text("chat.card.openMeeting"))
+            .worded(cx.text("chat.card.openMeeting"))
             .icon(symbol("videocam").size(px(16.)))
             .on_click(move |_, window, cx| {
                 cx.stop_propagation();

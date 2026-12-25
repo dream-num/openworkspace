@@ -24,8 +24,8 @@ use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, When, Words,
     parts::{
-        button, chip, column, confirm, failed, field, input, quiet, row, small_button, switch,
-        symbol, toast_problem, waiting,
+        Worded, button, chip, column, confirm, failed, field, input, quiet, row, small_button,
+        switch, symbol, toast_problem, waiting,
     },
     people::{self, Face},
 };
@@ -84,7 +84,7 @@ pub fn agent_member(room: &Room, cx: &App) -> Option<AnyElement> {
     let shown = room.clone();
     let about = small_button("about-agent")
         .ghost()
-        .label(cx.text("chat.spaceAgent.about"))
+        .worded(cx.text("chat.spaceAgent.about"))
         .on_click(move |_, window, cx| open_agent(&shown, window, cx));
     let name = row()
         .gap(px(6.))
@@ -157,7 +157,7 @@ pub fn small<V: 'static>(
 ) -> AnyElement {
     let button = small_button(SharedString::from(name.clone()))
         .ghost()
-        .label(cx.text(label))
+        .worded(cx.text(label))
         .disabled(busy)
         .on_click(cx.listener(move |this, _, window, cx| does(this, window, cx)));
     div()

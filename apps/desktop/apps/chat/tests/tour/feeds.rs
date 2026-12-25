@@ -43,11 +43,17 @@ fn feeds(look: &str, language: Language, mark: &str) {
     let unread = || {
         let input = json!({ "sources": [{ "app": "todos" }], "unread": true });
         let told = ask(&sample.me, "notifications.notification.list", input);
-        told["notifications"].as_array().unwrap().len()
+        let told = told["notifications"].as_array().cloned();
+        let told = told.unwrap_or_default();
+        // Another walk may have left more than there is room for: what is out of sight stays unread.
+        let mine = |one: &&serde_json::Value| one.to_string().contains(&sample.name);
+        told.iter().filter(mine).count()
     };
     let chairs = give("Count the chairs");
 
     let mut tour = open("chat-feeds", look, language).unwrap();
+    // The streams stand beneath the rooms, which may be many.
+    tour.resize(1280., 1400.);
     tour.wait("feed tasks");
     tour.shot("list");
     tour.click("feed tasks");

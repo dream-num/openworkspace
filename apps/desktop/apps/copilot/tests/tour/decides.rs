@@ -55,16 +55,19 @@ fn decides(look: &str, language: Language) {
     let (first, second) = (id(&old), id(&older));
 
     go(&mut tour, "copilot/approvals");
+    // The agent asked for both, so that their changes are folded under the requests.
+    tour.bring("related-changes");
+    tour.click("related-changes");
     let look = format!("look {first}");
     tour.bring(&look);
     tour.pass(SOON);
     tour.shot("changes");
     tour.click(&look);
-    tour.wait("discard-looked");
+    tour.wait("change-details");
     tour.pass(SOON);
     tour.shot("details");
-    tour.keys("escape");
-    tour.wait_gone("discard-looked");
+    tour.click(&look);
+    tour.wait_gone("change-details");
     let away = format!("discard {first}");
     tour.bring(&away);
     tour.click(&away);
@@ -85,10 +88,14 @@ fn decides(look: &str, language: Language) {
     let look = format!("look {second}");
     tour.bring(&look);
     tour.click(&look);
-    tour.wait("confirm-looked");
+    tour.wait("change-details");
     tour.pass(SOON);
-    tour.click("confirm-looked");
+    let confirm = format!("confirm {second}");
+    tour.bring(&confirm);
+    tour.click(&confirm);
     until("what is confirmed is done", || !there(&older));
+    // What was done is said above the list.
+    tour.bring("done-here");
     tour.pass(SOON);
     tour.shot("confirmed");
     call("todos.list.delete", json!({ "list": old }));
@@ -181,22 +188,25 @@ fn edits(look: &str, language: Language) {
     let look = format!("look {of}");
     tour.bring(&look);
     tour.click(&look);
-    tour.wait("ask-changes");
+    tour.wait("change-details");
     tour.pass(SOON);
     tour.shot("draft");
-    tour.click("ask-changes");
+    let revise = format!("revise {of}");
+    tour.bring(&revise);
+    tour.click(&revise);
     tour.wait("note");
-    tour.click("note");
     tour.write("Put the lamp above the desk, please.");
     tour.shot("send-back");
-    tour.click("confirm");
+    tour.click("send-changes");
     until("the draft is sent back", || {
         status(&sheet) == "changes_requested"
     });
-    tour.wait_gone("confirm");
+    tour.wait_gone("note");
     tour.pass(SOON);
     tour.shot("sent-back");
-    tour.click("confirm-looked");
+    let confirm = format!("confirm {of}");
+    tour.bring(&confirm);
+    tour.click(&confirm);
     until("the draft is taken in", || values().contains("Lamp"));
     tour.pass(SOON);
     tour.shot("merged");

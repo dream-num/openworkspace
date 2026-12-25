@@ -236,7 +236,7 @@ fn action(
         .justify_center()
         .rounded(px(6.))
         .text_size(px(13.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(ows_ui::MEDIUM)
         .cursor_pointer()
         .map(|button| match first {
             true => button
@@ -288,7 +288,7 @@ fn asset(
             div()
                 .flex_1()
                 .min_w_0()
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .child(name.clone()),
         )
         .child(outside.text_color(paint.on_surface_variant));

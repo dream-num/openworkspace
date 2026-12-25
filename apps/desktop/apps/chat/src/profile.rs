@@ -171,7 +171,7 @@ impl Profile {
 
     fn shared(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let head = div()
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(ows_ui::MEDIUM)
             .child(cx.text("chat.personAction.common"));
         let list = match &self.rooms {
             Loaded::Waiting => waiting(cx).into_any_element(),

@@ -18,8 +18,8 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, When, Words, Workspace, kind, open, open_link,
     parts::{
-        column, empty, glyph, icon_button, quiet, row, small_button, small_input, symbol, toast,
-        toast_problem,
+        Worded, column, empty, glyph, icon_button, quiet, row, small_button, small_input, symbol,
+        toast, toast_problem,
     },
 };
 
@@ -96,7 +96,7 @@ impl Panel {
                 .pb(px(4.))
                 .text_size(px(12.))
                 .line_height(px(18.))
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .text_color(paint.on_surface_variant)
                 .child(cx.text(words))
         };
@@ -237,13 +237,13 @@ impl Panel {
         let from_drive = self.room.allows("shareFiles").then(|| {
             small_button("board-drive")
                 .icon(glyph("folder_open"))
-                .label(cx.text("chat.addFromDrive"))
+                .worded(cx.text("chat.addFromDrive"))
                 .on_click(cx.listener(|this, _, window, cx| this.ask_drive(window, cx)))
                 .named("board-drive")
         });
         let again = self.unpinned.clone().map(|message| {
             let again = small_button("board-again")
-                .label(cx.text("chat.board.retry"))
+                .worded(cx.text("chat.board.retry"))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.pin(message.clone(), true, window, cx);
                 }));
@@ -255,7 +255,7 @@ impl Panel {
         let add = shares.then(|| {
             let send = small_button("board-post")
                 .primary()
-                .label(cx.text("chat.board.post"));
+                .worded(cx.text("chat.board.post"));
             let send = send.on_click(cx.listener(|this, _, window, cx| this.share(window, cx)));
             column()
                 .px(px(16.))

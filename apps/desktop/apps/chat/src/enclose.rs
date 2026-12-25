@@ -11,7 +11,7 @@ use ows_ui::{
     Named, Paints, Words,
     drive::Shelf,
     kind,
-    parts::{button, column, framed, icon_button, quiet, row, small_button},
+    parts::{Worded, button, column, framed, icon_button, quiet, row, small_button},
 };
 use std::rc::Rc;
 
@@ -83,7 +83,7 @@ impl Enclose {
             let chip = small_button(SharedString::from(format!("type {id}")))
                 .rounded(px(8.))
                 .selected(only == one)
-                .label(cx.text(&format!("chat.files.{id}")))
+                .worded(cx.text(&format!("chat.files.{id}")))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.shelf.update(cx, |shelf, cx| shelf.narrow(one, cx));
                 }));

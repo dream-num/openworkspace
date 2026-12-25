@@ -14,7 +14,7 @@ use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
     Answer, Calls, Named, Paints, When, Words, Workspace,
-    parts::{column, quiet, row, small_button, symbol, toast, toast_problem},
+    parts::{Worded, column, quiet, row, small_button, symbol},
 };
 
 /// What a poll or a question may be answered with: at most ten, each a line of its own.
@@ -107,13 +107,16 @@ impl Timeline {
         &mut self,
         message: &str,
         answer: Answer<()>,
-        window: &mut Window,
+        _: &mut Window,
         cx: &mut Context<Self>,
     ) {
         self.busy.remove(message);
         match answer {
-            Ok(()) => self.read_one(message, cx),
-            Err(error) => toast_problem(&error, window, cx),
+            Ok(()) => {
+                self.refused.remove(message);
+                self.read_one(message, cx);
+            }
+            Err(error) => self.refuse(message, &error, cx),
         }
         cx.notify();
     }
@@ -130,12 +133,15 @@ impl Timeline {
             options,
         };
         let message = poll.message_id.clone();
-        self.picked.remove(&poll.id);
-        self.busy.insert(message.clone());
+        let kept = poll.id.clone();
+        self.begins(&message, cx);
         cx.call_in::<chat::PollVote>(window, input, move |this, answer, window, cx| {
+            // What was picked is left to be sent again where the workspace did not take it.
+            if answer.is_ok() {
+                this.picked.remove(&kept);
+            }
             this.acted(&message, answer.map(|_| ()), window, cx);
         });
-        cx.notify();
     }
 
     pub fn poll_card(&self, poll: &chat::poll_get::Poll, cx: &mut Context<Self>) -> AnyElement {
@@ -166,12 +172,7 @@ impl Timeline {
             fact("lock", word, cx)
         });
         let closes = poll.closes_at.filter(|_| open).map(|at| {
-            let clock = cx.clock();
-            // A day alone would not say until when one may vote on it.
-            let time = match clock.at(at).date() == clock.now().date() {
-                true => clock.time(at),
-                false => clock.long(at),
-            };
+            let time = cx.long(at).to_string();
             let words = cx.text_with("chat.poll.closesAt", &[("time", (&time).into())]);
             fact("schedule", words, cx)
         });
@@ -211,22 +212,19 @@ impl Timeline {
                 cx.notify();
             };
             let takes = open && !sealed;
-            let sign = own.then(|| symbol("check").size(px(16.)).flex_none());
-            let empty = (!own && takes && poll.multiple).then(|| {
-                let edge = cx.paint().outline;
-                let sign = div().size(px(14.)).m(px(1.)).flex_none().rounded(px(4.));
-                sign.border_1().border_color(edge)
-            });
+            let picks = takes && gathers;
+            let sign = (own && !picks).then(|| symbol("check").size(px(14.)).flex_none());
+            let box_of = picks.then(|| pick_of(poll.multiple, own, cx));
             let shown = row()
-                .gap(px(6.))
+                .gap(px(if picks { 8. } else { 6. }))
                 .children(sign)
-                .children(empty)
+                .children(box_of)
                 .child(div().min_w_0().child(words.clone()));
             let voters = option
                 .voters
                 .iter()
                 .flatten()
-                .map(|id| self.room.name_of(id, cx));
+                .map(|id| self.room.name_of_all(id, cx));
             let voters: Vec<SharedString> = voters.collect();
             let voters = (!poll.anonymous && !voters.is_empty()).then(|| voters.join(", ").into());
             let told = (option.count, percent(option.count, of));
@@ -256,7 +254,7 @@ impl Timeline {
             let (poll, options) = (poll.clone(), picked.clone());
             small_button(SharedString::from(format!("cast {}", poll.id)))
                 .primary()
-                .label(cx.text("chat.poll.castVote"))
+                .worded(cx.text("chat.poll.castVote"))
                 .disabled(busy || options.is_empty())
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.vote(&poll, options.clone(), window, cx)
@@ -265,36 +263,43 @@ impl Timeline {
         });
         let manage = (open && manages).then(|| {
             let (remind, close) = (poll.clone(), poll.clone());
-            let remind =
-                quiet_action(
-                    format!("remind {}", poll.id),
-                    cx.text("chat.poll.remind"),
-                    cx,
-                )
-                .on_click(cx.listener(move |_, _, window, cx| {
-                    let input = chat::PollRemindInput {
-                        conversation: remind.conversation.clone(),
-                        poll: remind.id.clone(),
-                    };
-                    cx.call_in::<chat::PollRemind>(window, input, |_, answer, window, cx| {
-                        match answer {
-                            Ok(told) if told.pending_count > 0 => {
-                                let count = [("count", told.pending_count.into())];
-                                toast(cx.text_with("chat.poll.reminded", &count), window, cx);
-                            }
-                            Ok(_) => toast(cx.text("chat.poll.everyoneVoted"), window, cx),
-                            Err(error) => toast_problem(&error, window, cx),
+            let remind = quiet_action(
+                format!("remind {}", poll.id),
+                cx.text("chat.poll.remind"),
+                cx,
+            )
+            .disabled(busy)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                let input = chat::PollRemindInput {
+                    conversation: remind.conversation.clone(),
+                    poll: remind.id.clone(),
+                };
+                let message = remind.message_id.clone();
+                this.begins(&message, cx);
+                cx.call_in::<chat::PollRemind>(window, input, move |this, answer, _, cx| {
+                    this.busy.remove(&message);
+                    let words = match answer {
+                        Ok(told) if told.pending_count > 0 => {
+                            let count = [("count", told.pending_count.into())];
+                            cx.text_with("chat.poll.reminded", &count)
                         }
-                    });
-                }))
-                .named("remind-poll");
+                        Ok(_) => cx.text("chat.poll.everyoneVoted"),
+                        Err(error) => return this.refuse(&message, &error, cx),
+                    };
+                    this.answered.insert(message.clone(), words);
+                    this.measure(&message, cx);
+                });
+            }))
+            .named("remind-poll");
             let close = quiet_action(format!("close {}", poll.id), cx.text("chat.poll.close"), cx)
-                .on_click(cx.listener(move |_, _, window, cx| {
+                .disabled(busy)
+                .on_click(cx.listener(move |this, _, window, cx| {
                     let input = chat::PollCloseInput {
                         conversation: close.conversation.clone(),
                         poll: close.id.clone(),
                     };
                     let message = close.message_id.clone();
+                    this.begins(&message, cx);
                     cx.call_in::<chat::PollClose>(
                         window,
                         input,
@@ -304,21 +309,44 @@ impl Timeline {
                     );
                 }))
                 .named("close-poll");
-            row().gap(px(2.)).child(remind).child(close)
+            row().gap(px(6.)).child(remind).child(close)
         });
         let said = (sealed && open).then(|| quiet(cx.text("chat.poll.anonVoted"), cx));
         let total = cx.text_with(
             "chat.poll.votersTotal",
             &[("count", poll.total_voters.into())],
         );
-        let actions = row().children(manage).children(cast);
+        let cast = cast.map(|cast| row().justify_end().child(cast));
+        let told = self.answered.get(&poll.message_id).cloned();
+        let told = told.map(|told| quiet(told, cx).relative().named("poll-told"));
         let sign = ("checklist", cx.paint().on_surface_variant);
         let about = Some(about.into_any_element());
         card_of(sign, &poll.question, about, Some(state), cx)
             .child(column().gap(px(6.)).children(options))
+            .children(cast)
             .children(said)
-            .child(foot(quiet(total, cx), actions, cx))
+            .children(told)
+            .children(self.refusal(&poll.message_id, cx))
+            .child(foot(quiet(total, cx), row().children(manage), cx))
             .named(format!("poll {}", poll.question))
             .into_any_element()
     }
+}
+
+/// The box of an answer that is sent with others, or the ring of one that stands alone.
+fn pick_of(several: bool, on: bool, cx: &App) -> AnyElement {
+    let icon = match (several, on) {
+        (true, true) => "check_box-fill",
+        (true, false) => "check_box_outline_blank",
+        (false, true) => "radio_button_checked",
+        (false, false) => "radio_button_unchecked",
+    };
+    let paint = cx.paint();
+    let ink = if on {
+        paint.primary
+    } else {
+        paint.on_surface_variant
+    };
+    let sign = symbol(icon).size(px(18.)).flex_none();
+    sign.text_color(ink).into_any_element()
 }

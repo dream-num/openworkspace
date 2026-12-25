@@ -28,7 +28,7 @@ use ows_client::{
 };
 use ows_ui::{
     Answer, Calls, Named, Paints, Words, Workspace,
-    parts::{column, glyph, quiet, row, small_button, symbol},
+    parts::{Worded, column, glyph, quiet, row, small_button, symbol},
     voice::{Heard, Held, Mute, Player, RATE, level, silence, sound, speaks},
 };
 use std::{collections::HashSet, time::Duration};
@@ -562,7 +562,7 @@ impl Live {
         let typed = field.clone();
         let send = small_button("send-heard")
             .primary()
-            .label(cx.text("copilot.send"))
+            .worded(cx.text("copilot.send"))
             .disabled(self.asking || field.read(cx).value().trim().is_empty())
             .on_click(cx.listener(move |this, _, _, cx| {
                 let text = typed.read(cx).value().to_string();
@@ -609,7 +609,7 @@ impl Render for Live {
         let problem = self.problem.clone().map(|problem| {
             let again = self.lost.then(|| {
                 small_button("call-again")
-                    .label(cx.text("copilot.call.retry"))
+                    .worded(cx.text("copilot.call.retry"))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.problem = None;
                         this.look(cx);
@@ -639,13 +639,13 @@ impl Render for Live {
         };
         let mute = small_button("call-mute")
             .icon(glyph(if self.muted { "mic" } else { "mic_off" }))
-            .label(cx.text(label))
+            .worded(cx.text(label))
             .on_click(cx.listener(|this, _, _, cx| this.mute(cx)))
             .named("call-mute");
         let interrupt = speaks.then(|| {
             small_button("call-interrupt")
                 .icon(glyph("stop"))
-                .label(cx.text("copilot.call.interrupt"))
+                .worded(cx.text("copilot.call.interrupt"))
                 .on_click(cx.listener(|this, _, _, cx| this.interrupt(cx)))
                 .named("call-interrupt")
         });

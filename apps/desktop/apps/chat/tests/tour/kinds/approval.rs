@@ -20,7 +20,7 @@ fn approval(look: &str, language: Language, mark: &str) {
     let values = json!({ "counterparty": "The hall", "contractType": "NDA", "currency": "USD", "contractValue": 100,
         "effectiveDate": "2027-01-04", "summary": "For the tour of the chat" });
     let form = json!({ "templateId": template["id"], "title": sample.name, "formValues": values });
-    ask(&sample.other, "approvals.request.create", form);
+    let request = ask(&sample.other, "approvals.request.create", form)["id"].clone();
 
     let mut tour = enter(&sample, "chat-kind", look, language);
     tour.click("room Grace Hopper");
@@ -30,7 +30,18 @@ fn approval(look: &str, language: Language, mark: &str) {
     tour.resize(760., 960.);
     still(&mut tour, "approval-narrow");
     tour.resize(1280., 960.);
-    tour.click("approved");
-    tour.wait_gone("approved");
+    let decision = match language {
+        Language::Chinese => "declined",
+        _ => "approved",
+    };
+    let way = format!("{decision} {}", sample.name);
+    tour.click(&way);
+    tour.wait_gone(&way);
     still(&mut tour, "approval-given");
+    let now = ask(
+        &sample.other,
+        "approvals.request.get",
+        json!({ "id": request }),
+    );
+    assert_eq!(now["status"], decision, "the server has the decision");
 }

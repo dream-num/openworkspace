@@ -9,6 +9,7 @@ use crate::{
     order::Place,
     output::Output,
     rating::Rating,
+    review::Review,
     shown::{Draft, Insert, Shown},
     sources::kept,
     spoken::Aloud,
@@ -27,7 +28,7 @@ use ows_api::{
     copilot::{
         PersonalStart, PersonalStartInput, RunCancel, RunCancelInput, RunRead, RunReadInput,
         RunStart, RunStartInput, RunSteer, RunSteerInput, SessionRead, SessionReadInput,
-        session_read,
+        run_read::AdminReview, session_read,
     },
     workspace::{RequestDecide, RequestDecideInput},
 };
@@ -37,7 +38,6 @@ use ows_ui::{
     beside::Now,
     parts::{column, failed, quiet, toast_problem, waiting_rows},
     work,
-    workspace::open_in_browser,
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -86,8 +86,6 @@ pub struct Talk {
     rated: HashMap<String, (Entity<Rating>, Subscription)>,
     /// The decisions on their way to the workspace.
     pub deciding: HashSet<String>,
-    /// The decision the person wants to change first: what they say next goes with it.
-    pub changing: Option<String>,
     hint: SharedString,
     /// The agent the field asks by its name.
     who: Entity<Who>,
@@ -143,7 +141,6 @@ impl Talk {
             open: HashSet::new(),
             rated: HashMap::new(),
             deciding: HashSet::new(),
-            changing: None,
             hint: SharedString::default(),
             who,
             welcome: None,
@@ -183,7 +180,6 @@ impl Talk {
         self.following.clear();
         self.pending = None;
         self.problem = None;
-        self.changing = None;
         self.list.reset(0);
         self.composer
             .update(cx, |one, cx| one.turn_to(session.clone(), window, cx));
@@ -293,7 +289,6 @@ impl Talk {
     fn hint(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let agent = self.who.read(cx).agent.as_ref();
         let hint = match agent {
-            _ if self.changing.is_some() => cx.text("copilot.changeHint"),
             _ if self.running().is_some() => cx.text("copilot.steerPlaceholder"),
             Some(agent) => cx.text_with("copilot.askNamed", &[("name", (&agent.name).into())]),
             None => cx.text("copilot.askPlaceholder"),
@@ -455,7 +450,7 @@ impl Talk {
         self.measure(cx);
     }
 
-    /// Adds a word to the run that works. Where the person wanted to change what it asked for, that is declined too.
+    /// Adds a word to the run that works.
     fn steer(
         &mut self,
         run: String,
@@ -463,30 +458,19 @@ impl Talk {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let decline = self.changing.take();
         let text = message.prompt.clone();
         let input = RunSteerInput {
             id: run,
             text: text.clone(),
             input: message.input,
         };
-        cx.work_in(
-            window,
-            move |api| {
-                api.call::<RunSteer>(&input)?;
-                match decline {
-                    Some(id) => decide(&api, id, false),
-                    None => Ok(()),
-                }
-            },
-            move |this, answer, window, cx| {
-                if let Err(error) = answer {
-                    toast_problem(&error, window, cx);
-                    this.composer
-                        .update(cx, |one, cx| one.add(&text, window, cx));
-                }
-            },
-        );
+        cx.call_in::<RunSteer>(window, input, move |this, answer, window, cx| {
+            if let Err(error) = answer {
+                toast_problem(&error, window, cx);
+                this.composer
+                    .update(cx, |one, cx| one.add(&text, window, cx));
+            }
+        });
     }
 
     pub fn stop(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -515,7 +499,6 @@ impl Talk {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.changing = None;
         if !self.deciding.insert(ask.clone()) {
             return;
         }
@@ -615,26 +598,6 @@ impl Talk {
         });
     }
 
-    /// Leads to the page of the organization's administration that an answer is about, in the browser, where that is. It
-    /// is asked for anew: what the person may see there can have changed since the answer. Where another administrator is
-    /// to be asked, the conversation in the browser has the preview and the button.
-    pub fn review(&mut self, run: &str, session: &str, cx: &mut Context<Self>) {
-        let talk = Route::of(["copilot", "c", session]);
-        let input = RunReadInput {
-            id: run.to_owned(),
-            check_review: Some(true),
-            ..Default::default()
-        };
-        cx.call::<RunRead>(input, move |_, answer, cx| {
-            let review = answer.ok().and_then(|answer| answer.run.admin_review);
-            let page = review.filter(|review| review.forward.is_none());
-            let page = page.and_then(|review| review.page);
-            let page = page.filter(|page| page.starts_with("#/admin/"));
-            let page = page.and_then(|page| Route::parse(&page, ""));
-            open_in_browser(&page.unwrap_or(talk), cx);
-        });
-    }
-
     fn follow_soon(&mut self, id: String, cx: &mut Context<Self>) {
         cx.spawn(async move |this, cx| {
             let wait = Duration::from_secs(1);
@@ -649,16 +612,35 @@ impl Talk {
         &mut self,
         at: usize,
         file: &(String, Option<String>),
+        among: bool,
         cx: &mut Context<Self>,
     ) -> AnyView {
         let key = format!("file {} {}", file.0, file.1.as_deref().unwrap_or_default());
         let (id, worktree) = file.clone();
-        let make = |cx: &mut Context<Self>| cx.new(|cx| Output::new(id, worktree, cx)).into();
+        let make = |cx: &mut Context<Self>| {
+            let view = cx.new(|cx| Output::new(id, worktree, among, cx));
+            view.into()
+        };
         if !self.rows[at].views.contains_key(&key) {
             let view = make(cx);
             self.rows[at].views.insert(key.clone(), view);
         }
         self.rows[at].views[&key].clone()
+    }
+
+    /// The page of the administration an answer leads to, as a view that knows whether the person went there.
+    pub fn review(
+        &mut self,
+        at: usize,
+        card: AdminReview,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyView {
+        let row = &mut self.rows[at];
+        let run = row.turn.run.clone();
+        let make = || cx.new(|cx| Review::new(run, card, window, cx)).into();
+        let view = row.views.entry("review".into()).or_insert_with(make);
+        view.clone()
     }
 
     /// A part of an answer that is used: a chart, a form.

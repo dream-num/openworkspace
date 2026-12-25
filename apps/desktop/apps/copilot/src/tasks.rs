@@ -1,13 +1,16 @@
 //! What the person's agent does on its own: how it stands, what it works on, what it made, and what keeps it from
-//! working. The person stops it here, or lets it go on.
+//! working (`TaskOverview` in `modules/copilot/client/AgentPage.tsx`). The person stops it here, or lets it go on.
 
-use crate::drawn::capability_title;
-use crate::frame::front;
-use gpui::{
-    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, Window,
-    div, prelude::*, px,
+use crate::{
+    drawn::capability_title,
+    panel::{detail, link},
+    turn::variant,
 };
-use gpui_component::{Disableable, spinner::Spinner};
+use gpui::{
+    AnyElement, App, Context, Div, IntoElement, ParentElement, SharedString, Styled, Window, div,
+    prelude::*, px, relative,
+};
+use gpui_component::{Disableable, Sizable, spinner::Spinner};
 use ows_api::copilot::{
     AgentGet, AgentGetInput, AgentResume, AgentResumeInput, AgentStatus, AgentStatusInput,
     AgentStatusOutput, AgentStop, AgentStopInput, AgentWake, AgentWakeInput,
@@ -15,19 +18,23 @@ use ows_api::copilot::{
     agent_wake::{Failure, Resource},
 };
 use ows_ui::{
-    Named, Route, When, Words,
-    board::{Board, Body, Reading, Sheet, press, reading},
-    cards::{Tone, block, line, lines, note, state},
+    MEDIUM, Named, Paints, Route, When, Words,
+    board::{Board, Body, Reading, Sheet, press, press_first, reading},
+    cards::{Tone, note},
     open,
-    parts::{column, empty, heading, quiet, row},
+    parts::{column, empty, glyph, row, symbol},
     people::{Face, agent as face_of},
 };
+use serde_json::{Value, json};
+use std::collections::HashMap;
 
 pub struct Tasks;
 
 pub struct Standing {
     pub agent: Agent,
     pub status: AgentStatusOutput,
+    /// What the files it made are called, and whether each is a project of Drive.
+    files: HashMap<String, Value>,
 }
 
 /// Where something the agent made is opened.
@@ -76,9 +83,23 @@ impl Sheet for Tasks {
     fn read(&self, _: &Route, _: &App) -> Reading<Standing> {
         // Asking for the agent makes it, for a person who has none yet.
         reading(|api| {
+            let agent = api.call::<AgentGet>(&AgentGetInput::default())?;
+            let status = api.call::<AgentStatus>(&AgentStatusInput::default())?;
+            let made = status.outputs.iter();
+            let made = made.filter_map(|output| output.resource.as_ref());
+            let mut files = HashMap::new();
+            for file in made.filter(|made| made.r#type == "drive.file") {
+                // One that is gone, or that the person may not see, stays by what was done.
+                if !files.contains_key(&file.id)
+                    && let Ok(found) = api.get(&format!("/workspace-api/files/{}", file.id))
+                {
+                    files.insert(file.id.clone(), found);
+                }
+            }
             Ok(Standing {
-                agent: api.call::<AgentGet>(&AgentGetInput::default())?,
-                status: api.call::<AgentStatus>(&AgentStatusInput::default())?,
+                agent,
+                status,
+                files,
             })
         })
     }
@@ -92,72 +113,149 @@ impl Sheet for Tasks {
         _: &mut Window,
         cx: &mut Context<Board<Self>>,
     ) -> Body {
-        let Standing { agent, status } = read;
-        let mut parts = vec![head(board, read, cx)];
+        let status = &read.status;
+        let mut parts = vec![];
         if !status.failures.is_empty() {
             let failures = status.failures.iter();
-            let failures = failures.map(|failure| failed_at(failure, &agent.name, cx));
-            let failures = lines(failures.collect(), cx);
-            let title = cx.text("copilot.work.failures");
-            parts.push(
-                block(title, None, vec![], cx)
-                    .child(failures)
-                    .into_any_element(),
-            );
+            let failures = failures.map(|failure| failed_at(failure, &read.agent.name, cx));
+            let failures: Vec<_> = failures.collect();
+            parts.push(part("copilot.work.failures", failures, cx));
         }
         let now = status.current.iter().map(|work| {
-            let since = cx.clock().long(work.started_at as i64);
-            line(
-                Some(Spinner::new().into_any_element()),
-                work.prompt.clone(),
-                [since.into()],
-                vec![],
-                cx,
-            )
-            .into_any_element()
+            line(cx)
+                .child(Spinner::new().small())
+                .child(said(work.prompt.clone(), None, cx))
+                .child(detail(exactly(work.started_at, cx), cx))
+                .into_any_element()
         });
         let now: Vec<_> = now.collect();
-        let now = if now.is_empty() {
-            quiet(cx.text("copilot.work.nothingNow"), cx)
-        } else {
-            lines(now, cx)
-        };
-        let title = cx.text("copilot.work.now");
-        parts.push(block(title, None, vec![], cx).child(now).into_any_element());
+        parts.push(match now.is_empty() {
+            true => row()
+                .flex_wrap()
+                .gap_x(px(16.))
+                .gap_y(px(4.))
+                .py(px(16.))
+                .child(
+                    title("copilot.work.now", 0, cx)
+                        .min_w(px(144.))
+                        .w(relative(0.3)),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w(px(200.))
+                        .text_color(cx.paint().on_surface_variant)
+                        .child(cx.text("copilot.work.nothingNow")),
+                ),
+            false => part("copilot.work.now", now, cx),
+        });
         if !status.outputs.is_empty() {
             let made = status.outputs.iter().enumerate().map(|(at, output)| {
-                let title = capability_title(&output.capability, "", &output.title, cx);
+                let of = output.resource.as_ref();
+                let file = of.and_then(|of| read.files.get(&of.id));
+                let of = file.map_or("", |file| variant(&output.capability, &named(file)));
+                let action = capability_title(&output.capability, of, &output.title, cx);
+                let at_time = exactly(output.at, cx);
+                let name = file.and_then(|file| file["name"].as_str());
+                let words = match name {
+                    Some(name) => said(name.to_owned(), Some(format!("{action} {at_time}")), cx),
+                    None => said(action, Some(at_time), cx),
+                };
                 let place = output.resource.as_ref().and_then(place);
                 let open = place.map(|place| {
-                    gpui_component::button::Button::new(("open", at))
-                        .label(cx.text("copilot.work.open"))
+                    let words = cx.text("copilot.work.open");
+                    link(format!("open {at}"), Some("open_in_new"), words, cx)
                         .on_click(move |_, window, cx| open(place.clone(), window, cx))
                         .named(format!("open {at}"))
-                        .into_any_element()
                 });
-                line(
-                    Some(front("task_alt", cx)),
-                    title,
-                    [cx.clock().long(output.at as i64).into()],
-                    open.into_iter().collect(),
-                    cx,
-                )
-                .into_any_element()
+                line(cx).child(words).children(open).into_any_element()
             });
-            let made = lines(made.collect(), cx);
-            let title = cx.text("copilot.work.outputs");
-            parts.push(
-                block(title, None, vec![], cx)
-                    .child(made)
-                    .into_any_element(),
-            );
+            let made: Vec<_> = made.collect();
+            parts.push(part("copilot.work.outputs", made, cx));
         }
-        Body::Parts(parts)
+        let paint = cx.paint();
+        let parts = parts.into_iter().enumerate().map(|(at, part)| {
+            part.when(at > 0, |part| {
+                part.border_t_1().border_color(paint.outline_variant)
+            })
+        });
+        let overview = column()
+            .w_full()
+            .px(px(24.))
+            .rounded(px(8.))
+            .bg(paint.card)
+            .border_1()
+            .border_color(paint.card_outline)
+            .children(parts.collect::<Vec<_>>());
+        Body::Parts(vec![head(board, read, cx), overview.into_any_element()])
     }
 }
 
+/// What a file says about how it was made: a folder has one name, and a project another.
+fn named(file: &Value) -> Value {
+    json!({ "name": file["name"], "project": file["kind"] == "drive" || file["project"] == true })
+}
+/// A time of the agent's work, with its year.
+fn exactly(at: f64, cx: &App) -> String {
+    crate::review::exactly(at as i64, cx)
+}
+
+/// What a part of the page is about, and how many there are.
+fn title(words: &str, count: usize, cx: &App) -> Div {
+    let paint = cx.paint();
+    let count = (count > 0).then(|| {
+        row()
+            .flex_none()
+            .justify_center()
+            .min_w(px(20.))
+            .h(px(20.))
+            .px(px(6.))
+            .rounded(px(10.))
+            .bg(paint.primary)
+            .text_color(paint.on_primary)
+            .text_size(px(12.))
+            .child(count.to_string())
+    });
+    row()
+        .gap(px(8.))
+        .text_size(px(16.))
+        .line_height(px(24.))
+        .font_weight(MEDIUM)
+        .child(cx.text(words))
+        .children(count)
+}
+fn part(words: &str, lines: Vec<AnyElement>, cx: &App) -> Div {
+    column()
+        .py(px(16.))
+        .gap(px(8.))
+        .child(title(words, lines.len(), cx))
+        .children(lines)
+}
+/// One thing of a part.
+fn line(cx: &App) -> Div {
+    row()
+        .w_full()
+        .flex_wrap()
+        .gap_x(px(12.))
+        .gap_y(px(8.))
+        .min_h(px(48.))
+        .p(px(14.))
+        .rounded(px(12.))
+        .bg(cx.paint().surface_container_low)
+}
+fn said(words: impl Into<SharedString>, under: Option<String>, cx: &App) -> Div {
+    column()
+        .flex_1()
+        .min_w(px(200.))
+        .gap(px(4.))
+        .line_height(px(20.))
+        .child(words.into())
+        .children(under.map(|under| detail(under, cx).line_height(px(20.))))
+}
+
 fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -> AnyElement {
-    let Standing { agent, status } = read;
+    let Standing { agent, status, .. } = read;
+    let paint = cx.paint();
     let name = [("name", (&agent.name).into())];
     let running = !status.current.is_empty() && status.state != "stopped";
     let may_check = status.proactive.on
@@ -171,21 +269,29 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
     let may_go_on = status.state == "stopped" && stopped_here;
     let paused = status.stop_source.as_deref() == Some("account");
     let standing = if paused { "paused" } else { &status.state };
-    let tone = match status.state.as_str() {
-        "working" => Tone::Good,
-        "stopped" | "outOfBudget" | "suspended" => Tone::Look,
-        _ => Tone::Plain,
+    let clear = gpui::transparent_black();
+    let (ground, edge, ink) = match status.state.as_str() {
+        "working" => (
+            paint.secondary_container,
+            clear,
+            paint.on_secondary_container,
+        ),
+        "stopped" | "outOfBudget" | "notConfigured" => {
+            (paint.error_container, clear, paint.on_error_container)
+        }
+        _ => (clear, paint.outline_variant, paint.on_surface_variant),
     };
     let next = status.next_wake.map(|next| {
         let given = [
             ("time", cx.clock().long(next as i64).into()),
             ("zone", (&status.hours.time_zone).into()),
         ];
-        quiet(cx.text_with("copilot.work.nextCheck", &given), cx)
+        detail(cx.text_with("copilot.work.nextCheck", &given), cx).mt(px(6.))
     });
     let mut actions: Vec<AnyElement> = vec![];
     if running {
         let stop = press("stop-work", "copilot.work.stop", cx)
+            .icon(glyph("stop_circle"))
             .tooltip(cx.text("copilot.work.stopEffect"))
             .disabled(board.busy)
             .on_click(cx.listener(|board, _, window, cx| {
@@ -207,6 +313,7 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
     }
     if may_go_on {
         let go_on = press("resume-work", "copilot.work.resume", cx)
+            .icon(glyph("play_arrow"))
             .disabled(board.busy)
             .on_click(cx.listener(|board, _, window, cx| {
                 board.act("", window, cx, |api| {
@@ -220,31 +327,51 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
             .on_click(|_, window, cx| open(Route::of(["agents"]), window, cx));
         actions.push(agents.into_any_element());
     }
+    let chip = row()
+        .relative()
+        .flex_none()
+        .h(px(24.))
+        .px(px(8.))
+        .rounded(px(8.))
+        .border_1()
+        .border_color(edge)
+        .bg(ground)
+        .text_color(ink)
+        .text_size(px(12.))
+        .font_weight(MEDIUM)
+        .child(cx.text(&format!("copilot.work.state.{standing}")))
+        .named(format!("standing {standing}"));
+    let state = row()
+        .flex_wrap()
+        .gap(px(8.))
+        .mt(px(4.))
+        .line_height(px(20.))
+        .text_color(paint.on_surface_variant)
+        .child(chip)
+        .child(cx.text_with(&reason(status), &name));
     row()
         .w_full()
+        .flex_wrap()
         .gap(px(16.))
+        .px(px(24.))
+        .py(px(20.))
+        .rounded(px(16.))
+        .bg(paint.surface_container_low)
         .child(face(agent, &status.state, 56.))
         .child(
             column()
                 .flex_1()
-                .min_w_0()
-                .gap(px(4.))
+                .min_w(px(220.))
                 .child(
-                    row()
-                        .gap(px(10.))
-                        .child(heading(agent.name.clone()))
-                        .child(state(
-                            cx.text(&format!("copilot.work.state.{standing}")),
-                            tone,
-                            cx,
-                        ))
-                        .relative()
-                        .named(format!("standing {standing}")),
+                    div()
+                        .text_size(px(22.))
+                        .line_height(px(28.))
+                        .child(agent.name.clone()),
                 )
-                .child(quiet(cx.text_with(&reason(status), &name), cx))
+                .child(state)
                 .children(next),
         )
-        .child(row().flex_none().gap(px(8.)).children(actions))
+        .child(row().flex_none().flex_wrap().gap(px(8.)).children(actions))
         .into_any_element()
 }
 
@@ -267,25 +394,22 @@ fn failed_at(failure: &Failure, name: &str, cx: &mut Context<Board<Tasks>>) -> A
     }
     let action = failure.action.as_ref();
     let told = action.is_some_and(|action| action.kind == "tellAdministrator");
-    let told = told.then(|| cx.text("copilot.work.tellAdministrator"));
+    let told = told.then(|| detail(cx.text("copilot.work.tellAdministrator"), cx));
     let ask = action
         .filter(|action| action.kind == "requestAccess")
         .and_then(|action| action.resource.as_ref())
         .and_then(place);
     let ask = ask.map(|place| {
-        press("ask-access", "copilot.work.askAccess", cx)
+        press_first("ask-access", "copilot.work.askAccess", cx)
             .on_click(move |_, window, cx| open(place.clone(), window, cx))
-            .into_any_element()
     });
-    let lines = [under.into(), told.unwrap_or_default()];
-    line(
-        Some(front("error", cx)),
-        title,
-        lines,
-        ask.into_iter().collect(),
-        cx,
-    )
-    .into_any_element()
+    let sign = symbol("error").size(px(18.)).flex_none();
+    line(cx)
+        .child(sign.text_color(cx.paint().error))
+        .child(said(title, Some(under), cx).font_weight(MEDIUM))
+        .children(ask)
+        .children(told)
+        .into_any_element()
 }
 
 /// For a person who has no agent: guests, and members of a workspace without one.
@@ -302,7 +426,7 @@ pub fn summary(status: &AgentStatusOutput, cx: &App) -> Option<AnyElement> {
     ];
     let text = cx.text_with("copilot.work.background", &given);
     let strip = note("progress_activity", text, Tone::Plain, cx)
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(MEDIUM)
         .id("work-summary");
     Some(
         div()

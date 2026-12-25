@@ -1,424 +1,496 @@
-//! One change the agent prepared, with everything the workspace knows of it, and what a suggested flow is about.
+//! A change the agent prepared, as it waits in the list: what it does, what weighs in it, everything else on demand, and
+//! what the person can say to it.
 
 use crate::{
-    approvals::{badges, confirm, discard, waits},
-    change::{author, facts, named, summary, title},
+    approvals::{Approvals, Of, does, held},
+    change::{author, facts, reason, summary, title},
+    panel::{badge, detail, link, told, wrong},
+    references::References,
 };
 use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, Window, div, px,
+    AnyElement, App, AppContext, Context, FontWeight, IntoElement, ParentElement, SharedString,
+    Styled, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants, checkbox::Checkbox};
+use gpui_component::{
+    Disableable,
+    checkbox::Checkbox,
+    input::{InputEvent, InputState},
+};
 use ows_api::copilot::{
-    PendingchangeGet, PendingchangeGetInput, PendingchangeMarkopened, PendingchangeMarkopenedInput,
-    PendingchangeReference, PendingchangeReferenceInput, PendingchangeReferences,
-    PendingchangeReferencesInput, PendingchangeReferencesOutput, PendingchangeRequestchanges,
-    PendingchangeRequestchangesInput, pendingchange_get::Item as Change,
+    PendingchangeConfirm, PendingchangeConfirmInput, PendingchangeDiscard,
+    PendingchangeDiscardInput, PendingchangeMarkopened, PendingchangeMarkopenedInput,
+    PendingchangeRequestchanges, PendingchangeRequestchangesInput,
+    pendingchange_get::Item as Change,
 };
+use ows_client::{Api, api::Answer};
 use ows_ui::{
     Named, Paints, Route, When, Words,
-    board::{Board, Body, Reading, Sheet, press, press_first, reading},
-    cards::{Tone, block, facts as told, line, note},
-    form::Form,
-    open, open_link,
-    parts::{Ask, column, quiet, row},
-    pick::choice_button,
+    board::{Board, press, press_first},
+    open,
+    parts::{Parts, column, glyph, input, quiet, row, tonal},
 };
-use serde_json::{Value, json};
-use std::sync::Arc;
+use serde_json::json;
 
-/// One change, with everything the workspace knows of it.
-pub struct Details {
-    id: String,
-    /// The person's confirmation and edits are kept out of what the agent learns from.
-    apart: bool,
-    project: Option<String>,
-}
-impl Details {
-    pub fn new(id: String) -> Self {
-        Self {
-            id,
-            apart: false,
-            project: None,
-        }
-    }
-}
+const SNOOZE: i64 = 30;
 
-pub struct Looked {
-    change: Change,
-    /// None where the person has no projects or the workspace refuses them: the change can be decided without.
-    references: Option<PendingchangeReferencesOutput>,
-}
+type Listed = Board<Approvals>;
 
-impl Sheet for Details {
-    type Read = Looked;
-
-    fn read(&self, _: &Route, _: &App) -> Reading<Looked> {
-        let (id, project_id) = (self.id.clone(), self.project.clone());
-        reading(move |api| {
-            let get = PendingchangeGetInput {
-                id: id.clone(),
-                ..Default::default()
-            };
-            let mut change = api.call::<PendingchangeGet>(&get)?.item;
-            if waits(&change) && change.detail_opened_at.is_none() {
-                let input = PendingchangeMarkopenedInput {
-                    id: id.clone(),
-                    comparison_opened: None,
-                };
-                change.detail_opened_at = api
-                    .call::<PendingchangeMarkopened>(&input)?
-                    .detail_opened_at;
-            }
-            let input = PendingchangeReferencesInput {
-                id: Some(id),
-                project_id,
-            };
-            let references = change.worktree_id.is_some();
-            let references = references.then(|| api.call::<PendingchangeReferences>(&input).ok());
-            // Both come from modules of the same shape.
-            let change: Change =
-                serde_json::from_value(serde_json::to_value(change).unwrap_or_default())
-                    .map_err(|error| ows_client::CallError::Unreadable(error.to_string()))?;
-            Ok(Looked {
-                change,
-                references: references.flatten(),
-            })
-        })
-    }
-    fn title(&self, read: Option<&Looked>, cx: &App) -> SharedString {
-        read.map_or_else(
-            || cx.text("copilot.pending.viewDetails"),
-            |read| title(&read.change, cx),
-        )
-    }
-    fn draw(
-        board: &Board<Self>,
-        read: &Looked,
-        _: &mut Window,
-        cx: &mut Context<Board<Self>>,
-    ) -> Body {
-        let change = &read.change;
-        let provenance = &change.provenance;
-        let outside = provenance
-            .outside_org
-            .then(|| cx.text("copilot.pending.outsideOrg"));
-        let trigger = format!("copilot.attention.trigger.{}", provenance.trigger_kind);
-        let by = [Some(cx.text(&trigger)), author(change, cx), outside];
-        let by: Vec<_> = by
-            .into_iter()
-            .flatten()
-            .map(|part| part.to_string())
-            .collect();
-        let size = (change.storage_bytes > 0).then(|| ows_ui::when::size(change.storage_bytes));
-        let known = vec![
-            (
-                cx.text("copilot.pending.reasonsLabel"),
-                change.require_detail_reasons.join(" \u{b7} ").into(),
-            ),
-            (
-                cx.text("copilot.pending.provenanceLabel"),
-                by.join(" \u{b7} ").into(),
-            ),
-            (
-                cx.text("copilot.pending.storageLabel"),
-                size.unwrap_or_default().into(),
-            ),
-        ];
-        let mut parts = vec![
-            badges(change, cx).into_any_element(),
-            div().child(summary(change, cx)).into_any_element(),
-        ];
-        let done = facts(&change.computed_facts, cx).into_iter();
-        let done = done.map(|fact| row().gap(px(8.)).child("\u{2022}").child(fact));
-        parts.push(column().gap(px(4.)).children(done).into_any_element());
-        parts.push(told(known, cx).into_any_element());
-        if let Some(why) = &change.conflict_message {
-            let why = named(why, cx);
-            parts.push(note("error", why, Tone::Bad, cx).into_any_element());
-        }
-        let document = (change.target_kind == "drive.file").then(|| change.target_id.clone());
-        if let Some(file) = document {
-            let place = Route::of(["file", &file]);
-            let look = press("open-document", "copilot.pending.openDocument", cx)
-                .on_click(move |_, window, cx| open(place.clone(), window, cx));
-            let compare = (change.worktree_id.is_some() && change.status == "pending").then(|| {
-                let place = Route::of(["file", &file]).with("compareChange", &change.id);
-                press(
-                    "compare",
-                    "copilot.attention.defaultText.compareChanges",
-                    cx,
-                )
-                .on_click(move |_, window, cx| open(place.clone(), window, cx))
-            });
-            let row = row().gap(px(8.)).child(look).children(compare);
-            parts.push(row.into_any_element());
-        }
-        if change.worktree_id.is_some() {
-            let apart = Checkbox::new("apart")
-                .label(cx.text("copilot.reference.exclude"))
-                .checked(board.sheet.apart)
-                .on_click(cx.listener(|board, on: &bool, _, cx| {
-                    board.sheet.apart = *on;
-                    cx.notify();
-                }));
-            parts.push(
-                div()
-                    .relative()
-                    .child(apart)
-                    .named("apart")
-                    .into_any_element(),
-            );
-            parts.push(quiet(cx.text("copilot.reference.discard"), cx).into_any_element());
-        }
-        if let Some(references) = &read.references {
-            parts.extend(refer(board, references, cx));
-        }
-        if waits(change) {
-            parts.push(decision(board, change, cx));
-        }
-        Body::Parts(parts)
-    }
-}
-
-fn decision(
-    board: &Board<Details>,
-    change: &Change,
-    cx: &mut Context<Board<Details>>,
-) -> AnyElement {
-    let of = change.id.clone();
-    let away = press("discard-looked", "copilot.pending.discard", cx)
-        .disabled(board.busy)
-        .on_click(cx.listener(move |board, _, window, cx| {
-            discard(board, of.clone(), window, cx);
-        }));
-    let of = change.id.clone();
-    let revise = change.worktree_id.is_some().then(|| {
-        press("ask-changes", "copilot.pending.askForChanges", cx)
-            .disabled(board.busy)
-            .on_click(cx.listener(move |board, _, window, cx| {
-                let form = Form::new(window, cx, |form| {
-                    let hint = form.app().text("copilot.pending.notePlaceholder");
-                    form.lines("note", "copilot.pending.noteLabel", "")
-                        .needed()
-                        .hint(hint);
-                });
-                let title = cx.text("copilot.pending.askForChanges");
-                let ask = Ask::new(title, cx.text("copilot.pending.sendChanges"));
-                let id: Arc<str> = of.as_str().into();
-                board.ask(
-                    ask,
-                    form,
-                    "copilot.pending.changesRequestedNotice",
-                    window,
-                    cx,
-                    move |api, given| {
-                        let input = PendingchangeRequestchangesInput {
-                            id: id.to_string(),
-                            note: given.text("note"),
-                        };
-                        api.call::<PendingchangeRequestchanges>(&input)
-                    },
-                );
-            }))
+/// The change as it stands in the list.
+pub fn draw(board: &Listed, change: &Change, cx: &mut Context<Listed>) -> AnyElement {
+    let paint = cx.paint();
+    let title = title(change, cx);
+    let label = change.target_label.clone();
+    let label = label.filter(|label| *label != title.as_ref());
+    let facts = facts(&change.computed_facts, cx).into_iter();
+    let facts = facts.filter(|fact| *fact != title).map(|fact| {
+        row()
+            .items_start()
+            .gap(px(8.))
+            .pl(px(4.))
+            .text_size(px(13.))
+            .text_color(paint.on_surface_variant)
+            .child("\u{2022}")
+            .child(div().flex_1().min_w_0().child(fact))
     });
-    let of = change.id.clone();
-    let yes = press_first("confirm-looked", "copilot.pending.confirm", cx)
-        .disabled(board.busy)
-        .on_click(cx.listener(move |board, _, window, cx| {
-            let apart = board.sheet.apart;
-            confirm(board, of.clone(), false, apart, window, cx);
-        }));
-    row()
-        .flex_wrap()
+    let facts: Vec<_> = facts.collect();
+    let facts = (!facts.is_empty()).then(|| column().children(facts));
+    let gate = change.requires_detail_review && change.detail_opened_at.is_none();
+    let gate = gate.then(|| quiet(cx.text("copilot.pending.detailsRequired"), cx));
+    let open = board.sheet.open.as_ref() == Some(&change.id);
+    let details = open.then(|| details(board, change, &title, cx));
+    column()
+        .id(SharedString::from(format!("change {}", change.id)))
+        .relative()
+        .w_full()
         .gap(px(8.))
-        .child(away)
-        .children(revise)
-        .child(yes)
+        .px(px(16.))
+        .py(px(12.))
+        .border_1()
+        .border_color(paint.outline_variant)
+        .rounded(px(12.))
+        .bg(paint.surface)
+        .child(
+            column()
+                .gap(px(4.))
+                .child(badges(change, cx))
+                .child(div().font_weight(FontWeight::BOLD).child(title.clone()))
+                .children(label.map(|label| detail(label, cx))),
+        )
+        .children(facts)
+        .children(gate)
+        .children(details)
+        .children(note(board, change, cx))
+        .child(actions(board, change, open, cx))
+        .named(format!("change {title}"))
         .into_any_element()
 }
 
-/// Sources of a project the person links to the document, for themselves alone.
-fn refer(
-    board: &Board<Details>,
-    references: &PendingchangeReferencesOutput,
-    cx: &mut Context<Board<Details>>,
-) -> Vec<AnyElement> {
-    if references.projects.is_empty() && references.unavailable.is_empty() {
-        return vec![];
+fn badges(change: &Change, cx: &App) -> impl IntoElement {
+    let conflict = change.sibling_conflict == Some(true) || change.conflict_message.is_some();
+    let badge = |is: bool, id: &str, warns: bool| is.then(|| badge(cx.text(id), warns, cx));
+    let by_content = change.provenance.suggested_by_content;
+    let sent_back = change.status == "changes_requested";
+    let more = [
+        badge(by_content, "copilot.pending.suggestedByContent", true),
+        badge(!change.can_undo, "copilot.pending.cannotUndo", true),
+        badge(conflict, "copilot.pending.conflictBadge", true),
+        badge(sent_back, "copilot.pending.changesRequestedBadge", false),
+    ];
+    let at = cx.long(change.created_at as i64);
+    row()
+        .flex_wrap()
+        .gap(px(6.))
+        .child(crate::panel::badge(change.priority.clone(), false, cx))
+        .child(detail(at, cx))
+        .children(more.into_iter().flatten())
+}
+
+/// Everything the workspace knows of it.
+fn details(
+    board: &Listed,
+    change: &Change,
+    title: &SharedString,
+    cx: &mut Context<Listed>,
+) -> AnyElement {
+    let mut parts: Parts = vec![];
+    let summary = summary(change, cx);
+    if summary != *title {
+        parts.push(detail(summary, cx).into_any_element());
     }
-    let paint = cx.paint();
-    let mut lines = vec![];
-    if references.projects.len() > 1 {
-        let none = (String::new(), cx.text("copilot.reference.choose"));
-        let projects = references.projects.iter();
-        let projects = projects.map(|one| (one.id.clone(), one.title.clone().into()));
-        let choices = std::iter::once(none).chain(projects).collect();
-        let chosen = references.project_id.clone().unwrap_or_default();
-        let view = cx.entity();
-        let pick = choice_button("reference-project", &chosen, choices, move |id, _, cx| {
-            view.update(cx, |board, cx| {
-                board.sheet.project = Some(id).filter(|id| !id.is_empty());
-                board.again(cx);
-            });
-        });
-        lines.push(row().child(pick).into_any_element());
+    let mut known = |name: &str, words: &str| {
+        parts.push(told(&cx.text(name), words, cx).into_any_element());
+    };
+    let reasons = change.require_detail_reasons.iter();
+    let reasons = reasons.map(|why| reason(&change.computed_facts, why, cx).to_string());
+    let reasons: Vec<_> = reasons.collect();
+    if !reasons.is_empty() {
+        known("copilot.pending.reasonsLabel", &reasons.join(" \u{b7} "));
     }
-    for choice in &references.choices {
-        let id = board.sheet.id.clone();
-        let remove = choice.saved_id.clone();
-        let label = if remove.is_some() { "remove" } else { "save" };
-        let said = if remove.is_some() {
-            "copilot.reference.removed"
+    let provenance = &change.provenance;
+    let mut by = cx
+        .text(&format!(
+            "copilot.attention.trigger.{}",
+            provenance.trigger_kind
+        ))
+        .to_string();
+    // Only the workspace's own agents are named as somebody's.
+    let named = match change.worktree_id.is_some() && !provenance.outside_org {
+        true => author(change, cx),
+        false => provenance.source_label.clone().map(SharedString::from),
+    };
+    if let Some(named) = named {
+        by = format!("{by} {named}");
+    }
+    if provenance.outside_org {
+        by = format!("{by} \u{b7} {}", cx.text("copilot.pending.outsideOrg"));
+    }
+    known("copilot.pending.provenanceLabel", &by);
+    if change.storage_bytes > 0 {
+        let size = ows_ui::when::size(change.storage_bytes);
+        known("copilot.pending.storageLabel", &size);
+    }
+    if change.conflict_message.is_some() {
+        parts.push(wrong(cx.text("copilot.pending.conflict"), cx));
+    }
+    if change.target_kind == "drive.file" {
+        let place = Route::of(["file", &change.target_id]);
+        let words = cx.text("copilot.pending.openDocument");
+        let way = link("open-document", Some("open_in_new"), words, cx)
+            .on_click(move |_, window, cx| open(place.clone(), window, cx));
+        parts.push(way.named("open-document").into_any_element());
+    }
+    if change.worktree_id.is_some() {
+        let id = change.id.clone();
+        let apart = Checkbox::new("apart")
+            .label(cx.text("copilot.reference.exclude"))
+            .checked(board.sheet.apart.contains(&id))
+            .disabled(board.busy)
+            .on_click(cx.listener(move |board, on: &bool, _, cx| {
+                let apart = &mut board.sheet.apart;
+                match on {
+                    true => apart.insert(id.clone()),
+                    false => apart.remove(&id),
+                };
+                cx.notify();
+            }));
+        let apart = div().relative().child(apart).named("apart");
+        parts.push(apart.into_any_element());
+        parts.push(detail(cx.text("copilot.reference.discard"), cx).into_any_element());
+        let references = board.sheet.references.iter();
+        let mut references = references.filter(|one| one.read(cx).is_of(&change.id));
+        parts.extend(references.next().map(|one| one.clone().into_any_element()));
+    }
+    column()
+        .relative()
+        .w_full()
+        .gap(px(6.))
+        .px(px(12.))
+        .py(px(8.))
+        .rounded(px(8.))
+        .bg(cx.paint().surface_container_low)
+        .children(parts)
+        .named("change-details")
+        .into_any_element()
+}
+
+/// What the agent should do differently in the same draft.
+fn note(board: &Listed, change: &Change, cx: &mut Context<Listed>) -> Option<AnyElement> {
+    let (of, field) = board.sheet.note.as_ref()?;
+    if *of != change.id {
+        return None;
+    }
+    let empty = field.read(cx).value().trim().is_empty();
+    let id = change.id.clone();
+    let key = format!("revise {id}");
+    let send = press_first("send-changes", "copilot.pending.sendChanges", cx);
+    let send = held(send, &key, board)
+        .disabled(board.busy || empty)
+        .on_click(cx.listener(move |board, _, window, cx| {
+            send_back(board, id.clone(), window, cx);
+        }));
+    let cancel = press("cancel-note", "copilot.pending.cancel", cx)
+        .disabled(board.busy)
+        .on_click(cx.listener(|board, _, _, cx| {
+            board.sheet.note = None;
+            cx.notify();
+        }));
+    let field = input(field, cx)
+        .aria_label(cx.text("copilot.pending.noteLabel"))
+        .disabled(board.busy);
+    let line = row()
+        .w_full()
+        .flex_wrap()
+        .gap(px(8.))
+        .child(
+            div()
+                .relative()
+                .flex_1()
+                .min_w(px(200.))
+                .child(field)
+                .named("note"),
+        )
+        .child(send)
+        .child(cancel);
+    Some(line.into_any_element())
+}
+fn send_back(board: &mut Listed, id: String, window: &mut Window, cx: &mut Context<Listed>) {
+    let note = board.sheet.note.as_ref();
+    let note = note.map(|(_, field)| field.read(cx).value().trim().to_owned());
+    let Some(note) = note.filter(|note| !note.is_empty() && !board.busy) else {
+        return;
+    };
+    let key = format!("revise {id}");
+    let input = PendingchangeRequestchangesInput { id, note };
+    does(
+        board,
+        (Of::Changes, key),
+        window,
+        cx,
+        move |api| api.call::<PendingchangeRequestchanges>(&input),
+        |board, _, _, cx| {
+            board.sheet.note = None;
+            Ok(Some(cx.text("copilot.pending.changesRequestedNotice")))
+        },
+    );
+}
+
+fn actions(
+    board: &Listed,
+    change: &Change,
+    open_now: bool,
+    cx: &mut Context<Listed>,
+) -> AnyElement {
+    let id = &change.id;
+    let drafted = change.worktree_id.is_some();
+    let compare = drafted && change.status == "pending" && change.target_kind == "drive.file";
+    let compare = compare.then(|| {
+        let place = Route::of(["file", &change.target_id]).with("compareChange", id);
+        let words = "copilot.attention.defaultText.compareChanges";
+        tonal(press("compare", words, cx), cx)
+            .on_click(move |_, window, cx| open(place.clone(), window, cx))
+            .named(format!("compare {id}"))
+    });
+    let shut = change.requires_detail_review && change.detail_opened_at.is_none();
+    let confirm = (!shut).then(|| {
+        let key = format!("confirm {id}");
+        // Whether it was looked at is told to the workspace, which has the last word.
+        let from_card = !open_now && change.detail_opened_at.is_none();
+        let button = press_first("confirm-change", "copilot.pending.confirm", cx);
+        let of = id.clone();
+        held(button.icon(glyph("check")), &key, board)
+            .on_click(cx.listener(move |board, _, window, cx| {
+                confirm(board, of.clone(), from_card, window, cx);
+            }))
+            .named(key)
+    });
+    let look = {
+        let key = format!("look {id}");
+        let words = if open_now {
+            "copilot.pending.hideDetails"
         } else {
-            "copilot.reference.saved"
+            "copilot.pending.viewDetails"
         };
-        let input = match remove {
-            Some(remove) => PendingchangeReferenceInput {
-                remove: Some(remove),
-                ..Default::default()
-            },
-            None => PendingchangeReferenceInput {
-                id: Some(id),
-                project_id: references.project_id.clone(),
-                document_binding: Some(choice.document_binding.clone()),
-                source_binding: Some(choice.source_binding.clone()),
-                remove: None,
-            },
-        };
-        let link = press("link-reference", &format!("copilot.reference.{label}"), cx)
+        let marks = change.detail_opened_at.is_none();
+        let (of, drafted) = (id.clone(), drafted);
+        held(press("view-details", words, cx), &key, board)
+            .on_click(cx.listener(move |board, _, window, cx| {
+                look(board, of.clone(), marks, drafted, window, cx);
+            }))
+            .named(key)
+    };
+    let revise = drafted.then(|| {
+        let of = id.clone();
+        press("ask-changes", "copilot.pending.askForChanges", cx)
             .disabled(board.busy)
             .on_click(cx.listener(move |board, _, window, cx| {
-                let input = input.clone();
-                board.act(said, window, cx, move |api| {
-                    api.call::<PendingchangeReference>(&input)
-                });
-            }));
-        let href = choice.href.clone();
-        let see = if choice.kind == "approval" {
-            "copilot.reference.approval"
-        } else {
-            "copilot.reference.excerpt"
-        };
-        let see = press("see-reference", see, cx)
-            .ghost()
-            .on_click(move |_, window, cx| open_link(&href, window, cx));
-        lines.push(
-            column()
-                .gap(px(4.))
-                .p(px(10.))
-                .border_1()
-                .border_color(paint.outline_variant)
-                .rounded(px(8.))
-                .child(quiet(choice.document.clone(), cx))
-                .child(div().child(choice.title.clone()))
-                .child(row().gap(px(8.)).child(link).child(see))
-                .into_any_element(),
-        );
-    }
-    let lead = references
-        .enabled
-        .then(|| cx.text("copilot.reference.hint"));
-    let title = cx.text("copilot.reference.title");
-    vec![
-        block(title, lead, vec![], cx)
-            .children(lines)
-            .into_any_element(),
-    ]
-}
-
-/// What a suggested flow is about, read with the person's own rights when they ask for it.
-pub struct Evidence(pub String);
-pub struct Known {
-    name: String,
-    owner: Option<String>,
-    status: Option<String>,
-    at: Option<String>,
-    task: Option<String>,
-    current: bool,
-}
-impl Sheet for Evidence {
-    type Read = Option<Known>;
-
-    fn read(&self, _: &Route, _: &App) -> Reading<Option<Known>> {
-        let entity = self.0.clone();
-        reading(move |api| {
-            let context =
-                api.call_value("knowledge.graph.context", &json!({ "entity": entity }))?;
-            let text = |value: &Value| value.as_str().map(str::to_owned);
-            let entities = context["entities"].as_array().cloned().unwrap_or_default();
-            let Some(item) = entities.into_iter().find(|one| one["id"] == entity) else {
-                return Ok(None);
-            };
-            if item["resource"]["type"] == "todos.item" {
-                let input = json!({ "item": item["resource"]["id"] });
-                let task = api.call_value("todos.item.get", &input)?;
-                let owner = text(&task["assignedTo"]["name"]);
-                return Ok(Some(Known {
-                    name: text(&task["title"]).unwrap_or_default(),
-                    owner: owner.or_else(|| text(&task["owner"]["name"])),
-                    status: None,
-                    at: text(&task["updatedAt"]),
-                    task: text(&item["resource"]["id"]),
-                    current: task["state"] == "open",
-                }));
-            }
-            let risks = context["risks"].as_array().cloned().unwrap_or_default();
-            Ok(text(&item["name"]).map(|name| Known {
-                name,
-                owner: None,
-                status: text(&item["observation"]["status"]),
-                at: text(&item["observation"]["seenAt"]),
-                task: None,
-                current: risks.iter().any(|risk| risk["entity"] == entity),
+                write_note(board, of.clone(), window, cx);
             }))
-        })
+            .named(format!("revise {id}"))
+    });
+    let later = {
+        let key = format!("later {id}");
+        let of = id.clone();
+        held(press("later", "copilot.pending.later", cx), &key, board)
+            .on_click(cx.listener(move |board, _, window, cx| {
+                put_off(board, of.clone(), window, cx);
+            }))
+            .named(key)
+    };
+    let away = {
+        let key = format!("discard {id}");
+        let of = id.clone();
+        let button = press("discard", "copilot.pending.discard", cx).icon(glyph("close"));
+        held(button, &key, board)
+            .on_click(cx.listener(move |board, _, window, cx| {
+                discard(board, of.clone(), drafted, window, cx);
+            }))
+            .named(key)
+    };
+    row()
+        .flex_wrap()
+        .gap(px(8.))
+        .children(compare)
+        .children(confirm)
+        .child(look)
+        .children(revise)
+        .child(later)
+        .child(away)
+        .into_any_element()
+}
+
+/// Opens or closes the details of a change. That they were looked at is what lets a weighty one be confirmed.
+fn look(
+    board: &mut Listed,
+    id: String,
+    marks: bool,
+    drafted: bool,
+    window: &mut Window,
+    cx: &mut Context<Listed>,
+) {
+    let of = id.clone();
+    does(
+        board,
+        (Of::Changes, format!("look {id}")),
+        window,
+        cx,
+        move |api| {
+            if marks {
+                let input = PendingchangeMarkopenedInput {
+                    id: of,
+                    comparison_opened: None,
+                };
+                api.call::<PendingchangeMarkopened>(&input)?;
+            }
+            Ok(())
+        },
+        move |board, (), _, cx| {
+            let sheet = &mut board.sheet;
+            sheet.references = None;
+            if sheet.open.as_ref() == Some(&id) {
+                sheet.open = None;
+                return Ok(None);
+            }
+            if drafted {
+                let of = id.clone();
+                sheet.references = Some(cx.new(|cx| References::new(of, cx)));
+            }
+            sheet.open = Some(id);
+            Ok(None)
+        },
+    );
+}
+
+fn write_note(board: &mut Listed, id: String, window: &mut Window, cx: &mut Context<Listed>) {
+    if board.sheet.note.take().is_some_and(|(of, _)| of == id) {
+        return cx.notify();
     }
-    fn title(&self, _: Option<&Option<Known>>, cx: &App) -> SharedString {
-        cx.text("copilot.work.evidence")
+    let hint = cx.text("copilot.pending.notePlaceholder");
+    let field = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
+    field.update(cx, |field, cx| field.focus(window, cx));
+    let of = id.clone();
+    cx.subscribe_in(
+        &field,
+        window,
+        move |board, _, event, window, cx| match event {
+            InputEvent::PressEnter { .. } => send_back(board, of.clone(), window, cx),
+            _ => cx.notify(),
+        },
+    )
+    .detach();
+    board.sheet.note = Some((id, field));
+    cx.notify();
+}
+
+fn confirm(
+    board: &mut Listed,
+    id: String,
+    from_card: bool,
+    window: &mut Window,
+    cx: &mut Context<Listed>,
+) {
+    let apart = board.sheet.apart.contains(&id);
+    let input = PendingchangeConfirmInput {
+        id: id.clone(),
+        from_card: Some(from_card),
+        exclude_from_learning: apart.then_some(true),
+        ..Default::default()
+    };
+    does(
+        board,
+        (Of::Changes, format!("confirm {id}")),
+        window,
+        cx,
+        move |api| api.call::<PendingchangeConfirm>(&input),
+        move |board, answer, _, cx| {
+            if answer.status == "conflict" {
+                board.sheet.open = Some(id);
+                return Err(cx.text("copilot.pending.conflict"));
+            }
+            Ok(Some(cx.text(if apart {
+                "copilot.reference.confirmed"
+            } else {
+                "copilot.pending.confirmedNotice"
+            })))
+        },
+    );
+}
+
+fn discard(
+    board: &mut Listed,
+    id: String,
+    drafted: bool,
+    window: &mut Window,
+    cx: &mut Context<Listed>,
+) {
+    let key = format!("discard {id}");
+    let input = PendingchangeDiscardInput { id, reason: None };
+    does(
+        board,
+        (Of::Changes, key),
+        window,
+        cx,
+        move |api| api.call::<PendingchangeDiscard>(&input),
+        move |_, _, _, cx| {
+            Ok(Some(cx.text(if drafted {
+                "copilot.reference.discarded"
+            } else {
+                "copilot.pending.discardedNotice"
+            })))
+        },
+    );
+}
+
+/// Half an hour later the workspace reminds of it. One the workspace does not list yet is only put aside here.
+fn put_off(board: &mut Listed, id: String, window: &mut Window, cx: &mut Context<Listed>) {
+    let of = id.clone();
+    does(
+        board,
+        (Of::Changes, format!("later {id}")),
+        window,
+        cx,
+        move |api| {
+            let _ = snooze(api, &of);
+            Ok(())
+        },
+        move |board, (), _, cx| {
+            board.sheet.later.insert(id);
+            let given = [("minutes", SNOOZE.into())];
+            Ok(Some(cx.text_with("copilot.pending.snoozedNotice", &given)))
+        },
+    );
+}
+fn snooze(api: &Api, id: &str) -> Answer<()> {
+    let kind = "copilot.pending_change";
+    let input = json!({ "status": "todo", "kind": kind, "limit": 100 });
+    let list = api.call_value("notifications.attention.list", &input)?;
+    let entries = list["items"].as_array().cloned().unwrap_or_default();
+    let mut entries = entries.iter();
+    let entry =
+        entries.find(|entry| entry["resource"]["type"] == kind && entry["resource"]["id"] == id);
+    if let Some(entry) = entry {
+        let until = jiff::Timestamp::now().as_millisecond() + SNOOZE * 60_000;
+        let input = json!({ "id": entry["id"], "until": until });
+        api.call_value("notifications.attention.snooze", &input)?;
     }
-    fn draw(
-        _: &Board<Self>,
-        read: &Option<Known>,
-        _: &mut Window,
-        cx: &mut Context<Board<Self>>,
-    ) -> Body {
-        let Some(known) = read else {
-            let text = cx.text("copilot.work.sourceUnavailable");
-            return Body::Parts(vec![quiet(text, cx).into_any_element()]);
-        };
-        let say = |id: &str, name: &'static str, value: &Option<String>| {
-            let value = value.as_ref()?;
-            Some(cx.text_with(id, &[(name, value.into())]))
-        };
-        let at = known
-            .at
-            .as_ref()
-            .and_then(|at| at.parse::<jiff::Timestamp>().ok());
-        let at = at.map(|at| cx.clock().long(at.as_millisecond()));
-        let gone = (!known.current).then(|| cx.text("copilot.work.noLongerOpen"));
-        let under = [
-            say("copilot.work.responsible", "name", &known.owner),
-            say("copilot.work.observation", "status", &known.status),
-            say("copilot.work.sourceTime", "time", &at),
-            gone,
-        ];
-        let task = known.task.clone().map(|task| {
-            let place = Route::of(["calendar", "tasks", "item", &task]);
-            press("view-task", "copilot.work.viewTask", cx)
-                .on_click(move |_, window, cx| open(place.clone(), window, cx))
-                .into_any_element()
-        });
-        let known = line(
-            None,
-            known.name.clone(),
-            under.into_iter().flatten(),
-            vec![],
-            cx,
-        );
-        Body::Parts(
-            std::iter::once(known.into_any_element())
-                .chain(task)
-                .collect(),
-        )
-    }
+    Ok(())
 }

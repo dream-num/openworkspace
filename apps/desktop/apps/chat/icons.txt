@@ -6,6 +6,8 @@ block
 calendar_month-fill
 chat-fill
 chat_bubble
+check_box-fill
+check_box_outline_blank
 cleaning_services
 close_fullscreen
 code
@@ -48,6 +50,7 @@ picture_as_pdf-fill
 pip
 play_arrow-fill
 public
+radio_button_checked
 rule
 screen_record
 slideshow-fill

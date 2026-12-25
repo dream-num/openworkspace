@@ -21,6 +21,8 @@ pub struct RoomPlace {
     pub message: Option<String>,
     /// The organization's agent that is asked here.
     pub ask: Option<String>,
+    /// What an agent was asked here, shown in the place of the conversation.
+    pub task: Option<String>,
     /// Shown beside the list of Home instead of alone.
     pub beside_home: bool,
 }
@@ -70,9 +72,16 @@ impl Place {
                     thread: after("t"),
                     message: after("m"),
                     ask: given("ask"),
+                    task: None,
                     beside_home: route.get("pane") == Some("home"),
                 })
             }
+            (Some(room), Some("task")) if route.part(3).is_some() => Self::Room(RoomPlace {
+                room: room.to_owned(),
+                task: route.part(3).map(str::to_owned),
+                beside_home: route.get("pane") == Some("home"),
+                ..RoomPlace::default()
+            }),
             _ => Self::Home,
         }
     }
@@ -140,8 +149,16 @@ impl RoomPlace {
         self
     }
 
+    pub fn task(mut self, task: &str) -> Self {
+        self.task = Some(task.to_owned());
+        self
+    }
+
     pub fn route(&self) -> Route {
-        let mut route = Route::of(["chat", "c", &self.room]);
+        let mut route = match &self.task {
+            Some(task) => Route::of(["chat", &self.room, "task", task]),
+            None => Route::of(["chat", "c", &self.room]),
+        };
         for (sign, value) in [("t", &self.thread), ("m", &self.message)] {
             if let Some(value) = value {
                 route.path.extend([sign.to_owned(), value.clone()]);
@@ -170,6 +187,8 @@ mod tests {
             "#/chat/c/room",
             "#/chat/c/room/t/root/m/reply",
             "#/chat/c/room/m/message?pane=home",
+            "#/chat/room/task/one",
+            "#/chat/room/task/one?pane=home",
             "#/chat/search?q=plan&sender=ada&after=2026-12-01",
         ] {
             let route = Route::parse(link, "").unwrap();

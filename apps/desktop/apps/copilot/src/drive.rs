@@ -1,6 +1,6 @@
 //! Choosing files of Drive for a question: the last ones first, or the ones a word finds.
 
-use crate::attach::{File, icon_of};
+use crate::attach::{File, sign};
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
     Subscription, Window, div, prelude::*, px, uniform_list,
@@ -13,7 +13,7 @@ use ows_api::drive::{FileSearch, FileSearchInput};
 use ows_client::CallError;
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
-    parts::{Ask, column, empty, failed, input, quiet, row, symbol, waiting_rows},
+    parts::{Ask, column, empty, failed, input, quiet, row, waiting_rows},
 };
 use std::{ops::Range, time::Duration};
 
@@ -152,7 +152,7 @@ impl Choice {
                 .cursor_pointer()
                 .hover(|line| line.bg(cx.paint().surface_hover))
                 .child(Checkbox::new(("tick", at)).checked(chosen))
-                .child(symbol(icon_of(&file.name, &file.kind)).size(px(20.)))
+                .child(sign(&file.name, &file.kind, 20., cx))
                 .child(
                     div()
                         .flex_1()

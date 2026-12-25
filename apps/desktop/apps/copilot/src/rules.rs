@@ -2,8 +2,8 @@
 //! flows whose approvals the agent gives for them.
 
 use gpui::{
-    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, Role, SharedString, Styled,
-    Window, div, prelude::*, px,
+    AnyElement, App, Context, IntoElement, ParentElement, Role, SharedString, Styled, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{Disableable, tooltip::Tooltip};
 use ows_api::{
@@ -158,7 +158,7 @@ pub fn rule<S: Sheet>(rule: &Policy, groups: &Groups, cx: &mut Context<Board<S>>
                 .child(
                     row()
                         .gap(px(6.))
-                        .child(div().min_w_0().font_weight(FontWeight::MEDIUM).child(title))
+                        .child(div().min_w_0().font_weight(ows_ui::MEDIUM).child(title))
                         .children(refused),
                 )
                 .children(under.into_iter().map(|line| quiet(line, cx))),

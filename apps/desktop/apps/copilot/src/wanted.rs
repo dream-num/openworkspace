@@ -2,20 +2,23 @@
 //! output that came last stands one line that asks for it. It says who asks, about what and until when, it never
 //! opens a dialog, and it goes away for good when it is waved off.
 
-use crate::wrong::{Details, Said, Wrong};
-use gpui::{
-    AppContext, Context, Entity, IntoElement, ParentElement, Render, Role, SharedString, Styled,
-    Subscription, Window, div, prelude::*, px,
+use crate::{
+    panel::detail,
+    rating::{Look, round},
+    wrong::{Details, Said, Wrong},
 };
-use gpui_component::{Disableable, Sizable, button::ButtonVariants};
+use gpui::{
+    App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Role, SharedString,
+    Styled, Subscription, Window, div, prelude::*, px,
+};
+use gpui_component::Disableable;
 use ows_api::copilot::{
     FeedbackRequestDismiss, FeedbackRequestDismissInput, FeedbackRequestNext,
     FeedbackRequestNextInput, FeedbackSubmit, FeedbackSubmitInput, feedback_request_next::Prompt,
 };
 use ows_ui::{
     Calls, Named, Paints, When, Words,
-    board::press,
-    parts::{column, icon_button, quiet, row, toast_problem},
+    parts::{column, row, tiny_icon_button, toast_problem},
 };
 use std::time::Duration;
 
@@ -173,11 +176,14 @@ impl Render for Wanted {
             .gap(px(8.))
             .px(px(12.))
             .py(px(8.))
-            .rounded(px(8.))
+            .rounded(px(12.))
             .border_1()
-            .border_color(paint.card_outline);
+            .border_color(paint.outline_variant)
+            .bg(paint.surface_container_low)
+            .text_size(px(13.))
+            .line_height(px(18.));
         let Some(prompt) = &self.prompt else {
-            let thanks = quiet(cx.text("copilot.rating.thanks"), cx);
+            let thanks = detail(cx.text("copilot.rating.thanks"), cx);
             let bar = bar.role(Role::Status).child(thanks).named("wanted-thanks");
             return div().children(self.thanks.then_some(bar));
         };
@@ -193,28 +199,36 @@ impl Render for Wanted {
         };
         let words = div()
             .flex_1()
-            .min_w(px(180.))
+            .min_w(px(220.))
             .child(SharedString::from(format!("{who} {asked}")));
         let answers = self.wrong.is_none().then(|| {
-            let useful = press("useful", "copilot.rating.useful", cx)
-                .small()
-                .disabled(self.busy)
-                .on_click(cx.listener(|this, _, window, cx| {
+            let answer = |id: &'static str, words: &str, cx: &App| {
+                let words = cx.text(words);
+                let answer = round(id, Look::Edged, self.busy, cx);
+                answer.aria_label(words.clone()).child(words)
+            };
+            let useful = answer("useful", "copilot.rating.useful", cx).on_click(cx.listener(
+                |this, _, window, cx| {
                     this.submit("good", Details::default(), window, cx);
-                }));
-            let not = press("not-useful", "copilot.rating.notUseful", cx)
-                .small()
-                .disabled(self.busy)
-                .on_click(cx.listener(|this, _, window, cx| this.ask_why(window, cx)));
-            let away = icon_button("dismiss-wanted", "close", cx.text("copilot.rating.dismiss"))
-                .ghost()
-                .disabled(self.busy)
-                .on_click(cx.listener(|this, _, _, cx| this.dismiss(cx)));
+                },
+            ));
+            let not = answer("not-useful", "copilot.rating.notUseful", cx).on_click(cx.listener(
+                |this, _, window, cx| {
+                    if !this.busy {
+                        this.ask_why(window, cx);
+                    }
+                },
+            ));
+            let away =
+                tiny_icon_button("dismiss-wanted", "close", cx.text("copilot.rating.dismiss"))
+                    .size(px(28.))
+                    .disabled(self.busy)
+                    .on_click(cx.listener(|this, _, _, cx| this.dismiss(cx)));
             row()
                 .flex_none()
                 .gap(px(6.))
-                .child(useful)
-                .child(not)
+                .child(useful.named("useful"))
+                .child(not.named("not-useful"))
                 .child(away.named("dismiss-wanted"))
         });
         let wrong = self.wrong.as_ref().map(|(wrong, _)| wrong.clone());
@@ -225,7 +239,8 @@ impl Render for Wanted {
                 row()
                     .w_full()
                     .flex_wrap()
-                    .gap(px(8.))
+                    .gap_x(px(12.))
+                    .gap_y(px(8.))
                     .child(words)
                     .children(answers),
             )

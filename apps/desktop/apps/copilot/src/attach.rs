@@ -3,17 +3,20 @@
 
 use crate::{composer::Composer, drive};
 use gpui::{
-    AnyElement, Context, Image, IntoElement, ParentElement, Styled, Window, div, prelude::*, px,
-    relative,
+    AnyElement, App, ClickEvent, Context, Image, Img, IntoElement, ObjectFit, ParentElement, Role,
+    SharedString, Styled, Window, div, img, prelude::*, px,
 };
+use gpui_component::{Sizable, spinner::Spinner};
 use ows_api::copilot;
 use ows_client::{
     CallError,
     transfer::{self, Destination, media_type},
 };
 use ows_ui::{
-    Answer, Calls, Named, Paints, When, Words, Workspace, files,
-    parts::{column, icon_button, quiet, row, symbol, toast_note, toast_problem},
+    Answer, Calls, MEDIUM, Named, Paints, When, Words, Workspace, files, kind,
+    parts::{column, row, symbol, tiny_button, toast_note, toast_problem},
+    picture::picture,
+    pieces::soft_tile,
     when, work,
 };
 use serde_json::Value;
@@ -104,6 +107,35 @@ pub fn icon_of(name: &str, kind: &str) -> &'static str {
         (_, "pdf") => "picture_as_pdf",
         _ => "draft",
     }
+}
+
+/// What a file is, and how large: `attachmentMeta` of the page.
+pub fn meta(name: &str, kind: &str, size: Option<i64>, cx: &App) -> SharedString {
+    if !matches!(kind, "" | "upload" | "file") {
+        let named = cx.language().text_if(&format!("copilot.fileKind.{kind}"));
+        if let Some(named) = named {
+            return named;
+        }
+    }
+    let end = name.rsplit_once('.').map(|(_, end)| end.to_uppercase());
+    let label: SharedString = match end.filter(|end| !end.is_empty()) {
+        Some(end) => end.into(),
+        None => cx.text("copilot.attachments.file"),
+    };
+    match size.filter(|size| *size >= 0) {
+        Some(size) => format!("{label} \u{b7} {}", when::size(size)).into(),
+        None => label,
+    }
+}
+/// The sign of a file: on a tile for what an app of the workspace made, and by its format for what was uploaded. In a
+/// line or a small card there is no room for the tile.
+pub fn sign(name: &str, kind: &str, size: f32, cx: &App) -> AnyElement {
+    let of = kind::of(kind, name);
+    if size <= 20. || matches!(kind, "" | "upload" | "file") {
+        return kind::mark(of, size, cx);
+    }
+    let (sign, color) = kind::look(of, cx);
+    soft_tile(sign, color, size, cx).into_any_element()
 }
 
 impl Composer {
@@ -310,85 +342,189 @@ impl Composer {
         cx.notify();
     }
 
-    /// The files of the question, with how far each one is.
-    pub fn attached(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    /// The files of the question, with how far each one is (`PendingAttachmentTray`).
+    pub fn attached(&self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         if self.files.is_empty() {
             return None;
         }
-        let paint = cx.paint();
-        let shown = self.files.iter().map(|file| {
-            let (key, name) = (file.key, file.name.clone());
-            let named = [("name", (&name).into())];
-            let away = icon_button(
-                ("take-out", key),
-                "close",
-                cx.text_with("copilot.attachments.remove", &named),
-            )
-            .on_click(cx.listener(move |this, _, _, cx| {
-                this.files.retain(|file| file.key != key);
-                cx.notify();
-            }))
-            .named(format!("take-out {name}"));
-            let (lead, share, again) = match &file.step {
-                Step::Going(progress) => {
-                    let total = progress.total.load(Relaxed).max(1);
-                    let share = progress.done.load(Relaxed) as f32 / total as f32;
-                    (cx.text("copilot.attachments.uploading"), Some(share), None)
-                }
-                Step::There(_) if file.size > 0 => {
-                    (when::size(file.size as i64).into(), None, None)
-                }
-                Step::There(_) => (cx.text("copilot.attachments.file"), None, None),
-                Step::Failed(error) => {
-                    let words = cx.text("copilot.attachments.retry");
-                    let again = icon_button(("again", key), "refresh", words)
-                        .on_click(cx.listener(move |this, _, _, cx| this.retry_file(key, cx)));
-                    let again = again.named(format!("again {name}"));
-                    (cx.problem(error), None, Some(again))
-                }
-            };
-            let failed = again.is_some();
-            let words = column()
-                .flex_1()
-                .min_w_0()
-                .child(div().truncate().child(ows_ui::cut::cut(name.clone())))
-                .child(
-                    quiet(lead, cx)
-                        .truncate()
-                        .when(failed, |lead| lead.text_color(paint.error)),
-                );
-            let bar = share.map(|share| {
-                let whole = div().absolute().left_0().right_0().bottom_0().h(px(2.));
-                whole.child(div().h_full().w(relative(share)).bg(paint.primary))
-            });
-            let edge = if failed {
-                paint.error
-            } else {
-                paint.outline_variant
-            };
-            row()
-                .relative()
-                .overflow_hidden()
-                .w(px(220.))
-                .gap(px(8.))
-                .pl(px(10.))
-                .py(px(4.))
-                .border_1()
-                .border_color(edge)
-                .rounded(px(8.))
-                .child(symbol(icon_of(&name, &file.kind)).size(px(20.)))
-                .child(words)
-                .children(again)
-                .child(away)
-                .children(bar)
-                .named(match &file.step {
-                    Step::There(_) => format!("attached {name}"),
-                    Step::Going(_) => format!("sending {name}"),
-                    Step::Failed(_) => format!("failed {name}"),
-                })
-        });
+        let shown = (0..self.files.len()).map(|at| self.one_attached(at, window, cx));
         let shown: Vec<_> = shown.collect();
-        let strip = row().flex_wrap().gap(px(6.)).p(px(4.)).children(shown);
-        Some(strip.into_any_element())
+        let strip = row().flex_wrap().items_start().gap(px(8.)).p(px(8.));
+        Some(strip.children(shown).into_any_element())
+    }
+
+    fn one_attached(&self, at: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let paint = cx.paint();
+        let file = &self.files[at];
+        let (key, name) = (file.key, file.name.clone());
+        let named = match &file.step {
+            Step::There(_) => format!("attached {name}"),
+            Step::Going(_) => format!("sending {name}"),
+            Step::Failed(_) => format!("failed {name}"),
+        };
+        let words = [("name", (&name).into())];
+        let words = cx.text_with("copilot.attachments.remove", &words);
+        let away = move |size: f32| {
+            row()
+                .id(("take-out", key))
+                .relative()
+                .role(Role::Button)
+                .aria_label(words.clone())
+                .tab_index(0)
+                .flex_none()
+                .size(px(size))
+                .justify_center()
+                .rounded_full()
+                .cursor_pointer()
+                .child(symbol("close").size(px(14.)))
+        };
+        let remove = cx.listener(move |this, _: &ClickEvent, _, cx| {
+            this.files.retain(|file| file.key != key);
+            cx.notify();
+        });
+        let of = kind::of(&file.kind, &name);
+        if matches!(of, "file-image" | "file-svg")
+            && let Some(shown) = file.pictured(window, cx)
+        {
+            let going = matches!(file.step, Step::Going(_));
+            let ink = paint.on_surface;
+            let cover = going.then(|| {
+                row()
+                    .absolute()
+                    .inset_0()
+                    .justify_center()
+                    .bg(paint.surface.opacity(0.58))
+                    .child(Spinner::new().small())
+            });
+            let away = away(20.)
+                .bg(ink.opacity(0.72))
+                .text_color(paint.surface)
+                .hover(|away| away.bg(ink))
+                .on_click(remove);
+            let away = div()
+                .absolute()
+                .top(px(3.))
+                .right(px(3.))
+                .opacity(0.)
+                .group_hover("thumb", |away| away.opacity(1.))
+                .child(away.named(format!("take-out {name}")));
+            let shown = shown
+                .size_full()
+                .object_fit(ObjectFit::Cover)
+                .rounded(px(9.));
+            return div()
+                .id(("thumb", key))
+                .group("thumb")
+                .relative()
+                .flex_none()
+                .size(px(56.))
+                .overflow_hidden()
+                .rounded(px(10.))
+                .border_1()
+                .border_color(paint.outline_variant)
+                .bg(paint.surface_container_low)
+                .child(shown.when(going, |shown| shown.opacity(0.55)))
+                .children(cover)
+                .child(away)
+                .named(named)
+                .into_any_element();
+        }
+        let failed = matches!(file.step, Step::Failed(_));
+        let (icon, lead) = match &file.step {
+            Step::Going(_) => {
+                let spin = Spinner::new().small().color(paint.primary);
+                (
+                    spin.into_any_element(),
+                    cx.text("copilot.attachments.uploading"),
+                )
+            }
+            Step::There(_) => {
+                let size = (file.size > 0).then_some(file.size as i64);
+                (
+                    sign(&name, &file.kind, 20., cx),
+                    meta(&name, &file.kind, size, cx),
+                )
+            }
+            Step::Failed(error) => {
+                let sign = symbol("error").size(px(18.)).text_color(paint.error);
+                (sign.into_any_element(), cx.problem(error))
+            }
+        };
+        let again = failed.then(|| {
+            tiny_button(("again", key))
+                .label(cx.text("copilot.attachments.retry"))
+                .on_click(cx.listener(move |this, _, _, cx| this.retry_file(key, cx)))
+                .named(format!("again {name}"))
+        });
+        let (ground, edge, ink, quiet) = match failed {
+            true => (
+                paint.error_container,
+                paint.error,
+                paint.on_error_container,
+                paint.on_error_container,
+            ),
+            false => (
+                paint.surface_container_low,
+                paint.outline_variant,
+                paint.on_surface,
+                paint.on_surface_variant,
+            ),
+        };
+        let away = away(22.)
+            .text_color(paint.on_surface_variant)
+            .hover(|away| away.bg(paint.surface_hover).text_color(paint.on_surface))
+            .on_click(remove);
+        row()
+            .relative()
+            .max_w(px(224.))
+            .gap(px(8.))
+            .py(px(6.))
+            .pl(px(10.))
+            .pr(px(6.))
+            .rounded(px(12.))
+            .border_1()
+            .border_color(edge)
+            .bg(ground)
+            .text_color(ink)
+            .child(row().flex_none().size(px(24.)).justify_center().child(icon))
+            .child(
+                column()
+                    .flex_1()
+                    .min_w_0()
+                    .child(
+                        div()
+                            .truncate()
+                            .text_size(px(13.))
+                            .line_height(px(18.))
+                            .font_weight(MEDIUM)
+                            .child(ows_ui::cut::cut(name.clone())),
+                    )
+                    .child(
+                        div()
+                            .truncate()
+                            .text_size(px(11.))
+                            .line_height(px(16.))
+                            .text_color(quiet)
+                            .child(ows_ui::cut::cut(lead)),
+                    ),
+            )
+            .children(again)
+            .child(away.named(format!("take-out {name}")))
+            .named(named)
+            .into_any_element()
+    }
+}
+
+impl Attached {
+    /// The picture itself: from this computer while it is on its way, else from the workspace.
+    fn pictured(&self, window: &mut Window, cx: &mut App) -> Option<Img> {
+        match (&self.step, &self.path) {
+            (Step::Failed(_), _) => None,
+            (_, Some(path)) => Some(img(path.clone())),
+            (Step::There(id), None) => {
+                picture(&format!("/workspace-api/files/{id}/content"), window, cx)
+            }
+            _ => None,
+        }
     }
 }

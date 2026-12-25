@@ -1,20 +1,19 @@
 //! Times an agent found for a meeting, as a card in the conversation.
 
 use crate::{
-    frame::card,
-    kinds::{from_to, join},
+    frame::{NARROW, card_of, foot, quiet_action},
+    kinds::{from_to, within},
     timeline::Timeline,
     wire::Post,
 };
 use gpui::{
-    AnyElement, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, div,
-    prelude::*, px,
+    AnyElement, Context, Div, IntoElement, ParentElement, SharedString, Styled, div, prelude::*, px,
 };
-use gpui_component::{Disableable, Selectable, button::ButtonVariants, checkbox::Checkbox};
+use gpui_component::{Disableable, button::ButtonVariants, checkbox::Checkbox};
 use ows_api::chat;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
-    parts::{chip, column, quiet, row, small_button},
+    Calls, Named, Paints, Words, Workspace, open_link,
+    parts::{Worded, chip, column, glyph, quiet, row, small_button},
     pick::choice_button,
 };
 
@@ -70,8 +69,13 @@ impl Timeline {
                 });
             },
         );
-        column()
-            .gap(px(6.))
+        row()
+            .flex_wrap()
+            .justify_between()
+            .gap(px(8.))
+            .pt(px(8.))
+            .border_t_1()
+            .border_color(cx.paint().outline_variant)
             .child(div().relative().child(review).named("review-minutes"))
             .child(
                 row()
@@ -103,7 +107,7 @@ impl Timeline {
             let names: Vec<_> = slot
                 .votes
                 .iter()
-                .map(|id| self.room.name_of(id, cx))
+                .map(|id| self.room.name_of_all(id, cx))
                 .collect();
             let count = i64::try_from(names.len()).unwrap_or(0);
             let mut votes = cx
@@ -122,10 +126,11 @@ impl Timeline {
                     "chat.meeting.vote"
                 };
                 let (id, meeting) = (id.clone(), meeting_now.clone());
-                small_button(SharedString::from(format!("vote {id} {slot_now}")))
-                    .ghost()
-                    .label(cx.text(label))
-                    .selected(voted)
+                quiet_action(format!("vote {id} {slot_now}"), cx.text(label), cx)
+                    .when(voted, |vote| {
+                        let ground = cx.paint().surface_container;
+                        vote.icon(glyph("check")).bg(ground)
+                    })
                     .disabled(busy)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         let input = chat::MeetingVoteInput {
@@ -135,6 +140,7 @@ impl Timeline {
                             vote: Some(!voted),
                         };
                         let id = id.clone();
+                        this.begins(&id, cx);
                         cx.call_in::<chat::MeetingVote>(
                             window,
                             input,
@@ -148,7 +154,7 @@ impl Timeline {
             let confirm = (runs && asker).then(|| {
                 small_button(SharedString::from(format!("confirm {id} {slot_now}")))
                     .primary()
-                    .label(cx.text("chat.meeting.confirm"))
+                    .worded(cx.text("chat.meeting.confirm"))
                     .disabled(busy)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         let input = chat::MeetingConfirmInput {
@@ -160,6 +166,7 @@ impl Timeline {
                             ..Default::default()
                         };
                         let id = id.clone();
+                        this.begins(&id, cx);
                         cx.call_in::<chat::MeetingConfirm>(
                             window,
                             input,
@@ -193,7 +200,7 @@ impl Timeline {
                         .child(
                             div()
                                 .text_size(px(13.))
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(time),
                         )
                         .child(quiet(votes, cx)),
@@ -209,14 +216,46 @@ impl Timeline {
             &[("minutes", meeting.duration_minutes.into())],
         );
         let state = cx.text(&format!("chat.meeting.state.{}", meeting.state));
-        let link = meeting.meet_link.clone().filter(|_| !runs);
-        let link = link.map(|link| row().child(join(format!("join {}", post.id), link, cx)));
-        card("event", &meeting.title, about.to_string(), Some(state), cx)
+        let taken = meeting.chosen_slot.filter(|_| !runs);
+        let taken = taken.and_then(|at| meeting.slots.iter().find(|slot| slot.index == at));
+        let end = taken.map(|slot| self.taken(post, meeting, slot, cx));
+        let about = Some(quiet(about, cx).into_any_element());
+        let sign = ("videocam", cx.paint().on_surface_variant);
+        card_of(sign, &meeting.title, about, Some(state), cx)
+            .w(px(NARROW))
             .children((!meeting.agenda.is_empty()).then(|| quiet(meeting.agenda.clone(), cx)))
             .child(column().gap(px(6.)).children(slots))
             .children(choice)
-            .children(link)
+            .children(self.refusal(&post.id, cx))
+            .children(end)
             .named(format!("proposal {}", meeting.title))
             .into_any_element()
+    }
+    /// The time that was taken, and the way into the meeting.
+    fn taken(
+        &self,
+        post: &Post,
+        meeting: &chat::message_get::MeetingProposal,
+        slot: &chat::message_get::Slot,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let time = from_to(Some(&slot.start), Some(&slot.end), cx).unwrap_or_default();
+        let meets = Workspace::of(cx).has("meet");
+        let join = meeting.meet_link.clone().map(|link| {
+            let link = within(link);
+            small_button(SharedString::from(format!("join {}", post.id)))
+                .secondary()
+                .icon(glyph("videocam"))
+                .worded(cx.text("chat.join"))
+                .disabled(!meets)
+                .when(!meets, |join| join.tooltip(cx.text("chat.meetingWaits")))
+                .on_click(move |_, window, cx| open_link(&link, window, cx))
+                .named("join-meeting")
+        });
+        let time = div()
+            .text_size(px(13.))
+            .font_weight(ows_ui::MEDIUM)
+            .child(time);
+        foot(time, row().children(join), cx)
     }
 }

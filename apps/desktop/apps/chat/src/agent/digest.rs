@@ -4,8 +4,8 @@
 use super::draft::title;
 use crate::place::RoomPlace;
 use gpui::{
-    AnyElement, Context, FontWeight, IntoElement, ParentElement, Render, SharedString, Styled,
-    Subscription, Window, div, px,
+    AnyElement, Context, IntoElement, ParentElement, Render, SharedString, Styled, Subscription,
+    Window, div, px,
 };
 use gpui_component::{Disableable, WindowExt, checkbox::Checkbox, radio::Radio};
 use ows_api::{Capability, chat};
@@ -155,7 +155,7 @@ impl Digest {
                     .gap(px(8.))
                     .child(
                         div()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(cx.text_with("chat.digest.mine", &period)),
                     )
                     .child(quiet(cx.text("chat.catchUp.private"), cx))

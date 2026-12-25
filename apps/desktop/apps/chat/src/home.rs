@@ -17,8 +17,8 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside,
     parts::{
-        column, empty, failed, glyph, heading, icon_button, main_head, quiet, row, small_button,
-        switch, symbol, waiting,
+        Worded, column, empty, failed, glyph, heading, icon_button, main_head, quiet, row,
+        small_button, switch, symbol, waiting,
     },
 };
 use std::collections::HashMap;
@@ -195,7 +195,7 @@ impl Home {
                 .px(px(16.))
                 .pt(px(12.))
                 .pb(px(4.))
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .into_any_element(),
             Some(Line::Entry(entry)) => self.entry(entry, cx),
         }
@@ -489,7 +489,6 @@ impl Render for Home {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let unread = switch("only-unread", cx)
             .checked(self.unread)
-            .small()
             .label(cx.text("chat.unreadOnly"))
             .on_click(cx.listener(|this, on: &bool, _, cx| {
                 this.unread = *on;
@@ -497,7 +496,7 @@ impl Render for Home {
             }));
         let threads = small_button("only-threads")
             .icon(glyph("forum"))
-            .label(cx.text("chat.threads"))
+            .worded(cx.text("chat.threads"))
             .selected(self.only_threads)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.show_threads(!this.only_threads, cx);

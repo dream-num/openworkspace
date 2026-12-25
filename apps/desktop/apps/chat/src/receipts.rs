@@ -17,7 +17,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace,
-    parts::{column, failed, quiet, row, small_button, symbol, waiting},
+    parts::{Worded, column, failed, quiet, row, small_button, symbol, waiting},
     people::person,
 };
 use std::{collections::HashMap, time::Duration};
@@ -245,7 +245,7 @@ impl Readers {
         let total = total.map_or_else(|| "\u{2026}".to_owned(), |total| total.to_string());
         small_button(name)
             .ghost()
-            .label(format!("{total} {}", cx.text(label)))
+            .worded(format!("{total} {}", cx.text(label)))
             .selected(self.unread == unread)
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.unread = unread;

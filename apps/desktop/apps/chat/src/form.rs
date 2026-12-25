@@ -2,8 +2,8 @@
 //! workspace took what was entered, so that a refusal costs nobody their input.
 
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, FontWeight, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, px,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, SharedString,
+    Styled, Subscription, Window, div, px,
 };
 use gpui_component::{
     Disableable, WindowExt, calendar,
@@ -16,8 +16,9 @@ use ows_api::Capability;
 use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Named, Paints, Words,
-    parts::{Ask, column, field, input, quiet},
-    pick::{self, People, Someone, choice_button},
+    parts::{Ask, column, field, input, quiet, row},
+    people,
+    pick::{self, People, Someone, choice_field},
 };
 use serde_json::json;
 use std::collections::HashSet;
@@ -34,7 +35,7 @@ enum Kind {
     },
     People(Entity<People>),
     Choice(String, Vec<(String, SharedString)>),
-    /// Several of a few: each with its id, its name, whether it stays, and whether it is chosen.
+    /// Several people of a few: each with its id, its name, whether it stays, and whether it is chosen.
     Checks(Vec<Check>),
     Note,
 }
@@ -56,6 +57,7 @@ pub struct Form {
     pieces: Vec<Piece>,
     problem: Option<SharedString>,
     busy: bool,
+    width: Option<f32>,
     _typing: Vec<Subscription>,
 }
 
@@ -65,8 +67,14 @@ impl Form {
             pieces: vec![],
             problem: None,
             busy: false,
+            width: None,
             _typing: vec![],
         }
+    }
+    /// As wide as the page makes the forms that hold more than a few lines.
+    pub fn wide(mut self) -> Self {
+        self.width = Some(680.);
+        self
     }
     fn with(mut self, name: &'static str, label: SharedString, kind: Kind) -> Self {
         self.pieces.push(Piece {
@@ -303,6 +311,10 @@ impl Form {
         });
         let lines: Vec<_> = lines.collect();
         let first = lines.first().cloned();
+        let mut ask = Ask::new(title, action);
+        if let Some(width) = self.width {
+            ask = ask.width(width);
+        }
         let form = cx.new(|_| self);
         form.update(cx, |form, cx| {
             // What is typed may bring another piece into sight.
@@ -310,7 +322,7 @@ impl Form {
             form._typing = lines.iter().map(redraw).collect();
         });
         let shown = form.clone();
-        Ask::new(title, action).open(
+        ask.open(
             move |_, _| shown.clone().into_any_element(),
             move |window, cx| {
                 form.update(cx, |form, cx| submit(form, window, cx));
@@ -333,7 +345,9 @@ impl Form {
                 field(label, line, cx).into_any_element()
             }
             Kind::Lines(state) => {
-                let lines = ows_ui::parts::area(state, cx).min_h(px(56.));
+                // Three lines in a wide form, and two in the others.
+                let high = px(if self.width.is_some() { 84. } else { 56. });
+                let lines = ows_ui::parts::area(state, cx).min_h(high);
                 let lines = div().relative().child(lines).named(name);
                 field(label, lines, cx).into_any_element()
             }
@@ -348,7 +362,7 @@ impl Form {
             }
             Kind::Choice(value, choices) => {
                 let view = cx.entity();
-                let button = choice_button(name, value, choices.clone(), move |value, _, cx| {
+                let button = choice_field(name, value, choices.clone(), move |value, _, cx| {
                     view.update(cx, |this, cx| {
                         let mut pieces = this.pieces.iter_mut();
                         let piece = pieces.find(|piece| piece.name == name);
@@ -358,7 +372,7 @@ impl Form {
                         cx.notify();
                     });
                 });
-                field(label, div().flex().child(button), cx).into_any_element()
+                field(label, button, cx).into_any_element()
             }
             Kind::Switch { on, lead, why } => {
                 let lead = why.clone().or_else(|| lead.clone());
@@ -381,8 +395,15 @@ impl Form {
             }
             Kind::Checks(all) => {
                 let all = all.iter().enumerate().map(|(at, one)| {
+                    let who = one.name.clone();
+                    let face = people::person(&one.id, who.clone(), None, 22., cx);
+                    let who = div()
+                        .text_size(px(13.))
+                        .font_weight(ows_ui::MEDIUM)
+                        .child(who);
                     let check = Checkbox::new((name, at))
-                        .label(one.name.clone())
+                        .accessibility_label(one.name.clone())
+                        .child(row().gap(px(6.)).child(face).child(who))
                         .checked(one.on)
                         .disabled(one.fixed)
                         .on_click(cx.listener(move |this, now: &bool, _, cx| {
@@ -397,7 +418,7 @@ impl Form {
                     place.named(format!("check {}", one.name))
                 });
                 let all: Vec<_> = all.collect();
-                field(label, column().gap(px(6.)).children(all), cx).into_any_element()
+                field(label, column().gap(px(4.)).children(all), cx).into_any_element()
             }
             Kind::Note => {
                 let words = quiet(label, cx).relative();
@@ -436,7 +457,7 @@ impl Render for Form {
             .collect();
         let problem = self.problem.clone().map(|problem| {
             let words = div().relative().text_color(paint.error).child(problem);
-            words.font_weight(FontWeight::MEDIUM).named("form-problem")
+            words.font_weight(ows_ui::MEDIUM).named("form-problem")
         });
         column()
             .gap(px(14.))

@@ -108,7 +108,10 @@ impl Private {
                 let generation = read.generation;
                 this.talk.update(cx, |talk, cx| {
                     talk.generation = generation;
-                    talk.show(session, window, cx);
+                    // What comes of itself leaves the keyboard where the person has it.
+                    if talk.session != session {
+                        talk.show(session, window, cx);
+                    }
                 });
             }
             this.read.take(answer);

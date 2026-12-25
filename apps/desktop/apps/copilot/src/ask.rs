@@ -1,19 +1,22 @@
-//! What a run wants to do and may not without the person: what, with which words and to whom, and what it means. No
-//! button has the focus beforehand and Enter agrees to nothing.
+//! What a run wants to do and may not without the person: what, and what it means (`cp-ask` in
+//! `modules/copilot/client/Conversation.tsx`). No button has the focus beforehand and Enter agrees to nothing.
 
-use crate::{drawn::capability_title, talk::Talk};
+use crate::{
+    acted::code,
+    drawn::capability_title,
+    notices::head,
+    panel::{self, fold},
+    talk::Talk,
+    turn,
+};
 use gpui::{
-    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, Styled, div, prelude::*, px,
+    AnyElement, App, Context, IntoElement, ParentElement, Role, Styled, div, prelude::*, px,
 };
-use gpui_component::{
-    Disableable, Sizable,
-    button::{Button, ButtonVariants},
-};
+use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::copilot::run_read::Ask;
 use ows_ui::{
-    Named, Paints, Words, open_link,
-    parts::{button, column, quiet, resting, row, symbol},
-    pieces::soft_tile,
+    MEDIUM, Named, Paints, Words, open_link,
+    parts::{button, column, quiet, row},
 };
 use serde_json::Value;
 
@@ -109,27 +112,45 @@ pub fn given(input: &Value, cx: &App) -> Option<AnyElement> {
     })
 }
 
+/// The name of the folder a run wants to make, which says more than that it makes one.
+fn folder(ask: &Ask) -> Option<&str> {
+    let input = ask.input.as_ref()?;
+    let named = ask.capability == "drive.folder.create";
+    input.get("name").filter(|_| named)?.as_str()
+}
+
 impl Talk {
-    /// What the workspace itself says of the call and of the rule that asks, for whoever wants to know exactly.
-    fn details(&self, ask: &Ask, cx: &mut Context<Self>) -> AnyElement {
+    pub fn ask(&self, ask: &Ask, title: &str, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
+        let input = ask.input.clone().unwrap_or_default();
+        let what = capability_title(
+            &ask.capability,
+            turn::variant(&ask.capability, &input),
+            title,
+            cx,
+        );
+        let what = match folder(ask) {
+            Some(name) => format!("{what} \u{b7} {name}").into(),
+            None => what,
+        };
+        let going = self.deciding.contains(&ask.id);
+        let choice = |id: &'static str, allow: bool, cx: &mut Context<Self>| {
+            let ask = ask.id.clone();
+            let press = cx.listener(move |this, _, window, cx| {
+                this.decide(ask.clone(), allow, window, cx);
+            });
+            button(id)
+                .label(cx.text(&format!("copilot.ask.{id}")))
+                .disabled(going)
+                .when(allow, |button| button.primary())
+                .on_click(press)
+                .named(id)
+        };
         let open = self.open.contains(&ask.id);
         let id = ask.id.clone();
-        let head = row()
-            .id("ask-details")
-            .relative()
-            .gap(px(4.))
-            .cursor_pointer()
+        let details = fold("ask-details", cx.text("copilot.source.details"), open, cx)
+            .text_size(px(13.))
             .text_color(paint.on_surface_variant)
-            .child(
-                symbol(if open {
-                    "keyboard_arrow_down"
-                } else {
-                    "chevron_right"
-                })
-                .size(px(16.)),
-            )
-            .child(quiet(cx.text("copilot.source.details"), cx))
             .on_click(cx.listener(move |this, _, _, cx| {
                 if !this.open.remove(&id) {
                     this.open.insert(id.clone());
@@ -137,110 +158,73 @@ impl Talk {
                 cx.notify();
             }))
             .named("ask-details");
-        let ids = ask.input.iter().filter_map(Value::as_object).flatten();
-        let ids = ids.map(|(name, value)| match value {
-            Value::String(text) => format!("{name}: {text}"),
-            value => format!("{name}: {value}"),
-        });
-        let lines = [ask.question.clone(), ask.capability.clone()];
-        column()
-            .gap(px(4.))
-            .child(head)
-            .when(open, |details| {
-                details.children(lines.into_iter().chain(ids).map(|line| quiet(line, cx)))
-            })
-            .into_any_element()
-    }
-
-    pub fn ask(&self, ask: &Ask, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
-        let what = capability_title(&ask.capability, "", &ask.question, cx);
-        let going = self.deciding.contains(&ask.id);
-        let ask_destroys = ask.effect == "destructive";
-        // `None` is the wish to change something first.
-        let button =
-            |id: &'static str, words: &str, allow: Option<bool>, cx: &mut Context<Self>| {
-                let ask = ask.id.clone();
-                let press = cx.listener(move |this, _, window, cx| match allow {
-                    Some(allow) => this.decide(ask.clone(), allow, window, cx),
-                    None => {
-                        this.changing = Some(ask.clone());
-                        cx.notify();
-                        this.composer.update(cx, |one, cx| one.focus(window, cx));
-                    }
-                });
-                let button = button(id).label(cx.text(words)).disabled(going);
-                let button = match allow == Some(true) {
-                    true if ask_destroys => button.danger(),
-                    true => button.primary(),
-                    false => button,
-                };
-                button.on_click(press).named(id)
-            };
         let link = ask.link.clone();
         let link = link.unwrap_or_else(|| format!("#/requests/{}", ask.id));
-        let title = column()
-            .flex_1()
-            .min_w_0()
-            .child(quiet(cx.text("copilot.ask.title"), cx))
-            .child(
-                div()
-                    .text_size(px(15.))
-                    .line_height(px(22.))
-                    .font_weight(FontWeight::BOLD)
-                    .child(what),
-            );
         let elsewhere = row()
             .flex_wrap()
-            .gap_x(px(6.))
+            .gap_x(px(4.))
             .pt(px(8.))
             .border_t_1()
-            .border_color(paint.divider_soft)
+            .border_color(paint.outline_variant)
+            .text_size(px(12.))
+            .line_height(px(22.))
+            .text_color(paint.on_surface_variant)
             .child(
-                quiet(cx.text("copilot.ask.elsewhere"), cx)
+                div()
                     .min_w_0()
-                    .max_w_full(),
+                    .max_w_full()
+                    .child(cx.text("copilot.ask.elsewhere")),
             )
             .child(
-                Button::new("ask-open")
-                    .link()
-                    .xsmall()
-                    .label(cx.text("copilot.ask.open"))
+                panel::link("ask-open", None, cx.text("copilot.ask.open"), cx)
+                    .font_weight(gpui::FontWeight::NORMAL)
+                    .underline()
                     .on_click(move |_, window, cx| open_link(&link, window, cx))
                     .named("ask-open"),
             );
         column()
+            .id("ask")
             .relative()
+            .role(Role::AlertDialog)
+            .aria_label(cx.text("copilot.ask.title"))
             .gap(px(12.))
             .p(px(16.))
-            .bg(paint.card)
+            .bg(paint.surface)
             .border_1()
-            .border_color(paint.card_outline)
-            .rounded(px(8.))
-            .shadow(resting())
-            .child(
-                row()
-                    .items_start()
-                    .gap(px(12.))
-                    .child(soft_tile("approval", paint.warning, 36., cx))
-                    .child(title),
-            )
-            .children(ask.input.as_ref().and_then(|input| given(input, cx)))
+            .border_color(paint.outline_variant)
+            .rounded(px(16.))
+            .line_height(px(22.))
+            .child(head(
+                "admin_panel_settings",
+                cx.text("copilot.ask.title"),
+                cx,
+            ))
             .child(
                 div()
-                    .text_size(px(13.))
+                    .text_size(px(16.))
+                    .line_height(px(24.))
+                    .font_weight(MEDIUM)
+                    .child(what),
+            )
+            .child(
+                div()
                     .text_color(paint.on_surface_variant)
                     .child(cx.text(meaning(&ask.capability, &ask.effect))),
             )
-            .child(self.details(ask, cx))
+            .child(
+                column()
+                    .gap(px(4.))
+                    .child(details)
+                    .children(open.then(|| code(ask.capability.clone(), cx)))
+                    .children(open.then(|| given(&input, cx)).flatten()),
+            )
             .child(
                 row()
                     .flex_wrap()
                     .justify_end()
                     .gap(px(8.))
-                    .child(button("deny", "copilot.ask.deny", Some(false), cx))
-                    .child(button("change", "copilot.ask.change", None, cx))
-                    .child(button("allow", "copilot.ask.allow", Some(true), cx)),
+                    .child(choice("deny", false, cx))
+                    .child(choice("allow", true, cx)),
             )
             .child(elsewhere)
             .named("ask")

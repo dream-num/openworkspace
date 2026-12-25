@@ -10,7 +10,7 @@ use gpui_component::Disableable;
 use ows_api::{Capability, chat};
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, open,
-    parts::{column, glyph, icon_button, quiet, row, small_button, symbol, tiny_button},
+    parts::{Worded, column, glyph, icon_button, quiet, row, small_button, symbol, tiny_button},
 };
 use serde_json::Value;
 use std::time::Duration;
@@ -115,7 +115,7 @@ impl CatchUp {
             .bg(paint.secondary_container)
             .text_color(paint.on_secondary_container)
             .icon(glyph("wand_stars"))
-            .label(label)
+            .worded(label)
             .disabled(self.busy || !ready)
             .on_click(cx.listener(|this, _, _, cx| this.ask(cx)));
         row()

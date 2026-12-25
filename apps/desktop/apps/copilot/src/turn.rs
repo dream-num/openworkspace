@@ -107,12 +107,6 @@ impl Turn {
             || (self.run.source_selection.as_ref()).is_some_and(|sources| !sources.is_empty())
     }
 
-    /// Whether a tool runs or waits, after which nothing was written yet.
-    pub fn busy(&self) -> bool {
-        matches!(self.parts.last(), Some(Part::Step { step, .. })
-            if matches!(step.outcome.as_str(), "running" | "waiting"))
-    }
-
     /// The files this run made, each once with the worktree it was written in last.
     pub fn outputs(&self) -> Vec<(String, Option<String>)> {
         if !matches!(self.run.state.as_str(), "done" | "failed") {
@@ -257,7 +251,7 @@ pub fn ended(run: &Run) -> bool {
 }
 
 /// Which of its labels a capability has for what it was given.
-fn variant(capability: &str, input: &Value) -> &'static str {
+pub fn variant(capability: &str, input: &Value) -> &'static str {
     if capability == "drive.folder.create" && input.get("name").is_some() {
         if input["project"] == true {
             ".sharedDrive"
@@ -296,7 +290,7 @@ mod tests {
             turn.hear(told(event));
         }
         assert_eq!(turn.run.answer, "Let me look.");
-        assert!(turn.busy() && turn.ask.as_ref().is_some_and(|ask| ask.id == "r"));
+        assert!(turn.ask.as_ref().is_some_and(|ask| ask.id == "r"));
         assert!(
             matches!(&turn.parts[1], Part::Step { variant: ".folder", step } if step.outcome == "waiting")
         );
@@ -309,7 +303,7 @@ mod tests {
         ] {
             turn.hear(told(event));
         }
-        assert!(turn.ended() && turn.ask.is_none() && !turn.busy());
+        assert!(turn.ended() && turn.ask.is_none());
         assert_eq!(turn.run.answer, "Let me look.\n\nMade it.");
         assert_eq!(turn.outputs(), [("file".to_owned(), None)]);
         assert_eq!(turn.parts[2], Part::Said("In red".into()));

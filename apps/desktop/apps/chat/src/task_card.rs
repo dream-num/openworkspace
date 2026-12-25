@@ -1,20 +1,20 @@
 //! A task of the space, sent as a card to whom it concerns: they take it on, or keep it among their own tasks.
 
 use crate::{
-    frame::{card_of, foot},
+    frame::{NARROW, card_of, foot},
     timeline::Timeline,
     wire::{self, Post},
 };
 use gpui::{
-    AnyElement, App, ClickEvent, Context, FontWeight, IntoElement, ParentElement, SharedString,
-    Styled, Window, prelude::*, px,
+    AnyElement, App, ClickEvent, Context, IntoElement, ParentElement, SharedString, Styled, Window,
+    prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::{chat, todos};
 use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Named, Paints, Route, When, Words, Workspace, open,
-    parts::{icon_button, quiet, row, small_button, symbol},
+    parts::{Worded, icon_button, quiet, row, small_button, symbol},
     people,
 };
 
@@ -66,15 +66,21 @@ impl Change {
         move |_, window, cx| {
             let (change, message) = (self.clone(), self.message.clone());
             let _ = timeline.update(cx, |timeline, cx| {
-                timeline.busy.insert(message.clone());
+                timeline.begins(&message, cx);
                 cx.work_in(
                     window,
                     move |api| change.carry_out(&api),
-                    move |timeline, answer, window, cx| {
-                        timeline.acted(&message, answer, window, cx);
+                    move |timeline, answer, _, cx| {
+                        timeline.busy.remove(&message);
+                        if answer.is_err() {
+                            let words = cx.text("chat.tasks.cardError");
+                            timeline.refused.insert(message.clone(), words);
+                        }
+                        // What it is now is asked for either way: someone else may have been first.
+                        timeline.read_one(&message, cx);
+                        timeline.measure(&message, cx);
                     },
                 );
-                cx.notify();
             });
         }
     }
@@ -144,8 +150,12 @@ impl Timeline {
         let asked = &post.mentions[0].r#ref.id;
         let assignee = details["assignedTo"].as_str().unwrap_or(&owner.id);
         let name_of = |id: &str| {
+            let here = self.room.people().iter().any(|person| person.id == id);
             if id == me {
                 cx.text("chat.you")
+            } else if !here && id == owner.id && !owner.name.is_empty() {
+                // It can be with somebody who has left the space.
+                owner.name.clone().into()
             } else {
                 self.room.name_of(id, cx)
             }
@@ -161,7 +171,7 @@ impl Timeline {
             .px(px(2.))
             .rounded(px(4.))
             .text_color(paint.primary)
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(ows_ui::MEDIUM)
             .when(*asked == me, |named| named.bg(paint.secondary_container))
             .child(person(asked))
             .child(format!("@{}", self.room.name_of_all(asked, cx)));
@@ -185,11 +195,11 @@ impl Timeline {
                 .h(px(20.))
                 .px(px(6.))
                 .gap(px(4.))
-                .rounded(px(4.))
+                .rounded(px(10.))
                 .bg(paint.surface_container)
                 .child(
                     symbol("schedule")
-                        .size(px(14.))
+                        .size(px(16.))
                         .text_color(paint.on_surface_variant),
                 )
                 .child(quiet(words.trim_end().to_owned(), cx))
@@ -211,14 +221,14 @@ impl Timeline {
         };
         let show = small_button(SharedString::from(format!("open-task {}", post.id)))
             .ghost()
-            .ml(px(-10.))
-            .label(cx.text("chat.task.open"));
+            .text_color(cx.paint().on_surface_variant)
+            .worded(cx.text("chat.task.open"));
         let route = address(&id);
         let show = show.on_click(move |_, window, cx| open(route.clone(), window, cx));
         let add = may_add.then(|| {
             small_button(SharedString::from(format!("add-task {}", post.id)))
                 .primary()
-                .label(cx.text("chat.tasks.addToMine"))
+                .worded(cx.text("chat.tasks.addToMine"))
                 .loading(busy)
                 .disabled(busy)
                 .on_click(change.clone().listener(cx))
@@ -242,7 +252,7 @@ impl Timeline {
         let about = row()
             .flex_wrap()
             .gap(px(8.))
-            .mt(px(2.))
+            .mt(px(4.))
             .child(named)
             .children(other)
             .children(due);
@@ -256,7 +266,11 @@ impl Timeline {
             Some(state),
             cx,
         )
+        .w(px(NARROW))
+        .p(px(16.))
+        .gap(px(12.))
         .children(hint)
+        .children(self.refusal(&post.id, cx))
         .child(foot(show, actions, cx))
         .named(format!("task-card {title}"))
         .into_any_element()

@@ -16,7 +16,7 @@ use ows_api::{chat, todos};
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open,
     parts::{
-        column, confirm, empty, failed, glyph, icon_button, quiet, row, small_button,
+        Worded, column, confirm, empty, failed, glyph, icon_button, quiet, row, small_button,
         toast_problem, waiting,
     },
     people::person,
@@ -283,7 +283,7 @@ impl Tasks {
             let (id, version) = (item.id.clone(), item.version);
             let word = if yes { "yes" } else { "no" };
             let button =
-                small_button(SharedString::from(format!("{word} {id}"))).label(cx.text(label));
+                small_button(SharedString::from(format!("{word} {id}"))).worded(cx.text(label));
             let button = if yes { button.primary() } else { button };
             button
                 .on_click(cx.listener(move |_, _, window, cx| {
@@ -460,14 +460,14 @@ impl Render for Tasks {
         let add = board.can_create.then(|| {
             small_button("add-task")
                 .icon(glyph("add"))
-                .label(cx.text("chat.tasks.new"))
+                .worded(cx.text("chat.tasks.new"))
                 .on_click(cx.listener(|this, _, window, cx| this.edit(None, window, cx)))
                 .named("add-task")
         });
         let all = small_button("all-tasks")
             .ghost()
             .text_color(cx.paint().primary)
-            .label(cx.text("chat.tasks.openInTasks"))
+            .worded(cx.text("chat.tasks.openInTasks"))
             .on_click(|_, window, cx| open(Route::of(["tasks"]), window, cx));
         let pending = board.pending.iter().map(|item| self.proposal(item, cx));
         let pending: Vec<_> = pending.collect();
@@ -495,7 +495,7 @@ impl Render for Tasks {
             small_button("show-done")
                 .ghost()
                 .icon(glyph(icon))
-                .label(words)
+                .worded(words)
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.show_done = !this.show_done;
                     cx.notify();

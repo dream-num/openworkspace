@@ -40,6 +40,7 @@ pub fn ask_meeting(room: &Room, thread: Option<String>, window: &mut Window, cx:
     });
     let conversation = room.id.clone();
     Form::new()
+        .wide()
         .note(cx.text("chat.meeting.arrangeMeans"))
         .line(
             "meeting-title",

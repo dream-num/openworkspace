@@ -26,7 +26,7 @@ use ows_ui::{
     fields::problem,
     kind::mark,
     open_link,
-    parts::{column, quiet, row, small_button},
+    parts::{Worded, column, quiet, row, small_button},
     route::encode,
 };
 use serde::Deserialize;
@@ -310,7 +310,7 @@ impl Answers {
         cx: &mut Context<Self>,
     ) -> Button {
         small_button(name)
-            .label(cx.text(label))
+            .worded(cx.text(label))
             .disabled(self.busy)
             .on_click(cx.listener(move |this, _, window, cx| this.act(deed(), window, cx)))
     }
@@ -326,7 +326,7 @@ impl Answers {
         let link = self.notice.link.clone().unwrap_or_default();
         let open = small_button("open-file")
             .child(mark(kind, 16., cx))
-            .label(name.to_owned())
+            .worded(name.to_owned())
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.seen(window, cx);
                 open_link(&link, window, cx);
@@ -358,7 +358,7 @@ impl Answers {
     fn reply_to_comment(&self, cx: &mut Context<Self>) -> AnyElement {
         let Some(field) = self.reply.clone() else {
             let reply = small_button("reply")
-                .label(cx.text("chat.feed.reply"))
+                .worded(cx.text("chat.feed.reply"))
                 .disabled(self.busy)
                 .on_click(cx.listener(|this, _, window, cx| {
                     let field = cx.new(|cx| TextareaState::new(window, cx).auto_grow(2, 8));
@@ -376,7 +376,7 @@ impl Answers {
         let empty = field.read(cx).value().trim().is_empty();
         let send = small_button("send-reply")
             .primary()
-            .label(cx.text("chat.feed.reply"))
+            .worded(cx.text("chat.feed.reply"))
             .disabled(self.busy || empty)
             .on_click(cx.listener({
                 let field = field.clone();
@@ -387,7 +387,7 @@ impl Answers {
             }));
         let cancel = small_button("cancel-reply")
             .ghost()
-            .label(cx.text("chat.cancel"))
+            .worded(cx.text("chat.cancel"))
             .disabled(self.busy)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.reply = None;

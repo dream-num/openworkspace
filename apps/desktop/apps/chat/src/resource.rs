@@ -4,16 +4,17 @@
 
 use crate::{dated, wire::Post};
 use gpui::{
-    AnyElement, App, AvailableSpace, ClickEvent, Div, FontWeight, Hsla, IntoElement, ObjectFit,
-    ParentElement, Pixels, SharedString, Styled, Window, div, prelude::*, px,
+    AnyElement, App, AvailableSpace, ClickEvent, Div, Hsla, IntoElement, ObjectFit, ParentElement,
+    Pixels, SharedString, Styled, Window, div, prelude::*, px,
 };
 use ows_api::chat::message_get::Card;
 use ows_ui::{
     Named, Paints, Route, Words, Workspace, beside,
+    look::over,
     parts::{Parts, column, quiet, row, symbol, tiny_icon_button, toast},
     people,
     picture::picture,
-    pieces::{app_color, app_symbol, soft_tile},
+    pieces::{app_color, app_symbol, mark},
     route,
 };
 
@@ -140,7 +141,8 @@ pub fn draw(
         .flex_1()
         .min_w_0()
         .truncate()
-        .font_weight(FontWeight::SEMIBOLD)
+        .font_weight(ows_ui::MEDIUM)
+        .text_color(paint.on_surface)
         .group_hover(CARD, |title| title.underline())
         .child(ows_ui::cut::cut(name));
     let copy = card.url.clone().map(|url| copy_link(&url, cx));
@@ -224,13 +226,8 @@ fn well(
     cover_of(card)?;
     let whole = card.cover.as_ref().and_then(|cover| cover.whole) == Some(true);
     let whole = whole || among && card.kind.as_deref() == Some("sheet");
-    let shown = drawn_cover(card, whole, window, cx).unwrap_or_else(|| {
-        row()
-            .size_full()
-            .justify_center()
-            .child(soft_tile(icon, color, 56., cx))
-            .into_any_element()
-    });
+    let shown = drawn_cover(card, whole, window, cx)
+        .unwrap_or_else(|| unpictured(card, (icon, color), 56., cx));
     let well = div()
         .h(px(if among { LOW } else { HIGH }))
         .mx(px(12.))
@@ -250,10 +247,35 @@ fn well(
 pub fn cover_or_sign(card: &Card, sign: f32, window: &mut Window, cx: &mut App) -> AnyElement {
     drawn_cover(card, false, window, cx).unwrap_or_else(|| {
         let (icon, color) = look(card, card.name.as_deref().unwrap_or_default(), cx);
-        let sign = soft_tile(icon, color, sign, cx);
-        let middle = row().size_full().justify_center();
-        middle.child(sign).into_any_element()
+        unpictured(card, (icon, color), sign, cx)
     })
+}
+/// A file that has no picture yet: its icon, faint on its paper, which is white by night too. A file that was brought
+/// here says of which format it is.
+fn unpictured(card: &Card, (icon, color): (&str, Hsla), size: f32, cx: &App) -> AnyElement {
+    let ground = column().size_full().items_center().justify_center();
+    if icon.starts_with("file-") {
+        let name = card.name.as_deref().unwrap_or_default();
+        let format = name
+            .rsplit_once('.')
+            .map(|(_, format)| format.to_uppercase());
+        let room = size > 40.;
+        return ground
+            .gap(px(8.))
+            .bg(cx.paint().surface_container_low)
+            .child(mark(icon, color, size.min(40.), cx))
+            .children(
+                format
+                    .filter(|_| room)
+                    .map(|format| quiet(format, cx).font_weight(ows_ui::MEDIUM)),
+            )
+            .into_any_element();
+    }
+    let sign = symbol(icon).size(px(size)).flex_none();
+    ground
+        .bg(gpui::white())
+        .child(sign.text_color(over(color, 0.55, gpui::white())))
+        .into_any_element()
 }
 /// Where the picture of a card is, if there may be one. It can show a draft that nobody published, which is not for
 /// whoever may only look at the thing.
@@ -305,7 +327,7 @@ pub fn size_of(path: &str, window: &mut Window, cx: &mut App) -> Option<(f32, f3
 /// The icon of what a card stands for, in its color.
 pub fn icon(card: &Card, size: f32, cx: &App) -> AnyElement {
     let (icon, color) = look(card, card.name.as_deref().unwrap_or_default(), cx);
-    ows_ui::pieces::mark(icon, color, size, cx)
+    mark(icon, color, size, cx)
 }
 
 /// Whose it is, what the person may do with it, and who else can open it.
@@ -387,21 +409,21 @@ fn summarize(card: &Card, cx: &App) -> Option<AnyElement> {
         .aria_label(words.clone())
         .tab_index(0)
         .relative()
-        .h(px(28.))
-        .px(px(12.))
-        .gap(px(6.))
-        .rounded(px(14.))
+        .h(px(32.))
+        .px(px(14.))
+        .gap(px(8.))
+        .rounded(px(16.))
         .bg(paint.secondary_container)
         .text_color(paint.on_secondary_container)
         .text_size(px(13.))
-        .font_weight(FontWeight::MEDIUM)
+        .font_weight(ows_ui::MEDIUM)
         .cursor_pointer()
         .hover(|button| button.opacity(0.85))
         .on_click(move |_, window, cx| {
             cx.stop_propagation();
             beside::ask(place.clone(), window, cx);
         })
-        .child(symbol("wand_stars").size(px(16.)))
+        .child(ows_ui::pieces::star(16.))
         .child(words)
         .named(format!(
             "summarize {}",
@@ -409,6 +431,56 @@ fn summarize(card: &Card, cx: &App) -> Option<AnyElement> {
         ));
     let foot = row().px(px(12.)).pb(px(12.)).child(button);
     Some(foot.into_any_element())
+}
+
+/// The card in a line of its own height, where several are only named: in a draft, or in a list.
+pub fn compact(card: &Card, of: &str, window: &mut Window, cx: &mut App) -> AnyElement {
+    let paint = cx.paint();
+    let id = SharedString::from(format!("{of} {}", card.r#ref.id));
+    if card.state != "ok" {
+        return shut_in(card, id, None, false, cx);
+    }
+    let name = card.name.clone().unwrap_or_default();
+    let cover = cover_of(card).map(|_| {
+        div()
+            .flex_none()
+            .w(px(88.))
+            .h(px(54.))
+            .flex()
+            .flex_col()
+            .overflow_hidden()
+            .rounded(px(6.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(paint.surface_container)
+            .child(cover_or_sign(card, 25., window, cx))
+    });
+    let title = div()
+        .flex_1()
+        .min_w_0()
+        .truncate()
+        .font_weight(ows_ui::MEDIUM)
+        .text_color(paint.on_surface)
+        .group_hover(CARD, |title| title.underline())
+        .child(ows_ui::cut::cut(name.clone()));
+    let away = symbol("open_in_new").size(px(16.)).flex_none();
+    let opened = card.clone();
+    frame(id, true, cx)
+        .flex_row()
+        .items_center()
+        .gap(px(8.))
+        .px(px(10.))
+        .py(px(6.))
+        .cursor_pointer()
+        .hover(|card| card.border_color(paint.outline))
+        .on_click(move |_, window, cx| crate::links::follow(&opened, window, cx))
+        .children(cover)
+        .child(icon(card, 20., cx))
+        .child(title)
+        .child(away.text_color(paint.on_surface_variant))
+        .children(card.url.as_ref().map(|url| copy_link(url, cx)))
+        .named(format!("link {name}"))
+        .into_any_element()
 }
 
 /// Copies where something is.
@@ -430,6 +502,15 @@ pub fn copy_link(url: &str, cx: &App) -> AnyElement {
 
 /// The card of something the person cannot open, or that is gone: what is so, and what they can do about it.
 pub fn shut(card: &Card, id: SharedString, ask: Option<AnyElement>, cx: &App) -> AnyElement {
+    shut_in(card, id, ask, true, cx)
+}
+fn shut_in(
+    card: &Card,
+    id: SharedString,
+    ask: Option<AnyElement>,
+    pictured: bool,
+    cx: &App,
+) -> AnyElement {
     let paint = cx.paint();
     let (icon, words) = match (card.state.as_str(), &card.name) {
         ("restricted", _) => ("lock", cx.text("chat.card.restricted")),
@@ -443,15 +524,14 @@ pub fn shut(card: &Card, id: SharedString, ask: Option<AnyElement>, cx: &App) ->
     let line = row()
         .gap(px(10.))
         .px(px(14.))
-        .py(px(10.))
-        .min_h(px(44.))
+        .py(px(12.))
         .text_size(px(13.))
         .text_color(paint.on_surface_variant)
         .child(symbol(icon).size(px(20.)).flex_none())
         .child(div().flex_1().min_w_0().child(words))
         .children(ask);
     // It looks like a file all the same, one that is shut.
-    let cover = (card.state == "restricted" && is_file(card)).then(|| {
+    let cover = (pictured && card.state == "restricted" && is_file(card)).then(|| {
         row()
             .h(px(120.))
             .justify_center()

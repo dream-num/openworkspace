@@ -412,7 +412,7 @@ impl Composer {
                     .gap(px(4.))
                     .child(
                         div()
-                            .font_weight(gpui::FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(cx.text("chat.capture.review")),
                     )
                     .child(quiet(about, cx).text_size(px(12.)))
@@ -567,6 +567,6 @@ pub fn disc(left: u8, size: f32, cx: &App) -> gpui::Div {
         .text_color(paint.on_error)
         .text_size(px(size / 2.))
         .line_height(px(size))
-        .font_weight(gpui::FontWeight::MEDIUM)
+        .font_weight(ows_ui::MEDIUM)
         .child(left.to_string())
 }

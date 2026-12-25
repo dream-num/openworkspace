@@ -2,8 +2,8 @@
 
 use crate::kinds::within;
 use gpui::{
-    AnyElement, App, FontWeight, Hsla, Image, ImageFormat, ImageSource, IntoElement, ParentElement,
-    Rgba, SharedString, Styled, img, prelude::*, px, rgb,
+    AnyElement, App, Hsla, Image, ImageFormat, ImageSource, IntoElement, ParentElement, Rgba,
+    SharedString, Styled, img, prelude::*, px, rgb,
 };
 use gpui_component::tooltip::Tooltip;
 use ows_ui::{
@@ -89,7 +89,7 @@ pub fn draw(id: &str, link: String, cx: &App) -> AnyElement {
                 .min_h(px(44.))
                 .px(px(12.))
                 .gap(px(8.))
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .child(symbol("videocam-fill").size(px(20.)).text_color(yellow()))
                 .child(label),
         )

@@ -10,7 +10,7 @@ use crate::{
     catchup::CatchUp,
     composer::{Composer, Extra, Spoken},
     draft::{Draft, Quoted},
-    message, poll,
+    frame, message, poll,
     proposal::Minutes,
     receipts::Receipts,
     sending::Unsent,
@@ -20,14 +20,14 @@ use crate::{
     wire::{ListPosts, Post, Posts, Room},
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, FollowMode, FontWeight, IntoElement,
+    AnyElement, App, AppContext, Context, Entity, FollowMode, InteractiveElement, IntoElement,
     ListAlignment, ListOffset, ListState, ParentElement, Pixels, Point, Render, SharedString,
     Styled, Subscription, Window, canvas, div, linear_color_stop, linear_gradient, list, px,
 };
 use gpui_component::button::{Button, ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words, Workspace,
+    CallError, Calls, Loaded, Named, Paints, When, Words, Workspace,
     parts::{
         column, empty, failed, icon_button, lifted, row, symbol, toast, toast_problem, waiting_rows,
     },
@@ -52,6 +52,10 @@ pub enum Row {
         headed: bool,
     },
     Unsent(String),
+    /// How many answered the message a thread began with, between it and the answers.
+    Replies(i64),
+    /// The message a thread began with is from before the person came.
+    Unshared,
 }
 
 pub struct Timeline {
@@ -94,6 +98,9 @@ pub struct Timeline {
     pub minutes: HashMap<String, Minutes>,
     /// The messages whose cards are doing something.
     pub busy: HashSet<String>,
+    /// Why the workspace did not do what was asked with a card, and what it said where it did, by the same ids.
+    pub refused: HashMap<String, SharedString>,
+    pub answered: HashMap<String, SharedString>,
     /// What plays the recordings, by the message.
     pub players: HashMap<String, (Entity<Player>, Subscription)>,
     /// The recordings whose words are shown.
@@ -137,7 +144,12 @@ impl Timeline {
         });
         let live = cx.subscribe(&Workspace::hub(cx), |this, _, news, cx| this.hear(news, cx));
         let back = cx.observe_window_activation(window, Self::mark_read_in);
-        let list = ListState::new(0, ListAlignment::Bottom, px(600.));
+        // A thread is read from its first message on, and a conversation up from its last.
+        let begins = match &thread {
+            Some(_) => ListAlignment::Top,
+            None => ListAlignment::Bottom,
+        };
+        let list = ListState::new(0, begins, px(600.));
         list.set_follow_mode(FollowMode::Tail);
         let view = cx.weak_entity();
         list.set_scroll_handler(move |event, window, cx| {
@@ -147,6 +159,8 @@ impl Timeline {
             window.defer(cx, move |window, cx| {
                 let _ = view.update(cx, |this, cx| {
                     this.seen_to = last;
+                    // The event tells where the list stood before.
+                    let first = first.min(this.list.logical_scroll_top().item_ix);
                     if first < 8 && this.older {
                         this.read_older(cx);
                     }
@@ -188,6 +202,8 @@ impl Timeline {
             picked: HashMap::new(),
             minutes: HashMap::new(),
             busy: HashSet::new(),
+            refused: HashMap::new(),
+            answered: HashMap::new(),
             players: HashMap::new(),
             unfolded: HashSet::new(),
             revealed: HashSet::new(),
@@ -408,6 +424,22 @@ impl Timeline {
         cx.notify();
     }
 
+    /// Something was asked with a card: what came of it before is no longer said.
+    pub fn begins(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.busy.insert(id.to_owned());
+        self.refused.remove(id);
+        self.answered.remove(id);
+        self.measure(id, cx);
+    }
+    pub fn refuse(&mut self, id: &str, error: &CallError, cx: &mut Context<Self>) {
+        self.refused.insert(id.to_owned(), cx.problem(error));
+        self.measure(id, cx);
+    }
+    pub fn refusal(&self, id: &str, cx: &App) -> Option<AnyElement> {
+        let why = self.refused.get(id).cloned();
+        why.map(|why| frame::refusal(why, cx))
+    }
+
     pub fn measure_new(&mut self, cx: &mut Context<Self>) {
         if let Some(at) = self.rows.iter().position(|row| *row == Row::New) {
             self.list.remeasure_items(at..at + 1);
@@ -437,11 +469,22 @@ impl Timeline {
         let me = Workspace::of(cx).me.user.id.clone();
         let mut rows: Vec<Row> = vec![];
         let mut before: Option<&Post> = None;
-        let mut marked = self.thread.is_some();
-        for post in self.root.iter().chain(&self.posts) {
+        let threaded = self.thread.is_some();
+        let mut marked = threaded;
+        if threaded {
+            let root = self.root.as_ref();
+            rows.push(root.map_or(Row::Unshared, |root| Row::Post {
+                id: root.id.clone(),
+                headed: true,
+            }));
+            let told = root.and_then(|root| root.replies.as_ref()?.replies);
+            let here = i64::try_from(self.posts.len()).unwrap_or(0);
+            rows.push(Row::Replies(told.unwrap_or(here)));
+        }
+        for post in &self.posts {
             let day = cx.clock().day(post.sent_at);
             let new_day = before.is_none_or(|before| cx.clock().day(before.sent_at) != day);
-            if new_day {
+            if new_day && !threaded {
                 rows.push(Row::Day(day.into()));
             }
             let is_new = self.came_at.is_some_and(|came_at| post.position > came_at);
@@ -453,7 +496,7 @@ impl Timeline {
             let follows = before.is_some_and(|before| post.continues(before));
             rows.push(Row::Post {
                 id: post.id.clone(),
-                headed: new_day || begins || !follows,
+                headed: threaded || new_day || begins || !follows,
             });
             before = Some(post);
         }
@@ -538,6 +581,14 @@ impl Timeline {
         cx.call::<chat::ReadMark>(input, |_, _, _| {});
     }
 
+    fn line(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let row = self.row(at, window, cx);
+        if at > 0 || self.thread.is_none() {
+            return row;
+        }
+        // A thread has more room above its first message, which goes away with it.
+        div().w_full().pt(px(16.)).child(row).into_any_element()
+    }
     fn row(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         let line = |color| div().flex_1().h(px(1.)).bg(color);
@@ -550,11 +601,32 @@ impl Timeline {
                 .pb(px(8.))
                 .text_size(px(12.))
                 .line_height(px(16.))
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .text_color(paint.on_surface_variant)
                 .child(line(paint.divider_soft))
                 .child(day.clone())
                 .child(line(paint.divider_soft))
+                .into_any_element(),
+            Some(Row::Replies(count)) => div()
+                .relative()
+                .w_full()
+                .px(px(24.))
+                .py(px(4.))
+                .text_size(px(12.))
+                .line_height(px(20.))
+                .text_color(paint.on_surface_variant)
+                .child(cx.text_with("chat.replies", &[("count", (*count).into())]))
+                .named(format!("thread-count {count}"))
+                .into_any_element(),
+            Some(Row::Unshared) => div()
+                .w_full()
+                .px(px(24.))
+                .py(px(8.))
+                .text_center()
+                .text_size(px(12.))
+                .line_height(px(20.))
+                .text_color(paint.on_surface_variant)
+                .child(cx.text("chat.rootNotShared"))
                 .into_any_element(),
             Some(Row::New) => {
                 let line = row()
@@ -566,7 +638,7 @@ impl Timeline {
                     .pb(px(4.))
                     .text_size(px(12.))
                     .line_height(px(16.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .text_color(paint.primary)
                     .child(line(paint.primary))
                     .child(cx.text("chat.unread"))
@@ -614,7 +686,7 @@ impl Render for Timeline {
                 };
                 empty("chat", title, lead, cx).into_any_element()
             }
-            Loaded::Ready(()) => list(self.list.clone(), cx.processor(Self::row))
+            Loaded::Ready(()) => list(self.list.clone(), cx.processor(Self::line))
                 .size_full()
                 // The last message has room before the field. What is higher goes under the head and the field softly.
                 .pt(px(8.))
@@ -630,7 +702,9 @@ impl Render for Timeline {
                 .right_0()
                 .bottom(px(12.))
                 .justify_center();
-            let place = div().relative().rounded_full().shadow(lifted());
+            // In a narrow thread the tools of the message below would open under it, and take the click as well.
+            let place = div().relative().occlude();
+            let place = place.rounded_full().shadow(lifted());
             let go = cx.listener(|this, _, window, cx| this.latest(window, cx));
             let missed = self.missed(cx);
             if missed == 0 {

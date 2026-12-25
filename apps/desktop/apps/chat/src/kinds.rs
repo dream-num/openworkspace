@@ -12,18 +12,17 @@ use crate::{
 };
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, FontWeight, IntoElement, ParentElement,
-    SharedString, Styled, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, IntoElement, ParentElement, SharedString, Styled,
+    Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, Selectable, button::ButtonVariants};
+use gpui_component::{Disableable, Selectable, button::ButtonVariants, tooltip::Tooltip};
 use ows_api::{chat, todos};
 use ows_client::{Api, transfer};
 use ows_ui::{
-    Calls, Named, Paints, When, Words, Workspace, enter, open, open_link,
-    parts::{Parts, column, quiet, row, small_button, symbol, tiny_button},
+    Calls, Language, Named, Paints, When, Words, Workspace, enter, open, open_link,
+    parts::{Parts, Worded, column, quiet, row, small_button, symbol, tiny_button},
     people,
     voice::Player,
-    when,
 };
 use std::collections::HashMap;
 
@@ -35,19 +34,23 @@ fn moment(time: &str) -> Option<i64> {
     let time: jiff::Timestamp = time.parse().ok()?;
     Some(time.as_millisecond())
 }
-/// `24 Dec 2026, 09:00 – 09:30`
+/// `Thu, Dec 24, 9:00 AM – 9:30 AM`
 pub fn from_to(start: Option<&str>, end: Option<&str>, cx: &App) -> Option<String> {
     let start = moment(start?)?;
-    let Some(end) = end.and_then(moment) else {
-        return Some(cx.clock().long(start));
+    let clock = cx.clock();
+    let day = clock.at(start).date();
+    let weekday = clock.weekday(day.weekday(), false);
+    // A meeting is soon. Its weekday says of which year it is.
+    let this_year = day.with().year(clock.now().year()).build().unwrap_or(day);
+    let day = match cx.language() {
+        Language::English => format!("{weekday}, {}, ", clock.date_of(this_year)),
+        _ => format!("{}{weekday} ", clock.date_of(this_year)),
     };
-    let same = cx.clock().at(start).date() == cx.clock().at(end).date();
-    let end = if same {
-        cx.clock().time(end)
-    } else {
-        cx.clock().long(end)
-    };
-    Some(format!("{} \u{2013} {end}", cx.clock().long(start)))
+    let from = format!("{day}{}", clock.time(start));
+    Some(match end.and_then(moment) {
+        Some(end) => format!("{from} \u{2013} {}", clock.time(end)),
+        None => from,
+    })
 }
 /// Where a link to a meeting leads: into Meet of the workspace, whichever address the workspace gave it, or to the
 /// address itself.
@@ -57,18 +60,45 @@ pub fn within(link: String) -> String {
         None => link,
     }
 }
-/// The button that leads there.
-pub fn join(id: String, link: String, cx: &App) -> AnyElement {
-    let link = within(link);
-    join_by(id, move |window, cx| open_link(&link, window, cx), cx)
+/// How the button into a meeting is drawn.
+enum Join {
+    /// Among other buttons.
+    Framed,
+    /// As the only one on a card, its words alone.
+    Bare,
+    /// On the card of a call, which is there for it.
+    Wide,
 }
-
-/// The button of all of them.
-fn join_by(id: String, go: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> AnyElement {
+/// The button that leads into a meeting by its address.
+pub fn join(id: String, link: String, cx: &App) -> AnyElement {
+    join_at(id, link, &Join::Framed, cx)
+}
+fn join_at(id: String, link: String, look: &Join, cx: &App) -> AnyElement {
+    let link = within(link);
+    let go = move |window: &mut Window, cx: &mut App| open_link(&link, window, cx);
+    join_by(id, look, go, cx)
+}
+fn join_by(
+    id: String,
+    look: &Join,
+    go: impl Fn(&mut Window, &mut App) + 'static,
+    cx: &App,
+) -> AnyElement {
     let meets = Workspace::of(cx).has("meet");
     small_button(SharedString::from(id))
-        .text_color(cx.paint().primary)
-        .label(cx.text("chat.join"))
+        .map(|join| match look {
+            Join::Framed => join,
+            Join::Bare => join.ghost(),
+            Join::Wide => join.px(px(24.)),
+        })
+        .when(meets, |join| {
+            let paint = cx.paint();
+            join.text_color(match look {
+                Join::Bare => paint.on_surface_variant,
+                _ => paint.primary,
+            })
+        })
+        .worded(cx.text("chat.join"))
         .disabled(!meets)
         .when(!meets, |join| join.tooltip(cx.text("chat.meetingWaits")))
         .on_click(move |_, window, cx| go(window, cx))
@@ -76,14 +106,9 @@ fn join_by(id: String, go: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -
         .into_any_element()
 }
 
-/// A call or a huddle that was started here. Whoever sees it while it runs may join.
-pub fn call(post: &Post, notice: &Notice, cx: &App) -> AnyElement {
-    let paint = cx.paint();
-    let me = &Workspace::of(cx).me.user.id;
-    let own = notice.by.as_ref() == Some(me);
-    let runs = notice.ended_at.is_none();
-    let huddle = notice.mode.as_deref() == Some("huddle");
-    let state = match (runs, notice.started_at) {
+/// How a call stands for whoever reads of it.
+fn state_of(notice: &Notice, own: bool) -> &'static str {
+    match (notice.ended_at.is_none(), notice.started_at) {
         (true, Some(_)) => "active",
         (true, None) if own => "calling",
         (true, None) => "incoming",
@@ -94,7 +119,17 @@ pub fn call(post: &Post, notice: &Notice, cx: &App) -> AnyElement {
             None | Some(_) if own => "noAnswer",
             _ => "missed",
         },
-    };
+    }
+}
+
+/// A call or a huddle that was started here. Whoever sees it while it runs may join.
+pub fn call(post: &Post, notice: &Notice, cx: &App) -> AnyElement {
+    let paint = cx.paint();
+    let me = &Workspace::of(cx).me.user.id;
+    let own = notice.by.as_ref() == Some(me);
+    let runs = notice.ended_at.is_none();
+    let huddle = notice.mode.as_deref() == Some("huddle");
+    let state = state_of(notice, own);
     let words = if huddle {
         cx.text(if runs {
             "chat.huddle.started"
@@ -104,6 +139,12 @@ pub fn call(post: &Post, notice: &Notice, cx: &App) -> AnyElement {
     } else {
         cx.text(&format!("chat.call.{state}"))
     };
+    let small = |words: SharedString| {
+        quiet(words, cx)
+            .text_size(px(11.))
+            .line_height(px(16.))
+            .font_weight(ows_ui::MEDIUM)
+    };
     let lasted = notice.started_at.zip(notice.ended_at).filter(|_| !huddle);
     let lasted = lasted.map(|(start, end)| {
         let minutes = ((end - start) as f64 / 60_000.).round() as i64;
@@ -111,37 +152,69 @@ pub fn call(post: &Post, notice: &Notice, cx: &App) -> AnyElement {
     });
     let missed = matches!(state, "missed" | "noAnswer" | "cancelled") && !huddle;
     let link = notice.call.clone().filter(|_| runs);
+    // The address of a huddle can be given to someone else.
+    let address = link.as_ref().filter(|_| huddle).map(|call| {
+        let at = Workspace::of(cx).api.address().to_string();
+        let at = at.trim_end_matches('/');
+        format!("{at}/{}", ows_ui::Route::of(["meet", "call", call]))
+    });
     let link = link.map(|call| {
         let id = format!("join {}", post.id);
         // Whoever presses it wants to be in the call, and not only to see its lobby.
-        join_by(id, move |window, cx| enter::join(&call, window, cx), cx)
+        join_by(
+            id,
+            &Join::Wide,
+            move |window, cx| enter::join(&call, window, cx),
+            cx,
+        )
     });
+    let sign = if missed {
+        paint.error
+    } else if huddle && runs {
+        paint.primary
+    } else {
+        paint.on_surface_variant
+    };
+    let said = column()
+        .min_w_0()
+        .child(div().font_weight(ows_ui::MEDIUM).child(words))
+        .children(address.map(|address| small(address.into()).max_w(px(206.)).truncate()));
     let body = row()
         .relative()
-        .gap(px(12.))
+        .gap(px(16.))
         .px(px(16.))
-        .py(px(10.))
-        .min_h(px(48.))
+        .py(px(12.))
+        .max_w_full()
         .border_2()
         .border_color(paint.primary_container)
         .rounded(px(20.))
         .bg(paint.surface)
         .child(
             symbol(if huddle { "headphones" } else { "videocam" })
-                .size(px(20.))
-                .text_color(if missed {
-                    paint.error
-                } else {
-                    paint.on_surface_variant
-                }),
+                .size(px(24.))
+                .flex_none()
+                .text_color(sign),
         )
-        .child(div().font_weight(FontWeight::MEDIUM).child(words))
+        .child(said)
         .children(link);
+    let caller = if own {
+        cx.text("chat.you")
+    } else {
+        post.sender.name.clone().into()
+    };
     let head = row()
+        .items_baseline()
         .gap(px(8.))
-        .child(quiet(post.sender.name.clone(), cx))
-        .child(quiet(cx.clock().time(post.sent_at), cx))
-        .children(lasted.map(|lasted| quiet(lasted, cx)));
+        .mx(px(4.))
+        .child(
+            div()
+                .text_size(px(12.))
+                .line_height(px(16.))
+                .font_weight(ows_ui::MEDIUM)
+                .child(caller),
+        )
+        .child(small(cx.clock().time(post.sent_at).into()))
+        .children(lasted.map(small));
     // It stands where the messages stand, though nobody wrote it.
     column()
         .w_full()
@@ -201,7 +274,7 @@ fn said_of(id: &str, name: &str, words: String, cx: &App) -> Div {
         .items_start()
         .gap(px(6.))
         .children(face)
-        .child(words.min_w_0().truncate())
+        .child(words.flex_1().min_w_0())
 }
 
 /// A meeting: when it is and what it is about, or, where only its address was sent, an invitation to it.
@@ -216,15 +289,27 @@ fn meeting_card(id: &str, meeting: &chat::message_get::Meeting, cx: &App) -> Any
     }
     let title = meeting.title.clone();
     let title = title.unwrap_or_else(|| cx.text("chat.meeting").to_string());
-    // The code is for whoever has no link to press.
-    let code = meeting.code.clone().filter(|_| link.is_none());
-    let link = link.map(|link| join(format!("join {id}"), link, cx));
+    // One without an address is not to be joined from here.
+    let join = match link {
+        Some(link) => join_at(format!("join {id}"), link, &Join::Bare, cx),
+        None => {
+            let waits = cx.text("chat.meetingWaits");
+            div()
+                .id(SharedString::from(format!("join {id}")))
+                .flex_none()
+                .px(px(10.))
+                .text_color(paint.on_surface_variant.opacity(0.6))
+                .tooltip(move |window, cx| Tooltip::new(waits.clone()).build(window, cx))
+                .child(cx.text("chat.join"))
+                .into_any_element()
+        }
+    };
     let agenda = meeting.agenda.clone();
     column()
         .relative()
         .w(px(400.))
         .max_w_full()
-        .mt(px(4.))
+        .mt(px(6.))
         .p(px(12.))
         .gap(px(8.))
         .rounded(px(12.))
@@ -244,11 +329,11 @@ fn meeting_card(id: &str, meeting: &chat::message_get::Meeting, cx: &App) -> Any
                     column()
                         .flex_1()
                         .min_w_0()
-                        .child(div().font_weight(FontWeight::MEDIUM).child(title))
-                        .children(time.map(|time| quiet(time, cx)))
-                        .children(code.map(|code| quiet(code, cx))),
+                        .gap(px(2.))
+                        .child(div().truncate().child(ows_ui::cut::cut(title)))
+                        .children(time.map(|time| quiet(time, cx))),
                 )
-                .children(link),
+                .child(join),
         )
         .children(agenda.map(|agenda| quiet(agenda, cx)))
         .named("meeting-card")
@@ -283,7 +368,6 @@ impl Timeline {
             return cards;
         }
         cards.extend(self.links(post, window, cx));
-        cards.extend(post.task.as_ref().map(|task| self.run(post, task, cx)));
         cards.extend(
             post.agent_answer
                 .as_ref()
@@ -304,9 +388,15 @@ impl Timeline {
                 .as_ref()
                 .map(|survey| self.survey_card(survey, cx)),
         ];
-        cards.extend(asked.into_iter().flatten().map(frame::fitted));
+        let mut asked = asked.into_iter().flatten().peekable();
+        // A card says itself why something could not be done with it.
+        if asked.peek().is_none() && self.task_of(post).is_none() {
+            cards.extend(self.refusal(&post.id, cx));
+        }
+        cards.extend(asked.map(frame::fitted));
         let meeting = post.meeting.as_ref().filter(|_| !post.is_plain());
         cards.extend(meeting.map(|meeting| meeting_card(&post.id, meeting, cx)));
+        cards.extend(self.outside(post, window, cx));
         cards
     }
 
@@ -423,9 +513,7 @@ impl Timeline {
         let busy = self.busy.contains(&post.id);
         let say = |verdict: &'static str, label: &str, cx: &mut Context<Self>| {
             let id = post.id.clone();
-            small_button(SharedString::from(format!("{verdict} {id}")))
-                .ghost()
-                .label(cx.text(label))
+            frame::quiet_action(format!("{verdict} {id}"), cx.text(label), cx)
                 .selected(mine == Some(verdict))
                 .disabled(busy)
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -435,7 +523,7 @@ impl Timeline {
                         verdict: verdict.to_owned(),
                     };
                     let id = id.clone();
-                    this.busy.insert(id.clone());
+                    this.begins(&id, cx);
                     cx.call_in::<chat::AgentFeedback>(
                         window,
                         input,
@@ -448,35 +536,46 @@ impl Timeline {
                 .named(format!("answer {verdict}"))
         };
         let corrects = disputed && self.room.manages();
+        let shown = |words| marks::outside(words, cx).h(px(20.)).text_size(px(12.));
+        let dispute = disputed.then(|| cx.text("chat.answer.disputed"));
         row()
+            .flex_wrap()
             .gap(px(4.))
-            .children(disputed.then(|| marks::outside(cx.text("chat.answer.disputed"), cx)))
+            .mt(px(4.))
+            .children(dispute.map(shown))
             .child(say("helpful", "chat.answer.helpful", cx))
             .child(say("wrong", "chat.answer.wrong", cx))
             .children(corrects.then(|| say("corrected", "chat.answer.corrected", cx)))
             .into_any_element()
     }
 
+    /// What an agent reminds somebody of, who says here that it is done.
     fn reminder(
         &self,
         post: &Post,
         reminder: &chat::message_get::TodoReminder,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let done = reminder.state == "done";
         let due = reminder.due.as_deref().and_then(|day| {
             let day = day.get(..10)?.parse().ok()?;
             Some(cx.clock().date_of(day))
         });
-        let complete = (reminder.can_complete && !done).then(|| {
+        let end = if reminder.state == "done" {
+            marks::did(cx.text("chat.tasks.done"), cx)
+                .relative()
+                .named("reminder-done")
+                .into_any_element()
+        } else if reminder.can_complete {
             let (id, item) = (post.id.clone(), reminder.todo.clone());
             frame::quiet_action(format!("complete {id}"), cx.text("chat.tasks.markDone"), cx)
-                .on_click(cx.listener(move |_, _, window, cx| {
+                .disabled(self.busy.contains(&id))
+                .on_click(cx.listener(move |this, _, window, cx| {
                     let (id, item) = (id.clone(), item.clone());
                     let input = todos::ItemCompleteInput {
                         item,
                         ..Default::default()
                     };
+                    this.begins(&id, cx);
                     cx.call_in::<todos::ItemComplete>(
                         window,
                         input,
@@ -486,25 +585,31 @@ impl Timeline {
                     );
                 }))
                 .named("complete-reminder")
-        });
-        let state =
-            done.then(|| marks::state(cx.text("chat.task.completed"), cx).bg(cx.paint().surface));
-        let end = state.map(IntoElement::into_any_element);
-        let end = end.into_iter();
-        let end = end.chain(complete.map(IntoElement::into_any_element));
+                .into_any_element()
+        } else {
+            let why = cx.text("chat.tasks.ownerOnly");
+            marks::state(cx.text("chat.tasks.openBadge"), cx)
+                .id(SharedString::from(format!("open {}", post.id)))
+                .relative()
+                .tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
+                .named("reminder-open")
+                .into_any_element()
+        };
         let owner = reminder.owner.name.clone().unwrap_or_default();
         let about = said_of(&reminder.owner.id, &owner, due.unwrap_or_default(), cx);
-        frame::line(&reminder.title, about, end.collect(), cx)
+        let refused = self.refusal(&post.id, cx);
+        frame::line(&reminder.title, about, vec![end], refused, cx)
             .named(format!("reminder {}", reminder.title))
             .into_any_element()
     }
 
     /// A request that waits for a decision. Whoever may decide does it here.
     fn approval(&self, post: &Post, request: &Approval, cx: &mut Context<Self>) -> AnyElement {
-        let waits = request.status == "pending" && request.can_decide;
         let busy = self.busy.contains(&post.id);
         let decide = |yes: bool, cx: &mut Context<Self>| {
             let id = post.id.clone();
+            // Several requests of one person wait beneath each other.
+            let title = &request.title;
             let (decision, label) = if yes {
                 ("approved", "chat.approvalCard.approve")
             } else {
@@ -520,7 +625,7 @@ impl Timeline {
                         comment: None,
                     };
                     let id = id.clone();
-                    this.busy.insert(id.clone());
+                    this.begins(&id, cx);
                     cx.call_in::<chat::ApprovalCardDecide>(
                         window,
                         input,
@@ -530,53 +635,73 @@ impl Timeline {
                     );
                     cx.notify();
                 }))
-                .named(decision)
+                .named(format!("{decision} {title}"))
         };
         let link = request.link.clone();
-        let there = frame::quiet_action(
-            format!("request {}", post.id),
-            cx.text("chat.approvalCard.open"),
-            cx,
-        );
+        let there = small_button(SharedString::from(format!("request {}", post.id)))
+            .ghost()
+            .worded(cx.text("chat.approvalCard.open"));
         let there = there
             .on_click(move |_, window, cx| open_link(&link, window, cx))
             .named("open-request");
-        let mut end: Parts = if waits {
+        let mut end: Parts = if request.can_decide {
             vec![
                 decide(true, cx).into_any_element(),
                 decide(false, cx).into_any_element(),
             ]
         } else {
             let state = cx.text(&format!("chat.approvalCard.status.{}", request.status));
-            vec![
-                marks::state(state, cx)
-                    .bg(cx.paint().surface)
-                    .into_any_element(),
-            ]
+            vec![marks::state(state, cx).into_any_element()]
         };
         end.push(there.into_any_element());
         let about = said_of("", &request.requester_name, request.summary.clone(), cx);
-        frame::line(&request.title, about, end, cx)
+        let refused = self.refusal(&post.id, cx);
+        frame::line(&request.title, about, end, refused, cx)
             .named(format!("approval {}", request.title))
             .into_any_element()
     }
 
     /// Whether a message will be gone soon, and when.
-    pub fn fades(&self, post: &Post, cx: &App) -> Option<Div> {
-        let ends = post
-            .ephemeral
-            .as_ref()
-            .map(|state| state.expires_at)
-            .or(post.expires_at)?;
-        let left = ((ends - now(cx)) / 1000).max(0);
-        let words = quiet(when::length(left), cx).text_size(px(11.));
-        Some(
-            row()
-                .gap(px(2.))
-                .child(symbol("timer").size(px(14.)))
-                .child(words),
-        )
+    pub fn fades(&self, post: &Post, cx: &App) -> Option<AnyElement> {
+        let state = post.ephemeral.as_ref();
+        let ends = state.map(|state| state.expires_at).or(post.expires_at)?;
+        let left = ((ends - now(cx)) as f64 / 1000.).ceil().max(0.) as i64;
+        // The time goes on from when it was read.
+        let read = post.read_triggered_at.is_some();
+        let words = cx.text_with(
+            if read {
+                "chat.ephemeral.countdownRead"
+            } else {
+                "chat.ephemeral.countdownUnread"
+            },
+            &[("remaining", (&remaining(left, cx).to_string()).into())],
+        );
+        let chip = marks::state(words, cx).text_size(px(11.));
+        let sign = symbol("schedule").size(px(14.)).flex_none();
+        let line = row()
+            .relative()
+            .gap(px(4.))
+            .rounded(px(4.))
+            .pl(px(6.))
+            .bg(cx.paint().surface_container)
+            .text_color(cx.paint().on_surface_variant)
+            .child(sign)
+            .child(chip.pl_0());
+        Some(line.named("fades").into_any_element())
     }
+}
+
+/// How long something still is there, in the largest unit, rounded up.
+fn remaining(seconds: i64, cx: &App) -> SharedString {
+    let units = [
+        (86_400, "chat.ephemeral.unitDays"),
+        (3600, "chat.ephemeral.unitHours"),
+        (60, "chat.ephemeral.unitMinutes"),
+    ];
+    let unit = units.into_iter().find(|(length, _)| seconds >= *length);
+    let (length, name) = unit.unwrap_or((1, "chat.ephemeral.unitSeconds"));
+    let count = (seconds + length - 1) / length;
+    cx.text_with(name, &[("count", count.into())])
 }
 
 #[cfg(test)]

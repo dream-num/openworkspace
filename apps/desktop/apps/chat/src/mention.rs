@@ -2,8 +2,8 @@
 
 use crate::{composer::Composer, draft::ALL, emoji, stickers, text::EVERYONE, wire::Room};
 use gpui::{
-    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, Window,
-    deferred, div, prelude::*, px,
+    AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, Window, deferred,
+    div, prelude::*, px,
 };
 use gpui_base::input::InlineToken;
 use ows_api::chat;
@@ -214,7 +214,7 @@ impl Composer {
             if offer.group != group {
                 group = offer.group;
                 let heading = quiet(cx.text(group), cx).px(px(12.)).pt(px(6.));
-                rows.push(heading.font_weight(FontWeight::MEDIUM).into_any_element());
+                rows.push(heading.font_weight(ows_ui::MEDIUM).into_any_element());
             }
             let id = offer.id.as_deref().and_then(|id| id.split_once(':'));
             let id = id.map_or("", |(_, id)| id);

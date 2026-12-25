@@ -112,8 +112,10 @@ fn asked(look: &str, language: Language, mark: &str) {
     }
     tour.wait("task-answer");
     tour.shot("task-done");
-    tour.keys("escape");
+    // The way back leads to the thread it was asked in.
+    tour.click("leave-task");
     tour.wait_gone("task-details");
+    tour.wait("open-task");
     tour.pass(Duration::from_millis(400));
 
     // What takes too long is stopped.

@@ -94,6 +94,7 @@ use ows_ui::{
 use panel::{Panel, Tool};
 use place::{Place, RoomPlace};
 use rows::Branches;
+use run::Run;
 use std::collections::HashSet;
 use timeline::Timeline;
 use wire::{GetRoom, Room};
@@ -125,6 +126,8 @@ pub struct Chat {
     found: Option<Entity<Found>>,
     /// What another app told, where that is open, and how much of it is unread.
     feed: Option<Entity<Feed>>,
+    /// What an agent was asked, where that is open in the place of the conversation.
+    run: Option<Entity<Run>>,
     counts: Entity<Counts>,
     room: Loaded<Entity<Timeline>>,
     /// The thread that is open beside the conversation, by the message it began with.
@@ -193,6 +196,7 @@ impl Chat {
             home,
             found: None,
             feed: None,
+            run: None,
             counts,
             room: Loaded::Waiting,
             thread: None,
@@ -410,8 +414,8 @@ impl Chat {
             None if self.apart => whole,
             None => whole - APPS - LISTS,
         };
-        let beside =
-            matches!(self.place, Place::Room(_)) && (self.thread.is_some() || self.panel.is_some());
+        let talks = matches!(&self.place, Place::Room(place) if place.task.is_none());
+        let beside = talks && (self.thread.is_some() || self.panel.is_some());
         let pane = (free * 0.43).clamp(px(320.), px(400.));
         let left = if beside { free - pane } else { free };
         let home = !self.apart && self.with.is_none() && left >= HOME + LEAST;
@@ -439,6 +443,9 @@ impl Chat {
         let Place::Room(place) = &self.place else {
             return None;
         };
+        if place.task.is_some() {
+            return None;
+        }
         let pane = column().relative().h_full();
         let pane = if shares.covers {
             pane.flex_1().min_w_0()
@@ -531,6 +538,10 @@ impl Chat {
             }
         };
         let conversation = match &self.room {
+            _ if place.task.is_some() => {
+                let run = self.run.clone().map(|run| run.into_any_element());
+                run.unwrap_or_else(|| Self::nothing_open(cx))
+            }
             Loaded::Waiting => waiting(cx).into_any_element(),
             Loaded::Failed(error) => {
                 let again = cx.listener(|this, _, window, cx| this.open_again(window, cx));
@@ -632,8 +643,19 @@ impl Page for Chat {
             self.feed = Some(cx.new(|cx| Feed::new(app, cx)));
         }
         if let Place::Room(place) = place {
+            let task = place.task.clone();
+            let kept = self.run.take().zip(task.as_deref());
+            let kept = kept.filter(|(run, task)| run.read(cx).is_of(task));
+            let kept = kept.map(|(run, _)| run);
+            self.run = kept.or_else(|| {
+                let task = task.clone()?;
+                Some(cx.new(|cx| Run::new(&place, task, window, cx)))
+            });
             // Another place in the conversation that is open leaves the conversation as it is.
             let here = matches!(&before, Place::Room(before) if before.room == place.room);
+            if here && task.is_some() {
+                return cx.notify();
+            }
             if !here && !members && self.tool != Some(Tool::Threads) {
                 self.tool = None;
             }
@@ -704,7 +726,7 @@ impl Render for Chat {
 mod tests {
     /// What begins like the id of a text and is none, apart from the capabilities the client calls: names the server
     /// gives, and names under which something is kept.
-    const NO_TEXTS: [&str; 13] = [
+    const NO_TEXTS: [&str; 14] = [
         "chat.agent.decision",
         "chat.agent.welcome",
         "chat.externalMessaging",
@@ -713,6 +735,7 @@ mod tests {
         "chat.homeShare",
         "chat.join.admit",
         "chat.message",
+        "chat.messages",
         "chat.secretary.prepare",
         "chat.section.places",
         "chat.split",

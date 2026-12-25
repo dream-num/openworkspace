@@ -100,6 +100,18 @@ One arrangement (decision 0139, item 6): a bar over the whole window with back, 
 - **The glass is prepared, not painted.** The client cannot blur what lies behind a view, and the page does not either. One picture is blurred once, and each card shows its part of it. A person's own picture is read once from Drive and measured for its brightness by the page's formula (`desk/scene.rs`).
 - **Everything a pointer does has keys**: arrows move, plus and minus change the size, Delete removes, Escape puts a held widget back. Each change shows at once, is saved behind it and offers to be undone.
 
+## The cards of Chat and of the agent
+
+What a message or an answer carries is drawn here from the same answers of the workspace as on the page, with the page's words, measures, states and buttons. No card is a web page.
+
+- **In a room** (`apps/chat/src`): `run.rs` shows what an agent or an app does for whoever named it, under the message that asked and in a place of its own beside the conversation, from waiting through a question or a permission to the answer. Only who asked gets the questions and the buttons. `secretary.rs` shows what one's own secretary drafted, as the very card that would be sent, and `poll.rs`, `survey.rs`, `proposal.rs`, `invitation.rs`, `task_card.rs` and `kinds.rs` the rest.
+- **In the agent's panel and in its conversation** (`apps/copilot/src`): `acted.rs`, `said.rs` and `output.rs` are what an answer consists of, `notices.rs`, `steps.rs`, `material.rs`, `followup.rs` and `highlight.rs` what the agent tells of its own accord, and `approvals.rs`, `change_details.rs` and `review.rs` what waits for a yes.
+- **Nothing is sent by a card that only prepares.** A reply, a file to be passed on or a mail goes into what the person is writing, or into a review they confirm.
+- **A permission is asked for on the workspace's own page alone.** An address that leads anywhere else is not offered.
+- **A thread** begins with the message it is about, then says how many answers there are. A long one opens at its newest.
+
+Two things are on the page alone: a change the agent prepares for what is selected in an open editor, since the page does not tell the client what is selected, and its first talk about who it is to be.
+
 ## Windows of their own
 
 `ui/src/apart.rs` opens a place beside the client's window ([decision 0145](../../docs/decisions/0145-windows-of-their-own.md)).

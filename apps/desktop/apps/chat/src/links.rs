@@ -9,8 +9,8 @@ use crate::{
     wire::{Post, Room},
 };
 use gpui::{
-    AnyElement, App, Context, FontWeight, IntoElement, ObjectFit, ParentElement, Pixels, Point,
-    SharedString, Styled, Window, div, prelude::*, px,
+    AnyElement, App, Context, IntoElement, ObjectFit, ParentElement, Pixels, Point, SharedString,
+    Styled, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -20,7 +20,8 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, open, open_link,
     parts::{
-        Parts, column, menu_item, quiet, row, small_button, symbol, tiny_button, toast_problem,
+        Parts, Worded, column, menu_item, quiet, row, small_button, symbol, tiny_button,
+        toast_problem,
     },
     picture::picture,
 };
@@ -98,15 +99,22 @@ impl Timeline {
                 .into_iter()
                 .map(|card| self.link(post, card, window, cx)),
         );
-        if post.meeting.is_none() {
-            let secret = self.room.encrypted == Some(true) || self.room.kind() == "ephemeral";
-            let meeting =
-                kinds::pasted(&post.text).filter(|_| !secret && post.sender.kind != "app");
-            let page = post.link_preview.as_ref().filter(|_| meeting.is_none());
-            cards.extend(meeting.map(|link| crate::invitation::draw(&post.id, link, cx)));
-            cards.extend(page.map(|page| preview(page, window, cx)));
-        }
         cards
+    }
+    /// What an address outside of the workspace leads to, under everything else a message carries.
+    pub fn outside(
+        &self,
+        post: &Post,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let secret = self.room.encrypted == Some(true) || self.room.kind() == "ephemeral";
+        let may = !secret && post.sender.kind != "app" && post.meeting.is_none();
+        if let Some(link) = kinds::pasted(&post.text).filter(|_| may) {
+            return Some(crate::invitation::draw(&post.id, link, cx));
+        }
+        let page = post.link_preview.as_ref();
+        page.map(|page| preview(page, window, cx))
     }
 
     pub fn link(
@@ -154,7 +162,7 @@ impl Timeline {
             "chat.card.requestAccess"
         });
         let ask = small_button(SharedString::from(format!("ask {id}")))
-            .label(label)
+            .worded(label)
             .disabled(asked)
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.busy.insert(id.clone());
@@ -197,7 +205,12 @@ impl Timeline {
             return None;
         };
         let (card, message) = (card.clone(), post.id.clone());
+        let paint = cx.paint();
         let button = tiny_button(SharedString::from(format!("access {}", card.r#ref.id)))
+            .h(px(26.))
+            .px(px(10.))
+            .border_color(paint.outline_variant)
+            .bg(paint.surface_container_low)
             .label(label)
             .child(symbol("keyboard_arrow_down").size(px(14.)))
             .on_click(
@@ -367,7 +380,7 @@ fn preview(
                         .flex_1()
                         .min_w_0()
                         .truncate()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(ows_ui::MEDIUM)
                         .child(ows_ui::cut::cut(page.title.clone())),
                 )
                 .child(copy),

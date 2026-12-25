@@ -16,7 +16,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Named, Off, Paints, Words,
-    parts::{column, field, icon_button, input, quiet, row, small_button, symbol},
+    parts::{Worded, column, field, icon_button, input, quiet, row, small_button, symbol},
     pick::choice_button,
 };
 use serde_json::{Value, json};
@@ -258,7 +258,7 @@ impl Draft {
         let add = may.then(|| {
             small_button("add-source")
                 .ghost()
-                .label(cx.text("chat.spaceAgent.addSource"))
+                .worded(cx.text("chat.spaceAgent.addSource"))
                 .on_click(cx.listener(|_, _, window, cx| {
                     let view = cx.entity().downgrade();
                     drive::ask(
@@ -370,7 +370,7 @@ impl Draft {
         let add = may.then(|| {
             let add = small_button("add-rule")
                 .ghost()
-                .label(cx.text("chat.spaceAgent.addRule"))
+                .worded(cx.text("chat.spaceAgent.addRule"))
                 .on_click(cx.listener(|this, _, window, cx| {
                     let hint = Some("chat.spaceAgent.rulePlaceholder");
                     let rule = line(None, hint, window, cx);
@@ -512,7 +512,7 @@ impl Draft {
         let add = may.then(|| {
             let add = small_button("add-contact")
                 .ghost()
-                .label(cx.text("chat.spaceAgent.addContact"))
+                .worded(cx.text("chat.spaceAgent.addContact"))
                 .on_click(cx.listener(|this, _, window, cx| {
                     let topic = line(None, Some("chat.spaceAgent.topic"), window, cx);
                     topic.update(cx, |topic, cx| topic.focus(window, cx));

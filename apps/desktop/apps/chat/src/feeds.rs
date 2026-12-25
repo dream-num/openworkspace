@@ -257,7 +257,7 @@ pub fn card(
     let head = row()
         .gap(px(8.))
         .child(app_tile(app, 24., cx))
-        .child(quiet(name, cx).font_weight(FontWeight::MEDIUM))
+        .child(quiet(name, cx).font_weight(ows_ui::MEDIUM))
         .child(quiet(cx.short(notice.at), cx))
         .children(dot)
         .child(div().flex_1())
@@ -477,6 +477,8 @@ impl Render for Feed {
             sieve_button(name, cx.text(label), on, cx)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.only_unread = unread;
+                    // A glance that is under way would read what is shown next.
+                    this.glance = None;
                     this.notices = Loaded::Waiting;
                     this.marked.clear();
                     this.read(None, cx);

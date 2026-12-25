@@ -3,7 +3,7 @@
 
 use super::{draft::title, small};
 use gpui::{
-    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, Render, SharedString, Styled,
+    AnyElement, App, Context, IntoElement, ParentElement, Render, SharedString, Styled,
     Subscription, Window, div, px,
 };
 use ows_api::chat;
@@ -284,7 +284,7 @@ fn list(name: SharedString, none: &str, lines: Vec<AnyElement>, cx: &App) -> gpu
     let none = lines.is_empty().then(|| quiet(cx.text(none), cx));
     column()
         .gap(px(6.))
-        .child(div().font_weight(FontWeight::MEDIUM).child(name))
+        .child(div().font_weight(ows_ui::MEDIUM).child(name))
         .children(lines)
         .children(none)
 }

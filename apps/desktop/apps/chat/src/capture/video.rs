@@ -24,7 +24,7 @@ use ows_ui::{
         Device, Made, Show, Wish,
         roll::{self, Ended, Review, Roll, Step, rolls},
     },
-    parts::{button, framed, glyph, menu_item, quiet, row, small_button, waiting},
+    parts::{Worded, button, framed, glyph, menu_item, quiet, row, small_button, waiting},
     when, work,
 };
 use std::time::Duration;
@@ -204,7 +204,7 @@ impl Video {
             .ghost()
             .max_w(px(DEVICE))
             .icon(glyph(icon))
-            .label(label)
+            .worded(label)
             .accessibility_label(cx.text(title))
             .tooltip(cx.text(title))
             .dropdown_caret(true);

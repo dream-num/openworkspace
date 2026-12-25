@@ -788,7 +788,7 @@ impl Render for Composer {
                     this.attach(dropped.paths().to_vec(), window, cx);
                 }
             }))
-            .children(self.attached(cx))
+            .children(self.attached(window, cx))
             .children(self.limits(cx))
             .children(self.scope(cx))
             .children(self.screen(cx))

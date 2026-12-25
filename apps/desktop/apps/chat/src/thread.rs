@@ -1,12 +1,15 @@
 //! The thread that is open beside the conversation: taking it as done, and hearing of its replies.
 
-use crate::timeline::Timeline;
+use crate::{
+    arrange::{arranges, ask_meeting},
+    timeline::Timeline,
+};
 use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, px};
 use gpui_component::button::ButtonVariants;
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
-    parts::{glyph, row, small_button},
+    parts::{Worded, glyph, icon_button, row, small_button},
 };
 
 impl Timeline {
@@ -31,7 +34,7 @@ impl Timeline {
                 small_button("resolve-thread")
                     .ghost()
                     .text_color(ink)
-                    .label(cx.text("chat.thread.resolve"))
+                    .worded(cx.text("chat.thread.resolve"))
                     .on_click(cx.listener(move |_, _, window, cx| {
                         let (input, id) = (input.clone(), input.thread.clone());
                         cx.call_in::<chat::ThreadResolve>(
@@ -56,7 +59,7 @@ impl Timeline {
             .ghost()
             .text_color(ink)
             .icon(glyph(if follows { "star-fill" } else { "star" }))
-            .label(cx.text(words))
+            .worded(cx.text(words))
             .on_click(cx.listener(move |this, _, window, cx| {
                 let input = chat::ThreadFollowInput {
                     conversation: this.room.id.clone(),
@@ -69,7 +72,18 @@ impl Timeline {
                 });
             }))
             .named("follow-thread");
-        let tools = row().gap(px(4.)).children(resolve).child(follow);
+        // The words of three buttons have no room in the head of a thread.
+        let arrange = arranges(&self.room).then(|| {
+            let (room, thread) = (self.room.clone(), root.id.clone());
+            let words = cx.text("chat.meeting.arrange");
+            icon_button("arrange-in-thread", "event", words)
+                .on_click(move |_, window, cx| {
+                    ask_meeting(&room, Some(thread.clone()), window, cx);
+                })
+                .named("arrange-in-thread")
+        });
+        let tools = row().gap(px(4.));
+        let tools = tools.children(arrange).children(resolve).child(follow);
         Some(tools.into_any_element())
     }
 }

@@ -25,6 +25,8 @@ fn replies(look: &str, language: Language, mark: &str) {
         return;
     };
     let mut tour = open("chat-replies", look, language).unwrap();
+    // The streams stand beneath the rooms, which may be many.
+    tour.resize(1280., 1400.);
 
     // An invitation.
     let title = format!("Dress rehearsal {}", sample.name);
@@ -98,7 +100,9 @@ fn replies(look: &str, language: Language, mark: &str) {
         let threads = ask(&sample.me, "office.comment.list", json!({ "id": document }));
         threads["threads"][0].clone()
     };
-    let notice = stream(&mut tour, "drive", "in a comment");
+    let session: serde_json::Value = sample.other.get("/workspace-api/session").unwrap();
+    let writer = session["principal"]["user"]["name"].as_str().unwrap();
+    let notice = stream(&mut tour, "drive", writer);
     let reply = format!("comment-reply {notice}");
     tour.wait(&reply);
     tour.pass(Duration::from_millis(400));

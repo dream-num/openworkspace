@@ -284,13 +284,13 @@ pub fn draw(
                 .children(quote(timeline, post, cx))
                 .children(voice)
                 .children(words)
+                .children(timeline.translation_line(post, cx))
+                .children(timeline.run(post, window, cx))
                 .when(post.edited.is_some() && post.is_whole(), |body| {
                     body.child(quiet(cx.text("chat.edited"), cx))
                 })
-                .children(timeline.translation_line(post, cx))
                 .children(files(timeline, post, window, cx))
                 .children(timeline.cards(post, window, cx))
-                .children(crate::secretary::received(post, cx))
                 .children(reactions(timeline, post, window, cx))
                 .children(below)
                 .children(timeline.review(post, window, cx))
@@ -480,7 +480,8 @@ fn reactions(
     cx: &mut Context<Timeline>,
 ) -> Option<Div> {
     let paint = cx.paint();
-    if !post.is_whole() || post.reactions.is_empty() {
+    let asked = crate::secretary::received(post, cx);
+    if !post.is_whole() || post.reactions.is_empty() && asked.is_empty() {
         return None;
     }
     let chips = post.reactions.iter().map(|given| {
@@ -501,7 +502,7 @@ fn reactions(
             .border_1()
             .rounded(px(12.))
             .text_size(px(12.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(ows_ui::MEDIUM)
             .cursor_pointer()
             .role(gpui::Role::Button)
             .aria_label(format!("{emoji} {names}"))
@@ -527,7 +528,8 @@ fn reactions(
             .named(format!("reaction {emoji}"))
     });
     let chips: Vec<_> = chips.collect();
-    Some(row().flex_wrap().gap(px(4.)).pt(px(4.)).children(chips))
+    let line = row().flex_wrap().gap(px(4.)).pt(px(4.));
+    Some(line.children(chips).children(asked))
 }
 
 /// How the thread that began with this message goes on. It opens beside the conversation.
@@ -570,7 +572,7 @@ fn replies(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
         .child(
             div()
                 .text_color(paint.primary)
-                .font_weight(FontWeight::MEDIUM)
+                .font_weight(ows_ui::MEDIUM)
                 .child(cx.text_with("chat.replies", &[("count", count.into())])),
         )
         .children(ows_ui::parts::count(unread, cx).map(|new| new.relative().named("replies-new")))

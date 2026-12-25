@@ -18,8 +18,8 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, When, Words, Workspace, open,
     parts::{
-        Parts, column, empty, failed, glyph, icon_button, menu_item, quiet, row, small_button,
-        toast_problem, waiting,
+        Parts, Worded, column, empty, failed, glyph, icon_button, menu_item, quiet, row,
+        small_button, toast_problem, waiting,
     },
     people::person,
 };
@@ -254,7 +254,7 @@ impl Panel {
         let add = (self.room.is_group() && self.room.allows("addMembers")).then(|| {
             let button = small_button("add-people")
                 .icon(glyph("person_add"))
-                .label(cx.text("chat.addPeople"));
+                .worded(cx.text("chat.addPeople"));
             button
                 .on_click(move |_, window, cx| crate::manage::ask_people(&room, window, cx))
                 .named("panel-add-people")

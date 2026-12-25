@@ -10,9 +10,8 @@ use crate::{
     tasks::face,
 };
 use gpui::{
-    AnyView, App, AppContext, Context, Entity, FontWeight, IntoElement, ParentElement, Render,
-    Role, SharedString, Styled, Subscription, Task, Window, anchored, deferred, div, prelude::*,
-    px,
+    AnyView, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Role,
+    SharedString, Styled, Subscription, Task, Window, anchored, deferred, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use jiff::{ToSpan, ZonedDateTime, civil::Date};
@@ -453,7 +452,7 @@ impl Render for Ringing {
                         .child(
                             div()
                                 .text_size(px(16.))
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(title),
                         )
                         .child(quiet(cx.text(lead), cx))
