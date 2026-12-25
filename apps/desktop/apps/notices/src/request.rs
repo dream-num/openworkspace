@@ -3,7 +3,8 @@
 
 use crate::{
     asked::{
-        self, APPROVAL, FILE, asks_first, decider, definition, highlights, is, moves, reply, unseen,
+        self, APPROVAL, FILE, administration, asks_first, decider, definition, highlights, is,
+        moves, reply, unseen,
     },
     notice,
     preview::{Fact, definition_preview, facts, preview},
@@ -34,6 +35,7 @@ use ows_ui::{
     },
     people::{self, person},
     pieces::{ground, page},
+    workspace::open_in_browser,
 };
 use serde_json::Value;
 use std::{collections::HashMap, time::Duration};
@@ -295,6 +297,7 @@ impl One {
             }
             .into(),
             reason: says.then_some(reason),
+            ..Default::default()
         };
         cx.call_in::<RequestDecide>(window, input, |this, answer, window, cx| {
             this.answered(answer, true, window, cx);
@@ -431,6 +434,12 @@ impl One {
                 .child(cx.text_with("notices.request.reasonLong", &given))
         });
         let blocked = self.busy || long.is_some();
+        let elsewhere = administration(request).then(|| Route::of(["requests", &request.id]));
+        let mark = if elsewhere.is_some() {
+            "open_in_new"
+        } else {
+            "check"
+        };
         card(cx)
             .p(px(16.))
             .gap(px(12.))
@@ -468,11 +477,12 @@ impl One {
                     .child(
                         button("approve")
                             .primary()
-                            .icon(glyph("check"))
+                            .icon(glyph(mark))
                             .label(asked::approve(language, request))
                             .disabled(blocked || unseen(request))
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                this.choose(Decision::Approve, window, cx);
+                            .on_click(cx.listener(move |this, _, window, cx| match &elsewhere {
+                                Some(page) => open_in_browser(page, cx),
+                                None => this.choose(Decision::Approve, window, cx),
                             }))
                             .named("approve"),
                     ),

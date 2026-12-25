@@ -16,7 +16,7 @@ use gpui::{
 };
 use gpui_component::{Disableable, Sizable, spinner::Spinner};
 use ows_ui::{
-    Named, Paints, Route, Words,
+    Named, Paints, Route, When, Words,
     markdown::markdown,
     open,
     parts::{
@@ -133,6 +133,21 @@ impl Talk {
                         .named("flow-draft"),
                 ),
             );
+        }
+        if let Some(review) = run.admin_review.clone().filter(|_| turn.ended()) {
+            let now = cx.clock().now().timestamp().as_millisecond() as f64;
+            body = body.child(if review.expires_at <= now {
+                quiet(cx.text("copilot.review.expired"), cx).into_any_element()
+            } else {
+                let (id, session) = (run.id.clone(), run.session.clone());
+                let mut button = small_button("admin-review")
+                    .icon(glyph("open_in_new"))
+                    .label(review.action);
+                button = button.on_click(cx.listener(move |this, _, _, cx| {
+                    this.review(&id, &session, cx);
+                }));
+                row().child(button.named("admin-review")).into_any_element()
+            });
         }
         if let Some(ask) = &turn.ask {
             body = body.child(self.ask(ask, cx));

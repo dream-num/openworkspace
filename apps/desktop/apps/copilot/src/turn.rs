@@ -3,7 +3,7 @@
 //! modules/copilot/contracts/runs.ts.
 
 use ows_api::copilot::{
-    run_read::{Ask, Attachment, Step},
+    run_read::{AdminReview, Ask, Attachment, Step},
     session_read::Turn as Run,
 };
 use serde::Deserialize;
@@ -32,6 +32,7 @@ pub struct Told {
     state: String,
     error: Option<String>,
     flow_draft: Option<String>,
+    admin_review: Option<AdminReview>,
     search_sources: bool,
     attachments: Vec<Attachment>,
 }
@@ -197,6 +198,7 @@ impl Turn {
                 self.run.ended_at = Some(told.at);
                 self.run.error = told.error;
                 self.run.flow_draft = told.flow_draft.or(self.run.flow_draft.take());
+                self.run.admin_review = told.admin_review.or(self.run.admin_review.take());
                 self.searched |= told.search_sources;
                 self.ask = None;
             }
@@ -303,7 +305,7 @@ mod tests {
             json!({"type":"tool.ended","seq":7,"call":"1","outcome":"done","outputFile":"file","at":8}),
             json!({"type":"steered","seq":8,"text":"In red"}),
             json!({"type":"text.done","seq":9,"message":"b","text":"Made it."}),
-            json!({"type":"run.finished","seq":10,"state":"done","at":11}),
+            json!({"type":"run.finished","seq":10,"state":"done","at":11,"adminReview":{"action":"Open trusted domains","expiresAt":20}}),
         ] {
             turn.hear(told(event));
         }
@@ -311,6 +313,11 @@ mod tests {
         assert_eq!(turn.run.answer, "Let me look.\n\nMade it.");
         assert_eq!(turn.outputs(), [("file".to_owned(), None)]);
         assert_eq!(turn.parts[2], Part::Said("In red".into()));
+        let review = turn.run.admin_review.as_ref();
+        assert_eq!(
+            review.map(|review| review.action.as_str()),
+            Some("Open trusted domains")
+        );
     }
 
     #[test]

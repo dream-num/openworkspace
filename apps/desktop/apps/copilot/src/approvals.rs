@@ -224,7 +224,7 @@ fn decide(api: &Api, request: &str, change: Option<&str>, yes: bool) -> Answer<(
             let input = RequestDecideInput {
                 id: request.into(),
                 decision: if yes { "approve" } else { "decline" }.into(),
-                reason: None,
+                ..Default::default()
             };
             api.call::<RequestDecide>(&input).map(drop)
         }

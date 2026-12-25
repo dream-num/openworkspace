@@ -62,6 +62,7 @@
   "copilot.pdf.openSpeech": "打开录音",
   "copilot.project.missing": "项目不存在，或你无权查看。你写的内容已保留。",
   "copilot.readInBrowser": "在浏览器中朗读",
+  "copilot.review.expired": "这项复核已过期。",
   "copilot.scheduled.deleteLead": "它将不再运行。",
   "copilot.screen.ask": "询问「{name}」",
   "copilot.source.sites": "网站",

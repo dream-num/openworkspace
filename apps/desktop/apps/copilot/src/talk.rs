@@ -37,6 +37,7 @@ use ows_ui::{
     beside::Now,
     parts::{column, failed, quiet, toast_problem, waiting_rows},
     work,
+    workspace::open_in_browser,
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -587,7 +588,7 @@ impl Talk {
         }
         let input = RunReadInput {
             id: id.clone(),
-            after: None,
+            ..Default::default()
         };
         cx.call::<RunRead>(input, move |this, answer, cx| {
             let Some(row) = this.row(&id) else {
@@ -611,6 +612,26 @@ impl Talk {
                 this.answer_came(id, cx);
             }
             cx.emit(Talked::Changed);
+        });
+    }
+
+    /// Leads to the page of the organization's administration that an answer is about, in the browser, where that is. It
+    /// is asked for anew: what the person may see there can have changed since the answer. Where another administrator is
+    /// to be asked, the conversation in the browser has the preview and the button.
+    pub fn review(&mut self, run: &str, session: &str, cx: &mut Context<Self>) {
+        let talk = Route::of(["copilot", "c", session]);
+        let input = RunReadInput {
+            id: run.to_owned(),
+            check_review: Some(true),
+            ..Default::default()
+        };
+        cx.call::<RunRead>(input, move |_, answer, cx| {
+            let review = answer.ok().and_then(|answer| answer.run.admin_review);
+            let page = review.filter(|review| review.forward.is_none());
+            let page = page.and_then(|review| review.page);
+            let page = page.filter(|page| page.starts_with("#/admin/"));
+            let page = page.and_then(|page| Route::parse(&page, ""));
+            open_in_browser(&page.unwrap_or(talk), cx);
         });
     }
 
@@ -741,7 +762,7 @@ pub fn decide(api: &ows_client::Api, id: String, allow: bool) -> Answer<()> {
     let input = RequestDecideInput {
         id,
         decision: if allow { "approve" } else { "decline" }.into(),
-        reason: None,
+        ..Default::default()
     };
     match api.call::<RequestDecide>(&input) {
         Ok(_) => Ok(()),

@@ -406,7 +406,7 @@ impl Private {
         let run = asked.run.clone();
         let input = RunReadInput {
             id: run.clone(),
-            after: None,
+            ..Default::default()
         };
         cx.call::<RunRead>(input, move |private, answer, cx| {
             let Some(asked) = private.asked.as_mut().filter(|asked| asked.run == run) else {

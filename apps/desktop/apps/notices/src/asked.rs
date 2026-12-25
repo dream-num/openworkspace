@@ -11,6 +11,7 @@ pub const FILE: &str = "drive.approval.decide";
 pub const APPROVAL: &str = "approvals.request.decide";
 const SEND: &str = "mail.message.send";
 const DEFINITION: &str = "knowledge.ontology.submit";
+const REVIEW: &str = "copilot.adminreview.send";
 
 /// What a business definition is made of, in the order it is read.
 pub const DEFINITION_FIELDS: [&str; 4] = ["description", "aliases", "states", "watchStates"];
@@ -25,6 +26,11 @@ pub fn is(request: &Request, capability: &str) -> bool {
 /// A change of what a word means in the organization.
 pub fn definition(request: &Request) -> bool {
     is(request, DEFINITION) && applies(request)
+}
+/// A change in the organization's administration that another administrator is asked to look at. It is made and checked
+/// there, in the browser: approving takes the result, and gives nobody anything.
+pub fn administration(request: &Request) -> bool {
+    is(request, REVIEW) && applies(request)
 }
 /// `create`, `update` or `delete`, where the request holds the event it is about.
 pub fn calendar(request: &Request) -> Option<&str> {
@@ -86,7 +92,7 @@ fn access(request: &Request) -> &'static str {
 }
 /// The name of what it is about, or what is said of it, where the title does not say so already.
 pub fn about(request: &Request) -> Option<&str> {
-    let named = request.kind == "access" || definition(request);
+    let named = request.kind == "access" || definition(request) || administration(request);
     let shown = request.shown.as_ref();
     let event = shown.and_then(|shown| shown.calendar.as_ref()?.title.as_deref());
     let resource = request.resource.as_ref().filter(|_| !named);
@@ -110,6 +116,11 @@ pub fn title(language: Language, request: &Request) -> SharedString {
         .as_ref()
         .and_then(|resource| resource.name.as_deref());
     let say = |id: &str| language.text_with(id, &[("who", who.into())]);
+    if administration(request)
+        && let Some(name) = name
+    {
+        return name.to_owned().into();
+    }
     if definition(request)
         && let Some(name) = name
     {
@@ -139,6 +150,9 @@ pub fn title(language: Language, request: &Request) -> SharedString {
 
 /// What the button that approves says: what it does.
 pub fn approve(language: Language, request: &Request) -> SharedString {
+    if administration(request) {
+        return language.text("notices.request.admin.open");
+    }
     if definition(request) {
         return language.text("notices.request.definition.approve");
     }
@@ -179,7 +193,9 @@ pub fn approve(language: Language, request: &Request) -> SharedString {
 
 /// What happens once it is approved.
 pub fn effect(language: Language, request: &Request) -> SharedString {
-    if definition(request) {
+    if administration(request) {
+        language.text("notices.request.admin.effect")
+    } else if definition(request) {
         language.text("notices.request.definition.effect")
     } else if is(request, FILE) {
         language.text("notices.request.file.effect")
@@ -196,6 +212,9 @@ pub fn effect(language: Language, request: &Request) -> SharedString {
 }
 
 pub fn state(language: Language, request: &Request) -> SharedString {
+    if administration(request) && request.state == "approved" {
+        return language.text("notices.request.admin.verified");
+    }
     let own = definition(request) && matches!(request.state.as_str(), "approved" | "waiting");
     language.text(&if own {
         format!("notices.request.definition.{}", request.state)
@@ -209,6 +228,7 @@ pub fn decider(language: Language, decider: &Decider) -> SharedString {
     let id = match (decider.kind.as_str(), decider.r#type.as_deref()) {
         ("administrators", _) => "administrators",
         ("person", _) => "person",
+        (_, Some("copilot.adminreview")) => "administrators",
         (_, Some("drive.drive")) => "driveManagers",
         (_, Some("identity.serviceaccount")) => "serviceAccount",
         (_, Some("automation.taskowner")) => "taskOwner",
@@ -328,6 +348,26 @@ mod tests {
                 "Approving shares the file with them at this access."
             ]
         );
+    }
+
+    #[test]
+    fn what_an_administrator_looks_at_is_done_in_the_browser() {
+        learn();
+        let mut request = Request {
+            action: Some("applyOnApproval".into()),
+            resource: Some(Resource {
+                name: Some("Trusted domains".into()),
+                ..Default::default()
+            }),
+            ..asked("confirmation", REVIEW)
+        };
+        let [title, approve, effect] = said(&request);
+        assert_eq!(title, "Trusted domains");
+        assert_eq!(approve, "Review in Admin");
+        assert!(effect.starts_with("Make any change in Admin."));
+        assert_eq!(about(&request), None);
+        request.state = "approved".into();
+        assert_eq!(state(Language::English, &request), "Result verified");
     }
 
     #[test]
