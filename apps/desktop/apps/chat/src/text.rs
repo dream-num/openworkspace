@@ -75,6 +75,13 @@ pub fn byte_at(text: &str, units: usize) -> Option<usize> {
     }
     (seen == units).then_some(text.len())
 }
+/// A text that is shown as it came, with no sign in it read as a format.
+pub fn as_written(text: &str) -> Vec<Block> {
+    match text.is_empty() {
+        true => vec![],
+        false => vec![Block::Paragraph(vec![Inline::Text(text.to_owned())])],
+    }
+}
 /// How long a text is as the server counts it.
 pub fn units(text: &str) -> usize {
     text.encode_utf16().count()
@@ -135,6 +142,31 @@ struct Piece {
     whole: bool,
 }
 
+/// What ends an address where Chinese or Japanese is written: its commas, stops, brackets and quotes. No space follows
+/// them, and an address that was copied has them in `%` signs.
+const ENDS: &str = "\u{3002}\u{ff0c}\u{3001}\u{ff1b}\u{ff1a}\u{ff01}\u{ff1f}\u{2026}\u{ff08}\u{ff09}\u{201c}\u{201d}\u{2018}\u{2019}\
+    \u{300a}\u{300b}\u{300c}\u{300d}\u{300e}\u{300f}\u{3010}\u{3011}";
+
+/// An address without what ends a sentence. A bracket that was opened in it is closed in it.
+fn without_end(link: &str) -> &str {
+    let mut link = link;
+    while let Some(last) = link.chars().last() {
+        let opened = |open: char, close: char| {
+            link.matches(open).count() >= link.matches(close).count() && link.contains(open)
+        };
+        let kept = match last {
+            '.' | ',' | ';' | ':' | '!' | '?' | ']' | '}' => false,
+            ')' => opened('(', ')'),
+            _ => true,
+        };
+        if kept {
+            break;
+        }
+        link = &link[..link.len() - last.len_utf8()];
+    }
+    link
+}
+
 /// The addresses in a text, with the place of each. What ends a sentence is not part of one.
 pub fn addresses(text: &str) -> Vec<Range<usize>> {
     let mut out: Vec<Range<usize>> = vec![];
@@ -152,9 +184,11 @@ pub fn addresses(text: &str) -> Vec<Range<usize>> {
         };
         let rest = &text[at + scheme.len()..];
         let end = rest
-            .find(|letter: char| is_space(letter) || "<>\"'`".contains(letter))
+            .find(|letter: char| {
+                is_space(letter) || "<>\"'`".contains(letter) || ENDS.contains(letter)
+            })
             .unwrap_or(rest.len());
-        let host = rest[..end].trim_end_matches(['.', ',', ';', ':', '!', '?', ')', ']', '}']);
+        let host = without_end(&rest[..end]);
         if host.chars().count() >= 2 {
             let end = at + scheme.len() + host.len();
             out.push(at..end);
@@ -564,9 +598,71 @@ mod tests {
             let read: Vec<_> = read.iter().map(as_the_page_has_it).collect();
             let mut expected = case["blocks"].clone();
             without_signs(&mut expected);
+            // The page takes the comma and the stop behind an address into it. That is no address, so they part here.
+            if case["name"] == "an address beside letters without spaces" {
+                let (one, two) = (
+                    "https://example.com/a",
+                    "https://example.com/\u{8def}\u{5f84}",
+                );
+                let link = |link: &str| json!({ "type": "link", "href": link, "text": link });
+                let said = |text: &str| json!({ "type": "text", "text": text });
+                expected[0]["children"] = json!([
+                    said("\u{770b}"),
+                    link(one),
+                    said("\u{ff0c}\u{8bf7}\u{770b} "),
+                    link(two),
+                    said("\u{3002}"),
+                ]);
+            }
             assert_eq!(Value::from(read), expected, "{}", case["name"]);
         }
     }
+    #[test]
+    fn an_address_ends_before_the_signs_of_a_sentence() {
+        let link = "https://example.invalid/plan";
+        for sign in ENDS.chars() {
+            for after in ["", "\u{8be6}\u{89c1}"] {
+                let text = format!("\u{8be6}\u{89c1} {link}{sign}{after}");
+                let found: Vec<_> = addresses(&text).into_iter().map(|at| &text[at]).collect();
+                assert_eq!(found, [link], "{text}");
+            }
+        }
+        let quoted = format!("\u{201c}{link}\u{201d}\u{ff0c}\u{300a}{link}\u{300b}\u{3002}");
+        assert_eq!(addresses(&quoted).len(), 2);
+        assert!(addresses(&quoted).into_iter().all(|at| &quoted[at] == link));
+        // What stands behind it is said as it was written, and the address opens without it.
+        let read = blocks(&format!("{link}\u{3002}"), &[], false);
+        let whole = Inline::Link {
+            href: link.into(),
+            text: link.into(),
+        };
+        assert_eq!(read, [Block::Paragraph(vec![whole, text("\u{3002}")])]);
+        // Letters of any language belong to it, and so do signs that were written as `%`.
+        for link in [
+            "https://example.com/\u{8def}\u{5f84}",
+            "https://example.com/a%EF%BC%8Cb",
+        ] {
+            let whole = 0..link.len();
+            assert_eq!(addresses(link), std::slice::from_ref(&whole), "{link}");
+        }
+    }
+
+    #[test]
+    fn a_bracket_that_an_address_opens_is_closed_in_it() {
+        let read = |text: &'static str| addresses(text).into_iter().map(|at| &text[at]).next();
+        let link = Some("https://example.com/Hall_(north)");
+        assert_eq!(read("https://example.com/Hall_(north)"), link);
+        assert_eq!(read("(see https://example.com/Hall_(north))."), link);
+        assert_eq!(
+            read("(https://example.com/p)"),
+            Some("https://example.com/p")
+        );
+        assert_eq!(
+            read("https://example.com/p)."),
+            Some("https://example.com/p")
+        );
+    }
+
     /// The page keeps how a quote and a named address were typed, for the field that edits them. Here only what is
     /// drawn matters.
     fn without_signs(value: &mut Value) {
