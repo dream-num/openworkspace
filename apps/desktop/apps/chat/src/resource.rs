@@ -325,7 +325,7 @@ fn owner(card: &Card, access: Option<AnyElement>, cx: &App) -> Option<AnyElement
         .gap_y(px(6.))
         .children(words.map(|words| {
             row()
-                .flex_1()
+                .flex_auto()
                 .min_w(px(120.))
                 .gap(px(8.))
                 .children(face)
