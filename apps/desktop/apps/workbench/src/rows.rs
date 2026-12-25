@@ -1,32 +1,10 @@
 //! What the cards of the workbench are put together from.
 
-use crate::activity::Kind;
-use gpui::{
-    App, Div, ElementId, FontWeight, Hsla, Role, SharedString, Stateful, div, prelude::*, px,
-};
-use gpui_component::button::{Button, ButtonVariants};
+use gpui::{App, Div, ElementId, FontWeight, Role, SharedString, Stateful, div, prelude::*, px};
 use ows_ui::{
-    Named, Paints,
-    look::over,
-    open_link,
-    parts::{self, chip, column, quiet, row, small_button, symbol},
-    pieces::{app_color, ink_of, tint_of},
+    Named, Paints, open_link,
+    parts::{self, column, quiet, row, symbol},
 };
-
-/// The color an app's things have here, wherever they stand. Six of them lie in one chart, so none has another's.
-pub fn tone(kind: Kind) -> Hsla {
-    app_color(kind.id())
-}
-/// The colors of what is no app of the history.
-pub fn of_projects() -> Hsla {
-    app_color("projects")
-}
-pub fn of_flows() -> Hsla {
-    app_color("flows")
-}
-pub fn of_groups() -> Hsla {
-    app_color("groups")
-}
 
 /// A card of the board: its head, with what may be done there, and what it holds.
 pub fn card(name: &'static str, cx: &App) -> Stateful<Div> {
@@ -104,20 +82,6 @@ pub fn copy(title: impl Into<SharedString>, under: Option<SharedString>, cx: &Ap
                 .map(|under| quiet(under, cx).truncate()),
         )
 }
-/// A few quiet words at the end of a row.
-pub fn aside(text: impl Into<SharedString>, late: bool, cx: &App) -> Div {
-    quiet(text, cx)
-        .flex_none()
-        .max_w(px(190.))
-        .truncate()
-        .when(late, |aside| aside.text_color(cx.paint().error))
-}
-/// A word on a quiet ground of its color.
-pub fn tag(text: impl Into<SharedString>, tone: Hsla, cx: &App) -> Div {
-    // On its own tint the pure color is a little too light for small letters.
-    let ink = over(cx.paint().on_surface, 0.2, ink_of(tone, cx));
-    chip(text, tint_of(tone, cx), ink)
-}
 /// The arrow at the end of what opens something larger.
 pub fn arrow(cx: &App) -> impl IntoElement {
     symbol("chevron_right")
@@ -126,14 +90,6 @@ pub fn arrow(cx: &App) -> impl IntoElement {
         .text_color(cx.paint().on_surface_variant)
 }
 
-/// A button that leads somewhere, with words.
-pub fn link(name: &'static str, label: impl Into<SharedString>, to: &str) -> Button {
-    let to = to.to_owned();
-    small_button(name)
-        .ghost()
-        .label(label)
-        .on_click(move |_, window, cx| open_link(&to, window, cx))
-}
 /// The quiet words at the foot of a card that lead to where there is more.
 pub fn way(
     name: &'static str,
@@ -165,15 +121,6 @@ pub fn way(
         .child(label.into())
         .child(symbol("chevron_right").size(px(16.)))
         .named(name)
-}
-/// The last line of a card, at its foot however high the card beside it is.
-pub fn foot() -> Div {
-    row()
-        .flex_none()
-        .mt_auto()
-        .justify_end()
-        .gap(px(4.))
-        .mr(px(-4.))
 }
 /// Why a list is empty, or what else is to be said about it.
 pub fn note(text: impl Into<SharedString>, cx: &App) -> Div {

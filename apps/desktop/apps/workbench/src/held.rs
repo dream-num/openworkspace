@@ -1,20 +1,18 @@
 //! What the person answers for in each app, read as them.
 
-use crate::{
-    data::{each, listed, room_name, waiting_requests},
-    file::{self, File},
-};
+use crate::file::{self, File};
 use gpui::Hsla;
 use ows_api::{
-    OrId, admin, approvals, automation, calendar, chat, identity, organization, projects,
+    OrId, admin, approvals, automation, calendar, chat, identity, organization, projects, workspace,
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer,
+    Answer, CallError,
     pieces::{app_color, app_symbol},
     route::encode,
 };
-use serde::Deserialize;
+use serde::{Deserialize, de::DeserializeOwned};
+use serde_json::Value;
 
 /// The apps that have something to answer for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -302,4 +300,55 @@ pub fn read(source: Source, me: &str, api: &Api) -> Answer<Held> {
         }
     }
     Ok(held)
+}
+
+/// What an answer holds that is told apart by its form alone. What has another form is left out.
+fn each<T: DeserializeOwned>(values: Vec<Value>) -> Vec<T> {
+    let read = |value| serde_json::from_value(value).ok();
+    values.into_iter().filter_map(read).collect()
+}
+
+/// The same for a whole list whose form depends on what was asked.
+fn listed<T: DeserializeOwned>(answer: Value) -> Answer<Vec<T>> {
+    serde_json::from_value(answer).map_err(|error| CallError::Unreadable(error.to_string()))
+}
+
+/// The requests for access that wait for the person, and whether there may be more.
+fn waiting_requests(api: &Api) -> Answer<(Vec<workspace::request_list::Request>, bool)> {
+    const MOST: i64 = 200;
+    let mut requests = api.call::<workspace::RequestList>(&workspace::RequestListInput {
+        role: Some("decider".into()),
+        states: Some(vec!["waiting".into()]),
+        limit: Some(MOST),
+        ..Default::default()
+    })?;
+    let more = requests.len() as i64 == MOST;
+    requests.retain(|request| request.kind == "access" && request.may_decide);
+    Ok((requests, more))
+}
+
+/// What a conversation is called: its own name, or who else is in it.
+fn room_name(
+    name: Option<String>,
+    people: Vec<chat::conversation_list::AvatarPeopleItem>,
+    me: &str,
+) -> String {
+    if let Some(name) = name.filter(|name| !name.is_empty()) {
+        return name;
+    }
+    let others = people
+        .into_iter()
+        .filter(|person| person.id != me && person.state.as_deref() != Some("erased"));
+    let names: Vec<_> = others.map(|person| person.name).collect();
+    names.join(", ")
+}
+
+/// Whether someone waits for this person's decision, for the mark on the way to what they answer for. A source that
+/// does not answer adds none.
+pub fn waits_for_me(requests: bool, groups: bool, api: &Api) -> bool {
+    let waits = |source| {
+        let held = read(source, "", api);
+        held.is_ok_and(|held| !held.waiting.is_empty())
+    };
+    (requests && waits(Source::Requests)) || (groups && waits(Source::Groups))
 }

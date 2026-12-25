@@ -1,17 +1,6 @@
 # Material Symbols this app draws beyond ui/icons/names.txt.
-article-fill
-assignment
-ballot-fill
-database-fill
-description-fill
-draft-fill
-draw-fill
-folder_shared
-image-fill
-movie-fill
-picture_as_pdf-fill
-slideshow-fill
-table
-table-fill
+grid_view
+image
+insert_chart
+space_dashboard
 verified_user
-web-fill

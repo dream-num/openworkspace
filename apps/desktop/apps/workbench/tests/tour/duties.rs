@@ -17,7 +17,7 @@ fn walk(look: (&str, Language)) {
         return;
     };
     let tour = &mut tour;
-    tour.click("duties");
+    tour.click("responsibilities");
     tour.wait("resources");
     tour.wait("admin");
     tour.shot("resources");
@@ -39,7 +39,7 @@ fn walk(look: (&str, Language)) {
     assert!(led(tour).contains("#/admin"));
     tour.click("resources");
     tour.click("back");
-    tour.wait("overview");
+    tour.wait("desk");
     go(tour, "#/workbench?view=management");
     tour.wait("management");
 }

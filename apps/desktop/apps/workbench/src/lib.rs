@@ -1,30 +1,15 @@
-//! Workbench: what a person did, what waits for them and what comes next, out of every app they have; and the things
-//! they answer for. The page's app is `modules/workbench/client/Workbench.tsx`.
+//! Workbench: the person's desk, with a widget of every app on it, and the things they answer for. The page's app is
+//! `modules/workbench/client/Workbench.tsx`.
 
-mod activity;
-mod cover;
-mod data;
+mod desk;
 mod duties;
 mod file;
-mod head;
 mod held;
-mod history;
-mod inbox;
-mod metrics;
-mod overview;
-mod period;
-mod piles;
-mod projects;
-mod report;
 mod rows;
-mod search;
-mod shelf;
-mod tasks;
-mod week;
 
+use desk::Desk;
 use duties::Duties;
 use gpui::{AppContext, Context, Entity, IntoElement, Render, Window, div, prelude::*};
-use overview::Overview;
 use ows_ui::{Entry, Named, Page, Paints, Route, page};
 
 pub fn entry() -> Entry {
@@ -32,6 +17,7 @@ pub fn entry() -> Entry {
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    ows_ui::desk::offer(&[desk::rhythm::WIDGET]);
     Entry {
         id: "workbench",
         name: "workbench.title",
@@ -44,7 +30,7 @@ pub fn entry() -> Entry {
 
 /// The two pages of the app. Each is made when it is first opened, and kept.
 pub struct Workbench {
-    overview: Option<Entity<Overview>>,
+    desk: Option<Entity<Desk>>,
     duties: Option<Entity<Duties>>,
     /// Whether the things the person answers for are open.
     managing: bool,
@@ -53,7 +39,7 @@ pub struct Workbench {
 impl Workbench {
     fn new(_: &mut Window, _: &mut Context<Self>) -> Self {
         Self {
-            overview: None,
+            desk: None,
             duties: None,
             managing: false,
         }
@@ -69,16 +55,16 @@ impl Page for Workbench {
                 .get_or_insert_with(|| cx.new(|cx| Duties::new(window, cx)));
             duties.update(cx, |duties, cx| duties.enter(window, cx));
         } else {
-            let overview = self
-                .overview
-                .get_or_insert_with(|| cx.new(|cx| Overview::new(window, cx)));
-            overview.update(cx, |overview, cx| overview.enter(window, cx));
+            let desk = self
+                .desk
+                .get_or_insert_with(|| cx.new(|cx| Desk::new(window, cx)));
+            desk.update(cx, |desk, cx| desk.enter(window, cx));
         }
         cx.notify();
     }
-    fn shown(&mut self, shown: bool, _: &mut Window, cx: &mut Context<Self>) {
-        if let Some(overview) = self.overview.as_ref().filter(|_| shown && !self.managing) {
-            overview.update(cx, |overview, cx| overview.come_back(cx));
+    fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(desk) = &self.desk {
+            desk.update(cx, |desk, cx| desk.shown(shown, window, cx));
         }
     }
 }
@@ -90,9 +76,9 @@ impl Render for Workbench {
             .size_full()
             .bg(cx.paint().surface)
             .text_color(cx.paint().on_surface)
-            .map(|page| match (&self.duties, &self.overview) {
+            .map(|page| match (&self.duties, &self.desk) {
                 (Some(duties), _) if self.managing => page.child(duties.clone()),
-                (_, Some(overview)) => page.child(overview.clone()),
+                (_, Some(desk)) => page.child(desk.clone()),
                 _ => page,
             })
             .named("workbench")
@@ -107,24 +93,15 @@ mod tests {
             include_str!("../texts/en.json"),
             include_str!("../texts/zh-CN.json"),
             &[
-                include_str!("activity.rs"),
+                include_str!("desk.rs"),
+                include_str!("desk/gallery.rs"),
+                include_str!("desk/looks.rs"),
+                include_str!("desk/pick.rs"),
+                include_str!("desk/rhythm.rs"),
+                include_str!("desk/state.rs"),
                 include_str!("duties.rs"),
-                include_str!("head.rs"),
                 include_str!("held.rs"),
-                include_str!("history.rs"),
-                include_str!("inbox.rs"),
                 include_str!("lib.rs"),
-                include_str!("metrics.rs"),
-                include_str!("overview.rs"),
-                include_str!("period.rs"),
-                include_str!("piles.rs"),
-                include_str!("projects.rs"),
-                include_str!("report.rs"),
-                include_str!("rows.rs"),
-                include_str!("search.rs"),
-                include_str!("shelf.rs"),
-                include_str!("tasks.rs"),
-                include_str!("week.rs"),
             ],
             &["workbench."],
         );

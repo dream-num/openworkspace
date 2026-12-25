@@ -375,7 +375,7 @@ impl Render for Duties {
         };
         let top = main_head(cx)
             .child(
-                icon_button("back", "arrow_back", cx.text("workbench.overview"))
+                icon_button("back", "arrow_back", cx.text("workbench.desk.title"))
                     .on_click(move |_, window, cx| back(window, cx))
                     .named("back"),
             )
