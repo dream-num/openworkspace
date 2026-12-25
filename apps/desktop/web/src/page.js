@@ -125,6 +125,17 @@
       requestAnimationFrame(() => requestAnimationFrame(tell));
       setTimeout(tell, 250);
     };
+    // A slow network may bring what the page is made of for longer than that. As long as more of it comes, there is time.
+    let began = since;
+    const comes = (list) => {
+      const now = Date.now();
+      if (heads !== undefined || now - since < 1000 || now - began > 60000) return;
+      if (!list.getEntries().some((one) => /\.(js|css)$/.test(one.name))) return;
+      since = now;
+      if (given.waits) setTimeout(look, 5100);
+      say({ kind: "coming" });
+    };
+    new PerformanceObserver(comes).observe({ type: "resource" });
     const seen = new MutationObserver(() => {
       if (looks) return;
       looks = true;
@@ -136,7 +147,7 @@
     if (given.frame) globalThis.openWorkspaceTurn = (to) => {
       before = [...document.querySelectorAll(given.until)];
       heads = undefined;
-      since = Date.now();
+      since = began = Date.now();
       setTimeout(look, 5100);
       given.places = to.places;
       location.replace(to.hash);

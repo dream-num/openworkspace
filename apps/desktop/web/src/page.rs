@@ -35,8 +35,8 @@ const CONTEXT: &str = "WebPage";
 const SCRIPT: &str = include_str!("page.js");
 /// For every page of the workspace, beside the client's script.
 pub(crate) const NOTICES: &str = include_str!("notices.js");
-/// How long a page that has everything it asked for at first may take to draw what it was opened for. An older page, or
-/// one that shows something else instead, says nothing of it.
+/// How long a page that has everything it asked for at first may take to draw what it was opened for, counted again
+/// whenever more of it arrives. An older page, or one that shows something else instead, says nothing of it.
 const DRAWS: Duration = Duration::from_secs(5);
 /// A picture of the client.
 const FIRST: Duration = Duration::from_millis(16);
@@ -521,6 +521,11 @@ impl WebPage {
                 }
             }
             Said::Touched => self.touched = true,
+            Said::Coming => {
+                if self.draws.is_some() {
+                    self.waits_to_draw(cx);
+                }
+            }
             Said::Drawn { heads } => {
                 if self.heads.replace(heads) != Some(heads) {
                     cx.notify();
