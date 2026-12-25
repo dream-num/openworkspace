@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "إليّ، {time}",
   "mail.desk.unread": "{count, plural, zero {# غير مقروءة} one {# غير مقروءة} two {# غير مقروءة} few {# غير مقروءة} many {# غير مقروءة} other {# غير مقروءة}}",
   "mail.desk.unsent": "لم يُرسل الرد إلى {name}. يُرجى التحقق من البريد.",
+  "mail.desk.goes": "سيُرسل هذا الرد إلى {name}. أرسله مرة أخرى للتأكيد.",
+  "mail.desk.already": "سبق إرسال رد إلى {name}. أرسل مرة أخرى لإرسال هذا الرد أيضًا.",
   "mail.desk.write": "اكتب ردك",
   "mail.evidence.paragraphNumber": "الفقرة {index}",
   "mail.evidence.pickParagraph": "اختَر فقرة لإضافتها إلى المشروع",

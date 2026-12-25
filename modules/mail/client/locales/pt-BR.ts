@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "Para mim, {time}",
   "mail.desk.unread": "{count, plural, one {# não lido} other {# não lidos}}",
   "mail.desk.unsent": "A resposta para {name} não foi enviada. Verifique no E-mail.",
+  "mail.desk.goes": "Esta resposta será enviada para {name}. Envie novamente para confirmar.",
+  "mail.desk.already": "Uma resposta anterior para {name} já foi enviada. Envie novamente para enviar esta também.",
   "mail.desk.write": "Escreva sua resposta",
   "mail.evidence.paragraphNumber": "Parágrafo {index}",
   "mail.evidence.pickParagraph": "Escolha um parágrafo para adicionar ao projeto",

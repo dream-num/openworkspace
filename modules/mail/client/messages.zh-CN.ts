@@ -1258,6 +1258,8 @@ export default {
   "mail.desk.send": "发送回复",
   "mail.desk.sent": "回复已发给 {name}",
   "mail.desk.unsent": "给 {name} 的回复没有发出去，请到邮件里看看。",
+  "mail.desk.goes": "这封回复会发给 {name}。再发送一次即可确认。",
+  "mail.desk.already": "之前给 {name} 的回复已经发出。再发送一次，这一封也会发出。",
   "mail.desk.archive": "归档《{subject}》",
   "mail.desk.archived": "已归档：{subject}",
   "mail.desk.read": "把《{subject}》标为已读",

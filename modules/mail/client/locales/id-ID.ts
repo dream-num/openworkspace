@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "Kepada saya, {time}",
   "mail.desk.unread": "{count, plural, other {# belum dibaca}}",
   "mail.desk.unsent": "Balasan untuk {name} tidak terkirim. Periksa di Email.",
+  "mail.desk.goes": "Balasan ini akan dikirim ke {name}. Kirim sekali lagi untuk mengonfirmasi.",
+  "mail.desk.already": "Balasan sebelumnya kepada {name} sudah terkirim. Kirim sekali lagi untuk mengirim yang ini juga.",
   "mail.desk.write": "Tulis balasan Anda",
   "mail.evidence.paragraphNumber": "Paragraf {index}",
   "mail.evidence.pickParagraph": "Pilih paragraf untuk ditambahkan ke proyek",

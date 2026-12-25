@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "به من، {time}",
   "mail.desk.unread": "{count, plural, one {# خوانده‌نشده} other {# خوانده‌نشده}}",
   "mail.desk.unsent": "پاسخ به {name} ارسال نشد. لطفاً ایمیل را بررسی کنید.",
+  "mail.desk.goes": "این پاسخ برای {name} ارسال می‌شود. برای تأیید، دوباره ارسال کنید.",
+  "mail.desk.already": "پاسخ قبلی به {name} ارسال شده است. برای ارسال این پاسخ نیز، دوباره ارسال کنید.",
   "mail.desk.write": "پاسخ خود را بنویسید",
   "mail.evidence.paragraphNumber": "بند {index}",
   "mail.evidence.pickParagraph": "یک بند برای افزودن به پروژه انتخاب کنید",

@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "Gửi cho tôi, {time}",
   "mail.desk.unread": "{count, plural, other {# chưa đọc}}",
   "mail.desk.unsent": "Thư trả lời cho {name} chưa gửi được. Vui lòng kiểm tra trong Thư.",
+  "mail.desk.goes": "Thư trả lời này sẽ được gửi đến {name}. Hãy gửi lại để xác nhận.",
+  "mail.desk.already": "Một thư trả lời trước đó cho {name} đã được gửi. Hãy gửi lại để gửi cả thư này.",
   "mail.desk.write": "Viết thư trả lời",
   "mail.evidence.paragraphNumber": "Đoạn {index}",
   "mail.evidence.pickParagraph": "Chọn một đoạn văn để thêm vào dự án",

@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "나에게, {time}",
   "mail.desk.unread": "{count, plural, other {읽지 않음 #개}}",
   "mail.desk.unsent": "{name}에게 보낸 답장이 전송되지 않았습니다. 메일에서 확인하세요.",
+  "mail.desk.goes": "이 답장은 {name}에게 전송됩니다. 확인하려면 다시 보내세요.",
+  "mail.desk.already": "{name}에게 보낸 이전 답장이 이미 전송되었습니다. 이 답장도 보내려면 다시 보내세요.",
   "mail.desk.write": "답장 작성",
   "mail.evidence.paragraphNumber": "단락 {index}",
   "mail.evidence.pickParagraph": "프로젝트에 추가할 단락 선택",

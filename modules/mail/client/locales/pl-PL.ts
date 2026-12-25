@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "Do mnie, {time}",
   "mail.desk.unread": "{count, plural, one {# nieprzeczytany} few {# nieprzeczytane} many {# nieprzeczytanych} other {# nieprzeczytanego}}",
   "mail.desk.unsent": "Odpowiedź do: {name} nie została wysłana. Sprawdź w Poczcie.",
+  "mail.desk.goes": "Ta odpowiedź trafi do: {name}. Wyślij ją ponownie, aby potwierdzić.",
+  "mail.desk.already": "Wcześniejsza odpowiedź do: {name} została już wysłana. Wyślij ponownie, aby wysłać także tę.",
   "mail.desk.write": "Napisz odpowiedź",
   "mail.evidence.paragraphNumber": "Akapit {index}",
   "mail.evidence.pickParagraph": "Wybierz akapit do dodania do projektu",

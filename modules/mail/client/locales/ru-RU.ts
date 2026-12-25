@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "Мне, {time}",
   "mail.desk.unread": "{count, plural, one {# непрочитанное} few {# непрочитанных} many {# непрочитанных} other {# непрочитанного}}",
   "mail.desk.unsent": "Ответ для {name} не отправлен. Проверьте в Почте.",
+  "mail.desk.goes": "Этот ответ получит {name}. Отправьте его ещё раз для подтверждения.",
+  "mail.desk.already": "Предыдущий ответ для {name} уже отправлен. Отправьте ещё раз, чтобы отправить и этот.",
   "mail.desk.write": "Напишите ответ",
   "mail.evidence.paragraphNumber": "Абзац {index}",
   "mail.evidence.pickParagraph": "Выберите абзац для добавления в проект",

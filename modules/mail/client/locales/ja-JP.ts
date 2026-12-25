@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "自分宛て、{time}",
   "mail.desk.unread": "{count, plural, other {未読 # 件}}",
   "mail.desk.unsent": "{name} への返信を送信できませんでした。メールで確認してください。",
+  "mail.desk.goes": "この返信は {name} に送信されます。確認するには、もう一度送信してください。",
+  "mail.desk.already": "{name} への前の返信はすでに送信されています。この返信も送信するには、もう一度送信してください。",
   "mail.desk.write": "返信を入力",
   "mail.evidence.paragraphNumber": "段落 {index}",
   "mail.evidence.pickParagraph": "プロジェクトに追加する段落を選択",

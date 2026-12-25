@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "寄給我，{time}",
   "mail.desk.unread": "{count, plural, other {# 封未讀}}",
   "mail.desk.unsent": "給 {name} 的回覆未能寄出，請到「郵件」查看。",
+  "mail.desk.goes": "這封回覆會寄給 {name}。再傳送一次即可確認。",
+  "mail.desk.already": "先前給 {name} 的回覆已經寄出。再傳送一次，這一封也會寄出。",
   "mail.desk.write": "撰寫回覆",
   "mail.evidence.paragraphNumber": "第 {index} 段",
   "mail.evidence.pickParagraph": "選擇要加入項目的段落",

@@ -1255,6 +1255,8 @@ export default {
   "mail.desk.send": "Send reply",
   "mail.desk.sent": "Reply sent to {name}",
   "mail.desk.unsent": "The reply to {name} did not go out. Please look in Mail.",
+  "mail.desk.goes": "This reply goes to {name}. Send it again to confirm.",
+  "mail.desk.already": "An earlier reply to {name} has already been sent. Send again to send this one too.",
   "mail.desk.archive": "Archive {subject}",
   "mail.desk.archived": "Archived: {subject}",
   "mail.desk.read": "Mark {subject} as read",

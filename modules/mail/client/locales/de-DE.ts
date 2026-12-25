@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "An mich, {time}",
   "mail.desk.unread": "{count, plural, other {# ungelesen}}",
   "mail.desk.unsent": "Die Antwort an {name} wurde nicht gesendet. Bitte sehen Sie in E-Mail nach.",
+  "mail.desk.goes": "Diese Antwort geht an {name}. Senden Sie sie zur Bestätigung noch einmal.",
+  "mail.desk.already": "Eine frühere Antwort an {name} wurde bereits gesendet. Senden Sie noch einmal, um auch diese zu senden.",
   "mail.desk.write": "Antwort schreiben",
   "mail.evidence.paragraphNumber": "Absatz {index}",
   "mail.evidence.pickParagraph": "Absatz zum Hinzufügen zum Projekt auswählen",

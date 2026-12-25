@@ -1,4 +1,5 @@
 import type { WidgetProps } from "@open-workspace/client-core/apps";
+import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useWidgetAction, useWidgetData, useWidgetReport, WidgetWaiting } from "@open-workspace/client-core/desk";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
@@ -73,22 +74,27 @@ function said(text: string) {
 /** An answer that was begun before, by the person or their assistant. */
 type Prepared = Pick<MailMessage, "id" | "to" | "cc" | "bcc" | "subject" | "text" | "attachments">;
 
-/** Everyone a prepared answer goes to, by name where that is not only the sender above it. */
-function others({ to, cc, bcc }: Prepared, from: string) {
+/** Where an answer goes: to where the sender asks for replies, and from one's own mail to whom it went. */
+const answered = (mail: MailMessage, { address }: Mailbox) => mail.from === address ? mail.to : mail.replyTo.length ? mail.replyTo : [mail.from];
+
+/** Everyone an answer goes to, by name where that is not only the sender above it. */
+function others({ to, cc = [], bcc = [] }: Pick<Prepared, "to"> & Partial<Pick<Prepared, "cc" | "bcc">>, from: string) {
   const all = [...new Set([...to, ...cc, ...bcc])];
   return all.length === 1 && all[0].toLowerCase() === from.toLowerCase() ? undefined : all.join(", ");
 }
 
+interface Writing { letter: Letter; text?: string; draft?: Prepared }
+
 /** A line to answer with. A mail goes out for good, so its button says what it does, and Enter only breaks the line. */
-function Answer({ to, start = "", focus, busy, send, begin, cancel, more }: {
-  to: string; start?: string; focus?: boolean; busy: boolean; send(text: string): void; begin?(): void; cancel?(): void; more?: ReactNode;
+function Answer({ to, start = "", focus, busy, send, change, cancel, more }: {
+  to: string; start?: string; focus?: boolean; busy: boolean; send(text: string): void; change(text: string): void; cancel?(): void; more?: ReactNode;
 }) {
   const t = useT();
   const [text, setText] = useState(start);
   const ready = !!text.trim() && !busy;
   const leave = () => { setText(start); cancel!(); };
   return <form className="iw-answer" onSubmit={event => { event.preventDefault(); if (ready) send(text.trim()); }}>
-    <TextArea aria-label={t("mail.desk.to", { name: to })} placeholder={t("mail.desk.write")} value={text} autoFocus={focus} readOnly={busy} onChange={event => { setText(event.target.value); begin?.(); }}
+    <TextArea aria-label={t("mail.desk.to", { name: to })} placeholder={t("mail.desk.write")} value={text} autoFocus={focus} readOnly={busy} onChange={event => { setText(event.target.value); change(event.target.value); }}
       onKeyDown={event => {
         if (composing(event)) return;
         if (event.key === "Escape" && cancel) { event.preventDefault(); event.stopPropagation(); leave(); }
@@ -107,7 +113,15 @@ export default function InboxWidget({ size, compact, preview }: WidgetProps) {
   const { busy, run } = useWidgetAction();
   const [front, setFront] = useState<string>();
   /** The letter being answered stays while it is, also when it leaves the list or a newer one comes, and so does the draft the answer began with. */
-  const [writing, setWriting] = useState<{ letter: Letter; text?: string; draft?: Prepared }>();
+  const [writing, setWriting] = useState<Writing>();
+  /** What is typed for each letter, so that turning to another one or a late answer of the server loses none of it. */
+  const typed = useRef(new Map<string, Writing>());
+  /** The last try to send for each letter. Without an answer to it, nobody knows whether it went. */
+  const tries = useRef(new Map<string, { send: string; text: string; draft?: string }>());
+  /** The letters read in full before they are answered: only these say where a reply goes. */
+  const [read, setRead] = useState<Record<string, MailMessage>>({});
+  /** Drafts on their way out, which are no longer ready to be sent. */
+  const [leaving, setLeaving] = useState<readonly string[]>([]);
   const checks = useRef(new Set<number>());
   useEffect(() => () => checks.current.forEach(timer => window.clearTimeout(timer)), []);
   const letters = useMemo((): Letter[] | undefined => preview ? (["offer", "expenses", "notes", "checks", "leave"] as const).map((id, index) => ({
@@ -144,48 +158,96 @@ export default function InboxWidget({ size, compact, preview }: WidgetProps) {
   const mark = (letter: Letter) => act("read" + letter.key, () => { seen(letter, false); setFront(letter.key); },
     () => mailApi.mark(letter.box!.address, [letter.id], true), t("mail.desk.marked", { subject: letter.subject }), () => mailApi.mark(letter.box!.address, [letter.id], false));
 
+  async function look({ key, id, box }: Letter) {
+    const mail = (await mailApi.thread(box!.address, id)).messages.find(message => message.id === id)!;
+    setRead(all => ({ ...all, [key]: mail }));
+    return mail;
+  }
+  const begin = (letter: Letter) => {
+    setWriting(typed.current.get(letter.key) ?? { letter });
+    if (letter.box) void look(letter).catch(() => {});
+  };
+  const typing = (letter: Letter, text: string, draft?: Prepared) => {
+    typed.current.set(letter.key, { letter, text, draft });
+    setWriting(now => now ?? { letter, draft });
+  };
+  /** What was written stays, unless another letter is being answered by now: then it waits at its own. */
+  const keep = (own: Writing) => {
+    typed.current.set(own.letter.key, own);
+    setWriting(now => now && now.letter.key !== own.letter.key ? now : own);
+  };
+  const drop = ({ key }: Letter) => {
+    typed.current.delete(key);
+    setWriting(now => now?.letter.key === key ? undefined : now);
+  };
   /** Answers as Web Mail does: to where the sender asks for replies, held back for as long as it can be undone. */
-  async function reply(letter: Letter, text: string, draft?: Prepared) {
+  async function reply(letter: Letter, text: string, draft?: Prepared, known: MailMessage | undefined = read[letter.key]) {
     const box = letter.box!;
     let held: HeldSend | undefined;
     let used = draft;
+    let name = draft && others(draft, letter.from) || letter.from;
     const sent = await run("send", async () => {
-      const send = crypto.randomUUID();
+      const mail = draft ? undefined : known ?? await look(letter);
+      if (mail) {
+        name = others({ to: answered(mail, box) }, letter.from) ?? letter.from;
+        if (!known && name !== letter.from) throw new CapabilityRefusal("precondition_failed", t("mail.desk.goes", { name }));
+      }
+      const last = tries.current.get(letter.key);
+      let send = last?.send ?? crypto.randomUUID();
+      // The same words again are the same reply to the server. Before other words go out, a try that did arrive is taken back.
+      if (last && (last.text !== text || last.draft !== draft?.id)) {
+        try {
+          await mailApi.undo(box.address, send);
+          send = crypto.randomUUID();
+        } catch (problem) {
+          const { code } = problem as Partial<CapabilityRefusal>;
+          if (code !== "conflict" && code !== "not_found") throw problem;
+          if (code === "conflict") {
+            tries.current.delete(letter.key);
+            throw new CapabilityRefusal(code, t("mail.desk.already", { name }));
+          }
+        }
+      }
       if (draft) {
         const { to, cc, bcc, subject } = draft;
-        if (text !== said(draft.text)) used = (await mailApi.saveDraft({ mailbox: box.address, draft: draft.id, to, cc, bcc, subject, text, attachments: [], keep: draft.attachments.map(({ blobId }) => blobId) })).draft;
+        if (text !== said(draft.text)) used = { ...(await mailApi.saveDraft({ mailbox: box.address, draft: draft.id, to, cc, bcc, subject, text, attachments: [], keep: draft.attachments.map(({ blobId }) => blobId) })).draft, text };
+        tries.current.set(letter.key, { send, text, draft: used!.id });
         held = await mailApi.sendDraft(box.address, used!.id, send);
+        setLeaving([draft.id, used!.id]);
       } else {
-        const { messages } = await mailApi.thread(box.address, letter.id);
-        const mail = messages.find(({ id }) => id === letter.id)!;
-        const to = mail.from === box.address ? mail.to : mail.replyTo.length ? mail.replyTo : [mail.from];
+        const to = answered(mail!, box);
         const message = {
-          mailbox: box.address, send, message: letter.id, to, cc: [], bcc: [], subject: /^re:/i.test(mail.subject) ? mail.subject : "Re: " + mail.subject, text, attachments: [],
-          ...(mail.replyFrom && !mail.groupAddresses?.includes(to[0]) && { groupFrom: mail.replyFrom }),
+          mailbox: box.address, send, message: letter.id, to, cc: [], bcc: [], subject: /^re:/i.test(mail!.subject) ? mail!.subject : "Re: " + mail!.subject, text, attachments: [],
+          ...(mail!.replyFrom && !mail!.groupAddresses?.includes(to[0]) && { groupFrom: mail!.replyFrom }),
         };
+        tries.current.set(letter.key, { send, text });
         held = await mailApi.reply(message);
       }
-      setWriting(undefined);
+      tries.current.delete(letter.key);
+      drop(letter);
       setFront(letter.key);
       if (letter.unread && may(letter, "read")) { seen(letter, false); void mailApi.mark(box.address, [letter.id], true).catch(again); }
-      watch(box.address, held, letter);
-    }, () => ({ text: t("mail.desk.sent", { name: draft && others(draft, letter.from) || letter.from }), undo: async () => {
+      watch(box.address, held, name);
+    }, () => ({ text: t("mail.desk.sent", { name }), undo: async () => {
       await mailApi.undo(box.address, held!.send);
+      setLeaving([]);
       if (letter.unread && may(letter, "read")) await mailApi.mark(box.address, [letter.id], false).catch(() => {});
-      setWriting({ letter, text, draft: used });
+      keep({ letter, text, draft: used });
       again();
     } }));
     if (sent) return;
     // Saved but not sent: the draft has another id since, and the next try has to name that one.
-    if (used !== draft) setWriting({ letter, text, draft: used });
+    if (used !== draft) keep({ letter, text, draft: used });
     again();
   }
   /** The mail server is only asked once undoing is over. What it refuses then must not pass in silence. */
-  function watch(mailbox: string, { send, remainingMs }: HeldSend, letter: Letter) {
+  function watch(mailbox: string, { send, remainingMs }: HeldSend, name: string) {
     const timer = window.setTimeout(() => {
       checks.current.delete(timer);
       void mailApi.heldStatus(mailbox, send).then(({ error, outcome }) => {
-        if (error || outcome?.state === "refused") void run("refused", async () => {}, { text: t("mail.desk.unsent", { name: letter.from }) });
+        if (!error && outcome?.state !== "refused") return;
+        setLeaving([]);
+        void run("refused", async () => {}, { text: t("mail.desk.unsent", { name }) });
       }, () => {});
     }, remainingMs + 6000);
     checks.current.add(timer);
@@ -195,7 +257,7 @@ export default function InboxWidget({ size, compact, preview }: WidgetProps) {
   const letter = letters.find(({ key }) => key === (writing?.letter.key ?? front)) ?? writing?.letter ?? first;
   const face = (each: Letter, large: number) => <PersonChip id={each.person} name={each.from} picture={each.picture} size={large} avatarOnly embedded defer={preview}/>;
   const icons = (each: Letter, answer: boolean) => <>
-    {answer && answerable(each) && <IconButton icon={Reply} label={t("mail.desk.to", { name: each.from })} size="sm" className="iw-act" title={t("mail.web.reply")} onClick={() => setWriting({ letter: each })}/>}
+    {answer && answerable(each) && <IconButton icon={Reply} label={t("mail.desk.to", { name: each.from })} size="sm" className="iw-act" title={t("mail.web.reply")} onClick={() => begin(each)}/>}
     {may(each, "archive") && <IconButton icon={Archive} label={t("mail.desk.archive", { subject: each.subject })} size="sm" className="iw-act" disabled={!!busy} title={t("mail.web.archive")} onClick={() => archive(each)}/>}
     {may(each, "read") && <IconButton icon={MailOpen} label={t("mail.desk.read", { subject: each.subject })} size="sm" className="iw-act" disabled={!!busy} title={t("mail.files.markRead")} onClick={() => mark(each)}/>}
   </>;
@@ -206,10 +268,14 @@ export default function InboxWidget({ size, compact, preview }: WidgetProps) {
       <span><b className="wk-head">{t("mail.desk.new")}</b>{!compact && <small className="wk-note"><UserText>{first.from.replace(/@.*$/, "")}</UserText></small>}</span>
     </a>
   </Widget>;
-  if (size === "small" && writing) return <Widget compact={compact} className="iw">
-    <div className="iw-reply"><p className="iw-line">{t("mail.desk.to", { name: letter.from })}</p>
-      <Answer key={letter.key} to={letter.from} start={writing.text} focus busy={busy === "send"} send={text => void reply(letter, text)} cancel={() => setWriting(undefined)}/></div>
-  </Widget>;
+  const goes = (each: Letter, mail: MailMessage | undefined = read[each.key]) => mail && each.box && others({ to: answered(mail, each.box) }, each.from);
+  if (size === "small" && writing) {
+    const to = (writing.draft ? others(writing.draft, letter.from) : goes(letter)) ?? letter.from;
+    return <Widget compact={compact} className="iw">
+      <div className="iw-reply"><p className="iw-line" title={to}>{t("mail.desk.to", { name: to })}</p>
+        <Answer key={letter.key} to={to} start={writing.text} focus busy={busy === "send"} send={text => void reply(letter, text, writing.draft)} change={text => typing(letter, text, writing.draft)} cancel={() => drop(letter)}/></div>
+    </Widget>;
+  }
   if (size === "small") return <Widget compact={compact} className="iw">
     <div className="iw-from">{!compact && face(first, 24)}<UserText className="iw-line">{first.from}</UserText><time>{time(first.at)}</time></div>
     <a className="wk-title" data-lines={compact ? 3 : 1} {...open(first)}><UserText>{first.subject}</UserText></a>
@@ -230,33 +296,34 @@ export default function InboxWidget({ size, compact, preview }: WidgetProps) {
   return <Widget compact={compact} className="iw">
     <div className="iw-desk" data-writing={writing && !writing.draft || undefined}>
       <ul className="iw-list">{rows.map(each => <li key={each.key}>
-        <button type="button" aria-pressed={compact ? undefined : each === letter} data-unread={each.unread || undefined} onClick={() => { setFront(each.key); setWriting(undefined); }}>
+        <button type="button" aria-pressed={compact ? undefined : each === letter} data-unread={each.unread || undefined} onClick={() => { setFront(each.key); setWriting(typed.current.get(each.key)); }}>
           <i role="img" aria-label={each.unread ? t("mail.desk.new") : undefined} aria-hidden={!each.unread || undefined}/>
           <span><b><UserText>{each.subject}</UserText></b><small><UserText>{each.from}</UserText></small></span><time>{time(each.at)}</time>
         </button>
       </li>)}</ul>
-      <Sheet key={letter.key} letter={letter} compact={compact} preview={preview} face={face} when={time(letter.at)} open={open(letter)}>{(draft, body) => {
+      <Sheet key={letter.key} letter={letter} compact={compact} preview={preview} face={face} leaving={leaving} when={time(letter.at)} open={open(letter)}>{(mail, draft, body) => {
         const written = writing?.letter.key === letter.key ? writing : undefined;
         const kept = written ? written.draft : draft;
-        const all = kept?.to && others(kept, letter.from);
+        const all = kept ? kept.to && others(kept, letter.from) : written && goes(letter, mail);
         const quiet = <>
           {may(letter, "archive") && <Button variant="tonal" size="sm" disabled={!!busy} onClick={() => archive(letter)}>{t("mail.web.archive")}</Button>}
           {may(letter, "read") && <Button variant="tonal" size="sm" disabled={!!busy} onClick={() => mark(letter)}>{t("mail.files.markRead")}</Button>}
         </>;
         if (written || draft && answerable(letter)) return <>
           {all && <p className="iw-to">{t("mail.desk.to", { name: all })}</p>}
-          <Answer key={kept?.id ?? "new"} to={all || letter.from} start={written?.text ?? (kept?.text === undefined ? body : said(kept.text))} focus={!!written} busy={busy === "send"} send={text => void reply(letter, text, kept)}
-            begin={() => setWriting(now => now ?? { letter, draft: kept })} cancel={written ? () => setWriting(undefined) : undefined} more={!written && <span className="iw-acts">{icons(letter, false)}</span>}/>
+          <Answer key={kept?.id ?? "new"} to={all || letter.from} start={written?.text ?? (kept?.text === undefined ? body : said(kept.text))} focus={!!written} busy={busy === "send"} send={text => void reply(letter, text, kept, mail)}
+            change={text => typing(letter, text, kept)} cancel={written ? () => drop(letter) : undefined} more={!written && <span className="iw-acts">{icons(letter, false)}</span>}/>
         </>;
-        return <div className="iw-do">{answerable(letter) && <Button variant="filled" size="sm" onClick={() => setWriting({ letter })}>{t("mail.web.reply")}</Button>}{quiet}</div>;
+        return <div className="iw-do">{answerable(letter) && <Button variant="filled" size="sm" onClick={() => begin(letter)}>{t("mail.web.reply")}</Button>}{quiet}</div>;
       }}</Sheet>
     </div>
   </Widget>;
 }
 
 /** The chosen mail in full, and under it what can be done about it. */
-function Sheet({ letter, compact, preview, face, when, open, children }: {
-  letter: Letter; compact: boolean; preview?: true; face(letter: Letter, size: number): ReactNode; when: string; open: { href: string; title: string }; children(draft: MailMessage | undefined, text: string | undefined): ReactNode;
+function Sheet({ letter, compact, preview, face, leaving, when, open, children }: {
+  letter: Letter; compact: boolean; preview?: true; face(letter: Letter, size: number): ReactNode; leaving: readonly string[]; when: string; open: { href: string; title: string };
+  children(mail: MailMessage | undefined, draft: MailMessage | undefined, text: string | undefined): ReactNode;
 }) {
   const t = useT();
   const { id, box } = letter;
@@ -265,13 +332,13 @@ function Sheet({ letter, compact, preview, face, when, open, children }: {
   const { data } = useWidgetData(load, { events: EVENTS, sample: preview && [] as MailMessage[] });
   const mail = data?.find(message => message.id === id);
   // What a person or their assistant has begun to answer is kept as a draft in the same conversation.
-  const draft = data?.filter(message => message.draft).at(-1);
+  const draft = data?.filter(message => message.draft && !leaving.includes(message.id)).at(-1);
   const drafted = draft ? said(draft.text) : preview ? t("mail.desk.sample.draft") : undefined;
   return <article className="iw-sheet-paper">
     <header>{!compact && face(letter, 40)}<span><b><UserText>{letter.from}</UserText></b><small>{letter.mine && !compact ? t("mail.desk.toMe", { time: when }) : when}</small></span></header>
     <a className="iw-title" {...open}><UserText>{letter.subject}</UserText></a>
     <div className="iw-body" tabIndex={0} role="group" aria-label={t("mail.desk.text")}>{(mail ? said(mail.text) : letter.preview).split(/\n{2,}|\n(?=.{40})/).map((part, index) => <p key={index}><UserText>{part}</UserText></p>)}</div>
     {drafted && <p className="iw-drafted">{t("mail.desk.drafted")}</p>}
-    {children(draft ?? (preview && drafted ? {} as MailMessage : undefined), drafted)}
+    {children(mail, draft ?? (preview && drafted ? {} as MailMessage : undefined), drafted)}
   </article>;
 }

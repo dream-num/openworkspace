@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "Pre mňa, {time}",
   "mail.desk.unread": "{count, plural, one {# neprečítaný} few {# neprečítané} many {# neprečítaného} other {# neprečítaných}}",
   "mail.desk.unsent": "Odpoveď pre {name} sa neodoslala. Pozrite sa do Pošty.",
+  "mail.desk.goes": "Táto odpoveď bude odoslaná na adresu {name}. Potvrďte ju opätovným odoslaním.",
+  "mail.desk.already": "Predchádzajúca odpoveď na adresu {name} už bola odoslaná. Ak chcete odoslať aj túto, odošlite ju znova.",
   "mail.desk.write": "Napíšte odpoveď",
   "mail.evidence.paragraphNumber": "Odsek {index}",
   "mail.evidence.pickParagraph": "Vyberte odsek na pridanie do projektu",

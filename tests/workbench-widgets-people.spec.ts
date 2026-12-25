@@ -147,6 +147,51 @@ test("a letter is put away, brought back and answered in the mail tile", async (
     await mail.getByRole("button", { name: "Cancel" }).click();
     await expect(mail.getByRole("link", { name: newer })).toBeVisible();
 
+    // Replies go where the sender asks for them, and the line says so before anything is sent.
+    const listed = "From the list " + Date.now(), everyoneThere = "team@list.example";
+    const raw = [`From: ada@list.example`, `Reply-To: ${everyoneThere}`, `To: ${mailbox}`, `Subject: ${listed}`, `Date: ${new Date().toUTCString()}`, `Message-ID: <${Date.now()}@list.example>`, "", "Who can help?", ""].join("\r\n");
+    await fetch(`${http}/control/deliver`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ provider: "imap", to: mailbox, raw: Buffer.from(raw).toString("base64") }) });
+    await expect.poll(async () => (await call<{ messages: { subject: string }[] }>(ada, "mail.message.search", { mailbox, folder: "inbox" })).messages.some(message => message.subject === listed)).toBe(true);
+    await arrange(ada, ["mail.inbox", "large"]);
+    await mail.getByRole("button", { name: new RegExp(listed) }).click();
+    await mail.getByRole("button", { name: "Reply", exact: true }).click();
+    const toList = mail.getByRole("textbox", { name: `Reply to ${everyoneThere}` });
+    await expect(mail.locator(".iw-to")).toHaveText(`Reply to ${everyoneThere}`);
+    await toList.fill("I can.");
+    // Turning to another letter leaves what was written at its own.
+    await mail.getByRole("button", { name: new RegExp(newer) }).click();
+    await expect(toList).toHaveCount(0);
+    await mail.getByRole("button", { name: new RegExp(listed) }).click();
+    await expect(toList).toHaveValue("I can.");
+    // The first answers of the server are lost on the way. Trying again sends one reply, not two.
+    const tries: { send: string; text: string }[] = [];
+    let lost = 2;
+    await ada.route("**/capabilities/mail.message.reply", async route => {
+      tries.push(route.request().postDataJSON() as { send: string; text: string });
+      const response = await route.fetch();
+      if (lost-- > 0) await route.abort(); else await route.fulfill({ response });
+    });
+    const send = mail.getByRole("button", { name: "Send reply" });
+    for (const count of [1, 2]) {
+      await send.click();
+      await expect.poll(() => tries.length).toBe(count);
+      await expect(send).toBeEnabled();
+      await expect(toList).toHaveValue("I can.");
+    }
+    expect(tries[1]).toEqual(tries[0]);
+    // Other words are another reply, so the one that did arrive is taken back first.
+    await toList.fill("I can, on Monday.");
+    await send.click();
+    await expect(ada.getByText(`Reply sent to ${everyoneThere}`)).toBeVisible();
+    expect(tries[2].send).not.toBe(tries[0].send);
+    const state = async (id: string) => (await call<{ state: string }>(ada, "mail.outbox.get", { mailbox, send: id })).state;
+    expect([await state(tries[0].send), await state(tries[2].send)]).toEqual(["cancelled", "waiting"]);
+    await undo(ada);
+    await expect(toList).toHaveValue("I can, on Monday.");
+    expect(await state(tries[2].send)).toBe("cancelled");
+    await mail.getByRole("button", { name: "Cancel" }).click();
+    await ada.unroute("**/capabilities/mail.message.reply");
+
     // A prepared answer names everyone who gets it, and keeps what is changed in it.
     // An IMAP server gives no conversations, so the draft is added to the answer, with another id each time, as after a save.
     let reads = 0;

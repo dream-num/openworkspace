@@ -570,6 +570,8 @@ export default {
   "mail.desk.toMe": "Per a mi, {time}",
   "mail.desk.unread": "{count, plural, other {# sense llegir}}",
   "mail.desk.unsent": "La resposta a {name} no s’ha enviat. Comprova-ho a Correu.",
+  "mail.desk.goes": "Aquesta resposta s’enviarà a {name}. Torneu-la a enviar per confirmar-ho.",
+  "mail.desk.already": "Ja s’ha enviat una resposta anterior a {name}. Torneu a enviar per enviar també aquesta.",
   "mail.desk.write": "Escriu la resposta",
   "mail.evidence.paragraphNumber": "Paràgraf {index}",
   "mail.evidence.pickParagraph": "Tria un paràgraf per afegir-lo al projecte",
