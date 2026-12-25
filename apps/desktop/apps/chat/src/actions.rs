@@ -281,10 +281,12 @@ impl Timeline {
                     .rounded(px(6.))
                     .cursor_pointer()
                     .hover(|button| button.bg(paint.surface_hover))
+                    .role(gpui::Role::Button)
+                    .aria_label(label.clone())
                     .tooltip(move |window, cx| {
                         gpui_component::tooltip::Tooltip::new(label.clone()).build(window, cx)
                     })
-                    .child(stickers::emoji(&emoji, 16., window, cx))
+                    .map(|button| stickers::on_button(button, &emoji, 14., true, window, cx))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.react(&id, &emoji, window, cx);
                     }))

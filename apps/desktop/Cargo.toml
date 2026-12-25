@@ -33,6 +33,8 @@ anyhow = "1"
 # The pages of a PDF, painted without the system or a library in another language.
 hayro = { version = "0.10", default-features = false, features = ["embed-fonts", "embed-cmaps"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
+# Reads a drawing, to know where a part of it lies. GPUI draws with the same version, so it adds nothing.
+usvg = { version = "0.49", default-features = false }
 jiff = "1"
 sys-locale = "0.3"
 serde = { version = "1", features = ["derive"] }

@@ -19,6 +19,7 @@ ows-client.workspace = true
 ows-ui.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+usvg.workspace = true
 
 [dev-dependencies]
 ows-capture = { workspace = true, features = ["testing"] }

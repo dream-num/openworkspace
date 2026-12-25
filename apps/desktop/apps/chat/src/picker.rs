@@ -240,10 +240,12 @@ impl Picker {
                     .rounded(px(6.))
                     .cursor_pointer()
                     .hover(|cell| cell.bg(paint.surface_hover))
+                    .role(gpui::Role::Button)
+                    .aria_label(name.clone())
                     .tooltip(move |window, cx| {
                         gpui_component::tooltip::Tooltip::new(name.clone()).build(window, cx)
                     })
-                    .child(stickers::emoji(&value, size, window, cx))
+                    .map(|cell| stickers::on_button(cell, &value, size, false, window, cx))
                     .on_click(cx.listener({
                         let value = value.clone();
                         move |_, _, _, cx| cx.emit(Picked(value.clone()))

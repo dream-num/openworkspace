@@ -503,6 +503,8 @@ fn reactions(
             .text_size(px(12.))
             .font_weight(FontWeight::MEDIUM)
             .cursor_pointer()
+            .role(gpui::Role::Button)
+            .aria_label(format!("{emoji} {names}"))
             .map(|chip| match mine {
                 true => chip
                     .border_color(paint.primary)
@@ -513,7 +515,7 @@ fn reactions(
                     .bg(paint.surface)
                     .hover(|chip| chip.bg(paint.surface_hover)),
             })
-            .child(stickers::emoji(&emoji, 14., window, cx))
+            .map(|chip| stickers::on_button(chip, &emoji, 14., false, window, cx))
             .child(given.count.unwrap_or(0).to_string())
             .tooltip(move |window, cx| {
                 gpui_component::tooltip::Tooltip::new(names.clone()).build(window, cx)

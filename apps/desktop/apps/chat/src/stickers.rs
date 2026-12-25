@@ -1,8 +1,10 @@
 //! Emoji that are pictures: the workspace's animated and solid ones, and those of the organization. In a text each is a
 //! word such as `:3d_rocket:`, which is drawn as its picture wherever the message is read.
 
+use crate::moving::{self, Moving, When};
 use gpui::{
-    AnyElement, App, Img, IntoElement, ParentElement, SharedString, Styled, Window, div, px,
+    AnyElement, App, Div, Img, InteractiveElement, IntoElement, ParentElement, SharedString,
+    Stateful, StatefulInteractiveElement, Styled, Window, div, px,
 };
 use ows_ui::picture::picture;
 use std::{ops::Range, sync::OnceLock};
@@ -82,6 +84,24 @@ fn path_of(token: &str) -> Option<String> {
     known.map(|one| one.path.clone())
 }
 
+/// What is drawn in place of a word.
+pub enum Drawn {
+    /// The picture at this path.
+    Picture(String),
+    /// The emoji that moves.
+    Moving(&'static str),
+}
+/// Everything in a text that is drawn, in its order.
+pub fn all_within(text: &str) -> Vec<(Range<usize>, Drawn)> {
+    let pictures = within(text).into_iter();
+    let moving = moving::within(text).into_iter();
+    let mut all: Vec<_> = pictures
+        .map(|(place, path)| (place, Drawn::Picture(path)))
+        .chain(moving.map(|(place, glyph)| (place, Drawn::Moving(glyph))))
+        .collect();
+    all.sort_by_key(|(place, _)| place.start);
+    all
+}
 /// The pictures in a text: where each token stands, and where its picture is.
 pub fn within(text: &str) -> Vec<(Range<usize>, String)> {
     let mut found = vec![];
@@ -122,8 +142,11 @@ pub fn in_letters(text: &str) -> String {
 pub fn drawn(path: &str, size: f32, window: &mut Window, cx: &mut App) -> Option<Img> {
     Some(picture(path, window, cx)?.size(px(size)).flex_none())
 }
-/// An emoji in a row, a chip or a cell: the character, or the picture.
-pub fn emoji(value: &str, size: f32, window: &mut Window, cx: &mut App) -> AnyElement {
+/// An emoji in a row, a chip or a cell: the character, the picture, or the drawing that moves.
+pub fn emoji(value: &str, size: f32, when: When, window: &mut Window, cx: &mut App) -> AnyElement {
+    if let Some(glyph) = moving::drawn(value) {
+        return Moving::new("emoji", glyph, px(size), when).into_any_element();
+    }
     let place = div().flex().items_center().justify_center().flex_none();
     match path_of(value) {
         Some(path) => {
@@ -137,6 +160,47 @@ pub fn emoji(value: &str, size: f32, window: &mut Window, cx: &mut App) -> AnyEl
             place.text_size(px(size)).child(glyph).into_any_element()
         }
     }
+}
+
+/// An emoji on a button. One that can move does so as long as the mouse is on the button and, unless it `waits` for
+/// that, when it is first seen.
+pub fn on_button(
+    button: Stateful<Div>,
+    value: &str,
+    size: f32,
+    waits: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Stateful<Div> {
+    let (button, when) = heeded(button, value, waits, window, cx);
+    button.child(emoji(value, size, when, window, cx))
+}
+/// Has a button say when the mouse is on it, for the emoji that stands somewhere on it.
+pub fn heeded(
+    mut button: Stateful<Div>,
+    value: &str,
+    waits: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> (Stateful<Div>, When) {
+    let id = button.interactivity().element_id.clone();
+    let Some(id) = id.filter(|_| moving::drawn(value).is_some()) else {
+        return (button, When::Seen);
+    };
+    let on = window.use_keyed_state(id, cx, |_, _| false);
+    let over = *on.read(cx);
+    let button = button.on_hover(move |over, _, cx| {
+        on.update(cx, |on, cx| {
+            *on = *over;
+            cx.notify();
+        });
+    });
+    let when = if waits {
+        When::Over { over }
+    } else {
+        When::SeenOn { over }
+    };
+    (button, when)
 }
 
 #[cfg(test)]

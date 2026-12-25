@@ -1,6 +1,6 @@
 //! What the field offers while one types: people, agents and apps after `@`, emoji after `:`.
 
-use crate::{composer::Composer, draft::ALL, emoji, text::EVERYONE, wire::Room};
+use crate::{composer::Composer, draft::ALL, emoji, stickers, text::EVERYONE, wire::Room};
 use gpui::{
     AnyElement, App, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, Window,
     deferred, div, prelude::*, px,
@@ -205,7 +205,7 @@ impl Composer {
     }
 
     /// The list of offers, over the field.
-    pub fn offered(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub fn offered(&self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let offers = self.offers.as_ref()?;
         let paint = cx.paint();
         let mut group = "";
@@ -219,6 +219,7 @@ impl Composer {
             let id = offer.id.as_deref().and_then(|id| id.split_once(':'));
             let id = id.map_or("", |(_, id)| id);
             let sign = |icon| symbol(icon).size(px(20.)).into_any_element();
+            let mut line = row().id(at);
             let picture = match &offer.face {
                 Face::Person(picture) => {
                     let face = person(id, offer.name.clone(), picture.clone(), 24., cx);
@@ -229,18 +230,19 @@ impl Composer {
                 }
                 Face::App => sign("widgets"),
                 Face::Everyone => sign("group"),
-                Face::Emoji => div()
-                    .text_size(px(20.))
-                    .child(offer.name.clone())
-                    .into_any_element(),
+                Face::Emoji => {
+                    let (moved, when) = stickers::heeded(line, &offer.name, false, window, cx);
+                    line = moved;
+                    let emoji = stickers::emoji(&offer.name, 18., when, window, cx);
+                    row().justify_center().child(emoji).into_any_element()
+                }
             };
             let name = matches!(offer.face, Face::Emoji)
                 .then(|| offer.lead.clone())
                 .flatten();
             let lead = offer.lead.clone().filter(|_| name.is_none());
             let name = name.unwrap_or_else(|| offer.name.clone().into());
-            let line = row()
-                .id(at)
+            let line = line
                 .relative()
                 .gap(px(8.))
                 .px(px(12.))

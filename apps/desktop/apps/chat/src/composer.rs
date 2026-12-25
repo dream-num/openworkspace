@@ -693,7 +693,7 @@ impl Render for Composer {
             .children(self.cards(cx))
             .children(self.recording_panel(cx))
             .child(self.buttons(cx))
-            .children(self.offered(cx))
+            .children(self.offered(window, cx))
             .named("composer");
         let emoji = self.emoji.as_ref().map(|(at, picker, _)| {
             let place = anchored().position(*at).snap_to_window_with_margin(px(8.));

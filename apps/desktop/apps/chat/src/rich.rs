@@ -2,8 +2,9 @@
 //! links to can be clicked.
 
 use crate::{
+    moving::{Moving, WIDE, When},
     profile::open_person,
-    stickers,
+    stickers::{self, Drawn},
     text::{self, Block, Color, EVERYONE, Inline, Mark},
     wire::Person,
 };
@@ -11,9 +12,9 @@ use gpui::{
     AnyElement, App, AvailableSpace, Bounds, CursorStyle, DispatchPhase, Div, Edges, Element,
     ElementId, FontFeatures, FontStyle, FontWeight, GlobalElementId, HighlightStyle, Hitbox,
     HitboxBehavior, Hsla, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, SharedString, StrikethroughStyle,
-    Styled, StyledText, Subscription, TextLayout, UnderlineStyle, Window, div, fill, prelude::*,
-    px,
+    MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Role, SharedString,
+    StrikethroughStyle, Styled, StyledText, Subscription, TextLayout, UnderlineStyle, Window, div,
+    fill, prelude::*, px,
 };
 use gpui_base::{TextSelectionHandle, TextSelectionRegistration, TextSelectionRun};
 use gpui_component::ActiveTheme;
@@ -62,10 +63,15 @@ impl Leads {
 
 /// A picture that stands in a line like a letter.
 enum Picture {
-    /// An emoji, by the path of its picture.
-    Emoji(String),
+    Emoji(Drawn),
     /// Whoever is named behind it.
     Face(Person),
+}
+/// Where a picture stands in a text, and the word that it stands for.
+struct Placed {
+    room: Range<usize>,
+    word: String,
+    picture: Picture,
 }
 
 /// A run of text laid out in one piece: what it says, how each part looks, and where it leads.
@@ -79,8 +85,7 @@ struct Laid<'a> {
     links: Vec<(Range<usize>, Leads)>,
     /// The parts that lie on a ground of their own, with its color and how far it reaches beside the letters.
     grounds: Vec<(Range<usize>, Hsla, f32)>,
-    /// Where a picture stands in the text.
-    pictures: Vec<(usize, Picture)>,
+    pictures: Vec<Placed>,
 }
 /// The room in a line that an emoji's picture is drawn over, 1.35 times as wide as the letters are high.
 const ROOM: &str = "\u{2003}\u{2005}\u{200a}";
@@ -111,10 +116,14 @@ impl Laid<'_> {
             match node {
                 Inline::Text(words) => {
                     let mut from = 0;
-                    for (place, path) in stickers::within(words) {
+                    for (place, drawn) in stickers::all_within(words) {
                         self.push(&words[from..place.start], style);
-                        let room = self.push(ROOM, style);
-                        self.pictures.push((room.start, Picture::Emoji(path)));
+                        let placed = Placed {
+                            room: self.push(ROOM, style),
+                            word: words[place.clone()].to_owned(),
+                            picture: Picture::Emoji(drawn),
+                        };
+                        self.pictures.push(placed);
                         from = place.end;
                     }
                     self.push(&words[from..], style);
@@ -156,7 +165,11 @@ impl Laid<'_> {
                     }
                     let (id, name) = (id.clone(), person.name.clone());
                     self.links.push((place, Leads::Person { id, name }));
-                    self.pictures.push((room.start, Picture::Face(person)));
+                    self.pictures.push(Placed {
+                        room,
+                        word: String::new(),
+                        picture: Picture::Face(person),
+                    });
                 }
                 Inline::Mention { text, .. } => _ = self.push(text, named),
                 Inline::Everyone => _ = self.push(EVERYONE, named),
@@ -343,7 +356,7 @@ pub struct Words {
     styled: StyledText,
     links: Rc<[(Range<usize>, Leads)]>,
     grounds: Vec<(Range<usize>, Hsla, f32)>,
-    pictures: Vec<(usize, Picture)>,
+    pictures: Vec<Placed>,
     drawn: Vec<AnyElement>,
 }
 
@@ -357,6 +370,22 @@ pub struct Kept {
     _refresh: Rc<Subscription>,
 }
 
+impl Words {
+    /// What a part of the text says, with the words that pictures stand for.
+    fn said(&self, part: Range<usize>) -> String {
+        let mut said = String::new();
+        let mut from = part.start;
+        for Placed { room, word, .. } in &self.pictures {
+            if room.start < part.end && from < room.end {
+                said.push_str(&self.text[from..room.start.max(from)]);
+                said.push_str(word);
+                from = room.end;
+            }
+        }
+        said + &self.text[from..part.end.max(from)]
+    }
+}
+
 impl Element for Words {
     type RequestLayoutState = Kept;
     type PrepaintState = Hitbox;
@@ -366,6 +395,12 @@ impl Element for Words {
     }
     fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
         None
+    }
+    fn a11y_role(&self) -> Option<Role> {
+        Some(Role::Label)
+    }
+    fn write_a11y_info(&self, node: &mut gpui::accesskit::Node) {
+        node.set_value(stickers::in_letters(&self.said(0..self.text.len())));
     }
 
     fn request_layout(
@@ -406,12 +441,18 @@ impl Element for Words {
             .prepaint(None, inspector, bounds, &mut (), window, cx);
         let layout = self.styled.layout().clone();
         let style = window.text_style();
-        let emoji = f32::from(style.font_size.to_pixels(window.rem_size())) * 1.35;
-        for (at, picture) in &self.pictures {
-            let (picture, size) = match picture {
-                Picture::Emoji(path) => {
+        let emoji = f32::from(style.font_size.to_pixels(window.rem_size())) * WIDE;
+        for placed in &self.pictures {
+            let at = placed.room.start;
+            let (picture, size) = match &placed.picture {
+                Picture::Emoji(Drawn::Picture(path)) => {
                     let picture = stickers::drawn(path, emoji, window, cx);
                     (picture.map(IntoElement::into_any_element), emoji)
+                }
+                Picture::Emoji(Drawn::Moving(glyph)) => {
+                    let letters = px(emoji / WIDE);
+                    let moving = Moving::new(("emoji", at), glyph, letters, When::Seen);
+                    (Some(moving.into_any_element()), emoji)
                 }
                 Picture::Face(person) => {
                     let (name, picture) = (person.name.clone(), person.picture.clone());
@@ -419,7 +460,7 @@ impl Element for Words {
                     (Some(face.into_any_element()), FACE)
                 }
             };
-            let place = layout.position_for_index(*at);
+            let place = layout.position_for_index(at);
             if let (Some(mut place), Some(mut picture)) = (place, picture) {
                 place.y += (layout.line_height() - px(size)) / 2.;
                 picture.prepaint_as_root(place, AvailableSpace::min_size(), window, cx);
@@ -447,6 +488,11 @@ impl Element for Words {
         let layout = self.styled.layout().clone();
         let run = TextSelectionRun::new(self.text.clone(), layout.clone(), bounds);
         let selected = kept.selection.update_runs(&[run], cx);
+        if !self.pictures.is_empty() {
+            let parts = selected.ranges().iter().flatten();
+            let copied: String = parts.map(|part| self.said(part.clone())).collect();
+            kept.selection.set_fallback_copy_text(copied, cx);
+        }
         let size = window.text_style().font_size.to_pixels(window.rem_size());
         for (place, color, beside) in &self.grounds {
             for ground in rows_of(&layout, &self.text, place.clone(), size) {

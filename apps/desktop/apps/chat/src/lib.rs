@@ -39,6 +39,7 @@ mod marks;
 mod mention;
 mod menus;
 mod message;
+mod moving;
 mod new;
 mod notice;
 mod panel;
