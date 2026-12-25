@@ -76,6 +76,8 @@
 .iw-body > p { white-space: pre-line; overflow-wrap: anywhere; }
 .iw-body > p + p { margin-block-start: 7px; }
 .iw-sheet-paper > .iw-do { flex: none; }
+/* Whoever gets it is named in full. */
+.iw-to { flex: none; max-height: 60px; overflow-y: auto; color: var(--wk-soft); font: var(--ow-font-weight-regular) var(--wk-small); overflow-wrap: anywhere; }
 .iw-sheet-paper > .iw-answer { flex: 0 0 auto; }
 .iw-sheet-paper .iw-answer textarea { flex: none; height: 82px; }
 .iw .iw-drafted { flex: none; margin-block-end: -4px; color: var(--wk-soft); font: var(--ow-font-weight-medium) var(--wk-small); }
