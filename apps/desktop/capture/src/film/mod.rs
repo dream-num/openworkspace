@@ -104,5 +104,5 @@ fn seen((width, height): (u32, u32)) -> (u32, u32) {
     (WIDEST, (height * WIDEST / width).max(2) & !1)
 }
 
-#[cfg(test)]
+#[cfg(all(test, any(not(target_os = "linux"), feature = "webrtc")))]
 pub mod tests;

@@ -36,8 +36,8 @@ impl Walk {
         let mark = format!("{mark}{}", now % 1_000_000);
         let folder = std::env::temp_dir().join(format!("ows-contacts-{mark}"));
         std::fs::create_dir_all(&folder).unwrap();
-        tour.wait("card contacts");
-        tour.click("card contacts");
+        // A client without a page of all apps to begin with stands in its first pinned one, which is this.
+        tour.wait("app contacts");
         tour.wait("place mine");
         let api = tour.update(|_, cx| Workspace::of(cx).api.clone());
         let ask = move |id: &str, input| api.call_value(id, &input).unwrap_or_default();
