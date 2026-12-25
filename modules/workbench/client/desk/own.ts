@@ -12,6 +12,9 @@ export interface Tones {
   card: number;
 }
 
+/** How bright a share of the picture is once the glass has lifted it, as `filter` does in desk.css. */
+export const lifted = (luma: number) => ((luma - .5) * .4 + .5) * 1.4;
+
 const between = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value));
 
 /** Reads brightness from pixels in the order red, green, blue, alpha, as a small canvas gives them. */
@@ -25,7 +28,7 @@ export function tones(pixels: ArrayLike<number>): Tones {
     // Brings the middle of the picture to where the built-in ones have theirs.
     dark: between(.35, (mean - .245) / (mean - .03), .78),
     // A card at least this bright looks clean over a dark picture, and the faintest words on it keep 4.5:1 from .87 on.
-    card: between(.74, (.9 - darkest) / (1 - darkest), .9),
+    card: between(.62, (.885 - lifted(darkest)) / (1 - lifted(darkest)), .82),
   };
 }
 

@@ -63,16 +63,18 @@
 :is(.wd-board, .wd-stage)[data-compact] .wd-body { padding: 13px 14px; }
 :root[data-theme="dark"] .wd-body { background: color-mix(in srgb, var(--ow-color-on-surface) 8%, var(--ow-color-surface)); }
 
-/* A card as frosted glass: the blurred picture stands still where the backdrop has it, under most of the card's own surface. A solid card stays solid. */
+/* A card as frosted glass: the blurred picture stands still where the backdrop has it, under most of the card's own surface. A solid card stays solid.
+ * The picture is brought near the card's own brightness and its colors up, so that a card lets light and color through rather than gray (own.ts reckons with it). */
 .wd-body:has(> .wd-glass) { isolation: isolate; }
 .wd-glass { position: absolute; inset: 0; z-index: -1; overflow: clip; border-radius: inherit; background: inherit; }
 .wd-glass > img {
   position: absolute; inset-block-start: 0; inset-inline-start: 0; width: var(--gw); height: var(--gh); max-width: none; object-fit: cover;
-  translate: calc(var(--turn) * -1 * var(--gx)) calc(-1 * var(--gy)); transform: translate(calc(var(--turn) * -1 * var(--tx)), calc(-1 * var(--ty)));
+  filter: saturate(1.6) contrast(.4) brightness(1.4); translate: calc(var(--turn) * -1 * var(--gx)) calc(-1 * var(--gy)); transform: translate(calc(var(--turn) * -1 * var(--tx)), calc(-1 * var(--ty)));
 }
-.wd-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; opacity: var(--wd-card, .74); }
+.wd-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; opacity: var(--wd-card, .62); }
 .wd-glass::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ow-color-on-surface) 10%, transparent); }
-:root[data-theme="dark"] .wd-glass::after { opacity: .84; }
+:root[data-theme="dark"] .wd-glass > img { filter: saturate(1.4) brightness(.55); }
+:root[data-theme="dark"] .wd-glass::after { opacity: .7; }
 .wd-body:has(> .wk[data-surface="solid"]) > .wd-glass { display: none; }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) { .wd-glass { display: none; } }
 
