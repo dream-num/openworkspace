@@ -274,7 +274,20 @@ impl Post {
     pub fn is_whole(&self) -> bool {
         self.notice.is_none() && self.removed.is_none() && self.unavailable != Some(true)
     }
+    /// Whether an app wrote it that is nobody's agent, such as an incoming webhook. What it writes is shown as it came.
+    pub fn is_plain(&self) -> bool {
+        let sender = &self.sender;
+        let agent = [
+            sender.space_agent,
+            sender.organization_agent,
+            sender.personal_agent,
+        ];
+        sender.kind == "app" && !agent.contains(&Some(true))
+    }
     pub fn blocks(&self) -> Vec<Block> {
+        if self.is_plain() {
+            return text::as_written(&self.text);
+        }
         text::blocks(
             &self.text,
             &named(&self.text, &self.mentions),

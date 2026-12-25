@@ -359,7 +359,7 @@ impl Timeline {
                 .as_ref()
                 .map(|survey| self.survey_card(survey, cx)),
         );
-        let meeting = post.meeting.as_ref();
+        let meeting = post.meeting.as_ref().filter(|_| !post.is_plain());
         cards.extend(meeting.map(|meeting| meeting_card(&post.id, meeting, cx)));
         cards
     }

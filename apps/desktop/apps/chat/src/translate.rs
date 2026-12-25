@@ -42,6 +42,12 @@ impl Timeline {
                 mentions,
                 original: false,
                 ..
+            }) if post.is_plain() => crate::text::as_written(text),
+            Some(Read::Translated {
+                text,
+                mentions,
+                original: false,
+                ..
             }) => crate::text::blocks(text, &named(text, mentions), post.everyone),
             _ => post.blocks(),
         }
