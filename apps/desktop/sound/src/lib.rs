@@ -1,8 +1,8 @@
 //! The microphone and the speaker for `ows_ui::voice`, by the system's own library on each system. A call has its own,
 //! with what a conversation needs: this is for one person who speaks a message or hears one.
 
-mod access;
-mod rate;
+pub mod access;
+pub mod rate;
 
 use cpal::{
     Device, Error, ErrorKind, FromSample, SampleFormat, SizedSample, Stream, SupportedStreamConfig,

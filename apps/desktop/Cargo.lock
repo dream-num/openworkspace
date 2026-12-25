@@ -5924,7 +5924,9 @@ dependencies = [
  "block2 0.6.2",
  "dispatch2",
  "objc2 0.6.5",
+ "objc2-core-foundation",
  "objc2-core-media",
+ "objc2-core-video",
  "objc2-foundation 0.3.2",
 ]
 
@@ -6200,6 +6202,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "objc2-screen-capture-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "74b7c5390f477482f001bc354d6571a70db7e4f8d5288e860c45521fbce11394"
+dependencies = [
+ "block2 0.6.2",
+ "objc2 0.6.5",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-foundation 0.3.2",
+]
+
+[[package]]
 name = "objc2-security"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6422,6 +6437,37 @@ dependencies = [
  "ows-client",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "ows-capture"
+version = "0.1.0"
+dependencies = [
+ "ashpd 0.13.13",
+ "block2 0.6.2",
+ "cpal",
+ "dispatch2",
+ "futures-channel",
+ "futures-executor",
+ "gpui",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-av-foundation",
+ "objc2-avf-audio",
+ "objc2-core-audio-types",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-core-media",
+ "objc2-core-video",
+ "objc2-foundation 0.3.2",
+ "objc2-screen-capture-kit",
+ "ows-calls",
+ "ows-engine",
+ "ows-sound",
+ "ows-ui",
+ "raw-window-handle",
+ "windows 0.62.2",
+ "x11rb",
 ]
 
 [[package]]
@@ -6889,6 +6935,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sys-locale",
+ "tempfile",
 ]
 
 [[package]]
@@ -6939,7 +6986,6 @@ dependencies = [
 ]
 
 [[package]]
- "tempfile",
 name = "page_size"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

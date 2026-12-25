@@ -14,6 +14,7 @@ This applies together with the [repository guide](../../AGENTS.md). [README.md](
 | `computer` (`ows-computer`) | What the client does with the computer it runs on: starting with it, links and file types, updates, reports. No window |
 | `sync` (`ows-sync`) | The sync folder without a window. `apps/sync` shows it |
 | `sound` (`ows-sound`) | The microphone and the speaker for a voice message. Only `app` names it: everything else speaks to `ows_ui::voice` |
+| `capture` (`ows-capture`) | Pictures of the screen, recordings of it and of the person, and the films that are played. No window of its own. Only `app` names it, and a walk its made-up computer: everything else speaks to `ows_ui::capture` |
 | `calls` (`ows-calls`), `engine` (`ows-engine`) | A call without a window, and the devices, formats and connections it runs on. `apps/meet` shows it |
 | `apps/<name>` (`ows-<name>`) | One app each. It depends on `ows-ui` and `ows-api`, on `ows-client` for files, on `ows-web` for web content, and on no other app |
 | `command` (`ows-command`) | The command line `ows`. Change `apps/cli` with it: its tests hold both |

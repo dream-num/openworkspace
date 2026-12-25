@@ -15,6 +15,7 @@ The choices and their reasons are in [decision 0138](../../docs/decisions/0138-n
 | `ows-sync` in `sync/` | The sync folder: what both sides have, what follows from it, and carrying it out without losing anything. No interface | `ows-api`, `ows-client` |
 | `ows-calls` in `calls/` | A call without a window: signaling, the negotiation of formats and connections, and this device's part. What captures, encodes and plays is a trait | `ows-client` |
 | `ows-engine` in `engine/` | That trait on Google's WebRTC library, as the crate `libwebrtc` brings it. Nothing of the library is known outside | `ows-calls` |
+| `ows-capture` in `capture/` | Pictures of the screen, recordings and films behind `ows_ui::capture`: the systems' own capture, encoders and decoders | `ows-calls`, `ows-engine`, `ows-sound`, `ows-ui` for its traits |
 | `ows-shell` | The window around the apps: the bar, the rail, search, notices, settings, and the way from place to place | `ows-api`, `ows-client`, `ows-ui`, `ows-computer` |
 | `ows-<app>` in `apps/` | One app each | `ows-ui`, `ows-api`, `ows-client`; the shell only in its tests |
 | `ows-desktop` | The program: the first run, the window, the system's integration, the list of apps | all of them |
@@ -129,6 +130,18 @@ One arrangement (decision 0138, item 6): a bar over the whole window with back, 
 - **H.264 where the system has it**, as on a Mac. Nothing on the way converts a picture, so everyone sends a format that each receiving device of the call can show. The server says which those are, and says it again when someone comes or goes.
 - **Sharing** goes through the system's own picker on macOS 14 and Wayland, which hands over what the person chose there and nothing else.
 - **Without the feature `webrtc`** the client builds without the library. It follows a call then, without sound and pictures.
+
+## Pictures and recordings
+
+`ows_ui::capture` says what a computer can show and record, and `ows-capture` does it. Chat makes screenshots, recordings of the screen and video messages with it, and the annotator in `ows_ui::annotator` draws on a picture. A walk is given a computer that is made up, so that no test sees a screen, a camera or a microphone.
+
+- **A picture of the screen** is taken first and chosen from afterwards: a window over each display shows it as it was, and the person draws a part, clicks a window or takes all of it. macOS leaves the client's own windows out where that is wished. Elsewhere the window is put away first. Wayland shows its screen to no program, so its own window asks (`org.freedesktop.portal.Screenshot`).
+- **The annotator** keeps the marks as data over the picture. What is drawn on the screen and what is written into the file come from the same drawing, the file in the picture's own points. Nothing is left of what a mosaic covers.
+- **A recording** takes its pictures from the engine of calls, which knows every camera and screen, and its sound from the system's library. The system's encoders write it: AVFoundation on macOS, Media Foundation on Windows, in H.264 and AAC, at the page's rates and at most 1920 × 1080. It goes to a file as it is made, in a folder of its own that is gone with it, so that its length costs no memory.
+- **On Linux it is VP9 with Opus, in MP4.** No encoder for H.264 or AAC can be counted on there, and none may be shipped. VP9 and Opus are in the WebRTC library the client brings anyway, and Chrome, Edge and Firefox play them. The small writer and reader of MP4 files are in `capture/src/mp4`.
+- **A film plays where it stands**, by the system's own decoders. What they cannot read opens as any other file.
+- **One recording at a time**, and none during a call, which has its own that tells everybody. A small window stays on top while the screen is recorded, and the recording leaves it out where the system can.
+- **The sound of the computer** can be recorded on macOS from 14.6 on, on Windows, and on Linux where `parec` is there. macOS wants a reason in the package (`NSAudioCaptureUsageDescription`). Without one the client does not offer it.
 
 ## Packages and updates
 

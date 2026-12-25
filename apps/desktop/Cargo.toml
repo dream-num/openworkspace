@@ -1,5 +1,5 @@
 [workspace]
-members = ["api", "backdrop", "calls", "client", "command", "computer", "engine", "sound", "sync", "ui", "web", "shell", "app", "apps/*"]
+members = ["api", "backdrop", "calls", "capture", "client", "command", "computer", "engine", "sound", "sync", "ui", "web", "shell", "app", "apps/*"]
 resolver = "3"
 
 [workspace.package]
@@ -14,6 +14,7 @@ publish = false
 ows-api = { path = "api" }
 ows-backdrop = { path = "backdrop" }
 ows-calls = { path = "calls" }
+ows-capture = { path = "capture" }
 ows-client = { path = "client" }
 ows-computer = { path = "computer" }
 ows-engine = { path = "engine" }
@@ -117,6 +118,8 @@ opt-level = 3
 opt-level = 3
 [profile.release.package.ows-calls]
 opt-level = 3
+[profile.release.package.ows-capture]
+opt-level = 3
 [profile.release.package.ows-engine]
 opt-level = 3
 [profile.release.package.ows-sound]
@@ -156,4 +159,6 @@ opt-level = 2
 debug = false
 # It works on every picture of a camera, thirty times a second, in a walk through a call as well.
 [profile.dev.package.ows-backdrop]
+opt-level = 3
+[profile.dev.package.ows-capture]
 opt-level = 3
