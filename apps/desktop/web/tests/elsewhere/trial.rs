@@ -413,7 +413,7 @@ impl Trial {
     }
     /// Whether a part of the client is on the screen, once the window is drawn again.
     async fn stands(&self, name: &str) -> bool {
-        Stands::begin_drawing();
+        self.update(|window, _| Stands::begin_drawing(window.window_handle()));
         while Stands::place("room").is_none() {
             self.update(|window, _| window.refresh());
             self.pass(50).await;

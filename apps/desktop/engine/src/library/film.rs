@@ -298,7 +298,7 @@ impl Pictures {
         // until the next call.
         unsafe {
             let flags = whole as c_long;
-            let lasts = (TICKS / 30).into();
+            let lasts = (TICKS / 30) as c_ulong;
             done(
                 "picture",
                 vpx_codec_encode(&mut *self.coder, &image, at, lasts, flags, NOW),
