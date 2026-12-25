@@ -507,6 +507,7 @@ export const copilot: ServerModule = {
       audit: services.find(AUDIT_LOG),
       events,
       notifications,
+      localize: services.find(LOCALIZATION)?.resolve,
       learningCapture: services.find(LEARNING_CAPTURE),
       learningGovernance: () => services.find(LEARNING_GOVERNANCE),
       worktrees: () => services.find(PENDING_CHANGE_WORKTREE_PORT),
