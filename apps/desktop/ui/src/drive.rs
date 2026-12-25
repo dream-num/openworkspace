@@ -16,6 +16,9 @@ use gpui_component::input::{InputEvent, InputState};
 use ows_api::drive::{FileSearch, FileSearchInput, file_search::File};
 use std::time::Duration;
 
+/// Whether a file is one of a kind, told by its name.
+type Told = fn(&str) -> bool;
+
 /// The list itself, for a dialog that asks for more than files.
 pub struct Shelf {
     input: Entity<InputState>,
@@ -27,7 +30,7 @@ pub struct Shelf {
     only: Option<&'static str>,
     without: Vec<String>,
     /// The type that is asked for, and which of it, by their names: uploads are of any type.
-    named: Option<(&'static str, fn(&str) -> bool)>,
+    named: Option<(&'static str, Told)>,
     turn: usize,
     _heard: Subscription,
 }
@@ -96,7 +99,7 @@ impl Shelf {
         this
     }
     /// Offers only the uploads of a type whose names pass: `image`, and of those the ones that can be shown.
-    pub fn named_as(mut self, kind: &'static str, named: fn(&str) -> bool) -> Self {
+    pub fn named_as(mut self, kind: &'static str, named: Told) -> Self {
         self.named = Some((kind, named));
         self
     }

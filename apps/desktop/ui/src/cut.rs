@@ -87,6 +87,16 @@ impl Cut {
     }
 }
 
+/// How a text looks where it stands, with its sizes in pixels. A place may have a scale of its own, as a sample of the
+/// desk has, which holds while its elements are asked for and not any more while their room is measured.
+fn look_here(window: &Window) -> TextStyle {
+    let (mut look, rem) = (window.text_style(), window.rem_size());
+    let high = look.line_height_in_pixels(rem);
+    look.font_size = look.font_size.to_pixels(rem).into();
+    look.line_height = high.into();
+    look
+}
+
 impl Element for Cut {
     type RequestLayoutState = TextStyle;
     type PrepaintState = ShapedLine;
@@ -105,7 +115,7 @@ impl Element for Cut {
         window: &mut Window,
         _: &mut App,
     ) -> (LayoutId, TextStyle) {
-        let style = window.text_style();
+        let style = look_here(window);
         let (words, said, look) = (self.0.clone(), self.said(), style.clone());
         let layout =
             window.request_measured_layout(Style::default(), move |known, room, window, _| {
@@ -232,7 +242,7 @@ impl Element for CutIn {
         window: &mut Window,
         _: &mut App,
     ) -> (LayoutId, Self::RequestLayoutState) {
-        let (look, broken) = (window.text_style(), Broken::default());
+        let (look, broken) = (look_here(window), Broken::default());
         let (text, most) = (self.text.clone(), self.lines);
         let (style, kept) = (look.clone(), broken.clone());
         let layout =

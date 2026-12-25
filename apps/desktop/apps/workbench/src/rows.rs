@@ -63,7 +63,7 @@ pub fn colors(source: &str, cx: &App) -> (Hsla, Hsla) {
     match source {
         "groups" | "chat" => (paint.success_container, paint.on_success_container),
         "approvals" | "flows" | "agents" => (paint.tertiary_container, paint.on_tertiary_container),
-        "admin" => (paint.surface_container, paint.primary),
+        "admin" => (paint.surface_tonal, paint.primary),
         _ => (paint.primary_container, paint.on_primary_container),
     }
 }
@@ -97,7 +97,7 @@ pub fn line(id: impl Into<ElementId>, link: &str, first: bool, cx: &App) -> Stat
         .border_1()
         .border_color(gpui::transparent_black())
         .cursor_pointer()
-        .hover(|line| line.bg(paint.surface_container).text_color(paint.primary))
+        .hover(|line| line.bg(paint.surface_tonal).text_color(paint.primary))
         .focus_visible(|line| line.border_color(paint.focus_ring))
         .on_click(move |_, window, cx| open_link(&link, window, cx))
         .children((!first).then(|| {
@@ -156,7 +156,7 @@ pub fn words(name: &'static str, cx: &App) -> Stateful<Div> {
         .cursor_pointer()
         .text_size(px(13.))
         .text_color(paint.primary)
-        .hover(|words| words.bg(paint.surface_container))
+        .hover(|words| words.bg(paint.surface_tonal))
         .focus_visible(|words| words.border_color(paint.focus_ring))
         .named(name)
 }

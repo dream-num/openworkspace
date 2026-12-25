@@ -9,8 +9,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use ows_ui::{
     Named, Paints, Words,
-    desk::{Frame, Grid, Laid, Put, Size, Widget, card, scaled},
-    look::over,
+    desk::{Frame, Grid, Laid, Put, Size, Widget, card, mixed, scaled},
     parts::{button, column, framed, row, symbol},
     pieces::app_symbol,
 };
@@ -127,7 +126,7 @@ fn choice(
     let (ground, ink) = if chosen {
         (paint.primary_container, paint.on_primary_container)
     } else {
-        (paint.surface_container_low, paint.on_surface)
+        (paint.surface_tonal, paint.on_surface)
     };
     let hover = if chosen {
         ground
@@ -175,7 +174,7 @@ impl Render for Gallery {
             .justify_center()
             .overflow_hidden()
             .rounded(px(20.))
-            .bg(over(paint.primary, 0.07, paint.surface_container_low))
+            .bg(mixed(paint.primary, 0.07, paint.surface_tonal))
             .child(scaled(scale, self.sample.draw(None, cx)))
             .named("stage");
         let sizes: Vec<_> = (declared.sizes.iter().copied())

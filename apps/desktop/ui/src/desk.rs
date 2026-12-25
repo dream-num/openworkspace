@@ -15,11 +15,11 @@ mod write;
 
 pub use grid::{Grid, Put, Spot, moved, order_at, place, place_all, resized, size_at, with_hidden};
 pub use kit::{
-    Act, Actions, act, body, card, check, does, empty, figure, ground, head, kicker, line, note,
-    problem, round, says, text, title, waits,
+    Act, Actions, act, body, card, check, does, empty, figure, ground, head, icon_act, kicker,
+    line, note, problem, round, says, text, title, waits,
 };
 pub use rings::{rings, rings_apart};
-pub use tint::{Tints, shaded};
+pub use tint::{Tints, mixed, shaded};
 pub use write::{Write, Wrote};
 
 use crate::look::hsla;

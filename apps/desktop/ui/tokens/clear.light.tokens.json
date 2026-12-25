@@ -84,6 +84,13 @@
         "hex": "#e1e5eb"
       }
     },
+    "surface-tonal": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9529412, 0.9607843, 0.9764706],
+        "hex": "#f3f5f9"
+      }
+    },
     "surface-container": {
       "$value": {
         "colorSpace": "srgb",

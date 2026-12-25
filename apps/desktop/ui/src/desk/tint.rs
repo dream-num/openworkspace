@@ -112,6 +112,17 @@ pub fn shaded(color: Hsla, to: impl FnOnce(f32, f32) -> (f32, f32)) -> Hsla {
         }
         parts = at(least);
     }
+    seen(parts, color.a)
+}
+/// A share of a color in an opaque one as the page mixes them, in OKLab: a mix in sRGB is lighter and grayer.
+pub fn mixed(color: Hsla, share: f32, ground: Hsla) -> Hsla {
+    let (one, two) = (oklab(color.to_rgb()), oklab(ground.to_rgb()));
+    let mix = |one: f32, two: f32| one * share + two * (1. - share);
+    let parts = linear(mix(one.0, two.0), mix(one.1, two.1), mix(one.2, two.2));
+    seen(parts, 1.)
+}
+/// Linear light as a color of the screen.
+fn seen(parts: [f32; 3], a: f32) -> Hsla {
     let [r, g, b] = parts.map(|part| {
         let part = part.clamp(0., 1.);
         match part <= 0.003_130_8 {
@@ -119,13 +130,7 @@ pub fn shaded(color: Hsla, to: impl FnOnce(f32, f32) -> (f32, f32)) -> Hsla {
             false => 1.055 * part.powf(1. / 2.4) - 0.055,
         }
     });
-    Rgba {
-        r,
-        g,
-        b,
-        a: color.a,
-    }
-    .into()
+    Rgba { r, g, b, a }.into()
 }
 fn oklab(color: Rgba) -> (f32, f32, f32) {
     let [r, g, b] = [color.r, color.g, color.b].map(|part| match part <= 0.040_45 {
@@ -165,6 +170,14 @@ mod tests {
             for (one, two) in [(there.r, here.r), (there.g, here.g), (there.b, here.b)] {
                 assert!((one - two).abs() < 0.004, "{color:#x}: {there:?} {here:?}");
             }
+        }
+    }
+    /// What Chrome paints for `color-mix(in oklab, #1264a3 7%, #f2f3f5)`.
+    #[test]
+    fn colors_are_mixed_as_in_a_browser() {
+        let there = Rgba::from(mixed(hsla(0x1264a3ff), 0.07, hsla(0xf2f3f5ff)));
+        for (one, two) in [(there.r, 227.), (there.g, 233.), (there.b, 240.)] {
+            assert!((one * 255. - two).abs() < 1., "{there:?}");
         }
     }
     #[test]

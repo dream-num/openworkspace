@@ -541,6 +541,7 @@ pub struct Avatar {
     picture: Option<String>,
     size: f32,
     round: bool,
+    card: Option<f32>,
 }
 pub fn avatar(
     name: impl Into<SharedString>,
@@ -552,6 +553,7 @@ pub fn avatar(
         picture: picture.map(Into::into),
         size,
         round: true,
+        card: None,
     }
 }
 impl Avatar {
@@ -560,11 +562,19 @@ impl Avatar {
         self.round = false;
         self
     }
+    /// As the page draws whoever stands on a widget: the corners of a small face at every size, and a letter in the
+    /// workspace's own color. `scale` is how large the widget is drawn, one where it stands on the desk.
+    pub fn on_card(mut self, scale: f32) -> Self {
+        self.card = Some(scale);
+        self
+    }
 }
 impl RenderOnce for Avatar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let size = px(self.size);
-        let round = if self.round {
+        let round = if let Some(scale) = self.card {
+            px(6. * scale)
+        } else if self.round {
             size / 2.
         } else {
             px((self.size / 6.).clamp(3., 12.))
@@ -574,7 +584,12 @@ impl RenderOnce for Avatar {
             hash.wrapping_mul(31).wrapping_add(byte.into())
         });
         let color = AVATARS[hash as usize % AVATARS.len()];
-        let (ground, ink) = of_person(color, cx.global::<crate::Look>().dark);
+        let (ground, ink) = if self.card.is_some() {
+            let paint = cx.paint();
+            (paint.primary_container, paint.on_primary_container)
+        } else {
+            of_person(color, cx.global::<crate::Look>().dark)
+        };
         let letter = self.name.chars().find(|letter| letter.is_alphanumeric());
         div()
             .size(size)

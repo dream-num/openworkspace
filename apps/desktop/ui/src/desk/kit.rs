@@ -45,7 +45,7 @@ fn edge(cx: &App) -> gpui::BoxShadow {
         offset: gpui::point(px(0.), px(0.)),
         blur_radius: px(0.),
         spread_radius: px(1.),
-        inset: false,
+        inset: true,
     }
 }
 
@@ -149,7 +149,60 @@ pub fn figure(words: impl Into<SharedString>, room: f32, frame: &Frame) -> Div {
         .text_size(u(size))
         .line_height(u(size * 0.84))
         .pb(u(size * 0.04))
-        .child(words)
+        .map(|figure| match words.is_ascii() {
+            true => figure.flex().children(closer(&words, size)),
+            false => figure.child(words),
+        })
+}
+/// Large digits stand closer together, as the page's do. The framework has no measure for it, so that each stands alone.
+fn closer(words: &str, size: f32) -> impl Iterator<Item = Div> {
+    let letters: Vec<char> = words.chars().collect();
+    (letters.into_iter().enumerate()).map(move |(at, letter)| {
+        div()
+            .flex_none()
+            .when(at > 0, |place| place.ml(u(size * -0.035)))
+            .child(SharedString::from(letter.to_string()))
+    })
+}
+
+/// A round button with an icon alone, quiet until the pointer is on it. `id` is its name for the tour too,
+/// `hint` what is shown on hover. The colors are the icon's, and the ground and the icon's under the pointer.
+pub fn icon_act(
+    id: impl Into<SharedString>,
+    icon: impl IntoElement,
+    (label, hint): (SharedString, SharedString),
+    off: bool,
+    (soft, ground, ink): (Hsla, Hsla, Hsla),
+    pressed: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+) -> Stateful<Div> {
+    let id = id.into();
+    row()
+        .id(ElementId::Name(id.clone()))
+        .role(Role::Button)
+        .aria_label(label)
+        .relative()
+        .flex_none()
+        .justify_center()
+        .size(u(40.))
+        .rounded_full()
+        .border_1()
+        .border_color(gpui::transparent_black())
+        .text_color(soft)
+        .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
+        .when(off, |button| button.opacity(0.45))
+        .when(!off, |button| {
+            button
+                .tab_index(0)
+                .cursor_pointer()
+                .hover(move |button| button.bg(ground).text_color(ink))
+                .focus_visible(move |button| button.border_color(ink.opacity(0.4)))
+                .on_click(move |event, window, cx| {
+                    cx.stop_propagation();
+                    pressed(event, window, cx);
+                })
+        })
+        .child(icon)
+        .named(id)
 }
 
 /// How a button of a widget looks. The first carries the color, the rest are quiet.
@@ -367,7 +420,7 @@ pub fn check(
                 .justify_center()
                 .size(u(size))
                 .rounded_full()
-                .border(px(1.6))
+                .border(u(1.6))
                 .border_color(ink)
                 .when(done, |circle| circle.bg(ink))
                 .when(!done, |circle| {

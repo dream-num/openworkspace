@@ -135,7 +135,7 @@ impl Duties {
         } else if duty.role == "owner" {
             (paint.primary_container, paint.on_primary_container)
         } else {
-            (paint.surface_container, paint.on_surface_variant)
+            (paint.surface_tonal, paint.on_surface_variant)
         };
         let title = if duty.title.is_empty() {
             cx.text("workbench.untitled")
@@ -407,7 +407,7 @@ impl Duties {
                         .p(px(16.))
                         .gap(px(10.))
                         .rounded(px(8.))
-                        .bg(paint.surface_container)
+                        .bg(paint.surface_tonal)
                         .text_color(paint.on_surface_variant)
                         .child(symbol("check_circle").size(px(18.)))
                         .child(note(cx.text("workbench.manage.clear"), cx))
@@ -452,7 +452,7 @@ impl Duties {
                 .border_1()
                 .border_color(gpui::transparent_black())
                 .cursor_pointer()
-                .bg(paint.surface_container)
+                .bg(paint.surface_tonal)
                 .text_color(paint.primary)
                 .hover(|line| {
                     line.bg(paint.primary_container)
