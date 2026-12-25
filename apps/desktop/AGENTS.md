@@ -85,3 +85,5 @@ A function is done when the tour has done it, the server has it, and someone has
 Names of Google Material Symbols: those every app uses in `ui/icons/names.txt`, an app's own in `apps/<name>/icons.txt`. `node scripts/desktop-icons.mjs` copies them.
 
 **An app and a kind of file have the page's own artwork**, never a symbol: the same script cuts it out of the page's sources into `ui/icons/app-*.svg` and `file-*.svg`. `pieces::app_mark` draws it in its colors, `app_tile` on a ground, `app_shape` names its one-color form for the rail and the lists on the left, and `kind::mark` is a file's. The four-pointed star, `pieces::star`, is the agents' and stands for nothing else.
+
+**The emoji that the page draws itself** are in `apps/chat/moving-emoji.json`, with their motions. `node scripts/desktop-emoji.mjs` writes it from `AnimatedEmoji.tsx` and `animated-emoji.css` of the page's Chat, and `pnpm check` says when it is out of date. `stickers::emoji` draws one in a row or on a button.
