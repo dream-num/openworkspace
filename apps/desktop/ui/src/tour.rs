@@ -565,7 +565,8 @@ impl Tour {
         self.pass(Duration::from_millis(700));
         self.picture(name);
     }
-    fn picture(&mut self, name: &str) {
+    /// Takes a picture of this moment, while something moves.
+    pub fn picture(&mut self, name: &str) {
         // GPUI draws without a screen on macOS and Linux alone. The walk itself goes on everywhere.
         if cfg!(windows) {
             return;

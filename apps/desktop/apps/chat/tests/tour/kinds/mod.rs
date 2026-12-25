@@ -9,6 +9,7 @@ mod given;
 mod links;
 mod lost;
 pub mod made;
+mod moving;
 mod outside;
 
 use crate::Sample;
