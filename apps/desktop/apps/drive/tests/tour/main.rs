@@ -54,6 +54,14 @@ impl Person {
         let files: Vec<Value> = self.0.get("/workspace-api/files").unwrap();
         files.into_iter().find(|file| file["name"] == name)
     }
+    /// One that lies in a folder, by the names of both. Another walk may have left a folder of the same name.
+    fn file_in(&self, folder: &str, name: &str) -> Option<Value> {
+        let files: Vec<Value> = self.0.get("/workspace-api/files").unwrap();
+        let folder = files.iter().find(|file| file["name"] == folder)?;
+        let mut files = files.iter();
+        let found = files.find(|file| file["name"] == name && file["parentId"] == folder["id"]);
+        found.cloned()
+    }
     fn id(&self) -> String {
         let session: Value = self.0.get("/workspace-api/session").unwrap();
         session["principal"]["user"]["id"]

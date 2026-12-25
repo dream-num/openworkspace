@@ -157,7 +157,8 @@ impl Render for Dragged {
                 div()
                     .max_w(px(220.))
                     .truncate()
-                    .child(ows_ui::cut::cut(first.name.clone())),
+                    // What is dragged is asked for its least width, which is none for a line that can be cut.
+                    .child(first.name.clone()),
             )
             .children((self.files.len() > 1).then(|| {
                 chip(

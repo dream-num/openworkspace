@@ -117,7 +117,7 @@ fn acting(look: &str, language: Language) {
     tour.pass(Duration::from_millis(1500));
     let folder_of = |name: &str| Person::me().file(name).unwrap()["parentId"].clone();
     let (trip, id) = (
-        Person::me().file("Trip").unwrap()["id"].clone(),
+        Person::me().file_in(&mark, "Trip").unwrap()["id"].clone(),
         Person::me().file(&beta).unwrap()["id"].clone(),
     );
     assert_ne!(folder_of(&beta), trip);
