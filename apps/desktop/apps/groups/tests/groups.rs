@@ -294,7 +294,7 @@ macro_rules! walks {
             #[test]
             #[ignore = "needs a workspace that runs"]
             fn light_in_chinese() {
-                super::$walk(("slack:light", Language::Chinese));
+                super::$walk(("clear:light", Language::Chinese));
             }
             #[test]
             #[ignore = "needs a workspace that runs"]

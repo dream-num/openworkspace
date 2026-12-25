@@ -1,0 +1,78 @@
+{
+  "$description": "The primary ramp of slate, in light and dark.",
+  "palette": {
+    "primary": {
+      "$type": "color",
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.945098, 0.945098, 0.9921569],
+          "hex": "#f1f1fd"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9058824, 0.9098039, 0.9843137],
+          "hex": "#e7e8fb"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7019608, 0.7215686, 0.9686275],
+          "hex": "#b3b8f7"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5921569, 0.6196078, 0.9411765],
+          "hex": "#979ef0"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4784314, 0.5019608, 0.8784314],
+          "hex": "#7a80e0"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3960784, 0.4156863, 0.827451],
+          "hex": "#656ad3"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3176471, 0.3411765, 0.7411765],
+          "hex": "#5157bd"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2235294, 0.2431373, 0.545098],
+          "hex": "#393e8b"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1058824, 0.1137255, 0.3019608],
+          "hex": "#1b1d4d"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0705882, 0.0745098, 0.2],
+          "hex": "#121333"
+        }
+      }
+    }
+  }
+}

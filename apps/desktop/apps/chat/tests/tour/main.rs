@@ -243,7 +243,7 @@ macro_rules! tours {
         #[ignore = "needs a workspace that runs"]
         fn light_in_chinese() {
             $walk(
-                "slack:light",
+                "clear:light",
                 Language::Chinese,
                 concat!(stringify!($walk), " zh"),
             );

@@ -182,7 +182,7 @@ macro_rules! looks {
             #[test]
             #[ignore = "needs a workspace, a model stand-in and a screen"]
             fn light_in_chinese() {
-                $tour("slack:light", ows_ui::Language::Chinese);
+                $tour("clear:light", ows_ui::Language::Chinese);
             }
             #[test]
             #[ignore = "needs a workspace, a model stand-in and a screen"]

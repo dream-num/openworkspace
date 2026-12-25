@@ -35,7 +35,7 @@ mod requests;
 mod wishes;
 
 type How = (&'static str, Language);
-const LIGHT: How = ("slack:light", Language::Chinese);
+const LIGHT: How = ("clear:light", Language::Chinese);
 const DARK: How = ("slack.emerald:dark", Language::English);
 
 /// One walk at a time: there is one list and one card for a person.

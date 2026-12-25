@@ -19,7 +19,7 @@ Rust 1.100.1 is needed, which GPUI 0.3 requires; `rust-toolchain.toml` names it,
 cd apps/desktop && cargo run -p ows-desktop
 ```
 
-`--language zh-CN` and `--look slack.plum:dark` try a language and a palette without changing the system's. The palettes are `google`, `slack`, `slack.slate`, `slack.emerald` and `slack.plum`, each `light` or `dark`. On Linux the packages that [the workflow](../../.github/workflows/desktop.yml) installs are needed to build.
+`--language zh-CN` and `--look slack.plum:dark` try a language and a palette without changing the system's. The palettes are `clear`, which a new computer begins with, `slack`, `slack.slate`, `slack.emerald`, `slack.plum` and `google`, each `light` or `dark`. On Linux the packages that [the workflow](../../.github/workflows/desktop.yml) installs are needed to build.
 
 | Check | Command, in `apps/desktop` |
 | --- | --- |

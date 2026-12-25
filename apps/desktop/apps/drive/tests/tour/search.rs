@@ -175,5 +175,5 @@ fn search_in_english() {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn search_in_chinese() {
-    search("slack:dark", Language::Chinese);
+    search("clear:dark", Language::Chinese);
 }

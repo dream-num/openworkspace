@@ -28,6 +28,7 @@ use ows_client::{Api, CallError, Store};
 use ows_ui::{
     Entry, Look, Named, News, Paints, Route, Words, Workspace,
     beside::{self, Asked, Beside},
+    look::over,
     offer::{Offer, asking},
     palette::PALETTES,
     parts::{
@@ -525,6 +526,7 @@ impl Shell {
             ends,
         );
         let field = self.field.clone();
+        let (ground, line) = paint.field(paint.chrome, on, 0.18);
         TitleBar::new()
             .h(px(BAR))
             .bg(paint.chrome)
@@ -553,10 +555,10 @@ impl Shell {
                     .gap(px(6.))
                     .rounded(px(6.))
                     .border_1()
-                    .border_color(on.opacity(0.16))
+                    .border_color(line)
                     .cursor_pointer()
-                    .bg(on.opacity(0.18))
-                    .hover(|field| field.bg(on.opacity(0.24)))
+                    .bg(ground)
+                    .hover(|field| field.bg(over(on, 0.06, ground)))
                     .text_size(px(13.))
                     .child(
                         canvas(move |bounds, _, _| field.set(bounds), |_, _, _, _| {})

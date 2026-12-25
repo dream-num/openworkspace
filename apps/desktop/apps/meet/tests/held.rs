@@ -25,7 +25,7 @@ use std::{
 
 /// How the client looks on a walk, and what it speaks.
 type Style = (&'static str, Language);
-const CHINESE: Style = ("slack:light", Language::Chinese);
+const CHINESE: Style = ("clear:light", Language::Chinese);
 const ENGLISH: Style = ("slack.emerald:dark", Language::English);
 
 fn begin((look, language): Style) -> Option<Tour> {

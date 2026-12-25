@@ -122,7 +122,7 @@ impl Calendar {
             cell: 26.,
             ink: paint.on_chrome_container,
             hover: paint.chrome_hover,
-            chosen: Some((self.date, paint.chrome_selected, paint.on_chrome_selected)),
+            chosen: Some((self.date, paint.side_selected, paint.on_side_selected)),
             open,
             press: Rc::new(|this, day, window, cx| {
                 let view = if this.view == View::Year {
@@ -217,11 +217,11 @@ impl Calendar {
             .collect();
         // The field lies in the side's own color until it is written in, as the other fields of a side do.
         let ink = paint.on_chrome_container;
-        let ground = over(ink, 0.12, paint.chrome_container);
+        let (ground, line) = paint.field(paint.chrome_container, ink, 0.12);
         let on = Ground {
             ground: paint.chrome_container,
             rest: ground,
-            line: gpui::transparent_black(),
+            line,
             ink: ink.opacity(0.86),
             hover: over(ink, 0.08, ground),
         };

@@ -327,7 +327,7 @@ pub fn main() {
                 language: Language::Chinese,
             },
             Walk {
-                look: "slack:dark",
+                look: "clear:dark",
                 language: Language::English,
             },
         ] {

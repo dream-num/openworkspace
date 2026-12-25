@@ -50,7 +50,7 @@ fn a_panel_beside_the_apps() {
         module: "chat",
         page: |_, cx| Box::new(cx.new(|_| Plain("panel", String::new()))),
     });
-    let look = "slack:light";
+    let look = "clear:light";
     let entries = vec![plain()];
     let Some(mut tour) = tour("beside", look, Language::English, (1400., 800.), entries) else {
         return;
@@ -200,7 +200,7 @@ fn walk(look: &str, language: Language) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn light_in_chinese() {
-    walk("slack:light", Language::Chinese);
+    walk("clear:light", Language::Chinese);
 }
 
 #[test]

@@ -233,7 +233,7 @@ pub fn side_row_button(
 ) -> Button {
     let paint = cx.paint();
     let on = if open {
-        paint.on_chrome_selected
+        paint.on_side_selected
     } else {
         paint.on_chrome_container
     };
@@ -316,10 +316,10 @@ pub fn side_input(
     if writes {
         return place.child(field.prefix(icon.text_color(paint.on_surface_variant)));
     }
-    let ground = over(on, 0.12, paint.chrome_container);
+    let (ground, line) = paint.field(paint.chrome_container, on, 0.12);
     let field = field
         .bg(ground)
-        .border_color(on.opacity(0.2))
+        .border_color(line)
         .text_color(on)
         .prefix(icon.text_color(on.opacity(0.86)));
     // The component draws its own hint in the content's grey, which cannot be read on the chrome.
@@ -420,8 +420,8 @@ pub fn side_row(id: impl Into<ElementId>, open: bool, cx: &App) -> Stateful<Div>
         .cursor_pointer()
         .map(|row| {
             if open {
-                row.bg(paint.chrome_selected)
-                    .text_color(paint.on_chrome_selected)
+                row.bg(paint.side_selected)
+                    .text_color(paint.on_side_selected)
                     .font_weight(FontWeight::MEDIUM)
             } else {
                 row.hover(|row| row.bg(paint.chrome_hover))
@@ -712,6 +712,14 @@ pub fn waiting(cx: &App) -> Div {
 }
 /// Rows that stand in for a list while it is read.
 pub fn waiting_rows(rows: usize) -> Div {
+    waiting_in(rows, Skeleton::new)
+}
+/// The same in the list on the left, in its colors.
+pub fn side_waiting_rows(rows: usize, cx: &App) -> Div {
+    let color = cx.paint().on_chrome_container.opacity(0.12);
+    waiting_in(rows, move || Skeleton::new().bg(color))
+}
+fn waiting_in(rows: usize, shape: impl Fn() -> Skeleton) -> Div {
     column()
         .relative()
         .w_full()
@@ -723,11 +731,11 @@ pub fn waiting_rows(rows: usize) -> Div {
                 .child(
                     div()
                         .flex_none()
-                        .child(Skeleton::new().size(px(32.)).rounded_full())
+                        .child(shape().size(px(32.)).rounded_full())
                         .named("waiting"),
                 )
                 .child(
-                    Skeleton::new()
+                    shape()
                         .h(px(12.))
                         .w(px([180., 130., 160., 110.][at % 4]))
                         .rounded(px(4.)),

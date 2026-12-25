@@ -55,7 +55,7 @@ pub fn named(id: &str, count: i64, mentions: i64, cx: &App) -> Option<AnyElement
 pub fn new_in_side(count: i64, open: bool, cx: &App) -> Option<Div> {
     let paint = cx.paint();
     let on = if open {
-        paint.on_chrome_selected
+        paint.on_side_selected
     } else {
         paint.on_chrome_container
     };

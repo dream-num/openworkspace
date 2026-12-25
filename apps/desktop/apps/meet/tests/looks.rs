@@ -97,7 +97,7 @@ impl Walk {
 
 /// Walks through a lobby in each of the looks the environment names.
 fn in_each_look(name: &str, engine: fn() -> StandIn, walk: fn(Walk)) {
-    let looks = env::var("OWS_LOOKS").unwrap_or_else(|_| "slack:light,slack:dark".into());
+    let looks = env::var("OWS_LOOKS").unwrap_or_else(|_| "clear:light,clear:dark".into());
     let language = env::var("OWS_LANGUAGE").unwrap_or_else(|_| "zh-CN".into());
     let language = Language::of([language]);
     for look in looks.split(',') {

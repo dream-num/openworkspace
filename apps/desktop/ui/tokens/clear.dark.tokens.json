@@ -1,0 +1,176 @@
+{
+  "$description": "The client's first palette in dark: neutral grounds that rise towards the content, and the same blue.",
+  "color": {
+    "$type": "color",
+    "page": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1098039, 0.1215686, 0.145098],
+        "hex": "#1c1f25"
+      }
+    },
+    "surface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1098039, 0.1215686, 0.145098],
+        "hex": "#1c1f25"
+      }
+    },
+    "surface-container-lowest": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0784314, 0.0901961, 0.1058824],
+        "hex": "#14171b"
+      }
+    },
+    "surface-container": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1490196, 0.1647059, 0.1960784],
+        "hex": "#262a32"
+      }
+    },
+    "surface-container-high": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1490196, 0.1647059, 0.1960784],
+        "hex": "#262a32"
+      }
+    },
+    "surface-container-highest": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1921569, 0.2117647, 0.2470588],
+        "hex": "#31363f"
+      }
+    },
+    "surface-hover": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1607843, 0.1764706, 0.2078431],
+        "hex": "#292d35"
+      }
+    },
+    "on-surface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8666667, 0.8823529, 0.9098039],
+        "hex": "#dde1e8"
+      }
+    },
+    "on-surface-variant": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.654902, 0.6823529, 0.7294118],
+        "hex": "#a7aeba"
+      }
+    },
+    "on-surface-muted": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5921569, 0.6235294, 0.6745098],
+        "hex": "#979fac"
+      }
+    },
+    "on-surface-disabled": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8666667, 0.8823529, 0.9098039],
+        "hex": "#dde1e8",
+        "alpha": 0.38
+      }
+    },
+    "outline": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.4823529, 0.5137255, 0.5686275],
+        "hex": "#7b8391"
+      }
+    },
+    "outline-variant": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.2039216, 0.227451, 0.2666667],
+        "hex": "#343a44"
+      }
+    },
+    "divider": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.2039216, 0.227451, 0.2666667],
+        "hex": "#343a44"
+      }
+    },
+    "divider-soft": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1686275, 0.1882353, 0.2196078],
+        "hex": "#2b3038"
+      }
+    },
+    "chrome": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0666667, 0.0745098, 0.0901961],
+        "hex": "#111317"
+      }
+    },
+    "on-chrome": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8901961, 0.9058824, 0.9333333],
+        "hex": "#e3e7ee"
+      }
+    },
+    "chrome-container": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0901961, 0.1019608, 0.1215686],
+        "hex": "#171a1f"
+      }
+    },
+    "on-chrome-container": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8, 0.8235294, 0.8627451],
+        "hex": "#ccd2dc"
+      }
+    },
+    "chrome-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1686275, 0.2196078, 0.3372549],
+        "hex": "#2b3856"
+      }
+    },
+    "on-chrome-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.7098039, 0.7921569, 1],
+        "hex": "#b5caff"
+      }
+    },
+    "chrome-hover": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "hex": "#ffffff",
+        "alpha": 0.08
+      }
+    },
+    "side-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1490196, 0.2, 0.3215686],
+        "hex": "#263352"
+      }
+    },
+    "on-side-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8352941, 0.8823529, 1],
+        "hex": "#d5e1ff"
+      }
+    }
+  }
+}

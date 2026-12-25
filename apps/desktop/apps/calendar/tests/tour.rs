@@ -39,7 +39,7 @@ mod more;
 #[path = "tour/moves.rs"]
 mod moves;
 
-const LIGHT: (&str, Language) = ("slack:light", Language::Chinese);
+const LIGHT: (&str, Language) = ("clear:light", Language::Chinese);
 const DARK: (&str, Language) = ("slack.emerald:dark", Language::English);
 
 /// One walk at a time: they share the calendar of one person, and what one makes would move what another looks for.

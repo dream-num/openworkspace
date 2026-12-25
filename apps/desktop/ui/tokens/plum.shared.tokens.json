@@ -1,0 +1,78 @@
+{
+  "$description": "The primary ramp of plum, in light and dark.",
+  "palette": {
+    "primary": {
+      "$type": "color",
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9803922, 0.9411765, 0.9803922],
+          "hex": "#faf0fa"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9529412, 0.8784314, 0.9568627],
+          "hex": "#f3e0f4"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8745098, 0.6941176, 0.8862745],
+          "hex": "#dfb1e2"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7882353, 0.5490196, 0.8039216],
+          "hex": "#c98ccd"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6823529, 0.3843137, 0.7019608],
+          "hex": "#ae62b3"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5921569, 0.2784314, 0.6117647],
+          "hex": "#97479c"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5058824, 0.2078431, 0.5411765],
+          "hex": "#81358a"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3490196, 0.1647059, 0.372549],
+          "hex": "#592a5f"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2078431, 0.0705882, 0.2235294],
+          "hex": "#351239"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1411765, 0.0431373, 0.1529412],
+          "hex": "#240b27"
+        }
+      }
+    }
+  }
+}

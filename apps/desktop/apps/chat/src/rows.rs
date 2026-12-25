@@ -17,7 +17,7 @@ use gpui_component::tooltip::Tooltip;
 use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace, enter, open,
-    parts::{Parts, quiet, side_row, side_row_button, symbol, waiting_rows},
+    parts::{Parts, quiet, side_row, side_row_button, side_waiting_rows, symbol},
 };
 use std::collections::HashMap;
 
@@ -87,8 +87,8 @@ impl Render for Dragged {
             .px(px(10.))
             .py(px(4.))
             .rounded(px(6.))
-            .bg(paint.chrome_selected)
-            .text_color(paint.on_chrome_selected)
+            .bg(paint.side_selected)
+            .text_color(paint.on_side_selected)
             .child(self.name.clone())
     }
 }
@@ -105,7 +105,7 @@ impl Chat {
             words.pl(px(NAMES + 8.)).py(px(4.)).into_any_element()
         };
         match threads {
-            Loaded::Waiting => out.push(waiting_rows(1).into_any_element()),
+            Loaded::Waiting => out.push(side_waiting_rows(1, cx).into_any_element()),
             Loaded::Failed(error) => out.push(note(cx.problem(error), cx)),
             Loaded::Ready(threads) if threads.is_empty() => {
                 out.push(note(cx.text("chat.thread.noOpen"), cx));
@@ -232,7 +232,7 @@ impl Chat {
                 .mr(px(4.))
                 .rounded_full()
                 .bg(if is_open {
-                    paint.on_chrome_selected
+                    paint.on_side_selected
                 } else {
                     paint.on_chrome_container
                 })

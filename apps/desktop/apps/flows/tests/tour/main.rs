@@ -9,7 +9,7 @@ macro_rules! walks {
             $(#[test]
             #[ignore = "needs a workspace that runs"]
             fn $walk() {
-                super::$walk("slack:light", ows_ui::Language::Chinese);
+                super::$walk("clear:light", ows_ui::Language::Chinese);
             })+
         }
         mod dark_in_english {

@@ -97,7 +97,7 @@ async fn shown(stages: &Stages) {
 
 /// None chosen, one that is published, and one whose release was taken away.
 async fn company(stages: &Stages) {
-    let stage = at(stages, "slack:light").await;
+    let stage = at(stages, "clear:light").await;
     let api = api(&stage);
     go(&stage, ["company"]);
     let chosen = api.call_value("sites.home.get", &json!({})).is_ok();

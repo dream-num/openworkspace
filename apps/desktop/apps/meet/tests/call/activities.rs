@@ -181,7 +181,7 @@ fn activities_in_the_light() {
 #[test]
 #[ignore = "needs a workspace with a media service"]
 fn activities_in_the_dark() {
-    activities("slack:dark", Language::English);
+    activities("clear:dark", Language::English);
 }
 
 /// Whoever does not host answers, and starts, closes and hides nothing. An agent that listens is told of before one goes
@@ -208,7 +208,7 @@ fn activities_of_another() {
         let hosts = json!({ "call": grace.id, "hear": true, "notes": true });
         grace.asks("meet.agent.appoint", hosts);
     }
-    let mut tour = place.tour("guest", "slack:light", Language::Chinese, SIZE);
+    let mut tour = place.tour("guest", "clear:light", Language::Chinese, SIZE);
     enter(&mut tour, &link);
     tour.wait("join");
     if listens {

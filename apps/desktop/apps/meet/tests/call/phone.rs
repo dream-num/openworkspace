@@ -515,7 +515,7 @@ fn a_number_of_a_contact() {
     let id = id.unwrap().to_owned();
     for (look, language) in [
         ("google:light", Language::Chinese),
-        ("slack:dark", Language::English),
+        ("clear:dark", Language::English),
     ] {
         let mut tour = place.tour("contact", look, language, SIZE);
         let route = Route::of(["contacts", &id]);
@@ -575,7 +575,7 @@ fn telephones_inside_in_the_light() {
 #[test]
 #[ignore = "needs a workspace with a telephone service"]
 fn telephones_inside_in_the_dark() {
-    inside("slack:dark", Language::English);
+    inside("clear:dark", Language::English);
 }
 #[test]
 #[ignore = "needs a workspace with a telephone service"]
@@ -585,5 +585,5 @@ fn telephones_outside_in_the_light() {
 #[test]
 #[ignore = "needs a workspace with a telephone service"]
 fn telephones_outside_in_the_dark() {
-    outside("slack:dark", Language::English);
+    outside("clear:dark", Language::English);
 }

@@ -462,7 +462,7 @@ macro_rules! walks {
         #[test]
         #[ignore = "needs a workspace that runs"]
         fn $light() {
-            $walk("slack:light", Language::Chinese);
+            $walk("clear:light", Language::Chinese);
         }
         #[test]
         #[ignore = "needs a workspace that runs"]

@@ -202,7 +202,7 @@ fn first(tour: &mut Tour, begin: &str, word: &str) -> String {
     panic!("no {begin}… is on the screen; there are {names:?}");
 }
 
-const LIGHT: (&str, Language) = ("slack:light", Language::Chinese);
+const LIGHT: (&str, Language) = ("clear:light", Language::Chinese);
 const DARK: (&str, Language) = ("slack.emerald:dark", Language::English);
 
 macro_rules! tours {

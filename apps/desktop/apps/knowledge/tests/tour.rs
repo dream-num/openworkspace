@@ -251,7 +251,7 @@ fn search_in_english() {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn search_in_chinese() {
-    search("slack:dark", Language::Chinese);
+    search("clear:dark", Language::Chinese);
 }
 
 fn people(look: &str, language: Language) {
@@ -301,7 +301,7 @@ fn people(look: &str, language: Language) {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn people_in_english() {
-    people("slack:light", Language::English);
+    people("clear:light", Language::English);
 }
 #[test]
 #[ignore = "walks through a running workspace"]

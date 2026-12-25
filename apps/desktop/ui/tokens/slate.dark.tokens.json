@@ -1,0 +1,34 @@
+{
+  "$description": "Slate in dark.",
+  "color": {
+    "$type": "color",
+    "chrome-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.2, 0.2117647, 0.2392157],
+        "hex": "#33363d"
+      }
+    },
+    "on-chrome-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.7686275, 0.7843137, 0.9843137],
+        "hex": "#c4c8fb"
+      }
+    },
+    "side-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.2, 0.2156863, 0.2431373],
+        "hex": "#33373e"
+      }
+    },
+    "on-side-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "hex": "#ffffff"
+      }
+    }
+  }
+}

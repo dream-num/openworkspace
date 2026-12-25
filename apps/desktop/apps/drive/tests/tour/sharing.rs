@@ -99,7 +99,7 @@ fn sharing(look: &str, language: Language) {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn sharing_in_english() {
-    sharing("slack:light", Language::English);
+    sharing("clear:light", Language::English);
 }
 #[test]
 #[ignore = "walks through a running workspace"]
@@ -183,7 +183,7 @@ fn linking_in_english() {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn linking_in_chinese() {
-    linking("slack:dark", Language::Chinese);
+    linking("clear:dark", Language::Chinese);
 }
 
 /// An address that opens nothing for the person: they ask, the owner agrees, and the folder opens.
@@ -238,7 +238,7 @@ fn asking_in_english() {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn asking_in_chinese() {
-    asking("slack:dark", Language::Chinese);
+    asking("clear:dark", Language::Chinese);
 }
 
 /// What a second person shares arrives, and what they write is answered from the activity.
@@ -305,7 +305,7 @@ fn receiving(look: &str, language: Language) {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn receiving_in_english() {
-    receiving("slack:light", Language::English);
+    receiving("clear:light", Language::English);
 }
 #[test]
 #[ignore = "walks through a running workspace"]

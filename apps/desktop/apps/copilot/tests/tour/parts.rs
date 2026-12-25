@@ -160,7 +160,7 @@ fn planned(look: &str, language: Language) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn parts_light_in_chinese() {
-    works("slack:light", Language::Chinese);
+    works("clear:light", Language::Chinese);
 }
 #[test]
 #[ignore = "needs a workspace that runs"]
@@ -170,7 +170,7 @@ fn parts_dark_in_english() {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn planned_light_in_chinese() {
-    planned("slack:light", Language::Chinese);
+    planned("clear:light", Language::Chinese);
 }
 #[test]
 #[ignore = "needs a workspace that runs"]

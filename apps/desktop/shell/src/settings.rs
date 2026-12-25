@@ -232,7 +232,7 @@ impl Settings {
                 .gap(px(12.))
                 .child(column().gap(px(2.)).child(title).children(lead))
                 // As many in a row for both, so that every window has one size.
-                .child(samples.grid().grid_cols(5).mx(px(-5.)).gap(px(8.)))
+                .child(samples.grid().grid_cols(6).mx(px(-5.)).gap(px(8.)))
         };
         column()
             .gap(px(16.))
@@ -533,13 +533,13 @@ fn miniature(colors: &ows_ui::palette::Colors, begins: bool, ends: bool) -> Div 
             .h(px(11.))
             .px(px(4.))
             .rounded(px(3.))
-            .when(chosen, |place| place.bg(rgba(colors.chrome_selected)))
+            .when(chosen, |place| place.bg(rgba(colors.side_selected)))
             .child(
                 stroke(
                     share,
                     3.,
                     if chosen {
-                        colors.on_chrome_selected
+                        colors.on_side_selected
                     } else {
                         colors.on_chrome_container
                     },

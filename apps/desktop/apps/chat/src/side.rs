@@ -16,8 +16,8 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace, open,
     parts::{
-        Parts, count, failed, side, side_button, side_head, side_row, small_button, symbol,
-        waiting_rows,
+        Parts, count, failed, side, side_button, side_head, side_row, side_waiting_rows,
+        small_button, symbol,
     },
     people::agent,
 };
@@ -97,7 +97,7 @@ impl Chat {
         });
         let rooms: Parts = match &self.book.read(cx).rooms {
             _ if self.book.read(cx).absent => self.apps(cx),
-            Loaded::Waiting => vec![waiting_rows(8).into_any_element()],
+            Loaded::Waiting => vec![side_waiting_rows(8, cx).into_any_element()],
             Loaded::Failed(error) => {
                 let again = cx.listener(|this, _, _, cx| {
                     this.book.update(cx, |book, cx| book.read(cx));
@@ -136,7 +136,7 @@ impl Chat {
                 .border_1()
                 .border_dashed()
                 .text_size(px(12.))
-                .drag_over::<Dragged>(|place, _, _, cx| place.bg(cx.paint().chrome_selected))
+                .drag_over::<Dragged>(|place, _, _, cx| place.bg(cx.paint().side_selected))
                 .on_drop(cx.listener(|this, dragged: &Dragged, window, cx| {
                     this.name_section(None, Some(dragged.id.clone()), window, cx);
                 }))
@@ -528,7 +528,7 @@ impl Chat {
             .font_weight(FontWeight::MEDIUM)
             .cursor_pointer()
             .hover(|line| line.bg(paint.chrome_hover))
-            .drag_over::<Dragged>(|line, _, _, cx| line.bg(cx.paint().chrome_selected))
+            .drag_over::<Dragged>(|line, _, _, cx| line.bg(cx.paint().side_selected))
             .on_drop(cx.listener(move |this, dragged: &Dragged, window, cx| {
                 let (room, section) = (dragged.id.clone(), dropped.clone());
                 this.book

@@ -531,7 +531,7 @@ macro_rules! looks {
             #[test]
             #[ignore = "needs a workspace, a model stand-in and a screen"]
             fn light_in_chinese() {
-                $tour("slack:light", Language::Chinese);
+                $tour("clear:light", Language::Chinese);
             }
             #[test]
             #[ignore = "needs a workspace, a model stand-in and a screen"]

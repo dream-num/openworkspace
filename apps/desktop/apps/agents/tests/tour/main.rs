@@ -16,7 +16,7 @@ macro_rules! both {
             #[test]
             #[ignore = "needs a workspace that runs"]
             fn light_in_chinese() {
-                super::$name("slack:light", Language::Chinese);
+                super::$name("clear:light", Language::Chinese);
             }
             #[test]
             #[ignore = "needs a workspace that runs"]

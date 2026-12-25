@@ -150,7 +150,7 @@ fn records_in_the_light() {
 }
 #[test]
 fn records_in_the_dark() {
-    records("slack:dark", Language::English, 760.);
+    records("clear:dark", Language::English, 760.);
 }
 #[test]
 fn records_beside_a_thread() {
@@ -175,7 +175,7 @@ fn a_recording_ends_where_it_is_as_long_as_it_may_be() {
 
 #[test]
 fn a_microphone_that_is_not_there_or_goes_away() {
-    let (mut tour, _) = opens("voice-none", "slack:light", Language::English, 760.);
+    let (mut tour, _) = opens("voice-none", "clear:light", Language::English, 760.);
     for (mute, shot) in [(Mute::Denied, "denied"), (Mute::Missing, "missing")] {
         tour.update(|_, cx| use_sound(Arc::new(Pretended::without(mute)), cx));
         tour.click("voice-record");
@@ -318,7 +318,7 @@ fn plays_in_the_light() {
 }
 #[test]
 fn plays_in_the_dark() {
-    plays("slack:dark", Language::English);
+    plays("clear:dark", Language::English);
 }
 
 #[test]

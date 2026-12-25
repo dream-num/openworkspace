@@ -23,7 +23,7 @@ mod history;
 #[path = "tour/work.rs"]
 mod work;
 
-const LIGHT: (&str, Language) = ("slack:light", Language::Chinese);
+const LIGHT: (&str, Language) = ("clear:light", Language::Chinese);
 const DARK: (&str, Language) = ("slack.emerald:dark", Language::English);
 
 /// One walk at a time: they look at the work of one person, and what one makes would change what another counts.

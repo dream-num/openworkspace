@@ -109,7 +109,7 @@ fn shared_drive(look: &str, language: Language) {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn shared_drive_in_english() {
-    shared_drive("slack:light", Language::English);
+    shared_drive("clear:light", Language::English);
 }
 #[test]
 #[ignore = "walks through a running workspace"]

@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use std::time::Duration;
 
 pub const LOOKS: [(&str, Language); 2] = [
-    ("slack:light", Language::Chinese),
+    ("clear:light", Language::Chinese),
     ("slack.emerald:dark", Language::English),
 ];
 

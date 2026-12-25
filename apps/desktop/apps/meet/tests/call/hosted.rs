@@ -260,7 +260,7 @@ fn hosted_in_the_light() {
 #[test]
 #[ignore = "needs a workspace with a media service and stand-in models"]
 fn hosted_in_the_dark() {
-    hosted("slack:dark", Language::English);
+    hosted("clear:dark", Language::English);
 }
 
 /// Somebody who cannot come sends their agent, and a host lets it speak.
@@ -287,7 +287,7 @@ fn an_agent_in_place() {
     let owner = &session["principal"]["user"]["name"];
     let owner = owner.as_str().unwrap().to_owned();
 
-    let mut tour = place.tour("in-place", "slack:light", Language::Chinese, SIZE);
+    let mut tour = place.tour("in-place", "clear:light", Language::Chinese, SIZE);
     let names = [("name", (&own).into()), ("owner", (&owner).into())];
     let agent = tour.update(|_, cx| cx.text_with("meet.agent.of", &names));
     enter(&mut tour, &text("link"));

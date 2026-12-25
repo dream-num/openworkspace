@@ -10,7 +10,6 @@ use gpui_component::{menu::DropdownMenu, scroll::ScrollableElement};
 use ows_ui::cut::cut;
 use ows_ui::{
     Named, Paints, Words,
-    look::over,
     parts::{
         column, count, glyph, heading, icon_button, main_head, menu_item, row, side, side_button,
         side_head, side_main, side_row, side_section, symbol,
@@ -138,7 +137,7 @@ impl Contacts {
         let picker = self.lookup.read(cx);
         let on = paint.on_chrome_container;
         let written = picker.focus_handle(cx).is_focused(window) || !picker.typed(cx).is_empty();
-        let ground = over(on, 0.12, paint.chrome_container);
+        let (ground, line) = paint.field(paint.chrome_container, on, 0.12);
         let icon = symbol("search").size(px(16.));
         let field = row()
             .relative()
@@ -156,7 +155,7 @@ impl Contacts {
         } else {
             field
                 .bg(ground)
-                .border_color(on.opacity(0.2))
+                .border_color(line)
                 .text_color(on)
                 .child(icon.text_color(on.opacity(0.86)))
         };

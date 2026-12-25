@@ -85,7 +85,7 @@ impl Drive {
                 );
             }
             if place == Place::Mine {
-                let ground = cx.paint().chrome_selected;
+                let ground = cx.paint().side_selected;
                 entry = entry
                     .drag_over::<Dragged>(move |entry, _, _, _| entry.bg(ground))
                     .on_drop(cx.listener(|this, dragged: &Dragged, window, cx| {
@@ -93,7 +93,7 @@ impl Drive {
                     }));
             }
             if place == Place::Trash {
-                let ground = cx.paint().chrome_selected;
+                let ground = cx.paint().side_selected;
                 entry = entry
                     .drag_over::<Dragged>(move |entry, _, _, _| entry.bg(ground))
                     .on_drop(cx.listener(|this, dragged: &Dragged, window, cx| {
@@ -141,7 +141,7 @@ impl Drive {
     fn draw_drive(&self, drive: &File, cx: &mut Context<Self>) -> AnyElement {
         let place = Place::Folder(drive.id.clone());
         let (open, id) = (self.is_open(&place), drive.id.clone());
-        let ground = cx.paint().chrome_selected;
+        let ground = cx.paint().side_selected;
         side_row(SharedString::from(drive.id.clone()), open, cx)
             // Its icon stands under the first letter of what it belongs to.
             .ml(px(34.))

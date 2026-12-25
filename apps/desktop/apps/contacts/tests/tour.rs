@@ -601,7 +601,7 @@ fn walk(look: &str, language: Language, mark: &str) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn light_in_chinese() {
-    walk("slack:light", Language::Chinese, "A");
+    walk("clear:light", Language::Chinese, "A");
 }
 
 #[test]

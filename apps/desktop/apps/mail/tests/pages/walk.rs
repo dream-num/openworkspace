@@ -43,7 +43,7 @@ async fn layout(stages: &Stages, look: &'static str, language: Language) {
 
 pub fn main() {
     play(async move |stages| {
-        layout(stages, "slack:light", Language::Chinese).await;
+        layout(stages, "clear:light", Language::Chinese).await;
         layout(stages, "slack.emerald:dark", Language::English).await;
         println!("layout ... ok");
     });

@@ -107,5 +107,5 @@ fn a_host_decides_in_the_light() {
 #[test]
 #[ignore = "needs a workspace with a media service"]
 fn a_host_decides_in_the_dark() {
-    decides("slack:dark", Language::English);
+    decides("clear:dark", Language::English);
 }

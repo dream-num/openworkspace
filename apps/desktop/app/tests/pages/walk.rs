@@ -14,7 +14,7 @@ async fn leaving(stages: &Stages) {
     let stage = stages
         .shell(
             "client",
-            "slack:light",
+            "clear:light",
             Language::Chinese,
             (1280., 800.),
             apps::all(),

@@ -187,7 +187,7 @@ fn acting_in_english() {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn acting_in_chinese() {
-    acting("slack:dark", Language::Chinese);
+    acting("clear:dark", Language::Chinese);
 }
 
 /// One large file: held, let go on, stopped, and sent again.
@@ -235,7 +235,7 @@ fn transfers_in_english() {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn transfers_in_chinese() {
-    transfers("slack:dark", Language::Chinese);
+    transfers("clear:dark", Language::Chinese);
 }
 
 /// Every kind the New menu offers is made and opened, and an Office file becomes a document as it is sent.
@@ -339,7 +339,7 @@ fn making(look: &str, language: Language) {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn making_in_english() {
-    making("slack:light", Language::English);
+    making("clear:light", Language::English);
 }
 #[test]
 #[ignore = "walks through a running workspace"]

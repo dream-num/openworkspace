@@ -165,7 +165,7 @@ fn talks(look: &str, language: Language) {
 #[test]
 #[ignore = "needs a workspace, a model stand-in and a screen"]
 fn talks_light_in_chinese() {
-    talks("slack:light", Language::Chinese);
+    talks("clear:light", Language::Chinese);
 }
 #[test]
 #[ignore = "needs a workspace, a model stand-in and a screen"]

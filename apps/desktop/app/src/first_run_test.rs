@@ -411,8 +411,8 @@ fn pictures() {
         }),
     ];
     let looks = [
-        ("slack:light", Language::Chinese, 880.),
-        ("slack:dark", Language::English, 880.),
+        ("clear:light", Language::Chinese, 880.),
+        ("clear:dark", Language::English, 880.),
         ("slack.plum:light", Language::English, 420.),
         ("slack.emerald:dark", Language::Chinese, 420.),
     ];

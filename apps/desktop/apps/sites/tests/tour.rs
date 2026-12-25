@@ -259,7 +259,7 @@ fn releases(tour: &mut Tour, id: &str) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn light_in_chinese() {
-    walk("slack:light", Language::Chinese, "one");
+    walk("clear:light", Language::Chinese, "one");
 }
 
 #[test]

@@ -141,7 +141,7 @@ fn hosts(look: &str, language: Language) {
 #[test]
 #[ignore = "needs a workspace with a media service"]
 fn a_host_has_rooms() {
-    hosts("slack:dark", Language::English);
+    hosts("clear:dark", Language::English);
 }
 #[test]
 #[ignore = "needs a workspace with a media service"]

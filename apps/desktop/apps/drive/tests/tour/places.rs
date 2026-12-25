@@ -30,7 +30,7 @@ fn places(look: &str, language: Language) {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn places_in_english() {
-    places("slack:light", Language::English);
+    places("clear:light", Language::English);
 }
 #[test]
 #[ignore = "walks through a running workspace"]
@@ -90,7 +90,7 @@ fn files(look: &str, language: Language) {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn files_in_english() {
-    files("slack:light", Language::English);
+    files("clear:light", Language::English);
 }
 #[test]
 #[ignore = "walks through a running workspace"]
@@ -145,5 +145,5 @@ fn many_in_english() {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn many_in_chinese() {
-    many("slack:dark", Language::Chinese);
+    many("clear:dark", Language::Chinese);
 }

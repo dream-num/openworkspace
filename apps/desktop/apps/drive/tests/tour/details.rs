@@ -82,7 +82,7 @@ fn details(look: &str, language: Language) {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn details_in_english() {
-    details("slack:light", Language::English);
+    details("clear:light", Language::English);
 }
 #[test]
 #[ignore = "walks through a running workspace"]
@@ -152,5 +152,5 @@ fn labels_in_english() {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn labels_in_chinese() {
-    labels("slack:dark", Language::Chinese);
+    labels("clear:dark", Language::Chinese);
 }

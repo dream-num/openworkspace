@@ -214,7 +214,7 @@ fn speaks_in_the_light() {
 }
 #[test]
 fn speaks_in_the_dark() {
-    speaks("slack:dark", Language::English, 760.);
+    speaks("clear:dark", Language::English, 760.);
 }
 #[test]
 fn speaks_beside_a_thread() {
@@ -223,7 +223,7 @@ fn speaks_beside_a_thread() {
 
 #[test]
 fn what_is_said_can_be_sent_at_once() {
-    let look = "slack:light";
+    let look = "clear:light";
     let mut walk = Walk::open(
         "dictated",
         look,
@@ -274,7 +274,7 @@ fn without_a_speech_model_it_is_off_and_says_why() {
 #[test]
 fn troubles_keep_the_words() {
     let busy = r#"{"type":"error","code":"unavailable","message":"The speech service is busy. Try again."}"#;
-    let look = "slack:light";
+    let look = "clear:light";
     let mut walk = Walk::open(
         "dictation-trouble",
         look,

@@ -276,7 +276,7 @@ fn a_meeting_in_the_light() {
 #[test]
 #[ignore = "needs a workspace with a media service"]
 fn a_meeting_in_the_dark() {
-    meet("slack:dark", Language::Chinese);
+    meet("clear:dark", Language::Chinese);
 }
 
 /// Somebody has to let Ada in, and later sends her out again.
@@ -384,7 +384,7 @@ fn an_incoming_call() {
     let session: Value = place.api("ada").get("/workspace-api/session").unwrap();
     let ada = &session["principal"]["user"]["id"];
     assert!(ada.is_string(), "{session}");
-    let mut tour = place.tour("rings", "slack:light", Language::Chinese, SIZE);
+    let mut tour = place.tour("rings", "clear:light", Language::Chinese, SIZE);
     tour.click("app all");
     tour.click("card tasks");
     tour.wait("view all");

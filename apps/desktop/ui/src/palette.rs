@@ -50,6 +50,12 @@ mod tests {
                     (colors.on_error_container, colors.error_container),
                     (colors.on_primary_container, colors.primary_container),
                     (colors.on_chrome, colors.chrome),
+                    (colors.on_chrome_selected, colors.chrome_selected),
+                    (colors.on_chrome_container, colors.chrome_container),
+                    (colors.on_side_selected, colors.side_selected),
+                    (colors.on_surface_variant, colors.content),
+                    (colors.on_surface_muted, colors.surface),
+                    (colors.primary, colors.card),
                 ] {
                     assert!(
                         contrast(text, ground) >= 4.5,

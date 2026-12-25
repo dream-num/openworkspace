@@ -241,13 +241,13 @@ fn drafted(look: &str, language: Language) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn drafted_by_a_model() {
-    drafted("slack:light", Language::Chinese);
+    drafted("clear:light", Language::Chinese);
 }
 
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn light_in_chinese() {
-    walk("slack:light", Language::Chinese, "one");
+    walk("clear:light", Language::Chinese, "one");
 }
 
 #[test]

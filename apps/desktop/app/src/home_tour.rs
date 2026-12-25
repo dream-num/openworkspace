@@ -44,7 +44,7 @@ fn open(
     let (store, mut home) = (store.clone(), None);
     let tour = Tour::open(
         name,
-        "slack:light",
+        "clear:light",
         language,
         (1180., 760.),
         |window, cx| {

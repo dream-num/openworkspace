@@ -2,7 +2,7 @@
 //! with a list of `{"name", "route", "clicks"}`, where `route` is the page's own address, `#/tasks`, and `clicks` what
 //! is clicked there first, by the names of the tour; `write some words` types and `pass 3` waits, as for a
 //! scroll bar to go. `OWS_LOOKS` are the palettes, such as
-//! `slack:light,slack:dark`, `OWS_LANGUAGE` the language, and `OWS_PART=1/4` takes every fourth place, so that several
+//! `clear:light,clear:dark`, `OWS_LANGUAGE` the language, and `OWS_PART=1/4` takes every fourth place, so that several
 //! go at once. `OWS_NAMES` prints what can be clicked. It checks nothing: a place that is not there says so.
 
 use super::tour;
@@ -54,7 +54,7 @@ pub fn screens(entries: fn() -> Vec<Entry>) {
     let part = env::var("OWS_PART").unwrap_or_else(|_| "1/1".into());
     let (part, of) = part.split_once('/').expect("a part, such as 1/4");
     let (part, of): (usize, usize) = (part.parse().unwrap(), of.parse().unwrap());
-    let looks = env::var("OWS_LOOKS").unwrap_or_else(|_| "slack:light,slack:dark".into());
+    let looks = env::var("OWS_LOOKS").unwrap_or_else(|_| "clear:light,clear:dark".into());
     let language = env::var("OWS_LANGUAGE").unwrap_or_else(|_| "zh-CN".into());
     let language = Language::of([language]);
     for look in looks.split(',') {

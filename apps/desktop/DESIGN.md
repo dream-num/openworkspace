@@ -197,7 +197,11 @@ TLS stays with `ring`: `aws-lc-rs` offers a post-quantum key exchange and needs 
 
 ## Colors and texts
 
-`build.rs` reads the token files of the installed packs and writes one table of colors per palette and mode. The client knows the packs' roles, not their values. The components of `gpui-component` get these colors by role in `look.rs`; nothing else names a color. Texts are `texts/en.json` and `texts/zh-CN.json`, with the same ids; a test refuses an id that one of them lacks, or whose arguments differ. The first of the system's languages that has texts is used, and English where none has.
+`build.rs` reads the token files of the installed packs and writes one table of colors per palette and mode. The client knows the packs' roles, not their values.
+
+**The client's own colors lie over the packs'**, in `ui/tokens/<palette>.{shared,light,dark}.tokens.json`, as many files as a palette needs. `clear` is the first palette: its frame is pale, what is open is white on the rail and a pale blue in a list, and in dark its grounds are neutral and rise towards the content. `slate`, `emerald` and `plum` replace the ramp of the primary color, so that a green frame has green buttons. Two roles are the client's own, `side-selected` and `on-side-selected`: what is open in a list on the left, which is the rail's `chrome-selected` where a palette says nothing else. A field on the frame or in such a list (`Paint::field`) is white on a pale ground and a lighter shade of a deep one. A test holds every pair of text and ground at 4.5:1.
+
+The components of `gpui-component` get these colors by role in `look.rs`; nothing else names a color. Texts are `texts/en.json` and `texts/zh-CN.json`, with the same ids; a test refuses an id that one of them lacks, or whose arguments differ. The first of the system's languages that has texts is used, and English where none has.
 
 **The measures are the Slack pack's** ([docs/ui/](../../docs/ui/README.md)), since the arrangement is fixed: a bar of 40, a rail of 70, a list of 260, heads of 49 on one line, rows of 28, controls of 36 and 28, radii of 4, 6, 8 and 12, text of 14 on 20. They stand once, in `parts.rs` (controls, heads, rows) and `pieces.rs` (tabs, segments, tiles, cards, groups of lines). Pages made of cards lie on the grey ground, lists and conversations on white. One color is the client's own: `soft_line`, the outline of a button, is quieter than that of a field, which has to reach 3:1.
 

@@ -379,7 +379,7 @@ fn answers(look: &str, language: Language) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn light_in_chinese() {
-    walk("slack:light", Language::Chinese);
+    walk("clear:light", Language::Chinese);
 }
 #[test]
 #[ignore = "needs a workspace that runs"]
@@ -394,5 +394,5 @@ fn answers_in_english() {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn answers_in_chinese() {
-    answers("slack:light", Language::Chinese);
+    answers("clear:light", Language::Chinese);
 }

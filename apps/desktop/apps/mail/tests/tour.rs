@@ -182,7 +182,7 @@ fn walk(look: &str, language: Language, mark: &str) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn light_in_chinese() {
-    walk("slack:light", Language::Chinese, "A");
+    walk("clear:light", Language::Chinese, "A");
 }
 
 /// What is on the screen keeps its names and its buttons in the smallest window there is.
@@ -191,7 +191,7 @@ fn light_in_chinese() {
 fn in_the_smallest_window() {
     let _alone = ALONE.lock();
     let (language, size) = (Language::English, (860., 560.));
-    let Some(mut walk) = Walk::begin("mail-small", "slack:light", language, size, "C") else {
+    let Some(mut walk) = Walk::begin("mail-small", "clear:light", language, size, "C") else {
         return;
     };
     walk.small();
@@ -204,7 +204,7 @@ fn in_the_smallest_window() {
 fn in_the_narrowest_pane() {
     let _alone = ALONE.lock();
     let (language, size) = (Language::Chinese, (1020., 700.));
-    let Some(mut walk) = Walk::begin("mail-narrow", "slack:light", language, size, "C") else {
+    let Some(mut walk) = Walk::begin("mail-narrow", "clear:light", language, size, "C") else {
         return;
     };
     walk.narrow();

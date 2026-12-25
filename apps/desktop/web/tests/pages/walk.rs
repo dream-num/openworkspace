@@ -431,7 +431,7 @@ async fn notices(stages: &Stages) {
 /// Every kind of file, one after another in the same window, in the language of the account.
 async fn kinds(stages: &Stages) {
     let route = Route::of(["home"]);
-    let stage = at(stages, "slack:light", Language::Chinese, route).await;
+    let stage = at(stages, "clear:light", Language::Chinese, route).await;
     let api = api(&stage);
     let account = call(&api, "localization.preferences.get", json!({}));
     let language = account["context"]["uiLocale"].as_str().unwrap().to_owned();
@@ -607,7 +607,7 @@ async fn letters(stages: &Stages) {
          <meta http-equiv='refresh' content='0;url=https://elsewhere.example/led'>"
     );
     let route = Route::of(["home"]);
-    let stage = at(stages, "slack:dark", Language::English, route).await;
+    let stage = at(stages, "clear:dark", Language::English, route).await;
     stage.update(|window, cx| ows_ui::open(Route::of(["file", "none"]), window, cx));
     stage.wait("field").await;
     let heard = asked.clone();

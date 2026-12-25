@@ -87,7 +87,7 @@ fn changes((look, language): (&str, Language)) {
     assert!(tour.sees("no-password"));
 }
 
-const LIGHT: (&str, Language) = ("slack:light", Language::Chinese);
+const LIGHT: (&str, Language) = ("clear:light", Language::Chinese);
 const DARK: (&str, Language) = ("slack.emerald:dark", Language::English);
 
 #[test]

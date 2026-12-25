@@ -224,7 +224,7 @@ fn rules(look: &str, language: Language) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn rules_light_in_chinese() {
-    rules("slack:light", Language::Chinese);
+    rules("clear:light", Language::Chinese);
 }
 
 #[test]
@@ -236,7 +236,7 @@ fn rules_dark_in_english() {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn light_in_chinese() {
-    walk("slack:light", Language::Chinese, "one");
+    walk("clear:light", Language::Chinese, "one");
 }
 
 #[test]

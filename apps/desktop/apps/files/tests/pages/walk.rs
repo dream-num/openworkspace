@@ -223,7 +223,7 @@ async fn kinds(stages: &Stages) {
 /// What a comment says goes into a project from the page itself, which has the button and the dialog for it. The way to
 /// the project leaves the page, and the client opens it.
 async fn evidence(stages: &Stages) {
-    let client = at(stages, "slack:light", language()).await;
+    let client = at(stages, "clear:light", language()).await;
     let api = api(&client);
     let (doc, name) = make(&api, "doc");
     let input = json!({ "id": doc, "text": "The crane comes at ten." });
@@ -291,7 +291,7 @@ async fn recording(stages: &Stages) {
     let Ok(id) = std::env::var("OWS_TOUR_RECORDING") else {
         return;
     };
-    let client = at(stages, "slack:light", language()).await;
+    let client = at(stages, "clear:light", language()).await;
     let stage = file(&client, &id).await;
     let page = stage.page().await;
     let media = "document.querySelector('video, audio')";

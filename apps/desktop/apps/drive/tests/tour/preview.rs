@@ -160,7 +160,7 @@ fn preview(look: &str, language: Language) {
 #[test]
 #[ignore = "walks through a running workspace"]
 fn preview_in_english() {
-    preview("slack:light", Language::English);
+    preview("clear:light", Language::English);
 }
 #[test]
 #[ignore = "walks through a running workspace"]

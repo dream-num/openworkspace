@@ -159,7 +159,7 @@ fn files_in_the_light() {
 #[test]
 #[ignore = "needs a workspace with a media service"]
 fn files_in_the_dark() {
-    files("slack:dark", Language::Chinese);
+    files("clear:dark", Language::Chinese);
 }
 
 /// Ada starts recording and stops it, and Grace's side and hers say so while it lasts.
@@ -244,7 +244,7 @@ fn a_recorded_meeting_in_the_light() {
 #[test]
 #[ignore = "needs a workspace with a media service and a recorder"]
 fn a_recorded_meeting_in_the_dark() {
-    recorded("slack:dark", Language::Chinese);
+    recorded("clear:dark", Language::Chinese);
 }
 
 /// The workspace has a recorder, and it does not answer.

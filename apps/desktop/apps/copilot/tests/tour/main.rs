@@ -51,7 +51,7 @@ fn asks(look: &str, language: Language) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn asks_light_in_chinese() {
-    asks("slack:light", Language::Chinese);
+    asks("clear:light", Language::Chinese);
 }
 
 #[test]
@@ -165,7 +165,7 @@ fn works(look: &str, language: Language) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn works_light_in_chinese() {
-    works("slack:light", Language::Chinese);
+    works("clear:light", Language::Chinese);
 }
 
 #[test]
@@ -251,7 +251,7 @@ fn shows(look: &str, language: Language) {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn shows_light_in_chinese() {
-    shows("slack:light", Language::Chinese);
+    shows("clear:light", Language::Chinese);
 }
 
 #[test]

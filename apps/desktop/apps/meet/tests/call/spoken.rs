@@ -71,7 +71,7 @@ fn translated_in_the_light() {
 #[test]
 #[ignore = "needs a workspace with a media service and stand-in models"]
 fn translated_in_the_dark() {
-    translated("slack:dark", Language::English);
+    translated("clear:dark", Language::English);
 }
 
 /// The person's own agent hears them alone, and only what begins with its name is asked of it.
@@ -150,7 +150,7 @@ fn a_wished_file() {
     let deck = ada.call_value("office.document.create", &deck).unwrap();
     let (code, link) = meeting(&ada, "Opening hours", "open");
     let grace = Other::joins(place.api("grace"), &code, &[Control::Camera], false);
-    let mut tour = place.tour("wished", "slack:light", Language::Chinese, SIZE);
+    let mut tour = place.tour("wished", "clear:light", Language::Chinese, SIZE);
     enter(&mut tour, &link);
     tour.click("join");
     tour.wait(&format!("seen {}", grace.participant));
@@ -193,5 +193,5 @@ fn private_in_the_light() {
 #[test]
 #[ignore = "needs a workspace with a media service and stand-in models"]
 fn private_in_the_dark() {
-    private("slack:dark", Language::English);
+    private("clear:dark", Language::English);
 }

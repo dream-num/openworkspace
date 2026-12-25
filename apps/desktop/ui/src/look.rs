@@ -36,10 +36,23 @@ impl Paint {
     pub fn soft_line(&self) -> Hsla {
         over(self.outline, 0.4, self.surface)
     }
+    /// The ground and the line of a field that lies on the frame or on the list on the left, until it is written in. On
+    /// a pale one it is the content's white, which lifts it; on a deep one it is that color, lighter by `share`.
+    pub fn field(&self, ground: Hsla, on: Hsla, share: f32) -> (Hsla, Hsla) {
+        if pale(ground) {
+            (self.surface, over(on, 0.12, ground))
+        } else {
+            (over(on, share, ground), over(on, share + 0.1, ground))
+        }
+    }
     /// The surface of what lies over others: a menu, a card on a page of its own color.
     pub fn raised(&self) -> Hsla {
         self.card
     }
+}
+/// Whether black would be read on a color more easily than white.
+pub fn pale(color: Hsla) -> bool {
+    contrast(gpui::black(), color) > contrast(gpui::white(), color)
 }
 /// `color` at `share` over an opaque `ground`, as one opaque color.
 pub fn over(color: Hsla, share: f32, ground: Hsla) -> Hsla {

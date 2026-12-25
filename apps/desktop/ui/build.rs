@@ -1,19 +1,28 @@
-//! Reads the color tokens of the installed interface packs into one table (decision 0139, item 6): the client names
-//! roles, and the packs say their colors. The files are those the page is drawn from.
+//! Reads the color tokens of the interface packs into one table (decision 0139, item 6): the client names roles, and
+//! the packs say their colors. The files are those the page is drawn from. What the client has of its own, its first
+//! palette and an accent that goes with each frame, lies over them, in `tokens/`.
 
 use serde_json::Value;
 use std::{collections::BTreeMap, env, fmt::Write, fs, path::Path};
 
-/// The palettes: the pack, and the palette's file where it is not the pack's own.
-const PALETTES: [(&str, Option<&str>); 5] = [
-    ("slack", None),
-    ("slack", Some("slate")),
-    ("slack", Some("emerald")),
-    ("slack", Some("plum")),
-    ("google", None),
+/// The palettes: the id, the pack, the pack's palette where it is not its first, and the client's own files over them.
+/// The first is what a new computer begins with.
+const PALETTES: [(&str, &str, Option<&str>, Option<&str>); 6] = [
+    ("clear", "slack", None, Some("clear")),
+    ("slack", "slack", None, None),
+    ("slack.slate", "slack", Some("slate"), Some("slate")),
+    ("slack.emerald", "slack", Some("emerald"), Some("emerald")),
+    ("slack.plum", "slack", Some("plum"), Some("plum")),
+    ("google", "google", None, Some("google")),
+];
+/// The roles that no pack names, and what they are where the client's own files do not say.
+const OWN: [(&str, &str); 2] = [
+    // What is open in the list on the left. On the rail it is `chrome-selected`.
+    ("side-selected", "chrome-selected"),
+    ("on-side-selected", "on-chrome-selected"),
 ];
 /// The roles the client draws with, as the packs name them.
-const ROLES: [&str; 61] = [
+const ROLES: [&str; 63] = [
     "page",
     "surface",
     "surface-hover",
@@ -37,6 +46,8 @@ const ROLES: [&str; 61] = [
     "chrome-selected",
     "on-chrome-selected",
     "chrome-hover",
+    "side-selected",
+    "on-side-selected",
     "surface-container",
     "surface-container-high",
     "secondary-container",
@@ -103,8 +114,8 @@ fn main() {
         PALETTES.len()
     )
     .unwrap();
-    for (pack, palette) in PALETTES {
-        let id = palette.map_or(pack.to_owned(), |palette| format!("{pack}.{palette}"));
+    println!("cargo:rerun-if-changed=tokens");
+    for (id, pack, palette, own) in PALETTES {
         writeln!(out, "    Palette {{ id: {id:?},").unwrap();
         for mode in ["light", "dark"] {
             let mut tokens = BTreeMap::new();
@@ -116,11 +127,22 @@ fn main() {
                     format!("palette.{palette}")
                 }
             }));
-            for file in files {
-                let path = packs
-                    .join(pack)
-                    .join("tokens")
-                    .join(format!("{file}.tokens.json"));
+            let tokens_of = packs.join(pack).join("tokens");
+            let mut paths: Vec<_> = files
+                .iter()
+                .map(|file| tokens_of.join(format!("{file}.tokens.json")))
+                .collect();
+            // The client's own, of which a palette has as many as it needs.
+            let parts = own.iter().flat_map(|own| [(own, "shared"), (own, mode)]);
+            for (own, part) in parts {
+                let path = Path::new("tokens").join(format!("{own}.{part}.tokens.json"));
+                paths.extend(path.exists().then_some(path));
+            }
+            for (role, like) in OWN {
+                let like = Value::String(format!("{{color.{like}}}"));
+                tokens.insert(format!("color.{role}"), like);
+            }
+            for path in paths {
                 println!("cargo:rerun-if-changed={}", path.display());
                 let text = fs::read_to_string(&path)
                     .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
@@ -142,7 +164,7 @@ fn main() {
     }
     out.push_str("];\n");
     // The same in every palette of a pack, and the client has one arrangement: the first pack's.
-    let shared = packs.join(PALETTES[0].0).join("tokens/shared.tokens.json");
+    let shared = packs.join(PALETTES[0].1).join("tokens/shared.tokens.json");
     let mut tokens = BTreeMap::new();
     let text = fs::read_to_string(&shared).unwrap();
     collect(&serde_json::from_str(&text).unwrap(), "", &mut tokens);

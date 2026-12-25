@@ -24,7 +24,7 @@ use gpui_component::{
 use ows_api::todos::{ItemCreate, ItemCreateInput};
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
-    look::{Look, hsla},
+    look::{Look, hsla, over, pale},
     parts::{
         chip, column, glyph, icon_button, quiet, row, small_button, small_input, symbol,
         waiting_rows,
@@ -425,15 +425,29 @@ impl Overview {
     /// one strong card of the page.
     pub(crate) fn draw_states(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         let paint = cx.paint();
-        let ink = paint.on_chrome;
+        // It has the frame's color where that is a color: a pale or a grey one would only look like a card that is off.
+        let quiet_frame = pale(paint.chrome) || paint.chrome.s < 0.3;
+        let (ink, ground) = if quiet_frame {
+            (paint.on_surface, paint.card.into())
+        } else {
+            let end = if pale(paint.chrome_container) {
+                over(paint.on_chrome, 0.12, paint.chrome)
+            } else {
+                paint.chrome_container
+            };
+            let (from, to) = (
+                linear_color_stop(paint.chrome, 0.),
+                linear_color_stop(end, 1.),
+            );
+            (paint.on_chrome, linear_gradient(160., from, to))
+        };
         let counts = State::ALL.map(|state| {
             let mine = self.worked.mine.iter();
             mine.filter(|one| one.in_period && one.state == state)
                 .count()
         });
         let total: usize = counts.iter().sum();
-        // The frame's color is dark in some light palettes and light in others: what stands on it is taken from the
-        // palette's set for such a ground.
+        // What stands on the card is taken from the palette's set for such a ground.
         let set = cx.global::<Look>().palette.colors(ink.l > 0.5);
         let color = move |state: State| {
             hsla(match state {
@@ -467,12 +481,8 @@ impl Overview {
         // Beside a long list it stays as high as what it shows.
         let face = card("states", cx)
             .max_h(px(340.))
-            .border_color(ink.opacity(0.08))
-            .bg(linear_gradient(
-                160.,
-                linear_color_stop(paint.chrome, 0.),
-                linear_color_stop(paint.chrome_container, 1.),
-            ))
+            .when(!quiet_frame, |face| face.border_color(ink.opacity(0.08)))
+            .bg(ground)
             .text_color(ink)
             .child(head);
         match &self.data.tasks {
