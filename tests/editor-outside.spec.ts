@@ -152,6 +152,23 @@ test("a document takes a table's size and shows the shapes itself", async ({ pag
   expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
+
+  // So do the tools of what is selected: all of them, or the one that was searched for.
+  const design = named(await client.menu("format"), "format.table.design")!;
+  expect(design).toMatchObject({ panel: "page" });
+  await client.tell({ do: "panel", in: "menu", id: design.id, x: 200 });
+  await expect(panel.getByRole("menuitem").or(panel.getByRole("menuitemcheckbox")).nth(1)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  const found = (await client.find("table")).filter((entry): entry is ChromeItem => Boolean(entry?.id.startsWith("format.table.design#")));
+  expect(found.length).toBeGreaterThan(0);
+  expect(found[0]).toMatchObject({ label: "Table background color", panel: "page", path: expect.stringContaining(design.label) });
+  await client.tell({ do: "panel", in: "menu", id: found[0].id, x: 200 });
+  // The colors alone, and not the list of tools they stand in.
+  await expect(panel.getByRole("button", { name: "#FFFFFF" })).toBeVisible();
+  await expect(panel.getByRole("menuitem")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
 });
 
 test("the names are in the person's language, and what cannot be done says why", async ({ page, request }) => {

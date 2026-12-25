@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Menu } from "@base-ui/react/menu";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   EDITOR_CHROME, EDITOR_HEARS, EDITOR_SAYS, readChromeCommand,
   type ChromeAct, type ChromeCommand, type ChromeEntry, type ChromeHead, type ChromeIcons, type ChromeItem, type ChromeOption, type ChromePanel, type ChromeSaid,
@@ -7,11 +8,11 @@ import {
 import type { EditorFrameProps } from "../frames/places";
 import { translate, translateText, type Locale } from "../i18n";
 import { entryLabel, groupLabel, isAvailable, reasonFor, reasonText, shortcutText, type MenuAction, type MenuEntry, type MenuGroup } from "../ui/menu";
-import { flattenMenuGroups } from "../ui/MenuBar";
+import { Entries, flattenMenuGroups } from "../ui/MenuBar";
 import { menuIcon } from "../ui/menuIcons";
 import { palette } from "../ui/palette";
 import { symbolPath } from "../ui/symbol";
-import { findCommands, type ToolEntry, type ToolMenuAction } from "../ui/Toolbar";
+import { findChosen, findCommands, foundPanel, type ToolEntry, type ToolMenuAction } from "../ui/Toolbar";
 import type { EditorContext } from "./session";
 
 /*
@@ -28,6 +29,8 @@ type Context = EditorContext;
 type Tool = Exclude<ToolEntry<Context>, "separator">;
 type ToolMenu = Extract<Tool, { type: "menu" }>;
 
+/** Between an entry of the menus and what was found in the panel it opens, in the id the frame gets of both. */
+const WITHIN = "#";
 /** The editing mode of a document, which has no entry of its own in the toolbar. */
 const MODE = "editing-mode";
 
@@ -60,7 +63,7 @@ export function useOutside(active: boolean, given: Outside): ReactNode {
   const now = useRef(given);
   now.current = given;
   const last = useRef<{ head?: string; tools?: string; states?: string; icons: Set<string> }>({ icons: new Set() });
-  const [panel, setPanel] = useState<{ x: number; draw: (close: () => void) => ReactNode }>();
+  const [panel, setPanel] = useState<{ x: number; menu: boolean; draw: (close: () => void) => ReactNode }>();
 
   const say = (said: ChromeSaid, icons: ChromeIcons = {}) => {
     const fresh = Object.entries(icons).filter(([name]) => !last.current.icons.has(name));
@@ -112,12 +115,24 @@ export function useOutside(active: boolean, given: Outside): ReactNode {
           return;
         }
         case "table": case "panel": {
-          const entry = command.in === "menu" ? findEntry(shown.menus.flatMap((group) => group.entries), command.id) : menuTool(command.id);
+          const [id, target] = command.id.split(WITHIN);
+          const entry = command.in === "menu" ? findEntry([...shown.menus, ...shown.searchable].flatMap((group) => group.entries), id) : menuTool(id);
           if (!entry || entry.blocked?.(context)) return;
           if (command.do === "table") {
             if (entry.table) run(() => entry.table!(context, command.rows, command.columns));
-          } else if (entry.panel) {
-            setPanel({ x: command.x, draw: (close) => entry.panel!((now.current.shown && now.current.shown.context) || context, close) });
+          } else if (command.in === "tool") {
+            const tool = menuTool(id);
+            if (tool?.panel) setPanel({ x: command.x, menu: false, draw: (close) => tool.panel!((now.current.shown && now.current.shown.context) || context, close) });
+          } else {
+            // As the menus have it when it is drawn: what is selected decides what stands in it.
+            setPanel({ x: command.x, menu: true, draw: (close) => {
+              const { shown: here, locale, messages, run: act } = now.current;
+              if (!here || !here.context) return null;
+              const current = here.context;
+              const chosen = [here.menus, here.searchable].map((menus) => findChosen(menus, current, messages, locale, { id, target })).find(Boolean);
+              return chosen && foundPanel(chosen, current, close, (entries) =>
+                <Entries entries={entries} context={current} run={act} close={close} locale={locale} messages={messages}/>);
+            } });
           }
           return;
         }
@@ -155,7 +170,11 @@ export function useOutside(active: boolean, given: Outside): ReactNode {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
-  return panel && <PagePanel x={panel.x} close={() => setPanel(undefined)}>{panel.draw(() => setPanel(undefined))}</PagePanel>;
+  if (!panel) return null;
+  const marks = given.shown ? given.shown.menus.find((group) => group.triggerData)?.triggerData : undefined;
+  return <PagePanel key={panel.x} x={panel.x} menu={panel.menu} marks={marks} close={() => setPanel(undefined)}>
+    {panel.draw(() => setPanel(undefined))}
+  </PagePanel>;
 }
 
 /** The person chose to rename the file in one of the page's own menus: the frame has the name. */
@@ -164,21 +183,23 @@ export const askForName = () => post({ kind: "rename" });
 const post = (said: ChromeSaid) => window.postMessage({ [EDITOR_SAYS]: said }, window.location.origin);
 
 /** A panel of the page's under the frame's button, which has no place in the page to stand at. */
-function PagePanel({ x, close, children }: { x: number; close: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState(x);
-  useEffect(() => {
-    const own = ref.current!;
-    setAt(Math.max(8, Math.min(x, window.innerWidth - own.offsetWidth - 8)));
-    own.focus();
-    const outside = (event: PointerEvent) => { if (!own.contains(event.target as Node)) close(); };
-    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
-    window.addEventListener("pointerdown", outside, true);
-    window.addEventListener("keydown", escape);
-    return () => { window.removeEventListener("pointerdown", outside, true); window.removeEventListener("keydown", escape); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [x]);
-  return <div ref={ref} tabIndex={-1} className="ow-layer ow-popup ow-menu-panel editor-outside-panel" style={{ left: at }}>{children}</div>;
+function PagePanel({ x, menu, marks, close, children }: {
+  x: number;
+  /** It stands under an entry of the menus and can hold entries, and not under a control. */
+  menu: boolean;
+  marks: MenuGroup<Context>["triggerData"];
+  close: () => void;
+  children: ReactNode;
+}) {
+  // The frame can be wider than the page. A panel keeps to what it stands under, so that has to be in the page.
+  const anchor = useMemo(() => ({ getBoundingClientRect: () => new DOMRect(Math.min(x, window.innerWidth - 8), 4, 0, 0) }), [x]);
+  return <Menu.Root defaultOpen modal={false} onOpenChange={(open) => { if (!open) close(); }}>
+    <Menu.Portal>
+      <Menu.Positioner anchor={anchor} className="ow-layer" side="bottom" align="start" collisionPadding={8}>
+        <Menu.Popup {...marks} className={`${menu ? "ow-menu" : "ow-popup"} ow-menu-panel editor-outside-panel`}>{children}</Menu.Popup>
+      </Menu.Positioner>
+    </Menu.Portal>
+  </Menu.Root>;
 }
 
 /** What the page draws then: the document, what is wrong with it, and what stands over it. */
@@ -289,7 +310,10 @@ function describe({ shown, locale, messages }: Outside) {
       return (found?.entries ?? []).map((one) => one === "separator" ? null : item(one));
     },
     find: (text: string): ChromeEntry[] => !shown ? [] : findCommands(shown.searchable, context!, messages, locale, text)
-      .map((found) => ({ ...entry(found.action), items: undefined, label: found.label, path: found.path })),
+      .map((found) => ({
+        ...entry(found.action), items: undefined, label: found.label, path: found.path,
+        ...(found.target ? { id: found.action.id + WITHIN + found.target, icon: undefined, ...icon(menuIcon(found.target)) } : {}),
+      })),
     tools: (all: readonly ToolEntry<Context>[]) => all.reduce<ChromeTool[][]>((groups, one) => {
       if (one === "separator") groups.push([]);
       else groups[groups.length - 1].push(tool(one));
