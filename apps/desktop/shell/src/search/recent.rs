@@ -86,12 +86,17 @@ impl Recent {
     }
 }
 
-/// The conversation or the file an address is in, which is what one comes back to.
+/// The conversation or the file an address is in, which is what one comes back to. A file is told by its id, whatever
+/// app shows it.
 fn place_of(route: &Route) -> Option<Route> {
     match (route.part(0)?, route.part(1), route.part(2)) {
         ("chat", Some("c"), Some(room)) => Some(Route::of(["chat", "c", room])),
         ("file", Some(file), _) => Some(Route::of(["file", file])),
         ("folder", Some(folder), _) => Some(Route::of(["folder", folder])),
+        // These are files as well. What is no id is no file either, and is left out where they are named.
+        ("forms" | "sites", Some(file), _) | ("flows", Some("f"), Some(file)) => {
+            Some(Route::of(["file", file]))
+        }
         _ => None,
     }
 }
@@ -99,11 +104,12 @@ fn place_of(route: &Route) -> Option<Route> {
 /// Where the person was: what this client saw, and after that what the workspace knows of files they opened and of
 /// conversations that go on. Not where they are now, and nothing they can no longer read.
 pub fn places(recent: &Recent, known: &Known, at: Option<&Route>, clock: &Clock) -> Vec<Line> {
-    let here = at.and_then(place_of).map(|route| route.to_string());
+    let here = at.and_then(place_of);
+    let place = here.as_ref().map(|route| route.to_string());
     let seen = recent
         .places
         .iter()
-        .filter(|place| Some(*place) != here.as_ref());
+        .filter(|seen| Some(*seen) != place.as_ref());
     let seen = seen.filter_map(|place| {
         let route = Route::parse(place, "")?;
         let id = route.part(route.path.len() - 1)?;
@@ -114,18 +120,17 @@ pub fn places(recent: &Recent, known: &Known, at: Option<&Route>, clock: &Clock)
     });
     let mut lines: Vec<Line> = seen.collect();
     let files = known.opened().into_iter().take(SHOWN_PLACES);
-    let files = files.map(|(doc, at)| (at, doc.line(known).when(clock.short(at))));
+    let files = files.map(|(doc, at)| (at, &doc.id, doc.line(known).when(clock.short(at))));
     let rooms = known.rooms.iter().filter(|room| room.active_at > 0);
     let rooms = rooms.take(SHOWN_PLACES);
-    let rooms = rooms.map(|room| (room.active_at, room.line(clock)));
+    let rooms = rooms.map(|room| (room.active_at, &room.id, room.line(clock)));
     let mut rest: Vec<_> = files.chain(rooms).collect();
-    rest.sort_by_key(|(at, _)| -at);
-    let is_here = |line: &Line| match (&line.act, &here) {
-        (Act::Go(route), Some(here)) => route.to_string() == *here,
-        _ => false,
-    };
-    for (_, line) in rest {
-        if !is_here(&line) && !lines.iter().any(|known| known.key == line.key) {
+    rest.sort_by_key(|(at, _, _)| -at);
+    let here = here
+        .as_ref()
+        .and_then(|here| here.part(here.path.len() - 1));
+    for (_, id, line) in rest {
+        if here != Some(id.as_str()) && !lines.iter().any(|known| known.key == line.key) {
             lines.push(line);
         }
     }
@@ -158,6 +163,8 @@ mod tests {
         assert_eq!(place_of(&message), Some(Route::of(["chat", "c", "r"])));
         let page = Route::of(["file", "f"]).with("passage", "p");
         assert_eq!(place_of(&page), Some(Route::of(["file", "f"])));
+        let flow = Route::of(["flows", "f", "one"]);
+        assert_eq!(place_of(&flow), Some(Route::of(["file", "one"])));
         assert_eq!(place_of(&Route::of(["settings", "look"])), None);
     }
 
@@ -180,6 +187,7 @@ mod tests {
         let known = Known {
             rooms: vec![room("busy", 9), room("quiet", 1)],
             files: [("f".to_owned(), doc)].into(),
+            ..Default::default()
         };
         let recent = Recent {
             places: vec!["#/chat/c/quiet".into(), "#/file/gone".into()],

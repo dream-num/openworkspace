@@ -4,7 +4,7 @@ mod lists;
 
 use super::{
     filters::{Filters, Picked},
-    known::Kept,
+    known::{self, Kept},
     line::{Face, Line, Reach, Someone, around, plain},
     rank::{self, EACH},
     scope::Scope,
@@ -178,7 +178,7 @@ fn messages(api: &Api, asking: &Asking, from: Option<Next>) -> Answer<Found> {
     // The client may have been asked before it knew the conversations.
     let mut rooms: HashMap<_, _> = HashMap::new();
     if asking.known.rooms.is_empty() && !answer.results.is_empty() {
-        let read = super::known::rooms(api, &asking.me, asking.clock.language)?;
+        let read = known::rooms(api, &asking.me, asking.clock.language)?;
         rooms.extend(read.into_iter().map(|room| (room.id, room.name)));
     }
     let lines = answer.results.into_iter().map(|message| {
@@ -249,28 +249,20 @@ fn files(api: &Api, asking: &Asking, from: Option<Next>) -> Answer<Found> {
         if let Some(doc) = asking.known.files.get(&file.id) {
             return doc.line(&asking.known).when(when);
         }
-        let place = match file.kind.as_str() {
-            "folder" | "project" => "folder",
-            _ => "file",
-        };
+        let (key, route) = asking.known.way(&file.kind, &file.id);
         let mark = kind::of(&file.kind, &file.name).to_owned();
         // Of one that was made a moment ago nothing more is known here than what it is.
-        let like = if place == "folder" {
-            place
+        let like = if known::is_folder(&file.kind) {
+            "folder"
         } else {
             kind::like(&mark)
         };
         let mut types = Scope::Files.kinds().iter();
         let named = types.find(|(kind, _)| *kind == like);
         let what = asking.text(named.map_or(Scope::Files.name(), |(_, name)| name));
-        Line::at(
-            format!("file {}", file.id),
-            Face::File(mark),
-            file.name.clone(),
-            Route::of([place, &file.id]),
-        )
-        .lead([what])
-        .when(when)
+        Line::at(key, Face::File(mark), file.name.clone(), route)
+            .lead([what])
+            .when(when)
     });
     let mut found = Found::of(lines.collect(), answer.next_cursor.map(Next::Cursor));
     rank::arrange(&mut found.lines, &asking.words);

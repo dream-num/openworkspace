@@ -403,15 +403,18 @@ fn states(look: &str, language: Language) {
     tour.wait_gone("problem messages");
     tour.wait("all messages");
 
-    // Without the workspace the client says what it knows, and finds the rest once the workspace is back.
+    // Without the workspace the client says what it knows. Asking again changes nothing as long as it is away, and
+    // nobody has to ask once it is back.
     gate.close();
     write(&mut tour, "glob");
     tour.wait("search offline");
     assert!(tour.sees(ROOM));
     tour.wait_gone("find everything");
     tour.shot("offline");
-    gate.open();
     tour.click("again");
+    settled(&mut tour);
+    tour.wait("search offline");
+    gate.open();
     tour.wait_gone("search offline");
     tour.wait("all messages");
 
@@ -443,14 +446,15 @@ fn states(look: &str, language: Language) {
     lead(Route::of(["chat", "c", "other"]), &mut tour);
     tour.wait_gone("search-all");
 
-    // Enter right after the last letter opens what is found then, and nothing that stood there before.
+    // Enter right after the last letter opens what is found then, and nothing that stood there before. The flow is found
+    // as a file too: it is one line and leads to its app.
     find(&mut tour);
     gate.hold(&["chat.message.search"]);
     tour.write("prepare the globex");
     tour.keys("enter");
     gate.open();
     let at = place(&mut tour);
-    assert!(at.contains("#/file/"), "{at}");
+    assert!(at.contains("#/flows/f/"), "{at}");
 }
 
 macro_rules! walks {

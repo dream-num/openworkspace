@@ -9,7 +9,10 @@ use ows_api::{
 use ows_client::{Api, api::Answer};
 use ows_ui::{Language, Route, kind, when::Clock};
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, sync::Arc};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct Room {
@@ -47,8 +50,10 @@ pub struct Owner {
     pub me: bool,
 }
 
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default)]
 pub struct Known {
+    /// The modules that are on.
+    pub modules: HashSet<String>,
     pub rooms: Vec<Room>,
     /// The files that are not in Trash, by their ids.
     pub files: HashMap<String, Doc>,
@@ -128,9 +133,6 @@ impl Doc {
     fn is_untouched_sample(&self) -> bool {
         self.first_day_sample == Some(true) && self.opened_at == Some(self.modified_at)
     }
-    pub fn is_folder(&self) -> bool {
-        matches!(self.kind.as_str(), "folder" | "project")
-    }
     /// What type it is for the filter: an uploaded spreadsheet is a spreadsheet.
     pub fn type_of(&self) -> &str {
         match self.kind.as_str() {
@@ -139,19 +141,32 @@ impl Doc {
         }
     }
     pub fn line(&self, known: &Known) -> Line {
-        let place = if self.is_folder() { "folder" } else { "file" };
+        let (key, route) = known.way(&self.kind, &self.id);
         let mark = kind::of(&self.kind, &self.name).to_owned();
-        let line = Line::at(
-            format!("file {}", self.id),
-            Face::File(mark),
-            self.name.clone(),
-            Route::of([place, &self.id]),
-        );
+        let line = Line::at(key, Face::File(mark), self.name.clone(), route);
         line.lead([self.owner.name.clone(), known.holds(self)])
     }
 }
 
+/// Whether files lie in what is of this kind.
+pub fn is_folder(kind: &str) -> bool {
+    matches!(kind, "folder" | "project")
+}
+
 impl Known {
+    /// The key and the place of a file. A form, a site and a flow are files as well, under the same id: their apps find
+    /// them too, and what is one thing is to be one line, which leads to its app whoever found it.
+    pub fn way(&self, kind: &str, id: &str) -> (String, Route) {
+        let has = |module: &str| self.modules.contains(module);
+        let route = match kind {
+            "form" if has("forms") => Route::of(["forms", id]),
+            "site" if has("sites") => Route::of(["sites", id]),
+            "flow" if has("automation") => Route::of(["flows", "f", id]),
+            _ if is_folder(kind) => return (format!("file {id}"), Route::of(["folder", id])),
+            _ => return (format!("file {id}"), Route::of(["file", id])),
+        };
+        (format!("{kind} {id}"), route)
+    }
     /// What a file is in: the folder, or the shared drive at its top. Nothing for one that lies in the person's own.
     pub fn holds(&self, doc: &Doc) -> String {
         let parent = doc.parent_id.as_ref().or(doc.drive_id.as_ref());
@@ -258,6 +273,18 @@ mod tests {
         };
         assert_eq!(mine.line(&known).lead, "Ada \u{b7} PLANS");
         assert_eq!(known.holds(&doc("loose", Some("elsewhere"))), "");
+    }
+
+    #[test]
+    fn what_has_an_app_of_its_own_is_opened_there() {
+        let mut known = Known::default();
+        let file = ("file f".to_owned(), Route::of(["file", "f"]));
+        assert_eq!(known.way("flow", "f"), file);
+        known.modules.insert("automation".into());
+        let flow = ("flow f".to_owned(), Route::of(["flows", "f", "f"]));
+        assert_eq!(known.way("flow", "f"), flow);
+        assert_eq!(known.way("doc", "f"), file);
+        assert_eq!(known.way("folder", "f").1, Route::of(["folder", "f"]));
     }
 
     #[test]

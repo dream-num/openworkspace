@@ -53,12 +53,14 @@ impl Search {
         let has_chat = workspace.has("chat");
         let has_files = workspace.has("drive") || workspace.has("files");
         let (has_agent, has_contents) = (workspace.has("copilot"), workspace.has("knowledge"));
+        Arc::make_mut(&mut self.known).modules = workspace.modules.clone();
         if self.known.rooms.is_empty() && self.known.files.is_empty() {
             let (store, account) = (store.clone(), account.clone());
             cx.work(
                 move |_| Known {
                     rooms: store.answer(&account, ROOMS).unwrap_or_default(),
                     files: store.answer(&account, FILES).unwrap_or_default(),
+                    ..Default::default()
                 },
                 |this, kept, cx| {
                     if this.known.rooms.is_empty() && !kept.rooms.is_empty() {
