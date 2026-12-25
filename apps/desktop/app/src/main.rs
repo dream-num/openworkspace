@@ -392,6 +392,39 @@ mod tests {
         }
     }
 
+    /// The client draws every widget that a module of the server declares for the Workbench's desk, by the same name.
+    /// One that nobody draws would leave its place on a person's desk empty without a word.
+    #[test]
+    fn every_widget_of_the_server_is_drawn() {
+        super::texts();
+        crate::apps::all();
+        let modules = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../modules");
+        let mut drawn = BTreeSet::new();
+        for module in std::fs::read_dir(modules).unwrap().flatten() {
+            let declared = std::fs::read_to_string(module.path().join("server/index.ts"));
+            let declared = declared.unwrap_or_default();
+            for line in declared.lines().filter(|line| line.contains(", sizes: [")) {
+                let said = |name: &str| {
+                    let after = line.split(&format!("{name}: \"")).nth(1)?;
+                    after.split('"').next()
+                };
+                let (Some(id), Some(label)) = (said("id"), said("label")) else {
+                    panic!("a widget is declared another way: {line}");
+                };
+                let widget = ows_ui::desk::widget(id);
+                let widget = widget.unwrap_or_else(|| panic!("no app draws {id}"));
+                assert_eq!(Language::English.text(widget.label), label, "{id}");
+                assert!(Language::Chinese.has(widget.label), "{id}");
+                assert!(Language::Chinese.has(widget.about), "{id}");
+                drawn.insert(id.to_owned());
+            }
+        }
+        assert!(
+            drawn.len() > 10,
+            "the widgets are declared where they were: {drawn:?}"
+        );
+    }
+
     /// The code of every crate, without its tests' folders.
     fn code() -> Vec<(PathBuf, String)> {
         fn sources(folder: &Path, all: &mut Vec<PathBuf>) {
@@ -420,7 +453,10 @@ mod tests {
     /// The second part of an address that names a place inside an app, for the apps that take no thing there. An app
     /// that gets another opens where it was, and nobody is told.
     const PLACES: [(&str, &[&str]); 6] = [
-        ("calendar", &["tasks", "booking", "event", "events", "day"]),
+        (
+            "calendar",
+            &["tasks", "booking", "event", "events", "day", "month"],
+        ),
         (
             "chat",
             &[
@@ -465,8 +501,9 @@ mod tests {
                 let is_known = known.is_none_or(|(_, places)| {
                     place.is_empty() || places.contains(&place.trim_matches('"'))
                 });
-                // Studio's own ways, and the page's address of a decision, which has no place of its own there either.
-                let excepted = ["place", "self.say(\"decisionId\")?"];
+                // Studio's own ways, the page's address of a decision, which has no place of its own there either, and
+                // what an agent was asked in a conversation, which stands after the conversation's id.
+                let excepted = ["place", "self.say(\"decisionId\")?", "&self.room"];
                 if !is_known && !excepted.contains(&place) {
                     lost.insert(format!("{app}, {place} in {}", path.display()));
                 }

@@ -202,6 +202,64 @@ fn first(tour: &mut Tour, begin: &str, word: &str) -> String {
     panic!("no {begin}… is on the screen; there are {names:?}");
 }
 
+/// The Workbench with the widgets of every app: the person's own desk, each widget in each of its sizes, and each
+/// template. Nothing is kept.
+fn whole_desk(look: &str, language: Language) {
+    let Some(mut tour) = all(look, language, (1320., 1000.)) else {
+        return;
+    };
+    tour.click("app workbench");
+    tour.wait("edit-layout");
+    tour.pass(Duration::from_secs(3));
+    tour.shot("desk");
+    tour.scroll("desk", 4000.);
+    tour.shot("desk-further");
+    tour.scroll("desk", -4000.);
+    tour.click("edit-layout");
+    tour.click("desk-add");
+    tour.wait("stage");
+    let names = tour.names();
+    let widgets: Vec<_> = names
+        .iter()
+        .filter(|name| name.starts_with("widget "))
+        .collect();
+    assert!(widgets.len() > 9, "every app brings its own: {widgets:?}");
+    for widget in widgets {
+        tour.click(widget);
+        let names = tour.names();
+        for size in names.iter().filter(|name| name.starts_with("size ")) {
+            tour.click(size);
+            tour.pass(Duration::from_millis(500));
+            let widget = widget.trim_start_matches("widget ").replace('.', "-");
+            tour.shot(&format!("{widget}-{}", size.trim_start_matches("size ")));
+        }
+    }
+    tour.keys("escape");
+    tour.wait_gone("stage");
+    tour.click("desk-looks");
+    tour.wait("scene");
+    tour.click("backdrop fjord");
+    for template in [
+        "everyday", "lead", "project", "people", "week", "maker", "quiet",
+    ] {
+        let name = format!("template {template}");
+        if !tour.names().contains(&name) {
+            tour.scroll("template week", 900.);
+        }
+        tour.click(&name);
+        tour.pass(Duration::from_millis(700));
+        tour.shot(&format!("template-{template}"));
+    }
+    tour.keys("escape");
+    tour.wait_gone("scene");
+    tour.click("edit-layout");
+    for (name, width) in [("narrow", 900.), ("wide", 1720.)] {
+        tour.resize(width, 1000.);
+        tour.pass(Duration::from_secs(1));
+        tour.shot(&format!("desk-{name}"));
+    }
+}
+
 const LIGHT: (&str, Language) = ("clear:light", Language::Chinese);
 const DARK: (&str, Language) = ("slack.emerald:dark", Language::English);
 
@@ -227,6 +285,9 @@ tours! {
     apart_dark_2: every_app_apart(DARK.0, DARK.1, 1, 2);
     ways_light: ways(LIGHT.0, LIGHT.1);
     ways_dark: ways(DARK.0, DARK.1);
+    desk_light: whole_desk(LIGHT.0, LIGHT.1);
+    desk_dark: whole_desk(DARK.0, DARK.1);
+    desk_as_the_page: whole_desk("slack:light", Language::English);
     rail_light: rail(LIGHT.0, LIGHT.1);
     rail_dark: rail("slack.plum:dark", DARK.1);
 }
