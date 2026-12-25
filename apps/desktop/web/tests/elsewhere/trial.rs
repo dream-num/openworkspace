@@ -16,7 +16,7 @@ use ows_ui::{
 #[cfg(target_os = "linux")]
 use ows_web::testing::{ask_a_gone_window, end_for_gone_windows};
 use ows_web::{
-    Pictures, WebPage, WebText,
+    Part, Pictures, WebPage, WebText,
     testing::{ask_page, ask_text, asked, browsed, press_page, press_text},
 };
 use server::Server;
