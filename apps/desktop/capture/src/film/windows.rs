@@ -1,7 +1,13 @@
 //! Films on Windows, by Media Foundation. It has the encoders for H.264 and AAC and writes and reads the file as well.
+//! Pictures go to its encoder and come from its decoder as those have them, so that nothing stands between that counts
+//! the pictures of a second anew.
 //! The editions of Windows without media (the ones with an N, and a server) have them only when somebody installed them.
 
-use super::{About, Plan, RATE, SOUND, Values, seen};
+use super::{
+    About, Plan, RATE, SOUND, Values,
+    nv12::{Colours, Lies, pack, unpack},
+    seen,
+};
 use crate::picture::turned;
 use ows_sound::rate::Flow;
 use ows_ui::capture::{Picture, Trouble};
@@ -13,7 +19,7 @@ use windows::{
         Media::MediaFoundation::*,
         System::Com::{CoIncrementMTAUsage, StructuredStorage::PROPVARIANT},
     },
-    core::{Error, GUID, Interface, PCWSTR, Result},
+    core::{Error, GUID, PCWSTR, Result},
 };
 
 const PICTURES: u32 = MF_SOURCE_READER_FIRST_VIDEO_STREAM.0 as u32;
@@ -72,18 +78,50 @@ fn kind(
         Ok(kind)
     }
 }
-/// Pictures with four bytes a point, blue first and the upper row first.
-fn plain((width, height): (u32, u32)) -> Result<IMFMediaType> {
-    let whole = [
-        (MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive.0 as u32),
-        (MF_MT_DEFAULT_STRIDE, width * 4),
-    ];
-    kind(
-        MFMediaType_Video,
-        MFVideoFormat_RGB32,
-        &whole,
-        &[(MF_MT_FRAME_SIZE, both(width, height))],
-    )
+/// The two numbers again.
+fn apart(both: u64) -> (u32, u32) {
+    ((both >> 32) as u32, both as u32)
+}
+/// Which colours a film of this height gets, and how the system calls them.
+fn matrix(height: u32) -> u32 {
+    let small = Colours::usual(height) == Colours::SMALL;
+    let matrix = if small {
+        MFVideoTransferMatrix_BT601
+    } else {
+        MFVideoTransferMatrix_BT709
+    };
+    matrix.0 as u32
+}
+/// Where in what the decoder gives the picture lies, whose film has this size.
+fn lies(kind: &IMFMediaType, film: (u32, u32)) -> Result<Lies> {
+    // SAFETY: plain questions. The bytes are written up to the end of those that are given.
+    unsafe {
+        let frame = apart(kind.GetUINT64(&MF_MT_FRAME_SIZE)?);
+        // The part that is seen: two places, each with a fraction before it, and a size.
+        let mut area = [0; 16];
+        let has = kind.GetBlob(&MF_MT_MINIMUM_DISPLAY_APERTURE, &mut area, None);
+        let place = |at: usize| i16::from_le_bytes([area[at], area[at + 1]]).max(0) as usize;
+        let side = |at: usize| u32::from_le_bytes([0, 1, 2, 3].map(|next| area[at + next]));
+        let (left, top, size) = match has {
+            Ok(()) => (place(2), place(6), (side(8), side(12))),
+            Err(_) => (0, 0, (frame.0.min(film.0), frame.1.min(film.1))),
+        };
+        let stride = kind.GetUINT32(&MF_MT_DEFAULT_STRIDE);
+        let stride = stride.map_or(frame.0 as i32, |stride| stride as i32);
+        let colours = match kind.GetUINT32(&MF_MT_YUV_MATRIX) {
+            Ok(matrix) if matrix == MFVideoTransferMatrix_BT601.0 as u32 => Colours::SMALL,
+            Ok(matrix) if matrix == MFVideoTransferMatrix_BT709.0 as u32 => Colours::LARGE,
+            _ => Colours::usual(size.1),
+        };
+        let range = kind.GetUINT32(&MF_MT_VIDEO_NOMINAL_RANGE).unwrap_or(0);
+        Ok(Lies {
+            stride: stride.unsigned_abs() as usize,
+            left,
+            top,
+            size,
+            colours: colours.full(range == MFNominalRange_0_255.0 as u32),
+        })
+    }
 }
 
 /// A piece of the film with these bytes.
@@ -117,6 +155,7 @@ fn bytes<T>(sample: &IMFSample, read: impl FnOnce(&[u8]) -> T) -> Result<T> {
 pub struct Writer {
     writer: IMFSinkWriter,
     pictures: u32,
+    size: (u32, u32),
     sound: Option<u32>,
     /// The last picture and when it came: how long it is seen is known when the next one comes.
     last: Option<(IMFSample, i64)>,
@@ -157,9 +196,21 @@ impl Writer {
                 ],
             )?;
             let pictures = writer.AddStream(&film)?;
-            let given = plain(plan.size)?;
-            given.SetUINT64(&MF_MT_FRAME_RATE, both(USUAL, 1))?;
-            given.SetUINT64(&MF_MT_PIXEL_ASPECT_RATIO, both(1, 1))?;
+            let given = kind(
+                MFMediaType_Video,
+                MFVideoFormat_NV12,
+                &[
+                    (MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive.0 as u32),
+                    (MF_MT_DEFAULT_STRIDE, plan.size.0),
+                    (MF_MT_YUV_MATRIX, matrix(plan.size.1)),
+                    (MF_MT_VIDEO_NOMINAL_RANGE, MFNominalRange_16_235.0 as u32),
+                ],
+                &[
+                    (MF_MT_FRAME_SIZE, both(plan.size.0, plan.size.1)),
+                    (MF_MT_FRAME_RATE, both(USUAL, 1)),
+                    (MF_MT_PIXEL_ASPECT_RATIO, both(1, 1)),
+                ],
+            )?;
             writer.SetInputMediaType(pictures, &given, None)?;
             let sound = if plan.sound {
                 let voice = [
@@ -182,6 +233,7 @@ impl Writer {
             Ok(Self {
                 writer,
                 pictures,
+                size: plan.size,
                 sound,
                 last: None,
                 heard: 0,
@@ -207,8 +259,12 @@ impl super::Write for Writer {
     fn picture(&mut self, picture: &Picture, at: Duration) -> std::result::Result<(), String> {
         let at = steps(at);
         self.show(at).map_err(failed)?;
-        let next = sample(picture.points.len(), |to| {
-            to.copy_from_slice(&picture.points)
+        if (picture.width, picture.height) != self.size {
+            return Err("a picture of another size".to_owned());
+        }
+        let next = sample(picture.points.len() / 4 * 3 / 2, |to| {
+            let colours = Colours::usual(self.size.1);
+            pack(&picture.points, self.size.0 as usize, colours, to);
         });
         self.last = Some((next.map_err(failed)?, at));
         Ok(())
@@ -247,11 +303,12 @@ impl super::Write for Writer {
 pub struct Reader {
     reader: IMFSourceReader,
     about: About,
-    /// As the pictures come, and by how many quarters they are turned to the right to stand upright.
+    /// As the film has its pictures, and as they are shown. By how many quarters they are then turned to the right to
+    /// stand upright.
+    film: (u32, u32),
     size: (u32, u32),
     turns: u32,
-    /// Bytes from one row to the next. Below nothing where the lowest row comes first.
-    stride: i32,
+    lies: Lies,
     /// What was read on the way to a place.
     next: VecDeque<(Duration, Picture)>,
     sound: Option<Voice>,
@@ -281,28 +338,15 @@ impl Reader {
         let path = wide(path);
         // SAFETY: the path ends with a zero and outlives the call. The others are plain questions and settings.
         unsafe {
-            let mut wish = None;
-            MFCreateAttributes(&mut wish, 1)?;
-            let wish: IMFAttributes = wish.ok_or_else(Error::empty)?;
-            // It makes the colours a screen has, in the size that is asked for.
-            wish.SetUINT32(&MF_SOURCE_READER_ENABLE_ADVANCED_VIDEO_PROCESSING, 1)?;
-            let reader = MFCreateSourceReaderFromURL(PCWSTR(path.as_ptr()), &wish)?;
-            let film = reader.GetNativeMediaType(PICTURES, 0)?;
-            let size = film.GetUINT64(&MF_MT_FRAME_SIZE)?;
-            let turn =
-                |kind: &IMFMediaType| kind.GetUINT32(&MF_MT_VIDEO_ROTATION).unwrap_or(0) / 90 % 4;
-            let turned = turn(&film);
-            let film = plain(seen(((size >> 32) as u32, size as u32)))?;
-            reader.SetCurrentMediaType(PICTURES, None, &film)?;
-            Self::as_they_were(&reader);
-            // What it really gives: the system may have turned the pictures itself.
-            let given = reader.GetCurrentMediaType(PICTURES)?;
-            let turns = if turned == 0 { 0 } else { turn(&given) };
-            let size = given.GetUINT64(&MF_MT_FRAME_SIZE)?;
-            let size = ((size >> 32) as u32, size as u32);
-            let stride = given
-                .GetUINT32(&MF_MT_DEFAULT_STRIDE)
-                .map(|stride| stride as i32);
+            let reader = MFCreateSourceReaderFromURL(PCWSTR(path.as_ptr()), None)?;
+            let native = reader.GetNativeMediaType(PICTURES, 0)?;
+            let film = apart(native.GetUINT64(&MF_MT_FRAME_SIZE)?);
+            let film = lies(&native, film)?.size;
+            let turns = native.GetUINT32(&MF_MT_VIDEO_ROTATION).unwrap_or(0) / 90 % 4;
+            let wish = kind(MFMediaType_Video, MFVideoFormat_NV12, &[], &[])?;
+            reader.SetCurrentMediaType(PICTURES, None, &wish)?;
+            let lies = lies(&reader.GetCurrentMediaType(PICTURES)?, film)?;
+            let size = seen(film);
             let length = reader
                 .GetPresentationAttribute(MF_SOURCE_READER_MEDIASOURCE.0 as u32, &MF_PD_DURATION)?;
             let sound = Self::voice(&reader).ok();
@@ -316,40 +360,14 @@ impl Reader {
                     },
                     sound: sound.is_some(),
                 },
+                film,
                 size,
                 turns,
-                stride: stride.unwrap_or(size.0 as i32 * 4),
+                lies,
                 next: VecDeque::new(),
                 sound,
                 reader,
             })
-        }
-    }
-
-    /// What makes the colours of a screen also makes as many pictures a second as it finds usual: some twice, some not
-    /// at all, each at another time. A film is shown as it was taken.
-    fn as_they_were(reader: &IMFSourceReader) {
-        let Ok(reader) = reader.cast::<IMFSourceReaderEx>() else {
-            return;
-        };
-        for at in 0.. {
-            let (mut kind, mut step) = (GUID::zeroed(), None);
-            // SAFETY: it writes these two values, and fails after the last step.
-            let asked =
-                unsafe { reader.GetTransformForStream(PICTURES, at, Some(&mut kind), &mut step) };
-            let (Ok(()), Some(step)) = (asked, step) else {
-                break;
-            };
-            if kind == MFT_CATEGORY_VIDEO_PROCESSOR {
-                // SAFETY: a plain setting, before the first picture is asked for.
-                let set = unsafe {
-                    step.GetAttributes()
-                        .and_then(|all| all.SetUINT32(&MF_XVP_DISABLE_FRC, 1))
-                };
-                if let Err(error) = set {
-                    eprintln!("the times of a film may differ: {error}");
-                }
-            }
         }
     }
 
@@ -371,7 +389,7 @@ impl Reader {
     }
 
     /// The next piece of a line, or nothing at its end.
-    fn read(&self, line: u32) -> Result<Option<(Duration, IMFSample)>> {
+    fn read(&mut self, line: u32) -> Result<Option<(Duration, IMFSample)>> {
         loop {
             let (mut flags, mut at, mut sample) = (0, 0, None);
             // SAFETY: it writes these three values.
@@ -385,6 +403,12 @@ impl Reader {
                     Some(&mut sample),
                 )?;
             }
+            // With the first picture the decoder knows how it gives them.
+            if line == PICTURES && flags & MF_SOURCE_READERF_CURRENTMEDIATYPECHANGED.0 as u32 != 0 {
+                // SAFETY: a plain question.
+                let given = unsafe { self.reader.GetCurrentMediaType(PICTURES) }?;
+                self.lies = lies(&given, self.film)?;
+            }
             if let Some(sample) = sample {
                 return Ok(Some((time(at), sample)));
             }
@@ -394,30 +418,13 @@ impl Reader {
         }
     }
 
-    fn show(&self) -> Result<Option<(Duration, Picture)>> {
+    fn show(&mut self) -> Result<Option<(Duration, Picture)>> {
         let Some((at, sample)) = self.read(PICTURES)? else {
             return Ok(None);
         };
-        let ((width, height), row) = (self.size, self.stride.unsigned_abs() as usize);
-        let picture = bytes(&sample, |from| {
-            let mut points = Vec::with_capacity((width * height * 4) as usize);
-            let mut take = |row: &[u8]| points.extend_from_slice(&row[..width as usize * 4]);
-            let rows = from.chunks(row.max(1)).take(height as usize);
-            let rows = rows.filter(|row| row.len() >= width as usize * 4);
-            if self.stride < 0 {
-                rows.rev().for_each(&mut take);
-            } else {
-                rows.for_each(&mut take);
-            }
-            // It says nothing about opacity.
-            let all = points.as_chunks_mut::<4>().0;
-            all.iter_mut().for_each(|point| point[3] = 255);
-            points
-        })?;
-        if picture.len() != (width * height * 4) as usize {
-            return Err(MF_E_INVALIDMEDIATYPE.into());
-        }
-        let shown = Picture::new(width, height, picture);
+        let points = bytes(&sample, |from| unpack(from, &self.lies, self.size))?;
+        let points = points.ok_or_else(|| Error::from(MF_E_INVALIDMEDIATYPE))?;
+        let shown = Picture::new(self.size.0, self.size.1, points);
         Ok(Some((
             at,
             (0..self.turns).fold(shown, |shown, _| turned(&shown)),

@@ -6,6 +6,8 @@
 mod free;
 #[cfg(target_os = "macos")]
 mod macos;
+#[cfg(any(windows, test))]
+mod nv12;
 #[cfg(windows)]
 mod windows;
 
