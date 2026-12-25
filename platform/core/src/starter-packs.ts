@@ -158,6 +158,10 @@ export interface StarterPackTeam {
   spaceId?: string;
   projectId?: string;
   flowId?: string;
+  /** The other projects under way beside the case. */
+  projectIds?: string[];
+  /** What colleagues ask the administrator to decide. */
+  requestIds?: string[];
 }
 
 export interface StarterPackAppliedResources {
@@ -2330,7 +2334,8 @@ const appliedResourcesSchema: JsonSchema = {
         directIds: { type: "array", items: { type: "string" } },
         eventIds: { type: "array", items: { type: "string" } },
         groupId: { type: "string" }, spaceId: { type: "string" },
-        projectId: { type: "string" }, flowId: { type: "string" },
+        projectId: { type: "string" }, flowId: { type: "string" }, 
+        projectIds: { type: "array", items: { type: "string" } }, requestIds: { type: "array", items: { type: "string" } },
       },
     },
   },
@@ -2502,6 +2507,7 @@ export const starterPackCapabilities = {
           description: "Optional subset of components to apply; defaults to the pack's defaultComponents.",
         },
         locale: { type: "string", maxLength: 35, description: "Pack language for new content and sample teammates. Defaults to the organization language, with English as fallback." },
+        timeZone: { type: "string", maxLength: 64, description: "IANA time zone whose working hours and days the sample meetings and to-dos keep to. Defaults to the caller's own." },
       },
     },
     output: appliedStarterPackSchema,

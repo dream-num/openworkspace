@@ -27,7 +27,7 @@ export function starterCompany(language: StarterPackLanguage) {
 }
 
 /** The preview and the installed team tell the same story, regardless of the interface language. */
-export function starterTeamScenario(pack: StarterPackDefinition, locale?: string | StarterPackLanguage) {
+export function starterTeamScenario(pack: StarterPackDefinition, locale?: string | StarterPackLanguage, administrator?: string) {
   if (pack.id === "blank") throw new Error("Clean Slate has no sample team.");
   const team = starterTeams[pack.id];
   const language = starterLanguage(locale);
@@ -45,8 +45,8 @@ export function starterTeamScenario(pack: StarterPackDefinition, locale?: string
     id: person.id, name: person.name, title: person.title,
     department: department(person.departmentId),
   }));
-  // Keep portrait keys stable across languages and avoid showing the same face twice in a room.
-  const portraits = new Set<string>();
+  // Keep portrait keys stable across languages and avoid showing the same face twice in a room, the administrator's included.
+  const portraits = new Set([memberPicture(administrator, undefined)]);
   const people = [...leads, ...team.colleagues.map(person => ({
     id: pack.id + "-" + person.name.en, name: t(person.name), title: t(person.title),
     department: department(person.department),
@@ -110,9 +110,52 @@ export function starterTeamScenario(pack: StarterPackDefinition, locale?: string
     ],
     summary: [question, evidence, decision, check].join("\n"),
     steps: [
-      { title: t(team.tasks[0]), notes: evidence },
-      { title: t(team.tasks[1]), notes: decision },
-      { title: t(team.tasks[2]), notes: check },
+      { title: t(team.tasks[0]), notes: evidence, days: 0, done: true },
+      { title: t(team.tasks[1]), notes: decision, days: 0 },
+      { title: t(team.tasks[2]), notes: check, days: 1, assignee: 1 },
+    ],
+    /** The points the case passes, in days from today. */
+    milestones: [
+      { title: t(team.tasks[0]), days: -1, done: true },
+      { title: t(team.meetings[1]), days: 1 },
+      { title: t(team.workflow), days: 9 },
+    ],
+    // What every team has beside its case, so that a day in the sample looks like a day at work.
+    requests: [
+      { speaker: 3, title: t(teamMessages.request), kind: t(teamMessages.requestKind), reason: t(teamMessages.requestReason), vendor: "Northwind", quantity: 2, amount: 860, currency: "USD" },
+      { speaker: 4, title: t(teamMessages.trip), kind: t(teamMessages.tripKind), reason: t(teamMessages.tripReason), vendor: "Fourth Coffee Travel", quantity: 4, amount: 412, currency: "USD" },
+      { speaker: 0, title: t(teamMessages.lunch), kind: t(teamMessages.lunchKind), reason: t(teamMessages.lunchReason), vendor: "Fourth Coffee", quantity: 14, amount: 310, currency: "USD" },
+    ],
+    projects: [
+      {
+        title: t(teamMessages.website), people: [1, 3],
+        milestones: [
+          { title: t(teamMessages.websiteOutline), days: -24, done: true },
+          { title: t(teamMessages.websitePages), days: -9, done: true },
+          { title: t(teamMessages.websiteTrial), days: -2, done: true },
+          { title: t(teamMessages.websiteLive), days: 12 },
+        ],
+        steps: [{ title: t(teamMessages.sendNotes), days: 0, done: true }, { title: t(teamMessages.websiteRead), days: 0 }, { title: t(teamMessages.websiteNote), days: 5 }],
+      },
+      {
+        title: t(teamMessages.newcomers), people: [2, 4],
+        milestones: [
+          { title: t(teamMessages.newcomersList), days: -6, done: true },
+          { title: t(teamMessages.newcomersAccounts), days: 4 },
+          { title: t(teamMessages.newcomersStart), days: 16 },
+          { title: t(teamMessages.newcomersReview), days: 47 },
+        ],
+        steps: [{ title: t(teamMessages.bookRoom), days: 0, done: true }, { title: t(teamMessages.newcomersGuide), days: 2 }, { title: t(teamMessages.newcomersLunch), days: 14 }],
+      },
+    ],
+    /** The rest of the week, in days from the case's first meeting and hours of the day. */
+    standUp: t(teamMessages.standUp),
+    events: [
+      { title: t(teamMessages.oneOnOne, { name: people[1].name }), people: [1], day: 0, hour: 11, hours: 0.5 },
+      { title: t(teamMessages.planning), people: [0, 2, 3], day: 0, hour: 15, hours: 1 },
+      { title: t(teamMessages.website), people: [1, 3], day: 1, hour: 13, hours: 1 },
+      { title: t(teamMessages.oneOnOne, { name: people[2].name }), people: [2], day: 2, hour: 11, hours: 0.5 },
+      { title: t(teamMessages.newcomers), people: [2, 4], day: 3, hour: 14, hours: 1 },
     ],
     workflow: t(team.workflow),
   };
