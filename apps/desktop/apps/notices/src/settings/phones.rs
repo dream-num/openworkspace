@@ -10,7 +10,7 @@ use ows_api::notifications::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, open,
-    parts::{column, failed, quiet, row, small_button, toast, toast_problem, waiting_rows},
+    parts::{Worded, column, failed, quiet, row, small_button, toast, toast_problem, waiting_rows},
 };
 
 impl Settings {
@@ -115,7 +115,7 @@ impl Settings {
             }
         };
         let test = small_button("test")
-            .label(cx.text("notices.test.send"))
+            .worded(cx.text("notices.test.send"))
             .on_click(cx.listener(|this, _, window, cx| this.test(window, cx)))
             .named("test");
         let apps = column()
@@ -164,7 +164,7 @@ impl Settings {
         let remove = device.revoked_at.is_none().then(|| {
             small_button(SharedString::from(format!("phone {id}")))
                 .accessibility_label(label)
-                .label(cx.text("notices.devices.remove"))
+                .worded(cx.text("notices.devices.remove"))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.revoke(id.clone(), window, cx);
                 }))
@@ -211,7 +211,7 @@ impl Settings {
                         .child(
                             small_button(SharedString::from(format!("open {id}")))
                                 .ghost()
-                                .label(cx.text("notices.request.openFile"))
+                                .worded(cx.text("notices.request.openFile"))
                                 .on_click(move |_, window, cx| {
                                     open(Route::of(["file", &id]), window, cx);
                                 })
@@ -219,7 +219,7 @@ impl Settings {
                         )
                         .child(
                             small_button(SharedString::from(format!("reset {}", file.resource.id)))
-                                .label(cx.text("notices.files.reset"))
+                                .worded(cx.text("notices.files.reset"))
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     this.reset(&file, window, cx);
                                 }))

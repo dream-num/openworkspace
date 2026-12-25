@@ -21,7 +21,7 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, fields,
     parts::{
-        Ask, banner, column, failed, field, menu_item, row, small_button, switch, symbol,
+        Ask, Worded, banner, column, failed, field, menu_item, row, small_button, switch, symbol,
         tiny_icon_button, toast, toast_problem, waiting,
     },
     pick::People,
@@ -366,7 +366,7 @@ impl Publish {
         let this = cx.entity();
         let add = small_button(which.name)
             .icon(symbol("add").size(px(16.)))
-            .label(cx.text(which.add))
+            .worded(cx.text(which.add))
             .disabled(others.is_empty())
             .dropdown_menu(move |menu, _, _| {
                 let menu = menu.max_h(px(320.)).scrollable(true);
@@ -420,7 +420,7 @@ impl Publish {
                 small_button("copy")
                     .ghost()
                     .icon(symbol("content_copy").size(px(16.)))
-                    .label(cx.text("forms.copyLink"))
+                    .worded(cx.text("forms.copyLink"))
                     .on_click(move |_, window, cx| {
                         cx.write_to_clipboard(ClipboardItem::new_string(copied.clone()));
                         toast(cx.text("forms.linkCopied"), window, cx);
@@ -430,7 +430,7 @@ impl Publish {
         let close = small_button("close-form")
             .text_color(cx.paint().error)
             .icon(symbol("lock").size(px(16.)))
-            .label(cx.text("forms.close"))
+            .worded(cx.text("forms.close"))
             .on_click(cx.listener(|this, _, window, cx| this.close_form(window, cx)))
             .named("close-form");
         column()

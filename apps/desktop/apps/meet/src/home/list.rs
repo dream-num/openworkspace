@@ -22,8 +22,8 @@ use ows_api::meet::meeting_get::Meeting;
 use ows_ui::{
     Loaded, Named, Paints, Route, When, Words, open,
     parts::{
-        chip, column, empty, failed, icon_button, menu_item, quiet, row, small_button, symbol,
-        waiting_rows,
+        Worded, chip, column, empty, failed, icon_button, menu_item, quiet, row, small_button,
+        symbol, waiting_rows,
     },
     pieces::app_color,
     when::{Clock, offset},
@@ -128,7 +128,7 @@ impl Home {
         let host = meeting.host.name.clone().unwrap_or_default();
         let at = At::Meeting(meeting.code.clone());
         let joins = small_button("join")
-            .label(cx.text("meet.home.join"))
+            .worded(cx.text("meet.home.join"))
             .disabled(!Self::calls_on(cx))
             .on_click(move |_, window, cx| {
                 cx.stop_propagation();

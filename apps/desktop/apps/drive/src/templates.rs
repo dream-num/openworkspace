@@ -18,7 +18,7 @@ use ows_ui::{
     fields::{panel, problem},
     kind::look,
     open,
-    parts::{column, empty, failed, quiet, row, small_button, waiting_rows},
+    parts::{Worded, column, empty, failed, quiet, row, small_button, waiting_rows},
     pieces::soft_tile,
 };
 
@@ -133,7 +133,7 @@ impl Templates {
             .child(
                 small_button(SharedString::from(format!("use {id}")))
                     .primary()
-                    .label(cx.text("drive.orgTemplates.use"))
+                    .worded(cx.text("drive.orgTemplates.use"))
                     .disabled(self.busy || refusal.is_some())
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.make(id.clone(), window, cx);

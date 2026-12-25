@@ -19,7 +19,7 @@ use ows_api::drive::{DriveCreate, DriveCreateInput, FolderCreate, FolderCreateIn
 use ows_api::forms::{FormCreate, FormCreateInput};
 use ows_ui::{
     Answer, Calls, Named, Route, When, Words, Workspace, open,
-    parts::{Ask, confirm, field, small_button, toast, toast_problem},
+    parts::{Ask, Worded, confirm, field, small_button, toast, toast_problem},
     texts::Given,
     workspace::open_in_browser,
 };
@@ -56,7 +56,7 @@ impl Drive {
             .action(move |_, _, cx| {
                 let (view, undo) = (view.clone(), undo.clone());
                 small_button("undo")
-                    .label(cx.text("drive.undo"))
+                    .worded(cx.text("drive.undo"))
                     .on_click(cx.listener(move |note, _, window, cx| {
                         note.dismiss(window, cx);
                         let undo = undo.clone();

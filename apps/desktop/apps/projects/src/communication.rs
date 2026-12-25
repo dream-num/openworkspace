@@ -12,7 +12,7 @@ use ows_api::projects::{
 };
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Route, When, Words, open,
-    parts::{card, column, glyph, quiet, row, small_button, symbol, waiting_rows},
+    parts::{Worded, card, column, glyph, quiet, row, small_button, symbol, waiting_rows},
     people::person,
     pieces::{app_color, soft_tile},
 };
@@ -82,7 +82,7 @@ impl Communication {
         let (goal, binding) = (self.goal.clone(), binding.clone());
         small_button(SharedString::from(format!("unlink {}", binding.id)))
             .ghost()
-            .label(cx.text("projects.panel.unlink"))
+            .worded(cx.text("projects.panel.unlink"))
             .disabled(self.goal.read(cx).busy)
             .on_click(move |_, window, cx| {
                 cx.stop_propagation();
@@ -126,7 +126,7 @@ impl Communication {
         let see = origin(source).map(|to| {
             small_button(SharedString::from(format!("origin {}", binding.id)))
                 .ghost()
-                .label(cx.text("projects.communication.open"))
+                .worded(cx.text("projects.communication.open"))
                 .on_click(move |_, window, cx| open(to.clone(), window, cx))
                 .named(format!("origin {quote}"))
         });
@@ -207,7 +207,7 @@ impl Render for Communication {
         let mail = small_button("search-mail")
             .ghost()
             .icon(glyph("mail").size(px(16.)))
-            .label(cx.text("projects.panel.mail"))
+            .worded(cx.text("projects.panel.mail"))
             .on_click(move |_, window, cx| {
                 open(
                     Route::of(["mail", "", "search", subject.as_str()]),
@@ -243,7 +243,7 @@ impl Render for Communication {
             let act = |id: &'static str, icon: &str, label: &str, cx: &App| {
                 small_button(id)
                     .icon(glyph(icon).size(px(16.)))
-                    .label(cx.text(label))
+                    .worded(cx.text(label))
             };
             let (chat, meeting, now) = (self.goal.clone(), self.goal.clone(), self.goal.clone());
             row()

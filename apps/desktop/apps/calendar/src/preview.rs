@@ -14,7 +14,7 @@ use jiff::{Timestamp, civil::Date, tz::TimeZone};
 use ows_api::calendar::{FreebusyQuery, FreebusyQueryInput};
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, When, Words,
-    parts::{column, icon_button, quiet, row, small_button},
+    parts::{Worded, column, icon_button, quiet, row, small_button},
 };
 
 const HOUR: f32 = 40.;
@@ -217,7 +217,7 @@ impl Render for Preview {
             .p(px(12.))
             .child(
                 small_button("preview-today")
-                    .label(cx.text("calendar.today"))
+                    .worded(cx.text("calendar.today"))
                     .on_click(cx.listener(move |this, _, _, cx| this.turn(today, cx)))
                     .named("preview-today"),
             )

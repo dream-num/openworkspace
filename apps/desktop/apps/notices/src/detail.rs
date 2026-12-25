@@ -27,8 +27,8 @@ use ows_api::notifications::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside,
     parts::{
-        column, failed, glyph, heading, icon_button, quiet, row, small_button, symbol, toast,
-        waiting_rows,
+        Worded, column, failed, glyph, heading, icon_button, quiet, row, small_button, symbol,
+        toast, waiting_rows,
     },
     pick::{Chosen, People},
 };
@@ -212,7 +212,7 @@ impl Detail {
         }
         let toggle = |name: &'static str, label: &str, what: Asked, cx: &mut Context<Self>| {
             small_button(name)
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .disabled(self.busy)
                 .on_click(cx.listener(move |this, _, window, cx| this.ask(what, window, cx)))
                 .named(name)
@@ -222,7 +222,7 @@ impl Detail {
             for action in &item.actions {
                 let (item, taken) = (item.clone(), action.clone());
                 let button = small_button(SharedString::from(format!("action {}", action.id)))
-                    .label(sentence(language, &action.label))
+                    .worded(sentence(language, &action.label))
                     .disabled(self.busy);
                 let button = if action.primary == Some(true) {
                     button.primary()
@@ -262,7 +262,7 @@ impl Detail {
             let id = self.id.clone();
             buttons.push(
                 small_button("dismiss")
-                    .label(cx.text("notices.detail.dismiss"))
+                    .worded(cx.text("notices.detail.dismiss"))
                     .disabled(self.busy)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         let input = AttentionDismissInput { id: id.clone() };
@@ -282,7 +282,7 @@ impl Detail {
             buttons.push(
                 small_button("secretary")
                     .icon(glyph("app-agent"))
-                    .label(cx.text("notices.detail.askSecretary"))
+                    .worded(cx.text("notices.detail.askSecretary"))
                     .on_click(move |_, window, cx| {
                         let route = Route::of(["copilot"]).with("prompt", prompt.to_string());
                         beside::ask(route, window, cx);
@@ -301,7 +301,7 @@ impl Detail {
         let send = |name: &'static str, label: &str, ready: bool, cx: &gpui::App| {
             small_button(name)
                 .primary()
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .disabled(self.busy || !ready)
                 .named(name)
         };
@@ -315,7 +315,7 @@ impl Detail {
                 .children(LATER.map(|(name, label, after)| {
                     let id = self.id.clone();
                     small_button(name)
-                        .label(cx.text(label))
+                        .worded(cx.text(label))
                         .disabled(self.busy)
                         .on_click(cx.listener(move |this, _, window, cx| {
                             let now = cx.clock().now().timestamp().as_millisecond();

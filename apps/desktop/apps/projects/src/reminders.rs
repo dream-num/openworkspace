@@ -12,8 +12,8 @@ use ows_api::projects::{self as api, project_watch_list::Watch};
 use ows_ui::{
     Calls, Loaded, Named, When, Words,
     parts::{
-        Ask, card, column, failed, field, glyph, quiet, row, small_button, symbol, tiny_button,
-        waiting_rows,
+        Ask, Worded, card, column, failed, field, glyph, quiet, row, small_button, symbol,
+        tiny_button, waiting_rows,
     },
     pick::{Day, choice_button, date_field, time_button},
 };
@@ -121,7 +121,7 @@ impl Render for Reminders {
         let add = edits.then(|| {
             small_button("new-reminder")
                 .icon(glyph("add").size(px(16.)))
-                .label(cx.text("projects.workspace.addWatchToggle"))
+                .worded(cx.text("projects.workspace.addWatchToggle"))
                 .on_click(cx.listener(|this, _, window, cx| ask(&this.goal, window, cx)))
                 .named("new-reminder")
         });

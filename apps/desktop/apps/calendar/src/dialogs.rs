@@ -19,8 +19,8 @@ use ows_api::calendar::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
     parts::{
-        Ask, button, chip, column, empty, failed, field, input, quiet, row, small_button, toast,
-        waiting_rows,
+        Ask, Worded, button, chip, column, empty, failed, field, input, quiet, row, small_button,
+        toast, waiting_rows,
     },
 };
 use std::time::Duration;
@@ -330,7 +330,7 @@ impl Render for Discover {
                     let team = one.kind.as_deref() == Some("team");
                     let name = one.name.clone();
                     let button = small_button(SharedString::from(format!("subscribe {}", one.id)))
-                        .label(cx.text(if on {
+                        .worded(cx.text(if on {
                             "calendar.team.unsubscribe"
                         } else {
                             "calendar.team.subscribe"

@@ -17,7 +17,7 @@ use ows_client::{
 };
 use ows_ui::{
     Answer, Calls, Named, Paints, Words, kind,
-    parts::{Ask, column, icon_button, quiet, row, small_button, symbol},
+    parts::{Ask, Worded, column, icon_button, quiet, row, small_button, symbol},
     pick::choice_button,
 };
 use picker::Picker;
@@ -423,7 +423,7 @@ impl Composer {
         let copy = card.copies.then(|| {
             small_button(SharedString::from(format!("copy {file}")))
                 .disabled(card.copying)
-                .label(cx.text("mail.compose.attachCopy"))
+                .worded(cx.text("mail.compose.attachCopy"))
                 .on_click(cx.listener(move |this, _, _, cx| this.attach_copy(file.clone(), cx)))
                 .named(format!("attach-copy {name}"))
         });
@@ -445,7 +445,7 @@ impl Composer {
         };
         let share = (!card.grants().is_empty()).then(|| {
             small_button(SharedString::from(format!("share {}", card.file)))
-                .label(cx.text("mail.compose.shareInDrive"))
+                .worded(cx.text("mail.compose.shareInDrive"))
                 .on_click(cx.listener(|this, _, window, cx| this.ask_access(false, window, cx)))
                 .named(format!("share {name}"))
         });

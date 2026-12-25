@@ -20,7 +20,7 @@ use ows_ui::{
     Named, Page, Route, Words,
     cards::{Tone, block, note},
     parts::{
-        Ask, card, column, confirm, glyph, heading, main_head, quiet, small_button, toast,
+        Ask, Worded, card, column, confirm, glyph, heading, main_head, quiet, small_button, toast,
         waiting_rows,
     },
     pieces,
@@ -229,7 +229,7 @@ impl Render for SyncFolder {
             (_, _, Some(why)) => {
                 let again = small_button("retry")
                     .icon(glyph("refresh"))
-                    .label(cx.text("sync.tryAgain"))
+                    .worded(cx.text("sync.tryAgain"))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.folder.update(cx, |folder, cx| folder.open(cx));
                     }))

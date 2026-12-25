@@ -23,7 +23,9 @@ use gpui_component::{
 use ows_api::projects::{self as api, project_get::Project, project_list::Suggestion};
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
-    parts::{Pressed, card, column, empty, icon_button, quiet, row, small_button, waiting_rows},
+    parts::{
+        Pressed, Worded, card, column, empty, icon_button, quiet, row, small_button, waiting_rows,
+    },
 };
 use side::draw_face;
 use std::{
@@ -433,7 +435,7 @@ impl Render for Graph {
                 .child(
                     small_button("graph-again")
                         .ghost()
-                        .label(cx.text("projects.graph.retry"))
+                        .worded(cx.text("projects.graph.retry"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.goal.update(cx, |goal, cx| goal.read(cx));
                             let other = this.other.as_ref().map(|other| other.id.clone());

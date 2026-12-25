@@ -10,7 +10,9 @@ use gpui_component::{Disableable, button::ButtonVariants, input::TextareaState};
 use ows_api::transcription::{TranscriptEdit, TranscriptEditInput, transcript_get::Segment};
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{chip, column, field, glyph, icon_button, quiet, row, small_button, toast_problem},
+    parts::{
+        Worded, chip, column, field, glyph, icon_button, quiet, row, small_button, toast_problem,
+    },
     people::person,
     pick::{People, Someone},
 };
@@ -338,7 +340,7 @@ impl Speech {
                         small_button("save-words")
                             .primary()
                             .icon(glyph("check").size(px(16.)))
-                            .label(cx.text("meet.minutes.save"))
+                            .worded(cx.text("meet.minutes.save"))
                             .loading(correcting.busy)
                             .disabled(unsaid)
                             .on_click(cx.listener(|this, _, window, cx| {
@@ -348,7 +350,7 @@ impl Speech {
                     )
                     .child(
                         small_button("leave-words")
-                            .label(cx.text("ui.cancel"))
+                            .worded(cx.text("ui.cancel"))
                             .on_click(cx.listener(|this, _, _, cx| this.leave_correction(cx)))
                             .named("leave-words"),
                     ),

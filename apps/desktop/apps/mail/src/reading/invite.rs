@@ -7,7 +7,7 @@ use gpui::{Context, Div, FontWeight, Window, div, prelude::*, px};
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_ui::{
     CallError, Calls, Named, Paints, Route, When, Words, Workspace, open,
-    parts::{card, column, quiet, row, small_button, toast_problem},
+    parts::{Worded, card, column, quiet, row, small_button, toast_problem},
     pieces::soft_tile,
 };
 use serde_json::json;
@@ -85,7 +85,7 @@ impl Reading {
         let buttons = Answer::ALL.map(|answer| {
             let chosen = given.is_some_and(|given| given.answer == answer);
             let button = small_button(answer.name())
-                .label(cx.text(&format!("mail.invite.{}", answer.name())))
+                .worded(cx.text(&format!("mail.invite.{}", answer.name())))
                 .disabled(given.is_some_and(|given| !given.sent));
             let button = if chosen { button.primary() } else { button };
             let (id, invite) = (message.id.clone(), invite.clone());
@@ -106,7 +106,7 @@ impl Reading {
         let calendar = has_calendar.then(|| {
             small_button("open-calendar")
                 .ghost()
-                .label(cx.text("mail.invite.openCalendar"))
+                .worded(cx.text("mail.invite.openCalendar"))
                 .on_click(|_, window, cx| open(Route::of(["calendar"]), window, cx))
                 .named("open-calendar")
         });

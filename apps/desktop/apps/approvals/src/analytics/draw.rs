@@ -14,7 +14,7 @@ use jiff::{ToSpan, civil::Date};
 use ows_ui::{
     Named, Paints, When, Words,
     money::number,
-    parts::{banner, card, column, empty, glyph, icon_button, quiet, row, small_button},
+    parts::{Worded, banner, card, column, empty, glyph, icon_button, quiet, row, small_button},
     pick::choice_button,
     pieces::{list_head, soft_tile, tab, tabs},
 };
@@ -165,7 +165,7 @@ impl Analytics {
             .child(
                 small_button("report-filters")
                     .icon(glyph("filter_list"))
-                    .label(word)
+                    .worded(word)
                     .selected(self.open)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.open = !this.open;

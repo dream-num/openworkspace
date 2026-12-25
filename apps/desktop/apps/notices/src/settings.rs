@@ -28,8 +28,8 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, SettingsPart, Words, Workspace,
     parts::{
-        button, column, failed, glyph, quiet, row, small_button, small_input, switch, symbol,
-        toast, toast_problem, waiting_rows,
+        Worded, button, column, failed, glyph, quiet, row, small_button, small_input, switch,
+        symbol, toast, toast_problem, waiting_rows,
     },
     pick::{Chosen, People, time_button},
     pieces::{choice, finder, group, page},
@@ -352,7 +352,7 @@ impl Settings {
                 )
                 .child(
                     small_button("clear-delegate")
-                        .label(cx.text("notices.attention.delegateClear"))
+                        .worded(cx.text("notices.attention.delegateClear"))
                         .on_click(cx.listener(|this, _, window, cx| {
                             let input = AttentionPreferencesUpdateInput {
                                 delegate_user_id: Some(None),
@@ -395,7 +395,7 @@ impl Settings {
             let rest: Vec<_> = rest.cloned().collect();
             let given = [("kind", self.describe(kind, cx).as_ref().into())];
             small_button(SharedString::from(format!("unmute {kind}")))
-                .label(cx.text_with("notices.attention.unmuteKind", &given))
+                .worded(cx.text_with("notices.attention.unmuteKind", &given))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     let input = AttentionPreferencesUpdateInput {
                         muted_kinds: Some(rest.clone()),

@@ -18,7 +18,8 @@ use ows_api::projects::project_get::{Baseline, Dependency, Milestone, Plan, Proj
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words,
     parts::{
-        Pressed, column, glyph, quiet, row, small_button, small_input, symbol, tiny_icon_button,
+        Pressed, Worded, column, glyph, quiet, row, small_button, small_input, symbol,
+        tiny_icon_button,
     },
     pick::{Day, date_field},
 };
@@ -329,7 +330,7 @@ impl Extras {
             small_button(SharedString::from(format!("mark {}", mark.id)))
                 .selected(on)
                 .icon(glyph(if on { "check" } else { "flag" }).size(px(14.)))
-                .label(format!("{} \u{b7} {day}", mark.title))
+                .worded(format!("{} \u{b7} {day}", mark.title))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if on {
                         this.value.marks.retain(|one| *one != id);
@@ -344,7 +345,7 @@ impl Extras {
         let make = small_button("new-mark")
             .ghost()
             .icon(glyph(if self.making { "close" } else { "add" }).size(px(14.)))
-            .label(cx.text("projects.plan.createMark"))
+            .worded(cx.text("projects.plan.createMark"))
             .on_click(cx.listener(|this, _, window, cx| {
                 this.making = !this.making;
                 if !this.making {
@@ -395,7 +396,7 @@ impl Extras {
         let copy = copy.map(|(first, last)| {
             small_button("copy-days")
                 .ghost()
-                .label(cx.text("projects.plan.copy"))
+                .worded(cx.text("projects.plan.copy"))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.plan_on(first, last, window, cx);
                 }))
@@ -448,7 +449,7 @@ impl Render for Extras {
             small_button(*name)
                 .selected(self.shown[at])
                 .icon(glyph(if filled[at] { "check" } else { "add" }).size(px(14.)))
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.shown[at] = !this.shown[at];
                     cx.notify();

@@ -18,7 +18,7 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Named, Paints, When, Words,
-    parts::{card, chip, column, field, input, quiet, row, small_button, symbol},
+    parts::{Worded, card, chip, column, field, input, quiet, row, small_button, symbol},
     pick::{Day, People, Someone, choice_button, date_field},
 };
 
@@ -62,7 +62,7 @@ impl AgendaPane {
         let records = self.host.then(|| {
             div().flex().child(
                 small_button("record")
-                    .label(cx.text("meet.agenda.outcomePlaceholder"))
+                    .worded(cx.text("meet.agenda.outcomePlaceholder"))
                     .on_click(
                         cx.listener(move |this, _, window, cx| this.record(&known, window, cx)),
                     )

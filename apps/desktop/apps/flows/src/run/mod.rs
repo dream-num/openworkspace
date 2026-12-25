@@ -22,7 +22,7 @@ use ows_api::automation::{
 };
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, When, Words, Workspace,
-    parts::{chip, column, glyph, heading, quiet, row, small_button, toast_problem},
+    parts::{Worded, chip, column, glyph, heading, quiet, row, small_button, toast_problem},
 };
 use serde_json::Value;
 use std::{collections::HashMap, time::Duration};
@@ -299,7 +299,7 @@ impl Watched {
                         small_button("cancel-run")
                             .icon(glyph("close"))
                             .disabled(self.busy)
-                            .label(cx.text("flows.run.cancel"))
+                            .worded(cx.text("flows.run.cancel"))
                             .on_click(cx.listener(|this, _, window, cx| this.cancel(window, cx)))
                             .named("cancel-run"),
                     )
@@ -405,7 +405,7 @@ impl Watched {
                                     .primary()
                                     .icon(glyph("refresh"))
                                     .disabled(self.busy)
-                                    .label(cx.text("flows.run.resume"))
+                                    .worded(cx.text("flows.run.resume"))
                                     .on_click(cx.listener(|this, _, window, cx| {
                                         this.resume(None, window, cx)
                                     }))
@@ -425,7 +425,7 @@ impl Watched {
                             .primary()
                             .icon(glyph("play_arrow"))
                             .disabled(self.busy)
-                            .label(cx.text("flows.run.confirm"))
+                            .worded(cx.text("flows.run.confirm"))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.resume(Some(vec![pointer.clone()]), window, cx);
                             }))
@@ -569,7 +569,7 @@ impl Watched {
                 let button = |key: &'static str, yes: bool| {
                     let id = id.clone();
                     let button = small_button(key)
-                        .label(cx.text(&format!("flows.decision.{key}")))
+                        .worded(cx.text(&format!("flows.decision.{key}")))
                         .disabled(self.busy)
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.answer(id.clone(), yes, window, cx);

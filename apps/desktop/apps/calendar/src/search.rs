@@ -22,7 +22,7 @@ use ows_api::calendar::{EventList, EventListInput, event_list::Search as SearchW
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
     parts::{
-        column, empty, failed, field, icon_button, main_head, quiet, row, small_button,
+        Worded, column, empty, failed, field, icon_button, main_head, quiet, row, small_button,
         waiting_rows,
     },
     pick::{Chosen, Day, People, Someone, date_field},
@@ -322,7 +322,7 @@ impl Search {
                 row().justify_end().child(
                     small_button("find-now")
                         .primary()
-                        .label(cx.text("calendar.search.open"))
+                        .worded(cx.text("calendar.search.open"))
                         .on_click(cx.listener(|this, _, _, cx| this.look(cx)))
                         .named("find-now"),
                 ),
@@ -438,7 +438,7 @@ impl Render for Search {
             .child(
                 small_button("find-go")
                     .primary()
-                    .label(cx.text("calendar.search.open"))
+                    .worded(cx.text("calendar.search.open"))
                     .on_click(cx.listener(|this, _, _, cx| this.look(cx)))
                     .named("find-go"),
             );

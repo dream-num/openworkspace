@@ -24,8 +24,8 @@ use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
-        column, empty, failed, glyph, heading, icon_button, main_head, menu_item, quiet, row,
-        small_button, symbol, toast, toast_problem, waiting_rows,
+        Worded, column, empty, failed, glyph, heading, icon_button, main_head, menu_item, quiet,
+        row, small_button, symbol, toast, toast_problem, waiting_rows,
     },
     pick::small_choice_button,
 };
@@ -446,7 +446,7 @@ impl Inbox {
                         list.child(
                             row().justify_center().p(px(10.)).child(
                                 small_button("more")
-                                    .label(cx.text("notices.showMore"))
+                                    .worded(cx.text("notices.showMore"))
                                     .named("more")
                                     .on_click(
                                         cx.listener(|this, _, window, cx| this.read_on(window, cx)),
@@ -529,7 +529,7 @@ impl Inbox {
                     small_button("read-all")
                         .ghost()
                         .icon(glyph("done_all"))
-                        .label(read)
+                        .worded(read)
                         .disabled(self.unread == 0)
                         .named("read-all")
                         .on_click(

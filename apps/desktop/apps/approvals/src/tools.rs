@@ -22,7 +22,7 @@ use gpui_component::{
 use ows_api::Value;
 use ows_ui::{
     Answer, Calls, Named, Paints, Words,
-    parts::{Ask, button, chip, column, field, glyph, quiet, row, small_button, waiting},
+    parts::{Ask, Worded, button, chip, column, field, glyph, quiet, row, small_button, waiting},
     pick::{Chosen, People},
 };
 use serde_json::{Map, json};
@@ -359,7 +359,7 @@ impl Trial {
                 let (id, value) = (id.clone(), value.clone());
                 small_button(("sample", at))
                     .selected(on)
-                    .label(format!("{label} \u{b7} {words}"))
+                    .worded(format!("{label} \u{b7} {words}"))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         let mut answers = this.form.read(cx).answers().clone();
                         answers.insert(id.clone(), value.clone());

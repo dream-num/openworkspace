@@ -13,7 +13,7 @@ use ows_ui::{
     MEDIUM, Named, Paints, When, Words, Workspace,
     beside::ask,
     open,
-    parts::{Pressed, card, column, glyph, icon_button, quiet, row, small_button, symbol},
+    parts::{Pressed, Worded, card, column, glyph, icon_button, quiet, row, small_button, symbol},
     people::person,
     pick::choice_button,
 };
@@ -146,7 +146,7 @@ impl Graph {
             parts.push(
                 small_button("more-ties")
                     .ghost()
-                    .label(cx.text("projects.graph.next"))
+                    .worded(cx.text("projects.graph.next"))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.limit += SOME;
                         cx.notify();
@@ -184,7 +184,7 @@ impl Graph {
             }
             small_button("ask-connection")
                 .icon(glyph("wand_stars").size(px(16.)))
-                .label(cx.text("projects.graph.ask"))
+                .worded(cx.text("projects.graph.ask"))
                 .on_click(move |_, window, cx| {
                     ask(assistant(words.as_str()), window, cx);
                 })
@@ -281,7 +281,7 @@ fn draw_proof(at: usize, row_of: &Path, cx: &App) -> AnyElement {
         small_button(("open-source", at))
             .ghost()
             .icon(glyph("open_in_new").size(px(14.)))
-            .label(cx.text("projects.graph.open"))
+            .worded(cx.text("projects.graph.open"))
             .on_click(move |_, window, cx| open(to.clone(), window, cx))
             .named(format!("open source {at}"))
     });

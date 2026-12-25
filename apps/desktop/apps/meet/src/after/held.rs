@@ -38,8 +38,8 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open,
     parts::{
-        button, card, chip, column, heading, icon_button, main_head, quiet, row, small_button,
-        symbol, toast_problem, waiting_rows,
+        Worded, button, card, chip, column, heading, icon_button, main_head, quiet, row,
+        small_button, symbol, toast_problem, waiting_rows,
     },
     pieces::{app_color, soft_tile},
     when::length,
@@ -292,7 +292,7 @@ impl Held {
         let document = post.file.clone().filter(|_| writes).map(|file| {
             let route = Route::of(["file", &file]);
             small_button("post-doc")
-                .label(cx.text("meet.minutes.openDoc"))
+                .worded(cx.text("meet.minutes.openDoc"))
                 .on_click(move |_, window, cx| open(route.clone(), window, cx))
                 .named("post-doc")
         });
@@ -303,7 +303,7 @@ impl Held {
                 None => Route::of(["chat", "c", &post.conversation]),
             };
             small_button("post-chat")
-                .label(cx.text("meet.afterMeeting.openConversation"))
+                .worded(cx.text("meet.afterMeeting.openConversation"))
                 .on_click(move |_, window, cx| open(route.clone(), window, cx))
                 .named("post-chat")
         });
@@ -311,7 +311,7 @@ impl Held {
         let approves = (waits && me).then(|| {
             small_button("approve")
                 .primary()
-                .label(cx.text("meet.afterMeeting.approveAndPost"))
+                .worded(cx.text("meet.afterMeeting.approveAndPost"))
                 .loading(self.posting)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.approve(&known, window, cx);

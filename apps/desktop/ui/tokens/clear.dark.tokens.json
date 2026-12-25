@@ -90,8 +90,8 @@
     "outline": {
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.5137255, 0.5137255, 0.5137255],
-        "hex": "#838383"
+        "components": [0.4352941, 0.4352941, 0.4352941],
+        "hex": "#6f6f6f"
       }
     },
     "outline-variant": {

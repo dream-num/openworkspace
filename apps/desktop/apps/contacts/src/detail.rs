@@ -24,8 +24,8 @@ use ows_api::contacts::{
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace, enter, open,
     parts::{
-        HEAD, avatar, card, chip, column, confirm, empty, failed, glyph, icon_button, main_head,
-        quiet, row, small_button, toast, toast_problem, waiting,
+        HEAD, Worded, avatar, card, chip, column, confirm, empty, failed, glyph, icon_button,
+        main_head, quiet, row, small_button, toast, toast_problem, waiting,
     },
     people::person,
 };
@@ -533,7 +533,7 @@ impl Contacts {
                     .child(
                         row().pt(px(4.)).child(
                             small_button(SharedString::from(duplicate.id.clone()))
-                                .label(cx.text("contacts.review"))
+                                .worded(cx.text("contacts.review"))
                                 .on_click(cx.listener(move |_, _, window, cx| {
                                     let words = [
                                         ("name", (&kept.name.full).into()),
@@ -672,7 +672,7 @@ impl Contacts {
             };
             small_button("add-card")
                 .icon(glyph(icon).size(px(16.)))
-                .label(cx.text(text))
+                .worded(cx.text(text))
                 .disabled(known)
                 .on_click(cx.listener(move |this, _, window, cx| this.add_card(&added, window, cx)))
                 .named("add-card")

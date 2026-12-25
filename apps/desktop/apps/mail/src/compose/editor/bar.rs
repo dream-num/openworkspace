@@ -15,7 +15,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Named, Paints, Words, Workspace,
-    parts::{Ask, column, field, icon_button, input, menu_item, row, small_button},
+    parts::{Ask, Worded, column, field, icon_button, input, menu_item, row, small_button},
 };
 
 /// The colors the page offers for words, and for what is behind them.
@@ -303,7 +303,7 @@ impl Editor {
                 )
                 .child(
                     small_button("no-color")
-                        .label(cx.text("mail.compose.colorDefault"))
+                        .worded(cx.text("mail.compose.colorDefault"))
                         .on_click(move |_, window, cx| none(window, cx))
                         .named(format!("{name} none")),
                 )

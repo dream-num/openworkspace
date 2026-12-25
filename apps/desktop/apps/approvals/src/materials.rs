@@ -16,7 +16,7 @@ use ows_ui::{
     money::money,
     open,
     parts::{
-        Pressed, column, glyph, quiet, row, small_button, symbol, tiny_icon_button, toast,
+        Pressed, Worded, column, glyph, quiet, row, small_button, symbol, tiny_icon_button, toast,
         toast_problem,
     },
     when::size,
@@ -357,7 +357,7 @@ impl Render for Materials {
             row().gap(px(8.)).children(fewer).child(
                 small_button("save-all")
                     .icon(glyph("download"))
-                    .label(label)
+                    .worded(label)
                     .loading(self.saving)
                     .on_click(cx.listener(|this, _, window, cx| this.save_all(window, cx)))
                     .named("save-all"),
@@ -369,7 +369,7 @@ impl Render for Materials {
                 .child(
                     small_button("attach-files")
                         .icon(glyph("attach_file"))
-                        .label(cx.text("approvals.materials.attach"))
+                        .worded(cx.text("approvals.materials.attach"))
                         .disabled(self.disabled)
                         .on_click(cx.listener(|this, _, window, cx| this.attach(window, cx)))
                         .named("attach-files"),
@@ -377,7 +377,7 @@ impl Render for Materials {
                 .child(
                     small_button("link-requests")
                         .icon(glyph("approval"))
-                        .label(cx.text("approvals.materials.link"))
+                        .worded(cx.text("approvals.materials.link"))
                         .disabled(self.disabled)
                         .on_click(cx.listener(|this, _, window, cx| this.link(window, cx)))
                         .named("link-requests"),

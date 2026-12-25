@@ -23,8 +23,8 @@ use ows_api::automation::{FlowDraft, TemplateList};
 use ows_ui::{
     CallError, Calls, Loaded, Named, Off, Paints, Words, Workspace,
     parts::{
-        column, glyph, icon_button, lifted, quiet, row, small_button, symbol, toast_problem,
-        waiting_rows,
+        Worded, column, glyph, icon_button, lifted, quiet, row, small_button, symbol,
+        toast_problem, waiting_rows,
     },
     pieces::{ground, middle, soft_tile, wash},
 };
@@ -274,7 +274,7 @@ impl Discover {
             .icon(glyph("wand_stars"))
             .loading(making)
             .disabled(!words || self.drafting() != "ready")
-            .label(cx.text(if making {
+            .worded(cx.text(if making {
                 "flows.describe.creating"
             } else {
                 "flows.describe.create"
@@ -401,7 +401,7 @@ impl Discover {
         let make = small_button("use-featured")
             .disabled(template.definition.is_none())
             .loading(self.making.as_ref() == Some(&id))
-            .label(cx.text("flows.templates.use"))
+            .worded(cx.text("flows.templates.use"))
             .on_click(cx.listener(move |this, _, window, cx| this.start(&id, window, cx)))
             .named("use-featured");
         let words = column()
@@ -465,7 +465,7 @@ impl Render for Discover {
                     .child(cx.text("flows.templates.failed"))
                     .child(
                         small_button("retry")
-                            .label(cx.text("flows.templates.retry"))
+                            .worded(cx.text("flows.templates.retry"))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.answer = Loaded::Waiting;
                                 this.read(cx);
@@ -532,13 +532,13 @@ fn joined(definition: &Value, cx: &gpui::App) -> Div {
 pub fn begins<V: 'static>(cx: &mut Context<V>) -> Div {
     let import = small_button("import")
         .icon(glyph("upload"))
-        .label(cx.text("flows.import.button"))
+        .worded(cx.text("flows.import.button"))
         .on_click(cx.listener(|_, _, window, cx| import::ask(window, cx)))
         .named("import");
     let scratch = small_button("scratch")
         .primary()
         .icon(glyph("add"))
-        .label(cx.text("flows.discover.scratch"))
+        .worded(cx.text("flows.discover.scratch"))
         .on_click(cx.listener(|_, _, window, cx| from_nothing(window, cx)))
         .named("scratch");
     row().gap(px(8.)).child(import).child(scratch)

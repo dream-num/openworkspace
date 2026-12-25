@@ -20,8 +20,9 @@ use ows_ui::{
     Loaded, Named, Paints, Route, When, Words, Workspace, beside,
     cards::{Tone, state},
     parts::{
-        column, empty, failed, heading, icon_button, lifted, main_head, measured, menu_item, quiet,
-        row, side, side_head, side_row, side_section, small_button, symbol, waiting_rows,
+        Worded, column, empty, failed, heading, icon_button, lifted, main_head, measured,
+        menu_item, quiet, row, side, side_head, side_row, side_section, small_button, symbol,
+        waiting_rows,
     },
     picture::picture,
     pieces::{finder, segment, segments},
@@ -68,7 +69,7 @@ impl Sites {
         let make = small_button("make")
             .primary()
             .icon(symbol("add").size(px(16.)))
-            .label(cx.text("sites.create"))
+            .worded(cx.text("sites.create"))
             .on_click(cx.listener(|this, _, window, cx| this.make_blank(window, cx)))
             .named("make");
         // The assistant builds a site with the person, where the workspace has one.
@@ -76,7 +77,7 @@ impl Sites {
         let build = helps.then(|| {
             small_button("build")
                 .icon(symbol("wand_stars").size(px(16.)))
-                .label(cx.text("sites.buildWithAi"))
+                .worded(cx.text("sites.buildWithAi"))
                 .on_click(|_, window, cx| {
                     let prompt = cx.text("sites.buildPrompt");
                     let route = Route::of(["copilot"]).with("prompt", prompt.as_ref());

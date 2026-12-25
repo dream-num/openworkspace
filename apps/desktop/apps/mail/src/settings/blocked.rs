@@ -16,7 +16,7 @@ use ows_api::mail::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Words,
-    parts::{button, column, failed, field, input, quiet, row, small_button, waiting},
+    parts::{Worded, button, column, failed, field, input, quiet, row, small_button, waiting},
     pick::choice_button,
 };
 
@@ -146,7 +146,7 @@ impl Render for Blocks {
                     let away = small_button(SharedString::from(format!("unblock {sender}")))
                         .ghost()
                         .disabled(self.busy)
-                        .label(cx.text("mail.blocked.unblock"))
+                        .worded(cx.text("mail.blocked.unblock"))
                         .on_click(cx.listener({
                             let sender = sender.clone();
                             move |this, _, _, cx| this.unblock(sender.clone(), cx)

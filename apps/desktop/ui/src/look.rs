@@ -35,12 +35,11 @@ impl Paints for App {
 
 /// What the packs do not name, and is made of what they do.
 impl Paint {
-    /// The line around a field. The page draws it in `outline`; on a native window that reads as black, so it is taken
-    /// back to what still stands out from the surface as WCAG asks of a control, 3 to 1.
+    /// The line around a field, as the page has it.
     pub fn line(&self) -> Hsla {
-        over(self.outline, 0.8, self.surface)
+        self.outline
     }
-    /// The line around a button, whose words say already that it is one: lighter, so that a row of them stays quiet.
+    /// The line around what is a choice among others, such as a filter: lighter, so that a row of them stays quiet.
     pub fn soft_line(&self) -> Hsla {
         over(self.outline, 0.4, self.surface)
     }
@@ -179,7 +178,13 @@ impl Look {
             roles.destructive = hsla(colors.error);
             roles.border = hsla(colors.outline_variant);
             // Buttons and what looks like them. A field has a line of its own: `parts::input`.
-            roles.input = paint.soft_line();
+            // The page's own palettes have its line around a button. The client's is pale, and a row of buttons with such
+            // a line would be the heaviest thing on it.
+            roles.input = if self.palette.id == "clear" {
+                paint.soft_line()
+            } else {
+                paint.line()
+            };
             roles.ring = hsla(colors.focus_ring);
             theme.apply_semantic_tokens(&tokens);
             // The primary button has roles of its own beside the shared ones.

@@ -14,7 +14,7 @@ use ows_api::meet::{
 use ows_ui::{
     Calls, Loaded, Named, Words,
     parts::{
-        column, failed, heading, main_head, quiet, small_button, switch, toast_problem,
+        Worded, column, failed, heading, main_head, quiet, small_button, switch, toast_problem,
         waiting_rows,
     },
     pick::small_choice_button,
@@ -147,7 +147,7 @@ impl Settings {
     /// Whether calls work from here.
     fn draw_network(cx: &mut Context<Self>) -> Div {
         let button = small_button("check-network")
-            .label(cx.text("meet.network.checkButton"))
+            .worded(cx.text("meet.network.checkButton"))
             .on_click(|_, window, cx| check(window, cx));
         let button = div().relative().child(button.named("check-network"));
         let line = choice(cx.text("meet.network.title"), None, button, cx);

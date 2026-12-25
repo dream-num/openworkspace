@@ -10,7 +10,9 @@ use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::{Disableable, Selectable, Sizable, button::ButtonVariants};
 use ows_ui::{
     Named, Paints, Words,
-    parts::{button, chip, column, field, glyph, icon_button, quiet, row, small_button, symbol},
+    parts::{
+        Worded, button, chip, column, field, glyph, icon_button, quiet, row, small_button, symbol,
+    },
 };
 use serde_json::json;
 
@@ -285,7 +287,7 @@ impl Designer {
                 small_button(SharedString::from(format!("another {place}")))
                     .ghost()
                     .icon(glyph("add"))
-                    .label(cx.text("approvals.routing.another"))
+                    .worded(cx.text("approvals.routing.another"))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         let field = this.fields().first().map(|field| text(field, "/id").to_owned()).unwrap_or_default();
                         let label = cx.text("approvals.draft.branch");

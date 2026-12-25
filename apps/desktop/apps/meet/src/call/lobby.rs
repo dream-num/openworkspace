@@ -31,7 +31,7 @@ use ows_calls::{
 };
 use ows_ui::{
     Loaded, Named, Paints, Words,
-    parts::{avatar, button, column, failed, row, small_button, symbol, toast, waiting},
+    parts::{Worded, avatar, button, column, failed, row, small_button, symbol, toast, waiting},
     people::agent,
 };
 use std::{sync::Arc, time::Duration};
@@ -568,7 +568,7 @@ impl Render for Lobby {
                                     small_button("chime")
                                         .ghost()
                                         .icon(symbol("play_arrow"))
-                                        .label(cx.text(if self.chimes {
+                                        .worded(cx.text(if self.chimes {
                                             "meet.devices.testing"
                                         } else {
                                             "meet.devices.test"

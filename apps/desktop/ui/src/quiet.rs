@@ -4,7 +4,7 @@
 
 use crate::{
     Calls, Named, Paints, When, Words, Workspace,
-    parts::{Ask, column, quiet, row, small_button},
+    parts::{Ask, Worded, column, quiet, row, small_button},
     pick::{Day, date_field, time_button},
     when::Clock,
 };
@@ -239,7 +239,7 @@ impl Render for Asking {
                 "ui.quiet.resume"
             };
             small_button("resume")
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .disabled(self.busy)
                 .on_click(cx.listener(|this, _, window, cx| this.save(None, window, cx)))
                 .named("resume")

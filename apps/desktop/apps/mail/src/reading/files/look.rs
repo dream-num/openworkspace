@@ -13,8 +13,8 @@ use ows_api::mail::{AttachmentPreview, AttachmentPreviewInput, AttachmentPreview
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, Workspace,
     parts::{
-        button, column, failed, field, glyph, icon_button, quiet, row, small_button, symbol,
-        waiting,
+        Worded, button, column, failed, field, glyph, icon_button, quiet, row, small_button,
+        symbol, waiting,
     },
     picture::picture,
     prose::Prose,
@@ -246,7 +246,7 @@ impl Render for Look {
         let button = |name, icon, text, act: fn(&Wanted, &Window, &App)| {
             small_button(name)
                 .icon(glyph(icon).size(px(16.)))
-                .label(cx.text(text))
+                .worded(cx.text(text))
                 .on_click(cx.listener(move |this, _, window, cx| act(&this.file, window, cx)))
                 .named(name)
         };

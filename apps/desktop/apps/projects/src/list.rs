@@ -14,8 +14,8 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, Workspace,
     beside::ask,
     parts::{
-        Pressed, button, column, empty, failed, glyph, heading, main_head, quiet, small_button,
-        waiting_rows,
+        Pressed, Worded, button, column, empty, failed, glyph, heading, main_head, quiet,
+        small_button, waiting_rows,
     },
     pieces::{finder, list_row},
 };
@@ -218,7 +218,7 @@ impl Render for List {
             small_button("new-project")
                 .primary()
                 .icon(glyph("add").size(px(18.)))
-                .label(cx.text("projects.create"))
+                .worded(cx.text("projects.create"))
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(Said::New)))
                 .named("begin-project")
         });
@@ -226,7 +226,7 @@ impl Render for List {
         let helped = helped.then(|| {
             small_button("secretary")
                 .icon(glyph("wand_stars").size(px(16.)))
-                .label(cx.text("projects.secretary.start"))
+                .worded(cx.text("projects.secretary.start"))
                 .on_click(|_, window, cx| {
                     let words = cx.text("projects.secretary.prompt");
                     ask(assistant(words), window, cx);

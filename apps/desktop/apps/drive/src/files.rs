@@ -23,8 +23,8 @@ use gpui_component::{
 use ows_ui::{
     Loaded, Named, Paints, When, Words,
     parts::{
-        chip, empty, failed, glyph, icon_button, lifted, measured, quiet, row, small_button,
-        symbol, waiting_rows,
+        Worded, chip, empty, failed, glyph, icon_button, lifted, measured, quiet, row,
+        small_button, symbol, waiting_rows,
     },
     people::person,
     when,
@@ -421,7 +421,7 @@ impl Drive {
                     small_button("more")
                         .ghost()
                         .icon(glyph("keyboard_arrow_down"))
-                        .label(cx.text("drive.viewMore"))
+                        .worded(cx.text("drive.viewMore"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.home += 50;
                             this.arrange_again(cx);

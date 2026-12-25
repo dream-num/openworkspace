@@ -20,7 +20,7 @@ use ows_api::Capability;
 use ows_api::automation::FlowRun;
 use ows_ui::{
     Calls, Named, Paints, When, Words,
-    parts::{column, glyph, quiet, row, small_button, symbol},
+    parts::{Worded, column, glyph, quiet, row, small_button, symbol},
 };
 use serde_json::{Map, Value, json};
 use std::{collections::HashMap, rc::Rc};
@@ -322,7 +322,7 @@ impl Render for Test {
             .icon(glyph("science"))
             .loading(self.busy)
             .disabled(!ready || self.busy)
-            .label(cx.text("flows.test.start"))
+            .worded(cx.text("flows.test.start"))
             .on_click(cx.listener(|this, _, window, cx| this.start(window, cx)));
         let why = (!ready).then(|| quiet(cx.text("flows.test.fixFirst"), cx));
         let flow = self

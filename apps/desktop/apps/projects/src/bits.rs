@@ -8,7 +8,7 @@ use gpui_component::{Sizable, button::ButtonVariants};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
     Named, Paints, Route, Words, open,
-    parts::{Pressed, chip, column, empty, glyph, icon_button, row, small_button},
+    parts::{Pressed, Worded, chip, column, empty, glyph, icon_button, row, small_button},
     pieces::app_tile,
 };
 use serde_json::json;
@@ -70,7 +70,7 @@ pub fn leads(id: &str, section: &'static str, label: &str, cx: &App) -> impl Int
     small_button(SharedString::from(format!("to {section} {label}")))
         .ghost()
         .text_color(cx.paint().primary)
-        .label(cx.text(label))
+        .worded(cx.text(label))
         .child(glyph("chevron_right"))
         // Its arrow ends where the card's content does.
         .mr(px(-10.))

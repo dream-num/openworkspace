@@ -10,7 +10,7 @@ use gpui::{AnyElement, App, Div, FontWeight, SharedString, div, prelude::*, px};
 use ows_api::workspace::request_list::{Attachment, Request, Shown};
 use ows_ui::{
     Named, Paints, Route, When, Words, Workspace, open,
-    parts::{column, glyph, quiet, row, small_button},
+    parts::{Worded, column, glyph, quiet, row, small_button},
     pieces::app_tile,
 };
 use serde_json::Value;
@@ -104,7 +104,7 @@ fn words(request: &Request, cx: &App) -> Option<Div> {
             row().child(
                 small_button("revise")
                     .icon(glyph("edit"))
-                    .label(label)
+                    .worded(label)
                     .on_click(|_, window, cx| open(Route::of(["agent", "talk"]), window, cx))
                     .named("revise"),
             ),
@@ -158,7 +158,7 @@ fn plain(request: &Request, shown: &Shown, cx: &App) -> Div {
         let id = resource.id.clone();
         small_button("open-file")
             .icon(glyph("open_in_new"))
-            .label(cx.text("notices.request.openFile"))
+            .worded(cx.text("notices.request.openFile"))
             .on_click(move |_, window, cx| open(Route::of(["file", &id]), window, cx))
             .named("open-file")
     });
@@ -305,7 +305,7 @@ fn materials(request: &Request, shown: &Shown, cx: &App) -> Option<Div> {
         let id = file.id.clone();
         small_button(("material", at))
             .icon(glyph("attach_file"))
-            .label(attachment(file, cx))
+            .worded(attachment(file, cx))
             .on_click(move |_, window, cx| open(Route::of(["file", &id]), window, cx))
             .named(format!("material {}", file.id))
             .into_any_element()
@@ -317,7 +317,7 @@ fn materials(request: &Request, shown: &Shown, cx: &App) -> Option<Div> {
             let route = id.clone();
             small_button(("related", at))
                 .icon(glyph("approval"))
-                .label(cx.text("notices.request.related"))
+                .worded(cx.text("notices.request.related"))
                 .on_click(move |_, window, cx| open(Route::of(["approvals", &route]), window, cx))
                 .named(format!("related {id}"))
                 .into_any_element()

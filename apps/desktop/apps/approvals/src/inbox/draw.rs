@@ -10,8 +10,8 @@ use ows_ui::{
     money::money,
     open,
     parts::{
-        Pressed, button, column, empty, failed, glyph, heading, icon_button, main_head, quiet, row,
-        small_button, symbol, waiting_rows,
+        Pressed, Worded, button, column, empty, failed, glyph, heading, icon_button, main_head,
+        quiet, row, small_button, symbol, waiting_rows,
     },
     people::person,
     pieces::{list_head, list_row},
@@ -77,7 +77,7 @@ impl Inbox {
                     // While several are chosen, what is done with them is the one thing to do.
                     .when(!choosing, |button| button.primary())
                     .icon(glyph("add"))
-                    .label(cx.text("approvals.nav.newRequest"))
+                    .worded(cx.text("approvals.nav.newRequest"))
                     .on_click(|_, window, cx| open(place("new"), window, cx))
                     .named("begin-request")
             }))
@@ -263,7 +263,7 @@ impl Inbox {
             let paint = cx.paint();
             small_button(id)
                 .disabled(self.busy)
-                .label(cx.text(word))
+                .worded(cx.text(word))
                 .text_color(if approve { paint.primary } else { paint.error })
                 .on_click(cx.listener(move |this, _, window, cx| {
                     cx.stop_propagation();

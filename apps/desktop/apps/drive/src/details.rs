@@ -15,7 +15,7 @@ use ows_api::drive::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, Workspace,
     fields::problem,
-    parts::{column, confirm, icon_button, quiet, row, small_button, symbol},
+    parts::{Worded, column, confirm, icon_button, quiet, row, small_button, symbol},
     picture::picture,
     pieces::{tab, tabs},
     when,
@@ -272,7 +272,7 @@ impl Details {
                         "drive.space.free"
                     });
                     let button = small_button("free")
-                        .label(text)
+                        .worded(text)
                         .disabled(self.freeing)
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.ask_to_free(unused, window, cx);

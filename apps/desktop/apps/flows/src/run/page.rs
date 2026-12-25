@@ -11,7 +11,7 @@ use gpui_component::button::ButtonVariants;
 use ows_api::automation::FlowGet;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words, open,
-    parts::{column, glyph, heading, icon_button, main_head, row, small_button, waiting},
+    parts::{Worded, column, glyph, heading, icon_button, main_head, row, small_button, waiting},
 };
 use serde_json::{Value, json};
 
@@ -134,13 +134,13 @@ impl Render for RunPage {
                         small_button("open-trace")
                             .ghost()
                             .icon(glyph("route"))
-                            .label(cx.text("flows.nav.traces"))
+                            .worded(cx.text("flows.nav.traces"))
                             .on_click(move |_, window, cx| open(trace.clone(), window, cx))
                             .named("open-trace"),
                     )
                     .children(route.map(|route| {
                         small_button("open-flow")
-                            .label(cx.text("flows.run.openFlow"))
+                            .worded(cx.text("flows.run.openFlow"))
                             .on_click(move |_, window, cx| open(route.clone(), window, cx))
                             .named("open-flow")
                     })),

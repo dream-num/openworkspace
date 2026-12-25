@@ -9,7 +9,7 @@ use ows_ui::{
     Named, Off, Paints, Words,
     money::number,
     parts::{
-        column, glyph, input, pointed, quiet, row, small_button, small_input, symbol,
+        Worded, column, glyph, input, pointed, quiet, row, small_button, small_input, symbol,
         tiny_icon_button,
     },
     pick::{Day, choice_button},
@@ -321,7 +321,7 @@ impl Form {
             let id = field.id.clone();
             small_button(("scale", (step - least) as usize))
                 .w(px(34.))
-                .label(step.to_string())
+                .worded(step.to_string())
                 .selected(said == Some(step as f64))
                 .disabled(off)
                 .on_click(cx.listener(move |this, _, _, cx| this.set(&id, step.into(), cx)))
@@ -376,7 +376,7 @@ impl Form {
         let of = field.clone();
         let add = small_button(SharedString::from(format!("attach {}", field.id)))
             .icon(glyph("attach_file"))
-            .label(cx.text("approvals.materials.attach"))
+            .worded(cx.text("approvals.materials.attach"))
             .disabled(off || full)
             .on_click(cx.listener(move |this, _, window, cx| this.attach(&of, window, cx)))
             .named(format!("field {}", field.label));

@@ -13,7 +13,7 @@ use gpui_component::button::ButtonVariants;
 use ows_api::Value;
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, field, part, quiet, row, small_button},
+    parts::{Worded, column, field, part, quiet, row, small_button},
 };
 use serde_json::json;
 
@@ -324,7 +324,7 @@ impl Designer {
                         .child(
                             small_button(("remove-other", at))
                                 .ghost()
-                                .label(cx.text("approvals.author.removeOverride"))
+                                .worded(cx.text("approvals.author.removeOverride"))
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.change(cx, |design| {
                                         drop(

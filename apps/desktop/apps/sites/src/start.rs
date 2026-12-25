@@ -9,7 +9,7 @@ use gpui_component::scroll::ScrollableElement;
 use ows_api::sites::{ProjectCreate, ProjectCreateInput};
 use ows_ui::{
     Calls, Named, Paints, Route, Words,
-    parts::{column, lifted, quiet, row, small_button, symbol, toast_problem},
+    parts::{Worded, column, lifted, quiet, row, small_button, symbol, toast_problem},
 };
 use std::sync::{Arc, LazyLock};
 
@@ -214,7 +214,7 @@ impl Sites {
             )
             .child(
                 small_button("gallery")
-                    .label(cx.text(text))
+                    .worded(cx.text(text))
                     .child(symbol(icon).size(px(16.)))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.whole_gallery = !this.whole_gallery;

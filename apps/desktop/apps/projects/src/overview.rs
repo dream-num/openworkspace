@@ -12,7 +12,8 @@ use ows_ui::{
     look::over,
     open, open_link,
     parts::{
-        Pressed, card, chip, column, failed, glyph, quiet, row, small_button, symbol, waiting_rows,
+        Pressed, Worded, card, chip, column, failed, glyph, quiet, row, small_button, symbol,
+        waiting_rows,
     },
     people::person,
 };
@@ -226,7 +227,7 @@ impl Overview {
             let to = place(&goal.id, section);
             small_button(SharedString::from(format!("to {section} {label}")))
                 .icon(glyph(icon))
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .on_click(move |_, window, cx| open(to.clone(), window, cx))
                 .named(format!("to {section}"))
         };
@@ -468,7 +469,7 @@ impl Overview {
         let add = goal.editable().then(|| {
             small_button("new-report")
                 .icon(glyph("add").size(px(16.)))
-                .label(cx.text("projects.workspace.generateReportShort"))
+                .worded(cx.text("projects.workspace.generateReportShort"))
                 .on_click(cx.listener(|this, _, window, cx| report::open(&this.goal, window, cx)))
                 .named("new-report")
         });
@@ -505,7 +506,7 @@ impl Overview {
                 })
                 .size(px(18.)),
             )
-            .label(cx.text("projects.summary.records"))
+            .worded(cx.text("projects.summary.records"))
             .selected(self.records)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.records = !this.records;
@@ -699,7 +700,7 @@ impl Render for Overview {
         let edit = edit.then(|| {
             let entity = self.goal.clone();
             small_button("write-objective")
-                .label(cx.text("projects.edit"))
+                .worded(cx.text("projects.edit"))
                 .on_click(move |_, window, cx| change(&entity, window, cx))
         });
         let checks = (goal.open_findings_count > 0).then(|| self.checks.clone());

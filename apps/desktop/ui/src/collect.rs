@@ -5,8 +5,8 @@
 use crate::{
     look::Paints,
     parts::{
-        Ask, Named, chip, column, failed, quiet, row, small_button, toast_problem, toast_with,
-        waiting,
+        Ask, Named, Worded, chip, column, failed, quiet, row, small_button, toast_problem,
+        toast_with, waiting,
     },
     passage::{FILE, Passage},
     pick::choice_button,
@@ -151,7 +151,7 @@ impl Render for Collect {
                 .child(
                     small_button("to-projects")
                         .ghost()
-                        .label(cx.text("ui.collect.projects"))
+                        .worded(cx.text("ui.collect.projects"))
                         .on_click(|_, window, cx| {
                             window.close_dialog(cx);
                             open(Route::of(["projects"]), window, cx);

@@ -37,7 +37,7 @@ use gpui_component::{Disableable, Selectable, scroll::ScrollableElement};
 use ows_api::Capability;
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{chip, column, glyph, heading, icon_button, quiet, row, small_button},
+    parts::{Worded, chip, column, glyph, heading, icon_button, quiet, row, small_button},
 };
 use std::time::Duration;
 
@@ -314,7 +314,7 @@ fn who_reads(
         let chosen = chosen.clone();
         let button = small_button(id)
             .icon(glyph(icon).size(px(16.)))
-            .label(cx.text(text))
+            .worded(cx.text(text))
             .selected(everyone == to)
             .disabled(to && why.is_some())
             .on_click(move |_, window, cx| chosen(to, window, cx));

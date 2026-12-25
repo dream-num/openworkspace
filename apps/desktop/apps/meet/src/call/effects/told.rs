@@ -5,7 +5,7 @@ use gpui::{AnyElement, App, Div, Hsla, div, prelude::*, px};
 use gpui_component::{Sizable, spinner::Spinner};
 use ows_ui::{
     Named, Words,
-    parts::{row, small_button, symbol},
+    parts::{Worded, row, small_button, symbol},
 };
 
 /// What there is to say now.
@@ -69,7 +69,7 @@ pub fn told(what: Told, ink: Hsla, wrong: Hsla, cx: &mut App) -> Div {
     let again = (what == Told::Failed).then(|| {
         div().relative().flex_none().child(
             small_button("effects-again")
-                .label(cx.text("meet.effects.retry"))
+                .worded(cx.text("meet.effects.retry"))
                 .on_click(move |_, _, cx| backgrounds.update(cx, Backgrounds::again))
                 .named("effects-again"),
         )

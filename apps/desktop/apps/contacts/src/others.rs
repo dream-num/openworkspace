@@ -23,8 +23,8 @@ use ows_ui::cut::cut;
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, Workspace, open_link,
     parts::{
-        avatar, banner, card, column, empty, failed, glyph, quiet, row, small_button, toast,
-        toast_problem, waiting_rows,
+        Worded, avatar, banner, card, column, empty, failed, glyph, quiet, row, small_button,
+        toast, toast_problem, waiting_rows,
     },
     people::person,
     pick::small_choice_button,
@@ -197,7 +197,7 @@ impl Contacts {
         small_button("add")
             .ghost()
             .icon(glyph("person_add").size(px(16.)))
-            .label(cx.text("contacts.add"))
+            .worded(cx.text("contacts.add"))
             .on_click(cx.listener(move |this, _, window, cx| {
                 cx.stop_propagation();
                 this.promote(id.clone(), window, cx);
@@ -236,7 +236,7 @@ impl Contacts {
                         .child(
                             small_button("dismiss")
                                 .ghost()
-                                .label(cx.text("contacts.dismiss"))
+                                .worded(cx.text("contacts.dismiss"))
                                 .on_click(cx.listener(move |_, _, window, cx| {
                                     cx.stop_propagation();
                                     let input = OtherDismissInput {
@@ -419,7 +419,7 @@ impl Contacts {
         read_or(&self.external, cx, |(people, _), cx| {
             let manage = Workspace::of(cx).me.administers().then(|| {
                 small_button("manage")
-                    .label(cx.text("contacts.manage"))
+                    .worded(cx.text("contacts.manage"))
                     .on_click(|_, window, cx| {
                         open_link("#/admin/p/contacts.external", window, cx);
                     })
@@ -484,7 +484,7 @@ impl Contacts {
     fn draw_more(&self, cx: &mut Context<Self>) -> Div {
         row().flex_none().justify_center().p(px(8.)).child(
             small_button("more")
-                .label(cx.text("contacts.loadMore"))
+                .worded(cx.text("contacts.loadMore"))
                 .on_click(cx.listener(|this, _, _, cx| this.read_more(cx)))
                 .named("more"),
         )
@@ -510,7 +510,7 @@ impl Contacts {
                 .child(
                     small_button("merge-all")
                         .primary()
-                        .label(cx.text("contacts.mergeAll"))
+                        .worded(cx.text("contacts.mergeAll"))
                         .on_click(cx.listener(|this, _, window, cx| this.ask_merge_all(window, cx)))
                         .named("merge-all"),
                 );
@@ -587,7 +587,7 @@ impl Contacts {
                     .child(
                         small_button(SharedString::from(format!("dismiss {}", pair.duplicate.id)))
                             .ghost()
-                            .label(cx.text("contacts.dismiss"))
+                            .worded(cx.text("contacts.dismiss"))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.dismiss_pair(&dismissed, window, cx);
                             }))
@@ -595,7 +595,7 @@ impl Contacts {
                     )
                     .child(
                         small_button(SharedString::from(format!("merge {}", pair.duplicate.id)))
-                            .label(cx.text("contacts.mergeShort"))
+                            .worded(cx.text("contacts.mergeShort"))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.merge_pair(&merged.primary, &merged.duplicate, window, cx);
                             }))
@@ -694,7 +694,7 @@ impl Contacts {
                         )
                         .child(
                             small_button("empty-trash")
-                                .label(cx.text("contacts.emptyTrash"))
+                                .worded(cx.text("contacts.emptyTrash"))
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     let rows = this.trash.ready().into_iter().flatten();
                                     let all = rows.map(|row| facts::named(&row.contact));
@@ -705,7 +705,7 @@ impl Contacts {
                     } else {
                         head.child(
                             small_button("recover")
-                                .label(cx.text("contacts.recover"))
+                                .worded(cx.text("contacts.recover"))
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     let people = this.chosen_people();
                                     let people = people.iter().map(facts::named).collect();
@@ -716,7 +716,7 @@ impl Contacts {
                         .child(
                             small_button("purge")
                                 .danger()
-                                .label(cx.text("contacts.purge"))
+                                .worded(cx.text("contacts.purge"))
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     let people = this.chosen_people();
                                     let people = people.iter().map(facts::named).collect();
@@ -756,7 +756,7 @@ impl Contacts {
                         .child(
                             small_button("recover-one")
                                 .ghost()
-                                .label(cx.text("contacts.recover"))
+                                .worded(cx.text("contacts.recover"))
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     cx.stop_propagation();
                                     this.change_trash(vec![one.clone()], "recover", window, cx);

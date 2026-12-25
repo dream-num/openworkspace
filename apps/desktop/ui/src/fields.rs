@@ -3,7 +3,7 @@
 
 use crate::{
     look::Paints,
-    parts::{Named, column, field, framed, menu_item, quiet, row, small_button},
+    parts::{Named, button, column, field, framed, holds, menu_item, quiet, row},
     pick::Day,
     workspace::Words,
 };
@@ -87,9 +87,7 @@ pub fn select(
         .flex_none()
         .max_w_full()
         .child(
-            small_button(name.clone())
-                .label(shown)
-                .dropdown_caret(true)
+            holds(button(name.clone()), shown)
                 .disabled(disabled)
                 .dropdown_menu(move |menu, _, _| {
                     offered

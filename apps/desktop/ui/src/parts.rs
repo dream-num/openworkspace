@@ -2,7 +2,7 @@
 //! own color, and the content on the right. What `gpui-component` has is used as it is; these are what it has not.
 
 use crate::{
-    look::{Paints, contrast, of_person, over},
+    look::{Look, Paints, contrast, of_person, over},
     palette::AVATARS,
     picture::picture,
     switch::Switch,
@@ -142,12 +142,65 @@ pub fn small_button(id: impl Into<ElementId>) -> Button {
         .px(px(10.))
         .font_weight(crate::MEDIUM)
 }
+/// The words on a `small_button`, in the 13 pixels the pack gives them. `Button::label` has 14 and hears no other size.
+pub trait Worded {
+    fn worded(self, words: impl Into<SharedString>) -> Self;
+}
+impl Worded for Button {
+    fn worded(self, words: impl Into<SharedString>) -> Self {
+        let words = words.into();
+        self.accessibility_label(words.clone()).child(
+            div()
+                .min_w_0()
+                .text_size(px(13.))
+                .whitespace_nowrap()
+                .text_ellipsis()
+                .child(words),
+        )
+    }
+}
 pub fn tiny_button(id: impl Into<ElementId>) -> Button {
     base_button(id)
         .xsmall()
         .h(px(24.))
         .px(px(8.))
         .font_weight(crate::MEDIUM)
+}
+/// A button that matters beside the first: on a ground of its own, and quieter than `.primary()`.
+pub fn tonal(button: Button, cx: &App) -> Button {
+    let paint = cx.paint();
+    let (ground, ink) = match cx.global::<Look>().palette.id {
+        "google" => (paint.secondary_container, paint.on_secondary_container),
+        _ => (paint.primary_container, paint.on_primary_container),
+    };
+    let look = ButtonCustomVariant::new(cx)
+        .color(ground)
+        .foreground(ink)
+        .hover(over(gpui::black(), 0.05, ground))
+        .active(over(gpui::black(), 0.05, ground));
+    // A look of one's own is drawn at a fifth of its color until the pointer comes, so the ground is said again.
+    button.custom(look).bg(ground).px(px(16.))
+}
+/// A button that holds one of several values: the page's `select`, with its small triangle. What it holds is content
+/// and not an action, so it has the weight of a text.
+pub fn holds(button: Button, value: impl Into<SharedString>) -> Button {
+    button
+        .font_weight(FontWeight::NORMAL)
+        .pl(px(12.))
+        .pr(px(10.))
+        .label(value)
+        .child(Falls)
+}
+/// The triangle of a field that offers its values.
+#[derive(IntoElement)]
+pub(crate) struct Falls;
+impl RenderOnce for Falls {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        symbol("arrow_drop_down")
+            .size(px(16.))
+            .flex_none()
+            .text_color(cx.paint().on_surface_variant)
+    }
 }
 /// A field of one line, in the same sizes. `Input::h` is about fields of several lines, so the style's is named.
 pub fn input(state: &Entity<InputState>, cx: &App) -> Input {

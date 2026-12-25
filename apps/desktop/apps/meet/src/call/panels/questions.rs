@@ -20,8 +20,8 @@ use ows_api::meet::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
     parts::{
-        button, card, chip, column, failed, glyph, icon_button, input, quiet, row, small_button,
-        waiting_rows,
+        Worded, button, card, chip, column, failed, glyph, icon_button, input, quiet, row,
+        small_button, waiting_rows,
     },
     pick::choice_button,
 };
@@ -174,7 +174,7 @@ impl Questions {
         let mine = question.upvoted_by_me;
         let vote = small_button(SharedString::from(format!("vote {id}")))
             .icon(glyph("arrow_upward").size(px(16.)))
-            .label(question.upvotes.to_string())
+            .worded(question.upvotes.to_string())
             .accessibility_label(cx.text("meet.call.upvote"))
             .tooltip(cx.text("meet.call.upvote"))
             .disabled(hidden || self.doing.busy)
@@ -186,7 +186,7 @@ impl Questions {
             small_button(SharedString::from(format!("answer {id}")))
                 .ghost()
                 .icon(glyph("check").size(px(16.)))
-                .label(cx.text("meet.interaction.qaMarkAnswered"))
+                .worded(cx.text("meet.interaction.qaMarkAnswered"))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.open_answer(id.clone(), window, cx);
                 }))

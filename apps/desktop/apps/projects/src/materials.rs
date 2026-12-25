@@ -13,7 +13,7 @@ use ows_ui::{
     drive::ask_files,
     kind, open,
     parts::{
-        Ask, button, card, column, confirm, empty, field, glyph, quiet, row, small_button,
+        Ask, Worded, button, card, column, confirm, empty, field, glyph, quiet, row, small_button,
         tiny_button, waiting,
     },
     pick::choice_button,
@@ -214,7 +214,7 @@ impl Render for Materials {
         let add = goal.editable().then(|| {
             small_button("add-file")
                 .icon(glyph("add").size(px(16.)))
-                .label(cx.text("projects.add"))
+                .worded(cx.text("projects.add"))
                 .on_click(cx.listener(|this, _, window, cx| this.add(window, cx)))
                 .named("add-file")
         });

@@ -18,7 +18,7 @@ use ows_api::organization::{
 use ows_ui::cut::cut;
 use ows_ui::parts::menu_item;
 use ows_ui::{
-    parts::{glyph, small_button},
+    parts::{Worded, glyph, small_button},
     people::person,
 };
 
@@ -231,7 +231,7 @@ impl Thread {
             let now = topic.assignee_id.clone();
             small_button("assignee")
                 .icon(glyph("person"))
-                .label(name)
+                .worded(name)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.ask_assignee(now.clone(), window, cx);
                 }))
@@ -250,7 +250,7 @@ impl Thread {
             let now = note.clone();
             small_button("note")
                 .ghost()
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .on_click(
                     cx.listener(move |this, _, window, cx| this.ask_note(now.clone(), window, cx)),
                 )

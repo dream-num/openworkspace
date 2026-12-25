@@ -14,8 +14,8 @@ use ows_ui::{
     beside::ask,
     open,
     parts::{
-        Ask, Pressed, card, column, confirm, field, glyph, quiet, row, small_button, symbol, toast,
-        toast_problem, waiting_rows,
+        Ask, Pressed, Worded, card, column, confirm, field, glyph, quiet, row, small_button,
+        symbol, toast, toast_problem, waiting_rows,
     },
     people::person,
     pieces::list_head,
@@ -285,7 +285,7 @@ impl Links {
         let named = format!("unlink {name}");
         small_button(SharedString::from(format!("unlink {}", one.binding.id)))
             .ghost()
-            .label(cx.text("projects.panel.unlink"))
+            .worded(cx.text("projects.panel.unlink"))
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.ask_unlink(gone.clone(), name.clone(), window, cx);
             }))
@@ -301,7 +301,7 @@ impl Links {
         };
         let see = item.route.clone().map(|to| {
             small_button("open-linked")
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .on_click(move |_, window, cx| open(to.clone(), window, cx))
                 .named("open-linked")
         });
@@ -325,7 +325,7 @@ impl Links {
                     let to = Route::of(["flows", "r", run.id.as_str()]);
                     small_button("open-run")
                         .ghost()
-                        .label(cx.text("projects.links.openRun"))
+                        .worded(cx.text("projects.links.openRun"))
                         .on_click(move |_, window, cx| open(to.clone(), window, cx))
                 });
             row()
@@ -380,7 +380,7 @@ impl Links {
                         let (goal, title) = (self.goal.clone(), title.to_string());
                         small_button(SharedString::from(format!("prepare {id}")))
                             .ghost()
-                            .label(cx.text("projects.panel.createTask"))
+                            .worded(cx.text("projects.panel.createTask"))
                             .on_click(move |_, window, cx| {
                                 let draft = task::Draft {
                                     title: title.clone(),
@@ -411,7 +411,7 @@ impl Links {
                 let copy = edits.then(|| {
                     small_button(SharedString::from(format!("copy {}", flow.id)))
                         .ghost()
-                        .label(cx.text("projects.panel.copyFlow"))
+                        .worded(cx.text("projects.panel.copyFlow"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.ask_copy(taken.clone(), window, cx);
                         }))
@@ -508,7 +508,7 @@ impl Render for Links {
             let goal = self.goal.clone();
             small_button("link-more")
                 .icon(glyph("link").size(px(16.)))
-                .label(cx.text(&format!("projects.panel.add.{}", kind.id())))
+                .worded(cx.text(&format!("projects.panel.add.{}", kind.id())))
                 .disabled(self.busy)
                 .on_click(move |_, window, cx| link::open(&goal, kind, window, cx))
                 .named("link-more")
@@ -518,7 +518,7 @@ impl Render for Links {
                 small_button("ask-secretary")
                     .ghost()
                     .icon(glyph("wand_stars").size(px(16.)))
-                    .label(cx.text("projects.secretary.workflow"))
+                    .worded(cx.text("projects.secretary.workflow"))
                     .on_click(|_, window, cx| {
                         let words = cx.text("projects.secretary.flowPrompt").to_string();
                         ask(assistant(words), window, cx);
@@ -528,7 +528,7 @@ impl Render for Links {
             row().gap(px(6.)).children(asks.filter(|_| edits)).child(
                 small_button("open-studio")
                     .ghost()
-                    .label(cx.text("projects.panel.studio"))
+                    .worded(cx.text("projects.panel.studio"))
                     .on_click(|_, window, cx| open(Route::of(["flows", "mine"]), window, cx))
                     .named("open-studio"),
             )

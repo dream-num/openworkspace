@@ -11,7 +11,7 @@ use ows_api::projects::{
 use ows_ui::{
     Calls, Loaded, Named, Off, Route, Words, open, open_link,
     parts::{
-        Ask, button, card, column, failed, field, glyph, quiet, row, small_button, symbol,
+        Ask, Worded, button, card, column, failed, field, glyph, quiet, row, small_button, symbol,
         toast_problem, waiting_rows,
     },
     pieces::{app_color, soft_tile},
@@ -254,7 +254,7 @@ impl Render for Review {
                 .child(div().min_w_0().child(cx.text(words)))
                 .child(
                     small_button("open-draft")
-                        .label(cx.text("projects.panel.openDraft"))
+                        .worded(cx.text("projects.panel.openDraft"))
                         .on_click(move |_, window, cx| open_link(&link, window, cx)),
                 )
                 .named(name)
@@ -273,7 +273,7 @@ impl Render for Review {
                         let share = shares.then(|| {
                             small_button(SharedString::from(format!("share {}", report.id)))
                                 .ghost()
-                                .label(cx.text("projects.review.share"))
+                                .worded(cx.text("projects.review.share"))
                                 .on_click(move |_, window, cx| share(&one, window, cx))
                                 .named(format!("share {}", report.title))
                         });

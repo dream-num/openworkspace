@@ -8,7 +8,7 @@ use ows_api::chat::{
     SpacegroupPreviewInput as Plan, SpacegroupPreviewOutput as Preview,
     spacegroup_list::Spacegroup as Space,
 };
-use ows_ui::parts::small_button;
+use ows_ui::parts::{Worded, small_button};
 
 pub struct Spaces {
     group: String,
@@ -267,7 +267,7 @@ impl Render for Spaces {
                 );
                 let button = |name: &str, label: &str| {
                     small_button(SharedString::from(format!("{name}-{}", space.id)))
-                        .label(cx.text(label))
+                        .worded(cx.text(label))
                 };
                 let back = vec![
                     button("open", "groups.spaces.open")

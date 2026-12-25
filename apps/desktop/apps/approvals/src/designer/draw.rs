@@ -12,7 +12,7 @@ use ows_api::Value;
 use ows_ui::{
     Named, Paints, Words,
     parts::{
-        button, column, field, glyph, heading, icon_button, main_head, part, quiet, row,
+        Worded, button, column, field, glyph, heading, icon_button, main_head, part, quiet, row,
         small_button,
     },
 };
@@ -234,13 +234,13 @@ impl Designer {
             .child(
                 small_button("assistant")
                     .icon(glyph("wand_stars"))
-                    .label(cx.text("approvals.author.assistant"))
+                    .worded(cx.text("approvals.author.assistant"))
                     .on_click(cx.listener(|this, _, window, cx| tools::assist(this, window, cx)))
                     .named("assistant"),
             )
             .child(
                 small_button("setup")
-                    .label(cx.text(mode))
+                    .worded(cx.text(mode))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.advanced = !this.advanced;
                         this.keep(cx);

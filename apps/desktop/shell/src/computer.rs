@@ -16,7 +16,7 @@ use ows_computer::{command_line, start_up};
 use ows_ui::{
     Named, Paints, Route, Words, Workspace,
     offer::leave,
-    parts::{column, glyph, quiet, row, small_button, switch, tiny_icon_button, toast},
+    parts::{Worded, column, glyph, quiet, row, small_button, switch, tiny_icon_button, toast},
     pieces,
     texts::Given,
     work,
@@ -179,7 +179,7 @@ impl Computer {
         let look = |updates: &Entity<Updates>| {
             let updates = updates.clone();
             small_button("look")
-                .label(cx.text("shell.update.look"))
+                .worded(cx.text("shell.update.look"))
                 .on_click(move |_, _, cx| updates.update(cx, |updates, cx| updates.look(cx)))
                 .named("update look")
         };
@@ -201,7 +201,7 @@ impl Computer {
                 Some(
                     small_button("page")
                         .icon(glyph("open_in_new"))
-                        .label(cx.text("shell.update.page"))
+                        .worded(cx.text("shell.update.page"))
                         .on_click(|_, _, cx| open_in_browser(&Route::of(["desktop"]), cx)),
                 ),
             ),
@@ -244,7 +244,7 @@ pub(crate) fn restart_button(updates: &Entity<Updates>, cx: &gpui::App) -> Butto
     let updates = updates.clone();
     small_button("restart")
         .primary()
-        .label(cx.text("shell.update.restart"))
+        .worded(cx.text("shell.update.restart"))
         .on_click(move |_, window, cx| {
             let updates = updates.clone();
             leave(window, cx, move |window, cx| {

@@ -21,8 +21,8 @@ use ows_ui::cut::cut;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words, open,
     parts::{
-        avatar, button, empty, failed, glyph, icon_button, menu_item, row, small_button, symbol,
-        toast, toast_problem, waiting_rows,
+        Worded, avatar, button, empty, failed, glyph, icon_button, menu_item, row, small_button,
+        symbol, toast, toast_problem, waiting_rows,
     },
 };
 use serde::{Deserialize, Serialize};
@@ -214,7 +214,7 @@ impl Contacts {
             small_button(name)
                 .ghost()
                 .icon(glyph(icon).size(px(16.)))
-                .label(cx.text(text))
+                .worded(cx.text(text))
                 .named(name)
         };
         row()

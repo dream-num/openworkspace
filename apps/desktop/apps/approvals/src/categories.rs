@@ -16,8 +16,8 @@ use ows_api::approvals as api;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
     parts::{
-        Ask, card, column, confirm, failed, field, glyph, heading, icon_button, input, main_head,
-        quiet, row, small_button, toast, toast_problem, waiting_rows,
+        Ask, Worded, card, column, confirm, failed, field, glyph, heading, icon_button, input,
+        main_head, quiet, row, small_button, toast, toast_problem, waiting_rows,
     },
     pick::choice_button,
     pieces::page,
@@ -350,7 +350,7 @@ impl Categories {
                     .child(
                         small_button(SharedString::from(format!("merge {}", category.id)))
                             .ghost()
-                            .label(cx.text("approvals.catalog.merge"))
+                            .worded(cx.text("approvals.catalog.merge"))
                             .disabled(self.busy || (active < 2 && category.enabled) || active == 0)
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.merge(&merge, window, cx)
@@ -360,7 +360,7 @@ impl Categories {
                     .child(
                         small_button(SharedString::from(format!("switch {}", category.id)))
                             .ghost()
-                            .label(cx.text(word))
+                            .worded(cx.text(word))
                             // One that templates use stays, and so does the last one.
                             .disabled(self.busy || (category.enabled && (count > 0 || active == 1)))
                             .when(category.enabled && count > 0, |button| {
@@ -429,7 +429,7 @@ impl Render for Categories {
         let create = small_button("new-category")
             .primary()
             .icon(glyph("add"))
-            .label(cx.text("approvals.catalog.create"))
+            .worded(cx.text("approvals.catalog.create"))
             .disabled(self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.write(None, window, cx)))
             .named("new-category");

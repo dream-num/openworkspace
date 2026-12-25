@@ -26,7 +26,8 @@ use ows_ui::{
     fields::problem,
     open_link,
     parts::{
-        avatar, card, column, empty, failed, icon_button, quiet, row, small_button, waiting_rows,
+        Worded, avatar, card, column, empty, failed, icon_button, quiet, row, small_button,
+        waiting_rows,
     },
     passage::FILE,
     people::person,
@@ -354,7 +355,7 @@ impl Activity {
         let name = file.name.clone();
         let button = small_button(SharedString::from(format!("file of {}", notice.id)))
             .child(icon)
-            .label(name.clone())
+            .worded(name.clone())
             .on_click(move |_, window, cx| {
                 drive.update(cx, |drive, cx| drive.open_file(&file, window, cx));
             })
@@ -373,7 +374,7 @@ impl Activity {
         let file = file.unwrap_or_default();
         let answering = self.answering.as_ref().filter(|(id, _)| *id == notice.id);
         let small = |name: &'static str, text: &str, cx: &Context<Self>| {
-            small_button(name).label(cx.text(text)).disabled(self.busy)
+            small_button(name).worded(cx.text(text)).disabled(self.busy)
         };
         let acts = if thread.resolved {
             Some(
@@ -542,7 +543,7 @@ impl Render for Activity {
                 let more = self.next.is_some().then(|| {
                     small_button("more-activity")
                         .ghost()
-                        .label(cx.text("drive.activity.more"))
+                        .worded(cx.text("drive.activity.more"))
                         .on_click(cx.listener(|this, _, _, cx| this.read_more(cx)))
                         .named("more-activity")
                 });

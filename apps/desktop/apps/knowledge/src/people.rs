@@ -18,7 +18,8 @@ use ows_ui::{
     cards::{block, lines},
     open,
     parts::{
-        column, failed, quiet, row, small_button, small_input, symbol, toast_problem, waiting_rows,
+        Worded, column, failed, quiet, row, small_button, small_input, symbol, toast_problem,
+        waiting_rows,
     },
     people::person,
 };
@@ -152,7 +153,7 @@ impl People {
         let rows = mine.entries.iter().map(|entry| {
             let (relation, hidden) = (entry.relation.clone(), entry.hidden);
             let act = small_button(SharedString::from(format!("hide {relation}")))
-                .label(cx.text(if hidden {
+                .worded(cx.text(if hidden {
                     "knowledge.people.include"
                 } else {
                     "knowledge.people.exclude"
@@ -191,7 +192,7 @@ impl People {
         let more = mine.next_cursor.clone().map(|cursor| {
             small_button("more-contributions")
                 .ghost()
-                .label(cx.text("knowledge.people.more"))
+                .worded(cx.text("knowledge.people.more"))
                 .disabled(self.busy)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.read_more(cursor.clone(), window, cx);
@@ -277,7 +278,7 @@ impl Render for People {
             )
             .child(
                 small_button("find-people")
-                    .label(cx.text("knowledge.people.search"))
+                    .worded(cx.text("knowledge.people.search"))
                     .disabled(empty)
                     .on_click(cx.listener(|this, _, _, cx| this.find(cx)))
                     .named("find-people"),

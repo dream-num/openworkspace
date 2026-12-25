@@ -19,8 +19,8 @@ use gpui_component::{
 use ows_ui::{
     Loaded, Named, Paints, Route, Words,
     parts::{
-        banner, button, column, empty, failed, glyph, heading, icon_button, main_head, quiet, row,
-        small_button, waiting_rows,
+        Worded, banner, button, column, empty, failed, glyph, heading, icon_button, main_head,
+        quiet, row, small_button, waiting_rows,
     },
     workspace::open_in_browser,
 };
@@ -298,7 +298,7 @@ impl Mail {
                     .child(
                         small_button("reconnect")
                             .icon(glyph("open_in_new").size(px(16.)))
-                            .label(cx.text("mail.web.reconnect"))
+                            .worded(cx.text("mail.web.reconnect"))
                             .on_click(|_, _, cx| {
                                 open_in_browser(&Route::of(["mail"]).with("setup", "1"), cx);
                             }),

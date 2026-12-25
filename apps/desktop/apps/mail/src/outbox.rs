@@ -11,7 +11,7 @@ use ows_api::mail::{
 };
 use ows_ui::{
     CallError, Calls, Named, Paints, Words, Workspace,
-    parts::{icon_button, row, small_button},
+    parts::{Worded, icon_button, row, small_button},
 };
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
@@ -307,7 +307,7 @@ impl Mail {
                 .ghost()
                 .text_color(paint.on_chrome)
                 .disabled(sending.busy)
-                .label(cx.text("mail.compose.tryAgain"))
+                .worded(cx.text("mail.compose.tryAgain"))
                 .on_click(cx.listener(|this, _, _, cx| this.send_again(cx)));
             Some(again.named("send-again"))
         } else {
@@ -316,7 +316,7 @@ impl Mail {
                     .ghost()
                     .text_color(paint.on_chrome)
                     .loading(sending.busy)
-                    .label(cx.text("mail.web.undo"))
+                    .worded(cx.text("mail.web.undo"))
                     .on_click(cx.listener(|this, _, window, cx| this.take_back(window, cx)))
                     .named("undo-send")
             })

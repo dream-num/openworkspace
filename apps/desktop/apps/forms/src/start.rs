@@ -14,7 +14,7 @@ use ows_api::forms::{
 };
 use ows_ui::{
     Calls, Named, Paints, Route, Words,
-    parts::{column, lifted, quiet, row, small_button, symbol, toast_problem},
+    parts::{Worded, column, lifted, quiet, row, small_button, symbol, toast_problem},
 };
 use serde_json::Value;
 
@@ -209,7 +209,7 @@ impl Forms {
         let does = |name: &'static str, icon: &str, text| {
             small_button(name)
                 .icon(symbol(icon).size(px(16.)))
-                .label(cx.text(text))
+                .worded(cx.text(text))
         };
         let draft = self
             .drafts
@@ -241,7 +241,7 @@ impl Forms {
             )
             .children(has_more.then(|| {
                 small_button("gallery")
-                    .label(cx.text(text))
+                    .worded(cx.text(text))
                     .child(symbol(icon).size(px(16.)))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.whole_gallery = !this.whole_gallery;

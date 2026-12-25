@@ -17,8 +17,8 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
     cards::block,
     parts::{
-        Ask, chip, column, confirm, failed, field, glyph, quiet, row, small_button, switch, symbol,
-        toast_problem, waiting_rows,
+        Ask, Worded, chip, column, confirm, failed, field, glyph, quiet, row, small_button, switch,
+        symbol, toast_problem, waiting_rows,
     },
     pick::choice_button,
 };
@@ -244,7 +244,7 @@ impl Data {
                 line.child(
                     small_button(id("test"))
                         .loading(busy)
-                        .label(cx.text("flows.datasync.test"))
+                        .worded(cx.text("flows.datasync.test"))
                         .on_click(
                             cx.listener(move |this, _, window, cx| {
                                 this.test(of.clone(), window, cx)
@@ -254,7 +254,7 @@ impl Data {
                 )
                 .child(
                     small_button(id("edit"))
-                        .label(cx.text("flows.connections.edit"))
+                        .worded(cx.text("flows.connections.edit"))
                         .on_click(
                             cx.listener(move |this, _, window, cx| this.edit(&edited, window, cx)),
                         )
@@ -264,7 +264,7 @@ impl Data {
             .child(
                 small_button(id("delete"))
                     .ghost()
-                    .label(cx.text("flows.datasync.remove"))
+                    .worded(cx.text("flows.datasync.remove"))
                     .on_click(
                         cx.listener(move |this, _, window, cx| this.remove(&removed, window, cx)),
                     )
@@ -307,7 +307,7 @@ impl Render for Data {
         let more = allowed.then(|| {
             small_button("add-data")
                 .icon(glyph("add"))
-                .label(cx.text("flows.datasync.personal.add"))
+                .worded(cx.text("flows.datasync.personal.add"))
                 .on_click(cx.listener(|_, _, window, cx| {
                     let this = cx.entity();
                     add(

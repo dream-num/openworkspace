@@ -17,8 +17,8 @@ use ows_api::automation::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, open,
     parts::{
-        chip, column, empty, failed, glyph, icon_button, quiet, row, small_button, toast_problem,
-        waiting_rows,
+        Worded, chip, column, empty, failed, glyph, icon_button, quiet, row, small_button,
+        toast_problem, waiting_rows,
     },
     pick::small_choice_button,
     pieces::{list_head, list_row},
@@ -176,7 +176,7 @@ impl Activity {
                     let of = id.to_owned();
                     let button = small_button(SharedString::from(format!("{key} {id}")))
                         .icon(glyph(if yes { "check" } else { "close" }))
-                        .label(cx.text(&format!("flows.decision.{key}")))
+                        .worded(cx.text(&format!("flows.decision.{key}")))
                         .disabled(busy)
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.answer(of.clone(), yes, window, cx);
@@ -264,7 +264,7 @@ impl Activity {
                 filters.child(
                     small_button("activity-flow")
                         .dropdown_caret(true)
-                        .label(chosen)
+                        .worded(chosen)
                         .on_click(move |_, window, cx| {
                             let mut offers = vec![Offer::new("", all.clone())];
                             offers.extend(
@@ -404,7 +404,7 @@ impl Activity {
                         list.child(
                             row().justify_center().p(px(12.)).child(
                                 small_button("more-runs")
-                                    .label(cx.text("flows.catalog.more"))
+                                    .worded(cx.text("flows.catalog.more"))
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.shown += 60;
                                         cx.notify();

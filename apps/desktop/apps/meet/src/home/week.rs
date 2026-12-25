@@ -5,7 +5,7 @@ use gpui::{Context, Div, FontWeight, ParentElement, Role, Styled, div, prelude::
 use jiff::{ToSpan, civil::Date, civil::Weekday};
 use ows_ui::{
     Named, Paints, Route, When, Words, Workspace, open,
-    parts::{icon_button, row, small_button},
+    parts::{Worded, icon_button, row, small_button},
 };
 
 /// How wide the days are together with the ways to the weeks beside them.
@@ -125,7 +125,7 @@ impl Home {
             .child(days)
             .child(
                 small_button("today")
-                    .label(cx.text("ui.today"))
+                    .worded(cx.text("ui.today"))
                     .on_click(cx.listener(move |this, _, _, cx| this.look_at_day(today, cx)))
                     .named("today"),
             )

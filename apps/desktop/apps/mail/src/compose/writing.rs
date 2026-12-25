@@ -18,7 +18,7 @@ use ows_api::mail::{
 };
 use ows_ui::{
     Answer, Calls, Named, Paints, Words,
-    parts::{column, icon_button, quiet, row, small_button, waiting},
+    parts::{Worded, column, icon_button, quiet, row, small_button, waiting},
 };
 use std::{collections::BTreeSet, ops::Range};
 
@@ -241,13 +241,13 @@ impl Composer {
         let write = small_button("write")
             .primary()
             .disabled(busy || !asked)
-            .label(cx.text("mail.writing.generate"))
+            .worded(cx.text("mail.writing.generate"))
             .on_click(cx.listener(|this, _, _, cx| this.ask_writing(Way::Write, cx)))
             .named("write");
         let correct = written.then(|| {
             small_button("proofread")
                 .disabled(busy || long)
-                .label(cx.text("mail.writing.proofread"))
+                .worded(cx.text("mail.writing.proofread"))
                 .on_click(cx.listener(|this, _, _, cx| this.ask_writing(Way::Correct, cx)))
                 .named("proofread")
         });
@@ -259,7 +259,7 @@ impl Composer {
                 small_button(*tone)
                     .ghost()
                     .disabled(busy)
-                    .label(cx.text(&format!("mail.ai.refine.{tone}")))
+                    .worded(cx.text(&format!("mail.ai.refine.{tone}")))
                     .on_click(
                         cx.listener(move |this, _, _, cx| this.ask_writing(Way::Refine(at), cx)),
                     )
@@ -342,7 +342,7 @@ impl Composer {
             div().child(proposal.text.clone())
         };
         let take = |name: &'static str, text: &str, over: bool, main: bool| {
-            let button = small_button(name).label(cx.text(text));
+            let button = small_button(name).worded(cx.text(text));
             let button = if main { button.primary() } else { button };
             button
                 .on_click(

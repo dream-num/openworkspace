@@ -20,7 +20,8 @@ use ows_api::todos::{ItemUpdateInput, list_list::List};
 use ows_ui::{
     Named, Off, Paints, When, Words, Workspace, open,
     parts::{
-        column, glyph, icon_button, main_head, menu_item, quiet, row, small_button, switch, symbol,
+        Worded, column, glyph, icon_button, main_head, menu_item, quiet, row, small_button, switch,
+        symbol,
     },
     pick::People,
 };
@@ -69,7 +70,7 @@ fn value(id: impl Into<gpui::ElementId>, label: impl Into<SharedString>) -> Butt
         .px(px(8.))
         .text_size(px(14.))
         .font_weight(FontWeight::NORMAL)
-        .label(label)
+        .worded(label)
 }
 /// A date in the same way. It has a frame while the calendar hangs on it.
 fn date(
@@ -501,7 +502,7 @@ impl Detail {
             let label = cx.text(if done { "todos.undone" } else { "todos.done" });
             small_button("finish")
                 .icon(symbol(if done { "undo" } else { "check" }).min_size(px(16.)))
-                .label(label)
+                .worded(label)
                 .on_click(cx.listener(move |_, _, _, cx| cx.emit(Changed::Done(id.clone()))))
                 .named("finish")
         });
@@ -527,7 +528,7 @@ impl Detail {
             row().child(
                 small_button("source")
                     .icon(symbol(icon).min_size(px(16.)))
-                    .label(label)
+                    .worded(label)
                     .disabled(route.is_none())
                     .on_click(move |_, window, cx| {
                         if let Some(route) = route.clone() {

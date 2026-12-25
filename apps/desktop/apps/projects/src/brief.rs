@@ -17,8 +17,8 @@ use ows_ui::{
     open, open_link,
     palette::AVATARS,
     parts::{
-        Pressed, card, column, glyph, measured, quiet, row, small_button, symbol, tiny_button,
-        waiting_rows,
+        Pressed, Worded, card, column, glyph, measured, quiet, row, small_button, symbol,
+        tiny_button, waiting_rows,
     },
     people::person,
     pieces::{app_color, ink_of, soft_tile},
@@ -412,7 +412,7 @@ impl Render for Brief {
                     .text_color(paint.primary)
                     // Its words begin where the lines above do.
                     .ml(px(-10.))
-                    .label(label)
+                    .worded(label)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.more = !this.more;
                         cx.notify();
@@ -433,7 +433,7 @@ impl Render for Brief {
         let asks = id.filter(|_| Workspace::of(cx).has("copilot")).map(|id| {
             small_button("ask-project")
                 .icon(glyph("wand_stars"))
-                .label(cx.text("projects.context.ask"))
+                .worded(cx.text("projects.context.ask"))
                 .on_click(move |_, window, cx| {
                     ask(assistant("").with("project", id.as_str()), window, cx);
                 })

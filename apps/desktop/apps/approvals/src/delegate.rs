@@ -28,8 +28,8 @@ use ows_ui::{
     money::money,
     open,
     parts::{
-        button, column, confirm, failed, field, heading, input, main_head, part, pointed, quiet,
-        row, small_button, toast, toast_problem, waiting_rows,
+        Worded, button, column, confirm, failed, field, heading, input, main_head, part, pointed,
+        quiet, row, small_button, toast, toast_problem, waiting_rows,
     },
     pick::{Chosen, Day, People, Someone, choice_button},
     pieces::page,
@@ -565,7 +565,7 @@ impl Delegations {
             )
             .child(
                 small_button(SharedString::from(format!("revoke {id}")))
-                    .label(cx.text("approvals.delegation.revoke"))
+                    .worded(cx.text("approvals.delegation.revoke"))
                     .disabled(self.busy)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         let input = api::AgentDelegationSetInput {

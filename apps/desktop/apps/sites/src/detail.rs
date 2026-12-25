@@ -27,8 +27,8 @@ use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Route, Words,
     cards::{Tone, state},
     parts::{
-        HEAD, column, confirm, failed, heading, icon_button, quiet, row, small_button, symbol,
-        tiny_icon_button, toast, toast_problem, waiting,
+        HEAD, Worded, column, confirm, failed, heading, icon_button, quiet, row, small_button,
+        symbol, tiny_icon_button, toast, toast_problem, waiting,
     },
     picture::picture,
 };
@@ -239,7 +239,7 @@ impl Detail {
         let does = |name: &'static str, icon: &str, text: &str, route: Route| {
             small_button(name)
                 .icon(symbol(icon).size(px(16.)))
-                .label(cx.text(text))
+                .worded(cx.text(text))
                 .on_click(move |_, window, cx| ows_ui::open(route.clone(), window, cx))
         };
         let edit = project.access.can_edit.then(|| {
@@ -277,7 +277,7 @@ impl Detail {
         let whole_of = whole.clone();
         let publish = (can && project.version > 0).then(|| {
             small_button("publish")
-                .label(cx.text("sites.publishTo"))
+                .worded(cx.text("sites.publishTo"))
                 .on_click(cx.listener(move |_, _, window, cx| {
                     crate::publish::ask(cx.entity(), &whole_of, window, cx);
                 }))
@@ -287,7 +287,7 @@ impl Detail {
         let unpublish = (can && project.published.is_some()).then(|| {
             small_button("unpublish")
                 .ghost()
-                .label(cx.text("sites.unpublish"))
+                .worded(cx.text("sites.unpublish"))
                 .on_click(cx.listener(move |this, _, window, cx| this.unpublish(&name, window, cx)))
                 .named("unpublish")
         });
@@ -314,7 +314,7 @@ impl Detail {
             row().child(
                 small_button("share")
                     .icon(symbol("group_add").size(px(16.)))
-                    .label(
+                    .worded(
                         cx.text(if project.access.can_share || project.access.can_manage {
                             "sites.share"
                         } else {

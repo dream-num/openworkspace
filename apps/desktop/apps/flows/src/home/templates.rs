@@ -9,7 +9,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Language, Loaded, Named, Paints, Route, Words, open,
-    parts::{column, quiet, row, small_button, symbol},
+    parts::{Worded, column, quiet, row, small_button, symbol},
 };
 use serde_json::Value;
 
@@ -314,7 +314,7 @@ impl Discover {
         let clear = filtered.then(|| {
             small_button("clear-filters")
                 .ghost()
-                .label(cx.text("flows.activity.clearFilters"))
+                .worded(cx.text("flows.activity.clearFilters"))
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.topic = None;
                     this.search

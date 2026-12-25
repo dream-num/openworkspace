@@ -21,8 +21,8 @@ use ows_api::mail::{
 use ows_ui::{
     Calls, Loaded, Named, Off, Paints, Route, Words, files,
     parts::{
-        banner, button, chip, column, failed, field, glyph, input, quiet, row, small_button,
-        waiting,
+        Worded, banner, button, chip, column, failed, field, glyph, input, quiet, row,
+        small_button, waiting,
     },
     pick::choice_button,
     workspace::open_in_browser,
@@ -167,7 +167,7 @@ impl Imports {
             let id = job.id.clone();
             small_button(SharedString::from(format!("cancel {id}")))
                 .ghost()
-                .label(cx.text("mail.import.cancel"))
+                .worded(cx.text("mail.import.cancel"))
                 .on_click(cx.listener(move |this, _, _, cx| this.cancel(id.clone(), cx)))
         });
         let items = job.items.iter().flatten();

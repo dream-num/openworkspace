@@ -18,7 +18,10 @@ use ows_api::mail::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words,
-    parts::{column, failed, heading, icon_button, quiet, row, small_button, small_input, waiting},
+    parts::{
+        Worded, column, failed, heading, icon_button, quiet, row, small_button, small_input,
+        waiting,
+    },
     workspace::{open, open_in_browser},
 };
 use serde_json::Value;
@@ -218,7 +221,7 @@ impl Panel {
             let reason = cx.text("mail.ai.crm.unconfigured");
             let connect = small_button("crm-connect")
                 .ghost()
-                .label(cx.text("mail.ai.crm.openConnectors"))
+                .worded(cx.text("mail.ai.crm.openConnectors"))
                 .on_click(|_, _, cx| open_in_browser(&Route::of(["connections"]), cx));
             return part
                 .child(quiet(reason, cx))
@@ -287,7 +290,7 @@ impl Render for Panel {
             let scope = |name: &'static str, text: &str, whole: bool, cx: &mut Context<Self>| {
                 small_button(name)
                     .selected(self.whole == whole)
-                    .label(cx.text(text))
+                    .worded(cx.text(text))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.whole = whole;
                         cx.notify();
@@ -314,7 +317,7 @@ impl Render for Panel {
             .primary()
             .loading(going)
             .disabled(!asked || going)
-            .label(cx.text(if going {
+            .worded(cx.text(if going {
                 "mail.ai.ask.working"
             } else {
                 "mail.ai.ask.submit"

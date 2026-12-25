@@ -25,7 +25,9 @@ use ows_api::minutes::{
 };
 use ows_ui::{
     Calls, Named, Paints, Route, Words, open,
-    parts::{card, chip, column, field, icon_button, quiet, row, small_button, toast_problem},
+    parts::{
+        Worded, card, chip, column, field, icon_button, quiet, row, small_button, toast_problem,
+    },
     pick::{Day, People, Someone, date_field},
 };
 
@@ -399,7 +401,7 @@ impl Minutes {
                     .child(
                         small_button("save-point")
                             .primary()
-                            .label(cx.text("meet.minutes.save"))
+                            .worded(cx.text("meet.minutes.save"))
                             .loading(draft.busy)
                             .disabled(unsaid || stale)
                             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
@@ -407,7 +409,7 @@ impl Minutes {
                     )
                     .child(
                         small_button("leave-point")
-                            .label(cx.text("ui.cancel"))
+                            .worded(cx.text("ui.cancel"))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.draft = None;
                                 cx.notify();

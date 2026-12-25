@@ -15,8 +15,9 @@ use gpui_component::{Disableable, button::ButtonVariants, menu::DropdownMenu};
 use ows_ui::{
     CallError, Loaded, Named, Paints, When, Words,
     parts::{
-        banner, button, card, chip, column, empty, failed, field, glyph, heading, icon_button,
-        input, main_head, menu_item, quiet, row, small_button, symbol, tiny_icon_button, waiting,
+        Worded, banner, button, card, chip, column, empty, failed, field, glyph, heading,
+        icon_button, input, main_head, menu_item, quiet, row, small_button, symbol,
+        tiny_icon_button, waiting,
     },
     people::person,
 };
@@ -196,7 +197,7 @@ impl RequestView {
                 let words = words.clone();
                 small_button("use-comment")
                     .disabled(taken)
-                    .label(cx.text(if taken {
+                    .worded(cx.text(if taken {
                         "approvals.secretary.used"
                     } else {
                         "approvals.secretary.useComment"

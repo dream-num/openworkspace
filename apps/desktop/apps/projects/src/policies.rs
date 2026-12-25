@@ -15,7 +15,7 @@ use ows_api::projects::{self as api, PolicyAnswerForDateOutput, policy_get::Poli
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{
-        Pressed, card, chip, column, empty, failed, glyph, heading, main_head, quiet, row,
+        Pressed, Worded, card, chip, column, empty, failed, glyph, heading, main_head, quiet, row,
         small_button, small_input, symbol, toast_problem, waiting_rows,
     },
     pick::{Day, date_field},
@@ -262,7 +262,7 @@ impl Policies {
                 .unwrap_or_default();
             small_button("open-policy-file")
                 .icon(glyph("description").size(px(16.)))
-                .label(format!(
+                .worded(format!(
                     "{}{version}",
                     cx.text("projects.policies.openLockedFile")
                 ))
@@ -331,7 +331,7 @@ impl Render for Policies {
         let paint = cx.paint();
         let ask = small_button("ask-policy")
             .primary()
-            .label(cx.text("projects.policies.checkButton"))
+            .worded(cx.text("projects.policies.checkButton"))
             .loading(self.asking)
             .disabled(self.asking)
             .on_click(cx.listener(|this, _, window, cx| this.ask(window, cx)))

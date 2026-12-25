@@ -22,7 +22,7 @@ use ows_api::calendar::event_get::Event;
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
-        column, failed, icon_button, quiet, row, small_button, symbol, tiny_icon_button,
+        Worded, column, failed, icon_button, quiet, row, small_button, symbol, tiny_icon_button,
         waiting_rows,
     },
 };
@@ -231,7 +231,7 @@ impl Details {
                     .child(div().flex_1().min_w_0().child(text))
                     .child(
                         small_button(name)
-                            .label(cx.text(id))
+                            .worded(cx.text(id))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 let keep = if name == "keep-ours" { "ows" } else { "google" };
                                 this.keep_time(keep, window, cx);
@@ -289,7 +289,7 @@ impl Details {
                 .child(
                     small_button("join")
                         .primary()
-                        .label(cx.text("calendar.openMeeting"))
+                        .worded(cx.text("calendar.openMeeting"))
                         .on_click(cx.listener(|this, _, window, cx| this.join(window, cx)))
                         .named("join"),
                 )
@@ -349,7 +349,7 @@ impl Details {
         } else {
             row().child(
                 small_button("prepare")
-                    .label(cx.text("calendar.prep.enable"))
+                    .worded(cx.text("calendar.prep.enable"))
                     .on_click(cx.listener(|this, _, window, cx| this.prepare(window, cx)))
                     .named("prepare"),
             )
@@ -385,7 +385,7 @@ impl Details {
         });
         let conference = it.conference_url.clone().map(|address| {
             let link = small_button("conference")
-                .label(cx.text("calendar.coex.joinGoogle"))
+                .worded(cx.text("calendar.coex.joinGoogle"))
                 .on_click(move |_, window, cx| open_link(&address, window, cx))
                 .named("conference");
             line("videocam", row().child(link), cx)

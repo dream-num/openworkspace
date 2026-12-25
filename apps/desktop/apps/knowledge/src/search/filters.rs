@@ -5,7 +5,7 @@ use gpui::{AnyElement, App, Context, IntoElement, SharedString, div, prelude::*,
 use gpui_component::{button::ButtonVariants, menu::DropdownMenu};
 use ows_ui::{
     Named, Route, Words, open,
-    parts::{card, column, field, glyph, menu_item, row, small_button, symbol},
+    parts::{Worded, card, column, field, glyph, menu_item, row, small_button, symbol},
     passage::{Passage, Resource},
     pick::choice_field,
     pieces::{app_mark, app_symbol, pill},
@@ -158,7 +158,7 @@ impl Search {
         let clear = self.is_filtered(cx).then(|| {
             small_button("clear-filters")
                 .ghost()
-                .label(cx.text("knowledge.search.clearFilters"))
+                .worded(cx.text("knowledge.search.clearFilters"))
                 .on_click(cx.listener(|this, _, window, cx| this.clear(window, cx)))
                 .named("clear-filters")
         });
@@ -166,7 +166,7 @@ impl Search {
             small_button("in-drive")
                 .ghost()
                 .icon(glyph("hard_drive"))
-                .label(cx.text("knowledge.inDrive"))
+                .worded(cx.text("knowledge.inDrive"))
                 .on_click(move |_, window, cx| {
                     open(Route::of(["search"]).with("q", words.as_str()), window, cx);
                 })
@@ -221,7 +221,7 @@ impl Search {
                 .child(div().w(px(340.)).child(self.days.draw(cx)))
                 .child(
                     small_button("apply-days")
-                        .label(cx.text("knowledge.search.run"))
+                        .worded(cx.text("knowledge.search.run"))
                         .on_click(cx.listener(|this, _, _, cx| this.search(cx)))
                         .named("apply-days"),
                 )

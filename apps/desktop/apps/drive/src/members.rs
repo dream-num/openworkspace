@@ -28,7 +28,7 @@ use ows_client::CallError;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Words, Workspace,
     fields::{Offer, hint, panel, problem, select, tick},
-    parts::{button, chip, column, quiet, row, small_button, symbol, waiting},
+    parts::{Worded, button, chip, column, quiet, row, small_button, symbol, waiting},
     people::person,
     pieces::{segment, segments},
     when,
@@ -427,7 +427,7 @@ impl Managing {
                 .child(
                     small_button("add-member")
                         .primary()
-                        .label(cx.text("drive.teamDrives.addMember"))
+                        .worded(cx.text("drive.teamDrives.addMember"))
                         .disabled(self.busy || self.who.is_empty())
                         .on_click(cx.listener(|this, _, _, cx| this.add(cx)))
                         .named("add-member"),
@@ -564,7 +564,7 @@ impl Render for Managing {
                         part.child(
                             row().child(
                                 small_button("reload")
-                                    .label(cx.text("drive.teamDrives.reload"))
+                                    .worded(cx.text("drive.teamDrives.reload"))
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.problem = None;
                                         this.read(cx);

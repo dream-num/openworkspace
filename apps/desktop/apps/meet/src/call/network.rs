@@ -13,7 +13,7 @@ use ows_ui::{
     Calls, Named, Paints, Words,
     cards::{Tone, state},
     fields::problem,
-    parts::{Ask, column, glyph, quiet, row, small_button, switch, waiting_rows},
+    parts::{Ask, Worded, column, glyph, quiet, row, small_button, switch, waiting_rows},
     pieces::{choice, group},
 };
 
@@ -197,7 +197,7 @@ impl Render for NetworkCheck {
         let says = self.busy.then(|| cx.text("meet.network.running"));
         let again = small_button("check-again")
             .icon(glyph("refresh").size(px(16.)))
-            .label(cx.text("meet.network.rerun"))
+            .worded(cx.text("meet.network.rerun"))
             .disabled(self.busy)
             .on_click(cx.listener(|this, _, _, cx| this.run(cx)));
         column()

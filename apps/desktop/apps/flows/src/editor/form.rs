@@ -14,7 +14,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, glyph, quiet, row, small_button},
+    parts::{Worded, column, glyph, quiet, row, small_button},
 };
 use serde_json::Value;
 use std::rc::Rc;
@@ -57,7 +57,7 @@ pub fn link(
         .ghost()
         .ml(px(-8.))
         .icon(glyph(icon).size(px(16.)))
-        .label(label.into())
+        .worded(label.into())
 }
 
 /// The variable a value is, where it is nothing else.

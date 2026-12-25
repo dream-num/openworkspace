@@ -10,8 +10,8 @@ use gpui_component::{Disableable, button::ButtonVariants, scroll::ScrollableElem
 use ows_ui::{
     Loaded, Named, Off, Paints, Words,
     parts::{
-        button, chip, column, failed, field, heading, icon_button, input, main_head, quiet, row,
-        small_button, waiting_rows,
+        Worded, button, chip, column, failed, field, heading, icon_button, input, main_head, quiet,
+        row, small_button, waiting_rows,
     },
 };
 
@@ -45,7 +45,7 @@ impl Paper {
             row().gap(px(4.)).child(quiet(cx.text(word), cx)).child(
                 small_button("discard")
                     .ghost()
-                    .label(cx.text("approvals.chooser.discard"))
+                    .worded(cx.text("approvals.chooser.discard"))
                     .on_click(cx.listener(|this, _, window, cx| this.discard(window, cx)))
                     .named("discard"),
             )

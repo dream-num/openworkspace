@@ -14,8 +14,8 @@ use ows_client::api::Answer;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words, Workspace,
     parts::{
-        Ask, button, chip, column, confirm, failed, glyph, quiet, row, small_button, symbol, toast,
-        toast_problem, waiting_rows,
+        Ask, Worded, button, chip, column, confirm, failed, glyph, quiet, row, small_button,
+        symbol, toast, toast_problem, waiting_rows,
     },
     people::person,
     pick::{Chosen, People, choice_button},
@@ -367,7 +367,7 @@ impl Share {
         let remove = manages.then(|| {
             small_button(("take-access", at))
                 .ghost()
-                .label(cx.text("projects.workspace.removeParticipant"))
+                .worded(cx.text("projects.workspace.removeParticipant"))
                 .disabled(self.busy)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.take_away(gone.clone(), window, cx);
@@ -454,7 +454,7 @@ impl Render for Share {
         let id = goal.id.clone();
         let copy = small_button("copy-link")
             .icon(glyph("link").size(px(16.)))
-            .label(cx.text("projects.workspace.shareCopyLink"))
+            .worded(cx.text("projects.workspace.shareCopyLink"))
             .on_click(move |_, window, cx| copy_link(&id, window, cx))
             .named("copy-link");
         column()

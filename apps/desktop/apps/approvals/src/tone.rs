@@ -10,7 +10,7 @@ use ows_ui::{
     Named, Paints, When,
     look::hsla,
     palette::AVATARS,
-    parts::{row, small_button, symbol},
+    parts::{Worded, row, small_button, symbol},
     pieces::{ground, soft_tile},
 };
 use std::rc::Rc;
@@ -104,7 +104,7 @@ pub fn narrow_by<T: Clone + PartialEq + 'static>(
         .collect();
     let chosen = Rc::new(chosen);
     let button = small_button(id)
-        .label(label.clone())
+        .worded(label.clone())
         .dropdown_caret(true)
         .tooltip(about)
         .when(value.is_some(), |button| {

@@ -11,7 +11,7 @@ use ows_api::Value;
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{
-        Ask, Pressed, card, column, confirm, glyph, icon_button, quiet, row, small_button,
+        Ask, Pressed, Worded, card, column, confirm, glyph, icon_button, quiet, row, small_button,
         waiting_rows,
     },
     people::person,
@@ -160,7 +160,7 @@ impl Render for Requests {
                 .child(
                     small_button("link-request")
                         .icon(glyph("link").size(px(16.)))
-                        .label(cx.text("projects.approval.link"))
+                        .worded(cx.text("projects.approval.link"))
                         .on_click(move |_, window, cx| {
                             link::open(&linked, Kind::Request, window, cx)
                         })
@@ -170,7 +170,7 @@ impl Render for Requests {
                     small_button("start-request")
                         .primary()
                         .icon(glyph("add").size(px(16.)))
-                        .label(cx.text("projects.approval.start"))
+                        .worded(cx.text("projects.approval.start"))
                         .on_click(move |_, window, cx| {
                             let to = Route::of(["approvals", "new"]).with("project", &begun);
                             open(to, window, cx);
@@ -180,7 +180,7 @@ impl Render for Requests {
         });
         let center = small_button("approval-center")
             .ghost()
-            .label(cx.text("projects.approval.center"))
+            .worded(cx.text("projects.approval.center"))
             .child(glyph("chevron_right"))
             .on_click(|_, window, cx| open(Route::of(["approvals"]), window, cx))
             .named("approval-center");
@@ -369,7 +369,7 @@ pub fn preview(goal: &Entity<Goal>, one: &Asked, window: &mut Window, cx: &mut A
                     let (goal, binding, title) =
                         (goal.clone(), binding.clone(), request.title.clone());
                     small_button("unlink-request")
-                        .label(cx.text("projects.panel.unlink"))
+                        .worded(cx.text("projects.panel.unlink"))
                         .on_click(move |_, window, cx| {
                             window.close_dialog(cx);
                             let (goal, binding) = (goal.clone(), binding.clone());

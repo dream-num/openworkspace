@@ -20,7 +20,7 @@ use jiff::civil::Weekday;
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words, Workspace,
     parts::{
-        column, field, heading, icon_button, input, main_head, quiet, row, small_button,
+        Worded, column, field, heading, icon_button, input, main_head, quiet, row, small_button,
         small_input, tiny_icon_button,
     },
     pick::Day,
@@ -277,7 +277,7 @@ impl Schedule {
                     .child(
                         small_button("copy-cancel")
                             .ghost()
-                            .label(cx.text("calendar.cancel"))
+                            .worded(cx.text("calendar.cancel"))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.copying = None;
                                 cx.notify();
@@ -288,7 +288,7 @@ impl Schedule {
                         small_button("copy-apply")
                             .primary()
                             .disabled(to.is_empty())
-                            .label(cx.text("calendar.schedule.apply"))
+                            .worded(cx.text("calendar.schedule.apply"))
                             .on_click(
                                 cx.listener(|this, _, window, cx| this.copy_hours(window, cx)),
                             )
@@ -474,7 +474,7 @@ impl Render for Schedule {
                 small_button("save-schedule")
                     .primary()
                     .loading(self.sending)
-                    .label(cx.text(if public {
+                    .worded(cx.text(if public {
                         "calendar.schedule.savePublic"
                     } else {
                         "calendar.schedule.saveDraft"

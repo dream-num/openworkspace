@@ -3,7 +3,10 @@
 use crate::{
     cut::cut,
     look::Paints,
-    parts::{Named, button, column, input, quiet, row, small_button, symbol, tiny_icon_button},
+    parts::{
+        Falls, Named, button, column, holds, input, quiet, row, small_button, symbol,
+        tiny_icon_button,
+    },
     people::{Face, agent, person},
     texts::Language,
     when::When,
@@ -11,7 +14,7 @@ use crate::{
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Focusable,
-    InteractiveElement, IntoElement, ParentElement, Render, Role, SharedString, Styled,
+    FontWeight, InteractiveElement, IntoElement, ParentElement, Render, Role, SharedString, Styled,
     Subscription, Window, deferred, div, prelude::*, px,
 };
 use gpui_component::{
@@ -858,14 +861,20 @@ fn choice_of(
     div().relative().named(id.clone()).child(
         button(id)
             .map(|button| match shape {
-                Shape::Field => button.w_full().accessibility_label(label.clone()).child(
-                    row()
-                        .w_full()
-                        .gap(px(8.))
-                        .child(div().flex_1().min_w_0().child(cut(&label)))
-                        .child(symbol("keyboard_arrow_down").size(px(20.)).flex_none()),
-                ),
-                _ => button.label(label).dropdown_caret(true),
+                Shape::Field => button
+                    .w_full()
+                    .font_weight(FontWeight::NORMAL)
+                    .pl(px(12.))
+                    .pr(px(10.))
+                    .accessibility_label(label.clone())
+                    .child(
+                        row()
+                            .w_full()
+                            .gap(px(8.))
+                            .child(div().flex_1().min_w_0().child(cut(&label)))
+                            .child(Falls),
+                    ),
+                _ => holds(button, label),
             })
             .dropdown_menu(move |menu, _, _| {
                 let menu = menu.scrollable(true).max_h(px(320.));

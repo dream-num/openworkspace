@@ -17,7 +17,7 @@ use ows_ui::{
     Named, Paints, Words, Workspace,
     cut::{Cut, cut_lit},
     parts::{
-        column, empty, glyph, menu_item, quiet, row, small_button, symbol, tiny_button,
+        Worded, column, empty, glyph, menu_item, quiet, row, small_button, symbol, tiny_button,
         tiny_icon_button,
     },
     passage::marks,
@@ -437,7 +437,7 @@ impl Search {
         let has = |scope: Scope, cx: &App| Scope::there(cx).contains(&scope);
         let clear = filtered.then(|| {
             small_button("without-filters")
-                .label(cx.text("shell.find.clearFilters"))
+                .worded(cx.text("shell.find.clearFilters"))
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.fill(|filters| *filters = Default::default(), window, cx);
                 }))
@@ -446,14 +446,14 @@ impl Search {
         let typed = !self.typed(cx).is_empty();
         let wider = (typed && self.scope != Scope::All).then(|| {
             small_button("everywhere")
-                .label(cx.text("shell.find.everywhere"))
+                .worded(cx.text("shell.find.everywhere"))
                 .on_click(cx.listener(|this, _, window, cx| this.go_to(Scope::All, window, cx)))
                 .named("everywhere")
         });
         let inside = typed && self.scope == Scope::All && has(Scope::Contents, cx);
         let inside = inside.then(|| {
             small_button("inside")
-                .label(cx.text("shell.find.inside"))
+                .worded(cx.text("shell.find.inside"))
                 .on_click(
                     cx.listener(|this, _, window, cx| this.go_to(Scope::Contents, window, cx)),
                 )
@@ -522,7 +522,7 @@ impl Search {
                 .mr(px(-10.))
                 .text_color(paint.primary)
                 .icon(glyph("open_in_full"))
-                .label(cx.text("shell.find.everything"))
+                .worded(cx.text("shell.find.everything"))
                 .on_click(cx.listener(|this, _, window, cx| this.everything(window, cx)))
                 .named("find everything")
         });

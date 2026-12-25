@@ -26,7 +26,9 @@ use ows_api::automation::{
 };
 use ows_ui::{
     CallError, Calls, Loaded, Named, Off, Paints, When, Words, Workspace,
-    parts::{banner, column, confirm, failed, icon_button, row, small_button, waiting_rows},
+    parts::{
+        Worded, banner, column, confirm, failed, icon_button, row, small_button, waiting_rows,
+    },
 };
 use serde_json::{Value, json};
 
@@ -439,7 +441,7 @@ impl Webhook {
             }
         }
         let rotate = small_button("rotate-secret")
-            .label(cx.text("flows.webhook.rotateSecret"))
+            .worded(cx.text("flows.webhook.rotateSecret"))
             .disabled(!self.editable || self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.rotate(window, cx)));
         self.card(cx)
@@ -660,7 +662,7 @@ impl Render for Webhook {
             .primary()
             .loading(self.busy)
             .disabled(!ready)
-            .label(cx.text(if webhook.is_some() {
+            .worded(cx.text(if webhook.is_some() {
                 "flows.webhook.save"
             } else {
                 "flows.webhook.create"
@@ -669,7 +671,7 @@ impl Render for Webhook {
         let remove = webhook.as_ref().map(|_| {
             small_button("remove-webhook")
                 .disabled(!self.editable || self.busy)
-                .label(cx.text("flows.webhook.delete"))
+                .worded(cx.text("flows.webhook.delete"))
                 .on_click(cx.listener(|_, _, window, cx| {
                     let title = cx.text("flows.webhook.delete");
                     let lead = cx.text("flows.webhook.deleteLead");

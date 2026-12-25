@@ -18,7 +18,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, failed, icon_button, quiet, row, small_button, waiting},
+    parts::{Worded, column, failed, icon_button, quiet, row, small_button, waiting},
     pick::small_choice_button,
 };
 use std::rc::Rc;
@@ -303,7 +303,7 @@ impl Picker {
             .child(
                 small_button("picker-app")
                     .dropdown_caret(true)
-                    .label(shown)
+                    .worded(shown)
                     .on_click(move |_, window, cx| {
                         let apps = of.read(cx).apps(cx);
                         let mut offers = vec![Offer::new("", title.clone())];
@@ -541,7 +541,7 @@ impl Render for Picker {
                         line.child(
                             small_button("clear-filters")
                                 .ghost()
-                                .label(cx.text("flows.activity.clearFilters"))
+                                .worded(cx.text("flows.activity.clearFilters"))
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     (this.app, this.sort, this.view) = (None, None, "");
                                     this.search

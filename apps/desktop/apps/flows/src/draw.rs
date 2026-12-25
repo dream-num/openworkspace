@@ -15,7 +15,7 @@ use ows_ui::{
     cut::cut,
     kind,
     parts::{
-        base_button, column, empty, failed, glyph, heading, main_head, row, small_button,
+        Worded, base_button, column, empty, failed, glyph, heading, main_head, row, small_button,
         small_input, symbol,
     },
     pieces::{app_color, filter, finder, ground, page, soft_tile},
@@ -40,7 +40,7 @@ pub fn unread(
     empty("link_off", cx.text(gone), None, cx).child(
         small_button("retry")
             .icon(glyph("refresh"))
-            .label(cx.text("ui.retry"))
+            .worded(cx.text("ui.retry"))
             .on_click(again)
             .named("retry"),
     )

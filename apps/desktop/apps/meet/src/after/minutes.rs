@@ -25,8 +25,8 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, Named, Route, Words, Workspace, open,
     parts::{
-        Ask, button, column, failed, glyph, icon_button, menu_item, quiet, row, small_button,
-        symbol, toast, toast_problem, waiting_rows,
+        Ask, Worded, button, column, failed, glyph, icon_button, menu_item, quiet, row,
+        small_button, symbol, toast, toast_problem, waiting_rows,
     },
     pick::People,
 };
@@ -445,14 +445,14 @@ impl Minutes {
                 let route = Route::of(["file", &file.id]);
                 small_button("open-doc")
                     .icon(glyph("description").size(px(16.)))
-                    .label(cx.text("meet.minutes.openDoc"))
+                    .worded(cx.text("meet.minutes.openDoc"))
                     .on_click(move |_, window, cx| open(route.clone(), window, cx))
                     .named("open-doc")
             });
         let creates = (writes && you.create_document == Some(true)).then(|| {
             small_button("create-doc")
                 .icon(glyph("note_add").size(px(16.)))
-                .label(cx.text("meet.minutes.createDoc"))
+                .worded(cx.text("meet.minutes.createDoc"))
                 .loading(self.busy)
                 .on_click(cx.listener(|this, _, window, cx| this.create_document(window, cx)))
                 .named("create-doc")
@@ -460,7 +460,7 @@ impl Minutes {
         let proposes = (you.propose_todos == Some(true)).then(|| {
             small_button("propose")
                 .icon(glyph("task_alt").size(px(16.)))
-                .label(cx.text("meet.minutes.proposeTasks"))
+                .worded(cx.text("meet.minutes.proposeTasks"))
                 .loading(self.busy)
                 .on_click(cx.listener(|this, _, window, cx| this.propose(window, cx)))
                 .named("propose")

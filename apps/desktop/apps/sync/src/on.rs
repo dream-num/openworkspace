@@ -18,8 +18,8 @@ use ows_ui::{
     cards::{Tone, block, lines, state},
     open,
     parts::{
-        card, column, glyph, heading, icon_button, menu_item, quiet, row, small_button, symbol,
-        tiny_button,
+        Worded, card, column, glyph, heading, icon_button, menu_item, quiet, row, small_button,
+        symbol, tiny_button,
     },
     pieces::{app_color, soft_tile},
     when::size,
@@ -106,7 +106,7 @@ impl SyncFolder {
             .child(
                 small_button("open-folder")
                     .icon(glyph("folder_open"))
-                    .label(cx.text("sync.openFolder"))
+                    .worded(cx.text("sync.openFolder"))
                     .named("open-folder")
                     .on_click(move |_, _, cx| cx.open_with_system(&folder)),
             )
@@ -114,13 +114,13 @@ impl SyncFolder {
                 small_button("again")
                     .primary()
                     .icon(glyph("refresh"))
-                    .label(cx.text("sync.tryAgain"))
+                    .worded(cx.text("sync.tryAgain"))
                     .named("again")
                     .on_click(cx.listener(|this, _, _, cx| this.try_again(cx)))
             } else {
                 small_button("pause")
                     .icon(glyph(if paused { "play_arrow" } else { "pause" }))
-                    .label(cx.text(if paused { "sync.resume" } else { "sync.pause" }))
+                    .worded(cx.text(if paused { "sync.resume" } else { "sync.pause" }))
                     .named("pause")
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if let Some((sync, _)) = this.sync(cx) {
@@ -171,7 +171,7 @@ impl SyncFolder {
         let answers = asked.answers.into_iter().enumerate();
         let answers = answers.map(|(at, (answer, label))| {
             let id = if answer == Answer::Go { "go" } else { "back" };
-            let button = small_button(id).label(label);
+            let button = small_button(id).worded(label);
             // The one that removes nothing stands out.
             let button = if at == 0 && !gone {
                 button.primary()
@@ -232,7 +232,7 @@ impl SyncFolder {
                                 row.child(
                                     small_button("where")
                                         .primary()
-                                        .label(cx.text("sync.answer.moved"))
+                                        .worded(cx.text("sync.answer.moved"))
                                         .named("where")
                                         .on_click(cx.listener(|this, _, window, cx| {
                                             this.moved(window, cx)
@@ -243,7 +243,7 @@ impl SyncFolder {
                             .when(gone, |row| {
                                 row.child(
                                     small_button("again")
-                                        .label(cx.text("sync.tryAgain"))
+                                        .worded(cx.text("sync.tryAgain"))
                                         .named("again")
                                         .on_click(cx.listener(|this, _, _, cx| this.try_again(cx))),
                                 )
@@ -325,7 +325,7 @@ impl SyncFolder {
             card.child(
                 row().child(
                     small_button(SharedString::from(format!("all {list}")))
-                        .label(more)
+                        .worded(more)
                         .dropdown_caret(true)
                         .named(format!("all {list}"))
                         .on_click(cx.listener(move |this, _, _, cx| {
@@ -438,7 +438,7 @@ impl SyncFolder {
         let folders = folders.collect();
         let choose = small_button("choose")
             .icon(glyph("checklist"))
-            .label(cx.text("sync.choose"))
+            .worded(cx.text("sync.choose"))
             .named("choose")
             .on_click(cx.listener(|this, _, window, cx| this.choose(window, cx)))
             .into_any_element();

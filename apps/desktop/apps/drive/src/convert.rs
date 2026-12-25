@@ -20,7 +20,7 @@ use ows_ui::{
     Answer, Calls, Named, Route, Words,
     fields::{panel, problem},
     open,
-    parts::{button, column, field, input, row, small_button},
+    parts::{Worded, button, column, field, input, row, small_button},
 };
 use serde_json::{Value, json};
 
@@ -59,7 +59,7 @@ impl Drive {
                 .gap(px(8.))
                 .child(
                     small_button("sent-preview")
-                        .label(cx.text("drive.uploadToast.preview"))
+                        .worded(cx.text("drive.uploadToast.preview"))
                         .on_click(cx.listener(move |note, _, window, cx| {
                             note.dismiss(window, cx);
                             let _ = view.update(cx, |this, cx| this.open_file(&seen, window, cx));
@@ -69,7 +69,7 @@ impl Drive {
                 .children(file.capabilities.can_duplicate.then(|| {
                     small_button("sent-copy")
                         .primary()
-                        .label(cx.text("drive.uploadToast.editCopy"))
+                        .worded(cx.text("drive.uploadToast.editCopy"))
                         .on_click(cx.listener(move |note, _, window, cx| {
                             note.dismiss(window, cx);
                             ask_for_copy(&copied, kind, window, cx);

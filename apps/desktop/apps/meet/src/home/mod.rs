@@ -33,7 +33,10 @@ use jiff::{ToSpan, civil::Date};
 use ows_api::meet::{MeetingGet, MeetingGetInput, meeting_get::Meeting};
 use ows_ui::{
     CallError, Calls, Named, Paints, Route, When, Words, Workspace, open,
-    parts::{banner, column, glyph, heading, main_head, menu_item, row, small_button, small_input},
+    parts::{
+        Worded, banner, column, glyph, heading, main_head, menu_item, row, small_button,
+        small_input,
+    },
     pieces::finder,
 };
 
@@ -273,7 +276,7 @@ impl Home {
             small_button("new-meeting")
                 .primary()
                 .icon(glyph("add").size(px(16.)))
-                .label(cx.text("meet.home.newMeeting"))
+                .worded(cx.text("meet.home.newMeeting"))
                 .dropdown_caret(true)
                 .dropdown_menu(move |menu, _, cx| {
                     let (later, now) = (this.clone(), this.clone());
@@ -327,7 +330,7 @@ impl Home {
             )
             .child(
                 small_button("join-code")
-                    .label(cx.text("meet.home.join"))
+                    .worded(cx.text("meet.home.join"))
                     .disabled(empty || !Self::calls_on(cx))
                     .on_click(cx.listener(|this, _, window, cx| this.enter(window, cx)))
                     .named("join-code"),

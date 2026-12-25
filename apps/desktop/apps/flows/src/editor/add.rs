@@ -24,7 +24,7 @@ use gpui_component::{
 use ows_api::automation::StepSuggest;
 use ows_ui::{
     Calls, Named, Words,
-    parts::{column, heading, icon_button, main_head, quiet, row, small_button},
+    parts::{Worded, column, heading, icon_button, main_head, quiet, row, small_button},
 };
 use serde_json::{Value, json};
 use std::collections::HashSet;
@@ -231,7 +231,7 @@ impl Render for Add {
                 "flows.suggest.ask"
             };
             small_button("suggest")
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .on_click(cx.listener(|this, _, window, cx| this.turn(window, cx)))
                 .named("suggest")
         });
@@ -242,7 +242,7 @@ impl Render for Add {
             let send = small_button("send-goal")
                 .loading(self.busy)
                 .disabled(empty || self.busy)
-                .label(cx.text(if self.busy {
+                .worded(cx.text(if self.busy {
                     "flows.suggest.pending"
                 } else {
                     "flows.suggest.send"

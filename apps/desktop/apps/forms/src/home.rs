@@ -23,9 +23,9 @@ use ows_ui::{
     cards::{Tone, state},
     look::over,
     parts::{
-        chip, column, count, empty, failed, heading, icon_button, lifted, main_head, measured,
-        menu_item, quiet, row, side, side_head, side_row, side_section, small_button, symbol,
-        waiting_rows,
+        Worded, chip, column, count, empty, failed, heading, icon_button, lifted, main_head,
+        measured, menu_item, quiet, row, side, side_head, side_row, side_section, small_button,
+        symbol, waiting_rows,
     },
     picture::picture,
     pieces::{finder, segment, segments, soft_tile},
@@ -89,7 +89,7 @@ impl Forms {
         let make = small_button("make")
             .primary()
             .icon(symbol("add").size(px(16.)))
-            .label(cx.text("forms.create"))
+            .worded(cx.text("forms.create"))
             .on_click(cx.listener(|this, _, window, cx| this.make_blank(window, cx)))
             .named("make");
         let head = main_head(cx)

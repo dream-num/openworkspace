@@ -5,7 +5,7 @@ use gpui::{AnyElement, Context, IntoElement, Render, SharedString, Window, div, 
 use gpui_component::{button::ButtonVariants, progress::Progress, scroll::ScrollableElement};
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, icon_button, lifted, quiet, row, small_button, symbol},
+    parts::{Worded, column, icon_button, lifted, quiet, row, small_button, symbol},
     when,
 };
 
@@ -181,7 +181,7 @@ impl Render for Transfers {
                     .children((going > 1).then(|| {
                         small_button("stop-all")
                             .ghost()
-                            .label(cx.text("drive.transfers.stopAll"))
+                            .worded(cx.text("drive.transfers.stopAll"))
                             .on_click(cx.listener(|this, _, _, cx| this.stop_all(cx)))
                             .named("stop-all")
                     }))

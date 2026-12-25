@@ -22,7 +22,7 @@ use ows_ui::{
     markdown::markdown,
     open,
     parts::{
-        card, chip, column, confirm, glyph, quiet, row, small_button, small_input, symbol,
+        Worded, card, chip, column, confirm, glyph, quiet, row, small_button, small_input, symbol,
         tiny_button,
     },
     people::person,
@@ -240,7 +240,7 @@ impl Review {
                         row.child(
                             small_button("request-approval")
                                 .primary()
-                                .label(text)
+                                .worded(text)
                                 .disabled(self.busy || refused)
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     this.said = None;
@@ -256,7 +256,7 @@ impl Review {
                         let text = cx.text("drive.approvals.lockFile");
                         row.child(
                             small_button("lock")
-                                .label(text)
+                                .worded(text)
                                 .disabled(self.busy)
                                 .on_click(cx.listener(|this, _, _, cx| this.lock(cx)))
                                 .named("lock"),
@@ -319,7 +319,7 @@ impl Review {
             .child(
                 row().child(
                     small_button("unlock")
-                        .label(cx.text("drive.approvals.unlockFile"))
+                        .worded(cx.text("drive.approvals.unlockFile"))
                         .disabled(self.busy)
                         .on_click(cx.listener(|this, _, window, cx| this.unlock(window, cx)))
                         .named("unlock"),
@@ -344,7 +344,7 @@ impl Review {
             } else {
                 "chevron_right"
             }))
-            .label(title)
+            .worded(title)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.versions_shown = !this.versions_shown;
                 cx.notify();

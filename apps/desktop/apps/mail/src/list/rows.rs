@@ -21,7 +21,8 @@ use ows_ui::{
     cut::{self, Said},
     look::over,
     parts::{
-        avatar, chip, column, empty, failed, icon_button, row, small_button, symbol, waiting_rows,
+        Worded, avatar, chip, column, empty, failed, icon_button, row, small_button, symbol,
+        waiting_rows,
     },
 };
 use std::ops::Range;
@@ -53,7 +54,7 @@ impl Mail {
             };
             let back = elsewhere.then(|| {
                 small_button("empty-inbox")
-                    .label(cx.text("mail.folder.inbox"))
+                    .worded(cx.text("mail.folder.inbox"))
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.show(this.mailbox.clone(), View::Inbox, window, cx);
                     }))

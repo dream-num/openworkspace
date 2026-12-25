@@ -5,7 +5,9 @@ use gpui::{AppContext, Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::{Disableable, Sizable, checkbox::Checkbox, input::InputState};
 use ows_ui::{
     Named, Paints, Words,
-    parts::{Ask, column, field, icon_button, input, quiet, row, small_button, tiny_icon_button},
+    parts::{
+        Ask, Worded, column, field, icon_button, input, quiet, row, small_button, tiny_icon_button,
+    },
 };
 use serde::{Deserialize, Serialize};
 
@@ -97,7 +99,7 @@ impl Schedule {
                     .gap(px(4.))
                     .child(
                         small_button(("question", at))
-                            .label(text)
+                            .worded(text)
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.ask_question(Some(at), window, cx);
                             }))

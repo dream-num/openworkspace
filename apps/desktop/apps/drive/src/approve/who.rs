@@ -1,7 +1,7 @@
 //! Who approves, in which order, and what each of them stands for.
 
 use super::*;
-use ows_ui::parts::{glyph, small_button, small_input};
+use ows_ui::parts::{Worded, glyph, small_button, small_input};
 
 impl Approving {
     pub(super) fn draw_who(&self, cx: &mut Context<Self>) -> Div {
@@ -119,7 +119,7 @@ impl Approving {
         let add = (self.kind != "user").then(|| {
             small_button("add-approver")
                 .icon(glyph("add"))
-                .label(cx.text("drive.approvals.add"))
+                .worded(cx.text("drive.approvals.add"))
                 .disabled(self.busy)
                 .on_click(cx.listener(|this, _, window, cx| this.add(window, cx)))
                 .named("add-approver")

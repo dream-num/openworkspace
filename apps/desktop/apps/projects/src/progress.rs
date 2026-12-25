@@ -13,8 +13,8 @@ use gpui_component::{
 use ows_ui::{
     Loaded, Named, Paints, When, Words,
     parts::{
-        Pressed, card, column, empty, glyph, icon_button, menu_item, quiet, row, small_button,
-        symbol, waiting_rows,
+        Pressed, Worded, card, column, empty, glyph, icon_button, menu_item, quiet, row,
+        small_button, symbol, waiting_rows,
     },
     people::person,
     pick::small_choice_button,
@@ -376,7 +376,7 @@ impl Progressing {
             let button = small_button("create")
                 .primary()
                 .icon(glyph("add").size(px(16.)))
-                .label(cx.text("projects.plan.create"))
+                .worded(cx.text("projects.plan.create"))
                 .dropdown_menu(move |menu, _, cx| {
                     let act = |then: fn(&Entity<Goal>, &mut Window, &mut App)| {
                         let goal = goal.clone();
@@ -484,7 +484,7 @@ impl Progressing {
                 })
                 .size(px(16.)),
             )
-            .label(cx.text("projects.plan.overview"))
+            .worded(cx.text("projects.plan.overview"))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.planning = !this.planning;
                 cx.notify();
@@ -495,7 +495,7 @@ impl Progressing {
             let edit = (record.manages() && record.active()).then(|| {
                 let goal = self.goal.clone();
                 small_button("edit-plan")
-                    .label(cx.text("projects.plan.change"))
+                    .worded(cx.text("projects.plan.change"))
                     .on_click(move |_, window, cx| change(&goal, window, cx))
             });
             let track = track(&self.goal, &record, tasks, cx);
@@ -532,7 +532,7 @@ impl Progressing {
                 })
                 .size(px(16.)),
             )
-            .label(cx.text_with("projects.plan.sourceCount", &[("count", rows.len().into())]))
+            .worded(cx.text_with("projects.plan.sourceCount", &[("count", rows.len().into())]))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.sources = if this.sources.is_some() {
                     None
@@ -563,7 +563,7 @@ impl Progressing {
                     let (goal, binding) = (self.goal.clone(), one.binding.clone());
                     small_button(SharedString::from(format!("unlink {}", one.binding.id)))
                         .ghost()
-                        .label(cx.text("projects.panel.unlink"))
+                        .worded(cx.text("projects.panel.unlink"))
                         .on_click(move |_, window, cx| {
                             cx.stop_propagation();
                             goal.update(cx, |goal, cx| goal.unlink(&binding, window, cx));
@@ -587,7 +587,7 @@ impl Progressing {
             row().justify_center().child(
                 small_button("sources-next")
                     .ghost()
-                    .label(format!("{} / {pages}", page + 1))
+                    .worded(format!("{} / {pages}", page + 1))
                     .icon(glyph("chevron_right").size(px(16.)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.sources = Some(next);

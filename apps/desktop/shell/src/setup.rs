@@ -11,7 +11,7 @@ use ows_client::Store;
 use ows_computer::{command_line, start_up};
 use ows_ui::{
     Named, Paints, Route, Words,
-    parts::{button, column, icon_button, lifted, row, small_button, switch, symbol},
+    parts::{Worded, button, column, icon_button, lifted, row, small_button, switch, symbol},
     pieces,
     setup::{Place, SetupPart, Stands},
     work,
@@ -127,7 +127,7 @@ impl Setup {
         } else {
             let part = part.clone();
             small_button(part.id)
-                .label(cx.text("shell.setup.start"))
+                .worded(cx.text("shell.setup.start"))
                 .accessibility_label(cx.text_with(
                     "shell.setup.startOf",
                     &[("name", cx.text(part.name).as_str().into())],

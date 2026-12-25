@@ -9,7 +9,9 @@ use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::Value;
 use ows_ui::{
     Named, Paints, Words,
-    parts::{chip, column, field, glyph, icon_button, part, row, small_button, tiny_icon_button},
+    parts::{
+        Worded, chip, column, field, glyph, icon_button, part, row, small_button, tiny_icon_button,
+    },
 };
 use serde_json::json;
 
@@ -358,7 +360,7 @@ impl Designer {
         let add = small_button(("add-option", at))
             .ghost()
             .icon(glyph("add"))
-            .label(cx.text("approvals.designer.addOption"))
+            .worded(cx.text("approvals.designer.addOption"))
             .on_click(cx.listener(move |this, _, _, cx| {
                 let option = json!({ "id": fresh(), "label": label });
                 this.change(cx, |design| edit::list_mut(design, &to).push(option));
@@ -591,7 +593,7 @@ impl Designer {
                       cx: &mut Context<Self>| {
             small_button(name)
                 .icon(glyph("add"))
-                .label(cx.text(word))
+                .worded(cx.text(word))
                 .on_click(cx.listener(move |this, _, _, cx| act(this, cx)))
                 .named(name)
         };

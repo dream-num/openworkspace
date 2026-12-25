@@ -23,7 +23,7 @@ use ows_api::{
 };
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Off, Paints, Route, Words,
-    parts::{Ask, card, column, confirm, field, glyph, quiet, row, small_button, symbol},
+    parts::{Ask, Worded, card, column, confirm, field, glyph, quiet, row, small_button, symbol},
     people::person,
     pick::{Chosen, People, choice_button},
 };
@@ -108,7 +108,7 @@ impl Team {
             let (goal, one) = (self.goal.clone(), one.clone());
             small_button(SharedString::from(format!("edit {}", one.user_id)))
                 .ghost()
-                .label(cx.text("projects.team.edit"))
+                .worded(cx.text("projects.team.edit"))
                 .on_click(move |_, window, cx| member(&goal, Some(one.clone()), window, cx))
                 .named(format!("edit {name}"))
         });
@@ -116,7 +116,7 @@ impl Team {
             let (goal, one) = (self.goal.clone(), one.clone());
             small_button(SharedString::from(format!("transfer {}", one.user_id)))
                 .ghost()
-                .label(cx.text("projects.team.transfer"))
+                .worded(cx.text("projects.team.transfer"))
                 .on_click(move |_, window, cx| transfer(&goal, &one, window, cx))
                 .named(format!("transfer {name}"))
         });
@@ -204,7 +204,7 @@ impl Team {
             let (goal, binding) = (self.goal.clone(), binding.clone());
             small_button(SharedString::from(format!("unlink {}", binding.id)))
                 .ghost()
-                .label(cx.text("projects.unlink"))
+                .worded(cx.text("projects.unlink"))
                 .disabled(self.goal.read(cx).busy)
                 .on_click(move |_, window, cx| {
                     cx.stop_propagation();
@@ -233,7 +233,7 @@ impl Render for Team {
         let button = |id: &'static str, icon: &str, label: &str, cx: &App| {
             small_button(id)
                 .icon(glyph(icon).size(px(16.)))
-                .label(cx.text(label))
+                .worded(cx.text(label))
         };
         let add = manages.then(|| {
             let shown = self.goal.clone();
@@ -432,7 +432,7 @@ impl Render for Member {
                 small_button("remove-person")
                     .ghost()
                     .icon(glyph("person_remove").size(px(16.)))
-                    .label(cx.text("projects.team.remove"))
+                    .worded(cx.text("projects.team.remove"))
                     .text_color(cx.paint().error)
                     .disabled(self.busy)
                     .on_click(cx.listener(|this, _, window, cx| this.save(true, window, cx)))

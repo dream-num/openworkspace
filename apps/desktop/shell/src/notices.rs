@@ -17,7 +17,8 @@ use ows_api::notifications::{
 use ows_ui::{
     Calls, Loaded, Named, News, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
-        column, empty, failed, icon_button, quiet, row, small_button, toast_problem, waiting_rows,
+        Worded, column, empty, failed, icon_button, quiet, row, small_button, toast_problem,
+        waiting_rows,
     },
     people::person,
     pieces,
@@ -402,7 +403,7 @@ impl Render for Notices {
                             row().justify_center().p(px(8.)).child(
                                 small_button("more")
                                     .ghost()
-                                    .label(cx.text("shell.notices.more"))
+                                    .worded(cx.text("shell.notices.more"))
                                     .on_click(cx.listener(|this, _, _, cx| this.more(cx))),
                             ),
                         )
@@ -454,7 +455,7 @@ impl Render for Notices {
                     .child(
                         small_button("notices-page")
                             .ghost()
-                            .label(cx.text("shell.notices.page"))
+                            .worded(cx.text("shell.notices.page"))
                             .on_click(|_, window, cx| {
                                 open(Route::of(["notifications"]), window, cx);
                             })

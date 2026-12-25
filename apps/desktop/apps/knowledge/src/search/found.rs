@@ -12,7 +12,7 @@ use ows_ui::{
     Loaded, Named, Paints, Route, When, Words,
     look::over,
     open,
-    parts::{card, column, empty, quiet, row, small_button},
+    parts::{Worded, card, column, empty, quiet, row, small_button},
     passage::{Passage, marked, source_name},
     pieces::{app_color, app_tile, star},
     report::report_button,
@@ -171,7 +171,7 @@ impl Search {
         let more = (files.len() > self.names).then(|| {
             small_button("more-names")
                 .ghost()
-                .label(cx.text("knowledge.search.moreNames"))
+                .worded(cx.text("knowledge.search.moreNames"))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.names += NAMES.1;
                     cx.notify();
@@ -308,7 +308,7 @@ impl Search {
             let more = has_more.then(|| {
                 small_button("more-sources")
                     .ghost()
-                    .label(cx.text("knowledge.search.more"))
+                    .worded(cx.text("knowledge.search.more"))
                     .disabled(self.reading_more)
                     .on_click(cx.listener(|this, _, _, cx| this.read_more(cx)))
                     .named("more-sources")

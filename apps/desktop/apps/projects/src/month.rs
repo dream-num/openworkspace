@@ -8,7 +8,7 @@ use gpui_component::button::ButtonVariants;
 use jiff::{ToSpan, civil::Date, tz::TimeZone};
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, Route, When, Words, open,
-    parts::{Pressed, column, glyph, icon_button, row, small_button, symbol, tiny_button},
+    parts::{Pressed, Worded, column, glyph, icon_button, row, small_button, symbol, tiny_button},
 };
 
 use crate::{
@@ -362,7 +362,7 @@ impl Render for Month {
             small_button("in-calendar")
                 .ghost()
                 .icon(glyph("open_in_new").size(px(16.)))
-                .label(cx.text("projects.calendar.open"))
+                .worded(cx.text("projects.calendar.open"))
                 .on_click(move |_, window, cx| {
                     let to = Route::of(["calendar"]).with("projectCalendar", &id);
                     open(to, window, cx);
@@ -376,7 +376,7 @@ impl Render for Month {
                     .gap(px(6.))
                     .child(
                         small_button("month-today")
-                            .label(cx.text("projects.month.today"))
+                            .worded(cx.text("projects.month.today"))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 let today = cx.clock().now().date();
                                 this.turn(today, cx);

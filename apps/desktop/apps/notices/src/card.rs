@@ -29,7 +29,8 @@ use ows_api::{
 use ows_ui::{
     Calls, Language, Named, Paints, When, Words, Workspace, open_link,
     parts::{
-        column, glyph, icon_button, lifted, quiet as small, row, small_button, toast, toast_problem,
+        Worded, column, glyph, icon_button, lifted, quiet as small, row, small_button, toast,
+        toast_problem,
     },
     quiet::{self, Quiet},
 };
@@ -421,7 +422,7 @@ impl Card {
         let id = item.id.clone();
         let muted = item.clone();
         let plain = |name: &'static str, label: SharedString, main: bool| {
-            let button = small_button(name).label(label).disabled(self.busy);
+            let button = small_button(name).worded(label).disabled(self.busy);
             if main { button.primary() } else { button }
         };
         // What an agent only tells leads to the conversation with it.
@@ -500,7 +501,7 @@ impl Card {
                 small_button("card-later")
                     .ghost()
                     .icon(glyph("schedule"))
-                    .label(cx.text("notices.attention.later"))
+                    .worded(cx.text("notices.attention.later"))
                     .disabled(self.busy)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.later = !this.later;
@@ -518,7 +519,7 @@ impl Card {
         let times = LATER.map(|(name, label, after)| {
             let id = item.id.clone();
             small_button(name)
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .disabled(self.busy)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.snooze(id.clone(), after, window, cx);
@@ -529,7 +530,7 @@ impl Card {
             small_button("card-quiet")
                 .ghost()
                 .icon(glyph("bedtime"))
-                .label(cx.text("ui.quiet"))
+                .worded(cx.text("ui.quiet"))
                 .on_click(|_, window, cx| quiet::ask(window, cx))
                 .named("card-quiet"),
         )

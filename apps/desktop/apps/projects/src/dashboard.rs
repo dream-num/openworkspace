@@ -11,8 +11,8 @@ use ows_api::projects::project_get::Project;
 use ows_ui::{
     Loaded, Named, Paints, Route, When, Words, open,
     parts::{
-        button, chip, column, empty, failed, glyph, heading, icon_button, menu_item, quiet, row,
-        small_button, symbol, waiting_rows,
+        Worded, button, chip, column, empty, failed, glyph, heading, icon_button, menu_item, quiet,
+        row, small_button, symbol, waiting_rows,
     },
     people::person,
     pieces::{ground, page, tab, tabs},
@@ -214,7 +214,7 @@ impl Dashboard {
             .children((more > 0).then(|| quiet(format!("+{more}"), cx)));
         let access = small_button("share-project")
             .icon(glyph("person_add"))
-            .label(cx.text(label))
+            .worded(cx.text(label))
             .on_click(move |_, window, cx| share::open(&shared, window, cx))
             .named("share-project");
         let changed = self.goal.clone();
@@ -228,7 +228,7 @@ impl Dashboard {
             small_button("make-report")
                 .primary()
                 .icon(glyph("description"))
-                .label(cx.text("projects.workspace.generateReportCta"))
+                .worded(cx.text("projects.workspace.generateReportCta"))
                 .on_click(move |_, window, cx| report::open(&told, window, cx))
                 .named("make-report")
         });
@@ -354,7 +354,7 @@ impl Dashboard {
             } else {
                 paint.on_surface_variant
             })
-            .label(label)
+            .worded(label)
             .dropdown_caret(true)
             .dropdown_menu(move |menu, _, cx| {
                 MORE.iter().fold(menu, |menu, section| {

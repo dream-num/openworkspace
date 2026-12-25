@@ -15,7 +15,7 @@ use ows_api::mail::{
 };
 use ows_ui::{
     CallError, Calls, Named, Paints, Route, When, Words,
-    parts::{chip, column, glyph, icon_button, quiet, row, small_button, symbol, toast},
+    parts::{Worded, chip, column, glyph, icon_button, quiet, row, small_button, symbol, toast},
     workspace::open,
 };
 use serde_json::json;
@@ -321,7 +321,7 @@ impl Help {
                             small_button(("booked", at))
                                 .ghost()
                                 .icon(glyph("check").size(px(16.)))
-                                .label(cx.text("mail.ai.times.booked"))
+                                .worded(cx.text("mail.ai.times.booked"))
                                 .on_click(move |_, window, cx| open(route.clone(), window, cx))
                         }
                         None => {
@@ -329,7 +329,7 @@ impl Help {
                             small_button(("book", at))
                                 .loading(self.booking.as_ref() == Some(&slot.start))
                                 .disabled(self.booking.is_some())
-                                .label(cx.text("mail.ai.times.book"))
+                                .worded(cx.text("mail.ai.times.book"))
                                 .on_click(
                                     cx.listener(move |this, _, _, cx| this.book(&this_one, cx)),
                                 )
@@ -349,7 +349,7 @@ impl Help {
                 let snippet = times.reply_snippet.clone();
                 let insert = (!snippet.is_empty()).then(|| {
                     small_button("insert-times")
-                        .label(cx.text("mail.ai.times.insertReply"))
+                        .worded(cx.text("mail.ai.times.insertReply"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.write(snippet.clone(), window, cx);
                         }))
@@ -381,7 +381,7 @@ impl Help {
                 let all = replies.suggestions.iter().enumerate().map(|(at, one)| {
                     let (opened, saved) = (one.text.clone(), one.text.clone());
                     let write = small_button(("open-reply", at))
-                        .label(cx.text("mail.ai.reply.openDraft"))
+                        .worded(cx.text("mail.ai.reply.openDraft"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.write(opened.clone(), window, cx);
                         }))
@@ -389,7 +389,7 @@ impl Help {
                     let save = small_button(("save-reply", at))
                         .ghost()
                         .disabled(self.saved.contains(&at))
-                        .label(cx.text("mail.ai.reply.saveDraft"))
+                        .worded(cx.text("mail.ai.reply.saveDraft"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.save(at, saved.clone(), window, cx);
                         }))
@@ -463,7 +463,7 @@ impl Render for Help {
             small_button(name)
                 .loading(going)
                 .icon(glyph("diamond_shine").size(px(16.)))
-                .label(cx.text(if going { works } else { text }))
+                .worded(cx.text(if going { works } else { text }))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.problem = None;
                     act(this, cx);

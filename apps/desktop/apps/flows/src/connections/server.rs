@@ -12,7 +12,7 @@ use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
     cards::block,
     open_link,
-    parts::{Ask, avatar, button, column, field, glyph, quiet, row, small_button, symbol},
+    parts::{Ask, Worded, avatar, button, column, field, glyph, quiet, row, small_button, symbol},
     pick::choice_button,
 };
 use serde_json::json;
@@ -142,7 +142,7 @@ impl Connections {
         let tiles: Vec<_> = tiles.collect();
         let more = small_button("add-server")
             .icon(glyph("add"))
-            .label(cx.text("flows.connectors.addServer"))
+            .worded(cx.text("flows.connectors.addServer"))
             .on_click(cx.listener(|_, _, window, cx| add(None, window, cx)))
             .named("add-server")
             .into_any_element();

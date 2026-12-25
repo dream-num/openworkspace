@@ -21,7 +21,7 @@ use gpui_component::{
 use ows_ui::{
     Named, Paints, When, Words, Workspace,
     parts::{
-        banner, column, glyph, heading, icon_button, main_head, menu_item, quiet, row,
+        Worded, banner, column, glyph, heading, icon_button, main_head, menu_item, quiet, row,
         small_button, symbol,
     },
     pieces::{segment, segments},
@@ -287,7 +287,7 @@ impl Drive {
                     .children(deletable.then(|| {
                         small_button("empty-trash")
                             .ghost()
-                            .label(cx.text("drive.emptyTrash"))
+                            .worded(cx.text("drive.emptyTrash"))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 let files = this.listing.files().cloned().collect();
                                 this.ask_to_delete(files, window, cx);
@@ -306,7 +306,7 @@ impl Drive {
         // The list beside it has the one filled button, which makes files of every kind.
         small_button("make")
             .icon(glyph("add"))
-            .label(cx.text("drive.new"))
+            .worded(cx.text("drive.new"))
             .disabled(refusal.is_some())
             .when_some(refusal.filter(|why| !why.is_empty()), |button, why| {
                 button.tooltip(why)
@@ -399,7 +399,7 @@ impl Drive {
             .children(query.has_filters().then(|| {
                 small_button("clear-filters")
                     .ghost()
-                    .label(cx.text("drive.clearFilters"))
+                    .worded(cx.text("drive.clearFilters"))
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.refine(
                             |query| {
@@ -610,7 +610,7 @@ impl Drive {
                     .child(
                         small_button("sort")
                             .ghost()
-                            .label(cx.text(&format!("drive.column.{}", sort.by.name())))
+                            .worded(cx.text(&format!("drive.column.{}", sort.by.name())))
                             .dropdown_caret(true)
                             .dropdown_menu(move |menu, _, _| {
                                 offered.iter().fold(menu, |menu, (by, text)| {

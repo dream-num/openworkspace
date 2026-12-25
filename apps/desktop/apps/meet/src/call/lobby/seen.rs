@@ -19,7 +19,7 @@ use ows_calls::{
 };
 use ows_ui::{
     Named, Paints, Words, Workspace,
-    parts::{button, column, glyph, menu_item, row, small_button, symbol},
+    parts::{Worded, button, column, glyph, menu_item, row, small_button, symbol},
     people::person,
 };
 
@@ -210,7 +210,7 @@ impl Lobby {
             .child(
                 small_button(id)
                     .ghost()
-                    .label(name)
+                    .worded(name)
                     .dropdown_caret(true)
                     .max_w(px(160.))
                     .dropdown_menu(move |menu, _, cx| {

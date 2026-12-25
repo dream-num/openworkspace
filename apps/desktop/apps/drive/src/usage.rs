@@ -11,7 +11,7 @@ use ows_api::drive::{
 };
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{banner, column, heading, quiet, row, small_button, symbol},
+    parts::{Worded, banner, column, heading, quiet, row, small_button, symbol},
     pieces::{app_color, ink_of},
     when,
 };
@@ -108,7 +108,7 @@ impl Drive {
                 .child(quiet(held, cx).flex_1())
                 .children(may_manage.then(|| {
                     small_button("manage-members")
-                        .label(cx.text("drive.teamDrives.manageMembers"))
+                        .worded(cx.text("drive.teamDrives.manageMembers"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.manage(&managed, window, cx);
                         }))
@@ -142,7 +142,7 @@ impl Drive {
         let link = |name: &'static str, text: &str, place: Place, cx: &Context<Self>| {
             small_button(name)
                 .ghost()
-                .label(cx.text(text))
+                .worded(cx.text(text))
                 .on_click(move |_, window, cx| go(&place, window, cx))
                 .named(name)
         };

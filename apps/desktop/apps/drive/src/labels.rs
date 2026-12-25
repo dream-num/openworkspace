@@ -20,7 +20,9 @@ use ows_api::drive::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
     fields::{Offer, hint, problem, select, tick},
-    parts::{chip, column, field as line, quiet, row, small_button, small_input, tiny_button},
+    parts::{
+        Worded, chip, column, field as line, quiet, row, small_button, small_input, tiny_button,
+    },
 };
 use serde_json::{Map, Value};
 
@@ -394,7 +396,7 @@ impl Labels {
         let count = draft.entries.len();
         let save = small_button("save-label")
             .primary()
-            .label(cx.text("drive.labels.apply"))
+            .worded(cx.text("drive.labels.apply"))
             .disabled(self.busy)
             .on_click(cx.listener(|this, _, _, cx| this.save(cx)))
             .named("save-label");

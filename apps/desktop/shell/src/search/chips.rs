@@ -17,7 +17,7 @@ use ows_ui::{
     Named, Paints, When, Words,
     cut::cut,
     kind,
-    parts::{glyph, row, small_button, symbol},
+    parts::{Worded, glyph, row, small_button, symbol},
     pieces::{app_mark, pill},
 };
 
@@ -87,7 +87,7 @@ impl Search {
                 .flex_none()
                 // Its words end where the lines end.
                 .mr(px(-10.))
-                .label(cx.text("shell.find.clearFilters"))
+                .worded(cx.text("shell.find.clearFilters"))
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.fill(|filters| *filters = Default::default(), window, cx);
                 }))
@@ -370,7 +370,7 @@ impl Search {
                 let ready = self.days.are_in_order(cx) && self.days.read(cx) != (None, None);
                 let take = small_button("take-days")
                     .primary()
-                    .label(cx.text("shell.find.apply"))
+                    .worded(cx.text("shell.find.apply"))
                     .disabled(!ready)
                     .on_click(cx.listener(|this, _, window, cx| {
                         let (first, last) = this.days.read(cx);

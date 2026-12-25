@@ -22,7 +22,7 @@ use ows_client::{Api, CallError};
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Words, Workspace, open_link,
     parts::{
-        chip, column, confirm, empty, failed, heading, icon_button, main_head, quiet, row,
+        Worded, chip, column, confirm, empty, failed, heading, icon_button, main_head, quiet, row,
         small_button, toast, waiting_rows,
     },
 };
@@ -222,7 +222,7 @@ impl Schedules {
         let button = |name: &str, id: &str| {
             small_button(SharedString::from(format!("{name} {}", one.id)))
                 .disabled(self.busy)
-                .label(cx.text(id))
+                .worded(cx.text(id))
         };
         let edit = button("edit", "calendar.schedule.edit");
         let mut actions = row().flex_wrap().gap(px(8.)).child(
@@ -330,7 +330,7 @@ impl Schedules {
             .child(
                 small_button("empty-create")
                     .mt(px(8.))
-                    .label(cx.text("calendar.schedule.create"))
+                    .worded(cx.text("calendar.schedule.create"))
                     .on_click(cx.listener(|this, _, window, cx| this.edit(None, window, cx)))
                     .named("empty-create"),
             )
@@ -370,7 +370,7 @@ impl Schedules {
                     .child(
                         small_button("new-schedule")
                             .primary()
-                            .label(cx.text("calendar.schedule.create"))
+                            .worded(cx.text("calendar.schedule.create"))
                             .on_click(
                                 cx.listener(|this, _, window, cx| this.edit(None, window, cx)),
                             )

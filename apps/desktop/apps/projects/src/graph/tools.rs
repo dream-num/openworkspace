@@ -8,7 +8,8 @@ use gpui_component::{Selectable, button::ButtonVariants};
 use ows_ui::{
     Loaded, Named, Words,
     parts::{
-        card, column, failed, glyph, quiet, row, small_button, symbol, tiny_button, waiting_rows,
+        Worded, card, column, failed, glyph, quiet, row, small_button, symbol, tiny_button,
+        waiting_rows,
     },
     people::person,
     pick::small_choice_button,
@@ -52,12 +53,12 @@ impl Graph {
             None => small_button("compare-projects")
                 .selected(self.offers.is_some())
                 .icon(glyph("compare_arrows").size(px(16.)))
-                .label(cx.text("projects.graph.discover"))
+                .worded(cx.text("projects.graph.discover"))
                 .on_click(cx.listener(|this, _, _, cx| this.offer(cx)))
                 .named("compare-projects"),
             Some(_) => small_button("stop-comparing")
                 .icon(glyph("close").size(px(16.)))
-                .label(cx.text("projects.graph.remove"))
+                .worded(cx.text("projects.graph.remove"))
                 .on_click(cx.listener(|this, _, _, cx| this.compare(None, cx)))
                 .named("stop-comparing"),
         };
@@ -139,7 +140,7 @@ impl Graph {
         let clear = narrowed.then(|| {
             small_button("graph-clear")
                 .ghost()
-                .label(cx.text("projects.graph.clear"))
+                .worded(cx.text("projects.graph.clear"))
                 .on_click(cx.listener(|this, _, window, cx| {
                     (this.category, this.kind, this.days) = ("", "", 0);
                     (this.common, this.page) = (false, 0);
@@ -270,7 +271,7 @@ impl Graph {
                 .child(small(reasons, false, cx).flex_1())
                 .child(
                     small_button(SharedString::from(format!("compare {id}")))
-                        .label(cx.text("projects.graph.add"))
+                        .worded(cx.text("projects.graph.add"))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.compare(Some(id.clone()), cx);
                         }))

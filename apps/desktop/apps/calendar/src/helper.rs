@@ -20,7 +20,7 @@ use ows_api::calendar::{
 use ows_client::CallError;
 use ows_ui::{
     Calls, Named, Paints, When, Words,
-    parts::{column, quiet, row, small_button, small_input, symbol},
+    parts::{Worded, column, quiet, row, small_button, small_input, symbol},
 };
 
 /// Said when a time is taken: the instants, a title for what has none, and a room.
@@ -174,7 +174,7 @@ impl Helper {
                 row().child(
                     small_button("suggest-time")
                         .loading(self.waiting)
-                        .label(cx.text("calendar.suggestTime"))
+                        .worded(cx.text("calendar.suggestTime"))
                         .on_click(cx.listener(|this, _, _, cx| this.suggest(cx)))
                         .named("suggest-time"),
                 ),
@@ -300,7 +300,7 @@ impl Render for Helper {
                                 .primary()
                                 .loading(self.waiting)
                                 .disabled(self.waiting)
-                                .label(cx.text("calendar.ai.findSlots"))
+                                .worded(cx.text("calendar.ai.findSlots"))
                                 .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
                                 .named("find-slots"),
                         ),

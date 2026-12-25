@@ -21,7 +21,8 @@ use ows_ui::{
     Answer, Calls, Loaded, Named, Words, Workspace,
     fields::panel,
     parts::{
-        button, column, failed, quiet, row, small_button, symbol, toast_problem, waiting_rows,
+        Worded, button, column, failed, quiet, row, small_button, symbol, toast_problem,
+        waiting_rows,
     },
     pick::{People, Someone},
 };
@@ -439,7 +440,7 @@ impl Access {
         let id = format!("role {} {name}", part.name());
         let button = small_button(SharedString::from(id.clone()))
             .ghost()
-            .label(label)
+            .worded(label)
             .dropdown_caret(true)
             .dropdown_menu(move |mut menu, _, cx| {
                 for choice in part.roles() {
@@ -494,7 +495,7 @@ impl Access {
         let name = format!("general {}", part.name());
         let this = cx.entity();
         let button = small_button(SharedString::from(name.clone()))
-            .label(say(at, cx))
+            .worded(say(at, cx))
             .dropdown_caret(true)
             .disabled(!self.may_change(part))
             .dropdown_menu(move |mut menu, _, cx| {

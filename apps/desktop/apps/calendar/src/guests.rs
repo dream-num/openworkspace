@@ -15,7 +15,7 @@ use ows_api::{
 };
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
-    parts::{chip, column, quiet, row, small_button, symbol},
+    parts::{Worded, chip, column, quiet, row, small_button, symbol},
     people::person,
     pick::Someone,
 };
@@ -296,7 +296,7 @@ impl Details {
                 .map(|button| if on { button.primary() } else { button })
                 .selected(on)
                 .disabled(self.sending || (choice == "agent" && denied.is_some()))
-                .label(cx.text(&format!("calendar.response.{choice}")))
+                .worded(cx.text(&format!("calendar.response.{choice}")))
                 .on_click(cx.listener(move |this, _, window, cx| this.answer(choice, window, cx)))
                 .named(format!("answer {choice}"))
         });
@@ -325,7 +325,7 @@ impl Details {
                             small_button("save-update")
                                 .primary()
                                 .loading(self.sending)
-                                .label(cx.text("calendar.agent.saveUpdate"))
+                                .worded(cx.text("calendar.agent.saveUpdate"))
                                 .on_click(
                                     cx.listener(|this, _, window, cx| this.save_update(window, cx)),
                                 )

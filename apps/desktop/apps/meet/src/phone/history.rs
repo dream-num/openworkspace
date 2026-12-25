@@ -9,7 +9,7 @@ use crate::page::names::Names;
 use gpui::{AnyElement, App, SharedString, Window, div, prelude::*, px};
 use ows_ui::{
     Named, Paints, When, Words,
-    parts::{column, quiet, row, small_button, symbol},
+    parts::{Worded, column, quiet, row, small_button, symbol},
     when::length,
 };
 
@@ -62,7 +62,7 @@ pub fn draw(
             .relative()
             .child(
                 small_button("review")
-                    .label(cx.text("meet.phone.review"))
+                    .worded(cx.text("meet.phone.review"))
                     .on_click(move |_, window, cx| again(window, cx))
                     .named(format!("review {}", call.id)),
             )

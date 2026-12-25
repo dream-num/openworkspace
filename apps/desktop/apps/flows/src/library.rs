@@ -16,7 +16,7 @@ use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::automation::{FlowList, TemplateList};
 use ows_ui::{
     Calls, Named, Paints, Route, Words, open,
-    parts::{chip, column, empty, glyph, quiet, row, small_button, symbol, toast_problem},
+    parts::{Worded, chip, column, empty, glyph, quiet, row, small_button, symbol, toast_problem},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -258,7 +258,7 @@ impl Library {
                         .primary()
                         .loading(self.busy)
                         .disabled(!entry.is_ready())
-                        .label(cx.text("flows.catalog.create"))
+                        .worded(cx.text("flows.catalog.create"))
                         .on_click(cx.listener(|this, _, window, cx| this.create(window, cx)))
                         .named("create-with"),
                 ),
@@ -288,7 +288,7 @@ impl Library {
                         } else {
                             "keyboard_arrow_down"
                         }))
-                        .label(cx.text("flows.panel.technicalDetails"))
+                        .worded(cx.text("flows.panel.technicalDetails"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.technical = !this.technical;
                             cx.notify();

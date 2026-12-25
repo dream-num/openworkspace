@@ -10,7 +10,7 @@ use ows_client::Api;
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, Words, open,
     parts::{
-        card, chip, column, failed, glyph, quiet, row, small_button, tiny_button, toast,
+        Worded, card, chip, column, failed, glyph, quiet, row, small_button, tiny_button, toast,
         toast_problem, waiting_rows,
     },
 };
@@ -191,7 +191,7 @@ impl Checks {
                 let ids = shown.ids.clone();
                 small_button(SharedString::from(format!("{name} {}", of.id)))
                     .ghost()
-                    .label(cx.text(label))
+                    .worded(cx.text(label))
                     .disabled(self.busy)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.mark(ids.clone(), status, window, cx);
@@ -277,7 +277,7 @@ impl Render for Checks {
         let run = edits.then(|| {
             small_button("check-now")
                 .icon(glyph("refresh").size(px(16.)))
-                .label(cx.text("projects.workspace.runAdvisorShort"))
+                .worded(cx.text("projects.workspace.runAdvisorShort"))
                 .loading(self.busy)
                 .disabled(self.busy)
                 .on_click(cx.listener(|this, _, window, cx| this.run(window, cx)))
@@ -308,7 +308,7 @@ impl Render for Checks {
                         small_button("other-findings")
                             .ghost()
                             .icon(glyph(icon).size(px(16.)))
-                            .label(words)
+                            .worded(words)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.others = !this.others;
                                 cx.notify();

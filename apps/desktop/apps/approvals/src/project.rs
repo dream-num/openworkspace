@@ -11,7 +11,7 @@ use ows_api::{Capability, Value, approvals as api};
 use ows_client::{Api, api::Answer};
 use ows_ui::{
     Calls, Loaded, Named, Words,
-    parts::{column, failed, field, pointed, quiet, row, small_button, waiting_rows},
+    parts::{Worded, column, failed, field, pointed, quiet, row, small_button, waiting_rows},
     pick::choice_button,
 };
 use serde::Deserialize;
@@ -323,7 +323,7 @@ impl OfProject {
             );
             let off = self.busy || target.is_empty();
             let insert = small_button("insert-request")
-                .label(cx.text("approvals.project.insert"))
+                .worded(cx.text("approvals.project.insert"))
                 .disabled(off)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     let link = format!("#/approvals/{}", ows_ui::route::encode(&this.earlier));

@@ -14,7 +14,8 @@ use ows_api::projects::project_get::Project;
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, When, Words,
     parts::{
-        Ask, Pressed, column, empty, failed, input, quiet, row, small_button, symbol, waiting_rows,
+        Ask, Pressed, Worded, column, empty, failed, input, quiet, row, small_button, symbol,
+        waiting_rows,
     },
     people::person,
 };
@@ -255,7 +256,7 @@ impl Render for Offers {
             );
             let turn = |id: &'static str, label: &str, by: i64, cx: &mut Context<Self>| {
                 small_button(id)
-                    .label(cx.text(label))
+                    .worded(cx.text(label))
                     .on_click(cx.listener(move |this, _, _, cx| this.turn_to(by, cx)))
                     .named(id)
             };

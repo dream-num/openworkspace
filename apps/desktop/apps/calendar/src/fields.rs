@@ -16,7 +16,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, input, quiet, row, small_button, small_input, tiny_icon_button},
+    parts::{Worded, column, input, quiet, row, small_button, small_input, tiny_icon_button},
     pieces::{segment, segments},
 };
 
@@ -131,7 +131,7 @@ impl Form {
             .map(|(name, text, said)| {
                 small_button(name)
                     .ghost()
-                    .label(cx.text(text))
+                    .worded(cx.text(text))
                     .on_click(cx.listener(move |_, _, _, cx| cx.emit(said())))
                     .named(format!("kind {name}"))
             })
@@ -582,7 +582,7 @@ impl Form {
             .min_w(px(72.))
             .loading(self.saving)
             .disabled(self.saving || self.over_limit(cx) || self.calendar.is_empty())
-            .label(cx.text("calendar.save"))
+            .worded(cx.text("calendar.save"))
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
             .named("save")
     }

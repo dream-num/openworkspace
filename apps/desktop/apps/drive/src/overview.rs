@@ -15,7 +15,7 @@ use ows_client::{Api, CallError};
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace,
     cited::Answered,
-    parts::{column, glyph, icon_button, menu_item, quiet, row, small_button},
+    parts::{Worded, column, glyph, icon_button, menu_item, quiet, row, small_button},
     passage::{Passage, source_line, source_name},
     report::{SUBMIT, report_button},
 };
@@ -162,7 +162,7 @@ impl Render for Overview {
             .child(
                 small_button("overview")
                     .icon(glyph("wand_stars"))
-                    .label(text)
+                    .worded(text)
                     .disabled(busy)
                     .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
                     .named("overview"),

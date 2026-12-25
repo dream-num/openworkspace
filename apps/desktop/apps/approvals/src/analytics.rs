@@ -20,7 +20,7 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, files,
     money::number,
     parts::{
-        Ask, column, confirm, failed, field, glyph, heading, input, main_head, quiet, row,
+        Ask, Worded, column, confirm, failed, field, glyph, heading, input, main_head, quiet, row,
         small_button, toast_problem, waiting_rows,
     },
     pick::choice_button,
@@ -475,13 +475,13 @@ impl Render for Analytics {
             .child(body);
         let export = small_button("export")
             .icon(glyph("download"))
-            .label(cx.text("approvals.report.export"))
+            .worded(cx.text("approvals.report.export"))
             .disabled(!there)
             .on_click(cx.listener(|this, _, window, cx| this.export(window, cx)))
             .named("export");
         let save = small_button("save-report")
             .primary()
-            .label(cx.text("approvals.report.save"))
+            .worded(cx.text("approvals.report.save"))
             .disabled(!there)
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
             .named("save-report");

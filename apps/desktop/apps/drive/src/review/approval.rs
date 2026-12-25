@@ -1,7 +1,7 @@
 //! One approval of a file: its steps, what the approvers were given, and what the person can decide.
 
 use super::*;
-use ows_ui::parts::{glyph, small_button, small_input};
+use ows_ui::parts::{Worded, glyph, small_button, small_input};
 
 impl Review {
     pub(super) fn draw_approval(
@@ -123,7 +123,7 @@ impl Review {
                     row().child(
                         small_button(SharedString::from(format!("cancel {id}")))
                             .ghost()
-                            .label(cx.text("drive.approvals.cancelRequest"))
+                            .worded(cx.text("drive.approvals.cancelRequest"))
                             .disabled(self.busy)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.cancel(id.clone(), cx);
@@ -174,7 +174,7 @@ impl Review {
                         small_button(SharedString::from(format!("material {id}")))
                             .ghost()
                             .icon(glyph(icon))
-                            .label(name)
+                            .worded(name)
                             .on_click(move |_, window, cx| open(route.clone(), window, cx)),
                     )
                     .into_any_element()
@@ -191,7 +191,7 @@ impl Review {
             };
             let approval = approval.clone();
             small_button(SharedString::from(format!("{name} {}", approval.id)))
-                .label(cx.text(text))
+                .worded(cx.text(text))
                 .disabled(self.busy)
                 .map(|button| if approved { button.primary() } else { button })
                 .on_click(cx.listener(move |this, _, window, cx| {

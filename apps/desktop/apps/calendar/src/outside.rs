@@ -27,8 +27,8 @@ use ows_client::{Api, CallError};
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Off, Paints, When, Words, open_link,
     parts::{
-        banner, button, chip, column, confirm, failed, field, icon_button, input, quiet, row,
-        small_button, waiting_rows,
+        Worded, banner, button, chip, column, confirm, failed, field, icon_button, input, quiet,
+        row, small_button, waiting_rows,
     },
 };
 use std::collections::HashMap;
@@ -401,7 +401,7 @@ impl Outside {
                     small_button(SharedString::from(format!("again {}", one.id)))
                         .primary()
                         .disabled(self.busy || !oauth)
-                        .label(cx.text("calendar.coex.oauth.reconnect"))
+                        .worded(cx.text("calendar.coex.oauth.reconnect"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             let id = Some(back.id.clone());
                             this.authorize(back.connection_id.clone(), id, write, window, cx);
@@ -421,7 +421,7 @@ impl Outside {
                     .child(
                         small_button(SharedString::from(format!("again {}", one.id)))
                             .disabled(self.busy)
-                            .label(cx.text("calendar.coex.reconnectButton"))
+                            .worded(cx.text("calendar.coex.reconnectButton"))
                             .on_click(cx.listener(move |this, _, window, cx| {
                                 this.renew(&back, window, cx);
                             }))

@@ -19,7 +19,7 @@ use ows_api::{
 };
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, Route, When, Words, Workspace, open,
-    parts::{Ask, column, quiet, row, small_button, symbol},
+    parts::{Ask, Worded, column, quiet, row, small_button, symbol},
     people::{Face, agent},
 };
 
@@ -208,7 +208,7 @@ impl Detail {
                 "todos.meetingPreview"
             };
             small_button("suggest")
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .loading(asked)
                 .disabled(self.busy || asked)
                 .on_click(cx.listener(|this, _, window, cx| {
@@ -221,7 +221,7 @@ impl Detail {
         });
         let draft = may_ask.then(|| {
             small_button("draft")
-                .label(cx.text("todos.draft"))
+                .worded(cx.text("todos.draft"))
                 .disabled(self.busy || asked)
                 .on_click(cx.listener(|this, _, window, cx| this.ask_draft(false, window, cx)))
                 .named("draft")
@@ -293,7 +293,7 @@ impl Detail {
             let undo = change.can_undo.then(|| {
                 row().child(
                     small_button(gpui::SharedString::from(format!("undo {rule}")))
-                        .label(cx.text("todos.ruleUndo"))
+                        .worded(cx.text("todos.ruleUndo"))
                         .loading(self.busy)
                         .disabled(self.busy)
                         .named(format!("undo {rule}"))
@@ -334,7 +334,7 @@ impl Detail {
                 .child(
                     row().child(
                         small_button("suggest-again")
-                            .label(cx.text("ui.retry"))
+                            .worded(cx.text("ui.retry"))
                             .on_click(cx.listener(|this, _, window, cx| this.ask_rule(window, cx)))
                             .named("suggest-again"),
                     ),
@@ -360,7 +360,7 @@ impl Detail {
                         row().child(
                             small_button("accept-offer")
                                 .primary()
-                                .label(cx.text("todos.ruleAccept"))
+                                .worded(cx.text("todos.ruleAccept"))
                                 .loading(self.busy)
                                 .disabled(self.busy)
                                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -381,7 +381,7 @@ impl Detail {
         let state = known.iter().find(|state| **state == work.state)?;
         let file = work.file.clone().map(|file| {
             small_button("open-draft")
-                .label(cx.text("todos.openDraft"))
+                .worded(cx.text("todos.openDraft"))
                 .on_click(move |_, window, cx| open(Route::of(["file", &file]), window, cx))
                 .named("open-draft")
         });
@@ -390,7 +390,7 @@ impl Detail {
                 .gap(px(8.))
                 .child(
                     small_button("revise")
-                        .label(cx.text("todos.revise"))
+                        .worded(cx.text("todos.revise"))
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.ask_draft(true, window, cx);
                         }))
@@ -399,7 +399,7 @@ impl Detail {
                 .child(
                     small_button("accept")
                         .primary()
-                        .label(cx.text("todos.accept"))
+                        .worded(cx.text("todos.accept"))
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.review("accept", None, window, cx);
                         }))

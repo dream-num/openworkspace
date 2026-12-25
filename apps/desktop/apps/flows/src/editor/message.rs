@@ -18,7 +18,7 @@ use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::Capability;
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{avatar, column, icon_button, row, small_button, symbol},
+    parts::{Worded, avatar, column, icon_button, row, small_button, symbol},
 };
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -284,7 +284,7 @@ impl Editor {
         let ask = small_button("preview-message")
             .loading(busy)
             .disabled(busy || none)
-            .label(cx.text("flows.chatMessage.preview"))
+            .worded(cx.text("flows.chatMessage.preview"))
             .on_click(cx.listener(|this, _, _, cx| this.preview_message(cx)));
         let shown = preview.map(|preview| self.preview_card(&preview, cx));
         column()
@@ -463,7 +463,7 @@ impl Editor {
         let apply = small_button("apply-message")
             .primary()
             .disabled(!ready)
-            .label(cx.text("flows.chatMessage.apply"))
+            .worded(cx.text("flows.chatMessage.apply"))
             .on_click(cx.listener(|this, _, _, cx| {
                 let Some(draft) = &mut this.message else {
                     return;

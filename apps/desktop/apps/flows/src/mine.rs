@@ -20,7 +20,7 @@ use ows_api::automation::{FlowList, FlowTurnoff, FlowTurnon};
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open,
     parts::{
-        column, empty, failed, icon_button, quiet, row, small_button, switch, symbol,
+        Worded, column, empty, failed, icon_button, quiet, row, small_button, switch, symbol,
         toast_problem, waiting_rows,
     },
     pick::small_choice_button,
@@ -379,7 +379,7 @@ impl Mine {
                         .child(div().flex_1().min_w_0().child(said))
                         .child(
                             small_button(SharedString::from(format!("attend {}", flow.id)))
-                                .label(cx.text("flows.mine.open"))
+                                .worded(cx.text("flows.mine.open"))
                                 .on_click(move |_, window, cx| open(route.clone(), window, cx)),
                         ),
                 )
@@ -443,7 +443,7 @@ impl Mine {
             .child(
                 small_button("filter-app")
                     .dropdown_caret(true)
-                    .label(shown)
+                    .worded(shown)
                     .on_click(move |_, window, cx| {
                         let title = cx.text("flows.catalog.apps");
                         let mut offers = vec![Offer::new("", title.clone())];
@@ -497,7 +497,7 @@ impl Mine {
                 filters.child(
                     small_button("clear-filters")
                         .ghost()
-                        .label(cx.text("flows.activity.clearFilters"))
+                        .worded(cx.text("flows.activity.clearFilters"))
                         .on_click(cx.listener(|this, _, window, cx| this.clear(window, cx)))
                         .named("clear-filters"),
                 )

@@ -18,8 +18,8 @@ use ows_api::{
 use ows_ui::{
     Calls as _, Loaded, Named, Paints, When, Words, Workspace,
     parts::{
-        button, chip, column, empty, failed, glyph, heading, main_head, quiet, row, small_button,
-        symbol, toast_problem, waiting_rows,
+        Worded, button, chip, column, empty, failed, glyph, heading, main_head, quiet, row,
+        small_button, symbol, toast_problem, waiting_rows,
     },
     people::person,
     pick::People,
@@ -181,7 +181,7 @@ impl Calls {
         let joins = live.then(|| {
             small_button("join-call")
                 .primary()
-                .label(cx.text("meet.home.join"))
+                .worded(cx.text("meet.home.join"))
                 .on_click(move |_, window, cx| {
                     cx.stop_propagation();
                     join(&at, window, cx);

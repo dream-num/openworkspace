@@ -18,7 +18,7 @@ use jiff::civil::Date;
 use ows_api::projects::project_get::{Milestone, Project};
 use ows_ui::{
     MEDIUM, Named, Paints, Route, When, Words, open,
-    parts::{Ask, column, icon_button, quiet, row, small_button, symbol},
+    parts::{Ask, Worded, column, icon_button, quiet, row, small_button, symbol},
     pieces::filter,
 };
 use std::{collections::BTreeMap, sync::Arc};
@@ -236,7 +236,7 @@ impl Gantt {
         let undated = (undated > 0).then(|| {
             small_button("unscheduled")
                 .ghost()
-                .label(format!(
+                .worded(format!(
                     "{} \u{b7} {undated}",
                     cx.text("projects.plan.unscheduled")
                 ))
@@ -266,7 +266,7 @@ impl Gantt {
             .gap(px(6.))
             .child(
                 small_button("timeline-today")
-                    .label(cx.text("projects.month.today"))
+                    .worded(cx.text("projects.month.today"))
                     .on_click(cx.listener(|this, _, _, cx| {
                         let today = this.axis.as_ref().map_or(0, |axis| axis.today);
                         this.look_at(today as f32, cx);

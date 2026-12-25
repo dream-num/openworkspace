@@ -20,8 +20,8 @@ use ows_client::{Api, CallError};
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, open,
     parts::{
-        Ask, Pressed, column, glyph, quiet, row, small_button, symbol, toast, toast_problem,
-        waiting_rows,
+        Ask, Pressed, Worded, column, glyph, quiet, row, small_button, symbol, toast,
+        toast_problem, waiting_rows,
     },
     people::person,
 };
@@ -283,7 +283,7 @@ impl Timing {
         let act = |name: &'static str, icon: &str, label: &str, cx: &App| {
             small_button(name)
                 .icon(glyph(icon).size(px(16.)))
-                .label(cx.text(label))
+                .worded(cx.text(label))
                 .disabled(self.busy)
         };
         let talks = rooms::may(cx)
@@ -391,7 +391,7 @@ impl Timing {
             row().child(
                 small_button("more-meetings")
                     .ghost()
-                    .label(label)
+                    .worded(label)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.more = !this.more;
                         cx.notify();
@@ -413,7 +413,7 @@ impl Timing {
                 })
                 .size(px(16.)),
             )
-            .label(cx.text("projects.plan.history"))
+            .worded(cx.text("projects.plan.history"))
             .on_click(cx.listener(|this, _, _, cx| this.read_history(cx)))
             .named("task-history");
         let said = |id: &str, name: &str, words: &str, cx: &App| {

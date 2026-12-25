@@ -36,7 +36,9 @@ use ows_api::mail::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, apart,
     look::over,
-    parts::{chip, column, failed, glyph, icon_button, quiet, row, small_button, waiting_rows},
+    parts::{
+        Worded, chip, column, failed, glyph, icon_button, quiet, row, small_button, waiting_rows,
+    },
 };
 use std::collections::{HashMap, HashSet};
 
@@ -593,7 +595,7 @@ impl Reading {
         let buttons = answers.map(|(at, (name, icon, text, start))| {
             small_button(SharedString::from(name.clone()))
                 .icon(glyph(icon).size(px(16.)))
-                .label(text)
+                .worded(text)
                 // The usual answer leads.
                 .when(at == 0, |first| {
                     let ground = paint.primary_container;

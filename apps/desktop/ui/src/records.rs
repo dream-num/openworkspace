@@ -5,8 +5,8 @@ use crate::{
     files,
     look::Paints,
     parts::{
-        Named, Parts, column, empty, failed, glyph, icon_button, measured, menu_item, quiet, row,
-        small_button, symbol, waiting_rows,
+        Named, Parts, Worded, column, empty, failed, glyph, icon_button, measured, menu_item,
+        quiet, row, small_button, symbol, waiting_rows,
     },
     pick::small_choice_button,
     pieces,
@@ -596,7 +596,7 @@ impl<R: Send + Clone + 'static> Records<R> {
                 gpui_component::Disableable::disabled(
                     small_button(act.id)
                         .icon(glyph(act.icon))
-                        .label(cx.text(act.label)),
+                        .worded(cx.text(act.label)),
                     none,
                 )
                 .on_click(move |_, window, cx| run(able.clone(), window, cx))

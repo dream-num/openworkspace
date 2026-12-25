@@ -15,7 +15,7 @@ use ows_api::Value;
 use ows_client::{Api, api::Answer};
 use ows_ui::{
     Calls, Named, Paints, When, Words,
-    parts::{column, field, glyph, quiet, row, small_button, waiting_rows},
+    parts::{Worded, column, field, glyph, quiet, row, small_button, waiting_rows},
     pick::{Day, choice_button, date_field},
 };
 use serde_json::json;
@@ -385,7 +385,7 @@ impl Render for History {
                 })
                 .size(px(16.)),
             )
-            .label(cx.text("projects.schedule.history"))
+            .worded(cx.text("projects.schedule.history"))
             .on_click(cx.listener(|this, _, window, cx| this.unfold(window, cx)))
             .named("event-history");
         let line = column().gap(px(12.)).child(row().child(toggle));
@@ -456,7 +456,7 @@ impl Render for History {
         let every = self.at.is_some().then(|| {
             small_button("all-changes")
                 .ghost()
-                .label(cx.text("projects.schedule.all"))
+                .worded(cx.text("projects.schedule.all"))
                 .on_click(cx.listener(|this, _, window, cx| this.all_changes(window, cx)))
                 .named("all-changes")
         });

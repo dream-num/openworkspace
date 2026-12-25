@@ -18,8 +18,8 @@ use gpui_component::{
 use ows_ui::{
     CallError, Calls, Loaded, Named, Paints, Words,
     parts::{
-        Pressed, button, column, empty, failed, glyph, heading, icon_button, main_head, quiet, row,
-        small_button, waiting_rows,
+        Pressed, Worded, button, column, empty, failed, glyph, heading, icon_button, main_head,
+        quiet, row, small_button, waiting_rows,
     },
     pieces::{finder, open_card, page},
 };
@@ -107,7 +107,7 @@ impl Chooser {
             Loaded::Failed(_) => {
                 let again = small_button("definitions-again")
                     .ghost()
-                    .label(cx.text("approvals.definition.retry"))
+                    .worded(cx.text("approvals.definition.retry"))
                     .on_click(cx.listener(|this, _, _, cx| this.read_owned(cx)));
                 let failed = row()
                     .gap(px(6.))
@@ -120,7 +120,7 @@ impl Chooser {
                 let owned = owned.clone();
                 let change = small_button("change-definition")
                     .icon(glyph("label"))
-                    .label(cx.text("approvals.definition.title"))
+                    .worded(cx.text("approvals.definition.title"))
                     .on_click(move |_, window, cx| definition::ask(owned.clone(), window, cx));
                 Some(change.named("change-definition").into_any_element())
             }

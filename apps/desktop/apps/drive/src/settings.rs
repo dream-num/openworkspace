@@ -9,7 +9,7 @@ use gpui_component::{WindowExt, button::ButtonVariants, checkbox::Checkbox};
 use ows_ui::{
     Named, Words, Workspace,
     fields::panel,
-    parts::{button, column, field, quiet, row, small_button, symbol},
+    parts::{Worded, button, column, field, quiet, row, small_button, symbol},
 };
 
 struct Settings {
@@ -33,7 +33,7 @@ impl Render for Settings {
         let folder = downloads(cx).to_string_lossy().into_owned();
         let converts = Workspace::of(cx).store.choice(CONVERTS).unwrap_or(false);
         let choose = small_button("choose-downloads")
-            .label(cx.text("drive.settings.choose"))
+            .worded(cx.text("drive.settings.choose"))
             .on_click(cx.listener(|this, _, window, cx| {
                 this.drive
                     .update(cx, |drive, cx| drive.choose_downloads(window, cx));

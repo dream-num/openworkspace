@@ -28,7 +28,7 @@ use ows_ui::{
     fields::{hint, problem},
     markdown::markdown,
     parts::{
-        banner, button, chip, column, failed, heading, icon_button, main_head, quiet, row,
+        Worded, banner, button, chip, column, failed, heading, icon_button, main_head, quiet, row,
         small_button, symbol, waiting,
     },
     passage::Passage,
@@ -221,7 +221,7 @@ impl Preview {
                 .child(
                     small_button("edit-copy")
                         .primary()
-                        .label(cx.text("drive.preview.edit"))
+                        .worded(cx.text("drive.preview.edit"))
                         .disabled(!can_copy)
                         .on_click(cx.listener(move |this, _, window, cx| {
                             ask_for_copy(&this.file, first, window, cx);

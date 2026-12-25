@@ -30,7 +30,7 @@ use ows_client::CallError;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace, files,
     parts::{
-        button, column, confirm, failed, field, glyph, icon_button, input, quiet, row,
+        Worded, button, column, confirm, failed, field, glyph, icon_button, input, quiet, row,
         small_button, symbol, waiting_rows,
     },
     people::person,
@@ -395,7 +395,7 @@ impl Sharing {
                 small_button("share")
                     .primary()
                     .loading(self.busy)
-                    .label(cx.text("calendar.share"))
+                    .worded(cx.text("calendar.share"))
                     .on_click(cx.listener(|this, _, window, cx| this.share(window, cx)))
                     .named("share"),
             )
@@ -488,7 +488,7 @@ impl Sharing {
                 small_button("audiences")
                     .ghost()
                     .icon(glyph("group"))
-                    .label(cx.text("calendar.addAudience"))
+                    .worded(cx.text("calendar.addAudience"))
                     .disabled(self.busy)
                     .dropdown_menu(move |menu, _, _| {
                         free.iter().fold(menu, |menu, one| {

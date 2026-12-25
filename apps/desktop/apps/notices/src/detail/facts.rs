@@ -11,7 +11,7 @@ use gpui::{
 use ows_api::notifications::{attention_get::HistoryItem, attention_list::Item};
 use ows_ui::{
     Named, Paints, When, Words, open_link,
-    parts::{chip, column, glyph, quiet, row, small_button, symbol},
+    parts::{Worded, chip, column, glyph, quiet, row, small_button, symbol},
 };
 
 impl Detail {
@@ -243,7 +243,7 @@ impl Detail {
                 Some(
                     small_button(("link", at))
                         .icon(glyph("open_in_new"))
-                        .label(sentence(language, &link.label))
+                        .worded(sentence(language, &link.label))
                         .on_click(cx.listener(move |_, _, window, cx| {
                             cx.emit(Closed);
                             open_link(&href, window, cx);

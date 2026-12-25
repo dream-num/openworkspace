@@ -16,8 +16,8 @@ use gpui_component::{
 use ows_ui::{
     Named, Paints, Words,
     parts::{
-        avatar, button, chip, column, field, glyph, heading, icon_button, input, main_head, row,
-        small_button, symbol,
+        Worded, avatar, button, chip, column, field, glyph, heading, icon_button, input, main_head,
+        row, small_button, symbol,
     },
     pick::choice_button,
 };
@@ -27,7 +27,7 @@ fn small(name: impl Into<String>, icon: &str, text: SharedString) -> Button {
     small_button(SharedString::from(name.clone()))
         .ghost()
         .icon(glyph(icon).size(px(16.)))
-        .label(text)
+        .worded(text)
         // Its words stand under the fields' own edge.
         .ml(px(-8.))
         .named(name)
@@ -394,7 +394,7 @@ impl Render for Editor {
             .child(
                 small_button("save")
                     .primary()
-                    .label(cx.text("contacts.save"))
+                    .worded(cx.text("contacts.save"))
                     .loading(self.saving)
                     .disabled(!may_save)
                     .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))

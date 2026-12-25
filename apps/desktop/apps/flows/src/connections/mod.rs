@@ -22,8 +22,8 @@ use ows_ui::{
     cards::front,
     open_link,
     parts::{
-        Ask, avatar, card, chip, column, confirm, empty, failed, field, quiet, row, small_button,
-        symbol, toast_problem, waiting_rows,
+        Ask, Worded, avatar, card, chip, column, confirm, empty, failed, field, quiet, row,
+        small_button, symbol, toast_problem, waiting_rows,
     },
 };
 use std::{collections::HashMap, time::Duration};
@@ -323,7 +323,7 @@ impl Connections {
                 actions = actions.child(
                     small_button(SharedString::from(format!("check {id}")))
                         .loading(busy)
-                        .label(cx.text("flows.connectors.checkConnection"))
+                        .worded(cx.text("flows.connectors.checkConnection"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.check(of.clone(), connection.clone(), window, cx);
                         }))
@@ -358,7 +358,7 @@ impl Connections {
                 actions = actions.child(
                     small_button(SharedString::from(format!("check {}", link.id)))
                         .loading(busy)
-                        .label(cx.text_with("flows.connectors.checkNamed", &given))
+                        .worded(cx.text_with("flows.connectors.checkNamed", &given))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.check(of.clone(), connection.clone(), window, cx);
                         }))
@@ -371,7 +371,7 @@ impl Connections {
             actions = actions.child(
                 small_button(SharedString::from(format!("disconnect {id}")))
                     .ghost()
-                    .label(cx.text("flows.connectors.disconnect"))
+                    .worded(cx.text("flows.connectors.disconnect"))
                     .on_click(
                         cx.listener(move |this, _, window, cx| this.disconnect(&of, window, cx)),
                     )
@@ -383,7 +383,7 @@ impl Connections {
             actions = actions.child(
                 small_button(SharedString::from(format!("remove {id}")))
                     .ghost()
-                    .label(cx.text("flows.connectors.removeServer"))
+                    .worded(cx.text("flows.connectors.removeServer"))
                     .on_click(cx.listener(move |this, _, window, cx| this.remove(&of, window, cx)))
                     .named(format!("remove {}", connector.name)),
             );

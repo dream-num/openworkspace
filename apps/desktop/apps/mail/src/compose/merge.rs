@@ -10,7 +10,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Named, Paints, Words, Workspace,
-    parts::{column, icon_button, quiet, row, small_button, small_input},
+    parts::{Worded, column, icon_button, quiet, row, small_button, small_input},
     pick::choice_button,
 };
 use std::collections::BTreeMap;
@@ -209,7 +209,7 @@ impl Composer {
         });
         let rows: Vec<_> = rows.collect();
         let add = small_button("add-row")
-            .label(cx.text("mail.merge.addRecipient"))
+            .worded(cx.text("mail.merge.addRecipient"))
             .on_click(cx.listener(|this, _, window, cx| {
                 let row = this.row(&Default::default(), window, cx);
                 if let Some(merge) = &mut this.merge {
@@ -220,7 +220,7 @@ impl Composer {
             .named("add-row");
         let paste = small_button("paste-rows")
             .ghost()
-            .label(cx.text("mail.merge.importCsv"))
+            .worded(cx.text("mail.merge.importCsv"))
             .on_click(cx.listener(|this, _, _, cx| {
                 if let Some(merge) = &mut this.merge {
                     merge.pastes = !merge.pastes;
@@ -230,7 +230,7 @@ impl Composer {
             .named("paste-rows");
         let pasted = merge.pastes.then(|| {
             let load = small_button("load-rows")
-                .label(cx.text("mail.merge.applyCsv"))
+                .worded(cx.text("mail.merge.applyCsv"))
                 .on_click(cx.listener(|this, _, window, cx| this.load_rows(window, cx)))
                 .named("load-rows");
             column()

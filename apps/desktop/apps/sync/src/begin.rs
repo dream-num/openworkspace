@@ -13,7 +13,7 @@ use ows_sync::folder::Unfit;
 use ows_ui::{
     Named, Paints, Words,
     cards::{Tone, block, line, note},
-    parts::{column, glyph, quiet, row, small_button},
+    parts::{Worded, column, glyph, quiet, row, small_button},
     pieces::app_tile,
 };
 use std::path::{Path, PathBuf};
@@ -121,7 +121,7 @@ impl SyncFolder {
     fn draw_where(&self, begin: &Begin, cx: &mut Context<Self>) -> gpui::Div {
         let name = begin.folder.file_name().map(|name| name.to_string_lossy());
         let change = small_button("place")
-            .label(cx.text("sync.begin.change"))
+            .worded(cx.text("sync.begin.change"))
             .on_click(cx.listener(|this, _, window, cx| this.place(window, cx)))
             .named("place")
             .into_any_element();
@@ -162,7 +162,7 @@ impl SyncFolder {
         let button = small_button("begin")
             .primary()
             .icon(glyph("cloud_sync"))
-            .label(cx.text(words))
+            .worded(cx.text(words))
             .loading(begin.beginning)
             .disabled(none || !fits || begin.beginning)
             .named("begin")

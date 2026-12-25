@@ -2,7 +2,9 @@
 //! words. The page's `AiReportProblemItem.tsx`. Ask with `usable(report::SUBMIT, …)` whether it can be told at all.
 
 use crate::{
-    parts::{Ask, Named, column, icon_button, input, row, small_button, toast, toast_problem},
+    parts::{
+        Ask, Named, Worded, column, icon_button, input, row, small_button, toast, toast_problem,
+    },
     workspace::{Calls, Words},
 };
 use gpui::{
@@ -58,7 +60,7 @@ impl Render for Report {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let reasons = REASONS.map(|(reason, text)| {
             let chosen = self.reasons.contains(&reason);
-            let button = small_button(reason).label(cx.text(text));
+            let button = small_button(reason).worded(cx.text(text));
             (if chosen { button.primary() } else { button })
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if chosen {

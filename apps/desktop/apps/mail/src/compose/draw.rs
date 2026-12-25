@@ -18,7 +18,7 @@ use gpui_component::{
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Words, main_key,
-    parts::{button, column, icon_button, quiet, row, small_button, waiting},
+    parts::{Worded, button, column, icon_button, quiet, row, small_button, waiting},
     pick::{People, small_choice_button},
 };
 
@@ -152,7 +152,7 @@ impl Composer {
             .px(px(8.))
             .font_normal()
             .text_color(cx.paint().on_surface_variant)
-            .label(cx.text(text))
+            .worded(cx.text(text))
     }
     fn draw_people(
         &self,

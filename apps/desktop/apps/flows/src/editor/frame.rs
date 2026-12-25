@@ -18,7 +18,7 @@ use ows_api::Capability;
 use ows_ui::{
     Loaded, Named, Paints, Route, Words, Workspace, open,
     parts::{
-        banner, column, glyph, icon_button, main_head, menu_item, quiet, row, small_button,
+        Worded, banner, column, glyph, icon_button, main_head, menu_item, quiet, row, small_button,
         small_input, waiting,
     },
 };
@@ -51,7 +51,7 @@ impl Editor {
         if !self.is_editable() {
             let words = [("name", (&flow.owner.name).into())];
             let copy = small_button("make-copy")
-                .label(cx.text("flows.editor.copy"))
+                .worded(cx.text("flows.editor.copy"))
                 .on_click(cx.listener(|this, _, window, cx| this.copy(window, cx)))
                 .named("make-copy");
             let said = cx.text_with("flows.editor.readOnly", &words);
@@ -69,7 +69,7 @@ impl Editor {
                 let pointer = format!("{}/with/nodeVersion", newer.pointer);
                 let id = SharedString::from(format!("upgrade {at}"));
                 small_button(id.clone())
-                    .label(cx.text_with("flows.datasync.upgradeVersion", &words))
+                    .worded(cx.text_with("flows.datasync.upgradeVersion", &words))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.put(&pointer, Some(json!(latest)), cx);
                         if let Some(flow) = this.flow.ready_mut() {
@@ -103,7 +103,7 @@ impl Editor {
                 small_button(id.clone())
                     .primary()
                     .disabled(self.busy)
-                    .label(cx.text("flows.datasync.acceptSchemaResume"))
+                    .worded(cx.text("flows.datasync.acceptSchemaResume"))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.accept_columns(step.clone(), window, cx);
                     }))
@@ -174,7 +174,7 @@ impl Editor {
             .ghost()
             .icon(glyph(icon))
             .disabled(self.status != Status::Saved)
-            .label(said)
+            .worded(said)
             .on_click(cx.listener(|this, _, window, cx| this.turn_to(Side::Checks, window, cx)));
         let wrong = self.status == Status::Failed || self.status == Status::Saved && errors > 0;
         let status = if wrong {
@@ -185,7 +185,7 @@ impl Editor {
         let runs = small_button("runs")
             .ghost()
             .icon(glyph("history"))
-            .label(cx.text("flows.editor.side.activity"))
+            .worded(cx.text("flows.editor.side.activity"))
             .on_click(cx.listener(|this, _, window, cx| this.turn_to(Side::Activity, window, cx)));
         // The name reads as the title of the page, and is a field as soon as the pointer is over it. It is as wide as
         // its words, which stand unseen under it to say so.
@@ -322,7 +322,7 @@ impl Editor {
         let test = small_button("test")
             .icon(glyph("science"))
             .disabled(!editable)
-            .label(cx.text("flows.editor.test"))
+            .worded(cx.text("flows.editor.test"))
             .on_click(cx.listener(|this, _, window, cx| this.turn_to(Side::Test, window, cx)));
         // What runs as the organization's own account is turned on by those who may review it.
         let reviewed = flow.service.is_some() || needs_review(&self.definition);
@@ -330,7 +330,7 @@ impl Editor {
         let turn = small_button("turn")
             .disabled(self.busy || !editable || !allowed || !flow.enabled && !self.may_run())
             .loading(self.busy)
-            .label(cx.text(if flow.enabled {
+            .worded(cx.text(if flow.enabled {
                 "flows.editor.turnOff"
             } else {
                 "flows.editor.turnOn"

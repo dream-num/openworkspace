@@ -20,7 +20,7 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words,
     cards::block,
     open,
-    parts::{card, chip, column, failed, quiet, row, small_button, symbol, waiting_rows},
+    parts::{Worded, card, chip, column, failed, quiet, row, small_button, symbol, waiting_rows},
     pieces::{ground, page},
     texts::grouped,
 };
@@ -440,7 +440,7 @@ impl Render for Traces {
                 searched("trace-search", &self.search, cx).into_any_element(),
                 small_button("open-trace")
                     .primary()
-                    .label(cx.text("flows.trace.searchButton"))
+                    .worded(cx.text("flows.trace.searchButton"))
                     .on_click(cx.listener(|this, _, _, cx| this.find(cx)))
                     .named("open-trace")
                     .into_any_element(),

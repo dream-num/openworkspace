@@ -26,7 +26,7 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words, open, open_link,
     parts::{
-        button, card, chip, column, glyph, heading, icon_button, main_head, quiet, row,
+        Worded, button, card, chip, column, glyph, heading, icon_button, main_head, quiet, row,
         small_button, symbol, toast_problem, waiting_rows,
     },
 };
@@ -312,14 +312,14 @@ impl RecordPage {
                 small_button("open-record")
                     .primary()
                     .icon(glyph("open_in_new"))
-                    .label(there)
+                    .worded(there)
                     .on_click(move |_, window, cx| open_link(&link, window, cx))
                     .named("open-record")
             }))
             .children(record.correlation_id.clone().map(|id| {
                 let route = Route::of(["flows", "traces"]).with("correlation", id);
                 small_button("open-trace")
-                    .label(cx.text("flows.extref.viewTrace"))
+                    .worded(cx.text("flows.extref.viewTrace"))
                     .on_click(move |_, window, cx| open(route.clone(), window, cx))
                     .named("open-trace")
             }));

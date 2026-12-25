@@ -17,7 +17,7 @@ use gpui_component::{
 use ows_ui::{
     Named, Paints,
     look::over,
-    parts::{glyph, row, small_button, symbol},
+    parts::{Worded, glyph, row, small_button, symbol},
     pick::People,
 };
 
@@ -308,5 +308,5 @@ pub fn act(id: &'static str, label: impl Into<SharedString>, high: f32, cx: &App
         .text_size(px(14.))
         .font_normal()
         .text_color(paint.primary)
-        .label(label)
+        .worded(label)
 }

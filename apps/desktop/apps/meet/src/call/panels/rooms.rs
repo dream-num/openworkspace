@@ -19,7 +19,7 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{button, card, chip, column, glyph, input, quiet, row, small_button, symbol},
+    parts::{Worded, button, card, chip, column, glyph, input, quiet, row, small_button, symbol},
 };
 use std::ops::RangeInclusive;
 
@@ -313,7 +313,7 @@ impl Rooms {
         let join = open.map(|call| {
             small_button(SharedString::from(format!("join {id}")))
                 .primary()
-                .label(cx.text("meet.home.join"))
+                .worded(cx.text("meet.home.join"))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.room
                         .update(cx, |room, cx| room.go_into(call.clone(), cx));
@@ -323,7 +323,7 @@ impl Rooms {
         let ask = (own && !hosts && room.rooms.are_open()).then(|| {
             small_button(SharedString::from(format!("ask {id}")))
                 .icon(glyph("notifications").size(px(16.)))
-                .label(cx.text("meet.interaction.breakoutAskHelp"))
+                .worded(cx.text("meet.interaction.breakoutAskHelp"))
                 .disabled(self.doing.busy)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.ask(id.clone(), window, cx);

@@ -19,7 +19,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{glyph, icon_button, row, small_button, tiny_icon_button},
+    parts::{Worded, glyph, icon_button, row, small_button, tiny_icon_button},
 };
 use serde_json::Value;
 use std::rc::Rc;
@@ -305,7 +305,7 @@ impl Editor {
         if offered.is_empty() {
             let none = small_button(name.clone())
                 .disabled(true)
-                .label(cx.text("flows.panel.noVariables"));
+                .worded(cx.text("flows.panel.noVariables"));
             return Some(div().child(none));
         }
         let view = cx.entity();

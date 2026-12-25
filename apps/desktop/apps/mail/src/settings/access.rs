@@ -19,7 +19,9 @@ use ows_api::mail::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
-    parts::{button, chip, column, failed, field, input, quiet, row, small_button, waiting},
+    parts::{
+        Worded, button, chip, column, failed, field, input, quiet, row, small_button, waiting,
+    },
 };
 
 pub struct Access {
@@ -215,7 +217,7 @@ impl Access {
             };
             let shown = secret.clone();
             let copy = small_button("copy-password")
-                .label(cx.text(words))
+                .worded(cx.text(words))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     cx.write_to_clipboard(ClipboardItem::new_string(secret.clone()));
                     this.copied = true;
@@ -249,7 +251,7 @@ impl Access {
             let revoke = small_button(SharedString::from(format!("revoke {id}")))
                 .ghost()
                 .disabled(self.busy)
-                .label(cx.text("mail.access.appPasswords.revoke"))
+                .worded(cx.text("mail.access.appPasswords.revoke"))
                 .on_click(cx.listener(move |this, _, _, cx| this.revoke(id.clone(), cx)))
                 .named(format!("revoke {name}"));
             row()

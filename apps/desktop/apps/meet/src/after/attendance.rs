@@ -15,7 +15,7 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
-    parts::{chip, column, glyph, quiet, row, small_button, toast_problem, waiting_rows},
+    parts::{Worded, chip, column, glyph, quiet, row, small_button, toast_problem, waiting_rows},
     people::person,
     when::length,
 };
@@ -178,7 +178,7 @@ impl Attendance {
                 div().pt(px(8.)).flex().child(
                     small_button("attendance-csv")
                         .icon(glyph("download").size(px(16.)))
-                        .label(cx.text("meet.attendance.export"))
+                        .worded(cx.text("meet.attendance.export"))
                         .on_click(cx.listener(|this, _, window, cx| this.export(window, cx)))
                         .named("attendance-csv"),
                 ),

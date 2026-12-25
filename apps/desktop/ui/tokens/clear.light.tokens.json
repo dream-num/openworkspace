@@ -77,6 +77,13 @@
   },
   "color": {
     "$type": "color",
+    "outline": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5513725, 0.5545098, 0.5607843],
+        "hex": "#8d8d8f"
+      }
+    },
     "outline-variant": {
       "$value": {
         "colorSpace": "srgb",

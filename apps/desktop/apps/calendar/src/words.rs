@@ -13,7 +13,7 @@ use gpui_component::{
 use ows_api::calendar::event_create::DescriptionLine as Line;
 use ows_ui::{
     Named, Paints, Words as _, open_link,
-    parts::{Ask, column, glyph, input, row, small_button, tiny_icon_button},
+    parts::{Ask, Worded, column, glyph, input, row, small_button, tiny_icon_button},
 };
 
 pub struct Words {
@@ -358,5 +358,5 @@ pub fn draw(name: &'static str, lines: &[Line], cx: &gpui::App) -> Div {
 pub fn offer(name: &'static str, icon: &str, label: impl Into<SharedString>) -> Button {
     small_button(name)
         .icon(glyph(icon).size(px(16.)))
-        .label(label)
+        .worded(label)
 }

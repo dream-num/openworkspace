@@ -16,7 +16,7 @@ use ows_api::approvals as api;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Words,
     parts::{
-        card, chip, column, confirm, empty, failed, glyph, heading, main_head, quiet, row,
+        Worded, card, chip, column, confirm, empty, failed, glyph, heading, main_head, quiet, row,
         small_button, toast, toast_problem, waiting_rows,
     },
     pieces::page,
@@ -257,7 +257,7 @@ impl Templates {
             .collect();
         let button = |act: &'static str, word: &str| {
             small_button(SharedString::from(format!("{act} {}", template.id)))
-                .label(cx.text(word))
+                .worded(cx.text(word))
                 .disabled(self.busy)
         };
         let id = template.id.clone();
@@ -355,7 +355,7 @@ impl Templates {
                 .gap(px(8.))
                 .child(
                     small_button(SharedString::from(format!("use {}", starter.slug)))
-                        .label(cx.text("approvals.templates.usePublish"))
+                        .worded(cx.text("approvals.templates.usePublish"))
                         .disabled(self.busy)
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.use_starter(&one, window, cx)
@@ -365,7 +365,7 @@ impl Templates {
                 .child(
                     small_button(SharedString::from(format!("customize {}", starter.slug)))
                         .ghost()
-                        .label(cx.text("approvals.templates.customize"))
+                        .worded(cx.text("approvals.templates.customize"))
                         .on_click(cx.listener(move |this, _, _, cx| this.customize(&two, cx)))
                         .named(format!("customize {name}")),
                 )
@@ -478,7 +478,7 @@ impl Render for Templates {
             small_button("new-template")
                 .primary()
                 .icon(glyph("add"))
-                .label(cx.text("approvals.templates.create"))
+                .worded(cx.text("approvals.templates.create"))
                 .on_click(cx.listener(|this, _, _, cx| {
                     let begin = Begin::blank(this.category("general", cx), cx);
                     this.design(begin, cx);

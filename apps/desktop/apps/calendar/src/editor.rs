@@ -12,7 +12,9 @@ use gpui::{
 use gpui_component::{button::ButtonVariants, checkbox::Checkbox, scroll::ScrollableElement};
 use ows_ui::{
     Named, Paints, Words,
-    parts::{HEAD, column, heading, icon_button, main_head, row, small_button, tiny_icon_button},
+    parts::{
+        HEAD, Worded, column, heading, icon_button, main_head, row, small_button, tiny_icon_button,
+    },
     pieces::{tab, tabs},
 };
 
@@ -89,7 +91,7 @@ impl Form {
             .children((!task).then(|| {
                 small_button("more-options")
                     .ghost()
-                    .label(cx.text("calendar.moreOptions"))
+                    .worded(cx.text("calendar.moreOptions"))
                     .on_click(cx.listener(|this, _, window, cx| this.go_full(window, cx)))
                     .named("more-options")
             }))

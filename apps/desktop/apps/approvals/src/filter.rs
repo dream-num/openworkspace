@@ -15,7 +15,7 @@ use jiff::civil::Date;
 use ows_api::approvals as api;
 use ows_ui::{
     Named, Paints, When, Words,
-    parts::{row, small_button},
+    parts::{Worded, row, small_button},
     pick::{Chosen, Day, People},
 };
 
@@ -336,7 +336,7 @@ impl Render for Filter {
             .children(some.then(|| {
                 small_button("clear-filters")
                     .ghost()
-                    .label(cx.text("approvals.filter.clear"))
+                    .worded(cx.text("approvals.filter.clear"))
                     .on_click(cx.listener(|this, _, window, cx| this.clear(window, cx)))
                     .named("clear-filters")
             }))

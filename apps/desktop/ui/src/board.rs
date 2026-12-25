@@ -6,8 +6,8 @@ use crate::{
     form::{self, Form, Given},
     look::Paints,
     parts::{
-        Ask, Named, Parts, column, confirm, failed, heading, icon_button, main_head, quiet, row,
-        small_button, toast, toast_problem, waiting,
+        Ask, Named, Parts, Worded, column, confirm, failed, heading, icon_button, main_head, quiet,
+        row, small_button, toast, toast_problem, waiting,
     },
     pieces,
     route::Route,
@@ -550,7 +550,7 @@ where
 
 /// A button of a page: its id, which the tour clicks, and the id of its name.
 pub fn press(id: &'static str, name: &str, cx: &App) -> gpui_component::button::Button {
-    small_button(id).label(cx.text(name)).named(id)
+    small_button(id).worded(cx.text(name)).named(id)
 }
 /// The one that matters most.
 pub fn press_first(id: &'static str, name: &str, cx: &App) -> gpui_component::button::Button {

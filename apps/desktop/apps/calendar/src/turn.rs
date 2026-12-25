@@ -14,7 +14,9 @@ use gpui_component::{
 use jiff::civil::Date;
 use ows_ui::{
     Named, Paints, Route, When, Words, Workspace, open,
-    parts::{icon_button, main_head, menu_item, row, small_button, symbol, tiny_icon_button},
+    parts::{
+        Worded, icon_button, main_head, menu_item, row, small_button, symbol, tiny_icon_button,
+    },
 };
 
 /// The key of each view, as the page has them.
@@ -76,7 +78,7 @@ impl Calendar {
         main_head(cx)
             .child(
                 small_button("today")
-                    .label(cx.text("calendar.today"))
+                    .worded(cx.text("calendar.today"))
                     .on_click(cx.listener(|this, _, window, cx| this.today(window, cx)))
                     .named("today"),
             )
@@ -205,7 +207,7 @@ impl Calendar {
         let label = cx.text(&format!("calendar.view.{}", view.name()));
         div().relative().named("views").child(
             small_button("views")
-                .label(label)
+                .worded(label)
                 .dropdown_caret(true)
                 .dropdown_menu(move |menu, _, cx| {
                     let mut menu = menu;

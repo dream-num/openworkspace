@@ -22,7 +22,7 @@ use ows_api::Value;
 use ows_ui::{
     Named, Paints, Words,
     money::{money, number},
-    parts::{column, glyph, icon_button, quiet, row, small_button, small_input},
+    parts::{Worded, column, glyph, icon_button, quiet, row, small_button, small_input},
     pick::Day,
 };
 use serde_json::{Map, json};
@@ -204,7 +204,7 @@ impl Render for Lines {
         });
         let add = small_button("add-row")
             .icon(glyph("add"))
-            .label(cx.text("approvals.form.addLineItem"))
+            .worded(cx.text("approvals.form.addLineItem"))
             .on_click(cx.listener(|this, _, window, cx| {
                 this.add(&Value::Null, window, cx);
                 cx.emit(Changed);

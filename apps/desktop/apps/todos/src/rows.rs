@@ -16,7 +16,7 @@ use ows_api::todos::{
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, When, Words, Workspace,
     parts::{
-        SIDE, column, empty, failed, glyph, icon_button, quiet, row, small_button, symbol,
+        SIDE, Worded, column, empty, failed, glyph, icon_button, quiet, row, small_button, symbol,
         waiting_rows,
     },
 };
@@ -189,7 +189,7 @@ impl Todos {
             .gap(px(8.))
             .child(
                 small_button("dismiss")
-                    .label(cx.text("todos.dismiss"))
+                    .worded(cx.text("todos.dismiss"))
                     .on_click(cx.listener(move |_, _, window, cx| {
                         cx.stop_propagation();
                         let input = ItemDismissInput { item: no.clone() };
@@ -202,7 +202,7 @@ impl Todos {
             .child(
                 small_button("confirm-item")
                     .primary()
-                    .label(cx.text("todos.confirm"))
+                    .worded(cx.text("todos.confirm"))
                     .on_click(cx.listener(move |_, _, window, cx| {
                         cx.stop_propagation();
                         let input = ItemConfirmInput {
@@ -386,7 +386,7 @@ impl Todos {
             let adds = self.may_add().then(|| {
                 small_button("empty-add")
                     .icon(symbol("add").min_size(px(16.)))
-                    .label(cx.text("todos.add"))
+                    .worded(cx.text("todos.add"))
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.composer.focus_handle(cx).focus(window, cx);
                     }))

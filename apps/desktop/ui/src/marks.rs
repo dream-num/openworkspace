@@ -101,7 +101,16 @@ pub fn soft_tile(name: &str, color: Hsla, size: f32, cx: &App) -> Div {
         .border_1()
         .border_color(color.opacity(0.16))
         .text_color(shaded(color, 0.82, cx))
-        .child(glyph(name, size))
+        .child(glyph(
+            name,
+            match size {
+                ..=26. => 16.,
+                ..=34. => 20.,
+                ..=44. => 24.,
+                ..=64. => 32.,
+                _ => 48.,
+            },
+        ))
 }
 pub fn app_tile(app: &str, size: f32, cx: &App) -> Div {
     soft_tile(app_symbol(app), app_color(app), size, cx)
@@ -112,10 +121,9 @@ pub fn tile(name: &str, color: Hsla, size: f32) -> Div {
     square(size)
         .bg(color)
         .text_color(gpui::white())
-        .child(glyph(name, size))
+        .child(glyph(name, (size * 0.6).round()))
 }
 fn glyph(name: &str, size: f32) -> AnyElement {
-    let size = (size * 0.6).round();
     if is_colored(name) {
         return colored(name, size);
     }
@@ -123,9 +131,9 @@ fn glyph(name: &str, size: f32) -> AnyElement {
 }
 fn square(size: f32) -> Div {
     let corner = match size {
-        ..30. => 6.,
-        ..46. => 8.,
-        _ => 12.,
+        ..=28. => 6.,
+        ..=48. => 8.,
+        _ => 16.,
     };
     row()
         .flex_none()
