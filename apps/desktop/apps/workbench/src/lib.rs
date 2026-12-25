@@ -76,6 +76,11 @@ impl Page for Workbench {
         }
         cx.notify();
     }
+    fn shown(&mut self, shown: bool, _: &mut Window, cx: &mut Context<Self>) {
+        if let Some(overview) = self.overview.as_ref().filter(|_| shown && !self.managing) {
+            overview.update(cx, |overview, cx| overview.come_back(cx));
+        }
+    }
 }
 
 impl Render for Workbench {

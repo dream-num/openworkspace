@@ -185,6 +185,13 @@ impl Overview {
         self.focus.focus(window, cx);
         cx.notify();
     }
+    /// The person comes back to the page. The server announces no change of a group, so these are read again.
+    pub fn come_back(&mut self, cx: &mut Context<Self>) {
+        let part = Part::Groups;
+        if self.has(part.module(), cx) && !self.reading.contains(&part) {
+            self.read(part, cx);
+        }
+    }
 
     fn turn_page(&mut self, cx: &mut Context<Self>) {
         let now = cx.clock().now();

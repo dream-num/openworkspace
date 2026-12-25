@@ -145,7 +145,9 @@ impl Contacts {
                     this.look_up(&found, window, cx);
                 }
             }),
-            cx.follow(&["contacts.", "directory."], |this, cx| this.read(cx)),
+            cx.follow(&["contacts.", "organization.member."], |this, cx| {
+                this.read(cx)
+            }),
         ];
         let looks = Workspace::of(cx).store.choice("contacts/list");
         editor::keys(cx);
@@ -531,6 +533,12 @@ impl Page for Contacts {
                 let id = id.to_owned();
                 self.leave_editor(move |this, _, cx| this.open_contact(&id, cx), window, cx);
             }
+        }
+    }
+    /// The server announces no change of a member: the directory is read again when the person comes back to it.
+    fn shown(&mut self, shown: bool, _: &mut Window, cx: &mut Context<Self>) {
+        if shown && self.place == Place::Directory && self.directory.ready().is_some() {
+            self.read_place(cx);
         }
     }
 }

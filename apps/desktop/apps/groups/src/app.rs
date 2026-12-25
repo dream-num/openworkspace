@@ -110,6 +110,11 @@ impl Page for Groups {
         }
         cx.notify();
     }
+    fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((_, page)) = &self.current {
+            page.shown(shown, window, cx);
+        }
+    }
 }
 
 impl Render for Groups {

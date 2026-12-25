@@ -260,11 +260,18 @@ impl Walk {
         look_for(tour, &mark);
         tour.click(&format!("contact {nora}"));
         tour.wait("mail");
-        tour.pass(Duration::from_millis(700));
-        tour.scroll("mail", 900.);
-        tour.wait(&format!("review {twin}"));
+        // The one who may be the same comes a moment later, below the rest.
+        let review = format!("review {twin}");
+        for _ in 0..40 {
+            if tour.sees(&review) || !tour.sees("mail") {
+                break;
+            }
+            tour.pass(Duration::from_millis(200));
+            tour.scroll("mail", 900.);
+        }
+        tour.wait(&review);
         tour.shot("matches");
-        tour.click(&format!("review {twin}"));
+        tour.click(&review);
         tour.wait("confirm");
         tour.shot("review");
         tour.click("confirm");

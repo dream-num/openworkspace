@@ -81,11 +81,15 @@ fn others(look: (&str, Language)) {
     tour.keys("enter");
     tour.pass(Duration::from_millis(300));
     tour.shot("only");
-    tour.scroll("overview", 700.);
-    tour.wait(&told);
+    reach(tour, &told);
     tour.shot("told");
     tour.click(&told);
     assert!(led(tour).contains(&space));
+    // The server announces no new group: it is there when one comes back to the page.
+    tour.click("app settings");
+    tour.wait_gone("overview");
+    tour.click("app workbench");
+    tour.wait("overview");
     tour.scroll("overview", 1400.);
     reach(tour, &format!("group {group}"));
     tour.shot("group");

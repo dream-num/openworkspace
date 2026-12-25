@@ -470,6 +470,12 @@ impl<S: Sheet> Page for Board<S> {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         self.turn_to(route.clone(), window, cx);
     }
+    /// Read again when the person comes back: the server announces no change of a member or a group.
+    fn shown(&mut self, shown: bool, _: &mut Window, cx: &mut Context<Self>) {
+        if shown && self.read.ready().is_some() {
+            self.again(cx);
+        }
+    }
 }
 
 impl<S: Sheet> Render for Board<S> {
