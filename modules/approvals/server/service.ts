@@ -3,7 +3,8 @@ import { isDeepStrictEqual } from "node:util";
 import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
 import { peopleCapabilities, type PeopleSearchResult } from "@open-workspace/core/people";
 import { fileRef } from "@open-workspace/core/files";
-import { savedStarterText, starterSchema, starterText } from "@open-workspace/core/approval-starters";
+import { defaultCurrencyOf } from "@open-workspace/core/localization";
+import { savedStarterText, starterInCurrency, starterSchema, starterText } from "@open-workspace/core/approval-starters";
 import type { AttentionFigure } from "@open-workspace/core/attention";
 import { formatMoney, formatters, type Formatters } from "@open-workspace/intl/format";
 import { createTextService } from "@open-workspace/intl/text";
@@ -20,11 +21,15 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   APPROVAL_REQUEST_RESOURCE,
   APPROVAL_TEMPLATE_RESOURCE,
+  answersInCurrency,
   approvalFormFieldsOf,
   approvalsEvents,
   approvalStarterTemplates,
+  asksForMoney,
   defaultSpecialCases,
   defaultTimeoutConfig,
+  formInCurrency,
+  limitCurrency,
   normalizeSpecialCases,
   validateApprovalFormStructure,
   type ApprovalDesign,
@@ -838,10 +843,10 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     if (!effectiveFields.length) {
       throw new WorkspaceError("invalid_input", await message(context, "approvals.error.fields"));
     }
-    const normalizedFormSchema: ApprovalFormSchema = {
+    const normalizedFormSchema: ApprovalFormSchema = formInCurrency({
       ...input.formSchema,
       fields: effectiveFields,
-    };
+    }, defaultCurrencyOf(context.localization));
     const explain = await approvalMessages(context);
     const formStructureIssues = validateApprovalFormStructure(normalizedFormSchema, (issue, params) => explain(`approvals.structure.${issue}`, params));
     if (formStructureIssues.length) {
@@ -1011,6 +1016,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         throw new WorkspaceError("invalid_input", await message(context, "approvals.error.fields"));
       }
       nextFormSchema = { ...input.formSchema, fields: effectiveFields };
+      // Its first amount is new. A form that had one and named no currency was in USD all along, and stays so.
+      if (!asksForMoney(existing.formSchema)) nextFormSchema = formInCurrency(nextFormSchema, defaultCurrencyOf(context.localization));
       const explain = await approvalMessages(context);
       const structureIssues = validateApprovalFormStructure(nextFormSchema, (issue, params) => explain(`approvals.structure.${issue}`, params));
       if (structureIssues.length) {
@@ -1256,8 +1263,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     return { template: view, versions: versions.map(templateVersionViewOf) };
   }
 
-  function listStarterTemplates() {
-    return approvalStarterTemplates.map((s) => ({ ...s }));
+  function listStarterTemplates(context: ExecutionContext) {
+    const currency = defaultCurrencyOf(context.localization);
+    return approvalStarterTemplates.map((s) => ({ ...s, formSchema: starterInCurrency(s.formSchema, currency) }));
   }
 
   // ---------------------------------------------------------------------------
@@ -1312,7 +1320,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       context.workspace,
       context.actor.id,
       rules,
-      input.formValues ?? {},
+      answersInCurrency(rules.formSchema, input.formValues ?? {}, defaultCurrencyOf(context.localization)),
     );
   }
 
@@ -1948,7 +1956,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       context.workspace,
       context.actor.id,
       rules,
-      input.formValues ?? {},
+      answersInCurrency(rules.formSchema, input.formValues ?? {}, defaultCurrencyOf(context.localization)),
     );
 
     if (preview.blockingErrors.length > 0) {
@@ -3890,6 +3898,14 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
 
     const at = now();
     const existing = await repository.getAgentDelegation(context.workspace, context.actor.id, input.templateId);
+    const maxAmount = input.maxAmount ?? null;
+    let currency = input.currency?.trim() ? input.currency.trim().toUpperCase() : null;
+    // A limit without a word about its currency: a changed one keeps what it had, a new one starts where requests do.
+    if (input.currency === undefined && maxAmount !== null) {
+      const published = await repository.getTemplateVersion(context.workspace, template.id, template.activeVersion);
+      currency = existing && existing.maxAmount !== null ? existing.currency
+        : limitCurrency((published ?? template).formSchema, defaultCurrencyOf(context.localization)).toUpperCase();
+    }
     const stored: StoredApprovalAgentDelegation = {
       id: existing?.id ?? randomUUID(),
       workspaceId: context.workspace,
@@ -3898,8 +3914,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       agentId: input.agentId ?? null,
       allowApprove: input.allowApprove ?? true,
       allowDecline: input.allowDecline ?? false,
-      maxAmount: input.maxAmount !== undefined ? input.maxAmount : null,
-      currency: input.currency?.trim() ? input.currency.trim().toUpperCase() : null,
+      maxAmount,
+      currency,
       expiresAt: input.expiresAt !== undefined ? input.expiresAt : null,
       active: true,
       createdAt: existing?.createdAt ?? at,

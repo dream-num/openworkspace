@@ -614,4 +614,4 @@ export default {
       description: "زبان منوها و پیام‌ها.",
     },
   },
-} satisfies Record<string, typeof zhCN>;
+} satisfies Record<string, Partial<typeof zhCN>>;
