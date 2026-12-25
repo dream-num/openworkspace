@@ -470,6 +470,22 @@ test("starter packs use the organization language independently of the caller an
   assert.deepEqual(applied.resources.sampleFileIds.map(id => files.get(id)?.name), preview.items.samples);
 });
 
+test("an industry's approvals start in the organization's currency and offer it (GLB-039)", async () => {
+  const pack = STARTER_PACKS.find(item => item.customApprovals?.some(({ formSchema }) => formSchema.currencyFieldId))!;
+  const { registry, approvalTemplates } = await createHarness();
+  const caller = ctx("u-owner", "owner", "en-US");
+  caller.localization!.defaultCurrency = "SEK";
+  const applied = await registry.execute(starterPackCapabilities.apply.id, { packId: pack.id, components: ["approvals"] }, caller) as AppliedStarterPack;
+  const industry = new Set(pack.customApprovals!.filter(({ formSchema }) => formSchema.currencyFieldId).map(({ slug }) => slug));
+  for (const id of applied.resources.approvalTemplateIds) {
+    const { slug, formSchema } = approvalTemplates.get(id)!;
+    if (!industry.delete(slug)) continue;
+    assert.equal(formSchema.defaultCurrency, "SEK", slug);
+    assert.equal(formSchema.fields.find(field => field.id === formSchema.currencyFieldId)!.options![0], "SEK", slug);
+  }
+  assert.equal(industry.size, 0);
+});
+
 test("applying blank marks setup step done cleanly without creating extra sample entities", async () => {
   const { registry, repository, setupDoneSteps, publishedEvents, drives, files } = await createHarness();
   const applied = await registry.execute(
