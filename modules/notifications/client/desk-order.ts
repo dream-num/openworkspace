@@ -9,7 +9,7 @@ export function inOrder<T extends { id: string }>(items: readonly T[], held?: re
   return [...items].sort((a, b) => place(a) - place(b));
 }
 
-/** Holds the order while the pointer or the focus is inside. The handlers go on the widget itself. */
+/** Holds the order while the pointer or the keyboard is inside. A button only clicked keeps the focus long after the hand has left. The handlers go on the widget itself. */
 export function useHold<T extends { id: string }>(items: readonly T[] | undefined) {
   const [held, setHeld] = useState<string[]>();
   const inside = useRef<{ pointer?: boolean; focus?: Element }>({});
@@ -23,7 +23,7 @@ export function useHold<T extends { id: string }>(items: readonly T[] | undefine
   return {
     shown,
     hold: {
-      onPointerEnter: () => now({ pointer: true }), onPointerLeave: () => now({ pointer: false }), onFocus: ({ target }: FocusEvent) => now({ focus: target }),
+      onPointerEnter: () => now({ pointer: true }), onPointerLeave: () => now({ pointer: false }), onFocus: ({ target }: FocusEvent) => { if (target.matches(":focus-visible")) now({ focus: target }); },
       onBlur: ({ currentTarget, relatedTarget }: FocusEvent) => { if (!currentTarget.contains(relatedTarget)) now({ focus: undefined }); },
     },
   };

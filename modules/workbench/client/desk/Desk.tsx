@@ -128,11 +128,14 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
     focusNext.current = editing ? (shown[index + 1] ?? shown[index - 1])?.widget ?? "" : "";
     setNote({ text: t("workbench.desk.removed", { widget: name(id) }), undo: backTo(before), back: true });
   }
-  /** A template takes the place of the whole arrangement; the first, on the quiet backdrop, is what everyone starts with. */
+  /**
+   * A template takes the place of the whole arrangement; the first, on the quiet backdrop, is what everyone starts with. A desk that only looks like it
+   * now may be without a widget the person removed, which its template leaves out while the app is off.
+   */
   function look({ template, backdrop, picture, pictureVersion, glass }: Omit<DeskLook, "widgets"> & { template?: DeskTemplate }) {
     const before = desk!;
     const widgets = template?.widgets ?? before.widgets;
-    if (same(widgets, before.templates[0]?.widgets ?? []) && backdrop === "calm" && !picture && glass) reset();
+    if (template && same(widgets, before.templates[0]?.widgets ?? []) && backdrop === "calm" && !picture && glass) reset();
     else set({ widgets, backdrop, picture, pictureVersion, glass });
     setLooking(false);
     setEditing(false);
