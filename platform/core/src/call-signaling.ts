@@ -153,7 +153,8 @@ export interface SignalingSnapshot {
   /**
    * What every receiving device in the call can receive now, by kind: `CALL_CODECS` without what one of them lacks
    * (RTC-031, `sharedCodecs`). Nothing transcodes, so a track is sent in one of these, or somebody does not see it.
-   * It is never empty: a device that can receive none of a kind does not count for it. `codecs.changed` follows it.
+   * It always has the first of each kind, VP8 for video, and a device that can receive none of a kind does not count
+   * for it. `codecs.changed` follows it.
    */
   codecs: CallCodecs;
 }
@@ -232,7 +233,7 @@ export const signalingPayloadSchemas: Record<SignalingMethod, JsonSchema> = {
 export const CALL_CODECS = { audio: ["audio/opus"], video: ["video/VP8", "video/H264"] } as const;
 
 /** Which of a call's codecs a device's capabilities name, by kind, in lower case: what it can take part with. */
-export function supportedCodecs(capabilities: MediaRtpCapabilities | undefined) {
+export function supportedCodecs(capabilities: MediaRtpCapabilities | undefined): CallCodecs {
   const named = new Set((capabilities?.codecs ?? []).map((codec) => String(codec.mimeType ?? "").toLowerCase()));
   const pick = (list: readonly string[]) => list.filter((mime) => named.has(mime.toLowerCase()));
   return { audio: pick(CALL_CODECS.audio), video: pick(CALL_CODECS.video) };
@@ -241,14 +242,15 @@ export function supportedCodecs(capabilities: MediaRtpCapabilities | undefined) 
 /**
  * What every one of these receiving devices can receive, by kind, in the order of `CALL_CODECS`: all of a call's codecs
  * while nobody receives. A device that can receive none of a kind does not count for it, so that one that only listens
- * decides nothing about video. Where two devices have no codec in common, the first of the kind remains, VP8 for video.
+ * decides nothing about video. The first of a kind, VP8 for video, always remains: every supported client receives it,
+ * and a device that says it does not cannot make the others change what they send. A track that was moved to VP8 is
+ * therefore never moved again, however often devices come, go and state something else.
  */
-export function sharedCodecs(receivers: Iterable<MediaRtpCapabilities>): CallCodecs {
-  const devices = [...receivers].map(supportedCodecs);
+export function sharedCodecs(receivers: Iterable<CallCodecs>): CallCodecs {
+  const devices = [...receivers];
   const shared = (kind: "audio" | "video") => {
     const lists = devices.map((device) => device[kind]).filter((list) => list.length);
-    const common = CALL_CODECS[kind].filter((mime) => lists.every((list) => list.includes(mime)));
-    return common.length ? common : [CALL_CODECS[kind][0]];
+    return CALL_CODECS[kind].filter((mime, index) => index === 0 || lists.every((list) => list.includes(mime)));
   };
   return { audio: shared("audio"), video: shared("video") };
 }

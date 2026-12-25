@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { supportedCodecs } from "@open-workspace/core/call-signaling";
 import type { MediaRtpCapabilities } from "@open-workspace/core/media-service";
 import { roomMediaChanges } from "./media.ts";
 import type { MediaObjectRecord } from "./repository.ts";
@@ -45,7 +46,7 @@ test("a call's codecs are read once a pass, only when a device that lacks one ca
   });
   let reads = 0;
   const pass = (rows: MediaObjectRecord[], receivers: MediaRtpCapabilities[]) => roomMediaChanges({
-    mediaObjectsSince: async () => rows, receivers: async (...at) => { reads++; assert.deepEqual(at, ["work", "call", 3]); return receivers; },
+    mediaObjectsSince: async () => rows, receivers: async (...at) => { reads++; assert.deepEqual(at, ["work", "call", 3]); return receivers.map(supportedCodecs); },
   }, "work", "call", 1, { mediaEpoch: 3, mediaVersion: 9 });
   const all = { audio: ["audio/opus"], video: ["video/VP8", "video/H264"] }, less = { audio: ["audio/opus"], video: ["video/VP8"] };
 
@@ -59,8 +60,11 @@ test("a call's codecs are read once a pass, only when a device that lacks one ca
   // Its end is said after the end of what it published.
   const left = await pass([transport("camera", 5, { kind: "producer", source: "camera", direction: undefined, capabilities: undefined, state: "closed" }), transport("a", 5, { capabilities: limited, state: "closed" })], [able]);
   assert.deepEqual(left("someone", 1, new Set(["camera"]), less).map((change) => change.type), ["producer.removed", "codecs.changed"]);
-  // A device that receives everything, one that only sends, and one of an epoch that is over change nothing.
+  // A device that receives everything, one that only sends, and one of an epoch that is over change nothing. Nor do one
+  // that receives no video, one without VP8, which stays regardless, and one that came after what this pass is about.
   reads = 0;
-  const quiet = await pass([transport("b", 5, { state: "closed" }), transport("c", 6, { direction: "send", capabilities: undefined, state: "closed" }), transport("d", 7, { mediaEpoch: 2, capabilities: limited, state: "closed" })], []);
+  const voice: MediaRtpCapabilities = { codecs: able.codecs?.slice(0, 1) }, without: MediaRtpCapabilities = { codecs: able.codecs?.filter((codec) => codec.mimeType !== "video/VP8") };
+  const quiet = await pass([transport("e", 5, { capabilities: voice }), transport("f", 6, { capabilities: without }), transport("g", 10, { capabilities: limited }),
+    transport("b", 5, { state: "closed" }), transport("c", 6, { direction: "send", capabilities: undefined, state: "closed" }), transport("d", 7, { mediaEpoch: 2, capabilities: limited, state: "closed" })], []);
   assert.deepEqual([quiet("someone", 1, new Set(), all), reads], [[], 0]);
 });

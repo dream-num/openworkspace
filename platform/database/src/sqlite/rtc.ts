@@ -11,7 +11,7 @@ import {
   invitationValues, participantColumns, participantRow, participantUpdate, participantValues, stageParticipantsSql,
   bindingColumns, bindingRow, bindingUpdate, bindingValues, reconnectingRoomsSql, mediaObjectColumns, mediaObjectRow, mediaObjectUpdate, mediaObjectValues, receiverRow, receiversSql,
   callAgentColumns, callAgentRow, callAgentUpdate, callAgentValues, voiceSessionColumns, voiceSessionRow, voiceSessionUpdate, voiceSessionValues,
-  type BindingRow, type CallAgentRow, type CallRow, type EndpointRow, type InvitationRow, type MediaObjectRow, type ParticipantRow, type VoiceSessionRow,
+  type BindingRow, type CallAgentRow, type CallRow, type EndpointRow, type InvitationRow, type MediaObjectRow, type ParticipantRow, type ReceiverRow, type VoiceSessionRow,
 } from "../schema/rtc.ts";
 import { repositoryOf, withTransactionReads, type SqliteDatabase } from "./database.ts";
 
@@ -110,7 +110,7 @@ export function sqliteRtc(database: SqliteDatabase): RtcRepository {
       return (rows as MediaObjectRow[]).map(mediaObjectRow);
     },
     mediaObjectsSince: (workspace, id, version) => (mediaObjectsSince.all(workspace, id, version) as MediaObjectRow[]).map(mediaObjectRow),
-    receivers: (workspace, id, mediaEpoch) => (receivers.all(workspace, id, mediaEpoch) as { capabilities: string }[]).map(receiverRow),
+    receivers: (workspace, id, mediaEpoch) => (receivers.all(workspace, id, mediaEpoch) as ReceiverRow[]).map(receiverRow),
     mediaObjectByOperation: (workspace, id, endpointId, operationId) => one(mediaObjectByOperation.get(workspace, id, endpointId, operationId), mediaObjectRow),
     mediaObjectByHandle: (workspace, id, handle) => one(mediaObjectByHandle.get(workspace, id, handle), mediaObjectRow),
     putMediaObject: (entry) => void putMediaObject.run(...mediaObjectValues(entry)),

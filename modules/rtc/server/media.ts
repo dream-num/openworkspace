@@ -110,10 +110,13 @@ const same = (one: CallCodecs | undefined, other: CallCodecs) => JSON.stringify(
  */
 const codecsOf = async (store: Pick<RtcRepository, "receivers">, workspace: string, call: string, mediaEpoch: number) =>
   sharedCodecs(await store.receivers(workspace, call, mediaEpoch));
-/** Whether a device lacks a codec of a call. Only such a one, as it comes or goes, can change what all of them receive. */
+/**
+ * Whether a device takes a codec from a call. Only such a one, as it comes or goes, can change what all of them
+ * receive: the first of a kind stays without it, and a device with none of a kind has no say about it (`sharedCodecs`).
+ */
 function lacks(capabilities: MediaRtpCapabilities | undefined) {
-  const { audio, video } = supportedCodecs(capabilities);
-  return audio.length < CALL_CODECS.audio.length || video.length < CALL_CODECS.video.length;
+  const own = supportedCodecs(capabilities);
+  return (["audio", "video"] as const).some((kind) => own[kind].length > 0 && CALL_CODECS[kind].slice(1).some((mime) => !own[kind].includes(mime)));
 }
 
 /**
@@ -122,7 +125,9 @@ function lacks(capabilities: MediaRtpCapabilities | undefined) {
  */
 export async function roomMediaChanges(repository: Pick<RtcRepository, "mediaObjectsSince" | "receivers">, workspace: string, call: string, oldest: number, state: Pick<CallMediaState, "mediaEpoch" | "mediaVersion">) {
   const rows = await repository.mediaObjectsSince(workspace, call, oldest);
-  const limited = rows.findLast((row) => row.kind === "transport" && row.direction === "recv" && row.mediaEpoch === state.mediaEpoch && lacks(row.capabilities));
+  // Like every change below, one from after `state` was read belongs to the next pass, which has its version.
+  const limited = rows.findLast((row) => row.kind === "transport" && row.direction === "recv" && row.mediaEpoch === state.mediaEpoch
+    && row.version <= state.mediaVersion && lacks(row.capabilities));
   const codecs = limited && await codecsOf(repository, workspace, call, state.mediaEpoch);
   // Keep the read order even when a producer and its dependent objects closed in the same revision.
   const shared: number[] = [];

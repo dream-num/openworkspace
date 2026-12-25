@@ -584,13 +584,22 @@ for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: a call's 
   assert.deepEqual(await toldAgain(ada.client, 2), [common, every]);
   assert.deepEqual((await ada.client.ok("session.sync", {})).snapshot?.codecs, every);
 
-  // Two devices with no video codec in common: the one every browser has is left, never none.
+  // One without VP8 takes it from nobody: every browser has it. Beside one without H.264, VP8 is what is left.
   const olderBob = await enter(who.bob, call.id), newerCho = await enter(who.cho, call.id);
   await olderBob.client.transports(device(opus, h264));
-  assert.deepEqual((await toldAgain(ada.client, 3))[2], { audio: ["audio/opus"], video: ["video/H264"] });
+  await settled(dee, deeTransports.send, ada);
+  assert.equal(told(ada.client).length, 2);
   await newerCho.client.transports(device(opus, vp8));
-  assert.deepEqual((await toldAgain(ada.client, 4))[3], common);
+  assert.deepEqual((await toldAgain(ada.client, 3))[2], common);
   await leave(who.bob, olderBob.endpoint);
+  // Whoever comes back over and over, with another codec each time, leaves a video sent in VP8 alone.
+  for (const codec of [h264, vp8, h264]) {
+    const again = await enter(who.bob, call.id);
+    await again.client.transports(device(opus, codec));
+    await settled(dee, deeTransports.send, ada);
+    await leave(who.bob, again.endpoint);
+  }
+  assert.ok(told(ada.client).every((codecs) => codecs.video.includes("video/VP8")));
 
   // The media is placed anew: nobody receives in the new epoch yet, and each device counts as it sets itself up again.
   media.lose(call.id);

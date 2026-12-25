@@ -37,13 +37,14 @@ test("the codec matrix names what a device can take part with, whatever the case
 });
 
 test("a call's codecs are what every receiving device can receive, and never none (RTC-031)", () => {
-  const device = (...mimes: string[]) => ({ codecs: mimes.map((mimeType) => ({ mimeType })) });
+  const device = (...mimes: string[]) => supportedCodecs({ codecs: mimes.map((mimeType) => ({ mimeType })) });
   const all = { audio: ["audio/opus"], video: ["video/VP8", "video/H264"] }, vp8 = { audio: ["audio/opus"], video: ["video/VP8"] };
   const browser = device("audio/opus", "video/H264", "video/VP8"), without = device("audio/opus", "video/vp8", "video/rtx");
   assert.deepEqual(sharedCodecs([]), all, "nobody receives yet");
   assert.deepEqual(sharedCodecs([browser, browser]), all);
   assert.deepEqual(sharedCodecs([browser, without, browser]), vp8);
-  assert.deepEqual(sharedCodecs([device("audio/opus", "video/H264")]), { audio: ["audio/opus"], video: ["video/H264"] });
+  // VP8 stays whatever a device states: otherwise one that comes back with another codec each time moves everybody's video.
+  assert.deepEqual(sharedCodecs([device("audio/opus", "video/H264")]), all);
   // A device that can receive no video, or no audio, of a call's decides nothing about it.
   assert.deepEqual(sharedCodecs([browser, device("audio/opus"), device("video/H264", "video/VP8", "video/AV1")]), all);
   // Two devices with nothing in common: VP8, the one every supported client receives.
