@@ -629,19 +629,21 @@ impl Render for Timeline {
         };
         let back = self.is_away().then(|| {
             let paint = cx.paint();
-            let place = div()
+            // In the middle: at the side it would cover what one can do with the last message in sight.
+            let floor = row()
                 .absolute()
-                .right(px(20.))
+                .left_0()
+                .right_0()
                 .bottom(px(12.))
-                .rounded_full()
-                .shadow(lifted());
+                .justify_center();
+            let place = div().relative().rounded_full().shadow(lifted());
             let go = cx.listener(|this, _, window, cx| this.latest(window, cx));
             let missed = self.missed(cx);
             if missed == 0 {
                 let latest = icon_button("latest", "arrow_downward", cx.text("chat.latest"));
                 let latest = latest.on_click(go).named("latest");
                 let place = place.p(px(2.)).bg(paint.surface);
-                return place.child(latest).into_any_element();
+                return floor.child(place.child(latest));
             }
             // What came meanwhile is told of where one goes to it.
             let count = cx.text_with("chat.unreadMessages", &[("count", missed.into())]);
@@ -651,10 +653,8 @@ impl Render for Timeline {
                 .icon(symbol("arrow_downward").size(px(16.)))
                 .label(count)
                 .on_click(go);
-            place
-                .child(latest.named("latest"))
-                .named(format!("missed {missed}"))
-                .into_any_element()
+            let place = place.child(latest.named("latest"));
+            floor.child(place.named(format!("missed {missed}")))
         });
         let ground = cx.paint().surface;
         // The ground comes a little way over what is cut off, and lets it through softly: nothing touches the head's line.
