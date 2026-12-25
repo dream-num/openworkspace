@@ -86,6 +86,15 @@ export default function Notices() {
       };
       const snapshot = await capability<Omit<Review, "draft">>("notifications.notice.preview", draft);
       if (!snapshot.id || !snapshot.digest || !snapshot.submission || !snapshot.count) throw new Error(t("admin.notices.uncertain"));
+      const current = snapshot.audience;
+      if (current?.kind !== kind || (current.kind !== "organization" && current.id !== target)) throw new Error(t("admin.notices.uncertain"));
+      const name = current.name;
+      if (current.kind === "group" && name) {
+        setGroups(list => list.map(group => group.id === current.id ? { ...group, name } : group));
+      }
+      if (current.kind === "person" && name) {
+        setMembers(list => list.map(person => person.userId === current.id ? { ...person, name } : person));
+      }
       setReview({ draft, ...snapshot });
     } catch (error) { setFailure(errorText(error)); }
     finally { setBusy(false); }
@@ -147,8 +156,8 @@ export default function Notices() {
     await load();
   }
 
-  const recipient = kind === "organization" ? t("admin.notices.everyone")
-    : kind === "group" ? groups.find(item => item.id === target)?.name : members.find(item => item.userId === target)?.name;
+  const recipient = review?.audience.kind === "organization" ? t("admin.notices.everyone")
+    : review?.audience.name ?? review?.audience.id;
   const audience = (notice: NoticeView) => notice.audience.kind === "organization" ? t("admin.notices.everyone")
     : t(`admin.notices.audience.${notice.audience.kind}`, { name: notice.audience.name ?? notice.audience.id });
   return <>

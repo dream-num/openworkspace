@@ -624,7 +624,7 @@ The Admin console uses the existing page headings, dialog actions, list controls
 
 | Task | Interaction to check | Browser coverage |
 | --- | --- | --- |
-| Notices | Leave the audience empty until selected. Retain the draft while navigating within Admin and reconcile an uncertain delivery before retrying. | [Policy reviews](../../tests/admin-policy-review.spec.ts) |
+| Notices | Leave the audience empty until selected. Confirm the current directory name and count from the same review, even if a group was renamed while composing. Retain the draft while navigating within Admin and reconcile an uncertain delivery before retrying. | [Policy reviews](../../tests/admin-policy-review.spec.ts) |
 | Services and feature suites | Review dependents, cancel with Escape and recheck the affected set after another administrator edits it. | [Service controls](../../tests/enablement.spec.ts), [suite controls](../../tests/feature-suites-bp93.spec.ts) |
 | Content indexing | Distinguish same-name folders by their visible path. Keep the sample readable only to its reader. Separate database fallback from local index counts. | [Indexing](../../tests/knowledge-indexing.spec.ts) |
 | Sign-in settings | Filter a group, keep a non-secret draft while checking a related page and review a concurrent change. | [Policy reviews](../../tests/admin-policy-review.spec.ts) |

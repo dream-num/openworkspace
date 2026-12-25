@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import type { NoticeChannel, NoticeRequest } from "@open-workspace/core/notification";
+import type { NoticeChannel, NoticeRequest, NoticeView } from "@open-workspace/core/notification";
 
 type Kind = "organization" | "group" | "person";
-export interface Review { id: string; draft: NoticeRequest; digest: string; count: number; submission: string }
+export interface Review { id: string; draft: NoticeRequest; audience: NoticeView["audience"]; digest: string; count: number; submission: string }
 
 // The console is keyed by session and grants. Keep the draft and any unresolved submission together
 // while visiting another Admin page. Returning to the editor always requires a fresh confirmation.
