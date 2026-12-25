@@ -68,7 +68,7 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
   const t = useT();
   const who = useSession();
   const [failure, setFailure] = useState("");
-  const [opening, setOpening] = useState(false);
+  const [desktop, setDesktop] = useState<{ role: "status" | "alert"; text: string }>();
   const withAccounts = hasWorkspaceAccounts(who);
   const user: User = who?.principal?.user ?? { id: "local-user", name: "Local user" };
   // The local person's name is a description, so it is said in the reader's language. A real name is not.
@@ -94,14 +94,13 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
 
   /** The place on the screen in the desktop client on this computer (DT1): the client asks before it connects. */
   async function openInDesktop() {
-    setFailure("");
+    setDesktop(undefined);
     try {
       const address = await desktopAddress(who!, { approve: true, open: window.location.hash || "#/" });
-      setOpening(true);
+      setDesktop({ role: "status", text: t("workspace.desktop.opening") });
       window.location.assign(address);
     } catch (error) {
-      setOpening(false);
-      setFailure(t(error instanceof DesktopRefused ? error.text : "workspace.desktop.failed"));
+      setDesktop({ role: "alert", text: t(error instanceof DesktopRefused ? error.text : "workspace.desktop.failed") });
     }
   }
 
@@ -151,7 +150,8 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
             </a>
           )}
           {withAccounts && form !== "mobile" && desktopConnected() && (
-            <button type="button" className="account-row" onClick={() => void openInDesktop()}>
+            // The menu closes on what is chosen in it. This says what came of it, so the menu stays.
+            <button type="button" className="account-row" onClick={(event) => { event.stopPropagation(); void openInDesktop(); }}>
               <Monitor size={20}/>
               <span className="account-row-label">{t("workspace.desktop.open")}</span>
             </button>
@@ -164,7 +164,7 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
             </a>
           )}
         </div>
-        {opening && <p className="account-note" role="status">{t("workspace.desktop.opening")}</p>}
+        {desktop && <p className="account-note" role={desktop.role}>{desktop.text}</p>}
         <AppearanceSection compact themeOnly/>
       </> : <AppearanceSection/>}
 

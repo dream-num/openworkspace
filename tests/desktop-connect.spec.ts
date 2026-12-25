@@ -109,7 +109,11 @@ test("The account menu opens the place on the screen in the desktop, and says wh
   expect(link.searchParams.get("server")).toBe(PAGE);
   expect(link.searchParams.get("account")).toBe("grace@example.com");
   expect(link.searchParams.get("open")).toMatch(/^#\/files/);
-  await expect(grace.getByRole("status").filter({ hasText: "Opening the desktop app." })).toBeVisible();
+  // The menu stays with what it says: it closes on everything else that is chosen in it.
+  const opening = grace.getByRole("status").filter({ hasText: "Opening the desktop app." });
+  await expect(opening).toBeVisible();
+  await grace.waitForTimeout(1_000);
+  await expect(opening).toBeVisible();
   expect((await exchange(link.searchParams.get("code")!)).status).toBe(200);
 
   const key = "identity.desktopAccess";
