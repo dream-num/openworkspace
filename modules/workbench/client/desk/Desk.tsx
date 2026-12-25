@@ -1,3 +1,4 @@
+import { useSession } from "@open-workspace/client-core/account";
 import { widgetSource, widgetText, WidgetHostContext, type WidgetHost, type WidgetReport } from "@open-workspace/client-core/desk";
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
@@ -9,10 +10,11 @@ import { Snackbar } from "@open-workspace/client-core/ui/Snackbar";
 import type { Desk as DeskState, DeskTemplate, DeskWidget, WidgetDeclaration, WidgetSize } from "@open-workspace/core/desk";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { ManagementEntry, useWaitingForMe } from "../Entry";
+import { areaOffered } from "../offered";
 import { AddWidget } from "./AddWidget";
 import { Backdrop, builtIn, Glass, useGlass } from "./Backdrop";
 import { moved, place, resized, withHidden } from "./layout";
-import { Looks } from "./Looks";
+import { Looks, same } from "./Looks";
 import { dropPicture } from "./own-store";
 import { appColor, Shape, spanStyle, WidgetBody } from "./Tile";
 import { useDesk, type DeskLook } from "./useDesk";
@@ -43,17 +45,21 @@ function useGrid(board: RefObject<HTMLElement | null>): Grid & { compact: boolea
 
 export default function Desk({ requests, groups }: { requests: boolean; groups: boolean }) {
   const t = useT();
+  const session = useSession();
   const waiting = useWaitingForMe(requests, groups);
   const locale = useLocale();
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [looking, setLooking] = useState(false);
-  const [note, setNote] = useState<{ text: string; undo?: () => void }>();
+  /** `back`: undoing puts back the whole desk as it was before. */
+  const [note, setNote] = useState<{ text: string; undo?: () => void; back?: boolean }>();
   const [spoken, setSpoken] = useState("");
   const board = useRef<HTMLDivElement>(null);
   const editButton = useRef<HTMLButtonElement>(null);
   const focusNext = useRef<string>(undefined);
-  const { desk, set, reset, hold, retry } = useDesk(problem => setNote({ text: t(problem === "changed" ? "workbench.desk.changed" : "workbench.desk.unsaved") }));
+  const { desk, set, reset, hold, retry } = useDesk(news => setNote(now => news !== "followed" ? { text: t(news === "changed" ? "workbench.desk.changed" : "workbench.desk.unsaved") }
+    // Going back would also take away what was changed elsewhere since.
+    : now?.back ? { text: now.text } : now));
   const grid = useGrid(board);
 
   /* What the widgets say about themselves: that they have nothing to show, or the line for the top of the page. */
@@ -75,7 +81,7 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
     return host;
   }, [t]);
 
-  const known = useMemo(() => new Map((desk?.available ?? []).filter(({ id }) => widgetSource(id)).map(widget => [widget.id, widget])), [desk?.available]);
+  const known = useMemo(() => new Map((desk?.available ?? []).filter(({ id }) => { const app = widgetSource(id); return app && areaOffered(session, app.id); }).map(widget => [widget.id, widget])), [desk?.available, session]);
   const isShown = (id: string) => known.has(id);
   const shown = useMemo(() => (desk?.widgets ?? []).filter(({ widget }) => known.has(widget)), [desk?.widgets, known]);
   const name = (id: string) => widgetText(known.get(id)!, "label", locale);
@@ -120,16 +126,17 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
     const before = desk!;
     change(shown.filter(({ widget }) => widget !== id));
     focusNext.current = editing ? (shown[index + 1] ?? shown[index - 1])?.widget ?? "" : "";
-    setNote({ text: t("workbench.desk.removed", { widget: name(id) }), undo: backTo(before) });
+    setNote({ text: t("workbench.desk.removed", { widget: name(id) }), undo: backTo(before), back: true });
   }
   /** A template takes the place of the whole arrangement; the first, on the quiet backdrop, is what everyone starts with. */
   function look({ template, backdrop, picture, pictureVersion, glass }: Omit<DeskLook, "widgets"> & { template?: DeskTemplate }) {
     const before = desk!;
-    if (template && template === before.templates[0] && backdrop === "calm" && !picture && glass) reset();
-    else set({ widgets: template?.widgets ?? before.widgets, backdrop, picture, pictureVersion, glass });
+    const widgets = template?.widgets ?? before.widgets;
+    if (same(widgets, before.templates[0]?.widgets ?? []) && backdrop === "calm" && !picture && glass) reset();
+    else set({ widgets, backdrop, picture, pictureVersion, glass });
     setLooking(false);
     setEditing(false);
-    setNote({ text: t(template ? "workbench.desk.taken" : "workbench.desk.painted", { template: template ? translateText(`workbench.template.${template.id}.label`, template.label, locale) : "" }), undo: backTo(before) });
+    setNote({ text: t(template ? "workbench.desk.taken" : "workbench.desk.painted", { template: template ? translateText(`workbench.template.${template.id}.label`, template.label, locale) : "" }), undo: backTo(before), back: true });
   }
   function keys(event: KeyboardEvent, { widget, size: now }: DeskWidget) {
     if (!editing || event.target !== event.currentTarget || event.metaKey || event.ctrlKey || event.altKey) return;

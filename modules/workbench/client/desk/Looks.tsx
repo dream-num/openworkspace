@@ -17,7 +17,7 @@ import type { DeskLook } from "./useDesk";
 import type { Grid } from "./useDrag";
 import { useOwn } from "./useOwn";
 
-const same = (left: readonly DeskWidget[], right: readonly DeskWidget[]) => left.length === right.length && left.every(({ widget, size }, index) => widget === right[index].widget && size === right[index].size);
+export const same = (left: readonly DeskWidget[], right: readonly DeskWidget[]) => left.length === right.length && left.every(({ widget, size }, index) => widget === right[index].widget && size === right[index].size);
 
 /** The arrangement as a small plan: every widget in its place, by its app's color and icon. */
 function Plan({ widgets, columns }: { widgets: DeskWidget[]; columns: Columns }) {
@@ -72,7 +72,9 @@ export function Looks({ now, templates, known, grid, close, choose }: {
   const scale = room ? Math.min((room[0] - 2 * pad) / width, 1) : 1;
   const name = (id: string, field: "label" | "description", text: string) => translateText(`workbench.template.${id}.${field}`, text, locale);
   const label = offer ? name(offer.template.id, "label", offer.template.label) : t("workbench.desk.mine");
-  const unchanged = backdrop === now.backdrop && (backdrop !== "own" || picked?.picture === now.picture) && glass === now.glass && (!offer || same(offer.widgets, now.widgets));
+  // Only another one takes the place of the desk: what is hidden while its app is off has no place in a template.
+  const other = offer === present ? undefined : offer?.template;
+  const unchanged = backdrop === now.backdrop && (backdrop !== "own" || picked?.picture === now.picture) && glass === now.glass && !other;
   const mine = backdrop === "own";
   const scene = mine ? own.scene : builtIn(backdrop);
   const problem = refusal ?? (mine && own.state === "failed" ? "unreadable" : undefined);
@@ -81,7 +83,7 @@ export function Looks({ now, templates, known, grid, close, choose }: {
     <i style={each === "calm" ? undefined : { backgroundImage: `url("${each === "own" ? own.scene?.url ?? "" : thumbnail(each)}")` }}/>
   </label>;
   return <Dialog open onOpenChange={open => { if (!open) close(); }} className="wd-looks" title={t("workbench.desk.looks")} closeLabel={t("workspace.close")}
-    actions={<Button variant="filled" disabled={unchanged || mine && !scene} onClick={() => choose({ template: offer?.template, backdrop, ...picked, glass })}>{t(unchanged ? "workbench.desk.inUse" : "workbench.desk.use")}</Button>}>
+    actions={<Button variant="filled" disabled={unchanged || mine && !scene} onClick={() => choose({ template: other, backdrop, ...picked, glass })}>{t(unchanged ? "workbench.desk.inUse" : "workbench.desk.use")}</Button>}>
     <fieldset className="wd-templates">
       <legend>{t("workbench.desk.templates")}</legend>
       {!present && <label className="wd-template">

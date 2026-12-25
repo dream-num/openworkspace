@@ -22,7 +22,7 @@ export function firstShown(zone: string, now: number, firstDay: WeekDay, retenti
 
 /**
  * A person's recorded work by day. A file saved many times in a day, or a conversation with many messages, is one
- * piece of work that day, as in the overview.
+ * piece of work that day.
  */
 export function rhythm(facts: readonly Fact[], zone: string, now: number, firstDay: WeekDay, retentionDays: number): Rhythm {
   const calendar = calendarDays(zone, now);

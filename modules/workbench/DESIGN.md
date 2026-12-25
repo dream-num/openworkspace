@@ -116,7 +116,7 @@ interface WidgetProps {
 }
 ```
 
-A widget reads through its module's client with the caller's rights and shows its own loading, empty and failed states. `platform/client-core/src/desk.tsx` gives it the reading (again on live events, and when the person returns to a page left for two minutes), the time on the minute, and the retry. A widget that breaks is held back by a boundary of its own, and the others go on. HP4 adds a limit of three first reads at once, starting with those in view. HP5 adds a way to report that there is nothing to show, so that the next widget takes the space.
+A widget reads through its module's client with the caller's rights and shows its own loading, empty and failed states. `platform/client-core/src/desk.tsx` gives it the reading (again on live events, and when the person returns to a page left for two minutes), the time on the minute, and the retry. A widget that breaks is held back by a boundary of its own, and the others go on. At most four widgets make their first read at once, in the order they were drawn, so that a full desk does not hold up the page around it. A widget that has nothing to show can report it, and the next one takes the space.
 
 ### Saved arrangement
 
@@ -271,7 +271,7 @@ The secretary may move an item by one priority level and has to show the reason,
 | Nothing there today | Says so and names what comes next. A widget with nothing to say reports `onEmpty` |
 | Not used yet | The same drawing as an outline, with one action |
 | Not connected | Says what is missing and connects it in one step. A member who may not connect it is told who can |
-| Cannot be read now | Keeps the last content without color, names its time and offers a retry |
+| Cannot be read now | Keeps the last content and reads again on the next change, or when the person returns to the page. A widget that never had content says so and offers a retry. Marking old content with its time is not built yet |
 
 No widget draws a chart of zeros or fills itself with sample data. On the first day the desk shows only widgets with a first action. The others wait behind one outlined tile that names them, and each appears once it has content.
 

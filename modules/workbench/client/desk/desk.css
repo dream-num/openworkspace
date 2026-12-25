@@ -26,7 +26,7 @@
 .wb-body:has(> .wd) { flex: 1; display: flex; flex-direction: column; }
 .wb-body > .wd { flex: 1; }
 .wd :is(h1, p) { margin: 0; }
-/* As high and as large as the statistics page has it, so that changing between the two moves nothing. */
+/* One height with and without the line about now, so that arranging the desk moves nothing. */
 .wd-head { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; min-height: 88px; }
 .wd-head h1 { font: 600 26px/38px var(--ow-font-family-display); }
 .wd-head time { color: var(--wd-soft); font-size: var(--ow-font-size-14); }

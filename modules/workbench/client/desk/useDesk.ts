@@ -7,14 +7,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 export type DeskLook = Pick<Desk, "widgets" | "backdrop" | "picture" | "pictureVersion" | "glass">;
 /** A picture is named only while the desk stands on it: the server remembers it, and does not ask again whether it can be read. */
 const asked = ({ widgets, backdrop, picture, glass }: DeskLook) => ({ widgets, backdrop, glass, ...(backdrop === "own" && { picture }) });
-/** `changed`: another window or the person's agent was first, and the desk now shows theirs. */
-export type DeskProblem = "changed" | "failed";
+/** `changed`: another window or the person's agent was first, and the desk now shows theirs. `followed`: they changed it, and nothing was lost. */
+export type DeskNews = "changed" | "failed" | "followed";
 
 /**
  * The person's desk. A change shows at once and is saved behind it, one at a time and only the latest, so that quick
  * moves make few versions. A desk changed elsewhere is followed as it happens, except while a widget is held.
  */
-export function useDesk(report: (problem: DeskProblem) => void) {
+export function useDesk(report: (news: DeskNews) => void) {
   const [desk, setDesk] = useState<Desk | null>();
   const [holding, setHolding] = useState(false);
   const now = useRef<{ saved?: Desk; want?: DeskLook | "default"; saving: boolean; held: boolean; seen: number; gone: boolean }>(
@@ -28,6 +28,9 @@ export function useDesk(report: (problem: DeskProblem) => void) {
       const saved = await callCapability<Desk>("workbench.desk.get", {});
       // What the person did meanwhile is newer than this answer, and its own save brings the next one.
       if (at.gone || at.saving || at.held) return;
+      // Nor may an answer that was long on its way put back what has changed since.
+      if (at.saved && saved.version < at.saved.version) return;
+      if (at.saved && saved.version > at.saved.version) tell.current("followed");
       at.saved = saved;
       setDesk(saved);
     } catch {
@@ -39,7 +42,7 @@ export function useDesk(report: (problem: DeskProblem) => void) {
     const at = now.current;
     if (at.saving) return;
     at.saving = true;
-    let problem: DeskProblem | undefined;
+    let problem: DeskNews | undefined;
     while (at.want && at.saved) {
       const want = at.want;
       const expectedVersion = at.saved.version;

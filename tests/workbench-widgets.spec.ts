@@ -112,6 +112,10 @@ test("a meeting is moved in the timetable by hand and by menu, and an hour is ke
     expect(page.url(), "letting go of it does not open it").toContain("view=desk");
     await undo(page);
     await expect.poll(hour).toEqual([start.getDate(), 10, 0]);
+    // Nor does it keep the keyboard from opening it afterwards.
+    await block.press("Enter");
+    await expect(page).toHaveURL(/#\/calendar/);
+    await page.goBack();
     await block.click();
     await expect(page).toHaveURL(/#\/calendar/);
     await page.goBack();
@@ -127,6 +131,72 @@ test("a meeting is moved in the timetable by hand and by menu, and an hour is ke
     await expect.poll(async () => (await list()).some(({ eventKind }) => eventKind === "focusTime")).toBe(false);
   } finally {
     for (const { event: id, title: name, eventKind } of await list()) if (name === title || eventKind === "focusTime") await capability(request, "calendar.event.delete", { event: id });
+  }
+});
+
+test("focus time that repeats is given back for the shown day alone, and can be kept again", async ({ page, request }) => {
+  const title = "Quiet hours " + Date.now();
+  const start = day(1); start.setHours(14, 0, 0, 0);
+  while (start.getDay() % 6 === 0) start.setDate(start.getDate() + 1);
+  const { id } = await capability<{ id: string }>(request, "calendar.event.create", {
+    title, eventKind: "focusTime", busy: true, recurrence: "FREQ=WEEKLY", time: { kind: "zoned", start: plain(start) + "T14:00:00", end: plain(start) + "T16:00:00", timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+  });
+  type Occurrence = { event: string; title: string; start: string };
+  const dates = async () => (await capability<{ occurrences: Occurrence[] }>(request, "calendar.event.list", { from: day(0).toISOString(), to: day(30).toISOString() })).occurrences.filter(event => event.title === title);
+  const all = await dates();
+  expect(all.length).toBeGreaterThan(3);
+  try {
+    await open(page, request, ["calendar.focus", "medium"]);
+    const kept = tile(page, "calendar.focus").locator(".fo-day[data-kept]").first();
+    await kept.click();
+    await expect.poll(async () => (await dates()).map(({ start }) => start)).toEqual(all.slice(1).map(({ start }) => start));
+    await undo(page);
+    await expect.poll(async () => (await dates()).length).toBe(all.length);
+    await expect(kept).toBeVisible();
+    // The day is kept by an event of its own now, and the series goes on without it.
+    const again = await dates();
+    expect(again[0].event).not.toBe(id);
+    expect(again.slice(1).every(({ event }) => event === id)).toBe(true);
+  } finally {
+    for (const event of new Set([id, ...(await dates()).map(({ event }) => event)])) await capability(request, "calendar.event.delete", { event });
+  }
+});
+
+test("a decision keeps its place under the hand, and one press never decides two", async ({ page, request }) => {
+  const stamp = Date.now();
+  const ids: string[] = [];
+  const ask = async (title: string, deadlineAt?: number) => {
+    const { ids: made } = await tool(request, "notifications_attention_create", {
+      kind: "admin.incident.open", title: `${title} ${stamp}`, level: "P1", decision: true, ...(deadlineAt && { deadlineAt }),
+      actions: [{ id: "confirm", label: "Approve", capability: "notifications.attention.act", fingerprint: title, primary: true }],
+    }) as { ids: string[] };
+    ids.push(...made);
+  };
+  const open_ = async () => (await capability<{ items: { title: string }[] }>(request, "notifications.attention.list", { status: "todo" })).items.map(({ title }) => title).filter(title => title.endsWith(String(stamp)));
+  await ask("First", Date.now() + 40 * 3600000);
+  await ask("Second", Date.now() + 80 * 3600000);
+  try {
+    await open(page, request, ["notifications.decisions", "medium"]);
+    const decisions = tile(page, "notifications.decisions");
+    const title = decisions.locator(".nd-title");
+    await expect(title).toHaveText(`First ${stamp}`);
+    const approve = decisions.getByRole("button", { name: "Approve", exact: true });
+    await approve.hover();
+    // Something more urgent comes in: it waits until the hand has gone.
+    await ask("Urgent", Date.now() + 3600000);
+    await expect(decisions.getByRole("button", { name: "2 more" })).toBeVisible();
+    await expect(title).toHaveText(`First ${stamp}`);
+    await page.mouse.move(2, 2);
+    await expect(title).toHaveText(`Urgent ${stamp}`);
+    // A double click decides one.
+    await expect(approve).toBeEnabled();
+    await approve.dblclick();
+    await expect(title).not.toHaveText(`Urgent ${stamp}`);
+    await expect(approve).toBeDisabled();
+    await expect(approve).toBeEnabled();
+    expect((await open_()).sort()).toEqual([`First ${stamp}`, `Second ${stamp}`]);
+  } finally {
+    await tool(request, "notifications_notification_remove", { ids });
   }
 });
 
@@ -211,4 +281,22 @@ test("the day's notifications are counted in their tile, which leaves on a day w
   } finally {
     await tool(request, "notifications_notification_remove", { ids });
   }
+});
+
+test("notifications of one app are looked for in a bounded part of the history, and further on request", async ({ page }) => {
+  let reads = 0;
+  // Nothing of the app in a history without an end.
+  await page.route("**/capabilities/notifications.attention.list", route => {
+    if (route.request().postDataJSON().limit !== 100) return route.continue();
+    return route.fulfill({ json: { items: [], unread: 0, next: "page-" + ++reads } });
+  });
+  await page.goto("/#/notifications?app=calendar");
+  const more = page.getByRole("button", { name: "Show more" });
+  await expect(more).toBeVisible();
+  let first = -1;
+  await expect.poll(() => { const still = reads === first; first = reads; return still; }, { intervals: [500] }).toBe(true);
+  await more.click();
+  await expect.poll(() => reads).toBeGreaterThan(first);
+  await expect(more).toBeVisible();
+  expect(reads).toBeLessThanOrEqual(first + 5);
 });

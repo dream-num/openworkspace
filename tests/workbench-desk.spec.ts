@@ -374,6 +374,80 @@ test("a widget of an app that is turned off leaves the desk and returns to its p
   await expect(tile(page, "calendar.agenda")).toBeVisible();
 });
 
+test("a new background keeps the place of a widget whose app is off", async ({ page, request }) => {
+  const key = "workspace.servicesOff";
+  const own = async () => ((await (await capability(request, "admin.setting.list", { scope: "organization" })).json()) as { key: string; own?: { version: number } }[])
+    .find(setting => setting.key === key)?.own?.version ?? 0;
+  await clear(request);
+  const before = await order(request);
+  expect((await capability(request, "admin.setting.change", { key, value: ["calendar"], expectedVersion: await own() })).ok()).toBeTruthy();
+  try {
+    await page.goto("/#/workbench");
+    await page.getByRole("button", { name: "Edit layout", exact: true }).click();
+    await page.getByRole("button", { name: "Templates and background", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Templates and background" });
+    await expect(dialog.getByRole("radio", { name: /^Everyday/ })).toBeChecked();
+    await dialog.getByRole("radio", { name: "Dunes" }).check();
+    await dialog.getByRole("button", { name: "Use this" }).click();
+    await expect(page.getByText("The background was changed")).toBeVisible();
+    await expect.poll(async () => (await desk(request)).backdrop).toBe("dunes");
+    expect(await order(request)).toEqual(before);
+  } finally {
+    expect((await capability(request, "admin.setting.change", { key, lock: null, expectedVersion: await own() })).ok()).toBeTruthy();
+  }
+});
+
+test("a widget leaves with the suite its app belongs to, and returns to its place", async ({ page, request }) => {
+  const suite = async (enabled: boolean) => expect((await capability(request, "admin.featureSuites.set", { suiteId: "projects.core", enabled })).ok()).toBeTruthy();
+  await arrange(request, [...pair, { widget: "projects.progress", size: "small" }]);
+  await suite(false);
+  try {
+    await open(page);
+    await expect(tile(page, "projects.progress")).toHaveCount(0);
+    expect(await order(request)).toContain("projects.progress:small");
+  } finally {
+    await suite(true);
+  }
+  await page.reload();
+  await page.getByRole("button", { name: "Edit layout", exact: true }).click();
+  await expect(tile(page, "projects.progress")).toBeVisible();
+});
+
+test("a slow answer does not put back an older desk, and an offer to undo goes when the desk changes elsewhere", async ({ page, request }) => {
+  await open(page);
+  let answer = () => {};
+  const held = new Promise<void>(resolve => { answer = resolve; });
+  let asked = false;
+  await page.route("**/capabilities/workbench.desk.get", async route => {
+    const response = await route.fetch();
+    asked = true;
+    await held;
+    await route.fulfill({ response });
+  }, { times: 1 });
+  await arrange(request, [{ widget: "calendar.agenda", size: "icon" }]);
+  await expect.poll(() => asked).toBe(true);
+  await arrange(request, [{ widget: "calendar.agenda", size: "medium" }]);
+  await expect(tile(page, "calendar.agenda")).toHaveAttribute("data-size", "medium");
+  const late = page.waitForResponse("**/capabilities/workbench.desk.get");
+  answer();
+  await late;
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(tile(page, "calendar.agenda")).toHaveAttribute("data-size", "medium");
+
+  await arrange(request, pair);
+  await expect(page.locator(".wd-tile")).toHaveCount(2);
+  await tile(page, "workbench.rhythm").hover();
+  await page.getByRole("button", { name: "Options for Work rhythm" }).click();
+  await page.getByRole("menuitem", { name: "Remove" }).click();
+  const offer = page.getByRole("button", { name: "Undo", exact: true });
+  await expect(offer).toBeVisible();
+  await expect.poll(() => order(request)).toEqual(["calendar.agenda:small"]);
+  await arrange(request, [{ widget: "calendar.agenda", size: "medium" }]);
+  await expect(tile(page, "calendar.agenda")).toHaveAttribute("data-size", "medium");
+  await expect(offer).toHaveCount(0);
+  await expect(page.getByText("Work rhythm removed")).toBeVisible();
+});
+
 test("a widget that cannot be read says so and tries again, and the rest of the desk stays", async ({ page }) => {
   await emptyCalendar(page);
   await page.route("**/capabilities/workbench.activity.list", route => route.abort());
