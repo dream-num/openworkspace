@@ -12,6 +12,7 @@ mod banner;
 mod board;
 mod book;
 mod calls;
+mod capture;
 mod card;
 mod catchup;
 mod composer;
@@ -100,6 +101,7 @@ pub fn entry() -> Entry {
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    ows_ui::workspace::over(capture::dock::view);
     Entry {
         id: "chat",
         name: "chat.name",

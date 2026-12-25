@@ -6,7 +6,7 @@ use crate::{
     attach::Attached,
     book::Book,
     draft::{Draft, Pick, Quoted},
-    format::{self, Bold, Bullets, Dictate, Italic, Line, Link, Strike, Underline},
+    format::{self, Bold, Bullets, Dictate, Italic, Line, Link, Screenshot, Strike, Underline},
     mention::Offers,
     picker::{Picked, Picker},
     text::{self, LIMIT, units},
@@ -15,7 +15,8 @@ use crate::{
 use gpui::{
     AnyElement, App, AppContext, ClipboardEntry, ClipboardItem, Context, DismissEvent, Entity,
     EventEmitter, ExternalPaths, Focusable, IntoElement, ParentElement, Pixels, Point, Render,
-    SharedString, Styled, Subscription, Task, Window, anchored, deferred, div, prelude::*, px,
+    SharedString, Styled, Subscription, Task, Window, anchored, canvas, deferred, div, prelude::*,
+    px,
 };
 use gpui_component::{
     Disableable, Selectable, Sizable,
@@ -28,11 +29,13 @@ use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
     parts::{column, icon_button, menu_item, quiet, row, symbol},
 };
-use std::{collections::HashMap, time::Duration};
+use std::{cell::Cell, collections::HashMap, rc::Rc, time::Duration};
 
+mod capture;
 mod closed;
 mod voice;
 
+pub use capture::{Latest, disc};
 use voice::Speech;
 pub use voice::Spoken;
 
@@ -85,6 +88,10 @@ pub struct Composer {
     pub busy: bool,
     looking: Option<Task<()>>,
     speech: Option<Speech>,
+    /// What a recording of the screen is to have, while that is chosen.
+    recording: Option<capture::Options>,
+    /// How high all of this was when it was drawn last, for what stands above it.
+    height: Rc<Cell<Pixels>>,
     _subscriptions: Vec<Subscription>,
 }
 impl EventEmitter<Written> for Composer {}
@@ -112,8 +119,12 @@ impl Composer {
                 this.offers = None;
                 cx.notify();
             }
+            InputEvent::Focus => cx.set_global(Latest(cx.weak_entity())),
             _ => {}
         });
+        let rolls = ows_ui::capture::roll::rolls(cx);
+        let recorded = cx.observe(&rolls, |_, _, cx| cx.notify());
+        cx.set_global(Latest(cx.weak_entity()));
         let speech =
             (room.kind() != "ephemeral").then(|| Speech::new(field.focus_handle(cx), window, cx));
         let left = cx.on_release(|this: &mut Self, cx| this.keep(cx));
@@ -136,7 +147,9 @@ impl Composer {
             busy: false,
             looking: None,
             speech,
-            _subscriptions: vec![typed, left],
+            recording: None,
+            height: Rc::default(),
+            _subscriptions: vec![typed, left, recorded],
         };
         let kept: Option<Draft> = Workspace::of(cx).store.choice(&this.place());
         if let Some(kept) = kept {
@@ -197,6 +210,7 @@ impl Composer {
                 (Some(preview), Some(url)) if preview.url == url => Some(Some(again(preview))),
                 _ => None,
             },
+            clip: None,
             text,
         }
     }
@@ -349,6 +363,14 @@ impl Composer {
     }
     /// Lets a message go, once nothing speaks against it, and begins the next.
     pub fn let_go(&mut self, draft: Draft, window: &mut Window, cx: &mut Context<Self>) {
+        if draft.clip.is_some() {
+            // A video message goes by itself. What is written here stays, but for the message that was answered.
+            if self.quote == draft.quote {
+                self.quote = None;
+            }
+            self.keep(cx);
+            return cx.emit(Written { draft, edits: None });
+        }
         self.show(Draft::default(), window, cx);
         self.dismissed.clear();
         self.preview = None;
@@ -588,6 +610,7 @@ impl Composer {
             .children((!plain && !editing).then(|| self.plus(cx)))
             .children((!plain).then(|| format.named("format")))
             .child(emoji.named("emoji"))
+            .children(self.capture_buttons(cx))
             .children(speech)
             .child(div().flex_1())
             .children(left)
@@ -610,7 +633,18 @@ impl Render for Composer {
                 .update(cx, |field, cx| field.set_placeholder(words, window, cx));
         }
         let paint = cx.paint();
-        let frame = column().flex_none().px(px(20.)).pb(px(16.)).pt(px(4.));
+        let height = self.height.clone();
+        let measure = canvas(
+            move |bounds, _, _| height.set(bounds.size.height),
+            |_, _, _, _| {},
+        );
+        let frame = column()
+            .relative()
+            .flex_none()
+            .px(px(20.))
+            .pb(px(16.))
+            .pt(px(4.))
+            .child(measure.absolute().top_0().left_0().size_full());
         if let Some(closed) = self.closed(cx) {
             return frame.child(closed);
         }
@@ -657,6 +691,7 @@ impl Render for Composer {
             .children(self.attached(window, cx))
             .child(div().relative().w_full().child(field).named(name))
             .children(self.cards(cx))
+            .children(self.recording_panel(cx))
             .child(self.buttons(cx))
             .children(self.offered(cx))
             .named("composer");
@@ -704,6 +739,7 @@ impl Render for Composer {
             }))
             .on_action(cx.listener(|this, _: &Link, window, cx| this.ask_link(window, cx)))
             .on_action(cx.listener(|this, _: &Dictate, window, cx| this.dictate(window, cx)))
+            .on_action(cx.listener(|this, _: &Screenshot, window, cx| this.screenshot(window, cx)))
             .children(self.above(cx))
             .child(boxed)
             .children(emoji)

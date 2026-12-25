@@ -6481,6 +6481,7 @@ dependencies = [
  "gpui-component",
  "jiff 1.1.1",
  "ows-api",
+ "ows-capture",
  "ows-client",
  "ows-shell",
  "ows-ui",

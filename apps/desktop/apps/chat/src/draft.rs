@@ -2,6 +2,7 @@
 //! sent, whatever happens to the client meanwhile.
 
 use crate::{
+    capture::Clip,
     text::{self, EVERYONE, units},
     wire::Post,
 };
@@ -25,6 +26,8 @@ pub struct Draft {
     pub links: Option<Vec<chat::message_edit::Link>>,
     /// The preview of an address outside. `Some(None)` is one that was taken away.
     pub preview: Option<Option<chat::message_edit::LinkPreview>>,
+    /// A video that was recorded for the message, which is its only file.
+    pub clip: Option<Clip>,
 }
 /// Someone or something named in the text: `kind:id`, and its place in bytes.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -151,6 +154,7 @@ impl Draft {
             links: self.links.clone(),
             meeting: self.meeting.then(chat::message_send::Meeting::default),
             link_preview: self.preview.clone(),
+            clip: self.clip.map(Clip::sent),
             ..Default::default()
         }
     }

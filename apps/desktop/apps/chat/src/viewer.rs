@@ -1,6 +1,6 @@
 //! A picture or a text file as large as the window allows, with what can be done with it.
 
-use crate::card::route_of;
+use crate::{capture::draw, card::route_of, composer::Latest};
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FocusHandle, IntoElement, KeyDownEvent,
     ObjectFit, ParentElement, Pixels, Point, Render, ScrollHandle, SharedString, Size, Styled,
@@ -9,7 +9,9 @@ use gpui::{
 use gpui_component::{ActiveTheme, Disableable, WindowExt};
 use ows_client::{Api, transfer};
 use ows_ui::{
-    Answer, CallError, Calls, Loaded, Named, Words, open,
+    Answer, CallError, Calls, Loaded, Named, Words,
+    capture::capture,
+    open,
     parts::{empty, failed, icon_button, quiet, row, waiting},
     picture::picture,
 };
@@ -195,6 +197,19 @@ impl Viewer {
             window.close_dialog(cx);
             open(route.clone(), window, cx);
         });
+        let draws = self.lines.is_none() && draw::is_picture(&self.name);
+        let draw = Latest::of(cx).filter(|_| draws && capture(cx).is_some());
+        let draw = draw.map(|composer| {
+            let given = [("name", (&*self.name).into())];
+            let words = cx.text_with("chat.capture.editPicture", &given);
+            let (id, name) = (self.id.clone(), self.name.clone());
+            let button = icon_button("draw-on-picture", "edit", words);
+            let button = button.on_click(move |_, window, cx| {
+                window.close_dialog(cx);
+                draw::draw_on_copy(&id, &name, &composer, window, cx);
+            });
+            button.named("draw-on-picture")
+        });
         row()
             .gap(px(4.))
             .child(
@@ -205,6 +220,7 @@ impl Viewer {
                     .child(ows_ui::cut::cut(self.name.clone())),
             )
             .children(zoom)
+            .children(draw)
             .child(save.named("save-picture"))
             .child(there.named("picture-in-drive"))
             .into_any_element()

@@ -1,6 +1,6 @@
 //! Files in messages and lists: pictures as they are, everything else as a card, and what can be done with them.
 
-use crate::{marks, resource, viewer, wire::Attachment};
+use crate::{capture::film, marks, resource, viewer, wire::Attachment};
 use gpui::{
     AnyElement, App, ClickEvent, Div, Entity, Img, IntoElement, ParentElement, SharedString,
     Stateful, Styled, Window, div, prelude::*, px,
@@ -15,7 +15,7 @@ use ows_ui::{
     voice::Player,
     when, work,
 };
-use std::path::Path;
+use std::{path::Path, rc::Rc};
 
 /// Where a file opens: in the app that shows it.
 pub fn route_of(file: &str, kind: &str) -> Route {
@@ -197,8 +197,9 @@ fn card_of(file: &chat::message_get::File) -> chat::message_get::Card {
     card
 }
 
-/// A video: its first picture where the workspace has one, and the sign that it plays, which Drive does. One that
-/// was recorded for the conversation says so, and how long it is.
+/// A video: its first picture where the workspace has one, and the sign that it plays. It plays where it stands, and
+/// opens as any other file where this computer cannot play it. One that was recorded for the conversation says so, and
+/// how long it is.
 fn film(
     file: &Attachment,
     clip: Option<f64>,
@@ -263,27 +264,39 @@ fn film(
         .opacity(0.)
         .group_hover("picture", |tools| tools.opacity(1.))
         .child(save_button(file, cx));
-    let opened = file.clone();
+    let shown = film::of(&file.id, window, cx);
+    let (player, coming) = (shown.read(cx).player(), shown.read(cx).progress(cx));
     let stage = row()
         .id(SharedString::from(format!("film {}", file.id)))
         .group("picture")
         .relative()
         .w_full()
-        .aspect_ratio(16. / 9.)
-        .justify_center()
         .rounded(px(12.))
         .overflow_hidden()
-        .bg(paint.surface_container)
-        .cursor_pointer()
-        .role(gpui::Role::Button)
-        .aria_label(label.clone())
-        .tab_index(0)
-        .tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
-        .on_click(move |_, window, cx| open_file(&opened, window, cx))
-        .children(poster)
-        .child(play)
-        .children(size)
-        .child(tools);
+        .bg(paint.surface_container);
+    let opened = file.clone();
+    let stage = match player {
+        Some(player) => stage.child(player),
+        None => stage
+            .aspect_ratio(16. / 9.)
+            .justify_center()
+            .cursor_pointer()
+            .role(gpui::Role::Button)
+            .aria_label(label.clone())
+            .tab_index(0)
+            .tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
+            .on_click(move |_, window, cx| {
+                let (file, size) = (opened.clone(), opened.size.map(|size| size as i64));
+                let otherwise = Rc::new(move |window: &mut Window, cx: &mut App| {
+                    open_file(&file, window, cx);
+                });
+                film::play(&shown, &opened.id, size, otherwise, window, cx);
+            })
+            .children(poster)
+            .child(coming.unwrap_or_else(|| play.into_any_element()))
+            .children(size),
+    };
+    let stage = stage.child(tools);
     column()
         .relative()
         .map(|film| match among {

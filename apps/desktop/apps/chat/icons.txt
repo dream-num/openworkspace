@@ -49,6 +49,7 @@ pip
 play_arrow-fill
 public
 rule
+screen_record
 slideshow-fill
 sort_by_alpha
 sticky_note_2
