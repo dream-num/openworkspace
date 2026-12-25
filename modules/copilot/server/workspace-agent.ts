@@ -249,7 +249,7 @@ export function createAgents(options: AgentsOptions) {
 
     async notes(context: ExecutionContext): Promise<AgentNote[]> {
       await ensure(context);
-      return (await repository.notes(context.workspace, context.actor.id)).map(({ id, text, createdAt, updatedAt }) => ({ id, text, createdAt, updatedAt }));
+      return (await repository.notes(context.workspace, context.actor.id)).map(({ id, text, followed, createdAt, updatedAt }) => ({ id, text, followed, createdAt, updatedAt }));
     },
     async saveNote(context: ExecutionContext, input: { id?: string; text: string }): Promise<AgentNote> {
       const agent = context.actor.agent ? await inConversation(context) : await ensure(context);
@@ -257,7 +257,10 @@ export function createAgents(options: AgentsOptions) {
       const text = input.text.trim();
       if (!text || text.length > AGENT_NOTE_MAX) throw new WorkspaceError("invalid_input", `A note is 1 to ${AGENT_NOTE_MAX} characters.`);
       const at = now();
-      const note = { workspace: context.workspace, person: context.actor.id, id: input.id ?? randomUUID(), text, createdAt: at, updatedAt: at };
+      // A rule is acted on while nobody watches, so an app with the person's token adds or corrects information only
+      // (WSA-030). The person makes a rule of it on the Memory page.
+      const followed = !context.delegation && (context.channel === "page" || context.channel === "http");
+      const note = { workspace: context.workspace, person: context.actor.id, id: input.id ?? randomUUID(), text, followed, createdAt: at, updatedAt: at };
       return repository.atomically(async (store) => {
         const kept = await store.notes(context.workspace, context.actor.id);
         const existing = kept.find((entry) => entry.id === note.id);
@@ -265,7 +268,7 @@ export function createAgents(options: AgentsOptions) {
         if (!existing && kept.length >= AGENT_NOTES_MAX) throw new WorkspaceError("conflict", `The agent keeps at most ${AGENT_NOTES_MAX} notes. Remove some first.`);
         if (!await store.putNote(note)) throw new WorkspaceError("not_found", "There is no such note of your agent's.");
         await events?.publish(context, "copilot.memory.changed", { agent: agent.id, note: note.id, change: existing ? "corrected" : "added" }, { subject: agent.id });
-        return { id: note.id, text, createdAt: existing?.createdAt ?? at, updatedAt: at };
+        return { id: note.id, text, followed, createdAt: existing?.createdAt ?? at, updatedAt: at };
       });
     },
     async removeNotes(context: ExecutionContext, id?: string): Promise<number> {
@@ -279,9 +282,9 @@ export function createAgents(options: AgentsOptions) {
     /** Whether the agent keeps notes for its person here. */
     remembers: (context: ExecutionContext): Promise<boolean> => policy.memory(context),
     /** What the agent knows of its person, for a run's instructions; nothing when memory is off. */
-    async remembered(context: ExecutionContext): Promise<string[]> {
+    async remembered(context: ExecutionContext): Promise<Pick<AgentNote, "text" | "followed">[]> {
       if (!await policy.memory(context)) return [];
-      return (await repository.notes(context.workspace, context.actor.id)).slice(0, 50).map((note) => note.text);
+      return (await repository.notes(context.workspace, context.actor.id)).slice(0, 50).map(({ text, followed }) => ({ text, followed }));
     },
   };
 }

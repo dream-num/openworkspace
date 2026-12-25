@@ -41,14 +41,21 @@ export function workspaceResearch(prompt: string) {
   return /跨(?:多个?)?(?:文档|文件|应用)|知识图谱|工作(?:区|空间)[中内里]|全局检索|(?:参考|读取|查找|搜索|检索|基于|根据|结合|汇总|对比|查阅|整合|从).{0,80}(?:《|已有|现有|云盘|工作区|知识库|文件|资料库|记录中|多份|两份)|\b(?:knowledge graph|across (?:my |our )?(?:files|documents|apps)|(?:search|read|using|from|based on|combine|compare|summarize)\b.{0,80}\b(?:files?|workspace|existing|documents|drive|knowledge base|reports))\b/iu.test(prompt);
 }
 
-const chineseWorkReview = /(?:\u6211|\u81ea\u5df1)(?!\u4eec)[^\u3002\uff1f\n]{0,16}(?:[\u505a\u5e72\u5fd9\u5b8c\u5904\u6279]\u6210?\u7406?\u4e86|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e|\u8bb0\u5f55|\u60c5\u51b5))|[\u65e5\u5468\u6708]\u62a5|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e)/u;
 const chineseReview = "\u603b\u7ed3|\u56de\u987e|\u6c47\u603b|\u68b3\u7406|\u76d8\u70b9|\u590d\u76d8", chinesePeriod = "(?:\u8fd9|\u672c|\u4e0a)(?:\u4e00|\u4e2a|\u8fd9)?(?:\u5929|\u65e5|\u5468|\u661f\u671f|\u793c\u62dc|\u6708|\u5b63\u5ea6)|[\u4eca\u6628][\u5929\u65e5]|\u6700\u8fd1|\u8fc7\u53bb[^\u3002\uff1f\\n]{0,4}[\u5929\u5468\u6708]";
+const chineseMine = "(?:\u6211|\u81ea\u5df1|\u672c\u4eba)";
+const chineseWorkReview = new RegExp([
+  // "What did I finish last week": their own doing, not that of a colleague, nor what someone is asked to do for them.
+  `(?<![\u5e2e\u7ed9\u66ff\u8ddf]|\u544a\u8bc9|\u8ba9)${chineseMine}(?!\u4eec|\u7684(?!\u5de5\u4f5c))[^\u3002\uff1f\\n]{0,16}(?:[\u505a\u5e72\u5fd9\u5b8c\u5904\u6279]\u6210?\u7406?\u4e86|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e|\u8bb0\u5f55|\u60c5\u51b5))`,
+  `(?:^|(?:${chineseReview})(?:\u4e00\u4e0b|\u4e0b)?)(?:${chinesePeriod})\u90fd?[\u505a\u5e72\u5fd9\u5b8c]\u6210?\u4e86`,
+  // A report by its name alone is their own. One of a colleague or on a topic, and one to send or translate, is a document.
+  `(?:^|[\u5199\u5beb\u51fa\u505a\u53d1\u8d77\u8349\u751f\u6210\u6574\u7406\u51c6\u5907])(?:\u4e00?[\u4efd\u7bc7\u4e0b\u4e2a])?${chineseMine}?\u7684?(?:${chinesePeriod})?\u7684?(?:(?:\u5de5\u4f5c)?[\u65e5\u5468\u6708]\u62a5|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e|\u5c0f\u7ed3))(?=$|[\\s\\p{P}])`,
+].join("|"), "u");
 /** "Sum up my work of this week" and "this week's work, summed up", unless somebody else stands before the period. */
 const chinesePeriodReview = new RegExp(
-  `(?:${chineseReview})(?:\u4e00\u4e0b|\u4e0b)?(?:\u6211|\u81ea\u5df1|\u672c\u4eba)?\u7684?(?:${chinesePeriod})[^\u3002\uff1f\\n]{0,6}(?:\u5de5\u4f5c|\u6210\u679c|\u8fdb\u5c55|\u4ea7\u51fa)|(?<!\u4eec)(?:${chinesePeriod})\u7684?\u5de5\u4f5c[^\u3002\uff1f\\n]{0,6}(?:${chineseReview})`, "u");
+  `(?:${chineseReview})(?:\u4e00\u4e0b|\u4e0b)?${chineseMine}?\u7684?(?:${chinesePeriod})[^\u3002\uff1f\\n]{0,6}(?:\u5de5\u4f5c|\u6210\u679c|\u8fdb\u5c55|\u4ea7\u51fa)|(?<!\u4eec)(?:${chinesePeriod})\u7684?\u5de5\u4f5c[^\u3002\uff1f\\n]{0,6}(?:${chineseReview})`, "u");
 /** A person asking what they themselves did: a review of a day, a week or a month, or a report of their work. */
-export const asksOwnWork = (prompt: string) => chineseWorkReview.test(prompt) || chinesePeriodReview.test(prompt)
-  || /\bwhat (?:did|have) i (?:do|done|work(?:ed)? on|finish(?:ed)?|complete[d]?|get done|gotten done|achieved?|accomplish(?:ed)?)\b|\bwhat i(?:['\u2019]ve| have)? (?:did|done|worked on|finished|completed|got(?:ten)? done|achieved|accomplished)\b|\b(?:review|recap|summari[sz]e|sum up) my (?:day|week|month|work)\b|\bmy (?:daily|weekly|monthly) (?:report|review|recap|summary)\b|\b(?:draft|write|prepare) (?:a |my |the )?(?:daily|weekly|monthly) report\b/iu.test(prompt);
+export const asksOwnWork = (prompt: string) => chineseWorkReview.test(prompt.trim()) || chinesePeriodReview.test(prompt)
+  || /\bwhat (?:did|have) i (?:do|done|work(?:ed)? on|finish(?:ed)?|complete[d]?|get done|gotten done|achieved?|accomplish(?:ed)?)\b|\bwhat i(?:['\u2019]ve| have)? (?:did|done|worked on|finished|completed|got(?:ten)? done|achieved|accomplished)\b|\b(?:review|recap|summari[sz]e|sum up) my (?:day|week|month|work)\b(?! on\b)|\b(?:draft|write|prepare|create|generate|give me|show me|do) (?:a |my |the )?(?:daily|weekly|monthly) (?:report|review|recap|summary)\b(?!\s+(?:on|about|of|from|by|for (?:the|our)|to)\b)/iu.test(prompt);
 export const ownWorkGuide = [
   "For what the person did in a period call workbench_activity_summary once with that period before answering. It is their own record of finished tasks, files, approvals and chats.",
   "Answer in this form and nothing before or after it. First line: the period from firstDay to lastDay as the result gives them. The end you passed is the day after the last one, so never write it.",

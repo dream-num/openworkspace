@@ -59,7 +59,7 @@ import type { AgentHooks, AgentProvider, AgentRun, AgentTool, GateAnswer, ReadSk
 import type { Contexts } from "./context.ts";
 import { flowProposal, savedFlow } from "./flow-proposal.ts";
 import { chatConversation } from "./chat-conversation.ts";
-import { claimsMemory, correctedMemory, MEMORY_SAVE, memoryGuide, memoryRequest, ownWords, type MemoryRequest } from "./memory-request.ts";
+import { asksForText, besidesMemory, claimsMemory, correctedMemory, MEMORY_SAVE, memoryGuide, memoryRequest, ownWords, type MemoryRequest } from "./memory-request.ts";
 import { selectedSlide } from "./slide-selection.ts";
 import { selectedSheet, selectedSheetResult, sheetLookup, sheetReadback } from "./sheet-selection.ts";
 import { projectJudgment } from "./project-judgment.ts";
@@ -600,6 +600,8 @@ function confirmsChanges(live: { mention?: AgentRunRequest }, entry: Pick<Catalo
 /** Keep discovery, admission and execution under the same ceiling, including calls invented by a provider. */
 function allowedEffect(live: Live, effect: AgentTool["effect"], capability: string) {
   if (live.proposal && effect === "write") return capability === "office.sheet.write";
+  // "Do not change anything" speaks of the work, not of what the person asks the agent to remember.
+  if (live.memoryAsked && capability === MEMORY_SAVE) return true;
   return !live.readOnly || effect === "none" || live.confirmExternal && effect === "external";
 }
 
@@ -2240,7 +2242,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         const t = await copilotMessages(live.base);
         const on = await options.agents?.remembers?.(live.base).catch(() => true) ?? true;
         result.answer = correctedMemory(result.answer, t(on ? "copilot.output.memoryNotSaved" : "copilot.output.memoryOff"),
-          record.steps.some(step => step.effect !== "none" && step.outcome === "done"));
+          asksForText(record.prompt) || record.steps.some(step => step.effect !== "none" && step.outcome === "done"));
       }
       if ((live.memoryAsked || live.passageEdit || live.skillFlows?.length || calls.length) && result.answer) emit(live, { type: "text.done", message: randomUUID(), text: result.answer });
     }
@@ -2812,8 +2814,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           && !input.mailAction && !live.mailReview?.hasPrevious && !live.skillFlows?.length && !requestedPages(prompt).size;
         const priorRanges = authorizedHistory.at(-1)?.steps.flatMap(step => step.outcome === "done" && step.calendarRange ? [step.calendarRange] : []);
         const calendarFollowUp = priorRanges?.length === 1;
-        // A rule for later often reads like a question ("when someone...") and still has something to save.
-        const intent = ordinary && !live.memoryAsked ? lookupIntent(prompt, prior, calendarFollowUp, relatedSubject, timing.time?.mentions.some(pendingTime)) : undefined;
+        const read = (text: string) => lookupIntent(text, prior, calendarFollowUp, relatedSubject, timing.time?.mentions.some(pendingTime));
+        // A rule for later often reads like a question ("when someone...") and asks for nothing to be looked up now. What
+        // stands beside it is read as ever, and a message that asks for reads alone allows no more because of a rule in it.
+        const beside = ordinary && live.memoryAsked ? besidesMemory(prompt) : prompt;
+        const intent = ordinary && beside ? read(beside) : undefined;
         if (intent?.refresh && prior && !checked.get(prior.input.id) && !resolved) {
           const answer = (await copilotMessages(context))("copilot.lookup.unverified");
           emit(live, { type: "text.done", message: randomUUID(), text: answer });
@@ -2830,13 +2835,13 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           }
           live.editGuard = {};
         }
-        live.readOnly = intent?.readOnly;
-        if (intent?.readOnly) {
+        live.readOnly = intent?.readOnly || ordinary && live.memoryAsked && read(prompt).readOnly || undefined;
+        if (live.readOnly) {
           // An active resource needs an explicit request for a service. External proposals always wait for approval (AGT-23).
           const unscoped = !resolved || !resolved.refused.length && !resolved.resources.length && !resolved.contentRefs.length && !resolved.adminContext;
-          live.confirmExternal = (unscoped || intent.service && !resolved?.refused.length) && !intent.specific && !intent.constrained;
+          live.confirmExternal = (unscoped || intent?.service && !resolved?.refused.length) && !intent?.specific && !intent?.constrained;
           const value = proposedScalar(prompt);
-          if (value !== undefined && !intent.specific && resolved?.moduleId === "office" && !resolved.refused.length && resolved.resources.length === 1 &&
+          if (value !== undefined && !intent?.specific && resolved?.moduleId === "office" && !resolved.refused.length && resolved.resources.length === 1 &&
               main?.kind === "sheet" && main.ref.type === FILE_RESOURCE && main.may.edit && main.revision !== undefined) {
             const id = main.ref.id;
             const review = await registry.execute("office.review.get", { id }, acting(live)).catch(() => undefined) as { id?: string; enabled?: boolean } | undefined;
@@ -2994,7 +2999,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         const editableDocument = interactive && purpose === "general" &&
           (resolved?.providerId === "office.doc" || resolved?.providerId === "office.smartdoc") &&
           tools.some(tool => tool.capability === "office.doc.write");
-        if (editableDocument && !intent?.readOnly && !intent?.constrained && !live.skillFlows?.length &&
+        if (editableDocument && !live.readOnly && !intent?.constrained && !live.skillFlows?.length &&
             /^(?:(?:\u8bf7|\u5e2e\u6211)?(?:\u76f4\u63a5)?(?:\u4fee\u6539|\u66f4\u6539|\u66ff\u6362|\u6539\u5199)(?:\u9009\u4e2d|\u6240\u9009|\u8fd9\u4efd|\u5f53\u524d\u6587\u6863)|(?:please )?(?:edit|change|replace|rewrite) (?:the )?(?:selected|current|this)\b)/iu.test(prompt)) {
           live.passageEdit = documentPassage(resolved)?.id;
         }

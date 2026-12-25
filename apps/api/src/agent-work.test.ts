@@ -135,10 +135,15 @@ copilotScenario("a product declares who should see an assignment and the secreta
 });
 
 copilotScenario("a rule its person gave is carried out by itself on an assignment and an invitation, and without one both are ignored (WSA-004, WSA-014)", async (context, db) => {
-  const { ok, ada, person, database, until, idle } = await workspace(context, db);
+  const { ok, ada, person, database, until, idle, app, mcp } = await workspace(context, db);
   const [bob, grace] = [await person("bob", "member"), await person("grace", "member")];
   const rule = "When someone assigns me a task or invites me to a meeting, add a to-do to prepare for it. No need to ask.";
   await ok("copilot.memory.save", { text: rule }, bob);
+  // The same words from an app that Grace connected are information for her agent, and no rule of hers (WSA-030).
+  const assistant = await app("Grace's assistant", grace);
+  const noted = await mcp("tools/call", { name: "copilot_memory_save", arguments: { text: rule } }, assistant.headers);
+  assert.ok(!noted.body.result?.isError, JSON.stringify(noted.body));
+  assert.deepEqual((await ok<{ text: string; followed: boolean }[]>("copilot.memory.list", {}, grace)).map(({ followed }) => followed), [false]);
   for (const who of [bob, grace]) await ok("copilot.agent.get", {}, who);
   const list = await ok<{ id: string }>("todos.list.create", { title: "Shared project" }, ada);
   for (const id of ["bob", "grace"]) await ok("todos.list.share", { list: list.id, subject: { kind: "user", id }, level: "read" }, ada);

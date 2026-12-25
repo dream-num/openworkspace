@@ -930,7 +930,7 @@ async function ruled(notes: string[], options: Options = {}) {
   const sorted: GenerateInput[] = [], tasks: AgentTask[] = [];
   const w = await world({ events: [assignedEvent], triageResult: smallSorter, ...options, beforeModel(input) { if (input.output) sorted.push(input); } });
   w.registry.register([{ definition: definitionOf("todos.item.get", "none"), run: async () => ({ id: "t1", assignedTo: { id: "ada" } }) }]);
-  for (const [index, text] of notes.entries()) await w.repository.putNote({ workspace: "acme", person: "ada", id: "note" + index, text, createdAt: w.now + index, updatedAt: w.now + index });
+  for (const [index, text] of notes.entries()) await w.repository.putNote({ workspace: "acme", person: "ada", id: "note" + index, text, followed: true, createdAt: w.now + index, updatedAt: w.now + index });
   w.script = task => { tasks.push(task); return [{ capability: "todos.item.create", input: { title: "Prepare" } }]; };
   const assign = (id: string) => w.subscribers.find(each => each.name === "copilot.agent-wakes")!.handle({
     specversion: "1.0", id, source: "/workspaces/acme/modules/todos", type: assignedEvent.type, subject: "t1", resourcetype: "todos.item", time: new Date(w.now).toISOString(), datacontenttype: "application/json",
