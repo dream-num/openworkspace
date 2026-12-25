@@ -6,14 +6,14 @@ use crate::{
     periods::{Spans, on_day},
 };
 use gpui::{
-    AnyElement, Context, Div, FontWeight, Render, Role, ScrollHandle, SharedString, Window, div,
-    point, prelude::*, px,
+    AnyElement, Context, Div, Render, Role, ScrollHandle, SharedString, Window, div, point,
+    prelude::*, px,
 };
 use gpui_component::scroll::ScrollableElement;
 use jiff::{Timestamp, civil::Date, tz::TimeZone};
 use ows_api::calendar::{FreebusyQuery, FreebusyQueryInput};
 use ows_ui::{
-    Calls, Named, Paints, When, Words,
+    Calls, MEDIUM, Named, Paints, When, Words,
     parts::{column, icon_button, quiet, row, small_button},
 };
 
@@ -242,7 +242,7 @@ impl Render for Preview {
             .child(
                 div()
                     .truncate()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .child(ows_ui::cut::cut(clock.dates(days[0], days[6]))),
             );
         let names: Vec<_> = days
@@ -260,7 +260,7 @@ impl Render for Preview {
                         div()
                             .text_size(px(14.))
                             .line_height(px(20.))
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(day.day().to_string()),
                     )
             })

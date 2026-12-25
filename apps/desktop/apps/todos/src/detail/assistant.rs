@@ -4,7 +4,7 @@
 
 use super::Detail;
 use crate::rules::{MEETING, PLAN};
-use gpui::{Context, Div, FontWeight, Window, div, prelude::*, px};
+use gpui::{Context, Div, Window, div, prelude::*, px};
 use gpui_component::{Disableable, button::ButtonVariants, input::TextareaState};
 use jiff::Timestamp;
 use ows_api::{
@@ -18,7 +18,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Named, Paints, Route, When, Words, Workspace, open,
+    Calls, MEDIUM, Named, Paints, Route, When, Words, Workspace, open,
     parts::{Ask, column, quiet, row, small_button, symbol},
     people::{Face, agent},
 };
@@ -263,7 +263,7 @@ impl Detail {
                             .flex_1()
                             .min_w_0()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(ows_ui::cut::cut(
                                 name.unwrap_or_else(|| cx.text("todos.assistant")),
                             )),

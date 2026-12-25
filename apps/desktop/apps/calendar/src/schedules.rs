@@ -8,8 +8,8 @@ use crate::{
     stage::Full,
 };
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, Render,
-    SharedString, Subscription, Window, div, prelude::*, px,
+    AnyElement, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Render, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants, scroll::ScrollableElement};
 use jiff::civil::Date;
@@ -20,7 +20,7 @@ use ows_api::calendar::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words, Workspace, open_link,
+    Calls, Loaded, MEDIUM, Named, Paints, Words, Workspace, open_link,
     parts::{
         chip, column, confirm, empty, failed, heading, icon_button, main_head, quiet, row,
         small_button, toast, waiting_rows,
@@ -281,7 +281,7 @@ impl Schedules {
                         div()
                             .min_w_0()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(ows_ui::cut::cut(title.clone())),
                     )
                     .child(chip(cx.text(state), ground, ink)),

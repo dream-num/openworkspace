@@ -1,6 +1,7 @@
 //! To-dos: the person's lists and views on the left, the to-dos of the one that is open, and the open to-do's details
 //! beside them. The page's app is `modules/calendar/client/Tasks.tsx`; the to-dos are the module `todos`.
 
+mod desk;
 mod detail;
 mod filter;
 mod rows;
@@ -37,6 +38,7 @@ pub fn entry() -> Entry {
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    desk::widgets();
     Entry {
         id: "tasks",
         name: "todos.name",
@@ -615,6 +617,11 @@ mod tests {
             include_str!("../texts/zh-CN.json"),
             &[
                 include_str!("lib.rs"),
+                include_str!("desk/acts.rs"),
+                include_str!("desk/draw.rs"),
+                include_str!("desk/lists.rs"),
+                include_str!("desk/mod.rs"),
+                include_str!("desk/tasks.rs"),
                 include_str!("detail.rs"),
                 include_str!("detail/assistant.rs"),
                 include_str!("detail/draw.rs"),

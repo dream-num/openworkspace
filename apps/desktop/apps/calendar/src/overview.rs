@@ -12,7 +12,7 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use jiff::civil::Date;
 use ows_ui::{
-    Named, Paints, When, Words,
+    MEDIUM, Named, Paints, When, Words,
     parts::{column, empty, row, symbol},
 };
 use std::{ops::Range, rc::Rc};
@@ -237,7 +237,7 @@ impl Calendar {
                         .size(px(32.))
                         .rounded_full()
                         .text_size(px(16.))
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(MEDIUM)
                         .map(|number| {
                             if today {
                                 number.bg(paint.primary).text_color(paint.on_primary)

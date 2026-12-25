@@ -5,6 +5,7 @@ mod blocks;
 mod booking;
 mod calm;
 mod choice;
+mod desk;
 mod details;
 mod dialogs;
 mod drag;
@@ -81,6 +82,7 @@ pub fn entry() -> Entry {
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    desk::widgets();
     Entry {
         id: "calendar",
         name: "calendar.name",
@@ -679,6 +681,16 @@ mod tests {
             &[
                 include_str!("blocks.rs"),
                 include_str!("booking.rs"),
+                include_str!("desk/ahead.rs"),
+                include_str!("desk/book.rs"),
+                include_str!("desk/focus.rs"),
+                include_str!("desk/mod.rs"),
+                include_str!("desk/month.rs"),
+                include_str!("desk/next.rs"),
+                include_str!("desk/plan.rs"),
+                include_str!("desk/tile.rs"),
+                include_str!("desk/week.rs"),
+                include_str!("desk/words.rs"),
                 include_str!("details.rs"),
                 include_str!("dialogs.rs"),
                 include_str!("drag.rs"),

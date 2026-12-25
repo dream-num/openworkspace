@@ -25,7 +25,7 @@ use ows_api::calendar::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Loaded, Named, Off, Paints, When, Words, open_link,
+    Calls, Loaded, MEDIUM, Named, Off, Paints, When, Words, open_link,
     parts::{
         banner, button, chip, column, confirm, failed, field, icon_button, input, quiet, row,
         small_button, waiting_rows,
@@ -497,7 +497,7 @@ impl Outside {
                         div()
                             .min_w_0()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .child(ows_ui::cut::cut(label.clone())),
                     )
                     .child(quiet(one.connection_name.clone(), cx).min_w_0().truncate())

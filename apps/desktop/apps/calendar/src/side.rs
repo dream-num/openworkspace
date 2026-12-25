@@ -8,11 +8,11 @@ use crate::{
     model::{color, ink_on, may_manage},
     overview::Small,
 };
-use gpui::{Context, Div, FontWeight, Role, SharedString, Stateful, Window, div, prelude::*, px};
+use gpui::{Context, Div, Role, SharedString, Stateful, Window, div, prelude::*, px};
 use gpui_component::{menu::DropdownMenu, scroll::ScrollableElement};
 use ows_api::calendar::calendar_list::Calendar as Shared;
 use ows_ui::{
-    Named, Paints, When, Words, Workspace,
+    MEDIUM, Named, Paints, When, Words, Workspace,
     look::over,
     parts::{
         column, glyph, menu_item, on_row, row, side, side_button, side_head, side_main, side_row,
@@ -245,7 +245,7 @@ impl Calendar {
                 div()
                     .px(px(4.))
                     .text_size(px(12.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .opacity(0.76)
                     .child(cx.text("calendar.meetWith")),
             )
@@ -346,7 +346,7 @@ impl Calendar {
                             .rounded(px(6.))
                             .cursor_pointer()
                             .text_size(px(12.))
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .opacity(0.76)
                             .hover(|head| head.bg(cx.paint().chrome_hover).opacity(1.))
                             .child(symbol(arrow).size(px(16.)))

@@ -14,7 +14,7 @@ use ows_api::todos::{
     ItemConfirm, ItemConfirmInput, ItemDismiss, ItemDismissInput, item_list::Item,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words, Workspace,
+    Calls, Loaded, MEDIUM, Named, Paints, When, Words, Workspace,
     parts::{
         SIDE, column, empty, failed, glyph, icon_button, quiet, row, small_button, symbol,
         waiting_rows,
@@ -457,7 +457,7 @@ impl Todos {
                         .rounded(px(6.))
                         .cursor_pointer()
                         .text_size(px(13.))
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(MEDIUM)
                         .text_color(cx.paint().on_surface_variant)
                         .hover(|line| line.bg(cx.paint().state_hover))
                         .child(symbol(arrow).size(px(20.)))

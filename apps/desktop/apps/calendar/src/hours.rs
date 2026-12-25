@@ -9,13 +9,13 @@ use crate::{
     tones::todo_color,
 };
 use gpui::{
-    AnyElement, Bounds, Context, Div, FontWeight, MouseButton, MouseDownEvent, Pixels, Role,
-    SharedString, Stateful, canvas, div, prelude::*, px, relative,
+    AnyElement, Bounds, Context, Div, MouseButton, MouseDownEvent, Pixels, Role, SharedString,
+    Stateful, canvas, div, prelude::*, px, relative,
 };
 use gpui_component::scroll::ScrollableElement;
 use jiff::{Timestamp, civil::Date};
 use ows_ui::{
-    Named, Paints, When, Words,
+    MEDIUM, Named, Paints, When, Words,
     parts::{column, row, symbol},
     when::offset,
 };
@@ -116,7 +116,7 @@ impl Calendar {
                         div()
                             .text_size(px(12.))
                             .line_height(px(16.))
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .text_color(if now {
                                 paint.primary
                             } else {
@@ -135,7 +135,7 @@ impl Calendar {
                             .rounded_full()
                             .cursor_pointer()
                             .text_size(px(18.))
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .map(|date| {
                                 if now {
                                     date.bg(paint.primary).text_color(paint.on_primary)
@@ -385,7 +385,7 @@ impl Calendar {
             .rounded(px(4.))
             .cursor_pointer()
             .text_size(px(12.))
-            .font_weight(FontWeight::MEDIUM)
+            .font_weight(MEDIUM)
             .text_color(paint.on_surface_variant)
             .hover(|more| more.bg(paint.state_hover))
             .child(more)

@@ -8,9 +8,8 @@ use crate::{
     stage::Full,
 };
 use gpui::{
-    AnyElement, AppContext, Context, Div, Entity, EventEmitter, FontWeight, Point, Render, Role,
-    SharedString, Subscription, UniformListScrollHandle, Window, div, point, prelude::*, px,
-    uniform_list,
+    AnyElement, AppContext, Context, Div, Entity, EventEmitter, Point, Render, Role, SharedString,
+    Subscription, UniformListScrollHandle, Window, div, point, prelude::*, px, uniform_list,
 };
 use gpui_component::{
     button::ButtonVariants,
@@ -21,7 +20,7 @@ use gpui_component::{
 use jiff::civil::Date;
 use ows_api::calendar::{EventList, EventListInput, event_list::Search as SearchWords};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
     parts::{
         column, empty, failed, field, icon_button, main_head, quiet, row, small_button,
         waiting_rows,
@@ -366,7 +365,7 @@ impl Search {
                     .w(px(180.))
                     .flex_none()
                     .truncate()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .children(first.then(|| clock.day_of(date))),
             )
             .child(

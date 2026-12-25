@@ -20,7 +20,7 @@ use gpui_component::{
 use jiff::Timestamp;
 use ows_api::calendar::event_get::Event;
 use ows_ui::{
-    Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
+    Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
         column, failed, icon_button, quiet, row, small_button, symbol, tiny_icon_button,
         waiting_rows,
@@ -243,7 +243,7 @@ impl Details {
                 .gap(px(6.))
                 .child(
                     div()
-                        .font_weight(FontWeight::MEDIUM)
+                        .font_weight(MEDIUM)
                         .child(cx.text("calendar.coex.chooseTime")),
                 )
                 .child(line(
@@ -331,7 +331,7 @@ impl Details {
                     })
                     .collect();
                 let head = div()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .child(cx.text("calendar.privateMeetingBrief"));
                 let body = column().gap(px(4.)).child(head).children(points);
                 return Some(told("draft", body, cx));

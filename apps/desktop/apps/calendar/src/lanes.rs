@@ -19,7 +19,7 @@ use gpui_component::{
 use jiff::{Timestamp, tz::TimeZone};
 use ows_api::calendar::{FreebusyQuery, FreebusyQueryInput, freebusy_query::Calendar as Busy};
 use ows_ui::{
-    Calls, Named, Paints, When, Words, Workspace,
+    Calls, MEDIUM, Named, Paints, When, Words, Workspace,
     parts::{column, icon_button, row, tiny_button, waiting},
     people::person,
     when::offset,
@@ -380,7 +380,7 @@ impl Lanes {
                 .py(px(2.))
                 .text_size(px(11.))
                 .line_height(px(16.))
-                .font_weight(gpui::FontWeight::MEDIUM)
+                .font_weight(MEDIUM)
                 .text_color(paint.primary)
                 .child(cx.clock().times(at(start), at(end)))
         });
@@ -530,7 +530,7 @@ impl Render for Lanes {
                 .on_click(cx.listener(|this, _, _, cx| this.turn(-1, cx)))
                 .named("lanes-before"),
             )
-            .child(div().font_weight(gpui::FontWeight::MEDIUM).child(day))
+            .child(div().font_weight(MEDIUM).child(day))
             .child(
                 icon_button("lanes-after", "chevron_right", cx.text("calendar.next.day"))
                     .on_click(cx.listener(|this, _, _, cx| this.turn(1, cx)))

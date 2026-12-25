@@ -9,13 +9,13 @@ use crate::{
     tones::{Tone, full, todo_color, tone},
 };
 use gpui::{
-    ClickEvent, Context, Div, FontWeight, MouseButton, MouseDownEvent, Role, SharedString,
-    Stateful, div, pattern_slash, prelude::*, px,
+    ClickEvent, Context, Div, MouseButton, MouseDownEvent, Role, SharedString, Stateful, div,
+    pattern_slash, prelude::*, px,
 };
 use jiff::Timestamp;
 use ows_api::calendar::event_list::Occurrence;
 use ows_ui::{
-    Named, Paints, When, Words,
+    MEDIUM, Named, Paints, When, Words,
     look::over,
     parts::{column, row, symbol},
 };
@@ -65,7 +65,7 @@ impl Calendar {
                 div()
                     .min_w_0()
                     .truncate()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .when(answered == Answered::No, |title| title.line_through())
                     .child(ows_ui::cut::cut(title)),
             )
@@ -176,7 +176,7 @@ impl Calendar {
             .child(
                 div()
                     .min_w_0()
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .map(|title| match long {
                         ..75 => title.truncate(),
                         75..105 => title.line_clamp(2),
@@ -360,7 +360,7 @@ impl Calendar {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .when(done, |title| title.line_through())
                             .child(ows_ui::cut::cut(item.title.clone())),
                     )
@@ -421,7 +421,7 @@ impl Calendar {
                 div()
                     .flex_none()
                     .text_size(px(11.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .text_color(ink)
                     .child(cx.text("calendar.tasks.dueWord")),
             )

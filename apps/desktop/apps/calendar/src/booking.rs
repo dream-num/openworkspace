@@ -2,8 +2,8 @@
 
 use crate::{Calendar, dialogs::problem_text, stage::Full, times::line};
 use gpui::{
-    AnyElement, AppContext, Context, EventEmitter, FontWeight, Render, SharedString, Window, div,
-    prelude::*, px,
+    AnyElement, AppContext, Context, EventEmitter, Render, SharedString, Window, div, prelude::*,
+    px,
 };
 use gpui_component::button::ButtonVariants;
 use jiff::Timestamp;
@@ -11,7 +11,7 @@ use ows_api::calendar::{
     BookingCancel, BookingCancelInput, BookingGet, BookingGetInput, BookingGetOutput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words,
+    Calls, Loaded, MEDIUM, Named, Paints, When, Words,
     parts::{button, column, confirm, empty, failed, icon_button, main_head, quiet, waiting_rows},
 };
 
@@ -96,7 +96,7 @@ impl Booking {
             .child(
                 div()
                     .text_size(px(20.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .child(cx.text(head)),
             )
             .child(quiet(
@@ -108,7 +108,7 @@ impl Booking {
                 column()
                     .child(
                         div()
-                            .font_weight(FontWeight::MEDIUM)
+                            .font_weight(MEDIUM)
                             .when(found.cancelled, gpui::Styled::line_through)
                             .child(found.title.clone()),
                     )

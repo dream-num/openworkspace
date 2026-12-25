@@ -10,8 +10,7 @@ use crate::{
     times::{WORDS, line},
 };
 use gpui::{
-    AnyElement, App, Context, Div, Entity, FontWeight, Render, SharedString, Window, div,
-    prelude::*, px,
+    AnyElement, App, Context, Div, Entity, Render, SharedString, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable, Sizable, button::ButtonVariants, checkbox::Checkbox, input::InputState,
@@ -19,7 +18,7 @@ use gpui_component::{
 };
 use jiff::civil::Weekday;
 use ows_ui::{
-    Named, Paints, When, Words, Workspace,
+    MEDIUM, Named, Paints, When, Words, Workspace,
     parts::{
         column, field, heading, icon_button, input, main_head, quiet, row, small_button,
         small_input, tiny_icon_button,
@@ -36,7 +35,7 @@ fn part(icon: &str, title: &str, hint: SharedString, body: impl IntoElement, cx:
             .gap(px(8.))
             .child(
                 column()
-                    .child(div().font_weight(FontWeight::MEDIUM).child(cx.text(title)))
+                    .child(div().font_weight(MEDIUM).child(cx.text(title)))
                     .children((!hint.is_empty()).then(|| quiet(hint, cx))),
             )
             .child(body),

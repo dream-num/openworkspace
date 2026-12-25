@@ -8,12 +8,12 @@ use crate::{
     model::{color, place_text, title_of},
 };
 use gpui::{
-    AnyElement, Context, Div, FontWeight, MouseButton, MouseDownEvent, Role, SharedString,
-    Stateful, div, prelude::*, px, relative,
+    AnyElement, Context, Div, MouseButton, MouseDownEvent, Role, SharedString, Stateful, div,
+    prelude::*, px, relative,
 };
 use jiff::civil::Date;
 use ows_ui::{
-    Named, Paints, When, Words,
+    MEDIUM, Named, Paints, When, Words,
     parts::{column, row, symbol},
 };
 
@@ -49,7 +49,7 @@ impl Calendar {
                     .py(px(6.))
                     .text_size(px(12.))
                     .line_height(px(16.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .text_color(paint.on_surface_variant)
                     .child(cx.clock().weekday(day.weekday(), false))
             })
@@ -300,7 +300,7 @@ impl Calendar {
                     .rounded(px(4.))
                     .cursor_pointer()
                     .text_size(px(12.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(MEDIUM)
                     .hover(|more| more.bg(paint.state_hover))
                     .child(more)
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
