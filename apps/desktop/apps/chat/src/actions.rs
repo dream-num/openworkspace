@@ -13,7 +13,7 @@ use gpui::{
     IntoElement, ParentElement, Pixels, Point, SharedString, Styled, Subscription, Window,
     anchored, deferred, div, prelude::*, px,
 };
-use gpui_component::menu::PopupMenu;
+use gpui_component::{Disableable, menu::PopupMenu};
 use ows_api::chat;
 use ows_ui::{
     Answer, Calls, Named, Paints, When, Words, Workspace, open,
@@ -31,6 +31,7 @@ pub struct Held {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Act {
+    React,
     Thread,
     Quote,
     Edit,
@@ -144,6 +145,14 @@ impl Timeline {
         };
         let status = &self.book.read(cx).status;
         let mut answer = vec![];
+        if self.room.allows("react") {
+            answer.push(offer(
+                Act::React,
+                "act react",
+                "add_reaction",
+                "chat.addReaction",
+            ));
+        }
         if self.thread.is_none() && self.room.allows("reply") {
             answer.push(offer(
                 Act::Thread,
@@ -160,6 +169,13 @@ impl Timeline {
                 "chat.quote.action",
             ));
         }
+        // A message that became a task is changed in the task.
+        let task = self.task_of(post).is_some();
+        if post.is_mine(&Workspace::of(cx).me.user.id) && post.voice.is_none() && !task {
+            let mut edit = offer(Act::Edit, "act edit", "edit", "chat.edit");
+            edit.why = self.why_no_edit(post, cx);
+            answer.push(edit);
+        }
         if self.room.kind() != "ephemeral" && self.room.encrypted != Some(true) {
             answer.push(offer(
                 Act::Forward,
@@ -168,17 +184,23 @@ impl Timeline {
                 "chat.forward.action",
             ));
         }
-        if post.is_mine(&Workspace::of(cx).me.user.id) && post.voice.is_none() {
-            let mut edit = offer(Act::Edit, "act edit", "edit", "chat.edit");
-            edit.why = self.why_no_edit(post, cx);
-            answer.push(edit);
+        let mut keep = vec![];
+        let grouped = matches!(self.room.kind(), "group" | "space");
+        let told = self.room.receipts_available != Some(false);
+        if grouped && told && !post.is_mine(&Workspace::of(cx).me.user.id) {
+            keep.push(offer(
+                Act::Readers,
+                "act readers",
+                "visibility",
+                "chat.receipts.show",
+            ));
         }
-        let mut keep = vec![offer(
+        keep.push(offer(
             Act::Unread,
             "act unread",
             "mark_chat_unread",
             "chat.markAsUnread",
-        )];
+        ));
         keep.push(if post.starred == Some(true) {
             offer(Act::Star, "act star", "star-fill", "chat.message.unstar")
         } else {
@@ -195,16 +217,8 @@ impl Timeline {
                 "chat.forwardToInbox",
             ));
         }
-        if status.has_tasks == Some(true) {
+        if status.has_tasks == Some(true) && !task {
             keep.push(offer(Act::Task, "act task", "task_alt", "chat.addToTasks"));
-        }
-        if self.is_evidence(post, cx) {
-            keep.push(offer(
-                Act::Evidence,
-                "act evidence",
-                "bookmark",
-                "chat.useAsEvidence",
-            ));
         }
         keep.push(offer(Act::Link, "act link", "link", "chat.copyLink"));
         let said = !post.text.trim().is_empty() && post.voice.is_none();
@@ -224,13 +238,12 @@ impl Timeline {
                 "chat.translateMessage",
             ));
         }
-        let grouped = matches!(self.room.kind(), "group" | "space");
-        if grouped && !post.is_mine(&Workspace::of(cx).me.user.id) {
+        if self.is_evidence(post, cx) {
             keep.push(offer(
-                Act::Readers,
-                "act readers",
-                "visibility",
-                "chat.receipts.show",
+                Act::Evidence,
+                "act evidence",
+                "bookmark",
+                "chat.useAsEvidence",
             ));
         }
         let removal = self.removal(post, cx).into_iter().collect();
@@ -290,9 +303,14 @@ impl Timeline {
                 .named("add-reaction")
         });
         let direct = self.offers(post, cx).swap_remove(0).into_iter();
-        let direct = direct.filter(|offer| offer.why.is_none()).map(|offer| {
+        // What stands beside them already, and what the menu alone has.
+        let direct = direct.filter(|offer| !matches!(offer.act, Act::React | Act::Forward));
+        let direct = direct.map(|offer| {
             let (id, act) = (id.clone(), offer.act);
-            icon_button(offer.name, offer.icon, offer.label)
+            // One that cannot be used now says why in place of its name.
+            let off = offer.why.is_some();
+            icon_button(offer.name, offer.icon, offer.why.unwrap_or(offer.label))
+                .disabled(off)
                 .on_click(cx.listener(move |this, _, window, cx| this.act(act, &id, window, cx)))
                 .named(format!("button {}", offer.name))
         });
@@ -436,6 +454,14 @@ impl Timeline {
     fn act(&mut self, act: Act, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         let (conversation, message) = (self.room.id.clone(), id.to_owned());
         match act {
+            Act::React => {
+                // Where the menu was, which goes first.
+                let at = self.held.as_ref().map(|held| held.at);
+                let at = at.unwrap_or_else(|| window.mouse_position());
+                cx.defer_in(window, move |this, window, cx| {
+                    this.open_picker(&message, at, window, cx);
+                });
+            }
             Act::Thread => open(
                 RoomPlace::of(&conversation).thread(Some(id)).route(),
                 window,
