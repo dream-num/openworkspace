@@ -60,13 +60,13 @@ fn told(card: &chat::message_get::Card, room: &Room, cx: &App) -> SharedString {
     }
 }
 
-/// Whether a link leads into a meeting of the workspace, and not to one that is planned.
+/// Whether a link is the way into a meeting by its code. Any other address of one says when it is.
 fn is_meeting(card: &chat::message_get::Card, link: &str) -> bool {
-    card.kind.as_deref() == Some("meeting") && link.contains("#/meet/")
+    card.kind.as_deref() == Some("meeting") && kinds::is_within(link)
 }
 /// Opens what a card stands for: a file in the app that shows it, anything else where its address leads.
 pub fn follow(card: &chat::message_get::Card, window: &mut Window, cx: &mut App) {
-    if is_file(card) {
+    if is_file(card) && card.target.is_none() {
         let kind = card.kind.as_deref().unwrap_or_default();
         open(route_of(&card.r#ref.id, kind), window, cx);
     } else if let Some(url) = &card.url {
@@ -83,14 +83,15 @@ impl Timeline {
         // A message that is set as a whole has its links in it.
         let links = post.links.iter().flatten();
         let links = links.filter(|_| post.presented().is_none());
-        let (files, links): (Vec<_>, Vec<_>) = links.partition(|card| is_file(card));
+        let (files, links): (Vec<_>, Vec<_>) = links.partition(|card| resource::is_tile(card));
         let files: Parts = files
             .into_iter()
             .map(|card| self.link(post, card, window, cx))
             .collect();
         let mut cards: Parts = vec![];
         if !files.is_empty() {
-            cards.push(resource::side_by_side(files).into_any_element());
+            let files = resource::side_by_side(files, self.room_for_cards(), None);
+            cards.push(files.into_any_element());
         }
         cards.extend(
             links
@@ -99,9 +100,10 @@ impl Timeline {
         );
         if post.meeting.is_none() {
             let secret = self.room.encrypted == Some(true) || self.room.kind() == "ephemeral";
-            let meeting = kinds::pasted(&post.text).filter(|_| !secret);
+            let meeting =
+                kinds::pasted(&post.text).filter(|_| !secret && post.sender.kind != "app");
             let page = post.link_preview.as_ref().filter(|_| meeting.is_none());
-            cards.extend(meeting.map(|link| kinds::invitation(&post.id, link, cx)));
+            cards.extend(meeting.map(|link| crate::invitation::draw(&post.id, link, cx)));
             cards.extend(page.map(|page| preview(page, window, cx)));
         }
         cards
@@ -120,11 +122,11 @@ impl Timeline {
             return resource::shut(card, id, ask, cx);
         }
         if let Some(link) = card.url.clone().filter(|link| is_meeting(card, link)) {
-            return kinds::invitation(&post.id, link, cx);
+            return crate::invitation::draw(&post.id, link, cx);
         }
         let name = card.name.clone().unwrap_or_default();
         let more = resource::Beside {
-            among: is_file(card) && resource::are_among(post),
+            among: resource::is_tile(card) && resource::are_among(post),
             access: self.access(card, post, cx),
             ..Default::default()
         };

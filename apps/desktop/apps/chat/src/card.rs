@@ -2,16 +2,17 @@
 
 use crate::{marks, resource, viewer, wire::Attachment};
 use gpui::{
-    AnyElement, App, ClickEvent, Div, Img, IntoElement, ParentElement, SharedString, Stateful,
-    Styled, Window, div, prelude::*, px,
+    AnyElement, App, ClickEvent, Div, Entity, Img, IntoElement, ParentElement, SharedString,
+    Stateful, Styled, Window, div, prelude::*, px,
 };
 use gpui_component::tooltip::Tooltip;
 use ows_api::chat;
 use ows_client::transfer;
 use ows_ui::{
     Named, Paints, Route, Words, Workspace, files, open,
-    parts::{column, lifted, quiet, row, tiny_icon_button, toast, toast_problem},
+    parts::{column, lifted, quiet, row, symbol, tiny_icon_button, toast, toast_problem},
     picture::picture,
+    voice::Player,
     when, work,
 };
 use std::path::Path;
@@ -48,6 +49,10 @@ pub fn picture_of(file: &chat::message_get::File) -> Option<String> {
 pub fn is_sound(file: &chat::message_get::File) -> bool {
     let kind = file.media_type.as_deref().unwrap_or_default();
     has(file) && is_upload(file) && kind.starts_with("audio/")
+}
+fn is_video(file: &chat::message_get::File) -> bool {
+    let kind = file.media_type.as_deref().unwrap_or_default();
+    has(file) && is_upload(file) && kind.starts_with("video/")
 }
 /// What kind of file it is, and how large.
 pub fn about(file: &chat::message_get::File, cx: &App) -> SharedString {
@@ -192,9 +197,11 @@ fn card_of(file: &chat::message_get::File) -> chat::message_get::Card {
     card
 }
 
-/// A file as it stands in a message, alone or among others.
-pub fn draw(
+/// A video: its first picture where the workspace has one, and the sign that it plays, which Drive does. One that
+/// was recorded for the conversation says so, and how long it is.
+fn film(
     file: &Attachment,
+    clip: Option<f64>,
     access: Option<AnyElement>,
     among: bool,
     window: &mut Window,
@@ -202,7 +209,158 @@ pub fn draw(
 ) -> AnyElement {
     let paint = cx.paint();
     let name = name_of(file, cx);
+    let label = cx.text_with(
+        "chat.media.playVideo",
+        &[("name", (&name.to_string()).into())],
+    );
+    let clip = clip.map(|seconds| {
+        let time = [("time", (&when::length(seconds.round() as i64)).into())];
+        row()
+            .gap(px(6.))
+            .child(symbol("videocam").size(px(16.)).flex_none())
+            .child(quiet(cx.text_with("chat.video.label", &time), cx).text_size(px(12.)))
+            .text_color(paint.on_surface_variant)
+    });
+    let poster = file.preview.as_ref();
+    let poster = poster.and_then(|path| picture(path, window, cx));
+    let poster = poster.map(|shown| {
+        shown
+            .absolute()
+            .inset_0()
+            .size_full()
+            .rounded(px(12.))
+            .object_fit(gpui::ObjectFit::Cover)
+    });
+    let play = row()
+        .size(px(56.))
+        .justify_center()
+        .rounded_full()
+        .bg(paint.primary)
+        .shadow(lifted())
+        .child(symbol("play_arrow-fill").size(px(24.)))
+        .text_color(paint.on_primary);
+    let size = file.size.map(|size| {
+        div()
+            .absolute()
+            .bottom(px(8.))
+            .right(px(8.))
+            .px(px(8.))
+            .py(px(2.))
+            .rounded_full()
+            .bg(gpui::black().opacity(0.72))
+            .text_color(gpui::white())
+            .text_size(px(11.))
+            .line_height(px(16.))
+            .child(when::size(size as i64))
+    });
+    let tools = row()
+        .absolute()
+        .top(px(8.))
+        .right(px(8.))
+        .rounded(px(6.))
+        .bg(paint.surface)
+        .shadow(lifted())
+        .opacity(0.)
+        .group_hover("picture", |tools| tools.opacity(1.))
+        .child(save_button(file, cx));
     let opened = file.clone();
+    let stage = row()
+        .id(SharedString::from(format!("film {}", file.id)))
+        .group("picture")
+        .relative()
+        .w_full()
+        .aspect_ratio(16. / 9.)
+        .justify_center()
+        .rounded(px(12.))
+        .overflow_hidden()
+        .bg(paint.surface_container)
+        .cursor_pointer()
+        .role(gpui::Role::Button)
+        .aria_label(label.clone())
+        .tab_index(0)
+        .tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
+        .on_click(move |_, window, cx| open_file(&opened, window, cx))
+        .children(poster)
+        .child(play)
+        .children(size)
+        .child(tools);
+    column()
+        .relative()
+        .map(|film| match among {
+            true => film.w_full(),
+            false => film.w(px(400.)),
+        })
+        .max_w_full()
+        .gap(px(4.))
+        .children(clip)
+        .child(stage)
+        .children(machine_mark(file, cx))
+        .children(access.map(|access| row().child(access)))
+        .named(format!("film {name}"))
+        .into_any_element()
+}
+
+/// What the message knows of a file beside what the file says.
+#[derive(Default)]
+pub struct Beside {
+    /// How long a video is that was recorded for the message.
+    pub clip: Option<f64>,
+    pub access: Option<AnyElement>,
+    /// It is one of several, which stand side by side.
+    pub among: bool,
+    /// What plays it, if it is a recording.
+    pub player: Option<Entity<Player>>,
+}
+
+/// What plays a recording, on a ground of its own. Before it was fetched nobody knows how loud it is where.
+fn deck(player: Entity<Player>, cx: &App) -> AnyElement {
+    let paint = cx.paint();
+    let dots = (0..32).map(|_| {
+        div()
+            .size(px(3.))
+            .flex_none()
+            .rounded_full()
+            .bg(paint.outline)
+    });
+    let line = (!player.read(cx).is_there()).then(|| {
+        row()
+            .flex_1()
+            .min_w_0()
+            .overflow_hidden()
+            .gap(px(3.))
+            .children(dots)
+    });
+    row()
+        // To play it is not to open the file.
+        .id("deck")
+        .on_click(|_, _, cx| cx.stop_propagation())
+        .cursor_default()
+        .mx(px(12.))
+        .mb(px(10.))
+        .min_h(px(40.))
+        .px(px(6.))
+        .gap(px(8.))
+        .rounded(px(8.))
+        .bg(paint.surface_container)
+        .child(player)
+        .children(line)
+        .into_any_element()
+}
+
+/// A file as it stands in a message, alone or among others.
+pub fn draw(file: &Attachment, more: Beside, window: &mut Window, cx: &mut App) -> AnyElement {
+    let Beside {
+        clip,
+        access,
+        among,
+        player,
+    } = more;
+    let paint = cx.paint();
+    let name = name_of(file, cx);
+    let opened = file.clone();
+    if is_video(file) {
+        return film(file, clip, access, among, window, cx);
+    }
     if let Some(path) = picture_of(file) {
         let shown = fitted(&path, (400., 240.), window, cx);
         let shown = match shown {
@@ -263,6 +421,7 @@ pub fn draw(
     let more = resource::Beside {
         among,
         access,
+        player: player.map(|player| deck(player, cx)),
         notes: machine_mark(file, cx).into_iter().collect(),
         tools: is_upload(file)
             .then(|| save_button(file, cx))

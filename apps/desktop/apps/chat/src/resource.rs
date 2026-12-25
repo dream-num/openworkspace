@@ -2,10 +2,10 @@
 //! whose it is and what happened in it since the person saw it last. It has the measures of the page's
 //! (`platform/client-core/src/resource-card.css`).
 
-use crate::wire::Post;
+use crate::{dated, wire::Post};
 use gpui::{
     AnyElement, App, AvailableSpace, ClickEvent, Div, FontWeight, Hsla, IntoElement, ObjectFit,
-    ParentElement, SharedString, Styled, Window, div, prelude::*, px,
+    ParentElement, Pixels, SharedString, Styled, Window, div, prelude::*, px,
 };
 use ows_api::chat::message_get::Card;
 use ows_ui::{
@@ -23,6 +23,7 @@ const HIGH: f32 = 280.;
 /// Several cards share a line as wide as this, none of them narrower than that.
 pub const LINE: f32 = 896.;
 const NARROW: f32 = 210.;
+const GAP: f32 = 8.;
 const LOW: f32 = 160.;
 
 /// What a person can do on a card, and what they read on it beside what every card says.
@@ -32,6 +33,8 @@ pub struct Beside {
     pub among: bool,
     /// Who of the conversation may open it, at the end of the line about its owner.
     pub access: Option<AnyElement>,
+    /// Under the head of a recording: what plays it.
+    pub player: Option<AnyElement>,
     /// Under everything else, such as that a model made something in it.
     pub notes: Parts,
     /// In the head, seen while the pointer is on the card.
@@ -40,9 +43,18 @@ pub struct Beside {
     pub size: Option<SharedString>,
 }
 
-/// Whether a card stands for something in Drive.
+/// Whether a card stands for something in Drive: a file, a folder, or a place inside of a document.
 pub fn is_file(card: &Card) -> bool {
-    card.r#ref.r#type.starts_with("drive.")
+    let kind = &card.r#ref.r#type;
+    kind.starts_with("drive.") || kind == "office.link"
+}
+/// Whether a card stands beside others of its kind. A site and a form are shown as files are, with their pictures.
+pub fn is_tile(card: &Card) -> bool {
+    is_file(card) || card.state == "ok" && has_own_cover(card)
+}
+/// Sites and forms draw their own pictures, whatever Drive has of them.
+fn has_own_cover(card: &Card) -> bool {
+    matches!(card.kind.as_deref(), Some("site" | "form"))
 }
 
 /// The icon of a thing and its color, by what it is and, where it was uploaded, by what its name ends in.
@@ -70,11 +82,7 @@ pub fn frame(id: SharedString, among: bool, cx: &App) -> gpui::Stateful<Div> {
         .group(CARD)
         .relative()
         .map(|card| match among {
-            true => card
-                .flex_grow(1.)
-                .flex_basis(px(NARROW))
-                .min_w(px(NARROW))
-                .max_w(px(WIDE)),
+            true => card.w_full(),
             false => card.w(px(WIDE)).max_w_full(),
         })
         .bg(paint.surface)
@@ -84,14 +92,32 @@ pub fn frame(id: SharedString, among: bool, cx: &App) -> gpui::Stateful<Div> {
 }
 /// What the parts of a card that appear under the pointer listen to.
 const CARD: &str = "resource";
-/// A line of cards.
-pub fn side_by_side(cards: Parts) -> Div {
+/// How many cards share a line of this width. They stay as wide as the others where a line is not full.
+fn columns(cards: usize, room: Pixels) -> usize {
+    let fit = (f32::from(room) + GAP) / (NARROW + GAP);
+    (fit as usize).clamp(1, cards.max(1))
+}
+/// Cards in columns of one width, in the room there is.
+pub fn side_by_side(cards: Parts, room: Pixels, columns: Option<usize>) -> Div {
+    let columns = columns
+        .unwrap_or(usize::MAX)
+        .min(self::columns(cards.len(), room));
+    let gaps = GAP * (columns - 1) as f32;
+    let wide = (f32::from(room) - gaps) / columns as f32;
+    let wide = px(if columns == 1 {
+        wide.min(WIDE)
+    } else {
+        wide.floor()
+    });
+    let cards = cards
+        .into_iter()
+        .map(|card| div().flex_none().w(wide).child(card));
     row()
-        .w_full()
-        .max_w(px(LINE))
+        .w(room)
+        .max_w_full()
         .flex_wrap()
         .items_start()
-        .gap(px(8.))
+        .gap(px(GAP))
         .children(cards)
 }
 
@@ -142,8 +168,19 @@ pub fn draw(
                 .map(|size| quiet(size, cx).flex_none()),
         )
         .children(tools);
+    if dated::is_dated(card) {
+        return frame(id, more.among, cx)
+            .cursor_pointer()
+            .hover(|card| card.border_color(paint.outline))
+            .on_click(opens)
+            .child(head)
+            .child(dated::body(card, cx))
+            .named(named)
+            .into_any_element();
+    }
     let mut lines: Parts = owner(card, more.access, cx).into_iter().collect();
-    lines.extend(activity(card, cx));
+    // It speaks of a file, which a message and a task are not.
+    lines.extend(activity(card, cx).filter(|_| is_tile(card)));
     lines.extend(more.notes);
     let about = (!lines.is_empty()).then(|| {
         column()
@@ -159,6 +196,7 @@ pub fn draw(
         .on_click(opens)
         .child(head)
         .children(well)
+        .children(more.player)
         .children(about)
         .children(summarize(card, cx))
         .named(named)
@@ -174,7 +212,8 @@ fn well(
     cx: &mut App,
 ) -> Option<AnyElement> {
     let paint = cx.paint();
-    let whole = card.cover.as_ref()?.whole == Some(true);
+    cover_of(card)?;
+    let whole = card.cover.as_ref().and_then(|cover| cover.whole) == Some(true);
     let whole = whole || among && card.kind.as_deref() == Some("sheet");
     let shown = drawn_cover(card, whole, window, cx).unwrap_or_else(|| {
         row()
@@ -202,14 +241,30 @@ fn well(
 pub fn cover(card: &Card, window: &mut Window, cx: &mut App) -> Option<AnyElement> {
     drawn_cover(card, false, window, cx)
 }
+/// Where the picture of a card is, if there may be one. It can show a draft that nobody published, which is not for
+/// whoever may only look at the thing.
+pub fn cover_of(card: &Card) -> Option<String> {
+    let details = card.details.as_ref();
+    let draft = details.is_some_and(|details| details["published"] == false);
+    let reader = card.reader.as_ref().map(|reader| reader.role.as_str());
+    if draft && reader == Some("viewer") {
+        return None;
+    }
+    let at = |file: &str, saved: i64| {
+        let file = route::encode(file);
+        format!("/workspace-api/files/{file}/cover?v={saved}")
+    };
+    if let Some(cover) = &card.cover {
+        let saved = cover.saved_at.unwrap_or_default();
+        let image = cover.image.clone();
+        return Some(image.unwrap_or_else(|| at(&card.r#ref.id, saved)));
+    }
+    let own = details.filter(|_| has_own_cover(card))?;
+    let saved = card.activity.as_ref().map_or(0, |at| at.saved_at);
+    Some(at(own["coverFileId"].as_str()?, saved))
+}
 fn drawn_cover(card: &Card, whole: bool, window: &mut Window, cx: &mut App) -> Option<AnyElement> {
-    let cover = card.cover.as_ref()?;
-    let id = route::encode(&card.r#ref.id);
-    let saved = cover.saved_at.unwrap_or_default();
-    let path = cover
-        .image
-        .clone()
-        .unwrap_or_else(|| format!("/workspace-api/files/{id}/cover?v={saved}"));
+    let path = cover_of(card)?;
     let shown = picture(&path, window, cx)?;
     Some(match whole {
         true => shown
@@ -274,7 +329,7 @@ fn owner(card: &Card, access: Option<AnyElement>, cx: &App) -> Option<AnyElement
                 .min_w(px(120.))
                 .gap(px(8.))
                 .children(face)
-                .child(quiet(words, cx).min_w_0().truncate())
+                .child(quiet(words, cx).flex_1().min_w_0())
         }))
         .children(access);
     Some(line.into_any_element())
@@ -381,7 +436,20 @@ pub fn shut(card: &Card, id: SharedString, ask: Option<AnyElement>, cx: &App) ->
         .child(symbol(icon).size(px(20.)).flex_none())
         .child(div().flex_1().min_w_0().child(words))
         .children(ask);
+    // It looks like a file all the same, one that is shut.
+    let cover = (card.state == "restricted" && is_file(card)).then(|| {
+        row()
+            .h(px(120.))
+            .justify_center()
+            .rounded_t(px(11.))
+            .bg(paint.surface_container)
+            .border_b_1()
+            .border_color(paint.outline_variant)
+            .child(symbol("lock").size(px(48.)))
+            .text_color(paint.on_surface_variant)
+    });
     frame(id, false, cx)
+        .children(cover)
         .child(line)
         .named("link closed")
         .into_any_element()
@@ -389,8 +457,75 @@ pub fn shut(card: &Card, id: SharedString, ask: Option<AnyElement>, cx: &App) ->
 
 /// Whether the cards of a message stand side by side: several files do, on one line as long as they fit.
 pub fn are_among(post: &Post) -> bool {
-    let links = post.links.iter().flatten().filter(|card| is_file(card));
+    let links = post.links.iter().flatten().filter(|card| is_tile(card));
     let files = post.files.iter();
     let files = files.filter(|file| crate::card::picture_of(file).is_none());
     links.count() + files.count() > 1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{Value, json};
+
+    fn card(kind: &str, more: Value) -> Card {
+        let mut card = json!({ "ref": { "workspace": "w", "type": format!("{kind}s.{kind}"), "id": "one" }, "state": "ok",
+            "kind": kind, "activity": { "savedAt": 7 }, "reader": { "role": "viewer", "canShare": false, "canManage": false } });
+        for (name, value) in more.as_object().into_iter().flatten() {
+            card[name] = value.clone();
+        }
+        serde_json::from_value(card).unwrap()
+    }
+
+    #[test]
+    fn as_many_cards_share_a_line_as_have_room() {
+        assert_eq!(
+            [1, 2, 3, 4, 9].map(|cards| columns(cards, px(LINE))),
+            [1, 2, 3, 4, 4]
+        );
+        assert_eq!(columns(4, px(860.)), 3);
+        assert_eq!(
+            columns(4, px(340.)),
+            1,
+            "a thread has one beside the other nowhere"
+        );
+        assert_eq!(columns(0, px(LINE)), 1);
+    }
+
+    #[test]
+    fn a_place_inside_of_a_document_is_a_file_too() {
+        let mut one = Card::default();
+        for (kind, file) in [
+            ("drive.file", true),
+            ("drive.folder", true),
+            ("office.link", true),
+            ("calendar.event", false),
+        ] {
+            one.r#ref.r#type = kind.into();
+            assert_eq!(is_file(&one), file, "{kind}");
+        }
+    }
+
+    #[test]
+    fn a_site_and_a_form_have_covers_of_their_own() {
+        let own = json!({ "details": { "coverFileId": "two", "published": true } });
+        for kind in ["site", "form"] {
+            let shown = card(kind, own.clone());
+            assert!(is_tile(&shown));
+            let path = cover_of(&shown);
+            assert_eq!(path.as_deref(), Some("/workspace-api/files/two/cover?v=7"));
+        }
+        assert_eq!(cover_of(&card("task", own)), None);
+        assert!(!is_tile(&card("site", json!({ "state": "restricted" }))));
+    }
+
+    #[test]
+    fn a_reader_does_not_see_a_draft() {
+        let draft = json!({ "coverFileId": "two", "published": false });
+        let read = card("site", json!({ "details": draft }));
+        assert_eq!(cover_of(&read), None);
+        let reader = json!({ "role": "editor", "canShare": true, "canManage": false });
+        let written = card("site", json!({ "details": draft, "reader": reader }));
+        assert!(cover_of(&written).is_some());
+    }
 }

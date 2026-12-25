@@ -290,6 +290,15 @@ impl Timeline {
         }
         cx.notify();
     }
+    /// How wide a line of cards may be: what is left beside the faces, as far as the eye follows a line.
+    pub fn room_for_cards(&self) -> Pixels {
+        const BESIDE: f32 = 87.;
+        let most = px(crate::resource::LINE);
+        match self.list.viewport_bounds().size.width {
+            wide if wide > px(BESIDE) => (wide - px(BESIDE)).min(most),
+            _ => most,
+        }
+    }
     /// Brings a row into sight. The list would stay at its end otherwise, as it does while messages arrive.
     fn reveal(&mut self, at: usize) {
         let view = self.list.viewport_bounds();

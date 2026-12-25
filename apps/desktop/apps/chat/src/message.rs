@@ -317,22 +317,38 @@ fn files(
     window: &mut Window,
     cx: &mut Context<Timeline>,
 ) -> Option<Div> {
-    (post.is_whole() && !post.files.is_empty()).then(|| {
+    let clip = post.clip.as_ref().map(|clip| clip.seconds);
+    // An app shows a file only where it was shared with the conversation. The others stay between it and Drive.
+    let told = |file: &&crate::wire::Attachment| {
+        post.sender.kind != "app" || post.agent_answer.is_some() || file.shared.is_some()
+    };
+    let shown: Vec<_> = post.files.iter().filter(told).collect();
+    (post.is_whole() && !shown.is_empty()).then(|| {
         let among = crate::resource::are_among(post);
-        let files = post.files.iter().map(|file| {
+        let files = shown.into_iter().map(|file| {
             let access = file
                 .card
                 .as_ref()
                 .and_then(|card| timeline.access(card, post, cx));
             let player = timeline.players.get(&file.id);
-            let player = player.map(|(player, _)| player.clone());
-            let drawn = card::draw(file, access, among, window, cx);
-            let Some(player) = player else { return drawn };
-            let both = column().gap(px(4.)).child(drawn).child(player);
-            both.into_any_element()
+            let more = card::Beside {
+                clip,
+                access,
+                among,
+                player: player.map(|(player, _)| player.clone()),
+            };
+            card::draw(file, more, window, cx)
         });
         let files: Vec<_> = files.collect();
-        crate::resource::side_by_side(files).pt(px(4.))
+        // Four files stand two by two, as on the page.
+        match among {
+            true => {
+                let columns = (files.len() == 4).then_some(2);
+                crate::resource::side_by_side(files, timeline.room_for_cards(), columns)
+            }
+            false => row().flex_wrap().items_start().gap(px(8.)).children(files),
+        }
+        .pt(px(4.))
     })
 }
 

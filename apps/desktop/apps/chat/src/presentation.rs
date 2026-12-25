@@ -52,12 +52,7 @@ impl Presentation {
             .collect();
         let shut = cards.len() - shown.len();
         let pictured = |card: &&&Card| {
-            let draft = card.reader.as_ref().is_some_and(|by| by.role == "viewer")
-                && card
-                    .details
-                    .as_ref()
-                    .is_some_and(|it| it["published"] == false);
-            card.state == "ok" && card.url.is_some() && card.cover.is_some() && !draft
+            card.state == "ok" && card.url.is_some() && resource::cover_of(card).is_some()
         };
         let pictures: Vec<_> = shown.iter().filter(pictured).copied().collect();
         let of_kind = |kind: &'static str| {

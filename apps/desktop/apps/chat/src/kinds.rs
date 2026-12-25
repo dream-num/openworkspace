@@ -15,14 +15,13 @@ use gpui::{
     AnyElement, App, AppContext, Context, Div, FontWeight, IntoElement, ParentElement,
     SharedString, Styled, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, Selectable, button::ButtonVariants, tooltip::Tooltip};
+use gpui_component::{Disableable, Selectable, button::ButtonVariants};
 use ows_api::{chat, todos};
 use ows_client::{Api, transfer};
 use ows_ui::{
     Calls, Named, Paints, When, Words, Workspace, enter, open, open_link,
     parts::{Parts, column, quiet, row, small_button, symbol, tiny_button},
     people,
-    pieces::{app_color, app_tile, ink_of, wash},
     voice::Player,
     when,
 };
@@ -52,7 +51,7 @@ pub fn from_to(start: Option<&str>, end: Option<&str>, cx: &App) -> Option<Strin
 }
 /// Where a link to a meeting leads: into Meet of the workspace, whichever address the workspace gave it, or to the
 /// address itself.
-fn within(link: String) -> String {
+pub fn within(link: String) -> String {
     match link.split_once("#/") {
         Some((_, route)) => format!("#/{route}"),
         None => link,
@@ -210,11 +209,10 @@ fn meeting_card(id: &str, meeting: &chat::message_get::Meeting, cx: &App) -> Any
     let paint = cx.paint();
     let time = from_to(meeting.start.as_deref(), meeting.end.as_deref(), cx);
     let link = meeting.link.clone();
-    if let Some(link) = link
-        .clone()
-        .filter(|_| time.is_none() && meeting.agenda.is_none())
-    {
-        return invitation(id, link, cx);
+    let leads_in = |link: &String| pasted(link).is_some() || is_within(link);
+    let bare = time.is_none() && meeting.agenda.is_none();
+    if let Some(link) = link.clone().filter(leads_in).filter(|_| bare) {
+        return crate::invitation::draw(id, link, cx);
     }
     let title = meeting.title.clone();
     let title = title.unwrap_or_else(|| cx.text("chat.meeting").to_string());
@@ -259,69 +257,22 @@ fn meeting_card(id: &str, meeting: &chat::message_get::Meeting, cx: &App) -> Any
 /// The address of a meeting at Google that someone wrote in a message.
 pub fn pasted(text: &str) -> Option<String> {
     const AT: &str = "https://meet.google.com/";
-    let link = &text[text.find(AT)?..];
-    let end = link.find(|letter: char| letter.is_whitespace() || "()<>\"'".contains(letter));
-    let link = &link[..end.unwrap_or(link.len())];
+    let mut links = crate::text::addresses(text).into_iter().map(|at| &text[at]);
+    let link = links.find(|link| link.starts_with(AT))?;
     let code = link[AT.len()..].split(['/', '?', '#']).next()?;
-    let parts: Vec<_> = code.split('-').map(str::len).collect();
-    let plain = code
-        .chars()
-        .all(|letter| letter == '-' || letter.is_ascii_lowercase());
-    (plain && parts == [3, 4, 3]).then(|| link.to_owned())
+    is_code(code).then(|| link.to_owned())
 }
-/// The address of a meeting: a picture of one, and the way in.
-pub fn invitation(id: &str, link: String, cx: &App) -> AnyElement {
-    let paint = cx.paint();
-    let color = app_color("meet");
-    let label = cx.text("chat.meeting.joinVideo");
-    let link = within(link);
-    let meets = Workspace::of(cx).has("meet") || !link.starts_with("#/");
-    column()
-        .id(SharedString::from(format!("invitation {id}")))
-        .role(gpui::Role::Button)
-        .aria_label(label.clone())
-        .relative()
-        .w(px(320.))
-        .max_w_full()
-        .mt(px(4.))
-        .overflow_hidden()
-        .rounded(px(20.))
-        .border_2()
-        .border_color(paint.outline_variant)
-        .bg(paint.surface)
-        .map(|card| match meets {
-            true => card
-                .tab_index(0)
-                .cursor_pointer()
-                .hover(|card| card.bg(paint.surface_hover))
-                .on_click(move |_, window, cx| open_link(&link, window, cx)),
-            false => {
-                let waits = cx.text("chat.meetingWaits");
-                card.tooltip(move |window, cx| Tooltip::new(waits.clone()).build(window, cx))
-            }
-        })
-        .child(
-            row()
-                .h(px(120.))
-                .justify_center()
-                .bg(wash(color, paint.surface))
-                .child(app_tile("meet", 56., cx)),
-        )
-        .child(
-            row()
-                .min_h(px(44.))
-                .px(px(12.))
-                .gap(px(8.))
-                .font_weight(FontWeight::MEDIUM)
-                .child(
-                    symbol("videocam-fill")
-                        .size(px(20.))
-                        .text_color(ink_of(color, cx)),
-                )
-                .child(label),
-        )
-        .named("join-meeting")
-        .into_any_element()
+/// Whether an address is the way into a meeting of the workspace by its code.
+pub fn is_within(link: &str) -> bool {
+    let place = link.split_once("#/meet/").map(|(_, place)| place);
+    let code = place.and_then(|place| place.split(['?', '/']).next());
+    code.is_some_and(is_code)
+}
+/// Whether something is the code of a meeting: `abc-defg-hij`, here as at Google.
+pub fn is_code(code: &str) -> bool {
+    let parts: Vec<_> = code.split('-').map(str::len).collect();
+    let plain = |letter: char| letter == '-' || letter.is_ascii_lowercase();
+    code.chars().all(plain) && parts == [3, 4, 3]
 }
 
 impl Timeline {
@@ -635,7 +586,7 @@ impl Timeline {
 
 #[cfg(test)]
 mod tests {
-    use super::pasted;
+    use super::{is_within, pasted};
 
     #[test]
     fn a_meeting_that_was_pasted() {
@@ -644,10 +595,24 @@ mod tests {
             link.to_owned(),
             format!("Join at 10: {link}"),
             format!("({link})"),
+            format!("\u{5341}\u{70b9}\u{89c1}\u{ff1a}{link}\u{3002}"),
         ] {
             assert_eq!(pasted(&text).as_deref(), Some(link), "{text}");
         }
         assert_eq!(pasted("https://meet.google.com/landing"), None);
         assert_eq!(pasted("see you at 10"), None);
+    }
+
+    #[test]
+    fn only_a_code_leads_into_a_meeting() {
+        let at = "https://workspace.example/#/meet/";
+        for place in ["abc-defg-hij", "abc-defg-hij?lobby=1"] {
+            assert!(is_within(&format!("{at}{place}")), "{place}");
+        }
+        // The address of a call, of the list, and of a meeting by its id.
+        for place in ["", "call/abc-defg-hij", "0fd4aeab-c4bb-4cc2-8dae"] {
+            assert!(!is_within(&format!("{at}{place}")), "{place}");
+        }
+        assert!(!is_within("#/calendar/event/abc-defg-hij"));
     }
 }
