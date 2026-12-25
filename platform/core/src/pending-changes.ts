@@ -931,12 +931,13 @@ const EMAIL_PATTERN = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 // A plain space joins only a group of three digits, as in "1 500,00".
 const AMOUNT_NUMBER = String.raw`\d+(?:[.,'\u2019\u00a0\u202f]\d+| \d{3}(?!\d))*(?:e[+-]?\d+)?`;
 // A unit that begins a word is none: "500 \u767e\u8d27" is goods from a store, "3 \u5343\u514b" three kilograms.
-const AMOUNT_SCALE = String.raw`(?:(?:k|mm?|bn?|mn|mio|mln|mld|mrd|tsd|tys|thousand|lakh|crore|(?:m|b|tr)illions?|millionen|milliarden?|milliards?|mill[o\u00f3]n(?:es)?|milion[ei]|milh(?:\u00e3o|\u00f5es)|mil|\u0442\u044b\u0441|\u043c\u043b\u043d|\u043c\u043b\u0440\u0434)(?!\p{L})|(?:[\u5341\u767e\u5343\u4edf\u4e07\u842c\u4ebf\u5104\u5146\ucc9c\ub9cc\uc5b5\uc870](?![\u8d27\u8ca8\u514b\u74e6\u7c73]))+)`;
+const AMOUNT_SCALE = String.raw`(?:(?:k|mm?|bn?|mn|mio|mln|mld|mrd|tsd|tys|thousand|lakh|crore|(?:m|b|tr)illions?|millionen|milliarden?|milliards?|mill[o\u00f3]n(?:es)?|milion[ei]|milh(?:\u00e3o|\u00f5es)|mil|\u0442\u044b\u0441|\u043c\u043b\u043d|\u043c\u043b\u0440\u0434)(?!\p{L})|(?:(?!\u767e(?:[\u8d27\u8ca8](?![\u6b3e\u7269\u6e90])|\u5206)|\u5343[\u514b\u74e6\u7c73\u5361])[\u5341\u767e\u5343\u4edf\u4e07\u842c\u4ebf\u5104\u5146\ucc9c\ub9cc\uc5b5\uc870])+)`;
 // "1 million 500 thousand", "3\u4e075\u5343" and "3\u4e075", where the last digit counts a tenth of the unit before it.
-const AMOUNT_SUM = String.raw`${AMOUNT_NUMBER}(?:\s?${AMOUNT_SCALE}(?:\s?${AMOUNT_NUMBER}\s?${AMOUNT_SCALE})*(?:(?<=[\u767e\u5343\u4edf\u4e07\u842c\u4ebf\u5104\u5146])\d(?!\d|[.,]\d))?)?`;
+// "5\u4e073\u53f0" is a sum and three of something.
+const AMOUNT_SUM = String.raw`${AMOUNT_NUMBER}(?:\s?${AMOUNT_SCALE}(?:\s?${AMOUNT_NUMBER}\s?${AMOUNT_SCALE})*(?:(?<=[\u767e\u5343\u4edf\u4e07\u842c\u4ebf\u5104\u5146])\d(?=$|[\u5143\u5757\u584a]|\u5de6\u53f3|\u4ee5[\u5185\u5167\u4e0a\u4e0b]|[^\p{L}\p{N}.,]|[.,](?!\d)))?)?`;
 const AMOUNT_UNIT = String.raw`(?:(?:\b[a-z]{1,2})?[$€£¥]|\b(?:USD|EUR|GBP|JPY|CNY|RMB))\s?`;
-// "3 to 5 million" is one range, and "3 to 5 people" is not.
-const AMOUNT_PATTERN = new RegExp(String.raw`${AMOUNT_UNIT}${AMOUNT_SUM}(?:\s?[-\u2013~\uff5e\u81f3\u5230]\s?(?:${AMOUNT_UNIT})?${AMOUNT_SUM}| to (?:${AMOUNT_UNIT})?${AMOUNT_NUMBER}\s?${AMOUNT_SCALE})?`, "giu");
+// "3 to 5 million" is one range. "3 to 5 people", "500 - 30 days" and "8600 until 2027" are not: their second number has no unit of an amount.
+const AMOUNT_PATTERN = new RegExp(String.raw`${AMOUNT_UNIT}${AMOUNT_SUM}(?:[-\u2013~\uff5e]${AMOUNT_SUM}|\s?(?:[-\u2013~\uff5e\u81f3\u5230]|\bto\b)\s?(?:${AMOUNT_UNIT})?(?!\S+\s[kmb]\b)${AMOUNT_NUMBER}\s?${AMOUNT_SCALE}(?:${AMOUNT_NUMBER}${AMOUNT_SCALE})?(?=$|[^\p{L}\p{N}]|\u5143|\u5757|\u584a|\u5de6\u53f3|\u4ee5|\u4e4b\u95f4|\u4e4b\u9593|\u4e0d\u7b49|\u7684))?`, "giu");
 
 const IRREVERSIBLE_CAPABILITY_PATTERNS = [
   /^mail\.(message|draft)\.(send|reply|forward)$/,

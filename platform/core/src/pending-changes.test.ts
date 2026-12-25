@@ -57,6 +57,20 @@ test("an amount ends where the sentence goes on", () => {
   assert.deepEqual(read("USD 500 by mail, EUR 20.Then JPY 1000, 2000 pieces and USD 7 2026-12-25").map(([taken]) => taken), ["USD 500", "EUR 20", "JPY 1000", "USD 7"]);
   assert.deepEqual(read("\u4ed8USD 500\u767e\u8d27\uff0c\u8fd0CNY 3\u5343\u514b").map(([taken]) => taken), ["USD 500", "CNY 3"]);
   assert.deepEqual(read("Give USD 3 to 5 people. RMB 8600"), [["USD 3", "USD=3"], ["RMB 8600", "CNY=8600"]]);
+  // A unit stays with its number whatever follows, and what is counted after it does not join the sum.
+  for (const [text, taken] of [
+    ["\u652f\u4ed8 \u00a55\u4e07\u8d27\u6b3e", "\u00a55\u4e07"],
+    ["\u9884\u4ed8 CNY 20\u4e07\u8d27\u6b3e", "CNY 20\u4e07"],
+    ["\u00a55\u4e073\u53f0\u8bbe\u5907", "\u00a55\u4e07"],
+    ["CNY 3\u4e072\u4e2a\u4eba\u5206", "CNY 3\u4e07"],
+    ["CNY 3\u4e075\u5143", "CNY 3\u4e075"],
+    ["\u8f6c CNY 8600 \u5230 6222021234567890", "CNY 8600"],
+    ["CNY 8600 \u5230 2026-12-31 \u524d\u4ed8\u6e05", "CNY 8600"],
+    ["USD 12500 - 30 days net", "USD 12500"],
+    ["EUR 1500 \u2013 14 Tage", "EUR 1500"],
+    ["USD 500 to 3 m wide", "USD 500"],
+    ["CNY 8600 \u5230 3\u4e07\u4eba\u53c2\u52a0", "CNY 8600"],
+  ]) assert.deepEqual(read(text).map(([each]) => each), [taken], text);
   assert.deepEqual(read("\u4ed8\u6b3eUSD 8600\u7ed9\u4f9b\u5e94\u5546"), [["USD 8600", "USD=8600"]]);
 });
 
