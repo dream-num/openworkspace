@@ -1032,6 +1032,7 @@
   "chat.underline": "下划线",
   "chat.unpinConversation": "取消置顶",
   "chat.unread": "未读",
+  "chat.unreadMessages": "{count} 条未读消息",
   "chat.unreadOnly": "未读",
   "chat.unreadThreads": "{count} 个话题有未读回复",
   "chat.unstar": "移除星标",

@@ -28,10 +28,16 @@ use gpui_component::button::{Button, ButtonVariants};
 use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, Workspace,
-    parts::{column, empty, failed, icon_button, lifted, row, toast, toast_problem, waiting_rows},
+    parts::{
+        column, empty, failed, icon_button, lifted, row, symbol, toast, toast_problem, waiting_rows,
+    },
     voice::Player,
 };
-use std::collections::{HashMap, HashSet};
+use std::{
+    cell::Cell,
+    collections::{HashMap, HashSet},
+    rc::Rc,
+};
 
 /// Messages of one person closer together than this stand under one head.
 const TOGETHER: i64 = 5 * 60 * 1000;
@@ -490,6 +496,17 @@ impl Timeline {
     fn mark_read_in(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.mark_read(window, cx);
     }
+    /// How many messages of others came while the end was out of sight. Of a part of the past nobody knows it.
+    fn missed(&self, cx: &App) -> i64 {
+        if self.newer {
+            return 0;
+        }
+        let me = &Workspace::of(cx).me.user.id;
+        let after = self.posts.iter().rev();
+        let after = after.take_while(|post| post.position > self.read_to);
+        after.filter(|post| !post.is_mine(me)).count() as i64
+    }
+
     /// Whoever sees the end of an active window has read it.
     fn mark_read(&mut self, window: &Window, cx: &mut Context<Self>) {
         let at_end = self.list.is_following_tail() || self.list.is_scrolled_to_end() == Some(true);
@@ -599,18 +616,33 @@ impl Render for Timeline {
                 .into_any_element(),
         };
         let back = self.is_away().then(|| {
-            let latest = icon_button("latest", "arrow_downward", cx.text("chat.latest"))
-                .on_click(cx.listener(|this, _, window, cx| this.latest(window, cx)));
             let paint = cx.paint();
-            div()
+            let place = div()
                 .absolute()
                 .right(px(20.))
                 .bottom(px(12.))
-                .p(px(2.))
                 .rounded_full()
-                .bg(paint.surface)
-                .shadow(lifted())
+                .shadow(lifted());
+            let go = cx.listener(|this, _, window, cx| this.latest(window, cx));
+            let missed = self.missed(cx);
+            if missed == 0 {
+                let latest = icon_button("latest", "arrow_downward", cx.text("chat.latest"));
+                let latest = latest.on_click(go).named("latest");
+                let place = place.p(px(2.)).bg(paint.surface);
+                return place.child(latest).into_any_element();
+            }
+            // What came meanwhile is told of where one goes to it.
+            let count = cx.text_with("chat.unreadMessages", &[("count", missed.into())]);
+            let latest = Button::new("latest")
+                .primary()
+                .rounded(px(16.))
+                .icon(symbol("arrow_downward").size(px(16.)))
+                .label(count)
+                .on_click(go);
+            place
                 .child(latest.named("latest"))
+                .named(format!("missed {missed}"))
+                .into_any_element()
         });
         let ground = cx.paint().surface;
         // The ground comes a little way over what is cut off, and lets it through softly: nothing touches the head's line.

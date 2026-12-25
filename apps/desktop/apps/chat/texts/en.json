@@ -1032,6 +1032,7 @@
   "chat.underline": "Underline",
   "chat.unpinConversation": "Unpin conversation",
   "chat.unread": "Unread",
+  "chat.unreadMessages": "{count, plural, one {# unread message} other {# unread messages}}",
   "chat.unreadOnly": "Unread",
   "chat.unreadThreads": "{count, plural, one {# thread with unread replies} other {# threads with unread replies}}",
   "chat.unstar": "Remove star",
