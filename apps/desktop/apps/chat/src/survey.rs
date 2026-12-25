@@ -1,7 +1,7 @@
 //! Surveys: asking several questions, answering them in private, and the card in the conversation with what came of it.
 
 use crate::{
-    frame::{card_of, foot, percent, quiet_action, share},
+    frame::{card_of, fact, foot, percent, quiet_action, share},
     marks,
     timeline::Timeline,
     wire::Room,
@@ -20,7 +20,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
-    parts::{Ask, column, field, icon_button, input, quiet, row, small_button, symbol},
+    parts::{Ask, column, field, icon_button, input, quiet, row, small_button},
     pick::choice_button,
 };
 use std::collections::BTreeMap;
@@ -546,14 +546,8 @@ impl Timeline {
             .gap(px(4.))
             .child(quiet(about, cx))
             .children(survey.anonymous.then(|| {
-                let lock = symbol("lock").size(px(14.));
-                let word = quiet(cx.text("chat.survey.anonymousBadge"), cx);
-                let ink = cx.paint().on_surface_variant;
-                row()
-                    .gap(px(4.))
-                    .child(quiet("\u{b7}", cx))
-                    .child(lock.text_color(ink))
-                    .child(word)
+                let word = cx.text("chat.survey.anonymousBadge");
+                fact("lock", word, cx)
             }));
         let sign = ("checklist", cx.paint().on_surface_variant);
         let about = Some(about.into_any_element());

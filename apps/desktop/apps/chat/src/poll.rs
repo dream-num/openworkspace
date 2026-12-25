@@ -2,7 +2,7 @@
 
 use crate::{
     form::Form,
-    frame::{card, foot, percent, quiet_action, share},
+    frame::{card_of, fact, foot, percent, quiet_action, share},
     timeline::Timeline,
     wire::Room,
 };
@@ -156,16 +156,31 @@ impl Timeline {
             votes
         };
 
-        let mut about = vec![cx.text(if poll.multiple {
+        let several = cx.text(if poll.multiple {
             "chat.poll.multiBadge"
         } else {
             "chat.poll.singleBadge"
-        })];
-        about.extend(poll.anonymous.then(|| cx.text("chat.poll.anonymousBadge")));
-        if let Some(at) = poll.closes_at.filter(|_| open) {
-            let time = cx.clock().short(at);
-            about.push(cx.text_with("chat.poll.closesAt", &[("time", (&time).into())]));
-        }
+        });
+        let secret = poll.anonymous.then(|| {
+            let word = cx.text("chat.poll.anonymousBadge");
+            fact("lock", word, cx)
+        });
+        let closes = poll.closes_at.filter(|_| open).map(|at| {
+            let clock = cx.clock();
+            // A day alone would not say until when one may vote on it.
+            let time = match clock.at(at).date() == clock.now().date() {
+                true => clock.time(at),
+                false => clock.long(at),
+            };
+            let words = cx.text_with("chat.poll.closesAt", &[("time", (&time).into())]);
+            fact("schedule", words, cx)
+        });
+        let about = row()
+            .flex_wrap()
+            .gap(px(4.))
+            .child(quiet(several, cx))
+            .children(secret)
+            .children(closes);
         let state = cx.text(&format!("chat.poll.state.{}", poll.state));
 
         let options = poll.options.iter().map(|option| {
@@ -297,17 +312,13 @@ impl Timeline {
             &[("count", poll.total_voters.into())],
         );
         let actions = row().children(manage).children(cast);
-        card(
-            "checklist",
-            &poll.question,
-            about.join(" \u{b7} "),
-            Some(state),
-            cx,
-        )
-        .child(column().gap(px(6.)).children(options))
-        .children(said)
-        .child(foot(quiet(total, cx), actions, cx))
-        .named(format!("poll {}", poll.question))
-        .into_any_element()
+        let sign = ("checklist", cx.paint().on_surface_variant);
+        let about = Some(about.into_any_element());
+        card_of(sign, &poll.question, about, Some(state), cx)
+            .child(column().gap(px(6.)).children(options))
+            .children(said)
+            .child(foot(quiet(total, cx), actions, cx))
+            .named(format!("poll {}", poll.question))
+            .into_any_element()
     }
 }

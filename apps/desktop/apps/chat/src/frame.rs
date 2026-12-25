@@ -19,6 +19,15 @@ pub fn card(icon: &str, title: &str, about: String, state: Option<SharedString>,
     let ink = cx.paint().on_surface_variant;
     card_of((icon, ink), title, about, state, cx)
 }
+/// One more thing said under a title, with a sign of its own before it.
+pub fn fact(icon: &str, words: impl Into<SharedString>, cx: &App) -> Div {
+    let sign = symbol(icon).size(px(14.)).flex_none();
+    row()
+        .gap(px(4.))
+        .child(quiet("\u{b7}", cx))
+        .child(sign.text_color(cx.paint().on_surface_variant))
+        .child(quiet(words, cx))
+}
 /// The same with something else than words under its title.
 pub fn card_of(
     (icon, ink): (&str, Hsla),
