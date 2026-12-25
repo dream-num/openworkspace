@@ -22,7 +22,7 @@ use crate::{
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FollowMode, FontWeight, IntoElement,
     ListAlignment, ListOffset, ListState, ParentElement, Pixels, Point, Render, SharedString,
-    Styled, Subscription, Window, div, linear_color_stop, linear_gradient, list, px,
+    Styled, Subscription, Window, canvas, div, linear_color_stop, linear_gradient, list, px,
 };
 use gpui_component::button::{Button, ButtonVariants};
 use ows_api::chat;
@@ -83,6 +83,8 @@ pub struct Timeline {
     pub hovered: Option<String>,
     /// Where the menu opens of the message that Tab came to.
     pub focused_at: Rc<Cell<Point<Pixels>>>,
+    /// How wide the list is. It cannot be asked while it lays its rows out.
+    wide: Rc<Cell<Pixels>>,
     pub held: Option<Held>,
     /// The person marked something unread here: it stays so until they go on.
     pub kept_unread: bool,
@@ -181,6 +183,7 @@ impl Timeline {
             recalled: HashMap::new(),
             hovered: None,
             focused_at: Rc::default(),
+            wide: Rc::default(),
             held: None,
             kept_unread: false,
             target: message.clone(),
@@ -294,7 +297,7 @@ impl Timeline {
     pub fn room_for_cards(&self) -> Pixels {
         const BESIDE: f32 = 87.;
         let most = px(crate::resource::LINE);
-        match self.list.viewport_bounds().size.width {
+        match self.wide.get() {
             wide if wide > px(BESIDE) => (wide - px(BESIDE)).min(most),
             _ => most,
         }
@@ -667,6 +670,12 @@ impl Render for Timeline {
                     linear_color_stop(ground.opacity(0.), 1.),
                 ))
         };
+        // Told before the list lays out its rows, which come after it.
+        let wide = self.wide.clone();
+        let measure = canvas(
+            move |place, _, _| wide.set(place.size.width),
+            |_, _, _, _| {},
+        );
         let draft = self.draft_waits(cx).map(|draft| {
             let place = div().absolute().top(px(8.)).right(px(24.));
             place.child(draft)
@@ -679,6 +688,7 @@ impl Render for Timeline {
                     .relative()
                     .flex_1()
                     .min_h_0()
+                    .child(measure.absolute().size_full())
                     .child(body)
                     .child(edge(180.).top_0())
                     .child(edge(0.).bottom_0())
