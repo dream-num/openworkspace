@@ -33,7 +33,9 @@ pub struct Tints {
     pub mark: Hsla,
     /// The app's color as the card, and white on it.
     pub solid: bool,
-    hues: [Hsla; 6],
+    /// The widget is only looked at, with made-up content: the keyboard does not stop at what is in it.
+    pub sample: bool,
+    pub(super) hues: [Hsla; 6],
 }
 
 impl Tints {
@@ -60,6 +62,7 @@ impl Tints {
             },
             mark: shaded(app, |light, chroma| (light.clamp(0.5, 0.64), chroma)),
             solid: false,
+            sample: false,
             hues: HUES.map(|(light, chroma, at)| {
                 shaded(crate::look::hsla(crate::palette::AVATARS[at]), |_, _| {
                     (light, chroma)
@@ -78,6 +81,7 @@ impl Tints {
             line: white().opacity(0.24),
             ink: white(),
             solid: true,
+            sample: false,
             ..Self::plain(app, cx)
         }
     }

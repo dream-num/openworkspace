@@ -816,6 +816,8 @@ pub fn toast_with(
 ) {
     offer_toast(text.into(), action.into(), Rc::new(then), window, cx);
 }
+/// The note with something to press: there is one at a time.
+struct Last;
 fn offer_toast(
     text: SharedString,
     action: SharedString,
@@ -823,7 +825,6 @@ fn offer_toast(
     window: &mut Window,
     cx: &mut App,
 ) {
-    struct Last;
     let note = Notification::success(text)
         .id::<Last>()
         .action(move |_, _, cx| {
@@ -838,6 +839,10 @@ fn offer_toast(
         })
         .autohide(true);
     window.push_notification(note, cx);
+}
+/// Takes back the offer of the last [`toast_with`], where it would now undo more than it says.
+pub fn toast_over(window: &mut Window, cx: &mut App) {
+    window.remove_notification::<Last>(cx);
 }
 /// Says why something is not done as it was asked.
 pub fn toast_note(text: impl Into<SharedString>, window: &mut Window, cx: &mut App) {

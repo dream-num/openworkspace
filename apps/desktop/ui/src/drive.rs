@@ -26,6 +26,8 @@ pub struct Shelf {
     /// The one of `kinds` that is looked at.
     only: Option<&'static str>,
     without: Vec<String>,
+    /// The type that is asked for, and which of it, by their names: uploads are of any type.
+    named: Option<(&'static str, fn(&str) -> bool)>,
     turn: usize,
     _heard: Subscription,
 }
@@ -86,11 +88,17 @@ impl Shelf {
             kinds,
             only: None,
             without,
+            named: None,
             turn: 0,
             _heard: heard,
         };
         this.look(cx);
         this
+    }
+    /// Offers only the uploads of a type whose names pass: `image`, and of those the ones that can be shown.
+    pub fn named_as(mut self, kind: &'static str, named: fn(&str) -> bool) -> Self {
+        self.named = Some((kind, named));
+        self
     }
     pub fn chosen(&self) -> &[File] {
         &self.chosen
@@ -130,6 +138,7 @@ impl Shelf {
             q: Some(words).filter(|words| !words.is_empty()),
             r#type: self
                 .only
+                .or(self.named.map(|(kind, _)| kind))
                 .or((self.kinds.len() == 1).then(|| self.kinds[0]))
                 .map(str::to_owned),
             sort: Some("modifiedAt".into()),
@@ -141,7 +150,7 @@ impl Shelf {
             if this.turn != turn {
                 return;
             }
-            let (kinds, without) = (this.kinds, &this.without);
+            let (kinds, without, named) = (this.kinds, &this.without, this.named);
             let fits = |file: &File| {
                 let kind = if kinds.is_empty() {
                     file.kind != "folder"
@@ -149,6 +158,7 @@ impl Shelf {
                     kinds.contains(&file.kind.as_str())
                 };
                 kind && !without.contains(&file.id)
+                    && named.is_none_or(|(_, named)| named(&file.name))
             };
             let files = answer.map(|answer| answer.files.into_iter().filter(fits).collect());
             this.found.take(files);

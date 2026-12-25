@@ -18,7 +18,7 @@ pub use kit::{
     Act, Actions, act, body, card, check, does, empty, figure, ground, head, kicker, line, note,
     problem, round, says, text, title, waits,
 };
-pub use rings::rings;
+pub use rings::{rings, rings_apart};
 pub use tint::{Tints, shaded};
 pub use write::{Write, Wrote};
 
@@ -79,11 +79,17 @@ impl Frame {
         if self.compact { (14., 13.) } else { (20., 18.) }
     }
     pub fn tints(&self, cx: &App) -> Tints {
-        Tints::plain(self.color, cx)
+        Tints {
+            sample: self.sample,
+            ..Tints::plain(self.color, cx)
+        }
     }
     /// For the one thing that waits or is under way: the app's color is the card.
     pub fn solid(&self, cx: &App) -> Tints {
-        Tints::solid(self.color, cx)
+        Tints {
+            sample: self.sample,
+            ..Tints::solid(self.color, cx)
+        }
     }
 }
 

@@ -9,8 +9,8 @@ use crate::{
     parts::{column, row, symbol, waiting},
 };
 use gpui::{
-    AnyElement, App, ClickEvent, Div, ElementId, Hsla, Role, SharedString, Stateful,
-    Window, div, prelude::*, px,
+    AnyElement, App, ClickEvent, Div, ElementId, Hsla, Role, SharedString, Stateful, Window, div,
+    prelude::*, px,
 };
 use gpui_component::tooltip::Tooltip;
 
@@ -169,9 +169,11 @@ pub struct Actions {
     label: SharedString,
     kind: Act,
     icon: Option<&'static str>,
+    after: Option<&'static str>,
     off: bool,
     busy: bool,
     compact: bool,
+    low: bool,
     tints: Tints,
     pressed: Option<Pressed>,
 }
@@ -189,9 +191,11 @@ pub fn act(
         label: label.into(),
         kind,
         icon: None,
+        after: None,
         off: false,
         busy: false,
         compact: frame.compact,
+        low: false,
         tints: *tints,
         pressed: None,
     }
@@ -203,6 +207,16 @@ impl Actions {
     }
     pub fn icon(mut self, icon: &'static str) -> Self {
         self.icon = Some(icon);
+        self
+    }
+    /// An icon behind the words, as the one that says they lead on.
+    pub fn after(mut self, icon: &'static str) -> Self {
+        self.after = Some(icon);
+        self
+    }
+    /// 28 high, inside of something that is small itself.
+    pub fn low(mut self) -> Self {
+        self.low = true;
         self
     }
     /// It cannot be pressed now.
@@ -240,6 +254,7 @@ impl RenderOnce for Actions {
             Act::Text => (clear, tints.soft, tints.fill),
         };
         let (high, side, size) = match (self.compact, self.kind) {
+            _ if self.low => (28., 11., 13.),
             (true, Act::Text) => (32., 10., 13.),
             (true, _) => (32., 13., 13.),
             (false, Act::Text) => (36., 10., 14.),
@@ -267,9 +282,9 @@ impl RenderOnce for Actions {
             .font_weight(crate::MEDIUM)
             .whitespace_nowrap()
             .when(self.off, |button| button.opacity(0.45))
+            .when(live && !tints.sample, |button| button.tab_index(0))
             .when(live, |button| {
                 button
-                    .tab_index(0)
                     .cursor_pointer()
                     .hover(move |button| match self.kind {
                         Act::Text => button.bg(hover).text_color(tints.on),
@@ -289,6 +304,11 @@ impl RenderOnce for Actions {
                 button.child(symbol(icon).size(u(18.)))
             })
             .child(self.label)
+            .when_some(self.after, |button, icon| {
+                let near = u(side - 5.);
+                let button = button.pl(u(side - 3.)).pr(near).gap(u(2.));
+                button.child(symbol(icon).size(u(18.)))
+            })
             .named(if self.at == 0 {
                 self.id.to_owned()
             } else {
@@ -340,7 +360,8 @@ pub fn check(
         .justify_center()
         .size(u(size.max(32.)))
         .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
-        .when(!busy, |check| check.tab_index(0).cursor_pointer())
+        .when(!busy && !tints.sample, |check| check.tab_index(0))
+        .when(!busy, |check| check.cursor_pointer())
         .child(
             row()
                 .justify_center()

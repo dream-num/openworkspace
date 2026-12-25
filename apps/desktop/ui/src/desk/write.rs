@@ -1,18 +1,19 @@
 //! One line to write in place: a reply, a new to-do, a better title. Enter sends, Escape gives up.
 
-use super::{Frame, u};
+use super::{Frame, Tints, u};
 use crate::{
     Named, Paints,
-    parts::{row, symbol},
+    parts::{lifted, row, symbol},
 };
 use gpui::{
-    AppContext, ClickEvent, Context, Entity, EventEmitter, Focusable, IntoElement, KeyDownEvent,
-    Render, Role, SharedString, Subscription, Window, prelude::*, px,
+    App, AppContext, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable,
+    IntoElement, KeyDownEvent, Render, Role, SharedString, Subscription, Window, prelude::*, px,
 };
 use gpui_component::{
     input::{Input, InputEvent, InputState},
     tooltip::Tooltip,
 };
+use std::{cell::Cell, rc::Rc};
 
 /// What the person did with the line.
 #[derive(Clone, Debug)]
@@ -26,6 +27,11 @@ pub struct Write {
     input: Entity<InputState>,
     frame: Frame,
     solid: bool,
+    /// The colors of its place, where that is neither the card nor one in the app's color.
+    tints: Option<Tints>,
+    low: bool,
+    raised: bool,
+    most: Rc<Cell<usize>>,
     label: SharedString,
     action: SharedString,
     icon: &'static str,
@@ -33,6 +39,11 @@ pub struct Write {
     _heard: Subscription,
 }
 impl EventEmitter<Wrote> for Write {}
+impl Focusable for Write {
+    fn focus_handle(&self, cx: &App) -> FocusHandle {
+        self.input.read(cx).focus_handle(cx)
+    }
+}
 
 impl Write {
     /// `label` says what is written and stands in the empty line, `action` names the button at its end, which shows
@@ -48,10 +59,13 @@ impl Write {
     ) -> Self {
         let label = label.into();
         let (hint, value) = (label.clone(), value.into());
+        let most = Rc::new(Cell::new(2000));
+        let longest = most.clone();
         let input = cx.new(|cx| {
             InputState::new(window, cx)
                 .placeholder(hint)
                 .default_value(value)
+                .validate(move |text, _| text.chars().count() <= longest.get())
         });
         let heard = cx.subscribe_in(&input, window, |write, _, event, _, cx| match event {
             InputEvent::PressEnter { .. } => write.send(cx),
@@ -62,6 +76,10 @@ impl Write {
             input,
             frame,
             solid: false,
+            tints: None,
+            low: false,
+            raised: false,
+            most,
             label,
             action: action.into(),
             icon,
@@ -73,6 +91,51 @@ impl Write {
     pub fn solid(mut self) -> Self {
         self.solid = true;
         self
+    }
+    /// It stands on something else, whose colors these are.
+    pub fn tints(mut self, tints: Tints) -> Self {
+        self.tints = Some(tints);
+        self
+    }
+    /// 32 high and not 40, for a place inside of a widget.
+    pub fn low(mut self) -> Self {
+        self.low = true;
+        self
+    }
+    /// It lies over what is there, with a shadow, on the card's own ground.
+    pub fn raised(mut self) -> Self {
+        self.raised = true;
+        self
+    }
+    /// What stands in the empty line, where that is shorter than what it is called.
+    pub fn hint(
+        mut self,
+        hint: impl Into<SharedString>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        self.say(hint, window, cx);
+        self
+    }
+    /// The same for a line that is there already. What is written in it stays.
+    pub fn say(
+        &mut self,
+        hint: impl Into<SharedString>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let hint = hint.into();
+        self.input
+            .update(cx, |input, cx| input.set_placeholder(hint, window, cx));
+    }
+    /// The longest text the workspace takes there, in letters.
+    pub fn most(self, most: usize) -> Self {
+        self.most.set(most);
+        self
+    }
+    /// The text as it stands.
+    pub fn said(&self, cx: &App) -> SharedString {
+        self.input.read(cx).value()
     }
     pub fn frame(&mut self, frame: Frame, cx: &mut Context<Self>) {
         self.frame = frame;
@@ -108,10 +171,15 @@ impl Write {
 
 impl Render for Write {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let tints = if self.solid {
-            self.frame.solid(cx)
+        let tints = match self.tints {
+            Some(tints) => tints,
+            None if self.solid => self.frame.solid(cx),
+            None => self.frame.tints(cx),
+        };
+        let (high, start, button, circle) = if self.low {
+            (32., 12., 30., 24.)
         } else {
-            self.frame.tints(cx)
+            (40., 16., 38., 30.)
         };
         let paint = cx.paint();
         let there = !self.input.read(cx).value().trim().is_empty();
@@ -125,17 +193,24 @@ impl Render for Write {
             .relative()
             .flex_1()
             .min_w_0()
-            .h(u(40.))
-            .pl(u(16.))
-            .rounded(u(20.))
+            .h(u(high))
+            .pl(u(start))
+            .rounded(u(high / 2.))
             .border_1()
             .border_color(if written {
                 paint.focus_ring
             } else {
                 gpui::transparent_black()
             })
-            .bg(if written { tints.tile } else { tints.fill })
-            .when(!written, |line| line.hover(|line| line.bg(tints.press)))
+            .bg(if written || self.raised {
+                tints.tile
+            } else {
+                tints.fill
+            })
+            .when(self.raised, |line| line.shadow(lifted()))
+            .when(!written && !self.raised, |line| {
+                line.hover(|line| line.bg(tints.press))
+            })
             .capture_key_down(cx.listener(|_, event: &KeyDownEvent, _, cx| {
                 if event.keystroke.key == "escape" {
                     cx.stop_propagation();
@@ -158,18 +233,18 @@ impl Render for Write {
                     .relative()
                     .flex_none()
                     .justify_center()
-                    .size(u(38.))
+                    .size(u(button))
                     .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
                     .when(live, |button| {
                         button
-                            .tab_index(0)
+                            .when(!tints.sample, |button| button.tab_index(0))
                             .cursor_pointer()
                             .on_click(cx.listener(|write, _: &ClickEvent, _, cx| write.send(cx)))
                     })
                     .child(
                         row()
                             .justify_center()
-                            .size(u(30.))
+                            .size(u(circle))
                             .rounded_full()
                             .when(live, |circle| circle.bg(paint.primary))
                             .text_color(if live { paint.on_primary } else { tints.soft })

@@ -7,7 +7,7 @@ use gpui::{
 };
 use std::f32::consts::{FRAC_PI_2, TAU};
 
-/// The distance between two rings, in hundredths of their size, as the page has it.
+/// The usual distance between two rings, in hundredths of their size.
 const GAP: f32 = 3.;
 
 /// Rings, the outermost first: how much of each is filled, and its color. `width` is a ring's, in hundredths of `size`;
@@ -16,6 +16,17 @@ pub fn rings(
     shares: impl IntoIterator<Item = (f32, Hsla)>,
     size: f32,
     width: f32,
+    label: impl Into<SharedString>,
+    tints: &Tints,
+) -> Div {
+    rings_apart(shares, size, width, GAP, label, tints)
+}
+/// The same with another distance between them.
+pub fn rings_apart(
+    shares: impl IntoIterator<Item = (f32, Hsla)>,
+    size: f32,
+    width: f32,
+    gap: f32,
     label: impl Into<SharedString>,
     tints: &Tints,
 ) -> Div {
@@ -54,7 +65,7 @@ pub fn rings(
                 }
             };
             for (at, (share, ink)) in shares.iter().enumerate() {
-                let radius = 50. - width / 2. - at as f32 * (width + GAP);
+                let radius = 50. - width / 2. - at as f32 * (width + gap);
                 ring(radius, 1., track);
                 if *share > 0. {
                     // A share too small to see is a dot, and one that is nearly all does not close.
