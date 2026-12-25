@@ -657,8 +657,8 @@ impl RenderOnce for Avatar {
                     .justify_center()
                     .bg(ground)
                     .text_color(ink)
-                    .text_size(size * 0.45)
-                    .font_weight(crate::MEDIUM)
+                    .text_size(px((self.size * 0.46).round()))
+                    .font_weight(FontWeight::BOLD)
                     .child(letter.unwrap_or('?').to_uppercase().to_string()),
             })
     }
