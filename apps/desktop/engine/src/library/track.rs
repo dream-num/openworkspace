@@ -9,8 +9,7 @@ use libwebrtc::{
     media_stream_track::{MediaStreamTrack, RtcTrackState},
     native::yuv_helper::{argb_to_i420, nv12_to_i420},
     video_frame::{
-        VideoBuffer, VideoFormatType, VideoFrame, VideoRotation,
-        native::VideoFrameBufferExt,
+        VideoBuffer, VideoFormatType, VideoFrame, VideoRotation, native::VideoFrameBufferExt,
     },
     video_stream::native::NativeVideoStream,
     video_track::RtcVideoTrack,
