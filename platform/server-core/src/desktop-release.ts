@@ -5,7 +5,7 @@ import type { FastifyInstance } from "fastify";
 import { DESKTOP_DOWNLOADS, DESKTOP_MANIFEST, DESKTOP_SIGNATURE, desktopManifest, desktopRoutes, type DesktopManifest, type DesktopRelease } from "@open-workspace/core/desktop";
 
 /*
- * The desktop client a workspace gives out (DT9; decision 0138, item 9). A release of the server comes with the signed
+ * The desktop client a workspace gives out (DT9; decision 0139, item 9). A release of the server comes with the signed
  * description of the client that belongs to it, and a deployment without the internet puts the packages beside it. A
  * package that is not here is had where the project publishes it: the server itself fetches nothing. Whether a package
  * is what it says is the client's to check, by the signature.

@@ -1,10 +1,10 @@
-# 0142 Files, conversations and apps open in windows of their own
+# 0143 Files, conversations and apps open in windows of their own
 
 Date: 2026-12-25. Status: accepted.
 
 ## Context
 
-The desktop client kept every open file in an app "Open files", as tabs in its one window ([decision 0138](0138-native-desktop-client.md)). A tab hides the conversation or the to-do a person came from, two files cannot stand side by side, and the strip repeated what the system's own window list does. The owner asked for windows: a file in one, and a conversation, a mail or an app in one by a double click, as Microsoft Teams and Lark do it.
+The desktop client kept every open file in an app "Open files", as tabs in its one window ([decision 0139](0139-native-desktop-client.md)). A tab hides the conversation or the to-do a person came from, two files cannot stand side by side, and the strip repeated what the system's own window list does. The owner asked for windows: a file in one, and a conversation, a mail or an app in one by a double click, as Microsoft Teams and Lark do it.
 
 | Way | For | Against |
 | --- | --- | --- |

@@ -7,7 +7,7 @@ A client is anything a person uses the workspace through. Four kinds exist, and 
 | Client | Where it lives | Talks to the server through |
 | --- | --- | --- |
 | The page, on a desktop and on a phone | This repository: `apps/web` and the client packages | The HTTP API, the collaboration endpoint, the links |
-| The desktop client | This repository: `apps/desktop`, in Rust ([decision 0138](../decisions/0138-native-desktop-client.md)) | The same, plus the live channel; signed in with a session the page hands over |
+| The desktop client | This repository: `apps/desktop`, in Rust ([decision 0139](../decisions/0139-native-desktop-client.md)) | The same, plus the live channel; signed in with a session the page hands over |
 | iOS and Android apps | Repositories of their own | The same, plus sign-in for apps, push and a live channel |
 | Programs: assistants, scripts, flows | Anywhere | MCP and the HTTP API ([guides/mcp.md](../guides/mcp.md)) |
 

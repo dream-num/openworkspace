@@ -1,6 +1,6 @@
 //! Sites: the person's sites, starting a new one, and everything about one that is not its content: publishing, who
 //! sees it, its versions, its visits and what was proposed for it. A site itself is made of web content: the page draws
-//! it, and its editor opens as a file does (decision 0138, item 3). The page's app is `modules/sites/client/`.
+//! it, and its editor opens as a file does (decision 0139, item 3). The page's app is `modules/sites/client/`.
 
 mod access;
 mod company;

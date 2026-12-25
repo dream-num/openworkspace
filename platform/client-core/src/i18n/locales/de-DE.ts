@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "In der Desktop-App öffnen",
   "workspace.desktop.opening": "Die Desktop-App wird geöffnet. Wenn sich nichts öffnet, ist sie auf diesem Computer nicht installiert.",
   "workspace.desktop.tooMany": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
+  "workspace.capability.organization.starterpack.share": "Demo-Arbeitsbereich teilen",
   "workspace.capability.rtc.phone.configure": "Unternehmenstelefonie konfigurieren",
   "workspace.capability.rtc.phone.control": "Telefonanruf steuern",
   "workspace.capability.rtc.phone.history": "Telefonanrufliste anzeigen",

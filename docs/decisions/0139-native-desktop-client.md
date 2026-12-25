@@ -1,4 +1,4 @@
-# 0138 A native desktop client, in this repository, signed in as the person
+# 0139 A native desktop client, in this repository, signed in as the person
 
 Date: 2026-12-23. Status: proposed. Changes [decision 0013](0013-clients.md), item 3, for the desktop, [decision 0015](0015-calls-meetings-and-minutes.md), item 4, for the desktop, and moves the native desktop client of [decision 0073](0073-business-plus-scope.md) out of "Later". Phones stay as those records say.
 

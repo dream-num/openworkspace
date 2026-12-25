@@ -1,4 +1,4 @@
-//! The packs' colors on the components' roles (decision 0138, item 6).
+//! The packs' colors on the components' roles (decision 0139, item 6).
 
 use crate::palette::{Colors, PALETTES, Paint, Palette};
 use gpui::{Anchor, App, Global, Hsla, WindowAppearance, px, rgba};

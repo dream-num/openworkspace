@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "Ouvrir dans l’application de bureau",
   "workspace.desktop.opening": "Ouverture de l’application de bureau. Si rien ne s’ouvre, elle n’est pas installée sur cet ordinateur.",
   "workspace.desktop.tooMany": "Trop de tentatives. Attendez une minute avant de réessayer.",
+  "workspace.capability.organization.starterpack.share": "Partager un espace de démonstration",
   "workspace.capability.rtc.phone.configure": "Configurer la téléphonie d’entreprise",
   "workspace.capability.rtc.phone.control": "Gérer un appel téléphonique",
   "workspace.capability.rtc.phone.history": "Afficher l’historique des appels téléphoniques",

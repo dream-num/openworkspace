@@ -6,7 +6,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import { BoundedRateLimiter } from "@open-workspace/server-core/transport";
 
 /*
- * The report of a desktop client that ended unexpectedly (DT9; decision 0138, item 10). It stays on the computer until
+ * The report of a desktop client that ended unexpectedly (DT9; decision 0139, item 10). It stays on the computer until
  * the person has read it and sends it. It goes to whoever runs the workspace, in the server's log and as an event, and
  * to nobody outside. The audit names that it was sent, and not what it says.
  */

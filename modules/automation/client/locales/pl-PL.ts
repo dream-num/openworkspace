@@ -1,5 +1,6 @@
 export default {
   "flows.event.identity.desktop.connected": "Połączono aplikację na komputer",
+  "flows.event.organization.starterpack.sharing": "Zmieniono ustawienia udostępniania demo",
   "flows.event.rtc.phone.configured": "Zmieniono ustawienia telefonii firmowej",
   "flows.event.rtc.phone.ended": "Zakończono rozmowę służbową",
   "flows.event.copilot.pendingchange.referencechanged": "Zmieniono odwołanie do weryfikacji",

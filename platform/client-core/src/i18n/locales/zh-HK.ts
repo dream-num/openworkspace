@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "在桌面應用程式中開啟",
   "workspace.desktop.opening": "正在開啟桌面應用程式。如果沒有反應，表示這部電腦尚未安裝。",
   "workspace.desktop.tooMany": "嘗試次數過多。請等候一分鐘後再試。",
+  "workspace.capability.organization.starterpack.share": "分享示範工作區",
   "workspace.capability.rtc.phone.configure": "設定企業電話",
   "workspace.capability.rtc.phone.control": "控制電話通話",
   "workspace.capability.rtc.phone.history": "查看電話記錄",

@@ -1,4 +1,4 @@
-# Licenses, advisories and sources of the desktop client's crates (decisions 0005, 0019, 0138). The workflow runs
+# Licenses, advisories and sources of the desktop client's crates (decisions 0005, 0019, 0139). The workflow runs
 # `cargo deny check licenses advisories bans sources`. GPL, AGPL, LGPL and source-available licenses are refused by
 # not being here.
 

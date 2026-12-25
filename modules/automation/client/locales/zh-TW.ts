@@ -1,5 +1,6 @@
 export default {
   "flows.event.identity.desktop.connected": "電腦版應用程式已連結",
+  "flows.event.organization.starterpack.sharing": "示範分享設定已變更",
   "flows.event.rtc.phone.configured": "商務電話設定已變更",
   "flows.event.rtc.phone.ended": "商務通話已結束",
   "flows.event.copilot.pendingchange.referencechanged": "審查參照已變更",

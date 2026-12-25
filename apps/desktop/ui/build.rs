@@ -1,4 +1,4 @@
-//! Reads the color tokens of the installed interface packs into one table (decision 0138, item 6): the client names
+//! Reads the color tokens of the installed interface packs into one table (decision 0139, item 6): the client names
 //! roles, and the packs say their colors. The files are those the page is drawn from.
 
 use serde_json::Value;

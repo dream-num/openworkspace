@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "데스크톱 앱에서 열기",
   "workspace.desktop.opening": "데스크톱 앱을 여는 중입니다. 아무것도 열리지 않으면 이 컴퓨터에 앱이 설치되지 않은 것입니다.",
   "workspace.desktop.tooMany": "시도 횟수가 너무 많습니다. 1분 후 다시 시도하세요.",
+  "workspace.capability.organization.starterpack.share": "데모 작업공간 공유",
   "workspace.capability.rtc.phone.configure": "기업 전화 구성",
   "workspace.capability.rtc.phone.control": "전화 통화 제어",
   "workspace.capability.rtc.phone.history": "전화 통화 기록 보기",

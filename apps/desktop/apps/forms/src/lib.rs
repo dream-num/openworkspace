@@ -1,5 +1,5 @@
 //! Forms: the person's forms, starting a new one from nothing, a template, a table or a description, and publishing
-//! them. Building a form, filling it in and reading its answers are the page's own (decision 0138, item 3): the form
+//! them. Building a form, filling it in and reading its answers are the page's own (decision 0139, item 3): the form
 //! somebody fills in is made for the web, and is edited where it is seen. The page's app is `modules/forms/client/`.
 
 mod cover;

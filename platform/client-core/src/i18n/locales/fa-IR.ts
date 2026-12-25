@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "باز کردن در برنامهٔ دسکتاپ",
   "workspace.desktop.opening": "برنامهٔ دسکتاپ در حال باز شدن است. اگر چیزی باز نشد، برنامه روی این رایانه نصب نیست.",
   "workspace.desktop.tooMany": "تعداد تلاش‌ها بیش از حد است. یک دقیقه صبر کنید و دوباره امتحان کنید.",
+  "workspace.capability.organization.starterpack.share": "اشتراک فضای کاری نمایشی",
   "workspace.capability.rtc.phone.configure": "پیکربندی تلفن سازمانی",
   "workspace.capability.rtc.phone.control": "کنترل تماس تلفنی",
   "workspace.capability.rtc.phone.history": "مشاهدهٔ سابقهٔ تماس‌های تلفنی",

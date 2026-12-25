@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "Obre a l’aplicació d’escriptori",
   "workspace.desktop.opening": "S’està obrint l’aplicació d’escriptori. Si no s’obre res, és que no està instal·lada en aquest ordinador.",
   "workspace.desktop.tooMany": "Hi ha hagut massa intents. Espera un minut i torna-ho a provar.",
+  "workspace.capability.organization.starterpack.share": "Comparteix un espai de demostració",
   "workspace.capability.rtc.phone.configure": "Configura la telefonia d’empresa",
   "workspace.capability.rtc.phone.control": "Controla una trucada telefònica",
   "workspace.capability.rtc.phone.history": "Mostra l’historial de trucades telefòniques",

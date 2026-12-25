@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "Otvoriť v aplikácii pre počítač",
   "workspace.desktop.opening": "Otvára sa aplikácia pre počítač. Ak sa nič neotvorí, v tomto počítači nie je nainštalovaná.",
   "workspace.desktop.tooMany": "Príliš veľa pokusov. Počkajte minútu a skúste to znova.",
+  "workspace.capability.organization.starterpack.share": "Zdieľať ukážkový priestor",
   "workspace.capability.rtc.phone.configure": "Nastaviť firemnú telefóniu",
   "workspace.capability.rtc.phone.control": "Ovládať telefonický hovor",
   "workspace.capability.rtc.phone.history": "Zobraziť históriu telefonických hovorov",

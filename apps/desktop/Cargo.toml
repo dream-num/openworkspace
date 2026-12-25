@@ -63,7 +63,7 @@ backtrace = { version = "0.3", default-features = false, features = ["std"] }
 futures-channel = "0.3"
 futures-util = "0.3"
 # Google's WebRTC library, for calls, as LiveKit builds and binds it. The build fetches the library, 110 to 270 MB, or
-# takes it from the folder LK_CUSTOM_WEBRTC names. It is pinned with what it fetches (decision 0138).
+# takes it from the folder LK_CUSTOM_WEBRTC names. It is pinned with what it fetches (decision 0139).
 libwebrtc = "=0.5.2"
 # The camera: AVFoundation on a Mac, by the bindings the rest of the client uses there, and Media Foundation and
 # Video4Linux by one crate.

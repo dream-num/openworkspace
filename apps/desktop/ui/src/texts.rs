@@ -1,4 +1,4 @@
-//! The client's texts, by the ids they have in every language (decision 0138, item 11). English and Chinese ship
+//! The client's texts, by the ids they have in every language (decision 0139, item 11). English and Chinese ship
 //! together; a language is one more file beside them. A text is an ICU message: words, `{name}`, and
 //! `{count, plural, one {# file} other {# files}}` or `{kind, select, a {…} other {…}}`, as in the page's catalogs.
 //!

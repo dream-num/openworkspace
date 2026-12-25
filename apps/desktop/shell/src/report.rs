@@ -1,5 +1,5 @@
 //! After the client ended unexpectedly, the next start shows what it wrote down and asks what becomes of it (decision
-//! 0138, item 10). The person reads all of it first, and nothing leaves the computer unless they say so.
+//! 0139, item 10). The person reads all of it first, and nothing leaves the computer unless they say so.
 
 use gpui::{ClipboardItem, Context, Entity, Render, Window, div, prelude::*, px};
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::ScrollableElement};

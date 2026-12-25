@@ -16,7 +16,7 @@ import { BoundedRateLimiter, clientIpAddress, parseTrustedProxies, type Transpor
 import type { AccountsRepository, SessionHolder } from "./repository.ts";
 
 /*
- * The desktop client's way in (DT1, decision 0138; apps/desktop/DESIGN.md, "Handing the session over"). A person who
+ * The desktop client's way in (DT1, decision 0139; apps/desktop/DESIGN.md, "Handing the session over"). A person who
  * is signed in on the page connects a computer: the page asks for a one-time code, and the desktop exchanges it for a
  * session of its own. The desktop is the person themselves, as a browser of theirs is, so it holds a session and not
  * an app's grant, and every rule for the person holds without an exception anywhere.

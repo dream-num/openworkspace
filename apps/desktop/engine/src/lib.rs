@@ -1,4 +1,4 @@
-//! The media of a call on Google's WebRTC library, as LiveKit's crate `libwebrtc` brings it (decision 0138): the
+//! The media of a call on Google's WebRTC library, as LiveKit's crate `libwebrtc` brings it (decision 0139): the
 //! device audio with echo cancellation, the system's own encoders, and the capture of screens. Everything about it
 //! stays in this crate, behind the trait `ows_calls::engine::Engine`.
 //!

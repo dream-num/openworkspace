@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "Открыть в приложении для компьютера",
   "workspace.desktop.opening": "Открываем приложение для компьютера. Если ничего не открылось, оно не установлено на этом компьютере.",
   "workspace.desktop.tooMany": "Слишком много попыток. Подождите минуту и попробуйте снова.",
+  "workspace.capability.organization.starterpack.share": "Поделиться демопространством",
   "workspace.capability.rtc.phone.configure": "Настроить корпоративную телефонию",
   "workspace.capability.rtc.phone.control": "Управлять телефонным звонком",
   "workspace.capability.rtc.phone.history": "Посмотреть историю телефонных звонков",

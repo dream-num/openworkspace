@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "デスクトップ アプリで開く",
   "workspace.desktop.opening": "デスクトップ アプリを開いています。何も開かない場合は、このパソコンにインストールされていません。",
   "workspace.desktop.tooMany": "試行回数が多すぎます。1 分待ってからもう一度お試しください。",
+  "workspace.capability.organization.starterpack.share": "デモ用ワークスペースを共有",
   "workspace.capability.rtc.phone.configure": "ビジネス電話を設定",
   "workspace.capability.rtc.phone.control": "電話の通話を操作",
   "workspace.capability.rtc.phone.history": "電話の通話履歴を表示",

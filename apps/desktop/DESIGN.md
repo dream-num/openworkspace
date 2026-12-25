@@ -1,6 +1,6 @@
 # Desktop client: design
 
-The choices and their reasons are in [decision 0138](../../docs/decisions/0138-native-desktop-client.md). This page says how they are built.
+The choices and their reasons are in [decision 0139](../../docs/decisions/0139-native-desktop-client.md). This page says how they are built.
 
 ## Crates
 
@@ -78,7 +78,7 @@ The client calls capabilities, as programs do: `POST /workspace-api/capabilities
 
 ## The shell
 
-One arrangement (decision 0138, item 6): a bar over the whole window with back, forward, search, the connection, the bell and the person; a rail of apps with their names; an app's own list beside it; and its content. "All apps" lists every app the organization has on. An app that this version does not draw opens in the browser.
+One arrangement (decision 0139, item 6): a bar over the whole window with back, forward, search, the connection, the bell and the person; a rail of apps with their names; an app's own list beside it; and its content. "All apps" lists every app the organization has on. An app that this version does not draw opens in the browser.
 
 - **Places are the page's addresses.** `#/chat/c/<id>` means the same in a notification, a search result, a message and a link from the browser. The shell gives it to the app that takes its first part, and to the browser where none does.
 - **Search** (Command or Control with K) finds apps and commands on the computer at once, and people, chat, files and mail in the workspace as the person may read them.
@@ -91,7 +91,7 @@ One arrangement (decision 0138, item 6): a bar over the whole window with back, 
 
 ## Windows of their own
 
-`ui/src/apart.rs` opens a place beside the client's window ([decision 0142](../../docs/decisions/0142-windows-of-their-own.md)).
+`ui/src/apart.rs` opens a place beside the client's window ([decision 0143](../../docs/decisions/0143-windows-of-their-own.md)).
 
 - **A place that always has a window** is registered with `apart::alone`: a file is one. `open` asks for such places first, wherever the route comes from, so that a notice, a link in a message and a search result all lead to the window that is open already.
 - **A place that may have one** is opened with `open_apart`, a whole app with `open_app`. While its window is open, a route within it goes there from that window, and in the client from anywhere else.
@@ -102,10 +102,10 @@ One arrangement (decision 0138, item 6): a bar over the whole window with back, 
 
 ## Pages in the client
 
-`ows-web` shows what is made of web content ([decision 0140](../../docs/decisions/0140-web-views-in-the-desktop-client.md)): `WebPage`, a place of the workspace's own page for the editors, Sites, Forms and the company home, and `WebText`, given text such as a complex mail. macOS is in `mac/`, Windows and Linux in `other.rs`.
+`ows-web` shows what is made of web content ([decision 0141](../../docs/decisions/0141-web-views-in-the-desktop-client.md)): `WebPage`, a place of the workspace's own page for the editors, Sites, Forms and the company home, and `WebText`, given text such as a complex mail. macOS is in `mac/`, Windows and Linux in `other.rs`.
 
 - **A file has a window of its own** ([below](#windows-of-their-own)).
-- **The client draws an editor's frame** where it can: the row with the menus, who is there, comments and Share, the toolbar under it, and the name, which is renamed there. All but the toolbar is in the bar of the window. The page draws the document and everything in it. `platform/core/src/editor-chrome.ts` holds what the two say to each other, `platform/client-core/src/editor/outside.tsx` the page's side, `web/src/frame.rs` and `apps/files/src/editor/` the client's ([decision 0141](../../docs/decisions/0141-the-client-draws-the-editors-frame.md)).
+- **The client draws an editor's frame** where it can: the row with the menus, who is there, comments and Share, the toolbar under it, and the name, which is renamed there. All but the toolbar is in the bar of the window. The page draws the document and everything in it. `platform/core/src/editor-chrome.ts` holds what the two say to each other, `platform/client-core/src/editor/outside.tsx` the page's side, `web/src/frame.rs` and `apps/files/src/editor/` the client's ([decision 0142](../../docs/decisions/0142-the-client-draws-the-editors-frame.md)).
   - The page says what there is: names in the person's language, icons, keys, what is on, what is off and why. The client asks for a menu's entries when it is opened and sends back which one was chosen. It knows no command of an editor.
   - What only the page can draw, such as the gallery of shapes, stands in the page under the client's button.
   - A press in the frame leaves the keyboard in the document, so that typing, an input method and the selection go on.
@@ -122,7 +122,7 @@ One arrangement (decision 0138, item 6): a bar over the whole window with back, 
 - **One client.** The first one locks a file in its folder and listens on a free port of `127.0.0.1`; the port and a random key stand in a file only its person reads. A later start hands over the link it was opened with and ends, and the first comes to the front.
 - **Closing the window** leaves the client running for notices, on macOS by default as applications do there, and on Windows and Linux when the person turns it on. Quitting ends it.
 - **Starting with the computer** and **the command line** are off until the person turns them on, at the first run or in Settings › This computer. Both change only what belongs to the person: a login item of their own (a LaunchAgent, the `Run` key, an autostart entry), and one link in a folder the terminal already looks in. A file of that name which the client did not put there is left alone.
-- **The command line** is the `ows` of [apps/cli](../cli/README.md), written again in Rust so that the package needs no Node.js ([decision 0139](../../docs/decisions/0139-command-line-in-rust.md)). It signs in for itself, as a program: the person's session is not handed to scripts. Both keep the sign-in in the same file, so whoever has both signs in once.
+- **The command line** is the `ows` of [apps/cli](../cli/README.md), written again in Rust so that the package needs no Node.js ([decision 0140](../../docs/decisions/0140-command-line-in-rust.md)). It signs in for itself, as a program: the person's session is not handed to scripts. Both keep the sign-in in the same file, so whoever has both signs in once.
   - The commands come from the workspace's catalog, as in `apps/cli`. The help and the media types are one text, which `pnpm desktop:command` writes to `command/src/shared.json` and `pnpm check` compares.
   - The tests of `apps/cli` hold it: `OWS_COMMAND=<program>` runs `apps/cli/src/cli.test.ts` and `tests/cli.spec.ts` against it.
   - What runs a server (`install`, `backup`, `upgrade` and their like) is not in it, and it says which package has it.
@@ -144,7 +144,7 @@ One arrangement (decision 0138, item 6): a bar over the whole window with back, 
 
 `ows-calls` is the page's side of a call (`modules/meet/client/call`), rule by rule, against the same media server and the same signaling. `ows-engine` gives it devices, encoders and connections. The call goes on while the person works in other apps.
 
-- **The library** is Google's WebRTC, prebuilt by LiveKit and used through its crate `libwebrtc` ([decision 0138](../../docs/decisions/0138-native-desktop-client.md)). `scripts/desktop-webrtc.ts` fetches it and compares its checksum. It adds 6 to 9 MB to a package.
+- **The library** is Google's WebRTC, prebuilt by LiveKit and used through its crate `libwebrtc` ([decision 0139](../../docs/decisions/0139-native-desktop-client.md)). `scripts/desktop-webrtc.ts` fetches it and compares its checksum. It adds 6 to 9 MB to a package.
 - **What the program leaves out of it**: FFmpeg, whose license the project does not take, and OpenH264, whose patent fees are paid only for the build its maker hands out. The program defines the functions the library calls them by, so the linker takes neither, and a test looks through the program for both.
 - **H.264 where the system has it**, as on a Mac. Nothing on the way converts a picture, so everyone sends a format that each receiving device of the call can show. The server says which those are, and says it again when someone comes or goes.
 - **Sharing** goes through the system's own picker on macOS 14 and Wayland, which hands over what the person chose there and nothing else.

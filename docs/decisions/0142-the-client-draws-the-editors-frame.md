@@ -1,10 +1,10 @@
-# 0141 The desktop client draws the editors' frame
+# 0142 The desktop client draws the editors' frame
 
 Date: 2026-12-25. Status: accepted.
 
 ## Context
 
-[Decision 0140](0140-web-views-in-the-desktop-client.md) shows the Univer editors in a web view. Their name, menus and toolbar came with the page. In the client they stood under its own bar as a second program with other buttons, menus and focus, and an editor was slow to appear: with the view's files in memory alone, each start fetched 363 files, 22 MB, again.
+[Decision 0141](0141-web-views-in-the-desktop-client.md) shows the Univer editors in a web view. Their name, menus and toolbar came with the page. In the client they stood under its own bar as a second program with other buttons, menus and focus, and an editor was slow to appear: with the view's files in memory alone, each start fetched 363 files, 22 MB, again.
 
 Univer draws the document. The workspace's page has always drawn the frame around it, from lists of commands (`platform/client-core/src/ui/menu.ts`, `modules/office/client/*.menus.ts`).
 
@@ -32,7 +32,7 @@ Files built into the package would open no faster than kept ones. They would add
 
 ### Converting
 
-Univer's converters for Office files and PDF are add-ons for Node. The client has no Node ([decision 0138](0138-native-desktop-client.md)). With them it would grow by 33 MB, compressed, and hold programs whose license the project may not pass on ([decision 0007](0007-development-license.md)). They would save little: converting 240,000 cells takes 0.7 s of the 6 to 11 s an export took through the server, and the rest is the server's way around it.
+Univer's converters for Office files and PDF are add-ons for Node. The client has no Node ([decision 0139](0139-native-desktop-client.md)). With them it would grow by 33 MB, compressed, and hold programs whose license the project may not pass on ([decision 0007](0007-development-license.md)). They would save little: converting 240,000 cells takes 0.7 s of the 6 to 11 s an export took through the server, and the rest is the server's way around it.
 
 ## Decision
 

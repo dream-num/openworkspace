@@ -8,7 +8,7 @@ import type { MemberSession } from "@open-workspace/core/session-control";
 import { accountsServerOn, PAGE, type Headers } from "./testing.ts";
 
 /*
- * The desktop client's way in (DT1, decision 0138), over HTTP on SQLite and on PostgreSQL. The scenarios are in
+ * The desktop client's way in (DT1, decision 0139), over HTTP on SQLite and on PostgreSQL. The scenarios are in
  * apps/desktop/DESIGN.md.
  *
  * DAT-01: a computer connected from the desktop's own request acts as the person, where an app acting for them may not.

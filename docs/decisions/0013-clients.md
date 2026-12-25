@@ -1,6 +1,6 @@
 # 0013. Phones through form factors; native apps on published protocols
 
-Status: accepted, 2026-11-21. [Decision 0138](0138-native-desktop-client.md) changes item 3 for the desktop client.
+Status: accepted, 2026-11-21. [Decision 0139](0139-native-desktop-client.md) changes item 3 for the desktop client.
 
 ## Context
 

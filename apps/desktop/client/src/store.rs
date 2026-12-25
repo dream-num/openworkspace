@@ -1,4 +1,4 @@
-//! What the client keeps on the computer (decision 0138, item 12): the last answers, so that a start and a break in the
+//! What the client keeps on the computer (decision 0139, item 12): the last answers, so that a start and a break in the
 //! network show something at once, and the person's choices on this computer. Answers are a cache and may be thrown
 //! away at any time. Protected files are never written here.
 

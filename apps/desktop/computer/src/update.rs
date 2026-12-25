@@ -1,4 +1,4 @@
-//! Updates (decision 0138, item 9). The workspace says which client belongs to it. The client takes one that is newer
+//! Updates (decision 0139, item 9). The workspace says which client belongs to it. The client takes one that is newer
 //! than itself and signed with the key it was built with, checks every byte of the package, and puts it in its place.
 //! A build without a key, which is anybody's own, takes none.
 

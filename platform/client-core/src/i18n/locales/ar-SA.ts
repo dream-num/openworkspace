@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "فتح في تطبيق الكمبيوتر",
   "workspace.desktop.opening": "جارٍ فتح تطبيق الكمبيوتر. إذا لم يُفتح شيء، فهو غير مثبّت على هذا الكمبيوتر.",
   "workspace.desktop.tooMany": "عدد المحاولات كبير جدًا. انتظر دقيقة ثم حاوِل مجددًا.",
+  "workspace.capability.organization.starterpack.share": "مشاركة مساحة عمل تجريبية",
   "workspace.capability.rtc.phone.configure": "إعداد هاتف الشركة",
   "workspace.capability.rtc.phone.control": "التحكم في مكالمة هاتفية",
   "workspace.capability.rtc.phone.history": "عرض سجل المكالمات الهاتفية",

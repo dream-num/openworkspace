@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "Mở trong ứng dụng máy tính",
   "workspace.desktop.opening": "Đang mở ứng dụng máy tính. Nếu không có gì mở ra thì ứng dụng chưa được cài đặt trên máy tính này.",
   "workspace.desktop.tooMany": "Bạn đã thử quá nhiều lần. Hãy đợi một phút rồi thử lại.",
+  "workspace.capability.organization.starterpack.share": "Chia sẻ không gian làm việc mẫu",
   "workspace.capability.rtc.phone.configure": "Định cấu hình điện thoại doanh nghiệp",
   "workspace.capability.rtc.phone.control": "Điều khiển cuộc gọi điện thoại",
   "workspace.capability.rtc.phone.history": "Xem lịch sử cuộc gọi điện thoại",

@@ -7,7 +7,7 @@ import { SESSION_RESOURCE } from "./session-control.ts";
 
 /*
  * What the desktop client, the page and the server say to each other before the desktop is signed in (DT1, decision
- * 0138): what an address answers, and the hand-over of a session by a one-time code. Once it holds its session, the
+ * 0139): what an address answers, and the hand-over of a session by a one-time code. Once it holds its session, the
  * desktop calls what every client calls. The rules are in apps/desktop/DESIGN.md.
  */
 

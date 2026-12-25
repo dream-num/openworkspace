@@ -31,6 +31,7 @@ export default {
   "workspace.desktop.open": "Buka di aplikasi desktop",
   "workspace.desktop.opening": "Membuka aplikasi desktop. Jika tidak ada yang terbuka, berarti aplikasi tidak terinstal di komputer ini.",
   "workspace.desktop.tooMany": "Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi.",
+  "workspace.capability.organization.starterpack.share": "Bagikan ruang kerja demo",
   "workspace.capability.rtc.phone.configure": "Konfigurasikan telepon bisnis",
   "workspace.capability.rtc.phone.control": "Kendalikan panggilan telepon",
   "workspace.capability.rtc.phone.history": "Lihat riwayat panggilan telepon",

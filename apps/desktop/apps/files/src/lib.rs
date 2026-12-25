@@ -1,5 +1,5 @@
-//! A file that is open: the page's own editor or view of it, in a window of its own (decision 0142). A file is content
-//! of the web, so the workspace's page draws it (decision 0138, item 3). The client draws the window's bar with the
+//! A file that is open: the page's own editor or view of it, in a window of its own (decision 0143). A file is content
+//! of the web, so the workspace's page draws it (decision 0139, item 3). The client draws the window's bar with the
 //! file's name, the menus and the tools of its editor, and brings what a browser would have around the page.
 
 mod editor;

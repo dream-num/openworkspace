@@ -1,10 +1,10 @@
-# 0139 The desktop client's command line in Rust
+# 0140 The desktop client's command line in Rust
 
 Date: 2026-12-24. Status: accepted.
 
 ## Context
 
-The desktop client brings the `ows` command with it (DT7, DT9, DAT-26), so that whoever has the client has the command line without installing Node.js. [Decision 0138](0138-native-desktop-client.md) writes the client in Rust. The first packages held the command line of `apps/cli` together with a Node.js to run it. Node.js was 122 MB on macOS, more than everything else in the package together.
+The desktop client brings the `ows` command with it (DT7, DT9, DAT-26), so that whoever has the client has the command line without installing Node.js. [Decision 0139](0139-native-desktop-client.md) writes the client in Rust. The first packages held the command line of `apps/cli` together with a Node.js to run it. Node.js was 122 MB on macOS, more than everything else in the package together.
 
 Three ways were open:
 
