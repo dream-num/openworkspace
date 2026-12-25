@@ -927,7 +927,11 @@ export function computeDocumentFacts(kind: string, beforeSnapshot: unknown, afte
 }
 
 const EMAIL_PATTERN = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-const AMOUNT_PATTERN = /(?:[$€£¥]\s?\d[\d,]*(?:\.\d{1,2})?|\b(?:USD|EUR|GBP|JPY|CNY)\s?\d[\d,]*(?:\.\d{1,2})?)/gi;
+// An amount is taken whole, with every separator, a range and a word such as "million", because one cut short names another sum.
+// A plain space joins only a group of three digits, as in "1 500,00".
+const AMOUNT_NUMBER = String.raw`\d+(?:[.,'\u2019\u00a0\u202f]\d+| \d{3}(?!\d))*`;
+const AMOUNT_SCALE = String.raw`(?:k|mm?|bn?|mn|mio|mln|mld|mrd|tsd|tys|thousand|lakh|crore|(?:m|b|tr)illions?|millionen|milliarden?|milliards?|mill[o\u00f3]n(?:es)?|milion[ei]|milh(?:\u00e3o|\u00f5es)|mil|\u0442\u044b\u0441|\u043c\u043b\u043d|\u043c\u043b\u0440\u0434)(?!\p{L})|[\u5341\u767e\u5343\u4edf\u4e07\u842c\u4ebf\u5104\u5146\ucc9c\ub9cc\uc5b5\uc870]+`;
+const AMOUNT_PATTERN = new RegExp(String.raw`(?:(?:\b[a-z]{1,2})?[$€£¥]|\b(?:USD|EUR|GBP|JPY|CNY))\s?${AMOUNT_NUMBER}(?:[-\u2013~]${AMOUNT_NUMBER})?(?:\s?(?:${AMOUNT_SCALE}))?`, "giu");
 
 const IRREVERSIBLE_CAPABILITY_PATTERNS = [
   /^mail\.(message|draft)\.(send|reply|forward)$/,
@@ -962,10 +966,28 @@ type MoneyFormat = (amount: number, currency: string) => string;
 
 const LISTED_FACTS = 5;
 
-/** An amount as a reader writes it. Only a code names its currency, and only whole or grouped thousands read as one number. Anything else stays as written. */
+/** The number that digits with separators stand for, in whichever country they were written. Nothing where two readings are possible. */
+function readNumber(written: string): number | undefined {
+  const marks: string[] = written.match(/\D/g) ?? [];
+  const groups = written.split(/\D/);
+  const last = marks.at(-1);
+  if (!last) return Number(written);
+  // The last point or comma begins the decimals when no other mark is like it, and alone when three digits do not follow.
+  const decimal = /[.,]/.test(last) && (marks.length > 1 ? marks.indexOf(last) === marks.length - 1 : groups[1].length !== 3 || groups[0] === "0");
+  // "1.500" and "1 500" are fifteen hundred in one country, and one and a half or two numbers in another.
+  if (!decimal && marks.length === 1 && /[. ]/.test(last)) return;
+  const whole = decimal ? groups.slice(0, -1) : groups;
+  if (new Set(decimal ? marks.slice(0, -1) : marks).size > 1) return;
+  if (whole.length > 1 && (whole[0].length > 3 || whole.slice(1).some(group => group.length !== 3))) return;
+  return Number(whole.join("") + (decimal ? `.${groups.at(-1)}` : ""));
+}
+
+/** An amount as a reader writes it. Only a code names its currency, and only digits with one reading become a number. Anything else stays as written. */
 export function readAmount(text: string, money: MoneyFormat): string {
-  const [, code, whole, minor = ""] = /^([A-Z]{3})\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?$/i.exec(text) ?? [];
-  return code ? money(Number(whole.replaceAll(",", "") + minor), code.toUpperCase()) : text;
+  const [, code, digits] = /^([A-Z]{3})\s?(\d[\d.,'\u2019\u00a0\u202f ]*)$/i.exec(text) ?? [];
+  // Beyond fifteen digits a number no longer holds every one of them.
+  const amount = code && digits.replace(/\D/g, "").length <= 15 ? readNumber(digits) : undefined;
+  return amount === undefined ? text : money(amount, code.toUpperCase());
 }
 
 // The English lines are part of what is signed and stored, so they stay as they are in every language.

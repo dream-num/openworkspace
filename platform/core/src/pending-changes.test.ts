@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { computeRequestFacts, requestFact, type PendingChangeComputedFacts } from "./pending-changes.ts";
+import { computeRequestFacts, readAmount, requestFact, type PendingChangeComputedFacts } from "./pending-changes.ts";
 
 const money = (amount: number, currency: string) => `${currency}=${amount}`;
 
@@ -27,9 +27,33 @@ test("request lines keep the English that is signed and stored, and each one nam
   ]);
 });
 
-test("an amount that does not read as one number stays as written", () => {
-  const facts = computeRequestFacts({ capability: "mail.message.send", shown: { text: "EUR 1,50 and JPY 1000" } });
-  assert.deepEqual(requestFact(facts, facts.summaryLines[0], money)?.params, { amounts: "EUR 1,50, JPY=1000" });
+/** What a text's amounts are, as taken from it and as a reader sees them. */
+const read = (text: string) => {
+  const { amounts = [] } = computeRequestFacts({ capability: "mail.message.send", shown: { text } });
+  return amounts.map(amount => [amount, readAmount(amount, money)]);
+};
+
+test("an amount is read whole, in whichever country it was written", () => {
+  for (const [written, amount] of [
+    ["EUR 1.500,00", 1500], ["EUR 1,500.00", 1500], ["EUR 1.234.567,8", 1234567.8], ["EUR 1.234.567", 1234567], ["USD 12,500", 12500],
+    ["EUR 1 500,00", 1500], ["EUR 1\u202f500,00", 1500], ["EUR 1\u00a0500", 1500], ["EUR 1'500.50", 1500.5], ["EUR 1\u2019500", 1500],
+    ["EUR 1,50", 1.5], ["USD 0.0005", 0.0005], ["USD 0,459", 0.459], ["USD 1,234.567", 1234.567], ["JPY 1000", 1000],
+  ] as const) assert.deepEqual(read(`Pay ${written}, please.`), [[written, `${written.slice(0, 3)}=${amount}`]], written);
+});
+
+test("an amount with more than one reading, a scale or only a symbol stays as written, and whole", () => {
+  for (const written of [
+    // Fifteen hundred in one country, one and a half or two numbers in another.
+    "EUR 1.500", "EUR 1 500",
+    "USD 1,50,000", "EUR 1.500.00", "USD 12345678901234567",
+    "USD 1.5 million", "USD 2M", "EUR 3 Mio", "CNY 3\u4e07", "CNY 1.2 \u4ebf", "USD 100-200",
+    "$40", "\u00a53\u4e07", "\u20ac1.500,00", "R$ 1.500,00", "HK$500",
+  ]) assert.deepEqual(read(`Pay ${written}, please.`), [[written, written]], written);
+});
+
+test("an amount ends where the sentence goes on", () => {
+  assert.deepEqual(read("USD 500 by mail, EUR 20.Then JPY 1000, 2000 pieces and USD 7 2026-12-25").map(([taken]) => taken), ["USD 500", "EUR 20", "JPY 1000", "USD 7"]);
+  assert.deepEqual(read("\u4ed8\u6b3eUSD 8600\u7ed9\u4f9b\u5e94\u5546"), [["USD 8600", "USD=8600"]]);
 });
 
 test("only a line backed by the computed fields is matched", () => {

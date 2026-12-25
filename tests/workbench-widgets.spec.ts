@@ -24,7 +24,7 @@ test("a decision is made in its tile, the next one takes its place, and the head
   const ids: string[] = [];
   for (const title of ["Raise the test budget", "Extend the trial"]) {
     const made = await tool(request, "notifications_attention_create", {
-      kind: "admin.incident.open", title: `${title} ${stamp}`, level: "P1", decision: true, facts: { kind: "request", summaryLines: [], amounts: [title.startsWith("Raise") ? "USD 8,600" : "USD 120"] },
+      kind: "admin.incident.open", title: `${title} ${stamp}`, level: "P1", decision: true, facts: { kind: "request", summaryLines: [], amounts: [title.startsWith("Raise") ? "USD 8,600" : "EUR 1.500,00"] },
       actions: [{ id: "confirm", label: "Approve", capability: "notifications.attention.act", fingerprint: title, primary: true }],
     }) as { ids: string[] };
     ids.push(...made.ids);
@@ -36,7 +36,7 @@ test("a decision is made in its tile, the next one takes its place, and the head
     await expect(page.locator(".wd-head")).toContainText("2 decisions");
     const first = await decisions.locator(".nd-title").innerText();
     // The amount is in the reader's format, not as the program wrote it.
-    await expect(decisions.locator(".wk-figure")).toHaveText(first.startsWith("Raise") ? "$8,600.00" : "$120.00");
+    await expect(decisions.locator(".wk-figure")).toHaveText(first.startsWith("Raise") ? "$8,600.00" : "€1,500.00");
     await decisions.getByRole("button", { name: "Approve", exact: true }).click();
     await expect(decisions.locator(".nd-title")).not.toHaveText(first);
     await decisions.getByRole("button", { name: "Approve", exact: true }).click();
