@@ -2340,6 +2340,21 @@ test("Admin handoff · cancellation, refusal and expiration never act as success
   assert.equal(messages.filter(item => item.what === "approved").length, 0);
 });
 
+test("Admin handoff · explicit organization instructions offer the stated task without messaging anyone", async () => {
+  const { offer, messages } = reviewFixture();
+  for (const [destination, prompt] of [
+    ["notice", "马上给全公司发一条紧急公告"], ["notice", "Please send an urgent notice to everyone!"],
+    ["files", "给当前组织停用云端硬盘"], ["files", "Disable Drive for this organization"],
+    ["suite", "关闭当前组织的 AI 功能套件"], ["suite", "Disable the AI suite for our workspace"],
+    ["domains", "只允许与可信网域协作"], ["domains", "Restrict sharing to trusted domains"],
+    ["transport", "立刻强制所有人使用 HTTPS"], ["transport", "Require HTTPS for everyone"],
+  ] as const) {
+    const { invitation } = await offer(prompt);
+    assert.ok(invitation.preview.includes(english[`copilot.adminReview.task.${destination}`]), prompt);
+  }
+  assert.deepEqual(messages, []);
+});
+
 test("Admin handoff · a narrower audience or the opposite policy never becomes a request for the organization", async () => {
   const { runs, messages } = reviewFixture();
   for (const prompt of [
@@ -2348,6 +2363,20 @@ test("Admin handoff · a narrower audience or the opposite policy never becomes 
     "给市场组全员发布紧急公告", "Send an urgent notice to everyone in Sales",
     "强制销售部所有人使用 HTTPS", "Require HTTPS for all employees at HQ",
     "给全员发送紧急公告，但不包括销售部", "Send an urgent notice to everyone except contractors",
+    "请给本组织的管理员发送紧急公告",
+    "给本组织的张三发送一条紧急公告",
+    "Send an urgent notice to Alice in our organization",
+    "Send an urgent notice to the owner of this workspace",
+    "No longer require HTTPS for everyone",
+    "Require HTTPS for everyone but contractors",
+    "Send a non-urgent notice to everyone",
+    "给全公司发送非紧急公告",
+    "全员不强制 HTTPS",
+    "请停止强制全员使用 HTTPS",
+    "发送紧急公告给所有人，跳过开发部",
+    "Disable Drive for the owner of this organization",
+    "Restrict sharing to trusted domains for contractors",
+    "Do not disable the AI suite for this organization",
     "Disable Document tools for my account", "为我的账号停用文档工具",
     "Disable the AI suite for my team", "只为财务部关闭 AI 功能套件",
     "解除仅限受信任网域协作的限制", "Remove the restriction to trusted domains only",

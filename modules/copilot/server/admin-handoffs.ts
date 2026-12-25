@@ -16,35 +16,46 @@ const personal = (context: ExecutionContext) => personalReview(context) && conte
 
 type Subject = { target: AdminReviewTarget; service?: "office" | "files" };
 
-// A broad navigation hint is never enough to propose sending a request to someone else.
+// Navigation can match a topic. A handoff must match one complete instruction because
+// the administrator only sees a fixed summary. Never infer scope from a mention of the organization.
 function subjectOf(prompt: string): Subject | undefined {
   const review = adminReview(prompt);
-  if (!review || /[?\uff1f]|(?:how|why|whether|could I|what happens|\u5982\u4f55|\u80fd\u5426|\u662f\u5426|\u600e\u4e48|\u4f1a\u600e\u6837)/iu.test(prompt)) return;
-  // A card delegates only a fixed, organization-wide action. Fail closed on a narrower scope, exclusions or a reversal.
-  if (/(?:\u6211\u7684|\u4e2a\u4eba|\u8d26\u53f7|\u8d26\u6237|\u56e2\u961f|\u7ec4(?!\u7ec7)|\u90e8\u95e8|\u90e8\u7684?(?:\u5168\u5458|\u6240\u6709\u4eba)|\u8303\u56f4\u5185|\u4f46\u4e0d|\u9664\u5916|\u9664\u4e86|\u6392\u9664|\u4e0d\u5305\u542b|\u4e0d\u5305\u62ec|\u90e8\u5206|\u4ec5\u4e3a|\u53ea\u4e3a|\u4ec5\u5bf9|\u53ea\u5bf9|\b(?:me|my|personal|account|teams?|groups?|departments?|except|excluding|unless|subset|selected|individual|without)\b)/iu.test(prompt)) return;
-  if (/(?:\u4e0d\u518d|\u89e3\u9664|\u64a4\u9500|\u53bb\u6389|\u79fb\u9664|\u5173\u95ed\u9650\u5236|\u653e\u5bbd|\u53d6\u6d88|\b(?:remove|stop|lift|undo|relax|reverse|turn back on|revoke)\b)/iu.test(prompt)) return;
-  if (/\b(?:everyone|all employees)\s+(?:in|on|at|from|within|who|with|of)\b(?! (?:our|the|this) (?:organization|workspace|company)\b)/iu.test(prompt)) return;
-  const disable = /(?:\u505c\u7528|\u7981\u7528|\u5173\u95ed|\b(?:disable|turn off|switch off)\b)/iu.test(prompt);
-  const organization = /(?:\u672c\u7ec4\u7ec7|\u5f53\u524d\u7ec4\u7ec7|\u6574\u4e2a\u7ec4\u7ec7|\u5168\u5458|\u5168\u516c\u53f8|\u6240\u6709\u4eba|\b(?:(?:this|the|our) (?:organization|workspace|company)|organization-wide|company-wide|everyone|all employees)\b)/iu.test(prompt);
+  if (!review || /[?\uff1f]/u.test(prompt)) return;
+  const command = prompt.trim()
+    .replace(/^(?:please\s+|\u8bf7(?:\u5e2e\u6211)?|\u5e2e\u6211)?(?:\u9a6c\u4e0a|\u7acb\u523b|\u7acb\u5373|\u73b0\u5728)?/iu, "")
+    .replace(/(?:\uff0c\u5185\u5bb9(?:\u5305\u542b|\u4e3a)|,\s*(?:message|reason):\s*).+$/iu, "")
+    .replace(/[.!\u3002\uff01]$/u, "").trim();
   switch (review.id) {
     case "notice":
-      if (organization && /(?:\u7d27\u6025|\burgent\b)/iu.test(prompt)) return { target: "notice" };
+      if (/^(?:\u7ed9|\u5411)(?:\u5168\u516c\u53f8|\u5168\u5458|\u6240\u6709\u4eba|\u5168\u4f53\u5458\u5de5)(?:\u53d1\u9001|\u53d1\u5e03|\u53d1)(?:\u4e00\u6761|\u4e00\u5219)?\u7d27\u6025\u516c\u544a$/u.test(command)
+        || /^(?:\u53d1\u9001|\u53d1\u5e03)(?:\u4e00\u6761|\u4e00\u5219)?\u7d27\u6025\u516c\u544a\u7ed9(?:\u5168\u516c\u53f8|\u5168\u5458|\u6240\u6709\u4eba|\u5168\u4f53\u5458\u5de5)$/u.test(command)
+        || /^(?:send|broadcast|publish) (?:an )?urgent (?:notice|announcement) to (?:everyone|all employees|the entire organization)$/iu.test(command)) {
+        return { target: "notice" };
+      }
       break;
-    case "service": {
-      if (!organization || !disable) return;
-      const service = reviewFocus(review.id, prompt);
-      if (service === "office" || service === "files") return { target: review.id, service };
+    case "service":
+    case "suite": {
+      const change = command.replace(/\s+/gu, " ");
+      if (!/^(?:\u7ed9|\u4e3a)(?:\u5f53\u524d|\u672c|\u6574\u4e2a)\u7ec4\u7ec7(?:\u505c\u7528|\u7981\u7528|\u5173\u95ed) *(?:\u4e91\u7aef\u786c\u76d8|\u6587\u6863\u5de5\u5177|AI *(?:\u529f\u80fd)?\u5957\u4ef6)$/iu.test(change)
+        && !/^(?:\u505c\u7528|\u7981\u7528|\u5173\u95ed)(?:\u5f53\u524d|\u672c|\u6574\u4e2a)\u7ec4\u7ec7\u7684? *(?:\u4e91\u7aef\u786c\u76d8|\u6587\u6863\u5de5\u5177|AI *(?:\u529f\u80fd)?\u5957\u4ef6)$/iu.test(change)
+        && !/^(?:disable|turn off|switch off) (?:the )?(?:drive|document tools|AI (?:feature )?suite) for (?:this|our|the) (?:organization|workspace|company)$/iu.test(change)) return;
+      if (review.id === "suite") return { target: "suite" };
+      const service = reviewFocus(review.id, command);
+      if (service === "office" || service === "files") return { target: "service", service };
       break;
     }
-    case "suite":
-      if (organization && disable && /(?:\bAI\b|\u4eba\u5de5\u667a\u80fd)/iu.test(prompt)
-        && !/(?:\u8fd0\u8425|operations|\u5f00\u542f|\u542f\u7528|\b(?:enable|turn on)\b)/iu.test(prompt)) return { target: "suite" };
-      break;
     case "domains":
-      if (!disable && /(?:\u53ea\u5141\u8bb8|\u4ec5\u5141\u8bb8|\u4ec5\u9650|\u53ea\u9650|\b(?:only|restrict)\b)/iu.test(prompt)) return { target: "domains" };
+      if (/^(?:\u53ea\u5141\u8bb8|\u4ec5\u5141\u8bb8|\u4ec5\u9650|\u53ea\u9650)(?:\u4e0e|\u548c)?(?:\u53ef\u4fe1|\u53d7\u4fe1\u4efb\u7684?)\u7f51\u57df(?:\u534f\u4f5c|\u5171\u4eab)$/u.test(command)
+        || /^(?:restrict|limit) (?:sharing|collaboration) to trusted domains(?: only)?$/iu.test(command)
+        || /^allow (?:sharing|collaboration) (?:only with trusted domains|with trusted domains only)$/iu.test(command)) {
+        return { target: "domains" };
+      }
       break;
     case "transport":
-      if (!disable && organization && /(?:\u5f3a\u5236|\u5fc5\u987b|\u4ec5\u5141\u8bb8|\b(?:require|enforce|force|mandatory)\b)/iu.test(prompt)) return { target: "transport" };
+      if (/^(?:\u5f3a\u5236(?:\u6240\u6709\u4eba|\u5168\u5458)|(?:\u6240\u6709\u4eba|\u5168\u5458)\u5fc5\u987b)\u4f7f\u7528\s*(?:HTTPS|\u52a0\u5bc6\u8fde\u63a5)$/iu.test(command)
+        || /^(?:require|enforce) (?:HTTPS|encrypted connections) for (?:everyone|all employees|the entire organization)$/iu.test(command)) {
+        return { target: "transport" };
+      }
   }
 }
 

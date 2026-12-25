@@ -26,7 +26,7 @@ test("A private admin handoff requires an explicit send, delivers once and close
     const composer = member.getByRole("textbox", { name: /^Ask / });
     const turn = member.locator(".cp-turn[data-state]").filter({ hasText: "PRIVATE-DETAIL" }).last();
     const ask = async () => {
-      await composer.fill("Disable Document tools for this organization PRIVATE-DETAIL");
+      await composer.fill("Disable Document tools for this organization, reason: PRIVATE-DETAIL");
       await composer.press("Enter");
       await turn.getByRole("button", { name: "Ask an administrator" }).click();
       await expect(turn.locator(".cp-review")).toContainText("one administrator");
@@ -78,7 +78,7 @@ test("A private admin handoff requires an explicit send, delivers once and close
 
     // Only the administrator can choose which delivered notice closes this second request.
     const notice = member.locator(".cp-turn[data-state]").filter({ hasText: "PRIVATE-NOTE" }).last();
-    await composer.fill("Send an urgent announcement to everyone PRIVATE-NOTE");
+    await composer.fill("Send an urgent announcement to everyone, message: PRIVATE-NOTE");
     await composer.press("Enter");
     await notice.getByRole("button", { name: "Ask an administrator" }).click({ timeout: 10000 });
     await expect(notice.locator(".cp-review")).not.toContainText("PRIVATE-NOTE");
