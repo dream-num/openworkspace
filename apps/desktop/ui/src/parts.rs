@@ -1046,18 +1046,52 @@ pub fn framed(dialog: Dialog, title: impl IntoElement, width: f32) -> Dialog {
         .on_ok(|_, _, _| false)
         .w(px(width))
         .p(px(24.))
+        .gap(px(20.))
         .text_size(px(14.))
         .line_height(px(20.))
-        .title(dialog_title(title))
+        .close_button(false)
+        .title(DialogHead(title.into_any_element()))
 }
-/// The title of a dialog that is framed otherwise.
-pub fn dialog_title(title: impl IntoElement) -> Div {
-    div()
-        .pr(px(28.))
-        .text_size(px(20.))
-        .line_height(px(28.))
-        .font_weight(FontWeight::BOLD)
-        .child(title)
+/// The title of a dialog and what closes it, with the page's measures. The component's own cross lies closer to the
+/// corner and is called "Close" in every language.
+#[derive(IntoElement)]
+struct DialogHead(AnyElement);
+impl RenderOnce for DialogHead {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let paint = cx.paint();
+        let (label, hover, ink) = (cx.text("ui.close"), paint.state_hover, paint.on_surface);
+        let ring = paint.focus_ring;
+        let close = gpui_base::DialogClose::new().trigger(|button| {
+            button
+                .accessibility_label(label)
+                .flex()
+                .items_center()
+                .justify_center()
+                .size(px(36.))
+                .rounded(px(6.))
+                .border_2()
+                .border_color(gpui::transparent_black())
+                .text_color(paint.on_surface_variant)
+                .cursor_pointer()
+                .hover(move |button| button.bg(hover).text_color(ink))
+                .focus_visible(move |button| button.border_color(ring))
+                .child(symbol("close").size(px(20.)))
+        });
+        row()
+            .h(px(36.))
+            .mb(px(4.))
+            .gap(px(12.))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .text_size(px(20.))
+                    .line_height(px(28.))
+                    .font_weight(FontWeight::BOLD)
+                    .child(self.0),
+            )
+            .child(close.flex_none())
+    }
 }
 
 /// A line of a form or of details: what it is, and what it holds.
