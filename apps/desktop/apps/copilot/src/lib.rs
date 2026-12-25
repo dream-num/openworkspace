@@ -16,6 +16,7 @@ mod change;
 mod change_details;
 mod composer;
 mod connected;
+mod desk;
 mod dictate;
 mod drawn;
 mod drive;
@@ -73,8 +74,10 @@ mod own;
 use ows_ui::{
     Entry, Route,
     beside::Beside,
+    desk::Widget,
     page,
     setup::{Place, SetupPart, Stands},
+    tile,
 };
 
 fn texts() {
@@ -97,6 +100,15 @@ pub fn copilot() -> Entry {
         module: "copilot",
         page: page!(beside::Panel),
     });
+    ows_ui::desk::offer(&[Widget {
+        id: "copilot.secretary",
+        app: "copilot",
+        icon: None,
+        color: 0x0b57_d0ff,
+        label: "copilot.widget.secretary.label",
+        about: "copilot.widget.secretary.description",
+        view: tile!(desk::Secretary),
+    }]);
     Entry {
         id: "copilot",
         name: "copilot.name",

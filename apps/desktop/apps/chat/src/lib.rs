@@ -17,6 +17,7 @@ mod card;
 mod catchup;
 mod composer;
 mod dated;
+mod desk;
 mod draft;
 mod drive;
 mod emoji;
@@ -105,6 +106,15 @@ pub fn entry() -> Entry {
         include_str!("../texts/zh-CN.json"),
     );
     ows_ui::workspace::over(capture::dock::view);
+    ows_ui::desk::offer(&[ows_ui::desk::Widget {
+        id: "chat.messages",
+        app: "chat",
+        icon: None,
+        color: 0x188038ff,
+        label: "chat.widget.messages.label",
+        about: "chat.widget.messages.description",
+        view: ows_ui::tile!(desk::Messages),
+    }]);
     Entry {
         id: "chat",
         name: "chat.name",
@@ -799,6 +809,10 @@ mod tests {
         ),
         ("chat.cardAccess.can.", "viewer commenter editor"),
         ("chat.color.", "black red blue green yellow grey"),
+        (
+            "chat.desk.sample.",
+            "maya mayaText team teamText lin linText design designText li liText them1 them2 them3 me1",
+        ),
         ("chat.digest.", "off daily weekly posted private"),
         ("chat.digest.goes.", "posted private"),
         ("chat.digest.is.", "daily weekly"),
