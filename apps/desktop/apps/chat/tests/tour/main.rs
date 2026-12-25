@@ -9,6 +9,7 @@ mod apart;
 mod asked;
 mod bare;
 mod calls;
+mod capture;
 mod cards;
 mod departed;
 mod direct;
