@@ -130,7 +130,10 @@ fn walk(look: &str, language: Language) {
     tour.write("globex");
     tour.wait("found Globex renewal · Demo");
     tour.shot("search");
+    // The first takes the words, the second the search.
     tour.keys("escape");
+    tour.keys("escape");
+    tour.wait_gone("search-all");
     tour.click("me");
     tour.wait("account-quiet");
     tour.shot("account-menu");
