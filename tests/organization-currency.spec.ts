@@ -136,12 +136,15 @@ test("an organization that works in yuan files its expenses in yuan, and what wa
     await delegations.getByRole("button", { name: "Grant template delegation" }).click();
     await expect(delegations.locator(".ap-card")).toContainText("CN¥1,000.00");
 
-    // A new template's amount, and a form's new question about money.
+    // A new template's amount, a role's new limit, and a form's new question about money.
     await go("#/approvals/templates", admin);
     await admin.locator(".ap-starter", { hasText: "Business trip" }).getByRole("button", { name: "Customize" }).click();
     const designer = admin.locator(".ap-designer");
     await designer.getByRole("button", { name: "Fields", exact: true }).click();
     await expect(designer.getByLabel("Currency", { exact: true }).first()).toHaveValue("CNY");
+    await go("#/admin/p/organization.orgRoles", admin);
+    await admin.getByRole("button", { name: "Create organization role" }).first().click();
+    await expect(admin.getByRole("dialog", { name: "Create organization role" }).getByLabel(/^Currency/)).toHaveValue("CNY");
     const form = await call<{ id: string }>("forms.form.create", { title: "Trip costs" });
     await go(`#/forms/${form.id}`);
     await page.getByLabel("Question type").first().selectOption("currency");

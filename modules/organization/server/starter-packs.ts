@@ -419,7 +419,8 @@ export function createStarterPacks(options: {
             {
               name,
               description,
-              ...(role.approvalLimit ? { approvalLimit: role.approvalLimit } : {}),
+              // In the currency the pack's approvals start in: a limit in another one could not be compared with a request.
+              ...(role.approvalLimit ? { approvalLimit: { ...role.approvalLimit, currency: defaultCurrencyOf(context.localization) } } : {}),
             },
             context,
           );

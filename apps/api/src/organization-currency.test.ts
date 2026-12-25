@@ -3,6 +3,7 @@ import { test, type TestContext } from "node:test";
 import type { ApprovalAgentDelegationView, ApprovalFormSchema, ApprovalRequestDetail, ApprovalRoutePreview, ApprovalStarterTemplate, ApprovalTemplateView } from "@open-workspace/core/approvals";
 import type { FormQuestion } from "@open-workspace/core/forms";
 import { localizationSettingKeys as keys } from "@open-workspace/core/localization-settings";
+import type { OrganizationRole } from "@open-workspace/core/org-roles";
 import { accountsServer, type Headers } from "./testing.ts";
 
 /*
@@ -153,6 +154,21 @@ test("a program's requests, templates and limits start in the organization's cur
   assert.equal((await limit(second.id)).currency, "CNY");
   assert.equal((await limit(usual.id)).currency, "USD", "its requests are in dollars, so a limit in yuan would never apply");
   assert.equal((await limit(words.id, { maxAmount: null })).currency, null);
+});
+
+test("an industry pack's purchase requests can be compared with the limits it gives its roles", async (context) => {
+  const { ok, set, lee } = await setup(context, ",approvals,authorization");
+  await set(keys.formatLocale, "zh-CN");
+  await ok("organization.starterpack.apply", { packId: "small-team", components: ["departments", "approvals"] });
+  const { roles } = await ok<{ roles: OrganizationRole[] }>("organization.role.list", {});
+  assert.deepEqual([...new Set(roles.flatMap(({ approvalLimit }) => approvalLimit?.currency ?? []))], ["CNY"]);
+  const { templates } = await ok<{ templates: ApprovalTemplateView[] }>("approvals.template.list", {}, lee);
+  const purchase = templates.find(({ slug }) => slug === "purchase-request")!;
+  const preview = await ok<ApprovalRoutePreview>("approvals.request.preview", { templateId: purchase.id, formValues: {
+    vendor: "Office supplier", category: "Office supplies", items: [{ item: "Desk", quantity: 4, subtotal: 8600 }], justification: "New colleagues",
+  } }, lee);
+  assert.equal(preview.currency, "CNY");
+  assert.deepEqual(preview.blockingErrors, []);
 });
 
 test("a program's questions about money start in the organization's currency, and saved ones keep theirs", async (context) => {

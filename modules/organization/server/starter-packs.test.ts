@@ -470,12 +470,12 @@ test("starter packs use the organization language independently of the caller an
   assert.deepEqual(applied.resources.sampleFileIds.map(id => files.get(id)?.name), preview.items.samples);
 });
 
-test("an industry's approvals start in the organization's currency and offer it (GLB-039)", async () => {
+test("an industry's approvals and role limits start in the organization's currency (GLB-039)", async () => {
   const pack = STARTER_PACKS.find(item => item.customApprovals?.some(({ formSchema }) => formSchema.currencyFieldId))!;
-  const { registry, approvalTemplates } = await createHarness();
+  const { registry, approvalTemplates, repository } = await createHarness();
   const caller = ctx("u-owner", "owner", "en-US");
   caller.localization!.defaultCurrency = "SEK";
-  const applied = await registry.execute(starterPackCapabilities.apply.id, { packId: pack.id, components: ["approvals"] }, caller) as AppliedStarterPack;
+  const applied = await registry.execute(starterPackCapabilities.apply.id, { packId: pack.id }, caller) as AppliedStarterPack;
   const industry = new Set(pack.customApprovals!.filter(({ formSchema }) => formSchema.currencyFieldId).map(({ slug }) => slug));
   for (const id of applied.resources.approvalTemplateIds) {
     const { slug, formSchema } = approvalTemplates.get(id)!;
@@ -484,6 +484,9 @@ test("an industry's approvals start in the organization's currency and offer it 
     assert.equal(formSchema.fields.find(field => field.id === formSchema.currencyFieldId)!.options![0], "SEK", slug);
   }
   assert.equal(industry.size, 0);
+  const limits = (await repository.orgRoles("default")).flatMap(({ approvalLimit }) => approvalLimit ?? []);
+  assert.ok(limits.length);
+  assert.deepEqual([...new Set(limits.map(({ currency }) => currency))], ["SEK"], "A limit in another currency would block the requests it is for.");
 });
 
 test("applying blank marks setup step done cleanly without creating extra sample entities", async () => {

@@ -18,7 +18,7 @@ A person's own format region is never followed. Somebody in Berlin who reads a S
 
 The configuration service carries the rule as `defaultFrom` on the definition: another setting, and how its value becomes this one's. Admin and every other reader see the followed value with the source `default`. The table of currencies and the regions that use them is data in `platform/intl/src/currency.ts`, from CLDR, because `Intl` writes currencies and does not say where they are used.
 
-**It is only the first value of something new**, for people and for programs: the currency question of a request, a new template or question that asks for money, and a limit for somebody's agent. Reading saved data does not involve it. An amount, a template or a question saved without a currency was shown and checked in USD and still is.
+**It is only the first value of something new**, for people and for programs: the currency question of a request, a new template or question that asks for money, a limit for somebody's agent, and an approval limit of a role. Reading saved data does not involve it. An amount, a template or a question saved without a currency was shown and checked in USD and still is.
 
 Considered and left:
 
@@ -33,7 +33,8 @@ Considered and left:
 - An organization whose format region is already set, and is not one that uses dollars, starts new amounts in its own currency after the upgrade. Nothing saved changes.
 - A program that creates a template or a question without a currency, or leaves a request's currency question out, gets the organization's instead of dollars or a refusal. One that names a currency gets what it names.
 - A form that does not offer the organization's currency starts at its first option, as before.
-- No amount is converted. Limits of organization roles keep the currency they are written in.
+- No amount is converted. An industry pack installed later writes its roles' approval limits with the same numbers in the organization's currency, because a route compares a request only with limits in its own currency.
+- Role limits that exist keep the currency they are written in. An organization that has them in dollars and works in another currency finds its purchase requests stopped with "cannot compare", as anyone who picked that currency did before. An administrator writes the limits in the new currency, or sets the default currency to USD.
 - The table of currencies is updated by hand when a country changes its currency.
 
 The [localization design](../../modules/localization/DESIGN.md#the-organizations-currency) describes the resolution, [Approvals](../../modules/approvals/DESIGN.md#currencies) and [Forms](../../modules/forms/DESIGN.md#currencies) what each starts with it. [organization-currency.test.ts](../../apps/api/src/organization-currency.test.ts) and [organization-currency.spec.ts](../../tests/organization-currency.spec.ts) prove it.

@@ -31,6 +31,7 @@ The organization's currency (`defaultCurrencyOf(context.localization)`, [decisio
 - **A request.** The form preselects the option that is the organization's currency, else the first (`currencyChoice`). `approvals.request.preview` and `approvals.request.create` answer a currency question that was left out the same way when the form offers the currency and the answers reach the question (`answersInCurrency`). An answer given empty stays empty and is refused if it is required. A resubmission is not filled in.
 - **A template.** Creating one that asks for money, or the edit that adds a form's first amount, fills a missing `defaultCurrency` (`formInCurrency`). Editing a template that had an amount and no currency leaves it in USD, and so does copying one. Starters and industry packs name no currency; they take the organization's and offer it as the first option if they do not list it.
 - **A limit for an agent.** `approvals.agent.delegation.set` without `currency` keeps the currency of the limit it changes. A new limit starts in the organization's where requests choose a currency, and in the template's where they cannot, since a limit in another currency would never apply. `null` still means the template's default.
+- **A role's limit.** The organization module starts a new one, typed or from an industry pack, in the organization's currency. A route that ends at a sufficient limit refuses a request it cannot compare, so a limit saved in another currency has to be rewritten by an administrator or needs `exchangeRates` on the step.
 
 ## Shape
 
