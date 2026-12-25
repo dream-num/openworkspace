@@ -88,19 +88,33 @@ impl Picture {
         Some(file.into_inner())
     }
 
+    /// The same no wider than this. It is never made larger.
+    pub fn small(&self, width: u32) -> Self {
+        if width >= self.width {
+            return self.clone();
+        }
+        let high = (self.height as f32 * width as f32 / self.width as f32).round() as u32;
+        let from = image::ImageBuffer::<image::Rgba<u8>, &[u8]>::from_raw(
+            self.width,
+            self.height,
+            &self.points[..],
+        );
+        let from = from.expect("a picture has all its points");
+        let small = image::imageops::thumbnail(&from, width, high.max(1));
+        Self::new(small.width(), small.height(), small.into_raw())
+    }
+
     /// A small one of it as a `data:` address, no wider than this: how the workspace keeps what a file looks like.
     pub fn address(&self, width: u32) -> Option<String> {
         use base64::Engine;
         use image::{DynamicImage, codecs::jpeg::JpegEncoder};
-        let points = swapped(self.points.to_vec());
-        let picture = RgbaImage::from_raw(self.width, self.height, points)?;
-        let mut picture = DynamicImage::from(picture);
-        if width < self.width {
-            picture = picture.resize(width, u32::MAX, image::imageops::FilterType::Triangle);
-        }
+        let small = self.small(width);
+        let points = swapped(small.points.to_vec());
+        let picture = RgbaImage::from_raw(small.width, small.height, points)?;
         let mut file = vec![];
         let coder = JpegEncoder::new_with_quality(&mut file, 75);
-        picture.into_rgb8().write_with_encoder(coder).ok()?;
+        let picture = DynamicImage::from(picture).into_rgb8();
+        picture.write_with_encoder(coder).ok()?;
         let words = base64::engine::general_purpose::STANDARD.encode(file);
         Some(format!("data:image/jpeg;base64,{words}"))
     }
@@ -355,6 +369,11 @@ mod tests {
         let small = read(blue.address(10).unwrap());
         assert_eq!((small.width, small.height), (10, 5));
         assert!(small.points[0] > 200 && small.points[2] < 40);
+        let large = Picture::new(40, 20, [1, 2, 3, 255].repeat(800));
+        assert_eq!(
+            large.small(10),
+            Picture::new(10, 5, [1, 2, 3, 255].repeat(50))
+        );
         // It is never made larger than it is.
         assert_eq!(read(blue.address(400).unwrap()).width, 40);
     }

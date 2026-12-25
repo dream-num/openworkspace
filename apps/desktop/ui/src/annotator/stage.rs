@@ -11,7 +11,7 @@ use gpui::{
     MouseMoveEvent, MouseUpEvent, ParentElement, PinchEvent, Pixels, Point, RenderImage,
     ScrollEvent, Styled, Window, canvas, div, img, point, prelude::*, px, rgb, rgba, size,
 };
-use gpui_component::input::Textarea;
+use gpui_component::{Size, input::Textarea};
 use std::sync::Arc;
 
 /// How large the squares are by which something is taken hold of, and how near the pointer has to be.
@@ -544,14 +544,14 @@ impl Annotator {
             .text_size(px(letters))
             .line_height(px(letters * LINE))
             .font_weight(FontWeight::MEDIUM);
-        let around = px(6.);
+        // The library's field has a margin inside, and the frame a line.
+        let (left, top) = (Size::Medium.input_px(), Size::Medium.input_py());
         Some(
             div()
                 .absolute()
-                .left(at.x - around)
-                .top(at.y - around)
+                .left(at.x - left - px(1.))
+                .top(at.y - top - px(1.))
                 .w((room - px(8.)).clamp(px(120.), px(560.)))
-                .p(around)
                 .rounded(px(4.))
                 .border_1()
                 .border_dashed()

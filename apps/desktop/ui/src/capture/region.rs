@@ -260,7 +260,9 @@ impl Region {
 impl Render for Region {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let (corner, share, whole) = (self.corner(window), self.share(), self.display.size);
-        let side = |at: i32| px(at as f32 / share);
+        // On whole points of the display: two shades would lie over each other in what is less.
+        let points = window.scale_factor();
+        let side = |at: i32| px((at as f32 / share * points).round() / points);
         let drawn = self.drawn(window);
         let kept = drawn.clone().or_else(|| self.under(window));
         let place = |x: Pixels, y: Pixels, wide: Pixels, high: Pixels| {
