@@ -137,12 +137,11 @@ fn keeps_a_draft_and_what_is_linked() {
         std::fs::create_dir_all(&folder).unwrap();
         tour.answer([folder.clone()]);
         press(&mut tour, &format!("open {title}"), "save-all");
-        settle(&mut tour);
-        settle(&mut tour);
         for name in ["Budget tracker", "Team handbook"] {
             let file = folder.join(format!("{name}.univer.json"));
-            let file = std::fs::read(file).expect("a file that was saved");
-            let file: serde_json::Value = serde_json::from_slice(&file).unwrap();
+            let file: serde_json::Value = tour.until("a file that was saved", |_| {
+                serde_json::from_slice(&std::fs::read(&file).ok()?).ok()
+            });
             assert_eq!(file["name"], name);
             assert!(file["data"].is_object());
         }

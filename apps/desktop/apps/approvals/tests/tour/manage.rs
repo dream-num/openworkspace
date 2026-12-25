@@ -105,6 +105,7 @@ fn keeps_categories() {
         tour.click("icon key");
         tour.shot("new");
         tour.click("confirm");
+        tour.wait_gone("confirm");
         press(&mut tour, "categories-page", &format!("up {name}"));
         settle(&mut tour);
         press(&mut tour, "categories-page", &format!("edit {name}"));
