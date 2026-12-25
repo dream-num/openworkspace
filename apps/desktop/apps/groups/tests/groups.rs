@@ -192,6 +192,7 @@ fn conversations(look: Look) {
     later(&mut tour, "resolved");
     step(&mut tour, "assignee", "confirm", "assignee");
     tour.click("cancel");
+    tour.wait_gone("confirm");
     tour.click("note");
     tour.wait("confirm");
     tour.keys("tab");
