@@ -36,6 +36,6 @@ export const workbench: ServerModule = {
     const desk = deskCapabilities({
       configuration, events, documents: services.find(DOCUMENTS), widgets: modules.flatMap(({ id, widgets = [] }) => widgets.map(widget => ({ module: id, widget }))),
     });
-    return { capabilities: [history, ...desk], status: () => ({ ready: true }) };
+    return { capabilities: [...history, ...desk], status: () => ({ ready: true }) };
   },
 };

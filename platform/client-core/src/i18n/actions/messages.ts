@@ -1649,6 +1649,7 @@ export default {
   "workspace.capability.translation.message.translate": "Translate a message",
   "workspace.capability.translation.status.get": "View translation status",
   "workspace.capability.workbench.activity.list": "View personal work activity",
+  "workspace.capability.workbench.activity.summary": "Summarize my work",
   "workspace.capability.workbench.desk.get": "View my Workbench desk",
   "workspace.capability.workbench.desk.restore": "Restore my Workbench desk",
   "workspace.capability.workbench.desk.update": "Arrange my Workbench desk",

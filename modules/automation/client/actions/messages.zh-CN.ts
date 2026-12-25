@@ -390,6 +390,7 @@ export default {
   "flows.actionDescription.projects.project.transfer": "由当前负责人将指定版本的项目转让给现有成员。",
   "flows.actionDescription.projects.project.remove": "由负责人删除已归档的项目，保留规则或审批引用可能阻止删除。",
   "flows.actionDescription.workbench.activity.list": "按日期范围查看当前用户的工作动态和统计。",
+  "flows.actionDescription.workbench.activity.summary": "按起止日期汇总当前用户完成的任务、新建和编辑的文件、发起和处理的审批以及发言的会话。",
   "flows.actionDescription.workbench.desk.get": "查看本人工作台上的挂件、顺序和尺寸，以及还能添加哪些挂件。",
   "flows.actionDescription.workbench.desk.restore": "把本人工作台恢复到之前的某个版本，或恢复默认布局。",
   "flows.actionDescription.workbench.desk.update": "添加、移除挂件，或调整它们的顺序和尺寸，不影响应用里的内容。",

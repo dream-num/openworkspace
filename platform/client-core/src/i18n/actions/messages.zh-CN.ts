@@ -1649,6 +1649,7 @@ export default {
   "workspace.capability.translation.message.translate": "翻译消息",
   "workspace.capability.translation.status.get": "查看翻译状态",
   "workspace.capability.workbench.activity.list": "查看个人工作动态",
+  "workspace.capability.workbench.activity.summary": "总结我的工作",
   "workspace.capability.workbench.desk.get": "查看我的工作台布局",
   "workspace.capability.workbench.desk.restore": "还原我的工作台布局",
   "workspace.capability.workbench.desk.update": "调整我的工作台布局",
