@@ -65,6 +65,13 @@ async fn leaving(stages: &Stages) {
     page.wait("document.querySelector('canvas')").await;
     file.pass(Duration::from_millis(1500)).await;
     page.click_into_text(400., 250.).await;
+    // An editor that is on the screen may not listen yet: once the workspace has a first word, it does.
+    file.write("First. ").await;
+    let text = || call("office.doc.read", json!({ "id": id })).to_string();
+    file.until("the first word", async || {
+        text().contains("First").then_some(())
+    })
+    .await;
     file.write("The last words").await;
     file.shot("typed").await;
     let gone = Rc::new(Cell::new(false));
@@ -73,8 +80,7 @@ async fn leaving(stages: &Stages) {
     stage
         .until("the client may go", async || gone.get().then_some(()))
         .await;
-    let text = call("office.doc.read", json!({ "id": id })).to_string();
-    assert!(text.contains("The last words"), "{text}");
+    assert!(text().contains("The last words"), "{}", text());
     call("drive.file.trash", json!({ "id": id }));
     stage.close();
 }
