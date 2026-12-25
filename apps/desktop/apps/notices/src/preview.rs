@@ -423,7 +423,7 @@ fn plan(request: &Request, cx: &App) -> Option<Div> {
                             .flex_1()
                             .min_w_0()
                             .gap(px(4.))
-                            .child(div().font_weight(FontWeight::MEDIUM).child(does))
+                            .child(div().font_weight(ows_ui::MEDIUM).child(does))
                             .child(quiet(act.capability.clone(), cx))
                             .children(on)
                             .child(
@@ -483,7 +483,7 @@ pub fn definition_preview(request: &Request, cx: &App) -> Div {
         column()
             .relative()
             .gap(px(6.))
-            .child(div().font_weight(FontWeight::MEDIUM).child(label(field)))
+            .child(div().font_weight(ows_ui::MEDIUM).child(label(field)))
             .child(
                 row()
                     .items_stretch()

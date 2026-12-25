@@ -10,8 +10,9 @@ use crate::{
     words::{comparison, facts, safe, sentence, source, text, title},
 };
 use gpui::{
-    AnyElement, AnyView, App, Context, Div, Entity, FocusHandle, FontWeight, IntoElement, Render,
-    Role, SharedString, Subscription, Task, Window, div, prelude::*, px,
+    AnyElement, AnyView, AnyWindowHandle, App, Context, Div, Entity, FocusHandle, FontWeight,
+    Global, IntoElement, Render, Role, SharedString, Subscription, Task, WeakEntity, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
 use ows_api::{
@@ -53,9 +54,28 @@ struct Card {
     _heard: Vec<Subscription>,
 }
 
+/// The card of each window, for whoever wants to show the details over what is open there.
+#[derive(Default)]
+struct Cards(Vec<(AnyWindowHandle, WeakEntity<Card>)>);
+impl Global for Cards {}
+
 /// The view of `ows_ui::workspace::over`.
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
-    cx.new(|cx| Card::new(window, cx)).into()
+    let card = cx.new(|cx| Card::new(window, cx));
+    let here = window.window_handle();
+    let cards = &mut cx.default_global::<Cards>().0;
+    cards.retain(|(of, card)| *of != here && card.upgrade().is_some());
+    cards.push((here, card.downgrade()));
+    card.into()
+}
+/// Shows everything about an item over whatever is open, as a card of it does.
+pub fn open(id: String, window: &mut Window, cx: &mut App) {
+    let here = window.window_handle();
+    let cards = cx.try_global::<Cards>();
+    let card = cards.and_then(|cards| cards.0.iter().find(|(of, _)| *of == here));
+    if let Some(card) = card.and_then(|(_, card)| card.upgrade()) {
+        card.update(cx, |card, cx| card.show(id, window, cx));
+    }
 }
 
 impl Card {
@@ -318,11 +338,11 @@ impl Card {
                     .min_h(px(32.))
                     .flex_wrap()
                     .gap(px(6.))
-                    .children(item.personal_agent.as_ref().map(|agent| {
-                        div()
-                            .font_weight(FontWeight::MEDIUM)
-                            .child(agent.name.clone())
-                    }))
+                    .children(
+                        item.personal_agent.as_ref().map(|agent| {
+                            div().font_weight(ows_ui::MEDIUM).child(agent.name.clone())
+                        }),
+                    )
                     .child(small(source(language, item), cx))
                     .children(notice::level(item, cx))
                     .children(notice::behalf(item, cx))

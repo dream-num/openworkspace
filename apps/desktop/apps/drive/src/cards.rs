@@ -2,10 +2,7 @@
 //! its name alone.
 
 use crate::{Drive, cover, file::File, place::Place};
-use gpui::{
-    Context, Div, FontWeight, IntoElement, Role, SharedString, Stateful, Window, div, prelude::*,
-    px,
-};
+use gpui::{Context, Div, IntoElement, Role, SharedString, Stateful, Window, div, prelude::*, px};
 use ows_ui::{
     Named, Paints,
     parts::{column, lifted, quiet, row},
@@ -63,7 +60,7 @@ impl Drive {
                             div()
                                 .min_w_0()
                                 .truncate()
-                                .font_weight(FontWeight::MEDIUM)
+                                .font_weight(ows_ui::MEDIUM)
                                 .child(ows_ui::cut::cut(file.name.clone())),
                         )
                         .children(self.signs(file, cx).into_iter().take(2)),
@@ -123,7 +120,7 @@ impl Drive {
                                 .child(
                                     div()
                                         .truncate()
-                                        .font_weight(FontWeight::MEDIUM)
+                                        .font_weight(ows_ui::MEDIUM)
                                         .child(ows_ui::cut::cut(file.name.clone())),
                                 )
                                 .child(

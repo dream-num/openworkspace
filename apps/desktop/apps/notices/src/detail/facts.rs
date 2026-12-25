@@ -278,7 +278,7 @@ impl Detail {
                 .child(
                     row()
                         .min_w_0()
-                        .child(div().font_weight(FontWeight::MEDIUM).child(event))
+                        .child(div().font_weight(ows_ui::MEDIUM).child(event))
                         .child(div().text_color(paint.on_surface_variant).child(by)),
                 )
                 .child(quiet(cx.long(one.at as i64), cx).flex_none())

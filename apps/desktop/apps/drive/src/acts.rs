@@ -33,7 +33,7 @@ pub fn open_in_the_browser(file: &File, cx: &App) {
     open_in_browser(&Route::of(["file", &file.id]), cx);
 }
 
-fn path_of(id: &str) -> String {
+pub fn path_of(id: &str) -> String {
     format!("/workspace-api/files/{}", ows_ui::route::encode(id))
 }
 

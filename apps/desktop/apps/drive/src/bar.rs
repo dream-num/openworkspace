@@ -11,9 +11,7 @@ use crate::{
     place::Place,
     query::{DAYS, LOCATIONS, Query, days_named, days_of},
 };
-use gpui::{
-    AnyElement, App, Context, Div, FontWeight, IntoElement, SharedString, div, prelude::*, px,
-};
+use gpui::{AnyElement, App, Context, Div, IntoElement, SharedString, div, prelude::*, px};
 use gpui_component::{
     Disableable,
     button::{Button, ButtonVariants},
@@ -677,7 +675,7 @@ impl Drive {
                     .pl(px(2.))
                     .pr(px(12.))
                     .text_size(px(13.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .font_weight(ows_ui::MEDIUM)
                     .child(cx.text_with("drive.selected", &count)),
             );
         for action in menus::toolbar(self, &chosen, cx) {

@@ -5,6 +5,7 @@
 mod act;
 mod asked;
 mod card;
+mod desk;
 mod detail;
 mod inbox;
 mod notice;
@@ -36,6 +37,7 @@ pub fn entry() -> Entry {
         include_str!("../texts/zh-CN.json"),
     );
     ows_ui::workspace::over(card::view);
+    desk::offer();
     Entry {
         id: "notifications",
         name: "notices.title",
@@ -245,6 +247,12 @@ mod tests {
                 include_str!("act.rs"),
                 include_str!("asked.rs"),
                 include_str!("card.rs"),
+                include_str!("desk.rs"),
+                include_str!("desk/asks.rs"),
+                include_str!("desk/decisions.rs"),
+                include_str!("desk/layouts.rs"),
+                include_str!("desk/statistics.rs"),
+                include_str!("desk/statistics/parts.rs"),
                 include_str!("detail.rs"),
                 include_str!("inbox.rs"),
                 include_str!("lib.rs"),
@@ -286,6 +294,10 @@ mod tests {
         (
             "notices.capability.",
             "drive.folder.create.sharedDrive drive.folder.create.folder",
+        ),
+        (
+            "notices.desk.sample.",
+            "quote quoteText quoteLabel sales send hold budget budgetText budgetLabel finance home homeText design person use change move moveText moveLabel calendar agree keep",
         ),
         (
             "notices.detail.",

@@ -843,7 +843,7 @@ impl Drive {
                 (true, _) => line
                     .bg(paint.primary_container)
                     .text_color(paint.on_primary_container)
-                    .font_weight(FontWeight::MEDIUM),
+                    .font_weight(ows_ui::MEDIUM),
                 (_, true) => line.bg(paint.state_hover),
                 _ => line.hover(|line| line.bg(paint.state_hover)),
             })

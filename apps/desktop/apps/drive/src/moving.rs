@@ -190,7 +190,7 @@ impl Render for Folders {
                         div()
                             .flex_1()
                             .truncate()
-                            .font_weight(gpui::FontWeight::MEDIUM)
+                            .font_weight(ows_ui::MEDIUM)
                             .child(ows_ui::cut::cut(title)),
                     ),
             )

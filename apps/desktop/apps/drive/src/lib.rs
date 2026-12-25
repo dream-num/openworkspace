@@ -16,6 +16,7 @@ mod choosing;
 mod content;
 mod convert;
 mod cover;
+mod desk;
 mod details;
 mod disk;
 mod file;
@@ -83,6 +84,7 @@ pub fn entry() -> Entry {
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    desk::offer();
     // A file that is shown here stands alone as a document does: at the right of the list, or in a window.
     apart::alone(Alone {
         under: &["drive", "preview"],
@@ -639,6 +641,9 @@ mod tests {
                 include_str!("beside.rs"),
                 include_str!("content.rs"),
                 include_str!("convert.rs"),
+                include_str!("desk.rs"),
+                include_str!("desk/layouts.rs"),
+                include_str!("desk/page.rs"),
                 include_str!("details.rs"),
                 include_str!("disk.rs"),
                 include_str!("files.rs"),

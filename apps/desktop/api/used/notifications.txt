@@ -14,6 +14,7 @@ notifications.attention.preferences.update
 notifications.attention.present
 notifications.attention.restore
 notifications.attention.snooze
+notifications.attention.summary
 notifications.device.list
 notifications.device.revoke
 notifications.notification.count

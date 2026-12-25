@@ -66,6 +66,25 @@ pub fn done(item: &Item, action: &Action, window: &mut Window, cx: &mut App) {
         "notices.attention.actionDone",
         &[("action", label.as_ref().into())],
     );
+    say_done(text, item, action, window, cx);
+}
+/// The same on the desk, where several are decided one after the other: it says which one that was.
+pub fn decided(
+    item: &Item,
+    action: &Action,
+    question: SharedString,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let label = sentence(cx.language(), &action.label);
+    let given = [
+        ("action", label.as_ref().into()),
+        ("title", question.as_ref().into()),
+    ];
+    let text = cx.text_with("notices.desk.decided", &given);
+    say_done(text, item, action, window, cx);
+}
+fn say_done(text: SharedString, item: &Item, action: &Action, window: &mut Window, cx: &mut App) {
     let input = action.input.clone().unwrap_or_default();
     let of = |name: &str| input[name].as_str().map(str::to_owned);
     match action.capability.as_str() {

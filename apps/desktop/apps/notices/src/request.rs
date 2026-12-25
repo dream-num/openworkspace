@@ -374,7 +374,7 @@ impl One {
             move |_, cx| {
                 column()
                     .gap(px(6.))
-                    .child(div().font_weight(FontWeight::MEDIUM).child(name.clone()))
+                    .child(div().font_weight(ows_ui::MEDIUM).child(name.clone()))
                     .children(version.clone().map(|version| quiet(version, cx)))
                     .children(reason.clone().map(|reason| div().child(reason)))
                     .into_any_element()

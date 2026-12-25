@@ -2,3 +2,5 @@ bedtime
 bolt
 summarize
 key
+fact_check
+insert_chart

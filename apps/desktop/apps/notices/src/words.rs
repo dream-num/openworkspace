@@ -168,6 +168,16 @@ pub fn app(language: Language, id: &str) -> SharedString {
         .unwrap_or_else(|| id.to_owned().into())
 }
 
+/// The same where all of an app are counted or listed, as the page has it: what is no app there is called by what it
+/// tells of.
+pub fn told_by(language: Language, id: &str) -> SharedString {
+    match id {
+        "office" | "todos" => language.text_if(&format!("notices.source.{id}")),
+        _ => None,
+    }
+    .unwrap_or_else(|| app(language, id))
+}
+
 /// What the server counted, line by line.
 pub fn facts(language: Language, facts: &Facts) -> Vec<SharedString> {
     let touched = facts.sheets_touched.clone().unwrap_or_default().join(", ");
