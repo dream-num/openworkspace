@@ -123,6 +123,7 @@ import { createLinkPreviewService, LINK_PREVIEW_FETCHER, registerLinkPreviewRout
 import { spacePlaceMemoryPolicy } from "./place-memory.ts";
 import { createChat, type ChatDeps } from "./service.ts";
 import { chatSettings, chatSettingsOf } from "./settings.ts";
+import { chatMessages } from "./summary-messages.ts";
 
 /*
  * People writing to people: direct messages, group conversations and spaces (M1; modules/chat/README.md). The
@@ -466,7 +467,9 @@ export const chat: ServerModule = {
           const messageId = `approval-card:${input.requestId}:${input.stepId}:${recipient}`;
           const existing = await repository.message(input.workspace, messageId);
           if (!existing) {
-            const text = `Approval requested: ${input.title}\n${input.summary}\nOpen in Approvals: ${input.link}`;
+            const localization = await services.find(LOCALIZATION)?.resolve({ workspace: input.workspace, user: recipient }).catch(() => undefined);
+            const t = await chatMessages({ localization });
+            const text = t("chat.approvalCard.message", { title: input.title, summary: input.summary, link: input.link });
             const sent = await provider.send(input.workspace, conv.room, input.requesterId, {
               id: messageId,
               text,
@@ -474,7 +477,7 @@ export const chat: ServerModule = {
               everyone: false,
               files: [],
               audience: [input.requesterId, recipient],
-              app: { connector: "approvals", requester: input.requesterId, name: "Approvals" },
+              app: { connector: "approvals", requester: input.requesterId, name: t("chat.approvalCard.sender") },
             }, messageId);
             await service.projectSent(requesterCtx, conv, sent);
           }

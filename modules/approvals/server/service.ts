@@ -5,7 +5,7 @@ import { peopleCapabilities, type PeopleSearchResult } from "@open-workspace/cor
 import { fileRef } from "@open-workspace/core/files";
 import { savedStarterText, starterSchema, starterText } from "@open-workspace/core/approval-starters";
 import type { AttentionFigure } from "@open-workspace/core/attention";
-import { formatMoney, formatters } from "@open-workspace/intl/format";
+import { formatMoney, formatters, type Formatters } from "@open-workspace/intl/format";
 import { createTextService } from "@open-workspace/intl/text";
 import { moduleMessages, productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
 import { approvalManagement } from "./management.ts";
@@ -1319,12 +1319,13 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
   // ---------------------------------------------------------------------------
   // Notifications, AP3 phone/link, Chat cards, Todos & BP54 Capture helpers
 
-  function summaryTextOf(request: StoredApprovalRequest, templateName?: string | null): string {
+  /** With a reader's formats the amount is written for them. Without, it keeps the form that request facts are read from. */
+  function summaryTextOf(request: StoredApprovalRequest, templateName?: string | null, display?: Formatters): string {
     const parts: string[] = [];
     if (templateName) parts.push(templateName);
     const amount = typeof request.resolvedChain.amount === "number" ? request.resolvedChain.amount : undefined;
     const currency = typeof request.resolvedChain.currency === "string" ? request.resolvedChain.currency : undefined;
-    if (amount !== undefined) parts.push(`${currency ? `${currency} ` : ""}${amount}`);
+    if (amount !== undefined) parts.push(display ? formatMoney(display, amount, currency ?? "") : `${currency ? `${currency} ` : ""}${amount}`);
     return parts.join(" · ") || request.title;
   }
 
@@ -1365,11 +1366,11 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     if (!recipients.length) return;
     const people = await peopleMap(request.workspaceId, [request.requesterId, ...recipients]);
     const requesterName = nameOf(people, request.requesterId);
-    const summary = summaryTextOf(request, templateName);
     const link = `/#/approvals/${request.id}`;
 
     // Plain-text actions and phone confirmations use the recipient's language. Batch deliveries by language.
     type Delivery = {
+      name: string | null | undefined;
       t: Awaited<ReturnType<typeof approvalMessages>>;
       label: string;
       summary: string;
@@ -1386,6 +1387,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const because = reason && createTextService().truncate(reason.trim().replace(/\s+/g, " "), 300);
     const deliveries = new Map<string, Delivery>();
     const byUser = new Map<string, Delivery>();
+    // Two readers of one language can still write numbers differently.
+    const formats = new Map<string, Formatters>();
     for (const user of recipients) {
       const localization = await options.localization?.resolve({ workspace: request.workspaceId, user }).catch(() => undefined)
         ?? context.localization;
@@ -1394,6 +1397,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       if (!delivery) {
         const name = templateSlug && templateName ? savedStarterText(templateSlug, "name", templateName, locale) : templateName;
         delivery = {
+          name,
           t: await approvalMessages({ localization }),
           label: displayStep({ localization }, request, step, templateSlug),
           summary: summaryTextOf(request, name),
@@ -1407,6 +1411,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       }
       delivery.users.push(user);
       byUser.set(user, delivery);
+      formats.set(user, formatters(localization ?? productLocalization));
     }
 
     // 1. Issue per-approver AP3 confirmation requests so every approver (including `"all"`-mode & dynamically added approvers)
@@ -1500,32 +1505,34 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     if (chatCards) {
       try {
         if (await chatCards.available(request.workspaceId)) {
-          // Never attach another approver's AP3 request ID onto a shared multi-approver Chat card.
-          const singleRecipientAp3 = recipients.length === 1 ? ap3ByUser.get(recipients[0]) : undefined;
-          const delivered = await chatCards.postApprovalCard({
-            workspace: request.workspaceId,
-            recipients,
-            requestId: request.id,
-            stepId: step.id,
-            title: request.title,
-            requesterId: request.requesterId,
-            requesterName,
-            summary,
-            link,
-            ...(step.dueAt ? { dueAt: step.dueAt } : {}),
-            ...(singleRecipientAp3 ? { ap3RequestId: singleRecipientAp3 } : {}),
-          });
-          const at = now();
-          for (const d of delivered.deliveries) {
-            await repository.putChatCard({
-              workspaceId: request.workspaceId,
-              messageId: d.messageId,
-              conversationId: d.conversationId,
+          // One card a person: the summary is in their language and the AP3 request ID is their own.
+          for (const uid of recipients) {
+            const ap3RequestId = ap3ByUser.get(uid);
+            const delivered = await chatCards.postApprovalCard({
+              workspace: request.workspaceId,
+              recipients: [uid],
               requestId: request.id,
               stepId: step.id,
-              recipientUserId: d.userId,
-              createdAt: at,
+              title: request.title,
+              requesterId: request.requesterId,
+              requesterName,
+              summary: summaryTextOf(request, byUser.get(uid)!.name, formats.get(uid)),
+              link,
+              ...(step.dueAt ? { dueAt: step.dueAt } : {}),
+              ...(ap3RequestId ? { ap3RequestId } : {}),
             });
+            const at = now();
+            for (const d of delivered.deliveries) {
+              await repository.putChatCard({
+                workspaceId: request.workspaceId,
+                messageId: d.messageId,
+                conversationId: d.conversationId,
+                requestId: request.id,
+                stepId: step.id,
+                recipientUserId: d.userId,
+                createdAt: at,
+              });
+            }
           }
         }
       } catch {
@@ -4220,7 +4227,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         stepId: card.stepId,
         title: req.title,
         requesterName: nameOf(people, req.requesterId),
-        summary: summaryTextOf(req, templateName),
+        summary: summaryTextOf(req, templateName, formatters(context.localization ?? productLocalization)),
         status: req.status,
         canDecide,
         link: `/#/approvals/${req.id}`,
