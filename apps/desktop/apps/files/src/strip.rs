@@ -2,23 +2,73 @@
 
 use crate::{Files, name_of, tab::Tab};
 use gpui::{
-    AnyElement, App, Context, Entity, FontWeight, InteractiveElement, IntoElement, MouseButton,
-    ParentElement, Role, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder,
-    px,
+    AnyElement, App, AppContext, ClickEvent, Context, Entity, FontWeight, InteractiveElement,
+    IntoElement, MouseButton, ParentElement, Role, StatefulInteractiveElement, Styled,
+    Subscription, Window, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{
+    input::{Escape, InputEvent, InputState},
     menu::{ContextMenuExt, DropdownMenu, PopupMenu, PopupMenuItem},
     tooltip::Tooltip,
 };
 use ows_ui::{
     Named, Paints, Words,
-    parts::{icon_button, menu_item, row, tiny_icon_button},
+    parts::{icon_button, menu_item, row, small_input, tiny_icon_button},
     pieces::mark,
     workspace::open_in_browser,
 };
-use ows_web::{WebPage, Zoom};
+use ows_web::{WebPage, Zoom, frame::Command};
+
+/// A name that is being written.
+pub(crate) struct Renames {
+    id: String,
+    field: Entity<InputState>,
+    _typing: Subscription,
+}
 
 impl Files {
+    /// Lets the person write the file's name in its tab.
+    pub(crate) fn rename(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tab) = self.index(id).map(|at| &self.tabs[at]) else {
+            return;
+        };
+        if !tab.can_rename(cx) {
+            return;
+        }
+        let name = tab.name.clone();
+        let field = cx.new(|cx| InputState::new(window, cx).default_value(name));
+        let _typing = cx.subscribe_in(&field, window, |this, _, event, window, cx| match event {
+            InputEvent::PressEnter { .. } | InputEvent::Blur => this.renamed(true, window, cx),
+            _ => {}
+        });
+        field.update(cx, |field, cx| {
+            field.focus(window, cx);
+            field.select_all(window, cx);
+        });
+        let id = id.to_owned();
+        self.renames = Some(Renames { id, field, _typing });
+        self.reveal();
+        cx.notify();
+    }
+    fn renamed(&mut self, takes: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(Renames { id, field, .. }) = self.renames.take() else {
+            return;
+        };
+        let name = field.read(cx).value().trim().to_owned();
+        let page = self
+            .index(&id)
+            .and_then(|at| self.tabs.get(at)?.page.clone());
+        if let Some(page) = page {
+            if takes && !name.is_empty() {
+                page.read(cx).tell(&Command::Rename { name });
+            }
+            if self.at.as_deref() == Some(&id) {
+                page.update(cx, |page, cx| page.take_keyboard(window, cx));
+            }
+        }
+        cx.notify();
+    }
+
     pub(crate) fn strip(&self, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         let tabs: Vec<_> = self
@@ -72,6 +122,8 @@ impl Files {
         let (files, id) = (cx.entity(), tab.id.clone());
         let (look, middle, close) = (id.clone(), id.clone(), id.clone());
         let whole = name.clone();
+        let writes = self.renames.as_ref().filter(|renames| renames.id == tab.id);
+        let writes = writes.map(|renames| renames.field.clone());
         row()
             .id(("tab", at))
             .role(Role::Tab)
@@ -103,12 +155,24 @@ impl Files {
                 tab.child(line.w(px(1.)).h(px(16.)).bg(paint.outline_variant))
             })
             .child(mark(icon, color, 18., cx))
-            .child(
-                div()
+            .child(match &writes {
+                Some(field) => div()
+                    .relative()
+                    .w(px(180.))
+                    .child(
+                        small_input(field, cx)
+                            .h(px(24.))
+                            .aria_label(cx.text("files.rename")),
+                    )
+                    .on_action(cx.listener(|this, _: &Escape, window, cx| {
+                        this.renamed(false, window, cx);
+                    }))
+                    .named("rename-field"),
+                None => div()
                     .min_w_0()
                     .truncate()
                     .child(ows_ui::cut::cut(name.clone())),
-            )
+            })
             .child(
                 tiny_icon_button(
                     ("close", at),
@@ -129,7 +193,20 @@ impl Files {
                 .named(format!("close {name}")),
             )
             .tooltip(move |window, cx| Tooltip::new(whole.clone()).build(window, cx))
-            .on_click(cx.listener(move |this, _, window, cx| this.show(&look, window, cx)))
+            .on_click(cx.listener(move |this, click: &ClickEvent, window, cx| {
+                if this
+                    .renames
+                    .as_ref()
+                    .is_some_and(|renames| renames.id == look)
+                {
+                    return;
+                }
+                if click.click_count() == 2 {
+                    this.rename(&look, window, cx);
+                } else {
+                    this.show(&look, window, cx);
+                }
+            }))
             .on_mouse_down(
                 MouseButton::Middle,
                 cx.listener(move |this, _, window, cx| this.close(&middle, window, cx)),
@@ -163,6 +240,21 @@ fn of_file(menu: PopupMenu, files: &Entity<Files>, id: &str, cx: &App) -> PopupM
         menu_item(name, icon, cx.text(text)).on_click(move |_, window, cx| {
             files.update(cx, |files, cx| act(files, &id, window, cx));
         })
+    };
+    let can_rename = files
+        .read(cx)
+        .tabs
+        .iter()
+        .any(|tab| tab.id == id && tab.can_rename(cx));
+    let menu = if can_rename {
+        menu.item(item(
+            "rename",
+            "edit",
+            "files.rename",
+            |files, id, window, cx| files.rename(id, window, cx),
+        ))
+    } else {
+        menu
     };
     let menu = menu
         .item(item(

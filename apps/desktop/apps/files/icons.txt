@@ -23,3 +23,21 @@ web-fill
 zoom_in
 zoom_out
 zoom_out_map
+edit
+# The frame around an editor.
+add
+arrow_drop_down
+check
+chevron_right
+cloud_done
+cloud_off
+cloud_sync
+comment
+error
+format_color_reset
+history
+more_horiz
+person_add
+remove
+star
+star-fill

@@ -2,7 +2,7 @@
 //! client's own script in the page sends. A message is checked by its word and its form here, and by where it came from
 //! where it arrives.
 
-use crate::lock::Lock;
+use crate::{frame::Framing, lock::Lock};
 use serde::Deserialize;
 use std::path::PathBuf;
 
@@ -53,7 +53,7 @@ pub(crate) enum Told {
 }
 
 /// What the client's script in the page may say. Nothing in it is trusted to be more than words.
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
 pub(crate) enum Said {
     /// The page's title.
@@ -66,15 +66,23 @@ pub(crate) enum Said {
     Color { value: String },
     /// Something was typed or clicked in the page, so that it may have changes that are not saved.
     Touched,
+    /// What an editor has around it, for a view whose frame the client draws.
+    Editor { value: Framing },
 }
 
-/// The longest message that is read.
+/// The longest message that is read, and the longest one about a frame: its lists hold every font and every command.
 const MOST: usize = 8 * 1024;
+const MOST_OF_FRAME: usize = 1024 * 1024;
 
 impl Said {
     pub fn parse(message: &str, word: &str) -> Option<Self> {
         let message = message.strip_prefix(word)?;
-        (message.len() <= MOST).then(|| serde_json::from_str(message).ok())?
+        let most = if message.starts_with(r#"{"kind":"editor""#) {
+            MOST_OF_FRAME
+        } else {
+            MOST
+        };
+        (message.len() <= most).then(|| serde_json::from_str(message).ok())?
     }
 }
 

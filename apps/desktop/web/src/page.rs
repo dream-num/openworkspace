@@ -2,6 +2,7 @@
 
 use crate::{
     bar::{self, Find, Finding},
+    frame::{self, Command, Entry, Frame, Heard},
     leave::Opened,
     lock::Lock,
     native::{COVERS, Native, STAYS},
@@ -65,6 +66,10 @@ pub enum Happened {
     Titled(SharedString),
     /// The page went to another of the places it was given.
     Moved(Route),
+    /// What the editor has around it is another now.
+    Framed,
+    /// The person chose in the editor to give the file another name.
+    Rename,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -89,6 +94,8 @@ pub struct Part {
     pub still: bool,
     /// What the client shows itself or leaves out, by the selectors of its style sheets.
     pub hides: &'static [&'static str],
+    /// The client draws an editor's name, menus and toolbar, where it can and the page speaks of them.
+    pub framed: bool,
 }
 
 /// A place of the workspace, drawn by the workspace's page. It is signed in as the person is, and follows their
@@ -98,6 +105,7 @@ pub struct WebPage {
     places: Vec<String>,
     frames: Vec<String>,
     part: Part,
+    frame: Frame,
     native: Option<Native>,
     state: State,
     title: SharedString,
@@ -168,6 +176,7 @@ impl WebPage {
             places: places.iter().map(|&place| place.to_owned()).collect(),
             frames,
             part,
+            frame: Frame::default(),
             native: None,
             state: State::Waiting(false),
             title: SharedString::default(),
@@ -194,6 +203,31 @@ impl WebPage {
     }
     pub fn route(&self) -> &Route {
         &self.route
+    }
+    /// What the editor has around it. Empty until the page says so, and where the page draws it itself.
+    pub fn frame(&self) -> &Frame {
+        &self.frame
+    }
+    /// Tells the page what the person chose in the frame.
+    pub fn tell(&self, command: &Command) {
+        let command = serde_json::to_string(command).expect("a command is JSON");
+        let _ = self.run(&format!(
+            "window.postMessage({{ openWorkspaceFrame: {command} }}, location.origin); 0"
+        ));
+    }
+    /// Asks the page for entries as they are now. `make` puts the question's number in.
+    pub fn ask(&mut self, make: impl FnOnce(u64) -> Command) -> oneshot::Receiver<Vec<Entry>> {
+        let (ask, answer) = self.frame.asks();
+        self.tell(&make(ask));
+        answer
+    }
+    fn forget_frame(&mut self, cx: &mut Context<Self>) {
+        self.frame = Frame::default();
+        cx.emit(Happened::Framed);
+    }
+    /// Whether the page is on its way or there: it says nothing of its frame where it could not be opened.
+    pub fn is_coming(&self) -> bool {
+        matches!(self.state, State::Waiting(_) | State::Shown)
     }
     /// Whether the page is there to be typed into.
     pub fn is_shown(&self) -> bool {
@@ -253,6 +287,7 @@ impl WebPage {
             "dark": self.dark,
             "webkit": !cfg!(windows),
             "still": self.part.still,
+            "frame": (self.part.framed && frame::DRAWN).then_some(frame::VERSION),
             "hides": self.part.hides,
         });
         Script {
@@ -265,6 +300,7 @@ impl WebPage {
         self.language = cx.language();
         self.dark = cx.global::<Look>().dark;
         self.touched = false;
+        self.forget_frame(cx);
         self.state = State::Waiting(false);
         let (tell, mut told) = mpsc::unbounded();
         let plan = Plan {
@@ -325,6 +361,7 @@ impl WebPage {
     fn end(&mut self, cx: &mut Context<Self>) {
         self.native = None;
         self.touched = false;
+        self.forget_frame(cx);
         self.state = State::SignedOut;
         Native::forget();
         cx.notify();
@@ -392,6 +429,11 @@ impl WebPage {
                 }
             }
             Said::Touched => self.touched = true,
+            Said::Editor { value } => match self.frame.hear(value) {
+                Heard::Changed => cx.emit(Happened::Framed),
+                Heard::Rename => cx.emit(Happened::Rename),
+                Heard::Nothing => {}
+            },
         }
     }
 

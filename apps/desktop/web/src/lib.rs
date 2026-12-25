@@ -5,6 +5,7 @@
 //! macOS is in `mac/`, and Windows and Linux are in `other.rs`. Nothing outside them knows which system it is.
 
 mod bar;
+pub mod frame;
 mod frames;
 mod leave;
 #[cfg(target_os = "linux")]

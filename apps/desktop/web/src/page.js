@@ -84,6 +84,19 @@
     }, true);
   }
 
+  // The client draws the frame around an editor: the page is told so before it starts, and what the two say of it goes
+  // through the page's own window (platform/core/src/editor-chrome.ts).
+  if (given.frame) {
+    const mark = () => { document.documentElement.dataset.editorChrome = given.frame; };
+    if (document.documentElement) mark();
+    else new MutationObserver((_, seen) => { if (document.documentElement) { mark(); seen.disconnect(); } }).observe(document, { childList: true });
+    window.addEventListener("message", (event) => {
+      if (event.source !== window || event.origin !== given.origin) return;
+      const value = event.data?.openWorkspaceEditor;
+      if (value) say({ kind: "editor", value });
+    });
+  }
+
   // What the client shows itself is not shown twice. A sheet of this kind is not the page's to allow.
   if (given.hides.length) {
     const sheet = new CSSStyleSheet();
@@ -114,4 +127,9 @@
     say({ kind: "touched" });
   };
   for (const kind of ["keydown", "pointerdown", "paste", "drop"]) window.addEventListener(kind, touch, { capture: true, passive: true });
+  // So does what the person chooses in a frame that the client draws.
+  if (given.frame) window.addEventListener("message", (event) => {
+    const told = event.source === window && event.data?.openWorkspaceFrame?.do;
+    if (told && !["say", "list", "find"].includes(told)) touch();
+  });
 })();

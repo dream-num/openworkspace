@@ -93,6 +93,11 @@ One arrangement (decision 0138, item 6): a bar over the whole window with back, 
 `ows-web` shows what is made of web content ([decision 0140](../../docs/decisions/0140-web-views-in-the-desktop-client.md)): `WebPage`, a place of the workspace's own page for the editors, Sites, Forms and the company home, and `WebText`, given text such as a complex mail. macOS is in `mac/`, Windows and Linux in `other.rs`.
 
 - **Files** open in tabs. Four stay awake; one that was not looked at longest saves and is put to sleep, and comes back where it was.
+- **The client draws an editor's frame** where it can: the row with the menus, who is there, comments and Share, the toolbar under it, and the name in the tab, which is renamed there. The page draws the document and everything in it. `platform/core/src/editor-chrome.ts` holds what the two say to each other, `platform/client-core/src/editor/outside.tsx` the page's side, `web/src/frame.rs` and `apps/files/src/editor/` the client's ([decision 0141](../../docs/decisions/0141-the-client-draws-the-editors-frame.md)).
+  - The page says what there is: names in the person's language, icons, keys, what is on, what is off and why. The client asks for a menu's entries when it is opened and sends back which one was chosen. It knows no command of an editor.
+  - What only the page can draw, such as the gallery of shapes, stands in the page under the client's button.
+  - A press in the frame leaves the keyboard in the document, so that typing, an input method and the selection go on.
+  - With a server whose page says nothing of its frame, the page's own rows are shown. So they are on Windows and Linux, where the page lies over the client's menus.
 - **Beneath the client on macOS.** Elsewhere the view covers the client and is hidden while a menu, a dialog or the search lies over it.
 - **Mail** draws most letters itself. One with a layout of its own shows its words first, and "Show the layout" opens it over the conversation: in the midst of what scrolls, a web view would keep the wheel to itself. It gets the pictures that are here as data and fetches nothing.
 - **Before the client goes**, `offer::leave` in `ows-ui` asks everything that was registered with `before_leaving`. Closing the window, quitting, taking an update and signing out go through it.

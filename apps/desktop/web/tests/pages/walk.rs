@@ -285,6 +285,7 @@ async fn watched(stages: &Stages) {
         let part = Part {
             still: true,
             hides: &[".editor-header"],
+            ..Part::default()
         };
         let page = cx.new(|cx| WebPage::within(&["file"], route, part, window, cx));
         beside.page = Some(page);

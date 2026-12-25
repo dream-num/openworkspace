@@ -2,6 +2,7 @@
 //! workspace's page draws it (decision 0138, item 3), with its name, its sharing and its history; the client adds the
 //! tabs, and what a browser would have around the page.
 
+mod editor;
 mod strip;
 mod tab;
 
@@ -47,6 +48,8 @@ pub struct Files {
     /// Counts what was looked at, to know what was looked at longest ago.
     looks: usize,
     strip: ScrollHandle,
+    /// The file whose name is written in its tab now.
+    renames: Option<strip::Renames>,
     focus: FocusHandle,
 }
 
@@ -62,6 +65,7 @@ impl Files {
             at: None,
             looks: 0,
             strip: ScrollHandle::new(),
+            renames: None,
             focus: cx.focus_handle(),
         }
     }
@@ -306,8 +310,8 @@ impl Render for Files {
                 .child(main_head(cx).child(heading(cx.text("files.name"))))
                 .child(div().flex_1().min_h_0().child(nothing));
         };
-        let page = tab.page.clone();
-        whole.child(self.strip(cx)).child(
+        let (page, editor) = (tab.page.clone(), tab.editor.clone());
+        whole.child(self.strip(cx)).children(editor).child(
             div()
                 .flex_1()
                 .min_h_0()
@@ -340,6 +344,11 @@ mod tests {
                 include_str!("lib.rs"),
                 include_str!("strip.rs"),
                 include_str!("tab.rs"),
+                include_str!("editor/mod.rs"),
+                include_str!("editor/bar.rs"),
+                include_str!("editor/find.rs"),
+                include_str!("editor/menu.rs"),
+                include_str!("editor/tools.rs"),
             ],
             &["files."],
         );
