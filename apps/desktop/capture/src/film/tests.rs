@@ -60,12 +60,12 @@ fn check(mut film: Box<dyn Read>, sound: bool) {
     let mut seen = vec![];
     while let Some((at, picture)) = film.picture().unwrap() {
         assert_eq!((picture.width, picture.height), SIZE);
-        let away = (bar(&picture) - at.as_secs_f32() / 2.).abs();
-        assert!(away < 0.04, "at {at:?} the bar is {away} away");
-        seen.push(at);
+        seen.push((at, bar(&picture)));
     }
-    assert_eq!(seen.len(), 30);
-    assert!(seen.is_sorted());
+    let right = |(at, bar): &(Duration, f32)| (bar - at.as_secs_f32() / 2.).abs() < 0.04;
+    assert!(seen.iter().all(right), "the bar is elsewhere: {seen:?}");
+    assert_eq!(seen.len(), 30, "{seen:?}");
+    assert!(seen.is_sorted_by_key(|(at, _)| *at));
 
     let mut heard: Vec<i16> = vec![];
     while let Some((at, values)) = film.sound().unwrap() {

@@ -429,7 +429,7 @@ mod tests {
             stage.effects.retry();
         }
         give(&stage, 300);
-        assert_eq!(stage.effects.state(), State::Ready);
+        assert!(stage.effects.state().works());
         assert!(counted(&counts).1 > 5);
     }
 

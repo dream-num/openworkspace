@@ -17,6 +17,12 @@ pub enum State {
     /// It does not work here. A dark ground is seen and sent until it is tried again or switched off.
     Failed,
 }
+impl State {
+    /// The person is seen before what they chose, as well as this computer can show it.
+    pub fn works(self) -> bool {
+        matches!(self, Self::Ready | Self::Reduced)
+    }
+}
 
 #[derive(Clone, Default)]
 pub struct Effects(Arc<Mutex<Kept>>);

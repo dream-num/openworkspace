@@ -2,7 +2,7 @@
 //! its encoder takes it.
 
 use futures_util::FutureExt;
-use ows_backdrop::{Behind, State};
+use ows_backdrop::Behind;
 use ows_calls::engine::{Camera, Engine, Frame};
 use ows_engine::pretended;
 use std::{
@@ -44,7 +44,7 @@ fn the_wall_never_leaves_the_camera_while_something_stands_before_it() {
     let to = seen.clone();
     let _watch = camera.watch(Box::new(move |frame| to.lock().unwrap().push(frame)));
     let began = Instant::now();
-    while effects.state() != State::Ready {
+    while !effects.state().works() {
         assert!(began.elapsed() < Duration::from_secs(20), "it never came");
         std::thread::sleep(Duration::from_millis(20));
     }

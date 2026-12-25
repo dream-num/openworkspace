@@ -13,7 +13,7 @@ use windows::{
         Media::MediaFoundation::*,
         System::Com::{CoIncrementMTAUsage, StructuredStorage::PROPVARIANT},
     },
-    core::{Error, GUID, PCWSTR, Result},
+    core::{Error, GUID, Interface, PCWSTR, Result},
 };
 
 const PICTURES: u32 = MF_SOURCE_READER_FIRST_VIDEO_STREAM.0 as u32;
@@ -294,6 +294,7 @@ impl Reader {
             let turned = turn(&film);
             let film = plain(seen(((size >> 32) as u32, size as u32)))?;
             reader.SetCurrentMediaType(PICTURES, None, &film)?;
+            Self::as_they_were(&reader);
             // What it really gives: the system may have turned the pictures itself.
             let given = reader.GetCurrentMediaType(PICTURES)?;
             let turns = if turned == 0 { 0 } else { turn(&given) };
@@ -322,6 +323,33 @@ impl Reader {
                 sound,
                 reader,
             })
+        }
+    }
+
+    /// What makes the colours of a screen also makes as many pictures a second as it finds usual: some twice, some not
+    /// at all, each at another time. A film is shown as it was taken.
+    fn as_they_were(reader: &IMFSourceReader) {
+        let Ok(reader) = reader.cast::<IMFSourceReaderEx>() else {
+            return;
+        };
+        for at in 0.. {
+            let (mut kind, mut step) = (GUID::zeroed(), None);
+            // SAFETY: it writes these two values, and fails after the last step.
+            let asked =
+                unsafe { reader.GetTransformForStream(PICTURES, at, Some(&mut kind), &mut step) };
+            let (Ok(()), Some(step)) = (asked, step) else {
+                break;
+            };
+            if kind == MFT_CATEGORY_VIDEO_PROCESSOR {
+                // SAFETY: a plain setting, before the first picture is asked for.
+                let set = unsafe {
+                    step.GetAttributes()
+                        .and_then(|all| all.SetUINT32(&MF_XVP_DISABLE_FRC, 1))
+                };
+                if let Err(error) = set {
+                    eprintln!("the times of a film may differ: {error}");
+                }
+            }
         }
     }
 

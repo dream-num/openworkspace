@@ -1,7 +1,7 @@
 //! How long each step takes on this computer, in a build as it is released:
 //! `cargo test --release -p ows-backdrop --test times -- --ignored --nocapture`.
 
-use ows_backdrop::{Behind, Effects, Picture, Stage, State};
+use ows_backdrop::{Behind, Effects, Picture, Stage};
 use std::{
     sync::{Arc, Mutex},
     time::{Duration, Instant},
@@ -44,7 +44,7 @@ fn how_long_a_picture_takes() {
                 ways.push(shown.duration_since(begun));
             }
         }
-        assert_eq!(effects.state(), State::Ready);
+        assert!(effects.state().works());
         let middle = |mut all: Vec<Duration>| {
             all.sort();
             let ms = |at: usize| all[at].as_secs_f64() * 1000.;

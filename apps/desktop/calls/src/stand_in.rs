@@ -454,7 +454,7 @@ impl Engine for StandIn {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ows_backdrop::{Behind, State};
+    use ows_backdrop::Behind;
 
     /// The effects take the drawn figure for a person, so that a tour shows what they do.
     #[test]
@@ -471,7 +471,7 @@ mod tests {
         let to = newest.clone();
         let _watch = camera.watch(Box::new(move |frame| *to.lock().unwrap() = Some(frame)));
         let began = Instant::now();
-        while effects.state() != State::Ready {
+        while !effects.state().works() {
             assert!(began.elapsed() < Duration::from_secs(20), "it never came");
             thread::sleep(Duration::from_millis(20));
         }
