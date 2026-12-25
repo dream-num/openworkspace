@@ -19,6 +19,7 @@ use ureq::SendBody;
 /// What one part carries, in the server's part sizes.
 const PART: u64 = 8 * 1024 * 1024;
 const TRIES: u32 = 6;
+const UPLOADS: &str = "/workspace-api/uploads";
 
 /// Where a file goes: a new one in a folder, or new bytes of one that is there.
 #[derive(Clone, Debug, Default, Serialize)]
@@ -72,6 +73,18 @@ pub fn upload(
     api: &Api,
     path: &Path,
     to: &Destination,
+    progress: impl FnMut(u64, u64) -> bool,
+) -> Answer<Option<String>> {
+    upload_shown(api, path, to, None, progress)
+}
+
+/// The same with a small picture of the file, as a `data:` address, which is seen wherever the file is listed. The
+/// capability takes none. The route the page begins its uploads by does.
+pub fn upload_shown(
+    api: &Api,
+    path: &Path,
+    to: &Destination,
+    picture: Option<&str>,
     mut progress: impl FnMut(u64, u64) -> bool,
 ) -> Answer<Option<String>> {
     let unreadable =
@@ -80,8 +93,13 @@ pub fn upload(
     let mut input = serde_json::to_value(to).expect("a destination is plain data");
     input["size"] = size.into();
     input["sha256"] = sha256.into();
-    let begun: Upload = serde_json::from_value(api.call_value("drive.upload.start", &input)?)
-        .map_err(|error| CallError::Unreadable(error.to_string()))?;
+    let begun: Upload = if let Some(picture) = picture {
+        input["preview"] = picture.into();
+        api.post(UPLOADS, &input)?
+    } else {
+        serde_json::from_value(api.call_value("drive.upload.start", &input)?)
+            .map_err(|error| CallError::Unreadable(error.to_string()))?
+    };
     if begun.finished {
         return Ok(Some(begun.file_id));
     }
@@ -278,6 +296,32 @@ mod tests {
             asked[0].contains("84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882")
         );
         assert!(asked[3].contains("upload-offset: 4") && asked[3].ends_with("456789"));
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn a_picture_of_the_file_goes_with_it() {
+        let folder = folder("shown");
+        let path = folder.join("trip.mp4");
+        std::fs::write(&path, "film").unwrap();
+        let begun = r#"{"id":"u","url":"/workspace-api/uploads/u","size":4,"offset":0,"partSize":1,"expiresAt":1,"finished":false,"fileId":"f"}"#;
+        let (address, asked) = workspace(vec![
+            answer("201 Created", "", begun),
+            answer("200 OK", "", "{}"),
+        ]);
+        let api = Api::new(&Client::default(), address, None, "en-US");
+        let to = Destination {
+            name: Some("trip.mp4".into()),
+            ..Default::default()
+        };
+        let picture = Some("data:image/jpeg;base64,AAAA");
+        assert_eq!(
+            upload_shown(&api, &path, &to, picture, |_, _| true),
+            Ok(Some("f".to_owned()))
+        );
+        let begins = asked.try_iter().next().unwrap();
+        assert!(begins.starts_with("POST /workspace-api/uploads "));
+        assert!(begins.contains(r#""preview":"data:image/jpeg;base64,AAAA""#));
         std::fs::remove_dir_all(folder).unwrap();
     }
 
