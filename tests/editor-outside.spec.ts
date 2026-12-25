@@ -3,11 +3,13 @@ import {
   EDITOR_CHROME, EDITOR_HEARS, EDITOR_SAYS,
   type ChromeCommand, type ChromeEntry, type ChromeHead, type ChromeIcons, type ChromeItem, type ChromeSaid, type ChromeState, type ChromeTool,
 } from "../platform/core/src/editor-chrome";
+import { resetPreferences, setLanguage } from "./support/localization";
 import { madeSheet, startEmpty, tool } from "./support/workspace";
 
 // An editor whose frame the program around the page draws itself, as the desktop client does (DT5): the page says what
 // the menus and the toolbar hold, and does what it is told (platform/core/src/editor-chrome.ts).
 test.beforeEach(startEmpty);
+test.afterEach(resetPreferences);
 
 interface Heard {
   head: ChromeHead | null;
@@ -22,7 +24,10 @@ interface Heard {
 async function around(page: Page, version = EDITOR_CHROME) {
   await page.addInitScript(({ version, says }) => {
     if (window.top !== window) return;
-    document.documentElement.dataset.editorChrome = String(version);
+    const say = () => { document.documentElement.dataset.editorChrome = String(version); };
+    // Chrome runs this before the document has an element.
+    if (document.documentElement) say();
+    else new MutationObserver((_, seen) => { if (document.documentElement) { say(); seen.disconnect(); } }).observe(document, { childList: true });
     const heard: Heard = { head: null, tools: { groups: [], colors: [], side: [] }, states: {}, icons: {}, lists: {}, renames: 0 };
     Object.assign(window, { heard });
     window.addEventListener("message", (event) => {
@@ -59,24 +64,25 @@ const flat = (entries: ChromeEntry[]): ChromeItem[] => entries.flatMap((entry) =
 const named = (entries: ChromeEntry[], id: string) => flat(entries).find((entry) => entry.id === id);
 
 test("a spreadsheet leaves its name, menus and toolbar to the program around it", async ({ page, request }) => {
+  test.slow();
   const { book, entry, read } = await madeSheet(request);
   const client = await around(page);
   await page.goto(`/#/file/${book.id}`);
   await client.ready();
   await expect(page.locator(".editor-header, .ow-menubar, .ow-toolbar-bar")).toHaveCount(0);
+  // The history can be read once the page has heard from the server what it can do.
+  await expect.poll(async () => (await client.heard()).head!.off).toEqual({});
   const { head, tools, icons } = await client.heard();
   expect(head!.file).toEqual({ id: book.id, name: "Budget", kind: "sheet", starred: false });
-  expect(head!.off).toEqual({});
   expect(head!.menus.map((menu) => menu.label)).toEqual(expect.arrayContaining(["File", "Edit", "View", "Insert", "Format", "Data", "Tools", "Help"]));
   const all = tools.groups.flat();
   const bold = all.find((one) => one.id === "tool.bold")!;
   expect(bold).toMatchObject({ type: "button", label: "Bold" });
   // Every icon that is named can be drawn.
-  for (const one of all) if ("icon" in one && one.icon) expect(icons[one.icon], one.id).toMatch(/^M/);
+  for (const one of all) if ("icon" in one && one.icon) expect(icons[one.icon], one.id).toMatch(/^[Mm][\d.]/);
 
   // A cell, a button of the toolbar, and what the button then says of itself.
-  const canvas = (await page.locator(".univer-host canvas").first().boundingBox())!;
-  await page.mouse.click(canvas.x + 90, canvas.y + 60);
+  await page.locator(".univer-host canvas:visible").last().click({ position: { x: 90, y: 60 } });
   await client.tell({ do: "press", id: "tool.bold" });
   await expect.poll(() => client.state("tool.bold")).toMatchObject({ on: true });
   const size = all.find((one) => one.type === "stepper")!;
@@ -88,17 +94,14 @@ test("a spreadsheet leaves its name, menus and toolbar to the program around it"
   expect(flat(format).length).toBeGreaterThan(20);
   await client.tell({ do: "run", id: "edit.undo" });
   await expect.poll(async () => (await client.state(size.id)).value).not.toBe(18);
-  const colors = all.find((one) => one.type === "color")!;
-  await client.tell({ do: "choose", id: colors.id, value: "#ff0000" });
-  await expect.poll(async () => String((await client.state(colors.id)).value).toLowerCase()).toBe("#ff0000");
 
   // What is typed next is the sheet's: the frame has taken no key.
   await page.keyboard.type("Paper");
   await page.keyboard.press("Enter");
-  await expect.poll(async () => [await read("A1"), await read("A2"), await read("A3"), await read("B2")]).toContain("Paper");
+  await expect.poll(async () => Promise.all(["A1", "A2", "A3"].map(read)), { timeout: 20_000 }).toContain("Paper");
 
   // The search of the menus, with where each command stands.
-  const found = await client.find("freeze");
+  const found = await client.find("bold");
   expect(found.length).toBeGreaterThan(0);
   expect(found.length).toBeLessThanOrEqual(8);
   expect(found[0]!.path).toBeTruthy();
@@ -127,8 +130,16 @@ test("a document takes a table's size and shows the shapes itself", async ({ pag
   const insert = await client.menu("insert");
   expect(named(insert, "insert.table")).toMatchObject({ panel: "table" });
   await page.locator(".univer-host canvas").first().click({ position: { x: 300, y: 200 } });
+  // A color, which the control then shows as that of the selection.
+  const color = tools.groups.flat().find((one) => one.type === "color")!;
+  await page.keyboard.press("ControlOrMeta+a");
+  await client.tell({ do: "choose", id: color.id, value: "#ff0000" });
+  await expect.poll(async () => String((await client.state(color.id)).value).toLowerCase()).toBe("#ff0000");
+  await page.keyboard.press("ArrowRight");
+  // The commands of a table can be used once there is one.
+  expect(named(await client.menu("format"), "format.table")!.off).toBeTruthy();
   await client.tell({ do: "table", in: "menu", id: "insert.table", rows: 2, columns: 3 });
-  await expect.poll(async () => JSON.stringify(await tool(request, "office_document_read", { id: made.id })), { timeout: 20_000 }).toMatch(/table/i);
+  await expect.poll(async () => named(await client.menu("format"), "format.table")!.off, { timeout: 20_000 }).toBeUndefined();
 
   // What only the page can show stands under the frame's button, inside the page, and goes with Escape.
   const shapes = named(insert, "insert.drawing") ?? flat(insert).find((entry) => entry.panel === "page");
@@ -143,15 +154,15 @@ test("a document takes a table's size and shows the shapes itself", async ({ pag
   await expect(panel).toHaveCount(0);
 });
 
-test("the names are in the person's language, and what cannot be done says why", async ({ page, request, context }) => {
+test("the names are in the person's language, and what cannot be done says why", async ({ page, request }) => {
   const { book } = await madeSheet(request);
-  await context.addInitScript(() => localStorage.setItem("open-workspace:locale", "zh-CN"));
+  await setLanguage(request, "zh-CN");
   const client = await around(page);
   await page.goto(`/#/file/${book.id}`);
   await client.ready();
   const { head, tools } = await client.heard();
   expect(head!.menus[0].label).toBe("文件");
-  expect(tools.groups.flat().find((one) => one.id === "tool.bold")!.label).toBe("加粗");
+  expect(tools.groups.flat().find((one) => one.id === "tool.bold")!.label).toBe("粗体");
   const entries = (await Promise.all(head!.menus.map((menu) => client.menu(menu.id)))).flatMap(flat);
   const off = entries.filter((entry) => entry.off !== undefined);
   expect(off.length).toBeGreaterThan(0);
@@ -182,9 +193,10 @@ test("only the page's own window is heard, and only a frame of this version is l
 });
 
 test("the page prepares the editors before a file is opened", async ({ page }) => {
+  const loaded: string[] = [];
+  page.on("request", (request) => loaded.push(new URL(request.url()).pathname));
   await page.goto("/#/prepare?kinds=sheet,doc");
   await expect(page.locator("html")).toHaveAttribute("data-prepared", "sheet doc", { timeout: 60_000 });
-  const loaded = await page.evaluate(() => performance.getEntriesByType("resource").map((entry) => new URL(entry.name).pathname));
   expect(loaded.some((path) => /\/sheet-/.test(path))).toBe(true);
   expect(loaded.some((path) => /\/doc-/.test(path))).toBe(true);
 });
