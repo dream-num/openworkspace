@@ -566,7 +566,7 @@ type Called = { capability: string; effect: AgentTool["effect"]; description: st
 /** Why a mention whose speaker the platform does not prove waits for its person, as the request tells them. */
 const UNSIGNED_SPEAKER = "This was asked in a chat whose platform does not prove who wrote the message, so it waits for your yes in Open Workspace.";
 /** Why a note that is not word for word its person's waits for them: a note is followed later, when nobody is there. */
-const REWORDED_NOTE = "Your agent follows what it remembers later on its own, and this is not worded as in your message, so it is kept once you confirm it.";
+const REWORDED_NOTE = "Your agent follows what it remembers later on its own, and this is not the whole of your message word for word, so it is kept once you confirm it.";
 function selectedSitePart(context?: ResolvedContext) {
   const ref = context?.contentRefs[0];
   const selected = ref?.input;

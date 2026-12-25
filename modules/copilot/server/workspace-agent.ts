@@ -259,7 +259,8 @@ export function createAgents(options: AgentsOptions) {
       const at = now();
       // A rule is acted on while nobody watches, so an app with the person's token adds or corrects information only
       // (WSA-030). The person makes a rule of it on the Memory page.
-      const followed = !context.delegation && (context.channel === "page" || context.channel === "http");
+      // In their conversation the agent saves it for them, in their own words or once they confirmed it.
+      const followed = !!context.actor.agent || !context.delegation && (context.channel === "page" || context.channel === "http");
       const note = { workspace: context.workspace, person: context.actor.id, id: input.id ?? randomUUID(), text, followed, createdAt: at, updatedAt: at };
       return repository.atomically(async (store) => {
         const kept = await store.notes(context.workspace, context.actor.id);
