@@ -91,7 +91,7 @@ One arrangement (decision 0139, item 6): a bar over the whole window with back, 
 
 ## Windows of their own
 
-`ui/src/apart.rs` opens a place beside the client's window ([decision 0143](../../docs/decisions/0143-windows-of-their-own.md)).
+`ui/src/apart.rs` opens a place beside the client's window ([decision 0145](../../docs/decisions/0145-windows-of-their-own.md)).
 
 - **A place of no app** is registered with `apart::alone`: a file is one, and so is a text, a picture or a PDF that Drive draws itself. It opens in the client's window, at the right of the app the person came from, or of the app of its module where that one has nothing to show there. `shell/src/shell/alone.rs` keeps the one on show and the one before it, that one for ten minutes. `apart::leave` closes it, and the app has the whole room again.
 - **The app at its left** answers `Page::beside` with how wide it stays, and `Page::keeps` with which of its addresses it shows there while the other stays open. Drive keeps its list, with names alone, where one click goes on to the next file; its places stand before the list where the document has 900 left. Chat keeps the conversation. Where less than 440 would be left for the document, it has the whole room.
@@ -120,7 +120,7 @@ What this looks like on a real Windows or Linux desktop has not been seen yet. O
 
 ## Pages in the client
 
-`ows-web` shows what is made of web content ([decision 0141](../../docs/decisions/0141-web-views-in-the-desktop-client.md)): `WebPage`, a place of the workspace's own page for the editors, Sites, Forms and the company home, and `WebText`, given text such as a complex mail. macOS is in `mac/`, Windows and Linux in `other.rs`.
+`ows-web` shows what is made of web content ([decision 0144](../../docs/decisions/0144-web-views-in-the-desktop-client.md)): `WebPage`, a place of the workspace's own page for the editors, Sites, Forms and the company home, and `WebText`, given text such as a complex mail. macOS is in `mac/`, Windows and Linux in `other.rs`.
 
 - **A file opens in the client's window** and can have one of its own ([above](#windows-of-their-own)).
 - **The client draws an editor's frame** where it can: the name, which is renamed there, with the menus under it, who is there, comments and Share at the other end, and the toolbar below. In a window of its own the first two lines are the bar of the window. The page draws the document and everything in it. `platform/core/src/editor-chrome.ts` holds what the two say to each other, `platform/client-core/src/editor/outside.tsx` the page's side, `web/src/frame.rs` and `apps/files/src/editor/` the client's ([decision 0142](../../docs/decisions/0142-the-client-draws-the-editors-frame.md)).

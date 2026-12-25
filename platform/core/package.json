@@ -49,6 +49,7 @@
     "./projects": "./src/projects.ts",
     "./export-import": "./src/export-import.ts",
     "./departments": "./src/departments.ts",
+    "./desk": "./src/desk.ts",
     "./directory-admin": "./src/directory-admin.ts",
     "./desktop": "./src/desktop.ts",
     "./developer": "./src/developer.ts",

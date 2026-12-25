@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "App desktop collegata",
   "flows.event.identity.desktop.ended": "Rapporto dell’app desktop inviato",
+  "flows.event.workbench.desk.changed": "La mia scrivania dell'area di lavoro è cambiata",
   "flows.event.organization.starterpack.sharing": "Condivisione demo modificata",
   "flows.event.rtc.phone.configured": "Impostazioni della telefonia aziendale modificate",
   "flows.event.rtc.phone.ended": "Chiamata aziendale terminata",
@@ -946,6 +947,7 @@ export default {
   "flows.event.calendar.calendar.deleted": "Calendario eliminato",
   "flows.event.calendar.calendar.updated": "Calendario aggiornato",
   "flows.event.calendar.event.created": "Evento di calendario creato",
+  "flows.event.calendar.event.invited": "Persone invitate a un evento",
   "flows.event.calendar.event.deleted": "Evento di calendario eliminato",
   "flows.event.calendar.event.responded": "Un invitato ha risposto a un invito",
   "flows.event.calendar.event.updated": "Evento di calendario modificato",

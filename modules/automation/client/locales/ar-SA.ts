@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "تم ربط تطبيق الكمبيوتر",
   "flows.event.identity.desktop.ended": "أُرسل تقرير تطبيق الكمبيوتر",
+  "flows.event.workbench.desk.changed": "تغيّر مكتبي في لوحة العمل",
   "flows.event.organization.starterpack.sharing": "تغيّرت إعدادات مشاركة العرض",
   "flows.event.rtc.phone.configured": "تم تغيير إعدادات هاتف العمل",
   "flows.event.rtc.phone.ended": "انتهت مكالمة العمل",
@@ -946,6 +947,7 @@ export default {
   "flows.event.calendar.calendar.deleted": "تم حذف التقويم",
   "flows.event.calendar.calendar.updated": "تم تحديث التقويم",
   "flows.event.calendar.event.created": "تم إنشاء حدث في التقويم",
+  "flows.event.calendar.event.invited": "تمت دعوة أشخاص إلى حدث",
   "flows.event.calendar.event.deleted": "تم حذف حدث من التقويم",
   "flows.event.calendar.event.responded": "ردّ مدعوّ على دعوة",
   "flows.event.calendar.event.updated": "تم تغيير حدث في التقويم",

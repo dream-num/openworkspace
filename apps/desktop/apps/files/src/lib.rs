@@ -1,5 +1,5 @@
 //! A file that is open: the page's own editor or view of it, in the client's window or in one of its own (decision
-//! 0143). A file is content of the web, so the workspace's page draws it (decision 0139, item 3). The client draws the
+//! 0145). A file is content of the web, so the workspace's page draws it (decision 0139, item 3). The client draws the
 //! bar over it with the file's name, the menus and the tools of its editor, and brings what a browser would have around
 //! the page.
 //!

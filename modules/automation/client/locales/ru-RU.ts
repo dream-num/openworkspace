@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "Подключено приложение для компьютера",
   "flows.event.identity.desktop.ended": "Отправлен отчёт приложения для компьютера",
+  "flows.event.workbench.desk.changed": "Мой стол в рабочей области изменён",
   "flows.event.organization.starterpack.sharing": "Настройки доступа к демо изменены",
   "flows.event.rtc.phone.configured": "Настройки корпоративной телефонии изменены",
   "flows.event.rtc.phone.ended": "Рабочий звонок завершён",
@@ -946,6 +947,7 @@ export default {
   "flows.event.calendar.calendar.deleted": "Календарь удалён",
   "flows.event.calendar.calendar.updated": "Календарь обновлён",
   "flows.event.calendar.event.created": "Создано событие календаря",
+  "flows.event.calendar.event.invited": "Люди приглашены на мероприятие",
   "flows.event.calendar.event.deleted": "Событие календаря удалено",
   "flows.event.calendar.event.responded": "Гость ответил на приглашение",
   "flows.event.calendar.event.updated": "Событие календаря изменено",

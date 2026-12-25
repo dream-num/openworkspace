@@ -1,6 +1,7 @@
 export default {
   "flows.event.identity.desktop.connected": "S’ha connectat l’aplicació d’escriptori",
   "flows.event.identity.desktop.ended": "S’ha enviat un informe de l’aplicació d’escriptori",
+  "flows.event.workbench.desk.changed": "El meu escriptori de l'espai de treball ha canviat",
   "flows.event.organization.starterpack.sharing": "S’ha modificat la compartició de la demo",
   "flows.event.rtc.phone.configured": "S’ha canviat la configuració de telefonia empresarial",
   "flows.event.rtc.phone.ended": "S’ha acabat la trucada d’empresa",
@@ -946,6 +947,7 @@ export default {
   "flows.event.calendar.calendar.deleted": "Calendari suprimit",
   "flows.event.calendar.calendar.updated": "Calendari actualitzat",
   "flows.event.calendar.event.created": "S’ha creat un esdeveniment del calendari",
+  "flows.event.calendar.event.invited": "S’han convidat persones a un esdeveniment",
   "flows.event.calendar.event.deleted": "S’ha suprimit un esdeveniment del calendari",
   "flows.event.calendar.event.responded": "Un convidat ha respost a una invitació",
   "flows.event.calendar.event.updated": "S’ha modificat un esdeveniment del calendari",
