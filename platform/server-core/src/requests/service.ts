@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError, type Resolution } from "@open-workspace/core/errors";
@@ -101,7 +102,7 @@ export interface RequestDraft {
    * however soon it follows: a request taken back and asked anew in the same millisecond is still found as the new one.
    */
   after?: number;
-  /** Replaying an older invitation cannot reopen a request already resolved since the invitation was issued. */
+  /** For personal invitations, reuse a live assignment or its decision. A new recipient supersedes a pending assignment. */
   reuseSince?: number;
 }
 
@@ -538,15 +539,27 @@ export function createRequests(options: RequestsOptions): Requests {
         ...(context.taskId ? { task: context.taskId } : {}),
         ...(needed > 1 ? { requiredApprovals: needed, approvals: [] } : {}),
       };
+      let replaced: RequestRecord | undefined;
       const kept = await repository.atomically(async (store) => {
         if (reuseSince !== undefined) {
           const prior = await store.latest(context.workspace, record.key);
-          if (prior && (prior.state === "waiting" || (prior.decidedAt ?? prior.createdAt) >= reuseSince)) return prior;
+          if (prior?.state === "waiting") {
+            if (prior.expiresAt > at && isDeepStrictEqual(prior.route, record.route)) return prior;
+            // A fresh invitation to another administrator must never silently return an orphaned request.
+            if (!askedBy(prior, context) || prior.capability !== record.capability) {
+              throw new WorkspaceError("forbidden", "Only the original requester can replace a pending invitation.");
+            }
+            replaced = await store.end(prior.id, { state: "cancelled", at });
+            if (!replaced) throw new WorkspaceError("conflict", "This request changed. Check the current decision.");
+            await publish(context, "cancelled", replaced);
+            record.createdAt = Math.max(record.createdAt, prior.createdAt + 1);
+          } else if (prior && (prior.decidedAt ?? prior.createdAt) >= reuseSince) return prior;
         }
         const added = await store.add(record, reviewInput);
         if (added.id === record.id) await publish(context, "created", added);
         return added;
       });
+      if (replaced) await wake(replaced);
       if (kept.id === record.id) await tell("asked", kept);
       return kept;
     },
