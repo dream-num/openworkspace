@@ -1,20 +1,21 @@
 //! The menus, the toolbar and the name of an editor, which the client draws, over the document that the page draws.
 
-use super::walk::{api, at, call, go, language, make, text_of, trash, upload};
+use super::walk::{api, at, call, file, language, make, text_of, trash, upload};
 use ows_client::Api;
-use ows_ui::{Route, Workspace};
+use ows_ui::Workspace;
 use ows_web::testing::{OnPage, Stage, Stages};
-use serde_json::{Value, json};
+use serde_json::json;
 use std::{
     path::{Path, PathBuf},
     time::{Duration, Instant},
 };
 
 /// Opens a file and waits until the page has said what its frame holds.
-async fn open(stage: &Stage, id: &str, name: &str) {
-    go(stage, Route::of(["file", id]));
-    stage.wait(&format!("tab {name}")).await;
+async fn open(client: &Stage, id: &str, name: &str) -> Stage {
+    let stage = file(client, id).await;
+    stage.wait(&format!("name {name}")).await;
     stage.wait("share").await;
+    stage
 }
 /// The document has the keyboard still, after something was pressed over it.
 fn writes(page: &OnPage) {
@@ -34,12 +35,12 @@ fn starred(api: &Api, id: &str) -> bool {
 }
 
 /// A text: its menus and their levels, the look of what is chosen, a table, what the menus are searched for, and the
-/// name in the tab. What is typed in between goes into the document without another click.
+/// name in the bar. What is typed in between goes into the document without another click.
 pub(crate) async fn words(stages: &Stages) {
-    let stage = at(stages, "google:light", language()).await;
-    let api = api(&stage);
+    let client = at(stages, "google:light", language()).await;
+    let api = api(&client);
     let (doc, name) = make(&api, "doc");
-    open(&stage, &doc, &name).await;
+    let stage = open(&client, &doc, &name).await;
     let page = stage.page().await;
     // The page has left its own rows out, and the document begins where the client's end.
     page.wait("document.querySelector('.univer-host canvas')")
@@ -143,7 +144,7 @@ pub(crate) async fn words(stages: &Stages) {
         .await;
     has(&stage, &api, &doc, "\u{4e2d}\u{6587}").await;
 
-    // The star and the name, in the tab.
+    // The star and the name, in the bar.
     stage.click("star").await;
     stage
         .until("a star", async || starred(&api, &doc).then_some(()))
@@ -156,7 +157,7 @@ pub(crate) async fn words(stages: &Stages) {
     let renamed = format!("{name} b");
     stage.write(&renamed).await;
     stage.key("enter").await;
-    stage.wait(&format!("tab {renamed}")).await;
+    stage.wait(&format!("name {renamed}")).await;
 
     // What the page has a window of its own for.
     stage.click("share").await;
@@ -169,17 +170,18 @@ pub(crate) async fn words(stages: &Stages) {
     stage.shot("words-comments").await;
     trash(&api, &doc);
     stage.close();
+    client.close();
 }
 
 /// A spreadsheet in the dark: what stands at another cell, a list of formats, what cannot be done and why, and a narrow
 /// window, where what has no room is under a button.
 pub(crate) async fn cells(stages: &Stages) {
-    let stage = at(stages, "slack.plum:dark", language()).await;
-    let api = api(&stage);
+    let client = at(stages, "slack.plum:dark", language()).await;
+    let api = api(&client);
     let (sheet, name) = make(&api, "sheet");
     let input = json!({ "id": sheet, "cell": "A1", "rows": [["Item", "Cost", "Share"], ["Crane", 1200, 0.5], ["Plan", 80, 0.25]] });
     call(&api, "office.sheet.write", input);
-    open(&stage, &sheet, &name).await;
+    let stage = open(&client, &sheet, &name).await;
     let page = stage.page().await;
     page.wait("document.querySelector('.univer-host canvas')")
         .await;
@@ -229,23 +231,24 @@ pub(crate) async fn cells(stages: &Stages) {
     stage.key("escape").await;
     trash(&api, &sheet);
     stage.close();
+    client.close();
 }
 
 /// The other editors have the same frame.
 pub(crate) async fn others(stages: &Stages) {
-    let stage = at(stages, "google:light", language()).await;
-    let api = api(&stage);
-    let mut made: Vec<String> = vec![];
+    let client = at(stages, "google:light", language()).await;
+    let api = api(&client);
     for kind in ["pdf", "base", "board", "slide", "smartdoc"] {
         let (id, name) = match kind {
             "pdf" => upload(&api),
             _ => make(&api, kind),
         };
-        go(&stage, Route::of(["file", &id]));
-        stage.wait(&format!("tab {name}")).await;
-        let page = stage.page().await;
+        let mut stage = file(&client, &id).await;
+        stage.wait(&format!("name {name}")).await;
         if kind == "pdf" {
-            // It is shown first, without a frame, and edited as a copy when the person says so.
+            // It is shown first, without a frame, and edited as a copy when the person says so. The copy is a file of
+            // its own, and has a window of its own.
+            let page = stage.page().await;
             for button in [
                 "[data-testid=drive-preview-edit-btn]:not(:disabled)",
                 "[data-testid=drive-edit-copy-dialog] button.primary:not(:disabled)",
@@ -253,9 +256,15 @@ pub(crate) async fn others(stages: &Stages) {
                 page.click(&format!("document.querySelector('{button}')"))
                     .await;
             }
+            let there = || {
+                let places = client.places();
+                places.into_iter().find(|place| place.part(1) != Some(&id))
+            };
+            let copy = client.until("the copy", async || there()).await;
+            let before = std::mem::replace(&mut stage, client.turn_to(&copy).await);
+            before.close();
         }
         stage.wait("share").await;
-        // The copy of the PDF is in a tab of its own.
         let page = stage.page().await;
         page.wait(
             "document.querySelector('.univer-host canvas, .univer-host [contenteditable=true]')",
@@ -270,13 +279,10 @@ pub(crate) async fn others(stages: &Stages) {
         stage.pass(Duration::from_millis(500)).await;
         stage.shot(&format!("frame-{kind}-menu")).await;
         stage.key("escape").await;
-        made.push(id);
-    }
-    let _: Value = json!(made);
-    for id in made {
+        stage.close();
         trash(&api, &id);
     }
-    stage.close();
+    client.close();
 }
 
 /// The files of the page stay on the computer and are fetched ahead, and the session is not among them. It leaves both
@@ -306,13 +312,14 @@ pub(crate) async fn kept(stages: &Stages) {
     for kind in ["sheet", "doc", "slide", "sheet"] {
         let (id, name) = make(&api, kind);
         let asked = Instant::now();
-        open(&stage, &id, &name).await;
-        stage
+        let window = open(&stage, &id, &name).await;
+        window
             .page()
             .await
             .wait("document.querySelector('.univer-host canvas')")
             .await;
         println!("{kind} after {:.1?}", asked.elapsed());
+        window.close();
         trash(&api, &id);
     }
     // The person's session is in the keychain alone.

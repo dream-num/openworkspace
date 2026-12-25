@@ -1,6 +1,7 @@
 //! A conversation, its files, and the bodies of all kinds.
 
-use crate::Walk;
+use crate::{MINE, Walk};
+use serde_json::json;
 use std::time::Duration;
 
 impl Walk {
@@ -28,6 +29,7 @@ impl Walk {
         );
         self.look("The numbers for November", "table");
         self.look("Photos from the site visit", "pictures");
+        self.apart();
         self.look("This week at Northwind: five stories", "complex");
         self.layout();
         self.invitation();
@@ -35,6 +37,46 @@ impl Walk {
         self.look("A page inside a mail", "hostile");
         self.attached();
         self.files();
+    }
+
+    /// Conversations in windows of their own: by a double click in the list, and from their head. What is written in one
+    /// is kept when it closes.
+    fn apart(&mut self) {
+        let subject = "Lunch on Thursday?";
+        let line = format!("message {subject}");
+        self.tour.wait(&line);
+        self.tour.double_click(&line);
+        // The client shows what it showed before.
+        self.tour.wait_gone("to-list");
+        self.tour.turn_to(1);
+        self.tour.wait("subject");
+        assert!(!self.tour.sees("folder inbox"));
+        self.tour.pass(Duration::from_millis(600));
+        self.tour.shot("window");
+        self.tour.click("reply");
+        self.tour.wait("body");
+        self.tour.click("body");
+        self.tour.write("Kept by its window");
+        self.tour.keys("secondary-w");
+        self.tour.turn_to(0);
+        let windows = |cx: &mut gpui::App| (cx.windows().len() == 1).then_some(());
+        self.tour.until("one window", windows);
+        let drafts = self.find("", "drafts");
+        assert_eq!(drafts.len(), 1, "{drafts:?}");
+        let input = json!({ "mailbox": MINE, "draft": drafts[0]["id"] });
+        self.call("mail.draft.discard", input);
+
+        self.open(subject);
+        self.tour.click("mail-apart");
+        self.tour.wait_gone("to-list");
+        self.tour.turn_to(1);
+        self.tour.wait("subject");
+        // Back in the client it is where it was.
+        self.tour.click("bring-back");
+        self.tour.turn_to(0);
+        self.tour.until("one window", windows);
+        self.tour.wait("to-list");
+        self.back();
     }
 
     /// The list, a conversation, the assistant beside it and what is being written, in a small window.
@@ -161,8 +203,11 @@ impl Walk {
         tour.wait("file-view");
         tour.shot("file-pdf");
         tour.click("file-view");
-        tour.pass(Duration::from_millis(700));
-        assert!(tour.opened().iter().any(|opened| opened.ends_with(".pdf")));
+        let opened = (0..60).any(|_| {
+            tour.pass(Duration::from_millis(100));
+            tour.opened().iter().any(|opened| opened.ends_with(".pdf"))
+        });
+        assert!(opened, "the PDF did not open");
         tour.keys("escape");
         tour.wait_gone("look");
         let path = self.folder.join("notes.txt");
