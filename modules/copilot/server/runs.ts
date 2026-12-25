@@ -1,4 +1,4 @@
-import { authoringGuide, officeGuideRequest, researchGuide, researchTools, workspaceResearch, boardRequested, mentionsForms, mentionsSites, officeKindsInSpeech, referencesCurrentSite, requestsNewSite } from "./authoring.ts";
+import { asksOwnWork, authoringGuide, officeGuideRequest, ownWorkGuide, researchGuide, researchTools, workspaceResearch, boardRequested, mentionsForms, mentionsSites, officeKindsInSpeech, referencesCurrentSite, requestsNewSite } from "./authoring.ts";
 import { approvalAuthoring, conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, messageTimes, proposedScalar, publicResult, readReference } from "./lookup.ts";
 import { contextRecords, pageBudget, readPage, READ_CONTEXT, skillRecords, type ContextSources } from "@open-workspace/server-core/agent-access";
 import { recapRequest, repeatedTopic } from "./recap.ts";
@@ -135,6 +135,7 @@ function initialConversationTools(tools: AgentTool[], prompt: string, resolved?:
   if (approvalAuthoring(prompt)) {
     for (const id of ["describe", "plan", "validate", "simulate", "list", "get", "review"]) preferred.add("approvals.template." + id);
   }
+  if (asksOwnWork(prompt)) for (const id of ["workbench.activity.summary", "calendar.event.list"]) preferred.add(id);
   const research = workspaceResearch(prompt);
   if (research) for (const id of [...researchTools, "office.doc.read", "office.sheet.read"]) preferred.add(id);
   const office = officeGuideRequest(prompt, resolved?.moduleId === "office" ? resolved.resources[0]?.kind : undefined);
@@ -2930,6 +2931,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           entry?.unit === "slide" && tools.some(tool => tool.capability === "office.slide.compile")
             ? "After any required research, for a new presentation call office_document_create with kind slide and name only, then immediately use its returned id in office_slide_compile for one complete 960 × 540 SVG at a time, page numbers from 1. Check review.errors after each compile. Fix any text-overlap, text-covered or text-outside-page by reapplying that page before proceeding. Keep chart rectangles clear of the title and subtitle. Put a number and its unit in the same text element. Avoid letter-spacing, word-spacing and external assets. Supply only id, page, svg and notes for new pages. Start svg with <svg. Do not add a data source line unless the person explicitly gave the name of a source. Keep supplied facts exact in the notes too. Keep the deck plan internal. Use office_slide_change for localized edits. Only claim visual verification if images were inspected." : "",
           interactive && purpose === "general" && !sources && workspaceResearch(prompt) && tools.some(tool => tool.capability === sourceSearch) ? researchGuide : "",
+          interactive && purpose === "general" && !sources && asksOwnWork(prompt) && tools.some(tool => tool.capability === "workbench.activity.summary") ? ownWorkGuide : "",
           guide,
           editableDocument
             ? "For an explicit request to edit a selected passage, read that passage and then call office_doc_write with mode selection, the exact same id and range including revision, and the complete revised passage. Never guess positions from visible text. If a local edit needs a missing range, ask the person to select the passage. A read or a suggested rewrite cannot save anything. Only report a save after a successful write. If saved.worktree exists, tell the person the draft awaits review and the original is unchanged."

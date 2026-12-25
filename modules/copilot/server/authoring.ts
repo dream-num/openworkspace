@@ -41,6 +41,12 @@ export function workspaceResearch(prompt: string) {
   return /跨(?:多个?)?(?:文档|文件|应用)|知识图谱|工作(?:区|空间)[中内里]|全局检索|(?:参考|读取|查找|搜索|检索|基于|根据|结合|汇总|对比|查阅|整合|从).{0,80}(?:《|已有|现有|云盘|工作区|知识库|文件|资料库|记录中|多份|两份)|\b(?:knowledge graph|across (?:my |our )?(?:files|documents|apps)|(?:search|read|using|from|based on|combine|compare|summarize)\b.{0,80}\b(?:files?|workspace|existing|documents|drive|knowledge base|reports))\b/iu.test(prompt);
 }
 
+const chineseWorkReview = /(?:\u6211|\u81ea\u5df1)(?!\u4eec)[^\u3002\uff1f\n]{0,16}(?:[\u505a\u5e72\u5fd9\u5b8c\u5904\u6279]\u6210?\u7406?\u4e86|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e|\u8bb0\u5f55|\u60c5\u51b5))|[\u65e5\u5468\u6708]\u62a5|\u5de5\u4f5c(?:\u603b\u7ed3|\u56de\u987e)/u;
+/** A person asking what they themselves did: a review of a day, a week or a month, or a report of their work. */
+export const asksOwnWork = (prompt: string) => chineseWorkReview.test(prompt)
+  || /\bwhat (?:did|have) i (?:do|done|work(?:ed)? on|finish(?:ed)?|complete[d]?|get done|gotten done|achieved?|accomplish(?:ed)?)\b|\bwhat i(?:['\u2019]ve| have)? (?:did|done|worked on|finished|completed|got(?:ten)? done|achieved|accomplished)\b|\b(?:review|recap|summari[sz]e|sum up) my (?:day|week|month|work)\b|\bmy (?:daily|weekly|monthly) (?:report|review|recap|summary)\b|\b(?:draft|write|prepare) (?:a |my |the )?(?:daily|weekly|monthly) report\b/iu.test(prompt);
+export const ownWorkGuide = "For what the person did in a period call workbench_activity_summary once with that period before answering. It is their own record of finished tasks, files, approvals and chats. Name the period by firstDay and lastDay. Lead with the tasks and approvals and list each of them by title with its link, one line for a series such as Follow up 1 to 9. Then give the files and chats by their count with the names. After the named ones say how many more there are. Say in plain words which sources are incomplete, or that nothing was recorded. Write plainly, without emoji. Read calendar_event_list only when they ask about meetings. Never ask which source to read, never praise or judge the work, and add nothing the record does not show.";
+
 export const researchTools = ["knowledge.search", "knowledge.graph.context", "knowledge.passage.get", "drive.file.lookup"];
 
 export const researchGuide = [
