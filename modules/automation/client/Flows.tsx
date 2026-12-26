@@ -104,7 +104,7 @@ export default function Flows({ app, route }: AppPageProps) {
       <Suspense fallback={<LoadingBar label={t("flows.loading")}/>}>
         <FlowEditor key={id} id={id} back="#/flows/mine" me={me}/>
       </Suspense></div> :
-    <div key={library ? "library" : place} className={`fl-main ${library || contributed || place === "catalog" ? "fl-library" : ""} ${place === "skills" ? "fl-skills" : ""}`}>
+    <div key={library ? "library" : place} className={library || contributed || place === "catalog" ? "fl-main fl-library" : "fl-main"}>
       {problem && <p role="alert" className="fl-error">{problem}</p>}
       {place === "catalog" ? <CapabilityLibrary key={sessionScope(session)}/> : contributed ? <Suspense fallback={<LoadingBar label={t("flows.loading")}/>}>
         {place === "connections" ? <StudioConnections tab={id}/> : Content ? <Content base={`/flows/${place}`} route={route}/> : <p role="status">{t("flows.nav.unavailable")}</p>}
