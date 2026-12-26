@@ -193,8 +193,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(netHttp.iceServers.length, 2);
     const relayEntry = netHttp.iceServers[1];
     const [expiryText, deviceId] = relayEntry.username.split(":");
-    assert.ok(deviceId.startsWith("check-"), `expected ephemeral check device id, got ${deviceId}`);
-    assert.equal(deviceId.includes("ada"), false, "user id never embedded in TURN username");
+    // Random hexadecimal digits can spell a short user id, so the whole shape is checked instead.
+    assert.match(relayEntry.username, /^\d+:check-[0-9a-f]{12}$/, "the username is an expiry and a random device, never a user id");
     assert.ok(Number(expiryText) >= beforeTs + 298 && Number(expiryText) <= beforeTs + 305);
     assert.equal(relayEntry.credential, createHmac("sha1", TURN_SECRET).update(relayEntry.username).digest("base64"));
     assert.equal(JSON.stringify(netHttp).includes(TURN_SECRET), false);

@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "Aperçu de l’original (lecture seule)",
   "drive.preview.editAsCopy": "Modifier dans {app} (créer une copie)",
   "drive.copyDialog.title": "Créer une copie modifiable ?",
-  "drive.copyDialog.body": "Le fichier original « {name} » restera intact. Une copie {app} sera créée dans ce dossier pour l’édition et la collaboration en ligne.",
+  "drive.copyDialog.body": "Le fichier original « {name} » restera intact. Une copie modifiable s’ouvrira dans {app} dans un nouvel onglet.",
   "drive.copyDialog.nameLabel": "Nom de la copie",
   "drive.copyDialog.appLabel": "Ouvrir avec",
   "drive.copyDialog.confirm": "Créer une copie et la modifier",

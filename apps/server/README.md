@@ -4,10 +4,10 @@ This package assembles the API process, CLI and browser assets for an installati
 
 **Today.** For a local network, the installed command prepares and renews a private IPv4 certificate, exports its public enrollment files, and starts a single server with [LAN HTTPS](../../docs/guides/installation.md#https-on-a-private-ipv4-address). The local Debian, RPM, macOS and Windows packages include Node 24. They install a dedicated service through systemd, launchd or Windows Service Control Manager. FR1: by default the first `ows start` installs every built feature into `~/.open-workspace` with no interactive prompt, or takes `--features`, `--without`, `--answers FILE` or `--interactive` (to choose in the terminal), then starts with accounts of the workspace's own on the loopback address and the chosen features' modules and prints the set-up link ([apps/cli](../cli/DESIGN.md)); `WORKSPACE_AUTH=local` keeps the installation console below. The package builder emits JavaScript for the installed API and CLI, includes the web and embedded editor pages, and pins the runtime dependencies declared by the workspace. The default command starts the API and serves the packaged page. The data directory defaults to `~/.open-workspace`. Pass `--data` and `--port` to override those defaults. Office collaboration runs in the server process on a one-machine installation. The deployment file or `WORKSPACE_EXCHANGE_UNIT_RUNTIME` can select isolated workers. Private media and recorder packages can enroll alongside the workspace. The media package can also run on a separate host. A host administrator may use `firewall show` and `firewall watch` to inspect verified local endpoints and maintain scoped rules in firewalld, UFW, PF or Windows Firewall; see [LAN firewall operation](../../docs/guides/installation.md#allow-lan-traffic-through-linux-firewalld).
 
-When the owner publishes a product release with a `v` tag, the [installation workflow](../../.github/workflows/server-install.yml) tests the server tarball against SQLite and PostgreSQL, including upgrades and recovery. After both pass, it attaches that tarball to the release. Download the `open-workspace-server-<version>.tgz` asset and install it on a machine with Node.js 24.7.0 or later and npm:
+When the owner publishes a product release with a `v` tag, the [installation workflow](../../.github/workflows/server-install.yml) tests the server tarball against SQLite and PostgreSQL, including upgrades and recovery. After both pass, it attaches that tarball to the release. Download the `openworkspace.io-<version>.tgz` asset and install it on a machine with Node.js 24.7.0 or later and npm:
 
 ```sh
-npm install --global ./open-workspace-server-*.tgz
+npm install --global ./openworkspace.io-[0-9]*.tgz
 ows start
 ```
 
@@ -20,7 +20,7 @@ To build from source, use the package manager pinned in the root manifest:
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-pnpm --filter @universpace/ows run build
+pnpm --filter openworkspace.io run build
 npm pack ./apps/server/dist
 ```
 
@@ -64,7 +64,7 @@ For a separate WebSocket pool, join a trusted machine with `--roles live`. It us
 Build on a Linux x64 or ARM64 host with Debian's `dpkg-deb`, the official Node.js 24.x distribution (24.7.0 or later) and the server tarball. The builder resolves production dependencies for that architecture. The target machine needs systemd and the system libraries declared by the package. Installation uses the bundled runtime and works offline.
 
 ```sh
-node apps/server/native/debian/build.mjs --tarball /path/to/open-workspace-server-0.1.0.tgz --output ./packages
+node apps/server/native/debian/build.mjs --tarball /path/to/openworkspace.io-0.1.0.tgz --output ./packages
 sudo apt install ./packages/open-workspace-server_0.1.0-1_arm64.deb
 sudo journalctl -u open-workspace.service
 ```
@@ -76,7 +76,7 @@ Choose the package built for the target architecture. The service runs as `ows` 
 On the target x64 or ARM64 Linux architecture, install the RPM build tools and use the official Node.js 24.x distribution (24.7.0 or later). Build the application tarball as above, then build the RPM. For example, on ARM64:
 
 ```sh
-node apps/server/native/rpm/build.mjs --tarball /path/to/open-workspace-server-0.1.0.tgz --output ./packages
+node apps/server/native/rpm/build.mjs --tarball /path/to/openworkspace.io-0.1.0.tgz --output ./packages
 sudo dnf install ./packages/open-workspace-server-0.1.0-1.aarch64.rpm
 sudo journalctl -u open-workspace.service
 ```
@@ -88,7 +88,7 @@ RPM uses the same `ows` account, service, configuration directory and data direc
 Build the package on a Mac of the target architecture with the official Node.js 24.x distribution (24.7.0 or later). The build uses Apple's `pkgbuild`. Install the local package with Installer. The following commands use the ARM64 package:
 
 ```sh
-node apps/server/native/macos/build.mjs --tarball ./open-workspace-server-0.1.0.tgz --output ./packages
+node apps/server/native/macos/build.mjs --tarball ./openworkspace.io-0.1.0.tgz --output ./packages
 sudo installer -pkg ./packages/open-workspace-server-0.1.0-1-arm64.pkg -target /
 sudo launchctl print system/org.open-workspace.server
 ```
@@ -102,7 +102,7 @@ The unsigned package passed the [native installation test on macOS 15.8.2 ARM64]
 On an x64 Windows builder with the official Node.js 24.x distribution (24.7.0 or later) and WiX Toolset 3.14, build the application tarball, then build the local MSI. A package revision is between 1 and 99. Install it from an elevated PowerShell window:
 
 ```powershell
-node apps/server/native/windows/build.mjs --tarball .\open-workspace-server-0.1.0.tgz --output .\packages
+node apps/server/native/windows/build.mjs --tarball .\openworkspace.io-0.1.0.tgz --output .\packages
 msiexec /i .\packages\open-workspace-server-0.1.0-1-x64.msi
 Get-Service OpenWorkspace
 Get-Content "$env:ProgramData\Open Workspace Server\Logs\OpenWorkspaceService.out.log" -Tail 12

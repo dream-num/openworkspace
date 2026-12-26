@@ -11,6 +11,32 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 
 const kinds = ["sheet", "doc", "smartdoc", "slide", "base", "board"];
 
+async function checkPhoneImport(page: Page, kind: string) {
+  const current = page.url();
+  const more = page.locator(".editor-header-actions").getByRole("button", { name: "More actions", exact: true });
+  await more.tap();
+  const action = page.getByRole("button", { name: "Import", exact: true });
+  if (kind === "board") {
+    await expect(page.getByText("Feature availability on phones", { exact: true })).toBeVisible();
+    await expect(action).toHaveCount(0);
+    await more.tap();
+    return;
+  }
+  await action.tap();
+  const dialog = page.getByRole("dialog", { name: /^Import into / });
+  await expect(dialog.getByRole("tab", { name: "Upload" })).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.getByRole("button", { name: /^Import as new / })).toBeDisabled();
+  if (kind === "sheet") {
+    await dialog.locator('input[type="file"]').setInputFiles({ name: "phone.csv", mimeType: "text/csv", buffer: Buffer.from("Item,Count\nCards,42\n") });
+    await dialog.getByRole("button", { name: "Import as new spreadsheet" }).tap();
+    await expect(page.getByRole("status").getByRole("button", { name: "Open in new tab" })).toBeVisible({ timeout: 30_000 });
+  } else {
+    await dialog.getByRole("button", { name: "Cancel" }).tap();
+  }
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(current);
+}
+
 for (const kind of kinds) {
   test(`opens a new ${kind} in its mobile interface`, async ({ page }) => {
     const errors: string[] = [];
@@ -25,6 +51,7 @@ for (const kind of kinds) {
     // The desktop chrome is not drawn: the SDK's mobile controls take its place.
     await expect(page.getByRole("menubar")).toBeHidden();
     await expect(page.getByRole("toolbar", { name: "Editing toolbar" })).toBeHidden();
+    await checkPhoneImport(page, kind);
     expect(errors).toEqual([]);
   });
 }
@@ -70,6 +97,7 @@ test("MW2 edits a PDF on a phone and restores its pages after reopening", async 
   await expect(shell).toBeVisible();
   await saved(page, 60_000);
   await expect(page.getByRole("menubar")).toBeHidden();
+  await checkPhoneImport(page, "pdf");
   const overview = shell.locator('[data-pdf-page-overview="true"]');
   await expect(overview).toBeVisible();
   await measure(page, { pdfOverview: overview, pdfPage: overview.getByRole("button", { name: "Page 1", exact: true }) });

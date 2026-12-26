@@ -27,8 +27,8 @@ import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { CHANGED_ELSEWHERE, contentRevision, type DraftReason, type FileDraft } from "@open-workspace/core/files";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import {
-  createFile, deleteFile, discardDraft, discardFreshFile, draftAsCopy, draftOf, duplicateFile, fileAsNow, filesChanged, filesPlace, isFreshFile, keepDraft, keepFreshFile, listFiles,
-  markFreshFile, openForCollaboration, readContent, readDraft, saveContent, sharingHere, takePreviewSnapshot, updateFile,
+  createFile, discardDraft, discardFreshFile, draftAsCopy, draftOf, duplicateFile, fileAsNow, filesChanged, filesPlace, isFreshFile, keepDraft, keepFreshFile, listFiles,
+  markFreshFile, openForCollaboration, readContent, readDraft, saveContent, sharingHere, updateFile,
 } from "../storage";
 import { entryLabel, isAvailable, menuTexts, reasonFor, reasonText, shortcutText, type MenuAction, type MenuEntry, type MenuGroup } from "../ui/menu";
 import { arrangeEditor } from "./arrangement";
@@ -42,6 +42,7 @@ import { download, FileDialog, Popover, ProductIcon, ShareDialog } from "../shel
 import { useOfflineFiles } from "../home/offline";
 import { serverStatus, workspaceLink } from "../server";
 import type { AppActions, EditorChrome, EditorContext, EditorDialogProps, EditorModule, EditorSession, SelectionFormat } from "./session";
+import { useFileImport, useImportNotice } from "./use-file-import";
 import { DraftDialog, type DraftPlace } from "./DraftDialog";
 
 void loadSkinPart("editor");
@@ -137,10 +138,11 @@ export default function EditorShell({ file, back, returnTo }: FileViewProps) {
   const access = kindById(file.kind)?.mountCapabilities?.map(key => can(file, key)) ?? [];
   const viewport = useFormFactor();
   const [dialogForm, setDialogForm] = useState<FormFactor>();
+  const importNotice = useImportNotice();
   const form = dialogForm ?? viewport;
   const reviewOnPhone = form === "mobile" && hasReviewToolbar(file) && !can(file, "canEdit");
   return <Editor key={JSON.stringify([locale, form, reviewOnPhone, ...access])} form={form} setDialogForm={setDialogForm}
-    reviewOnPhone={reviewOnPhone} file={file} kind={file.kind} back={back} closing={closing} returnTo={returnTo}/>;
+    reviewOnPhone={reviewOnPhone} file={file} kind={file.kind} back={back} closing={closing} returnTo={returnTo} importNotice={importNotice}/>;
 }
 
 /** The module that edits a kind of file, as the kind's app declares it. */
@@ -155,9 +157,10 @@ async function loadEditor(kind: Kind, form: FormFactor) {
 }
 
 /** The frame around one open file: title bar, menu bar, toolbar, saving, and the editor's own canvas. */
-function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setDialogForm }: {
+function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setDialogForm, importNotice }: {
   reviewOnPhone: boolean; file: WorkspaceFile; kind: Kind; back: string; returnTo?: ReturnTarget;
   closing: RefObject<Promise<void>>; form: FormFactor; setDialogForm(form?: FormFactor): void;
+  importNotice: ReturnType<typeof useImportNotice>;
 }) {
   const locale = useLocale();
   const t = (text: string) => translate(text, locale);
@@ -246,7 +249,8 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   const canPrint = can(file, "canPrint");
   const [ProductDialog, setProductDialog] = useState<ComponentType<EditorDialogProps>>();
   const [refusedParts, setRefusedParts] = useState<ReturnType<typeof partsRefused>>();
-  const dialogOpen = Boolean(panel || ProductDialog || refusedParts);
+  const importer = useFileImport(kind, file.parentId, importNotice, loaded?.session.exchange);
+  const dialogOpen = Boolean(panel || ProductDialog || refusedParts || importer.active);
   const selectAllRef = useRef<(() => void) | undefined>(undefined);
   // Dual-screen slideshow audience windows open the same file URL with `?playMode=1`: keep only the canvas visible.
   const audienceMode = kind === "slide" && new URLSearchParams(window.location.search).get("playMode") === "1";
@@ -293,12 +297,12 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   // On a workspace server the file's access is asked again every few seconds while it is open (AUTH-08): a change
   // reaches the page's list, and access taken away closes the document here.
   const [lost, setLost] = useState(false);
-  // A product dialog can hold unsent feedback and selections. Let it reflow while its editor stays mounted.
+  // A dialog can hold unsent feedback or a selected file. Keep the editor and its converter until it closes.
   useLayoutEffect(() => {
-    if (!ProductDialog || lost) return;
+    if ((!ProductDialog && !importer.active) || lost) return;
     setDialogForm(form);
     return () => setDialogForm(undefined);
-  }, [ProductDialog, lost, form, setDialogForm]);
+  }, [ProductDialog, importer.active, lost, form, setDialogForm]);
   useEffect(() => {
     if (!sharingHere()) return;
     let live = true;
@@ -524,22 +528,17 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       let snapshot = stored;
       const converted = stored instanceof Blob;
       if (stored instanceof Blob) {
-        const stashed = takePreviewSnapshot(entry.id);
-        if (stashed !== undefined) {
-          snapshot = stashed;
-        } else {
-          // An uploaded Office or PDF file opened with this editor. The exchange client belongs to an editor
-          // instance, so a short-lived one converts the bytes; the result then replaces them as the content.
-          const converter = await product.mount(container, entry, undefined, { locale: getLocale(), formFactor: form });
-          try {
-            snapshot = await converter.exchange?.importFile?.(new File([stored], entry.importName ?? entry.name));
-          } finally {
-            converter.dispose();
-            container.replaceChildren();
-          }
-          if (!alive) return;
-          if (!snapshot) throw new Error(translate("workspace.theFileCouldNotBeImported", getLocale()));
+        // An uploaded Office or PDF file opened with this editor. The exchange client belongs to an editor
+        // instance, so a short-lived one converts the bytes; the result then replaces them as the content.
+        const converter = await product.mount(container, entry, undefined, { locale: getLocale(), formFactor: form });
+        try {
+          snapshot = await converter.exchange?.importFile?.(new File([stored], entry.importName ?? entry.name));
+        } finally {
+          converter.dispose();
+          container.replaceChildren();
         }
+        if (!alive) return;
+        if (!snapshot) throw new Error(translate("workspace.theFileCouldNotBeImported", getLocale()));
         // Someone who may not change the file reads the conversion and leaves the file as it came.
         if (writable && !person) {
           await saveContent(entry.id, snapshot, "");
@@ -823,36 +822,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       await updateFile(file.id, { watermark: text });
       loaded?.session.watermark?.(text);
     },
-    importFile: () => {
-      const exchange = loaded?.session.exchange;
-      if (!exchange?.importFile && !exchange?.importToFile) return false;
-      const input = document.createElement("input");
-      input.type = "file";
-      input.accept = exchange.imports.map((extension) => `.${extension}`).join(",");
-      input.onchange = () => {
-        const source = input.files?.[0];
-        if (source) run(() => working("workspace.importing", async () => {
-          if (exchange.importToFile) {
-            const created = await exchange.importToFile(source, file.parentId);
-            await leave(() => `#/file/${created.id}`);
-            return;
-          }
-          const data = await exchange.importFile!(source);
-          if (!data) throw new Error(t("workspace.theFileCouldNotBeImported"));
-          // The imported snapshot becomes a new file next to this one; the editor gives it the new file's ID when it opens.
-          const created = await createFile(kind, file.parentId, { name: source.name.replace(/\.[^.]+$/, "") });
-          try {
-            await saveContent(created.id, data, "");
-          } catch (error) {
-            await updateFile(created.id, { trashedAt: Date.now() }).catch(() => undefined);
-            await deleteFile(created.id).catch(() => undefined);
-            throw error;
-          }
-          await leave(() => `#/file/${created.id}`);
-        }));
-      };
-      input.click();
-    },
+    importFile: () => importer.open?.(),
     exportAs: (extension) => working("workspace.exporting", async () => {
       keepFreshFile(file.id);
       const convert = loaded?.session.exchange?.exports[extension];
@@ -1182,6 +1152,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     overlays={<>
       {lost && <div className="message editor-message editor-lost" role="alert"><h1>{t("workspace.accessRemoved")}</h1><p>{t("workspace.accessRemovedHint")}</p>
         <a className="secondary" href={back}>{t("workspace.backToFiles")}</a></div>}
+      {!lost && importer.view}
       {note && <div className="editor-toast" role="note">{t(note)}</div>}
       {!lost && loaded?.session.overlay?.({ locale, file, flush: () => flushRef.current(), openDialog: app.openDialog })}
       {unsaved?.open && !lost && <DraftDialog reason={unsaved.reason} place={unsaved.place} contents={drafts.contents} compare={loaded?.product.compare}

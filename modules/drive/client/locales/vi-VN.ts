@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "Xem trước bản gốc (chỉ đọc)",
   "drive.preview.editAsCopy": "Chỉnh sửa trong {app} (tạo bản sao)",
   "drive.copyDialog.title": "Tạo bản sao có thể chỉnh sửa?",
-  "drive.copyDialog.body": "Tệp gốc “{name}” được giữ nguyên. Một bản sao {app} mới sẽ được tạo trong thư mục này để chỉnh sửa và cộng tác trực tuyến.",
+  "drive.copyDialog.body": "Tệp gốc “{name}” được giữ nguyên. Một bản sao có thể chỉnh sửa sẽ mở trong {app} ở thẻ mới.",
   "drive.copyDialog.nameLabel": "Tên bản sao",
   "drive.copyDialog.appLabel": "Mở bằng",
   "drive.copyDialog.confirm": "Tạo bản sao và chỉnh sửa",

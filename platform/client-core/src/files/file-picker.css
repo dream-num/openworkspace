@@ -19,7 +19,7 @@
 .fp-tabs[data-after] { --fp-end: transparent; }
 .fp-tabs:dir(rtl) { --fp-direction: to left; }
 .fp-tabs { mask-image: linear-gradient(var(--fp-direction, to right), var(--fp-start, black), black 16px, black calc(100% - 16px), var(--fp-end, black)); }
-.app-dialog .fp-tab { position: relative; flex: 0 0 auto; min-height: 48px; padding-inline: 16px; border: 0; background: transparent; cursor: pointer;
+.app-dialog .fp-tab { position: relative; flex: 0 0 auto; min-height: 48px; padding-inline: 16px; scroll-margin-inline: 16px; border: 0; background: transparent; cursor: pointer;
   color: var(--ow-color-on-surface-variant); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
 .app-dialog .fp-tab:hover { background: var(--ow-color-state-hover-variant); }
 .app-dialog .fp-tab[aria-selected="true"] { color: var(--ow-color-primary); }
@@ -72,7 +72,8 @@
   margin: 16px 24px; padding: 32px; border: 2px dashed var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); color: var(--ow-color-on-surface-variant); }
 .fp-upload.is-dragging { border-color: var(--ow-color-primary); background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent); }
 .fp-upload p.fp-over { color: var(--ow-color-on-surface); font-size: var(--ow-font-size-14); }
-.fp-upload p { margin: 0; font: var(--ow-font-size-16, 16px)/var(--ow-font-line-24) var(--ow-font-family-body); }
+.fp-upload p.fp-formats { font-size: var(--ow-font-size-14); }
+.fp-upload p { margin: 0; max-width: 100%; overflow-wrap: anywhere; text-align: center; font: var(--ow-font-size-16, 16px)/var(--ow-font-line-24) var(--ow-font-family-body); }
 .fp-sent { list-style: none; margin: 0; padding: 0; width: min(480px, 100%); }
 .fp-sent li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 32px; padding-block: 4px; color: var(--ow-color-on-surface); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
 .fp-sent li > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
@@ -115,7 +116,7 @@
   .fp-foot.fp-choice { flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; padding: 8px 12px; }
   .fp-choice .fp-count { flex: 1 0 100%; font-size: var(--ow-font-size-12); }
   .fp-choice .fp-selected { flex: 1 0 100%; min-width: 0; padding: 0; }
-  .fp-choice .ow-ui-btn { padding-inline: 12px; }
+  .fp-choice .ow-ui-btn { padding-inline: 12px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 }
 @media (max-width: 599px) {
   .fp-tools { padding-inline: 12px; gap: 4px; }
@@ -149,4 +150,15 @@
   .fp-choice:has(.fp-selected) .fp-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .fp-selected button { max-width: 100%; }
   .fp-selected svg { flex: none; }
+}
+
+.toast.fp-import-result { z-index: 1002; max-width: calc(100vw - 48px); box-sizing: border-box; }
+.fp-import-result .ow-ui-snackbar-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-import-result .ow-ui-snackbar-action { flex: none; color: var(--ow-color-inverse-primary); }
+@media (max-width: 599px) {
+  .toast.fp-import-result {
+    bottom: calc(88px + env(safe-area-inset-bottom)); flex-wrap: wrap; justify-content: flex-end;
+    padding-block: 10px 4px; row-gap: 0;
+  }
+  .fp-import-result .ow-ui-snackbar-action { min-height: var(--ow-control-height-40); }
 }

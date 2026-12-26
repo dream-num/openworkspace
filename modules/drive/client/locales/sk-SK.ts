@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "Náhľad originálu (iba na čítanie)",
   "drive.preview.editAsCopy": "Upraviť v {app} (vytvoriť kópiu)",
   "drive.copyDialog.title": "Vytvoriť upraviteľnú kópiu?",
-  "drive.copyDialog.body": "Pôvodný súbor „{name}“ zostane nezmenený. V tomto priečinku vznikne kópia pre {app} na úpravy a spoluprácu online.",
+  "drive.copyDialog.body": "Pôvodný súbor „{name}“ zostane nezmenený. Na novej karte sa v aplikácii {app} otvorí kópia na úpravy.",
   "drive.copyDialog.nameLabel": "Názov kópie",
   "drive.copyDialog.appLabel": "Otvoriť v aplikácii",
   "drive.copyDialog.confirm": "Vytvoriť a upraviť kópiu",
