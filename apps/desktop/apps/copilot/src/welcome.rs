@@ -13,7 +13,9 @@ use gpui::{
 };
 use gpui_component::tooltip::Tooltip;
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace, beside,
+    MEDIUM, Named, Paints, Route, Words, Workspace, beside,
+    cut::cut,
+    look::over,
     parts::{column, row, symbol},
 };
 use std::rc::Rc;
@@ -182,7 +184,7 @@ impl Welcome {
             };
             Start {
                 name: (&skill.name).into(),
-                icon: Some("bolt"),
+                icon: Some("menu_book"),
                 words: (&skill.name).into(),
                 lead: (&skill.description).into(),
                 press: Rc::new(write),
@@ -249,20 +251,67 @@ impl Render for Hello {
 
 /// One of the things to begin with, as a button.
 fn draw(start: Start, id: SharedString, cx: &App) -> Stateful<Div> {
-    let paint = cx.paint();
-    let (press, lead) = (start.press, start.lead);
+    let press = start.press;
     begin(id, cx)
         .children(start.icon.map(|icon| {
             symbol(icon)
                 .size(px(16.))
                 .flex_none()
-                .text_color(paint.primary)
+                .text_color(cx.paint().primary)
         }))
         .child(div().min_w_0().child(start.words))
-        .when(!lead.is_empty(), |start| {
-            start.tooltip(move |window, cx| Tooltip::new(lead.clone()).build(window, cx))
-        })
         .on_click(move |_, window, cx| press(window, cx))
+}
+/// The skills that are on, under a line that says so. Each has its sign and tells what it does under the pointer.
+fn skilled(skills: Vec<Start>, cx: &App) -> Div {
+    let paint = cx.paint();
+    let one = |start: Start| {
+        let name = SharedString::from(format!("suggest {}", start.name));
+        let (press, lead) = (start.press, start.lead);
+        row()
+            .id(name.clone())
+            .role(Role::Button)
+            .tab_index(0)
+            .relative()
+            .min_h(px(28.))
+            .max_w_full()
+            .px(px(11.))
+            .gap(px(4.))
+            .border_1()
+            .border_color(paint.primary.opacity(0.28))
+            .rounded_full()
+            .bg(over(paint.primary_container, 0.45, paint.surface))
+            .cursor_pointer()
+            .focus_visible(|start| start.border_color(paint.focus_ring))
+            .hover(|start| start.bg(over(paint.primary_container, 0.75, paint.surface)))
+            .text_size(px(12.))
+            .text_color(paint.primary)
+            .font_weight(MEDIUM)
+            .children(
+                start
+                    .icon
+                    .map(|icon| symbol(icon).size(px(14.)).flex_none()),
+            )
+            .child(div().min_w_0().child(cut(start.words)))
+            .when(!lead.is_empty(), |start| {
+                start.tooltip(move |window, cx| Tooltip::new(lead.clone()).build(window, cx))
+            })
+            .on_click(move |_, window, cx| press(window, cx))
+            .named(name)
+    };
+    let label = div()
+        .text_size(px(12.))
+        .font_weight(MEDIUM)
+        .text_color(paint.on_surface_variant)
+        .child(cx.text("copilot.skills.starterLabel"));
+    let row = row()
+        .w_full()
+        .flex_wrap()
+        .justify_center()
+        .gap(px(6.))
+        .children(skills.into_iter().map(one));
+    let group = column().w_full().items_center().gap(px(8.));
+    group.child(label).child(row)
 }
 
 impl Render for Welcome {
@@ -283,22 +332,18 @@ impl Render for Welcome {
             };
             start.named(name)
         };
-        // A skill has its sign and tells what it does under the pointer. It is offered like what can be asked.
-        let lines = [self.starts(cx), self.skills(cx)].into_iter();
-        let lines = lines.filter(|starts| !starts.is_empty());
+        let starts = self.starts(cx).into_iter().map(one);
         let starts = match beside {
-            true => column()
+            true => column().w_full().gap(px(8.)).children(starts),
+            false => row()
                 .w_full()
+                .flex_wrap()
+                .justify_center()
                 .gap(px(8.))
-                .children(lines.flatten().map(one)),
-            false => column().w_full().gap(px(8.)).children(lines.map(|starts| {
-                row()
-                    .flex_wrap()
-                    .justify_center()
-                    .gap(px(8.))
-                    .children(starts.into_iter().map(one))
-            })),
+                .children(starts),
         };
+        let skills = self.skills(cx);
+        let skills = (!skills.is_empty()).then(|| skilled(skills, cx));
         let begins = column()
             .relative()
             .w_full()
@@ -306,6 +351,7 @@ impl Render for Welcome {
             .gap(px(20.))
             .child(hello(face, title, lead, beside, cx))
             .child(starts)
+            .children(skills)
             .named("welcome");
         // In the panel the first words stand at the top, as the page has them, and what can be asked right under them.
         column()
@@ -326,7 +372,6 @@ mod tests {
         let of = |provider: &str| {
             let mut seen = OnScreen {
                 name: Ok("A".into()),
-                icon: "draft",
                 context: Default::default(),
             };
             seen.context.provider_id = provider.into();

@@ -3,6 +3,7 @@
 
 use crate::{
     attach::{Attached, File},
+    bounds::sign,
     dictate::Dictates,
     mode::Mode,
     on_screen::OnScreen,
@@ -28,7 +29,7 @@ use ows_client::CallError;
 use ows_ui::{
     Answer, Calls, Named, Paints, Route, Words, Workspace,
     beside::Now,
-    parts::{column, glyph, icon_button, lifted, menu_item, quiet, resting, row, symbol},
+    parts::{column, glyph, icon_button, lifted, menu_item, quiet, resting, row},
     voice::{Clip, Recorded, Recorder},
 };
 use std::{
@@ -555,7 +556,7 @@ impl Composer {
         let mut rows: Vec<AnyElement> = vec![];
         for (at, offer) in offers.list.iter().enumerate() {
             let (of, icon, lead) = match offer {
-                Offer::Skill(skill) => ("copilot.composer.skills", "bolt", &skill.description),
+                Offer::Skill(skill) => ("copilot.composer.skills", "menu_book", &skill.description),
                 Offer::Source(source) if source.is_project() => {
                     ("copilot.project.group", source.icon, &source.detail)
                 }
@@ -585,9 +586,10 @@ impl Composer {
                 .when(at == offers.chosen, |line| line.bg(paint.item_highlight))
                 .hover(|line| line.bg(paint.state_hover))
                 .child(
-                    symbol(icon)
-                        .size(px(18.))
-                        .text_color(paint.on_surface_variant),
+                    div()
+                        .flex_none()
+                        .text_color(paint.on_surface_variant)
+                        .child(sign(icon, 18., cx)),
                 )
                 .child(
                     div()
@@ -653,7 +655,7 @@ impl Composer {
                 .item(
                     menu_item(
                         "add-drive",
-                        "folder",
+                        "folder_open",
                         cx.text("copilot.composer.addFromDrive"),
                     )
                     .disabled(closed)
@@ -701,7 +703,7 @@ impl Composer {
                 .size(px(28.))
                 .p_0()
                 .rounded(px(14.))
-                .icon(glyph("stop"))
+                .icon(glyph("stop_circle"))
                 .tooltip(cx.text("copilot.stop"))
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(Wish::Stop)))
                 .named("stop")
@@ -725,15 +727,16 @@ impl Composer {
                 .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)))
                 .named("send")
         };
+        // As on the page: what is added stands at the left, how it is said and sent at the right.
         row()
             .justify_between()
+            .child(row().children((!self.plain).then(|| self.plus(cx))))
             .child(
                 row()
-                    .gap(px(2.))
-                    .children((!self.plain).then(|| self.plus(cx)))
-                    .children(voice),
+                    .gap(px(6.))
+                    .children(voice)
+                    .child(div().relative().child(send)),
             )
-            .child(div().relative().child(send))
             .into_any_element()
     }
 }

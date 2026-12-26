@@ -79,6 +79,7 @@
   "copilot.readInBrowser": "Read aloud in the browser",
   "copilot.scheduled.deleteLead": "It will not run again.",
   "copilot.screen.ask": "Ask about {name}",
+  "copilot.skills.starterLabel": "Try your active skills",
   "copilot.source.sites": "Sites",
   "copilot.voiceInBrowser": "Speak in the browser",
   "copilot.voiceOpened": "Voice opens in your browser.",
