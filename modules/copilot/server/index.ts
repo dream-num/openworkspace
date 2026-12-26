@@ -159,14 +159,16 @@ export const copilotEvents: EventDefinition[] = [
   },
 ];
 
+const DEFAULT_MAX_TURNS = 30;
 const settings: ServerConfigDefinition[] = [
   ...profileSettings,
   // The Workspace Agent's rules at four levels (WA1, decision 0042), copilot.agentExternalActions among them as C1 had it.
   ...policySettings,
   {
-    key: "copilot.maxTurns", version: 1, type: "integer", default: 10, minimum: 1, maximum: 50, scopes: ["organization"], narrows: true, effect: "live",
+    key: "copilot.maxTurns", version: 1, type: "integer", default: DEFAULT_MAX_TURNS, minimum: 1, maximum: 50, scopes: ["organization"],
+    narrows: true, floor: true, organizationMayLoosenDefault: true, effect: "live",
     label: "Model calls in one answer",
-    description: "How many times Copilot may call the model while answering one prompt, each followed by the tools it asked for. 10 by default, as the OpenAI Agents SDK's max_turns; an organization may lower it.",
+    description: "Maximum model calls per Copilot answer, including the final reply. The default is 30. Choose 1 to 50 within the deployment limit. One call can request several tools.",
   },
   {
     key: "copilot.retentionDays", version: 1, type: "integer", default: 548, minimum: 1, maximum: 3650, scopes: ["organization"], effect: "live",
@@ -555,7 +557,7 @@ export const copilot: ServerModule = {
     async settings(context) {
         const at = placesOf(context.workspace, context.actor.id);
         return {
-          maxTurns: await configuration.value<number>("copilot.maxTurns", at) ?? 10,
+          maxTurns: await configuration.value<number>("copilot.maxTurns", at) ?? DEFAULT_MAX_TURNS,
           retentionDays: await configuration.value<number>("copilot.retentionDays", at) ?? 548,
         };
       },

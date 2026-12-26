@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "Nenhum registro correspondente.",
   "copilot.lookup.emptyCell": "A célula solicitada está vazia.",
   "copilot.lookup.incomplete": "O assistente não conseguiu concluir a tarefa com o conteúdo selecionado.",
+  "copilot.chat.turnLimit": "Atingi o limite de chamadas ao modelo para esta resposta ({limit, number}). Confira as etapas acima antes de pedir que eu continue.",
+  "copilot.chat.repeated": "Parei para evitar repetir a mesma operação. Confira as etapas concluídas antes de continuar.",
   "copilot.lookup.knowledge": "Conhecimento",
   "copilot.lookup.mail": "E-mail",
   "copilot.lookup.operation": "Falha na operação no espaço de trabalho.",

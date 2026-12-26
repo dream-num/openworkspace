@@ -566,7 +566,7 @@ test("a verified cell ends the read without asking a model to reconstruct an uns
 });
 
 test("a sheet page is read before model completion and a short run fails closed", async () => {
-  for (const maxTurns of [1, 4]) {
+  for (const maxTurns of [1, 3, 4]) {
     const { models, asked } = scriptedModels([
       { toolCalls: [{ id: "read", name: sheetRead.name, input: { id: "book" } }] },
       { text: "Verified." },
@@ -578,7 +578,10 @@ test("a sheet page is read before model completion and a short run fails closed"
     assert.equal(result.state, maxTurns === 1 ? "failed" : "done");
     assert.equal(result.answer, maxTurns === 1 ? "" : "Verified.");
     assert.equal(asked.length, maxTurns === 1 ? 1 : 2);
-    if (asked[1]) assert.match(JSON.stringify(asked[1].messages), /end-of-page/);
+    if (asked[1]) {
+      assert.match(JSON.stringify(asked[1].messages), /end-of-page/);
+      assert.equal(!!asked[1].tools, maxTurns > 3);
+    }
   }
 });
 
@@ -1241,6 +1244,167 @@ test("a tool call goes through the gate, runs, and its result reaches the next m
   assert.match(JSON.stringify(asked[2].messages.at(-1)!.content), /Not yours/);
 });
 
+test("ordinary chat reserves its last call for an answer after tool discovery and workspace operations", async () => {
+  const list = { ...sheetRead, name: "automation_flow_list", capability: "automation.flow.list" };
+  const { models, asked } = scriptedModels([
+    { toolCalls: [{ id: "find", name: "find_workspace_tools", input: { query: list.name } }] },
+    { text: "Checking flows.", toolCalls: [{ id: "list", name: list.name, input: { id: "team" } }] },
+    { text: "Only the existing flows were checked. Nothing was created." },
+  ]);
+  const { hooks, after, events } = recorder();
+  const result = await piProvider(models).start({
+    system: "S", history: [], prompt: "Design a simple workflow.", use: "copilot.chat", maxTurns: 3, context,
+    initialTools: [], contextSources: {},
+  }, [list], hooks).done;
+  assert.deepEqual(after, ["automation.flow.list:ok"]);
+  assert.equal(asked.length, 3);
+  assert.ok(asked[1].tools?.some(tool => tool.name === list.name));
+  assert.equal(asked[2].tools, undefined);
+  assert.equal(asked[2].messages.at(-1)?.role, "user");
+  assert.match(JSON.stringify(asked[2].messages), /team/);
+  assert.deepEqual(result, { state: "done", answer: "Only the existing flows were checked. Nothing was created." });
+  assert.equal(events.filter(event => event.type === "text.done").length, 1);
+});
+
+test("a repeated tool batch with the same results gets one tool-free reply, even with fresh IDs and reordered keys", async () => {
+  const { models, asked } = scriptedModels([
+    { toolCalls: [{ id: "one", name: sheetRead.name, input: { id: "team", range: "A:B" } }] },
+    { toolCalls: [{ id: "two", name: sheetRead.name, input: { range: "A:B", id: "team" } }] },
+    { text: "Only the first two columns were checked." },
+  ]);
+  const tool = { ...sheetRead, execute: async () => ({ text: "[1, 2]", isError: false }) };
+  const { hooks, after } = recorder();
+  const result = await piProvider(models).start({
+    system: "S", history: [], prompt: "Review the team.", use: "copilot.chat", maxTurns: 30, context, contextSources: {},
+  }, [tool], hooks).done;
+  assert.equal(asked.length, 3);
+  assert.equal(asked[2].tools, undefined);
+  assert.deepEqual(after, ["office.sheet.read:ok", "office.sheet.read:ok"]);
+  assert.deepEqual(result, { state: "done", answer: "Only the first two columns were checked." });
+});
+
+test("changing inputs, changing results and a pending task can continue beyond ten calls", async () => {
+  for (const progress of ["input", "result", "task"]) {
+    let read = 0;
+    const tool = { ...sheetRead, name: progress === "task" ? "workspace_task_get" : sheetRead.name,
+      execute: async () => ({ text: progress === "result" ? String(++read) : "pending", isError: false }) };
+    const answers = Array.from({ length: 29 }, (_, index) => ({
+      toolCalls: [{ id: String(index), name: tool.name, input: { id: progress === "input" ? String(index) : "team" } }],
+    }));
+    const { models, asked } = scriptedModels([...answers, { text: "Review complete." }]);
+    const { hooks, after } = recorder();
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt: "Review the team.", use: "copilot.chat", maxTurns: 30, context, contextSources: {},
+    }, [tool], hooks).done;
+    assert.equal(result.answer, "Review complete.");
+    assert.equal(after.length, 29);
+    assert.equal(asked.length, 30);
+    assert.ok(asked[28].tools?.length);
+    assert.equal(asked[29].tools, undefined);
+  }
+});
+
+test("a repeated successful action is stopped before a second write or a speculative reply", async () => {
+  const write = { ...sheetRead, name: "admin_setting_change", capability: "admin.setting.change", effect: "write" as const };
+  const call = { name: write.name, input: { id: "sample" } };
+  const { models, asked } = scriptedModels([
+    { toolCalls: [{ ...call, id: "first" }] },
+    { text: "Both changes were saved.", toolCalls: [{ ...call, id: "again" }] },
+  ]);
+  const { hooks, after, events } = recorder();
+  const result = await piProvider(models).start({
+    system: "S", history: [], prompt: "Update the setting.", use: "copilot.chat", maxTurns: 30, context, contextSources: {},
+  }, [write], hooks).done;
+  assert.equal(asked.length, 2);
+  assert.deepEqual(after, ["admin.setting.change:ok"]);
+  assert.equal(result.state, "done");
+  assert.match(result.answer, /repeating/);
+  assert.doesNotMatch(JSON.stringify([result, events]), /Both changes|limit/);
+});
+
+test("repeated errors stop autonomous work without inventing a successful result", async () => {
+  const tool = { ...sheetRead, execute: async () => ({ text: "Unavailable", isError: true }) };
+  const { models, asked } = scriptedModels(["one", "two"].map(id => ({ toolCalls: [{ id, name: tool.name, input: { id: "team" } }] })));
+  const result = await piProvider(models).start({
+    system: "S", history: [], prompt: "Review the team.", use: "copilot.autonomous", maxTurns: 30, context, contextSources: {},
+  }, [tool], recorder().hooks).done;
+  assert.equal(asked.length, 2);
+  assert.equal(result.state, "failed");
+  assert.match(result.error ?? "", /repeating/);
+  assert.equal(result.answer, "");
+});
+
+test("a final chat answer cannot repeat an action or report an unverified save", async () => {
+  const write = { ...sheetRead, name: "admin_setting_change", capability: "admin.setting.change", effect: "write" as const };
+  const call = { name: write.name, input: { id: "sample" } };
+  const { models, asked } = scriptedModels([
+    { toolCalls: [{ ...call, id: "first" }] },
+    { text: "Everything was saved.", toolCalls: [{ ...call, id: "again" }] },
+  ]);
+  const { hooks, after, events } = recorder();
+  const result = await piProvider(models).start({
+    system: "S", history: [], prompt: "Apply the setting.", use: "copilot.chat", maxTurns: 2, context, contextSources: {},
+  }, [write], hooks).done;
+  assert.equal(asked[1].tools, undefined);
+  assert.deepEqual(after, ["admin.setting.change:ok"]);
+  assert.match(result.answer, /limit/);
+  assert.doesNotMatch(JSON.stringify([result, events]), /Everything was saved|A draft was saved/);
+});
+
+test("a refused operation cannot become a successful turn when the final answer is empty", async () => {
+  const { models, asked } = scriptedModels([
+    { toolCalls: [{ id: "read", name: sheetRead.name, input: { id: "team" } }] },
+    { text: "" },
+  ]);
+  const { hooks, after } = recorder(() => ({ allow: false, outcome: "refused", reason: "Denied" }));
+  const result = await piProvider(models).start({
+    system: "S", history: [], prompt: "Check the team.", use: "copilot.chat", maxTurns: 2, context, contextSources: {},
+  }, [sheetRead], hooks).done;
+  assert.equal(asked.length, 2);
+  assert.deepEqual(after, []);
+  assert.equal(result.state, "failed");
+  assert.equal(result.answer, "");
+});
+
+test("a single allowed call distinguishes completed steps from refusals and reports the chat limit", async () => {
+  for (const allowed of [true, false]) {
+    const { models, asked } = scriptedModels([{ toolCalls: [{ id: "list", name: sheetRead.name, input: { id: "team" } }] }]);
+    const { hooks, after } = recorder(() => allowed ? { allow: true } : { allow: false, outcome: "refused", reason: "Denied" });
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt: "Check the team.", use: "copilot.chat", maxTurns: 1, contextSources: {},
+      context: { ...context, localization: { ...productLocalization, uiLocale: "zh-CN" } },
+    }, [sheetRead], hooks).done;
+    assert.equal(asked.length, 1);
+    assert.equal(after.length, Number(allowed));
+    assert.equal(result.state, allowed ? "done" : "failed");
+    assert.match(allowed ? result.answer : result.error ?? "", /1 次/);
+  }
+});
+
+test("a follow-up at the call limit rechecks history and sources before reporting progress", async () => {
+  for (const revoked of ["none", "history", "source"]) {
+    const { models } = scriptedModels([{ text: "Speculation", toolCalls: [{ id: "read", name: sheetRead.name, input: { id: "team" } }] }]);
+    const { hooks, events, after } = recorder();
+    const check = async (kind: string) => {
+      if (after.length && revoked === kind) throw Error("Access revoked");
+    };
+    const run = piProvider(models).start({
+      system: "S", history: [], prompt: "Check again.", use: "copilot.chat", maxTurns: 1, context, contextSources: {},
+      authorizeHistory: () => check("history"), authorizeSources: () => check("source"),
+    }, [sheetRead], hooks);
+    if (revoked === "none") {
+      const result = await run.done;
+      assert.equal(result.state, "done");
+      assert.match(result.answer, /model call limit.*1/);
+      assert.deepEqual(events.filter(event => event.type === "text.done").map(event => event.text), [result.answer]);
+    } else {
+      await assert.rejects(run.done, /Access revoked/);
+      assert.ok(!events.some(event => event.type === "text.done" || event.type === "text.delta"));
+    }
+    assert.deepEqual(after, ["office.sheet.read:ok"]);
+  }
+});
+
 test("arguments that do not fit the schema never reach the tool; a run stops after its model calls; abort ends it as cancelled", async () => {
   let ran = 0;
   const counted: AgentTool = { ...sheetRead, execute: async () => { ran += 1; return { text: "{}", isError: false }; } };
@@ -1731,7 +1895,7 @@ test("repeated oversized tool arguments and validation echoes fit the wire budge
   const tool = { ...sheetRead, name: "draft_check", capability: "draft.check",
     execute: async () => ({ text: "Invalid draft\nReceived arguments: " + payload, isError: true }) };
   const calls = Array.from({ length: 10 }, (_, index) => ({
-    toolCalls: [{ id: "call" + index, name: tool.name, input: { id: "draft", range: payload } }],
+    toolCalls: [{ id: "call" + index, name: tool.name, input: { id: "draft" + index, range: payload } }],
   }));
   const { models, asked } = scriptedModels([...calls, { text: "No draft saved." }]);
   await piProvider(models).start({

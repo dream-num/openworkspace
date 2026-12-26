@@ -95,6 +95,42 @@ for (const route of ["chat", "files", "mail", "calendar", "doc"]) {
   });
 }
 
+test("Studio separates the rail, work area and assistant as the panel resizes", async ({ page }) => {
+  await offerCapabilities(page, "copilot.run.start");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?pack=google#/flows");
+  const rail = page.getByRole("navigation", { name: "Studio", exact: true });
+  const header = page.locator("header").filter({ has: page.locator('button[data-panel="copilot"]') });
+  const content = page.locator(".fl-main");
+  const assistant = page.locator('aside[data-panel="copilot"]');
+  const bar = await box(header);
+  const nav = await box(rail);
+  const initial = await box(content);
+  expect(initial.x).toBeGreaterThan(nav.x + nav.width);
+  await expect(rail).toHaveCSS("border-inline-end-width", "1px");
+  await header.locator('button[data-panel="copilot"]').click();
+  const panel = await box(assistant);
+  const main = await box(content);
+  expect(await box(header)).toEqual(bar);
+  expect(panel.y).toBeGreaterThan(bar.y + bar.height);
+  expect(panel.y).toBe(main.y);
+  expect(panel.height).toBe(main.height);
+  expect(panel.x - main.x - main.width).toBe(main.x - nav.x - nav.width);
+  const handle = await box(assistant.getByRole("separator", { name: "Resize side panel" }));
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(handle.x - 80, handle.y + 80);
+  await page.mouse.up();
+  expect((await box(assistant)).width).toBeGreaterThan(panel.width);
+  expect((await box(content)).width).toBeLessThan(main.width);
+  await page.setViewportSize({ width: 980, height: 768 });
+  await expect(rail).toHaveCSS("flex-direction", "row");
+  await expect(assistant).toHaveCSS("border-top-width", "0px");
+  expect(await content.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await box(assistant)).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+});
+
 test("resizing keeps the person card on screen and dismisses Drive menus anchored to a point", async ({ page }) => {
   await page.goto("/#/files");
   const modified = page.getByRole("button", { name: "Modified", exact: true });

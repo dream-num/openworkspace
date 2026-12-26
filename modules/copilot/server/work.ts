@@ -90,8 +90,8 @@ const EVENT_TEXT = 600;
 
 /** The published defaults, each a setting administrators change. */
 export const workDefaults = {
-  /** Model calls a day: the requests a day Google's Gemini API gives Gemini 2.5 Flash on its free tier. */
-  dailyBudget: 250,
+  /** Autonomous model calls per person per local day. Interactive chat has its own limit. */
+  dailyBudget: 500,
   /** The minute interval inherited until an organization, department, group, or person chooses another (K.7: default stays 10). */
   wakeMinutes: wakeIntervalMinutes.default,
   /** Published per-organization queue concurrency default for `copilot.agents` (K.7). */
@@ -103,7 +103,7 @@ export const workSettings: ServerConfigDefinition[] = [
   {
     key: DAILY_BUDGET_SETTING, version: 1, type: "integer", default: workDefaults.dailyBudget, minimum: 0, maximum: 100_000, scopes: ["organization", "group"], narrows: true, effect: "live",
     label: "Agent budget per day (model calls)",
-    description: "How many model calls each person's agent may make in a day on its own, counted on its person's day; spent, it stops acting on its own until the next day and still answers in Copilot. 250 by default, the requests a day Google's Gemini API gives Gemini 2.5 Flash on its free tier.",
+    description: "Each person's agent can make 500 autonomous model calls per local day by default. When it reaches the limit, autonomous work pauses until the next day. People can still ask Copilot questions.",
   },
   {
     key: WAKE_MINUTES_SETTING, version: 1, type: "integer", default: workDefaults.wakeMinutes, minimum: wakeIntervalMinutes.minimum, maximum: wakeIntervalMinutes.maximum, scopes: ["organization", "department", "group", "user"], effect: "live",
