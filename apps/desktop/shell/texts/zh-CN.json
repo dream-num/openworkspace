@@ -162,6 +162,7 @@
   "shell.forward": "前进",
   "shell.help": "帮助中心",
   "shell.language.format": "日期和数字格式",
+  "shell.language.formatFollows": "跟随界面语言",
   "shell.language.lead": "语言对整个工作区生效，浏览器里也一样。",
   "shell.language.locked": "语言由你的组织设定。",
   "shell.language.zone": "时区",

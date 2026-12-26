@@ -8,7 +8,7 @@ use ows_api::notifications::attention_summary::Suggestion;
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words,
     cut::cut,
-    desk::{Act, Size, Tints, act, figure, note, says, text, title as titled, u},
+    desk::{Act, Size, Tints, act, figure, head, note, says, text, title as titled, u},
     look::over,
     marks, open,
     parts::{column, row, symbol},
@@ -214,20 +214,14 @@ impl Statistics {
         let (loud, quiet) = sentences(day, cx);
         let count = [("count", day.interrupted.into())];
         let total = [("count", day.total.into())];
-        // As on the page, the words may reach into the edge of the card rather than be cut off.
+        // As on the page, the first line is cut where there is no room, and the second one breaks.
         let words = column()
-            .flex_none()
-            .whitespace_nowrap()
-            .child(
-                div()
-                    .text_size(u(14.))
-                    .line_height(u(20.))
-                    .font_weight(MEDIUM)
-                    .child(cx.text_with("notices.desk.day.times", &count)),
-            )
+            .min_w_0()
+            .child(head(cx.text_with("notices.desk.day.times", &count)))
             .when(!compact, |words| {
                 words.child(
                     div()
+                        .min_w_0()
                         .text_size(u(13.))
                         .line_height(u(18.))
                         .text_color(tints.soft)
@@ -246,6 +240,7 @@ impl Statistics {
             .when(!self.frame.sample, |place| place.tab_index(0))
             .flex_1()
             .m(u(-12.))
+            .px(u(8.))
             .items_center()
             .justify_center()
             .cursor_pointer()

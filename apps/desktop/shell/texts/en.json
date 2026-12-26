@@ -162,6 +162,7 @@
   "shell.forward": "Forward",
   "shell.help": "Help Centre",
   "shell.language.format": "Dates and numbers",
+  "shell.language.formatFollows": "Follows the interface language",
   "shell.language.lead": "Your language applies to the whole workspace, also in the browser.",
   "shell.language.locked": "Your organization has set the language.",
   "shell.language.zone": "Time zone",

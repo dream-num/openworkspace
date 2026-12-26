@@ -115,7 +115,7 @@
   "workbench.template.people.label": "沟通",
   "workbench.template.project.description": "产品和项目工作：各项目进展、下一步和文件。",
   "workbench.template.project.label": "项目",
-  "workbench.template.quiet.description": "只留清单和下一场会，其余都是一个数字。",
+  "workbench.template.quiet.description": "你的清单、下一场会和刚才开着的文件，其余只是几个数字。",
   "workbench.template.quiet.label": "安静",
   "workbench.template.week.description": "会多的日子：一周时间表，加上每天还剩的整块时间。",
   "workbench.template.week.label": "日程满满",

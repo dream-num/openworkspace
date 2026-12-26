@@ -115,7 +115,7 @@
   "workbench.template.people.label": "Conversations",
   "workbench.template.project.description": "For product and project work: how the projects stand, what is next, and the files.",
   "workbench.template.project.label": "Projects",
-  "workbench.template.quiet.description": "Your list and the next meeting. Everything else is a number.",
+  "workbench.template.quiet.description": "Your list, the next meeting and the file you were in. The rest is a few numbers.",
   "workbench.template.quiet.label": "Quiet",
   "workbench.template.week.description": "For days full of meetings: the week as a timetable, with what each day still has room for.",
   "workbench.template.week.label": "Full calendar",

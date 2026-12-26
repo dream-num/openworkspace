@@ -155,7 +155,9 @@ impl Begin {
         if !self.preferences.preferences.follow_device.value {
             clock.place(&context.time_zone);
         }
-        if self.preferences.preferences.format_locale.own.is_some() {
+        // A region that somebody chose, for this person or for everyone, comes before the way of their language.
+        let format = &self.preferences.preferences.format_locale;
+        if format.source != "default" || format.locked.is_some() {
             clock.twelve_hours = matches!(context.hour_cycle.as_str(), "h11" | "h12");
         }
         clock.begin_week(context.first_day_of_week);

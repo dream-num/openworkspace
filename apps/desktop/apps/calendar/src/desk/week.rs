@@ -518,13 +518,13 @@ impl Agenda {
     }
 }
 
-/// The words of an event, beside its edge.
+/// The words of an event, beside its edge: two lines fit into one hour.
 fn column_of(short: bool) -> Div {
     column()
         .absolute()
-        .top(u(if short { 1. } else { 3. }))
+        .top(u(if short { 1. } else { 2. }))
         .left(u(13.))
         .right(u(6.))
         .text_size(u(13.))
-        .line_height(u(18.))
+        .line_height(u(16.))
 }
