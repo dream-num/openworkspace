@@ -205,8 +205,9 @@ A record number identifies a decision. Its context describes the system at that 
 | [0141](decisions/0141-workbench-desk.md) | Workbench becomes a desk of widgets that each app draws in up to five sizes, quiet by default and arranged by each person. A person can also say what to watch |
 | [0142](decisions/0142-the-client-draws-the-editors-frame.md) | The desktop client draws the menus, the toolbar and the name of an editor from what the page says of them, keeps the page's files by version, and leaves converting to the server |
 | [0143](decisions/0143-organization-currency.md) | The organization's own currency follows its format region until somebody sets it |
-| [0144](decisions/0144-web-views-in-the-desktop-client.md) | The desktop client's web views: the system's own, beneath the client on macOS and beside it on Windows and Linux, locked to the workspace |
+| [0144](decisions/0144-formats-follow-language.md) | Dates and numbers follow a person's interface language until somebody chooses a format region |
 | [0145](decisions/0145-windows-of-their-own.md) | In the desktop client a file, a conversation, a mail and an app open in the client's window without tabs, and get one of their own when the person asks |
+| [0146](decisions/0146-web-views-in-the-desktop-client.md) | The desktop client's web views: the system's own, beneath the client on macOS and beside it on Windows and Linux, locked to the workspace |
 
 ## Rules
 

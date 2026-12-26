@@ -150,7 +150,7 @@ The [desktop client](../apps/desktop/README.md) (DT1, [decision 0139](decisions/
 | `jiff` 1 | Times in the person's time zone, as `gpui-component` has them | MIT or Unlicense, used under MIT |
 | `image` 0.25, `anyhow` 1, `futures-channel`, `futures-util` 0.3 | The tour's pictures; errors of the icon source; answers on their way to the window | MIT or Apache-2.0 |
 | `keyring` 4.2 | The system's keychain | MIT or Apache-2.0 |
-| `objc2-web-kit` 0.3 | The system's web view on macOS ([decision 0144](decisions/0144-web-views-in-the-desktop-client.md)) | Zlib, Apache-2.0 or MIT |
+| `objc2-web-kit` 0.3 | The system's web view on macOS ([decision 0146](decisions/0146-web-views-in-the-desktop-client.md)) | Zlib, Apache-2.0 or MIT |
 | `gpui-webview` 1.1.0, `wry` 0.57, `webview2-com` 0.39, `webkit2gtk` 2.0, `gtk` 0.18, `gdkx11` 0.18, `x11` 2.21 | The system's web view on Windows and Linux, and the windows it stands in | Apache-2.0; Apache-2.0 or MIT; MIT for the rest |
 | `html5ever` 0.27, `markup5ever_rcdom` 0.3, `tempfile` 3 | Reads the HTML of a mail so that the client can draw it itself; attachments on their way to another program | MIT or Apache-2.0 |
 | `hayro` 0.10 | Draws the pages of a PDF in a file's preview | Apache-2.0 or MIT |
