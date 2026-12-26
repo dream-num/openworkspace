@@ -18,7 +18,7 @@ import { createFile, filesChanged, filesPlace, markFreshFile, sharingHere, updat
 import { byName, nameFilter } from "../names";
 import { composing, UserText } from "../text";
 import { FilePicker } from "../files/FilePicker";
-import { useFileImport } from "../editor/use-file-import";
+import { useFileImport, useImportNotice } from "../editor/use-file-import";
 import { Button } from "../ui/Button";
 import { StarterGalleryStatus, TemplateRow, useStarterGallery } from "./TemplateRow";
 import { HelpDialog, PhoneDrawer, SettingsDialog } from "./dialogs";
@@ -107,7 +107,8 @@ export default function ProductHome({ app, files }: AppPageProps) {
       : creationPolicy.disabledKinds[kind])
     : undefined;
   const mayCreateHere = !creationDisabledReason;
-  const importer = useFileImport(kind, null);
+  const importNotice = useImportNotice();
+  const importer = useFileImport(kind, null, importNotice);
   const importDisabled = creationDisabledReason ?? (!sharingHere() ? t("workspace.unavailable.offline") : undefined);
 
   useEffect(() => {

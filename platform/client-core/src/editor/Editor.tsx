@@ -42,7 +42,7 @@ import { download, FileDialog, Popover, ProductIcon, ShareDialog } from "../shel
 import { useOfflineFiles } from "../home/offline";
 import { serverStatus, workspaceLink } from "../server";
 import type { AppActions, EditorChrome, EditorContext, EditorDialogProps, EditorModule, EditorSession, SelectionFormat } from "./session";
-import { useFileImport } from "./use-file-import";
+import { useFileImport, useImportNotice } from "./use-file-import";
 import { DraftDialog, type DraftPlace } from "./DraftDialog";
 
 void loadSkinPart("editor");
@@ -138,10 +138,11 @@ export default function EditorShell({ file, back, returnTo }: FileViewProps) {
   const access = kindById(file.kind)?.mountCapabilities?.map(key => can(file, key)) ?? [];
   const viewport = useFormFactor();
   const [dialogForm, setDialogForm] = useState<FormFactor>();
+  const importNotice = useImportNotice();
   const form = dialogForm ?? viewport;
   const reviewOnPhone = form === "mobile" && hasReviewToolbar(file) && !can(file, "canEdit");
   return <Editor key={JSON.stringify([locale, form, reviewOnPhone, ...access])} form={form} setDialogForm={setDialogForm}
-    reviewOnPhone={reviewOnPhone} file={file} kind={file.kind} back={back} closing={closing} returnTo={returnTo}/>;
+    reviewOnPhone={reviewOnPhone} file={file} kind={file.kind} back={back} closing={closing} returnTo={returnTo} importNotice={importNotice}/>;
 }
 
 /** The module that edits a kind of file, as the kind's app declares it. */
@@ -156,9 +157,10 @@ async function loadEditor(kind: Kind, form: FormFactor) {
 }
 
 /** The frame around one open file: title bar, menu bar, toolbar, saving, and the editor's own canvas. */
-function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setDialogForm }: {
+function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setDialogForm, importNotice }: {
   reviewOnPhone: boolean; file: WorkspaceFile; kind: Kind; back: string; returnTo?: ReturnTarget;
   closing: RefObject<Promise<void>>; form: FormFactor; setDialogForm(form?: FormFactor): void;
+  importNotice: ReturnType<typeof useImportNotice>;
 }) {
   const locale = useLocale();
   const t = (text: string) => translate(text, locale);
@@ -247,7 +249,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   const canPrint = can(file, "canPrint");
   const [ProductDialog, setProductDialog] = useState<ComponentType<EditorDialogProps>>();
   const [refusedParts, setRefusedParts] = useState<ReturnType<typeof partsRefused>>();
-  const importer = useFileImport(kind, file.parentId, loaded?.session.exchange);
+  const importer = useFileImport(kind, file.parentId, importNotice, loaded?.session.exchange);
   const dialogOpen = Boolean(panel || ProductDialog || refusedParts || importer.active);
   const selectAllRef = useRef<(() => void) | undefined>(undefined);
   // Dual-screen slideshow audience windows open the same file URL with `?playMode=1`: keep only the canvas visible.
@@ -295,12 +297,12 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   // On a workspace server the file's access is asked again every few seconds while it is open (AUTH-08): a change
   // reaches the page's list, and access taken away closes the document here.
   const [lost, setLost] = useState(false);
-  // A product dialog can hold unsent feedback and selections. Let it reflow while its editor stays mounted.
+  // A dialog can hold unsent feedback or a selected file. Keep the editor and its converter until it closes.
   useLayoutEffect(() => {
-    if (!ProductDialog || lost) return;
+    if ((!ProductDialog && !importer.active) || lost) return;
     setDialogForm(form);
     return () => setDialogForm(undefined);
-  }, [ProductDialog, lost, form, setDialogForm]);
+  }, [ProductDialog, importer.active, lost, form, setDialogForm]);
   useEffect(() => {
     if (!sharingHere()) return;
     let live = true;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { documentRoute } from "@open-workspace/core/navigation";
 import { appName, appOfKind, describe, kindById } from "../apps";
+import { CapabilityRefusal } from "../capabilities";
 import { FilePicker } from "../files/FilePicker";
 import { loadLocale, nounParams, translate, useT } from "../i18n";
 import { can, type Kind, type WorkspaceFile } from "../model";
@@ -70,36 +71,49 @@ async function importFile(kind: Kind, parentId: string | null, source: File | Wo
   });
 }
 
-/** Import leaves the source view mounted. Only the person's click on the result opens another tab. */
-export function useFileImport(kind: Kind, parentId: string | null, exchange?: Exchange) {
+/** Keep the result on the page when a resize replaces the editor session. */
+export function useImportNotice() {
   const t = useT();
-  const [open, setOpen] = useState(false);
   const [result, setResult] = useState<{ id: string; name: string }>();
-  const app = appOfKind(kind);
-  const extensions = kindById(kind)?.converts ?? exchange?.imports;
   useEffect(() => {
     if (!result) return;
     const timer = window.setTimeout(() => setResult(undefined), 6000);
     return () => window.clearTimeout(timer);
   }, [result]);
+  return {
+    setResult,
+    view: result && <Snackbar className="toast fp-import-result" message={t("workspace.fileImport.created", { name: embedded(result.name) })}
+      actionLabel={t("workspace.openInNewTab")} onAction={() => {
+        window.open("#" + documentRoute(result.id), "_blank", "noopener,noreferrer");
+        setResult(undefined);
+      }}/>,
+  };
+}
+
+/** Import leaves the source view mounted. Only the person's click on the result opens another tab. */
+export function useFileImport(kind: Kind, parentId: string | null, notice: ReturnType<typeof useImportNotice>, exchange?: Exchange) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const app = appOfKind(kind);
+  const extensions = kindById(kind)?.converts ?? exchange?.imports;
 
   async function run(source: File | WorkspaceFile) {
-    const created = await importFile(kind, parentId, source, exchange);
-    setOpen(false);
-    setResult({ id: created.id, name: source.name });
+    try {
+      const created = await importFile(kind, parentId, source, exchange);
+      setOpen(false);
+      notice.setResult({ id: created.id, name: source.name });
+    } catch (error) {
+      if (error instanceof CapabilityRefusal && error.code === "invalid_input") throw new Error(t("workspace.theFileCouldNotBeImported"));
+      throw error;
+    }
   }
 
   return {
     active: open,
-    open: extensions?.length ? () => { setResult(undefined); setOpen(true); } : undefined,
+    open: extensions?.length ? () => { notice.setResult(undefined); setOpen(true); } : undefined,
     view: open && extensions ? <FilePicker title={t("workspace.fileImport.title", { app: app ? appName(app) : kind })}
       action={t("workspace.fileImport.create", nounParams(describe(kind).label))} initialTab="upload" kinds={["upload"]}
       acceptsFile={canImport} confirmFile={{ extensions, pending: t("workspace.importing"), run }}
-      onClose={() => setOpen(false)}/>
-      : result && <Snackbar className="toast fp-import-result" message={t("workspace.fileImport.created", { name: embedded(result.name) })}
-        actionLabel={t("workspace.openInNewTab")} onAction={() => {
-          window.open("#" + documentRoute(result.id), "_blank", "noopener,noreferrer");
-          setResult(undefined);
-        }}/>,
+      onClose={() => setOpen(false)}/> : notice.view,
   };
 }

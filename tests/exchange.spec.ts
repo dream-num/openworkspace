@@ -59,6 +59,27 @@ test("Sheets imports an existing compatible Drive upload from list view without 
   ]));
 });
 
+test("a resized editor retains the selected import and the link to the result", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto("/#/sheet");
+  await page.getByRole("button", { name: /Blank spreadsheet/ }).click();
+  await saved(page);
+  const original = page.url();
+  await menu(page, "File", "Import");
+  const dialog = page.getByRole("dialog", { name: "Import into Sheets" });
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: "Counts.csv", mimeType: "text/csv", buffer: Buffer.from("Item,Count\nCards,42\n"),
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("html")).toHaveAttribute("data-form-factor", "mobile");
+  await dialog.getByRole("button", { name: "Import as new spreadsheet" }).click();
+  await expect(page.locator(".editor-shell.editor-mobile")).toBeVisible({ timeout: 30_000 });
+  const open = page.getByRole("status").getByRole("button", { name: "Open in new tab" });
+  const [imported] = await Promise.all([page.waitForEvent("popup"), open.click()]);
+  await expect(imported.getByLabel("File name")).toHaveValue("Counts");
+  await expect(page).toHaveURL(original);
+});
+
 test("PDF import on a narrow Chinese home rejects a spreadsheet and retries a failed upload", async ({ page, request }) => {
   await setLanguage(request, "zh-CN");
   try {
@@ -71,6 +92,9 @@ test("PDF import on a narrow Chinese home rejects a spreadsheet and retries a fa
     await device.setInputFiles("tests/fixtures/prices.xlsx");
     await expect(dialog.getByText(/请选择一个支持的文件/)).toBeVisible();
     await expect(confirm).toBeDisabled();
+    await device.setInputFiles({ name: "Broken.pdf", mimeType: "application/pdf", buffer: Buffer.from("invalid PDF") });
+    await confirm.click();
+    await expect(dialog.getByRole("alert")).toHaveText("无法导入此文件。请检查文件格式，并确认工作区服务正在运行。");
     await device.setInputFiles({ name: "Contract.PDF", mimeType: "application/pdf", buffer: Buffer.from(knowledgePdf()) });
     const upload = Promise.withResolvers<void>();
     await page.route("**/workspace-api/files/*/bytes", async route => {
@@ -84,11 +108,12 @@ test("PDF import on a narrow Chinese home rejects a spreadsheet and retries a fa
     } finally {
       upload.resolve();
     }
-    await expect(dialog.getByRole("alert")).toBeVisible();
+    await expect(dialog.getByRole("alert")).toHaveText("无法连接到服务器。请检查网络连接，然后重试。");
     await confirm.click();
     await expect(page.getByRole("status").getByRole("button", { name: "在新标签页中打开" })).toBeVisible({ timeout: 30_000 });
     await expect(page).toHaveURL(/#\/pdf$/);
     const files = await (await request.get("/workspace-api/files")).json();
+    expect(files.some((file: { name: string }) => file.name === "Broken")).toBe(false);
     expect(files.filter((file: { name: string }) => file.name === "Contract")).toEqual([expect.objectContaining({ kind: "pdf" })]);
   } finally {
     await resetPreferences({ request });
