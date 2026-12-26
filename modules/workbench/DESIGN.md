@@ -146,11 +146,13 @@ A template is a list of widgets like any arrangement, in [desk-templates.ts](ser
 
 ### Changing the arrangement
 
-**Edit layout** shows the handles. A mouse moves a widget at once. A finger holds it for 260 ms first, so that a swipe over the desk still scrolls. The corner changes the size in the steps the widget offers. While a widget is held the others make room, the page scrolls near its edges, and Escape puts everything back.
+**Edit layout** keeps the same grid and makes the contents of each widget inert. Widgets that report no content stay mounted and leave their space to the others in both modes. Moving a widget changes the order of visible widgets only. Empty widgets and unavailable apps keep their saved slots.
 
-Each widget also has a menu with its sizes, move earlier, move later and remove, outside edit mode too, which meets WCAG 2.5.7. In edit mode a focused widget moves with the arrow keys, changes its size with plus and minus and leaves with Delete. Each step is announced to screen readers. Removing a widget and restoring the default offer undo, and touch nothing in the app. The dialog for adding shows each widget in each of its sizes with sample content, first the apps and then the general widgets.
+Drag anywhere on a widget to move it. A finger holds it for 260 ms first, so a swipe still scrolls. While a widget is held the others make room, the page scrolls near its edges, and Escape cancels the move. On four columns, dragging one of two small cards across an adjacent full row can exchange the rows when every other card keeps its position. The destination outline follows the same placement as the saved order and disappears on release or cancellation.
 
-A change shows at once and is saved behind it. When the save is refused because the desk was changed elsewhere, the page shows that desk and says so.
+Only in edit mode does each visible widget have a menu with its sizes, move earlier, move later and remove. This offers a way to arrange the desk without dragging (WCAG 2.5.7). Arrow keys move the focused widget and Tab reaches its menu. Both menu and keyboard skip positions where the grid would place the widget in the same cells. A direction with no remaining position is disabled. Moving, resizing, adding and removing announce the result and offer undo. Undo restores the previous order and returns focus to the widget when it is visible in edit mode. **Add widget** in the header opens the gallery with sample content for each size, first the apps and then the general widgets. The gallery also offers removal for widgets waiting for content. **Preview sizes** in the widget menu opens the same samples for that widget alone. Closing the preview leaves its size unchanged.
+
+A change shows at once and is saved behind it. The header marks a change saved only after the last queued write succeeds. On phones the cloud icon carries this state with a screen reader label. When the save is refused because the desk was changed elsewhere, the page shows that desk and says so.
 
 ### Background and color
 
