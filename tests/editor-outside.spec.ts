@@ -226,6 +226,32 @@ test("only the page's own window is heard, and only a frame of this version is l
   expect((await other.heard()).head).toBeNull();
 });
 
+test("the projects of a file are left to the program around it", async ({ page, request }) => {
+  test.slow();
+  const { book } = await madeSheet(request);
+  const project = await tool(request, "projects_project_create", { title: "Harbor opening" });
+  try {
+    await tool(request, "projects_project_bind", {
+      projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id: book.id }, bindingRole: "primary_artifact",
+    });
+    const own = page.getByRole("button", { name: "Projects", exact: true });
+    // The page's own frame has them.
+    const plain = await page.context().newPage();
+    await plain.goto(`/#/file/${book.id}`);
+    await expect(plain.locator(".editor-header-actions").getByRole("button", { name: "Projects", exact: true })).toBeVisible({ timeout: 40_000 });
+    await plain.close();
+
+    const client = await around(page);
+    await page.goto(`/#/file/${book.id}`);
+    await client.ready();
+    // As long as the page's own frame took to show them once its file stood.
+    await page.waitForTimeout(3_000);
+    await expect(own).toHaveCount(0);
+  } finally {
+    await tool(request, "projects_project_archive", { projectId: project.id });
+  }
+});
+
 test("the page prepares the editors before a file is opened", async ({ page }) => {
   const loaded: string[] = [];
   page.on("request", (request) => loaded.push(new URL(request.url()).pathname));
