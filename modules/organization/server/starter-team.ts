@@ -333,7 +333,10 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       // The administrator takes part in each and may put it away for a colleague who was removed before the sample.
       const alone = project.ownerId === context.actor.id || !await repository.member(context.workspace, project.ownerId);
       const owner = alone ? context : await asSample(project.ownerId);
-      if (owner) await run("projects.project.archive", input, owner);
+      // Whoever may no longer decide on a project leaves it as it is, and the rest of the sample still goes.
+      if (owner) await run("projects.project.archive", input, owner).catch(error => {
+        if (!isWorkspaceError(error) || error.code !== "forbidden") throw error;
+      });
     }
     if (team.flowId) await run("automation.flow.delete", { id: team.flowId });
     const requesters = new Set<string>();

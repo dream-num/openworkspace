@@ -651,7 +651,7 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
     return shown(setting, value, locale, t);
   };
   // Nobody chose a format region, so there is no one region to show: each person's formats follow their language (decision 0144).
-  const followsLanguage = ({ source, locked }: EffectiveSetting) => setting.key === localizationSettingKeys.formatLocale && source === "default" && !locked;
+  const followsLanguage = ({ source, locked }: Pick<EffectiveSetting, "source" | "locked">) => setting.key === localizationSettingKeys.formatLocale && source === "default" && !locked;
   const inEffect = (at: EffectiveSetting) => followsLanguage(at) ? t("admin.followsLanguage") : display(at.value);
   const missingLanguage = languages && !listItems(text).some(tag => locales.includes(tag));
   const invalid = pending || missingLanguage || (lock !== undefined && !lock.trim()) || (setting.key === workspaceSettingKey("startPage") && !text);
@@ -855,7 +855,7 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
                 <strong>{t(layers[layer.layer])}</strong>{layer.scopeId ? ` (${layer.scopeId})` : ""}:{" "}
                 {setting.type === "secret"
                   ? (layer.set ? t("admin.secretSet") : t("admin.secretNotSet"))
-                  : layer.layer === "default" ? inEffect({ ...effective, value: layer.value }) : shown(setting, layer.value, locale, t)}
+                  : layer.layer === "default" && followsLanguage({ source: "default", locked: effective.locked }) ? t("admin.followsLanguage") : shown(setting, layer.value, locale, t)}
                 {layer.lock ? ` · ${t("admin.access.locked")} (${layer.lock})` : ""}
               </li>
             ))}
