@@ -389,6 +389,8 @@ const DEPARTMENT_REQUIRED_FOR_SCOPED = new Set([
   "admin.context.explainSetting",
   "chat.policy.get",
   "chat.policy.update",
+  "chat.style.policy.get",
+  "chat.style.policy.update",
 ]);
 
 /** Capabilities whose `departmentId` input field (when provided) must fall inside the caller's scoped targets. */
@@ -400,6 +402,8 @@ const DEPARTMENT_FIELD_CHECKED = new Set([
   "admin.context.explainSetting",
   "chat.policy.get",
   "chat.policy.update",
+  "chat.style.policy.get",
+  "chat.style.policy.update",
   "admin.audit.list",
   "admin.audit.export",
   "admin.report.activity",

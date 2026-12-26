@@ -5,7 +5,7 @@ import { translateEntry } from "./translation-entry";
 import {
   AlignCenter, AlignHorizontalJustifyCenter, AlignLeft, AlignRight, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, AlignVerticalJustifyStart,
   Baseline, Bold, CalendarDays, ChartColumn, Clock3, DecimalsArrowLeft, DecimalsArrowRight, DollarSign, Grid2X2, Hash, Italic, Link, ListFilter,
-  Merge, MessageSquarePlus, PaintBucket, PaintRoller, Percent, Pi, Printer, RemoveFormatting, Rotate90Ccw, Rotate90Cw, RotateCw, Sigma, Strikethrough,
+  Merge, MessageSquarePlus, PaintBucket, PaintRoller, Percent, Pi, Printer, RemoveFormatting, Rotate90Ccw, Rotate90Cw, TextRotationAngleUp, Sigma, Strikethrough,
   TextClip, TextOverflow, TextRotateUp, TextRotationDown, TextRotationNone, Type, WrapText,
 } from "@open-workspace/client-core/ui/icons";
 import { WrapStrategy } from "@univerjs/core";
@@ -491,7 +491,7 @@ export function toolbar(session: SheetSession): ToolEntry<Context>[] {
       { id: "tool.wrap.wrap", label: "Wrap", icon: WrapText, run: wrap(WrapStrategy.WRAP) },
       { id: "tool.wrap.clip", label: "Clip", icon: TextClip, run: wrap(WrapStrategy.CLIP) },
     ] },
-    { type: "menu", id: "tool.rotation", label: "Text rotation", icon: RotateCw, arrow: true,
+    { type: "menu", id: "tool.rotation", label: "Text rotation", icon: TextRotationAngleUp, arrow: true,
       entries: rotations.map(({ id, label, angle, icon }) => ({ id: `tool.rotation.${id}`, label, icon, run: rotate(angle) })) },
     "separator",
     { type: "button", id: "tool.link", label: "Insert link", icon: Link, run: run(commands.link) },

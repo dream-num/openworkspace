@@ -44,6 +44,7 @@ import { serverStatus, workspaceLink } from "../server";
 import type { AppActions, EditorChrome, EditorContext, EditorDialogProps, EditorModule, EditorSession, SelectionFormat } from "./session";
 import { useFileImport, useImportNotice } from "./use-file-import";
 import { DraftDialog, type DraftPlace } from "./DraftDialog";
+import { askForName, drawnOutside, findEntry, OutsideEditorFrame, useOutside } from "./outside";
 
 void loadSkinPart("editor");
 const PartsRefused = lazy(() => import("../PartsRefused"));
@@ -62,16 +63,6 @@ interface Unsaved { reason: DraftReason; place: DraftPlace; content?: unknown; p
 const FAILING = 3;
 /** How often changes not yet kept as a draft are handed to the server again, in milliseconds. */
 const DRAFT_RETRY = 10_000;
-
-/** Finds a menu entry by ID, so a title bar button can run the same action as its menu entry. */
-function findEntry<C>(entries: MenuEntry<C>[], id: string): MenuAction<C> | undefined {
-  for (const entry of entries) {
-    if (entry === "separator") continue;
-    if (entry.id === id) return entry;
-    const nested = entry.children && findEntry(entry.children, id);
-    if (nested) return nested;
-  }
-}
 
 function hasReviewToolbar(file: WorkspaceFile) {
   return file.kind === "doc" || file.kind === "smartdoc" || file.kind === "slide";
@@ -226,6 +217,8 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   const [actionError, setActionError] = useState("");
   // Google's "Hide the menus": the title and the menu bar go away and the toolbar stays (Ctrl+Shift+F).
   const [menusHidden, setMenusHidden] = useState(false);
+  // The program that shows the page draws the menus and the toolbar itself, but for a phone's layout.
+  const outside = drawnOutside() && form !== "mobile";
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (composing(event)) return;
@@ -732,9 +725,9 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       handleError(error);
     }
   }
-  function rename() {
+  function rename(given = title) {
     // A name that was still being composed when the field was left is held to the limit here.
-    const name = limited(title.trim(), NAME_LENGTH);
+    const name = limited(given.trim(), NAME_LENGTH);
     if (!name) { setTitle(file.name); return; }
     if (name !== file.name) {
       keepFreshFile(file.id);
@@ -790,7 +783,8 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       });
     },
     rename: () => {
-      if (menusHidden) {
+      if (outside) askForName();
+      else if (menusHidden) {
         setMenusHidden(false);
         requestAnimationFrame(() => { claimEditorFocus(nameInput.current, () => nameInput.current?.select()); });
       } else {
@@ -907,7 +901,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   const nativeReviewControls = phoneFrame ? undefined : loaded?.product.nativeReviewControls;
   const phoneActions = phoneFrame && view ? view.searchable.flatMap(group => group.entries.filter(
     (entry): entry is MenuAction<EditorContext> => entry !== "separator" && (Boolean(entry.phone) || (reviewOnPhone && entry.id === "view.comments")))) : [];
-  const Frame = editorFrame();
+  const Frame = outside ? OutsideEditorFrame : editorFrame();
   const fileFrameOwnsWorkspacePlaces = currentPack()?.capabilities?.fileFrameOwnsWorkspacePlaces !== false;
   const holdEditorFocus = (active: boolean) => {
     if (loaded?.session.holdFocus) loaded.session.holdFocus(active);
@@ -917,7 +911,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   // The hidden copy of the name gives the field the width of its text.
   const nameField = <span className="editor-name"><span aria-hidden>{title || " "}</span>
     <input ref={nameInput} aria-label={t("workspace.fileName")} value={title} dir="auto" readOnly={!editable} onChange={(event) => setTitle(limitedInput(event, NAME_LENGTH))}
-      onBlur={rename} onKeyDown={(event) => { if (event.key === "Enter" && !composing(event)) event.currentTarget.blur(); }}/>
+      onBlur={() => rename()} onKeyDown={(event) => { if (event.key === "Enter" && !composing(event)) event.currentTarget.blur(); }}/>
   </span>;
   const aiDisclosure = <>
     {aiMark.activeText && (
@@ -948,6 +942,46 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   const projectControl = !lost && !audienceMode && <EditorGoalSlot fileId={file.id} fileName={file.name} fileKind={file.kind}
     canEdit={editable} compact={phoneFrame || chrome === "floating"}/>;
   const badgeState = busy ? "saving" : saveState;
+  const history = nativeReviewControls?.history ? undefined : loaded?.session.collaboration?.history;
+  const commentsShown = !nativeReviewControls?.comments && comments && context && isAvailable(comments, context);
+  const refused = t("workspace.askForAccess");
+  const offline = t("workspace.availableOnceTheServerIsConnected");
+  const pagePanel = useOutside(outside, {
+    locale, messages, run,
+    rename: (name) => { setTitle(name); rename(name); },
+    act: {
+      star: () => { keepFreshFile(file.id); return updateFile(file.id, { starred: !file.starred }); },
+      move: () => can(file, "canMove") && app.move(),
+      share: () => app.share?.(),
+      link: () => app.copyLink(),
+      history: () => can(file, "canReadHistory") && history?.(),
+      comments: () => commentsShown && comments.run!(context),
+      save: () => flushRef.current(),
+    },
+    shown: !lost && !audienceMode && {
+      head: {
+        file: { id: file.id, name: file.name, kind: file.kind, starred: Boolean(file.starred) },
+        off: {
+          ...(editable ? {} : { rename: refused }), ...(can(file, "canMove") ? {} : { move: refused }), ...(sharingHere() ? {} : { share: offline }),
+          ...(!history ? { history: offline } : can(file, "canReadHistory") ? {} : { history: refused }),
+        },
+        has: { history: !nativeReviewControls?.history, comments: Boolean(commentsShown) },
+        save: loaded ? { state: badgeState, text: status } : null,
+        badges: [
+          ...(aiMark.activeText || aiMark.editedHistory || aiMark.containsAi
+            ? [aiMark.activeText ? "activeText" : aiMark.editedHistory ? "editedHistory" : "containsAi"].map((id) => ({
+              id, text: t(`workspace.aiDisclosure.${id}`), hint: t(`workspace.aiDisclosure.${id}Means`),
+            })) : []),
+          ...(editable ? [] : [can(file, "canComment") ? "commentOnly" : "viewOnly"].map((id) => ({ id, text: t(`workspace.${id}`), hint: t(`workspace.${id}Means`) }))),
+        ],
+        people: people.map(({ id, name }) => ({ id, name })),
+      },
+      menus: view?.menus ?? [], searchable: view?.searchable ?? [], tools: view?.tools ?? [], actions: view?.actions ?? [],
+      modes: editable && Boolean(loaded?.product.modes),
+      single: chrome !== "full" && t("workspace.editorActions"),
+      context,
+    },
+  });
   const iconOnly = chrome === "floating" || badgeState === "saved";
   const statusLabel = <span className={iconOnly ? "sr-only" : badgeState === "connecting" ? "ow-connecting" : undefined}>{status}</span>;
   const saveBadge = loaded && <span className="save-status" role="status" title={status}>
@@ -1018,7 +1052,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       void leave(() => home).catch(handleError);
     }}><ProductIcon kind={kind} size={chrome === "compact" ? 28 : 36}/></a>}
     name={nameField}
-    fileActions={<>
+    fileActions={outside ? projectControl : <>
       <button className={`editor-tool ${file.starred ? "starred" : ""}`} type="button" data-tooltip={t(file.starred ? "workspace.removeStar" : "workspace.addStar")}
         aria-label={t(file.starred ? "workspace.removeStar" : "workspace.addStar")} aria-pressed={Boolean(file.starred)}
         onClick={() => { keepFreshFile(file.id); run(() => updateFile(file.id, { starred: !file.starred })); }}>{file.starred ? <StarFilled size={18}/> : <Star size={18}/>}</button>
@@ -1046,13 +1080,12 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       </Popover>}
       {!nativeReviewControls?.history && (() => {
         // Versions are the collaboration service's: there to open for someone who may see them.
-        const history = loaded?.session.collaboration?.history;
-        const why = !history ? t("workspace.availableOnceTheServerIsConnected") : can(file, "canReadHistory") ? "" : t("workspace.askForAccess");
+        const why = !history ? offline : can(file, "canReadHistory") ? "" : refused;
         return <button type="button" className="editor-round" disabled={Boolean(why)} aria-label={t("workspace.versionHistory")}
           data-tooltip={why ? undefined : t("workspace.versionHistory")}
           title={why ? `${t("workspace.versionHistory")}: ${why}` : undefined} onClick={() => run(() => history!())}><History size={20}/></button>;
       })()}
-      {!nativeReviewControls?.comments && comments && context && isAvailable(comments, context) && <button type="button" className="editor-round" aria-label={t("workspace.comments")} data-tooltip={t("workspace.comments")}
+      {commentsShown && <button type="button" className="editor-round" aria-label={t("workspace.comments")} data-tooltip={t("workspace.comments")}
         onMouseDown={(event) => event.preventDefault()} onClick={() => run(() => comments.run!(context))}><MessageSquareText size={20}/></button>}
       {context && view?.actions.map((action) => {
         if (action === "separator") return null;
@@ -1150,6 +1183,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     </div> : !loaded && !lost && <LoadingBar label={translate("workspace.openingKind", locale, nounParams(kindLabel))}/>}
     canvas={<div ref={host} className="univer-host" data-phone-review={reviewOnPhone || undefined} data-can-edit={editable} aria-label={translate("workspace.kindCanvas", locale, nounParams(kindLabel))} inert={lost || undefined}/>}
     overlays={<>
+      {pagePanel}
       {lost && <div className="message editor-message editor-lost" role="alert"><h1>{t("workspace.accessRemoved")}</h1><p>{t("workspace.accessRemovedHint")}</p>
         <a className="secondary" href={back}>{t("workspace.backToFiles")}</a></div>}
       {!lost && importer.view}

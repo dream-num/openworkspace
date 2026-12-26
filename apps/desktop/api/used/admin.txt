@@ -1,0 +1,8 @@
+admin.event.list
+admin.import.preview
+admin.me
+admin.role.assignment.list
+admin.setting.change
+admin.setting.history
+admin.setting.list
+admin.setup.get

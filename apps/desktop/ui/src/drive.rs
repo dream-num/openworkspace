@@ -1,0 +1,292 @@
+//! Files of the Drive, for whatever attaches or links them: a list to search, out of which a person takes one or
+//! several.
+
+use crate::{
+    kind::{mark, of},
+    look::Paints,
+    parts::{Ask, Named, column, empty, failed, input, quiet, row, symbol, waiting_rows},
+    when::When,
+    workspace::{Calls, Loaded, Words},
+};
+use gpui::{
+    App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Role, SharedString,
+    Styled, Subscription, Window, div, prelude::*, px,
+};
+use gpui_component::input::{InputEvent, InputState};
+use ows_api::drive::{FileSearch, FileSearchInput, file_search::File};
+use std::time::Duration;
+
+/// Whether a file is one of a kind, told by its name.
+type Told = fn(&str) -> bool;
+
+/// The list itself, for a dialog that asks for more than files.
+pub struct Shelf {
+    input: Entity<InputState>,
+    found: Loaded<Vec<File>>,
+    chosen: Vec<File>,
+    many: bool,
+    kinds: &'static [&'static str],
+    /// The one of `kinds` that is looked at.
+    only: Option<&'static str>,
+    without: Vec<String>,
+    /// The type that is asked for, and which of it, by their names: uploads are of any type.
+    named: Option<(&'static str, Told)>,
+    turn: usize,
+    _heard: Subscription,
+}
+
+/// Asks for files of the Drive, the last ones that were changed first. `kinds` are the kinds it offers, every one but
+/// folders where it is empty; `without` are the files that are there already.
+pub fn ask_files<V: 'static>(
+    title: impl Into<SharedString>,
+    many: bool,
+    kinds: &'static [&'static str],
+    without: Vec<String>,
+    window: &mut Window,
+    cx: &mut Context<V>,
+    then: impl Fn(&mut V, Vec<File>, &mut Window, &mut Context<V>) + 'static,
+) {
+    let shelf = cx.new(|cx| Shelf::new(many, kinds, without, window, cx));
+    let (shown, view) = (shelf.clone(), cx.entity());
+    Ask::new(title, cx.text("ui.choose")).width(560.).open(
+        move |_, _| shown.clone().into_any_element(),
+        move |window, cx| {
+            let chosen = shelf.read(cx).chosen.clone();
+            if !chosen.is_empty() {
+                view.update(cx, |view, cx| then(view, chosen, window, cx));
+            }
+            true
+        },
+        window,
+        cx,
+    );
+}
+
+impl Shelf {
+    /// As [`ask_files`] takes them.
+    pub fn new(
+        many: bool,
+        kinds: &'static [&'static str],
+        without: Vec<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let hint = cx.text("ui.searchFiles");
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
+        let heard = cx.subscribe(&input, |this, _, event: &InputEvent, cx| {
+            if matches!(event, InputEvent::Change) {
+                this.look(cx);
+            }
+        });
+        // A menu that asked for the list gives the focus back as it closes, which is after this.
+        let field = input.clone();
+        window.defer(cx, move |window, cx| {
+            field.update(cx, |field, cx| field.focus(window, cx));
+        });
+        let mut this = Self {
+            input,
+            found: Loaded::Waiting,
+            chosen: vec![],
+            many,
+            kinds,
+            only: None,
+            without,
+            named: None,
+            turn: 0,
+            _heard: heard,
+        };
+        this.look(cx);
+        this
+    }
+    /// Offers only the uploads of a type whose names pass: `image`, and of those the ones that can be shown.
+    pub fn named_as(mut self, kind: &'static str, named: Told) -> Self {
+        self.named = Some((kind, named));
+        self
+    }
+    pub fn chosen(&self) -> &[File] {
+        &self.chosen
+    }
+    /// Shows the files of one kind, or of every kind it offers.
+    pub fn narrow(&mut self, only: Option<&'static str>, cx: &mut Context<Self>) {
+        self.only = only;
+        self.look(cx);
+    }
+    /// Looks for these words, as if they had been typed.
+    pub fn search(&mut self, words: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let words = words.to_owned();
+        self.input
+            .update(cx, |input, cx| input.set_value(words, window, cx));
+        self.look(cx);
+    }
+    pub fn only(&self) -> Option<&'static str> {
+        self.only
+    }
+    fn look(&mut self, cx: &mut Context<Self>) {
+        self.turn += 1;
+        let turn = self.turn;
+        cx.spawn(async move |this, cx| {
+            let pause = cx.background_executor().timer(Duration::from_millis(150));
+            pause.await;
+            let _ = this.update(cx, |this, cx| {
+                if this.turn == turn {
+                    this.read(turn, cx);
+                }
+            });
+        })
+        .detach();
+    }
+    fn read(&mut self, turn: usize, cx: &mut Context<Self>) {
+        let words = self.input.read(cx).value().trim().to_owned();
+        let input = FileSearchInput {
+            q: Some(words).filter(|words| !words.is_empty()),
+            r#type: self
+                .only
+                .or(self.named.map(|(kind, _)| kind))
+                .or((self.kinds.len() == 1).then(|| self.kinds[0]))
+                .map(str::to_owned),
+            sort: Some("modifiedAt".into()),
+            order: Some("desc".into()),
+            limit: Some(40),
+            ..Default::default()
+        };
+        cx.call::<FileSearch>(input, move |this, answer, _| {
+            if this.turn != turn {
+                return;
+            }
+            let (kinds, without, named) = (this.kinds, &this.without, this.named);
+            let fits = |file: &File| {
+                let kind = if kinds.is_empty() {
+                    file.kind != "folder"
+                } else {
+                    kinds.contains(&file.kind.as_str())
+                };
+                kind && !without.contains(&file.id)
+                    && named.is_none_or(|(_, named)| named(&file.name))
+            };
+            let files = answer.map(|answer| answer.files.into_iter().filter(fits).collect());
+            this.found.take(files);
+        });
+    }
+    /// Takes a file, or puts it back where it is taken already.
+    pub fn take(&mut self, file: &File, cx: &mut Context<Self>) {
+        let there = self.chosen.iter().position(|known| known.id == file.id);
+        match there {
+            Some(at) => {
+                self.chosen.remove(at);
+            }
+            None => {
+                if !self.many {
+                    self.chosen.clear();
+                }
+                self.chosen.push(file.clone());
+            }
+        }
+        cx.notify();
+    }
+    fn draw_file(&self, file: &File, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let paint = cx.paint();
+        let on = self.chosen.iter().any(|known| known.id == file.id);
+        let icon = if on {
+            symbol("check").size(px(18.)).into_any_element()
+        } else {
+            mark(of(&file.kind, &file.name), 18., cx)
+        };
+        let taken = file.clone();
+        row()
+            .id(SharedString::from(format!("file {}", file.id)))
+            .role(Role::CheckBox)
+            .relative()
+            .tab_index(0)
+            .gap(px(10.))
+            .px(px(10.))
+            .h(px(36.))
+            .flex_none()
+            .rounded(px(6.))
+            .cursor_pointer()
+            .map(|row| {
+                if on {
+                    row.bg(paint.primary_container)
+                        .text_color(paint.on_primary_container)
+                } else {
+                    row.hover(|row| row.bg(paint.surface_container))
+                }
+            })
+            .child(icon)
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .child(crate::cut::cut(file.name.clone())),
+            )
+            .child(quiet(cx.short(file.modified_at as i64), cx))
+            .on_click(cx.listener(move |this, _, _, cx| this.take(&taken, cx)))
+            .named(format!("file {}", file.name))
+    }
+}
+impl Render for Shelf {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let list = match &self.found {
+            Loaded::Waiting => waiting_rows(6).into_any_element(),
+            Loaded::Failed(error) => {
+                let again = cx.listener(|this, _, _, cx| this.look(cx));
+                failed(error, again, cx).into_any_element()
+            }
+            Loaded::Ready(files) if files.is_empty() => {
+                empty("search", cx.text("ui.noFiles"), None, cx).into_any_element()
+            }
+            Loaded::Ready(files) => {
+                let files: Vec<_> = files.iter().map(|file| self.draw_file(file, cx)).collect();
+                column().gap(px(2.)).children(files).into_any_element()
+            }
+        };
+        column()
+            .gap(px(10.))
+            .child(
+                div()
+                    .relative()
+                    .child(input(&self.input, cx))
+                    .named("find-file"),
+            )
+            .child(
+                div()
+                    .id("files")
+                    .h(px(320.))
+                    .overflow_y_scroll()
+                    .child(list),
+            )
+    }
+}
+
+/// The name of a file on a line that opens it.
+pub fn file_line(
+    id: impl Into<gpui::ElementId>,
+    icon: impl IntoElement,
+    name: impl Into<SharedString>,
+    cx: &App,
+) -> gpui::Stateful<gpui::Div> {
+    let name = name.into();
+    let paint = cx.paint();
+    row()
+        .id(id)
+        .role(Role::Link)
+        .relative()
+        .tab_index(0)
+        .gap(px(6.))
+        .min_w_0()
+        .max_w_full()
+        .h(px(28.))
+        .px(px(8.))
+        .rounded(px(6.))
+        .cursor_pointer()
+        .bg(paint.surface_container)
+        .hover(|line| line.bg(paint.surface_container_high))
+        .child(icon)
+        .child(
+            div()
+                .min_w_0()
+                .truncate()
+                .child(crate::cut::cut(name.clone())),
+        )
+        .named(format!("open-file {name}"))
+}

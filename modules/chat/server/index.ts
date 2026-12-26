@@ -81,6 +81,7 @@ import { DATA_EXPORTERS } from "@open-workspace/server-core/data-export";
 import { CHAT_PRIVATE_INBOX, CHAT_FORWARD_DISPATCH, CHAT_TARGETS } from "@open-workspace/server-core/chat-targets";
 import { MENTION_TASKS } from "@open-workspace/server-core/mention-tasks";
 import { MENTIONABLE } from "@open-workspace/server-core/mentionable";
+import { MESSAGE_STYLE_RESOURCE } from "@open-workspace/chat-contracts/message-style";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { CALLS } from "@open-workspace/server-core/calls";
@@ -198,6 +199,7 @@ export const chat: ServerModule = {
       { resourceKind: "chat.message", label: "Chat message", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "member", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
       { resourceKind: "chat.voice", label: "Chat voice message", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "member", coreRole: "editor" }] },
       { resourceKind: "chat.preference", label: "Chat preference", roles: [{ role: "owner", coreRole: "manager" }] },
+      { resourceKind: MESSAGE_STYLE_RESOURCE, label: "Organization message style", roles: [{ role: "viewer", coreRole: "viewer" }] },
       { resourceKind: "chat.target", label: "Chat external target", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "member", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
       { resourceKind: "chat.forwardrule", label: "Chat forward rule", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
     ],

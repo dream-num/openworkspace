@@ -7,6 +7,7 @@ import { AppearanceSection } from "./AppearanceControl";
 import { appById, notificationStream, onboardingFor, personalSettingsRoute, turnedOff } from "./apps";
 import { DoNotDisturbEntry } from "./ui/DoNotDisturb";
 import { callCapability } from "./capabilities";
+import { desktopAddress, desktopConnected, desktopPackages, DesktopRefused, thisComputer } from "./desktop";
 import { openFeedbackDialog } from "./feedback/trigger";
 import { formFactorChoice, setFormFactor, useFormFactor } from "./formFactor";
 import { useT } from "./i18n";
@@ -67,6 +68,7 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
   const t = useT();
   const who = useSession();
   const [failure, setFailure] = useState("");
+  const [desktop, setDesktop] = useState<{ role: "status" | "alert"; text: string }>();
   const withAccounts = hasWorkspaceAccounts(who);
   const user: User = who?.principal?.user ?? { id: "local-user", name: "Local user" };
   // The local person's name is a description, so it is said in the reader's language. A real name is not.
@@ -80,6 +82,27 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
   const others = (who?.workspaces ?? []).filter((workspace) => workspace.id !== current?.id);
   const invitations = who?.invitations ?? [];
   const attempt = (work: Promise<unknown>) => void work.catch((error: unknown) => setFailure(errorText(error)));
+
+  // Until a computer was connected from this browser, the menu offers the client where there is one for this system.
+  const [offered, setOffered] = useState(false);
+  useEffect(() => {
+    if (!withAccounts || desktopConnected()) return;
+    let shown = true;
+    void Promise.all([desktopPackages(), thisComputer()]).then(([packages, { system }]) => { if (shown) setOffered(packages.some((entry) => entry.system === system)); });
+    return () => { shown = false; };
+  }, [withAccounts]);
+
+  /** The place on the screen in the desktop client on this computer (DT1): the client asks before it connects. */
+  async function openInDesktop() {
+    setDesktop(undefined);
+    try {
+      const address = await desktopAddress(who!, { approve: true, open: window.location.hash || "#/" });
+      setDesktop({ role: "status", text: t("workspace.desktop.opening") });
+      window.location.assign(address);
+    } catch (error) {
+      setDesktop({ role: "alert", text: t(error instanceof DesktopRefused ? error.text : "workspace.desktop.failed") });
+    }
+  }
 
   // On a phone, the desktop arrangement can be asked for, as Google's pages offer "Desktop version", and given up again.
   const form = useFormFactor();
@@ -126,7 +149,22 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
               <ChevronRight size={16} className="account-chevron ow-mirror"/>
             </a>
           )}
+          {withAccounts && form !== "mobile" && desktopConnected() && (
+            // The menu closes on what is chosen in it. This says what came of it, so the menu stays.
+            <button type="button" className="account-row" onClick={(event) => { event.stopPropagation(); void openInDesktop(); }}>
+              <Monitor size={20}/>
+              <span className="account-row-label">{t("workspace.desktop.open")}</span>
+            </button>
+          )}
+          {offered && form !== "mobile" && (
+            <a className="account-row" href="#/desktop">
+              <Monitor size={20}/>
+              <span className="account-row-label">{t("workspace.desktop.get")}</span>
+              <ChevronRight size={16} className="account-chevron ow-mirror"/>
+            </a>
+          )}
         </div>
+        {desktop && <p className="account-note" role={desktop.role}>{desktop.text}</p>}
         <AppearanceSection compact themeOnly/>
       </> : <AppearanceSection/>}
 

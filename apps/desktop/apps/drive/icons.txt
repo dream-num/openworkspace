@@ -1,0 +1,18 @@
+# Material Symbols (Outlined, weight 400) of Drive.
+# The kinds of files.
+bolt
+cloud-fill
+cloud_upload
+create_new_folder
+delete-fill
+drive_folder_upload
+flip_to_front
+folder_open
+folder_open-fill
+folder_special
+grid_view
+home-fill
+keyboard_arrow_up
+restore_from_trash
+schedule-fill
+upload_file

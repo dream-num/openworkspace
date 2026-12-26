@@ -38,6 +38,8 @@ import type { EngineStep, EngineStepResult, startRunner } from "./runner.ts";
 export const APPROVAL_FLOW_STEP = "automation.approvals.step";
 const APPROVAL_WAIT_EVENT = "automation.approvals.step.settled";
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** The most decisions of one state that are read for a list, as for a list of requests. */
+const MOST_DECISIONS = 10_000;
 
 export const approvalStepWaitKey = (stepId: string) => `approval:${stepId}`;
 
@@ -503,13 +505,20 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
     async listDecisions(ctx, filter = {}) {
       const listCap = durableCapabilities.find((c) => c.definition.id === "automation.decision.list");
       if (!listCap) return [];
-      const states: ("pending" | "approved" | "declined" | "expired" | "cancelled")[] = filter.state
+      const states: FlowDecisionSummary["state"][] = filter.state
         ? [filter.state]
         : ["pending", "approved", "declined", "expired", "cancelled"];
+      const limit = Math.min(Math.max(Math.trunc(filter.limit ?? 50), 1), MOST_DECISIONS);
       const all: FlowDecisionSummary[] = [];
       for (const state of states) {
-        const batch = (await listCap.run({ state, limit: filter.limit ?? 50 }, ctx)) as FlowDecisionSummary[];
-        all.push(...batch);
+        // Read in growing pages until enough match or there are no more, so that the newer ones do not hide them.
+        for (let count = limit; ; count = Math.min(count * 4, MOST_DECISIONS)) {
+          const batch = (await listCap.run({ state, limit: count }, ctx)) as FlowDecisionSummary[];
+          const kept = filter.matching ? batch.filter(filter.matching) : batch;
+          if (kept.length < limit && batch.length >= count && count < MOST_DECISIONS) continue;
+          all.push(...kept.slice(0, limit));
+          break;
+        }
       }
       return all;
     },

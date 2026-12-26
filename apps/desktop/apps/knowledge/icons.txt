@@ -1,0 +1,4 @@
+# Material Symbols (Outlined, weight 400) of the workspace's search.
+# The kinds of files.
+grid_view
+visibility_off

@@ -1,0 +1,8 @@
+arrow_back-mirrored
+fact_check
+filter_center_focus
+folder_special
+fullscreen_exit
+note_add
+person_remove
+radar

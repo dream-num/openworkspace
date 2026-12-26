@@ -256,6 +256,21 @@
   }
   @media print { .ow-scroll-thumb { display: none; } }
 
+  /* The edge that draws a panel wider: where it stands and how wide its target is belongs to whoever places it. */
+  .ow-splitter { cursor: col-resize; touch-action: none; user-select: none; }
+  .ow-splitter::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: 2px;
+    background: transparent;
+    transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .ow-splitter:is(:hover, [data-dragging])::after { background: var(--ow-color-primary); }
+  .ow-splitter:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: -2px; }
+  body.ow-splitting { cursor: col-resize; user-select: none; }
+  @media (prefers-reduced-motion: reduce) { .ow-splitter::after { transition: none; } }
+
   /* Keep the action outside the scrollport. Narrow navigation rows scroll horizontally. */
   .ow-sidebar-list {
     display: flex;

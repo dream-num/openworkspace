@@ -1,4 +1,6 @@
 export default {
+  "flows.event.identity.desktop.connected": "برنامهٔ دسکتاپ متصل شد",
+  "flows.event.identity.desktop.ended": "گزارش برنامهٔ دسکتاپ ارسال شد",
   "flows.event.workbench.desk.changed": "میز من در فضای کاری تغییر کرد",
   "flows.event.organization.starterpack.sharing": "تنظیمات اشتراک نسخه نمایشی تغییر کرد",
   "flows.event.rtc.phone.configured": "تنظیمات تلفن سازمانی تغییر کرد",
@@ -1016,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "اعلان گپ ایجاد شد",
   "flows.event.chat.organizationgoal.addressed": "پیام برای عامل سازمان فرستاده شد",
   "flows.event.chat.policy.changed": "خط‌مشی گپ تغییر کرد",
+  "flows.event.chat.style.changed": "سبک پیام تغییر کرد",
+  "flows.event.chat.style.policy.changed": "خط‌مشی سبک پیام تغییر کرد",
   "flows.event.chat.poll.closed": "نظرسنجی بسته شد",
   "flows.event.chat.poll.opened": "نظرسنجی باز شد",
   "flows.event.chat.poll.voted": "رأی جدیدی در نظرسنجی دریافت شد",

@@ -1,0 +1,352 @@
+//! Polls: asking one, and its card in the conversation, where people vote and see how the others did.
+
+use crate::{
+    form::Form,
+    frame::{card_of, fact, foot, percent, quiet_action, share},
+    timeline::Timeline,
+    wire::Room,
+};
+use gpui::{
+    AnyElement, App, Context, IntoElement, ParentElement, Role, SharedString, Styled, Window, div,
+    prelude::*, px,
+};
+use gpui_component::{Disableable, button::ButtonVariants};
+use ows_api::chat;
+use ows_ui::{
+    Answer, Calls, Named, Paints, When, Words, Workspace,
+    parts::{Worded, column, quiet, row, small_button, symbol},
+};
+
+/// What a poll or a question may be answered with: at most ten, each a line of its own.
+const OPTIONS: [&str; 10] = [
+    "option-1",
+    "option-2",
+    "option-3",
+    "option-4",
+    "option-5",
+    "option-6",
+    "option-7",
+    "option-8",
+    "option-9",
+    "option-10",
+];
+
+/// Asks the question, what may be answered and how, and posts the poll.
+pub fn ask_poll(room: &Room, thread: Option<String>, window: &mut Window, cx: &mut App) {
+    let mut form = Form::new().line(
+        "question",
+        cx.text("chat.poll.questionField"),
+        "",
+        window,
+        cx,
+    );
+    for (at, name) in OPTIONS.into_iter().enumerate() {
+        let number = i64::try_from(at + 1).unwrap_or(0);
+        let label = cx.text_with("chat.poll.optionLabel", &[("number", number.into())]);
+        form = form.line(name, label, "", window, cx);
+        if at > 1 {
+            // Another line comes into sight once the ones before it are filled.
+            form = form.only_if(move |form, cx| {
+                OPTIONS[..at]
+                    .iter()
+                    .all(|before| !form.text(before, cx).is_empty())
+            });
+        }
+    }
+    let anonymous = Some(cx.text("chat.poll.anonymousMeans"));
+    let form = form
+        .switch("multiple", cx.text("chat.poll.multiple"), false, None, None)
+        .switch(
+            "anonymous",
+            cx.text("chat.poll.anonymous"),
+            false,
+            anonymous,
+            None,
+        )
+        .line(
+            "close-in",
+            cx.text("chat.poll.closeInField"),
+            "",
+            window,
+            cx,
+        );
+    let conversation = room.id.clone();
+    form.open(
+        cx.text("chat.poll.createTitle"),
+        cx.text("chat.poll.createSubmit"),
+        move |form, window, cx| {
+            let question = form.text("question", cx);
+            let options: Vec<_> = OPTIONS.iter().map(|name| form.text(name, cx)).collect();
+            let options: Vec<_> = options
+                .into_iter()
+                .filter(|words| !words.is_empty())
+                .collect();
+            if question.is_empty() || options.len() < 2 {
+                return form.refuse(cx.text("chat.poll.incomplete"), cx);
+            }
+            let input = chat::PollCreateInput {
+                conversation: conversation.clone(),
+                thread: thread.clone(),
+                question,
+                options,
+                multiple: Some(form.is("multiple")),
+                anonymous: Some(form.is("anonymous")),
+                closes_at: None,
+                close_in_minutes: form.number("close-in", cx),
+            };
+            form.send::<chat::PollCreate>(input, window, cx, |_, _, _| {});
+        },
+        window,
+        cx,
+    );
+}
+
+impl Timeline {
+    /// What came of voting, closing or answering: the message as it is now.
+    pub fn acted(
+        &mut self,
+        message: &str,
+        answer: Answer<()>,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.busy.remove(message);
+        match answer {
+            Ok(()) => {
+                self.refused.remove(message);
+                self.read_one(message, cx);
+            }
+            Err(error) => self.refuse(message, &error, cx),
+        }
+        cx.notify();
+    }
+    fn vote(
+        &mut self,
+        poll: &chat::poll_get::Poll,
+        options: Vec<i64>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let input = chat::PollVoteInput {
+            conversation: poll.conversation.clone(),
+            poll: poll.id.clone(),
+            options,
+        };
+        let message = poll.message_id.clone();
+        let kept = poll.id.clone();
+        self.begins(&message, cx);
+        cx.call_in::<chat::PollVote>(window, input, move |this, answer, window, cx| {
+            // What was picked is left to be sent again where the workspace did not take it.
+            if answer.is_ok() {
+                this.picked.remove(&kept);
+            }
+            this.acted(&message, answer.map(|_| ()), window, cx);
+        });
+    }
+
+    pub fn poll_card(&self, poll: &chat::poll_get::Poll, cx: &mut Context<Self>) -> AnyElement {
+        let me = &Workspace::of(cx).me.user.id;
+        let open = poll.state == "open";
+        let manages = poll.created_by == *me || self.room.role.as_deref() == Some("manager");
+        let sealed = poll.anonymous && poll.has_voted;
+        // Several answers, and those nobody can take back, are given with a button; one is given with a click.
+        let gathers = poll.multiple || poll.anonymous;
+        let mine = poll.my_votes.clone().unwrap_or_default();
+        let picked = self.picked.get(&poll.id).cloned();
+        let picked = picked.unwrap_or_else(|| mine.clone());
+        let busy = self.busy.contains(&poll.message_id);
+        let votes: i64 = poll.options.iter().map(|option| option.count).sum();
+        let of = if poll.multiple {
+            poll.total_voters
+        } else {
+            votes
+        };
+
+        let several = cx.text(if poll.multiple {
+            "chat.poll.multiBadge"
+        } else {
+            "chat.poll.singleBadge"
+        });
+        let secret = poll.anonymous.then(|| {
+            let word = cx.text("chat.poll.anonymousBadge");
+            fact("lock", word, cx)
+        });
+        let closes = poll.closes_at.filter(|_| open).map(|at| {
+            let time = cx.long(at).to_string();
+            let words = cx.text_with("chat.poll.closesAt", &[("time", (&time).into())]);
+            fact("schedule", words, cx)
+        });
+        let about = row()
+            .flex_wrap()
+            .gap(px(4.))
+            .child(quiet(several, cx))
+            .children(secret)
+            .children(closes);
+        let state = cx.text(&format!("chat.poll.state.{}", poll.state));
+
+        let options = poll.options.iter().map(|option| {
+            let at = option.index;
+            let own = if gathers && open && !sealed {
+                picked.contains(&at)
+            } else {
+                mine.contains(&at)
+            };
+            let (poll_now, picked) = (poll.clone(), picked.clone());
+            let id = SharedString::from(format!("{} {at}", poll.id));
+            let words = SharedString::from(option.text.clone());
+            let pick = move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
+                if !gathers {
+                    let options = if own { vec![] } else { vec![at] };
+                    return this.vote(&poll_now, options, window, cx);
+                }
+                let mut picked = picked.clone();
+                if !poll_now.multiple {
+                    picked = vec![at];
+                } else if own {
+                    picked.retain(|kept| *kept != at);
+                } else {
+                    picked.push(at);
+                    picked.sort_unstable();
+                }
+                this.picked.insert(poll_now.id.clone(), picked);
+                cx.notify();
+            };
+            let takes = open && !sealed;
+            let picks = takes && gathers;
+            let sign = (own && !picks).then(|| symbol("check").size(px(14.)).flex_none());
+            let box_of = picks.then(|| pick_of(poll.multiple, own, cx));
+            let shown = row()
+                .gap(px(if picks { 8. } else { 6. }))
+                .children(sign)
+                .children(box_of)
+                .child(div().min_w_0().child(words.clone()));
+            let voters = option
+                .voters
+                .iter()
+                .flatten()
+                .map(|id| self.room.name_of_all(id, cx));
+            let voters: Vec<SharedString> = voters.collect();
+            let voters = (!poll.anonymous && !voters.is_empty()).then(|| voters.join(", ").into());
+            let told = (option.count, percent(option.count, of));
+            let role = if poll.multiple {
+                Role::CheckBox
+            } else {
+                Role::RadioButton
+            };
+            share(shown.into_any_element(), told, own, voters, cx)
+                .id(id)
+                .role(role)
+                .aria_label(words)
+                .aria_selected(own)
+                .when(takes && !busy, |choice| {
+                    choice
+                        .tab_index(0)
+                        .cursor_pointer()
+                        .hover(|choice| choice.border_color(cx.paint().primary))
+                        .on_click(cx.listener(move |this, _, window, cx| pick(this, window, cx)))
+                })
+                .named(format!("vote {}", option.text))
+                .into_any_element()
+        });
+        let options: Vec<_> = options.collect();
+
+        let cast = (open && gathers && !sealed).then(|| {
+            let (poll, options) = (poll.clone(), picked.clone());
+            small_button(SharedString::from(format!("cast {}", poll.id)))
+                .primary()
+                .worded(cx.text("chat.poll.castVote"))
+                .disabled(busy || options.is_empty())
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.vote(&poll, options.clone(), window, cx)
+                }))
+                .named("cast-vote")
+        });
+        let manage = (open && manages).then(|| {
+            let (remind, close) = (poll.clone(), poll.clone());
+            let remind = quiet_action(
+                format!("remind {}", poll.id),
+                cx.text("chat.poll.remind"),
+                cx,
+            )
+            .disabled(busy)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                let input = chat::PollRemindInput {
+                    conversation: remind.conversation.clone(),
+                    poll: remind.id.clone(),
+                };
+                let message = remind.message_id.clone();
+                this.begins(&message, cx);
+                cx.call_in::<chat::PollRemind>(window, input, move |this, answer, _, cx| {
+                    this.busy.remove(&message);
+                    let words = match answer {
+                        Ok(told) if told.pending_count > 0 => {
+                            let count = [("count", told.pending_count.into())];
+                            cx.text_with("chat.poll.reminded", &count)
+                        }
+                        Ok(_) => cx.text("chat.poll.everyoneVoted"),
+                        Err(error) => return this.refuse(&message, &error, cx),
+                    };
+                    this.answered.insert(message.clone(), words);
+                    this.measure(&message, cx);
+                });
+            }))
+            .named("remind-poll");
+            let close = quiet_action(format!("close {}", poll.id), cx.text("chat.poll.close"), cx)
+                .disabled(busy)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let input = chat::PollCloseInput {
+                        conversation: close.conversation.clone(),
+                        poll: close.id.clone(),
+                    };
+                    let message = close.message_id.clone();
+                    this.begins(&message, cx);
+                    cx.call_in::<chat::PollClose>(
+                        window,
+                        input,
+                        move |this, answer, window, cx| {
+                            this.acted(&message, answer.map(|_| ()), window, cx);
+                        },
+                    );
+                }))
+                .named("close-poll");
+            row().gap(px(6.)).child(remind).child(close)
+        });
+        let said = (sealed && open).then(|| quiet(cx.text("chat.poll.anonVoted"), cx));
+        let total = cx.text_with(
+            "chat.poll.votersTotal",
+            &[("count", poll.total_voters.into())],
+        );
+        let cast = cast.map(|cast| row().justify_end().child(cast));
+        let told = self.answered.get(&poll.message_id).cloned();
+        let told = told.map(|told| quiet(told, cx).relative().named("poll-told"));
+        let sign = ("checklist", cx.paint().on_surface_variant);
+        let about = Some(about.into_any_element());
+        card_of(sign, &poll.question, about, Some(state), cx)
+            .child(column().gap(px(6.)).children(options))
+            .children(cast)
+            .children(said)
+            .children(told)
+            .children(self.refusal(&poll.message_id, cx))
+            .child(foot(quiet(total, cx), row().children(manage), cx))
+            .named(format!("poll {}", poll.question))
+            .into_any_element()
+    }
+}
+
+/// The box of an answer that is sent with others, or the ring of one that stands alone.
+fn pick_of(several: bool, on: bool, cx: &App) -> AnyElement {
+    let icon = match (several, on) {
+        (true, true) => "check_box-fill",
+        (true, false) => "check_box_outline_blank",
+        (false, true) => "radio_button_checked",
+        (false, false) => "radio_button_unchecked",
+    };
+    let paint = cx.paint();
+    let ink = if on {
+        paint.primary
+    } else {
+        paint.on_surface_variant
+    };
+    let sign = symbol(icon).size(px(18.)).flex_none();
+    sign.text_color(ink).into_any_element()
+}

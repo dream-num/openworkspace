@@ -59,6 +59,8 @@ export interface MenuAction<C> {
   panelItems?: (context: C) => Pick<MenuAction<C>, "id" | "label" | "literal" | "blocked">[];
   /** Custom interactive panel shown as the submenu popup (for example, a table grid or shape gallery). */
   panel?: (context: C, close: () => void, renderEntries: (entries: MenuEntry<C>[]) => ReactNode) => ReactNode;
+  /** With a `panel` that asks for the size of a table: what is done with it, for a frame with a grid of its own. */
+  table?: (context: C, rows: number, columns: number) => unknown;
 }
 
 export type MenuEntry<C> = MenuAction<C> | "separator";

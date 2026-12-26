@@ -15,7 +15,7 @@ import {
   type DataNodeAccessMode, type DataNodeAdminView, type DataNodeGrantSubjectKind, type DataNodeGrantView, type DataNodeHttpSpec,
   type DataNodeParameterField, type DataNodeVersionView,
 } from "@open-workspace/automation-contracts/data-sync";
-import { Check, History, Pencil, Plus, RotateCw, ShieldCheck, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { Check, History, Pencil, Plus, ShieldCheck, Trash2, X, RefreshCw } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { api, useAutomationAdminPrivileges } from "./api";
 import { useDataTarget } from "./DataTarget";
@@ -282,7 +282,7 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
               </td>
               <td>
                 <div className="fl-conn-actions">
-                  <button type="button" className="ad-button" disabled={testingId === conn.id} onClick={() => void testConn(conn)}><RotateCw size={16}/>{t("flows.datasync.test")}</button>
+                  <button type="button" className="ad-button" disabled={testingId === conn.id} onClick={() => void testConn(conn)}><RefreshCw size={16}/>{t("flows.datasync.test")}</button>
                   {canManageConnections && <button type="button" className="ad-button" onClick={() => void act(() => api.updateAdminDataConnection({ id: conn.id, enabled: !conn.enabled }))}>
                     {t(conn.enabled ? "flows.connectors.turnOff" : "flows.connectors.turnOn")}
                   </button>}

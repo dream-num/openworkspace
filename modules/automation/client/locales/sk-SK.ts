@@ -1,4 +1,6 @@
 export default {
+  "flows.event.identity.desktop.connected": "Aplikácia pre počítač sa pripojila",
+  "flows.event.identity.desktop.ended": "Hlásenie aplikácie pre počítač bolo odoslané",
   "flows.event.workbench.desk.changed": "Môj stôl v pracovnom priestore sa zmenil",
   "flows.event.organization.starterpack.sharing": "Zdieľanie ukážky sa zmenilo",
   "flows.event.rtc.phone.configured": "Nastavenia firemnej telefónie sa zmenili",
@@ -1016,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "Vytvorilo sa upozornenie z četu",
   "flows.event.chat.organizationgoal.addressed": "Agentovi organizácie sa odoslala správa",
   "flows.event.chat.policy.changed": "Zmenili sa pravidlá četu",
+  "flows.event.chat.style.changed": "Zmenil sa štýl správ",
+  "flows.event.chat.style.policy.changed": "Zmenili sa pravidlá štýlu správ",
   "flows.event.chat.poll.closed": "Hlasovanie sa skončilo",
   "flows.event.chat.poll.opened": "Hlasovanie sa začalo",
   "flows.event.chat.poll.voted": "V hlasovaní pribudol hlas",

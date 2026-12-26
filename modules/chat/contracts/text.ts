@@ -248,7 +248,8 @@ function inlineText(nodes: Inline[]): string {
 
 /** The text without its marks, on one line: for a conversation's last message in a list, or a notification. */
 export function snippet(text: string, length = 140): string {
-  const source = tags.some(([, tag]) => text.includes(tag.open)) ? inlineText(inline(text, 0, [], false)) : text;
+  const read = text.includes("](") || tags.some(([, tag]) => text.includes(tag.open));
+  const source = read ? inlineText(inline(text, 0, [], false)) : text;
   const plain = source.replace(/```/g, "").replace(/(^|\s)[*_~`](\S(?:.*?\S)?)[*_~`](?=\s|$|[.,;:!?])/g, "$1$2").replace(/\s+/g, " ").trim();
   return plain.length > length ? `${plain.slice(0, length - 1)}…` : plain;
 }

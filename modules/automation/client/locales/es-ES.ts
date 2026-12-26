@@ -1,4 +1,6 @@
 export default {
+  "flows.event.identity.desktop.connected": "Aplicación de escritorio conectada",
+  "flows.event.identity.desktop.ended": "Informe de la aplicación de escritorio enviado",
   "flows.event.workbench.desk.changed": "Mi escritorio del panel de trabajo ha cambiado",
   "flows.event.organization.starterpack.sharing": "Se modificó el uso compartido de la demo",
   "flows.event.rtc.phone.configured": "Se modificó la configuración de telefonía empresarial",
@@ -1016,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "Notificación de chat creada",
   "flows.event.chat.organizationgoal.addressed": "Mensaje enviado al agente de la organización",
   "flows.event.chat.policy.changed": "Política de chat modificada",
+  "flows.event.chat.style.changed": "Estilo de los mensajes modificado",
+  "flows.event.chat.style.policy.changed": "Política de estilo de los mensajes modificada",
   "flows.event.chat.poll.closed": "Votación cerrada",
   "flows.event.chat.poll.opened": "Votación abierta",
   "flows.event.chat.poll.voted": "Voto recibido en una votación",

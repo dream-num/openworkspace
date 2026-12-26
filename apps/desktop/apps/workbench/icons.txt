@@ -1,0 +1,6 @@
+# Material Symbols this app draws beyond ui/icons/names.txt.
+auto_awesome
+folder_special
+grid_view
+insert_chart
+space_dashboard

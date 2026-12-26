@@ -271,7 +271,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
   width: 100%;
   min-height: 0;
   padding-block: 2px 6px;
@@ -321,6 +321,16 @@
   background: transparent;
   color: inherit;
   transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing);
+}
+/* In a low window, or with more apps than usual, they stand closer before one is out of sight. The smaller tile keeps
+   clear of the name over it. */
+@media (max-height: 860px) {
+  .ow-slack-rail-items { gap: 6px; }
+  .ow-slack-rail-items .ow-slack-rail-tile { width: 32px; height: var(--ow-control-height-32); }
+}
+@media (max-height: 1000px) {
+  .ow-slack-rail-items:has(> :nth-child(11)) { gap: 6px; }
+  .ow-slack-rail-items:has(> :nth-child(11)) .ow-slack-rail-tile { width: 32px; height: var(--ow-control-height-32); }
 }
 .ow-slack-rail-item:hover .ow-slack-rail-tile {
   background: color-mix(in srgb, var(--ow-color-on-chrome) 14%, transparent);
@@ -1158,6 +1168,8 @@ img.file-cover.whole { height: 100%; object-fit: contain; }
 .consent-scopes li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--ow-color-outline-variant); font-size: var(--ow-font-size-14); }
 .consent-scopes svg { flex: none; color: var(--ow-color-primary); }
 .sign-in-ways .consent-note { font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); }
+/* The desktop client's packages (GetDesktop.tsx): the size follows the name, quieter by its weight alone. */
+.desktop-package-size { margin-inline-start: 8px; font-weight: var(--ow-font-weight-regular); }
 .consent-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: auto; padding-top: 20px; }
 .consent-actions button { min-height: var(--ow-control-height-36); padding: 0 18px; border-radius: var(--ow-radius-sm); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); cursor: pointer; }
 .consent-actions .secondary { border: 1px solid var(--ow-color-outline); background: transparent; color: var(--ow-color-on-surface); }
@@ -1236,3 +1248,6 @@ img.file-cover.whole { height: 100%; object-fit: contain; }
   .ow-slack-bar-btn, .ow-slack-bar-home, .ow-slack-bar-search form[role="search"], .ow-slack-workspace-badge, .ow-slack-rail-item, .ow-slack-rail-tile, .primary, .secondary, .icon-button, .text-button, .ow-panel-button, .popover > .popover-trigger { transition: none; }
 }
 }
+
+/* Slack's dark tonal surface is a shade from its ground: a gray bubble in it could not be seen (CHAT-175). */
+:root[data-theme="dark"] { --ch-neutral: var(--ow-color-surface-container-highest); }

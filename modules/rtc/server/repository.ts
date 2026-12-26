@@ -3,6 +3,7 @@ import type {
   AdmissionState, CallMode, CallPolicy, CallState, EndpointClientKind, EndpointMode, EndpointState, InvitationState, ParticipantRole, TrackSource,
 } from "@open-workspace/core/call";
 import type { AgentBlock, AgentState } from "@open-workspace/core/call-agent";
+import type { CallCodecs } from "@open-workspace/core/call-signaling";
 import type { MediaRtpCapabilities } from "@open-workspace/core/media-service";
 import { token } from "@open-workspace/server-core/module";
 import type { RtcHearingRepository } from "./hearing-repository.ts";
@@ -276,6 +277,12 @@ export interface RtcRepository extends RtcHearingRepository {
   openMediaObjects(workspace: string, call: string, scope?: { endpoint: string; includeProducers?: boolean }): Promise<MediaObjectRecord[]>;
   /** A call's media objects changed after a media version, in the order they changed, closed ones too. */
   mediaObjectsSince(workspace: string, call: string, version: number): Promise<MediaObjectRecord[]>;
+  /**
+   * Which of `CALL_CODECS` the devices with an open receiving transport of this media epoch can receive, each different
+   * set once. Only this much of what a device stated is compared: the rest is the client's own JSON, and thousands of
+   * transports could each hold another.
+   */
+  receivers(workspace: string, call: string, mediaEpoch: number): Promise<CallCodecs[]>;
   /** The object an endpoint's operation made, for answering the same operation again. */
   mediaObjectByOperation(workspace: string, call: string, endpoint: string, operationId: string): Promise<MediaObjectRecord | undefined>;
   /** The object the media service knows by this handle, for what the service reports on its own. */

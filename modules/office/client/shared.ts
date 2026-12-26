@@ -113,6 +113,7 @@ function productMenuIcon(kind: Kind): ComponentType<{ size?: number }> {
   let icon = productMenuIcons.get(kind);
   if (!icon) {
     icon = ({ size = 18 }) => createElement(ProductIcon, { kind, size, menu: true });
+    icon.displayName = `kind:${kind}`;
     productMenuIcons.set(kind, icon);
   }
   return icon;

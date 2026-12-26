@@ -8,7 +8,7 @@ Per [docs/ui/references.md](../references.md) rule 6, no third-party screenshots
 
 - [shell.md](shell.md): Outer `AppShell` (`40px` full-width top bar, `70px` monochrome-icon rail, `4px` outer chrome gutter, `0px` sidebar-to-sheet seam, `4px`-gapped `aside` card), the four canonical page templates (`S1`–`S4`), narrow desktop (`1024×768`), and phone (`390×844`) responsive rules.
 - [palettes.md](palettes.md): Default `blue` (`Lagoon`-inspired) plus `slate`, `emerald`, and `plum` palettes in Light and Dark, semantic `--ow-color-chrome*` roles, `#1A1D21` / `#222529` dark surface hierarchy, and WCAG AA brand color math (`800`/`900` dark step).
-- [apps.md](apps.md): App-by-app mapping of all 20+ Open Workspace modules onto templates `S1`–`S4`, Chat flat message presentation (`chat.message: "flat"`), and native Slack styling rules for B-class apps that have no Slack counterpart (Mail, Calendar, Admin, Decisions, Approvals, Forms, Company Home, Media).
+- [apps.md](apps.md): App-by-app mapping of all 20+ Open Workspace modules onto templates `S1`–`S4`, Chat's flat messages (the message style `slack`), and native Slack styling rules for B-class apps that have no Slack counterpart (Mail, Calendar, Admin, Decisions, Approvals, Forms, Company Home, Media).
 
 ## What differs from Slack on purpose
 

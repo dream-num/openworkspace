@@ -200,6 +200,14 @@ export default {
     description: "个人偏好设置：关闭后，你发送的外部 https 链接保持为普通链接，不附带预览卡片。",
   },
   "chat.notificationPauseMinutes": { label: "聊天免打扰时长", description: "暂停所有聊天通知时可选的预设时长，以分钟为单位。" },
+  "chat.messageStyle": {
+    label: "消息样式",
+    description: "聊天中消息的显示方式。可填 google、slack 或 lark，也可用 JSON 填写 others、own、side、menu 和 names 五项。组织的样式是部门和群组的默认值，部门和群组的样式是其成员的默认值。未设置时跟随界面外观。",
+  },
+  "chat.messageStyle.personal": {
+    label: "允许个人选择消息样式",
+    description: "成员能否自行选择聊天的消息样式。部门和群组可以与组织设置不同。关闭后使用此处设置的样式，个人选择会保留，重新允许后继续生效。",
+  },
   "chat.quickReactions": {
     label: "快捷回应表情",
     description: "消息悬浮工具栏上显示的最近使用的 3 个表情，未满 3 个时由默认表情补足。",

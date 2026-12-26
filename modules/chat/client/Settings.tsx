@@ -1,20 +1,31 @@
+import { Tabs } from "@base-ui/react/tabs";
 import { Switch } from "@open-workspace/client-core/ui/Switch";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
-import { Image, X } from "@open-workspace/client-core/ui/icons";
+import { Image, MessageSquareText, X } from "@open-workspace/client-core/ui/icons";
 import type { AutomaticTranslation, TranslationLevel } from "@open-workspace/core/translation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { chatApi } from "./api";
+import { OwnMessageStyle } from "./MessageStylePanel";
 
 /*
  * Chat settings as Google Chat has them (docs/ui/chat.md, "With a second person", the row "Settings"): a dialog with
- * its sections on the left as pills and cards on the right. Privacy controls remain available even when the
+ * its sections on the left as pills, one of them shown as a card on the right. Privacy controls remain available even when the
  * translator is not configured. A managed setting shows its effective value and explains the lock.
  */
 
 const levels: Record<TranslationLevel, string> = {
   default: "chat.settings.fromDefault", deployment: "chat.settings.fromDeployment", organization: "chat.settings.fromOrganization", person: "chat.settings.fromYou",
 };
+
+const narrowDialog = "(max-width: 599px)";
+function useNarrow() {
+  return useSyncExternalStore(listener => {
+    const media = window.matchMedia(narrowDialog);
+    media.addEventListener("change", listener);
+    return () => media.removeEventListener("change", listener);
+  }, () => window.matchMedia(narrowDialog).matches);
+}
 
 export function ChatSettings({ automatic, onChanged, splitPane, onSplitPane, onClose }: {
   automatic?: AutomaticTranslation; onChanged(state: AutomaticTranslation): void;
@@ -70,17 +81,20 @@ export function ChatSettings({ automatic, onChanged, splitPane, onSplitPane, onC
   const receiptNote = preferences?.receiptPolicy === "on" ? t("chat.receipts.forcedOn")
     : preferences?.receiptPolicy === "off" ? t("chat.receipts.forcedOff") : t("chat.receipts.hint");
   const note = locked ? t("chat.settings.locked", { level: locked.level, reason: locked.reason }) : automatic ? t(levels[automatic.level]) : "";
+  // On a phone the sections stand in one line above the card, and the arrow keys follow.
+  const narrow = useNarrow();
   return <Modal className="ch-settings" labelledBy="ch-settings-title" onClose={onClose}>
     <header className="ch-settings-head">
       <h2 id="ch-settings-title">{t("chat.settings.title")}</h2>
       <button type="button" className="ch-icon-button" aria-label={t("chat.close")} title={t("chat.close")} onClick={onClose}><X size={24}/></button>
     </header>
-    <div className="ch-settings-body">
-      <nav className="ch-settings-sections" aria-label={t("chat.settings.sections")}>
-        <a href="#ch-settings-media" aria-current="page"><Image size={20}/>{t("chat.settings.messageAndMedia")}</a>
-      </nav>
-      <section className="ch-settings-card" id="ch-settings-media" aria-labelledby="ch-settings-media-title">
-        <h3 id="ch-settings-media-title">{t("chat.settings.messageAndMedia")}</h3>
+    <Tabs.Root className="ch-settings-body" defaultValue="media" orientation={narrow ? "horizontal" : "vertical"}>
+      <Tabs.List className="ch-settings-sections" aria-label={t("chat.settings.sections")} activateOnFocus>
+        <Tabs.Tab value="media"><Image size={20}/>{t("chat.settings.messageAndMedia")}</Tabs.Tab>
+        <Tabs.Tab value="style"><MessageSquareText size={20}/>{t("chat.style.title")}</Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value="media" className="ch-settings-card">
+        <h3>{t("chat.settings.messageAndMedia")}</h3>
         <div className="ch-settings-row">
           <div>
             <span>{t("chat.splitPane")}</span>
@@ -118,7 +132,12 @@ export function ChatSettings({ automatic, onChanged, splitPane, onSplitPane, onC
           </button>
         </div>}
         {error && <p className="ch-error" role="alert">{error}</p>}
-      </section>
-    </div>
+      </Tabs.Panel>
+      <Tabs.Panel value="style" className="ch-settings-card">
+        <h3>{t("chat.style.title")}</h3>
+        <p className="ch-settings-lead">{t("chat.style.help")}</p>
+        <OwnMessageStyle/>
+      </Tabs.Panel>
+    </Tabs.Root>
   </Modal>;
 }

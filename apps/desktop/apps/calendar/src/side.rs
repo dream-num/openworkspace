@@ -1,0 +1,438 @@
+//! The list on the left: what can be made, a small month, whom the person meets with, and the calendars to show.
+
+use crate::{
+    Calendar,
+    calm::{self, Ground, LOW},
+    form::Kind,
+    layout::{View, step},
+    model::{color, ink_on, may_manage},
+    overview::Small,
+};
+use gpui::{Context, Div, Role, SharedString, Stateful, Window, div, prelude::*, px};
+use gpui_component::{menu::DropdownMenu, scroll::ScrollableElement};
+use ows_api::calendar::calendar_list::Calendar as Shared;
+use ows_ui::{
+    MEDIUM, Named, Paints, When, Words, Workspace,
+    look::over,
+    parts::{
+        column, glyph, menu_item, on_row, row, side, side_button, side_head, side_main, side_row,
+        symbol,
+    },
+};
+use std::rc::Rc;
+
+impl Calendar {
+    pub(crate) fn draw_side(&mut self, window: &Window, cx: &mut Context<Self>) -> Div {
+        let body = column()
+            .size_full()
+            .overflow_y_scrollbar()
+            .pb(px(16.))
+            .child(self.draw_small_month(cx))
+            .child(self.draw_met(window, cx))
+            .children(self.draw_schedules_line(cx))
+            .child(self.draw_insights_line(cx))
+            .child(self.draw_calendars("calendar.myCalendars", true, cx))
+            .child(self.draw_calendars("calendar.otherCalendars", false, cx));
+        side(cx)
+            .child(side_head(cx.text("calendar.name"), self.draw_create(cx)))
+            .child(div().flex_1().min_h_0().child(body))
+    }
+
+    fn draw_create(&self, cx: &mut Context<Self>) -> Div {
+        let this = cx.entity();
+        let (places, schedules) = (self.locations_on, self.may_schedule(cx));
+        let todos = Workspace::of(cx).has("todos");
+        div().relative().named("create").child(
+            side_main("create", cx)
+                .icon(glyph("add").size(px(18.)))
+                .label(cx.text("calendar.create"))
+                .dropdown_caret(true)
+                .dropdown_menu(move |menu, _, cx| {
+                    let item = |name, icon, text: &str, kind: Kind| {
+                        let this = this.clone();
+                        menu_item(name, icon, cx.text(text)).on_click(move |_, window, cx| {
+                            this.update(cx, |this, cx| this.create(kind, window, cx));
+                        })
+                    };
+                    let mut menu = menu.item(item(
+                        "create-event",
+                        "calendar_month",
+                        "calendar.createEvent",
+                        Kind::Event,
+                    ));
+                    if todos {
+                        menu = menu.item(item(
+                            "create-task",
+                            "check_circle",
+                            "calendar.createTask",
+                            Kind::Task,
+                        ));
+                    }
+                    menu = menu
+                        .item(item(
+                            "create-out",
+                            "do_not_disturb_on",
+                            "calendar.eventKind.outOfOffice",
+                            Kind::OutOfOffice,
+                        ))
+                        .item(item(
+                            "create-focus",
+                            "headphones",
+                            "calendar.eventKind.focusTime",
+                            Kind::FocusTime,
+                        ));
+                    if places {
+                        let this = this.clone();
+                        let text = cx.text("calendar.workloc.title");
+                        menu =
+                            menu.item(menu_item("create-place", "corporate_fare", text).on_click(
+                                move |_, window, cx| {
+                                    this.update(cx, |this, cx| {
+                                        this.ask_place(this.date, window, cx)
+                                    });
+                                },
+                            ));
+                    }
+                    if schedules {
+                        let this = this.clone();
+                        let text = cx.text("calendar.schedule.new");
+                        menu = menu.item(menu_item("create-schedule", "schedule", text).on_click(
+                            move |_, window, cx| {
+                                this.update(cx, |this, cx| this.open_schedules(true, window, cx));
+                            },
+                        ));
+                    }
+                    menu
+                }),
+        )
+    }
+
+    fn draw_small_month(&self, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        // The days among the hours are one band here; more than a week of them is the month itself.
+        let open = match self.drawn.days[..] {
+            [first, .., last] if self.drawn.days.len() <= 7 => {
+                let ground = over(paint.on_chrome_container, 0.1, paint.chrome_container);
+                Some((first, last, ground))
+            }
+            _ => None,
+        };
+        let small = Small {
+            name: "small",
+            cell: 26.,
+            ink: paint.on_chrome_container,
+            hover: paint.chrome_hover,
+            chosen: Some((self.date, paint.side_selected, paint.on_side_selected)),
+            open,
+            press: Rc::new(|this, day, window, cx| {
+                let view = if this.view == View::Year {
+                    View::Day
+                } else {
+                    this.view
+                };
+                this.turn(view, day, window, cx);
+            }),
+        };
+        let turned = |by: i32| {
+            cx.listener(move |this: &mut Self, _: &gpui::ClickEvent, _, cx| {
+                this.small = step(View::Month, this.small, by);
+                cx.notify();
+            })
+        };
+        let (before, after) = (turned(-1), turned(1));
+        column()
+            .px(px(12.))
+            .pb(px(8.))
+            .child(
+                row()
+                    .justify_between()
+                    .pl(px(6.))
+                    .child(
+                        div()
+                            .text_size(px(13.))
+                            .child(cx.clock().month_of(self.small, true)),
+                    )
+                    .child(
+                        row()
+                            .child(
+                                side_button(
+                                    "small-before",
+                                    "chevron_left",
+                                    cx.text("calendar.previous.month"),
+                                    cx,
+                                )
+                                .size(px(24.))
+                                .on_click(before)
+                                .named("small-before"),
+                            )
+                            .child(
+                                side_button(
+                                    "small-after",
+                                    "chevron_right",
+                                    cx.text("calendar.next.month"),
+                                    cx,
+                                )
+                                .size(px(24.))
+                                .on_click(after)
+                                .named("small-after"),
+                            ),
+                    ),
+            )
+            .child(self.draw_small(self.small, &small, cx))
+    }
+
+    /// Whom the person wants to meet with. Their busy times stand among the hours.
+    fn draw_met(&self, window: &Window, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let met = self.met.read(cx).chosen().to_vec();
+        let lines: Vec<_> = met
+            .iter()
+            .filter_map(|one| {
+                let known = self
+                    .busy
+                    .iter()
+                    .find(|busy| busy.person.as_ref() == Some(&one.id))?;
+                let day = self.date.to_string();
+                let places = known.working_locations.as_deref().unwrap_or_default();
+                let place = places.iter().find(|at| at.date == day).or(places.first());
+                let said = match place {
+                    _ if known.error.is_some() => cx.text("calendar.notShared"),
+                    Some(at) => crate::model::place_text(at, cx),
+                    None => return None,
+                };
+                Some(
+                    div()
+                        .text_size(px(12.))
+                        .opacity(0.85)
+                        .truncate()
+                        .child(ows_ui::cut::cut(cx.text_with(
+                            "calendar.metPlace",
+                            &[
+                                ("name", one.name.as_str().into()),
+                                ("place", said.as_ref().into()),
+                            ],
+                        ))),
+                )
+            })
+            .collect();
+        // The field lies in the side's own color until it is written in, as the other fields of a side do.
+        let ink = paint.on_chrome_container;
+        let (ground, line) = paint.field(paint.chrome_container, ink, 0.12);
+        let on = Ground {
+            ground: paint.chrome_container,
+            rest: ground,
+            line,
+            ink: ink.opacity(0.86),
+            hover: over(ink, 0.08, ground),
+        };
+        let says = cx.text("calendar.searchPeople");
+        let field = if met.is_empty() {
+            calm::people(&self.met, says, Some("group"), on, LOW, window, cx)
+        } else {
+            div()
+                .relative()
+                .p(px(8.))
+                .rounded(px(8.))
+                .bg(paint.surface)
+                .child(self.met.clone())
+        };
+        let field = field.text_color(paint.on_surface);
+        column()
+            .px(px(12.))
+            .pt(px(8.))
+            .gap(px(4.))
+            .child(
+                div()
+                    .px(px(4.))
+                    .text_size(px(12.))
+                    .font_weight(MEDIUM)
+                    .opacity(0.76)
+                    .child(cx.text("calendar.meetWith")),
+            )
+            .child(field.named("meet-with"))
+            .children(lines)
+    }
+
+    fn draw_schedules_line(&self, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
+        self.may_schedule(cx).then(|| {
+            side_row("schedules", false, cx)
+                .mt(px(12.))
+                .child(symbol("schedule").size(px(18.)))
+                .child(
+                    div()
+                        .flex_1()
+                        .truncate()
+                        .child(ows_ui::cut::cut(cx.text("calendar.schedule.pages"))),
+                )
+                .on_click(cx.listener(|this, _, window, cx| this.open_schedules(false, window, cx)))
+                .named("schedules")
+        })
+    }
+
+    fn draw_insights_line(&self, cx: &mut Context<Self>) -> Stateful<Div> {
+        side_row("insights", false, cx)
+            .child(symbol("insert_chart").size(px(18.)))
+            .child(
+                div()
+                    .flex_1()
+                    .truncate()
+                    .child(ows_ui::cut::cut(cx.text("calendar.insights.title"))),
+            )
+            .on_click(cx.listener(|this, _, window, cx| this.ask_insights(window, cx)))
+            .named("insights")
+    }
+
+    fn draw_calendars(&self, title: &'static str, mine: bool, cx: &mut Context<Self>) -> Div {
+        let me = Workspace::of(cx).me.user.id.clone();
+        let closed = self.closed.contains(title);
+        let calendars: Vec<_> = self
+            .calendars
+            .ready()
+            .into_iter()
+            .flatten()
+            .filter(|one| (one.owner.id == me) == mine)
+            .cloned()
+            .collect();
+        let rows: Vec<_> = calendars
+            .iter()
+            .filter(|_| !closed)
+            .map(|one| self.draw_calendar(one, cx))
+            .collect();
+        let actions = (!mine).then(|| {
+            row()
+                .child(
+                    side_button(
+                        "discover",
+                        "explore",
+                        cx.text("calendar.team.browseTitle"),
+                        cx,
+                    )
+                    .size(px(24.))
+                    .on_click(cx.listener(|this, _, window, cx| this.ask_discover(window, cx)))
+                    .named("discover"),
+                )
+                .child(
+                    side_button(
+                        "new-calendar",
+                        "add",
+                        cx.text("calendar.createCalendar"),
+                        cx,
+                    )
+                    .size(px(24.))
+                    .on_click(cx.listener(|this, _, window, cx| this.ask_calendar(window, cx)))
+                    .named("new-calendar"),
+                )
+        });
+        let arrow = if closed {
+            "chevron_right"
+        } else {
+            "keyboard_arrow_down"
+        };
+        column()
+            .pt(px(12.))
+            .child(
+                row()
+                    .justify_between()
+                    .px(px(8.))
+                    .child(
+                        row()
+                            .id(title)
+                            .role(Role::Button)
+                            .relative()
+                            .flex_1()
+                            .gap(px(4.))
+                            .px(px(4.))
+                            .py(px(4.))
+                            .rounded(px(6.))
+                            .cursor_pointer()
+                            .text_size(px(12.))
+                            .font_weight(MEDIUM)
+                            .opacity(0.76)
+                            .hover(|head| head.bg(cx.paint().chrome_hover).opacity(1.))
+                            .child(symbol(arrow).size(px(16.)))
+                            .child(cx.text(title))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                if !this.closed.remove(title) {
+                                    this.closed.insert(title);
+                                }
+                                cx.notify();
+                            }))
+                            .named(title),
+                    )
+                    .children(actions),
+            )
+            .children(rows)
+    }
+
+    fn draw_calendar(&self, one: &Shared, cx: &mut Context<Self>) -> Stateful<Div> {
+        let hidden = self.kept.hidden.contains(&one.id);
+        let ground = color(&one.color);
+        let id = one.id.clone();
+        let label: SharedString = if one.access == "freeBusy" {
+            cx.text_with(
+                "calendar.metPlace",
+                &[
+                    ("name", one.name.as_str().into()),
+                    ("place", cx.text("calendar.level.freeBusy").as_ref().into()),
+                ],
+            )
+        } else {
+            one.name.clone().into()
+        };
+        let options = may_manage(one).then(|| {
+            let of = one.id.clone();
+            let label = cx.text_with(
+                "calendar.settingsFor",
+                &[("name", one.name.as_str().into())],
+            );
+            let id = SharedString::from(format!("options {}", one.id));
+            let button = side_button(id.clone(), "more_vert", label, cx)
+                .size(px(24.))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    cx.stop_propagation();
+                    this.ask_settings(&of, window, cx);
+                }))
+                .named(format!("options {}", one.name));
+            on_row(id, one.id.clone(), |focus| {
+                button.track_focus(focus).into_any_element()
+            })
+        });
+        side_row(
+            SharedString::from(format!("calendar {}", one.id)),
+            false,
+            cx,
+        )
+        .group(one.id.clone())
+        .role(Role::CheckBox)
+        .aria_label(label.clone())
+        .child(
+            row()
+                .justify_center()
+                .size(px(16.))
+                .flex_none()
+                .rounded(px(4.))
+                .border_2()
+                .border_color(ground)
+                .when(!hidden, |tick| {
+                    tick.bg(ground)
+                        .child(symbol("check").size(px(13.)).text_color(ink_on(ground)))
+                }),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .truncate()
+                .child(ows_ui::cut::cut(label)),
+        )
+        .children(options)
+        .on_click(cx.listener(move |this, _, _, cx| {
+            if !this.kept.hidden.remove(&id) {
+                this.kept.hidden.insert(id.clone());
+            }
+            this.keep(cx);
+            this.read_busy(cx);
+        }))
+        .named(format!("calendar {}", one.name))
+    }
+}

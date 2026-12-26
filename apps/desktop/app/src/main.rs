@@ -1,0 +1,578 @@
+//! The desktop client of Open Workspace. `README.md` and `DESIGN.md` beside this crate say what it is.
+
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
+mod apps;
+mod arriving;
+mod first_run;
+mod home;
+
+use arriving::Arriving;
+use first_run::Services;
+use futures_channel::mpsc;
+use futures_util::StreamExt;
+use gpui::{
+    AnyWindowHandle, App, AppContext, Bounds, KeyBinding, Menu, MenuItem, TitlebarOptions, Window,
+    WindowBounds, WindowOptions, actions, point, px, size,
+};
+use gpui_component::{Root, TitleBar};
+use home::Home;
+use ows_client::{Address, Client, Keychain, Store};
+use ows_computer::{Installed, once, reports, start_up, update};
+use ows_shell::{Appearance, keeps_running};
+use ows_ui::{
+    Language, Look,
+    assets::Assets,
+    frame::{on_close, window_options},
+};
+use std::sync::Arc;
+
+actions!(open_workspace, [Quit]);
+/// The client's name for the system: its bundle, its windows and its notifications go by it.
+const ID: &str = "io.openworkspace.desktop";
+const QUIT: &str = if cfg!(target_os = "macos") {
+    "cmd-q"
+} else {
+    "ctrl-q"
+};
+
+/// How the client was started.
+#[derive(Default)]
+struct Start {
+    /// The page's link or a document, where the system hands it over as an argument (Windows and Linux).
+    link: Option<String>,
+    /// With the computer: no window comes up before the person asks for it.
+    background: bool,
+    /// For trying a language or a palette without changing the system's.
+    language: Option<Language>,
+    look: Option<Look>,
+    /// Takes the update of the workspace at this address and ends, without a window: for scripts, and the workflow.
+    update: Option<String>,
+    /// Says which version this is and ends.
+    version: bool,
+    /// Ends once the window has been drawn: the workflow's proof that the client starts on a system.
+    once: bool,
+}
+
+impl Start {
+    fn read(arguments: impl Iterator<Item = String>) -> Self {
+        let mut start = Self::default();
+        let mut arguments = arguments.peekable();
+        while let Some(argument) = arguments.next() {
+            match argument.as_str() {
+                "--language" => start.language = arguments.next().map(|tag| Language::of([tag])),
+                "--look" => start.look = arguments.next().and_then(|look| Look::parse(&look)),
+                "--update" => start.update = arguments.next(),
+                "--version" => start.version = true,
+                "--once" => start.once = true,
+                start_up::BACKGROUND => start.background = true,
+                _ => start.link = Arriving::words(argument).or(start.link),
+            }
+        }
+        start
+    }
+}
+
+/// Adds the texts of the first run.
+fn texts() {
+    ows_ui::texts::add(
+        include_str!("../texts/en.json"),
+        include_str!("../texts/zh-CN.json"),
+    );
+}
+
+/// What apps begin with the client, before a window opens.
+fn begin(cx: &mut App) {
+    ows_sync_folder::begin(cx);
+    ows_copilot::begin(cx);
+    ows_notices::settings().add(cx);
+    ows_chat::settings().add(cx);
+}
+
+fn device() -> String {
+    let name = std::env::var(if cfg!(windows) {
+        "COMPUTERNAME"
+    } else {
+        "HOSTNAME"
+    })
+    .ok()
+    .filter(|name| !name.is_empty());
+    name.unwrap_or_else(|| match ows_client::SYSTEM {
+        "macos" => "Mac".into(),
+        "windows" => "Windows".into(),
+        _ => "Linux".into(),
+    })
+}
+
+fn main() {
+    let start = Start::read(std::env::args().skip(1));
+    if start.version {
+        return println!("{}", ows_client::VERSION);
+    }
+    let folder = Store::folder();
+    if let Some(address) = &start.update {
+        std::process::exit(take_update(address, &folder));
+    }
+    // One client runs for a person. A second start hands its link to it, and brings it to the front.
+    let first = match once::start(&folder, start.link.as_deref().unwrap_or_default()) {
+        Ok(once::Start::Handed) if !start.once => return,
+        Ok(once::Start::First(first)) => Some(first),
+        _ => None,
+    };
+    if let Some(installed) = Installed::here() {
+        // Links lead here from the first start on, also for a client that no package manager put here.
+        let _ = start_up::register(&installed);
+    }
+    let left = reports::left(&folder);
+    reports::watch(&folder);
+    let application = gpui_platform::application().with_assets(Assets);
+    let (links, mut arriving) = mpsc::unbounded();
+    let from_system = links.clone();
+    // macOS hands a link over as an event, also to the client that is running already.
+    application.on_open_urls(move |urls| {
+        for link in urls.iter().filter_map(|url| Arriving::read(url)) {
+            let _ = from_system.unbounded_send(link);
+        }
+    });
+    let (asked, mut asks) = mpsc::unbounded();
+    if let Some(first) = first {
+        let links = links.clone();
+        first.listen(move |words| {
+            if let Some(link) = Arriving::read(&words) {
+                let _ = links.unbounded_send(link);
+            }
+            asked.unbounded_send(()).is_ok()
+        });
+    }
+    // The person opens an application that has no window in front: from the Dock, or by starting it again.
+    application.on_reopen(show);
+    if let Some(link) = start.link.as_deref().and_then(Arriving::read) {
+        let _ = links.unbounded_send(link);
+    }
+    application.run(move |cx: &mut App| {
+        // Kept here, so that the channel stays open while the client runs.
+        let _links = &links;
+        gpui_component::init(cx);
+        cx.set_app_identity(ID, "Open Workspace");
+        texts();
+        ows_shell::init();
+        ows_ui::voice::use_sound(ows_sound::devices(), cx);
+        ows_ui::capture::use_capture(ows_capture::devices(), cx);
+        ows_ui::capture::use_calls(ows_meet::call::goes_on, cx);
+        ows_shell::keys(cx);
+        // A computer whose disk takes nothing still runs the client: it only forgets.
+        let store = Store::open(&folder).unwrap_or_else(|_| Store::in_memory());
+        match start.look {
+            Some(look) => look.apply(cx),
+            None => Appearance::kept(&store).apply(cx),
+        }
+        let language = start.language.unwrap_or_else(Language::of_system);
+        home::speak(language, cx);
+        let title = language.text("window.title");
+        cx.on_action(|_: &Quit, cx| quit(cx));
+        ows_ui::offer::before_leaving(ows_web::leave_all, cx);
+        begin(cx);
+        cx.bind_keys([KeyBinding::new(QUIT, Quit, None)]);
+        cx.set_menus([
+            Menu::new(title.clone()).items([MenuItem::action(language.text("window.quit"), Quit)])
+        ]);
+        cx.on_window_closed(|cx, _| {
+            if cx.windows().is_empty() {
+                cx.quit();
+            }
+        })
+        .detach();
+
+        let options = WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+                None,
+                size(px(1180.), px(760.)),
+                cx,
+            ))),
+            window_min_size: Some(size(px(860.), px(560.))),
+            app_id: Some(ID.into()),
+            show: !start.background,
+            focus: !start.background,
+            titlebar: Some(TitlebarOptions {
+                // In the middle of the shell's bar, which is higher than the components'.
+                traffic_light_position: Some(point(px(13.), px(12.))),
+                ..TitleBar::title_bar_options()
+            }),
+            ..window_options()
+        };
+        let quits = folder.clone();
+        let (once, look, background) = (start.once, start.look, start.background);
+        let services = Services {
+            client: Client::default(),
+            vault: Arc::new(Keychain),
+            language,
+            device: device(),
+        };
+        let opened = cx.open_window(options, move |window, cx| {
+            window.set_window_title(&title);
+            let kept = store.clone();
+            let choices = store.clone();
+            on_close(window, cx, move |window, cx| {
+                let stays = keeps_running(&choices) && !once;
+                if stays {
+                    put_away(window, cx);
+                    return false;
+                }
+                // A page with changes saves them first, and the window goes after that.
+                ows_web::may_close(window, cx, |window, _| window.remove_window())
+            });
+            let home = cx.new(|cx| Home::new(services, store, window, cx));
+            // Links wait in the channel until there is a window to ask in.
+            let view = home.downgrade();
+            if let Some(report) = left {
+                home.update(cx, |home, cx| home.ask_about(report, window, cx));
+            }
+            window
+                .spawn(cx, async move |cx| {
+                    while asks.next().await.is_some() {
+                        if cx.update(|_, cx| show(cx)).is_err() {
+                            break;
+                        }
+                    }
+                })
+                .detach();
+            if background && !cfg!(target_os = "macos") {
+                window.minimize_window();
+            }
+            window
+                .spawn(cx, async move |cx| {
+                    while let Some(link) = arriving.next().await {
+                        let taken =
+                            view.update_in(cx, |home, window, cx| home.arrive(link, window, cx));
+                        if taken.is_err() {
+                            break;
+                        }
+                    }
+                })
+                .detach();
+            if look.is_none() {
+                window
+                    .observe_window_appearance(move |_, cx| Appearance::kept(&kept).apply(cx))
+                    .detach();
+            }
+            if once {
+                window.on_next_frame(|window, _| {
+                    window.on_next_frame(|_, cx| {
+                        println!("The first window was drawn.");
+                        cx.quit();
+                    });
+                });
+            }
+            cx.new(|cx| Root::new(home, window, cx))
+        });
+        cx.spawn(async move |_| {
+            if let Err(error) = opened.await {
+                eprintln!("The window could not be opened: {error}");
+                std::process::exit(1);
+            }
+        })
+        .detach();
+        cx.on_app_quit(move |_| {
+            reports::ended_well(&quits);
+            async {}
+        })
+        .detach();
+        if !start.background {
+            cx.activate(true);
+        }
+    });
+}
+
+fn take_update(address: &str, folder: &std::path::Path) -> i32 {
+    let client = Client::default();
+    let take = || {
+        let installed = Installed::here().ok_or("this client was not installed from a package")?;
+        let address = Address::parse(address).map_err(|_| "that is no address")?;
+        let said = |error: update::Failed| format!("{error:?}");
+        let Some(found) = update::find(&client, &address, &installed).map_err(said)? else {
+            return Ok(None);
+        };
+        let package = update::fetch(&client, &address, &found, folder, |_| true).map_err(said)?;
+        update::install(&package, &installed).map_err(said)?;
+        Ok::<_, String>(Some(found.version))
+    };
+    match take() {
+        Ok(Some(version)) => println!("Open Workspace {version} is in its place."),
+        Ok(None) => println!("Open Workspace {} is up to date.", ows_client::VERSION),
+        Err(why) => {
+            eprintln!("The update could not be taken: {why}");
+            return 1;
+        }
+    }
+    0
+}
+
+/// Ends the client, once every page that is open has saved.
+fn quit(cx: &mut App) {
+    let Some(window) = own_window(cx) else {
+        return cx.quit();
+    };
+    let asked = window.update(cx, |_, window, cx| {
+        if ows_web::may_close(window, cx, |_, cx| cx.quit()) {
+            cx.quit();
+        } else {
+            // It may have to ask, and the person may have put the window away.
+            window.activate_window();
+        }
+    });
+    if asked.is_err() {
+        cx.quit();
+    }
+}
+
+/// The client's own window, whatever other windows of files and of conversations there are.
+fn own_window(cx: &App) -> Option<AnyWindowHandle> {
+    ows_ui::apart::client(cx).or_else(|| cx.windows().first().copied())
+}
+
+/// Closing the window leaves the client running: macOS hides an application, elsewhere it goes to the taskbar. The
+/// files and the conversations that have windows of their own stay where they are.
+fn put_away(window: &Window, cx: &App) {
+    #[cfg(target_os = "macos")]
+    if ows_ui::apart::any(cx) {
+        return take_from_screen(window);
+    }
+    if cfg!(target_os = "macos") {
+        cx.hide();
+    } else {
+        window.minimize_window();
+    }
+}
+/// `show` brings it back.
+#[cfg(target_os = "macos")]
+fn take_from_screen(window: &Window) {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    let handle = HasWindowHandle::window_handle(window).map(|handle| handle.as_raw());
+    if let Ok(RawWindowHandle::AppKit(handle)) = handle {
+        // SAFETY: the handle is of a window that is open, and this is the main thread.
+        let view: &objc2_app_kit::NSView = unsafe { handle.ns_view.cast().as_ref() };
+        if let Some(window) = view.window() {
+            window.orderOut(None);
+        }
+    }
+}
+
+/// Brings the client's window to the front, from wherever it was put away.
+fn show(cx: &mut App) {
+    cx.activate(true);
+    if let Some(window) = own_window(cx) {
+        let _ = window.update(cx, |_, window, _| window.activate_window());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::AssetSource;
+    use ows_ui::{Language, assets::Assets, pieces::app_symbol};
+    use std::{
+        collections::{BTreeSet, HashSet},
+        path::{Path, PathBuf},
+    };
+
+    /// What the rail draws of an app is there, and no two apps answer to one address.
+    #[test]
+    fn every_app_is_whole() {
+        let (mut ids, mut routes) = (HashSet::new(), HashSet::new());
+        for app in crate::apps::all() {
+            assert!(ids.insert(app.id), "two apps are called {}", app.id);
+            let icon = app_symbol(app.id);
+            assert_ne!(icon, "apps", "{} has no mark of its own", app.id);
+            let drawn = Assets.load(&format!("symbols/{icon}.svg")).unwrap();
+            assert!(drawn.is_some(), "{} has no icon {icon}", app.id);
+            for route in app.routes {
+                assert!(routes.insert(*route), "two apps answer to {route}");
+            }
+            for language in [Language::English, Language::Chinese] {
+                assert_ne!(language.text(app.name), app.name, "{} has a name", app.id);
+            }
+        }
+    }
+
+    /// The client draws every widget that a module of the server declares for the Workbench's desk, by the same name.
+    /// One that nobody draws would leave its place on a person's desk empty without a word.
+    #[test]
+    fn every_widget_of_the_server_is_drawn() {
+        super::texts();
+        crate::apps::all();
+        let modules = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../modules");
+        let mut drawn = BTreeSet::new();
+        for module in std::fs::read_dir(modules).unwrap().flatten() {
+            let declared = std::fs::read_to_string(module.path().join("server/index.ts"));
+            let declared = declared.unwrap_or_default();
+            for line in declared.lines().filter(|line| line.contains(", sizes: [")) {
+                let said = |name: &str| {
+                    let after = line.split(&format!("{name}: \"")).nth(1)?;
+                    after.split('"').next()
+                };
+                let (Some(id), Some(label)) = (said("id"), said("label")) else {
+                    panic!("a widget is declared another way: {line}");
+                };
+                let widget = ows_ui::desk::widget(id);
+                let widget = widget.unwrap_or_else(|| panic!("no app draws {id}"));
+                assert_eq!(Language::English.text(widget.label), label, "{id}");
+                assert!(Language::Chinese.has(widget.label), "{id}");
+                assert!(Language::Chinese.has(widget.about), "{id}");
+                drawn.insert(id.to_owned());
+            }
+        }
+        assert!(
+            drawn.len() > 10,
+            "the widgets are declared where they were: {drawn:?}"
+        );
+    }
+
+    /// The code of every crate, without its tests' folders.
+    fn code() -> Vec<(PathBuf, String)> {
+        fn sources(folder: &Path, all: &mut Vec<PathBuf>) {
+            for entry in std::fs::read_dir(folder).unwrap().flatten() {
+                let path = entry.path();
+                let name = entry.file_name();
+                if path.is_dir() {
+                    if name != "target" && name != "tests" {
+                        sources(&path, all);
+                    }
+                } else if path.extension().is_some_and(|kind| kind == "rs") {
+                    all.push(path);
+                }
+            }
+        }
+        let mut all = vec![];
+        sources(&Path::new(env!("CARGO_MANIFEST_DIR")).join(".."), &mut all);
+        assert!(all.len() > 200, "the code is where it was");
+        let read = |path: PathBuf| {
+            let code = std::fs::read_to_string(&path).unwrap();
+            (path, code)
+        };
+        all.into_iter().map(read).collect()
+    }
+
+    /// The second part of an address that names a place inside an app, for the apps that take no thing there. An app
+    /// that gets another opens where it was, and nobody is told.
+    const PLACES: [(&str, &[&str]); 6] = [
+        (
+            "calendar",
+            &["tasks", "booking", "event", "events", "day", "month"],
+        ),
+        (
+            "chat",
+            &[
+                "agent", "apps", "browse", "c", "mentions", "search", "starred", "threads",
+            ],
+        ),
+        ("drive", &["folder", "preview", "share"]),
+        (
+            "flows",
+            &[
+                "activity",
+                "approvals",
+                "catalog",
+                "connections",
+                "external-ref",
+                "f",
+                "mine",
+                "r",
+                "report",
+                "skills",
+                "traces",
+            ],
+        ),
+        ("projects", &["p", "policies"]),
+        ("tasks", &["item", "list"]),
+    ];
+
+    /// An app opens another by an address, which no compiler reads.
+    #[test]
+    fn every_way_leads_somewhere() {
+        let mut lost = BTreeSet::new();
+        for (path, code) in code() {
+            for way in code.split("Route::of([").skip(1) {
+                let parts = way.split(']').next().unwrap_or_default();
+                let mut parts = parts.split(',').map(str::trim);
+                let (Some(app), Some(place)) = (parts.next(), parts.next()) else {
+                    continue;
+                };
+                let known = PLACES
+                    .iter()
+                    .find(|(name, _)| app.trim_matches('"') == *name);
+                let is_known = known.is_none_or(|(_, places)| {
+                    place.is_empty() || places.contains(&place.trim_matches('"'))
+                });
+                // Studio's own ways, the page's address of a decision, which has no place of its own there either, and
+                // what an agent was asked in a conversation, which stands after the conversation's id.
+                let excepted = ["place", "self.say(\"decisionId\")?", "&self.room"];
+                if !is_known && !excepted.contains(&place) {
+                    lost.insert(format!("{app}, {place} in {}", path.display()));
+                }
+            }
+        }
+        assert!(lost.is_empty(), "these addresses lead nowhere: {lost:#?}");
+    }
+
+    /// Every text the code of any crate asks for by its id is there. A crate's own test knows the ids of that crate
+    /// alone, and a button named by an id that nobody has shows the id.
+    #[test]
+    fn every_text_is_there() {
+        super::texts();
+        crate::apps::all();
+        ows_shell::init();
+        ows_ui::texts::add(
+            include_str!("../../web/texts/en.json"),
+            include_str!("../../web/texts/zh-CN.json"),
+        );
+        let mut lost = BTreeSet::new();
+        for (path, code) in code() {
+            let mut before = "";
+            for (at, word) in code.split('"').enumerate() {
+                let asked = [".text(", ".text_with("]
+                    .iter()
+                    .any(|ask| before.trim_end().ends_with(ask));
+                let id = word.contains('.')
+                    && word
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || b".-_".contains(&byte))
+                    && !word.ends_with('.');
+                if at % 2 == 1
+                    && id
+                    && (asked || word.starts_with("ui."))
+                    && !Language::English.has(word)
+                {
+                    lost.insert(format!("{word} in {}", path.display()));
+                }
+                if at % 2 == 1
+                    && before.trim_end().ends_with(".text(")
+                    && Language::English.takes_values(word)
+                {
+                    lost.insert(format!("the values of {word} in {}", path.display()));
+                }
+                before = word;
+            }
+        }
+        assert!(lost.is_empty(), "these ids have no text: {lost:#?}");
+    }
+
+    #[test]
+    fn the_first_runs_texts() {
+        ows_ui::texts::check(
+            include_str!("../texts/en.json"),
+            include_str!("../texts/zh-CN.json"),
+            &[include_str!("first_run.rs"), include_str!("home.rs")],
+            &[
+                "address.",
+                "browser.",
+                "cancel",
+                "connected.",
+                "error.",
+                "link.",
+                "plain.",
+                "searching",
+                "window.",
+                "working",
+            ],
+        );
+    }
+}

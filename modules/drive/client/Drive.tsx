@@ -5,7 +5,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   Archive, ArrowDown, ArrowUp, Bell, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, Cloud, CloudUpload, Copy, Download,
   EllipsisVertical, ExternalLink, Eye, FileArchive, FileAudio, FileImage, FileUp, FileVideo, Folder, FolderInput, FolderKanban,
-  FolderOpen, FolderPlus, FolderUp, HardDrive, History, House, Info, LayoutGrid, List, Menu as MenuIcon, Pencil, Plus, RotateCcw, Search,
+  FolderOpen, FolderPlus, FolderUp, HardDrive, History, House, Info, LayoutGrid, List, Menu as MenuIcon, Pencil, Plus, RestoreFromTrash, Search,
   Settings, ShieldCheck, Star, Trash2, X,
   StarFilled,
   ArrowRight, Link, Lock, UserPlus, Users,
@@ -706,7 +706,7 @@ export function Drive({ app, route, files }: AppPageProps) {
     const one = targets.length === 1;
     const denied = (allowed: boolean) => allowed ? {} : { disabled: true, title: notAllowed };
     if (trashedView) return [
-      { id: "restore", label: t("drive.restore"), icon: <RotateCcw size={20}/>, ...denied(all(targets, "canTrash")), run: () => restore(targets) },
+      { id: "restore", label: t("drive.restore"), icon: <RestoreFromTrash size={20}/>, ...denied(all(targets, "canTrash")), run: () => restore(targets) },
       { id: "purge", label: t("drive.deleteForever"), icon: <Trash2 size={20}/>, ...denied(all(targets, "canDelete")), run: () => setAction({ type: "purge", files: targets }) },
     ];
     const editors = one && file.kind === "upload" ? editorsFor(file) : [];
@@ -1298,7 +1298,7 @@ export function Drive({ app, route, files }: AppPageProps) {
         <button type="button" aria-label={t("drive.clearSelection")} title={t("drive.clearSelection")} onClick={() => setSelection([])}><X size={20}/></button>
         <span>{t("drive.selected", { count: picked.length })}</span>
         {trashedView ? <>
-          <button type="button" aria-label={t("drive.restore")} title={t("drive.restore")} onClick={() => void restore(picked)}><RotateCcw size={20}/></button>
+          <button type="button" aria-label={t("drive.restore")} title={t("drive.restore")} onClick={() => void restore(picked)}><RestoreFromTrash size={20}/></button>
           <button type="button" aria-label={t("drive.deleteForever")} title={t("drive.deleteForever")} onClick={() => setAction({ type: "purge", files: picked })}><Trash2 size={20}/></button>
         </> : <>
           {picked.length === 1 && sharingHere() && !isTeamDrive(picked[0]) && <button type="button" aria-label={t("drive.share")} title={t("drive.share")} onClick={() => setSharing(picked[0].id)}><UserPlus size={20}/></button>}

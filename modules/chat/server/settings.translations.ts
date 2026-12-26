@@ -204,6 +204,14 @@ export default {
       label: "即時通訊暫停通知時長",
       description: "暫停所有即時通訊通知時可選的預設時長，以分鐘為單位。",
     },
+    "chat.messageStyle": {
+      label: "訊息樣式",
+      description: "即時通訊訊息的顯示方式。填入 google、slack 或 lark，或以 JSON 填寫 others、own、side、menu 和 names。未設定時依照介面外觀。",
+    },
+    "chat.messageStyle.personal": {
+      label: "允許個人選擇訊息樣式",
+      description: "成員是否能自行選擇即時通訊的訊息樣式。部門和群組可以與機構設定不同。關閉時會套用這裡的樣式，並保留個人的選擇。",
+    },
     "chat.quickReactions": {
       label: "快速回應表情符號",
       description: "將游標停在訊息上時，工具列會顯示最近用過的 3 個表情符號，不足 3 個時以預設表情符號補足。",
@@ -575,6 +583,14 @@ export default {
     "chat.notificationPauseMinutes": {
       label: "即時通訊暫停通知時長",
       description: "暫停所有即時通訊通知時可選的預設時長，以分鐘為單位。",
+    },
+    "chat.messageStyle": {
+      label: "訊息樣式",
+      description: "即時通訊訊息的顯示方式。填入 google、slack 或 lark，或以 JSON 填寫 others、own、side、menu 和 names。未設定時跟隨介面外觀。",
+    },
+    "chat.messageStyle.personal": {
+      label: "允許個人選擇訊息樣式",
+      description: "成員能否自行選擇即時通訊的訊息樣式。部門和群組可以與機構設定不同。關閉時會套用這裏的樣式，並保留個人的選擇。",
     },
     "chat.quickReactions": {
       label: "快速回應表情符號",
@@ -948,6 +964,14 @@ export default {
       label: "チャットの通知を一時停止する時間",
       description: "すべてのチャット通知を一時停止するときに選べる時間の候補を分単位で指定します。",
     },
+    "chat.messageStyle": {
+      label: "メッセージのスタイル",
+      description: "チャットでのメッセージの表示方法です。google、slack、lark のいずれか、または others、own、side、menu、names を JSON で指定します。未設定の場合はインターフェースに従います。",
+    },
+    "chat.messageStyle.personal": {
+      label: "メッセージのスタイルを各自で選択",
+      description: "チャットのメッセージのスタイルを各自で選べるかどうかを指定します。部門やグループは組織と異なる設定にできます。オフの場合はここで設定したスタイルが適用され、各自の選択は保存されたままになります。",
+    },
     "chat.quickReactions": {
       label: "クイック リアクション",
       description: "メッセージにカーソルを合わせると、最近使った絵文字が 3 個表示されます。3 個に満たない場合は既定の絵文字で補います。",
@@ -1319,6 +1343,14 @@ export default {
     "chat.notificationPauseMinutes": {
       label: "채팅 방해 금지 시간",
       description: "모든 채팅 알림을 일시중지할 때 선택할 수 있는 사전 설정 시간(분)입니다.",
+    },
+    "chat.messageStyle": {
+      label: "메시지 스타일",
+      description: "채팅에서 메시지가 표시되는 방식입니다. google, slack, lark 중 하나 또는 others, own, side, menu, names를 JSON으로 지정합니다. 설정하지 않으면 인터페이스를 따릅니다.",
+    },
+    "chat.messageStyle.personal": {
+      label: "메시지 스타일 직접 선택 허용",
+      description: "구성원이 채팅의 메시지 스타일을 직접 선택할 수 있는지 정합니다. 부서와 그룹은 조직과 다르게 설정할 수 있습니다. 끄면 여기에서 정한 스타일이 적용되고 개인의 선택은 보존됩니다.",
     },
     "chat.quickReactions": {
       label: "빠른 반응 이모티콘",
@@ -1692,6 +1724,14 @@ export default {
       label: "Durées du mode Ne pas déranger dans Chat",
       description: "Durées prédéfinies en minutes pour suspendre toutes les notifications de Chat.",
     },
+    "chat.messageStyle": {
+      label: "Style des messages",
+      description: "Présentation des messages dans Chat : google, slack ou lark, ou les choix others, own, side, menu et names en JSON. Sans valeur, le style suit l’interface.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Choix personnel du style des messages",
+      description: "Indique si chacun peut choisir le style de ses messages dans Chat. Un service ou un groupe peut en décider autrement que l’organisation. Si l’option est désactivée, le style défini ici s’applique et les choix personnels sont conservés.",
+    },
     "chat.quickReactions": {
       label: "Réactions rapides",
       description: "Au survol d’un message, la barre d’outils affiche les 3 derniers emoji utilisés et complète la sélection avec des emoji par défaut si nécessaire.",
@@ -2063,6 +2103,14 @@ export default {
     "chat.notificationPauseMinutes": {
       label: "Dauer des Modus „Nicht stören“ in Chat",
       description: "Vorgegebene Zeiträume in Minuten zum Pausieren aller Chat-Benachrichtigungen.",
+    },
+    "chat.messageStyle": {
+      label: "Nachrichtenstil",
+      description: "Darstellung der Nachrichten im Chat: google, slack oder lark, oder die Angaben others, own, side, menu und names als JSON. Ohne Wert richtet sich der Stil nach der Oberfläche.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Eigener Nachrichtenstil erlaubt",
+      description: "Legt fest, ob Personen ihren Nachrichtenstil im Chat selbst wählen. Abteilungen und Gruppen können von der Organisation abweichen. Ist die Option aus, gilt der hier festgelegte Stil, und eigene Einstellungen bleiben gespeichert.",
     },
     "chat.quickReactions": {
       label: "Schnellreaktionen",
@@ -2436,6 +2484,14 @@ export default {
       label: "Duración de No molestar en Chat",
       description: "Duraciones predefinidas en minutos para pausar todas las notificaciones de Chat.",
     },
+    "chat.messageStyle": {
+      label: "Estilo de los mensajes",
+      description: "Cómo se muestran los mensajes en Chat: google, slack o lark, o las opciones others, own, side, menu y names en JSON. Sin valor, sigue la interfaz.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Permitir elegir el estilo de los mensajes",
+      description: "Indica si cada persona puede elegir su estilo de mensajes en Chat. Un departamento o un grupo puede decidir algo distinto a la organización. Si se desactiva, se aplica el estilo definido aquí y se conservan las elecciones personales.",
+    },
     "chat.quickReactions": {
       label: "Reacciones rápidas",
       description: "Al pasar el cursor sobre un mensaje, la barra muestra los 3 últimos emojis usados y completa los huecos con emojis predeterminados.",
@@ -2807,6 +2863,14 @@ export default {
     "chat.notificationPauseMinutes": {
       label: "Durades del mode No molestis al Xat",
       description: "Durades predefinides en minuts per posar en pausa totes les notificacions de Xat.",
+    },
+    "chat.messageStyle": {
+      label: "Estil dels missatges",
+      description: "Com es mostren els missatges al Xat: google, slack o lark, o les opcions others, own, side, menu i names en JSON. Sense valor, segueix la interfície.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Permet triar l’estil dels missatges",
+      description: "Indica si cada persona pot triar el seu estil de missatges al Xat. Un departament o un grup pot decidir una cosa diferent de l’organització. Si es desactiva, s’aplica l’estil definit aquí i es conserven les tries personals.",
     },
     "chat.quickReactions": {
       label: "Reaccions ràpides",
@@ -3180,6 +3244,14 @@ export default {
       label: "Durate di Non disturbare in Chat",
       description: "Durate preimpostate in minuti per sospendere tutte le notifiche di Chat.",
     },
+    "chat.messageStyle": {
+      label: "Stile dei messaggi",
+      description: "Come appaiono i messaggi in Chat: google, slack o lark, oppure le scelte others, own, side, menu e names in JSON. Senza valore segue l’interfaccia.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Scelta personale dello stile dei messaggi",
+      description: "Indica se ognuno può scegliere il proprio stile dei messaggi in Chat. Un reparto o un gruppo può decidere diversamente dall’organizzazione. Se disattivata, si applica lo stile impostato qui e le scelte personali vengono conservate.",
+    },
     "chat.quickReactions": {
       label: "Reazioni rapide",
       description: "Al passaggio del mouse su un messaggio, la barra mostra le ultime 3 emoji usate e completa gli spazi vuoti con quelle predefinite.",
@@ -3551,6 +3623,14 @@ export default {
     "chat.notificationPauseMinutes": {
       label: "Durações do modo Não perturbe no Chat",
       description: "Durações predefinidas em minutos para pausar todas as notificações do Chat.",
+    },
+    "chat.messageStyle": {
+      label: "Estilo das mensagens",
+      description: "Como as mensagens aparecem no Chat: google, slack ou lark, ou as opções others, own, side, menu e names em JSON. Sem valor, segue a interface.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Permitir a escolha do estilo das mensagens",
+      description: "Indica se cada pessoa pode escolher seu estilo de mensagens no Chat. Um departamento ou grupo pode decidir de forma diferente da organização. Quando desativado, vale o estilo definido aqui e as escolhas pessoais são mantidas.",
     },
     "chat.quickReactions": {
       label: "Reações rápidas",
@@ -3924,6 +4004,14 @@ export default {
       label: "Сроки режима «Не беспокоить» в чате",
       description: "Готовые варианты длительности паузы в минутах для всех уведомлений чата.",
     },
+    "chat.messageStyle": {
+      label: "Стиль сообщений",
+      description: "Как сообщения выглядят в чате: google, slack или lark либо параметры others, own, side, menu и names в формате JSON. Если значение не задано, стиль соответствует интерфейсу.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Личный выбор стиля сообщений",
+      description: "Могут ли пользователи сами выбирать стиль сообщений в чате. Отдел или группа могут решить иначе, чем организация. Если выключено, действует заданный здесь стиль, а личный выбор сохраняется.",
+    },
     "chat.quickReactions": {
       label: "Быстрые реакции",
       description: "При наведении на сообщение панель показывает 3 последних использованных эмодзи. Пустые места заполняются стандартными эмодзи.",
@@ -4295,6 +4383,14 @@ export default {
     "chat.notificationPauseMinutes": {
       label: "Czasy trwania trybu Nie przeszkadzać na czacie",
       description: "Wstępnie ustawione czasy w minutach, na jakie można wstrzymać wszystkie powiadomienia czatu.",
+    },
+    "chat.messageStyle": {
+      label: "Styl wiadomości",
+      description: "Wygląd wiadomości na czacie: google, slack lub lark albo opcje others, own, side, menu i names w formacie JSON. Bez wartości styl jest zgodny z interfejsem.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Własny styl wiadomości",
+      description: "Określa, czy użytkownicy mogą sami wybierać styl wiadomości na czacie. Dział lub grupa może ustalić to inaczej niż organizacja. Po wyłączeniu obowiązuje styl ustawiony tutaj, a własne wybory są zachowywane.",
     },
     "chat.quickReactions": {
       label: "Szybkie reakcje",
@@ -4668,6 +4764,14 @@ export default {
       label: "Dĺžky režimu Nerušiť v čete",
       description: "Prednastavené časové úseky v minútach na pozastavenie všetkých upozornení četu.",
     },
+    "chat.messageStyle": {
+      label: "Štýl správ",
+      description: "Ako sa správy zobrazujú v čete: google, slack alebo lark, prípadne voľby others, own, side, menu a names vo formáte JSON. Bez hodnoty sa riadi rozhraním.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Vlastný štýl správ",
+      description: "Určuje, či si ľudia môžu sami vybrať štýl správ v čete. Oddelenie alebo skupina môže rozhodnúť inak ako organizácia. Keď je vypnuté, platí štýl nastavený tu a vlastné voľby zostanú uložené.",
+    },
     "chat.quickReactions": {
       label: "Rýchle reakcie",
       description: "Po ukázaní na správu sa na paneli zobrazia 3 naposledy použité emodži. Voľné miesta doplnia predvolené emodži.",
@@ -5039,6 +5143,14 @@ export default {
     "chat.notificationPauseMinutes": {
       label: "Durasi Jangan ganggu di Chat",
       description: "Pilihan durasi dalam menit untuk menjeda semua notifikasi Chat.",
+    },
+    "chat.messageStyle": {
+      label: "Gaya pesan",
+      description: "Tampilan pesan di Chat: google, slack, atau lark, atau pilihan others, own, side, menu, dan names dalam JSON. Jika kosong, mengikuti antarmuka.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Izinkan memilih gaya pesan",
+      description: "Menentukan apakah orang dapat memilih gaya pesannya sendiri di Chat. Departemen atau grup dapat memutuskan berbeda dari organisasi. Jika nonaktif, gaya yang ditetapkan di sini berlaku dan pilihan pribadi tetap disimpan.",
     },
     "chat.quickReactions": {
       label: "Reaksi cepat",
@@ -5412,6 +5524,14 @@ export default {
       label: "Thời lượng Không làm phiền trong Trò chuyện",
       description: "Các khoảng thời gian đặt sẵn tính bằng phút để tạm dừng mọi thông báo Trò chuyện.",
     },
+    "chat.messageStyle": {
+      label: "Kiểu tin nhắn",
+      description: "Cách hiển thị tin nhắn trong Chat: google, slack hoặc lark, hoặc các lựa chọn others, own, side, menu và names ở dạng JSON. Nếu để trống, kiểu sẽ theo giao diện.",
+    },
+    "chat.messageStyle.personal": {
+      label: "Cho phép tự chọn kiểu tin nhắn",
+      description: "Mọi người có được tự chọn kiểu tin nhắn trong Chat hay không. Phòng ban hoặc nhóm có thể quyết định khác với tổ chức. Khi tắt, kiểu đặt ở đây được áp dụng và lựa chọn cá nhân vẫn được giữ lại.",
+    },
     "chat.quickReactions": {
       label: "Biểu tượng cảm xúc nhanh",
       description: "Khi di chuột lên tin nhắn, thanh công cụ hiển thị 3 biểu tượng cảm xúc vừa dùng và bổ sung biểu tượng mặc định vào chỗ trống.",
@@ -5784,6 +5904,14 @@ export default {
       label: "مدد وضع «عدم الإزعاج» في الدردشة",
       description: "مدد محددة مسبقًا بالدقائق لإيقاف جميع إشعارات الدردشة مؤقتًا.",
     },
+    "chat.messageStyle": {
+      label: "نمط الرسائل",
+      description: "طريقة عرض الرسائل في الدردشة: google أو slack أو lark، أو الخيارات others وown وside وmenu وnames بصيغة JSON. عند عدم التعيين يتبع النمط الواجهة.",
+    },
+    "chat.messageStyle.personal": {
+      label: "السماح باختيار نمط الرسائل",
+      description: "يحدد ما إذا كان بإمكان الأشخاص اختيار نمط رسائلهم في الدردشة. يمكن لقسم أو مجموعة أن يقررا خلاف ما تقرره المؤسسة. عند الإيقاف يُطبَّق النمط المحدد هنا وتبقى الاختيارات الشخصية محفوظة.",
+    },
     "chat.quickReactions": {
       label: "التفاعلات السريعة",
       description: "عند تمرير المؤشر فوق الرسالة يعرض شريط الأدوات آخر 3 رموز تعبيرية استُخدمت ويملأ الأماكن المتبقية برموز تلقائية.",
@@ -6155,6 +6283,14 @@ export default {
     "chat.notificationPauseMinutes": {
       label: "مدت‌های حالت «مزاحم نشوید» در گپ",
       description: "مدت‌های ازپیش‌تعیین‌شده به دقیقه برای توقف موقت همهٔ اعلان‌های گپ.",
+    },
+    "chat.messageStyle": {
+      label: "سبک پیام",
+      description: "شیوهٔ نمایش پیام‌ها در گپ: google یا slack یا lark، یا گزینه‌های others و own و side و menu و names به‌صورت JSON. اگر تنظیم نشود، از رابط کاربری پیروی می‌کند.",
+    },
+    "chat.messageStyle.personal": {
+      label: "اجازهٔ انتخاب سبک پیام",
+      description: "مشخص می‌کند که افراد بتوانند سبک پیام خود را در گپ انتخاب کنند یا نه. بخش یا گروه می‌تواند تصمیمی متفاوت از سازمان بگیرد. در صورت غیرفعال بودن، سبک تعیین‌شده در اینجا اعمال می‌شود و انتخاب‌های شخصی حفظ می‌شوند.",
     },
     "chat.quickReactions": {
       label: "واکنش‌های سریع",

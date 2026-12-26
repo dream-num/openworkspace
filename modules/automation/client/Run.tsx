@@ -8,7 +8,7 @@ import { formatWhen } from "@open-workspace/client-core/model";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { ArrowLeft, Check, Play, RotateCw, X } from "@open-workspace/client-core/ui/icons";
+import { ArrowLeft, Check, Play, X, RefreshCw } from "@open-workspace/client-core/ui/icons";
 import { api, finished, useAutomationAdminPrivileges, useLoaded, usePolling } from "./api";
 import { failureMessage } from "./labels";
 import { Chart, runPointer, STARTER } from "./Chart";
@@ -76,7 +76,7 @@ export function StepDetail({ run, pointer, node, onChanged, mine }: { run: FlowR
       {step.error && <div className="fl-failure" role="alert">
         <p className="fl-failure-message">{failureMessage(step.error, t)}</p>
         <p>{hintText(step.error, run.actor?.name ?? "", t)}</p>
-        {run.state === "failed" && mine && <button type="button" className="fl-button primary" disabled={busy} onClick={() => act(() => api.resume(run.id))}><RotateCw size={16}/>{t("flows.run.resume")}</button>}
+        {run.state === "failed" && mine && <button type="button" className="fl-button primary" disabled={busy} onClick={() => act(() => api.resume(run.id))}><RefreshCw size={16}/>{t("flows.run.resume")}</button>}
       </div>}
       {step.confirm && step.state === "waiting" && mine && <div className="fl-confirm" role="alert">
         <p>{t("flows.run.confirmLead")}</p>

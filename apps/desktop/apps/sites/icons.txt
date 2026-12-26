@@ -1,0 +1,8 @@
+# The sites' views, and what can be done with a site.
+draft-fill
+fact_check
+grid_view
+text_fields
+unfold_less
+unfold_more
+visibility-fill

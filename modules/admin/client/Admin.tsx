@@ -14,7 +14,7 @@ import { administers, type Group } from "@open-workspace/core/organization";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { isSuiteEnabled, refreshSession, sessionScope, useSession } from "@open-workspace/client-core/account";
 import {
-  AdminGrantsContext, AdminPageMemory, administersOrganization, adminPages, adminSections, holdsPrivilege, holdsPrivilegeSomewhere, mayOpenAdminPage,
+  AdminGrantsContext, AdminPageMemory, administersOrganization, adminPages, adminPanels, adminSections, holdsPrivilege, holdsPrivilegeSomewhere, mayOpenAdminPage,
   useAdminGrants, useDelegatedAdminScopes, type AdminGrants, type AdminPage,
 } from "@open-workspace/client-core/admin";
 import { transportSettingKeys } from "@open-workspace/core/transport";
@@ -983,11 +983,12 @@ function ConsoleShell({ app, search, navigation, page, children }: {
 }
 
 /** `grants` are the admin roles of a member who is not the organization's administrator; without them the console is whole. */
-function PanelHeading({ page, panel }: { page: AdminPage; panel?: string }) {
+function PanelHeading({ page, panel, grants }: { page: AdminPage; panel?: string; grants?: AdminGrants }) {
   const t = useT();
   const bar = useRef<HTMLDivElement>(null);
   const { panels } = page;
-  const selected = panels?.items.find(item => item.id === panel);
+  const offered = adminPanels(page, grants);
+  const selected = offered.find(item => item.id === panel);
   useEffect(() => {
     const node = bar.current;
     if (!node) return;
@@ -1001,16 +1002,17 @@ function PanelHeading({ page, panel }: { page: AdminPage; panel?: string }) {
     <h1>{t(panels.title)}</h1>
     <div ref={bar} className="ad-panel-tabs">
       <Tabs aria-label={t(panels.title)} value={selected.id}
-        items={panels.items.map(item => ({ value: item.id, label: t(item.label) }))}
+        items={offered.map(item => ({ value: item.id, label: t(item.label) }))}
         onValueChange={id => { location.hash = `#/admin/p/${page.id}/${id}`; }}/>
     </div>
     <p className="ad-lead">{t(selected.help)}</p>
   </>;
 }
 
-function currentPanel(page: AdminPage | undefined, route: string) {
-  const items = page?.panels?.items;
-  return items?.find(item => item.id === route.split("?")[0])?.id ?? items?.[0]?.id;
+/** The panel an address names. One the person may not see leads to the first they may. */
+function currentPanel(page: AdminPage | undefined, route: string, grants?: AdminGrants) {
+  const items = adminPanels(page, grants);
+  return (items.find(item => item.id === route.split("?")[0]) ?? items[0])?.id;
 }
 
 function ConfigurationSummary({ settings }: { settings: Setting[] }) {
@@ -1228,7 +1230,7 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
   }
   const pageSubpath = routePath.split("/").slice(4).join("/");
   const pageRoute = pageSubpath + routeQuery;
-  const panel = currentPanel(contributed, pageRoute);
+  const panel = currentPanel(contributed, pageRoute, grants);
   const full = contributed?.fullPage?.(pageSubpath);
   if (contributed && full) {
     const back = `#/admin/p/${contributed.id}${full.backRoute ? "/" + full.backRoute : ""}`;
@@ -1245,7 +1247,8 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
   const offers = (href: string) => contributedPages.some((entry) => `#/admin/p/${entry.id}` === href);
   const formModule = contributed && settingsModuleOf(contributed);
   const fields = formModule && contributed ? settings?.filter(setting => settingGroup(setting.module) === formModule
-    && !contributed.managedSettings?.includes(setting.key) && !minuteFallbacks.has(setting.key)) : undefined;
+    && !contributed.managedSettings?.includes(setting.key) && !minuteFallbacks.has(setting.key)
+    && (!grants || !contributed.panels || adminPanels(contributed, grants).some(item => item.id === contributed.panels!.setting(setting.key)))) : undefined;
   const moduleSettings = contributed && fields?.length ? <SettingsList key={contributed.id} panel={panel} panelOf={contributed.panels?.setting}
     provider={new URLSearchParams(routeQuery).get("provider")}
     picker={contributed.panels?.items.find(item => item.id === panel)?.picker}
@@ -1276,7 +1279,7 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
     <AdminPageMemory.Provider value={pageMemory}>
     <NoticeDraftProvider><Activity mode={words ? "hidden" : "visible"}>
       {employeePage && <><h1>{t("admin.assistant.title")}</h1><EmployeeTabs value={employeePage} settings={!!employeeSettings}/></>}
-      {pageId && !policyPage && (contributed ? <><PanelHeading page={contributed} panel={panel}/><contributed.Page route={pageRoute} panel={panel} settings={contributed.settingsInPage ? moduleSettings : undefined} settingsRevision={settingsRevision} delegatedScopes={grants?.scopes} roleAssignments={grants?.roleAssignments}/></>
+      {pageId && !policyPage && (contributed ? <><PanelHeading page={contributed} panel={panel} grants={grants}/><contributed.Page route={pageRoute} panel={panel} settings={contributed.settingsInPage ? moduleSettings : undefined} settingsRevision={settingsRevision} delegatedScopes={grants?.scopes} roleAssignments={grants?.roleAssignments}/></>
         : hiddenByNoModel ? <section className="ad-section" data-testid="admin-no-model-page">
             <h1>{entryName({ id: hiddenByNoModel.id, name: hiddenByNoModel.name, messages: hiddenByNoModel.messages })}</h1>
             <p className="ad-message" role="status">{t("admin.noModelPage.body")}</p>
@@ -1530,8 +1533,8 @@ function DelegatedConsole({ app, route, identity, workspace, grants }: AppPagePr
       : !grants || !active ? <p role="alert">{t("admin.noGroupAccess")}</p>
       : <>
           {!policyPage && <>
-            <PanelHeading page={active} panel={currentPanel(active, pageRoute)}/>
-            <active.Page route={pageRoute} panel={currentPanel(active, pageRoute)} delegatedScopes={grants.scopes} roleAssignments={grants.roleAssignments}/>
+            <PanelHeading page={active} panel={currentPanel(active, pageRoute, grants)} grants={grants}/>
+            <active.Page route={pageRoute} panel={currentPanel(active, pageRoute, grants)} delegatedScopes={grants.scopes} roleAssignments={grants.roleAssignments}/>
           </>}
           {selectedDeptId && editsDepartmentPolicies(grants)
             && <DepartmentPolicy key={selectedDeptId} departmentId={selectedDeptId} workspace={workspace} standalone={policyPage}/>}

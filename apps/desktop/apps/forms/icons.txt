@@ -1,0 +1,11 @@
+# The forms' views, and what can be done with a form.
+assignment-fill
+draft-fill
+fact_check
+grid_view
+insert_chart
+lock-fill
+send-fill
+text_fields
+unfold_less
+unfold_more

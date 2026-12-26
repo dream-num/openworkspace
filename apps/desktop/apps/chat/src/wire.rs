@@ -1,0 +1,488 @@
+//! What the workspace says of a conversation and of a message, with what its description of them leaves out: the whole
+//! of a notice, the card of an approval, and whether a model made something in a file.
+
+use crate::text::{self, Block, Named};
+use gpui::{App, SharedString};
+use ows_api::{Capability, chat};
+use ows_ui::{When, Words, Workspace};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use std::{marker::PhantomData, ops::Deref};
+
+/// A capability whose answer is read as `O`.
+pub struct As<C, O>(PhantomData<(C, O)>);
+impl<C: Capability, O: DeserializeOwned + Send + 'static> Capability for As<C, O> {
+    const ID: &'static str = C::ID;
+    type Input = C::Input;
+    type Output = O;
+}
+pub type ListRooms = As<chat::ConversationList, Vec<Room>>;
+pub type GetRoom = As<chat::ConversationGet, Room>;
+pub type OwnRoom = As<chat::ConversationSelf, Room>;
+pub type MakeRoom = As<chat::ConversationCreate, Room>;
+pub type ChangeRoom = As<chat::ConversationUpdate, Room>;
+pub type JoinRoom = As<chat::ConversationJoin, Room>;
+pub type ListPosts = As<chat::MessageList, Posts>;
+pub type GetPost = As<chat::MessageGet, Post>;
+pub type SendPost = As<chat::MessageSend, Post>;
+pub type SendVoice = As<chat::VoiceSend, Post>;
+pub type EditPost = As<chat::MessageEdit, Post>;
+pub type React = As<chat::ReactionAdd, Post>;
+pub type Unreact = As<chat::ReactionRemove, Post>;
+pub type FindPosts = As<chat::MessageSearch, Found>;
+pub type ListMentions = As<chat::MentionList, Vec<Post>>;
+pub type ListThreads = As<chat::ThreadList, Vec<Post>>;
+
+/// The same thing under the name another capability's types have for it.
+pub fn again<T: Serialize, U: DeserializeOwned + Default>(thing: &T) -> U {
+    let value = serde_json::to_value(thing).unwrap_or_default();
+    serde_json::from_value(value).unwrap_or_default()
+}
+
+/// Someone in a conversation.
+pub type Person = chat::conversation_get::AvatarPeopleItem;
+/// How much of what was said before someone new may read.
+pub type HistoryRule = chat::conversation_get::Member;
+
+/// A conversation: a direct message, a group, a space, or the one with oneself.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Room(pub chat::conversation_list::Conversation);
+impl Deref for Room {
+    type Target = chat::conversation_list::Conversation;
+    fn deref(&self) -> &chat::conversation_list::Conversation {
+        &self.0
+    }
+}
+
+impl Room {
+    pub fn kind(&self) -> &str {
+        self.0.kind.as_deref().unwrap_or_default()
+    }
+    pub fn is_space(&self) -> bool {
+        self.kind() == "space"
+    }
+    /// A direct message or an ephemeral one: it goes by the other person.
+    pub fn is_direct(&self) -> bool {
+        matches!(self.kind(), "direct" | "ephemeral")
+    }
+    pub fn is_group(&self) -> bool {
+        matches!(self.kind(), "group" | "space")
+    }
+    pub fn people(&self) -> &[Person] {
+        self.0.people.as_deref().unwrap_or_default()
+    }
+    pub fn other(&self, me: &str) -> Option<&Person> {
+        self.people().iter().find(|person| person.id != me)
+    }
+    /// How everyone calls someone here.
+    pub fn name_of_all(&self, id: &str, cx: &App) -> SharedString {
+        let known = self.people().iter().find(|person| person.id == id);
+        known.map_or_else(|| self.name_of(id, cx), |person| person.name.clone().into())
+    }
+    /// How someone here is called, `You` for oneself.
+    pub fn name_of(&self, id: &str, cx: &App) -> SharedString {
+        if id == Workspace::of(cx).me.user.id {
+            return cx.text("chat.you");
+        }
+        let known = self.people().iter().find(|person| person.id == id);
+        known.map_or_else(
+            || cx.text("chat.someone"),
+            |person| person.name.clone().into(),
+        )
+    }
+    pub fn muted(&self) -> bool {
+        self.0.muted == Some(true)
+    }
+    pub fn manages(&self) -> bool {
+        self.is_space() && matches!(self.role.as_deref(), Some("manager" | "owner"))
+    }
+    pub fn is_unread(&self) -> bool {
+        self.unread > 0 || self.thread_unread > 0
+    }
+    pub fn last_at(&self) -> i64 {
+        self.last_activity_at.or(self.created_at).unwrap_or(0)
+    }
+    /// Until when its notifications are paused, where they are.
+    pub fn paused_until(&self, cx: &App) -> Option<i64> {
+        let now = cx.clock().now().timestamp().as_millisecond();
+        self.conversation_paused_until.filter(|until| *until > now)
+    }
+    /// What may be told of it: each level with its name, and whether it is the one now.
+    pub fn notify_levels(&self, cx: &App) -> Vec<(&'static str, SharedString, bool)> {
+        let direct = self.is_direct();
+        let levels: &[&str] = if direct {
+            &["all", "none"]
+        } else {
+            &["all", "default", "none"]
+        };
+        let now = self.0.notify.as_deref().unwrap_or("default");
+        let now = if direct && now == "default" {
+            "all"
+        } else {
+            now
+        };
+        let level = |level: &&'static str| {
+            let label = if direct && *level == "all" {
+                "on"
+            } else {
+                *level
+            };
+            (
+                *level,
+                cx.text(&format!("chat.notify.{label}")),
+                *level == now,
+            )
+        };
+        levels.iter().map(level).collect()
+    }
+    pub fn blocks(&self, person: &str) -> bool {
+        let blocked = self.blocked_senders.as_deref().unwrap_or_default();
+        blocked.iter().any(|id| id == person)
+    }
+
+    /// Whether the person may do something here, or the reason why not.
+    pub fn may(&self, what: &str, cx: &App) -> Result<(), SharedString> {
+        let Some(answer) = self.0.may.as_ref().and_then(|may| may.get(what)) else {
+            return Ok(());
+        };
+        if answer.allowed {
+            return Ok(());
+        }
+        let why = answer.why.as_deref().unwrap_or_default();
+        let said = cx.language().text_if(&format!("chat.why.{why}"));
+        Err(said.unwrap_or_else(|| answer.reason.clone().unwrap_or_default().into()))
+    }
+    /// The word the workspace has for why the person may not do something here.
+    pub fn why_not(&self, what: &str) -> Option<&str> {
+        let answer = self.0.may.as_ref()?.get(what)?;
+        answer.why.as_deref().filter(|_| !answer.allowed)
+    }
+    pub fn allows(&self, what: &str) -> bool {
+        let may = self.0.may.as_ref().and_then(|may| may.get(what));
+        may.is_none_or(|may| may.allowed)
+    }
+
+    /// What the conversation is called: by its own name, or by who is in it.
+    pub fn name(&self, cx: &App) -> SharedString {
+        let own = self.0.name.as_deref().unwrap_or_default();
+        if !own.is_empty() {
+            return own.to_owned().into();
+        }
+        let me = &Workspace::of(cx).me.user;
+        if self.kind() == "self" {
+            return cx.text_with("chat.self.name", &[("name", (&me.name).into())]);
+        }
+        let named = |person: &Person| {
+            if person.state.as_deref() == Some("erased") {
+                cx.text("chat.deletedUser").to_string()
+            } else {
+                person.name.clone()
+            }
+        };
+        if self.is_direct() {
+            return match self.other(&me.id) {
+                Some(person) => named(person).into(),
+                None => cx.text("chat.someone"),
+            };
+        }
+        let others = self.people().iter().filter(|person| person.id != me.id);
+        let names: Vec<_> = others.map(named).collect();
+        if names.is_empty() {
+            cx.text("chat.justYou")
+        } else {
+            names.join(", ").into()
+        }
+    }
+}
+
+/// A message, a line that says what happened in the conversation, or what is left of a message that was removed.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Post {
+    #[serde(flatten)]
+    pub message: chat::message_get::Message,
+    pub files: Vec<Attachment>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notice: Option<Notice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub approval_card: Option<Approval>,
+    /// How the message may be shown in place of its text.
+    #[serde(rename = "post", skip_serializing_if = "Option::is_none")]
+    pub presentation: Option<Presentation>,
+}
+impl Deref for Post {
+    type Target = chat::message_get::Message;
+    fn deref(&self) -> &chat::message_get::Message {
+        &self.message
+    }
+}
+
+impl From<chat::message_get::Message> for Post {
+    fn from(mut message: chat::message_get::Message) -> Self {
+        let files = std::mem::take(&mut message.files).into_iter();
+        let files = files.map(|file| Attachment {
+            file,
+            ..Default::default()
+        });
+        Self {
+            files: files.collect(),
+            message,
+            ..Default::default()
+        }
+    }
+}
+
+/// A file that a message carries, with what the file says of its own origin.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Attachment {
+    #[serde(flatten)]
+    pub file: chat::message_get::File,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ai_disclosure: Option<Disclosure>,
+}
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Disclosure {
+    pub contains_ai_generated: bool,
+}
+impl Deref for Attachment {
+    type Target = chat::message_get::File;
+    fn deref(&self) -> &chat::message_get::File {
+        &self.file
+    }
+}
+impl Attachment {
+    /// Whether a model made something in it, as the file itself says.
+    pub fn machine_made(&self) -> bool {
+        let told = self.ai_disclosure.as_ref();
+        told.is_some_and(|told| told.contains_ai_generated)
+    }
+}
+
+/// Messages of one person that are closer than this stand together, in milliseconds.
+const TOGETHER: i64 = 5 * 60 * 1000;
+
+impl Post {
+    /// How the message is set, where that says all it says.
+    pub fn presented(&self) -> Option<&Presentation> {
+        let cards = self.links.as_deref().unwrap_or_default();
+        let shown = self.presentation.as_ref();
+        shown.filter(|shown| shown.matches(&self.text, cards))
+    }
+    pub fn is_mine(&self, me: &str) -> bool {
+        self.sender.kind == "person" && self.sender.platform.is_none() && self.sender.id == me
+    }
+    /// Whether it stands under the name of the message before it. Apps speak for several, such as everybody on a chat
+    /// platform the room is connected to: each of their messages says who it is of.
+    pub fn continues(&self, before: &Self) -> bool {
+        let people = [&before.sender, &self.sender].map(|sender| sender.kind == "person");
+        people == [true, true]
+            && before.sender.id == self.sender.id
+            && before.notice.is_none()
+            && self.removed.is_none()
+            && self.sent_at - before.sent_at < TOGETHER
+    }
+    /// Text and what it carries, as a person wrote it: no notice, and neither removed nor out of reach.
+    pub fn is_whole(&self) -> bool {
+        self.notice.is_none() && self.removed.is_none() && self.unavailable != Some(true)
+    }
+    /// Whether an app wrote it that is nobody's agent, such as an incoming webhook. What it writes is shown as it came.
+    pub fn is_plain(&self) -> bool {
+        let sender = &self.sender;
+        let agent = [
+            sender.space_agent,
+            sender.organization_agent,
+            sender.personal_agent,
+        ];
+        sender.kind == "app" && !agent.contains(&Some(true))
+    }
+    pub fn blocks(&self) -> Vec<Block> {
+        if self.is_plain() {
+            return text::as_written(&self.text);
+        }
+        text::blocks(
+            &self.text,
+            &named(&self.text, &self.mentions),
+            self.everyone,
+        )
+    }
+    /// What the message says in one line, or what it is where it says nothing.
+    pub fn line(&self, cx: &App) -> SharedString {
+        if self.unavailable == Some(true) {
+            return cx.text("chat.messageUnavailable");
+        }
+        if self.removed.is_some() {
+            return cx.text("chat.messageRemoved");
+        }
+        let words = text::snippet(&self.text, 240);
+        if !words.is_empty() {
+            return words.into();
+        }
+        if self.voice.is_some() {
+            return cx.text("chat.voice.message");
+        }
+        if let Some(poll) = &self.poll {
+            return poll.question.clone().into();
+        }
+        if let Some(survey) = &self.survey {
+            return survey.title.clone().into();
+        }
+        if self.meeting.is_some() || self.meeting_proposal.is_some() {
+            return cx.text("chat.meeting");
+        }
+        let names: Vec<_> = self
+            .files
+            .iter()
+            .filter_map(|file| file.name.clone())
+            .collect();
+        if names.is_empty() {
+            cx.text("chat.attachment")
+        } else {
+            names.join(", ").into()
+        }
+    }
+}
+
+/// The people and agents a text names, with their places in bytes.
+pub fn named(text: &str, mentions: &[chat::message_get::Mention]) -> Vec<Named> {
+    let one = |mention: &chat::message_get::Mention| {
+        let units = |units: i64| usize::try_from(units).ok();
+        let start = units(mention.start)?;
+        let end = start + units(mention.length)?;
+        Some(Named {
+            place: text::byte_at(text, start)?..text::byte_at(text, end)?,
+            kind: mention.r#ref.kind.clone(),
+            id: mention.r#ref.id.clone(),
+        })
+    };
+    mentions.iter().filter_map(one).collect()
+}
+
+/// Something that happened in a conversation. Which fields there are depends on `kind`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Notice {
+    pub kind: String,
+    pub by: Option<String>,
+    pub people: Vec<String>,
+    pub name: Option<String>,
+    pub history: Option<Earlier>,
+    pub enabled: bool,
+    pub read_seconds: i64,
+    pub unread_seconds: i64,
+    pub action: Option<String>,
+    pub change: Option<String>,
+    pub agent: Option<NoticeAgent>,
+    pub reason: Option<String>,
+    pub call: Option<String>,
+    pub mode: Option<String>,
+    pub started_at: Option<i64>,
+    pub ended_at: Option<i64>,
+}
+/// How much of what was said before someone may read.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Earlier {
+    pub mode: String,
+    pub count: Option<i64>,
+}
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct NoticeAgent {
+    pub kind: String,
+    pub id: String,
+    pub name: String,
+    pub of: Option<String>,
+}
+
+/// A message with a title, a lead and points under it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Presentation {
+    pub title: String,
+    pub lead: String,
+    pub points: Vec<Point>,
+}
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Point {
+    pub label: String,
+    pub detail: String,
+}
+
+/// A request that waits for a decision, as its card in a conversation.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Approval {
+    pub title: String,
+    pub requester_name: String,
+    pub summary: String,
+    pub status: String,
+    pub can_decide: bool,
+    pub link: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Posts {
+    pub messages: Vec<Post>,
+    pub older: bool,
+    pub newer: bool,
+    pub root: Option<Post>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Found {
+    pub results: Vec<Post>,
+    pub cursor: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn only_a_person_goes_on_under_one_name() {
+        let said = |minute: i64, kind: &str, name: &str| -> Post {
+            serde_json::from_value(json!({
+                "id": "m", "conversation": "c", "position": minute, "sentAt": minute * 60_000, "text": "Here",
+                "sender": { "kind": kind, "id": "a", "name": name }, "mentions": [], "everyone": false,
+                "files": [], "reactions": [],
+            }))
+            .unwrap()
+        };
+        let first = said(0, "person", "Ada");
+        assert!(said(4, "person", "Ada").continues(&first));
+        assert!(!said(5, "person", "Ada").continues(&first));
+        // Two people of another platform come through the same app.
+        assert!(!said(1, "app", "Priya").continues(&said(0, "app", "Theo")));
+    }
+
+    #[test]
+    fn a_notice_is_read_whole_and_a_message_keeps_its_fields() {
+        let post: Post = serde_json::from_value(json!({
+            "id": "m", "conversation": "c", "position": 4, "sentAt": 1_700_000_000_000_i64, "text": "",
+            "sender": { "kind": "person", "id": "a", "name": "Ada" }, "mentions": [], "everyone": false,
+            "files": [
+                { "id": "f", "state": "ok", "name": "van.png", "aiDisclosure": { "containsAiGenerated": true, "standards": [] } },
+                { "id": "g", "state": "ok", "name": "plan.pdf" },
+            ],
+            "reactions": [],
+            "notice": { "kind": "added", "by": "a", "people": ["b"], "history": { "mode": "last", "count": 20 } },
+        }))
+        .unwrap();
+        assert_eq!((post.position, post.id.as_str()), (4, "m"));
+        assert!(post.is_mine("a") && !post.is_whole());
+        let files: Vec<_> = post.files.iter().collect();
+        let files = files
+            .iter()
+            .map(|file| (file.id.as_str(), file.machine_made()));
+        assert_eq!(files.collect::<Vec<_>>(), [("f", true), ("g", false)]);
+        let notice = post.notice.unwrap();
+        assert_eq!(notice.people, ["b"]);
+        assert_eq!(notice.history.unwrap().count, Some(20));
+    }
+}

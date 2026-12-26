@@ -44,8 +44,7 @@ const map = {
   PaintBucket: "format_color_fill", PaintRoller: "format_paint", Paintbrush: "brush", Palette: "palette", PanelTop: ["toolbar", "web_asset"],
   PenLine: ["drive_file_rename_outline", "edit"], Pencil: "edit", Percent: "percent", Pi: ["function", "functions"], Pilcrow: "format_paragraph",
   Play: "play_arrow", Plus: "add", Presentation: ["co_present", "slideshow"], Printer: "print", RectangleVertical: "crop_portrait", Redo2: "redo",
-  RemoveFormatting: "format_clear", Replace: "find_replace", RotateCcw: ["restore_from_trash", "history"], RotateCw: ["text_rotation_angleup", "rotate_right"],
-  RotateRight: "rotate_right", Rows3: "table_rows", Ruler: "straighten", Scissors: "content_cut", Search: "search",
+  RemoveFormatting: "format_clear", Replace: "find_replace", RestoreFromTrash: "restore_from_trash", RotateRight: "rotate_right", Rows3: "table_rows", Ruler: "straighten", Scissors: "content_cut", Search: "search",
   SeparatorHorizontal: ["insert_page_break", "horizontal_rule"], Settings: "settings", Shapes: ["shapes", "category"], Sheet: "table_chart", ShieldCheck: "admin_panel_settings", Sigma: "functions",
   SlidersHorizontal: "tune", Slideshow: "slideshow", Sparkles: "auto_awesome", SpellCheck: "spellcheck", Square: ["shapes", "crop_square"],
   SquareCheck: "check_box", SquareDashed: "select_all", SquareSplitHorizontal: ["view_column_2", "vertical_split"], Star: "star",
@@ -75,7 +74,7 @@ const map = {
   FlipToBack: "flip_to_back", MoveUp: "move_up", MoveDown: "move_down", Rotate90Cw: "rotate_90_degrees_cw", Flip: "flip",
   AlignHorizontalLeft: "align_horizontal_left", AlignHorizontalRight: "align_horizontal_right", AlignVerticalSpaceAround: "vertical_distribute",
   TextOverflow: "format_text_overflow", TextClip: "format_text_clip",
-  TextRotateUp: "text_rotate_up", TextRotationDown: "text_rotation_down", TextRotationNone: "text_rotation_none",
+  TextRotateUp: "text_rotate_up", TextRotationAngleUp: "text_rotation_angleup", TextRotationDown: "text_rotation_down", TextRotationNone: "text_rotation_none",
   DriveAdd: ["add_to_drive", "hard_drive"],
   CenterFocus: "filter_center_focus",
 };

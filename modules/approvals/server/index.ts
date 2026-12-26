@@ -48,7 +48,7 @@ import { REQUESTS } from "@open-workspace/server-core/requests";
 import { RETENTION_PORT } from "@open-workspace/server-core/retention";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { APPROVALS_REPOSITORY } from "./repository.ts";
-import { createApprovalsService } from "./service.ts";
+import { createApprovalsService, HUB_REACH } from "./service.ts";
 
 /*
  * Approvals server module (BP55 Step 2; Part B.2–B.4, C.4–C.5, Part F):
@@ -444,7 +444,7 @@ export const approvals: ServerModule = {
               dateFrom: { type: "integer", minimum: 0, description: "Optional start timestamp filter in milliseconds." },
               dateTo: { type: "integer", minimum: 0, description: "Optional end timestamp filter in milliseconds." },
               records: { type: "boolean", description: "Limit to Drive and template approvals with record-level access." },
-              offset: { type: "integer", minimum: 0, description: "Skip this many visible records in the sorted result." },
+              offset: { type: "integer", minimum: 0, maximum: HUB_REACH - 200, description: "Skip this many visible records in the sorted result. What is further back is found with the filters." },
               categoryId: { type: "string", maxLength: 80, description: "Business category id. Empty selects unclassified approvals." },
               original: { type: "boolean", description: "Use the submitted key before merges." },
               departmentId: { type: "string", maxLength: 200, description: "Requester department at submission." },
@@ -467,13 +467,13 @@ export const approvals: ServerModule = {
             type: "object",
             additionalProperties: false,
             required: ["items"],
-            properties: { items: { type: "array", items: anyObjectSchema }, hasMore: { type: "boolean" } },
+            properties: {
+              items: { type: "array", items: anyObjectSchema },
+              hasMore: { type: "boolean", description: "True when another visible matching approval follows. Ask on with offset." },
+            },
           },
         },
-        async (input, context) => {
-          const result = await service.listHub(context, input);
-          return input.picker || input.records || input.categoryId !== undefined || input.departmentId !== undefined ? result : { items: result.items };
-        },
+        async (input, context) => service.listHub(context, input),
       ),
 
       cap<{

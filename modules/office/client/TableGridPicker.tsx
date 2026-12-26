@@ -1,11 +1,18 @@
 import { useState, type KeyboardEvent } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
+import type { MenuAction } from "@open-workspace/client-core/ui/menu";
 import "./pickers.css";
 
 const MIN_COLS = 11;
 const MIN_ROWS = 5;
 const MAX_COLS = 20;
 const MAX_ROWS = 20;
+
+/** An entry that asks for a table's size: with the page's own grid, or with the one of a frame outside the page. */
+export const tableSize = <C,>(insert: (context: C, rows: number, columns: number) => unknown): Required<Pick<MenuAction<C>, "panel" | "table">> => ({
+  table: insert,
+  panel: (context, close) => <TableGridPicker onClose={close} onSelect={(rows, columns) => void insert(context, rows, columns)}/>,
+});
 
 /**
  * Interactive table dimension picker matching Google Docs' Insert › Table submenu:

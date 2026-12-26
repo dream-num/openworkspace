@@ -14,7 +14,7 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import NextApproval from "./NextApproval";
 import { ConfirmAction, errorText } from "@open-workspace/client-core/shell";
 import {
-  Bell, Check, ChevronDown, ChevronLeft, MessageSquare, RotateCcw, Send, UserPlus, X,
+  Bell, Check, ChevronDown, ChevronLeft, MessageSquare, Send, UserPlus, X, Pencil, Undo2,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { ApprovalAttachment, ApprovalRequestDetail } from "@open-workspace/core/approvals";
@@ -630,7 +630,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
             )}
             {detail.canResubmit && (
               <button type="button" className="ap-primary ap-btn-inline" disabled={busy} onClick={() => setResubmitOpen((v) => !v)}>
-                <RotateCcw size={16} />
+                <Pencil size={16} />
                 {t("approvals.action.editResubmit")}
               </button>
             )}
@@ -651,7 +651,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
             {detail.canReturn && (
               <button type="button" className="ap-secondary ap-btn-inline ap-return" disabled={busy}
                 onClick={() => { setReturnOpen(!returnOpen); setMoreActions(false); }}>
-                <RotateCcw size={16} />{t("approvals.action.return")}
+                <Undo2 size={16} />{t("approvals.action.return")}
               </button>
             )}
             {detail.canAddApprover && (

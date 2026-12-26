@@ -1,0 +1,44 @@
+{
+  "$description": "Slate in light: a grey frame without a line to its list, white for what is open, and a quiet indigo.",
+  "color": {
+    "$type": "color",
+    "chrome": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8941176, 0.9019608, 0.9176471],
+        "hex": "#e4e6ea"
+      }
+    },
+    "chrome-container": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9254902, 0.9333333, 0.945098],
+        "hex": "#eceef1"
+      }
+    },
+    "chrome-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "hex": "#ffffff"
+      }
+    },
+    "on-chrome-selected": {
+      "$value": "{palette.primary.600}"
+    },
+    "side-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "hex": "#ffffff"
+      }
+    },
+    "on-side-selected": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1137255, 0.1098039, 0.1137255],
+        "hex": "#1d1c1d"
+      }
+    }
+  }
+}

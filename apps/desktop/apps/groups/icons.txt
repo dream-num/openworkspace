@@ -1,0 +1,5 @@
+# The icons only Groups draws.
+drafts
+move_to_inbox
+person_remove
+sticky_note_2

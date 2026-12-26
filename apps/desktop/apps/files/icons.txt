@@ -1,0 +1,6 @@
+# The kinds of files, and the files that are open.
+# The frame around an editor.
+cloud_upload
+keyboard_arrow_up
+print
+remove

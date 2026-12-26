@@ -1,4 +1,6 @@
 export default {
+  "flows.event.identity.desktop.connected": "데스크톱 앱 연결됨",
+  "flows.event.identity.desktop.ended": "데스크톱 앱 보고서 전송됨",
   "flows.event.workbench.desk.changed": "업무 홈의 내 데스크가 변경됨",
   "flows.event.organization.starterpack.sharing": "데모 공유 설정 변경됨",
   "flows.event.rtc.phone.configured": "업무용 전화 설정이 변경됨",
@@ -1016,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "채팅 알림 생성됨",
   "flows.event.chat.organizationgoal.addressed": "조직 에이전트에 메시지 전송됨",
   "flows.event.chat.policy.changed": "채팅 정책 변경됨",
+  "flows.event.chat.style.changed": "메시지 스타일 변경됨",
+  "flows.event.chat.style.policy.changed": "메시지 스타일 정책 변경됨",
   "flows.event.chat.poll.closed": "투표 종료됨",
   "flows.event.chat.poll.opened": "투표 시작됨",
   "flows.event.chat.poll.voted": "새 투표 접수됨",

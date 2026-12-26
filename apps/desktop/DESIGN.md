@@ -1,0 +1,308 @@
+# Desktop client: design
+
+The choices and their reasons are in [decision 0139](../../docs/decisions/0139-native-desktop-client.md). This page says how they are built.
+
+## Crates
+
+| Crate | Holds | May depend on |
+| --- | --- | --- |
+| `ows-api` | The types of the capabilities the client calls, made from the server's description when it is built | nothing of ours |
+| `ows-client` | The address, the hand-over, the session, calls, the live channel, moving files and the store on the computer. No interface | `ows-api` |
+| `ows-ui` | What every app is drawn with and works through: colors, texts, times, faces, fields for people, parts, routes, the workspace, and the tour that tests drive | `ows-api`, `ows-client` |
+| `ows-computer` | What the client does to the computer it is installed on: one client at a time, starting with the computer, the command line, reports of an unexpected end, and updates. No interface | `ows-client` |
+| `ows-command` in `command/` | The command line `ows`, a program of its own beside the client | `ows-client` |
+| `ows-web` in `web/` | What is made of web content: a place of the workspace's page, and given text with a layout of its own | `ows-client`, `ows-ui`; the shell only in its tests |
+| `ows-sync` in `sync/` | The sync folder: what both sides have, what follows from it, and carrying it out without losing anything. No interface | `ows-api`, `ows-client` |
+| `ows-calls` in `calls/` | A call without a window: signaling, the negotiation of formats and connections, and this device's part. What captures, encodes and plays is a trait | `ows-client`, `ows-backdrop` |
+| `ows-engine` in `engine/` | That trait on Google's WebRTC library, as the crate `libwebrtc` brings it. Nothing of the library is known outside | `ows-calls`, `ows-backdrop` |
+| `ows-backdrop` in `backdrop/` | What stands behind a person in the picture of their camera: the network that finds the person, the mixing, and its rules for a slow computer | nothing |
+| `ows-capture` in `capture/` | Pictures of the screen, recordings and films behind `ows_ui::capture`: the systems' own capture, encoders and decoders | `ows-calls`, `ows-engine`, `ows-sound`, `ows-ui` for its traits |
+| `ows-shell` | The window around the apps: the bar, the rail, search, notices, settings, and the way from place to place | `ows-api`, `ows-client`, `ows-ui`, `ows-computer` |
+| `ows-<app>` in `apps/` | One app each | `ows-ui`, `ows-api`, `ows-client`; the shell only in its tests |
+| `ows-desktop` | The program: the first run, the window, the system's integration, the list of apps | all of them |
+
+The sync folder and the calls know no window, so that their tests run without a screen, a camera or a network. [AGENTS.md](AGENTS.md) says how an app is written.
+
+## Finding a workspace
+
+A person types a domain or an IP address, with or without a scheme and a port. The client asks `GET /workspace-api/desktop` there and gets a `DesktopInfo` ([contract](../../platform/core/src/desktop.ts)):
+
+- Without a scheme it asks over HTTPS. It asks over HTTP by itself only for this computer (`localhost`, `127.0.0.1`, `[::1]`). For any other address it says that the connection would not be encrypted, and asks over HTTP when the person chooses so.
+- It follows no redirect to another host, and it takes an answer only when `product` is `open-workspace`.
+- A certificate the system does not trust is refused. The message names the address and sends the person to whoever runs the workspace, who enrolls computers with `ows https enroll`. There is no "continue anyway".
+- `desktop` is the version of what the client relies on. A client that does not speak it says which side is older.
+
+## Handing the session over
+
+Both ways end in the same call, and in a session of the desktop's own.
+
+**The desktop asks.** It makes a secret and a state, listens on a free port of `127.0.0.1`, and opens `<origin>/#/desktop?challenge=…&state=…&port=…&device=…` in the browser. The page has the person sign in where they are not, then shows the account, the organization, the computer's name and what connecting means. Connect answers with a code and sends the browser to `http://127.0.0.1:<port>/connected?code=…&state=…`. Cancel sends it there with `error=declined`. The desktop checks the state, sends the browser back to `<origin>/#/desktop?ended=connected` or `ended=declined`, where the page says that it can be closed, and exchanges the code with its secret.
+
+**The page asks.** "Open in the desktop app" makes a code that is bound to no secret, and opens `open-workspace://connect?server=…&account=…&code=…&open=…`. The desktop shows the address and the account, says so where the address is not encrypted, and sends nothing before the person clicks. Anyone can write such a link: one whose code leads to another account than it names connects nothing. A desktop that is connected to that address already drops the code and opens the place; one that moves to another workspace is signed out of the first. The account menu offers it in a browser that has connected a desktop before, and "Get the desktop app" to everyone on a computer the client runs on.
+
+| Call | Who | Does |
+| --- | --- | --- |
+| `GET /workspace-api/desktop` | Anyone | What is at this address |
+| `POST /workspace-api/desktop/code` | The page, with the person's session and its own `Origin` | Makes a code, or answers the desktop that the person declined |
+| `POST /workspace-api/desktop/session` | The desktop, with the code | Starts its session: the cookie, the person and the organization |
+
+Rules the server holds ([server/desktop.ts](../../modules/identity/server/desktop.ts)):
+
+- A code is 256 random bits, kept as SHA-256, taken once, and refused five minutes after it was made. Everything that is wrong with a code gets one answer.
+- A code bound to a challenge needs the secret, and a secret sent for an unbound code is refused, so that neither way can be passed off as the other.
+- The answer goes to a loopback address with a port of 1024 or more, or to the desktop's scheme. The server builds it; the page passes no address.
+- The session it is made from must still stand when the code is exchanged. The new one keeps its sign-in time, its way of signing in, its end and its organization. A session that still owes a step, or that the set-up link started, makes no code.
+- The exchange refuses a request that comes from a browser (`Origin` or `Sec-Fetch-Site`), and gives the token in the cookie alone, so that a script in the page never reads it.
+- `identity.desktopAccess` turns the client off for an organization: no code is made or exchanged there, and a request that names itself as the desktop is nobody there from the next call.
+- Each connection and each refusal by a person or by policy is in the audit as `identity.desktop.connect`, and a connection is the event `identity.desktop.connected`.
+
+These calls are no capabilities, as signing in is none: a program signs in as itself, with OAuth ([decision 0023](../../docs/decisions/0023-apps-sign-in-with-oauth.md)).
+
+A deployment without accounts has one person and no session. `signIn` is false there and the client connects at once.
+
+## Session
+
+The token is kept in the system's keychain under the workspace's address and sent as the cookie the server named. It goes to that origin alone and follows no redirect. When the server says that nobody is signed in, the client forgets it and shows the page's sign-in again. Signing out calls `POST /workspace-api/sign-out` first.
+
+## Calls
+
+The client calls capabilities, as programs do: `POST /workspace-api/capabilities/<id>`, with the session's cookie. There is no hand-written list of their shapes. `api/used/<module>.txt` names the ones the client calls; `pnpm desktop:api` takes their schemas out of the server's OpenAPI description into `api/schema/`, and `build.rs` writes a type for each. A capability that changes shows itself in the review as a changed file, and in the build where the client reads what is no longer there. `pnpm desktop:api --check` refuses a schema that is out of date.
+
+- A type is named after its capability and the field it is in, `drive::file_search::File`, so that no name depends on what else the client calls. An object that several capabilities of a module answer is one type under each of their names. Alternatives become one type with every field of them. Where a list may hold an id in place of the object, it is `OrId<T>`.
+- In an input, a field left out keeps what is there and `null` takes it away: `Option<Option<T>>` tells the two apart.
+- A refusal carries the server's message in the person's language, and the code and details an app reacts to. "Nobody is signed in" ends the session, whoever asked.
+
+**The live channel** is the page's own: a WebSocket at `/workspace-api/live`, one for the client. It resumes where it left off, and tells the apps to read again where it cannot. Events are hints: an app reads what it shows again, by the same rules as at first.
+
+**The store** is one SQLite file per computer: the last answers of what was read, by account, so that the client opens with what was there and then takes what is new, and shows it while the workspace cannot be reached. Signing out empties it. What the person wrote and could not send is kept by the app that sends it.
+
+## The shell
+
+One arrangement (decision 0139, item 6): a bar over the whole window with back, forward, search, the connection, the bell and the person; a rail of apps with their names; an app's own list beside it; and its content. "All apps" lists every app the organization has on. An app that this version does not draw opens in the browser.
+
+- **Places are the page's addresses.** `#/chat/c/<id>` means the same in a notification, a search result, a message and a link from the browser. The shell gives it to the app that takes its first part, and to the browser where none does.
+- **Search** (Command or Control with K) finds apps and commands on the computer at once, and people, chat, files and mail in the workspace as the person may read them.
+- **Notices** are the workspace's own list: who is told what, and when it is quiet, is the server's decision. In front, a new one shows in the window; behind, as the system's own notification. Which apps notify is the same setting as on the page.
+- **A new computer.** After the first sign-in one page offers what is worth setting up here: starting with the computer, the command line where it can be installed, and what the apps add with `SetupPart` in `ows-ui`, which today are the sync folder and the Workspace Agent. Skip is as large as Done. Everything on it can be found again in Settings or in the app, and it is shown once.
+- **A panel beside every app.** The assistant's stands at the right of whichever app is open, as on the page: its button is before the bell, it is drawn wider at its edge between 340 and 760, two clicks bring it back, and Escape closes it. An app brings it with `beside::add`, asks it something with `beside::ask`, and `Workspace::at` tells the panel what the person looks at. Where the app would keep less than 560 the panel lies over it.
+- **A part inside another app.** Where the page draws something of one module within another's page, its crate offers it with `inside::add` and the app that has the place lists it: the search with answers is a part of the assistant's app, and there is no Knowledge app.
+- **An edge that can be drawn** is one part, `ui/src/edge.rs`, with the ways of [the page's](../../docs/ui/README.md#panels-that-can-be-drawn-wider): 8 to take hold of, a line of 2 in the primary color under the pointer, the arrows by 16, Home and End, and two clicks or Enter back to the usual width. Its owner gives [`Limits`](ui/src/edge.rs) for both sides and keeps the width for this computer. A smaller window shows less of it and forgets nothing.
+- **An app in reach.** What goes on while another app is open, such as a call, is drawn by its app over every page (`workspace::over`).
+- **Settings** hold the palette, light or dark or the system's, the language, notifications, and the account with signing out.
+
+## The desk of the Workbench
+
+`apps/workbench` lays out the page's desk ([decision 0141](../../docs/decisions/0141-workbench-desk.md), [its design](../../modules/workbench/DESIGN.md#widget-desk)): the same grid, sizes, templates, backgrounds and sample content, the same saved arrangement and the same capabilities. A desk that is changed in one of them stands so in the other.
+
+- **An app says its widgets when it starts**, with `ows_ui::desk::offer`, and draws them as views with the trait `Tile`. The desk lays out only what the server offers this person and an installed app of the client can draw. A widget of the server that this version does not know keeps its place in the order when the desk is saved.
+- **The kit** is `ui/src/desk`: the card and its room, the four sizes of type, buttons, checks, lines, a field, rings, and the waiting, empty and failed states. Its measures are written in `u`, so that the dialogs show whole desks smaller with one number, `desk::scaled`.
+- **A widget in a dialog is a sample**: made-up content of the page, no reads, no clicks and no stops for the keyboard.
+- **A widget with nothing to show gives up its place** outside of editing (`Tile::is_empty`), and the first with a `headline` says it at the top. A desk that was left for two minutes or more reads again (`Tile::back`).
+- **The glass is prepared, not painted.** The client cannot blur what lies behind a view, and the page does not either. One picture is blurred once, and each card shows its part of it. A person's own picture is read once from Drive and measured for its brightness by the page's formula (`desk/scene.rs`).
+- **Everything a pointer does has keys**: arrows move, plus and minus change the size, Delete removes, Escape puts a held widget back. Each change shows at once, is saved behind it and offers to be undone.
+
+## The columns and the messages of Chat
+
+- **Three columns** where the page has two (`columns.rs`): the groups, the list of the one that is open, and the conversation. The page folds its groups into a tree in one narrow column. A window of the client is wide and stays open all day, so there a group is a plain line and its conversations stand beside it as Home shows them, with the last message, its time and what is new.
+- **The groups** (`side.rs`) are Home, Mentions, Starred, Direct messages, Spaces and Apps, in this order, then the person's own. Agents and the apps that tell something stand together under Apps. The groups of a person are the sections that the page has (`chat.section.*`): a conversation is moved with its menu or dropped on one. Looking through another group leaves the open conversation as it is, and the address with it.
+- **The widths** are kept for each computer: 160 to 300 for the groups and 280 to 520 for the list, and the conversation keeps at least 360. The button at the head of the list hides the groups. Where a window is too narrow for all three, the list gives way first and then the groups, which lie over the list while that button asks for them.
+- **What stands beside a conversation**, a thread, the members, the shared files, the tasks, the pins or an agent's run, has one width for all of them: 320 to 800, and [the page's limits](../../docs/ui/chat.md#the-width-of-the-panels-beside-a-conversation) otherwise. Until someone draws it, it takes 43 of a hundred, between 320 and 400, since the list stands there too.
+- **Who has read a message** (`receipts.rs`) hangs on the ring at the message and points at it, 320 wide: the two tabs with their counts, and below them the people, read on as the list is scrolled. Both lists are as high as the longer one, so that it does not jump from tab to tab.
+- **The message style** (`style.rs`) is the page's, from the same capability, and `message.rs` draws it by the measures in [docs/ui/chat.md](../../docs/ui/chat.md#message-style). Every open conversation follows a change of it, wherever it was made. The panel that sets it (`style_panel.rs`) is one view in Chat's settings and in the client's own.
+- **What is written has its look at once**, as [on the page](../../docs/ui/chat.md#with-a-second-person-measured-on-2026-11-23), and the signs that are sent for a look are never seen. The field holds the words, `looks.rs` how each of them looks and what that is sent as, and `composer/pen.rs` joins the two and takes a change back in steps. A look inside of a word is sent with a tag, `[b]…[/b]`, since `*…*` counts between words alone: Chinese has no spaces for it. The page and the client are held together by [`rich-cases.json`](../../modules/chat/client/rich-cases.json), which the page's own editor writes. Two things differ. The framework's field has one font, so code stands on its ground there and has its own letters once it is sent. Its clipboard has words without their HTML, so what is copied out of a browser or a document comes without its looks. What is copied out of a message of the client keeps them.
+- **What is looked at** (`pointing.rs`) decides which message shows its buttons and its time. The pointer may go from a bubble to its buttons over the gap between them, and the message under the buttons does not answer meanwhile.
+
+## The cards of Chat and of the agent
+
+What a message or an answer carries is drawn here from the same answers of the workspace as on the page, with the page's words, measures, states and buttons. No card is a web page.
+
+- **In a room** (`apps/chat/src`): `run.rs` shows what an agent or an app does for whoever named it, under the message that asked and in a place of its own beside the conversation, from waiting through a question or a permission to the answer. Only who asked gets the questions and the buttons. `secretary.rs` shows what one's own secretary drafted, as the very card that would be sent, and `poll.rs`, `survey.rs`, `proposal.rs`, `invitation.rs`, `task_card.rs` and `kinds.rs` the rest.
+- **In the agent's panel and in its conversation** (`apps/copilot/src`): `acted.rs`, `said.rs` and `output.rs` are what an answer consists of, `notices.rs`, `steps.rs`, `material.rs`, `followup.rs` and `highlight.rs` what the agent tells of its own accord, and `approvals.rs`, `change_details.rs` and `review.rs` what waits for a yes.
+- **Nothing is sent by a card that only prepares.** A reply, a file to be passed on or a mail goes into what the person is writing, or into a review they confirm.
+- **A permission is asked for on the workspace's own page alone.** An address that leads anywhere else is not offered.
+- **A thread** begins with the message it is about, then says how many answers there are. A long one opens at its newest.
+
+Two things are on the page alone: a change the agent prepares for what is selected in an open editor, since the page does not tell the client what is selected, and its first talk about who it is to be.
+
+## Windows of their own
+
+`ui/src/apart.rs` opens a place beside the client's window ([decision 0145](../../docs/decisions/0145-windows-of-their-own.md)).
+
+- **A place of no app** is registered with `apart::alone`: a file is one, and so is a text, a picture or a PDF that Drive draws itself. It opens in the client's window, at the right of the app the person came from, or of the app of its module where that one has nothing to show there. `shell/src/shell/alone.rs` keeps the one on show and the one before it, that one for ten minutes. `apart::leave` closes it, and the app has the whole room again.
+- **The app at its left** answers `Page::beside` with how wide it stays, and `Page::keeps` with which of its addresses it shows there while the other stays open. Drive keeps its list, with names alone, where one click goes on to the next file; its places stand before the list where the document has 900 left. Chat keeps the conversation. The edge between the two draws the app wider or narrower: Drive's list from 220 to 720, Chat from 320 to 800, and the document keeps at least 440. The app gets a `Neighbor` with what was drawn and answers with its width and its limits, so that Drive shows its places as soon as there is room for them, whoever made it. The edge lies on the app's side, as the page of a document takes every press over itself. Where less than 440 would be left for the document, it has the whole room.
+- **Out of the client** it goes with the second press of a double click, or with "Open in a new window" in the menu of a list. Once it has saved, that window opens it anew. A route to it leads to that window from then on, wherever it comes from. From a window of its own, a file opens in another one.
+- **Any other place** is opened with `open_apart`, a whole app with `open_app`. While its window is open, a route within it goes there from that window, and in the client from anywhere else.
+- **The bar** is 44 high, or 57 where the menus of an editor stand under the name. A page draws its own with `Page::bar`; without one it holds the title. `apart::marks` are the buttons of the panels, such as the assistant's, and `apart::back` is the way back into the client.
+- **The panels stand beside its page too**, where the kind of window has room for them: `beside::now` is what this window looks at, and so the assistant is asked about this file and not about the client's page.
+- **Closing** asks `Page::leave`, which answers once what is written is saved. The size is kept for each kind.
+- **A double click** is `apart::Pressed`: the first press opens the thing at once and is remembered with what stood there before; the second, wherever it lands, takes it into a window.
+
+## The frame of a window
+
+The client draws the whole window, with one bar on every system (`ui/src/frame.rs`). Only the buttons that make it smaller, larger or close it stand where the system has them:
+
+| System | The buttons | Who presses them |
+| --- | --- | --- |
+| macOS | The system's own, at the left of the bar, which leaves them their place | The system |
+| Windows | Drawn at the right end of the bar, in its colors | The system, which is told where they stand |
+| Linux | Drawn where the desktop is set to have them, left or right, and only those the window manager offers. A desktop that insists on a bar of its own keeps it, and the client draws no buttons | The client |
+
+- **A press on the bar moves the window**, so what can be pressed on it keeps the press from the bar (`.occlude()`). Without that Windows would take the press for itself, and the button would hear nothing. A tour fails on such a button.
+- **Closing** is asked first with `frame::on_close`, whichever button it was: a page saves, and a client that is to go on running only puts its window away.
+- **A window on Linux is larger than what is seen**, by the shadow around it. `frame::inner` is the client's part, and everything measures that.
+
+What this looks like on a real Windows or Linux desktop has not been seen yet. One thing is known to be open: on Wayland the windows in which one chooses a part of the screen, and the bar of a recording, are ordinary windows. The desktop places them and may put a bar of its own over them. On X11 it leaves them alone.
+
+## Pages in the client
+
+`ows-web` shows what is made of web content ([decision 0146](../../docs/decisions/0146-web-views-in-the-desktop-client.md)): `WebPage`, a place of the workspace's own page for the editors, Sites, Forms and the company home, and `WebText`, given text such as a complex mail. macOS is in `mac/`, Windows and Linux in `other.rs`.
+
+- **A file opens in the client's window** and can have one of its own ([above](#windows-of-their-own)).
+- **The client draws an editor's frame** where it can: the name, which is renamed there, with the menus under it, who is there, comments and Share at the other end, and the toolbar below. In a window of its own the first two lines are the bar of the window. The page draws the document and everything in it. `platform/core/src/editor-chrome.ts` holds what the two say to each other, `platform/client-core/src/editor/outside.tsx` the page's side, `web/src/frame.rs` and `apps/files/src/editor/` the client's ([decision 0142](../../docs/decisions/0142-the-client-draws-the-editors-frame.md)).
+  - The page says what there is: names in the person's language, icons, keys, what is on, what is off and why. The client asks for a menu's entries when it is opened and sends back which one was chosen. It knows no command of an editor.
+  - What only the page can draw, such as the gallery of shapes, stands in the page under the client's button.
+  - A press in the frame leaves the keyboard in the document, so that typing, an input method and the selection go on.
+  - It has the page's measures (`interfaces/slack/skin/editor.css`): 57 for the name and the menus, 36 for the tools, every icon in the page's own drawing for its size, which comes with the page and not from the client's icons. A walk (`apps/files/tests/pages/bars.rs`) takes the pictures of all seven editors that are laid beside the page's. A Base has its tools in the page and one button for all menus, and a board opens its menus at the mark of the file.
+  - Alt+/ searches the menus and Ctrl+Shift+F (⌘+Shift+F) puts the name and the menus away and leaves the tools, also while the document has the keyboard: the page passes these two on.
+  - With a server whose page says nothing of its frame, the page's own rows are shown. So they are on Windows and Linux, where the page lies over the client's menus.
+  - **Nothing stands twice.** Where the page has a head of its own, as there and in a site, the client draws none. The page says so (`Part::heads`), and the buttons of the window and of the file stand in the client's bar instead (`Page::aside`).
+- **One page shows one file after the other** in a window. When nobody looks at a file any more and it has saved, its page goes on to the next one (`WebPage::turn`), which has all it is made of there already. That takes a tenth to a fifth of the time of a new page, and half the memory of two. A file that is still saving keeps its page, and the next one gets a new one. Where the page lies over the client, the file before would be seen meanwhile, so there each file has its own.
+- **A file opens in stages.** Its name comes at once with an outline of the document in the shape of its kind (`apps/files/src/outline.rs`). The menus and the toolbar are those the last file of the kind had, kept on the computer without anything of that file, and cannot be pressed until the page has said what is on. The page is shown when its document has been drawn (`Part::until`), under the outline, which fades away.
+- **The page's files stay on the computer** on macOS 14 and later, in a store for each address (`web/src/mac/kept.rs`). Every file has its version in its name, so a new version of the workspace asks for new files and an old one is never shown. Cookies, databases and everything else a page keeps are cleared when the client starts, and all of it when the person signs out. The server marks what holds a person's content `no-store`, and that is not kept.
+- **The editors are fetched ahead** (`web/src/ahead.rs`): 20 seconds after the start, once for each version of the page, a view nobody sees opens the place `#/prepare`, which loads what each editor is made of, and goes.
+- **Beneath the client on macOS.** Elsewhere the view covers the client and is hidden while a menu, a dialog or the search lies over it.
+- **Mail** draws most letters itself. One with a layout of its own shows its words first, and "Show the layout" opens it over the conversation: in the midst of what scrolls, a web view would keep the wheel to itself. It gets the pictures that are here as data and fetches nothing.
+- **Before the client goes**, `offer::leave` in `ows-ui` asks everything that was registered with `before_leaving`. Closing the window, quitting, taking an update and signing out go through it.
+- **Offers.** An app that is there for some people alone, as the company home, names the capability that answers it (`offer::asks`). The shell asks before it lists the app, and starts on it where the answer says so.
+
+## On the computer
+
+- **One client.** The first one locks a file in its folder and listens on a free port of `127.0.0.1`; the port and a random key stand in a file only its person reads. A later start hands over the link it was opened with and ends, and the first comes to the front.
+- **Closing the window** leaves the client running for notices, on macOS by default as applications do there, and on Windows and Linux when the person turns it on. Quitting ends it.
+- **Starting with the computer** and **the command line** are off until the person turns them on, at the first run or in Settings › This computer. Both change only what belongs to the person: a login item of their own (a LaunchAgent, the `Run` key, an autostart entry), and one link in a folder the terminal already looks in. A file of that name which the client did not put there is left alone.
+- **The command line** is the `ows` of [apps/cli](../cli/README.md), written again in Rust so that the package needs no Node.js ([decision 0140](../../docs/decisions/0140-command-line-in-rust.md)). It signs in for itself, as a program: the person's session is not handed to scripts. Both keep the sign-in in the same file, so whoever has both signs in once.
+  - The commands come from the workspace's catalog, as in `apps/cli`. The help and the media types are one text, which `pnpm desktop:command` writes to `command/src/shared.json` and `pnpm check` compares.
+  - The tests of `apps/cli` hold it: `OWS_COMMAND=<program>` runs `apps/cli/src/cli.test.ts` and `tests/cli.spec.ts` against it.
+  - What runs a server (`install`, `backup`, `upgrade` and their like) is not in it, and it says which package has it.
+- **An unexpected end** writes a report on the computer: the version, the system, the thread and the functions that were running, with the person's folder taken out, at most 16,000 characters. It holds nothing the client showed. The next start shows the whole of it and asks: send it to the workspace, report it to the project, or drop it. `identity.desktop.report` takes it to the server's log and the event `identity.desktop.ended`.
+
+## The sync folder
+
+`ows-sync` keeps folders of Drive that the person chose as ordinary files in one folder of the computer. It compares three states of every entry: what Drive has, what the computer has, and what both last agreed on. The rules are one pure function with a table of all combinations (`decide.rs`).
+
+- **Nothing is lost.** Changed on both sides, a file is kept twice: Drive's version keeps the name, and the computer's becomes a copy beside it whose name says whose it is. An upload compares versions before its last part. The server does not take the expected version with the upload yet, so a save in the moment after that is replaced, and the person is told.
+- **Removals** go to the other side's trash. Syncing stops and asks when more than 200 files are gone, or more than 10 that are over half of all, or when a chosen folder, the synced folder or its disk is not there.
+- **Every step can break.** What is about to happen is written down before it happens, and a file takes its place in one move. After a break the engine finds out from the bytes themselves what is left to do. Its tests stop it at each step, over a Drive and a file system in memory, in random orders.
+- **Documents without bytes**, such as a sheet or a form, stand in the folder as a small `.owlink` file that opens them in the client. The package registers that type on each system, and a file of another workspace says which one it belongs to. A file the person may only view is read-only, and a protected one is listed and never written.
+- **Names a system cannot have** are written in a form that reads back to the same name. What cannot be kept here is listed with its reason. Links are never followed, and temporary files are passed over.
+- **Told by both sides.** The system's notices of changed files and the workspace's live channel are hints. Both sides are compared whole at the start, after a break and every hour, so a missed hint costs time and no change.
+- **Files that are fetched when they are opened** need the system's own way, File Provider on macOS and Cloud Files on Windows, both with signed packages. What touches the disk is behind the trait `Files` for that.
+
+## Calls and meetings
+
+`ows-calls` is the page's side of a call (`modules/meet/client/call`), rule by rule, against the same media server and the same signaling. `ows-engine` gives it devices, encoders and connections. The call goes on while the person works in other apps.
+
+- **The library** is Google's WebRTC, prebuilt by LiveKit and used through its crate `libwebrtc` ([decision 0139](../../docs/decisions/0139-native-desktop-client.md)). `scripts/desktop-webrtc.ts` fetches it and compares its checksum. It adds 6 to 9 MB to a package.
+- **What the program leaves out of it**: FFmpeg, whose license the project does not take, and OpenH264, whose patent fees are paid only for the build its maker hands out. The program defines the functions the library calls them by, so the linker takes neither, and a test looks through the program for both.
+- **H.264 where the system has it**, as on a Mac. Nothing on the way converts a picture, so everyone sends a format that each receiving device of the call can show. The server says which those are, and says it again when someone comes or goes.
+- **Sharing** goes through the system's own picker on macOS 14 and Wayland, which hands over what the person chose there and nothing else.
+- **A blur or a picture behind the person** is put there by `ows-backdrop`, before the library takes the camera's pictures. It runs the page's own network, a file of 250 KB, without a runtime for it; its test compares three pictures with what MediaPipe answers. Where the person is not known, a dark ground is sent and never the room. On a slow computer the pictures become fewer and smaller, and the person is told.
+- **The check of the network** before a call gathers the library's own ways out for 1800 ms with the servers the workspace names, opens no device and calls nobody. It says how the media service, the direct way and the relay stand, by the page's rules.
+- **Without the feature `webrtc`** the client builds without the library. It follows a call then, without sound and pictures.
+
+## Pictures and recordings
+
+`ows_ui::capture` says what a computer can show and record, and `ows-capture` does it. Chat makes screenshots, recordings of the screen and video messages with it, and the annotator in `ows_ui::annotator` draws on a picture. A walk is given a computer that is made up, so that no test sees a screen, a camera or a microphone.
+
+- **A picture of the screen** is taken first and chosen from afterwards: a window over each display shows it as it was, and the person draws a part, clicks a window or takes all of it. macOS leaves the client's own windows out where that is wished. Elsewhere the window is put away first. Wayland shows its screen to no program, so its own window asks (`org.freedesktop.portal.Screenshot`).
+- **The annotator** keeps the marks as data over the picture. What is drawn on the screen and what is written into the file come from the same drawing, the file in the picture's own points. Nothing is left of what a mosaic covers.
+- **A recording** takes its pictures from the engine of calls, which knows every camera and screen, and its sound from the system's library. The system's encoders write it: AVFoundation on macOS, Media Foundation on Windows, in H.264 and AAC, at the page's rates and at most 1920 × 1080. On Windows the client turns the colors itself (`film/nv12.rs`), because the step the system has for it also counts the pictures of a second anew. It goes to a file as it is made, in a folder of its own that is gone with it, so that its length costs no memory.
+- **On Linux it is VP9 with Opus, in MP4.** No encoder for H.264 or AAC can be counted on there, and none may be shipped. VP9 and Opus are in the WebRTC library the client brings anyway, and Chrome, Edge and Firefox play them. The small writer and reader of MP4 files are in `capture/src/mp4`.
+- **A film plays where it stands**, by the system's own decoders. What they cannot read opens as any other file.
+- **One recording at a time**, and none during a call, which has its own that tells everybody. A small window stays on top while the screen is recorded, and the recording leaves it out where the system can.
+- **The sound of the computer** can be recorded on macOS from 14.6 on, on Windows, and on Linux where `parec` is there. macOS wants a reason in the package (`NSAudioCaptureUsageDescription`). Without one the client does not offer it.
+
+## Packages and updates
+
+`scripts/desktop-package.ts` makes a package on the system it is for.
+
+| System | Package | Installs | Replaces itself |
+| --- | --- | --- | --- |
+| macOS | Disk image, signed and notarized | By dragging | Yes: the new bundle is checked, put beside the old one and takes its name |
+| Windows | NSIS installer, signed | For the signed-in user, without administrator rights | Yes: the installer runs silently and starts the client |
+| Linux | Debian package | Through the package manager | No: Settings leads to the page's download |
+| Linux | Archive | By unpacking; the client registers the scheme and its icon at its start | Yes: the folder is replaced |
+
+A package holds the client, `ows` and the licenses of what both are made of, and no runtime. It should stay near 30 MB. That is a goal, and `scripts/desktop-package.ts` prints the size of each package it makes. Measured on 2026-12-24 with every app and with calls: 29.6 MB for macOS on Apple silicon, 32.6 MB for Windows, and for Linux 35.0 MB as a Debian package and 48.9 MB as an archive, which is compressed less so that every system can unpack it.
+
+What keeps it small:
+
+- The client is built for size, and what draws, reads pictures or carries a call for speed (`[profile.release]`).
+- What carries an answer, a dialog or a choice is written once, and does not know the type it carries (`ows_ui::work::Found`). Written for each type, the same functions made up a third of the program.
+- The program names nothing to others, and holds no names of functions. `scripts/desktop-package.ts` keeps them beside each package as `open-workspace-<version>-<system>-<arch>.names.gz`. A report of an unexpected end says in which file and how far from its beginning each call was, and `node scripts/desktop-names.ts <report> <names>` puts the names there.
+
+A release has a description, `desktop.json`, with each package's name, size and SHA-256, and an Ed25519 signature over its bytes. The server gives both out at `GET /workspace-api/desktop/release` and the packages at `/workspace-api/desktop/packages/<name>`: from `WORKSPACE_DESKTOP_PACKAGES`, or as a redirect to the project's release.
+
+The client asks the workspace it is connected to twenty seconds after its start and every four hours. It takes a description that
+
+1. is signed with the key the client was built with,
+2. names the client's product, and
+3. has a newer version than its own.
+
+It then fetches the package, compares its size and hash, and waits for the person to restart. A workspace, or whoever stands between, can hold an update back and cannot make one or lead the client back to an old version. A build without a key takes no updates, and says so. The signatures of macOS and Windows are for the package a person fetches by hand; the client itself goes by the description's. The folder of an archive is replaced as a whole, so one that holds a person's own files too is left alone, and the client says why.
+
+TLS stays with `ring`: `aws-lc-rs` offers a post-quantum key exchange and needs CMake and NASM on every computer that builds the client.
+
+## Colors and texts
+
+`build.rs` reads the token files of the installed packs and writes one table of colors per palette and mode. The client knows the packs' roles, not their values.
+
+**The client's own colors lie over the packs'**, in `ui/tokens/<palette>.{shared,light,dark}.tokens.json`, as many files as a palette needs. `clear` is the first palette: its frame is pale, what is open is white on the rail and a pale blue in a list, and in dark its grounds are neutral and rise towards the content. `slate`, `emerald` and `plum` replace the ramp of the primary color, so that a green frame has green buttons. Two roles are the client's own, `side-selected` and `on-side-selected`: what is open in a list on the left, which is the rail's `chrome-selected` where a palette says nothing else. A field on the frame or in such a list (`Paint::field`) is white on a pale ground and a lighter shade of a deep one. A test holds every pair of text and ground at 4.5:1.
+
+The components of `gpui-component` get these colors by role in `look.rs`; nothing else names a color. Texts are `texts/en.json` and `texts/zh-CN.json`, with the same ids; a test refuses an id that one of them lacks, or whose arguments differ. The first of the system's languages that has texts is used, and English where none has.
+
+**The measures are the Slack pack's** ([docs/ui/](../../docs/ui/README.md)), since the arrangement is fixed: a bar of 40, a rail of 70 whose apps begin 68 apart, a list of 260, heads of 49 on one line, rows of 28, controls of 36 and 28, radii of 4, 6, 8 and 12, text of 14 on 20. They stand once, in `parts.rs` (controls, heads, rows) and `pieces.rs` (tabs, segments, tiles, cards, groups of lines). Pages made of cards lie on the grey ground, lists and conversations on white. One color is the client's own: `soft_line`, the outline of a button, is quieter than that of a field, which has to reach 3:1.
+
+**The medium weight is `ows_ui::MEDIUM`**, and never `FontWeight::MEDIUM`. The system font of macOS says 530 for that face, and the rules for a missing weight look for 400 before anything over 500: who asks for 500 there gets the weight of the text.
+
+**What the page has taken away the client does not carry.** Some addresses of the page serve old bookmarks alone, with nothing that leads there, such as the research notebooks. This client has no old bookmarks: it opens such an address in the browser.
+
+Light or dark follows the system until the person chooses. The choice is the computer's, and the language the account's. Times follow the account's time zone and format.
+
+## Acceptance
+
+| Scenario | Given and expected |
+| --- | --- |
+| DAT-01 | A person connects from a request of the desktop. The desktop's calls are the person's own: an act that is refused to an app acting for them is taken from it |
+| DAT-02 | A code works once, within five minutes, and only with the secret it was bound to. A code that is used, late, altered or made for the other way gets the same refusal and starts nothing |
+| DAT-03 | A hand-over neither lengthens a session nor stands in for a second step. An administrator's sign-out and `identity.desktopAccess` end the desktop's session at its next call |
+| DAT-04 | From the page, at a domain or an IP address with a port, "Open in the desktop app" opens the same place after one click. Before the click nothing is sent to the address the link names |
+| DAT-05 | The client builds, starts and shows its first window on macOS, Windows and Linux, in English and in Chinese, in a light and a dark palette |
+| DAT-09 | The client calls the capabilities of its list with types made from the description, says a refusal in the person's language, and shows a change made elsewhere without being asked to |
+| DAT-10 | With the workspace out of reach, the client opens with what it last read and says that it is not connected; when it is back, what is shown is read again. Signing out leaves nothing on the computer but the sync folder and what the client knows about it, so that no unsent work is lost |
+| DAT-11 | The person goes from a notice, a search result and a link to its place and back, by mouse and by keyboard, in English and in Chinese, in light and in dark, and finds the look and language they chose at the next start |
+| DAT-12 | Two people write to each other in Chat, one in the client and one on the page: messages, threads, reactions, files, edits and unread counts agree on both sides, and what was typed without a connection is sent when it is back |
+| DAT-13 | A person reads, writes, answers and files mail, with drafts, attachments and an undone sending. A mail made of a complex layout runs no script and fetches no picture before they allow it |
+| DAT-14 | A person makes, moves and answers an event, in their own time zone and in another, sees when others are free, and finds people in the address book. To-dos of the calendar and of the list are the same |
+| DAT-15 | A person finds, uploads, moves, shares and brings back files in Drive. A document, a sheet, a slide, a base and a board open in the client, and what was typed right before closing is in the workspace |
+| DAT-16 | Sites, Forms and the company home open in the client. The page inside reaches neither the client nor another address, and a link out of it opens the browser |
+| DAT-17 | A person chooses folders of Drive and finds them as ordinary files; nothing else is fetched. What is added, changed, moved or renamed on either side is so on the other, and a moved file keeps its id, its history and its sharing. A transfer that broke off goes on where it ended |
+| DAT-18 | When a file changes on both sides, both versions stay: Drive's under its name, the computer's as a copy whose name says so in the person's language, and the person is told. An upload does not finish when Drive has a version this computer has not seen |
+| DAT-19 | Nothing is deleted silently. A removal goes to the other side's trash; many at once, or a synced folder that is not there, are asked about first. After a crash at any step, a lost right or signing out, every byte that was written still exists |
+| DAT-20 | The Workspace Agent answers in the client and shows what it does, and what needs a yes waits for the person's |
+| DAT-21 | A person answers an approval, follows a project, and draws, tries and publishes a flow, by the rules of the page |
+| DAT-22 | An administrator is offered Admin in the account menu and among all apps, and it opens in the browser. Who is none is not offered it. A person changes their own ways of signing in, second step and sessions in the client |
+| DAT-23 | A person calls from the client someone on the page: voice, cameras and a shared screen go both ways, with the layers the page uses |
+| DAT-24 | A lost connection comes back without a new call. Changing the microphone, the camera or the loudspeaker does not end it, and leaving frees all three |
+| DAT-25 | A person makes, joins and hosts a meeting: the waiting room, hands, captions, recording and the notes, as on the page |
+| DAT-26 | On each system a person installs the package, starts it, opens it from the page's link, uses `ows` in a terminal, and takes a newer version. A package or a description that was altered, or is older, is refused, and the client that runs goes on |
+| DAT-27 | A workspace without the internet gives out the client and its updates from a folder of the server |
+| DAT-28 | After an unexpected end the next start shows the report. Nothing leaves the computer before the person sends it, and it names neither their folder nor what they were reading |
+
+The scenarios of the other packages are written here when their package starts.
+
+## Open
+
+- The project's own signing: a Developer ID and a notary key for macOS, a certificate or a signing service for Windows, and the release key. Until the owner sets them, releases carry no desktop packages ([README](README.md#releases)).
+- A notice to the person when a computer was connected, and a list of their own computers on the account page. Until then an administrator lists and ends sessions in Admin › Security › Session control.
+- What Windows and Linux need to draw video without converting each picture on the processor. DT2 measures it.

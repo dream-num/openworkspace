@@ -168,7 +168,8 @@ test.describe("U9: Slack interface pack", () => {
     await expect(page.getByTestId("slack-rail")).toBeVisible();
     await expect(page.getByTestId("slack-rail").getByRole("link", { name: "Projects", exact: true })).toHaveCount(0);
 
-    // S1 Chat + flat message presentation (`chat.message: "flat"`)
+    // S1 Chat. The pack leaves the messages to the reader's style (tests/chat-style.spec.ts) and keeps the shape of the
+    // home's rows and of the message menu (`chat.message: "flat"`).
     await page.goto("/?pack=slack#/chat");
     await expect(page.locator(".ch-content[data-presentation-message='flat']")).toBeVisible();
     await snap(page, "02-chat-flat-blue-light");

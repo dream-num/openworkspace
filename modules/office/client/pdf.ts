@@ -49,7 +49,7 @@ import { rebindSnapshotUnitId } from "./snapshot-unit";
 import { syncEditorTheme } from "./theme";
 import { nativePanel } from "./NativeMenu";
 import { selectionMenu, selectionTools, type SelectionTools } from "./SelectionMenu";
-import { TableGridPicker } from "./TableGridPicker";
+import { tableSize } from "./TableGridPicker";
 import type { EditorContext, EditorSession, MountEditor } from "./session";
 import {
   accessibilityEntry, commandEntry, commandRun, driveImageEntry, exportEntry, fileMenu, fullScreen, helpMenu,
@@ -867,12 +867,9 @@ export function menus(session: PdfSession): MenuGroup<Context>[] {
       ] },
       {
         id: "insert.table", label: "Table", reason: "plugin", blocked: needsEditableCanvas,
-        panel: session.commands.has(PdfInsertTableCommand.id)
-          ? ({ session: current }, close) => createElement(TableGridPicker, {
-            onClose: close,
-            onSelect: (rows, columns) => void current.commands.execute(PdfInsertTableCommand.id, { rows, columns }),
-          })
-          : undefined,
+        ...(session.commands.has(PdfInsertTableCommand.id)
+          ? tableSize<Context>(({ session: current }, rows, columns) => current.commands.execute(PdfInsertTableCommand.id, { rows, columns }))
+          : {}),
       },
       command("insert.divider", "Horizontal line", PdfInsertDividerCommand, { blocked: needsEditableCanvas }),
       "separator",

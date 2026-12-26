@@ -1,4 +1,6 @@
 export default {
+  "flows.event.identity.desktop.connected": "電腦版應用程式已連結",
+  "flows.event.identity.desktop.ended": "已傳送電腦版應用程式報告",
   "flows.event.workbench.desk.changed": "我的工作台版面已調整",
   "flows.event.organization.starterpack.sharing": "示範分享設定已變更",
   "flows.event.rtc.phone.configured": "商務電話設定已變更",
@@ -1016,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "即時通訊通知已建立",
   "flows.event.chat.organizationgoal.addressed": "已傳送訊息給機構代理程式",
   "flows.event.chat.policy.changed": "即時通訊政策已變更",
+  "flows.event.chat.style.changed": "訊息樣式已變更",
+  "flows.event.chat.style.policy.changed": "訊息樣式政策已變更",
   "flows.event.chat.poll.closed": "投票已結束",
   "flows.event.chat.poll.opened": "投票已開始",
   "flows.event.chat.poll.voted": "已收到新投票",

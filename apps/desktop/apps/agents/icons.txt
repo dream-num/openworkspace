@@ -1,0 +1,6 @@
+# Material Symbols this app draws, beside the shared ones.
+fact_check
+keyboard
+keyboard_arrow_up
+pause_circle
+thumb_up

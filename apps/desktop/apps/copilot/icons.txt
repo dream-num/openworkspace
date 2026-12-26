@@ -1,0 +1,25 @@
+# Material Symbols this app draws, beside the shared ones.
+audio_file
+auto_awesome
+build
+call_end
+co_present
+conversion_path
+create_new_folder
+fact_check
+flip_to_front
+folder_open
+folder_special
+insert_chart
+keyboard_arrow_up
+mic_off
+pause_circle
+place_item
+play_arrow-fill
+stop_circle
+table_chart
+thumb_down
+thumb_down-fill
+thumb_up
+thumb_up-fill
+volume_up

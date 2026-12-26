@@ -1,0 +1,522 @@
+//! How a turn looks: the person's words on the right, and under them what the assistant did and answered.
+
+use crate::{
+    acted,
+    answer::{self, Piece},
+    asked,
+    order::Place,
+    panel::fold,
+    rating::Rating,
+    said::chip,
+    talk::Talk,
+    turn::{Part, Turn},
+    welcome::begin,
+};
+use gpui::{
+    AnyElement, ClipboardItem, Context, Entity, FontWeight, HighlightStyle, IntoElement,
+    ParentElement, Role, SharedString, Styled, StyledText, Window, div, prelude::*, px, relative,
+};
+use gpui_component::{Disableable, Sizable, spinner::Spinner};
+use ows_api::copilot::run_read::Attachment;
+use ows_ui::{
+    MEDIUM, Named, Paints, Route, Words,
+    markdown::markdown,
+    open,
+    parts::{
+        Worded, column, glyph, icon_button, quiet, row, small_button, symbol, tiny_icon_button,
+        toast,
+    },
+    workspace::open_in_browser,
+};
+
+/// How wide the conversation is at most: longer lines are hard to read.
+pub const WIDTH: f32 = 720.;
+
+/// The name of a capability: the page's, else the one it came with, else its id as words.
+pub fn capability_title(id: &str, variant: &str, title: &str, cx: &gpui::App) -> SharedString {
+    let language = cx.language();
+    let named = |variant: &str| language.text_if(&format!("copilot.capability.{id}{variant}"));
+    named(variant)
+        .or_else(|| named(""))
+        .or_else(|| (!title.is_empty()).then(|| title.to_owned().into()))
+        .unwrap_or_else(|| id.replace('.', " ").into())
+}
+
+impl Talk {
+    /// One entry of the list.
+    pub fn draw(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let body = match (self.place(at), &self.pending, &self.notices) {
+            (Some(Place::Told(at)), _, Some(notices)) => notices
+                .clone()
+                .update(cx, |notices, cx| notices.one(at, window, cx)),
+            (Some(Place::Turn(at)), ..) if at < self.rows.len() => self.turn(at, window, cx),
+            (Some(Place::Pending), Some(pending), _) => {
+                let files = pending.files.iter().map(|file| Attachment {
+                    id: file.id.clone(),
+                    name: file.name.clone(),
+                    kind: file.kind.clone(),
+                    ..Default::default()
+                });
+                let files: Vec<_> = files.collect();
+                asked::pending(&pending.prompt, &files, window, cx)
+                    .child(thinking(cx))
+                    .into_any_element()
+            }
+            _ => div().into_any_element(),
+        };
+        let body = div().w_full().max_w(px(WIDTH)).child(body);
+        div()
+            .w_full()
+            .flex()
+            .justify_center()
+            .px(px(self.margin()))
+            .py(px(12.))
+            // The first question does not stick to the head.
+            .when(at == 0, |line| line.pt(px(28.)))
+            .child(body)
+            .into_any_element()
+    }
+
+    /// One turn, in the order of the page's `TurnView`.
+    fn turn(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let turn = self.rows[at].turn.clone();
+        let run = &turn.run;
+        let working = !turn.ended();
+        let said = self.recording(at, cx);
+        let said = said.map(|said| row().justify_end().child(said));
+        let target = run.target.as_ref().filter(|_| working);
+        let target = target.and_then(|target| target.name.as_ref());
+        let target = target.map(|name| works_on(name, cx));
+        let mut body = column()
+            // The turns of a conversation have parts of the same names.
+            .id(SharedString::from(format!("turn {}", run.id)))
+            .group("turn")
+            .relative()
+            .gap(px(12.))
+            .child(self.asked(at, window, cx))
+            .children(said)
+            .children(target)
+            .children(self.times(at, cx))
+            .child(self.worked(at, &turn, window, cx));
+        if let Some(flow) = run.flow_draft.clone() {
+            let link = Route::of(["flows", "f", &flow]);
+            let look = chip("flow-draft", cx)
+                .role(Role::Link)
+                .child(cx.text("copilot.flow.previewDraft"))
+                .on_click(move |_, window, cx| open(link.clone(), window, cx));
+            body = body.child(look.named("flow-draft"));
+        }
+        if let Some(skills) = run.skills.as_ref().filter(|skills| !skills.is_empty()) {
+            let names: Vec<_> = skills.iter().map(|skill| skill.name.as_str()).collect();
+            let given = [
+                ("count", names.len().into()),
+                ("names", names.join(", ").into()),
+            ];
+            body = body.child(note(cx.text_with("copilot.skills.used", &given), cx));
+        }
+        body = body.children(self.cited(at, cx));
+        if !working && !run.answer.trim().is_empty() {
+            let rating = self.rating(&run.id, cx);
+            let skill = run.skills.iter().flatten().next();
+            let skill = skill.map(|skill| skill.id.clone());
+            let wanted = self
+                .is_latest(at, cx)
+                .then(|| rating.update(cx, |rating, cx| rating.wanted("copilot", skill, cx)));
+            body = body
+                .child(self.after(at, &rating, cx))
+                .children(self.read_of(at, cx))
+                .children(wanted.flatten());
+        }
+        if let Some(ask) = &turn.ask {
+            let step = run.steps.iter().find(|step| step.call == ask.call);
+            let title = step.map_or("", |step| &step.title);
+            body = body.child(self.ask(ask, title, cx));
+        }
+        let failed = run.state == "failed" && turn.outputs().is_empty();
+        let failed = failed.then(|| {
+            let why = run.error.clone().unwrap_or_default();
+            broken(why.into(), cx).named("run-failed")
+        });
+        let kept = run.error.as_ref().filter(|_| run.state == "done");
+        let kept = kept.map(|error| {
+            // The sources are named by the person: a missing one is said to be so, and not what the check found.
+            let chosen = run.source_selection.iter().flatten();
+            let chosen = chosen.map(|source| source.kind.as_str());
+            let mut cited = run.source_citations.iter().flatten();
+            let missing = chosen.into_iter().any(|kind| kind == "project")
+                && !cited.any(|citation| citation.kind == "project");
+            match missing {
+                true => cx.text("copilot.project.cannotVerify"),
+                false => error.into(),
+            }
+        });
+        let stopped = run.state == "cancelled";
+        let stopped = stopped.then(|| {
+            let words = note(cx.text("copilot.cancelled"), cx);
+            words.relative().named("run-stopped")
+        });
+        body.children(failed)
+            .children(kept.map(|words| note(words, cx)))
+            .children(stopped)
+            .named(format!("turn {}", run.id))
+            .into_any_element()
+    }
+
+    /// What the assistant did and wrote, in order, and the files it made. It keeps its place where that is nothing.
+    fn worked(
+        &mut self,
+        at: usize,
+        turn: &Turn,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
+        let run = &turn.run;
+        let mut parts: Vec<AnyElement> = vec![];
+        if let Some(card) = run.admin_review.clone() {
+            parts.push(self.review(at, card, window, cx).into_any_element());
+        } else {
+            for (place, part) in turn.parts.iter().enumerate() {
+                match part {
+                    Part::Text { message, text } => {
+                        let key = format!("{}-{message}", run.id);
+                        parts.extend(self.answer(at, &key, text, turn.ended(), window, cx));
+                    }
+                    Part::Said(text) => {
+                        let words = div().max_w(relative(0.85));
+                        let words = words.child(asked::words(text, None, cx));
+                        let line = row().w_full().justify_end().child(words);
+                        parts.push(line.into_any_element());
+                    }
+                    Part::Step { .. } => parts.extend(self.step(at, place, turn.scoped(), cx)),
+                }
+            }
+        }
+        let outputs = turn.outputs();
+        if !outputs.is_empty() {
+            parts.extend(self.made(at, turn, &outputs, cx));
+        }
+        if !turn.ended() && turn.parts.is_empty() {
+            parts.push(thinking(cx));
+        }
+        column().gap(px(8.)).children(parts)
+    }
+
+    /// The files a run made. Where it broke off after that, they are what there is.
+    fn made(
+        &mut self,
+        at: usize,
+        turn: &Turn,
+        outputs: &[(String, Option<String>)],
+        cx: &mut Context<Self>,
+    ) -> Vec<AnyElement> {
+        let run = &turn.run;
+        let partial = (run.state == "failed").then(|| {
+            let key = format!("partial {}", run.id);
+            let open = self.open.contains(&key);
+            let details = run.error.as_ref().map(|error| {
+                let head = fold(
+                    "partial-details",
+                    cx.text("copilot.source.details"),
+                    open,
+                    cx,
+                );
+                let head = head
+                    .mt(px(4.))
+                    .text_color(cx.paint().on_error_container)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        if !this.open.remove(&key) {
+                            this.open.insert(key.clone());
+                        }
+                        this.grew(at, cx);
+                    }));
+                let report = open.then(|| {
+                    let id = SharedString::from(format!("partial-{}", run.id));
+                    acted::report(id, error.into(), cx)
+                });
+                column()
+                    .child(head.named("partial-details"))
+                    .children(report)
+            });
+            broken(cx.text("copilot.output.partial"), cx)
+                .children(details)
+                .named("run-failed")
+                .into_any_element()
+        });
+        let among = outputs.len() > 1;
+        let cards = outputs.iter().map(|output| {
+            let card = self.output(at, output, among, cx);
+            div()
+                .when(among, |place| {
+                    place.flex_1().min_w(px(216.)).max_w(px(424.))
+                })
+                .when(!among, |place| place.w_full())
+                .child(card)
+        });
+        let cards: Vec<_> = cards.collect();
+        let cards = row()
+            .items_start()
+            .flex_wrap()
+            .gap(px(12.))
+            .px(px(4.))
+            .children(cards);
+        partial
+            .into_iter()
+            .chain([cards.into_any_element()])
+            .collect()
+    }
+
+    /// What can be done with a question that was asked: it is taken along, changed, or asked again.
+    pub fn over_question(&self, at: usize, cx: &mut Context<Self>) -> AnyElement {
+        let prompt = self.rows[at].turn.run.prompt.clone();
+        let copied = prompt.clone();
+        let copy = tiny_icon_button(
+            ("copy-question", at),
+            "content_copy",
+            cx.text("copilot.copyQuestion"),
+        )
+        .on_click(move |_, _, cx| {
+            cx.write_to_clipboard(ClipboardItem::new_string(copied.clone()));
+        });
+        let edit = tiny_icon_button(
+            ("edit-question", at),
+            "edit",
+            cx.text("copilot.editQuestion"),
+        )
+        .on_click(cx.listener(move |this, _, window, cx| {
+            this.composer
+                .update(cx, |one, cx| one.write(&prompt, window, cx));
+        }));
+        let prompt = self.rows[at].turn.run.prompt.clone();
+        let again = tiny_icon_button(("again", at), "refresh", cx.text("copilot.askAgain"))
+            .disabled(self.running().is_some())
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.say(prompt.clone(), window, cx);
+            }));
+        row()
+            .child(copy.named("copy-question"))
+            .child(edit.named("edit-question"))
+            .children((self.rows[at].turn.ended()).then(|| again.named("ask-again")))
+            .into_any_element()
+    }
+
+    fn answer(
+        &mut self,
+        at: usize,
+        key: &str,
+        text: &str,
+        whole: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Vec<AnyElement> {
+        let pieces = answer::pieces(text, whole);
+        let mut drawn = vec![];
+        for (place, piece) in pieces.into_iter().enumerate() {
+            let id = format!("{key}-{place}");
+            drawn.push(match piece {
+                Piece::Text(text) => div()
+                    .w_full()
+                    .min_w_0()
+                    .px(px(4.))
+                    .line_height(px(24.))
+                    .child(markdown(SharedString::from(id), text, cx))
+                    .into_any_element(),
+                Piece::View(visual) => self.shown(at, id, &visual, window, cx).into_any_element(),
+                Piece::Draft(text) => self.draft(at, id, &text, window, cx).into_any_element(),
+                Piece::Choices(choices) => self.choices(choices, cx),
+                Piece::Page(source) => self.page(id, source, cx),
+                Piece::Source(source) => {
+                    let code = format!("```\n{source}\n```");
+                    markdown(SharedString::from(id), code, cx).into_any_element()
+                }
+            });
+        }
+        drawn
+    }
+
+    /// Replies to choose from. Choosing puts one into the field: sending stays with the person.
+    fn choices(&self, choices: Vec<String>, cx: &mut Context<Self>) -> AnyElement {
+        let buttons = choices.into_iter().map(|choice| {
+            let (label, name) = (choice.clone(), format!("reply {choice}"));
+            // A reply can be a sentence, and is read whole.
+            begin(SharedString::from(name.clone()), cx)
+                .py(px(5.))
+                .child(div().min_w_0().child(label))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.composer
+                        .update(cx, |one, cx| one.write(&choice, window, cx));
+                }))
+                .named(name)
+        });
+        let buttons: Vec<_> = buttons.collect();
+        column()
+            .gap(px(6.))
+            .child(quiet(cx.text("copilot.answer.choices"), cx))
+            .child(row().flex_wrap().gap(px(8.)).children(buttons))
+            .into_any_element()
+    }
+
+    /// A page the assistant wrote: its text here, and the page itself where pages are shown.
+    fn page(&self, id: String, source: String, cx: &mut Context<Self>) -> AnyElement {
+        let place = self.in_browser();
+        let look = small_button("page-in-browser")
+            .icon(glyph("open_in_new"))
+            .worded(cx.text("copilot.pageInBrowser"))
+            .on_click(move |_, _, cx| open_in_browser(&place, cx));
+        column()
+            .gap(px(8.))
+            .child(
+                row()
+                    .justify_between()
+                    .child(quiet(cx.text("copilot.visual.page"), cx))
+                    .child(look.named("page-in-browser")),
+            )
+            .child(
+                div()
+                    .id(SharedString::from(format!("{id}-code")))
+                    .max_h(px(320.))
+                    .overflow_y_scroll()
+                    .child(markdown(
+                        SharedString::from(id),
+                        format!("```html\n{source}\n```"),
+                        cx,
+                    )),
+            )
+            .into_any_element()
+    }
+
+    /// What can be done with an answer: it is read aloud, taken along, and said to be good or bad.
+    fn after(
+        &self,
+        at: usize,
+        rating: &Entity<Rating>,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let text = answer::plain(&self.rows[at].turn.run.answer);
+        let copy = icon_button(("copy", at), "content_copy", cx.text("copilot.answer.copy"))
+            .icon(glyph("content_copy").text_color(cx.paint().on_surface_variant))
+            .small()
+            .on_click(move |_, window, cx| {
+                cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
+                toast(cx.text("copilot.answer.copied"), window, cx);
+            });
+        let wrong = rating.read(cx).wrong();
+        let active = rating.read(cx).is_active() || self.reads_now(at, cx);
+        let thumbs = rating.update(cx, |rating, cx| rating.thumbs(cx));
+        let thumbs = row().flex_wrap().gap(px(2.)).children(thumbs);
+        let line = div()
+            .flex_none()
+            .w(px(1.))
+            .h(px(16.))
+            .ml(px(4.))
+            .mr(px(2.))
+            .bg(cx.paint().outline_variant);
+        let actions = row()
+            .gap(px(4.))
+            .child(self.reads(at, cx))
+            .child(copy.named("copy-answer"));
+        let actions = match &wrong {
+            // What was wrong takes a line of its own, with the two buttons over it.
+            Some(_) => column().gap(px(2.)).child(actions).child(thumbs),
+            None => actions.flex_wrap().child(line).child(thumbs),
+        };
+        column()
+            .gap(px(8.))
+            .when(!active, |after| {
+                after
+                    .opacity(0.78)
+                    .group_hover("turn", |after| after.opacity(1.))
+            })
+            .child(actions)
+            .children(wrong)
+    }
+
+    /// What kept the last question from being asked. The question itself is in the field again.
+    pub fn trouble(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let error = self.problem.as_ref()?;
+        let paint = cx.paint();
+        let away = icon_button("trouble-away", "close", cx.text("copilot.visual.close"))
+            .on_click(cx.listener(|this, _, _, cx| this.forget_problem(cx)));
+        Some(
+            row()
+                .relative()
+                .w_full()
+                .max_w(px(WIDTH))
+                .gap(px(8.))
+                .pl(px(12.))
+                .rounded(px(8.))
+                .bg(paint.error_container)
+                .text_color(paint.on_error_container)
+                .child(symbol("error").size(px(18.)))
+                .child(div().flex_1().min_w_0().py(px(8.)).child(cx.problem(error)))
+                .child(away)
+                .named("trouble")
+                .into_any_element(),
+        )
+    }
+}
+
+/// That the assistant has begun, before anything of it is there.
+fn thinking(cx: &gpui::App) -> AnyElement {
+    row()
+        .relative()
+        .gap(px(8.))
+        .text_color(cx.paint().on_surface_variant)
+        .child(Spinner::new().small())
+        .child(cx.text("copilot.thinking"))
+        .named("thinking")
+        .into_any_element()
+}
+
+/// A small word under an answer.
+fn note(words: SharedString, cx: &gpui::App) -> gpui::Div {
+    div()
+        .text_size(px(13.))
+        .line_height(px(20.))
+        .text_color(cx.paint().on_surface_variant)
+        .child(words)
+}
+
+/// That a run broke off, and why.
+fn broken(why: SharedString, cx: &gpui::App) -> gpui::Stateful<gpui::Div> {
+    let paint = cx.paint();
+    let failed = cx.text("copilot.failed");
+    let bold = HighlightStyle {
+        font_weight: Some(FontWeight::BOLD),
+        ..Default::default()
+    };
+    let end = failed.len();
+    let words = StyledText::new(format!("{failed} {why}")).with_highlights([(0..end, bold)]);
+    column()
+        .id("broken")
+        .relative()
+        .role(Role::Alert)
+        .px(px(12.))
+        .py(px(8.))
+        .rounded(px(8.))
+        .bg(paint.error_container)
+        .text_color(paint.on_error_container)
+        .text_size(px(13.))
+        .line_height(px(16.))
+        .child(words)
+}
+
+/// The file a run works on.
+fn works_on(name: &str, cx: &gpui::App) -> impl IntoElement + use<> {
+    let paint = cx.paint();
+    div()
+        .id("works-on")
+        .relative()
+        .role(Role::Status)
+        .self_start()
+        .max_w_full()
+        .px(px(8.))
+        .py(px(2.))
+        .rounded(px(6.))
+        .bg(paint.secondary_container)
+        .text_color(paint.on_secondary_container)
+        .text_size(px(12.))
+        .line_height(px(16.))
+        .font_weight(MEDIUM)
+        .child(cx.text_with("copilot.workingOn", &[("name", name.into())]))
+        .named("works-on")
+}

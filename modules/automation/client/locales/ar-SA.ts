@@ -1,4 +1,6 @@
 export default {
+  "flows.event.identity.desktop.connected": "تم ربط تطبيق الكمبيوتر",
+  "flows.event.identity.desktop.ended": "أُرسل تقرير تطبيق الكمبيوتر",
   "flows.event.workbench.desk.changed": "تغيّر مكتبي في لوحة العمل",
   "flows.event.organization.starterpack.sharing": "تغيّرت إعدادات مشاركة العرض",
   "flows.event.rtc.phone.configured": "تم تغيير إعدادات هاتف العمل",
@@ -1016,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "تم إنشاء إشعار دردشة",
   "flows.event.chat.organizationgoal.addressed": "تم إرسال رسالة إلى وكيل المؤسسة",
   "flows.event.chat.policy.changed": "تم تغيير سياسة الدردشة",
+  "flows.event.chat.style.changed": "تم تغيير نمط الرسائل",
+  "flows.event.chat.style.policy.changed": "تم تغيير سياسة نمط الرسائل",
   "flows.event.chat.poll.closed": "تم إغلاق التصويت",
   "flows.event.chat.poll.opened": "تم فتح التصويت",
   "flows.event.chat.poll.voted": "تم تلقي صوت جديد في التصويت",

@@ -70,6 +70,7 @@ An area's `AGENTS.md` says only what differs there. The one nearest to the file 
 | [`apps/collab`](apps/collab/README.md) | Document sessions, the order of changes, and their persistence | W8, N4 |
 | [`apps/worker`](apps/worker/README.md) | Long work off the API: delivery of events, import and export, covers, model calls | W7, W14, N5 |
 | [`apps/cli`](apps/cli/README.md) | The workspace from a terminal, over the HTTP API | W9, X2, X7, EN3 |
+| [`apps/desktop`](apps/desktop/README.md) | The desktop client for macOS, Windows and Linux, in Rust with GPUI | DT1 to DT9 |
 | [`engines`](engines/README.md) | What costs performance, in Rust | The first Rust engine's package |
 | [`interfaces`](interfaces/README.md) | Tokens, skin, arrangement and frames as packs that can be exchanged; `google` is the default | U1 to U4 |
 
@@ -127,7 +128,7 @@ A piece of work is done when all of these hold:
 ## Rules
 
 - **Reduce cognitive load for users and administrators.** Meet the full requirement with the fewest decisions people need to make. Reuse existing controls, choose safe defaults that work without setup, and show advanced options only where they matter. Before adding a setting, identify the independent decision it gives an administrator and check whether an existing policy already covers it. Verify the default path and the administrator's override. Keep the same actions and defaults available through MCP and the CLI.
-- **TypeScript only.** Page, server and scripts. Where native speed is needed, follow [decision 0001](docs/decisions/0001-stack.md); do not start a service in another language.
+- **TypeScript only.** Page, server and scripts. Where native speed is needed, follow [decision 0001](docs/decisions/0001-stack.md); do not start a service in another language. Rust is written in `engines/` and in the desktop client, `apps/desktop` ([decision 0139](docs/decisions/0139-native-desktop-client.md)).
 - **Node runs the server code as it is** (`--experimental-strip-types`): no `enum`, no parameter properties, no namespaces, no decorators; type imports use `import type`; relative imports end in `.ts`.
 - **The first script carries manifests only.** Heavy things (editors, the SDK, large libraries) load with `import()`. The size check stops what breaks this.
 - **Univer SDK.** All `@univerjs/*`, `@univerjs-pro/*` and `@univer-cli/*` packages are pinned to one exact version. Use the installed type declarations and [dream-num/skills](https://github.com/dream-num/skills) for the API; do not write it from memory. The SDK appears only in `modules/office/client` and in the server modules that need it.
@@ -165,6 +166,7 @@ Before changing a client, read the [frontend development standards](docs/ui/fron
 
 - Ship English and Simplified Chinese together. Follow the catalog rules below, including accessible names and dynamic text.
 - Reuse shared controls and semantic tokens. Check Google and Slack in light and dark themes at desktop and phone widths. Preserve hover contrast, selection, keyboard focus, disabled behavior, one focus indicator per field and icon proportions.
+- Change the page and the desktop client together, as [the page and the desktop client](docs/ui/frontend-standards.md#the-page-and-the-desktop-client) says. Admin and what else only one of them has is exempt.
 - Verify hover in the browser after transitions finish. Check nested labels and counts against the actual background (at least 4.5:1 for text and 3:1 for meaningful icons). Avoid a second hover fill inside a highlighted card. Check that tooltips paint above their host, including native popovers. Add a regression through the affected control.
 - Use the [shared overlay scrollbars](docs/ui/README.md#overlay-scrollbars) across platforms for workspace DOM, including embedded pages, dialogs and popovers. Keep browser scrolling and the forced-colors fallback. Leave inputs, textareas, selects, editable text and Univer SDK surfaces untouched. Keep sidebar creation actions fixed above the scrolling list.
 - Keep route progress in the shell. Use the shared LoadingBar for in-page waits, including lazy dialogs and attachments. Check fast, slow, failed and dismissed requests.

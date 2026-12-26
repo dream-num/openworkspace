@@ -23,6 +23,7 @@ Every document of the project, what it answers, and the rules for keeping them. 
 | Why was it done this way | [decisions/](decisions/) | One record per choice that had alternatives. A record is not edited after the fact; a new one supersedes it |
 | How does a portal embed a file picker or an editor | [guides/embedding.md](guides/embedding.md) | Session grants, portal integration and saved changes |
 | How do I add an app, a server module or a tool | [guides/extending.md](guides/extending.md) | How the code works today |
+| How do people get the desktop client, and what does a workspace give out | [guides/desktop.md](guides/desktop.md) | How the code works today |
 | How do accounts and signing in work, and how are they set up | [guides/accounts.md](guides/accounts.md) | How the code works today |
 | How do I ask my agent for help in a meeting and get the result afterward | [guides/meeting-agent.md](guides/meeting-agent.md) | Microphone opt-in, model setup and private meeting records |
 | How does the workspace send its own mail, and how is a domain set up for it | [guides/workspace-mail.md](guides/workspace-mail.md) | How the code works today |
@@ -199,9 +200,14 @@ A record number identifies a decision. Its context describes the system at that 
 | [0136](decisions/0136-private-review-references.md) | Private references for document review and exclusions from learning |
 | [0137](decisions/0137-native-phone-service.md) | Optional native Rust phone service for Meet calls, company extensions and SIP lines |
 | [0138](decisions/0138-industry-members.md) | Industry templates create ordinary memberships with temporary sign-in |
+| [0139](decisions/0139-native-desktop-client.md) | The desktop client in this repository, in Rust with GPUI: signed in with the person's own session through a one-time code, one arrangement, the calls' engine, updates |
+| [0140](decisions/0140-command-line-in-rust.md) | The `ows` that the desktop client brings, in Rust beside `apps/cli`: no Node.js in the package, one set of tests for both |
 | [0141](decisions/0141-workbench-desk.md) | Workbench becomes a desk of widgets that each app draws in up to five sizes, quiet by default and arranged by each person. A person can also say what to watch |
+| [0142](decisions/0142-the-client-draws-the-editors-frame.md) | The desktop client draws the menus, the toolbar and the name of an editor from what the page says of them, keeps the page's files by version, and leaves converting to the server |
 | [0143](decisions/0143-organization-currency.md) | The organization's own currency follows its format region until somebody sets it |
 | [0144](decisions/0144-formats-follow-language.md) | Dates and numbers follow a person's interface language until somebody chooses a format region |
+| [0145](decisions/0145-windows-of-their-own.md) | In the desktop client a file, a conversation, a mail and an app open in the client's window without tabs, and get one of their own when the person asks |
+| [0146](decisions/0146-web-views-in-the-desktop-client.md) | The desktop client's web views: the system's own, beneath the client on macOS and beside it on Windows and Linux, locked to the workspace |
 | [0147](decisions/0147-whose-work-gets-easier.md) | A new feature says whose work it makes easier and what knowledge, memory, skills or flows it leaves behind. The product is an agentic workspace, no longer a record of decisions |
 
 ## Rules

@@ -73,6 +73,13 @@ export function changeRich(draft: RichDraft, start: number, end: number, value: 
   return { ...next, styles: [...before.slice(0, start), ...styles, ...before.slice(end)] };
 }
 
+/** How what is selected looks, or what is typed there. An empty line below code belongs to the code. */
+export function styleAt({ text, styles }: RichDraft, start: number, end: number) {
+  if (start === end && start > 0 && text[start - 1] !== "\n") return styles[start - 1] ?? "";
+  const empty = start === text.length || text[start] === "\n";
+  return empty && styles[start - 1] === "pre" ? "pre" : styles[start] ?? "";
+}
+
 export function withMark(style: string, mark: InlineMark, remove: boolean) {
   if (style === "pre") return style;
   const rest = isColorMark(mark) ? [...style].filter(key => !isColorMark(key)).join("") : style.replaceAll(mark, "");
@@ -89,8 +96,26 @@ export function toggleMark(draft: RichDraft, start: number, end: number, mark: I
   return { ...draft, styles };
 }
 
+/** A line is code as a whole or not at all: that is what the fences around it can say. */
+function wholeBlocks(text: string, styles: string[]) {
+  if (!styles.includes("pre")) return styles;
+  const next = styles.slice();
+  let start = 0, above = false;
+  for (const line of text.split("\n")) {
+    const end = start + line.length;
+    const block = next[line ? start : start - 1] === "pre";
+    for (let at = start; at < end; at++) if (block !== (next[at] === "pre")) next[at] = block ? "pre" : "";
+    // A line break is code between two lines of it.
+    if (start && next[start - 1] === "pre" && !(above && block)) next[start - 1] = "";
+    above = block;
+    start = end + 1;
+  }
+  return next;
+}
+
 // Serialize only supported marks. Never send pasted HTML or trust a clipboard mention identity.
-export function writeRich({ text, picked, styles }: RichDraft): ComposerDraft {
+export function writeRich({ text, picked, styles: raw }: RichDraft): ComposerDraft {
+  const styles = wholeBlocks(text, raw);
   let value = "";
   const offsets: number[] = [];
   for (let at = 0; at < text.length;) {

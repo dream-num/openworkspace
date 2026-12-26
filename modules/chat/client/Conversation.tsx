@@ -34,6 +34,7 @@ import { Children, Fragment, useCallback, useEffect, useLayoutEffect, useMemo, u
 import { createPortal } from "react-dom";
 import { useTimelineCards } from "./timeline-cards";
 import { mergeTimeline } from "./timeline-cache";
+import { holdPlace } from "./timeline-place";
 import { ConversationNotifications } from "./ConversationNotifications";
 import { chatApi, type Draft, type Page, type VoiceDraft } from "./api";
 import { lastReached, linkedPage, threadSummaries, timelineArrivals, type HistoryGap } from "./arrivals";
@@ -47,6 +48,7 @@ import { ConversationAvatar } from "./GroupAvatar";
 import { ConversationRules } from "./ForwardRules";
 import { ForwardDialog } from "./ForwardDialog";
 import { SpaceQuestion } from "./SpaceQuestion";
+import { PanelEdge } from "./PanelEdge";
 import { GroupSecretarySetting, SecretaryReviews, SecretaryShortcut } from "./Secretary";
 import { SpaceAgentDialog, SpaceAgentEntry } from "./SpaceAgent";
 import { PersonalTaskPanel, SpaceTasksPanel } from "./SpaceTasks";
@@ -130,6 +132,7 @@ function Timeline({ readingSummary, messages, gap, fillGap, formatTime, conversa
   const breaks = dayBreaks(messages, displayFormats()?.day ?? dayIn(deviceTimeZone()));
   const shown: React.ReactNode[] = [];
   let previous: ChatMessage | undefined;
+  let row = "";
   let marked = false;
   for (const message of messages) {
     if (!message.delivery && gap && previous && previous.position < gap.before && message.position >= gap.before) {
@@ -148,9 +151,10 @@ function Timeline({ readingSummary, messages, gap, fillGap, formatTime, conversa
       if (conversation.kind === "space" && conversation.agent?.summaries && !conversation.encrypted) shown.push(<CatchUpOffer key="catch-up" conversation={conversation} readingSummary={readingSummary}/>);
     }
     const compact = Boolean(previous?.sender.kind === "person" && message.sender.kind === "person" && !previous.notice && !message.notice && previous.sender.id === message.sender.id && message.sentAt - previous.sentAt < 5 * 60_000 && !message.removed);
+    if (!compact) row = message.id;
     const replies = message.replies;
     shown.push(<MessageView key={message.id} message={message} time={formatTime(message.sentAt)} conversation={conversation} me={me} people={people} actions={actions}
-      compact={compact} highlighted={message.id === highlight} meetReady={meetReady} takeBack={conversation.takeBack} canReedit={canReedit(message)} onReedit={onReedit}>
+      compact={compact} row={row} highlighted={message.id === highlight} meetReady={meetReady} takeBack={conversation.takeBack} canReedit={canReedit(message)} onReedit={onReedit}>
       {replies && replies.replies > 0 && threadLink && <a className={`ch-thread-summary ${replies.unread ? "unread" : ""}`} href={threadLink(message)}>
         <span className="ch-repliers">{replies.repliers.map((person) => <Avatar key={person.id} person={person} size={20}/>)}</span>
         <span className="ch-replies">{t("chat.replies", { count: replies.replies })}</span>
@@ -588,19 +592,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
   const restorePosition = useRef<() => void>(undefined);
   // Measure at response time so scrolling while a request is in flight remains possible.
   const preservePosition = useCallback(() => {
-    const element = scroller.current;
-    if (!element || restorePosition.current) return;
-    if (element.scrollHeight - element.scrollTop - element.clientHeight <= 1 && element.scrollTop > 0) {
-      restorePosition.current = () => { element.scrollTop = element.scrollHeight; };
-      return;
-    }
-    const top = element.getBoundingClientRect().top;
-    const row = Array.from(timelineContent.current?.children ?? []).find(child => child.id.startsWith("message-") && child.getBoundingClientRect().bottom > top);
-    if (!row) return;
-    const offset = row.getBoundingClientRect().top - top;
-    restorePosition.current = () => {
-      if (element.contains(row)) element.scrollTop += row.getBoundingClientRect().top - element.getBoundingClientRect().top - offset;
-    };
+    if (scroller.current) restorePosition.current ??= holdPlace(scroller.current);
   }, []);
   const cards = useTimelineCards(id, scroller, messages, setMessages, preservePosition);
   useLayoutEffect(() => { if (openThread || message) firstScroll.current = true; }, [id, message, openThread]);
@@ -1471,6 +1463,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
               onSend={(draft) => send(draft)} onVoice={(clip) => sendVoice(clip)} onEdit={edit} onCancelEdit={() => setEditing(undefined)} onNotice={showToast}
               label={t("chat.messageField")} placeholder={view.kind === "ephemeral" ? t("chat.ephemeral.plainTextPlaceholder", { name }) : t("chat.messagePlaceholder", { name })}/>}
       </div>
+      {(openThread || side) && !mainCovered && <PanelEdge key={openThread ? "thread" : "side"} storage={storage}/>}
       {openThread && <aside className="ch-thread" data-kind={view.kind} aria-label={t("chat.thread")}>
         <header>
           {narrow && <a className="ch-icon-button" href={mainLink} aria-label={t("chat.closeThread")}><ArrowLeft size={20}/></a>}

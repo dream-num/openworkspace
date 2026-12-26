@@ -1,0 +1,369 @@
+//! A meeting's details: everything its host sets, its agenda, and what someone sees who is only invited.
+
+use super::{
+    Style, ask, begin, meeting, moment, open, prepared, press, press_settled, reach, said,
+    until_told, walks,
+};
+use ows_client::{Address, Api, Client};
+use ows_ui::tour::Tour;
+use serde_json::{Value, json};
+use std::time::Duration;
+
+walks! {
+    hosting: hosting_in_chinese, hosting_in_english;
+    inviting: inviting_in_chinese, inviting_in_english;
+    planning: planning_in_chinese, planning_in_english;
+    invited: invited_in_chinese, invited_in_english;
+    sending: sending_in_chinese, sending_in_english;
+    keeping: keeping_in_chinese, keeping_in_english;
+}
+
+/// Waits until the meeting is as `told` says.
+fn until_so(tour: &mut Tour, id: &str, told: impl Fn(&Value) -> bool) {
+    until_told(
+        tour,
+        "meet.meeting.get",
+        json!({ "meeting": id }),
+        |answer| told(&answer["meeting"]),
+    );
+    moment(tour);
+}
+
+/// Turns a switch on and off again, and sees that the meeting followed.
+fn turn(tour: &mut Tour, id: &str, name: &str, value: impl Fn(&Value) -> bool) {
+    let before = value(&meeting(tour, id));
+    reach(tour, "detail", name);
+    for wanted in [!before, before] {
+        tour.click(name);
+        until_so(tour, id, |meeting| value(meeting) == wanted);
+    }
+}
+
+/// What the host sets on a meeting that is planned.
+fn hosting(style: Style) {
+    let Some(id) = prepared("review") else {
+        return;
+    };
+    let Some(mut tour) = begin(style) else {
+        return;
+    };
+    open(&mut tour, &format!("join/{id}"));
+    tour.wait("detail");
+    press(&mut tour, "detail", "access");
+    let restricted = format!("choose {}", said(style, "meet.host.access.restricted"));
+    tour.wait(&restricted);
+    tour.shot("access");
+    tour.click(&restricted);
+    until_so(&mut tour, &id, |meeting| meeting["access"] == "restricted");
+    tour.click("access");
+    let trusted = format!("choose {}", said(style, "meet.host.access.trusted"));
+    tour.click(&trusted);
+    until_so(&mut tour, &id, |meeting| meeting["access"] == "trusted");
+    turn(&mut tour, &id, "guests", |meeting| {
+        meeting["guests"] == true
+    });
+    turn(&mut tour, &id, "attending", |meeting| {
+        meeting["allowAttendingAgents"] == true
+    });
+    // Notes, the video with them, and how good it is.
+    let notes = |meeting: &Value| meeting["autoCapture"]["notes"] == true;
+    if !notes(&meeting(&mut tour, &id)) {
+        press(&mut tour, "detail", "notes");
+        until_so(&mut tour, &id, notes);
+    }
+    press(&mut tour, "detail", "video");
+    until_so(&mut tour, &id, |meeting| {
+        meeting["autoCapture"]["recording"] == true
+    });
+    press(&mut tour, "detail", "capture-quality");
+    let high = format!("choose {}", said(style, "meet.recording.quality.high"));
+    tour.click(&high);
+    until_so(&mut tour, &id, |meeting| {
+        meeting["autoCapture"]["quality"] == "high"
+    });
+    tour.shot("notes-on");
+    tour.click("video");
+    until_so(&mut tour, &id, |meeting| {
+        meeting["autoCapture"]["recording"] != true
+    });
+    tour.click("notes");
+    until_so(&mut tour, &id, |meeting| !notes(meeting));
+    // After the meeting, its minutes go to a conversation.
+    press(&mut tour, "detail", "post-to");
+    tour.click("choose Weekly briefing");
+    until_so(&mut tour, &id, |meeting| {
+        meeting["conversation"]["id"].is_string()
+    });
+    turn(&mut tour, &id, "review", |meeting| {
+        meeting["postMinutes"]["reviewBeforePost"] != false
+    });
+    press(&mut tour, "detail", "share-access");
+    let edits = format!("choose {}", said(style, "meet.afterMeeting.shareEditor"));
+    tour.click(&edits);
+    until_so(&mut tour, &id, |meeting| {
+        meeting["postMinutes"]["share"] == "editor"
+    });
+    tour.shot("after-the-meeting");
+    press(&mut tour, "detail", "post-to");
+    let none = format!("choose {}", said(style, "meet.afterMeeting.noConversation"));
+    tour.click(&none);
+    until_so(&mut tour, &id, |meeting| meeting["conversation"].is_null());
+}
+
+/// Who comes: people of the workspace, guests by a link and by their address, and agents.
+fn inviting(style: Style) {
+    let Some(mut tour) = begin(style) else {
+        return;
+    };
+    let title = "Tour of the invitations";
+    let made = ask(&mut tour, "meet.meeting.create", json!({ "title": title }));
+    let id = made["meeting"]["id"].as_str().unwrap().to_owned();
+    open(&mut tour, &format!("join/{id}"));
+    tour.wait("detail");
+    let grace = "Grace Hopper";
+    let choose = |tour: &mut Tour, what: &str| {
+        tour.click(&format!("person {grace}"));
+        press_settled(tour, what);
+    };
+    tour.click("invite-people");
+    tour.write("grace");
+    moment(&mut tour);
+    let found = tour
+        .names()
+        .into_iter()
+        .find(|it| it.starts_with(&format!("found {grace}")));
+    tour.click(&found.expect("Grace is found"));
+    until_so(&mut tour, &id, |meeting| {
+        meeting["invitees"].as_array().unwrap().len() == 1
+    });
+    tour.click(&format!("person {grace}"));
+    tour.wait("cohost");
+    tour.shot("person");
+    tour.click("cohost");
+    until_so(&mut tour, &id, |meeting| {
+        meeting["cohosts"].as_array().unwrap().len() == 1
+    });
+    tour.shot("cohost");
+    choose(&mut tour, "cohost");
+    until_so(&mut tour, &id, |meeting| {
+        meeting["cohosts"].as_array().unwrap().is_empty()
+    });
+    choose(&mut tour, "transfer");
+    tour.wait("confirm");
+    tour.shot("transfer");
+    tour.keys("escape");
+    tour.wait_gone("confirm");
+    // A link for people without an account, and taking it back.
+    press(&mut tour, "detail", "copy-guest");
+    tour.wait("made-link");
+    tour.shot("guest-link");
+    // What says that it was copied lies over the place for a while.
+    tour.pass(Duration::from_secs(6));
+    press(&mut tour, "detail", "revoke-link");
+    press_settled(&mut tour, "confirm");
+    tour.wait_gone("made-link");
+    tour.wait_gone("confirm");
+    moment(&mut tour);
+    // An invitation by address keeps the address with the meeting, and sends nothing while guests sign in.
+    press(&mut tour, "detail", "external");
+    tour.write("guest@partner.example");
+    tour.click("invite-external");
+    tour.wait("revoke guest@partner.example");
+    tour.shot("external");
+    tour.click("revoke guest@partner.example");
+    if tour.sees("confirm") {
+        press_settled(&mut tour, "confirm");
+    }
+    tour.wait_gone("revoke guest@partner.example");
+    reach(&mut tour, "detail", &format!("person {grace}"));
+    choose(&mut tour, "uninvite");
+    until_so(&mut tour, &id, |meeting| {
+        meeting["invitees"].as_array().unwrap().is_empty()
+    });
+    tour.keys("escape");
+    tour.wait_gone("detail");
+}
+
+/// The agenda: its goal, its items in their order, and what is put aside.
+fn planning(style: Style) {
+    let Some(mut tour) = begin(style) else {
+        return;
+    };
+    let made = ask(
+        &mut tour,
+        "meet.meeting.create",
+        json!({ "title": "Tour of the agenda" }),
+    );
+    let id = made["meeting"]["id"].as_str().unwrap().to_owned();
+    let agenda = json!({ "meeting": id });
+    let titles = |answer: &Value| -> Vec<String> {
+        let items = answer["agenda"]["items"].as_array().unwrap().iter();
+        items
+            .map(|item| item["title"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    open(&mut tour, &format!("join/{id}"));
+    tour.wait("detail");
+    tour.click("tab agenda");
+    tour.wait("goal");
+    tour.click("goal");
+    tour.write("Agree on the venue");
+    tour.keys("enter");
+    until_told(&mut tour, "meet.agenda.get", agenda.clone(), |answer| {
+        answer["agenda"]["goal"] == "Agree on the venue"
+    });
+    for title in ["Offers", "Catering", "Travel"] {
+        press(&mut tour, "detail", "item-title");
+        tour.write(title);
+        tour.keys("enter");
+        until_told(&mut tour, "meet.agenda.get", agenda.clone(), |answer| {
+            titles(answer).last().is_some_and(|last| last == title)
+        });
+        moment(&mut tour);
+    }
+    tour.shot("items");
+    let up = tour
+        .names()
+        .into_iter()
+        .rfind(|name| name.starts_with("up "));
+    tour.click(&up.expect("an item to move"));
+    until_told(&mut tour, "meet.agenda.get", agenda.clone(), |answer| {
+        titles(answer) == ["Offers", "Travel", "Catering"]
+            || titles(answer) == ["Catering", "Offers", "Travel"]
+    });
+    moment(&mut tour);
+    let remove = tour
+        .names()
+        .into_iter()
+        .find(|name| name.starts_with("remove "));
+    tour.click(&remove.expect("an item to take out"));
+    until_told(&mut tour, "meet.agenda.get", agenda.clone(), |answer| {
+        titles(answer).len() == 2
+    });
+    // What was decided about an item, before the meeting and without it.
+    moment(&mut tour);
+    let record = tour
+        .names()
+        .into_iter()
+        .find(|name| name.starts_with("record "));
+    tour.click(&record.expect("an item to decide about"));
+    tour.wait("outcome-text");
+    moment(&mut tour);
+    tour.click("outcome-text");
+    tour.write("Take the second offer");
+    tour.shot("deciding");
+    press_settled(&mut tour, "confirm");
+    until_told(&mut tour, "meet.agenda.get", agenda.clone(), |answer| {
+        answer.to_string().contains("Take the second offer")
+    });
+    tour.wait_gone("confirm");
+    moment(&mut tour);
+    press(&mut tour, "detail", "park");
+    tour.write("Whether to stream it");
+    tour.click("park-item");
+    until_told(&mut tour, "meet.agenda.get", agenda, |answer| {
+        answer["agenda"]["parked"].as_array().unwrap().len() == 1
+    });
+    tour.shot("planned");
+}
+
+/// A meeting that someone else hosts.
+fn invited(style: Style) {
+    let Some(id) = prepared("theirs") else {
+        return;
+    };
+    let Some(mut tour) = begin(style) else {
+        return;
+    };
+    open(&mut tour, &format!("join/{id}"));
+    tour.wait("detail");
+    moment(&mut tour);
+    assert!(!tour.sees("access"), "only the host sets who may come in");
+    tour.shot("invited");
+    tour.click("tab agenda");
+    moment(&mut tour);
+    assert!(!tour.sees("item-title"), "only the host plans");
+    tour.shot("invited-agenda");
+}
+
+/// The person's own agent goes in their place, with an update to read out.
+fn sending(style: Style) {
+    let Some(id) = prepared("theirs") else {
+        return;
+    };
+    let Some(mut tour) = begin(style) else {
+        return;
+    };
+    open(&mut tour, &format!("join/{id}"));
+    tour.wait("detail");
+    press(&mut tour, "detail", "agent-update");
+    tour.write("The parser is done. The type checker needs one more week.");
+    press(&mut tour, "detail", "send-agent");
+    tour.wait("cancel-agent");
+    tour.shot("agent-sent");
+    tour.click("cancel-agent");
+    tour.wait("send-agent");
+}
+
+/// In the lobby its host decides what is kept of a meeting, and whoever else goes in is told.
+fn keeping(style: Style) {
+    let Some(mut tour) = begin(style) else {
+        return;
+    };
+    let kept = |meeting: &Value| {
+        let kept = &meeting["autoCapture"];
+        (kept["notes"] == true, kept["recording"] == true)
+    };
+    let new = json!({ "title": "Tour of what is kept" });
+    let made = ask(&mut tour, "meet.meeting.create", new);
+    let text = |name: &str| made["meeting"][name].as_str().unwrap().to_owned();
+    let id = text("id");
+    open(&mut tour, &text("code"));
+    tour.wait("notes");
+    moment(&mut tour);
+    assert!(!tour.sees("video"), "the video comes with the notes");
+    tour.shot("keeps-nothing");
+    tour.click("notes");
+    until_so(&mut tour, &id, |meeting| kept(meeting) == (true, false));
+    tour.click("video");
+    until_so(&mut tour, &id, |meeting| kept(meeting) == (true, true));
+    tour.shot("keeps-all");
+    // Without the notes there is no video either.
+    tour.click("notes");
+    until_so(&mut tour, &id, |meeting| kept(meeting) == (false, false));
+    tour.wait_gone("video");
+    // A video without notes is from before the two were one choice. It can only be ended.
+    let old = json!({ "meeting": id, "autoCapture": { "recording": true } });
+    ask(&mut tour, "meet.meeting.update", old);
+    tour.wait("cancel-video");
+    tour.shot("keeps-as-before");
+    tour.click("cancel-video");
+    until_so(&mut tour, &id, |meeting| kept(meeting) == (false, false));
+    tour.wait_gone("cancel-video");
+
+    // Somebody else's meeting: nothing to decide, and nothing hidden.
+    let (Some(id), Ok(cookie)) = (prepared("theirs"), std::env::var("OWS_TOUR_OTHER")) else {
+        return;
+    };
+    let cookie = std::fs::read_to_string(cookie).expect("the other one's cookie");
+    let (address, _) = Tour::at().expect("a workspace that runs");
+    let address = Address::parse(&address).expect("OWS_TOUR is an address");
+    let other = address.unencrypted();
+    let other = Api::with_cookie(&Client::default(), other, cookie.trim(), "en-US");
+    let code = meeting(&mut tour, &id)["code"].as_str().unwrap().to_owned();
+    for notes in [true, false] {
+        let capture = json!({ "notes": notes, "notesAudio": notes, "recording": false });
+        let input = json!({ "meeting": id, "autoCapture": capture });
+        let answer = other.call_value("meet.meeting.update", &input);
+        answer.expect("the other one hosts it");
+        if notes {
+            open(&mut tour, &code);
+            tour.wait("lobby-kept");
+            moment(&mut tour);
+            assert!(!tour.sees("notes"), "only the host decides");
+            tour.shot("keeps-of-another");
+        } else {
+            tour.wait_gone("lobby-kept");
+        }
+    }
+}

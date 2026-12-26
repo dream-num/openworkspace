@@ -109,6 +109,8 @@
     "./ui/Radio": "./src/ui/Radio.tsx",
     "./ui/Select": "./src/ui/Select.tsx",
     "./ui/Snackbar": "./src/ui/Snackbar.tsx",
+    "./ui/Splitter": "./src/ui/Splitter.tsx",
+    "./ui/splitter-width": "./src/ui/splitter-width.ts",
     "./ui/Switch": "./src/ui/Switch.tsx",
     "./ui/Tabs": "./src/ui/Tabs.tsx",
     "./ui/TextArea": "./src/ui/TextArea.tsx",

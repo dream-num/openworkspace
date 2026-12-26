@@ -172,6 +172,7 @@ const resourceKindFlags = {
   "chat.message": true, // A Chat message, including its reactions, mentions and linked files.
   "chat.voice": true, // The audio of a Chat voice message.
   "chat.preference": true, // The caller's Chat preferences.
+  "chat.style": true, // How the organization's messages are drawn in Chat.
   "meet.meeting": true, // A scheduled or instant meeting, its guests and access rules.
   "meet.session": true, // An occurrence of a meeting, including its meeting chat.
   "meet.preference": true, // The caller's Meet device, enhancement and recording preferences.

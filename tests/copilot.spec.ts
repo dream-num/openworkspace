@@ -1936,7 +1936,19 @@ test("Side panel: one full page action, personal settings in Tools and connector
   await page.keyboard.press("Escape");
   await expect(toolsMenu).toHaveCount(0);
   await expect(toolsButton).toBeFocused();
-  await expect(side.locator(".side-panel-resizer")).toHaveAttribute("role", "separator");
+
+  // Its edge draws it wider and narrower, from the keyboard too, and says how wide it is.
+  const edge = side.getByRole("separator", { name: "Resize side panel" });
+  const wide = () => side.evaluate(node => Math.round(node.getBoundingClientRect().width));
+  await expect(edge).toHaveAttribute("aria-valuemin", "340");
+  await expect(edge).toHaveAttribute("aria-valuenow", "360");
+  await edge.press("ArrowLeft");
+  await expect.poll(wide).toBe(376);
+  await expect(edge).toHaveAttribute("aria-valuenow", "376");
+  await edge.press("Home");
+  await expect.poll(wide).toBe(340);
+  await edge.dblclick();
+  await expect.poll(wide).toBe(360);
 
   // Composer "+" menu offers @ Skills.
   const addButton = side.getByRole("button", { name: "Add to prompt", exact: true });

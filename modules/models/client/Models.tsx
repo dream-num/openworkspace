@@ -8,7 +8,7 @@ import { pickLocalized, useLocale, useT } from "@open-workspace/client-core/i18n
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { ensurePanelOpen, useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Pencil, Plus, RotateCw, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { Pencil, Plus, Trash2, X, RefreshCw } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
 import { isFeatureReady as ready, missingSelection, setupIssues, type SetupFeature } from "./setup-selection";
@@ -714,7 +714,7 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
             : <span className="md-problem"><span className="ad-status refused">{t("models.connections.failing")}</span>{connection.health.message}</span>}</td>
           <td className="md-row-actions">
             <button type="button" className={needsTest ? "ad-button primary md-icon-button" : "ad-button md-icon-button"} disabled={!deployment || testing !== undefined} onClick={() => void test(connection)}
-              aria-label={t("models.connections.testName", { name: connection.name })}><RotateCw size={16}/>{testing === connection.id ? t("models.connections.testing") : t("models.connections.test")}</button>
+              aria-label={t("models.connections.testName", { name: connection.name })}><RefreshCw size={16}/>{testing === connection.id ? t("models.connections.testing") : t("models.connections.test")}</button>
             <button type="button" className="ad-button md-icon" disabled={!deployment} aria-label={t("models.connections.editName", { name: connection.name })}
               title={t("models.edit")} onClick={() => { presets.reload(); setEditing(connection.id); }}><Pencil size={16}/></button>
             <button type="button" className="ad-button md-icon" disabled={!deployment} aria-label={t("models.connections.removeName", { name: connection.name })}

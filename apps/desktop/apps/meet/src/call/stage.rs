@@ -1,0 +1,654 @@
+//! The stage of a call: a tile for each person and each screen, as a grid or with one of them large, and over it the
+//! captions and the reactions (docs/ui/meet.md, "The stage and the bar").
+
+use super::{
+    look::dark,
+    picture::{Manner, Picture},
+    present::Presented,
+    room::{RISES, Rising, Room},
+    tiles::{self, GAP},
+};
+use crate::page::names::{agent_of, said};
+use gpui::{
+    Animation, AnimationExt, AnyElement, App, Context, Div, Entity, Hsla, Render, Role,
+    SharedString, Size, Window, div, prelude::*, px, size,
+};
+use ows_api::rtc::call_get::Participant;
+use ows_calls::{contract::Source, engine::Track, session::Problem};
+use ows_ui::{
+    Named, Words,
+    look::{hsla, over},
+    palette::{AVATARS, Paint},
+    parts::{column, measured, row, symbol},
+    people,
+};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
+
+/// The strip beside a large tile, or under it where the stage is narrow.
+const STRIP: f32 = 0.25;
+const NARROW: f32 = 560.;
+const FLOATING: (f32, f32) = (234., 132.);
+/// How much the captions take under the tiles, and from which height of the window on they do.
+const UNDER: f32 = 112.;
+const TALL: f32 = 560.;
+
+/// How round a tile is, with the picture in it.
+const CORNER: f32 = 8.;
+
+/// How a shared screen stands in its tile.
+const PAGE: Manner = Manner {
+    mirrored: false,
+    whole: true,
+    corner: CORNER,
+};
+
+/// Whose tile, and what it shows.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+enum Tile {
+    Person(String),
+    /// A shared screen, by whose it is.
+    Screen(String),
+    /// The file that is presented.
+    File,
+}
+
+pub struct Stage {
+    pub(super) room: Entity<Room>,
+    /// The person wants whoever speaks large, in place of everyone at the same size.
+    pub speaker: bool,
+    /// Whoever the person made large themselves.
+    pinned: Option<String>,
+    pictures: HashMap<Tile, (String, Entity<Picture>)>,
+    size: Size<f32>,
+    /// The translated captions whose original words are shown under them.
+    pub(super) originals: HashSet<String>,
+    /// The file that is presented, which takes the large place.
+    file: Option<Entity<Presented>>,
+}
+
+/// What somebody in the call is called.
+pub(super) fn called(person: &Participant, cx: &App) -> SharedString {
+    let name = &person.user.name;
+    let agent = person.agent.as_ref();
+    match agent.and_then(|agent| agent.for_name.as_ref()) {
+        Some(owner) if !name.contains(owner.as_str()) => agent_of(name, owner, cx),
+        _ => said(name, cx),
+    }
+}
+
+impl Stage {
+    pub fn new(room: Entity<Room>, cx: &mut Context<Self>) -> Self {
+        cx.observe(&room, |_, _, cx| cx.notify()).detach();
+        Self {
+            room,
+            speaker: false,
+            pinned: None,
+            pictures: HashMap::new(),
+            size: size(960., 600.),
+            originals: HashSet::new(),
+            file: None,
+        }
+    }
+
+    pub(super) fn set_file(&mut self, file: Option<Entity<Presented>>, cx: &mut Context<Self>) {
+        self.file = file;
+        cx.notify();
+    }
+
+    /// Keeps a picture for each track there is now, and drops those of the others: whoever stops watching a track no
+    /// longer has it decoded.
+    fn keep(&mut self, cx: &mut Context<Self>) {
+        let room = self.room.read(cx);
+        let mut wanted: Vec<(Tile, Arc<dyn Track>, Manner)> = vec![];
+        let camera = |mirrored| Manner {
+            mirrored,
+            whole: false,
+            corner: CORNER,
+        };
+        for remote in &room.media.remote {
+            let (Some(track), who) = (&remote.track, remote.producer.participant.clone()) else {
+                continue;
+            };
+            match remote.producer.source {
+                Source::Camera if !remote.producer.paused => {
+                    wanted.push((Tile::Person(who), track.clone(), camera(false)));
+                }
+                Source::Screen => wanted.push((Tile::Screen(who), track.clone(), PAGE)),
+                _ => {}
+            }
+        }
+        if let Some(track) = room.own_camera() {
+            let you = Tile::Person(room.you().to_owned());
+            wanted.push((you, track.clone(), camera(true)));
+        }
+        if let Some(track) = room.own.tracks.get(&Source::Screen) {
+            let you = Tile::Screen(room.you().to_owned());
+            wanted.push((you, track.clone(), PAGE));
+        }
+        self.pictures
+            .retain(|tile, _| wanted.iter().any(|(known, ..)| known == tile));
+        for (tile, track, manner) in wanted {
+            let id = track.id();
+            if self
+                .pictures
+                .get(&tile)
+                .is_none_or(|(known, _)| *known != id)
+            {
+                let picture = cx.new(|cx| Picture::new(&track, manner, cx));
+                self.pictures.insert(tile, (id, picture));
+            }
+        }
+    }
+
+    fn pin(&mut self, participant: &str, cx: &mut Context<Self>) {
+        let again = self.pinned.as_deref() == Some(participant);
+        self.pinned = (!again).then(|| participant.to_owned());
+        cx.notify();
+    }
+
+    pub(super) fn name(room: &Room, person: &Participant, cx: &App) -> SharedString {
+        if person.id == room.you() {
+            return cx.text("meet.call.you");
+        }
+        called(person, cx)
+    }
+
+    /// Why there is no picture where there should be one.
+    fn missing(room: &Room, participant: &str, source: Source) -> Option<&'static str> {
+        let mut remote = room.media.remote.iter();
+        let one = remote.find(|it| {
+            it.producer.participant == participant
+                && it.producer.source == source
+                && !it.producer.paused
+        })?;
+        Some(match one.problem? {
+            Problem::UnsupportedCodec => "meet.tile.unsupported",
+            Problem::Limit => "meet.tile.limit",
+            Problem::Failed => "meet.tile.failed",
+        })
+    }
+
+    fn person(
+        &self,
+        id: &str,
+        (width, height): (f32, f32),
+        paint: &Paint,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let room = self.room.read(cx);
+        let person = room.people().find(|person| person.id == id)?;
+        let tile = Tile::Person(id.to_owned());
+        let picture = self.pictures.get(&tile).map(|(_, picture)| picture.clone());
+        let picture = picture.filter(|picture| picture.read(cx).shows());
+        let speaks = room.speaking.contains(id);
+        let name = Self::name(room, person, cx);
+        let muted = room.talks(id) == Some(false);
+        let connected = person.endpoints.iter().any(|it| it.state != "reconnecting");
+        let lost = !person.endpoints.is_empty() && !connected;
+        let why = if lost {
+            Some("meet.tile.reconnecting")
+        } else {
+            Self::missing(room, id, Source::Camera)
+        };
+        let hand = person.hand.is_some();
+        let state = room.agents.get(id).map_or("idle", String::as_str);
+        let face = (width.min(height) * 0.42).clamp(32., 160.);
+        let face = match &person.agent {
+            Some(agent) => {
+                let own = agent.face.as_ref().map(|face| people::Face {
+                    shape: face.shape.clone(),
+                    color: face.color.clone(),
+                    eyes: face.eyes.clone(),
+                });
+                people::agent(&agent.of, name.clone(), own, drawn_state(state), face)
+            }
+            None => {
+                let user = &person.user;
+                people::person(&user.id, user.name.clone(), user.picture.clone(), face, cx)
+            }
+        };
+        let agent = person.agent.as_ref().map(|_| agent_text(state));
+        let label = [
+            Some(name.clone()),
+            muted.then(|| cx.text("meet.call.micOff")),
+            speaks.then(|| cx.text("meet.tile.speaking")),
+            hand.then(|| cx.text("meet.call.handRaised")),
+        ];
+        let label = label.into_iter().flatten().collect::<Vec<_>>().join(", ");
+        let shows = picture.is_some();
+        // Without a picture the tile takes a little of the color the person has everywhere.
+        let ground = over(color_of(&person.user.id), 0.16, paint.surface_container);
+        let whose = id.to_owned();
+        Some(
+            div()
+                .id(SharedString::from(format!("tile {id}")))
+                .role(Role::Button)
+                .aria_label(SharedString::from(label))
+                .relative()
+                .flex_none()
+                .w(px(width))
+                .h(px(height))
+                .rounded(px(CORNER))
+                .overflow_hidden()
+                .bg(ground)
+                .child(row().absolute().size_full().justify_center().child(face))
+                .children(picture.map(|picture| div().absolute().size_full().child(picture)))
+                .when(speaks, |tile| {
+                    // The ring lies over the picture, so that nothing moves when somebody begins to speak.
+                    tile.child(
+                        div()
+                            .absolute()
+                            .size_full()
+                            .rounded(px(CORNER))
+                            .border_2()
+                            .border_color(paint.primary),
+                    )
+                })
+                .child(
+                    label_of(width)
+                        .when(muted, |label| {
+                            let off = symbol("mic_off-fill").size(px(16.)).text_color(paint.error);
+                            label.child(
+                                div()
+                                    .relative()
+                                    .flex_none()
+                                    .child(off)
+                                    .named(format!("muted {whose}")),
+                            )
+                        })
+                        .child(div().min_w_0().truncate().child(ows_ui::cut::cut(name)))
+                        .children(
+                            agent.map(|state| mark(cx.text("meet.agent.mark"), state, paint, cx)),
+                        ),
+                )
+                .when(hand, |tile| {
+                    // A raised hand is what a host looks for among many tiles.
+                    tile.child(
+                        row()
+                            .absolute()
+                            .top(px(8.))
+                            .right(px(8.))
+                            .size(px(28.))
+                            .justify_center()
+                            .rounded_full()
+                            .bg(paint.warning_container)
+                            .text_color(paint.on_warning_container)
+                            .child(symbol("back_hand-fill").size(px(16.))),
+                    )
+                })
+                .children(why.map(|why| {
+                    div()
+                        .absolute()
+                        .top(px(8.))
+                        .left(px(8.))
+                        .max_w(px((width - 64.).max(60.)))
+                        .px(px(8.))
+                        .py(px(4.))
+                        .rounded(px(4.))
+                        .bg(paint.warning_container)
+                        .text_color(paint.on_warning_container)
+                        .text_size(px(12.))
+                        .line_height(px(16.))
+                        .child(cx.text(why))
+                }))
+                .on_click(cx.listener(move |stage, _, _, cx| stage.pin(&whose, cx)))
+                .named(if shows {
+                    format!("seen {id}")
+                } else {
+                    format!("face {id}")
+                })
+                .into_any_element(),
+        )
+    }
+
+    fn screen(
+        &self,
+        id: &str,
+        (width, height): (f32, f32),
+        paint: &Paint,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let room = self.room.read(cx);
+        let tile = Tile::Screen(id.to_owned());
+        let picture = self.pictures.get(&tile).map(|(_, picture)| picture.clone());
+        let who = if id == room.you() {
+            cx.text("meet.call.you")
+        } else {
+            said(room.name_of(id).unwrap_or_default(), cx)
+        };
+        let name = cx.text_with("meet.call.screenOf", &[("name", who.as_ref().into())]);
+        let why = Self::missing(room, id, Source::Screen);
+        div()
+            .id(SharedString::from(format!("screen {id}")))
+            .role(Role::Image)
+            .aria_label(name.clone())
+            .relative()
+            .flex_none()
+            .w(px(width))
+            .h(px(height))
+            .rounded(px(8.))
+            .overflow_hidden()
+            .bg(paint.surface_container)
+            .children(picture.map(|picture| div().absolute().size_full().child(picture)))
+            .children(why.map(|why| {
+                row()
+                    .absolute()
+                    .size_full()
+                    .justify_center()
+                    .child(cx.text(why))
+            }))
+            .child(
+                label_of(width)
+                    .child(symbol("present_to_all-fill").size(px(16.)))
+                    .child(div().min_w_0().truncate().child(ows_ui::cut::cut(name))),
+            )
+            .named(format!("screen {id}"))
+            .into_any_element()
+    }
+
+    fn draw(
+        &self,
+        tile: &Tile,
+        place: (f32, f32),
+        paint: &Paint,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        match tile {
+            Tile::Person(id) => self.person(id, place, paint, cx),
+            Tile::Screen(id) => Some(self.screen(id, place, paint, cx)),
+            Tile::File => {
+                let (width, height) = place;
+                let file = div().flex_none().w(px(width)).h(px(height));
+                Some(file.child(self.file.clone()?).into_any_element())
+            }
+        }
+    }
+
+    /// The tiles, each where it stands.
+    fn arranged(&self, paint: &Paint, cx: &mut Context<Self>) -> Div {
+        let Size { width, height } = self.size;
+        let room = self.room.read(cx);
+        let you = room.you().to_owned();
+        // One's own comes first, so that it is large only while nobody else shares one.
+        let own = room.own.tracks.contains_key(&Source::Screen);
+        let mut screens: Vec<Tile> = own.then(|| Tile::Screen(you.clone())).into_iter().collect();
+        let mut cameras = HashSet::new();
+        for remote in &room.media.remote {
+            match remote.producer.source {
+                Source::Screen => screens.push(Tile::Screen(remote.producer.participant.clone())),
+                Source::Camera if !remote.producer.paused => {
+                    cameras.insert(remote.producer.participant.as_str());
+                }
+                _ => {}
+            }
+        }
+        let shown = tiles::chosen(room.people().collect(), &you, &cameras);
+        let everyone: Vec<_> = shown.iter().map(|it| it.id.clone()).collect();
+        let others = || everyone.iter().filter(|id| **id != you);
+        let large = self.pinned.clone().filter(|id| everyone.contains(id));
+        let large = large.or_else(|| {
+            let leads = room.leading.clone().filter(|id| everyone.contains(id));
+            let first = leads.or_else(|| others().next().cloned());
+            first.filter(|_| self.speaker && everyone.len() > 1)
+        });
+        let person = |id: &String| Tile::Person(id.clone());
+
+        let (main, strip) = match (screens.is_empty(), large) {
+            _ if self.file.is_some() => {
+                let rest = screens.into_iter().chain(everyone.iter().map(person));
+                (Some(Tile::File), rest.collect())
+            }
+            // The screen that was shared last is the one that is talked about.
+            (false, _) => {
+                let main = screens.pop();
+                let rest = screens.into_iter().chain(everyone.iter().map(person));
+                (main, rest.collect::<Vec<_>>())
+            }
+            (true, Some(large)) => {
+                let rest = everyone.iter().filter(|id| **id != large).map(person);
+                let rest = rest.collect();
+                (Some(Tile::Person(large)), rest)
+            }
+            (true, None) => (None, everyone.iter().map(person).collect()),
+        };
+        let field = div().relative().size_full();
+        if let Some(main) = main {
+            return field.child(self.beside(&main, &strip, paint, cx));
+        }
+        if tiles::floats(everyone.len(), width, height)
+            && let Some(other) = others().next().cloned()
+        {
+            let small = Tile::Person(you);
+            return field
+                .children(self.draw(&Tile::Person(other), (width, height), paint, cx))
+                .child(
+                    div()
+                        .absolute()
+                        .right(px(12.))
+                        .bottom(px(12.))
+                        .rounded(px(CORNER))
+                        .shadow_lg()
+                        .children(self.draw(&small, FLOATING, paint, cx)),
+                );
+        }
+        let grid = tiles::grid(strip.len(), width, height);
+        let rows = strip.chunks(grid.columns).map(|tiles| {
+            let mut line = row().gap(px(GAP)).justify_center();
+            for tile in tiles {
+                line = line.children(self.draw(tile, (grid.width, grid.height), paint, cx));
+            }
+            line
+        });
+        let rows: Vec<_> = rows.collect();
+        field.child(
+            column()
+                .size_full()
+                .items_center()
+                .justify_center()
+                .gap(px(GAP))
+                .children(rows),
+        )
+    }
+
+    /// One tile large, and the others in a strip at its side or, on a narrow stage, under it.
+    fn beside(&self, main: &Tile, strip: &[Tile], paint: &Paint, cx: &mut Context<Self>) -> Div {
+        let Size { width, height } = self.size;
+        if strip.is_empty() {
+            return div().children(self.draw(main, (width, height), paint, cx));
+        }
+        let below = width < NARROW;
+        let (large, small) = if below {
+            let high = (height * STRIP).clamp(72., 120.);
+            ((width, height - high - GAP), (high * 4. / 3., high))
+        } else {
+            let wide = (width * STRIP).clamp(160., 320.);
+            let high = (wide * 9. / 16.).min(height);
+            ((width - wide - GAP, height), (wide, high))
+        };
+        let mut rest: Vec<AnyElement> = vec![];
+        for tile in strip {
+            rest.extend(self.draw(tile, small, paint, cx));
+        }
+        let line = if below { row() } else { column() };
+        let line = line.id("strip").gap(px(GAP)).children(rest);
+        let line = if below {
+            line.w_full().h(px(small.1)).flex_none().overflow_x_scroll()
+        } else {
+            line.h_full().w(px(small.0)).flex_none().overflow_y_scroll()
+        };
+        let field = if below { column() } else { row().items_start() };
+        field
+            .size_full()
+            .gap(px(GAP))
+            .children(self.draw(main, large, paint, cx))
+            .child(line)
+    }
+
+    /// Reactions rise at the left, each with the name of who sent it.
+    fn reactions(&self, cx: &App) -> impl Iterator<Item = AnyElement> + use<> {
+        let room = self.room.read(cx);
+        let high = (self.size.height - 90.).max(60.);
+        let rising = room.reactions.clone().into_iter();
+        rising.map(move |Rising { reaction, lane, .. }| {
+            let id = SharedString::from(format!("reaction {}", reaction.id));
+            column()
+                .absolute()
+                .left(px(16. + lane as f32 * 128.))
+                .w(px(120.))
+                .items_center()
+                .gap(px(4.))
+                .child(
+                    div()
+                        .text_size(px(32.))
+                        .line_height(px(40.))
+                        .child(reaction.emoji),
+                )
+                .children(reaction.sender_name.map(|name| {
+                    div()
+                        .max_w(px(120.))
+                        .truncate()
+                        .px(px(8.))
+                        .rounded_full()
+                        .bg(gpui::black().opacity(0.6))
+                        .text_color(gpui::white())
+                        .text_size(px(12.))
+                        .child(ows_ui::cut::cut(name))
+                }))
+                .with_animation(id, Animation::new(RISES), move |rising, way| {
+                    let there = 1. - (1. - way).powi(2);
+                    let seen = ((1. - way) / 0.25).min(1.);
+                    rising.bottom(px(8. + there * high)).opacity(seen)
+                })
+                .into_any_element()
+        })
+    }
+}
+
+/// The line at the foot of a tile, which stays readable over any picture.
+fn label_of(width: f32) -> Div {
+    row()
+        .absolute()
+        .left(px(8.))
+        .bottom(px(8.))
+        .max_w(px((width - 16.).max(40.)))
+        .min_h(px(24.))
+        .px(px(6.))
+        .gap(px(4.))
+        .rounded(px(4.))
+        .bg(gpui::black().opacity(0.6))
+        .text_color(gpui::white())
+        .text_size(px(12.))
+        .line_height(px(18.))
+        .font_weight(ows_ui::MEDIUM)
+}
+/// A color for somebody, always the same one.
+fn color_of(id: &str) -> Hsla {
+    let sum = id
+        .bytes()
+        .fold(7_u32, |sum, byte| sum.wrapping_mul(31) ^ u32::from(byte));
+    hsla(AVATARS[sum as usize % (AVATARS.len() - 1)])
+}
+
+/// The states the agents' pictures are drawn in are fewer than those a call knows.
+fn drawn_state(state: &str) -> &'static str {
+    match state {
+        "listening" | "waiting" => "waiting",
+        "thinking" => "thinking",
+        "speaking" | "presenting" => "working",
+        "blocked" => "blocked",
+        _ => "idle",
+    }
+}
+fn agent_text(state: &str) -> &'static str {
+    match state {
+        "listening" => "meet.agent.listening",
+        "thinking" => "meet.agent.thinking",
+        "speaking" => "meet.agent.speaking",
+        "presenting" => "meet.agent.presenting",
+        "waiting" => "meet.agent.waiting",
+        "held" => "meet.agent.held",
+        "blocked" => "meet.agent.blocked",
+        _ => "meet.agent.idle",
+    }
+}
+
+pub(super) fn badge(text: SharedString, paint: &Paint) -> Div {
+    row()
+        .flex_none()
+        .h(px(18.))
+        .px(px(6.))
+        .rounded(px(4.))
+        .bg(paint.secondary_container)
+        .text_color(paint.on_secondary_container)
+        .text_size(px(12.))
+        .line_height(px(16.))
+        .font_weight(ows_ui::MEDIUM)
+        .child(text)
+}
+/// That this is no person, and what it does.
+fn mark(ai: SharedString, state: &str, paint: &Paint, cx: &App) -> Div {
+    row()
+        .flex_none()
+        .gap(px(6.))
+        .child(badge(ai, paint))
+        .child(div().text_size(px(12.)).child(cx.text(state)))
+}
+
+impl Render for Stage {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.keep(cx);
+        let paint = dark(cx);
+        let captions = self.captions(&paint, cx);
+        let room = self.room.read(cx);
+        // They would cover the names of the tiles above them. Where there is room they have a place of their own, for
+        // as long as they are on. A page of a system whose views stand in front of everything would even hide them.
+        let apart = room.captions_on
+            && ows_ui::frame::inner(window).size.height > px(TALL)
+            && room.people().count() > 2;
+        let (over, under) = if self.file.is_some() {
+            (None, captions)
+        } else if apart {
+            (None, Some(captions.unwrap_or_else(div)))
+        } else {
+            (captions, None)
+        };
+        let field = div()
+            .relative()
+            .flex_1()
+            .min_h_0()
+            .w_full()
+            .overflow_hidden()
+            .text_color(paint.on_surface)
+            .child(measured(
+                |stage: &mut Self, room, cx| {
+                    let now = room.map(f32::from);
+                    if stage.size != now {
+                        stage.size = now;
+                        cx.notify();
+                    }
+                },
+                cx,
+            ))
+            .child(self.arranged(&paint, cx))
+            .children(self.reactions(cx))
+            .children(over);
+        column()
+            .size_full()
+            .gap(px(8.))
+            .child(field)
+            .children(under.map(|captions| {
+                // Of one height, so that the file does not move each time somebody speaks.
+                div()
+                    .relative()
+                    .flex_none()
+                    .w_full()
+                    .h(px(UNDER))
+                    .overflow_hidden()
+                    .text_color(paint.on_surface)
+                    .child(captions)
+            }))
+    }
+}

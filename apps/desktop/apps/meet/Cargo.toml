@@ -1,0 +1,58 @@
+[package]
+name = "ows-meet"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# For the tour of a call with real media (`tests/call.rs`): the library, and made-up devices at its ends.
+testing = ["ows-calls/testing"]
+library = ["testing", "ows-engine/webrtc", "ows-engine/testing"]
+
+[dependencies]
+base64.workspace = true
+futures-channel.workspace = true
+futures-util.workspace = true
+gpui.workspace = true
+gpui-component.workspace = true
+# A picture of the person's own comes in any of the three, and those of the page are WebP.
+image = { workspace = true, features = ["jpeg", "png", "webp"] }
+jiff.workspace = true
+ows-api.workspace = true
+ows-backdrop.workspace = true
+ows-calls.workspace = true
+ows-client.workspace = true
+# Without its feature `webrtc` it has no library; the program turns that on.
+ows-engine.workspace = true
+ows-ui.workspace = true
+ows-web.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+ows-client = { workspace = true, features = ["testing"] }
+ows-contacts = { path = "../contacts" }
+ows-shell = { workspace = true, features = ["testing"] }
+ows-todos = { path = "../todos" }
+ows-web = { workspace = true, features = ["testing"] }
+
+# Pictures of a made-up call, for whoever works on how it looks.
+[[test]]
+name = "looks"
+required-features = ["testing"]
+
+[[test]]
+name = "call"
+required-features = ["library"]
+
+[[test]]
+name = "held"
+required-features = ["library"]
+
+# A real window on the main thread, for a file that is presented: the page draws it.
+[[test]]
+name = "pages"
+harness = false
+required-features = ["library"]

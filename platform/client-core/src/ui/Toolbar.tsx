@@ -93,6 +93,7 @@ export type ToolEntry<C> =
     entries?: readonly ToolMenuEntry<C>[];
     /** Custom interactive panel shown as the dropdown popup (for example, a categorized shape gallery). */
     panel?: (context: C, close: () => void) => ReactNode;
+    table?: MenuAction<C>["table"];
   }
   | "separator";
 
@@ -223,6 +224,44 @@ function panelTarget<C>(entries: MenuGroup<C>["entries"], id: string, context: C
   }
 }
 
+/** What was chosen from the search shows: a whole panel, or the one entry in it that was found. */
+export function foundPanel<C>({ action, target }: Pick<Found<C>, "action" | "target">, context: C, close: () => void,
+  render: (entries: MenuGroup<C>["entries"]) => ReactNode): ReactNode {
+  return action.panel!(context, close, items => {
+    // Resolve a match against the live menu. Its owner still decides which actions can run.
+    if (!target) return render(items);
+    const entry = panelTarget(items, target, context);
+    if (!entry) return null;
+    if (!isAvailable(entry, context)) return render([entry]);
+    if (entry.panel) return entry.panel(context, close, render);
+    return render(entry.children ?? [entry]);
+  });
+}
+
+/** The first commands that fit what was typed, the best before the others. */
+export function findCommands<C>(menus: MenuGroup<C>[], context: C, messages: string, locale: Locale, query: string) {
+  const words = query.trim().toLocaleLowerCase(locale);
+  if (!words) return [];
+  const terms = text.words(words, locale);
+  const matches = flatten(menus, context, messages, locale).filter(entry => {
+    const label = entry.label.toLocaleLowerCase(locale);
+    if (label.includes(words)) return true;
+    if (!terms.some(term => label.includes(term))) return false;
+    const path = entry.path.toLocaleLowerCase(locale);
+    return terms.every(term => label.includes(term) || path.includes(term));
+  });
+  // A selected object's design tools and the insertion gallery can share a name.
+  const rank = (entry: Found<C>) => (isAvailable(entry.action, context) ? 0 : 4)
+    + (entry.label.toLocaleLowerCase(locale) === words ? 0 : 2) + (entry.action.panelItems ? 0 : 1);
+  return matches.map(entry => ({ entry, score: rank(entry) })).sort((a, b) => a.score - b.score).slice(0, 8).map(match => match.entry);
+}
+
+/** The entry that was chosen, as the menus have it now. It is gone when the file or the selection no longer has it. */
+export function findChosen<C>(menus: MenuGroup<C>[], context: C, messages: string, locale: Locale, chosen: { id: string; target?: string }) {
+  return flatten(menus, context, messages, locale).find(({ action, target }) => action.id === chosen.id
+    && target === chosen.target && action.panel && isAvailable(action, context));
+}
+
 /** The "Menus" box at the left end of Google's toolbars: type a few letters and run the entry (Alt+/). */
 function MenuSearch<C>({ menus, locale, messages, context, run, t, back }: Shared<C> & { menus: MenuGroup<C>[] }) {
   const input = useRef<HTMLInputElement>(null);
@@ -233,19 +272,8 @@ function MenuSearch<C>({ menus, locale, messages, context, run, t, back }: Share
   const [highlight, setActive] = useState(0);
   const [focused, setFocused] = useState(false);
   const triggerData = menus.find(group => group.triggerData)?.triggerData;
-  const words = query.trim().toLocaleLowerCase(locale);
-  const entries = words || selection ? flatten(menus, context, messages, locale) : [];
-  const terms = words ? text.words(words, locale) : [];
-  const matches = words ? entries.filter(entry => {
-    const label = entry.label.toLocaleLowerCase(locale);
-    if (label.includes(words)) return true;
-    if (!terms.some(term => label.includes(term))) return false;
-    const path = entry.path.toLocaleLowerCase(locale);
-    return terms.every(term => label.includes(term) || path.includes(term));
-  }) : [];
   // A file's permissions or selection can change without remounting the toolbar.
-  const opened = selection && entries.find(({ action, target }) => action.id === selection.id
-    && target === selection.target && action.panel && isAvailable(action, context));
+  const opened = selection && findChosen(menus, context, messages, locale, selection);
   const visible = Boolean(opened);
   useEffect(() => {
     if (selection && !visible) setOpened(undefined);
@@ -255,11 +283,7 @@ function MenuSearch<C>({ menus, locale, messages, context, run, t, back }: Share
     if (!open || !selection?.keyboard) return;
     popup.current?.querySelector<HTMLElement>('button:enabled, [role^="menuitem"]:not([aria-disabled="true"])')?.focus();
   }
-  // A selected object's design tools and the insertion gallery can share a name.
-  const rank = (entry: Found<C>) => (isAvailable(entry.action, context) ? 0 : 4)
-    + (entry.label.toLocaleLowerCase(locale) === words ? 0 : 2) + (entry.action.panelItems ? 0 : 1);
-  const results = matches.map(entry => ({ entry, score: rank(entry) }))
-    .sort((a, b) => a.score - b.score).slice(0, 8).map(match => match.entry);
+  const results = findCommands(menus, context, messages, locale, query);
   const active = Math.min(highlight, Math.max(0, results.length - 1));
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
@@ -296,17 +320,8 @@ function MenuSearch<C>({ menus, locale, messages, context, run, t, back }: Share
       <Menu.Portal>
         <Menu.Positioner anchor={input} className="ow-layer" side="bottom" align="start" sideOffset={4}>
           <Menu.Popup {...triggerData} ref={popup} aria-label={opened.label} className="ow-menu ow-menu-panel" finalFocus={back}>
-            {opened.action.panel(context, close, items => {
-              // Resolve a match against the live menu. Its owner still decides which actions can run.
-              const render = (entries: typeof items) => <Entries entries={entries} context={context} run={run}
-                close={close} locale={locale} messages={messages}/>;
-              if (!opened.target) return render(items);
-              const target = panelTarget(items, opened.target, context);
-              if (!target) return null;
-              if (!isAvailable(target, context)) return render([target]);
-              if (target.panel) return target.panel(context, close, render);
-              return render(target.children ?? [target]);
-            })}
+            {foundPanel(opened, context, close, items => <Entries entries={items} context={context} run={run}
+              close={close} locale={locale} messages={messages}/>)}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

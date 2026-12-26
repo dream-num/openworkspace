@@ -1,0 +1,599 @@
+//! What the other apps told the person: each app that does so is a line in the list of conversations, and what it told
+//! is a stream of its own. The notices are the workspace's, so what is read here is read behind the bell as well.
+
+use crate::{
+    Chat,
+    answers::{self, Answers},
+    found::sieve_button,
+    marks,
+    place::{Place, RoomPlace},
+    rows::{FACE, Row, over, placed},
+};
+use gpui::{
+    AnyElement, App, Context, Entity, FontWeight, IntoElement, ListAlignment, ListState,
+    ParentElement, Render, SharedString, Styled, Subscription, Task, Window, div, list, prelude::*,
+    px,
+};
+use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
+use ows_api::notifications::{
+    NotificationCount, NotificationCountInput, NotificationList, NotificationListInput,
+    NotificationRead, NotificationReadInput,
+    notification_list::{Notification, Source},
+};
+use ows_ui::{
+    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
+    parts::{
+        Parts, button, column, empty, failed, heading, icon_button, main_head, quiet, row,
+        toast_problem, waiting,
+    },
+    people::agent,
+    pieces::app_tile,
+};
+use std::{
+    collections::{HashMap, HashSet},
+    rc::Rc,
+    time::Duration,
+};
+
+const PAGE: i64 = 30;
+/// How many notices are looked at for the latest of each app.
+const LATEST: i64 = 60;
+/// How long something is in sight until it counts as read.
+const GLANCE: Duration = Duration::from_millis(600);
+
+/// An app that tells people things, and under which names the workspace keeps what it told.
+pub struct Teller {
+    id: &'static str,
+    module: &'static str,
+    name: &'static str,
+    sources: &'static [(&'static str, Option<&'static str>)],
+}
+/// As the page's apps declare it, each in its manifest.
+const TELLERS: [Teller; 6] = [
+    Teller {
+        id: "approvals",
+        module: "approvals",
+        name: "chat.feed.approvals",
+        sources: &[("approvals", None)],
+    },
+    Teller {
+        id: "calendar",
+        module: "calendar",
+        name: "chat.feed.calendar",
+        sources: &[("calendar", None)],
+    },
+    Teller {
+        id: "drive",
+        module: "drive",
+        name: "chat.feed.drive",
+        sources: &[
+            ("drive", None),
+            ("office", None),
+            ("requests", Some("file_access")),
+        ],
+    },
+    Teller {
+        id: "flows",
+        module: "automation",
+        name: "chat.feed.flows",
+        sources: &[("automation", None)],
+    },
+    Teller {
+        id: "forms",
+        module: "forms",
+        name: "chat.feed.forms",
+        sources: &[("forms", None)],
+    },
+    Teller {
+        id: "tasks",
+        module: "todos",
+        name: "chat.feed.tasks",
+        sources: &[("todos", None)],
+    },
+];
+
+impl Teller {
+    fn told(&self, app: &str, category: &str) -> bool {
+        let of = |source: &&(&str, Option<&str>)| {
+            source.0 == app && source.1.is_none_or(|one| one == category)
+        };
+        self.sources.iter().any(|source| of(&source))
+    }
+}
+/// The apps of this workspace that tell people things.
+fn tellers(cx: &App) -> impl Iterator<Item = &'static Teller> + use<> {
+    let workspace = Workspace::of(cx);
+    let here: Vec<_> = TELLERS
+        .iter()
+        .filter(|teller| workspace.has(teller.module))
+        .collect();
+    here.into_iter()
+}
+/// Where the other apps say that someone was mentioned.
+pub fn mention_sources(cx: &App) -> Vec<Source> {
+    let named = tellers(cx).flat_map(|teller| teller.sources);
+    let named = named.filter(|source| source.1.is_none());
+    let source = named.map(|source| Source {
+        app: source.0.into(),
+        category: Some("mention".into()),
+    });
+    source.collect()
+}
+
+/// How much each app told that is still unread, and what it told last, for the list.
+pub struct Counts {
+    unread: Vec<(String, String, i64)>,
+    last: Vec<Notification>,
+    _follows: Subscription,
+}
+impl Counts {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        let follows = cx.follow(&["notifications."], Self::read);
+        let mut this = Self {
+            unread: vec![],
+            last: vec![],
+            _follows: follows,
+        };
+        this.read(cx);
+        this
+    }
+    fn read(&mut self, cx: &mut Context<Self>) {
+        self.read_last(cx);
+        let input = NotificationCountInput {
+            by_source: Some(true),
+        };
+        cx.call::<NotificationCount>(input, |this, answer, _| {
+            let sources = answer.ok().and_then(|answer| answer.sources);
+            let sources = sources.unwrap_or_default().into_iter();
+            let counts = sources.map(|one| (one.app, one.category, one.unread));
+            this.unread = counts.collect();
+        });
+    }
+    /// The latest of each app is among the latest of all, or it was so long ago that its line does without.
+    fn read_last(&mut self, cx: &mut Context<Self>) {
+        let sources = tellers(cx).flat_map(|teller| teller.sources);
+        let sources: Vec<_> = sources
+            .map(|source| Source {
+                app: source.0.into(),
+                category: source.1.map(str::to_owned),
+            })
+            .collect();
+        if sources.is_empty() {
+            return;
+        }
+        let input = NotificationListInput {
+            sources: Some(sources),
+            limit: Some(LATEST),
+            ..Default::default()
+        };
+        cx.call::<NotificationList>(input, |this, answer, cx| {
+            if let Ok(page) = answer {
+                this.last = page.notifications;
+                cx.notify();
+            }
+        });
+    }
+    /// What an app told last.
+    fn last(&self, teller: &Teller) -> Option<&Notification> {
+        let of = |told: &&Notification| teller.told(&told.app, &told.category);
+        self.last.iter().find(of)
+    }
+    /// How much all of them told that is still unread.
+    pub fn all(&self, cx: &App) -> i64 {
+        tellers(cx).map(|teller| self.of(teller)).sum()
+    }
+    /// How often the other apps say the person was mentioned.
+    pub fn mentions(&self, cx: &App) -> usize {
+        let here = |app: &str| tellers(cx).any(|teller| teller.told(app, "mention"));
+        let told = self.unread.iter();
+        let told = told.filter(|(app, category, _)| category == "mention" && here(app));
+        let count: i64 = told.map(|(_, _, count)| count).sum();
+        usize::try_from(count).unwrap_or(0)
+    }
+    fn of(&self, teller: &Teller) -> i64 {
+        let told = self.unread.iter();
+        let told = told.filter(|(app, category, _)| teller.told(app, category));
+        told.map(|(_, _, count)| count).sum()
+    }
+}
+
+impl Chat {
+    /// The organization's agents, each in the space it can be asked in, and the apps that tell the person things.
+    pub fn apps(&self, cx: &mut Context<Self>) -> AnyElement {
+        let agents = self.book.read(cx).agents.clone();
+        let mut out: Parts = vec![];
+        if !agents.is_empty() {
+            out.push(over(cx.text("chat.agents"), cx));
+        }
+        for one in agents {
+            let place = RoomPlace {
+                ask: Some(one.address.clone()),
+                ..RoomPlace::of(&one.conversation)
+            };
+            let here = matches!(&self.place, Place::Room(now) if now.room == place.room && now.ask == place.ask);
+            let face = crate::mention::face(&one.face);
+            let face = agent(&one.address, one.name.clone(), Some(face), "idle", FACE);
+            let route = place.route();
+            let line = Row {
+                id: SharedString::from(format!("{} {}", one.address, one.conversation)).into(),
+                open: here,
+                face: face.into_any_element(),
+                head: row().child(div().truncate().child(ows_ui::cut::cut(one.name.clone()))),
+                words: vec![quiet(one.space.clone(), cx).truncate()],
+                at: None,
+                new: None,
+                tools: vec![],
+            };
+            let line = line.draw(cx);
+            let line = line.on_click(move |_, window, cx| open(route.clone(), window, cx));
+            out.push(placed(line.named(format!("agent {}", one.name))));
+        }
+        let mut told: Vec<_> = tellers(cx)
+            .map(|teller| (teller, self.counts.read(cx).last(teller).cloned()))
+            .collect();
+        if !out.is_empty() && !told.is_empty() {
+            out.push(over(cx.text("chat.apps"), cx));
+        }
+        told.sort_by_key(|(_, last)| std::cmp::Reverse(last.as_ref().map(|last| last.at)));
+        for (teller, last) in told {
+            let route = Place::App(teller.id.into()).route();
+            let here = matches!(&self.place, Place::App(app) if app == teller.id);
+            let waiting = self.counts.read(cx).of(teller);
+            let name = div()
+                .truncate()
+                .when(waiting > 0, |name| name.font_weight(FontWeight::BOLD))
+                .child(ows_ui::cut::cut(cx.text(teller.name)));
+            let ink = cx.paint().on_surface;
+            let words = last.as_ref().map(|last| {
+                quiet(last.title.clone(), cx)
+                    .truncate()
+                    .when(waiting > 0, |words| words.text_color(ink))
+            });
+            let line = Row {
+                id: teller.name.into(),
+                open: here,
+                face: app_tile(teller.id, FACE, cx).into_any_element(),
+                head: row().child(name),
+                words: words.into_iter().collect(),
+                at: last.map(|last| cx.clock().short(last.at).into()),
+                new: marks::new(waiting, cx).map(IntoElement::into_any_element),
+                tools: vec![],
+            };
+            let line = line.draw(cx);
+            let line = line.on_click(move |_, window, cx| open(route.clone(), window, cx));
+            out.push(placed(line.named(format!("feed {}", teller.id))));
+        }
+        column()
+            .size_full()
+            .pt(px(6.))
+            .pb(px(12.))
+            .children(out)
+            .overflow_y_scrollbar()
+            .into_any_element()
+    }
+}
+
+/// What is done when a notice is marked read or unread.
+pub type Marks = Rc<dyn Fn(String, bool, &mut Window, &mut App)>;
+
+/// Marks notices read or unread. The workspace tells everyone who shows them.
+pub fn mark<V: 'static>(ids: Vec<String>, read: bool, window: &Window, cx: &mut Context<V>) {
+    let input = NotificationReadInput {
+        ids: Some(ids),
+        read: Some(read),
+        ..Default::default()
+    };
+    cx.call_in::<NotificationRead>(window, input, |_, answer, window, cx| {
+        if let Err(error) = answer {
+            toast_problem(&error, window, cx);
+        }
+    });
+}
+
+/// Something an app told, which leads to what it is about, with what can be done about it here.
+pub fn card(
+    notice: &Notification,
+    answers: Option<Entity<Answers>>,
+    marks: Marks,
+    cx: &App,
+) -> AnyElement {
+    let paint = cx.paint();
+    let new = notice.read_at.is_none();
+    let teller = tellers(cx).find(|teller| teller.told(&notice.app, &notice.category));
+    let app = teller.map_or(notice.app.as_str(), |teller| teller.id);
+    let name = teller.map(|teller| cx.text(teller.name));
+    let name = name.unwrap_or_else(|| notice.app.clone().into());
+    let mark = {
+        let (id, marks) = (notice.id.clone(), marks.clone());
+        let label = cx.text(if new {
+            "chat.markAsRead"
+        } else {
+            "chat.markAsUnread"
+        });
+        icon_button(
+            SharedString::from(format!("mark {id}")),
+            if new { "check" } else { "mail" },
+            label,
+        )
+        .on_click(move |_, window, cx| {
+            cx.stop_propagation();
+            marks(id.clone(), new, window, cx);
+        })
+        .named(format!("mark {}", notice.title))
+    };
+    let dot = new.then(|| {
+        div()
+            .size(px(8.))
+            .flex_none()
+            .rounded_full()
+            .bg(paint.primary)
+            .relative()
+            .named(format!("new {}", notice.title))
+    });
+    let head = row()
+        .gap(px(8.))
+        .child(app_tile(app, 24., cx))
+        .child(quiet(name, cx).font_weight(ows_ui::MEDIUM))
+        .child(quiet(cx.short(notice.at), cx))
+        .children(dot)
+        .child(div().flex_1())
+        .child(mark);
+    let id = notice.id.clone();
+    // What waits for a decision is decided behind the bell, where all of it can be read.
+    let decides = notice.decision == Some(true) && Workspace::of(cx).has("notifications");
+    let link = notice.link.clone().filter(|_| !decides);
+    let card = column()
+        .id(SharedString::from(format!("notice {id}")))
+        .relative()
+        .w_full()
+        .p(px(12.))
+        .gap(px(4.))
+        .rounded(px(8.))
+        .border_1()
+        .border_color(paint.outline_variant)
+        .bg(paint.surface)
+        .cursor_pointer()
+        .hover(|card| card.border_color(paint.outline))
+        .child(head)
+        .child(
+            div()
+                .when(new, |title| title.font_weight(FontWeight::BOLD))
+                .child(notice.title.clone()),
+        )
+        .children(notice.body.clone().map(|body| quiet(body, cx)))
+        .on_click(move |_, window, cx| {
+            if new {
+                marks(id.clone(), true, window, cx);
+            }
+            if decides {
+                open(Route::of(["notifications"]), window, cx);
+            } else if let Some(link) = &link {
+                open_link(link, window, cx);
+            }
+        })
+        .children(answers)
+        .named(format!("notice {}", notice.title));
+    div()
+        .w_full()
+        .px(px(16.))
+        .py(px(4.))
+        .child(card)
+        .into_any_element()
+}
+
+/// What one app told, the latest first.
+pub struct Feed {
+    pub app: String,
+    only_unread: bool,
+    notices: Loaded<Vec<Notification>>,
+    next: Option<String>,
+    list: ListState,
+    answers: answers::Kept,
+    /// What was marked here already, by a glance or by hand, and stays as it is.
+    marked: HashSet<String>,
+    glance: Option<Task<()>>,
+    turn: usize,
+    _follows: Subscription,
+}
+impl Feed {
+    pub fn new(app: String, cx: &mut Context<Self>) -> Self {
+        let follows = cx.follow(&["notifications."], |this, cx| this.read(None, cx));
+        let mut this = Self {
+            app,
+            only_unread: false,
+            notices: Loaded::Waiting,
+            next: None,
+            list: ListState::new(0, ListAlignment::Top, px(400.)),
+            answers: HashMap::new(),
+            marked: HashSet::new(),
+            glance: None,
+            turn: 0,
+            _follows: follows,
+        };
+        this.read(None, cx);
+        this
+    }
+    fn teller(&self, cx: &App) -> Option<&'static Teller> {
+        tellers(cx).find(|teller| teller.id == self.app)
+    }
+    fn read(&mut self, before: Option<String>, cx: &mut Context<Self>) {
+        let Some(teller) = self.teller(cx) else {
+            self.notices = Loaded::Ready(vec![]);
+            return cx.notify();
+        };
+        self.turn += 1;
+        let (turn, later) = (self.turn, before.is_some());
+        // Reading again keeps as many as are shown.
+        let shown = self.notices.ready().map_or(0, Vec::len);
+        let limit = if later { PAGE } else { PAGE.max(shown as i64) };
+        let sources = teller.sources.iter().map(|source| Source {
+            app: source.0.into(),
+            category: source.1.map(str::to_owned),
+        });
+        let input = NotificationListInput {
+            sources: Some(sources.collect()),
+            limit: Some(limit.min(100)),
+            unread: self.only_unread.then_some(true),
+            before,
+            ..Default::default()
+        };
+        cx.call::<NotificationList>(input, move |this, answer, cx| {
+            if this.turn != turn {
+                return;
+            }
+            match answer {
+                Ok(page) => {
+                    this.next = page.next;
+                    let mut all = match std::mem::take(&mut this.notices) {
+                        Loaded::Ready(all) if later => all,
+                        _ => vec![],
+                    };
+                    all.extend(page.notifications);
+                    let (was, now) = (this.list.item_count(), all.len() + 1);
+                    this.list.splice(0..was, now);
+                    this.notices = Loaded::Ready(all);
+                }
+                Err(_) if this.notices.ready().is_some() => {}
+                Err(error) => this.notices = Loaded::Failed(error),
+            }
+            cx.notify();
+        });
+    }
+    fn mark(&mut self, ids: Vec<String>, read: bool, window: &Window, cx: &mut Context<Self>) {
+        self.marked.extend(ids.iter().cloned());
+        let now = read.then(|| cx.clock().now().timestamp().as_millisecond());
+        for notice in self.notices.ready_mut().into_iter().flatten() {
+            if ids.contains(&notice.id) {
+                notice.read_at = now;
+            }
+        }
+        mark(ids, read, window, cx);
+        cx.notify();
+    }
+
+    /// What stays in sight for a moment is read.
+    fn glance(&mut self, window: &Window, cx: &mut Context<Self>) {
+        if self.only_unread || !window.is_window_active() || self.glance.is_some() {
+            return;
+        }
+        self.glance = Some(cx.spawn_in(window, async move |this, cx| {
+            cx.background_executor().timer(GLANCE).await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.glance = None;
+                let seen = this.list.viewport_bounds();
+                let notices = this.notices.ready().into_iter().flatten().enumerate();
+                let new = notices.filter(|(at, notice)| {
+                    let place = this.list.bounds_for_item(*at);
+                    let in_sight = place.is_some_and(|place| seen.contains(&place.center()));
+                    notice.read_at.is_none() && !this.marked.contains(&notice.id) && in_sight
+                });
+                let ids: Vec<_> = new.map(|(_, notice)| notice.id.clone()).collect();
+                if !ids.is_empty() {
+                    this.mark(ids, true, window, cx);
+                }
+            });
+        }));
+    }
+
+    fn line(&mut self, at: usize, cx: &mut Context<Self>) -> AnyElement {
+        let notices = self.notices.ready().map(Vec::as_slice).unwrap_or_default();
+        let Some(notice) = notices.get(at) else {
+            let more = self.next.clone().map(|next| {
+                button("feed-more")
+                    .ghost()
+                    .label(cx.text("chat.showMore"))
+                    .on_click(cx.listener(move |this, _, _, cx| this.read(Some(next.clone()), cx)))
+                    .named("feed-more")
+            });
+            return row()
+                .justify_center()
+                .py(px(8.))
+                .children(more)
+                .into_any_element();
+        };
+        let day = |notice: &Notification| {
+            let today = cx.clock().now().date();
+            match (today - cx.clock().at(notice.at).date()).get_days() {
+                ..=0 => "chat.feed.today",
+                1 => "chat.feed.yesterday",
+                _ => "chat.feed.earlier",
+            }
+        };
+        let this_day = day(notice);
+        let begins = at == 0 || day(&notices[at - 1]) != this_day;
+        let begins = begins.then(|| {
+            let words = quiet(cx.text(this_day), cx);
+            words.px(px(20.)).pt(px(12.)).pb(px(4.))
+        });
+        let view = cx.entity().downgrade();
+        let marks: Marks = Rc::new(move |id, read, window, cx| {
+            let _ = view.update(cx, |this, cx| this.mark(vec![id], read, window, cx));
+        });
+        let answers = answers::of(&mut self.answers, notice, &marks, cx);
+        column()
+            .w_full()
+            .children(begins)
+            .child(card(notice, answers, marks, cx))
+            .into_any_element()
+    }
+}
+
+impl Render for Feed {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let new =
+            |notice: &Notification| notice.read_at.is_none() && !self.marked.contains(&notice.id);
+        if self.notices.ready().is_some_and(|all| all.iter().any(new)) {
+            self.glance(window, cx);
+        }
+        let name = self
+            .teller(cx)
+            .map_or("chat.feedUnavailable", |teller| teller.name);
+        let filter = |name: &'static str, label: &str, unread: bool, cx: &mut Context<Self>| {
+            let on = self.only_unread == unread;
+            sieve_button(name, cx.text(label), on, cx)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.only_unread = unread;
+                    // A glance that is under way would read what is shown next.
+                    this.glance = None;
+                    this.notices = Loaded::Waiting;
+                    this.marked.clear();
+                    this.read(None, cx);
+                    cx.notify();
+                }))
+                .named(name)
+        };
+        let filters = self.teller(cx).is_some().then(|| {
+            row()
+                .gap(px(4.))
+                .child(filter("feed-all", "chat.feed.all", false, cx))
+                .child(filter("feed-unread", "chat.unreadOnly", true, cx))
+        });
+        let body = match &self.notices {
+            Loaded::Waiting => waiting(cx).into_any_element(),
+            Loaded::Failed(error) => {
+                let again = cx.listener(|this, _, _, cx| this.read(None, cx));
+                failed(error, again, cx).into_any_element()
+            }
+            Loaded::Ready(all) if all.is_empty() => {
+                let words = cx.text(if self.only_unread {
+                    "chat.feed.caughtUp"
+                } else {
+                    "chat.feed.nothing"
+                });
+                empty("notifications", words, None, cx).into_any_element()
+            }
+            Loaded::Ready(_) => {
+                let line =
+                    cx.processor(|this: &mut Self, at, _: &mut Window, cx| this.line(at, cx));
+                list(self.list.clone(), line).size_full().into_any_element()
+            }
+        };
+        let title = heading(cx.text(name)).flex_1();
+        column()
+            .relative()
+            .size_full()
+            .child(main_head(cx).child(title).children(filters))
+            .child(div().flex_1().min_h_0().child(body))
+            .named("feed")
+    }
+}

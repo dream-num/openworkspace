@@ -1,6 +1,5 @@
-.ch-body > .ch-post-frame[data-message-content] { width: min(100%, 520px); }
-.ch-message.own > .ch-body:has(> .ch-secretary-review > .ch-post) { min-width: min(100%, 520px); }
-[data-presentation-message="flat"] .ch-message.own .ch-secretary-review:has(.ch-post) { margin-inline-start: 0; }
+.ch-post-frame[data-message-content] { width: min(100%, 520px); }
+.ch-message.end > .ch-body:has(> .ch-secretary-review > .ch-post) { min-width: min(100%, 520px); }
 .ch-post {
   container: chat-post / inline-size;
   box-sizing: border-box;

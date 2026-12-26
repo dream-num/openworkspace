@@ -100,7 +100,8 @@ export interface AccountPage {
   path: string;
   label: string;
   icon?: IconComponent;
-  group: "agents" | "connections";
+  /** The part of personal settings it stands in. Under `account`, the workspace's own pages have the orders 0 to 3. */
+  group: "account" | "agents" | "connections";
   order: number;
   requiresAccounts?: boolean;
   requiresModel?: boolean;

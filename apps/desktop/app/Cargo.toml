@@ -1,0 +1,76 @@
+[package]
+name = "ows-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Calls bring Google's WebRTC library, which the build fetches (`docs/licenses.md`). Without them the client is built
+# with `--no-default-features`, and a call is followed without sound and pictures.
+default = ["calls"]
+calls = ["ows-capture/webrtc", "ows-engine/webrtc"]
+
+[dependencies]
+futures-channel.workspace = true
+futures-util.workspace = true
+gpui-component.workspace = true
+gpui.workspace = true
+gpui_platform.workspace = true
+ows-agents = { path = "../apps/agents" }
+ows-approvals = { path = "../apps/approvals" }
+ows-calendar = { path = "../apps/calendar" }
+ows-capture.workspace = true
+ows-chat = { path = "../apps/chat" }
+ows-client = { path = "../client" }
+ows-computer.workspace = true
+ows-contacts = { path = "../apps/contacts" }
+ows-copilot = { path = "../apps/copilot" }
+ows-drive = { path = "../apps/drive" }
+ows-engine = { path = "../engine" }
+ows-files = { path = "../apps/files" }
+ows-flows = { path = "../apps/flows" }
+ows-forms = { path = "../apps/forms" }
+ows-groups = { path = "../apps/groups" }
+ows-knowledge = { path = "../apps/knowledge" }
+ows-mail = { path = "../apps/mail" }
+ows-meet = { path = "../apps/meet" }
+ows-notices = { path = "../apps/notices" }
+ows-projects = { path = "../apps/projects" }
+ows-security = { path = "../apps/security" }
+ows-shell = { path = "../shell" }
+ows-sites = { path = "../apps/sites" }
+ows-sound.workspace = true
+ows-sync-folder = { path = "../apps/sync" }
+ows-sync.workspace = true
+ows-todos = { path = "../apps/todos" }
+ows-ui = { path = "../ui" }
+ows-web = { path = "../web" }
+ows-workbench = { path = "../apps/workbench" }
+url.workspace = true
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+gpui_platform = { workspace = true, features = ["test-support"] }
+ows-client = { path = "../client", features = ["testing"] }
+ows-security = { path = "../apps/security" }
+ows-shell = { path = "../shell", features = ["testing"] }
+ows-ui = { path = "../ui", features = ["testing"] }
+ows-web = { path = "../web", features = ["testing"] }
+serde_json.workspace = true
+
+# Real windows on the main thread, for what pages draw.
+[[test]]
+name = "pages"
+harness = false
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSResponder", "NSView", "NSWindow", "std"] }
+raw-window-handle = "0.6"
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+gpui_platform_apple = "=0.3.0"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"

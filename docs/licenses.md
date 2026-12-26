@@ -137,6 +137,41 @@ Accessibility end-to-end verification (BP47) uses `@axe-core/playwright` 4.14.1 
 
 The [Live transport experiment](../engines/network/examples/live_gateway.rs) uses `tokio-tungstenite` 0.28.0 (MIT) and its WebSocket implementation `tungstenite` 0.28.0 (MIT or Apache-2.0) as Cargo development dependencies. They handle framing, masking, fragmentation and close handshakes on an upgraded Hyper stream. The example stays outside the installation. Mail and the example share existing Tokio, Axum, Hyper and hyper-util components under MIT. The [engine inventory](../engines/crates.json) records the transitive licenses.
 
+The [desktop client](../apps/desktop/README.md) (DT1, [decision 0139](decisions/0139-native-desktop-client.md)) is a Cargo workspace of its own. Its crates enter no other part. [Its policy](../apps/desktop/deny.toml) refuses GPL, AGPL, LGPL and source-available licenses, and [its workflow](../.github/workflows/desktop.yml) runs cargo-deny.
+
+| Crate | Used for | License |
+| --- | --- | --- |
+| `gpui`, `gpui_platform`, `gpui_platform_apple` 0.3.0 | Windows, drawing, text and input on the three systems | Apache-2.0 |
+| `gpui-component`, `gpui-base` 1.1.0 | Text fields with input methods, buttons and the later lists and dialogs. GPUI has none of its own | Apache-2.0 |
+| `ureq` 3.6, `rustls` 0.23 | HTTPS with the system's own certificates | MIT or Apache-2.0; Apache-2.0, ISC or MIT |
+| `rustls-platform-verifier` 0.7, `tungstenite` 0.30 | The live channel over WebSocket, with the same trust store as the calls | MIT or Apache-2.0 |
+| `rusqlite` 0.44 with SQLite | The cache on the computer | MIT, and SQLite is in the public domain |
+| `gpui-kit-assets` 1.1.0 | The icons `gpui-component`'s own controls draw | Apache-2.0, and the icons ISC |
+| `jiff` 1 | Times in the person's time zone, as `gpui-component` has them | MIT or Unlicense, used under MIT |
+| `image` 0.25, `anyhow` 1, `futures-channel`, `futures-util` 0.3 | The tour's pictures; errors of the icon source; answers on their way to the window | MIT or Apache-2.0 |
+| `keyring` 4.2 | The system's keychain | MIT or Apache-2.0 |
+| `objc2-web-kit` 0.3 | The system's web view on macOS ([decision 0146](decisions/0146-web-views-in-the-desktop-client.md)) | Zlib, Apache-2.0 or MIT |
+| `gpui-webview` 1.1.0, `wry` 0.57, `webview2-com` 0.39, `webkit2gtk` 2.0, `gtk` 0.18, `gdkx11` 0.18, `x11` 2.21 | The system's web view on Windows and Linux, and the windows it stands in | Apache-2.0; Apache-2.0 or MIT; MIT for the rest |
+| `html5ever` 0.27, `markup5ever_rcdom` 0.3, `tempfile` 3 | Reads the HTML of a mail so that the client can draw it itself; attachments on their way to another program | MIT or Apache-2.0 |
+| `hayro` 0.10 | Draws the pages of a PDF in a file's preview | Apache-2.0 or MIT |
+| `notify` 9, `file-id` 0.2, `rustix` 1, `windows-sys` 0.61, `icu_normalizer` 2, `mime_guess` 2, `fastrand` 2 | The sync folder: what changes in it, which file is which after a move, file names as every system writes them, media types | CC0-1.0; MIT or Apache-2.0; MIT or Apache-2.0; MIT or Apache-2.0; Unicode-3.0; MIT; Apache-2.0 or MIT |
+| `objc2` 0.6 with `block2`, `dispatch2` and the frameworks' crates, `raw-window-handle` 0.6, `tokio` 1, `zune-jpeg` 0.5 | The Mac's own web view, camera and pictures; the engine's threads; pictures of a camera that sends JPEG | MIT, Zlib or Apache-2.0; MIT, Apache-2.0 or Zlib; MIT; MIT, Apache-2.0 or Zlib |
+| `sha2`, `base64`, `getrandom`, `url`, `serde`, `serde_json`, `sys-locale`, `futures-channel`, `futures-util` | The hand-over's secret, addresses, JSON, the system's language | MIT or Apache-2.0 |
+| `libwebrtc` 0.5.2 and `webrtc-sys` 0.4.2, with Google's WebRTC as LiveKit builds it | Calls: connections, formats, echo cancellation, the sound devices and the capture of screens. On Linux its libvpx and Opus write and read recordings as well | Apache-2.0; WebRTC BSD-3-Clause, with parts under BSD, MIT, ISC, Apache-2.0 and zlib licenses |
+| `objc2-av-foundation` 0.3, `nokhwa` 0.10 with `v4l` 0.14 | The camera, on a Mac and on Windows and Linux | MIT, Apache-2.0 or Zlib; Apache-2.0; MIT |
+| `cpal` 0.18 with `coreaudio-rs` 0.14 and `alsa` 0.11 | The microphone and the speaker for a voice message, by the system's own library. On Linux it is linked to the system's `libasound` | Apache-2.0; MIT or Apache-2.0 |
+| `objc2-screen-capture-kit` 0.3 with `objc2-avf-audio`, `objc2-core-audio-types` and the frameworks' crates, `windows` 0.62, `x11rb` 0.13, `ashpd` 0.13 | Pictures of the screen, and recordings with the system's own encoders and decoders, on macOS, Windows, X11 and Wayland | Zlib, Apache-2.0 or MIT; MIT or Apache-2.0; MIT or Apache-2.0; MIT |
+| `usvg` 0.49 | Tells where a part of an emoji's drawing lies, to move it. GPUI draws with the same version | Apache-2.0 or MIT |
+| `nanomp3` 0.2 | Reads the MP3 a model's voice answers. minimp3 in Rust, without a library in another language | MIT or Apache-2.0 |
+
+The client's `ring`, `semver` and `windows-registry`, which others bring too, check updates and register the client on Windows (Apache-2.0 and ISC; MIT or Apache-2.0). `backtrace` 0.3 finds the places of a crash and `libc` 0.2 the system's own calls (both MIT or Apache-2.0). `winresource` 0.1 (MIT) puts the icon into the program for Windows when it is built. Each package holds the texts of the licenses its programs are made of, in `THIRD-PARTY-LICENSES.txt`. NSIS (zlib) makes the Windows installer in the workflow, and its small runtime is in the installer.
+
+WebView2 on Windows and WebKitGTK (LGPL) on Linux are parts of the system. The client calls them and no package holds them.
+
+Three crates they bring are MPL-2.0 and are used unmodified as published: `cbindgen` (build tool on macOS), `dwrote` (fonts on Windows) and `option-ext` (directories).
+
+The build of `webrtc-sys` fetches WebRTC, 110 to 270 MB for each system, from the release of `livekit/rust-sdks` that this version names. The archive holds FFmpeg's `libavcodec` for one decoder of H.264, under the LGPL. The client defines the few functions that decoder calls, so the linker takes none of it, and [a test](../apps/desktop/engine/src/library/without_ffmpeg.rs) looks for it in the linked program. A Mac decodes H.264 with its own decoder. The archive's `LICENSE.md` has the notices of the other parts. The client's packages do not hold it yet. The other crates calls bring are MIT, Apache-2.0, BSD-3-Clause, Zlib or CC0-1.0.
+
 ## Planned
 
 What the designs name, with the license it comes under. "Ours" is code or binaries the project ships; "theirs" is a server a company runs, reached over its protocol.
@@ -181,7 +216,7 @@ What the designs name, with the license it comes under. "Ours" is code or binari
 
 ## Models
 
-Meet's [Selfie Segmenter landscape weights](https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/1/selfie_segmenter_landscape.tflite) by Google are [Apache-2.0](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Landscape). The unchanged float16 v1 file in `modules/meet/client/call/selfie-landscape.tflite` is 250,177 bytes, SHA-256 `490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e`. The web build serves it as a versioned static asset.
+Meet's [Selfie Segmenter landscape weights](https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/1/selfie_segmenter_landscape.tflite) by Google are [Apache-2.0](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Landscape). The unchanged float16 v1 file in `modules/meet/client/call/selfie-landscape.tflite` is 250,177 bytes, SHA-256 `490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e`. The web build serves it as a versioned static asset, and the desktop client has it built in.
 
 Weights are licensed apart from the code that runs them. The optional services' catalogs offer only models whose license allows commercial use, and record each one's source, version and license.
 

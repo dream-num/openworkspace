@@ -13,7 +13,7 @@ import { PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal, Popover } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
-  ChevronDown, Menu, RotateCcw, Star, Building, ChevronLeft, CloudUpload, Contact as ContactIcon, Copy, Download, Merge, Pencil, Plus, Smartphone, Tag, Trash2, UserPlus, Users, X,
+  ChevronDown, Menu, RestoreFromTrash, Star, Building, ChevronLeft, CloudUpload, Contact as ContactIcon, Copy, Download, Merge, Pencil, Plus, Smartphone, Tag, Trash2, UserPlus, Users, X,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type {
@@ -631,7 +631,7 @@ export default function Contacts({ app, route }: AppPageProps) {
                 onChange={e => setChosen(e.target.checked ? [...chosen, contact] : chosen.filter(row => row.id !== contact.id))}/></label>
               <PersonName id="" entry={{ name: contact.name.full, picture: contact.photo }} label={contact.name.full}><ContactAvatar contact={contact}/></PersonName><strong>{contact.name.full}</strong><span>{t(reason === "merged" ? "contacts.reason.merged" : "contacts.reason.deleted")}</span>
               <time>{displayDate(deletedAt, locale, { dateStyle: "medium" })}</time>
-              <button disabled={busy} aria-label={t("contacts.recoverPerson", {name: contact.name.full})} onClick={() => void change(() => changeTrash([contact], "recover"))}><RotateCcw size={20}/></button>
+              <button disabled={busy} aria-label={t("contacts.recoverPerson", {name: contact.name.full})} onClick={() => void change(() => changeTrash([contact], "recover"))}><RestoreFromTrash size={20}/></button>
             </div>)}
             {!shownTrash.length && !loading && <div className="ct-empty"><Trash2 size={48}/><h2>{t("contacts.trashEmpty")}</h2></div>}
           </>}

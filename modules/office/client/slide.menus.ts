@@ -18,7 +18,7 @@ import { characterEntries } from "./NativeMenu";
 import { ShapeGallery } from "./ShapeGallery";
 import { smartArtDesignEntry } from "./SlideSmartArtMenu";
 import { smartArtEntry } from "./SmartArtGallery";
-import { TableGridPicker } from "./TableGridPicker";
+import { tableSize } from "./TableGridPicker";
 import {
   accessibilityEntry, commandEntry, driveImageEntry, driveImageTool, exportEntry, noExport, notificationSettingsEntry,
   commandRun, fileMenu, fontOptions, fullScreen, helpMenu, historyTools, pickImage, sizeOptions, unavailable, undoRedo,
@@ -187,10 +187,7 @@ export function menus(session: SlideSession): MenuGroup<Context>[] {
       ...characterEntries(session, "slide.operation.insert.text-box", text => ({ text, fontSize: 18, fitToContent: true })),
       {
         id: "insert.table", label: "Table",
-        panel: ({ session: current }, close) => createElement(TableGridPicker, {
-          onClose: close,
-          onSelect: (rows, cols) => void current.addTable(rows, cols),
-        }),
+        ...tableSize<Context>(({ session: current }, rows, cols) => current.addTable(rows, cols)),
       },
       command("insert.chart", "Chart", commands.chart),
       unavailable("insert.word-art", "Word art", "unsupported"),

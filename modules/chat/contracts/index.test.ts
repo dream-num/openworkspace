@@ -4,7 +4,7 @@ import {
   chatEvents, chatPlace, chatRoute, CONVERSATION, defaultEphemeralPolicy, effectiveMessageExpiry, hasLinks, INBOX,
   validateEphemeralTimers,
 } from "./index.ts";
-import { blocks, mentionsFit, mentionsIn } from "./text.ts";
+import { blocks, mentionsFit, mentionsIn, snippet } from "./text.ts";
 
 test("a Chat link reopens the same conversation, thread and message, including reserved characters", () => {
   const conversation = "space/项目", thread = "$root:matrix.test", message = "answer?x=#1%";
@@ -21,6 +21,12 @@ test("a Chat link reopens the same conversation, thread and message, including r
   assert.deepEqual(chatPlace("/chat/search?type=invalid"), {
     view: "search", query: "", conversation: undefined, sender: undefined, after: undefined, before: undefined,
   });
+});
+
+test("the last message of a conversation reads without its marks, and a link by its name", () => {
+  assert.equal(snippet("*Ask* [b]them[/b] about\n[The plan](https://example.com/plan)"), "Ask them about The plan");
+  assert.equal(snippet("See [The plan](https://example.com/plan)"), "See The plan");
+  assert.equal(snippet("`[a](https://example.com)` is a[0](x)"), "[a](https://example.com) is a[0](x)");
 });
 
 test("hasLinks classifies links using the canonical blocks parser and ignores code", () => {
@@ -88,16 +94,21 @@ test("version 1 Chat events declare only change metadata and keep personal updat
     "chat.emoji.changed",
     "chat.message.forwarded", "chat.message.starred", "chat.read.changed", "chat.notification.created", "chat.preference.changed",
     "chat.section.changed", "chat.membership.changed", "chat.invitation.created", "chat.invitation.responded", "chat.conversation.cleared",
+    "chat.style.changed",
   ];
+  // The organization's message style belongs to no conversation: every member follows it (CHAT-175).
+  const shared = ["chat.style.policy.changed"];
   assert.equal(Object.keys(events).length, chatEvents.length);
   assert.deepEqual(chatEvents.filter(event => event.resource === INBOX).map(event => event.type).sort(), personal.sort());
   for (const event of chatEvents) {
     assert.equal(event.version, 1);
-    assert.equal(event.resource, personal.includes(event.type) ? INBOX : CONVERSATION);
+    assert.equal(event.resource, personal.includes(event.type) ? INBOX : shared.includes(event.type) ? "chat.style" : CONVERSATION);
     assert.equal(event.data.additionalProperties, false);
   }
   const fields = (type: string) => Object.keys(events[type].data.properties as object).sort();
   assert.deepEqual(fields("chat.emoji.changed"), ["emoji", "status"]);
+  assert.deepEqual(fields("chat.style.changed"), ["user"]);
+  assert.deepEqual(fields("chat.style.policy.changed"), ["level"]);
   assert.deepEqual(fields("chat.message.created"), ["conversation", "message", "sender", "thread"]);
   assert.deepEqual(fields("chat.message.edited"), ["conversation", "message", "thread"]);
   assert.deepEqual(fields("chat.message.removed"), ["by", "conversation", "kind", "message", "thread"]);

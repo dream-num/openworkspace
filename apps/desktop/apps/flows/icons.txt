@@ -1,0 +1,13 @@
+# Material Symbols this app draws beside the shared ones.
+auto_awesome
+back_hand
+bolt
+call_split
+conversion_path
+dataset
+explore
+grid_view
+keyboard_arrow_up
+pause_circle
+radio_button_checked
+science

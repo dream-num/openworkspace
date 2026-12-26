@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
-import { RefreshCw, RotateCcw, SlidersHorizontal } from "@open-workspace/client-core/ui/icons";
+import { RefreshCw, SlidersHorizontal, Undo2 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { AGENT_COLOR, agentColors, agentEyes, agentPalette, agentShapes, randomFace, type AgentFace } from "@open-workspace/copilot-contracts";
 
@@ -148,7 +148,7 @@ export function FaceControls({ face, first, onChange, disabled, showShuffle = tr
 
         <div className="cp-face-more-footer">
           <button type="button" className="cp-face-reset" disabled={disabled} onClick={() => onChange(first)}>
-            <RotateCcw size={14} aria-hidden="true"/>
+            <Undo2 size={14} aria-hidden="true"/>
             <span>{t("copilot.agent.reset")}</span>
           </button>
           <p className="cp-in-effect">{t("copilot.agent.noUpload")}</p>

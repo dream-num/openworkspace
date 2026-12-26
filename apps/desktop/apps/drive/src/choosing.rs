@@ -1,0 +1,245 @@
+//! A click opens a file at the right of the list, and a double click in a window of its own. Which files are chosen: by
+//! the box before their names, by a click with the main modifier for one more or with Shift for a range, and with the
+//! arrows.
+
+use crate::{Drive, file::File, listing::Listing, place::Place};
+use gpui::{Context, KeyDownEvent, Modifiers, ScrollStrategy, Window};
+use ows_ui::apart::is_apart;
+use std::collections::HashSet;
+
+#[derive(Clone, Debug, Default)]
+pub struct Choice {
+    ids: HashSet<String>,
+    /// Where a range begins.
+    from: Option<String>,
+    /// Where the keyboard is.
+    pub at: Option<String>,
+}
+
+impl Choice {
+    pub fn has(&self, id: &str) -> bool {
+        self.ids.contains(id)
+    }
+    pub fn count(&self) -> usize {
+        self.ids.len()
+    }
+    pub fn clear(&mut self) {
+        *self = Self::default();
+    }
+    pub fn only(&mut self, id: &str) {
+        self.ids = [id.to_owned()].into();
+        self.from = Some(id.to_owned());
+        self.at = Some(id.to_owned());
+    }
+    /// Remembers where one is, and lets go of what is chosen.
+    pub fn go_to(&mut self, id: &str) {
+        self.ids.clear();
+        self.from = Some(id.to_owned());
+        self.at = Some(id.to_owned());
+    }
+    pub fn all(&mut self, listing: &Listing) {
+        self.ids = listing.files().map(|file| file.id.clone()).collect();
+    }
+    fn toggle(&mut self, id: &str) {
+        if !self.ids.remove(id) {
+            self.ids.insert(id.to_owned());
+        }
+        self.from = Some(id.to_owned());
+        self.at = Some(id.to_owned());
+    }
+    fn range(&mut self, id: &str, listing: &Listing) {
+        let place = |id: &str| listing.files().position(|file| file.id == id);
+        let from = self.from.as_deref().and_then(place).unwrap_or_default();
+        let Some(to) = place(id) else {
+            return;
+        };
+        self.ids = listing
+            .files()
+            .skip(from.min(to))
+            .take(from.abs_diff(to) + 1)
+            .map(|file| file.id.clone())
+            .collect();
+        self.at = Some(id.to_owned());
+    }
+    /// Forgets what is no longer shown.
+    pub fn keep(&mut self, listing: &Listing) {
+        let shown: HashSet<&str> = listing.files().map(|file| file.id.as_str()).collect();
+        self.ids.retain(|id| shown.contains(id.as_str()));
+        for kept in [&mut self.from, &mut self.at] {
+            if kept.as_deref().is_some_and(|id| !shown.contains(id)) {
+                *kept = None;
+            }
+        }
+    }
+}
+
+/// Where the arrows go from the file they are at.
+enum Step {
+    /// So many files on, or back.
+    File(isize),
+    /// The row under it, or over it.
+    Row(bool),
+}
+
+impl Drive {
+    /// The chosen files, in the order they are shown.
+    pub fn chosen(&self) -> Vec<File> {
+        self.listing
+            .files()
+            .filter(|file| self.choice.has(&file.id))
+            .cloned()
+            .collect()
+    }
+
+    pub fn click(
+        &mut self,
+        file: &File,
+        keys: Modifiers,
+        times: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.focus.focus(window, cx);
+        let is_plain = !keys.shift && !keys.secondary(cx);
+        // What lies in the trash opens nowhere: a click chooses it.
+        let opens = !self.files().is_some_and(|files| files.in_trash(&file.id));
+        match (is_plain, opens) {
+            (true, true) if times == 1 => {
+                self.choice.go_to(&file.id);
+                self.open_file(file, window, cx);
+            }
+            // The first click has opened it, and a list may stand here by now that nobody has pressed. In the client's
+            // window its second press is heard before it comes here.
+            (true, true) => {
+                let is_it = self.choice.at.as_ref() == Some(&file.id);
+                if is_it && !file.is_folder() && is_apart(window, cx) {
+                    self.open_apart(file, window, cx);
+                }
+            }
+            (true, false) if times > 1 => self.open_file(file, window, cx),
+            (true, false) => self.choice.only(&file.id),
+            (false, _) => self.pick(&file.id, keys.shift),
+        }
+        cx.notify();
+    }
+    /// One more of them or one less, or all from the last one to this one.
+    pub fn pick(&mut self, id: &str, range: bool) {
+        if range {
+            self.choice.range(id, &self.listing);
+        } else {
+            self.choice.toggle(id);
+        }
+    }
+
+    /// A menu is about the file under the pointer, or about all that are chosen where that is one of them.
+    pub fn point_at(&mut self, id: &str, cx: &mut Context<Self>) {
+        if !self.choice.has(id) {
+            self.choice.only(id);
+            cx.notify();
+        }
+    }
+
+    pub fn key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        // A field inside, such as the search, keeps its keys.
+        if !self.focus.is_focused(window) {
+            return;
+        }
+        let keys = event.keystroke.modifiers;
+        let key = event.keystroke.key.as_str();
+        match key {
+            "down" => self.step(Step::Row(true), keys.shift, cx),
+            "up" => self.step(Step::Row(false), keys.shift, cx),
+            "right" => self.step(Step::File(1), keys.shift, cx),
+            "left" => self.step(Step::File(-1), keys.shift, cx),
+            "home" => self.step(Step::File(isize::MIN), keys.shift, cx),
+            "end" => self.step(Step::File(isize::MAX), keys.shift, cx),
+            "space" => {
+                if let Some(at) = self.choice.at.clone() {
+                    self.choice.toggle(&at);
+                }
+            }
+            "a" if keys.secondary(cx) => self.choice.all(&self.listing),
+            "/" => {
+                let finder = self.finder.clone();
+                finder.update(cx, |finder, cx| finder.focus(window, cx));
+            }
+            "escape" => self.choice.clear(),
+            "enter" => {
+                let Some(file) = self.choice.at.as_deref().and_then(|id| self.get(id)) else {
+                    return;
+                };
+                self.open_file(&file.clone(), window, cx);
+            }
+            "delete" | "backspace" => {
+                let chosen = self.chosen();
+                if self.place == Place::Trash {
+                    self.ask_to_delete(chosen, window, cx);
+                } else {
+                    self.trash(chosen, window, cx);
+                }
+            }
+            "f2" => {
+                if let [file] = self.chosen().as_slice() {
+                    self.rename(file, window, cx);
+                }
+            }
+            _ => return,
+        }
+        cx.stop_propagation();
+        cx.notify();
+    }
+
+    fn step(&mut self, by: Step, range: bool, cx: &mut Context<Self>) {
+        let shown: Vec<&str> = self.listing.files().map(|file| file.id.as_str()).collect();
+        if shown.is_empty() {
+            return;
+        }
+        let at = self
+            .choice
+            .at
+            .as_deref()
+            .and_then(|at| shown.iter().position(|id| *id == at));
+        let last = shown.len() - 1;
+        let next = match (at, by) {
+            (None, Step::File(isize::MIN..0) | Step::Row(false)) => last,
+            (None, _) => 0,
+            (Some(at), Step::File(by)) => at.saturating_add_signed(by).min(last),
+            (Some(at), Step::Row(down)) => self.rows.beside(at, down).unwrap_or(at),
+        };
+        let next = shown[next].to_owned();
+        if range {
+            self.choice.range(&next, &self.listing);
+        } else {
+            self.choice.only(&next);
+        }
+        if let Some(row) = self.rows.of(&next) {
+            self.scroll.scroll_to_item(row, ScrollStrategy::Nearest);
+        }
+        cx.notify();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{catalog::tests::file, listing::Group};
+
+    #[test]
+    fn a_range_goes_from_the_last_click_to_the_next() {
+        let files = ["a", "b", "c", "d"].map(|id| file(id, "doc", None)).into();
+        let listing = Listing {
+            groups: vec![Group { title: None, files }],
+            more: false,
+        };
+        let mut choice = Choice::default();
+        choice.only("c");
+        choice.range("a", &listing);
+        assert!(choice.count() == 3 && !choice.has("d"));
+        choice.range("d", &listing);
+        assert!(choice.count() == 2 && choice.has("c") && choice.has("d"));
+        choice.toggle("d");
+        assert!(choice.count() == 1);
+        choice.keep(&Listing::default());
+        assert!(choice.count() == 0 && choice.at.is_none());
+    }
+}

@@ -322,6 +322,21 @@ test("a list keeps the caller's own requests before it counts them, so that othe
   assert.equal((await requests.list(person("ada"), { role: "asker", limit: 2 })).length, 2, "the limit still holds");
 });
 
+test("what a caller looks for is found behind any number of newer requests, and no limit reads more than the most", async () => {
+  const kept = memoryRequests(), read: number[] = [];
+  let clock = 1_000_000;
+  const requests = createRequests({ repository: { ...kept, list: async (filter) => { read.push(filter.limit); return kept.list(filter); } }, now: () => clock });
+  const ada = person("ada"), route = [[{ kind: "person" as const, id: "grace" }]];
+  const access = await requests.ask(ada, { kind: "access", key: "access", route });
+  for (let i = 0; i < 40; i++) { clock += 1; await requests.ask(ada, { kind: "confirmation", key: `act-${i}`, route }); }
+  const found = await requests.list(person("grace"), { role: "decider", matching: (request) => request.kind === "access", limit: 2 });
+  assert.deepEqual(found.map((request) => request.id), [access.id]);
+  assert.deepEqual(read, [2, 8, 32, 128]);
+  read.length = 0;
+  for (const limit of [Number.MAX_SAFE_INTEGER, 10_000, 0, -5, 1.5]) await requests.list(ada, { role: "asker", limit });
+  assert.deepEqual(read, [10_000, 10_000, 1, 1, 1]);
+});
+
 test("nobody decides their own request for access or exception, except where they are the organization's one person", async () => {
   for (const alone of [false, true]) {
     let clock = 1_000_000;

@@ -1,0 +1,13 @@
+knowledge.answer
+knowledge.expertise.correct
+knowledge.expertise.mine
+knowledge.expertise.search
+knowledge.fact.history
+knowledge.graph.context
+knowledge.ontology.change
+knowledge.ontology.owned
+knowledge.ontology.settings
+knowledge.ontology.submit
+knowledge.passage.get
+knowledge.search
+knowledge.source.list

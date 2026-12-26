@@ -11,7 +11,7 @@ import { Miniature } from "@open-workspace/client-core/Miniature";
 import { errorText, Modal, ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { Archive, Layers, Pencil, Plus, RotateCcw, X } from "@open-workspace/client-core/ui/icons";
+import { Archive, Layers, Pencil, Plus, Undo2, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { CategoryEditor } from "./CategoryEditor";
 
@@ -183,7 +183,7 @@ function CategoryBrowser({ library, hidden, templates, refresh, kind, destinatio
           </div>
           <div className="odm-inline">
             <Button variant="outlined" size="sm" icon={Pencil} onClick={() => open("edit")}>{t("office.admin.library.edit")}</Button>
-            <Button size="sm" icon={retired ? RotateCcw : Archive} onClick={() => open("toggle")}>
+            <Button size="sm" icon={retired ? Undo2 : Archive} onClick={() => open("toggle")}>
               {t(retired ? "office.admin.library.restore" : "office.admin.library.retire")}
             </Button>
           </div>

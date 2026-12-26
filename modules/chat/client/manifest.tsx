@@ -4,7 +4,7 @@ import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerEmojiProvider } from "@open-workspace/client-core/emoji";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { registerConversationAvatar, registerPersonAction, registerPersonSection } from "@open-workspace/client-core/people/actions";
-import { MessagesSquare } from "@open-workspace/client-core/ui/icons";
+import { MessageSquareText, MessagesSquare } from "@open-workspace/client-core/ui/icons";
 import { changeTimelineScope } from "./timeline-session";
 
 // Sign-out reloads the shell, which may never mount Chat again.
@@ -101,6 +101,21 @@ async function chatOffered() {
   const { capabilityAvailability } = await import("@open-workspace/client-core/capabilities");
   return (await capabilityAvailability(UNREAD_CAPABILITY))?.state === "ready";
 }
+
+/** The page of personal settings where a person chooses how messages look (CHAT-175). Chat's own settings have it as well. */
+export const messageStyle: AppManifest = {
+  id: "message-style",
+  name: "Message style",
+  messages: "chat",
+  service: "chat",
+  color: "#188038",
+  icon: MessageSquareText,
+  offered: chatOffered,
+  account: () => true,
+  accountPages: [{ path: "/message-style", label: "chat.style.title", group: "account", order: 2.5, icon: MessageSquareText }],
+  Page: lazy(() => import("./MessageStylePage")),
+  title: (_route, _files, t) => t("chat.style.title"),
+};
 
 /**
  * Chat: direct messages, group conversations and spaces, laid out as Google Chat (docs/ui/chat.md). The page and

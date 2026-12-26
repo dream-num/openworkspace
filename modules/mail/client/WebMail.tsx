@@ -27,7 +27,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import {
-  ArrowLeft, ArrowRight, AtSign, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Download, Eye, Archive, FileCode, FileText, Globe, Mail, MoveToInbox, Settings, Menu, Paperclip, Pencil, Plus, Reply, RefreshCw,
+  ArrowLeft, AtSign, Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Download, Eye, Archive, FileCode, FileText, Globe, Mail, MoveToInbox, Settings, Menu, Paperclip, Pencil, Plus, Reply, RefreshCw,
   Search, Send, ShieldCheck, SlidersHorizontal, Star, Tag, Trash2, TriangleAlert, Undo2, UserMinus, X,
 } from "@open-workspace/client-core/ui/icons";
 import type { AnchorResolutionResult } from "@open-workspace/core/anchors";
@@ -620,7 +620,7 @@ function Conversation({ thread, targetMessage, mailbox, locale, assistant, timeZ
       {(!groups.length || last.replyTo.some(address => !groups.includes(address) && address !== last.from)) &&
       <button type="button" className="ml-outlined" disabled={!canSend} title={canSend ? undefined : t("mail.web.readOnly")} onClick={() => onReply(last, false)}><Reply size={20}/>{t("mail.web.reply")}</button>}
       <button type="button" className="ml-outlined" disabled={!canSend} title={canSend ? undefined : t("mail.web.readOnly")} onClick={() => onReply(last, true)}><Reply size={20}/>{t("mail.web.replyAll")}</button>
-      <button type="button" className="ml-outlined" disabled={!canSend} title={canSend ? undefined : t("mail.web.readOnly")} onClick={() => onForward(last)}><ArrowRight size={20}/>{t("mail.web.forward")}</button>
+      <button type="button" className="ml-outlined" disabled={!canSend} title={canSend ? undefined : t("mail.web.readOnly")} onClick={() => onForward(last)}><Reply size={20} className="ml-forward-icon"/>{t("mail.web.forward")}</button>
     </div>
     {!canSend && <p className="ml-why">{t("mail.web.readOnly")}</p>}
   </article>;

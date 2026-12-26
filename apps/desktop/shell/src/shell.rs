@@ -1,0 +1,1173 @@
+//! The frame: the bar with search, the state of the connection and notifications; the rail of apps; and the page of
+//! the app that is open. A page is made when its app is first opened and kept until the person leaves the workspace.
+
+use crate::{
+    computer::restart_button,
+    notices::Notices,
+    search::Search,
+    settings::Settings,
+    updates::{State, Updates},
+};
+use gpui::{
+    AnyElement, AnyView, App, Bounds, ClickEvent, Context, DragMoveEvent, Entity, EventEmitter,
+    FocusHandle, FontWeight, MouseDownEvent, Pixels, Role, SharedString, Subscription, Window,
+    actions, canvas, div, prelude::*, px,
+};
+use gpui_component::{
+    ActiveTheme, Disableable, menu::ContextMenuExt, popover::Popover, scroll::ScrollableElement,
+};
+use ows_api::{
+    Capability,
+    admin::{RoleAssignmentList, RoleAssignmentListInput},
+    localization::PreferencesGet,
+    organization::{AdminscopeList, AdminscopeListInput},
+    workspace::ModuleList,
+};
+use ows_client::{Api, CallError, Store};
+use ows_ui::{
+    Entry, Look, Named, News, Paints, Route, Words, Workspace,
+    apart::{self, alone_at, has_window},
+    beside::{self, Asked, Beside, Leaves, Visited},
+    edge::{Limits, Moved, Side, edge},
+    frame::{inner, window_bar},
+    look::over,
+    offer::{Offer, asking},
+    palette::PALETTES,
+    parts::{
+        Pressed, bar_button, bar_mark, card, column, count, heading, lifted, main_head, on_row,
+        row, symbol, tiny_icon_button,
+    },
+    pieces,
+    quiet::Quiet,
+    texts::Language,
+    when::Clock,
+    workspace::{Here, Me, Opened, open_in_browser, overs, speak},
+};
+use std::{cell::Cell, collections::HashMap, rc::Rc};
+
+mod alone;
+mod rail;
+use alone::Alone;
+
+actions!(shell, [Find, OpenSettings, Back, Forward, CloseBeside]);
+const CONTEXT: &str = "Shell";
+const BESIDE: &str = "Beside";
+
+/// The keys of the shell, for the client's start.
+pub fn keys(cx: &mut App) {
+    cx.bind_keys([
+        gpui::KeyBinding::new(ows_ui::main_key!("k"), Find, Some(CONTEXT)),
+        gpui::KeyBinding::new(ows_ui::main_key!(","), OpenSettings, Some(CONTEXT)),
+        gpui::KeyBinding::new(ows_ui::main_key!("["), Back, Some(CONTEXT)),
+        gpui::KeyBinding::new(ows_ui::main_key!("]"), Forward, Some(CONTEXT)),
+        gpui::KeyBinding::new("escape", CloseBeside, Some(BESIDE)),
+    ]);
+}
+
+/// What the workspace says before the shell opens. It is read off the main thread, and kept, so that the client
+/// starts without a network too.
+pub struct Begin {
+    me: Me,
+    portraits: bool,
+    modules: Vec<ows_api::workspace::module_list::Module>,
+    preferences: ows_api::localization::PreferencesGetOutput,
+    /// Whether the apps that are only for some are for this person.
+    offers: HashMap<&'static str, Offer>,
+    /// Whether they were given a part of the administration, a department or a role, without being an administrator.
+    delegated: bool,
+}
+
+/// Whether the person was given any part of the administration. What it is, Admin asks itself, in the browser. Without
+/// an answer Admin is not offered, as it is there.
+fn is_delegated(api: &Api) -> bool {
+    let mine = Some(true);
+    let scopes = api.call::<AdminscopeList>(&AdminscopeListInput {
+        mine,
+        ..Default::default()
+    });
+    let roles = || {
+        api.call::<RoleAssignmentList>(&RoleAssignmentListInput {
+            mine,
+            ..Default::default()
+        })
+    };
+    scopes.is_ok_and(|given| !given.scopes.is_empty())
+        || roles().is_ok_and(|given| !given.assignments.is_empty())
+}
+
+#[derive(serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Session {
+    principal: Me,
+    default_avatar_style: Option<String>,
+}
+
+impl Begin {
+    /// Asks the workspace, and takes what was kept from the last time where it cannot be reached.
+    pub fn read(api: &Api, store: &Store) -> Result<Self, CallError> {
+        let address = api.address().to_string();
+        let kept = |name: &str, answer: Result<serde_json::Value, CallError>| match answer {
+            Ok(value) => {
+                store.keep(&address, name, &value);
+                Ok(value)
+            }
+            Err(CallError::Offline) => store.answer(&address, name).ok_or(CallError::Offline),
+            Err(error) => Err(error),
+        };
+        fn read<T: serde::de::DeserializeOwned>(value: serde_json::Value) -> Result<T, CallError> {
+            serde_json::from_value(value).map_err(|error| CallError::Unreadable(error.to_string()))
+        }
+        let call = |id: &str| api.call_value(id, &serde_json::json!({}));
+        let here: Session = read(kept("session", api.get("/workspace-api/session"))?)?;
+        // A refusal says no more than that the app is not for the person.
+        let offers = asking()
+            .into_iter()
+            .map(|one| {
+                let answer = kept(one.capability, call(one.capability));
+                (one.app, answer.map(one.read).unwrap_or_default())
+            })
+            .collect();
+        let me = here.principal;
+        let role = me.workspace.as_ref().map(|here| here.role.as_str());
+        Ok(Self {
+            delegated: !me.administers() && role != Some("guest") && is_delegated(api),
+            me,
+            portraits: here.default_avatar_style.as_deref() != Some("initials"),
+            modules: read(kept("modules", call(ModuleList::ID))?)?,
+            preferences: read(kept("preferences", call(PreferencesGet::ID))?)?,
+            offers,
+        })
+    }
+
+    /// The language the person chose in the workspace, or none where they chose none.
+    pub fn language(&self) -> Option<Language> {
+        let chosen = self.preferences.preferences.ui_locale.own.as_ref()?;
+        Some(Language::of([chosen.clone()]))
+    }
+
+    #[cfg(feature = "testing")]
+    pub(crate) fn forget_language(&mut self) {
+        self.preferences.preferences.ui_locale.own = None;
+    }
+
+    fn clock(&self, language: Language) -> Clock {
+        let mut clock = Clock::new(language);
+        let context = &self.preferences.context;
+        if !self.preferences.preferences.follow_device.value {
+            clock.place(&context.time_zone);
+        }
+        // A region that somebody chose, for this person or for everyone, comes before the way of their language.
+        let format = &self.preferences.preferences.format_locale;
+        if format.source != "default" || format.locked.is_some() {
+            clock.twelve_hours = matches!(context.hour_cycle.as_str(), "h11" | "h12");
+        }
+        clock.begin_week(context.first_day_of_week);
+        clock
+    }
+}
+
+/// The person left the workspace, or their session ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ended {
+    SignedOut,
+    /// They asked to.
+    SignOut,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum At {
+    App(usize),
+    /// A place that is no part of an app, such as a file.
+    Alone(Route),
+    All,
+    Settings,
+}
+
+pub struct Shell {
+    entries: Rc<Vec<Entry>>,
+    pages: HashMap<usize, Box<dyn Opened>>,
+    /// The places that stand alone and have a page still, the one that was looked at last at the end.
+    alone: Vec<Alone>,
+    /// The app that stays at the left of such a place, so that the person goes on from there.
+    with: Option<usize>,
+    /// How wide the person drew the apps there, by their ids.
+    company: HashMap<String, f32>,
+    /// How narrow and how wide the one that is there now can be drawn.
+    stands: Cell<Option<Limits>>,
+    /// Such a place that a press has just opened. The second press of a double click gives it a window.
+    pressed: Option<apart::Pressed<Route, ()>>,
+    at: At,
+    /// The address each app was last opened with.
+    places: HashMap<usize, Route>,
+    /// Where the person was, and where in that they are.
+    trail: Vec<(At, Option<Route>)>,
+    step: usize,
+    /// Whether a page is being told its address now.
+    telling: Rc<Cell<bool>>,
+    search: Entity<Search>,
+    /// Where the bar's field stands: the search opens in its place.
+    field: Rc<Cell<Bounds<Pixels>>>,
+    notices: Entity<Notices>,
+    settings: Entity<Settings>,
+    updates: Entity<Updates>,
+    notices_open: bool,
+    /// The panels that stand beside an app, those of them that were opened, and how wide one is.
+    besides: Vec<Beside>,
+    panels: HashMap<&'static str, Box<dyn Opened>>,
+    beside: Option<&'static str>,
+    /// What is clicked in the panel has its keys, also where no field is: Escape closes it.
+    beside_focus: FocusHandle,
+    width: Pixels,
+    /// How wide the rail of apps was drawn.
+    rail: Pixels,
+    /// The apps the person put on it, where they chose.
+    chosen: Option<Vec<String>>,
+    /// Whether Admin is offered, which is a page of the browser.
+    administers: bool,
+    /// What stands under every app, such as a call that goes on.
+    over: Vec<AnyView>,
+    /// What has the focus where nothing else has it: without one, no key of the client is heard.
+    focus: FocusHandle,
+    _subscriptions: Vec<Subscription>,
+}
+impl EventEmitter<Ended> for Shell {}
+
+impl Shell {
+    /// Opens the workspace for whoever `begin` says is signed in.
+    pub fn new(
+        api: Api,
+        store: Store,
+        begin: Begin,
+        entries: Vec<Entry>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let language = begin.language().unwrap_or_else(|| cx.language());
+        speak(language, cx);
+        let clock = begin.clock(language);
+        let modules = begin
+            .modules
+            .iter()
+            .filter(|module| module.on != Some(false));
+        let modules = modules.map(|module| module.id.clone()).collect();
+        let (shell, own) = (cx.weak_entity(), window.window_handle());
+        apart::stands_in(window, cx);
+        let telling = Rc::new(Cell::new(false));
+        let told = telling.clone();
+        Workspace::begin(
+            Here {
+                api,
+                store,
+                me: begin.me,
+                clock,
+                modules,
+                portraits: begin.portraits,
+            },
+            move |route, window, cx| {
+                let shell = shell.clone();
+                let leads_on = told.get();
+                let go = move |window: &mut Window, cx: &mut App| {
+                    let _ = shell.update(cx, |shell, cx| {
+                        if leads_on {
+                            shell.forget(&route);
+                        }
+                        shell.go(route, window, cx);
+                    });
+                };
+                // An app may open a place from inside its own update.
+                if window.window_handle() == own {
+                    return window.defer(cx, go);
+                }
+                // A window of its own, such as that of a call, leads to a place in this one.
+                cx.defer(move |cx| {
+                    let _ = own.update(cx, |_, window, cx| {
+                        window.activate_window();
+                        go(window, cx);
+                    });
+                });
+            },
+            cx,
+        );
+        let workspace = Workspace::of(cx);
+        let administers = workspace.me.administers() || begin.delegated;
+        let entries: Rc<Vec<Entry>> = Rc::new(
+            entries
+                .into_iter()
+                .filter(|entry| {
+                    (entry.module.is_empty() || workspace.has(entry.module))
+                        && begin.offers.get(entry.id).is_none_or(|offer| offer.there)
+                })
+                .collect(),
+        );
+        let hub = Workspace::hub(cx);
+        let search = cx.new(|cx| Search::new(entries.clone(), administers, window, cx));
+        let has_cards = entries
+            .iter()
+            .any(|entry| entry.routes.contains(&"notifications"));
+        let notices = cx.new(|cx| Notices::new(has_cards, window, cx));
+        let settings = cx.new(|cx| Settings::new(begin.preferences, window, cx));
+        let updates = Updates::of(cx);
+        let quiet = Quiet::of(cx);
+        let _subscriptions = vec![
+            cx.observe(&updates, |_, _, cx| cx.notify()),
+            cx.subscribe(&hub, |_, _, news: &News, cx| match news {
+                News::SignedOut => cx.emit(Ended::SignedOut),
+                News::Online(_) => cx.notify(),
+                _ => {}
+            }),
+            cx.subscribe(&settings, |_, _, ended: &Ended, cx| cx.emit(*ended)),
+            cx.observe(&notices, |_, _, cx| cx.notify()),
+            cx.observe(&quiet, |_, _, cx| cx.notify()),
+            cx.observe_in(&Workspace::now(cx), window, |this, now, window, cx| {
+                let open = now.read(cx).beside;
+                this.put_beside(open, window, cx);
+            }),
+            cx.subscribe_in(
+                &Workspace::now(cx),
+                window,
+                |this, now, asked: &Asked, window, cx| {
+                    let open = now.read(cx).beside;
+                    this.put_beside(open, window, cx);
+                    if let Some(panel) = open.and_then(|open| this.panels.get(open)) {
+                        panel.go(&asked.0, window, cx);
+                    }
+                },
+            ),
+            cx.subscribe_in(
+                &Workspace::now(cx),
+                window,
+                |this, _, _: &Leaves, window, cx| this.close_alone(window, cx),
+            ),
+            cx.subscribe_in(
+                &Workspace::now(cx),
+                window,
+                |this, _, visited: &Visited, window, cx| this.is_out(&visited.0, window, cx),
+            ),
+            // The field that had it is gone with its page, and the page that came has none.
+            cx.on_focus_lost(window, |this, window, cx| this.focus.focus(window, cx)),
+        ];
+        let focus = cx.focus_handle();
+        focus.focus(window, cx);
+        let mut this = Self {
+            entries,
+            pages: HashMap::new(),
+            alone: vec![],
+            with: None,
+            company: alone::kept(cx),
+            stands: Cell::default(),
+            pressed: None,
+            at: At::All,
+            places: HashMap::new(),
+            trail: vec![],
+            step: 0,
+            telling,
+            search,
+            field: Rc::default(),
+            notices,
+            settings,
+            updates,
+            notices_open: false,
+            besides: beside::all(cx),
+            panels: HashMap::new(),
+            beside: None,
+            beside_focus: cx.focus_handle(),
+            width: beside::kept(cx),
+            rail: rail::kept(&Workspace::of(cx).store),
+            chosen: rail::chosen(&Workspace::of(cx).store),
+            administers,
+            over: vec![],
+            focus,
+            _subscriptions,
+        };
+        this.over = overs().into_iter().map(|make| make(window, cx)).collect();
+        let starts = |entry: &Entry| begin.offers.get(entry.id).is_some_and(|offer| offer.first);
+        let first = this.entries.iter().position(starts);
+        match first.or_else(|| this.entries.iter().position(|entry| entry.pinned)) {
+            Some(first) => this.open(At::App(first), None, window, cx),
+            None => this.open(At::All, None, window, cx),
+        }
+        this
+    }
+
+    /// Goes to a place of the workspace. One the client has no app for opens in the browser, where the person is
+    /// signed in too.
+    pub fn go(&mut self, route: Route, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((_, place)) = alone_at(&route, cx) {
+            // One that was taken out stays there, also where a notice or a link leads to it.
+            if has_window(&place, cx) {
+                apart::opens(&route, window, cx);
+                self.notices_open = false;
+                return cx.notify();
+            }
+            self.pressed = Some(apart::Pressed::now(route.clone(), ()));
+            return self.open(At::Alone(place), Some(route), window, cx);
+        }
+        let first = route.part(0).unwrap_or_default().to_owned();
+        if first == "settings" {
+            if let Some(part) = route.part(1) {
+                self.settings
+                    .update(cx, |settings, cx| settings.show(part, window, cx));
+            }
+            return self.open(At::Settings, None, window, cx);
+        }
+        let entry = self
+            .entries
+            .iter()
+            .position(|entry| entry.routes.contains(&first.as_str()));
+        match entry {
+            Some(entry) if self.stays_beside(entry, &route, cx) => {
+                self.lead_beside(entry, route, window, cx);
+            }
+            Some(entry) => self.open(At::App(entry), Some(route), window, cx),
+            None => {
+                // The list of notices would otherwise stay over the window that the person leaves for the browser.
+                self.notices_open = false;
+                open_in_browser(&route, cx);
+                cx.notify();
+            }
+        }
+    }
+
+    /// Opens an app in a window of its own, at the place where the person is in it.
+    fn open_apart(&mut self, app: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(at) = self.entries.iter().position(|entry| entry.id == app) else {
+            return;
+        };
+        let place = self.places.get(&at).cloned();
+        apart::open_app(&self.entries[at], place, window, cx);
+    }
+
+    /// A page that was told its address leads on to `route`, since what was there has moved. The address is left out of
+    /// where the person was: going back to it would lead on once more, and they would never get past it.
+    fn forget(&mut self, route: &Route) {
+        // Where the person was in the app that stands beside a file is no step of its own.
+        if matches!(self.at, At::Alone(_)) {
+            return;
+        }
+        let first = route.part(0).unwrap_or_default();
+        if (self.entries.iter()).any(|entry| entry.routes.contains(&first)) {
+            self.trail.truncate(self.step);
+        }
+    }
+
+    fn open(&mut self, at: At, route: Option<Route>, window: &mut Window, cx: &mut Context<Self>) {
+        self.trail.truncate(self.step + 1);
+        if self.trail.last() != Some(&(at.clone(), route.clone())) {
+            self.trail.push((at.clone(), route.clone()));
+        }
+        self.step = self.trail.len() - 1;
+        self.show(at, route, window, cx);
+    }
+
+    fn show(&mut self, at: At, route: Option<Route>, window: &mut Window, cx: &mut Context<Self>) {
+        if self.at != at {
+            self.leave(window, cx);
+        }
+        self.at = at;
+        self.notices_open = false;
+        self.accompany(window, cx);
+        let place = match self.at.clone() {
+            At::App(entry) => {
+                self.lead(entry, route, window, cx).shown(true, window, cx);
+                self.places.get(&entry).cloned()
+            }
+            At::Alone(place) => self.show_alone(place, route, window, cx),
+            At::All | At::Settings => None,
+        };
+        // The panel's own app shows the same, and more of it.
+        if place.as_ref().and_then(|place| place.part(0)) == self.beside && self.beside.is_some() {
+            Workspace::now(cx).update(cx, |now, cx| {
+                now.beside = None;
+                cx.notify();
+            });
+        }
+        Workspace::arrive(place, cx);
+        cx.notify();
+    }
+
+    /// The page of an app, which is made when it is first asked for, at a place in it.
+    fn lead(
+        &mut self,
+        entry: usize,
+        route: Option<Route>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> &dyn Opened {
+        let page = self.entries[entry].page;
+        let new = !self.pages.contains_key(&entry);
+        let page = self.pages.entry(entry).or_insert_with(|| page(window, cx));
+        if new || route.is_some() {
+            let route = route.unwrap_or_else(|| Route::of([self.entries[entry].routes[0]]));
+            self.telling.set(true);
+            page.go(&route, window, cx);
+            self.telling.set(false);
+            self.places.insert(entry, route);
+        }
+        &**page
+    }
+
+    /// Opens a panel beside the app that is open, or closes the one that stands there.
+    fn put_beside(
+        &mut self,
+        open: Option<&'static str>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.beside == open {
+            return;
+        }
+        let before = std::mem::replace(&mut self.beside, open);
+        if let Some(panel) = before.and_then(|id| self.panels.get(id)) {
+            panel.shown(false, window, cx);
+            // Where the focus was is gone with it.
+            self.focus.focus(window, cx);
+        }
+        let brought = self.besides.iter().find(|one| Some(one.id) == open);
+        if let Some(Beside { id, page, .. }) = brought.copied() {
+            let new = !self.panels.contains_key(id);
+            let panel = self.panels.entry(id).or_insert_with(|| page(window, cx));
+            if new {
+                panel.go(&Route::of([id]), window, cx);
+            }
+            self.beside_focus.focus(window, cx);
+            panel.shown(true, window, cx);
+        }
+        cx.notify();
+    }
+
+    fn walk(&mut self, by: isize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(step) = self.step.checked_add_signed(by) else {
+            return;
+        };
+        if let Some((at, route)) = self.trail.get(step).cloned() {
+            self.step = step;
+            self.show(at, route, window, cx);
+        }
+    }
+
+    fn find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        Search::open(&self.search, self.field.get(), window, cx);
+    }
+
+    fn bar(
+        &self,
+        room: Pixels,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let paint = cx.paint();
+        let online = Workspace::hub(cx).read(cx).online;
+        let unread = self.notices.read(cx).unread;
+        let shell = cx.entity();
+        let notices = self.notices.clone();
+        let on = paint.on_chrome;
+        let step = |id: &'static str, icon: &str, label: SharedString, by: isize, ends: bool| {
+            let go = cx.listener(move |this, _: &ClickEvent, window, cx| this.walk(by, window, cx));
+            let button = bar_button(id, icon, label, cx).disabled(ends).on_click(go);
+            div().relative().occlude().child(button).named(id)
+        };
+        let back = step(
+            "back",
+            "arrow_back",
+            cx.text("shell.back"),
+            -1,
+            self.step == 0,
+        );
+        let ends = self.step + 1 >= self.trail.len();
+        let forward = step(
+            "forward",
+            "arrow_forward",
+            cx.text("shell.forward"),
+            1,
+            ends,
+        );
+        let aside = match &self.at {
+            At::Alone(place) => self.alone_of(place).map(Alone::page),
+            _ => None,
+        };
+        let aside = aside.and_then(|page| page.aside(window, cx));
+        let field = self.field.clone();
+        let (ground, line) = paint.field(paint.chrome, on, 0.18);
+        window_bar(BAR, paint.chrome, on)
+            .child(
+                row()
+                    .flex_1()
+                    .justify_end()
+                    .gap(px(4.))
+                    .pr(px(8.))
+                    .child(back)
+                    .child(forward),
+            )
+            .child(
+                row()
+                    .id("find")
+                    .role(Role::Search)
+                    .aria_label(cx.text("shell.find"))
+                    .relative()
+                    .occlude()
+                    .flex_none()
+                    // What stands on both sides of it needs its place: the window's own buttons, and the bell.
+                    .w((room - px(360.)).max(px(220.)).min(px(643.)))
+                    .h(px(28.))
+                    .px(px(8.))
+                    .gap(px(6.))
+                    .rounded(px(6.))
+                    .border_1()
+                    .border_color(line)
+                    .cursor_pointer()
+                    .bg(ground)
+                    .hover(|field| field.bg(over(on, 0.06, ground)))
+                    .text_size(px(13.))
+                    .child(
+                        canvas(move |bounds, _, _| field.set(bounds), |_, _, _, _| {})
+                            .absolute()
+                            .inset_0(),
+                    )
+                    .child(symbol("search").size(px(16.)))
+                    .child(div().flex_1().child(cx.text("shell.find")))
+                    .child(div().opacity(0.72).text_size(px(12.)).child(FIND))
+                    .named("find")
+                    .on_click(cx.listener(|this, _, window, cx| this.find(window, cx))),
+            )
+            .child(
+                row()
+                    .flex_1()
+                    .justify_end()
+                    .gap(px(8.))
+                    .pl(px(8.))
+                    // Room for the count, which stands out over the bell's right side.
+                    .pr(px(16.))
+                    // A newer client is there: one click, whenever it suits the person.
+                    .children(
+                        matches!(self.updates.read(cx).state, State::Ready { .. }).then(|| {
+                            let restart = restart_button(&self.updates, cx);
+                            div().relative().occlude().child(restart)
+                        }),
+                    )
+                    .child(self.connection(online, cx))
+                    .children(aside.map(|aside| div().relative().occlude().child(aside)))
+                    .children(self.beside_buttons(cx))
+                    .child(
+                        div()
+                            .relative()
+                            .occlude()
+                            .child(
+                                Popover::new("notices")
+                                    .anchor(gpui::Anchor::TopRight)
+                                    .open(self.notices_open)
+                                    .p_0()
+                                    .on_open_change(move |open, _, cx| {
+                                        shell.update(cx, |shell, cx| {
+                                            shell.notices_open = *open;
+                                            if *open {
+                                                shell
+                                                    .notices
+                                                    .update(cx, |notices, cx| notices.read(cx));
+                                            }
+                                            cx.notify();
+                                        });
+                                    })
+                                    .trigger(
+                                        bar_button(
+                                            "bell",
+                                            "notifications",
+                                            cx.text("shell.notices"),
+                                            cx,
+                                        )
+                                        .named("bell"),
+                                    )
+                                    .content(move |_, _, _| notices.clone()),
+                            )
+                            // Beside the bell's shoulder, and never over the bell itself.
+                            .children(
+                                self.badge(unread, cx)
+                                    .map(|count| count.absolute().top(px(-4.)).left(px(15.))),
+                            ),
+                    ),
+            )
+    }
+
+    /// The buttons of the panels, on every page. On the panel's own page its button is down, and makes the page small
+    /// again: the person is back where they were, with the panel beside it.
+    fn beside_buttons(&self, cx: &mut Context<Self>) -> Vec<gpui::Div> {
+        let on = cx.paint().on_chrome;
+        let at = match self.at {
+            At::App(entry) => self.entries[entry].id,
+            _ => "",
+        };
+        let there = self.besides.clone().into_iter();
+        there
+            .map(|one| {
+                let whole = one.id == at;
+                let open = whole || self.beside == Some(one.id);
+                let name = self.panels.get(one.id).and_then(|panel| panel.title(cx));
+                let name = name.unwrap_or_else(|| cx.text(one.name));
+                let turn = cx.listener(move |this, _: &ClickEvent, window, cx| {
+                    if whole {
+                        this.back_from(one.id, window, cx);
+                    }
+                    Workspace::now(cx).update(cx, |now, cx| {
+                        now.beside = (whole || !open).then_some(one.id);
+                        cx.notify();
+                    });
+                });
+                div()
+                    .relative()
+                    .occlude()
+                    .rounded(px(6.))
+                    .when(open, |button| button.bg(on.opacity(0.2)))
+                    .child(
+                        bar_mark(one.id, pieces::app_mark(one.id, 20., cx), name, cx)
+                            .on_click(turn),
+                    )
+                    .named(format!("beside {}", one.id))
+            })
+            .collect()
+    }
+    /// Goes back to the last place that is none of these. Says whether there was one.
+    fn back_past(
+        &mut self,
+        these: impl Fn(&At) -> bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let before = &self.trail[..=self.step];
+        let Some(step) = before.iter().rposition(|(at, _)| !these(at)) else {
+            return false;
+        };
+        let (at, route) = self.trail[step].clone();
+        self.step = step;
+        self.show(at, route, window, cx);
+        true
+    }
+    /// Goes back to the last place that was no page of this app, or to the first app where there was none.
+    fn back_from(&mut self, app: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let entries = self.entries.clone();
+        let of = move |at: &At| matches!(at, At::App(entry) if entries[*entry].id == app);
+        if self.back_past(of, window, cx) {
+            return;
+        }
+        let first = self
+            .entries
+            .iter()
+            .position(|one| one.pinned && one.id != app);
+        self.open(first.map_or(At::All, At::App), None, window, cx);
+    }
+
+    /// Whether the workspace can be reached. It is worth a word only while it cannot.
+    fn connection(&self, online: bool, cx: &App) -> impl IntoElement + use<> {
+        let paint = cx.paint();
+        let say = cx.text(if online {
+            "shell.connected"
+        } else {
+            "shell.offline"
+        });
+        row()
+            .id("state")
+            .role(Role::Status)
+            .aria_label(say.clone())
+            .relative()
+            .map(|state| {
+                if online {
+                    return state.size(px(2.)).named("online");
+                }
+                state
+                    .h(px(24.))
+                    .gap(px(6.))
+                    .px(px(8.))
+                    .rounded(px(6.))
+                    .bg(paint.warning_container)
+                    .text_color(paint.on_warning_container)
+                    .text_size(px(12.))
+                    .font_weight(ows_ui::MEDIUM)
+                    .child(symbol("cloud_off").size(px(16.)))
+                    .child(say)
+                    .named("offline")
+            })
+    }
+
+    /// How many wait, on the frame: a rim of the frame's color sets it off from the icon under it.
+    fn badge(&self, waiting: usize, cx: &App) -> Option<gpui::Div> {
+        let rim = cx.paint().chrome;
+        let badge = count(waiting, cx)?;
+        Some(div().p(px(2.)).rounded_full().bg(rim).child(badge))
+    }
+
+    /// Every app, by what one does with it.
+    fn all(&self, room: Pixels, cx: &mut Context<Self>) -> impl IntoElement {
+        let paint = cx.paint();
+        // As many columns as fit, and all of them as wide as the room gives.
+        let columns = (f32::from(room - px(32.)) / 216.).floor().clamp(1., 6.) as u16;
+        let group = |id: &str| {
+            let place = GROUPS.iter().position(|(_, apps)| apps.contains(&id));
+            place.unwrap_or(GROUPS.len() - 1)
+        };
+        let (shell, on_rail) = (cx.entity(), self.on_rail());
+        let groups = GROUPS.iter().enumerate().map(|(place, (title, _))| {
+            let apps = self.entries.iter().enumerate();
+            let apps = apps.filter(|(_, entry)| group(entry.id) == place);
+            let mut cards: Vec<_> = apps
+                .map(|(at, entry)| (entry.id, cx.text(entry.name), Some(at)))
+                .collect();
+            // Admin is about the whole organization, and is the page's alone.
+            if self.administers && place == group("admin") {
+                cards.insert(0, ("admin", cx.text("shell.admin"), None));
+            }
+            let cards: Vec<_> = cards
+                .into_iter()
+                .map(|(id, name, at)| {
+                    let stands = on_rail.iter().any(|one| one == id);
+                    let (icon, label) = match stands {
+                        true => ("keep_off", "shell.rail.takeOff"),
+                        false => ("keep", "shell.rail.putOn"),
+                    };
+                    let pin =
+                        tiny_icon_button(("pin", at.unwrap_or_default()), icon, cx.text(label))
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                cx.stop_propagation();
+                                this.put_on_rail(id, !stands, window, cx);
+                            }))
+                            .named(format!("pin {id}"));
+                    let shell = shell.clone();
+                    let card = card(cx)
+                        .id(id)
+                        .group(id)
+                        .flex_row()
+                        .items_center()
+                        .role(Role::Button)
+                        .aria_label(name.clone())
+                        .relative()
+                        .min_w_0()
+                        .h(px(56.))
+                        .gap(px(12.))
+                        .px(px(12.))
+                        .pressed(paint.focus_ring)
+                        .hover(|card| card.bg(paint.card_hover).shadow(lifted()))
+                        .child(pieces::app_tile(id, 36., cx))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .truncate()
+                                .font_weight(ows_ui::MEDIUM)
+                                .child(ows_ui::cut::cut(name)),
+                        )
+                        .children(at.is_none().then(|| {
+                            symbol("open_in_new")
+                                .size(px(16.))
+                                .text_color(paint.on_surface_variant)
+                        }))
+                        .named(format!("card {id}"))
+                        .on_click(cx.listener(move |this, _, window, cx| match at {
+                            Some(at) => this.open(At::App(at), None, window, cx),
+                            None => open_in_browser(&Route::of([id]), cx),
+                        }));
+                    if at.is_none() {
+                        return card.into_any_element();
+                    }
+                    card.child(on_row(("pin-place", at.unwrap_or_default()), id, |focus| {
+                        pin.track_focus(focus).into_any_element()
+                    }))
+                    .context_menu(move |menu, _, cx| Self::menu_of_app(menu, &shell, id, cx))
+                    .into_any_element()
+                })
+                .collect();
+            (!cards.is_empty()).then(|| {
+                column()
+                    .gap(px(10.))
+                    .child(
+                        div()
+                            .text_size(px(15.))
+                            .font_weight(FontWeight::BOLD)
+                            .child(cx.text(title)),
+                    )
+                    .child(div().grid().grid_cols(columns).gap(px(12.)).children(cards))
+            })
+        });
+        let groups: Vec<_> = groups.flatten().collect();
+        column()
+            .size_full()
+            .bg(paint.content)
+            .child(
+                main_head(cx)
+                    .bg(paint.surface)
+                    .child(heading(cx.text("shell.all"))),
+            )
+            .child(
+                div().flex_1().min_h_0().child(
+                    div()
+                        .size_full()
+                        .overflow_y_scrollbar()
+                        .child(column().p(px(16.)).gap(px(28.)).children(groups)),
+                ),
+            )
+    }
+}
+
+/// How the launcher sorts the apps. One that stands in no group is in the last.
+const GROUPS: [(&str, &[&str]); 5] = [
+    (
+        "shell.all.talk",
+        &["chat", "mail", "meet", "calendar", "contacts", "groups"],
+    ),
+    (
+        "shell.all.content",
+        &["drive", "sync", "forms", "sites", "company"],
+    ),
+    (
+        "shell.all.work",
+        &[
+            "workbench",
+            "tasks",
+            "projects",
+            "approvals",
+            "flows",
+            "notifications",
+        ],
+    ),
+    (
+        "shell.all.agents",
+        &["copilot", "agent", "agents", "connect", "my-learning"],
+    ),
+    ("shell.all.manage", &["admin", "security"]),
+];
+
+impl Shell {
+    /// The room under the bar, which hears how the panel in it is drawn wider.
+    fn with_panel(&self, room: Pixels, cx: &mut Context<Self>) -> gpui::Div {
+        div()
+            .relative()
+            .flex()
+            .flex_1()
+            .min_h_0()
+            .on_drag_move(
+                cx.listener(move |this, drag: &DragMoveEvent<Grip>, window, cx| {
+                    let (at, whole) = (drag.event.position.x, inner(window).size.width);
+                    match drag.drag(cx) {
+                        Grip::Rail => this.draw_rail(at - drag.bounds.left(), whole, cx),
+                        Grip::Panel => {
+                            this.width = beside::fitting(drag.bounds.right() - at - px(RIM), room);
+                            cx.notify();
+                        }
+                        Grip::App(app) => {
+                            let rail = whole - room;
+                            this.draw_company(*app, at - drag.bounds.left() - rail, cx);
+                        }
+                    }
+                }),
+            )
+            .on_drop(cx.listener(|this, grip: &Grip, _, cx| match grip {
+                Grip::Rail => this.keep_rail(cx),
+                Grip::Panel => beside::keep(Some(this.width), cx),
+                Grip::App(_) => this.keep_company(cx),
+            }))
+    }
+
+    /// The panel that is open. It stands beside the page where there is room for both, and over it otherwise.
+    fn panel(&self, room: Pixels, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        let open = self.beside?;
+        let view = self.panels.get(open)?.view();
+        let width = beside::fitting(self.width, room);
+        let shell = cx.entity();
+        let moved = move |moved, _: &mut Window, cx: &mut App| {
+            shell.update(cx, |this, cx| {
+                match moved {
+                    Moved::To(wide) => {
+                        this.width = wide;
+                        beside::keep(Some(wide), cx);
+                    }
+                    Moved::Back => {
+                        beside::keep(None, cx);
+                        this.width = beside::kept(cx);
+                    }
+                }
+                cx.notify();
+            });
+        };
+        let label = cx.text("shell.beside.width");
+        let drawn = (width, beside::limits(room), Side::After);
+        let primary = cx.paint().primary;
+        let grip = edge("beside-grip", label, drawn, primary, Grip::Panel, moved, cx)
+            .left(px(-RIM - 2.))
+            .named("beside-grip");
+        let panel = div()
+            .key_context(BESIDE)
+            .track_focus(&self.beside_focus)
+            .on_action(cx.listener(|_, _: &CloseBeside, window, cx| beside::close(window, cx)))
+            .relative()
+            .flex()
+            .flex_none()
+            .w(width)
+            .h_full()
+            .child(sheet(view.into_any_element(), cx))
+            .child(grip);
+        let covers = room - width < px(APP);
+        Some(panel.when(covers, |panel| {
+            panel
+                .absolute()
+                .top_0()
+                .bottom_0()
+                .right_0()
+                .shadow(lifted())
+        }))
+    }
+}
+
+/// What is dragged to draw the panel wider, the rail, or the app that stands beside a document.
+#[derive(Clone, Copy)]
+enum Grip {
+    Panel,
+    Rail,
+    App(usize),
+}
+
+/// The page of an app: one sheet with round corners, in a rim of the frame's color. The renderer clips to rectangles
+/// alone, so the rim lies over the page and its inner corners round it off.
+fn sheet(page: AnyElement, cx: &App) -> impl IntoElement {
+    let paint = cx.paint();
+    div()
+        .relative()
+        .flex_1()
+        .min_w_0()
+        .h_full()
+        .pr(px(RIM))
+        .pb(px(RIM))
+        .child(div().size_full().bg(paint.surface).child(page))
+        .child(
+            div()
+                .absolute()
+                .top(px(-RIM))
+                .left(px(-RIM))
+                .right_0()
+                .bottom_0()
+                .border(px(RIM))
+                .border_color(paint.chrome)
+                .rounded(px(RIM + 6.)),
+        )
+}
+
+/// How high the bar is, and the rim around the page of an app (`docs/ui/slack/shell.md`).
+const BAR: f32 = 40.;
+const RIM: f32 = 4.;
+/// The least an app can be used in beside a panel.
+const APP: f32 = 560.;
+
+const FIND: &str = if cfg!(target_os = "macos") {
+    "\u{2318}K"
+} else {
+    "Ctrl K"
+};
+
+impl Render for Shell {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let paint = cx.paint();
+        let whole = inner(window).size.width;
+        let rail = rail::fitting(self.rail, whole);
+        let room = whole - rail;
+        // A panel that has no room beside the page lies over it.
+        let panel = self.beside.map(|_| beside::fitting(self.width, room));
+        let panel = panel.filter(|panel| room - *panel >= px(APP));
+        let taken = panel.unwrap_or_default();
+        let page: Option<AnyElement> = match &self.at {
+            At::App(entry) => self
+                .pages
+                .get(entry)
+                .map(|page| page.view().into_any_element()),
+            At::Alone(place) => {
+                let (place, free) = (place.clone(), room - taken - px(RIM));
+                self.draw_alone(&place, free, cx)
+            }
+            At::Settings => Some(self.settings.clone().into_any_element()),
+            At::All => None,
+        };
+        column()
+            .key_context(CONTEXT)
+            .on_action(cx.listener(|this, _: &Find, window, cx| this.find(window, cx)))
+            .on_action(cx.listener(|this, _: &OpenSettings, window, cx| {
+                this.open(At::Settings, None, window, cx)
+            }))
+            .on_action(cx.listener(|this, _: &Back, window, cx| this.walk(-1, window, cx)))
+            .on_action(cx.listener(|this, _: &Forward, window, cx| this.walk(1, window, cx)))
+            .size_full()
+            .bg(paint.chrome)
+            .text_color(paint.on_surface)
+            .font_family(cx.theme().font_family.clone())
+            .text_size(px(14.))
+            .line_height(px(20.))
+            // A place of its own, without a size: a click beside a field leaves the focus where it is.
+            .child(div().absolute().track_focus(&self.focus))
+            .child(second_press(cx.entity()))
+            .child(self.bar(whole, window, cx))
+            .child(
+                self.with_panel(room, cx)
+                    .child(self.rail(rail, inner(window).size.height, cx))
+                    .child(sheet(
+                        match page {
+                            Some(page) => page,
+                            None => self.all(room - taken, cx).into_any_element(),
+                        },
+                        cx,
+                    ))
+                    .children(self.panel(room, cx))
+                    .child(self.rail_edge(rail, whole, cx)),
+            )
+            .children(self.over.clone())
+    }
+}
+
+/// Hears the second press of a double click wherever it lands: what the search found is in a layer over the client, which
+/// keeps presses from what lies under it.
+fn second_press(shell: Entity<Shell>) -> impl IntoElement {
+    canvas(
+        |_, _, _| {},
+        move |_, _, window, _| {
+            window.on_mouse_event(move |press: &MouseDownEvent, phase, window, cx| {
+                if !phase.capture() {
+                    return;
+                }
+                shell.update(cx, |this, cx| {
+                    if apart::Pressed::again(&mut this.pressed, press).is_some() {
+                        cx.stop_propagation();
+                        this.take_out(window, cx);
+                    }
+                });
+            });
+        },
+    )
+    .absolute()
+}
+
+/// The palettes, light and dark, with their names, for settings and commands.
+pub fn palettes(cx: &App) -> Vec<(&'static str, SharedString)> {
+    PALETTES
+        .iter()
+        .map(|palette| {
+            let id = palette.id.replace('.', "-");
+            (palette.id, cx.text(&format!("shell.palette.{id}")))
+        })
+        .collect()
+}
+
+/// How the client looks on this computer: a palette, and light, dark or as the system is.
+#[derive(Clone, Debug, serde::Deserialize, serde::Serialize, PartialEq, Eq)]
+pub struct Appearance {
+    pub palette: String,
+    /// None follows the system.
+    pub dark: Option<bool>,
+}
+impl Appearance {
+    const NAME: &str = "appearance";
+    pub fn kept(store: &Store) -> Self {
+        store.choice(Self::NAME).unwrap_or(Self {
+            palette: PALETTES[0].id.to_owned(),
+            dark: None,
+        })
+    }
+    pub fn keep(&self, store: &Store) {
+        store.choose(Self::NAME, self);
+    }
+    pub fn apply(&self, cx: &mut App) {
+        let system = Look::of_system(cx.window_appearance()).dark;
+        Look::new(&self.palette, self.dark.unwrap_or(system)).apply(cx);
+    }
+}

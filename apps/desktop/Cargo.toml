@@ -1,0 +1,169 @@
+[workspace]
+members = ["api", "backdrop", "calls", "capture", "client", "command", "computer", "engine", "sound", "sync", "ui", "web", "shell", "app", "apps/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+publish = false
+
+# GPUI and its platform layer are released together and change quickly: both stay pinned, and go up in one change.
+[workspace.dependencies]
+ows-api = { path = "api" }
+ows-backdrop = { path = "backdrop" }
+ows-calls = { path = "calls" }
+ows-capture = { path = "capture" }
+ows-client = { path = "client" }
+ows-computer = { path = "computer" }
+ows-engine = { path = "engine" }
+ows-ui = { path = "ui" }
+ows-shell = { path = "shell" }
+ows-sound = { path = "sound" }
+ows-web = { path = "web" }
+ows-sync = { path = "sync" }
+gpui = "=0.3.0"
+gpui_platform = { version = "=0.3.0", features = ["font-kit", "wayland", "x11", "runtime_shaders"] }
+gpui-component = "=1.1.0"
+# What gpui-component itself is built on: the selection of text across elements.
+gpui-base = "=1.1.0"
+gpui-kit-assets = "=1.1.0"
+anyhow = "1"
+# The pages of a PDF, painted without the system or a library in another language.
+hayro = { version = "0.10", default-features = false, features = ["embed-fonts", "embed-cmaps"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+# Reads a drawing, to know where a part of it lies. GPUI draws with the same version, so it adds nothing.
+usvg = { version = "0.49", default-features = false }
+jiff = "1"
+sys-locale = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+# TLS with ring, and the system's own trust store: a certificate the system refuses is refused here.
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "platform-verifier", "json"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# The live channel. It speaks over the same TLS and trust store as the calls.
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+rustls-platform-verifier = "0.7"
+rusqlite = { version = "0.44", features = ["bundled"] }
+sha2 = "0.11"
+# What a phone makes its codes with, for the walk through one's own second step (MIT or Apache-2.0).
+tempfile = "3"
+base64 = "0.23"
+getrandom = "0.4"
+keyring = "4.2"
+# The signature of an update, with the library TLS uses.
+ring = "0.17"
+semver = { version = "1", features = ["serde"] }
+windows-registry = "0.6"
+# Where in the program a call was, for the report of an unexpected end. The standard library reads the same with this
+# crate, and gives out no places.
+backtrace = { version = "0.3", default-features = false, features = ["std"] }
+futures-channel = "0.3"
+futures-util = "0.3"
+# Google's WebRTC library, for calls, as LiveKit builds and binds it. The build fetches the library, 110 to 270 MB, or
+# takes it from the folder LK_CUSTOM_WEBRTC names. It is pinned with what it fetches (decision 0139).
+libwebrtc = "=0.5.2"
+# The camera: AVFoundation on a Mac, by the bindings the rest of the client uses there, and Media Foundation and
+# Video4Linux by one crate.
+objc2-av-foundation = { version = "0.3", default-features = false }
+nokhwa = { version = "0.10.11", default-features = false }
+# The microphone and the speaker outside a call, by the system's own library on each: a voice message needs no WebRTC.
+cpal = "0.18"
+# Reads what a model's voice answers. Pure Rust, and no more than MP3.
+nanomp3 = "0.2"
+
+# Everybody downloads a release, so it is made small. What draws, reads pictures or carries a call is made fast. The
+# names of functions are taken out by scripts/desktop-package.ts, which keeps them beside the package for reports.
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+
+[profile.release.package.cosmic-text]
+opt-level = 3
+[profile.release.package.fdeflate]
+opt-level = 3
+[profile.release.package.gpui]
+opt-level = 3
+[profile.release.package.gpui-base]
+opt-level = 3
+[profile.release.package.gpui_platform_apple]
+opt-level = 3
+[profile.release.package.gpui_platform_linux]
+opt-level = 3
+[profile.release.package.gpui_platform_macos]
+opt-level = 3
+[profile.release.package.gpui_platform_windows]
+opt-level = 3
+[profile.release.package.gpui_renderer_d3d11]
+opt-level = 3
+[profile.release.package.gpui_renderer_wgpu]
+opt-level = 3
+[profile.release.package.hayro]
+opt-level = 3
+[profile.release.package.hayro-interpret]
+opt-level = 3
+[profile.release.package.image]
+opt-level = 3
+[profile.release.package.image-webp]
+opt-level = 3
+[profile.release.package.memchr]
+opt-level = 3
+[profile.release.package.miniz_oxide]
+opt-level = 3
+[profile.release.package.nokhwa]
+opt-level = 3
+[profile.release.package.ows-backdrop]
+opt-level = 3
+[profile.release.package.ows-calls]
+opt-level = 3
+[profile.release.package.ows-capture]
+opt-level = 3
+[profile.release.package.ows-engine]
+opt-level = 3
+[profile.release.package.ows-sound]
+opt-level = 3
+[profile.release.package.png]
+opt-level = 3
+[profile.release.package.read-fonts]
+opt-level = 3
+[profile.release.package.sha2]
+opt-level = 3
+[profile.release.package.skrifa]
+opt-level = 3
+[profile.release.package.swash]
+opt-level = 3
+[profile.release.package.taffy]
+opt-level = 3
+[profile.release.package.tiny-skia]
+opt-level = 3
+[profile.release.package.vello_common]
+opt-level = 3
+[profile.release.package.vello_cpu]
+opt-level = 3
+[profile.release.package.wgpu-core]
+opt-level = 3
+[profile.release.package.wgpu-hal]
+opt-level = 3
+[profile.release.package.zeno]
+opt-level = 3
+[profile.release.package.zune-jpeg]
+opt-level = 3
+
+# What others wrote is compiled once and runs often: the tours draw every frame with it.
+[profile.dev]
+debug = "line-tables-only"
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+# It works on every picture of a camera, thirty times a second, in a walk through a call as well.
+[profile.dev.package.ows-backdrop]
+opt-level = 3
+# Its stand-in draws thirty pictures of a camera a second.
+[profile.dev.package.ows-calls]
+opt-level = 3
+[profile.dev.package.ows-capture]
+opt-level = 3

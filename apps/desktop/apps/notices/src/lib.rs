@@ -1,0 +1,418 @@
+//! What waits for the person and what they were told, from every app: the list with its details, the requests they
+//! decide and those they made, the card that appears by itself, and Do not disturb. The page's are
+//! `modules/notifications/client` and the requests of `modules/identity/client`.
+
+mod act;
+mod asked;
+mod card;
+mod desk;
+mod detail;
+mod inbox;
+mod notice;
+mod pacing;
+mod preview;
+mod request;
+mod requests;
+mod settings;
+mod words;
+
+use gpui::{
+    AnyElement, App, Context, Div, Entity, Focusable, IntoElement, Render, Subscription, Window,
+    div, prelude::*, px,
+};
+use gpui_component::scroll::ScrollableElement;
+use inbox::{Inbox, STATES};
+use ows_ui::{
+    Entry, Named, Page, Route, When, Words, Workspace, open, page,
+    parts::{column, count, row, side, side_button, side_head, side_row, side_section, symbol},
+    quiet::{self, Quiet},
+};
+use request::One;
+use requests::{ROLES, Requests};
+pub use settings::part as settings;
+
+pub fn entry() -> Entry {
+    ows_ui::texts::add(
+        include_str!("../texts/en.json"),
+        include_str!("../texts/zh-CN.json"),
+    );
+    ows_ui::workspace::over(card::view);
+    desk::offer();
+    Entry {
+        id: "notifications",
+        name: "notices.title",
+        // Requests are there without the module that tells people of them.
+        module: "",
+        routes: &["notifications", "requests"],
+        pinned: false,
+        page: page!(Notices),
+    }
+}
+
+enum Place {
+    Inbox,
+    Requests,
+    One(Entity<One>),
+}
+
+pub struct Notices {
+    place: Place,
+    inbox: Entity<Inbox>,
+    requests: Entity<Requests>,
+    quiet: Entity<Quiet>,
+    _changes: [Subscription; 3],
+}
+
+/// The icon of a list on the left, which is filled while the list is open where it has a filled form.
+fn place_icon(icon: &str, open: bool) -> gpui_component::Icon {
+    let filled = open && !matches!(icon, "close" | "task_alt");
+    let icon = if filled {
+        symbol(&format!("{icon}-fill"))
+    } else {
+        symbol(icon)
+    };
+    icon.size(px(18.))
+}
+
+impl Notices {
+    fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
+        let inbox = cx.new(Inbox::new);
+        let requests = cx.new(Requests::new);
+        let quiet = Quiet::of(cx);
+        let changes = [
+            cx.subscribe(&inbox, |_, _, _: &inbox::Counted, cx| cx.notify()),
+            cx.subscribe(&requests, |_, _, _: &requests::Counted, cx| cx.notify()),
+            cx.observe(&quiet, |_, _, cx| cx.notify()),
+        ];
+        Self {
+            place: Place::Inbox,
+            inbox,
+            requests,
+            quiet,
+            _changes: changes,
+        }
+    }
+
+    fn draw_side(&self, cx: &mut Context<Self>) -> Div {
+        let told = Workspace::of(cx).has("notifications");
+        let (state, unread) = {
+            let inbox = self.inbox.read(cx);
+            (inbox.state(), inbox.unread)
+        };
+        let on_inbox = matches!(self.place, Place::Inbox);
+        let states = STATES.iter().map(|(id, icon, label)| {
+            let new = if *id == "unread" { unread } else { 0 };
+            let open_now = on_inbox && state == *id;
+            side_row(*id, open_now, cx)
+                .child(place_icon(icon, open_now))
+                .child(
+                    div()
+                        .flex_1()
+                        .truncate()
+                        .child(ows_ui::cut::cut(cx.text(label))),
+                )
+                .children(count(new, cx))
+                .on_click(move |_, window, cx| {
+                    let route = Route::of(["notifications"]).with("status", *id);
+                    open(route, window, cx);
+                })
+                .named(format!("list {id}"))
+        });
+        let states: Vec<_> = states.collect();
+        let (role, waiting) = {
+            let requests = self.requests.read(cx);
+            (requests.role, requests.waiting())
+        };
+        let on_requests = matches!(self.place, Place::Requests);
+        let roles = ROLES.iter().enumerate().map(|(at, (id, icon, label, _))| {
+            let waits = if at == 0 { waiting } else { 0 };
+            let open_now = on_requests && role == at;
+            side_row(*id, open_now, cx)
+                .child(place_icon(icon, open_now))
+                .child(
+                    div()
+                        .flex_1()
+                        .truncate()
+                        .child(ows_ui::cut::cut(cx.text(label))),
+                )
+                .children(count(waits, cx))
+                .on_click(move |_, window, cx| {
+                    open(Route::of(["requests"]).with("role", *id), window, cx);
+                })
+                .named(format!("list {id}"))
+        });
+        let roles: Vec<_> = roles.collect();
+        let until = self.quiet.read(cx).until(cx.clock());
+        let actions = row().children(told.then(|| {
+            row()
+                .child(
+                    side_button("quiet", "bedtime", cx.text("ui.quiet"), cx)
+                        .on_click(|_, window, cx| quiet::ask(window, cx))
+                        .named("quiet-button"),
+                )
+                .child(
+                    side_button("settings", "settings", cx.text("notices.settings"), cx)
+                        .on_click(|_, window, cx| {
+                            open(Route::of(["settings", "attention"]), window, cx);
+                        })
+                        .named("notice-settings"),
+                )
+        }));
+        // While nothing pops up, the side says so, and until when.
+        let quiet = until.map(|until| {
+            side_row("quiet-on", false, cx)
+                .child(symbol("bedtime-fill").size(px(18.)))
+                .child(
+                    column()
+                        .flex_1()
+                        .min_w_0()
+                        .py(px(4.))
+                        .child(cx.text("ui.quiet.on"))
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .opacity(0.8)
+                                .child(quiet::left(cx, until)),
+                        ),
+                )
+                .on_click(|_, window, cx| quiet::ask(window, cx))
+                .named("quiet-on")
+        });
+        side(cx)
+            .child(side_head(cx.text("notices.title"), actions))
+            .child(
+                div().flex_1().min_h_0().child(
+                    column()
+                        .size_full()
+                        .overflow_y_scrollbar()
+                        .pb(px(12.))
+                        .children(quiet)
+                        .when(told, |side| side.children(states))
+                        .child(side_section(cx.text("notices.request.heading")))
+                        .children(roles),
+                ),
+            )
+    }
+}
+
+impl Page for Notices {
+    fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
+        let told = Workspace::of(cx).has("notifications");
+        self.place = match (route.part(0), route.part(1)) {
+            (Some("requests"), Some(id)) => {
+                let id = id.to_owned();
+                Place::One(cx.new(|cx| One::new(id, window, cx)))
+            }
+            (Some("notifications"), Some("settings")) if told => {
+                return open(Route::of(["settings", "attention"]), window, cx);
+            }
+            (Some("notifications"), _) if told => {
+                self.inbox
+                    .update(cx, |inbox, cx| inbox.go(route, window, cx));
+                Place::Inbox
+            }
+            _ => {
+                self.requests
+                    .update(cx, |requests, cx| requests.go(route, window, cx));
+                Place::Requests
+            }
+        };
+        cx.notify();
+    }
+    fn waiting(&self, cx: &App) -> usize {
+        self.inbox.read(cx).unread
+    }
+    fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if shown {
+            let focus = match &self.place {
+                Place::Inbox => self.inbox.focus_handle(cx),
+                Place::Requests => self.requests.focus_handle(cx),
+                Place::One(one) => one.focus_handle(cx),
+            };
+            focus.focus(window, cx);
+        }
+    }
+}
+
+impl Render for Notices {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let content: AnyElement = match &self.place {
+            Place::Inbox => self.inbox.clone().into_any_element(),
+            Place::Requests => self.requests.clone().into_any_element(),
+            Place::One(one) => one.clone().into_any_element(),
+        };
+        div()
+            .flex()
+            .size_full()
+            .child(self.draw_side(cx))
+            .child(div().flex_1().min_w_0().h_full().child(content))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn both_languages_say_everything() {
+        ows_ui::texts::check(
+            include_str!("../texts/en.json"),
+            include_str!("../texts/zh-CN.json"),
+            &[
+                include_str!("act.rs"),
+                include_str!("asked.rs"),
+                include_str!("card.rs"),
+                include_str!("desk.rs"),
+                include_str!("desk/asks.rs"),
+                include_str!("desk/decisions.rs"),
+                include_str!("desk/layouts.rs"),
+                include_str!("desk/statistics.rs"),
+                include_str!("desk/statistics/parts.rs"),
+                include_str!("detail.rs"),
+                include_str!("inbox.rs"),
+                include_str!("lib.rs"),
+                include_str!("notice.rs"),
+                include_str!("preview.rs"),
+                include_str!("request.rs"),
+                include_str!("requests.rs"),
+                include_str!("settings.rs"),
+                include_str!("words.rs"),
+            ],
+            &["notices."],
+        );
+    }
+
+    /// The code of a folder and of those in it.
+    fn read(folder: &std::path::Path, code: &mut Vec<String>) {
+        for file in std::fs::read_dir(folder).unwrap() {
+            let path = file.unwrap().path();
+            if path.is_dir() {
+                read(&path, code);
+            } else {
+                code.push(std::fs::read_to_string(path).unwrap());
+            }
+        }
+    }
+
+    /// The texts whose ids the code puts together while it runs: how each begins, and all that can follow. The rest
+    /// comes from the code's own lists and from what the contracts of the server allow.
+    const PUT_TOGETHER: &[(&str, &str)] = &[
+        ("notices.attention.", "urgent important"),
+        (
+            "notices.attention.kind.",
+            "todosDue approvals pendingChanges copilotProposals incidents learningProposals requests mentions digest",
+        ),
+        (
+            "notices.attention.state.",
+            "new presented seen decided snoozed dismissed expired",
+        ),
+        (
+            "notices.capability.",
+            "drive.folder.create.sharedDrive drive.folder.create.folder",
+        ),
+        (
+            "notices.desk.sample.",
+            "quote quoteText quoteLabel sales send hold budget budgetText budgetLabel finance home homeText design person use change move moveText moveLabel calendar agree keep",
+        ),
+        (
+            "notices.detail.",
+            "sectionAccount sectionActions sectionEffect sectionEvidence sectionHistory sectionLinks sectionProvenance factKind factSummary factCellsDeleted factParagraphsDeleted factExternal factOutsideRecipients",
+        ),
+        (
+            "notices.detail.defaultText.",
+            "updateFile decideApproval approve decline confirm discard openRequest markCompleted accept openApp undo compareChanges openDocument openDecision pendingChanges requestEffect undoConfirmed undoChange noUndo noUndoApproved noUndoConfirmed undoDocument",
+        ),
+        (
+            "notices.detail.document.",
+            "sheetsDeleted sheetsAdded cellsChanged cellsAdded cellsRemoved formulasChanged tablesDeleted paragraphsRemoved paragraphsAdded sheets tables format docFormat presentation base none content",
+        ),
+        ("notices.detail.factType.", "document request"),
+        (
+            "notices.detail.historyEvent.",
+            "collapsed created decided digested dismissed escalated_delegate escalated_push expired handed_over presented restored seen snooze_ended snoozed",
+        ),
+        (
+            "notices.detail.kindName.",
+            "approvals.request.assigned drive.approval.pending",
+        ),
+        (
+            "notices.detail.state.",
+            "new presented seen decided snoozed dismissed expired",
+        ),
+        (
+            "notices.detail.trigger.",
+            "content flow person routine schedule",
+        ),
+        ("notices.detail.via.", "card panel bell push app"),
+        (
+            "notices.devices.revoked.",
+            "person grant service membership",
+        ),
+        (
+            "notices.fileNotifications.",
+            "comments.all comments.yours comments.none edits.all edits.none",
+        ),
+        (
+            "notices.request.",
+            "fact.for fact.resource fact.deciders fact.until fact.decidedBy fact.review fact.rule fact.recipients fact.guests fact.attachments fact.audience fact.targetVersion definition.version calendar.event calendar.current calendar.proposed calendar.name calendar.scope site.media site.address file.version file.due file.review site.publish type.calendar plan.acts type.access type.confirmation type.exception type.grant",
+        ),
+        (
+            "notices.request.decider.",
+            "administrators person driveManagers serviceAccount taskOwner managers",
+        ),
+        (
+            "notices.request.definition.",
+            "approved waiting description aliases states watchStates",
+        ),
+        (
+            "notices.request.effect.",
+            "grant confirmation access exception plan",
+        ),
+        (
+            "notices.request.file.",
+            "approveTitle confirmApprove declineTitle confirmDecline",
+        ),
+        ("notices.request.mail.", "from to cc bcc"),
+        (
+            "notices.request.state.",
+            "waiting approved declined lapsed cancelled",
+        ),
+        (
+            "notices.request.title.",
+            "grant confirmation access exception plan",
+        ),
+        (
+            "notices.rule.",
+            "agentAutonomy agentExternalActions agentReadActions agentWriteActions agentDestructiveActions",
+        ),
+        ("notices.source.", ""),
+    ];
+
+    #[test]
+    fn every_text_that_is_put_together_is_there() {
+        let texts: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_str(include_str!("../texts/en.json")).unwrap();
+        for (begins, all) in PUT_TOGETHER {
+            for follows in all.split_whitespace() {
+                let id = format!("{begins}{follows}");
+                assert!(texts.contains_key(&id), "there is no text {id}");
+            }
+        }
+        // One that comes later has to be added here, or it would be missed only by whoever reads the bare id.
+        let mut code = vec![];
+        read(
+            std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/src")),
+            &mut code,
+        );
+        for word in code
+            .iter()
+            .flat_map(|code| code.split('"').skip(1).step_by(2))
+        {
+            let id = word.split_once('{').map(|(begins, _)| begins);
+            let id =
+                id.filter(|begins| begins.starts_with("notices.") && !begins.contains([' ', '/']));
+            if let Some(begins) = id {
+                let known = PUT_TOGETHER.iter().any(|(known, _)| *known == begins);
+                assert!(known, "what can follow {begins} is not written down");
+            }
+        }
+    }
+}

@@ -2,7 +2,7 @@ import { documentRoute } from "@open-workspace/core/navigation";
 import { sanitizePackLayout, type InterfacePackLayout } from "@open-workspace/core/interface";
 import { isPanelPinned, PanelButtons, togglePanel, togglePanelPinned, useOpenPanel, usePanelApps, usePinnedPanels } from "./panels";
 import { LoadingBar } from "./ui/LoadingBar";
-import { ArrowLeft, ChevronRight, CircleHelp, ExternalLink, File, FolderClosed, FolderKanban, Grip, HardDrive, Pin, PinOff, RotateCcw } from "./ui/icons";
+import { ArrowLeft, ChevronRight, CircleHelp, ExternalLink, File, FolderClosed, FolderKanban, Grip, HardDrive, Pin, PinOff, Undo2, } from "./ui/icons";
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ModalProps, PopoverProps } from "./overlays";
 export { PopoverPlacement, type PopoverPlacementOptions } from "./overlays/placement";
@@ -528,7 +528,7 @@ function LauncherApps({ current }: { current: string }) {
                   data-testid="rail-layout-reset"
                   onClick={(event) => { event.stopPropagation(); rail.reset(); }}
                 >
-                  <RotateCcw size={16}/><span>{t("workspace.interface.resetSidebar")}</span>
+                  <Undo2 size={16}/><span>{t("workspace.interface.resetSidebar")}</span>
                 </button>
               )}
             </div>

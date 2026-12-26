@@ -193,10 +193,12 @@ test("a compact drawer keeps shortcuts, hidden unread counts and the open conver
       await expect(timeline.getByText("Update 0", { exact: true })).toBeVisible();
       await hedy.unroute(get);
       if (pack === "slack") {
+        // The message style, and no longer the pack, puts one's own messages at the start.
+        await call(hedy, "chat.style.update", { preset: "slack" });
         await call(hedy, "chat.message.send", { conversation: groups[0], text: "Acknowledged" });
         const bubble = hedy.locator(".ch-message.own .ch-receipt-line .ch-bubble").filter({ hasText: "Acknowledged" });
         await expect(bubble).toBeVisible();
-        expect((await bubble.boundingBox())!.x).toBeLessThan(panel!.x + panel!.width / 2);
+        await expect.poll(async () => (await bubble.boundingBox())!.x).toBeLessThan(panel!.x + panel!.width / 2);
         await bubble.hover();
         await expect(hedy.locator(".ch-message.own .ch-actions")).toBeVisible();
         await info.attach("compact-message-actions", { body: await hedy.screenshot(), contentType: "image/png" });
@@ -205,6 +207,7 @@ test("a compact drawer keeps shortcuts, hidden unread counts and the open conver
   } finally {
     gate.resolve();
     await hedy.unroute(get);
+    await call(hedy, "chat.style.update", { reset: true });
     await hedy.goto("about:blank");
     for (const conversation of groups) {
       for (const page of accounts) await call(page, "chat.conversation.leave", { conversation });
@@ -663,6 +666,172 @@ test("CHAT-020, CHAT-031: Home resizes beside a thread in both interface packs",
       await ada.setViewportSize({ width: 1440, height: 900 });
       await expect.poll(() => width(home)).toBeCloseTo(initial, 0);
     }
+  } finally {
+    await ada.setViewportSize(size);
+    await call(ada, "chat.conversation.delete", { conversation: space.id });
+    await visit(ada, "#/chat");
+  }
+});
+
+test("CHAT-020, CHAT-031: the panels beside a conversation are drawn wider and narrower, within limits and all alike", async ({}, info) => {
+  test.setTimeout(120_000);
+  const [, ada, grace] = accounts;
+  const size = ada.viewportSize()!;
+  const name = "Panel width " + Date.now();
+  const space = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name, people: [ids.grace] });
+  const room = ada.getByRole("region", { name, exact: true });
+  const main = room.locator(".ch-main");
+  const side = room.locator(".ch-side");
+  const thread = room.locator(".ch-thread");
+  const edge = room.getByRole("separator", { name: "Resize side panel" });
+  const timeline = room.getByRole("log", { name: "Messages" });
+  const tool = (label: string) => room.locator(".ch-conversation-head").getByRole("button", { name: label, exact: true });
+  const width = (element: Locator) => element.evaluate(node => node.getBoundingClientRect().width);
+  const values = () => edge.evaluate(node => ["valuemin", "valuenow", "valuemax"].map(value => Number(node.getAttribute("aria-" + value))));
+  const fromEnd = () => timeline.evaluate(node => node.scrollHeight - node.scrollTop - node.clientHeight);
+  const line = () => edge.evaluate(node => getComputedStyle(node, "::after").backgroundColor);
+  const firstSeen = (log = timeline) => log.evaluate(node => {
+    const top = node.getBoundingClientRect().top;
+    const row = Array.from(node.querySelectorAll('[id^="message-"]')).find(message => message.getBoundingClientRect().bottom > top)!;
+    return { id: row.id, offset: Math.round(row.getBoundingClientRect().top - top) };
+  });
+  async function drag(distance: number, meanwhile?: () => Promise<void>) {
+    const box = (await edge.boundingBox())!;
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await ada.mouse.move(x, y);
+    await ada.mouse.down();
+    await ada.mouse.move(x + distance, y, { steps: 12 });
+    await meanwhile?.();
+    await ada.mouse.up();
+  }
+  try {
+    const root = await call<{ id: string }>(grace, "chat.message.send", { conversation: space.id, text: "Which stage plan do we take?" });
+    await call(ada, "chat.message.send", { conversation: space.id, thread: root.id, text: "The second one" });
+    const words = (index: number) => "the doors open at nine and the tables stand in two rows, ".repeat(1 + index % 4);
+    for (let index = 1; index <= 24; index++) {
+      await call(index % 3 ? grace : ada, "chat.message.send", { conversation: space.id, text: `Note ${index}: ` + words(index) });
+      if (index <= 14) await call(index % 3 ? grace : ada, "chat.message.send", { conversation: space.id, thread: root.id, text: `Reply ${index}: ` + words(index) });
+    }
+    await ada.setViewportSize({ width: 1440, height: 900 });
+    await visit(ada, "#/chat/c/" + space.id);
+    await expect(timeline).toContainText("Note 24");
+    await expect.poll(fromEnd).toBeLessThanOrEqual(1);
+    await tool("View members").click();
+
+    // Half of the conversation is the usual width, and the edge says where it stands.
+    const all = await width(room);
+    await expect.poll(() => width(side)).toBeCloseTo(all / 2, 0);
+    expect(await values()).toEqual([320, Math.round(all / 2), Math.min(800, all - 360)]);
+    await expect(edge).toHaveAttribute("aria-orientation", "vertical");
+    expect((await edge.boundingBox())!.width).toBe(8);
+    await ada.mouse.move(30, 30);
+    await expect.poll(line).toBe("rgba(0, 0, 0, 0)");
+    await edge.hover();
+    await expect(edge).toHaveCSS("cursor", "col-resize");
+    await expect.poll(line).not.toBe("rgba(0, 0, 0, 0)");
+
+    // Both limits, by hand. Whoever is at the newest message stays there.
+    await drag(-60, async () => {
+      await expect.poll(() => width(side)).toBeCloseTo(all / 2 + 60, 0);
+      await info.attach("while dragging", { body: await ada.screenshot(), contentType: "image/png" });
+    });
+    await expect.poll(() => width(side)).toBeCloseTo(all / 2 + 60, 0);
+    await drag(-900);
+    await expect.poll(() => width(side)).toBeCloseTo(Math.min(800, all - 360), 0);
+    expect(await width(main)).toBeGreaterThanOrEqual(360);
+    expect(await fromEnd()).toBeLessThanOrEqual(1);
+    await drag(900);
+    await expect.poll(() => width(side)).toBe(320);
+    expect(await fromEnd()).toBeLessThanOrEqual(1);
+    await edge.dblclick();
+    await expect.poll(() => width(side)).toBeCloseTo(all / 2, 0);
+
+    // Whoever reads older messages keeps the first one they see.
+    await timeline.evaluate(node => { node.scrollTop = node.scrollHeight * 0.4; });
+    const seen = await firstSeen();
+    await drag(-240);
+    expect(await firstSeen()).toEqual(seen);
+    await drag(400);
+    expect(await firstSeen()).toEqual(seen);
+
+    // The keyboard does the same.
+    await edge.dblclick();
+    await edge.press("ArrowLeft");
+    await expect.poll(() => width(side)).toBeCloseTo(all / 2 + 16, 0);
+    await edge.press("End");
+    await expect.poll(() => width(side)).toBeCloseTo(Math.min(800, all - 360), 0);
+    await edge.press("Home");
+    await expect.poll(() => width(side)).toBe(320);
+    expect((await values())[1]).toBe(320);
+    await edge.press("Enter");
+    await expect.poll(() => width(side)).toBeCloseTo(all / 2, 0);
+    await edge.press("Home");
+    for (let step = 0; step < 5; step++) await edge.press("ArrowLeft");
+    await expect.poll(() => width(side)).toBe(400);
+    expect(await firstSeen()).toEqual(seen);
+
+    // One width for every panel, a thread too, and it is still there after a reload.
+    for (const label of ["Shared files", "Board", "View all threads"]) {
+      await tool(label).click();
+      await expect(tool(label)).toHaveAttribute("aria-pressed", "true");
+      await expect.poll(() => width(side)).toBe(400);
+    }
+    await ada.reload();
+    await expect(timeline).toContainText("Note 24");
+    await tool("View all threads").click();
+    await expect.poll(() => width(side)).toBe(400);
+    await side.getByRole("link", { name: /Which stage plan/ }).click();
+    await expect(thread).toContainText("The second one");
+    await expect.poll(() => width(thread)).toBe(400);
+    const replies = thread.getByRole("log");
+    await expect(replies).toContainText("Reply 14");
+    await replies.evaluate(node => { node.scrollTop = node.scrollHeight * 0.4; });
+    const seenReply = await firstSeen(replies);
+    await drag(-100);
+    await expect.poll(() => width(thread)).toBe(500);
+    expect(await firstSeen(replies)).toEqual(seenReply);
+    await edge.press("End");
+    await expect.poll(() => width(main)).toBeGreaterThanOrEqual(360);
+    await thread.getByRole("link", { name: "Close thread" }).click();
+    await expect(side).toBeVisible();
+
+    // In a narrower window the shown width gives way and the chosen one stays; without room there is nothing to draw.
+    await edge.press("Home");
+    for (let step = 0; step < 15; step++) await edge.press("ArrowLeft");
+    await expect.poll(() => width(side)).toBe(560);
+    await ada.setViewportSize({ width: 1100, height: 900 });
+    await expect.poll(async () => await width(room) - await width(side)).toBeCloseTo(360, 0);
+    await ada.setViewportSize({ width: 920, height: 900 });
+    await expect(side).toBeVisible();
+    await expect(edge).toBeHidden();
+    await ada.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(async () => await width(side) - await width(room)).toBeCloseTo(0, 0);
+    await expect(room.locator(".ch-panel-edge")).toHaveCount(0);
+    await ada.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(() => width(side)).toBe(560);
+    await tool("Expand panel").click();
+    await expect(room.locator(".ch-panel-edge")).toHaveCount(0);
+    await tool("Restore panel").click();
+    await expect.poll(() => width(side)).toBe(560);
+
+    // Read from right to left, the panel is at the left, and the edge and its arrows follow.
+    await ada.evaluate(() => { document.documentElement.dir = "rtl"; });
+    await drag(40);
+    await expect.poll(() => width(side)).toBe(600);
+    await edge.press("ArrowRight");
+    await expect.poll(() => width(side)).toBe(616);
+    await edge.dblclick();
+    await expect.poll(() => width(side)).toBeCloseTo(all / 2, 0);
+
+    // The other pack has the same edge.
+    await visit(ada, "?pack=slack#/chat/c/" + space.id);
+    await expect(ada.getByTestId("slack-topbar")).toBeVisible();
+    await tool("View members").click();
+    await expect.poll(async () => await width(side) / await width(room)).toBeCloseTo(0.5, 2);
+    await drag(900);
+    await expect.poll(() => width(side)).toBe(320);
+    await edge.dblclick();
+    await expect.poll(async () => await width(side) / await width(room)).toBeCloseTo(0.5, 2);
   } finally {
     await ada.setViewportSize(size);
     await call(ada, "chat.conversation.delete", { conversation: space.id });
