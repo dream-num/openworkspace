@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "Una tarea de la reunión espera tu confirmación",
   "todos.notify.reminder": "«{title}» vence a las {at}",
   "todos.notify.reopened": "{actor} ha vuelto a abrir «{title}»",
-  "todos.notify.spaceProposed": "Confirma la tarea: {title}"
+  "todos.notify.spaceProposed": "Confirma la tarea: {title}",
+  "todos.error.members": "Solo se pueden añadir miembros de esta organización a una tarea.",
+  "todos.error.move": "Una tarea solo se puede mover entre las listas de su propietario. Asígnala a alguien para pasársela.",
 };

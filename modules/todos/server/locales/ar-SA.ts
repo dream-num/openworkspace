@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "مهمة من الاجتماع بانتظار تأكيدك",
   "todos.notify.reminder": "يحين موعد «{title}» في {at}",
   "todos.notify.reopened": "أعاد {actor} فتح «{title}»",
-  "todos.notify.spaceProposed": "تأكيد المهمة: {title}"
+  "todos.notify.spaceProposed": "تأكيد المهمة: {title}",
+  "todos.error.members": "لا يمكن إضافة سوى أعضاء هذه المؤسسة إلى مهمة.",
+  "todos.error.move": "لا يمكن نقل المهمة إلا بين قوائم مالكها. عيّنها لشخص ما لتسليمها إليه.",
 };

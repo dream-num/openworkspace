@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "Tindak lanjut rapat menunggu konfirmasi Anda",
   "todos.notify.reminder": "“{title}” jatuh tempo pukul {at}",
   "todos.notify.reopened": "{actor} membuka kembali “{title}”",
-  "todos.notify.spaceProposed": "Konfirmasi tugas: {title}"
+  "todos.notify.spaceProposed": "Konfirmasi tugas: {title}",
+  "todos.error.members": "Hanya anggota organisasi ini yang dapat ditambahkan ke tugas.",
+  "todos.error.move": "Tugas hanya dapat dipindahkan antardaftar milik pemiliknya. Tetapkan ke seseorang untuk menyerahkannya.",
 };

@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "Zadanie ze spotkania czeka na Twoje potwierdzenie",
   "todos.notify.reminder": "Termin zadania „{title}” to {at}",
   "todos.notify.reopened": "Ponownie otwarto „{title}”. Autor zmiany: {actor}",
-  "todos.notify.spaceProposed": "Potwierdź zadanie: {title}"
+  "todos.notify.spaceProposed": "Potwierdź zadanie: {title}",
+  "todos.error.members": "Do zadania można dodać tylko członków tej organizacji.",
+  "todos.error.move": "Zadanie można przenosić tylko między listami jego właściciela. Aby je komuś przekazać, przypisz je tej osobie.",
 };

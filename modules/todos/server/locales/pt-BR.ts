@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "Uma ação da reunião aguarda sua confirmação",
   "todos.notify.reminder": "“{title}” vence às {at}",
   "todos.notify.reopened": "{actor} reabriu “{title}”",
-  "todos.notify.spaceProposed": "Confirme a tarefa: {title}"
+  "todos.notify.spaceProposed": "Confirme a tarefa: {title}",
+  "todos.error.members": "Somente membros desta organização podem ser adicionados a uma tarefa.",
+  "todos.error.move": "Uma tarefa só pode ser movida entre as listas do proprietário. Atribua a tarefa a alguém para repassá-la.",
 };

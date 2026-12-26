@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "Un’attività della riunione attende la tua conferma",
   "todos.notify.reminder": "«{title}» scade alle {at}",
   "todos.notify.reopened": "{actor} ha riaperto «{title}»",
-  "todos.notify.spaceProposed": "Conferma attività: {title}"
+  "todos.notify.spaceProposed": "Conferma attività: {title}",
+  "todos.error.members": "Solo i membri di questa organizzazione possono essere aggiunti a un’attività.",
+  "todos.error.move": "Un’attività può essere spostata solo tra gli elenchi del suo proprietario. Assegnala a qualcuno per affidargliela.",
 };

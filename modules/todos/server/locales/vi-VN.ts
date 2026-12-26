@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "Một việc sau cuộc họp đang chờ bạn xác nhận",
   "todos.notify.reminder": "“{title}” đến hạn lúc {at}",
   "todos.notify.reopened": "{actor} đã mở lại “{title}”",
-  "todos.notify.spaceProposed": "Xác nhận việc cần làm: {title}"
+  "todos.notify.spaceProposed": "Xác nhận việc cần làm: {title}",
+  "todos.error.members": "Chỉ có thể thêm thành viên của tổ chức này vào việc cần làm.",
+  "todos.error.move": "Việc cần làm chỉ có thể chuyển giữa các danh sách của chủ sở hữu. Hãy giao cho người khác để chuyển việc cho họ.",
 };

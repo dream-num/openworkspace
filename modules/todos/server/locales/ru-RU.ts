@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "Задача со встречи ждёт вашего подтверждения",
   "todos.notify.reminder": "Срок задачи «{title}» — {at}",
   "todos.notify.reopened": "Задача «{title}» снова открыта пользователем {actor}",
-  "todos.notify.spaceProposed": "Подтвердите задачу: {title}"
+  "todos.notify.spaceProposed": "Подтвердите задачу: {title}",
+  "todos.error.members": "К задаче можно добавить только участников этой организации.",
+  "todos.error.move": "Задачу можно перемещать только между списками её владельца. Чтобы передать её другому, назначьте её этому человеку.",
 };

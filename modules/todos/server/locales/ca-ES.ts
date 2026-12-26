@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "Una tasca de la reunió espera la teva confirmació",
   "todos.notify.reminder": "«{title}» venç a les {at}",
   "todos.notify.reopened": "{actor} ha tornat a obrir «{title}»",
-  "todos.notify.spaceProposed": "Confirma la tasca: {title}"
+  "todos.notify.spaceProposed": "Confirma la tasca: {title}",
+  "todos.error.members": "Només es poden afegir membres d’aquesta organització a una tasca.",
+  "todos.error.move": "Una tasca només es pot moure entre les llistes del seu propietari. Assigna-la a algú per passar-la-hi.",
 };

@@ -8,8 +8,8 @@ export default {
   "todos.attention.processReminder": "Erinnerung an eine Prozessaufgabe mit Frist",
   "todos.attention.reminder": "Erinnerung an eine fällige Aufgabe",
   "todos.attention.reminderAccount": "Die Aufgabe „{title}“ ist bald fällig.",
-  "todos.error.listNotFound": "Diese Liste gibt es nicht oder sie ist nicht für dich freigegeben.",
-  "todos.error.notFound": "Diese Aufgabe gibt es nicht oder du kannst sie nicht sehen.",
+  "todos.error.listNotFound": "Diese Liste gibt es nicht, oder sie ist nicht für Sie freigegeben.",
+  "todos.error.notFound": "Diese Aufgabe gibt es nicht, oder Sie können sie nicht sehen.",
   "todos.notify.assigned": "{actor} hat Ihnen eine Aufgabe zugewiesen: {title}",
   "todos.notify.dates": "{actor} hat die Fälligkeit von „{title}“ geändert",
   "todos.notify.done": "{actor} hat „{title}“ abgeschlossen",
@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "Eine Aufgabe aus einer Besprechung wartet auf Ihre Bestätigung",
   "todos.notify.reminder": "„{title}“ ist um {at} fällig",
   "todos.notify.reopened": "{actor} hat „{title}“ wieder geöffnet",
-  "todos.notify.spaceProposed": "Aufgabe bestätigen: {title}"
+  "todos.notify.spaceProposed": "Aufgabe bestätigen: {title}",
+  "todos.error.members": "Einer Aufgabe können nur Mitglieder dieser Organisation hinzugefügt werden.",
+  "todos.error.move": "Eine Aufgabe lässt sich nur zwischen den Listen ihres Besitzers verschieben. Weisen Sie sie jemandem zu, um sie zu übergeben.",
 };

@@ -19,5 +19,7 @@ export default {
   "todos.notify.proposed": "یک اقدام جلسه در انتظار تأیید شماست",
   "todos.notify.reminder": "مهلت «{title}» در {at} است",
   "todos.notify.reopened": "{actor} «{title}» را دوباره باز کرد",
-  "todos.notify.spaceProposed": "تأیید کار: {title}"
+  "todos.notify.spaceProposed": "تأیید کار: {title}",
+  "todos.error.members": "فقط اعضای این سازمان را می‌توان به یک کار افزود.",
+  "todos.error.move": "یک کار فقط بین فهرست‌های مالکش جابه‌جا می‌شود. برای سپردن آن به کسی، کار را به او واگذار کنید.",
 };

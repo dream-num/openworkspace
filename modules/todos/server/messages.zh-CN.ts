@@ -20,4 +20,6 @@ export default {
   "todos.attention.open": "在任务中打开",
   "todos.error.notFound": "这项待办不存在，或者你无权查看。",
   "todos.error.listNotFound": "这个列表不存在，或者没有与你共享。",
+  "todos.error.members": "只能将本组织的成员添加到待办事项。",
+  "todos.error.move": "待办事项只能在其所有者的列表之间移动。要交给其他人，请将其分配给对方。",
 };

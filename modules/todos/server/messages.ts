@@ -20,4 +20,6 @@ export default {
   "todos.attention.open": "Open in Tasks",
   "todos.error.notFound": "There is no such to-do, or you cannot see it.",
   "todos.error.listNotFound": "There is no such list, or it is not shared with you.",
+  "todos.error.members": "Only members of this organization can be added to a to-do.",
+  "todos.error.move": "A to-do can only move between its owner’s lists. Assign it to someone to give it to them.",
 };

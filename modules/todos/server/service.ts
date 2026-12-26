@@ -132,12 +132,12 @@ export function todoService(options: {
     if (!memberships || !wanted.length) return new Map(wanted.map((id) => [id, id]));
     return new Map((await memberships.people(workspace, wanted)).map((person) => [person.id, person.name]));
   }
-  async function members(workspace: string, ids: string[]): Promise<string[]> {
+  async function members(context: ExecutionContext, ids: string[]): Promise<string[]> {
     const unique = [...new Set(ids)];
     if (!memberships || !unique.length) return unique;
-    const found = await names(workspace, unique);
+    const found = await names(context.workspace, unique);
     const missing = unique.filter((id) => !found.has(id));
-    if (missing.length) invalid(`${missing.join(", ")} ${missing.length === 1 ? "is" : "are"} not in this organization: only its members are added to a to-do. organization.people.search finds them.`, { hintCapabilities: ["organization.people.search"] });
+    if (missing.length) invalid((await messages(context))("todos.error.members"), { detail: { people: missing }, hint: "`organization.people.search` finds the members.", hintCapabilities: ["organization.people.search"] });
     return unique;
   }
   const personView = (id: string, known: Map<string, string>): PersonView => ({ id, ...(known.get(id) ? { name: known.get(id) } : {}) });
@@ -167,7 +167,7 @@ export function todoService(options: {
   const zoneOf = (given: TimeZoneId | undefined, context: ExecutionContext): TimeZoneId => {
     const zone = given ?? context.localization?.timeZone;
     if (!zone) invalid("Name the time zone: the caller has none of their own here.");
-    if (!time.isZone(zone)) invalid(`"${zone}" is not a time zone this server knows. calendar.timezone.list names them.`, { hintCapabilities: ["calendar.timezone.list"] });
+    if (!time.isZone(zone)) invalid(`"${zone}" is not a time zone this server knows.`, { hint: "`calendar.timezone.list` names them.", hintCapabilities: ["calendar.timezone.list"] });
     return zone;
   };
   const at = (local: LocalDateTime, zone: TimeZoneId) => epochMilliseconds(time.toInstant(local, zone, icalendarDstPolicy).instant!);
@@ -748,7 +748,7 @@ export function todoService(options: {
     if (input.projectAssignee && (!project || !project.members.includes(input.projectAssignee))) invalid("Choose a project member.");
     if (project && (input.proposed || input.related?.length || input.repeat)) invalid("Shared project tasks follow project membership and cannot be proposals or repeat.");
     const itemOwner = project ? input.projectAssignee ?? parent?.owner ?? context.actor.id : spaceIdOfTodoList(list.id) ? context.actor.id : list.owner;
-    const related = (await members(context.workspace, input.related ?? [])).filter((id) => id !== itemOwner);
+    const related = (await members(context, input.related ?? [])).filter((id) => id !== itemOwner);
     const source = input.source ? await checkedSource(context, input.source) : undefined;
     const pending = Boolean(input.proposed) && !parent;
     const stamp = now();
@@ -821,7 +821,7 @@ export function todoService(options: {
     let added: string[] = [];
     let dropped: string[] = [];
     if (input.related !== undefined) {
-      const related = (await members(context.workspace, input.related)).filter((id) => id !== record.owner);
+      const related = (await members(context, input.related)).filter((id) => id !== record.owner);
       added = related.filter((id) => !record.related.includes(id));
       dropped = record.related.filter((id) => !related.includes(id));
       changes.related = related;
@@ -833,7 +833,7 @@ export function todoService(options: {
       if (record.parent) invalid("A step is in its parent's list: move its parent, or make it a to-do of its own first.");
       const { list } = await requireList(context, input.list, "write");
       if (scheduleProjectId(list.id)) invalid("Link a personal task to a project without changing its access.");
-      if (list.owner !== record.owner) invalid("A to-do moves between its owner's lists. To give it to someone, assign it with todos.item.assign.", { hintCapabilities: ["todos.item.assign"] });
+      if (list.owner !== record.owner) invalid((await messages(context))("todos.error.move"), { hint: "Assign it with `todos.item.assign`.", hintCapabilities: ["todos.item.assign"] });
       changes.list = list.id;
       moveSteps = list.id;
       target = list;
@@ -1018,7 +1018,7 @@ export function todoService(options: {
     const { record, level } = await reach(context, input.item, "manage");
     if (record.parent) invalid("A step goes with its parent; assign the parent, or make the step a to-do of its own first.");
     if (input.to === record.owner) invalid("That person owns it already.");
-    await members(context.workspace, [input.to]);
+    await members(context, [input.to]);
     if (record.state === "done" || record.state === "dismissed") throw new WorkspaceError("conflict", "Only an open or pending to-do is assigned.");
     const stamp = now();
     const saved = await repository.atomically(async (store) => {
@@ -1226,7 +1226,7 @@ export function todoService(options: {
       const { list } = await requireList(context, input.list, "manage");
       if (!authorization) throw new WorkspaceError("unavailable", "Sharing lists needs the authorization module, which this server does not run.");
       if (input.subject.kind === "user" && input.subject.id === list.owner) throw new WorkspaceError("conflict", "That is the list's owner, who has every access already.");
-      if (input.subject.kind === "user") await members(context.workspace, [input.subject.id]);
+      if (input.subject.kind === "user") await members(context, [input.subject.id]);
       if (input.subject.kind === "chat.conversation") {
         await authorization.check(context, ref(context.workspace, "chat.conversation", input.subject.id), "read").catch(() => {
           throw new WorkspaceError("not_found", "There is no such conversation, or you are not in it.");
