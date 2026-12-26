@@ -14,10 +14,12 @@ import { mailConnectKinds } from "@open-workspace/mail-contracts";
 import { serviceAccountCapabilities, type ServiceAccount } from "@open-workspace/core/service-account";
 import { importImapProviders } from "@open-workspace/core/mail-import";
 import { mailApi } from "./api";
-import { MailSetup } from "./MailSetup";
+import { MailSetup, SetupEntry } from "./MailSetup";
+import { MailServices, PrimaryMailbox, ProviderFilter } from "./MailServices";
 import { DeliverabilityAdmin } from "./AdminDeliverability";
 import { ExternalMailPolicy, MailRuleExamples } from "./ExternalMailPolicy";
 import { AccessPolicyAdmin, AliasesAdmin, GatewayAdmin, OrgRulesAdmin, SecurityPolicyAdmin } from "./AdminMailPolicies";
+import { MailCutover } from "./MailCutover";
 import { MailImports } from "./MailImports";
 import { MailImportWizard } from "./MailImportWizard";
 import { deliveryDetail } from "./delivery";
@@ -94,7 +96,7 @@ function PeopleMailboxes({ overview, onChange }: { overview: MailOverview; onCha
     {overview.bindings?.length ? <table className="ad-table ad-records" aria-label={t("mail.admin.people")}>
       <thead><tr><th>{t("mail.admin.person")}</th><th>{t("mail.admin.mailbox")}</th><th/></tr></thead>
       <tbody>{overview.bindings.map((binding) => <tr key={`${binding.user} ${binding.address}`}>
-        <td className="ad-record-title">{binding.name}</td><td>{binding.address}{binding.retained && ` · ${t("mail.web.retained")}`}</td>
+        <td className="ad-record-title">{binding.name}</td><td>{binding.address}{!binding.retained && <PrimaryMailbox overview={overview} reload={onChange} user={binding.user} address={binding.address}/>}{binding.retained && ` · ${t("mail.web.retained")}`}</td>
         <td className="ad-record-status"><button type="button" className="ad-link" onClick={() => void bind({ user: binding.user, address: binding.address, bound: false })}>{t("mail.admin.takeAway")}</button></td>
       </tr>)}</tbody>
     </table> : <div className="ad-value">{t("mail.admin.none")}</div>}
@@ -236,9 +238,10 @@ function SharedMailboxes({ overview }: { overview: MailOverview }) {
  * applications at Google and Microsoft, whether each provider is offered and why not, the IMAP servers allowed (all
  * set in the settings below), and who connected which mailbox, with ending all of a person's connections.
  */
-function Connected({ connected, onChange }: { connected: NonNullable<MailOverview["connected"]>; onChange: () => void }) {
+type ConnectedProps = { overview: MailOverview; connected: NonNullable<MailOverview["connected"]>; onChange(): void };
+
+function ProviderPolicy({ connected, onChange }: ConnectedProps) {
   const t = useT();
-  const locale = useLocale();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -256,8 +259,6 @@ function Connected({ connected, onChange }: { connected: NonNullable<MailOvervie
       setSelectedProviders(policy.providers);
     }, () => undefined);
   }, [connected]);
-  const people = [...new Map(connected.accounts.map((account) => [account.user, account.name])).entries()];
-  const when = (time: number) => displayDate(time, locale, { dateStyle: "medium", timeStyle: "short" });
   const updatePolicy = async (patch: { allowed?: boolean; providers?: MailConnectKind[] }) => {
     if (busy) return;
     const prevAllowed = allowed;
@@ -284,10 +285,6 @@ function Connected({ connected, onChange }: { connected: NonNullable<MailOvervie
       ? [...new Set([...selectedProviders, provider])]
       : selectedProviders.filter((entry) => entry !== provider);
     void updatePolicy({ providers: next });
-  };
-  const end = async (user: string) => {
-    setError("");
-    try { await callCapability("mail.admin.account.end", { user }); onChange(); } catch (failure) { setError(errorText(failure)); }
   };
   return <>
     <div className="ad-filters" role="group" aria-label={t("mail.admin.external.policy")}>
@@ -326,12 +323,27 @@ function Connected({ connected, onChange }: { connected: NonNullable<MailOvervie
       })}
     </ul>
     <p className="ad-hint">{connected.imapServers.length ? t("mail.admin.imapServers", { servers: connected.imapServers.join(", ") }) : t("mail.admin.noImapServers")}</p>
+    {error && <p className="ad-error" role="alert">{error}</p>}
+  </>;
+}
+
+function Connected({ connected, overview, onChange }: ConnectedProps) {
+  const t = useT();
+  const locale = useLocale();
+  const [error, setError] = useState("");
+  const people = [...new Map(connected.accounts.map((account) => [account.user, account.name])).entries()];
+  const when = (time: number) => displayDate(time, locale, { dateStyle: "medium", timeStyle: "short" });
+  const end = async (user: string) => {
+    setError("");
+    try { await callCapability("mail.admin.account.end", { user }); onChange(); } catch (failure) { setError(errorText(failure)); }
+  };
+  return <>
     {connected.accounts.length ? <table className="ad-table ad-records" aria-label={t("mail.admin.connectedMailboxes")}>
       <thead><tr><th>{t("mail.admin.person")}</th><th>{t("mail.admin.mailbox")}</th><th>{t("mail.admin.provider")}</th><th>{t("mail.admin.state")}</th><th>{t("mail.admin.external.lastSynced")}</th></tr></thead>
       <tbody>{connected.accounts.map((account) => {
         const brand = detectMailBrand({ provider: account.provider, address: account.address });
         return <tr key={`${account.user} ${account.address}`}>
-          <td className="ad-record-title">{account.name}</td><td>{account.address}</td>
+          <td className="ad-record-title">{account.name}</td><td>{account.address}{account.state === "active" && !account.shared && <PrimaryMailbox overview={overview} reload={onChange} user={account.user} address={account.address}/>}</td>
           <td>{brand && <><MailProviderMark brand={brand} size={16}/>{" "}</>}{t(`mail.provider.${account.provider}`)}</td>
           <td>{t(account.state === "active" ? "mail.admin.working" : "mail.web.reconnectNeeded")}</td>
           <td data-label={t("mail.admin.external.lastSynced")}>{account.sync?.lastSyncedAt ? when(account.sync.lastSyncedAt) : t("mail.web.notSyncedYet")}</td>
@@ -409,7 +421,12 @@ function Row({ id, title, hint, help, children }: { id: string; title: string; h
   </section>;
 }
 
-export default function AdminMail({ panel, settingsRevision }: AdminPageProps) {
+export default function AdminMail({ panel, settingsRevision, route }: AdminPageProps) {
+  const oldPanel = route?.split("?")[0];
+  useEffect(() => {
+    if (oldPanel === "server" || oldPanel === "domains") location.replace("#/admin/p/mail.settings/external?provider=native");
+  }, [oldPanel]);
+  if (oldPanel === "setup") panel = "setup";
   return <MailPanel key={panel} panel={panel} settingsRevision={settingsRevision}/>;
 }
 
@@ -425,18 +442,22 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
   const [revision, refresh] = useState(0);
   const load = useCallback(() => refresh(value => value + 1), []);
   const pageSize = 20;
-  const paged = panel === "mailboxes" || panel === "external" || panel === "migration";
-  const view = panel === "setup" ? "external" : paged ? panel : "summary";
+  const paged = panel === "mailboxes" || panel === "migration";
+  const view = paged ? panel : "external";
+  const [department, setDepartment] = useState("");
+  const [provider, setProvider] = useState("");
+  const [connection, setConnection] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     setError("");
     const timer = setTimeout(() => {
-      void callCapability<MailOverview>("mail.admin.overview.get", { view, query: query.trim(), offset, limit: pageSize }, { signal })
+      void callCapability<MailOverview>("mail.admin.overview.get", { view, query: query.trim(), offset, limit: pageSize,
+        ...(department && { department }), ...(provider && { provider }), ...(connection && { state: connection }) }, { signal })
         .then(result => { if (!signal.aborted) setOverview(result); }, failure => { if (!signal.aborted) setError(errorText(failure)); });
     }, query ? 250 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [view, query, offset, revision, settingsRevision]);
+  }, [view, query, department, connection, provider, offset, revision, settingsRevision]);
 
   async function test() {
     setTesting(true);
@@ -455,17 +476,13 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
     : !overview.configured ? t("mail.admin.incomplete") : overview.ready ? t(overview.mode === "test" ? "mail.admin.runningTest" : "mail.admin.connected") : t("mail.admin.notAnswering");
   return <>
     {error && <p className="ad-error" role="alert">{error}</p>}
-    {panel === "overview" && <div className="ml-setup-launch">
-      <div><strong>{t("mail.setup.title")}</strong><p>{t("mail.setup.intro")}</p></div>
-      <Button variant="filled" href="#/admin/p/mail.settings/setup">{t("mail.setup.start")}</Button>
-    </div>}
+    {overview && panel === "overview" && <>
+      <SetupEntry overview={overview}/>
+      <MailServices summary overview={overview} reload={load}/>
+    </>}
+    {overview && panel === "external" && <MailServices overview={overview} reload={load} add={<SetupEntry compact overview={overview}/>}/>}
     {panel === "setup" && overview && <MailSetup overview={overview} reload={load} domainsLink={domainsLink}/>}
-    {panel === "overview" && <div className="ad-setup-options">
-      <a href="#/admin/p/mail.settings/domains"><strong>{t("mail.admin.tabs.domains")}</strong><span>{t("mail.admin.setupDomain")}</span></a>
-      <a href="#/admin/p/mail.settings/external"><strong>{t("mail.admin.tabs.external")}</strong><span>{t("mail.admin.setupExternal")}</span></a>
-      <a href="#/admin/p/mail.settings/server"><strong>{t("mail.admin.tabs.server")}</strong><span>{t("mail.admin.setupServer")}</span></a>
-    </div>}
-    {panel === "domains" && <>
+    {panel === "external" && <>
       <ol className="ad-setup-steps">
         <li>{domainsLink ? <>{t("mail.admin.domainAdd")} <a className="ad-link" href={domainsLink}>{t("mail.admin.manageDomains")}</a></> : t("mail.admin.askForDomain")}</li>
         <li>{t("mail.admin.domainVerify")}</li>
@@ -496,7 +513,7 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
             {overview.mode === "test" && <p className="ad-hint">{t("mail.admin.thisMachine")}</p>}
           </Row>}
       </>}
-      {panel === "server" && overview.mode === "off" && overview.selfHosted && <details className="ad-section">
+      {panel === "external" && overview.mode === "off" && overview.selfHosted && <details className="ad-section">
         <summary>{t("mail.admin.advanced")}</summary>
         <Row id="connect" title={t("mail.admin.connect")} hint={t("mail.admin.connectHint")}>
           <div className="ad-value">{t("mail.admin.connectHow")}</div>
@@ -507,7 +524,7 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
           <div className="ad-actions"><button type="button" className="ad-button" onClick={load}>{t("mail.admin.checkAgain")}</button></div>
         </Row>
       </details>}
-      {panel === "domains" && overview.mode !== "off" &&
+      {panel === "external" && overview.mode !== "off" &&
         <Row id="domains" title={t("mail.admin.domains")} hint={t("mail.admin.domainsHint")}>
           {overview.verifiedDomains?.length ? <ul className="ad-source" aria-label={t("mail.admin.domains")}>
             {overview.verifiedDomains.map((item) => <li key={item.domain}>
@@ -518,7 +535,7 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
             : <div className="ad-value">{t("mail.admin.none")}</div>}
           <p className="ad-hint">{t("mail.admin.accounts", { count: overview.accounts })}{domainsLink && <> · <a href={domainsLink}>{t("mail.admin.manageDomains")}</a></>}</p>
         </Row>}
-      {!overview.ready && (panel === "mailboxes" || panel === "migration" || panel === "rules" || panel === "domains") &&
+      {!overview.ready && (panel === "mailboxes" && !overview.totals?.connected || panel === "migration" || panel === "rules") &&
         <p className="ad-message">{t("mail.admin.requiresServer")} <a href="#/admin/p/mail.settings/server">{t("mail.admin.tabs.server")}</a></p>}
       {panel === "external" && <>
         <div className="ad-setup-options">
@@ -530,8 +547,22 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
           ? <p className="ad-actions"><a className="ad-button primary" href="#/mail?setup=1">{t("mail.admin.openAdd")}</a></p>
           : <p className="ad-message">{t("mail.admin.needProvider")}</p>}
       </>}
-      {paged && (panel === "external" ? Boolean(overview.connected?.accounts.length || query || offset) : overview.ready) &&
+      {paged && Boolean(overview.ready || overview.totals?.connected || department || query || offset || provider || connection) &&
         <div className="ad-filters ad-account-filter">
+        {!!overview.departments?.length && <SelectControl className="ad-input" value={department} aria-label={t("mail.admin.department")}
+          onChange={event => { setDepartment(event.target.value); setOffset(0); }}>
+          <option value="">{t("mail.admin.allDepartments")}</option>
+          {overview.departments.map(item => <option key={item.id} value={item.id}>{item.displayPath}</option>)}
+        </SelectControl>}
+        {panel !== "migration" && <>
+          <ProviderFilter value={provider} onChange={value => { setProvider(value); setOffset(0); }}/>
+          <SelectControl className="ad-input" value={connection} aria-label={t("mail.admin.state")}
+            onChange={event => { setConnection(event.target.value); setOffset(0); }}>
+            <option value="">{t("mail.services.allStates")}</option>
+            <option value="active">{t("mail.admin.working")}</option>
+            <option value="reconnect">{t("mail.web.reconnectNeeded")}</option>
+          </SelectControl>
+        </>}
         <input type="search" className="ad-input" maxLength={200} value={query} aria-label={t("mail.admin.findAccount")} placeholder={t("mail.admin.findAccount")}
           onChange={event => { setQuery(event.target.value); setOffset(0); }}/>
         {offset > 0 && <Button variant="outlined" className="ad-button" onClick={() => setOffset(offset - pageSize)}>{t("mail.admin.previousPage")}</Button>}
@@ -576,6 +607,7 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
         </Row>
       </>}
       {panel === "migration" && overview.ready && <>
+        <MailCutover domains={overview.domains}/>
         <Row id="bulk-import" title={t("mail.import.wizard.title")} hint={t("mail.import.wizard.hint")}>
           <MailImportWizard overview={overview}/>
         </Row>
@@ -592,9 +624,12 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
         <Row id="deliverability" title={t("mail.admin.deliverability.title")} hint={t("mail.admin.deliverability.hint")}>
           <DeliverabilityAdmin overview={overview}/>
         </Row>}
-      {panel === "external" && overview.connected &&
+      {(panel === "external" || panel === "mailboxes") && overview.connected &&
         <Row id="connected" title={t("mail.admin.connected.title")} hint={t("mail.admin.connected.hint")}>
-          <Connected connected={overview.connected} onChange={load}/>
+          {panel === "external"
+            ? <ProviderPolicy overview={overview} connected={overview.connected} onChange={load}/>
+            : <Connected overview={overview} connected={overview.connected} onChange={load}/>}
+          {panel === "external" && <Button href="#/admin/p/mail.settings/mailboxes">{t("mail.admin.tabs.mailboxes")}</Button>}
         </Row>}
     </>}
   </>;

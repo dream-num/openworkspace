@@ -344,6 +344,7 @@ export function GatewayAdmin({ domains, guide }: { domains: string[]; guide?: {
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState<MailGatewayConfig>();
   const [selectedDomain, setSelectedDomain] = useState("");
+  const [sesRegion, setSesRegion] = useState("");
   function update(value: MailGatewayConfig, edited = true) {
     setConfig(value);
     if (!edited) setSaved(value);
@@ -411,8 +412,9 @@ export function GatewayAdmin({ domains, guide }: { domains: string[]; guide?: {
   const relayDomains = config.relayDomains ?? [];
   const relayed = relayDomains.includes(domain);
   const endpointChanged = saved?.host !== config.host || saved?.port !== config.port || saved?.user !== config.user;
-  const needsPassword = !!guide && !!config.user?.trim() && (!config.hasSecret || endpointChanged);
   const gatewayBrand = detectMailBrand({ host: config.host, address: config.from });
+  const ses = gatewayBrand === "aws-ses" && config.enabled;
+  const needsPassword = (ses || !!config.user?.trim()) && (endpointChanged && config.hasSecret || (!!guide || ses) && !config.hasSecret);
   const sender = <>
     <label className="ad-field">{t("mail.admin.gateway.from")}
       <TextField className="ad-input" type="email" value={config.from ?? ""} placeholder={t("mail.admin.gateway.fromPlaceholder")} disabled={locked}
@@ -441,12 +443,26 @@ export function GatewayAdmin({ domains, guide }: { domains: string[]; guide?: {
     {guide?.flow(config.enabled)}
     {(!guide || config.enabled) && <>
       {guide && <h4 className="ml-setup-form-title"><span data-place="ows">{t("mail.setup.at.ows")}</span>{t("mail.setup.smtp")}</h4>}
+      <details className="ml-service">
+        <summary>{t("mail.brand.awsSes")}</summary>
+        <p>{t("mail.services.sesHint")}</p>
+        <div className="ad-actions">
+          <label className="ad-field">{t("mail.services.sesRegion")}
+            <TextField className="ad-input" dir="ltr" value={sesRegion} disabled={locked}
+              onChange={event => setSesRegion(event.target.value.trim().toLowerCase())}/>
+          </label>
+          <Button disabled={locked || !/^(us|ca|eu|ap|sa|me|af|il|mx)-(?:gov-)?[a-z]+-\d+$/.test(sesRegion)} onClick={() => {
+            setSecret("");
+            update({ ...config, enabled: true, host: `email-smtp.${sesRegion}.amazonaws.com`, port: 587, security: "starttls", user: "" });
+          }}>{t("mail.services.sesApply")}</Button>
+        </div>
+      </details>
       <div className={guide ? "ml-setup-credentials" : "ad-filters ad-audit-filters"}>
         <label className="ad-field">{t(guide ? "mail.setup.smtpHost" : "mail.admin.gateway.host")}
           <TextField className="ad-input" value={config.host ?? ""} required={config.enabled} placeholder={t("mail.admin.gateway.hostPlaceholder")} disabled={locked}
             onChange={event => update({ ...config, host: event.target.value })}/></label>
         <label className="ad-field">{t(guide ? "mail.setup.smtpUser" : "mail.admin.gateway.user")}
-          <TextField className="ad-input" value={config.user ?? ""} disabled={locked} required={!!guide && !!secret}
+          <TextField className="ad-input" value={config.user ?? ""} disabled={locked} required={ses || !!guide && !!secret}
             onChange={event => update({ ...config, user: event.target.value })}/></label>
         <label className="ad-field">{t(guide ? "mail.setup.smtpPassword" : "mail.admin.gateway.secret")}
           <TextField className="ad-input" type="password" value={secret} autoComplete="new-password" required={needsPassword} disabled={locked}

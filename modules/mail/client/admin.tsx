@@ -18,26 +18,23 @@ export const mailPages: AdminPage[] = [
       title: "mail.admin.title",
       items: [
         { id: "overview", label: "mail.admin.tabs.overview", help: "mail.admin.tabs.overviewHelp" },
-        { id: "setup", label: "mail.setup.title", help: "mail.setup.intro" },
-        { id: "domains", label: "mail.admin.tabs.domains", help: "mail.admin.tabs.domainsHelp" },
         { id: "external", label: "mail.admin.tabs.external", help: "mail.admin.tabs.externalHelp",
           picker: {
             label: "mail.admin.providerSettings",
-            group: key => key.split(".")[1],
-            options: { google: "mail.provider.gmail", microsoft: "mail.provider.microsoft", imap: "mail.admin.imapSettings" },
+            group: key => key.endsWith(".selfHosted") ? "native" : key.split(".")[1],
+            options: { native: "mail.admin.tabs.server", google: "mail.provider.gmail", microsoft: "mail.provider.microsoft", imap: "mail.admin.imapSettings" },
           },
         },
         { id: "mailboxes", label: "mail.admin.tabs.mailboxes", help: "mail.admin.tabs.mailboxesHelp" },
         { id: "rules", label: "mail.admin.tabs.rules", help: "mail.admin.tabs.rulesHelp" },
         { id: "migration", label: "mail.admin.tabs.migration", help: "mail.admin.tabs.migrationHelp" },
         { id: "delivery", label: "mail.admin.tabs.delivery", help: "mail.admin.tabs.deliveryHelp" },
-        { id: "server", label: "mail.admin.tabs.server", help: "mail.admin.tabs.serverHelp" },
       ],
       setting: key => {
         if (/^mail\.(google|microsoft|imap|connect|externalAccounts)\./.test(key)) return "external";
         if (/^mail\.import\./.test(key)) return "migration";
         if (/^mail\.delivery\./.test(key)) return "delivery";
-        if (/^mail\.(native\.|selfHosted$)/.test(key)) return "server";
+        if (/^mail\.(native\.|selfHosted$)/.test(key)) return "external";
         return "rules";
       },
     },

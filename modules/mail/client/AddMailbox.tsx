@@ -47,16 +47,22 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
   }, []);
   const option = (provider: MailConnectOption["provider"]) => options.find((entry) => entry.provider === provider);
   const oauth = Boolean(option("imap")?.oauth);
-  const preset = option("imap")?.available ? option("imap")?.preset : undefined;
+  const services = options.flatMap(item => item.available ? (item.services ?? []).map(service => ({ ...service, provider: item.provider })) : []);
+  const match = services.find(item => item.domain === (reconnect?.address ?? email)?.split("@").pop()?.toLowerCase());
+  const [selected, setSelected] = useState(match ?? (services.length === 1 && !mailboxes.length ? services[0] : undefined));
+  const preset = selected?.preset ? { ...selected.preset, displayName: selected.name }
+    : option("imap")?.available ? option("imap")?.preset : undefined;
   const suggestion = workMailProvider(preset);
   const name = preset?.displayName || t(suggestion?.labelKey ?? "mail.setup.work");
   // Only skip the picker for a first mailbox with a single recommended route. Back still offers manual setup.
-  const initial = !reconnect && !mailboxes.length && !options.some(entry => entry.available && entry.provider !== "imap") ? preset : undefined;
+  const onlySuggestion = !services.length && !options.some(entry => entry.available && entry.provider !== "imap");
+  const initial = reconnect ? (reconnect.provider === "imap" && match ? preset : undefined)
+    : !mailboxes.length && (selected?.preset || onlySuggestion) ? preset : undefined;
   const [guided, setGuided] = useState(Boolean(initial));
   const [kind, setKind] = useState<"choose" | "imap" | "shared" | "delegated">(initial || reconnect?.provider === "imap" ? "imap" : "choose");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ address: reconnect?.address ?? (initial ? email ?? "" : ""), name: "", user: "", password: "" });
+  const [form, setForm] = useState({ address: reconnect?.address ?? (initial && (!selected || match) ? email ?? "" : ""), name: "", user: "", password: "" });
   const [imap, setImap] = useState<Server>(initial ? serverFieldsFor(initial.imap) : { host: "", port: "993", security: "tls" });
   const [smtp, setSmtp] = useState<Server>(initial ? serverFieldsFor(initial.smtp) : { host: "", port: "465", security: "tls" });
   const microsoft = mailboxes.filter((mailbox) => mailbox.provider === "microsoft" && mailbox.kind === "personal" && mailbox.state !== "reconnect");
@@ -64,14 +70,16 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
   const [via, setVia] = useState(microsoft[0]?.address ?? "");
   const [shared, setShared] = useState("");
   const [method, setMethod] = useState<"password" | "oauth">(initial && oauth ? "oauth" : "password");
-  function chooseOrganizationServers() {
-    if (!preset) return;
+  function chooseOrganizationServers(service?: (typeof services)[number]) {
+    const pair = service?.preset ?? option("imap")?.preset;
+    if (!pair) return;
+    setSelected(service);
     setGuided(true);
     setKind("imap");
     setMethod(oauth ? "oauth" : "password");
-    setForm({ address: email ?? "", name: "", user: "", password: "" });
-    setImap(serverFieldsFor(preset.imap));
-    setSmtp(serverFieldsFor(preset.smtp));
+    setForm({ address: !service || service === match ? email ?? "" : "", name: "", user: "", password: "" });
+    setImap(serverFieldsFor(pair.imap));
+    setSmtp(serverFieldsFor(pair.smtp));
   }
   function back() {
     setProblem("");
@@ -182,11 +190,17 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
       <button type="button" className="ml-round" aria-label={t("mail.add.close")} title={t("mail.add.close")} onClick={onClose}><X size={20}/></button></header>
     {reconnect && <p className="ml-why">{t("mail.add.reconnectHint", { address: reconnect.address })}</p>}
     {kind === "choose" && <div className="ml-providers">
-      {!reconnect && preset && <div>
-        <Button variant="tonal" className="ml-work-provider" disabled={busy} onClick={chooseOrganizationServers}>{mark}<span>{name}</span></Button>
+      {!reconnect && services.map(item => <div key={item.domain}>
+        <Button variant={item === match ? "tonal" : "outlined"} disabled={busy} className="ml-work-provider"
+          onClick={() => item.provider === "imap" ? chooseOrganizationServers(item) : void signIn(item.provider)}>
+          <Mail size={20}/><span>{item.name} · {item.domain}</span>
+        </Button>
+      </div>)}
+      {!reconnect && !services.length && preset && <div>
+        <Button variant="tonal" className="ml-work-provider" disabled={busy} onClick={() => chooseOrganizationServers()}>{mark}<span>{name}</span></Button>
         <p className="ml-why">{t("mail.setup.workHint", { host: preset.imap.host })}</p>
       </div>}
-      {(["gmail", "microsoft"] as const).filter((provider) => !reconnect || reconnect.provider === provider).map((provider) => {
+      {(["gmail", "microsoft"] as const).filter(provider => reconnect ? reconnect.provider === provider : !option(provider)?.managedOnly).map((provider) => {
         const state = option(provider);
         return <div key={provider}>
           <button type="button" className="ml-outlined ml-provider-btn" disabled={busy || !state?.available} aria-describedby={state?.available ? undefined : `ml-why-${provider}`} onClick={() => void signIn(provider)}>
@@ -195,7 +209,7 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
           {!state?.available && <p className="ml-why" id={`ml-why-${provider}`}>{state?.reason ?? t("mail.add.notOffered")}</p>}
         </div>;
       })}
-      {!reconnect && <div>
+      {!reconnect && !option("imap")?.managedOnly && <div>
         <button type="button" className="ml-outlined ml-provider-btn" disabled={!option("imap")?.available} aria-describedby={option("imap")?.available ? undefined : "ml-why-imap"} onClick={() => setKind("imap")}>
           <Mail size={20} aria-hidden="true"/>
           <span>{t("mail.add.imap")}</span></button>

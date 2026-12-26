@@ -231,6 +231,7 @@ function MailboxMenu({ mailboxes, current, unified, onChoose, onChooseUnified, o
                 : mailbox.kind === "shared" && isSelfHostedProvider(mailbox.provider) ? <em>{t(mailbox.rights.sendAs ? "mail.web.sharedSend" : "mail.web.sharedRead")}</em>
                 : !isSelfHostedProvider(mailbox.provider) ? <em>{t(`mail.provider.${mailbox.provider}`)}{mailbox.kind === "shared" ? ` · ${t("mail.web.sharedByProvider")}` : ""}</em> : null}</span>
           {unread[mailbox.address] ? <span className="ml-count" aria-label={t("mail.web.unreadCount", { count: unread[mailbox.address] })}>{unread[mailbox.address]}</span> : null}
+          {mailbox.primary && mailboxes.length > 1 && <span className="ml-count">{t("mail.services.primary")}</span>}
           {!unified && mailbox.address === current?.address && <Check size={18} aria-hidden="true"/>}
         </button>;
       })}
@@ -735,7 +736,9 @@ export default function WebMail({ app, route }: AppPageProps) {
   // use is still asked for, so that the server's refusal is what they see (MAT-02).
   const remembered = typeof localStorage === "undefined" ? undefined : localStorage.getItem(`${LAST_MAILBOX}.${me}`) ?? undefined;
   const unified = place.mailbox === ALL_INBOXES;
-  const address = place.mailbox || (mailboxes?.some((mailbox) => mailbox.address === remembered) ? remembered : mailboxes?.[0]?.address);
+  const primary = mailboxes?.find(item => item.primary && item.state !== "reconnect" && item.rights.sendAs)
+    ?? mailboxes?.find(item => item.kind === "personal" && item.state !== "reconnect" && item.rights.sendAs);
+  const address = place.mailbox || (mailboxes?.some((mailbox) => mailbox.address === remembered) ? remembered : primary?.address ?? mailboxes?.[0]?.address);
   const current = unified ? undefined : mailboxes?.find((mailbox) => mailbox.address === address);
   const returnedImport = ["ready", "denied", "failed"].includes(new URLSearchParams(splitRouteQuery(route)[1]).get("import") ?? "");
   useEffect(() => {
@@ -1008,10 +1011,12 @@ export default function WebMail({ app, route }: AppPageProps) {
     setSettingsDialog(undefined);
     go({ mailbox: mailbox.address, view: "inbox", query: "" });
   };
+  const composingMailbox = unified ? primary : current;
   const compose = async (next?: Partial<Draft>) => {
-    if (!current) return;
+    const sender = composingMailbox;
+    if (!sender) return;
     const request = ++openingDraft.current;
-    const kept = next || draft?.from === current.address ? undefined : drafts.get(current.address);
+    const kept = next || draft?.from === sender.address ? undefined : drafts.get(sender.address);
     if (composer.current && !await composer.current.saveAndClose()) return;
     if (request !== openingDraft.current) return;
     if (kept) {
@@ -1030,10 +1035,10 @@ export default function WebMail({ app, route }: AppPageProps) {
         drafts.remove(kept.from);
       }
     }
-    const fresh: Draft = { send: newSend(), mode: "new", from: current.address, to: "", cc: "", bcc: "", subject: "", text: "", attachments: [], ...next };
-    if (current.personalSettings) {
+    const fresh: Draft = { send: newSend(), mode: "new", from: sender.address, to: "", cc: "", bcc: "", subject: "", text: "", attachments: [], ...next };
+    if (sender.personalSettings) {
       try {
-        const signature = await mailApi.signature(current.address);
+        const signature = await mailApi.signature(sender.address);
         if (signature.text) fresh.text = fresh.text ? `${fresh.text}\n\n${signature.text}` : "\n\n" + signature.text;
       } catch (failure) {
         if (request === openingDraft.current) setNotice(t("mail.signature.missing", { reason: errorText(failure) }));
@@ -1321,15 +1326,15 @@ export default function WebMail({ app, route }: AppPageProps) {
         icon={Pencil}
         size="sm"
         label={t("mail.web.compose")}
-        title={current?.rights.sendAs ? t("mail.web.compose") : t("mail.web.readOnly")}
-        disabled={!current?.rights.sendAs}
+        title={composingMailbox?.rights.sendAs ? t("mail.web.compose") : t("mail.web.readOnly")}
+        disabled={!composingMailbox?.rights.sendAs}
         onClick={() => compose()}
       />
     ) : undefined}
     sidebar={<MailSidebar {...sidebar} unread={count("inbox")?.unread} inbox={routeOf({ mailbox: address, view: "inbox", query: "" })}>
       <SurfaceSidebar className="ml-nav" aria-label={t("mail.web.folders")}
         action={!headerAction && (
-          <button type="button" className="ml-compose" disabled={!current?.rights.sendAs} title={current?.rights.sendAs ? undefined : t("mail.web.readOnly")} onClick={() => compose()}><Pencil size={24}/><span>{t("mail.web.compose")}</span></button>
+          <button type="button" className="ml-compose" disabled={!composingMailbox?.rights.sendAs} title={composingMailbox?.rights.sendAs ? undefined : t("mail.web.readOnly")} onClick={() => compose()}><Pencil size={24}/><span>{t("mail.web.compose")}</span></button>
         )}>
         {NAVIGATION.map((folder) => {
           const chosen = place.view === folder;
@@ -1427,7 +1432,7 @@ export default function WebMail({ app, route }: AppPageProps) {
             setFolderVersion(value => value + 1);
           }}/>;
       })}
-      {draft && draftMailbox?.rights.sendAs && <Composer key={draft.send} ref={composer} draft={draft} mailbox={draftMailbox} visible={draft.from === address} writing={status?.writing}
+      {draft && draftMailbox?.rights.sendAs && <Composer key={draft.send} ref={composer} draft={draft} mailbox={draftMailbox} visible={draft.from === composingMailbox?.address} writing={status?.writing}
         outboundLimit={status?.limits?.outboundAttachmentBytes} legalSignature={status?.legalSignature}
         localOnlyTest={Boolean(status?.mode === "test" && !status?.gatewayEnabled && isSelfHostedProvider(draftMailbox.provider) && isTestAddress(draftMailbox.address))}
         onChange={next => setDraft(current => current?.send === next.send ? next : current)}
