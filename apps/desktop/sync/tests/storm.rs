@@ -7,7 +7,7 @@ use ows_sync::{
     known,
     names::{self, HOLD, System},
     remote::{Id, Kept, MINE, Sort},
-    report::{Answer, Question, State, Why},
+    report::{Answer, Keep, Question, State, Why},
     testing::{
         cloud::Cloud,
         desk::{Desk, ROOT},
@@ -18,7 +18,7 @@ use ows_sync::{
 use std::{
     collections::{HashMap, HashSet},
     path::{Path, PathBuf},
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, atomic::Ordering},
 };
 
 const NAMES: [&str; 11] = [
@@ -246,6 +246,29 @@ fn run(desk: &mut Desk) -> State {
     }
 }
 
+/// Several files are carried at once, and what became of each is heard late and in any order, while the engine looks
+/// at both sides again and again.
+fn at_once(desk: &mut Desk, random: &mut fastrand::Rng) {
+    let mut done = vec![];
+    for _ in 0..random.usize(1..20) {
+        for id in desk.cloud.news() {
+            desk.engine().changed_there(Some(&id));
+        }
+        desk.engine().step();
+        while let Some(job) = desk.engine().next_job() {
+            done.push(desk.engine().carrier().run(job));
+        }
+        if !done.is_empty() && random.bool() {
+            let outcome = done.swap_remove(random.usize(0..done.len()));
+            desk.engine().finish(outcome);
+        }
+        desk.clock.fetch_add(random.i64(0..3_000), Ordering::SeqCst);
+    }
+    for outcome in done {
+        desk.engine().finish(outcome);
+    }
+}
+
 /// Both sides have the same, and what is on one alone is told.
 fn compare(desk: &mut Desk) -> Result<(), String> {
     let status = desk.status();
@@ -261,6 +284,14 @@ fn compare(desk: &mut Desk) -> Result<(), String> {
         .collect();
     let system = Shared(desk.memory.clone()).system();
     let entries = desk.engine().known().entries().clone();
+    let without = desk.engine().without().to_vec();
+    let is_out = |id: &str| {
+        let mut at = Some(id);
+        while let Some(id) = at.filter(|id| !without.iter().any(|out| out == id)) {
+            at = items.get(id).map(|item| item.parent.as_str());
+        }
+        at.is_some()
+    };
     let mut paths = HashSet::new();
     for entry in entries.values() {
         let mut path = entry.here.clone();
@@ -292,15 +323,19 @@ fn compare(desk: &mut Desk) -> Result<(), String> {
             && status
                 .troubles
                 .iter()
-                .any(|t| t.id.is_none() && t.why == Why::Locked)
+                .any(|t| t.id.is_none() && matches!(t.why, Why::Locked | Why::LeftOut))
         {
-            // It went into a new folder that Drive does not take yet, and waits with it.
+            // It went into a new folder that does not go to Drive yet, and waits with it.
             continue;
         }
         if desk.cloud.is_gone(&entry.id) {
             return Err(format!("{path} is gone in Drive"));
         }
-        if item.parent != entry.parent {
+        if is_out(&entry.id) {
+            return Err(format!("{path} is still here and was left out"));
+        }
+        // What moved into a folder that is kept out stays where it was.
+        if item.parent != entry.parent && !told_there.contains(&item.parent) {
             return Err(format!("{path} is in another folder in Drive"));
         }
         let name = names::encode(&item.name, system);
@@ -332,7 +367,11 @@ fn compare(desk: &mut Desk) -> Result<(), String> {
         }
     }
     for (id, item) in &items {
-        if !desk.cloud.is_gone(id) && !entries.contains_key(id) && !told_there.contains(id) {
+        if !desk.cloud.is_gone(id)
+            && !entries.contains_key(id)
+            && !told_there.contains(id)
+            && !is_out(id)
+        {
             // In a folder that is not here itself.
             let mut at = &item.parent;
             while let Some(folder) = items.get(at).filter(|_| !told_there.contains(at)) {
@@ -356,6 +395,7 @@ fn compare(desk: &mut Desk) -> Result<(), String> {
         .into_iter()
         .map(|(name, _)| name);
     let left: Vec<_> = left
+        .filter(|name| !name.starts_with("replaced"))
         .filter(|name| !waits.iter().any(|coming| coming.name == *name))
         .collect();
     if left != ["folder"] {
@@ -369,6 +409,65 @@ fn compare(desk: &mut Desk) -> Result<(), String> {
 const OPEN: u64 = 1_000_000;
 /// And from this one on there are names that find another file on Windows.
 const SHORT: u64 = 2_000_000;
+/// And from this one on Ada leaves folders out, keeps names out, and says what becomes of conflicts, and Grace saves
+/// even right before the last part of an upload. Half of the workspaces are from before Drive could refuse that part;
+/// there she does not.
+const MORE: u64 = 3_000_000;
+/// And from this one on several files are carried at once.
+const LATE: u64 = 4_000_000;
+
+/// What Ada says in the client.
+fn settings(desk: &mut Desk, random: &mut fastrand::Rng, storm: &Mutex<Storm>) {
+    let line = match random.usize(0..14) {
+        0 => {
+            let items = desk.cloud.items();
+            let mut folders = items.iter().filter(|(_, item)| item.sort == Sort::Folder);
+            let much = folders.clone().count();
+            if much == 0 {
+                return;
+            }
+            let (id, item) = folders.nth(random.usize(0..much)).unwrap();
+            desk.engine().leave_out(id).unwrap();
+            format!("Ada leaves out {id} {}", item.name)
+        }
+        1 | 2 => {
+            let Some(id) = desk.engine().without().first().cloned() else {
+                return;
+            };
+            desk.engine().take_in(&id).unwrap();
+            format!("Ada takes {id} in again")
+        }
+        3 => {
+            let rules = [
+                &["c"][..],
+                &[],
+                &["*.tmp", "team/b.txt"],
+                &["Team"],
+                &["?.txt"],
+            ];
+            let rules = rules[random.usize(0..rules.len())];
+            let rules: Vec<String> = rules.iter().map(|rule| (*rule).into()).collect();
+            desk.engine().ignore(&rules).unwrap();
+            format!("Ada keeps out {rules:?}")
+        }
+        4..=6 => {
+            let conflicts = desk.status().conflicts;
+            if conflicts.is_empty() {
+                return;
+            }
+            let one = &conflicts[random.usize(0..conflicts.len())];
+            let keep = [Keep::Mine, Keep::Theirs, Keep::Both][random.usize(0..3)];
+            let goes = desk.memory.bytes(&desk.path(&one.of));
+            let why = desk.engine().resolve(&one.copy, keep).unwrap();
+            if keep == Keep::Mine && why.is_none() {
+                storm.lock().unwrap().drop_all(goes);
+            }
+            format!("Ada keeps {keep:?} of {one:?}: {why:?}")
+        }
+        _ => return,
+    };
+    storm.lock().unwrap().log.push(line);
+}
 
 fn storm(seed: u64) -> Result<(), String> {
     let system = [System::Mac, System::Windows, System::Linux][seed as usize % 3];
@@ -381,7 +480,7 @@ fn storm(seed: u64) -> Result<(), String> {
     desk.cloud.options.lock().unwrap().no_first_hash = random.bool();
     let storm = Arc::new(Mutex::new(Storm {
         random: random.fork(),
-        names: if seed >= SHORT { 11 } else { 9 },
+        names: if (SHORT..MORE).contains(&seed) { 11 } else { 9 },
         written: 0,
         over: HashSet::new(),
         log: vec![],
@@ -391,6 +490,8 @@ fn storm(seed: u64) -> Result<(), String> {
     }
     run(&mut desk);
     let calm = random.bool();
+    let is_old = seed < MORE || random.bool();
+    desk.cloud.options.lock().unwrap().is_old = is_old;
     for _ in 0..30 {
         if seed >= OPEN {
             match random.usize(0..6) {
@@ -414,6 +515,9 @@ fn storm(seed: u64) -> Result<(), String> {
                 _ => {}
             }
         }
+        if seed >= MORE {
+            settings(&mut desk, &mut random, &storm);
+        }
         match random.usize(0..12) {
             0..=3 => {
                 let paths = storm.lock().unwrap().ada(&desk.memory);
@@ -427,12 +531,12 @@ fn storm(seed: u64) -> Result<(), String> {
             8 => desk.cloud.options.lock().unwrap().lost = random.u32(0..30),
             9 if !calm => {
                 // Others at the worst moments. What Grace saves between the last look at a file and the last part of
-                // an upload is replaced: Drive has no way to refuse that part.
+                // an upload is replaced by an older workspace: that one has no way to refuse the part.
                 let (storm, memory, cloud) =
                     (storm.clone(), desk.memory.clone(), desk.cloud.clone());
                 let (rounds, mut random) = (random.usize(0..40), random.fork());
                 *desk.fuse.meanwhile.lock().unwrap() = Some(Box::new(move |step| {
-                    if random.usize(0..25) == 0 && step != "send_last" {
+                    if random.usize(0..25) == 0 && (step != "send_last" || !is_old) {
                         storm.lock().unwrap().grace(&cloud);
                     }
                     if random.usize(0..25) == 0 {
@@ -458,6 +562,7 @@ fn storm(seed: u64) -> Result<(), String> {
                     .push("the engine starts again".into());
                 desk.restart();
             }
+            _ if seed >= LATE && random.bool() => at_once(&mut desk, &mut random),
             _ => {
                 for _ in 0..random.usize(0..12) {
                     let news = desk.cloud.news();
@@ -482,7 +587,10 @@ fn storm(seed: u64) -> Result<(), String> {
         format!("seed {seed}: {what}\n{log}\n{here:#?}\n{there:#?}")
     };
     let mut kept: HashSet<String> = HashSet::new();
-    for (_, bytes) in desk.memory.all(Path::new("/")) {
+    let put_by = format!("{HOLD}/replaced/");
+    for (path, bytes) in desk.memory.all(Path::new("/")) {
+        // What was put by for a while is not what keeps anything.
+        let bytes = bytes.filter(|_| !path.contains(&put_by));
         kept.extend(bytes.map(|bytes| String::from_utf8(bytes).unwrap()));
     }
     for id in desk.cloud.items().keys() {
@@ -546,7 +654,7 @@ fn nothing_is_lost_and_both_sides_agree() {
     let (first, count) = (number("STORM", 0), number("STORMS", 300));
     let mut bad = vec![];
     let found = FOUND.into_iter().filter(|_| count > 1);
-    let later = [OPEN, SHORT]
+    let later = [OPEN, SHORT, MORE, LATE]
         .into_iter()
         .flat_map(|from| from..from + count);
     let later = later.filter(|_| first == 0 && count > 1);

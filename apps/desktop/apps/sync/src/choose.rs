@@ -4,7 +4,7 @@ use gpui::{
     AnyElement, App, Context, Div, IntoElement, ParentElement, Render, Role, SharedString, Styled,
     Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, checkbox::Checkbox, scroll::ScrollableElement};
+use gpui_component::{checkbox::Checkbox, scroll::ScrollableElement};
 use ows_sync::remote::{Entry, Id, MINE, Remote, Sort};
 use ows_ui::{
     Answer, Loaded, Named, Paints, Words,
@@ -67,9 +67,13 @@ impl Trees {
             shared,
         }
     }
-    fn find(&self, id: &str) -> Option<&Branch> {
-        let mut all = self.mine.iter().chain(&self.shared);
-        all.find_map(|branch| branch.find(id))
+    fn all(&self) -> impl Iterator<Item = &Branch> {
+        self.mine.iter().chain(&self.shared)
+    }
+    /// The folders from the top down to this one, itself the last.
+    fn way(&self, id: &str) -> Option<Vec<&Branch>> {
+        let mut way = vec![];
+        self.all().any(|top| top.way(id, &mut way)).then_some(way)
     }
 }
 
@@ -102,11 +106,106 @@ impl Branch {
     fn order(&self) -> (String, Id) {
         (self.name.to_lowercase(), self.id.clone())
     }
-    fn find(&self, id: &str) -> Option<&Self> {
-        if self.id == id {
-            return Some(self);
+    fn way<'a>(&'a self, id: &str, way: &mut Vec<&'a Self>) -> bool {
+        way.push(self);
+        let found = self.id == id || self.folders.iter().any(|folder| folder.way(id, way));
+        if !found {
+            way.pop();
         }
-        self.folders.iter().find_map(|folder| folder.find(id))
+        found
+    }
+    /// The folders in it, however deep.
+    fn inside(&self, ids: &mut BTreeSet<Id>) {
+        for folder in &self.folders {
+            ids.insert(folder.id.clone());
+            folder.inside(ids);
+        }
+    }
+}
+
+/// Which folders are kept here: some, with all that is in them, and in those again some that are not.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Chosen {
+    pub places: BTreeSet<Id>,
+    pub without: BTreeSet<Id>,
+}
+impl Chosen {
+    pub fn of(places: impl IntoIterator<Item = Id>, without: impl IntoIterator<Item = Id>) -> Self {
+        Self {
+            places: places.into_iter().collect(),
+            without: without.into_iter().collect(),
+        }
+    }
+    pub fn lists(&self) -> (Vec<Id>, Vec<Id>) {
+        let list = |ids: &BTreeSet<Id>| ids.iter().cloned().collect();
+        (list(&self.places), list(&self.without))
+    }
+    /// Whether a folder is kept, where the one it is in is kept or not.
+    fn keeps(&self, id: &str, comes: bool) -> bool {
+        self.places.contains(id) || (comes && !self.without.contains(id))
+    }
+    /// Whether something in a folder is not as the folder itself.
+    fn is_mixed(&self, branch: &Branch, kept: bool) -> bool {
+        let differs = |folder: &Branch| {
+            let keeps = self.keeps(&folder.id, kept);
+            keeps != kept || self.is_mixed(folder, keeps)
+        };
+        branch.folders.iter().any(differs)
+    }
+    /// How many files and bytes of a folder are kept.
+    fn brings(&self, branch: &Branch, comes: bool) -> (usize, u64) {
+        let kept = self.keeps(&branch.id, comes);
+        let (mut files, mut bytes) = if kept {
+            (branch.files, branch.size)
+        } else {
+            (0, 0)
+        };
+        for folder in &branch.folders {
+            if kept {
+                (files, bytes) = (files - folder.files, bytes - folder.size);
+            }
+            let brings = self.brings(folder, kept);
+            (files, bytes) = (files + brings.0, bytes + brings.1);
+        }
+        (files, bytes)
+    }
+    fn tick(&mut self, trees: &Trees, id: &str, on: bool) {
+        let Some(way) = trees.way(id) else { return };
+        // What is in it is as it is from now on.
+        let mut inside = BTreeSet::new();
+        way[way.len() - 1].inside(&mut inside);
+        self.places.retain(|id| !inside.contains(id));
+        self.without.retain(|id| !inside.contains(id));
+        let above = &way[..way.len() - 1];
+        let comes = |chosen: &Self| {
+            let down = above.iter();
+            down.fold(false, |comes, folder| chosen.keeps(&folder.id, comes))
+        };
+        if !on {
+            self.places.remove(id);
+            if comes(self) {
+                self.without.insert(id.to_owned());
+            }
+            return;
+        }
+        self.without.remove(id);
+        if self.keeps(id, comes(self)) {
+            return;
+        }
+        // The folder above that was left out comes back, and what else is in it stays out by itself.
+        let out = above
+            .iter()
+            .rposition(|folder| self.without.contains(&folder.id));
+        let Some(out) = out else {
+            self.places.insert(id.to_owned());
+            return;
+        };
+        self.without.remove(&way[out].id);
+        for step in way[out..].windows(2) {
+            let others = step[0].folders.iter();
+            let others = others.filter(|folder| folder.id != step[1].id);
+            self.without.extend(others.map(|folder| folder.id.clone()));
+        }
     }
 }
 
@@ -114,17 +213,16 @@ pub struct Choose {
     trees: Loaded<Trees>,
     remote: Arc<dyn Remote>,
     open: BTreeSet<Id>,
-    pub chosen: BTreeSet<Id>,
+    pub chosen: Chosen,
 }
 
 impl Choose {
-    /// Shows `chosen` as chosen, or the person's own files where nothing is yet.
-    pub fn new(remote: Arc<dyn Remote>, chosen: &[Id], cx: &mut Context<Self>) -> Self {
+    pub fn new(remote: Arc<dyn Remote>, chosen: Chosen, cx: &mut Context<Self>) -> Self {
         let mut this = Self {
             trees: Loaded::Waiting,
             remote,
             open: BTreeSet::from([MINE.to_owned()]),
-            chosen: chosen.iter().cloned().collect(),
+            chosen,
         };
         this.read(cx);
         this
@@ -149,32 +247,16 @@ impl Choose {
 
     /// How many files and bytes the chosen folders hold together.
     pub fn whole(&self) -> Option<(usize, u64)> {
-        let trees = self.trees.ready()?;
-        let within = |id: &Id| {
-            let mut others = self.chosen.iter().filter(|other| *other != id);
-            others.any(|other| {
-                let other = trees.find(other);
-                other.is_some_and(|other| other.find(id).is_some())
-            })
-        };
-        let chosen = self.chosen.iter().filter(|id| !within(id));
-        let chosen = chosen.filter_map(|id| trees.find(id));
-        Some(chosen.fold((0, 0), |(files, size), branch| {
-            (files + branch.files, size + branch.size)
+        let tops = self.trees.ready()?.all();
+        Some(tops.fold((0, 0), |(files, bytes), top| {
+            let brings = self.chosen.brings(top, false);
+            (files + brings.0, bytes + brings.1)
         }))
     }
 
     fn tick(&mut self, id: &Id, on: bool, cx: &mut Context<Self>) {
-        if on {
-            self.chosen.insert(id.clone());
-            // What is in it comes with it.
-            let inside = self.trees.ready().and_then(|trees| trees.find(id)).cloned();
-            self.chosen.retain(|other| {
-                let inside = inside.as_ref().and_then(|branch| branch.find(other));
-                other == id || inside.is_none()
-            });
-        } else {
-            self.chosen.remove(id);
+        if let Some(trees) = self.trees.ready() {
+            self.chosen.tick(trees, id, on);
         }
         cx.notify();
     }
@@ -188,7 +270,8 @@ impl Choose {
         cx: &mut Context<Self>,
     ) {
         let paint = cx.paint();
-        let chosen = self.chosen.contains(&branch.id);
+        let kept = self.chosen.keeps(&branch.id, comes);
+        let mixed = self.chosen.is_mixed(branch, kept);
         let open = self.open.contains(&branch.id);
         let fold = {
             let id = branch.id.clone();
@@ -227,12 +310,14 @@ impl Choose {
                         }))
                 })
         };
+        // What it brings along, or would.
+        let (files, bytes) = match self.chosen.brings(branch, comes) {
+            _ if !kept && !mixed => (branch.files, branch.size),
+            brings => brings,
+        };
         let brings = cx.text_with(
             "sync.choose.brings",
-            &[
-                ("count", branch.files.into()),
-                ("size", size(branch.size as i64).into()),
-            ],
+            &[("count", files.into()), ("size", size(bytes as i64).into())],
         );
         let id = branch.id.clone();
         rows.push(
@@ -249,8 +334,8 @@ impl Choose {
                         .relative()
                         .child(
                             Checkbox::new(SharedString::from(format!("keep {id}")))
-                                .checked(chosen || comes)
-                                .disabled(comes)
+                                .checked(kept)
+                                .indeterminate(mixed)
                                 .accessibility_label(branch.name.clone())
                                 .on_click(cx.listener(move |this, on: &bool, _, cx| {
                                     this.tick(&id, *on, cx)
@@ -280,7 +365,7 @@ impl Choose {
         );
         if open {
             for folder in &branch.folders {
-                self.rows(folder, depth + 1, comes || chosen, rows, cx);
+                self.rows(folder, depth + 1, kept, rows, cx);
             }
         }
     }
@@ -368,12 +453,51 @@ mod tests {
             entry("inner", Some("unseen"), Sort::Folder, 0),
         ];
         let trees = Trees::grow(entries, "My files");
-        let brings = |id: &str| trees.find(id).map(|branch| (branch.files, branch.size));
+        let brings = |id: &str| {
+            let way = trees.way(id)?;
+            way.last().map(|branch| (branch.files, branch.size))
+        };
         assert_eq!(brings(MINE), Some((3, 12)));
         assert_eq!(brings("team"), Some((2, 5)));
         assert_eq!(brings("deep"), Some((1, 5)));
         let shared: Vec<_> = trees.shared.iter().map(|top| top.id.as_str()).collect();
         assert_eq!(shared, ["inner", "policies"]);
+    }
+
+    #[test]
+    fn a_folder_comes_without_some_that_are_in_it() {
+        let entries = vec![
+            entry("team", Some(MINE), Sort::Folder, 0),
+            entry("raw", Some("team"), Sort::Folder, 0),
+            entry("spring", Some("raw"), Sort::Folder, 0),
+            entry("summer", Some("raw"), Sort::Folder, 0),
+            entry("a", Some("team"), Sort::File, 1),
+            entry("b", Some("raw"), Sort::File, 10),
+            entry("c", Some("spring"), Sort::File, 100),
+            entry("d", Some("summer"), Sort::File, 1000),
+        ];
+        let trees = Trees::grow(entries, "My files");
+        let mut chosen = Chosen::default();
+        let mut tick = |id: &str, on: bool| {
+            chosen.tick(&trees, id, on);
+            let said = |ids: &BTreeSet<Id>| ids.iter().cloned().collect::<Vec<_>>().join(" ");
+            let brings = chosen.brings(&trees.mine[0], false).1;
+            (said(&chosen.places), said(&chosen.without), brings)
+        };
+        let is = |places: &str, without: &str, bytes: u64| (places.into(), without.into(), bytes);
+        assert_eq!(tick("team", true), is("team", "", 1111));
+        assert_eq!(tick("raw", false), is("team", "raw", 1));
+        // One in it is wanted after all: the other stays out.
+        assert_eq!(tick("spring", true), is("team", "summer", 111));
+        assert_eq!(tick("spring", false), is("team", "spring summer", 11));
+        assert_eq!(tick("raw", false), is("team", "raw", 1));
+        assert_eq!(tick("raw", true), is("team", "", 1111));
+        assert_eq!(tick("summer", false), is("team", "summer", 111));
+        // The one above, whole, and nothing at all.
+        assert_eq!(tick(MINE, true), is(MINE, "", 1111));
+        assert_eq!(tick("team", false), is(MINE, "team", 0));
+        assert_eq!(tick(MINE, false), is("", "", 0));
+        assert_eq!(tick("spring", true), is("spring", "", 100));
     }
 
     #[test]

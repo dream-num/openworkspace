@@ -2,15 +2,16 @@
 
 use crate::{
     begin::short,
-    trouble::{asked, stands, what, why},
+    settings::speed,
+    trouble::{asked, resolved, stands, what, why},
     view::SyncFolder,
 };
-use gpui::{AnyElement, App, Context, Div, Hsla, SharedString, div, prelude::*, px};
+use gpui::{AnyElement, App, Context, Div, Hsla, SharedString, Window, div, prelude::*, px};
 use gpui_component::{button::ButtonVariants, menu::DropdownMenu, progress::Progress};
 use ows_sync::{
     known::What,
     remote::MINE,
-    report::{Answer, Moving, Question, State, Trouble, Weight},
+    report::{Answer, Conflict, Keep, Moving, Question, State, Trouble, Weight},
     run::Shown,
 };
 use ows_ui::{
@@ -19,11 +20,13 @@ use ows_ui::{
     open,
     parts::{
         Worded, card, column, glyph, heading, icon_button, menu_item, quiet, row, small_button,
-        symbol, tiny_button,
+        symbol, tiny_button, toast, toast_note,
     },
     pieces::{app_color, soft_tile},
     when::size,
+    work::aside,
 };
+use std::path::Path;
 
 /// How many entries of a list are shown until the person wants all.
 const FEW: usize = 6;
@@ -45,11 +48,13 @@ impl SyncFolder {
             .gap(px(16.))
             .children(question)
             .child(self.head(shown, cx))
+            .children(self.conflicts(shown, cx))
             .children(self.troubles(Weight::Attention, shown, cx))
             .children(self.troubles(Weight::Waiting, shown, cx))
             .child(self.kept(shown, cx))
             .children(self.happened(shown, cx))
             .children(self.troubles(Weight::Told, shown, cx))
+            .child(self.settings(shown, cx))
     }
 
     fn head(&self, shown: &Shown, cx: &mut Context<Self>) -> Div {
@@ -64,6 +69,8 @@ impl SyncFolder {
         };
         let files = cx.text_with("sync.state.files", &[("count", shown.status.files.into())]);
         let where_it_is = format!("{files} \u{b7} {}", short(&shown.folder));
+        let goes = matches!(shown.status.state, State::Looking | State::Working);
+        let lead = lead.or_else(|| goes.then(|| progress(shown, cx)).flatten());
         card(cx)
             .child(
                 row()
@@ -117,16 +124,20 @@ impl SyncFolder {
                     .worded(cx.text("sync.tryAgain"))
                     .named("again")
                     .on_click(cx.listener(|this, _, _, cx| this.try_again(cx)))
-            } else {
-                small_button("pause")
-                    .icon(glyph(if paused { "play_arrow" } else { "pause" }))
-                    .worded(cx.text(if paused { "sync.resume" } else { "sync.pause" }))
-                    .named("pause")
-                    .on_click(cx.listener(move |this, _, _, cx| {
+                    .into_any_element()
+            } else if paused {
+                small_button("resume")
+                    .icon(glyph("play_arrow"))
+                    .worded(cx.text("sync.resume"))
+                    .named("resume")
+                    .on_click(cx.listener(|this, _, _, cx| {
                         if let Some((sync, _)) = this.sync(cx) {
-                            sync.pause(!paused);
+                            sync.pause(false);
                         }
                     }))
+                    .into_any_element()
+            } else {
+                self.pause(cx).into_any_element()
             })
             .child(self.menu(cx))
     }
@@ -313,7 +324,7 @@ impl SyncFolder {
             .into_iter()
             .take(if all { count } else { FEW })
             .collect();
-        let tone = if list == "attention" {
+        let tone = if matches!(list, "attention" | "conflicts") {
             Tone::Look
         } else {
             Tone::Plain
@@ -391,7 +402,106 @@ impl SyncFolder {
         )
     }
 
+    /// Files that both sides changed. Both versions are here, and the person says which one has the name.
+    fn conflicts(&self, shown: &Shown, cx: &mut Context<Self>) -> Option<Div> {
+        let rows = shown.status.conflicts.iter().rev().enumerate();
+        let rows = rows.map(|(at, conflict)| self.conflict(at, conflict, shown, cx));
+        let rows: Vec<_> = rows.collect();
+        let card = self.few("conflicts", cx.text("sync.conflicts"), rows, cx)?;
+        Some(card.relative().named("conflicts"))
+    }
+    fn conflict(
+        &self,
+        at: usize,
+        conflict: &Conflict,
+        shown: &Shown,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let copy = shown.folder.join(&conflict.copy);
+        let show = tiny_button(("conflict", at))
+            .label(cx.text("sync.show"))
+            .on_click(move |_, _, cx| cx.reveal_path(&copy))
+            .into_any_element();
+        let name = conflict.copy.rsplit('/').next().unwrap_or(&conflict.copy);
+        let given = [
+            ("time", cx.clock().short(conflict.at_ms).into()),
+            ("name", name.into()),
+        ];
+        let said = cx.text_with("sync.conflict.lead", &given);
+        let look = ("call_split", cx.paint().warning);
+        let answers = [
+            (Keep::Mine, "mine", "sync.conflict.mine"),
+            (Keep::Theirs, "theirs", "sync.conflict.theirs"),
+            (Keep::Both, "both", "sync.conflict.both"),
+        ];
+        let answers = answers.map(|(keep, name, text)| {
+            let copy = conflict.copy.clone();
+            small_button(SharedString::from(format!("{name} {at}")))
+                .worded(cx.text(text))
+                .named(format!("{name} {}", conflict.of))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.resolve(&copy, keep, window, cx);
+                }))
+        });
+        column()
+            .child(line(look, &conflict.of, said, Some(show), cx))
+            .child(
+                row()
+                    .flex_wrap()
+                    .pl(px(TILE + 12.))
+                    .pb(px(10.))
+                    .gap(px(8.))
+                    .children(answers),
+            )
+            .into_any_element()
+    }
+    fn resolve(&self, copy: &str, keep: Keep, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((sync, _)) = self.sync(cx) else {
+            return;
+        };
+        let answer = sync.resolve(copy, keep);
+        let answer = aside(move || answer.recv());
+        cx.spawn_in(window, async move |_, cx| {
+            // Without an answer the folder is closed.
+            let Ok(Ok(problem)) = answer.await else {
+                return;
+            };
+            let _ = cx.update(|window, cx| match problem {
+                None => toast(resolved(keep, cx), window, cx),
+                Some(problem) => toast_note(why(&problem, cx), window, cx),
+            });
+        })
+        .detach();
+    }
+
+    /// What was out of the ordinary and which files came and went, in one list by time.
     fn happened(&self, shown: &Shown, cx: &mut Context<Self>) -> Option<Div> {
+        let mut rows = self.unusual(shown, cx);
+        rows.extend(shown.passed.iter().enumerate().map(|(at, one)| {
+            let (icon, text) = if one.up {
+                ("arrow_upward", "sync.passed.up")
+            } else {
+                ("arrow_downward", "sync.passed.down")
+            };
+            let lead = [
+                cx.clock().short(one.at_ms),
+                cx.text(text).to_string(),
+                size(one.size as i64),
+            ];
+            let here = shown.folder.join(&one.path);
+            let show = tiny_button(("passed", at))
+                .label(cx.text("sync.show"))
+                .on_click(move |_, _, cx| reveal(&here, cx))
+                .into_any_element();
+            let look = (icon, cx.paint().on_surface_variant);
+            let lead = lead.join(" \u{b7} ").into();
+            (one.at_ms, line(look, &one.path, lead, Some(show), cx))
+        }));
+        rows.sort_by_key(|(at_ms, _)| std::cmp::Reverse(*at_ms));
+        let rows = rows.into_iter().map(|(_, row)| row).collect();
+        self.few("happened", cx.text("sync.happened"), rows, cx)
+    }
+    fn unusual(&self, shown: &Shown, cx: &App) -> Vec<(i64, AnyElement)> {
         let rows = shown.happened.iter().enumerate().map(|(at, one)| {
             let lead = format!(
                 "{} \u{b7} {}",
@@ -406,10 +516,9 @@ impl SyncFolder {
                     .into_any_element()
             });
             let look = (sign(one.what), cx.paint().on_surface_variant);
-            line(look, &one.name, lead.into(), show, cx)
+            (one.at_ms, line(look, &one.name, lead.into(), show, cx))
         });
-        let rows: Vec<_> = rows.collect();
-        self.few("happened", cx.text("sync.happened"), rows, cx)
+        rows.collect()
     }
 
     fn kept(&self, shown: &Shown, cx: &mut Context<Self>) -> Div {
@@ -435,7 +544,33 @@ impl SyncFolder {
                 .named(format!("kept {}", place.name))
                 .into_any_element()
         });
-        let folders = folders.collect();
+        let without = shown.without.iter().enumerate().map(|(at, place)| {
+            let id = place.id.clone();
+            let take = tiny_button(("take", at))
+                .label(cx.text("sync.without.take"))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if let Some((sync, _)) = this.sync(cx) {
+                        sync.take_in(&id);
+                    }
+                }))
+                .named(format!("take {}", place.name));
+            row()
+                .relative()
+                .gap(px(12.))
+                .py(px(8.))
+                .child(soft_tile("cloud", cx.paint().on_surface_variant, TILE, cx))
+                .child(
+                    column()
+                        .flex_1()
+                        .min_w_0()
+                        .child(div().truncate().child(ows_ui::cut::cut(place.name.clone())))
+                        .child(quiet(cx.text("sync.without"), cx)),
+                )
+                .child(take)
+                .named(format!("without {}", place.name))
+                .into_any_element()
+        });
+        let folders = folders.chain(without).collect();
         let choose = small_button("choose")
             .icon(glyph("checklist"))
             .worded(cx.text("sync.choose"))
@@ -487,6 +622,43 @@ fn line(
         .children(more)
         .named(format!("line {path}"))
         .into_any_element()
+}
+
+/// Shows a file in its folder. Where it is gone by now, it is the nearest folder that is still there.
+fn reveal(path: &Path, cx: &App) {
+    if let Some(there) = path.ancestors().find(|path| path.exists()) {
+        cx.reveal_path(there);
+    }
+}
+
+/// What is left to go, how fast it goes and when it is done, as far as that can be said.
+fn progress(shown: &Shown, cx: &App) -> Option<SharedString> {
+    let left = shown.status.left;
+    let much = |bytes: u64, text: &str| {
+        let given = [("size", size(bytes as i64).into())];
+        (bytes > 0).then(|| cx.text_with(text, &given).to_string())
+    };
+    let time = shown.seconds_left.map(|seconds| {
+        let minutes = seconds.div_ceil(60);
+        let given = [
+            ("hours", ((minutes / 60) as i64).into()),
+            ("minutes", ((minutes % 60) as i64).into()),
+        ];
+        let text = match minutes {
+            0 | 1 => "sync.left.moment",
+            2..60 => "sync.left.minutes",
+            _ => "sync.left.hours",
+        };
+        cx.text_with(text, &given).to_string()
+    });
+    let said = [
+        much(left.up, "sync.left.up"),
+        much(left.down, "sync.left.down"),
+        (shown.speed > 0).then(|| speed(shown.speed, cx).to_string()),
+        time,
+    ];
+    let said: Vec<String> = said.into_iter().flatten().collect();
+    (!said.is_empty()).then(|| said.join(" \u{b7} ").into())
 }
 
 /// The sign of something that happened to a file.

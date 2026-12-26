@@ -4,6 +4,7 @@
 //! needs a workspace that nobody else uses, since the whole of its "My files" is synced: `OWS_TOUR_ALONE=http://…`.
 
 mod alone;
+mod days;
 mod ground;
 
 use ground::*;
@@ -26,32 +27,10 @@ fn two_people_keep_one_folder() {
     let address = env("OWS_TOUR").trim_end_matches('/').to_owned();
     let ada = Person::new(&address, Some(&env("OWS_TOUR_COOKIE")));
     let grace = Person::new(&address, Some(&env("OWS_TOUR_COOKIE_2")));
-    let now = std::time::SystemTime::UNIX_EPOCH
-        .elapsed()
-        .unwrap()
-        .as_secs();
-    let name = format!("Sync {now}");
-    let made = ada.call("drive.drive.create", json!({ "name": name }));
-    let made = made["id"].as_str().expect("a shared drive").to_owned();
-    let ground = Ground {
-        owner: &ada,
-        address,
-        id: made.clone(),
-    };
-    let member = |what: &str, role: Option<&str>| {
-        let mut input = json!({ "id": made, "userId": grace.user });
-        if let Some(role) = role {
-            input["role"] = role.into();
-        }
-        ada.call(&format!("drive.drive.member.{what}"), input);
-    };
-    member("add", Some("contentManager"));
-    let into = |name: &str| To::New {
-        folder: made.clone(),
-        name: name.into(),
-    };
-    let plan = grace.send(&into("Plan.txt"), b"first");
-    let empty = grace.send(&into("Empty.txt"), b"");
+    let (ground, name) = Ground::make(&address, &ada, &grace);
+    let made = ground.id.clone();
+    let plan = grace.send(&ground.named("Plan.txt"), b"first");
+    let empty = grace.send(&ground.named("Empty.txt"), b"");
 
     let (one, two) = (
         Computer::new("one", &ada, &name),
@@ -166,20 +145,12 @@ fn two_people_keep_one_folder() {
     let large: String = (0..1_200_000)
         .map(|number| format!("{number:>9}\n"))
         .collect();
-    let up = |line: &Line| {
-        line.began
-            .lock()
-            .unwrap()
-            .iter()
-            .filter(|(way, _)| *way == "up")
-            .count()
-    };
-    one.line.pause.store(1_500, Ordering::Relaxed);
-    let before = up(&one.line);
+    one.line.pause.store(20, Ordering::Relaxed);
+    let before = one.line.count("up");
     one.write("Large.txt", &large);
     wait("some of an upload", || {
         let moving = adas.sync.shown().status.moving;
-        up(&one.line) > before && moving.iter().any(|one| one.up && one.done > 6_000_000)
+        one.line.count("up") > before && moving.iter().any(|one| one.up && one.done > 6_000_000)
     });
     drop(adas);
     assert!(
@@ -216,7 +187,7 @@ fn two_people_keep_one_folder() {
     assert!(two.line.began("down") > Some(1_000_000));
 
     // Somebody who may only read gets files that can only be read, but for the ones they made.
-    member("update", Some("viewer"));
+    ground.member("update", &grace, Some("viewer"));
     wait("a file that can only be read", || {
         fs::metadata(two.at("Large.txt")).is_ok_and(|about| about.permissions().readonly())
     });
@@ -229,7 +200,7 @@ fn two_people_keep_one_folder() {
     let own = two.at("Large.txt");
     Disk::default().set_read_only(&own, false).unwrap();
     fs::write(&own, "only here").unwrap();
-    member("remove", None);
+    ground.member("remove", &grace, None);
     graces.sync.changed_there(None);
     wait("the place that is gone", || {
         graces.whys().contains(&Why::PlaceGone)

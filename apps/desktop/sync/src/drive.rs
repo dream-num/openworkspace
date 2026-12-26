@@ -19,15 +19,21 @@ use serde_json::{Value, json};
 use std::{
     io::{Read, Write},
     path::Path,
+    sync::atomic::{AtomicBool, Ordering},
 };
 
 pub struct Drive {
     api: Api,
+    /// This workspace is older than sending what changed alone.
+    sends_whole: AtomicBool,
 }
 
 impl Drive {
     pub fn new(api: Api) -> Self {
-        Self { api }
+        Self {
+            api,
+            sends_whole: AtomicBool::new(false),
+        }
     }
 
     fn versions(&self, id: &str) -> Answer<Vec<Version>> {
@@ -141,6 +147,17 @@ fn sending(upload: Upload) -> Sending {
         offset: upload.offset,
         part: upload.part_size,
         finished: upload.finished,
+        expects: None,
+    }
+}
+fn upload(kept: &Sending) -> Upload {
+    Upload {
+        id: kept.upload.clone(),
+        size: kept.size,
+        offset: kept.offset,
+        part_size: kept.part,
+        finished: kept.finished,
+        file_id: kept.file.clone(),
     }
 }
 
@@ -267,17 +284,30 @@ impl Remote for Drive {
         until: u64,
         go_on: GoOn,
     ) -> Answer<bool> {
-        let mut upload = Upload {
-            id: kept.upload.clone(),
-            size: kept.size,
-            offset: kept.offset,
-            part_size: kept.part,
-            finished: kept.finished,
-            file_id: kept.file.clone(),
-        };
-        let sent = upload.send(&self.api, from, until, go_on);
+        let mut upload = upload(kept);
+        let sent = upload.send(&self.api, from, until, kept.expects, go_on);
         (kept.offset, kept.finished) = (upload.offset, upload.finished);
         sent
+    }
+
+    fn send_same(&self, kept: &mut Sending, from: u64, much: u64, revision: i64) -> Answer<bool> {
+        if self.sends_whole.load(Ordering::Relaxed) {
+            return Ok(false);
+        }
+        let mut upload = upload(kept);
+        match upload.take(&self.api, from, much, revision) {
+            Ok(()) => {
+                kept.offset = upload.offset;
+                Ok(true)
+            }
+            Err(CallError::Refused(refused)) if [400, 411, 415].contains(&refused.status) => {
+                self.sends_whole.store(true, Ordering::Relaxed);
+                Ok(false)
+            }
+            // Whatever else it is, sending the bytes finds out.
+            Err(CallError::Refused(refused)) if refused.status != 412 => Ok(false),
+            Err(error) => Err(error),
+        }
     }
 
     fn send_end(&self, upload: &str) {

@@ -14,6 +14,8 @@ pub struct View<'a> {
     /// The folder each entry is in, for those that belong here.
     parent: HashMap<&'a str, &'a str>,
     children: HashMap<&'a str, Vec<&'a str>>,
+    /// What the person left out, by the folder it is in.
+    out: HashMap<&'a str, Vec<&'a str>>,
 }
 
 /// Where an entry of Drive is, seen from the synced folder.
@@ -26,10 +28,12 @@ pub enum Where<'a> {
 }
 
 impl<'a> View<'a> {
-    /// `places` are the ids of the folders that are kept here, and `my_files` the name of the person's own Drive.
+    /// `places` are the ids of the folders that are kept here, `without` those in them that are not, and `my_files` the
+    /// name of the person's own Drive.
     pub fn new(
         all: &'a HashMap<Id, Entry>,
         places: &'a [Id],
+        without: &'a [Id],
         my_files: &str,
         system: System,
     ) -> Self {
@@ -40,6 +44,18 @@ impl<'a> View<'a> {
         };
         let mut parent: HashMap<&str, &str> = HashMap::new();
         let mut settled: HashMap<&str, bool> = HashMap::new();
+        let mut out: HashMap<&str, Vec<&str>> = HashMap::new();
+        for id in without.iter().filter(|id| !places.contains(id)) {
+            settled.insert(id, false);
+            if let Some(Entry {
+                parent: Some(above),
+                trashed: false,
+                ..
+            }) = all.get(id)
+            {
+                out.entry(above).or_default().push(id);
+            }
+        }
         for place in places {
             let there = place == MINE || (all.contains_key(place) && !trashed(all, place));
             settled.insert(place, there);
@@ -88,7 +104,14 @@ impl<'a> View<'a> {
             mine: mine(my_files),
             parent,
             children,
+            out,
         }
+    }
+
+    /// What of a folder the person left out.
+    pub fn left_out(&self, folder: &str) -> impl Iterator<Item = &Entry> {
+        let ids = self.out.get(folder).into_iter().flatten();
+        ids.filter_map(|id| self.entry(id))
     }
 
     pub fn find(&self, id: &str) -> Where<'_> {
@@ -191,7 +214,7 @@ mod tests {
             ("in-later", Some("later.tmp"), false),
         ]);
         let places = ["b".to_owned(), "shared".to_owned()];
-        let view = View::new(&all, &places, "My files", System::Mac);
+        let view = View::new(&all, &places, &[], "My files", System::Mac);
         for (id, expected) in [
             ("a", "away"),
             ("b", "in /"),
@@ -211,7 +234,7 @@ mod tests {
         }
         // A chosen folder in another chosen one stands at the top alone.
         let places = [MINE.to_owned(), "b".to_owned()];
-        let view = View::new(&all, &places, "My files", System::Mac);
+        let view = View::new(&all, &places, &[], "My files", System::Mac);
         assert_eq!(shape(&view, "b"), "in /");
         assert_eq!(shape(&view, "a"), "in ");
         let ids = |folder| {
@@ -222,5 +245,19 @@ mod tests {
         assert_eq!(ids(TOP), ["", "b"]);
         assert_eq!(ids("a"), Vec::<&str>::new());
         assert_eq!(ids(MINE), ["a", "other"]);
+        // What is left out is away with all that is in it, but for what was chosen itself.
+        let places = [MINE.to_owned(), "c".to_owned()];
+        let without = ["a".to_owned(), "nowhere".to_owned(), "c".to_owned()];
+        let view = View::new(&all, &places, &without, "My files", System::Mac);
+        for (id, expected) in [
+            ("a", "away"),
+            ("b", "away"),
+            ("c", "in /"),
+            ("other", "in "),
+        ] {
+            assert_eq!(shape(&view, id), expected, "{id}");
+        }
+        let out: Vec<&str> = view.left_out(MINE).map(|entry| entry.id.as_str()).collect();
+        assert_eq!(out, ["a"]);
     }
 }

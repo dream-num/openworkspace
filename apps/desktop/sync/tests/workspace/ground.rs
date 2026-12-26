@@ -2,7 +2,7 @@
 
 use ows_client::{
     Address, Api, Client,
-    api::Answer,
+    api::{Answer, CallError},
     live::{Live, listen},
 };
 use ows_sync::{
@@ -14,14 +14,14 @@ use ows_sync::{
     run::{Setting, Sync},
     testing::desk::words,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::{
     fs,
     io::Write,
     path::PathBuf,
     sync::{
         Arc, Mutex, Weak,
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::{Duration, Instant},
 };
@@ -30,6 +30,8 @@ use std::{
 pub struct Line {
     drive: Drive,
     pub pause: AtomicU64,
+    /// Nothing gets through.
+    pub cut: AtomicBool,
     pub began: Mutex<Vec<(&'static str, u64)>>,
 }
 impl Line {
@@ -37,11 +39,24 @@ impl Line {
         Arc::new(Self {
             drive: Drive::new(api.clone()),
             pause: AtomicU64::new(0),
+            cut: AtomicBool::new(false),
             began: Mutex::default(),
         })
     }
     pub fn wait(&self) {
         std::thread::sleep(Duration::from_millis(self.pause.load(Ordering::Relaxed)));
+    }
+    fn reach(&self) -> Answer<()> {
+        if self.cut.load(Ordering::Relaxed) {
+            Err(CallError::Offline)
+        } else {
+            Ok(())
+        }
+    }
+    /// How many transfers began in this direction.
+    pub fn count(&self, way: &str) -> usize {
+        let began = self.began.lock().unwrap();
+        began.iter().filter(|(one, _)| *one == way).count()
     }
     /// The first byte of the last transfer in this direction.
     pub fn began(&self, way: &str) -> Option<u64> {
@@ -58,18 +73,23 @@ impl Remote for Line {
         self.drive.address()
     }
     fn list(&self) -> Answer<Vec<Entry>> {
+        self.reach()?;
         self.drive.list()
     }
     fn one(&self, id: &str) -> Answer<Option<Entry>> {
+        self.reach()?;
         self.drive.one(id)
     }
     fn hash(&self, id: &str, revision: i64) -> Answer<Option<String>> {
+        self.reach()?;
         self.drive.hash(id, revision)
     }
     fn revision_of(&self, id: &str, sha256: &str) -> Answer<Option<i64>> {
+        self.reach()?;
         self.drive.revision_of(id, sha256)
     }
     fn follows(&self, id: &str, revision: i64, seen: i64) -> Answer<bool> {
+        self.reach()?;
         self.drive.follows(id, revision, seen)
     }
     fn fetch(
@@ -80,6 +100,7 @@ impl Remote for Line {
         out: &mut dyn Write,
         go_on: GoOn,
     ) -> Answer<bool> {
+        self.reach()?;
         self.began.lock().unwrap().push(("down", from));
         let go_on = &mut |had| {
             self.wait();
@@ -88,9 +109,11 @@ impl Remote for Line {
         self.drive.fetch(id, from, begin, out, go_on)
     }
     fn send_begin(&self, to: &To, size: u64, sha256: &str) -> Answer<Sending> {
+        self.reach()?;
         self.drive.send_begin(to, size, sha256)
     }
     fn send_again(&self, upload: &str) -> Answer<Sending> {
+        self.reach()?;
         self.drive.send_again(upload)
     }
     fn send(
@@ -100,6 +123,7 @@ impl Remote for Line {
         until: u64,
         go_on: GoOn,
     ) -> Answer<bool> {
+        self.reach()?;
         self.began.lock().unwrap().push(("up", sending.offset));
         let go_on = &mut |had| {
             self.wait();
@@ -107,16 +131,33 @@ impl Remote for Line {
         };
         self.drive.send(sending, from, until, go_on)
     }
+    fn send_same(
+        &self,
+        sending: &mut Sending,
+        from: u64,
+        much: u64,
+        revision: i64,
+    ) -> Answer<bool> {
+        self.wait();
+        let taken = self.drive.send_same(sending, from, much, revision);
+        if taken == Ok(true) {
+            self.began.lock().unwrap().push(("same", much));
+        }
+        taken
+    }
     fn send_end(&self, upload: &str) {
         self.drive.send_end(upload);
     }
     fn make_folder(&self, folder: &str, name: &str) -> Answer<Entry> {
+        self.reach()?;
         self.drive.make_folder(folder, name)
     }
     fn shift(&self, id: &str, name: Option<&str>, folder: Option<&str>) -> Answer<Entry> {
+        self.reach()?;
         self.drive.shift(id, name, folder)
     }
     fn trash(&self, id: &str) -> Answer<()> {
+        self.reach()?;
         self.drive.trash(id)
     }
 }
@@ -188,7 +229,36 @@ pub struct Ground<'a> {
     pub address: String,
     pub id: Id,
 }
-impl Ground<'_> {
+impl<'a> Ground<'a> {
+    /// A shared drive of its own for the owner and one more, who may put files into it.
+    pub fn make(address: &str, owner: &'a Person, other: &Person) -> (Self, String) {
+        static MADE: AtomicU64 = AtomicU64::new(0);
+        let now = std::time::SystemTime::UNIX_EPOCH.elapsed().unwrap();
+        let number = MADE.fetch_add(1, Ordering::Relaxed);
+        let name = format!("Sync {} {number}", now.as_secs());
+        let made = owner.call("drive.drive.create", json!({ "name": name }));
+        let ground = Self {
+            owner,
+            address: address.to_owned(),
+            id: made["id"].as_str().expect("a shared drive").to_owned(),
+        };
+        ground.member("add", other, Some("contentManager"));
+        (ground, name)
+    }
+    pub fn member(&self, what: &str, who: &Person, role: Option<&str>) {
+        let mut input = json!({ "id": self.id, "userId": who.user });
+        if let Some(role) = role {
+            input["role"] = role.into();
+        }
+        self.owner
+            .call(&format!("drive.drive.member.{what}"), input);
+    }
+    pub fn named(&self, name: &str) -> To {
+        To::New {
+            folder: self.id.clone(),
+            name: name.into(),
+        }
+    }
     pub fn list(&self) -> Vec<Entry> {
         let all = self.owner.drive.list().unwrap();
         let mut inside = vec![self.id.clone()];
@@ -271,10 +341,14 @@ impl Computer {
         }
     }
     pub fn begin(&self, folder: &str) -> Running {
+        self.merge(folder, false)
+    }
+    /// `merge` takes a folder that has files in it already.
+    pub fn merge(&self, folder: &str, merge: bool) -> Running {
         let at = self.place.join("Open Workspace");
         let sync = self
             .setting()
-            .begin(&at, &[folder.to_owned()], false, || {});
+            .begin(&at, &[folder.to_owned()], &[], merge, || {});
         self.listen(sync.unwrap())
     }
     pub fn open(&self) -> Running {
@@ -327,6 +401,17 @@ pub fn env(name: &str) -> String {
 
 /// What is shown where something does not come.
 pub static RUNNING: Mutex<Vec<Weak<Sync>>> = Mutex::new(vec![]);
+
+/// How long something took from now on, looked at every 10 ms.
+#[track_caller]
+pub fn time(mut until: impl FnMut() -> bool) -> u128 {
+    let start = Instant::now();
+    while !until() {
+        assert!(start.elapsed() < Duration::from_secs(60), "it never came");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    start.elapsed().as_millis()
+}
 
 #[track_caller]
 pub fn wait(what: &str, mut until: impl FnMut() -> bool) {

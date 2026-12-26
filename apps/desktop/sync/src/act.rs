@@ -485,6 +485,7 @@ impl Engine {
                     job,
                     revision: 0,
                     sha256,
+                    blocks: None,
                 })?;
                 Ok(Next::Again)
             }
@@ -524,10 +525,15 @@ impl Engine {
             return Next::Waits;
         }
         let sha256 = self.hashes.get(&hashed(path, &seen)).cloned();
+        let ours = sha256.as_ref().and_then(|sha256| self.sums.get(sha256));
+        // Only an entry that is there has a version to compare with.
+        let theirs = id.and_then(|id| self.known.blocks(id));
         self.line_up(Job::Give {
             key: key.to_owned(),
             path: path.to_owned(),
             seen,
+            ours: ours.cloned(),
+            theirs: theirs.map(std::sync::Arc::new),
             sha256,
             to,
             agreed,

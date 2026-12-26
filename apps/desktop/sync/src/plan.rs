@@ -9,6 +9,7 @@ mod new;
 use crate::{
     decide::{Do, Here, May, Shift, There, decide, shift},
     files::Seen,
+    ignore::Rules,
     known::{Agreed, Kind, TOP},
     link, names,
     names::System,
@@ -21,6 +22,9 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// A file that nobody wrote to for this long is taken as written completely.
 pub const QUIET_MS: i64 = 2_000;
+/// The same for a small one, which a program writes in one go. A version too many costs next to nothing there.
+pub const QUIET_SMALL_MS: i64 = 1_000;
+const SMALL: u64 = 1024 * 1024;
 /// A file that is missing for this long is gone. Programs remove a file for a moment while they save it.
 pub const MISSING_MS: i64 = 5_000;
 /// More files than this gone at once are asked about: what OneDrive asks at.
@@ -140,7 +144,12 @@ impl Patience {
                 now
             }
         };
-        (now < since + QUIET_MS).then_some(since + QUIET_MS)
+        let quiet = if node.seen.size < SMALL {
+            QUIET_SMALL_MS
+        } else {
+            QUIET_MS
+        };
+        (now < since + quiet).then_some(since + quiet)
     }
     fn missed(&mut self, id: &Id, now: i64) -> Option<i64> {
         let since = *self.missing.entry(id.clone()).or_insert(now);
@@ -162,14 +171,16 @@ pub struct Facts<'a> {
     pub nodes: &'a Nodes,
     pub found: &'a Found,
     pub view: &'a View<'a>,
+    /// What the person keeps out by name.
+    pub rules: &'a Rules,
     /// Folders that could not be read.
     pub unread: &'a BTreeSet<Inner>,
     /// The bytes behind what the system says about a file, for files that were read.
     pub hash: &'a dyn Fn(&Node) -> Option<String>,
     /// Whether a new file is a link to a document of this workspace.
     pub links: &'a dyn Fn(&Node) -> bool,
-    /// Entries of Drive that a file of this computer is just becoming.
-    pub becoming: &'a HashSet<Id>,
+    /// Entries of Drive that a file of this computer is just becoming, and where that file is.
+    pub becoming: &'a HashMap<Id, Inner>,
     /// Entries that bytes were sent to, where nobody confirmed that they arrived.
     pub sent: &'a dyn Fn(&str) -> bool,
     /// Ids and paths that are on their way, or wait after something did not go.
@@ -250,6 +261,33 @@ impl<'a> Planner<'a, '_> {
             at = self.facts.nodes.all[folder].parent;
         }
         None
+    }
+    /// Whether it is in a new folder that one of the person's rules keeps out.
+    fn is_kept_out(&self, node: &Node) -> bool {
+        let mut at = node.parent;
+        while let Some(folder) = at.filter(|at| !self.facts.found.id_of.contains_key(at)) {
+            let folder = &self.facts.nodes.all[folder];
+            if self.facts.rules.hold_back(&folder.path) {
+                return true;
+            }
+            at = folder.parent;
+        }
+        false
+    }
+    /// Whether a folder of Drive that is not here is kept out by a rule, by itself or with one it is in.
+    fn is_kept_out_there(&self, folder: &str) -> bool {
+        let mut at = folder;
+        while let (false, None, Where::In(_, above)) = (
+            self.facts.rules.is_empty(),
+            self.node(at),
+            self.facts.view.find(at),
+        ) {
+            if self.facts.rules.hold_back(&self.path_of(at)) {
+                return true;
+            }
+            at = above;
+        }
+        false
     }
     fn trouble(&mut self, path: impl Into<Inner>, id: Option<&str>, why: Why) {
         self.plan.troubles.push(Trouble {
@@ -402,7 +440,11 @@ impl<'a> Planner<'a, '_> {
             let done = decide(true, Here::Gone, there, may);
             match done {
                 Do::Forget => self.plan.acts.push(Act::Forget { id: id.into() }),
-                Do::Take if remote.is_some_and(|now| self.passes_over(now)) => {
+                // It is not here, and where it is now nothing comes from.
+                Do::Take
+                    if remote.is_some_and(|now| self.passes_over(now))
+                        || parent.is_some_and(|parent| self.is_kept_out_there(parent)) =>
+                {
                     self.plan.acts.push(Act::Forget { id: id.into() });
                 }
                 Do::Take => {
@@ -429,7 +471,14 @@ impl<'a> Planner<'a, '_> {
             return Some(Do::Release);
         }
         if let (Some(now), Some(parent)) = (remote, parent) {
-            let here_in = self.folder_of(node)?;
+            let Some(here_in) = self.folder_of(node) else {
+                if self.is_kept_out(node) {
+                    // It is where nothing goes to Drive from. There it stays where it was, as it was.
+                    self.trouble(node.path.clone(), Some(id), Why::Ignored);
+                    return Some(Do::Nothing);
+                }
+                return None;
+            };
             let gone = here_in != TOP && !matches!(facts.view.find(here_in), Where::In(..));
             if gone && self.passes_over(now) {
                 // Neither side has a place for it: under Drive's name it would be passed over here. It is a new file.
@@ -549,6 +598,11 @@ impl<'a> Planner<'a, '_> {
                     None
                 } else {
                     let Some((folder, _)) = self.node(there_in) else {
+                        if self.is_kept_out_there(there_in) {
+                            // It stays where it is, in step with the one in Drive.
+                            self.trouble(node.path.clone(), Some(&entry.id), Why::Ignored);
+                            return false;
+                        }
                         self.wanted.insert(there_in.to_owned());
                         return true;
                     };
@@ -602,9 +656,14 @@ impl<'a> Planner<'a, '_> {
             let there = facts.view.find(&entry.id);
             if let (Some((at, node)), Where::In(now, parent)) = (self.node(&entry.id), &there)
                 && now.sort == Sort::Folder
-                && let Some(here_in) = self.folder_of(node)
             {
-                self.shifted(entry, now, at, node, here_in, parent);
+                match self.folder_of(node) {
+                    Some(here_in) => drop(self.shifted(entry, now, at, node, here_in, parent)),
+                    None if self.is_kept_out(node) => {
+                        self.trouble(node.path.clone(), Some(&entry.id), Why::Ignored);
+                    }
+                    None => {}
+                }
             }
         }
     }

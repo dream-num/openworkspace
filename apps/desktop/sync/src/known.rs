@@ -6,6 +6,7 @@
 use crate::{
     files::Seen,
     remote::{Id, Sending, Sort},
+    sums::Blocks,
 };
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -196,6 +197,7 @@ impl Known {
             "CREATE TABLE IF NOT EXISTS entries (id TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
              CREATE TABLE IF NOT EXISTS coming (id TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
              CREATE TABLE IF NOT EXISTS going (id TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
+             CREATE TABLE IF NOT EXISTS blocks (id TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
              CREATE TABLE IF NOT EXISTS settings (id TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
              CREATE TABLE IF NOT EXISTS happened (number INTEGER PRIMARY KEY, value TEXT NOT NULL);",
         )?;
@@ -232,10 +234,14 @@ impl Known {
         Ok(())
     }
 
-    /// Both agree on an entry's bytes too. What brought them here or there is done with.
-    pub fn agree_on_bytes(&mut self, entry: Agreed) -> Done {
+    /// Both agree on an entry's bytes too. What brought them here or there is done with. `blocks` are the ones of these
+    /// bytes, for a file that is large enough to be worth it.
+    pub fn agree_on_bytes(&mut self, entry: Agreed, blocks: Option<&Blocks>) -> Done {
         self.write(|store| {
             put(store, "entries", &entry.id, &entry)?;
+            if let Some(blocks) = blocks {
+                put(store, "blocks", &entry.id, blocks)?;
+            }
             store.execute("DELETE FROM coming WHERE id = ?1", [&entry.id])?;
             store.execute("DELETE FROM going WHERE id = ?1", [&entry.id])
         })?;
@@ -260,6 +266,7 @@ impl Known {
         self.write(|store| {
             for id in &all {
                 store.execute("DELETE FROM entries WHERE id = ?1", [id])?;
+                store.execute("DELETE FROM blocks WHERE id = ?1", [id])?;
             }
             store.execute("DELETE FROM settings WHERE id = 'leaving'", [])
         })?;
@@ -267,6 +274,13 @@ impl Known {
             self.entries.remove(id);
         }
         Ok(())
+    }
+
+    /// The blocks of the bytes both agree on, where they are known.
+    pub fn blocks(&self, id: &str) -> Option<Blocks> {
+        let agreed = self.entries.get(id)?;
+        let blocks: Blocks = one(&self.store, "blocks", id).ok()??;
+        (blocks.sha256 == agreed.sha256).then_some(blocks)
     }
 
     /// An entry is about to go to this computer's trash, because it is gone in Drive. After a break, that it is not
@@ -346,7 +360,7 @@ impl Known {
     pub fn clear(&mut self) -> Done {
         self.write(|store| {
             store.execute_batch(
-                "DELETE FROM entries; DELETE FROM coming; DELETE FROM going; DELETE FROM settings; DELETE FROM happened;",
+                "DELETE FROM entries; DELETE FROM blocks; DELETE FROM coming; DELETE FROM going; DELETE FROM settings; DELETE FROM happened;",
             )
         })?;
         self.entries.clear();

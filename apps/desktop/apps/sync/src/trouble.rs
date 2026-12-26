@@ -4,9 +4,9 @@ use gpui::{App, SharedString};
 use ows_sync::{
     folder::Unfit,
     known::What,
-    report::{Answer, Question, State, Status, Weight, Why},
+    report::{Answer, Keep, Question, State, Status, Weight, Why},
 };
-use ows_ui::{Words, when::size};
+use ows_ui::{When, Words, when::size};
 
 pub fn why(why: &Why, cx: &App) -> SharedString {
     let problem = |id: &str, problem: &str| cx.text_with(id, &[("problem", problem.into())]);
@@ -15,6 +15,8 @@ pub fn why(why: &Why, cx: &App) -> SharedString {
         Why::NoCopies => "sync.why.noCopies",
         Why::TemporaryName => "sync.why.temporaryName",
         Why::NotThereYet => "sync.why.notThereYet",
+        Why::Ignored => "sync.why.ignored",
+        Why::LeftOut => "sync.why.leftOut",
         Why::OutsidePlaces => "sync.why.outsidePlaces",
         Why::NoRightToAdd => "sync.why.noRightToAdd",
         Why::NoFile => "sync.why.noFile",
@@ -52,6 +54,15 @@ pub fn what(what: What, cx: &App) -> SharedString {
         What::Recovered => "sync.happened.recovered",
         What::PutBack => "sync.happened.putBack",
         What::PlaceGone => "sync.happened.placeGone",
+    })
+}
+
+/// What came of an answer to a conflict.
+pub fn resolved(keep: Keep, cx: &App) -> SharedString {
+    cx.text(match keep {
+        Keep::Mine => "sync.conflict.mine.done",
+        Keep::Theirs => "sync.conflict.theirs.done",
+        Keep::Both => "sync.conflict.both.done",
     })
 }
 
@@ -95,7 +106,14 @@ pub fn stands(status: &Status, cx: &App) -> (&'static str, SharedString, Option<
                 }
             }
         }
-        State::Paused => said("pause", "sync.state.paused"),
+        State::Paused => match status.paused_until {
+            None => said("pause", "sync.state.paused"),
+            Some(until) => {
+                let given = [("time", cx.clock().short(until).into())];
+                let lead = cx.text_with("sync.state.paused.until", &given);
+                ("pause", cx.text("sync.state.paused"), Some(lead))
+            }
+        },
         State::Offline => said("cloud_off", "sync.state.offline"),
         State::SignedOut => said("lock", "sync.state.signedOut"),
         State::Asking(_) => said("help", "sync.state.asking"),

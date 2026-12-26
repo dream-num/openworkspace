@@ -9,7 +9,7 @@ use crate::{
     engine::{Engine, Stop, hashed},
     files::{Seen, is_absent},
     known::{self, Agreed, Coming, Placing, What},
-    remote::{Entry, Id, MINE, To},
+    remote::{Entry, Id, MINE, Sort, To},
     report::Why,
     tree::{Inner, on_disk, split, within},
 };
@@ -24,7 +24,13 @@ pub(crate) fn aside(name: &str) -> String {
 impl Engine {
     pub(crate) fn settle(&mut self, outcome: Outcome) -> Result<(), Stop> {
         match outcome {
-            Outcome::Examined { path, seen, sha256 } => {
+            Outcome::Examined {
+                path,
+                seen,
+                sha256,
+                blocks,
+            } => {
+                self.sums_up(blocks);
                 self.hashes.insert(hashed(&path, &seen), sha256);
                 self.later.remove(&path);
             }
@@ -32,7 +38,9 @@ impl Engine {
                 job,
                 revision,
                 sha256,
+                blocks,
             } => {
+                self.sums_up(blocks);
                 self.saw(&job, revision);
                 self.took(&job, revision, sha256)?;
             }
@@ -49,15 +57,18 @@ impl Engine {
                 entry,
                 revision,
                 sha256,
+                blocks,
                 stale,
                 replaced,
             } => {
+                self.sums_up(blocks);
                 if replaced && let Job::Give { path, .. } = &job {
                     self.note(What::Replaced, path)?;
                 }
                 self.gave(&job, entry, revision, sha256, stale)?;
             }
-            Outcome::Began { job, going } => {
+            Outcome::Began { job, going, blocks } => {
+                self.sums_up(blocks);
                 self.known.goes(job.key(), &going)?;
                 self.going.insert(job.key().to_owned(), going);
                 self.go_on_with(job);
@@ -208,7 +219,8 @@ impl Engine {
         let waits = self.carrier.hold(&Self::waits_as(&entry.id));
         self.going.remove(&entry.id);
         self.later.remove(&entry.id);
-        self.known.agree_on_bytes(entry)?;
+        let blocks = self.sums.remove(&entry.sha256);
+        self.known.agree_on_bytes(entry, blocks.as_deref())?;
         let _ = self.files.remove(&waits);
         Ok(())
     }
@@ -290,10 +302,10 @@ impl Engine {
             }),
         })?;
         self.touched(&to);
-        match self.put_in_place(&waits, &target, &old, replaces) {
+        match self.put_in_place(&waits, &target, &old, replaces, split(&to).1) {
             Ok(None) => {}
             Ok(Some(())) => {
-                if let Err(error) = self.recover(&old, &to, What::Conflict)? {
+                if let Err(error) = self.recover(&old, &to, What::Conflict, Some(&entry.id))? {
                     self.mend_later(&entry.id, &to, &error);
                     return Ok(());
                 }
@@ -315,6 +327,9 @@ impl Engine {
         let seen = self.still(&target, &agreed.seen).unwrap_or(agreed.seen);
         self.hashes
             .insert(hashed(&to, &seen), agreed.sha256.clone());
+        if entry.sort == Sort::File {
+            self.passes(&to, false, seen.size);
+        }
         self.agreed(Agreed { seen, ..agreed })
     }
 
@@ -333,6 +348,7 @@ impl Engine {
         target: &Path,
         old: &Path,
         replaces: Option<Seen>,
+        name: &str,
     ) -> io::Result<Option<()>> {
         let Some(before) = replaces else {
             self.files.place(waits, target)?;
@@ -345,7 +361,7 @@ impl Engine {
         if self.still(old, &before).is_none() {
             return Ok(Some(()));
         }
-        self.files.remove(old)?;
+        self.put_by(old, name)?;
         self.keep_folder_of(old)?;
         Ok(None)
     }
@@ -367,6 +383,7 @@ impl Engine {
     ) -> Result<(), Stop> {
         let Job::Give {
             key,
+            path,
             seen,
             to,
             going,
@@ -376,6 +393,7 @@ impl Engine {
             return Ok(());
         };
         let mut seen = *seen;
+        self.passes(path, true, seen.size);
         if stale {
             // Drive has the bytes this file had before, so what it has now is still to go.
             seen.modified = 0;

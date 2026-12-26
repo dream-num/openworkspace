@@ -189,11 +189,15 @@ impl<'a> Planner<'a, '_> {
                 not_yet = true;
                 continue;
             }
-            // Links and what the system left are nobody's work, and the trash keeps them.
+            // Links and what the system left are nobody's work, and the trash keeps them. So it does with what the
+            // person did not want in Drive.
             if node.over || node.seen.kind.is_passed() {
                 continue;
             }
             let Some(id) = facts.found.id_of.get(&at) else {
+                if facts.rules.hold_back(&node.path) {
+                    continue;
+                }
                 return Clear::No;
             };
             if node.seen.kind == files::Kind::Folder {

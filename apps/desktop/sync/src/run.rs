@@ -7,13 +7,15 @@ use crate::{
     drive::Drive,
     engine::{Engine, Options, Words},
     files::Files,
+    first::{self, First},
     folder::Unfit,
-    known::{Happened, Known},
+    known::{Fault, Happened, Known},
+    pace::{Limits, Pace},
     remote::{Id, Remote},
-    report::{Answer, State, Status, Trouble},
+    report::{Answer, Keep, Passed, State, Status, Trouble, Why},
     watch::{Watch, watch},
 };
-use ows_client::{Api, live::Event};
+use ows_client::{Api, api, live::Event};
 use std::{
     any::Any,
     fs,
@@ -28,8 +30,8 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
-/// How many files are on their way at once.
-const AT_ONCE: usize = 4;
+/// How many files are on their way at once. The engine keeps some of them for small ones.
+const AT_ONCE: usize = 6;
 /// Everything is looked at once in this time, whatever was heard.
 const EVERYTHING: Duration = Duration::from_secs(60 * 60);
 /// The same where the system does not say what changes.
@@ -42,6 +44,12 @@ const PROGRESS: Duration = Duration::from_millis(500);
 const LEAVING: Duration = Duration::from_secs(2);
 /// How many things that happened are kept at hand.
 const LATELY: usize = 50;
+/// While files are on their way, what is new is planned this long after the last time, and never for more than a tenth
+/// of the time: a folder with a hundred thousand files takes a while to look through.
+const BETWEEN: Duration = Duration::from_secs(1);
+const SHARE: u32 = 10;
+/// A computer that sleeps does not wake up for a time that was named. It is looked at the clock this often.
+const LOOK: Duration = Duration::from_secs(30);
 
 enum Order {
     Here(Option<Vec<PathBuf>>),
@@ -50,8 +58,13 @@ enum Order {
     Done(usize, Box<Outcome>),
     Keep(Id),
     Leave(Id),
-    Pause(bool),
+    LeaveOut(Id),
+    TakeIn(Id),
+    Ignore(Vec<String>),
+    Limit(Limits),
+    Pause(bool, Option<i64>),
     Answer(Answer),
+    Resolve(String, Keep, Sender<Option<Why>>),
     TryAgain,
     MovedTo(PathBuf, Sender<bool>),
     Stop(Sender<Vec<Trouble>>),
@@ -72,11 +85,21 @@ pub struct Shown {
     pub folder: PathBuf,
     /// The folders of Drive that are kept here.
     pub places: Vec<Place>,
+    /// Those in them that are only in Drive.
+    pub without: Vec<Place>,
+    /// Names that are kept out on both sides.
+    pub ignored: Vec<String>,
+    pub limits: Limits,
     pub status: Status,
+    /// Bytes in a second, and how many seconds what is lined up takes at this pace.
+    pub speed: u64,
+    pub seconds_left: Option<u64>,
     /// How many files are on this computer alone.
     pub unsent: usize,
     /// The newest first.
     pub happened: Vec<Happened>,
+    /// The files that came and went since the start, the newest first.
+    pub passed: Vec<Passed>,
 }
 
 /// The synced folder of one person. Ends when it is dropped, and waits until what it was at is written, but not for the
@@ -98,7 +121,8 @@ pub struct Setting {
     pub words: Words,
 }
 
-fn clock() -> i64 {
+/// The time as the engine counts it, in milliseconds since 1970.
+pub fn clock() -> i64 {
     let since = SystemTime::now().duration_since(UNIX_EPOCH);
     since.map_or(0, |since| since.as_millis() as i64)
 }
@@ -126,6 +150,12 @@ impl Setting {
             clock: Arc::new(clock),
         })
     }
+    /// What `begin` would do with a folder that has files in it already.
+    pub fn first(&self, folder: &Path, places: &[Id], without: &[Id]) -> api::Answer<First> {
+        let (files, remote) = (self.files.as_ref(), self.remote.as_ref());
+        let my_files = &self.words.my_files;
+        first::first(files, remote, folder, my_files, places, without)
+    }
     /// Goes on with the folder that was synced before. None where there is none.
     pub fn open(self, changed: impl Fn() + Send + 'static) -> Result<Option<Sync>, Unfit> {
         if !self.data.join("sync.sqlite").exists() {
@@ -134,17 +164,22 @@ impl Setting {
         let engine = Engine::open(self.options()?).map_err(Unfit::Store)?;
         Ok(engine.map(|engine| Sync::start(engine, changed)))
     }
-    /// Begins to sync a folder, with these folders of Drive in it. `merge` takes one that has files in it already.
+    /// Begins to sync a folder, with these folders of Drive in it and those in them left out that are named too. `merge`
+    /// takes a folder that has files in it already.
     pub fn begin(
         self,
         folder: &Path,
         places: &[Id],
+        without: &[Id],
         merge: bool,
         changed: impl Fn() + Send + 'static,
     ) -> Result<Sync, Unfit> {
         let mut engine = Engine::found(self.options()?, folder, merge)?;
         for place in places {
             engine.keep(place).map_err(Unfit::Store)?;
+        }
+        for folder in without {
+            engine.leave_out(folder).map_err(Unfit::Store)?;
         }
         Ok(Sync::start(engine, changed))
     }
@@ -166,6 +201,7 @@ impl Sync {
             running: 0,
             crews: 0,
             first: 0,
+            pace: Pace::default(),
         };
         let thread = thread::Builder::new().name("sync".into());
         let thread = thread.spawn(move || run.live()).ok();
@@ -205,9 +241,33 @@ impl Sync {
     pub fn leave(&self, id: &str) {
         self.order(Order::Leave(id.into()));
     }
+    /// Leaves a folder in one of the kept ones out of it.
+    pub fn leave_out(&self, id: &str) {
+        self.order(Order::LeaveOut(id.into()));
+    }
+    pub fn take_in(&self, id: &str) {
+        self.order(Order::TakeIn(id.into()));
+    }
+    /// Keeps out what has one of these names, as `ignore.rs` reads them.
+    pub fn ignore(&self, rules: Vec<String>) {
+        self.order(Order::Ignore(rules));
+    }
+    pub fn limit(&self, limits: Limits) {
+        self.order(Order::Limit(limits));
+    }
     pub fn pause(&self, paused: bool) {
+        self.pause_until(paused, None);
+    }
+    /// Pauses until this time, as `clock` counts it.
+    pub fn pause_until(&self, paused: bool, until: Option<i64>) {
         self.halted.store(paused, Ordering::Relaxed);
-        self.order(Order::Pause(paused));
+        self.order(Order::Pause(paused, until));
+    }
+    /// Says which version of a conflict has the name. The answer is why it could not be done.
+    pub fn resolve(&self, copy: &str, keep: Keep) -> Receiver<Option<Why>> {
+        let (tell, answer) = mpsc::channel();
+        self.order(Order::Resolve(copy.into(), keep, tell));
+        answer
     }
     pub fn answer(&self, answer: Answer) {
         self.order(Order::Answer(answer));
@@ -255,6 +315,7 @@ struct Run {
     crews: usize,
     /// The first one whose jobs this engine gave out.
     first: usize,
+    pace: Pace,
 }
 
 /// The threads that carry bytes. They end when the jobs do.
@@ -379,6 +440,8 @@ impl Run {
         let mut whole = Instant::now();
         let mut plan = true;
         let mut wake = None;
+        // When it was planned last, and how long that took.
+        let mut planned = (Instant::now(), Duration::ZERO);
         loop {
             if whole.elapsed() >= self.interval() {
                 self.engine.look_at_everything();
@@ -386,7 +449,9 @@ impl Run {
                 plan = true;
             }
             if plan {
+                let from = Instant::now();
                 let step = self.engine.step();
+                planned = (Instant::now(), from.elapsed());
                 self.listen();
                 self.hand_out(crew);
                 self.show();
@@ -400,7 +465,7 @@ impl Run {
             }
             let until_wake = wake.map(|wake| Duration::from_millis((wake - clock()).max(0) as u64));
             let mut wait = self.interval().saturating_sub(whole.elapsed());
-            wait = wait.min(until_wake.unwrap_or(wait));
+            wait = wait.min(until_wake.map_or(wait, |wake| wake.min(LOOK)));
             if self.running > 0 {
                 wait = wait.min(PROGRESS);
             }
@@ -429,8 +494,12 @@ impl Run {
             }
             self.hand_out(crew);
             let due = wake.is_some_and(|wake| wake <= clock());
-            // While files are on their way everything is planned anew only when there is nothing left to hand out.
-            plan = due || (!self.engine.queued() && (self.running == 0 || self.engine.has_news()));
+            // What a person just saved does not wait for ten thousand files that came before it. But looking at
+            // everything takes time as well, which those who carry bytes wait for.
+            let rest = BETWEEN.max(planned.1 * SHARE);
+            let is_busy = self.running > 0 || self.engine.queued();
+            let may = !is_busy || planned.0.elapsed() >= rest;
+            plan = may && (due || !is_busy || self.engine.has_news());
             if !plan {
                 self.show();
             }
@@ -493,9 +562,14 @@ impl Run {
             }
             Order::Keep(id) => self.engine.keep(&id),
             Order::Leave(id) => self.engine.leave(&id),
-            Order::Pause(paused) => {
+            Order::LeaveOut(id) => self.engine.leave_out(&id),
+            Order::TakeIn(id) => self.engine.take_in(&id),
+            Order::Ignore(rules) => self.engine.ignore(&rules),
+            Order::Limit(limits) => self.engine.limit(limits),
+            Order::Resolve(copy, keep, answer) => self.resolve(&copy, keep, &answer),
+            Order::Pause(paused, until) => {
                 self.engine.look_at_everything();
-                self.engine.pause(paused)
+                self.engine.pause_until(paused, until)
             }
             Order::Answer(answer) => self.engine.answer(answer),
             Order::TryAgain => {
@@ -515,6 +589,17 @@ impl Run {
         Ok(())
     }
 
+    fn resolve(
+        &mut self,
+        copy: &str,
+        keep: Keep,
+        answer: &Sender<Option<Why>>,
+    ) -> Result<(), Fault> {
+        let why = self.engine.resolve(copy, keep)?;
+        let _ = answer.send(why);
+        Ok(())
+    }
+
     fn hand_out(&mut self, crew: &Crew) {
         while self.running < AT_ONCE
             && let Some(job) = self.engine.next_job()
@@ -524,17 +609,32 @@ impl Run {
         }
     }
 
-    fn show(&self) {
-        let places = self.engine.places().iter().map(|id| Place {
+    fn show(&mut self) {
+        let status = self.engine.status();
+        let went = self.engine.carrier().pace.went();
+        if self.running > 0 {
+            self.pace.note(Instant::now(), went, self.engine.carried());
+        } else {
+            self.pace.rest();
+        }
+        let left = status.left.up + status.left.down;
+        let time = self.pace.left(left, status.waiting as u64);
+        let place = |id: &Id| Place {
             id: id.clone(),
             name: self.engine.name_of(id),
-        });
+        };
         let now = Shown {
             folder: self.engine.root().to_owned(),
-            places: places.collect(),
-            status: self.engine.status(),
+            places: self.engine.places().iter().map(place).collect(),
+            without: self.engine.without().iter().map(place).collect(),
+            ignored: self.engine.ignored().to_vec(),
+            limits: self.engine.limits(),
+            speed: self.pace.bytes_a_second(),
+            seconds_left: time.map(|time| time.as_secs()),
             unsent: self.engine.unsent(),
             happened: self.engine.known().history(LATELY),
+            passed: self.engine.passed().iter().take(LATELY).cloned().collect(),
+            status,
         };
         let mut shown = lock(&self.shown);
         if *shown != now {

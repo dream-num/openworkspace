@@ -257,6 +257,25 @@ impl Api {
         Ok((kind, bytes))
     }
 
+    /// A picture that lies outside of the workspace, as a form or a message names one. It is asked for as a browser
+    /// asks: without the session, and wherever it has moved to.
+    pub fn outside(&self, address: &str, most: u64) -> Answer<(String, Vec<u8>)> {
+        let unreadable = || CallError::Unreadable("a picture outside".to_owned());
+        if !address.starts_with("https://") && !address.starts_with("http://") {
+            return Err(unreadable());
+        }
+        let request = self.0.agent.get(address).header("Accept", "image/*");
+        let request = request.config().max_redirects(4).build();
+        let mut response = request.call().map_err(|_| CallError::Offline)?;
+        if !response.status().is_success() {
+            return Err(unreadable());
+        }
+        let kind = header(&response, "content-type").unwrap_or_default();
+        let body = response.body_mut().with_config().limit(most);
+        let bytes = body.read_to_vec().map_err(|_| unreadable())?;
+        Ok((kind, bytes))
+    }
+
     /// A file as it arrives, and its length where the server says it.
     pub fn open(&self, path: &str) -> Answer<(Option<u64>, Box<dyn Read + Send>)> {
         let request = self.request("GET", path);
@@ -286,7 +305,7 @@ impl Api {
     pub(crate) fn send(
         &self,
         request: ureq::http::request::Builder,
-        body: SendBody<'static>,
+        body: SendBody<'_>,
     ) -> Answer<Response<Body>> {
         self.send_for(request, body, None)
     }
@@ -295,7 +314,7 @@ impl Api {
     pub(crate) fn send_for(
         &self,
         request: ureq::http::request::Builder,
-        body: SendBody<'static>,
+        body: SendBody<'_>,
         longest: Option<Duration>,
     ) -> Answer<Response<Body>> {
         let request = request

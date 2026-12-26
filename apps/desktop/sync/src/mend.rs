@@ -58,7 +58,7 @@ impl Engine {
                 let _ = self.files.remove(&path);
             } else {
                 // Where it cannot leave yet, it is found here again.
-                let _ = self.recover(&path, &name, What::Recovered)?;
+                let _ = self.recover(&path, &name, What::Recovered, None)?;
             }
         }
         Ok(())
@@ -128,7 +128,7 @@ impl Engine {
                 self.note(What::Recovered, &placing.to)?;
                 Ok(())
             } else {
-                self.recover(path, &placing.to, What::Conflict)?
+                self.recover(path, &placing.to, What::Conflict, Some(&coming.id))?
             };
             if let Err(error) = done {
                 // Without the note, nobody would know later whose bytes these are.
@@ -151,7 +151,7 @@ impl Engine {
                 seen: *seen,
                 ..placing.entry.clone()
             };
-            return Ok(self.known.agree_on_bytes(entry)?);
+            return Ok(self.known.agree_on_bytes(entry, None)?);
         }
         self.known.comes(&Coming {
             placing: None,
@@ -167,22 +167,24 @@ impl Engine {
         from: &Path,
         to: &str,
         what: What,
+        id: Option<&str>,
     ) -> Result<io::Result<()>, Stop> {
         let (mut folder, name) = split(to);
         while !folder.is_empty() && self.files.look(&on_disk(&self.root, folder)).is_err() {
             folder = split(folder).0;
         }
         let beside = within(folder, name);
-        self.copy_beside(from, &beside, what)
+        self.copy_beside(from, &beside, what, id)
     }
 
-    /// Gives the file at `from` a name beside `to` that says it is a copy. Whatever has that name stays. The inner
-    /// answer is why it could not go.
+    /// Gives the file at `from` a name beside `to` that says it is a copy. Whatever has that name stays. `id` is the
+    /// entry of Drive that has the name after a conflict. The inner answer is why it could not go.
     pub(crate) fn copy_beside(
         &mut self,
         from: &Path,
         to: &str,
         what: What,
+        id: Option<&str>,
     ) -> Result<io::Result<()>, Stop> {
         let (folder, name) = split(to);
         let words = match what {
@@ -210,6 +212,9 @@ impl Engine {
                     let _ = self.files.set_read_only(&path, false);
                     let _ = self.keep_folder_of(&path);
                     self.note(what, &copy)?;
+                    if what == What::Conflict {
+                        self.remember_conflict(&copy, to, id)?;
+                    }
                     return Ok(Ok(()));
                 }
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => number += 1,

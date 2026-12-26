@@ -54,7 +54,7 @@ fn begin(place: &Place, cloud: &Arc<Cloud>, changed: impl Fn() + Send + 'static)
     let folder = place.at("Open Workspace");
     let mine = [MINE.to_owned()];
     setting(place, cloud)
-        .begin(&folder, &mine, false, changed)
+        .begin(&folder, &mine, &[], false, changed)
         .unwrap()
 }
 
@@ -241,7 +241,7 @@ fn a_file_that_is_renamed_on_its_way_sets_out_once() {
 fn some_folders_do_not_become_the_synced_one() {
     let place = Place::new("unfit");
     let cloud = Arc::new(Cloud::new(Arc::new(Fuse::new()), 1));
-    let found = |folder: &Path| setting(&place, &cloud).begin(folder, &[], false, || {});
+    let found = |folder: &Path| setting(&place, &cloud).begin(folder, &[], &[], false, || {});
     fs::create_dir(place.at("full")).unwrap();
     fs::write(place.at("full/a.txt"), "a").unwrap();
     assert!(matches!(found(&place.at("full")), Err(Unfit::NotEmpty)));

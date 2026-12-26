@@ -10,12 +10,17 @@ use crate::{
     carry::{Carrier, Job, Outcome, lock},
     files::{Files, Kind, Seen},
     folder::write_mark,
+    ignore::{self, Rules},
     known::{Agreed, Fault, Folder, Going, Happened, Known, TOP, What},
     link::DocumentLink,
     names::HOLD,
+    pace::Limits,
     plan::{Facts, Patience, Plan, plan},
     remote::{Entry, Id, MINE, Remote, Sort},
-    report::{Answer, Question, State, Status, Trouble, Weight},
+    report::{
+        Answer, Conflict, Left, Moving, Passed, Question, State, Status, Trouble, Weight, Why,
+    },
+    sums::Blocks,
     tree::{Found, Inner, Node, Nodes, Tree, identify, is_same, on_disk},
     view::View,
 };
@@ -35,6 +40,15 @@ pub type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
 const FOLDER_AGAIN_MS: i64 = 10_000;
 /// More entries than this that changed in Drive are read as a whole.
 const SINGLE_READS: usize = 20;
+/// A file of this size takes a while, whatever the network. The first ones of a file's parts are this large too.
+pub const LARGE: u64 = 8 * 1024 * 1024;
+/// So many large files are on their way at once. The others who carry bytes are there for small ones, which people
+/// wait for.
+const LARGE_AT_ONCE: usize = 3;
+/// How many files that came or went are remembered until the client ends.
+const MOST_PASSED: usize = 100;
+/// The blocks of this many files that were read are kept until it is clear what becomes of them.
+const MOST_SUMS: usize = 200;
 
 /// The words that become names of files and folders, in the person's language.
 #[derive(Clone, Debug)]
@@ -57,8 +71,16 @@ pub struct Engine {
     pub(crate) words: Words,
     pub(crate) clock: Clock,
     pub(crate) places: Vec<Id>,
+    /// Folders in these that the person does not want here.
+    without: Vec<Id>,
     pub(crate) my_files: String,
+    /// What the person keeps out by name.
+    ignored: Vec<String>,
+    rules: Rules,
+    limits: Limits,
     paused: bool,
+    /// When the pause ends by itself.
+    paused_until: Option<i64>,
 
     pub(crate) tree: Tree,
     /// Where the folders both agreed on were at the last look.
@@ -72,7 +94,8 @@ pub struct Engine {
     pub(crate) hashes: HashMap<Known2, String>,
     pub(crate) patience: Patience,
     pub(crate) later: HashMap<String, Later>,
-    busy: HashSet<String>,
+    /// What is on its way, with its size and whether it goes up. Nothing goes where a file is only read.
+    busy: HashMap<String, (u64, Option<bool>)>,
     /// New files that are on their way under the name they had before. They do not set out a second time.
     followed: HashSet<Inner>,
     queue: VecDeque<Job>,
@@ -80,6 +103,18 @@ pub struct Engine {
     pub(crate) going: HashMap<String, Going>,
     pub(crate) agreed_to_go: HashSet<Id>,
     pub(crate) not_shifted: HashSet<Id>,
+    /// The blocks of files that were read, by the hash of the whole.
+    pub(crate) sums: HashMap<String, Arc<Blocks>>,
+    /// Files that both sides changed and that nobody has decided about.
+    pub(crate) conflicts: Vec<Conflict>,
+    /// Those of them where both versions are still here.
+    pub(crate) open_conflicts: Vec<Conflict>,
+    /// What came and went since the start, the newest first.
+    passed: VecDeque<Passed>,
+    /// How many files came and went since the start.
+    carried: u64,
+    /// When the versions that were put by were last looked through.
+    pub(crate) looked_through: Option<i64>,
     /// The largest file the workspace takes, once it refused one.
     pub(crate) largest: Option<u64>,
     /// When to look at what a break may have left. None once nothing is left.
@@ -139,8 +174,19 @@ impl Engine {
             return Ok(None);
         };
         let root = PathBuf::from(folder.path);
+        let carrier = Carrier::new(files.clone(), remote.clone(), root.clone());
+        let limits: Limits = known.setting("limits")?.unwrap_or_default();
+        carrier.pace.limit(limits);
+        let ignored: Vec<String> = known.setting("ignored")?.unwrap_or_default();
         Ok(Some(Self {
-            carrier: Carrier::new(files.clone(), remote.clone(), root.clone()),
+            carrier,
+            rules: Rules::new(&ignored, files.system()),
+            ignored,
+            limits,
+            without: known.setting("without")?.unwrap_or_default(),
+            conflicts: known.setting("conflicts")?.unwrap_or_default(),
+            open_conflicts: vec![],
+            paused_until: known.setting("paused until")?.unwrap_or_default(),
             files,
             remote,
             tree: Tree::new(root.clone()),
@@ -163,7 +209,11 @@ impl Engine {
             hashes: HashMap::new(),
             patience: Patience::default(),
             later: HashMap::new(),
-            busy: HashSet::new(),
+            busy: HashMap::new(),
+            sums: HashMap::new(),
+            passed: VecDeque::new(),
+            carried: 0,
+            looked_through: None,
             followed: HashSet::new(),
             queue: VecDeque::new(),
             not_shifted: HashSet::new(),
@@ -186,6 +236,22 @@ impl Engine {
     }
     pub fn places(&self) -> &[Id] {
         &self.places
+    }
+    pub fn without(&self) -> &[Id] {
+        &self.without
+    }
+    pub fn ignored(&self) -> &[String] {
+        &self.ignored
+    }
+    pub fn limits(&self) -> Limits {
+        self.limits
+    }
+    pub fn passed(&self) -> &VecDeque<Passed> {
+        &self.passed
+    }
+    /// How many files came and went since the start.
+    pub fn carried(&self) -> u64 {
+        self.carried
     }
     /// What an entry is called in Drive, as far as that is known.
     pub fn name_of(&self, id: &str) -> String {
@@ -227,9 +293,50 @@ impl Engine {
             self.known.set("places", &places)?;
             self.places = places;
         }
-        // What went away with it before is wanted again.
+        self.wanted_again(|other| other == id)
+    }
+    /// What went away before is wanted again, and none of these is left out any more.
+    fn wanted_again(&mut self, is_wanted: impl Fn(&str) -> bool) -> Result<(), Fault> {
+        if self.without.iter().any(|id| is_wanted(id)) {
+            let still = self.without.iter().filter(|id| !is_wanted(id));
+            let without: Vec<Id> = still.cloned().collect();
+            self.known.set("without", &without)?;
+            self.without = without;
+        }
         self.agreed_to_go.clear();
         self.known.set("agreed to go", &self.agreed_to_go)
+    }
+
+    /// Leaves a folder out of the one it is in. What is in Drive goes to this computer's trash, as with `leave`.
+    pub fn leave_out(&mut self, id: &str) -> Result<(), Fault> {
+        if !self.without.iter().any(|other| other == id) {
+            let mut without = self.without.clone();
+            without.push(id.to_owned());
+            self.known.set("without", &without)?;
+            self.without = without;
+        }
+        self.all_goes(id)
+    }
+    /// Takes a folder in again that was left out.
+    pub fn take_in(&mut self, id: &str) -> Result<(), Fault> {
+        self.wanted_again(|other| other == id)
+    }
+
+    /// Keeps out what these rules are about, from now on. What both sides have goes on.
+    pub fn ignore(&mut self, rules: &[String]) -> Result<(), Fault> {
+        let mut tidy: Vec<String> = rules.iter().filter_map(|rule| ignore::tidy(rule)).collect();
+        let mut seen = HashSet::new();
+        tidy.retain(|rule| seen.insert(rule.clone()));
+        self.known.set("ignored", &tidy)?;
+        self.rules = Rules::new(&tidy, self.files.system());
+        self.ignored = tidy;
+        Ok(())
+    }
+
+    pub fn limit(&mut self, limits: Limits) -> Result<(), Fault> {
+        self.carrier.pace.limit(limits);
+        self.limits = limits;
+        self.known.set("limits", &limits)
     }
 
     /// Stops keeping a folder here. What is in Drive goes to this computer's trash; what is not stays until it is.
@@ -237,6 +344,29 @@ impl Engine {
         let places: Vec<Id> = self.places.iter().filter(|p| *p != id).cloned().collect();
         self.known.set("places", &places)?;
         self.places = places;
+        // What was left out of it is no wish for the next time.
+        let mut without = self.without.clone();
+        without.retain(|out| !self.is_within(out, id));
+        if without != self.without {
+            self.known.set("without", &without)?;
+            self.without = without;
+        }
+        self.all_goes(id)
+    }
+    /// Whether an entry of Drive is in this folder, however deep.
+    fn is_within(&self, id: &str, folder: &str) -> bool {
+        let mut at = self.all.get(id);
+        for _ in 0..=self.all.len() {
+            match at.and_then(|entry| entry.parent.as_deref()) {
+                Some(above) if above == folder => return true,
+                Some(above) => at = self.all.get(above),
+                None => return false,
+            }
+        }
+        false
+    }
+    /// The person agrees that an entry goes from this computer, with all that is in it.
+    fn all_goes(&mut self, id: &str) -> Result<(), Fault> {
         let mut goes = vec![id.to_owned()];
         let mut at = 0;
         while at < goes.len() {
@@ -256,8 +386,14 @@ impl Engine {
     }
 
     pub fn pause(&mut self, paused: bool) -> Result<(), Fault> {
+        self.pause_until(paused, None)
+    }
+    /// Pauses, and goes on by itself at this time where there is one.
+    pub fn pause_until(&mut self, paused: bool, until: Option<i64>) -> Result<(), Fault> {
+        let until = until.filter(|_| paused);
+        self.known.set("paused until", &until)?;
         self.known.set("paused", &paused)?;
-        self.paused = paused;
+        (self.paused, self.paused_until) = (paused, until);
         Ok(())
     }
 
@@ -361,7 +497,17 @@ impl Engine {
 
     fn stepped(&mut self) -> Result<Step, Stop> {
         if self.paused {
-            return Err(Stop::at(State::Paused));
+            let until = self.paused_until;
+            if until.is_none_or(|until| until > self.now()) {
+                let step = Step {
+                    again: false,
+                    wake_ms: until,
+                };
+                return Err(Stop(State::Paused, step));
+            }
+            self.pause(false)?;
+            self.carrier.halted.store(false, Ordering::Relaxed);
+            self.look_at_everything();
         }
         if !self.folder_is_there() {
             self.question = Some(Question::FolderGone);
@@ -487,15 +633,24 @@ impl Engine {
         let plan = {
             let hash = |node: &Node| self.hashes.get(&hashed(&node.path, &node.seen)).cloned();
             let busy = |key: &str| {
-                self.busy.contains(key)
+                self.busy.contains_key(key)
                     || self.followed.contains(key)
                     || self.unmended.contains(key)
                     || self.later.get(key).is_some_and(|later| later.until > now)
             };
-            let becoming = self.going.values().filter(|going| going.is_new());
-            let becoming = becoming.map(|going| going.sending.file.clone()).collect();
+            // The key is where the file is by now, whatever it was called when it was sent.
+            let becoming = self.going.iter().filter(|(_, going)| going.is_new());
+            let becoming = becoming
+                .map(|(path, going)| (going.sending.file.clone(), path.clone()))
+                .collect();
             let system = self.files.system();
-            let view = View::new(&self.all, &self.places, &self.my_files, system);
+            let view = View::new(
+                &self.all,
+                &self.places,
+                &self.without,
+                &self.my_files,
+                system,
+            );
             let facts = Facts {
                 system,
                 now,
@@ -503,6 +658,7 @@ impl Engine {
                 nodes: &nodes,
                 found: &found,
                 view: &view,
+                rules: &self.rules,
                 unread: self.tree.unread(),
                 hash: &hash,
                 links: &|node| link_at(node).is_some(),
@@ -527,15 +683,16 @@ impl Engine {
             troubles.push(Trouble {
                 path: path.clone(),
                 id: None,
-                why: crate::report::Why::Denied,
+                why: Why::Denied,
             });
         }
         troubles.extend(self.tree.unnamed().map(|path| Trouble {
             path,
             id: None,
-            why: crate::report::Why::NoName,
+            why: Why::NoName,
         }));
         self.troubles = troubles;
+        self.look_at_conflicts(&nodes, &found);
         self.waiting = waiting;
         self.question = question;
         self.asked = asked;
@@ -575,6 +732,8 @@ impl Engine {
             State::Working
         } else {
             self.tidy_coming()?;
+            self.settle_conflicts()?;
+            self.look_through_old();
             self.tell_of(held);
             State::Even
         };
@@ -589,7 +748,7 @@ impl Engine {
                 self.troubles.push(Trouble {
                     path,
                     id: None,
-                    why: crate::report::Why::PlaceGone,
+                    why: Why::PlaceGone,
                 });
             }
         }
@@ -661,7 +820,7 @@ impl Engine {
                 going.is_new() && is_same(&going.seen, seen) && !self.going.contains_key(**path)
             });
             let path = same.map(|(path, _)| (*path).to_owned()).min();
-            if self.busy.contains(&key) {
+            if self.busy.contains_key(&key) {
                 self.followed.extend(path);
                 continue;
             }
@@ -675,13 +834,26 @@ impl Engine {
     }
 
     pub fn status(&self) -> Status {
-        let moving = lock(&self.carrier.moving).values().cloned().collect();
+        let moving: Vec<Moving> = lock(&self.carrier.moving).values().cloned().collect();
+        let mut left = Left::default();
+        let lined_up = self.queue.iter().map(|job| (job.size(), job.way()));
+        for (size, way) in lined_up.chain(self.busy.values().copied()) {
+            match way {
+                Some(true) => left.up += size,
+                Some(false) => left.down += size,
+                None => {}
+            }
+        }
+        for one in &moving {
+            let left = if one.up { &mut left.up } else { &mut left.down };
+            *left = left.saturating_sub(one.done);
+        }
         let mut troubles = self.troubles.clone();
         // What is on its way again is in no trouble now.
         let later = self
             .later
             .iter()
-            .filter(|(key, _)| !self.busy.contains(*key));
+            .filter(|(key, _)| !self.busy.contains_key(*key));
         troubles.extend(later.map(|(_, later)| later.trouble.clone()));
         troubles.sort_by(|one, other| {
             (one.why.weight(), &one.path).cmp(&(other.why.weight(), &other.path))
@@ -692,10 +864,13 @@ impl Engine {
             state: self.state.clone(),
             moving,
             waiting: self.waiting,
+            left,
             files: entries
                 .filter(|entry| entry.sort != crate::known::Kind::Folder)
                 .count(),
             troubles,
+            conflicts: self.open_conflicts.clone(),
+            paused_until: self.paused_until,
         }
     }
 
@@ -719,7 +894,10 @@ impl Engine {
         self.queue.push_front(job);
     }
     pub fn next_job(&mut self) -> Option<Job> {
-        let job = self.queue.pop_front()?;
+        let sizes = self.queue.iter().map(Job::size);
+        let large = self.busy.values().filter(|(size, _)| *size >= LARGE);
+        let at = next_of(sizes, large.count(), self.busy.len())?;
+        let job = self.queue.remove(at)?;
         // Written before the first byte, so that whatever is in the folder for arriving files has a reason.
         if let Job::Take { entry, name, .. } = &job {
             let coming = crate::known::Coming {
@@ -733,7 +911,8 @@ impl Engine {
                 return None;
             }
         }
-        self.busy.insert(job.key().to_owned());
+        self.busy
+            .insert(job.key().to_owned(), (job.size(), job.way()));
         Some(job)
     }
     pub fn queued(&self) -> bool {
@@ -758,6 +937,27 @@ impl Engine {
         }
     }
 
+    /// The bytes of a file came here, or are in Drive.
+    pub(crate) fn passes(&mut self, path: &str, up: bool, size: u64) {
+        self.carried += 1;
+        self.passed.push_front(Passed {
+            at_ms: self.now(),
+            path: path.to_owned(),
+            up,
+            size,
+        });
+        self.passed.truncate(MOST_PASSED);
+    }
+    /// Keeps the blocks of a file that was read, until both sides agree on it.
+    pub(crate) fn sums_up(&mut self, blocks: Option<Blocks>) {
+        if let Some(blocks) = blocks {
+            if self.sums.len() >= MOST_SUMS {
+                self.sums.clear();
+            }
+            self.sums.insert(blocks.sha256.clone(), Arc::new(blocks));
+        }
+    }
+
     pub(crate) fn note(&mut self, what: What, name: &str) -> Result<(), Fault> {
         let at_ms = self.now();
         self.known.happened(&Happened {
@@ -771,6 +971,22 @@ impl Engine {
     }
 }
 
+/// Which job goes next: the first one, which is the smallest, but for large files when enough of them are on their way.
+/// One large file always goes along with the small ones, which leave most of the network unused.
+fn next_of(
+    mut sizes: impl Iterator<Item = u64> + Clone,
+    large: usize,
+    busy: usize,
+) -> Option<usize> {
+    if large == 0
+        && busy > 0
+        && let Some(at) = sizes.clone().position(|size| size >= LARGE)
+    {
+        return Some(at);
+    }
+    sizes.position(|size| size < LARGE || large < LARGE_AT_ONCE)
+}
+
 /// Why nothing goes on, and when to look again.
 pub(crate) struct Stop(pub State, pub Step);
 impl Stop {
@@ -782,5 +998,25 @@ impl From<Fault> for Stop {
     fn from(fault: Fault) -> Self {
         // The store is what everything else rests on. The next step tries again.
         Self::at(State::Stuck(fault.to_string()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn small_files_do_not_wait_for_large_ones() {
+        let next = |sizes: &[u64], large, busy| next_of(sizes.iter().copied(), large, busy);
+        assert_eq!(next(&[], 0, 0), None);
+        assert_eq!(next(&[1, 2, LARGE], 0, 0), Some(0));
+        // One large file goes along with the small ones, and the rest of them after these.
+        assert_eq!(next(&[1, 2, LARGE], 0, 1), Some(2));
+        assert_eq!(next(&[1, 2, LARGE], 1, 2), Some(0));
+        assert_eq!(next(&[1, 2], 0, 1), Some(0));
+        assert_eq!(next(&[LARGE, LARGE], 2, 2), Some(0));
+        assert_eq!(next(&[LARGE, LARGE], LARGE_AT_ONCE, 3), None);
+        // One that has just begun stands before the others.
+        assert_eq!(next(&[LARGE, 1, LARGE], LARGE_AT_ONCE, 5), Some(1));
     }
 }

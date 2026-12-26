@@ -2,7 +2,7 @@
 
 use crate::{
     begin::Begin,
-    choose::{Choose, whole},
+    choose::{Choose, Chosen, whole},
     folder::{Folder, Stands},
     trouble::unfit,
 };
@@ -14,7 +14,7 @@ use gpui_component::scroll::ScrollableElement;
 use ows_sync::{
     remote::Id,
     report::State,
-    run::{Shown, Sync},
+    run::{Place, Shown, Sync},
 };
 use ows_ui::{
     Named, Page, Route, Words,
@@ -53,7 +53,11 @@ impl Page for SyncFolder {
     }
     fn waiting(&self, cx: &App) -> usize {
         match &self.folder.read(cx).stands {
-            Stands::On(_, shown) => usize::from(matches!(shown.status.state, State::Asking(_))),
+            // What the person has to decide.
+            Stands::On(_, shown) => {
+                let asks = matches!(shown.status.state, State::Asking(_));
+                usize::from(asks) + shown.status.conflicts.len()
+            }
             _ => 0,
         }
     }
@@ -147,13 +151,15 @@ impl SyncFolder {
         let Some((_, shown)) = self.sync(cx) else {
             return;
         };
-        let before: Vec<Id> = shown.places.iter().map(|place| place.id.clone()).collect();
+        let ids = |places: &[Place]| -> Vec<Id> { places.iter().map(|p| p.id.clone()).collect() };
+        let before = Chosen::of(ids(&shown.places), ids(&shown.without));
         let means = self.folder.read(cx).means.clone();
         let room = means.files.room(&shown.folder);
-        let choose = cx.new(|cx| Choose::new(means.remote, &before, cx));
-        let (drawn, this) = (choose.clone(), cx.entity());
+        let choose = cx.new(|cx| Choose::new(means.remote, before.clone(), cx));
+        let (drawn, this, was) = (choose.clone(), cx.entity(), before.clone());
         let body = move |_: &mut Window, cx: &mut App| {
-            let leaves = before.iter().any(|id| !drawn.read(cx).chosen.contains(id));
+            let now = &drawn.read(cx).chosen;
+            let leaves = !was.places.is_subset(&now.places) || !now.without.is_subset(&was.without);
             let whole = whole(drawn.read(cx), room, cx);
             column()
                 .gap(px(10.))
@@ -171,16 +177,22 @@ impl SyncFolder {
                 body,
                 move |_, cx| {
                     let chosen = choose.read(cx).chosen.clone();
-                    if chosen.is_empty() {
+                    if chosen.places.is_empty() {
                         return false;
                     }
-                    if let Some((sync, shown)) = this.read(cx).sync(cx) {
-                        let before = || shown.places.iter().map(|place| &place.id);
-                        for id in before().filter(|id| !chosen.contains(*id)) {
+                    if let Some((sync, _)) = this.read(cx).sync(cx) {
+                        for id in before.places.difference(&chosen.places) {
                             sync.leave(id);
                         }
-                        for id in chosen.iter().filter(|id| !before().any(|kept| kept == *id)) {
+                        for id in chosen.places.difference(&before.places) {
                             sync.keep(id);
+                        }
+                        // What stays out is said first, so that nothing of it sets out in between.
+                        for id in chosen.without.difference(&before.without) {
+                            sync.leave_out(id);
+                        }
+                        for id in before.without.difference(&chosen.without) {
+                            sync.take_in(id);
                         }
                     }
                     true

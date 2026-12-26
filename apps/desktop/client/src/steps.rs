@@ -10,7 +10,7 @@ use crate::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
-    io::{Cursor, Read, Seek, SeekFrom},
+    io::{self, Read, Seek, SeekFrom},
     thread,
     time::Duration,
 };
@@ -61,17 +61,20 @@ impl Upload {
         }
     }
 
-    /// Sends what is missing up to `until`, which is `last()` or the whole size. `go_on` hears how much the server
-    /// has; the answer is false where it said no. A part that did not arrive is sent again from where the server is.
+    /// Sends what is missing up to `until`, which is `last()` or the whole size. `go_on` hears how much went, many
+    /// times in every part, and may take its time; the answer is false where it said no. A part that did not arrive
+    /// is sent again from where the server is. `expects` is the revision of the file that the last part may replace:
+    /// the server refuses it with 412 where the file has another one by then.
     pub fn send(
         &mut self,
         api: &Api,
         file: &mut (impl Read + Seek + ?Sized),
         until: u64,
+        expects: Option<i64>,
         go_on: &mut dyn FnMut(u64) -> bool,
     ) -> Answer<bool> {
-        let unreadable = |error: std::io::Error| CallError::Unreadable(error.to_string());
-        let route = format!("/workspace-api/uploads/{}", self.id);
+        let unreadable = |error: io::Error| CallError::Unreadable(error.to_string());
+        let route = self.route();
         let part = PART.next_multiple_of(self.part_size.max(1));
         let mut failures = 0;
         while !self.finished && (self.offset < until || self.size == 0) {
@@ -81,14 +84,23 @@ impl Upload {
             let length = part.min(until - self.offset);
             file.seek(SeekFrom::Start(self.offset))
                 .map_err(unreadable)?;
-            let mut bytes = vec![0; length as usize];
-            file.read_exact(&mut bytes).map_err(unreadable)?;
-            let request = api
+            let mut request = api
                 .request("PATCH", &route)
                 .header("Upload-Offset", self.offset)
                 .header("Content-Type", "application/offset+octet-stream")
                 .header("Content-Length", length);
-            match api.send(request, SendBody::from_owned_reader(Cursor::new(bytes))) {
+            if let Some(revision) = expects {
+                request = request.header("Upload-If-Revision", revision);
+            }
+            let mut body = Part {
+                bytes: Read::take(&mut *file, length),
+                at: self.offset,
+                go_on: &mut *go_on,
+                ended: None,
+            };
+            let sent = api.send(request, SendBody::from_reader(&mut body));
+            let ended = body.ended;
+            match sent {
                 Ok(response) => {
                     self.offset = header(&response, "upload-offset")
                         .and_then(|offset| offset.parse().ok())
@@ -97,6 +109,11 @@ impl Upload {
                     failures = 0;
                 }
                 Err(error) => {
+                    match ended {
+                        Some(None) => return Ok(false),
+                        Some(Some(fault)) => return Err(unreadable(fault)),
+                        None => {}
+                    }
                     failures += 1;
                     let moved =
                         matches!(&error, CallError::Refused(refused) if refused.status == 409);
@@ -114,6 +131,65 @@ impl Upload {
             }
         }
         Ok(true)
+    }
+
+    /// Has the server take the next `much` bytes from the file as it is, where they begin at `from`: a changed file
+    /// sends only what is new. Refused with 412 where the file is no longer at `revision`, and with 400 by a
+    /// workspace that is older than this. Never for the last part.
+    pub fn take(&mut self, api: &Api, from: u64, much: u64, revision: i64) -> Answer<()> {
+        let request = api
+            .request("PATCH", &self.route())
+            .header("Upload-Offset", self.offset)
+            .header("Upload-If-Revision", revision)
+            .header(
+                "Upload-Reuse",
+                format!("{from}-{}", (from + much).saturating_sub(1)),
+            )
+            .header("Content-Length", 0);
+        let response = api.send(request, SendBody::none())?;
+        self.offset = header(&response, "upload-offset")
+            .and_then(|offset| offset.parse().ok())
+            .unwrap_or(self.offset + much);
+        Ok(())
+    }
+
+    fn route(&self) -> String {
+        format!("/workspace-api/uploads/{}", self.id)
+    }
+}
+
+/// A part on its way, which tells as it goes how far it is.
+struct Part<'a, R: ?Sized> {
+    bytes: io::Take<&'a mut R>,
+    at: u64,
+    go_on: &'a mut dyn FnMut(u64) -> bool,
+    /// Why it ended before its last byte: the caller said so, or the file could not be read.
+    ended: Option<Option<io::Error>>,
+}
+/// So much goes between two times that the caller is asked.
+const STEP: usize = 64 * 1024;
+
+impl<R: Read + ?Sized> Read for Part<'_, R> {
+    fn read(&mut self, into: &mut [u8]) -> io::Result<usize> {
+        let most = into.len().min(STEP);
+        let read = match self.bytes.read(&mut into[..most]) {
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => return Err(error),
+            Err(error) => {
+                self.ended = Some(Some(error));
+                return Err(io::Error::other("the file cannot be read"));
+            }
+            Ok(read) => read,
+        };
+        if read == 0 && self.bytes.limit() > 0 && most > 0 {
+            self.ended = Some(Some(io::ErrorKind::UnexpectedEof.into()));
+            return Err(io::ErrorKind::UnexpectedEof.into());
+        }
+        self.at += read as u64;
+        if read > 0 && !(self.go_on)(self.at) {
+            self.ended = Some(None);
+            return Err(io::Error::other("the caller ended it"));
+        }
+        Ok(read)
     }
 }
 
@@ -163,6 +239,7 @@ mod tests {
         Client,
         testing::{answer, workspace},
     };
+    use std::io::Cursor;
 
     #[test]
     fn the_last_part_waits_for_the_caller() {
@@ -185,19 +262,77 @@ mod tests {
         assert_eq!(upload.last(), 8);
         let mut file = Cursor::new(b"0123456789".to_vec());
         // The server keeps less than was sent, is asked where it stands, and gets the rest.
-        assert_eq!(upload.send(&api, &mut file, 8, &mut |_| true), Ok(true));
+        assert_eq!(
+            upload.send(&api, &mut file, 8, None, &mut |_| true),
+            Ok(true)
+        );
         assert!(upload.offset == 8 && !upload.finished);
-        assert_eq!(upload.send(&api, &mut file, 10, &mut |_| true), Ok(true));
+        assert_eq!(
+            upload.send(&api, &mut file, 10, Some(7), &mut |_| true),
+            Ok(true)
+        );
         assert!(upload.finished);
         let asked: Vec<_> = asked.try_iter().collect();
         assert!(asked[1].ends_with("\r\n\r\n01234567"), "{}", asked[1]);
         assert!(asked[4].ends_with("\r\n\r\n4567"), "{}", asked[4]);
         assert!(asked[5].ends_with("\r\n\r\n89"), "{}", asked[5]);
+        assert!(
+            asked[5].contains("upload-if-revision: 7\r\n"),
+            "{}",
+            asked[5]
+        );
+        assert!(!asked[4].contains("upload-if-revision"), "{}", asked[4]);
         let whole = |size| Upload {
             size,
             ..upload.clone()
         };
         assert_eq!([0, 1, 4, 5].map(|size| whole(size).last()), [0, 0, 0, 4]);
+    }
+
+    #[test]
+    fn a_part_ends_where_the_caller_says_and_can_come_from_the_file_itself() {
+        let (address, asked) = workspace(vec![
+            answer("204 No Content", "Upload-Offset: 200000\r\n", ""),
+            answer(
+                "412 Precondition Failed",
+                "",
+                r#"{"code":"precondition_failed","detail":{"reason":"revision"}}"#,
+            ),
+            // Two parts that never come to their end.
+            String::new(),
+            String::new(),
+        ]);
+        let api = Api::new(&Client::default(), address, None, "en-US");
+        let mut upload = Upload {
+            id: "u".into(),
+            size: 1_000_000,
+            offset: 100_000,
+            part_size: 1,
+            finished: false,
+            file_id: "f".into(),
+        };
+        assert_eq!(upload.take(&api, 50, 100_000, 7), Ok(()));
+        assert_eq!(upload.offset, 200_000);
+        let refused = upload.take(&api, 0, 10, 7);
+        assert!(matches!(refused, Err(CallError::Refused(refused)) if refused.status == 412));
+        let asked = asked.recv().unwrap();
+        assert!(asked.contains("upload-reuse: 50-100049\r\n"), "{asked}");
+        // Whoever pauses does not wait for the end of a part.
+        let mut file = Cursor::new(vec![7; 1_000_000]);
+        let mut heard = vec![];
+        let sent = upload.send(&api, &mut file, 999_999, None, &mut |at| {
+            heard.push(at);
+            at < 300_000
+        });
+        assert_eq!(sent, Ok(false));
+        assert!(
+            heard.len() > 2 && *heard.last().unwrap() < 400_000,
+            "{heard:?}"
+        );
+        // The file became shorter while it was read.
+        let mut file = Cursor::new(vec![7; 300_000]);
+        let sent = upload.send(&api, &mut file, 999_999, None, &mut |_| true);
+        assert!(matches!(sent, Err(CallError::Unreadable(_))), "{sent:?}");
     }
 
     #[test]

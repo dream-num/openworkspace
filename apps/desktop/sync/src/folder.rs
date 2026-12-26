@@ -108,6 +108,8 @@ impl Engine {
                     let _ = self.files.remove(&hold.join(&*name));
                 }
             }
+            // Versions that were put by went out of use, and nobody would find them here any more.
+            self.remove_old();
             let _ = self.files.remove_empty_folder(&hold);
         }
         Ok(troubles)

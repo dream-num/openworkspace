@@ -229,7 +229,7 @@ impl Engine {
         let agreed = self.known.entries().get(id).cloned();
         // Forgotten first: after a break the file under its new name would pass for the entry, renamed by the person.
         self.known.forget(&[id.to_owned()])?;
-        let Err(error) = self.copy_beside(&on_disk(&self.root, path), path, what)? else {
+        let Err(error) = self.copy_beside(&on_disk(&self.root, path), path, what, Some(id))? else {
             return Ok(true);
         };
         if let Some(agreed) = agreed {
@@ -282,7 +282,7 @@ impl Engine {
         match removed {
             Ok(true) => {}
             Ok(false) => {
-                if let Err(error) = self.recover(&old, path, What::Conflict)? {
+                if let Err(error) = self.recover(&old, path, What::Conflict, Some(id))? {
                     self.mend_later(id, path, &error);
                     return Ok(Next::Waits);
                 }

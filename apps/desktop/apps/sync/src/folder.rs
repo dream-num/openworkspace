@@ -1,6 +1,6 @@
 //! The synced folder of whoever is signed in. It lives as long as the workspace is open, whatever is on the screen.
 
-use crate::view::SyncFolder;
+use crate::{choose::Chosen, view::SyncFolder};
 use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{App, AppContext, Context, Entity, Global, Subscription};
@@ -10,13 +10,14 @@ use ows_sync::{
     drive::Drive,
     engine::Words,
     files::Files,
+    first::First,
     folder::Unfit,
-    remote::{Id, Remote},
+    remote::Remote,
     report::Answer,
     run::{Setting, Shown, Sync},
 };
 use ows_ui::{
-    News, SettingsPart, Words as _, Workspace,
+    Loaded, News, SettingsPart, Words as _, Workspace,
     setup::{self, Place, SetupPart},
     work::apart,
 };
@@ -223,17 +224,34 @@ impl Folder {
         }
     }
 
+    /// What a first sync with a folder that has files in it already would do. It changes nothing.
+    pub fn first(
+        &self,
+        folder: PathBuf,
+        chosen: &Chosen,
+        cx: &App,
+    ) -> impl Future<Output = Option<Loaded<First>>> + use<> {
+        let (setting, (places, without)) = (self.setting(cx), chosen.lists());
+        let first = apart(move || setting.first(&folder, &places, &without));
+        async move {
+            let mut said = Loaded::Waiting;
+            said.take(first.await.ok()?);
+            Some(said)
+        }
+    }
+
     /// Makes the synced folder and begins. `then` hears why it could not be.
     pub fn found(
         &mut self,
         folder: PathBuf,
-        places: Vec<Id>,
+        chosen: Chosen,
         merge: bool,
         cx: &mut Context<Self>,
         then: impl FnOnce(Option<Unfit>, &mut Context<Self>) + 'static,
     ) {
         let (setting, tell) = (self.setting(cx), self.tell());
-        let begin = move || setting.begin(&folder, &places, merge, tell);
+        let (places, without) = chosen.lists();
+        let begin = move || setting.begin(&folder, &places, &without, merge, tell);
         let begun = apart(begin);
         cx.spawn(async move |this, cx| {
             let Ok(begun) = begun.await else { return };

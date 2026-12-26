@@ -75,6 +75,9 @@ pub struct Sending {
     /// Where the last part begins. Until it is sent, nothing in Drive has changed.
     pub last: u64,
     pub finished: bool,
+    /// The version that the last part may replace. Drive refuses it where someone saved another one.
+    #[serde(default)]
+    pub expects: Option<i64>,
 }
 
 /// Where bytes go.
@@ -90,6 +93,10 @@ pub type GoOn<'a> = &'a mut dyn FnMut(u64) -> bool;
 pub trait Remote: Send + Sync {
     /// The workspace's address, for links.
     fn address(&self) -> String;
+    /// How large the blocks are by which a changed file is compared with its last version: what Dropbox takes.
+    fn block(&self) -> u64 {
+        4 * 1024 * 1024
+    }
     /// Every entry the person can see, those in Trash included.
     fn list(&self) -> Answer<Vec<Entry>>;
     fn one(&self, id: &str) -> Answer<Option<Entry>>;
@@ -119,6 +126,10 @@ pub trait Remote: Send + Sync {
         until: u64,
         go_on: GoOn,
     ) -> Answer<bool>;
+    /// Lets Drive take the next `much` bytes from the file's own version `revision`, where they begin at `from`.
+    /// Answers false where it cannot do that, and refuses with 412 where the file has another version by now.
+    fn send_same(&self, sending: &mut Sending, from: u64, much: u64, revision: i64)
+    -> Answer<bool>;
     fn send_end(&self, upload: &str);
     fn make_folder(&self, folder: &str, name: &str) -> Answer<Entry>;
     fn shift(&self, id: &str, name: Option<&str>, folder: Option<&str>) -> Answer<Entry>;

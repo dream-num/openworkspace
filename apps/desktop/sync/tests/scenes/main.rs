@@ -4,6 +4,7 @@ mod broken;
 mod links;
 mod names;
 mod open;
+mod wishes;
 
 use ows_sync::{
     files::Kind,

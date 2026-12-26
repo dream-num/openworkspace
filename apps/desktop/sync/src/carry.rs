@@ -6,8 +6,10 @@ use crate::{
     files::{Files, Seen, Source},
     known::Going,
     names::HOLD,
+    pace::Way,
     remote::{Entry, Remote, Sending, To},
     report::{Moving, Why},
+    sums::{Blocks, Sum, hex},
     tree::{Inner, on_disk, split},
 };
 use ows_client::CallError;
@@ -24,6 +26,8 @@ use std::{
 
 /// This much stays free on the disk, so that filling the folder does not stop everything else on the computer.
 const LEFT_FREE: u64 = 256 * 1024 * 1024;
+/// What Drive is asked to take from its own version in one go.
+const MOST_SAME: u64 = 64 * 1024 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Job {
@@ -49,6 +53,9 @@ pub enum Job {
         seen: Seen,
         /// The hash of the bytes, where the file was read already.
         sha256: Option<String>,
+        /// The blocks of these bytes, and of the ones both agreed on, where they are known.
+        ours: Option<Arc<Blocks>>,
+        theirs: Option<Arc<Blocks>>,
         to: To,
         /// The revision both agreed on, for an entry that is there.
         agreed: Option<i64>,
@@ -100,7 +107,18 @@ impl Job {
             Self::Take { entry, .. } => entry.size,
         }
     }
+    /// Whether it goes up or comes down. None for a file that is only read.
+    pub fn way(&self) -> Option<bool> {
+        match self {
+            Self::Examine { .. } => None,
+            Self::Take { .. } => Some(false),
+            Self::Give { .. } => Some(true),
+        }
+    }
 }
+
+/// The hash of a file that was read, its blocks where they are worth keeping, and the file itself.
+type Whole = (String, Option<Blocks>, Box<dyn Source>);
 
 #[derive(Debug)]
 pub enum Outcome {
@@ -108,12 +126,14 @@ pub enum Outcome {
         path: Inner,
         seen: Seen,
         sha256: String,
+        blocks: Option<Blocks>,
     },
     /// The bytes wait in the folder for arriving files.
     Took {
         job: Job,
         revision: i64,
         sha256: String,
+        blocks: Option<Blocks>,
     },
     /// Drive's bytes are already the ones here, or the ones both agreed on.
     Equal {
@@ -126,6 +146,7 @@ pub enum Outcome {
         entry: Entry,
         revision: i64,
         sha256: String,
+        blocks: Option<Blocks>,
         /// These bytes arrived before, and the file here has others by now.
         stale: bool,
         /// Someone else's version came in between and was replaced.
@@ -135,6 +156,7 @@ pub enum Outcome {
     Began {
         job: Job,
         going: Going,
+        blocks: Option<Blocks>,
     },
     /// Something moved on in the meantime, here or in Drive. Both are looked at again.
     Overtaken {
@@ -188,7 +210,7 @@ impl Gate {
 struct Begun {
     revision: i64,
     size: u64,
-    hash: Sha256,
+    hash: Sum,
     /// What the hash of the whole has to be, where some of it is from another start and only taken to be this version.
     wanted: Option<String>,
 }
@@ -205,6 +227,8 @@ pub struct Carrier {
     /// By the names of the files where they wait. With these a file goes on where it stood also where Drive says no
     /// hash of it; only a start of the program begins it anew.
     begun: Arc<Mutex<HashMap<String, Begun>>>,
+    /// The way that all of them share, with the person's limits.
+    pub pace: Arc<Way>,
     pub moving: Arc<Mutex<BTreeMap<String, Moving>>>,
 }
 
@@ -234,6 +258,7 @@ impl Carrier {
             halted: Arc::default(),
             gate: Gate::default(),
             begun: Arc::default(),
+            pace: Arc::default(),
             moving: Arc::default(),
         }
     }
@@ -271,11 +296,18 @@ impl Carrier {
         }
     }
 
-    fn going_on(&self, key: &str, done: u64) -> bool {
+    /// This much of a file is where it goes, and `went` bytes went for it since the last time.
+    fn going_on(&self, key: &str, up: bool, done: u64, went: u64) -> bool {
         if let Some(moving) = lock(&self.moving).get_mut(key) {
             moving.done = done;
         }
+        self.pace.pass(up, went, || self.is_over());
         !self.is_over()
+    }
+    /// How large the blocks of a file are that is worth looking at by blocks.
+    fn blocks_of(&self, size: u64) -> Option<u64> {
+        let block = self.remote.block();
+        (size >= block * 2).then_some(block)
     }
     fn is_over(&self) -> bool {
         self.halted.load(Ordering::Relaxed) || self.gate.is_shut()
@@ -286,14 +318,14 @@ impl Carrier {
         Ok(changed.ok_or(End::Overtaken)??)
     }
 
-    /// Reads a file and answers its hash, if it is the same file from the first byte to the last.
-    fn read(&self, path: &Inner, seen: &Seen) -> Result<(String, Box<dyn Source>), End> {
+    /// Reads a file and answers its hash and its blocks, if it is the same file from the first byte to the last.
+    fn read(&self, path: &Inner, seen: &Seen) -> Result<Whole, End> {
         let on_disk = on_disk(&self.root, path);
         if self.files.look(&on_disk)? != *seen {
             return Err(End::Overtaken);
         }
         let mut file = self.files.read(&on_disk)?;
-        let (mut hash, mut size) = (Sha256::new(), 0);
+        let (mut hash, mut size) = (Sum::new(self.blocks_of(seen.size)), 0);
         let mut part = vec![0u8; 256 * 1024];
         loop {
             let read = file.read(&mut part)?;
@@ -304,20 +336,22 @@ impl Carrier {
                 return Err(End::Overtaken);
             }
             size += read as u64;
-            hash.update(&part[..read]);
+            hash.add(&part[..read]);
         }
         if size != seen.size || self.files.look(&on_disk)? != *seen {
             return Err(End::Overtaken);
         }
-        Ok((hex(hash), file))
+        let (sha256, blocks) = hash.end();
+        Ok((sha256, blocks, file))
     }
 
     fn examine(&self, path: &Inner, seen: &Seen) -> Result<Outcome, End> {
-        let (sha256, _) = self.read(path, seen)?;
+        let (sha256, blocks, _) = self.read(path, seen)?;
         Ok(Outcome::Examined {
             path: path.clone(),
             seen: *seen,
             sha256,
+            blocks,
         })
     }
 
@@ -346,7 +380,7 @@ impl Carrier {
         let waits = self.hold(name);
         // Bytes that another start of the program left are only good together with a hash that says so.
         let mut wanted = None;
-        let (mut from, mut hash) = (0, Sha256::new());
+        let (mut from, mut hash) = (0, Sum::new(self.blocks_of(entry.size)));
         let begun = lock(&self.begun).remove(name);
         if let Ok(before) = self.files.look(&waits) {
             let begun =
@@ -359,7 +393,7 @@ impl Carrier {
                 }
                 if wanted.is_some() {
                     let mut file = self.files.read(&waits)?;
-                    from = io::copy(&mut file, &mut Hashing(&mut hash))?;
+                    from = io::copy(&mut file, &mut hash)?;
                 } else {
                     self.change(|files| files.remove(&waits))?;
                 }
@@ -388,7 +422,12 @@ impl Carrier {
                 revision = arriving.revision.max(entry.revision);
                 fits
             };
-            let mut heard = |done| self.going_on(&entry.id, done);
+            let mut had = from;
+            let mut heard = |done: u64| {
+                let went = done.saturating_sub(had);
+                had = done;
+                self.going_on(&entry.id, false, done, went)
+            };
             heard(from);
             let whole = self
                 .remote
@@ -426,7 +465,7 @@ impl Carrier {
             }
         }
         self.change(|_| out.file.keep())?;
-        let sha256 = hex(out.hash);
+        let (sha256, blocks) = out.hash.end();
         drop(out.file);
         if wanted.is_some_and(|wanted| wanted != sha256) {
             self.change(|files| files.remove(&waits))?;
@@ -439,6 +478,7 @@ impl Carrier {
             job: job.clone(),
             revision,
             sha256,
+            blocks,
         })
     }
 
@@ -483,6 +523,8 @@ impl Carrier {
             path,
             seen,
             sha256,
+            ours,
+            theirs,
             to,
             agreed,
             going,
@@ -491,13 +533,17 @@ impl Carrier {
         else {
             unreachable!("only for what is given")
         };
-        let (sha256, mut file) = match sha256 {
+        // What Drive has already is only found by the blocks of the bytes here.
+        let known = sha256
+            .as_ref()
+            .filter(|_| ours.is_some() || theirs.is_none());
+        let (sha256, blocks, mut file) = match known {
             Some(sha256) => {
                 let on_disk = on_disk(&self.root, path);
                 if self.files.look(&on_disk)? != *seen {
                     return Err(End::Overtaken);
                 }
-                (sha256.clone(), self.files.read(&on_disk)?)
+                (sha256.clone(), None, self.files.read(&on_disk)?)
             }
             None => self.read(path, seen)?,
         };
@@ -518,6 +564,7 @@ impl Carrier {
             let mut job = job.clone();
             if let Job::Give {
                 sha256: hash,
+                ours,
                 going: kept,
                 begun,
                 ..
@@ -525,31 +572,44 @@ impl Carrier {
             {
                 (*hash, *begun) = (Some(sha256), true);
                 *kept = Some(going.clone());
+                if let Some(blocks) = &blocks {
+                    *ours = Some(Arc::new(blocks.clone()));
+                }
             }
-            return Ok(Outcome::Began { job, going });
+            return Ok(Outcome::Began { job, going, blocks });
         };
         let stale = going.sha256 != sha256;
         let sha256 = going.sha256.clone();
-        let mut heard = |done| self.going_on(key, done);
         if !sending.finished {
             let last = sending.last;
-            if !self
-                .remote
-                .send(&mut sending, file.as_mut(), last, &mut heard)?
-            {
+            let ours = blocks.as_ref().or(ours.as_deref());
+            let pieces = match (ours, theirs, agreed) {
+                (Some(ours), Some(theirs), Some(_)) => ours.from(theirs, sending.part, last),
+                _ => vec![],
+            };
+            for piece in pieces {
+                if let (Some(from), Some(agreed)) = (piece.same, agreed)
+                    && !self.same(key, &mut sending, from, &piece.at, *agreed)?
+                {
+                    // This Drive takes nothing from what it has: everything is sent.
+                    break;
+                }
+                if !self.send(key, &mut sending, file.as_mut(), piece.at.end)? {
+                    return Err(End::Overtaken);
+                }
+            }
+            if !self.send(key, &mut sending, file.as_mut(), last)? {
                 return Err(End::Overtaken);
             }
-            // Drive takes bytes over whatever is there. So the last moment is the one to look whether that is still
-            // what both agreed on; what remains between this answer and the last part is Drive's to close.
+            // Drive is told with the last part which version it may replace. One that does not know how to compare
+            // them takes the bytes over whatever is there, so this is the last moment to look at it from here.
             if !self.is_still(&sending.file, *agreed)? {
                 self.remote.send_end(&sending.upload);
                 return Err(End::Over);
             }
+            sending.expects = *agreed;
             let size = sending.size;
-            if !self
-                .remote
-                .send(&mut sending, file.as_mut(), size, &mut heard)?
-            {
+            if !self.send(key, &mut sending, file.as_mut(), size)? {
                 return Err(End::Overtaken);
             }
         }
@@ -575,9 +635,64 @@ impl Carrier {
             entry,
             revision,
             sha256,
+            blocks,
             stale,
             replaced,
         })
+    }
+
+    /// Sends the bytes of a file up to `until`. Answers false where nobody goes on.
+    fn send(
+        &self,
+        key: &str,
+        sending: &mut Sending,
+        file: &mut dyn Source,
+        until: u64,
+    ) -> Result<bool, End> {
+        let mut had = sending.offset;
+        let mut heard = |done: u64| {
+            let went = done.saturating_sub(had);
+            had = done;
+            self.going_on(key, true, done, went)
+        };
+        let sent = self.remote.send(sending, file, until, &mut heard);
+        sent.map_err(overtaken)
+    }
+
+    /// Lets Drive take bytes of a piece from the version it has, where `from` is where they begin in it. Answers false
+    /// where it does not do that.
+    fn same(
+        &self,
+        key: &str,
+        sending: &mut Sending,
+        from: u64,
+        piece: &std::ops::Range<u64>,
+        agreed: i64,
+    ) -> Result<bool, End> {
+        while piece.contains(&sending.offset) {
+            let much = (piece.end - sending.offset).min(MOST_SAME.next_multiple_of(sending.part));
+            let from = from + (sending.offset - piece.start);
+            let taken = self.remote.send_same(sending, from, much, agreed);
+            if !taken.map_err(overtaken)? {
+                return Ok(false);
+            }
+            if !self.going_on(key, true, sending.offset, 0) {
+                return Err(End::Overtaken);
+            }
+        }
+        Ok(true)
+    }
+}
+
+/// What a refused part means: someone saved another version in the meantime, or anything else.
+fn overtaken(error: CallError) -> End {
+    match error {
+        CallError::Refused(refused)
+            if refused.status == 412 && refused.detail["reason"] == "revision" =>
+        {
+            End::Over
+        }
+        error => error.into(),
     }
 }
 
@@ -595,7 +710,7 @@ struct Arrival<'a> {
     gate: &'a Gate,
     /// How much is in the file, and its hash.
     size: u64,
-    hash: Sha256,
+    hash: Sum,
     fault: Option<io::Error>,
 }
 impl Write for Arrival<'_> {
@@ -606,7 +721,7 @@ impl Write for Arrival<'_> {
         match written {
             Ok(written) => {
                 self.size += written as u64;
-                self.hash.update(&bytes[..written]);
+                self.hash.add(&bytes[..written]);
                 Ok(written)
             }
             Err(error) => {
@@ -621,28 +736,12 @@ impl Write for Arrival<'_> {
     }
 }
 
-struct Hashing<'a>(&'a mut Sha256);
-impl Write for Hashing<'_> {
-    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
-        self.0.update(bytes);
-        Ok(bytes.len())
-    }
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
-}
-
-fn hex(hash: Sha256) -> String {
-    let digest = hash.finalize();
-    digest.iter().map(|byte| format!("{byte:02x}")).collect()
-}
-
 /// The hash of bytes in memory, or of a file, however large.
 pub fn sha256_of(bytes: &[u8]) -> String {
     hex(Sha256::new_with_prefix(bytes))
 }
 pub fn sha256_at(files: &dyn Files, path: &Path) -> io::Result<String> {
-    let mut hash = Sha256::new();
-    io::copy(&mut files.read(path)?, &mut Hashing(&mut hash))?;
-    Ok(hex(hash))
+    let mut sum = Sum::new(None);
+    io::copy(&mut files.read(path)?, &mut sum)?;
+    Ok(sum.end().0)
 }

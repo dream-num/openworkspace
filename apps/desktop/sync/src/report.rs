@@ -2,6 +2,7 @@
 //! asks. No text for people is here; the interface says it in their language.
 
 use crate::{remote::Id, tree::Inner};
+use serde::{Deserialize, Serialize};
 
 /// Why an entry is not the same on both sides.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -15,6 +16,8 @@ pub enum Why {
     TemporaryName,
     /// Nobody has put any bytes into it yet.
     NotThereYet,
+    /// One of the person's own rules keeps it out, on the side it is on.
+    Ignored,
 
     // It is on this computer alone.
     /// It is in the synced folder and in none of the folders that are kept in step.
@@ -29,6 +32,8 @@ pub enum Why {
     Renamed,
     /// Its name is no text that could be a name in Drive.
     NoName,
+    /// Drive has a folder of this name there, which the person does not want on this computer.
+    LeftOut,
     /// It is larger than the workspace takes, which is this many bytes.
     TooLarge(Option<u64>),
     /// The folder of Drive it is in is gone, or no longer shared.
@@ -77,6 +82,7 @@ impl Why {
             | Self::NoCopies
             | Self::TemporaryName
             | Self::NotThereYet
+            | Self::Ignored
             | Self::NoFile
             | Self::CopyOfLink => Weight::Told,
             Self::Locked | Self::InUse | Self::Interrupted | Self::Renamed => Weight::Waiting,
@@ -150,6 +156,39 @@ pub enum State {
     Broken,
 }
 
+/// A file that both sides changed. Drive's version has the name, and the one from this computer stands beside it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Conflict {
+    pub copy: Inner,
+    pub of: Inner,
+    /// The id of the entry in Drive that has the name.
+    pub id: Option<Id>,
+    pub at_ms: i64,
+}
+/// Which version of a conflict is to have the name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Keep {
+    Mine,
+    Theirs,
+    Both,
+}
+
+/// A file whose bytes came or went.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Passed {
+    pub at_ms: i64,
+    pub path: Inner,
+    pub up: bool,
+    pub size: u64,
+}
+
+/// Bytes that still have to go.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Left {
+    pub up: u64,
+    pub down: u64,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Moving {
     pub name: String,
@@ -165,7 +204,12 @@ pub struct Status {
     pub moving: Vec<Moving>,
     /// How many files still have to go one way or the other, those on their way included.
     pub waiting: usize,
+    /// What of them is lined up, in bytes.
+    pub left: Left,
     /// How many files both sides agree on.
     pub files: usize,
     pub troubles: Vec<Trouble>,
+    pub conflicts: Vec<Conflict>,
+    /// When a pause ends by itself.
+    pub paused_until: Option<i64>,
 }

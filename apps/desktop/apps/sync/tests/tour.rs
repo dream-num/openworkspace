@@ -150,6 +150,7 @@ fn walk(look: &str, language: Language) {
     at.tour.pass(Duration::from_millis(200));
     at.tour.click("begin");
     at.tour.wait("unfit");
+    at.tour.wait("first");
     at.tour.shot("not-empty");
     // Slowly, so that there is something on its way to be seen.
     let slow = Arc::new(AtomicBool::new(true));
@@ -202,14 +203,34 @@ fn walk(look: &str, language: Language) {
             .iter()
             .any(|name| name.ends_with("Film.mov"))
     });
+    at.tour.wait("conflicts");
     at.tour.shot("conflict");
     fs::remove_file(mine.join("Film.mov")).unwrap();
+    // Ada's version is the one after all, and Grace's is put by here.
+    let of = at.tour.first("mine ").unwrap();
+    at.tour.click(&of);
+    at.until("Ada's version in Drive", |at| {
+        at.drive("Brief.md").unwrap() == "Ada's brief"
+    });
+    at.tour.wait_gone("conflicts");
+    at.tour.wait("state even");
+    assert!(
+        !at.cloud
+            .items()
+            .values()
+            .any(|item| { item.name.starts_with("Brief (") && !item.trashed })
+    );
+    at.tour.shot("resolved");
 
-    // Paused, without a connection, signed out.
+    // Paused for an hour, without a connection, signed out.
     at.tour.click("pause");
+    at.tour.wait("pause hour");
+    at.tour.pass(Duration::from_millis(200));
+    at.tour.shot("pause");
+    at.tour.click("pause hour");
     at.tour.wait("state paused");
     at.tour.shot("paused");
-    at.tour.click("pause");
+    at.tour.click("resume");
     at.tour.wait("state even");
     at.cloud.options.lock().unwrap().offline = true;
     fs::write(
@@ -259,6 +280,58 @@ fn walk(look: &str, language: Language) {
     at.until("its end", |_| !logo.exists());
     assert_eq!(at.drive("Logo.svg").unwrap(), "<svg/>");
     at.tour.wait("state even");
+
+    // Not all of a folder: the pictures stay in Drive alone, until they are wanted again.
+    let booth = mine.join("Spring campaign/Pictures/Booth 1.jpg");
+    assert!(booth.exists());
+    at.tour.click("choose");
+    at.tour.wait("fold Spring campaign");
+    at.tour.pass(Duration::from_millis(400));
+    at.tour.click("fold Spring campaign");
+    at.tour.wait("keep Pictures");
+    at.tour.click("keep Pictures");
+    at.tour.wait("leaves");
+    at.tour.shot("without");
+    at.tour.click("confirm");
+    at.until("the pictures' end here", |_| !booth.exists());
+    assert!(mine.join("Spring campaign/Brief.md").exists());
+    at.tour.wait("without Pictures");
+    at.tour.wait("state even");
+    at.tour.shot("only-in-drive");
+    at.tour.click("take Pictures");
+    at.until("the pictures again", |_| booth.exists());
+    at.tour.wait_gone("without Pictures");
+    at.tour.wait("state even");
+
+    // How fast, and what stays out by its name.
+    at.tour.bring("limit-up");
+    at.tour.click("limit-up");
+    at.tour.wait("limit-up 1048576");
+    at.tour.pass(Duration::from_millis(200));
+    at.tour.click("limit-up 1048576");
+    at.tour.pass(Duration::from_millis(200));
+    at.tour.bring("ignored");
+    at.tour.click("ignored");
+    at.tour.wait("confirm");
+    at.tour.pass(Duration::from_millis(400));
+    at.tour.shot("ignored-empty");
+    at.tour.click("ignored-names");
+    at.tour.write("*.log");
+    at.tour.keys("enter");
+    at.tour.write("node_modules");
+    at.tour.shot("ignored");
+    at.tour.click("confirm");
+    at.tour.wait_gone("confirm");
+    fs::write(mine.join("build.log"), "nobody's business").unwrap();
+    fs::write(mine.join("Agenda.txt"), "the next meeting").unwrap();
+    at.until("the agenda", |at| at.drive("Agenda.txt").is_some());
+    at.tour.wait(
+        "line My files/build.log"
+            .replace("My files", &mine.file_name().unwrap().to_string_lossy())
+            .as_str(),
+    );
+    assert!(at.drive("build.log").is_none());
+    at.tour.shot("settings");
 }
 
 /// What the engine asks before it goes on.

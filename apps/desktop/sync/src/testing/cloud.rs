@@ -10,7 +10,10 @@ use ows_client::api::{Answer, CallError, Refused};
 use std::{
     collections::BTreeMap,
     io::Write,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
+    sync::{
+        Arc, Mutex, MutexGuard, PoisonError,
+        atomic::{AtomicU64, Ordering},
+    },
 };
 
 #[derive(Clone, Debug)]
@@ -51,6 +54,8 @@ pub struct Options {
     pub largest: Option<u64>,
     /// The size of a part of an upload.
     pub part: u64,
+    /// A workspace from before a changed file could send its new blocks alone, or name the version it replaces.
+    pub is_old: bool,
 }
 
 pub struct Cloud {
@@ -62,6 +67,9 @@ pub struct Cloud {
     random: Mutex<fastrand::Rng>,
     /// What changed, as the live channel would say it.
     news: Mutex<Vec<Id>>,
+    /// How many bytes were sent, and how many Drive took from what it had.
+    pub sent: AtomicU64,
+    pub taken: AtomicU64,
 }
 
 fn lock<T>(shared: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -98,6 +106,8 @@ impl Cloud {
             }),
             random: Mutex::new(fastrand::Rng::with_seed(seed)),
             news: Mutex::default(),
+            sent: AtomicU64::new(0),
+            taken: AtomicU64::new(0),
         }
     }
     fn next(&self) -> i64 {
@@ -224,9 +234,15 @@ impl Cloud {
         Ok(())
     }
 
-    fn arrive(&self, upload: &mut Upload) -> Answer<()> {
+    fn arrive(&self, upload: &mut Upload, expects: Option<i64>) -> Answer<()> {
         if sha256_of(&upload.bytes) != upload.sha256 {
             return Err(refused(400, "hash"));
+        }
+        if let (To::File(id), Some(expects)) = (&upload.to, expects)
+            && !lock(&self.options).is_old
+            && self.revision(id) != Some(expects)
+        {
+            return Err(refused(412, "revision"));
         }
         match upload.to.clone() {
             To::File(id) => {
@@ -245,6 +261,10 @@ impl Cloud {
         upload.finished = true;
         Ok(())
     }
+    fn revision(&self, id: &str) -> Option<i64> {
+        let items = lock(&self.items);
+        Some(self.entry(&items, id)?.revision)
+    }
     fn sending(&self, id: &str, upload: &Upload) -> Sending {
         let part = lock(&self.options).part.max(1);
         let last = upload.size.saturating_sub(1) / part * part;
@@ -256,6 +276,7 @@ impl Cloud {
             part,
             last,
             finished: upload.finished,
+            expects: None,
         }
     }
 }
@@ -278,6 +299,9 @@ fn gone(items: &BTreeMap<Id, Item>, id: &str) -> bool {
 impl Remote for Cloud {
     fn address(&self) -> String {
         "https://workspace.test".into()
+    }
+    fn block(&self) -> u64 {
+        4
     }
     fn list(&self) -> Answer<Vec<Entry>> {
         self.call("list", || {
@@ -428,12 +452,14 @@ impl Remote for Cloud {
                     return Err(refused(409, "offset"));
                 }
                 upload.bytes.extend(&part);
-                if upload.bytes.len() as u64 == upload.size {
-                    self.arrive(upload).inspect_err(|_| {
-                        upload.bytes.truncate(sending.offset as usize);
-                    })?;
+                self.sent.fetch_add(part.len() as u64, Ordering::Relaxed);
+                if upload.bytes.len() as u64 == upload.size
+                    && let Err(error) = self.arrive(upload, sending.expects)
+                {
+                    uploads.remove(&sending.upload);
+                    return Err(error);
                 }
-                Ok(upload.finished)
+                Ok(uploads[&sending.upload].finished)
             })?;
             sending.offset += much as u64;
             sending.finished = done;
@@ -441,6 +467,41 @@ impl Remote for Cloud {
                 return Ok(false);
             }
         }
+        Ok(true)
+    }
+    fn send_same(
+        &self,
+        sending: &mut Sending,
+        from: u64,
+        much: u64,
+        revision: i64,
+    ) -> Answer<bool> {
+        if lock(&self.options).is_old {
+            return Ok(false);
+        }
+        self.call("send_same", || {
+            let mut uploads = lock(&self.uploads);
+            let upload = uploads.get_mut(&sending.upload);
+            let upload = upload.ok_or_else(|| refused(404, "not_found"))?;
+            if upload.bytes.len() as u64 != sending.offset {
+                return Err(refused(409, "offset"));
+            }
+            if self.revision(&sending.file) != Some(revision) {
+                return Err(refused(412, "revision"));
+            }
+            let bytes = self.bytes(&sending.file).unwrap_or_default();
+            assert!(
+                sending.offset + much < sending.size,
+                "the last part is sent"
+            );
+            assert!(much.is_multiple_of(sending.part), "whole parts alone");
+            upload
+                .bytes
+                .extend(&bytes[from as usize..][..much as usize]);
+            self.taken.fetch_add(much, Ordering::Relaxed);
+            Ok(())
+        })?;
+        sending.offset += much;
         Ok(true)
     }
     fn send_end(&self, id: &str) {

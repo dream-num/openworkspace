@@ -5,6 +5,7 @@ mod begin;
 mod choose;
 mod folder;
 mod on;
+mod settings;
 mod trouble;
 mod view;
 

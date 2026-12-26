@@ -5,11 +5,12 @@ use crate::{
     files,
     known::{Kind, TOP},
     link, names,
-    remote::{Kept, Sort},
+    remote::{Id, Kept, Sort},
     report::Why,
+    tree::Inner,
     view::Where,
 };
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 impl Planner<'_, '_> {
     pub(super) fn new_there(&mut self) {
@@ -34,7 +35,10 @@ impl Planner<'_, '_> {
             }
             for entry in facts.view.of(folder) {
                 let id = entry.id.as_str();
-                if facts.known.contains_key(id) || facts.becoming.contains(id) {
+                if facts.known.contains_key(id) {
+                    continue;
+                }
+                if facts.becoming.contains_key(id) {
                     continue;
                 }
                 let name = name_here(entry, self.facts.system);
@@ -50,11 +54,12 @@ impl Planner<'_, '_> {
                     self.trouble(self.path_of(id), Some(id), why);
                     continue;
                 }
-                let is_folder = entry.sort == Sort::Folder;
-                self.plan.waiting += usize::from(!is_folder);
-                if (facts.busy)(id) {
+                if !facts.rules.is_empty() && facts.rules.hold_back(&self.path_of(id)) {
+                    self.trouble(self.path_of(id), Some(id), Why::Ignored);
                     continue;
                 }
+                let is_folder = entry.sort == Sort::Folder;
+                self.plan.waiting += usize::from(!is_folder);
                 let kind = if is_folder {
                     files::Kind::Folder
                 } else {
@@ -65,6 +70,11 @@ impl Planner<'_, '_> {
                     .copied()
                     .filter(|node| facts.nodes.all[*node].seen.kind == kind)
                     .filter(|node| !self.met.contains(node));
+                if (facts.busy)(id) {
+                    // Its bytes are compared or on their way. The file here is this one, and no new one.
+                    self.met.extend(twin);
+                    continue;
+                }
                 match twin {
                     Some(node) if is_folder => {
                         self.met.insert(node);
@@ -97,8 +107,19 @@ impl Planner<'_, '_> {
 
     pub(super) fn new_here(&mut self) {
         let facts = self.facts;
+        // Files that Drive has already, though nobody here heard of it yet. What the person says now is too late for
+        // these: they are on both sides.
+        let is_there = |id: &Id| matches!(facts.view.find(id), Where::In(..));
+        let arrived = facts.becoming.iter().filter(|(id, _)| is_there(id));
+        let arrived: HashSet<&Inner> = arrived.map(|(_, path)| path).collect();
+        // New folders that a rule keeps out, with everything in them.
+        let mut ignored: HashSet<usize> = HashSet::new();
         for (at, node) in facts.nodes.all.iter().enumerate() {
             if node.over || facts.found.id_of.contains_key(&at) || self.met.contains(&at) {
+                continue;
+            }
+            if node.parent.is_some_and(|above| ignored.contains(&above)) {
+                ignored.insert(at);
                 continue;
             }
             let Some(parent) = facts.found.parent(node) else {
@@ -108,6 +129,12 @@ impl Planner<'_, '_> {
             };
             if parent == TOP {
                 self.trouble(node.path.clone(), None, Why::OutsidePlaces);
+                continue;
+            }
+            let arrived = arrived.contains(&node.path);
+            if !arrived && facts.rules.hold_back(&node.path) {
+                ignored.insert(at);
+                self.trouble(node.path.clone(), None, Why::Ignored);
                 continue;
             }
             if matches!(node.seen.kind, files::Kind::Link | files::Kind::Other) {
@@ -135,6 +162,14 @@ impl Planner<'_, '_> {
                     self.wake(wake);
                     continue;
                 }
+            }
+            let key = |name: &str| names::key(name, facts.system);
+            let mut left_out = facts.view.left_out(parent);
+            if !arrived && left_out.any(|out| key(&name_here(out, facts.system)) == key(&node.name))
+            {
+                // Two folders of one name would be in Drive, and nobody could tell which one is here.
+                self.trouble(node.path.clone(), None, Why::LeftOut);
+                continue;
             }
             if (facts.busy)(&node.path) {
                 continue;
