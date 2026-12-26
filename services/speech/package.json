@@ -12,6 +12,6 @@
     "test": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test"
   },
   "dependencies": {
-    "sherpa-onnx-node": "2.0.3"
+    "sherpa-onnx-node": "2.0.4"
   }
 }
