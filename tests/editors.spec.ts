@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { navigation, row, saved, openProduct, menu, editorMenu, resource, downloadSnapshot, madeSheet, startEmpty, tool } from "./support/workspace";
+import { navigation, row, saved, openProduct, importAndOpen, menu, editorMenu, resource, downloadSnapshot, madeSheet, startEmpty, tool } from "./support/workspace";
 import { resetPreferences } from "./support/localization";
 
 // The editors in the editor shell: what a person does in a file, and what the shell does around it.
@@ -1379,7 +1379,7 @@ test("PDF menus provide icons, text alignment, table grid picker, list style pre
   await page.getByRole("button", { name: /Blank PDF/ }).click();
   await saved(page);
 
-  const measureLargestCanvas = () => page.evaluate(() => {
+  const measureLargestCanvas = (target = page) => target.evaluate(() => {
     const canvases = Array.from(document.querySelectorAll(".univer-host canvas")) as HTMLCanvasElement[];
     let best = { w: 0, h: 0, nonWhite: 0, minX: Infinity, maxX: -1 };
     for (const c of canvases) {
@@ -1506,22 +1506,16 @@ test("PDF menus provide icons, text alignment, table grid picker, list style pre
   await expect(page.locator('.editor-error[role="alert"]')).toHaveCount(0);
 
   // 8. Importing a scanned-image PDF via File > Import converts on server, renders non-blank pixels, and exports valid PDF.
-  const prevUrl = page.url();
-  const [pdfChooser] = await Promise.all([
-    page.waitForEvent("filechooser"),
-    menu(page, "File", "Import"),
-  ]);
-  await pdfChooser.setFiles({ name: "scanned-check.pdf", mimeType: "application/pdf", buffer: minimalScannedPdf() });
-  await expect.poll(() => page.url(), { timeout: 30_000 }).not.toBe(prevUrl);
-  await saved(page, 30_000);
-  await expect.poll(async () => (await measureLargestCanvas()).nonWhite, { timeout: 20_000 }).toBeGreaterThan(1000);
+  const imported = await importAndOpen(page, { name: "scanned-check.pdf", mimeType: "application/pdf", buffer: minimalScannedPdf() });
+  await saved(imported, 30_000);
+  await expect.poll(async () => (await measureLargestCanvas(imported)).nonWhite, { timeout: 20_000 }).toBeGreaterThan(1000);
 
   const [download] = await Promise.all([
-    page.waitForEvent("download", { timeout: 30_000 }),
-    menu(page, "File", "Download", "PDF Document (.pdf)"),
+    imported.waitForEvent("download", { timeout: 30_000 }),
+    menu(imported, "File", "Download", "PDF Document (.pdf)"),
   ]);
   const exportedBytes = await readFile((await download.path())!);
   expect(exportedBytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
   expect(exportedBytes.byteLength).toBeGreaterThan(200);
-  await expect(page.locator('.editor-error[role="alert"]')).toHaveCount(0);
+  await expect(imported.locator('.editor-error[role="alert"]')).toHaveCount(0);
 });
