@@ -62,6 +62,10 @@ test("dates and numbers follow the interface language until somebody chooses a r
   await change("formatLocale", "ja-JP");
   await change("uiLocale", "fr-FR");
   assert.equal((await read()).context.formatLocale, "ja-JP");
+
+  // Locking the setting where nobody chose a region keeps the product's own for everyone.
+  assert.equal((await capability(admin, { key: keys.formatLocale, lock: "One form for all reports", expectedVersion: 1 }, owner)).status, 200);
+  assert.deepEqual([(await read()).context.formatLocale, (await read()).preferences.formatLocale.locked?.reason], ["en-US", "One form for all reports"]);
 });
 
 test("personal preferences resolve field by field, with locks, narrowing and versioned resets (GAT-01, GAT-06)", async (context) => {

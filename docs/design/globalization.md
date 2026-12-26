@@ -15,7 +15,7 @@ GLB-001 is the rule everything else follows: four settings that are often confus
 | Time zone (`timeZone`) | An IANA zone | How instants are shown to this person; the default zone of what they create | Times already stored, a meeting's own zone, a schedule |
 | Deployment region (`deploymentRegion`) | A region id the operator registered | Where data is stored and processed, where it may go | Any of the three above |
 
-A document, an event, a site or a scheduled task keeps its own settings, fixed when it is made (GLB-015). Changing what a person sees never changes what is stored (GLB-006).
+A document, an event, a site or a scheduled task keeps its own settings, fixed when it is made (GLB-015). They begin with what its owner sees at that moment, so with the region of the owner's language while nobody chose one ([decision 0144](../decisions/0144-formats-follow-language.md)). Changing what a person sees never changes what is stored (GLB-006).
 
 ## 2. Languages
 

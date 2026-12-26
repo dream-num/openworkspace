@@ -24,5 +24,7 @@ Considered and left:
 ## Consequences
 
 - After the upgrade, people whose interface is not in English and for whom nobody chose a region see dates, times and numbers in their language's own form. Nothing stored changes. Whoever wants the previous form chooses the United States in **Settings › Language and region**, or for everyone in **Admin › Account**.
+- A new file still fixes its own settings when it is first read (GLB-015), from what its owner sees at that moment. For an owner without a chosen region the calculation locale is therefore the region of their language, so a German owner's new sheet writes 1.234,56 and 28.12.2026, as a new Google Sheet does. Files that were read before keep what they have. The separators and the date order offered for a CSV import begin the same way, and an ambiguous file is still asked about.
+- The formats setting reads "Follows each person's interface language" in **Admin** and "Follows the interface language" in Settings instead of naming a region nobody chose. Saving the region the list opens on, the United States, keeps it for everyone.
 - Persian formats use the Persian calendar and digits and Arabic ones Arabic digits, as when their region is chosen.
 - Messages, mail and capability answers written for a person follow the same rule, because they are written from the same context.
