@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "Žiadne zodpovedajúce záznamy.",
   "copilot.lookup.emptyCell": "Požadovaná bunka je prázdna.",
   "copilot.lookup.incomplete": "Asistent nedokázal dokončiť úlohu s vybraným obsahom.",
+  "copilot.chat.turnLimit": "Dosiahol sa limit volaní modelu pre túto odpoveď ({limit, number}). Skôr než ma požiadate o pokračovanie, skontrolujte kroky vyššie.",
+  "copilot.chat.repeated": "Práca sa zastavila, aby sa neopakovala rovnaká operácia. Pred pokračovaním skontrolujte dokončené kroky.",
   "copilot.lookup.knowledge": "Znalosti",
   "copilot.lookup.mail": "Pošta",
   "copilot.lookup.operation": "Operácia v pracovnom priestore zlyhala.",

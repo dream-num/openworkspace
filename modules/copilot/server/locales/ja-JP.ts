@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "一致するレコードはありません。",
   "copilot.lookup.emptyCell": "指定されたセルは空です。",
   "copilot.lookup.incomplete": "アシスタントは選択した内容を使って処理を完了できませんでした。",
+  "copilot.chat.turnLimit": "この回答でモデルを呼び出せる上限（{limit, number} 回）に達しました。上の手順で進捗を確認してから、続行を依頼してください。",
+  "copilot.chat.repeated": "同じ操作の繰り返しを避けるため停止しました。続行する前に完了した手順を確認してください。",
   "copilot.lookup.knowledge": "ナレッジ",
   "copilot.lookup.mail": "メール",
   "copilot.lookup.operation": "ワークスペースの操作に失敗しました。",

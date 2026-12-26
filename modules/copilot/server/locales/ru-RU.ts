@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "Подходящих записей нет.",
   "copilot.lookup.emptyCell": "Указанная ячейка пуста.",
   "copilot.lookup.incomplete": "Помощнику не удалось завершить задачу с выбранным содержимым.",
+  "copilot.chat.turnLimit": "Достигнут лимит обращений к модели для этого ответа ({limit, number}). Проверьте шаги выше, прежде чем просить меня продолжить.",
+  "copilot.chat.repeated": "Работа приостановлена, чтобы не повторять одно и то же действие. Перед продолжением проверьте выполненные шаги.",
   "copilot.lookup.knowledge": "Знания",
   "copilot.lookup.mail": "Почта",
   "copilot.lookup.operation": "Не удалось выполнить операцию в рабочем пространстве.",

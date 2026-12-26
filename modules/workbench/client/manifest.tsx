@@ -2,7 +2,7 @@ import type { AppManifest } from "@open-workspace/client-core/apps";
 import { lazy } from "react";
 import { currentSession, sessionScope, subscribeSession } from "@open-workspace/client-core/account";
 import { registerMessages } from "@open-workspace/client-core/i18n";
-import { ChartColumn, LayoutTemplate } from "@open-workspace/client-core/ui/icons";
+import { Grid3x3, LayoutTemplate } from "@open-workspace/client-core/ui/icons";
 
 registerMessages("workbench", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
   locale => import(`./locales/${locale}.ts`));
@@ -30,6 +30,6 @@ export const workbench: AppManifest = {
   startPage: true,
   Page: lazy(() => import("./Workbench")),
   widgets: {
-    "workbench.rhythm": { View: lazy(() => import("./desk/RhythmWidget")), icon: ChartColumn },
+    "workbench.rhythm": { View: lazy(() => import("./desk/RhythmWidget")), icon: Grid3x3 },
   },
 };

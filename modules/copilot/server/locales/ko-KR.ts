@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "일치하는 기록이 없습니다.",
   "copilot.lookup.emptyCell": "요청한 셀이 비어 있습니다.",
   "copilot.lookup.incomplete": "어시스턴트가 선택한 콘텐츠로 작업을 완료할 수 없습니다.",
+  "copilot.chat.turnLimit": "이번 답변의 모델 호출 한도({limit, number}회)에 도달했습니다. 위 단계에서 진행 상황을 확인한 후 계속 진행해 달라고 요청하세요.",
+  "copilot.chat.repeated": "같은 작업이 반복되지 않도록 중지했습니다. 계속하기 전에 완료된 단계를 확인하세요.",
   "copilot.lookup.knowledge": "지식",
   "copilot.lookup.mail": "메일",
   "copilot.lookup.operation": "워크스페이스 작업에 실패했습니다.",

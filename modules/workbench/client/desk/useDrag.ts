@@ -1,13 +1,13 @@
-import type { DeskWidget, WidgetSize } from "@open-workspace/core/desk";
+import type { DeskWidget } from "@open-workspace/core/desk";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
-import { orderAt, place, resized, sizeAt, type Columns } from "./layout";
+import { orderAt, type Columns } from "./layout";
 
 export interface Grid { columns: Columns; cell: number; row: number; gap: number }
 export interface Held {
   id: string;
-  mode: "move" | "size";
-  /** Where the held widget is drawn, in pixels from the grid's start and top. Absent while its corner is held. */
-  at?: { x: number; y: number };
+  /** Pixels from the grid's start and top. */
+  x: number;
+  y: number;
   widgets: DeskWidget[];
 }
 interface Options {
@@ -16,9 +16,8 @@ interface Options {
   editing: boolean;
   grid: Grid | undefined;
   widgets: DeskWidget[];
-  sizesOf(id: string): readonly WidgetSize[];
   hold(held: boolean): void;
-  drop(widgets: DeskWidget[]): void;
+  drop(widgets: DeskWidget[], id: string): void;
 }
 
 const EDGE = 64;
@@ -34,7 +33,7 @@ function scroller(element: HTMLElement) {
 }
 
 /**
- * Holding a widget to move it, or its corner to size it. A mouse or pen takes it at once. A finger holds it for a
+ * A mouse or pen moves a widget at once. A finger holds it for a
  * moment first, so that a swipe over a desk full of widgets still scrolls the page. Escape puts it back.
  */
 export function useDrag(options: Options) {
@@ -42,7 +41,6 @@ export function useDrag(options: Options) {
   const latest = useRef(options);
   latest.current = options;
   const stop = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => stop.current?.(), []);
 
   // A touch that has begun cannot be claimed later, so the board listens as long as it is edited and claims only a held one.
   const holding = useRef(false);
@@ -52,19 +50,21 @@ export function useDrag(options: Options) {
     const element = board.current;
     const claim = (event: TouchEvent) => { if (holding.current) event.preventDefault(); };
     element?.addEventListener("touchmove", claim, { passive: false });
-    return () => element?.removeEventListener("touchmove", claim);
+    return () => {
+      element?.removeEventListener("touchmove", claim);
+      stop.current?.();
+    };
   }, [board, editing]);
 
-  function start(event: ReactPointerEvent<HTMLElement>, id: string, mode: Held["mode"]) {
+  function start(event: ReactPointerEvent<HTMLElement>, id: string) {
     const { grid, widgets } = latest.current;
-    const tile = event.currentTarget.closest<HTMLElement>("[data-widget]");
     const surface = board.current;
-    if (event.button !== 0 || !event.isPrimary || stop.current || !tile || !surface || !grid) return;
+    if (event.button !== 0 || !event.isPrimary || stop.current || !surface || !grid) return;
     const { pointerId, pointerType, clientX, clientY } = event;
     const step = { x: grid.cell + grid.gap, y: grid.row + grid.gap };
     const rtl = getComputedStyle(surface).direction === "rtl";
     const fromStart = (rect: DOMRect, x: number) => rtl ? rect.right - x : x - rect.left;
-    const box = tile.getBoundingClientRect();
+    const box = event.currentTarget.getBoundingClientRect();
     const grab = { x: fromStart(box, clientX), y: clientY - box.top };
     const parent = scroller(surface);
     let pointer = { x: clientX, y: clientY };
@@ -77,13 +77,8 @@ export function useDrag(options: Options) {
       const rect = surface.getBoundingClientRect();
       const x = fromStart(rect, pointer.x) - grab.x;
       const y = pointer.y - rect.top - grab.y;
-      if (mode === "size") {
-        const { x: left, y: top } = place(order, grid.columns).places.get(id)!;
-        const size = sizeAt(latest.current.sizesOf(id),
-          (fromStart(rect, pointer.x) - left * step.x + grid.gap) / step.x, (pointer.y - rect.top - top * step.y + grid.gap) / step.y, grid.columns);
-        order = resized(order, id, size);
-      } else order = orderAt(order, id, x / step.x, y / step.y, grid.columns);
-      setHeld({ id, mode, widgets: order, at: mode === "move" ? { x, y } : undefined });
+      order = orderAt(order, id, x / step.x, y / step.y, grid.columns);
+      setHeld({ id, x, y, widgets: order });
     };
     const scroll = () => {
       const view = parent === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : parent.getBoundingClientRect();
@@ -109,7 +104,7 @@ export function useDrag(options: Options) {
       holding.current = false;
       if (!active) return;
       setHeld(undefined);
-      if (keep && JSON.stringify(order) !== JSON.stringify(widgets)) latest.current.drop(order);
+      if (keep && JSON.stringify(order) !== JSON.stringify(widgets)) latest.current.drop(order, id);
       latest.current.hold(false);
     };
     const move = (moved: PointerEvent) => {
@@ -128,8 +123,7 @@ export function useDrag(options: Options) {
     ];
     for (const [type, listener] of listeners) window.addEventListener(type, listener as EventListener, true);
     stop.current = () => end(false);
-    // The corner is a handle of its own, on which a finger can only mean to size.
-    if (pointerType === "touch" && mode === "move") timer = window.setTimeout(() => { timer = undefined; begin(); }, PRESS);
+    if (pointerType === "touch") timer = window.setTimeout(() => { timer = undefined; begin(); }, PRESS);
   }
   return { held, start };
 }

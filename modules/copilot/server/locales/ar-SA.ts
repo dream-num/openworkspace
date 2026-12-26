@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "لا توجد سجلات مطابقة.",
   "copilot.lookup.emptyCell": "الخلية المطلوبة فارغة.",
   "copilot.lookup.incomplete": "لم يتمكّن المساعد من إكمال المهمة باستخدام المحتوى المحدد.",
+  "copilot.chat.turnLimit": "بلغت الحد الأقصى لاستدعاءات النموذج لهذا الرد ({limit, number}). راجع الخطوات أعلاه قبل أن تطلب مني المتابعة.",
+  "copilot.chat.repeated": "توقفت لتجنب تكرار العملية نفسها. راجع الخطوات المكتملة قبل المتابعة.",
   "copilot.lookup.knowledge": "المعرفة",
   "copilot.lookup.mail": "البريد",
   "copilot.lookup.operation": "تعذّرت العملية في مساحة العمل.",

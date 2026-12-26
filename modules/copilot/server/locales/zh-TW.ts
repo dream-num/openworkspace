@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "沒有相符的記錄。",
   "copilot.lookup.emptyCell": "指定的儲存格是空白的。",
   "copilot.lookup.incomplete": "助理未能使用所選內容完成工作。",
+  "copilot.chat.turnLimit": "這次回覆已達模型呼叫上限（{limit, number} 次）。請查看上方步驟確認進度，再決定是否讓我繼續。",
+  "copilot.chat.repeated": "為避免重複執行相同操作，我已暫停。請先確認已完成的步驟，再決定是否繼續。",
   "copilot.lookup.knowledge": "知識庫",
   "copilot.lookup.mail": "郵件",
   "copilot.lookup.operation": "工作區操作失敗。",

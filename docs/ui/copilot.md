@@ -255,7 +255,7 @@ There is no Google page to follow for the Agent page; its lists follow Workspace
 | A proposal | Its title in 14px/20px/500, to whom and why in 12px/16px, Accept (filled) and Decline (outlined) | WSA-012 |
 | Activity | Settings → Activity log opens `#/agents/activity`. A link on a specific agent opens `#/agents/activity/<agent>` with that agent selected. | AGP-040 |
 | A failure | In the error color with its icon, the sentence the person can act on ("Mochi can no longer read Sales 2026; ask for access"), how many times it failed and whether it is paused, and the button "Ask for access" where there is one | WSA-017, WAT-20 |
-| The budget | "12 of 250 model calls used today" and a meter 8 px high, radius 4 px, the primary color on the surface container | WSA-015 |
+| The budget | "12 of 500 model calls used today" and a meter 8 px high, radius 4 px, the primary color on the surface container | WSA-015 |
 | Above the conversation | While the agent works on its own: a line on the secondary container, radius 8 px, 16 px from the panel's sides, "Mochi is working on: …" 13px/20px/500 as a link to the Agent page, and a 40×40 Stop all work button | WSA-003, WAT-02 |
 
 **Stop all work** ends current runs, including chat replies, cancels queued work and holds future background tasks. New conversations remain available. Pausing the agent in **Permissions & approvals** also blocks conversations. The task view uses the active stop source reported by `copilot.agent.status` to offer the right recovery. An organization-wide stop requires an administrator. See `tests/agent.spec.ts` and `tests/my-agents-identities.spec.ts`.

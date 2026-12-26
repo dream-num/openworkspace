@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "رکورد منطبقی وجود ندارد.",
   "copilot.lookup.emptyCell": "سلول درخواستی خالی است.",
   "copilot.lookup.incomplete": "دستیار نتوانست کار را با محتوای انتخاب‌شده به پایان برساند.",
+  "copilot.chat.turnLimit": "به سقف فراخوانی مدل برای این پاسخ رسیدم ({limit, number}). پیش از اینکه از من بخواهید ادامه دهم، مراحل بالا را بررسی کنید.",
+  "copilot.chat.repeated": "برای جلوگیری از تکرار همان عملیات متوقف شدم. پیش از ادامه، مراحل انجام‌شده را بررسی کنید.",
   "copilot.lookup.knowledge": "دانش",
   "copilot.lookup.mail": "ایمیل",
   "copilot.lookup.operation": "عملیات در فضای کاری ناموفق بود.",

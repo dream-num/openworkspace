@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "No hi ha registres coincidents.",
   "copilot.lookup.emptyCell": "La cel·la sol·licitada és buida.",
   "copilot.lookup.incomplete": "L’assistent no ha pogut acabar la tasca amb el contingut seleccionat.",
+  "copilot.chat.turnLimit": "He arribat al límit de crides al model per a aquesta resposta ({limit, number}). Revisa els passos anteriors abans de demanar-me que continuï.",
+  "copilot.chat.repeated": "M’he aturat per evitar repetir la mateixa operació. Revisa els passos completats abans de continuar.",
   "copilot.lookup.knowledge": "Coneixement",
   "copilot.lookup.mail": "Correu",
   "copilot.lookup.operation": "L’operació a l’espai de treball ha fallat.",

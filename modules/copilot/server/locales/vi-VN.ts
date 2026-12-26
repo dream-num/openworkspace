@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "Không có bản ghi phù hợp.",
   "copilot.lookup.emptyCell": "Ô được yêu cầu đang trống.",
   "copilot.lookup.incomplete": "Trợ lý không thể hoàn thành tác vụ bằng nội dung đã chọn.",
+  "copilot.chat.turnLimit": "Đã đạt giới hạn số lần gọi mô hình cho câu trả lời này ({limit, number}). Hãy xem lại các bước ở trên trước khi yêu cầu tôi tiếp tục.",
+  "copilot.chat.repeated": "Tôi đã dừng để tránh lặp lại cùng một thao tác. Hãy kiểm tra các bước đã hoàn tất trước khi tiếp tục.",
   "copilot.lookup.knowledge": "Kiến thức",
   "copilot.lookup.mail": "Thư",
   "copilot.lookup.operation": "Thao tác trong không gian làm việc không thành công.",

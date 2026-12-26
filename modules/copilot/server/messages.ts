@@ -165,6 +165,8 @@ export default {
   "copilot.lookup.cells": "The requested cells could not be verified. Check the sheet and range.",
   "copilot.lookup.partial": "The result could not be read completely. Select a smaller range.",
   "copilot.lookup.incomplete": "The assistant could not finish using the selected content.",
+  "copilot.chat.turnLimit": "I reached the model call limit for this reply ({limit, number}). Review the steps above before asking me to continue.",
+  "copilot.chat.repeated": "I stopped to avoid repeating the same operation. Check the completed steps before continuing.",
   "copilot.lookup.empty": "No matching records.",
   "copilot.flow.inspectTitle": "Inspect related work for a possible blocker",
   "copilot.flow.inspectReason": "An open task may need your attention. Run this manually to inspect related work you can still access. It makes no changes.",

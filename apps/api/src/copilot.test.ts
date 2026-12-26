@@ -154,6 +154,72 @@ copilotScenario("an app without a context provider still gets the general Copilo
   assert.deepEqual(history, ["system", "user", "assistant", "user"]);
 });
 
+copilotScenario("Copilot call limits allow an organization override within the deployment ceiling", async (context, db) => {
+  const server = await localServer(context, db);
+  const key = "copilot.maxTurns";
+  const effective = async () => {
+    const settings = (await server.capability("admin.setting.list", { scope: "organization" })).body;
+    return settings.find((setting: { key: string }) => setting.key === key).effective.value;
+  };
+  assert.equal(await effective(), 30);
+  for (const value of [0, 51]) {
+    assert.equal((await server.capability("admin.setting.change", { key, value, expectedVersion: 0 })).status, 400);
+  }
+  assert.equal((await server.capability("admin.setting.change", { key, value: 50, expectedVersion: 0 })).status, 200);
+  assert.equal(await effective(), 50);
+  assert.equal((await server.capability("admin.setting.change", { key, expectedVersion: 1 })).status, 200);
+  assert.equal(await effective(), 30);
+});
+
+copilotScenario("a deployment ceiling still limits Copilot when an organization requests more calls", async (context, db) => {
+  const server = await localServer(context, { ...db, WORKSPACE_COPILOT_MAX_TURNS: "12" });
+  const key = "copilot.maxTurns";
+  assert.equal((await server.capability("admin.setting.change", { key, value: 13, expectedVersion: 0 })).status, 403);
+  assert.equal((await server.capability("admin.setting.change", { key, value: 1, expectedVersion: 0 })).status, 200);
+});
+
+copilotScenario("Copilot reports progress in Flows and Admin within the configured model call limit (COP-09)", async (context, db) => {
+  const server = await localServer(context, db, MODULES + ",automation");
+  await connect(server);
+  assert.equal((await server.capability("admin.setting.change", { key: "copilot.maxTurns", value: 2, expectedVersion: 0 })).status, 200);
+  const answer = "There are no saved flows. A daily reminder is one option.";
+  await script([{ toolCalls: [{ name: "automation_flow_list", arguments: {} }] }, { text: answer }]);
+  const started = await server.capability("copilot.run.start", {
+    prompt: "List my flows and suggest a simple automation.",
+    context: envelope("automation", "workspace.general", [], { surfaceId: "#/flows" }),
+  });
+  assert.equal(started.status, 200);
+  await until(server, started.body.id, ended);
+  const { run } = (await server.capability("copilot.run.read", { id: started.body.id })).body;
+  assert.deepEqual([run.state, run.answer, run.error], ["done", answer, undefined]);
+  assert.deepEqual(run.steps.map((step: { outcome: string }) => step.outcome), ["done"]);
+  const requests = await asked();
+  assert.equal(requests.length, 2);
+  assert.ok(requests[0].tools.includes("automation_flow_list"));
+  assert.deepEqual(requests[1].tools, []);
+
+  // Discovery uses one call without performing a workspace operation. The second can still do the requested read.
+  await script([
+    { toolCalls: [{ name: "find_workspace_tools", arguments: { query: "admin.me" } }] },
+    { toolCalls: [{ name: "admin_me", arguments: {} }] },
+  ]);
+  const admin = await server.capability("copilot.run.start", { prompt: "Check my admin access.", context: envelope("admin", "workspace.general", []) });
+  assert.equal(admin.status, 200);
+  await until(server, admin.body.id, ended);
+  const view = (await server.capability("copilot.run.read", { id: admin.body.id })).body.run;
+  assert.deepEqual([view.state, view.error, view.steps.length, view.steps[0]?.capability, view.steps[0]?.outcome], ["done", undefined, 1, "admin.me", "done"]);
+  assert.match(view.answer, /model call limit.*2/);
+  assert.equal((await asked()).length, 4);
+
+  await script([{ text: "I can continue from the previous steps." }]);
+  const next = await server.capability("copilot.run.start", { session: view.session, prompt: "Continue." });
+  assert.equal(next.status, 200);
+  await until(server, next.body.id, ended);
+  const continuation = (await asked()).at(-1)!.messages;
+  assert.ok(continuation.some(message => message.role === "assistant" && message.content === view.answer));
+  assert.ok(continuation.some(message => message.role === "user" && message.content === "Check my admin access."));
+});
+
 copilotScenario("Copilot creates a native workbook and returns the saved Drive copy on an export follow-up (COP-09, COP-10)", async (context, db) => {
   const server = await localServer(context, { ...db, WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process" }, MODULES + ",exchange");
   await connect(server);

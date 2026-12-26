@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "Brak pasujących rekordów.",
   "copilot.lookup.emptyCell": "Wskazana komórka jest pusta.",
   "copilot.lookup.incomplete": "Asystent nie mógł ukończyć zadania przy użyciu wybranej treści.",
+  "copilot.chat.turnLimit": "Osiągnięto limit wywołań modelu dla tej odpowiedzi ({limit, number}). Zanim poprosisz o kontynuację, sprawdź powyższe kroki.",
+  "copilot.chat.repeated": "Praca została wstrzymana, aby uniknąć powtarzania tej samej operacji. Przed kontynuowaniem sprawdź wykonane kroki.",
   "copilot.lookup.knowledge": "Wiedza",
   "copilot.lookup.mail": "Poczta",
   "copilot.lookup.operation": "Operacja w obszarze roboczym nie powiodła się.",

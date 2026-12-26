@@ -140,7 +140,7 @@ test("a read-only recipient explicitly summarizes the two current messages with 
     expect(trace).toHaveLength(beforeLargeRead);
     expect(trace.every(turn => !turn.archive && !turn.initial && !turn.late)).toBe(true);
 
-    await call("admin.setting.change", { key: "copilot.maxTurns", value: 10, expectedVersion: 1 });
+    await call("admin.setting.change", { key: "copilot.maxTurns", expectedVersion: 1 });
     const longRun = await openLarge();
     const beforeParts = trace.length;
     await consent.getByRole("button", { name: "Allow", exact: true }).click();

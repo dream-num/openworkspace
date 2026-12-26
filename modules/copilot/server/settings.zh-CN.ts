@@ -136,7 +136,7 @@ export default {
   },
   "copilot.maxTurns": {
     label: "每次回答的模型调用次数",
-    description: "Copilot 回答一个问题时最多调用模型的次数，每次之后执行它请求的工具。默认 10，与 OpenAI Agents SDK 的 max_turns 相同；组织可以调低。",
+    description: "Copilot 每次回答最多调用模型的次数，含最终答复。默认 30 次，可在部署上限内设置为 1 至 50 次。一次调用可请求多个工具。",
   },
   "copilot.meetingRecaps": {
     label: "缺席会议要点回顾",
@@ -319,7 +319,7 @@ export default {
   },
   "copilot.agentDailyBudget": {
     label: "智能体每日模型调用预算",
-    description: "按成员所在时区计算智能体每天自主调用模型的次数。用尽后暂停自主工作至次日，仍可在 Copilot 中回答问题。默认 250 次，参考 Google 的 Gemini API 免费层中 Gemini 2.5 Flash 的每日请求额度。",
+    description: "按成员所在时区计算，每位成员的智能体每天默认可自主调用模型 500 次。用尽后暂停自主工作至次日，成员仍可向 Copilot 提问。",
   },
   "copilot.prepareMyMeetings": {
     label: "准备我的会议",

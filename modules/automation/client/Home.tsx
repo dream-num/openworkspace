@@ -15,7 +15,7 @@ import { useLiveEvents } from "@open-workspace/client-core/live";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Check, CircleAlert, CirclePause, ChevronLeft, ChevronRight, Clock3, Play, Search, Sparkles, Star, Upload, Users, X } from "@open-workspace/client-core/ui/icons";
+import { Check, CircleAlert, CirclePause, ChevronLeft, ChevronRight, Clock3, Play, Plus, Search, Sparkles, Star, Upload, Users, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { api, finished, useAutomationAdminPrivileges, useLoaded, usePolling } from "./api";
 import { Filter, SearchField, useShortcuts } from "./CapabilityPicker";
@@ -142,7 +142,10 @@ function DescribeFlow({ compact, draftingState, loadFailed }: { compact?: boolea
   // A late availability response must never discard a description that someone has started.
   if (unavailable && !words) return <p className="fl-field-hint" role="status">{t(note)}</p>;
   return <form className="fl-describe" aria-busy={drafting} aria-label={t("flows.describe.title")} onSubmit={(event) => { event.preventDefault(); void describe(); }}>
-    <label htmlFor={id}>{t("flows.describe.title")}</label>
+    <div className="fl-describe-heading">
+      <label htmlFor={id}>{t("flows.describe.title")}</label>
+      {!compact && <p id={`${id}-note`} className="fl-field-hint" aria-live="polite">{t(note)}</p>}
+    </div>
     <textarea ref={prompt} id={id} rows={2} maxLength={4000} value={words} placeholder={t("flows.describe.placeholder")}
       disabled={drafting} readOnly={unavailable} aria-keyshortcuts="Control+Enter Meta+Enter"
       aria-invalid={help ? true : undefined} aria-describedby={help ? `${id}-help` : `${id}-note`} onKeyDown={(event) => {
@@ -151,14 +154,14 @@ function DescribeFlow({ compact, draftingState, loadFailed }: { compact?: boolea
     {problem && <p className="fl-error" role="alert">{problem}</p>}
     {help && <div id={`${id}-help`} role="alert" className="fl-draft-help"><CircleAlert size={18}/><span>{t(help)}</span></div>}
     <div className="fl-describe-actions">
-      <p id={`${id}-note`} className="fl-field-hint" aria-live="polite">{t(note)}</p>
+      {compact && <p id={`${id}-note`} className="fl-field-hint" aria-live="polite">{t(note)}</p>}
+      {!compact && !words && ready && !drafting && <div className="fl-prompt-examples">
+        {["summary", "meeting", "schedule"].map((example) => <button type="button" className="fl-example" key={example}
+          onClick={() => { setWords(t(`flows.example.${example}`)); prompt.current?.focus(); }}>{t(`flows.example.${example}Label`)}</button>)}
+      </div>}
       <button type="submit" className="fl-button primary fl-describe-create" {...pendingButton(drafting, !ready || !words.trim(), t("flows.describe.creating"))}>
         <AgentEntryMark size={18}/>{t("flows.describe.create")}</button>
     </div>
-    {!compact && !words && ready && !drafting && <div className="fl-prompt-examples">
-      {["summary", "meeting", "schedule"].map((example) => <button type="button" className="fl-example" key={example}
-        onClick={() => { setWords(t(`flows.example.${example}`)); prompt.current?.focus(); }}>{t(`flows.example.${example}Label`)}</button>)}
-    </div>}
     {drafting && <LoadingBar label={t("flows.describe.creating")}/>}
   </form>;
 }
@@ -222,8 +225,8 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
   const current = suggestions[currentIndex];
   const businessReview = current?.id === "business-review";
   const FeaturedIcon = businessReview ? Sparkles : current?.category === "ai" ? AgentEntryMark : Star;
-  const upcoming = [1, 2].filter((offset) => offset < suggestions.length)
-    .map((offset) => (currentIndex + offset) % suggestions.length);
+  // Keep focus on the same preview button as the next set of suggestions moves into view.
+  const upcoming = [1, 2].filter((offset) => offset < suggestions.length);
   const nameOf = (template: FlowTemplate) => templateText(template, "name", template.name);
   return <section className={`fl-discover ${compact ? "compact" : "fl-studio-discover"}`} aria-label={t("flows.nav.discover")}>
     {problem && <p className="fl-error" role="alert">{problem}</p>}
@@ -231,7 +234,7 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
       {!compact && <h1>{t("flows.studio.hero")}</h1>}
       <DescribeFlow compact={compact} draftingState={offered.value?.drafting} loadFailed={Boolean(offered.error) && !retrying}/>
       <div className="fl-discover-actions">
-        <button type="button" className="fl-button" disabled={creating} onClick={create}>{t("flows.discover.scratch")}</button>
+        <button type="button" className="fl-button" disabled={creating} onClick={create}>{!compact && <Plus size={18}/>}{t("flows.discover.scratch")}</button>
         {!compact && <button type="button" className="fl-button" onClick={() => setImporting(true)}><Upload size={16}/>{t("flows.import.button")}</button>}
       </div>
       {((!offered.value && !offered.error) || retrying) && <LoadingBar label={t("flows.templates.loading")}/>}
@@ -239,10 +242,19 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
         {t("flows.templates.failed")}
         <button type="button" className="fl-button" onClick={retry}>{t("flows.templates.retry")}</button>
       </div>}
-      {!compact && current && <section className="fl-featured" aria-label={t("flows.studio.featured")}>
+    </div>
+    {!compact && current && <section className="fl-featured" aria-label={t("flows.studio.featured")}>
+      <div className="fl-discover-heading">
+        <span>{t("flows.studio.featured")}</span>
+        {suggestions.length > 1 && <div className="fl-featured-navigation">
+          <IconButton icon={ChevronLeft} label={t("flows.studio.previous")} onClick={() => setFeaturedIndex((currentIndex + suggestions.length - 1) % suggestions.length)}/>
+          <IconButton icon={ChevronRight} label={t("flows.studio.next")} onClick={() => setFeaturedIndex((currentIndex + 1) % suggestions.length)}/>
+        </div>}
+      </div>
+      <div className="fl-featured-cards">
         <div className={`fl-featured-content${businessReview ? " fl-business-review" : ""}`}>
           <span className="fl-featured-label"><FeaturedIcon size={18}/>{businessReview ? t("flows.studio.personalReview") : categoryName(topicsOf(current)[0])}</span>
-          <h2>{nameOf(current)}</h2>
+          <h2 aria-live="polite">{nameOf(current)}</h2>
           {businessReview ? <>
             <p>{t("flows.studio.reviewReason")}</p>
             <ol className="fl-review-steps">
@@ -258,17 +270,22 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
             <button type="button" className="fl-button primary" disabled={!current.definition || Boolean(starting)} onClick={() => start(current)}>{t("flows.templates.use")}</button>
           </div>
         </div>
-        {upcoming.map((index) => <button type="button" key={suggestions[index].id} className="fl-featured-preview" onClick={() => setFeaturedIndex(index)}>
-          <span>{nameOf(suggestions[index])}</span><ChevronRight size={20}/>
-        </button>)}
-        {suggestions.length > 1 && <div className="fl-featured-navigation">
-          <button type="button" className="fl-icon-button" aria-label={t("flows.studio.previous")} onClick={() => setFeaturedIndex((featuredIndex + suggestions.length - 1) % suggestions.length)}><ChevronLeft size={20}/></button>
-          <button type="button" className="fl-icon-button" aria-label={t("flows.studio.next")} onClick={() => setFeaturedIndex((featuredIndex + 1) % suggestions.length)}><ChevronRight size={20}/></button>
-        </div>}
-      </section>}
-    </div>
+        {upcoming.map((offset) => {
+          const index = (currentIndex + offset) % suggestions.length;
+          const template = suggestions[index];
+          return <button type="button" key={offset} className="fl-featured-preview" aria-label={nameOf(template)} onClick={() => setFeaturedIndex(index)}>
+            {template.definition && <FlowMarks definition={template.definition}/>}
+            <span>{nameOf(template)}</span>
+            <ChevronRight size={20}/>
+          </button>;
+        })}
+      </div>
+    </section>}
     {importing && <ImportModal onClose={() => setImporting(false)}/>}
-    {!compact && <SearchField label={t("flows.templates.search")} value={search} onChange={setSearch}/>}
+    {!compact && <div className="fl-discover-heading">
+      <h2>{t("flows.catalog.examples")}</h2>
+      <SearchField label={t("flows.templates.search")} value={search} onChange={setSearch}/>
+    </div>}
     {!compact && <div className="fl-category-filter" role="group" aria-label={t("flows.studio.categories")}>
       {[undefined, ...new Set(approvals ? [...categories, "approvals"] : categories)].map((key) => <button type="button" key={key ?? "all"} aria-pressed={category === key}
         onClick={() => setCategory(key)}>{key ? categoryName(key) : t("flows.studio.all")}</button>)}

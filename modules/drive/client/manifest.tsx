@@ -4,7 +4,7 @@ import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-link
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { isContainer, isTrashed } from "@open-workspace/client-core/model";
-import { File, HardDrive } from "@open-workspace/client-core/ui/icons";
+import { File, HardDrive, History } from "@open-workspace/client-core/ui/icons";
 import { drivePages } from "./pages";
 
 registerMessages("drive", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
@@ -55,7 +55,7 @@ export const drive: AppManifest = {
   },
   home: true,
   // The desk already holds several blues; Drive's widget stands on a teal of its own.
-  widgets: { "drive.recent": { View: lazy(() => import("./RecentWidget")), color: "#0097a7" } },
+  widgets: { "drive.recent": { View: lazy(() => import("./RecentWidget")), color: "#0097a7", icon: History } },
   resourceLinks: [driveResourceLinks],
   startPage: true,
   // Where a file's address opens nothing for this person, Drive offers to ask whoever may share it (AGP-033).

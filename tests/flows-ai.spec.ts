@@ -275,6 +275,32 @@ test("Studio keeps the same rail across Flows, Skills, Approvals, Connections an
   await expect(page.getByRole("heading", { name: "Automate your work", level: 1 })).toBeVisible();
 });
 
+test("Studio keeps its content aligned across sections and wraps connection tabs on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/flows/mine");
+  const rail = page.getByRole("navigation", { name: "Studio", exact: true });
+  const layout = async (name: string) => {
+    const heading = page.getByRole("heading", { level: 1, name, exact: true });
+    await expect(heading).toBeVisible();
+    return heading.evaluate(title => {
+      const main = title.closest("main")!;
+      const { x, width } = main.getBoundingClientRect();
+      return { x, width, top: title.getBoundingClientRect().top, background: getComputedStyle(main.closest(".fl-main")!).backgroundColor };
+    });
+  };
+  const flows = await layout("Flows");
+  for (const name of ["Capability library", "Skills", "Awaiting me", "Connections"]) {
+    await rail.getByRole("link", { name, exact: true }).click();
+    expect(await layout(name)).toEqual(flows);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const tabs = page.getByRole("navigation", { name: "Connections", exact: true });
+  await tabs.getByRole("link", { name: "Data nodes" }).click();
+  await expect(tabs.getByRole("link", { name: "Data nodes" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("main").getByRole("status")).toContainText("No published data nodes");
+  expect(await tabs.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+});
+
 test("Slack keeps the Studio rail inside its sidebar and the editor keeps its labels", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/?pack=slack#/flows/skills");

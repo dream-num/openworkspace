@@ -76,6 +76,10 @@ export function StudioConnections({ tab }: { tab: string }) {
   return <ConnectionList tab={current}/>;
 }
 
+function EmptyConnections({ message }: { message: string }) {
+  return <p className="cn-empty" role="status"><Link size={20}/>{message}</p>;
+}
+
 function SharedResources({ nodes }: { nodes: boolean }) {
   const t = useT();
   const list = useLoaded(async () => nodes
@@ -92,7 +96,7 @@ function SharedResources({ nodes }: { nodes: boolean }) {
     <h2>{t(nodes ? "flows.hub.nodes" : "flows.hub.http")}</h2>
     {list.error ? <p className="cn-error" role="alert">{t("flows.hub.loadFailed")}</p>
       : !list.value ? <LoadingBar label={t("flows.loading")}/>
-      : !list.value.length && <p className="cn-note">{t(nodes ? "flows.datasync.step.noNodes" : "flows.panel.noConnections")}</p>}
+      : !list.value.length && <EmptyConnections message={t(nodes ? "flows.datasync.step.noNodes" : "flows.panel.noConnections")}/>}
     {list.value?.map(entry => <article className="cn-card" key={entry.id}>
       <header><Link size={24}/><div><h3>{entry.name}</h3>
         <p>{entry.detail}{entry.version && ` · v${entry.version}`}</p>
@@ -195,7 +199,7 @@ function ConnectionList({ manager, tab, inline }: { manager?: ConnectionManagerP
       {landed && <p className={landed === "connected" ? "cn-note" : "cn-error"} role="status">{t(landed === "connected" ? "flows.connectors.landedConnected" : "flows.connectors.landedNot")}</p>}
       {problem && <p className="cn-error" role="alert">{problem}</p>}
       {tab === "nodes" ? <SharedResources nodes/> : !shown ? !problem && <LoadingBar label={t("flows.loading")}/>
-        : !shown.length && tab ? <p className="cn-note">{t(tab === "mine" ? "flows.hub.emptyMine" : tab === "shared" ? "flows.hub.emptyShared" : "flows.connectors.noneOffered")}</p>
+        : !shown.length && tab ? <EmptyConnections message={t(tab === "mine" ? "flows.hub.emptyMine" : tab === "shared" ? "flows.hub.emptyShared" : "flows.connectors.noneOffered")}/>
         : !shown.length && !listed?.mayAdd ? <p className="cn-note">{t("flows.connectors.noneOffered")}</p>
         : shown.map((connector) => <section key={connector.id} className="cn-card" aria-labelledby={`cn-${connector.id}`}>
           <header>

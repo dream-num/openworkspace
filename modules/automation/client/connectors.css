@@ -2,8 +2,6 @@
  * Settings › Connections and Admin › Connections › Outside services and agents (X8). The settings page follows "Connect an AI assistant"
  * (docs/ui/README.md): a column of cards under a title and lead, with the interface pack's tokens. The Admin page follows Agent access management (docs/ui/admin.md).
  */
-.cn-studio { box-sizing: border-box; max-width: 45rem; margin: 0 auto; padding: 2rem 1rem 3rem; color: var(--ow-color-on-surface); }
-.cn-studio h1 { margin: 0 0 .5rem; font: 400 1.75rem/2.25rem var(--ow-font-family-display); text-align: center; }
 .file-dialog.cn-manager { box-sizing: border-box; width: min(42rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
 .cn-lead { margin: 0 auto 1.5rem; max-width: 36rem; color: var(--ow-color-on-surface-variant); font-size: 1rem; line-height: 1.5rem; text-align: center; }
 .cn-note { margin: 0 0 1rem; font-size: .875rem; line-height: 1.25rem; }
@@ -220,11 +218,11 @@ a > .cn-provider-mark, h2 > .cn-provider-mark { margin-inline-end: .5rem; }
 .cn-preset-card > .ad-button { margin-top: auto; align-self: flex-start; }
 .cn-preset-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-.cn-studio { padding: 0 0 2rem; }
-.cn-studio h1, .cn-studio .cn-lead { text-align: start; margin-inline: 0; max-width: none; }
+.cn-studio .cn-lead { text-align: start; margin: 0 0 16px; max-width: none; }
+.cn-empty { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 16px; border-radius: var(--ow-radius-12);
+  background: var(--ow-color-surface-tonal); color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
+.cn-empty svg { flex: none; color: var(--ow-color-primary); }
 .cn-studio .cn-card { min-width: 0; overflow-wrap: anywhere; background: var(--ow-color-surface); }
 .cn-resources > h2 { margin-block: 1.5rem .75rem; font: var(--ow-font-weight-medium) 1.125rem/1.5rem var(--ow-font-family-display); }
 .cn-resources header h3 { margin: 0; font: var(--ow-font-weight-medium) 1rem/1.5rem var(--ow-font-family-body); }
-.cn-studio .fl-library-tabs { flex-wrap: wrap; }
-.cn-studio .fl-library-tabs a { padding-inline: .75rem; }
 .cn-studio .cn-actions { flex-wrap: wrap; }

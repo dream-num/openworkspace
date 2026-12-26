@@ -3,17 +3,18 @@ import { widgetSource, widgetText, WidgetHostContext, type WidgetHost, type Widg
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { ArrowDown, ArrowUp, Check, Ellipsis, LayoutGrid, LayoutTemplate, Pencil, Plus, X } from "@open-workspace/client-core/ui/icons";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, CloudCheck, CloudUpload, Ellipsis, Eye, LayoutGrid, LayoutTemplate, Minus, Plus } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { Snackbar } from "@open-workspace/client-core/ui/Snackbar";
+import type { IconProps } from "@open-workspace/client-core/ui/symbol";
 import type { Desk as DeskState, DeskTemplate, DeskWidget, WidgetDeclaration, WidgetSize } from "@open-workspace/core/desk";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { ManagementEntry, useWaitingForMe } from "../Entry";
 import { areaOffered } from "../offered";
 import { AddWidget } from "./AddWidget";
 import { Backdrop, builtIn, Glass, useGlass } from "./Backdrop";
-import { moved, place, resized, withHidden } from "./layout";
+import { moved, moveTargets, place, reordered, resized, spanOf } from "./layout";
 import { Looks, same } from "./Looks";
 import { dropPicture } from "./own-store";
 import { appColor, Shape, spanStyle, WidgetBody } from "./Tile";
@@ -21,6 +22,10 @@ import { useDesk, type DeskLook } from "./useDesk";
 import { useDrag, type Grid } from "./useDrag";
 import { useOwn } from "./useOwn";
 import "./desk.css";
+
+// The pack's ArrowRight is the disclosure triangle. Mirror the back arrow for a matching pair.
+const ArrowForward = forwardRef<SVGSVGElement, IconProps>((props, ref) =>
+  <ArrowLeft {...props} ref={ref} style={{ ...props.style, transform: "scaleX(-1)" }}/>);
 
 /** Six columns, four where the page is narrow, and on a phone smaller square cells. */
 function useGrid(board: RefObject<HTMLElement | null>): Grid & { compact: boolean } | undefined {
@@ -49,15 +54,14 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
   const waiting = useWaitingForMe(requests, groups);
   const locale = useLocale();
   const [editing, setEditing] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [gallery, setGallery] = useState<{ preview?: string }>();
   const [looking, setLooking] = useState(false);
   /** `back`: undoing puts back the whole desk as it was before. */
-  const [note, setNote] = useState<{ text: string; undo?: () => void; back?: boolean }>();
-  const [spoken, setSpoken] = useState("");
+  const [note, setNote] = useState<{ text: string; undo?: () => void; back?: boolean; added?: string }>();
   const board = useRef<HTMLDivElement>(null);
   const editButton = useRef<HTMLButtonElement>(null);
   const focusNext = useRef<string>(undefined);
-  const { desk, set, reset, hold, retry } = useDesk(news => setNote(now => news !== "followed" ? { text: t(news === "changed" ? "workbench.desk.changed" : "workbench.desk.unsaved") }
+  const { desk, set, reset, hold, retry, saveState } = useDesk(news => setNote(now => news !== "followed" ? { text: t(news === "changed" ? "workbench.desk.changed" : "workbench.desk.unsaved") }
     // Going back would also take away what was changed elsewhere since.
     : now?.back ? { text: now.text } : now));
   const grid = useGrid(board);
@@ -82,18 +86,18 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
   }, [t]);
 
   const known = useMemo(() => new Map((desk?.available ?? []).filter(({ id }) => { const app = widgetSource(id); return app && areaOffered(session, app.id); }).map(widget => [widget.id, widget])), [desk?.available, session]);
-  const isShown = (id: string) => known.has(id);
-  const shown = useMemo(() => (desk?.widgets ?? []).filter(({ widget }) => known.has(widget)), [desk?.widgets, known]);
+  // Empty widgets keep listening for content, but take no space in either mode.
+  const configured = useMemo(() => (desk?.widgets ?? []).filter(({ widget }) => known.has(widget)), [desk?.widgets, known]);
+  const shown = useMemo(() => configured.filter(({ widget }) => !reports.get(widget)?.empty), [configured, reports]);
   const name = (id: string) => widgetText(known.get(id)!, "label", locale);
   // An older offer to undo would take this change back too, so it goes.
-  const change = (widgets: DeskWidget[]) => { setNote(undefined); set({ ...desk!, widgets: withHidden(desk!.widgets, widgets, isShown) }); };
+  const change = (widgets: DeskWidget[]) => { setNote(undefined); set({ ...desk!, widgets }); };
 
-  const { held, start } = useDrag({ board, editing, grid, widgets: shown, hold, drop: change, sizesOf: id => known.get(id)!.sizes });
-  const current = held?.widgets ?? shown;
-  const plus = { widget: "+", size: "small" as const };
+  const { held, start } = useDrag({ board, editing, grid, widgets: shown, hold, drop: reorder });
   const columns = grid?.columns ?? 6;
-  const resting = editing ? [...current, plus] : current.filter(({ widget }) => !reports.get(widget)?.empty);
-  const { places, rows } = place(resting, columns);
+  const { places, rows } = place(held?.widgets ?? shown, columns);
+  const landing = held && places.get(held.id);
+  const targets = useMemo(() => editing ? moveTargets(shown, columns) : undefined, [editing, shown, columns]);
   const headline = shown.map(({ widget }) => reports.get(widget)?.headline).find(Boolean);
 
   useEffect(() => {
@@ -105,28 +109,48 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
     const id = focusNext.current;
     if (id === undefined) return;
     focusNext.current = undefined;
-    (board.current?.querySelector<HTMLElement>(`[data-widget="${id}"]`) ?? editButton.current)?.focus();
+    (board.current?.querySelector<HTMLElement>(`[data-widget="${id}"][tabindex]:not([hidden])`) ?? editButton.current)?.focus();
   });
 
-  const backTo = (before: DeskState) => () => {
+  const backTo = (before: DeskState, widget?: string) => () => {
+    focusNext.current = widget ?? "";
     set(before);
-    editButton.current?.focus();
   };
-  function moveTo(id: string, index: number) {
-    if (index < 0 || index >= shown.length) return;
-    change(moved(shown, id, index));
-    setSpoken(t("workbench.desk.moved", { widget: name(id), position: index + 1, count: shown.length }));
+  function reorder(widgets: DeskWidget[], id: string) {
+    change(reordered(desk!.widgets, widgets));
+    // The grid can backfill an earlier gap, so announce the position people can see.
+    const { places } = place(widgets, columns);
+    const here = places.get(id)!;
+    const position = 1 + [...places.values()].filter(at => at.y < here.y || at.y === here.y && at.x < here.x).length;
+    const text = t("workbench.desk.moved", { widget: name(id), position, count: widgets.length });
+    setNote({ text, undo: backTo(desk!, id), back: true });
+  }
+  function moveTo(id: string, direction: "earlier" | "later") {
+    const target = targets?.get(id)?.[direction];
+    if (target) reorder(moved(shown, id, target.index), id);
   }
   function size(id: string, next: WidgetSize) {
-    change(resized(shown, id, next));
-    setSpoken(t("workbench.desk.sized", { widget: name(id), size: t(`workbench.desk.size.${next}`) }));
+    change(resized(desk!.widgets, id, next));
+    const text = t("workbench.desk.sized", { widget: name(id), size: t(`workbench.desk.size.${next}`) });
+    setNote({ text, undo: backTo(desk!, id), back: true });
   }
   function remove(id: string) {
     const index = shown.findIndex(({ widget }) => widget === id);
     const before = desk!;
-    change(shown.filter(({ widget }) => widget !== id));
-    focusNext.current = editing ? (shown[index + 1] ?? shown[index - 1])?.widget ?? "" : "";
-    setNote({ text: t("workbench.desk.removed", { widget: name(id) }), undo: backTo(before), back: true });
+    change(before.widgets.filter(({ widget }) => widget !== id));
+    focusNext.current = index < 0 ? "" : (shown[index + 1] ?? shown[index - 1])?.widget ?? "";
+    setNote({ text: t("workbench.desk.removed", { widget: name(id) }), undo: backTo(before, id), back: true });
+  }
+  function choose(id: string, next: WidgetSize) {
+    if (!desk || !known.has(id)) return;
+    if (configured.some(({ widget }) => widget === id)) size(id, next);
+    else {
+      change([...desk.widgets, { widget: id, size: next }]);
+      setNote({ text: t("workbench.desk.added", { widget: name(id) }), added: id, undo: backTo(desk), back: true });
+    }
+    setGallery(undefined);
+    focusNext.current = editing ? id : undefined;
+    requestAnimationFrame(() => board.current?.querySelector(`[data-widget="${id}"]`)?.scrollIntoView({ block: "nearest" }));
   }
   /**
    * A template takes the place of the whole arrangement; the first, on the quiet backdrop, is what everyone starts with. A desk that only looks like it
@@ -141,34 +165,34 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
     setEditing(false);
     setNote({ text: t(template ? "workbench.desk.taken" : "workbench.desk.painted", { template: template ? translateText(`workbench.template.${template.id}.label`, template.label, locale) : "" }), undo: backTo(before), back: true });
   }
-  function keys(event: KeyboardEvent, { widget, size: now }: DeskWidget) {
-    if (!editing || event.target !== event.currentTarget || event.metaKey || event.ctrlKey || event.altKey) return;
-    const index = shown.findIndex(entry => entry.widget === widget);
+  function keys(event: KeyboardEvent, widget: string) {
+    if (!editing || held || event.target !== event.currentTarget || event.metaKey || event.ctrlKey || event.altKey) return;
     const ahead = getComputedStyle(event.currentTarget).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
     const back = ahead === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
-    const { sizes } = known.get(widget)!;
-    const step = (by: number) => { const next = sizes[sizes.indexOf(now) + by]; if (next) size(widget, next); };
-    if (event.key === ahead || event.key === "ArrowDown") moveTo(widget, index + 1);
-    else if (event.key === back || event.key === "ArrowUp") moveTo(widget, index - 1);
-    else if (event.key === "+" || event.key === "=") step(1);
-    else if (event.key === "-") step(-1);
-    else if (event.key === "Delete" || event.key === "Backspace") remove(widget);
+    if (event.key === ahead || event.key === "ArrowDown") moveTo(widget, "later");
+    else if (event.key === back || event.key === "ArrowUp") moveTo(widget, "earlier");
     else return;
     event.preventDefault();
   }
   function entries({ widget, size: now }: DeskWidget, declaration: WidgetDeclaration): MenuEntry[] {
-    const index = shown.findIndex(entry => entry.widget === widget);
+    const moves = targets?.get(widget);
+    const rtl = document.documentElement.dir === "rtl";
     return [
-      ...declaration.sizes.map(each => ({
-        id: each, checked: each === now, onSelect: () => size(widget, each),
-        label: <span className="wd-size"><Shape size={each} columns={columns}/>{t(`workbench.desk.size.${each}`)}</span>,
-      })),
+      ...declaration.sizes.map(each => {
+        const [width, height] = spanOf(each, columns);
+        return {
+          id: each, checked: each === now, onSelect: () => { if (each !== now) size(widget, each); },
+          label: <span className="wd-size">{t(`workbench.desk.size.${each}`)}<bdi dir="ltr">{width} × {height}</bdi><Shape size={each} columns={columns}/></span>,
+        };
+      }),
+      { id: "preview", label: t("workbench.desk.previewSizes"), icon: Eye, onSelect: () => setGallery({ preview: widget }) },
       { id: "sizes", separator: true as const },
-      { id: "earlier", label: t("workbench.desk.earlier"), icon: ArrowUp, disabled: index === 0, onSelect: () => moveTo(widget, index - 1) },
-      { id: "later", label: t("workbench.desk.later"), icon: ArrowDown, disabled: index === shown.length - 1, onSelect: () => moveTo(widget, index + 1) },
+      { id: "earlier", label: t("workbench.desk.earlier"), icon: moves?.earlier?.horizontal ? (rtl ? ArrowForward : ArrowLeft) : ArrowUp,
+        disabled: !moves?.earlier, onSelect: () => moveTo(widget, "earlier") },
+      { id: "later", label: t("workbench.desk.later"), icon: moves?.later?.horizontal ? (rtl ? ArrowLeft : ArrowForward) : ArrowDown,
+        disabled: !moves?.later, onSelect: () => moveTo(widget, "later") },
       { id: "order", separator: true as const },
-      ...(editing ? [] : [{ id: "edit", label: t("workbench.desk.edit"), icon: Pencil, onSelect: () => setEditing(true) }]),
-      { id: "remove", label: t("workbench.desk.remove"), icon: X, danger: true, onSelect: () => remove(widget) },
+      { id: "remove", label: t("workbench.desk.remove"), icon: Minus, danger: true, onSelect: () => remove(widget) },
     ];
   }
 
@@ -189,14 +213,21 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
   }}>
     <Backdrop scene={scene}/>
     <header className="wd-head">
-      <h1>{t("workbench.desk.title")}</h1>
+      <div className="wd-heading">
+        <h1>{t("workbench.desk.title")}</h1>
+        {editing && <span className="wd-hold">{t("workbench.desk.hold")}</span>}
+      </div>
       <time>{displayDate(Date.now(), locale, { month: "long", day: "numeric", weekday: "long" })}</time>
-      {!editing && headline && <p className="wd-now">{headline}</p>}
+      {editing ? <p className="wd-now wd-arrange">{t("workbench.desk.arrange")}</p> : headline && <p className="wd-now">{headline}</p>}
       <div className="wd-actions">
         {!editing && <ManagementEntry waiting={waiting}/>}
         {desk && editing && <>
-          <Button icon={LayoutTemplate} variant="tonal" onClick={() => setLooking(true)}>{t("workbench.desk.looks")}</Button>
-          <Button icon={Plus} variant="tonal" className="wd-add" onClick={() => setAdding(true)}>{t("workbench.desk.add")}</Button>
+          {saveState && <span className="wd-saved" role="status">
+            {saveState === "saved" ? <CloudCheck size={18} aria-hidden/> : <CloudUpload size={18} aria-hidden/>}
+            <span>{t(saveState === "saving" ? "workspace.saving" : "workspace.embedSaved")}</span>
+          </span>}
+          <Button className="wd-tool" icon={LayoutTemplate} variant="tonal" title={t("workbench.desk.looks")} onClick={() => setLooking(true)}><span>{t("workbench.desk.looks")}</span></Button>
+          <Button className="wd-tool" icon={Plus} variant="tonal" title={t("workbench.desk.add")} onClick={() => setGallery({})}><span>{t("workbench.desk.add")}</span></Button>
         </>}
         {desk && <Button ref={editButton} icon={editing ? Check : LayoutGrid} variant={editing ? "filled" : "tonal"}
           aria-pressed={editing} onClick={() => setEditing(value => !value)}>{t(editing ? "workbench.desk.done" : "workbench.desk.edit")}</Button>}
@@ -208,57 +239,44 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
       <Button variant="tonal" onClick={retry}>{t("workspace.tryAgain")}</Button>
     </div>}
     <p id="wd-help" hidden>{t("workbench.desk.help")}</p>
-    <div ref={board} className="wd-board" data-picture={painted} data-compact={grid?.compact || undefined} data-editing={editing || undefined} data-holding={held?.mode}
+    <div ref={board} className="wd-board" data-picture={painted} data-compact={grid?.compact || undefined} data-editing={editing || undefined} data-holding={held ? "move" : undefined}
       style={{ "--columns": columns, "--rows": rows, "--gap": (grid?.gap ?? 14) + "px" } as CSSProperties}>
       {grid && desk && <>
-        {editing && <div className="wd-lanes" aria-hidden>{Array.from({ length: columns }, (_, index) => <i key={index}/>)}</div>}
-        {shown.map(entry => {
-          const { widget } = entry;
-          const at = current.find(item => item.widget === widget)!;
-          const mine = held?.id === widget;
+        {landing && <div className="wd-landing" aria-hidden style={spanStyle(landing)}/>}
+        {configured.map(entry => {
+          const { widget, size } = entry;
+          const drag = held?.id === widget ? held : undefined;
           const label = name(widget);
           const spot = places.get(widget);
-          return <article key={widget} className="wd-tile" data-widget={widget} data-size={at.size} hidden={!spot} data-held={mine ? held.mode : undefined}
+          return <article key={widget} className="wd-tile" data-widget={widget} data-size={size} hidden={!spot} data-held={drag ? "move" : undefined}
             aria-label={label} aria-describedby={editing ? "wd-help" : undefined} tabIndex={editing ? 0 : undefined}
-            style={{ ...appColor(widget), ...(spot && spanStyle(spot)), ...(mine && held.at && { "--px": held.at.x + "px", "--py": held.at.y + "px" }) } as CSSProperties}
-            onKeyDown={event => keys(event, entry)}
-            onPointerDown={event => { if (editing && !(event.target as Element).closest("button")) start(event, widget, "move"); }}
+            style={{ ...appColor(widget), ...(spot && spanStyle(spot)), ...(drag && { "--px": drag.x + "px", "--py": drag.y + "px" }) } as CSSProperties}
+            onKeyDown={event => keys(event, widget)}
+            onPointerDown={event => { if (editing && event.target === event.currentTarget) start(event, widget); }}
             onContextMenu={event => { if (editing) event.preventDefault(); }}>
             <div className="wd-body" inert={editing}>
               {frosted && <Glass scene={scene}/>}
-              <WidgetHostContext value={hostOf(widget)}><WidgetBody id={widget} size={at.size} columns={columns} compact={grid.compact}/></WidgetHostContext>
+              <WidgetHostContext value={hostOf(widget)}><WidgetBody id={widget} size={size} columns={columns} compact={grid.compact}/></WidgetHostContext>
             </div>
-            {editing && <button type="button" className="wd-remove" onClick={() => remove(widget)}
-              aria-label={t("workbench.desk.removeOne", { widget: label })} title={t("workbench.desk.remove")}><i><X size={16} aria-hidden/></i></button>}
-            <Menu trigger={<i><Ellipsis size={20} aria-hidden/></i>} triggerLabel={t("workbench.desk.options", { widget: label })}
-              triggerClassName="wd-more" entries={entries(entry, known.get(widget)!)}/>
-            {editing && known.get(widget)!.sizes.length > 1 &&
-              <span className="wd-corner" aria-hidden onPointerDown={event => { event.stopPropagation(); start(event, widget, "size"); }}/>}
-            {mine && held.mode === "size" && <span className="wd-badge" aria-hidden>{t(`workbench.desk.size.${at.size}`)}</span>}
+            {editing && spot && <Menu trigger={<i><Ellipsis size={20} aria-hidden/></i>} triggerLabel={t("workbench.desk.options", { widget: label })}
+              triggerClassName="wd-more" className="wd-menu" entries={entries(entry, known.get(widget)!)}/>}
           </article>;
         })}
-        {editing && <button type="button" className="wd-tile wd-plus" style={spanStyle(places.get(plus.widget)!)} onClick={() => setAdding(true)}>
-          <Plus size={24} aria-hidden/>{t("workbench.desk.add")}
-        </button>}
-        {!editing && !shown.length && <div className="wd-empty">
+        {!configured.length && <div className="wd-empty">
           <p>{t("workbench.desk.empty")}</p>
-          <Button variant="filled" icon={LayoutTemplate} onClick={() => setLooking(true)}>{t("workbench.desk.looks")}</Button>
-          <Button variant="tonal" icon={Plus} onClick={() => setAdding(true)}>{t("workbench.desk.add")}</Button>
+          {!editing && <>
+            <Button variant="filled" icon={LayoutTemplate} onClick={() => setLooking(true)}>{t("workbench.desk.looks")}</Button>
+            <Button variant="tonal" icon={Plus} onClick={() => setGallery({})}>{t("workbench.desk.add")}</Button>
+          </>}
         </div>}
-        {!editing && shown.length > 0 && !resting.length && <div className="wd-empty"><p>{t("workbench.desk.quiet")}</p></div>}
+        {configured.length > 0 && !places.size && <div className="wd-empty"><p>{t("workbench.desk.quiet")}</p></div>}
       </>}
     </div>
-    {desk && grid && adding && <AddWidget desk={shown} widgets={[...known.values()]} grid={grid} close={() => setAdding(false)} choose={(id, next) => {
-      const already = shown.some(({ widget }) => widget === id);
-      change(already ? resized(shown, id, next) : [...shown, { widget: id, size: next }]);
-      setAdding(false);
-      focusNext.current = editing ? id : undefined;
-      setNote({ text: t(already ? "workbench.desk.sized" : "workbench.desk.added", { widget: name(id), size: t(`workbench.desk.size.${next}`) }) });
-      requestAnimationFrame(() => board.current?.querySelector(`[data-widget="${id}"]`)?.scrollIntoView({ block: "nearest" }));
-    }}/>}
-    {desk && grid && looking && <Looks now={{ ...desk, widgets: shown }} templates={desk.templates} known={known} grid={grid} close={() => setLooking(false)} choose={look}/>}
-    <span className="sr-only" role="status" aria-live="polite">{spoken}</span>
-    {note && <Snackbar className="wd-note" message={note.text} actionLabel={note.undo && t("workbench.desk.undo")} onAction={note.undo && (() => {
+    {desk && grid && gallery && <AddWidget desk={configured} widgets={[...known.values()]} grid={grid} preview={gallery.preview}
+      reports={reports} close={() => setGallery(undefined)} remove={id => { setGallery(undefined); remove(id); }} choose={choose}/>}
+    {desk && grid && looking && <Looks now={{ ...desk, widgets: configured }} templates={desk.templates} known={known} grid={grid} close={() => setLooking(false)} choose={look}/>}
+    {note && <Snackbar className="wd-note" message={note.added && known.has(note.added) && reports.get(note.added)?.empty
+      ? t("workbench.desk.hidden", { widget: name(note.added) }) : note.text} actionLabel={note.undo && t("workbench.desk.undo")} onAction={note.undo && (() => {
       setNote(undefined);
       note.undo!();
     })}/>}

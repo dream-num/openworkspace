@@ -4,6 +4,24 @@ import { colors, expectContrast } from "./support/contrast";
 import { expectSingleFocusRing, openAccountSettings, saved, tool } from "./support/workspace";
 
 for (const pack of ["google", "slack"]) {
+  test(`${pack} keeps Studio template filters readable and the search field focused`, async ({ page }) => {
+    await page.goto(`/?pack=${pack}#/flows`);
+    const search = page.getByRole("searchbox", { name: "Search templates" });
+    const all = page.getByRole("group", { name: "Template categories" }).getByRole("button", { name: "All templates" });
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      await all.hover();
+      await expect(all).toHaveAttribute("aria-pressed", "true");
+      await expectContrast(all);
+      await expectSingleFocusRing(search);
+      await expectContrast(search, 4.5, "::placeholder");
+    }
+    await search.fill("no-such-studio-template");
+    await search.press("Escape");
+    await expect(search).toHaveValue("");
+    await expect(search).toBeFocused();
+  });
+
   test(`${pack} keeps search hints readable on hover and focus across palettes`, async ({ page }) => {
     test.slow();
     for (const [route, field] of [

@@ -2,7 +2,7 @@ import { lazy } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { registerPersonAction } from "@open-workspace/client-core/people/actions";
-import { CalendarDays, ListChecks } from "@open-workspace/client-core/ui/icons";
+import { CalendarDays, CircleCheckBig, Clock3, ListChecks } from "@open-workspace/client-core/ui/icons";
 
 import { registerResourceCardBody } from "@open-workspace/client-core/resource-card-slot";
 import { ScheduleCard } from "./ScheduleCard";
@@ -38,7 +38,7 @@ export const calendar: AppManifest = {
   icon: CalendarDays,
   description: "Calendars, events, availability and invitations.",
   startPage: true,
-  widgets: { "calendar.agenda": { View: lazy(() => import("./AgendaWidget")) }, "calendar.focus": { View: lazy(() => import("./FocusWidget")) } },
+  widgets: { "calendar.agenda": { View: lazy(() => import("./AgendaWidget")) }, "calendar.focus": { View: lazy(() => import("./FocusWidget")), icon: Clock3 } },
   Page: CalendarPage,
   Schedule: lazy(() => import("./Calendar").then(module => ({ default: module.InlineSchedule }))),
   meetingScheduler: { requires: ["meet"], Dialog: lazy(() => import("./MeetingScheduler")) },
@@ -73,7 +73,7 @@ export const tasks: AppManifest = {
   icon: ListChecks,
   description: "Personal and shared to-dos, due dates and task lists.",
   startPage: true,
-  widgets: { "todos.tasks": { View: lazy(() => import("./TasksWidget")) } },
+  widgets: { "todos.tasks": { View: lazy(() => import("./TasksWidget")), icon: CircleCheckBig } },
   Page: CalendarPage,
   resourceLinks: [
     {
