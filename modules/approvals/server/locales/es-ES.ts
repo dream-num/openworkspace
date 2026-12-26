@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "Este paso requiere una persona autorizada para aprobar. Añade al revisor después de este paso.",
+  "approvals.design.limitChanged": "El límite del borrador ya no coincide con el rol o el flujo. Deshaz el cambio y revisa el límite actual.",
+  "approvals.route.fallbackRole": "{role} (aprobación alternativa)",
+  "approvals.design.limitManager": "Un administrador de roles debe revisar y publicar los límites pendientes.",
+  "approvals.design.fallback": "Asigna un titular activo y un límite comparable al rol alternativo {role}.",
+  "approvals.design.coverage": "No hay aprobadores con un límite válido. Revisa responsables, roles y límites.",
+  "approvals.design.partial": "Algunos solicitantes no tienen aprobador. Prueba sus rutas antes de publicar.",
+  "approvals.route.amountRequired": "Introduce un importe para determinar quién puede aprobar {step}.",
+  "approvals.route.templateLimit": "Límite de plantilla",
   "approvals.hub.definition": "Actualizar la definición de negocio · {name}",
   "approvals.structure.image": "La URL de la imagen de cabecera del tema debe usar http:// o https://.",
   "approvals.structure.sections": "El formulario debe incluir al menos una sección.",

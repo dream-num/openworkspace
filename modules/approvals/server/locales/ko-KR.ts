@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "이 단계에는 권한이 있는 승인자가 필요합니다. 검토자는 이 단계 다음에 추가하세요.",
+  "approvals.design.limitChanged": "초안 한도가 역할 또는 흐름과 일치하지 않습니다. 변경을 취소하고 현재 한도를 확인하세요.",
+  "approvals.route.fallbackRole": "{role} (대체 승인)",
+  "approvals.design.limitManager": "역할 관리자가 보류 중인 한도를 검토하고 게시해야 합니다.",
+  "approvals.design.fallback": "대체 역할 {role}에 활성 담당자와 비교 가능한 한도를 지정하세요.",
+  "approvals.design.coverage": "적용 가능한 한도를 가진 승인자가 없습니다. 관리자, 역할, 한도를 확인하세요.",
+  "approvals.design.partial": "일부 신청자에게 승인자가 없습니다. 게시 전에 경로를 테스트하세요.",
+  "approvals.route.amountRequired": "{step} 승인자를 결정하려면 금액을 입력하세요.",
+  "approvals.route.templateLimit": "템플릿 한도",
   "approvals.hub.definition": "업무 정의 업데이트 · {name}",
   "approvals.structure.image": "테마 헤더 이미지 URL은 http:// 또는 https://로 시작해야 합니다.",
   "approvals.structure.sections": "양식에 섹션이 하나 이상 필요합니다.",

@@ -121,6 +121,14 @@ Each batch determines the subject kinds present in the current grants once. Each
 
 A resolver can supply placements for one resource and many contexts. The service shares only resource facts within that call. It applies subjects, policy, ceilings and agent limits with the ordinary decision function for each reader. A missing or hidden placement denies the event. Transactional reads stay on the original path. See [decision 0101](../../docs/decisions/0101-chat-live-delivery.md).
 
+## Approval decision rights (DEC-BP-020)
+
+A rule in the existing decision-rights store with type `approval.template` has one organization role as decider and an equality condition on the template ID. The condition carries the maximum amount and currency. The [policy](server/approval-limits.ts) indexes exact matches by template and role in the current workspace. A lower maximum still wins over the role's general limit. Wildcard rights and agent delegations cannot supply a limit.
+
+The stable rule ID identifies the pair. The decision-rights transaction checks the expected revision, stores the change and publishes the event. Revocation clears the decider and amount but keeps the revision to protect against stale editors after recreation. No schema changes or backfill are needed on either database. The [Approvals service](../approvals/server/limits.ts) checks template applicability before calling this port.
+
+The policy can resolve proposed changes for simulation without modifying a decision right. Approval publication uses a prepared write. Only the rule read and write join the template transaction. Organization role versions are rechecked through the existing transaction read scope. Each replacement or removal emits the same event as a direct change.
+
 ## Open
 
 - AP1's `acts.target` names a string input for an exact grant. The owning module checks access. Admission checks visibility of existing files named by non-administrative Drive and Office acts. An edit also requires edit access. Folder creation and moves check their destination, and Organization checks membership for the current organization. For the current organization, the membership port supplies a member's read access. A service account needs an explicit resource grant.

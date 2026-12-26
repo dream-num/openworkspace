@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "Questo passaggio richiede un approvatore autorizzato. Aggiungi il revisore dopo questo passaggio.",
+  "approvals.design.limitChanged": "Il limite della bozza non corrisponde più al ruolo o al flusso. Annulla e verifica il limite attuale.",
+  "approvals.route.fallbackRole": "{role} (approvazione di riserva)",
+  "approvals.design.limitManager": "Un amministratore dei ruoli deve verificare e pubblicare i limiti in sospeso.",
+  "approvals.design.fallback": "Assegna un titolare attivo e un limite comparabile al ruolo di riserva {role}.",
+  "approvals.design.coverage": "Nessun approvatore ha un limite valido. Verifica responsabili, ruoli e limiti.",
+  "approvals.design.partial": "Alcuni richiedenti non hanno un approvatore. Prova i loro percorsi prima di pubblicare.",
+  "approvals.route.amountRequired": "Inserisci un importo per stabilire chi può approvare {step}.",
+  "approvals.route.templateLimit": "Limite del modello",
   "approvals.hub.definition": "Aggiorna la definizione aziendale · {name}",
   "approvals.structure.image": "L’URL dell’immagine di intestazione del tema deve usare http:// o https://.",
   "approvals.structure.sections": "Il modulo deve avere almeno una sezione.",

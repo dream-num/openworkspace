@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "此步驟需要有相應額度的簽核人，請在目前步驟後加簽。",
+  "approvals.design.limitChanged": "草稿額度與目前角色或流程不符，請復原這項變更並核對最新額度。",
+  "approvals.route.fallbackRole": "{role}（後備審批）",
+  "approvals.design.limitManager": "草稿含額度變更，需由有角色管理權限的管理員覆核並發佈。",
+  "approvals.design.fallback": "請為後備角色「{role}」設定有效任職人及可比較的額度。",
+  "approvals.design.coverage": "沒有具適用額度的審批人，請檢查主管關係、角色任職及額度。",
+  "approvals.design.partial": "部分申請人找不到有額度的審批人，請在發佈前模擬其流程。",
+  "approvals.route.amountRequired": "請輸入申請金額，以決定誰可以核准「{step}」。",
+  "approvals.route.templateLimit": "範本額度",
   "approvals.hub.definition": "更新業務定義 · {name}",
   "approvals.structure.image": "主題頁首圖片網址必須使用 http:// 或 https://。",
   "approvals.structure.sections": "表單至少要有一個區段。",

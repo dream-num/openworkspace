@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
-  flattenChainNodes, normalizeFieldOptions, type ApprovalChainNode, type ApprovalConditionExpr,
+  approvalAmountRule, flattenChainNodes, normalizeFieldOptions, type ApprovalChainNode, type ApprovalConditionExpr,
   type ApprovalConditionOp, type ApprovalFormField, type ApprovalTemplateVersionView,
 } from "@open-workspace/core/approvals";
 
@@ -31,7 +31,7 @@ export function conditionFields(nodes: ApprovalChainNode[]): string[] {
   return [...fields];
 }
 
-export function incompleteRoute(nodes: ApprovalChainNode[], fields: ApprovalFormField[]): boolean {
+export function incompleteRoute(nodes: ApprovalChainNode[], fields: ApprovalFormField[], hasAmount: boolean): boolean {
   function incomplete(expr: ApprovalConditionExpr): boolean {
     if (expr.kind === "not") return incomplete(expr.condition);
     if (expr.kind !== "leaf") return !expr.conditions.length || expr.conditions.some(incomplete);
@@ -40,9 +40,10 @@ export function incompleteRoute(nodes: ApprovalChainNode[], fields: ApprovalForm
   }
   return nodes.some(node => {
     if (node.kind === "branch") return !node.branches.length || node.branches.some(branch =>
-      incomplete(branch.when) || !branch.steps.length || incompleteRoute(branch.steps, fields)) ||
-      incompleteRoute(node.defaultSteps, fields);
+      incomplete(branch.when) || !branch.steps.length || incompleteRoute(branch.steps, fields, hasAmount)) ||
+      incompleteRoute(node.defaultSteps, fields, hasAmount);
     const target = node.target;
+    if (approvalAmountRule(target)?.requireCoverage && !hasAmount) return true;
     return !node.label.trim() || (target.kind === "users" && !target.userIds.length) ||
       (target.kind === "group" && !target.groupId) ||
       (target.kind === "department_heads" && target.departmentIds.length < 2);
@@ -136,7 +137,7 @@ export function RouteTest({ nodes, fields }: { nodes: ApprovalChainNode[]; field
       </label>;
     })}</div>
     <ol aria-live="polite">{route.map(step => <li key={step.id}>
-      <strong>{step.label}</strong> · {t(`approvals.target.${step.target.kind}`)}
+      <strong>{step.label}</strong> · {t(approvalAmountRule(step.target) ? "approvals.target.amount" : `approvals.target.${step.target.kind}`)}
     </li>)}</ol>
     {!route.length && <p role="status">{t("approvals.routing.empty")}</p>}
   </details>;

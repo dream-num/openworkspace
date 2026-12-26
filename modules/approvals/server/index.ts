@@ -2,6 +2,8 @@ import {
   type ApprovalCover,
   approvalCategoryIcons,
   type ApprovalCategoryEdit,
+  type ApprovalLimitChange,
+  type ApprovalLimitSample,
   type ApprovalReportFilter,
   APPROVAL_DELEGATE_RESOURCE,
   APPROVAL_REQUEST_RESOURCE,
@@ -17,11 +19,13 @@ import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { ORGANIZATION_ROLE_RESOURCE, approvalLimitSchema } from "@open-workspace/core/org-roles";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
 import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import {
   APPROVAL_CATEGORIES,
+  APPROVAL_LIMITS,
   APPROVAL_CARD_ACTIONS,
   APPROVAL_CHAT_CARDS,
   APPROVAL_FLOW_PORT,
@@ -116,7 +120,15 @@ const reportFilter: JsonSchema & { type: "object" } = {
 };
 
 const revision = { type: "integer", minimum: 0, description: "The updatedAt value from the exact template you reviewed." };
+const limitChanges = {
+  type: "array", maxItems: 50,
+  description: "Proposed template limits for organization role managers. Omit to keep saved changes, send [] to discard. Only publication activates them.",
+  items: { type: "object", additionalProperties: false, required: ["roleId", "approvalLimit", "expectedVersion", "expectedRoleVersion"],
+    properties: { roleId: idProp, approvalLimit: { anyOf: [approvalLimitSchema, { type: "null" }] },
+      expectedVersion: { type: "integer", minimum: 0 }, expectedRoleVersion: { type: "integer", minimum: 1 } } },
+};
 const designInput = {
+  limitChanges,
   id: idProp, expectedRevision: revision, scopeDepartmentId: { type: ["string", "null"] },
   design: { type: "object", required: ["name", "formSchema", "chainSpec"], additionalProperties: false,
     properties: { name: { type: "string" }, formSchema: anyObjectSchema, chainSpec: anyObjectSchema, specialCases: anyObjectSchema,
@@ -128,7 +140,7 @@ const authorOperations = {
   plan: "Propose and validate an approval template. For a new template send design and samples together. For edits send id and edits. Samples run the simulator on that exact proposal. Returns design, issues, and previews without saving.",
   generate: "Draft or revise a dedicated approval template from a goal, using the configured model. Returns questions or a proposed design. Never publishes.",
   validate: "Validate fields, reviewer rules and nested branches. Returns node-level diagnostics and suggested boundary examples.",
-  simulate: "Resolve up to 12 sample forms against a draft with real membership, department overrides and delegates. No submissions or notifications.",
+  simulate: "Resolve up to 12 sample forms against a draft with real membership, department overrides and delegates. Amount-based routes return effective limits and the source for each role. No submissions or notifications.",
   review: "Compare a draft with its published version. Pass only id and expectedRevision for a stored draft to obtain its publication reviewKey.",
 };
 const authorIds = [...Object.keys(authorOperations).map(name => "approvals.template." + name), "approvals.template.draft.save"];
@@ -137,7 +149,9 @@ const designOutput = {
   properties: { design: designInput.design, activeVersion: { type: "integer" }, revision, reviewKey: { type: "string" },
     issues: { type: "array", items: anyObjectSchema }, changes: { type: "array", items: { type: "string" } },
     questions: { type: "array", items: { type: "string" } }, samples: { type: "array", items: anyObjectSchema },
-    previews: { type: "array", items: anyObjectSchema } },
+    previews: { type: "array", items: anyObjectSchema }, effectiveLimits: { type: "array", items: anyObjectSchema },
+    previousPreviews: { type: "array", items: anyObjectSchema }, limitChanges,
+    limitChecks: { type: "array", items: anyObjectSchema }, canManageLimits: { type: "boolean" } },
 };
 
 const TIMEOUT_SWEEP_MS = 60_000;
@@ -156,6 +170,7 @@ export const approvals: ServerModule = {
     optional: [
       MODELS, CAPABILITIES,
       AUTHORIZATION,
+      APPROVAL_LIMITS,
       LOCALIZATION,
       MEMBERSHIPS,
       REQUESTS,
@@ -275,6 +290,7 @@ export const approvals: ServerModule = {
       models: services.find(MODELS), registry: services.find(CAPABILITIES),
       events: services.get(EVENTS),
       authorization: services.find(AUTHORIZATION),
+      approvalLimits: services.find(APPROVAL_LIMITS),
       localization: services.find(LOCALIZATION),
       memberships: services.find(MEMBERSHIPS),
       requests: services.find(REQUESTS),
@@ -367,6 +383,38 @@ export const approvals: ServerModule = {
     });
 
     const capabilities: Capability[] = [
+      cap<{ sample?: ApprovalLimitSample }>({
+        ...base, id: "approvals.limit.list", kind: "query", effect: "none", idempotent: true,
+        administrative: true, requires: { scopes: ["read"] }, channels: ["http", "cli"], leftOut: administrationLeftOut,
+        acts: [{ act: "read", resource: ORGANIZATION_ROLE_RESOURCE }],
+        description: "List visible published workflows and their template exceptions. Supply a sample to compare routes before and after a proposed general or template limit. Other answers are blank.",
+        input: { type: "object", additionalProperties: false, properties: {
+          sample: { type: "object", additionalProperties: false, required: ["templateId", "roleId", "general", "approvalLimit", "amount"],
+            properties: { templateId: idProp, roleId: idProp, general: { type: "boolean" }, amount: { type: "number", minimum: 0 },
+              approvalLimit: { anyOf: [approvalLimitSchema, { type: "null" }] }, requesterId: idProp } },
+        } },
+        output: { type: "object", additionalProperties: false, required: ["templates", "overrides"], properties: {
+          canChooseRequester: { type: "boolean" }, impact: anyObjectSchema,
+          templates: { type: "array", items: { type: "object", required: ["id", "name"], properties: {
+            id: idProp, name: { type: "string" }, roleIds: { type: "array", items: idProp },
+          } } },
+          overrides: { type: "array", items: { type: "object", required: ["templateId", "roleId", "approvalLimit", "version"], properties: {
+            templateId: idProp, roleId: idProp, approvalLimit: approvalLimitSchema, version: { type: "integer" },
+          } } },
+        } },
+      }, ({ sample }, context) => service.limitCatalog(context, sample)),
+      cap<ApprovalLimitChange>({
+        ...base, id: "approvals.limit.change", kind: "command", effect: "write", idempotent: false,
+        administrative: true, audited: true, requires: { scopes: ["write"] }, channels: ["http", "cli"], leftOut: administrationLeftOut,
+        acts: [{ act: "edit", resource: ORGANIZATION_ROLE_RESOURCE, target: "roleId" }],
+        description: "Set a role's limit for one published approval template. Use expectedVersion 0 to add and null to restore the general limit.",
+        input: { type: "object", additionalProperties: false,
+          required: ["templateId", "roleId", "approvalLimit", "expectedVersion", "expectedRoleVersion"],
+          properties: { templateId: idProp, roleId: idProp, approvalLimit: { anyOf: [approvalLimitSchema, { type: "null" }] },
+            expectedVersion: { type: "integer", minimum: 0 }, expectedRoleVersion: { type: "integer", minimum: 1 } },
+        },
+        output: { type: "object", required: ["version"], properties: { version: { type: "integer" } } },
+      }, (input, context) => service.limits.change(context, input)),
       cap({
         ...base, id: "approvals.category.list", kind: "query", effect: "none", idempotent: true,
         requires: { scopes: ["read"] }, channels: [...allChannels],
@@ -960,7 +1008,8 @@ export const approvals: ServerModule = {
             ...(operation === "plan" ? { edits: editSchema } : {}),
             ...(operation === "generate" ? { goal: { type: "string", minLength: 1, maxLength: 6000 } } : {}),
             ...(operation === "simulate" || operation === "plan" || operation === "generate" ? { samples: { type: "array", maxItems: 12, minItems: 1, items: anyObjectSchema },
-              requesterId: { ...idProp, description: "An active member inside your administrative scope. Defaults to you." } } : {}),
+              requesterId: { ...idProp, description: "An active member inside your administrative scope. Defaults to you." },
+              limitNodeId: { ...idProp, description: "Optional step for the effective role holder summary. The preview always evaluates the entire workflow." } } : {}),
           },
         },
         output: operation === "describe" ? anyObjectSchema : designOutput,
@@ -996,6 +1045,7 @@ export const approvals: ServerModule = {
             additionalProperties: false,
             required: ["name", "formSchema", "chainSpec"],
             properties: {
+              limitChanges,
               slug: { type: "string", maxLength: 80, description: "Optional unique lowercase slug." },
               name: { type: "string", minLength: 1, maxLength: 200, description: "Display name of the approval template." },
               description: { type: "string", maxLength: 1000, description: "Description shown to submitters." },
@@ -1038,6 +1088,7 @@ export const approvals: ServerModule = {
             required: ["id"],
             properties: {
               id: { ...idProp, description: "Approval template id to update." },
+              limitChanges,
               expectedRevision: revision,
               name: { type: "string", minLength: 1, maxLength: 200, description: "Updated display name." },
               description: { type: "string", maxLength: 1000, description: "Updated description." },

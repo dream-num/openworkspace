@@ -84,12 +84,13 @@ export function resolveRoleHoldersPure(params: {
   role: OrganizationRole;
   departmentId: string | null;
   departments: readonly Department[];
+  activeDepartments?: ReadonlyMap<string, Department>;
   holders: readonly OrganizationRoleHolder[];
   membersById: ReadonlyMap<string, Member>;
   displayPaths: ReadonlyMap<string, string>;
 }): ResolvedRoleHolders {
   const { role, departmentId, departments, holders, membersById, displayPaths } = params;
-  const deptById = new Map(departments.filter((d) => d.state === "active").map((d) => [d.id, d]));
+  const deptById = params.activeDepartments ?? new Map(departments.filter((d) => d.state === "active").map((d) => [d.id, d]));
   const activeHolders = holders.filter((h) => {
     if (h.roleId !== role.id) return false;
     const m = membersById.get(h.userId);
@@ -372,6 +373,29 @@ export function createOrganizationRoles(options: {
     getRole: (workspace, roleId) => repository.orgRole(workspace, roleId),
     listRoles: (workspace) => repository.orgRoles(workspace),
     resolveHolders: (workspace, roleId, departmentId) => resolveHoldersInternal(repository, workspace, roleId, departmentId),
+    async holderLookup(workspace) {
+      const [departments, assignments, members] = await Promise.all([
+        repository.departments(workspace, { includeArchived: false }), repository.orgRoleHolders(workspace), repository.members(workspace),
+      ]);
+      const membersById = new Map(members.map(member => [member.userId, member]));
+      const displayPaths = buildDepartmentDisplayPaths(departments);
+      const activeDepartments = new Map(departments.filter(dept => dept.state === "active").map(dept => [dept.id, dept]));
+      const byRole = new Map<string, OrganizationRoleHolder[]>();
+      for (const holder of assignments) {
+        const list = byRole.get(holder.roleId) ?? [];
+        list.push(holder);
+        byRole.set(holder.roleId, list);
+      }
+      return {
+        resolve: (role, departmentId) => resolveRoleHoldersPure({
+          role, departmentId, departments, activeDepartments, holders: byRole.get(role.id) ?? [], membersById, displayPaths,
+        }),
+        managerOf(userId) {
+          const manager = membersById.get(membersById.get(userId)?.managerId ?? "");
+          return manager?.state === "active" && manager.role !== "guest" ? manager.userId : undefined;
+        },
+      };
+    },
     async holdsRole(workspace, userId, roleId, departmentId) {
       if (departmentId === undefined) {
         const held = await port.rolesHeldBy(workspace, userId);

@@ -16,6 +16,8 @@ Groups and the Admin directory share [membership views and profile cards](../../
 
 ## Business responsibilities and access (DEP-019, DEP-020, DEP-023, GRP-001)
 
+In **Admin → Directory → Organization roles**, create or rename a role, assign holders, test inheritance and maintain conflicts. Manage its [approval limit](../approvals/README.md#approval-limits) in Approvals. Directory edits preserve the role's limit and custom attributes (ROL-BP-005–007).
+
 Admin → Roles → Member permissions brings together direct and group-derived assignments for an individual. Select a person from Users or Access review to reach the same page. The organization-wide review uses the existing membership resolver and merges department grants with their matching role assignment by id. A group assignment links to its members. Revoking a direct grant leaves independent sources in place. Scoped administrators see only grants within their permitted view. Delegation requires the corresponding privilege and defaults to off in the department form. The former-member handover controls also appear on the member page for eligible administrators. [Browser coverage](../../tests/management.spec.ts) follows the same member across scopes, suspension, revocation and handover.
 
 - Account settings lets unrestricted administrators designate active internal organization heads. New and existing organizations start with no heads. Migration 872 adds a nullable ordering field to memberships on both databases. Suspension, guest conversion and departure clear it. A returning member needs a fresh appointment.

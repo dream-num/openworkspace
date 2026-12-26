@@ -3,12 +3,12 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, GitBranch, Maximize, Minimize, Play, Plus, Redo2, Send, Trash2, Undo2, Users } from "@open-workspace/client-core/ui/icons";
-import type { ApprovalChainNode, ApprovalFormField, ApprovalTargetSpec } from "@open-workspace/core/approvals";
+import { approvalAmountFields, approvalAmountRule, type ApprovalChainNode, type ApprovalFormField, type ApprovalTargetSpec } from "@open-workspace/core/approvals";
 import type { DepartmentOption } from "./api";
 import "./workflow.css";
 
 type Path = ApprovalChainNode[];
-type Target = ApprovalTargetSpec["kind"];
+export type ReviewerKind = ApprovalTargetSpec["kind"] | "amount";
 type Slot = { key: string; index: number };
 type Snapshot = { nodes: Path; current?: string; folded: string[]; detail: boolean };
 interface Props {
@@ -19,7 +19,7 @@ interface Props {
   departments: DepartmentOption[];
   label: (node: ApprovalChainNode) => string;
   change: (path: Path) => void;
-  create: (target: Target | "branch") => ApprovalChainNode;
+  create: (target: ReviewerKind | "branch") => ApprovalChainNode;
   edit: (node: ApprovalChainNode, change: (next: ApprovalChainNode) => void) => ReactNode;
 }
 
@@ -137,6 +137,7 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
   function summary(node: ApprovalChainNode) {
     if (node.kind === "branch") return t("approvals.author.firstMatch");
     const target = node.target;
+    if (approvalAmountRule(target)) return t("approvals.stopRule.until_approval_limit");
     if (target.kind === "department_heads") return target.departmentIds.map(id => departments.find(d => d.id === id)?.name)
       .filter(Boolean).join(t("workspace.departments.separator")) || t("approvals.setup.departments");
     if (target.kind === "department_head" && target.departmentId) return departments.find(d => d.id === target.departmentId)?.displayPath;
@@ -155,7 +156,7 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
     function plus(index: number) {
       const active = slot?.index === index && slot.key === key;
       if (active) {
-        const kinds = ["manager", "users", "department_head", "department_heads", "branch", "manager_chain", "organization_head", "group", "role", "template_admins"] as const;
+        const kinds = ["manager", "users", "department_head", "department_heads", "branch", "manager_chain", "amount", "organization_head", "group", "role", "template_admins"] as const;
         inspector = <>
           <h3>{t("approvals.designer.addStep")}</h3>
           <p className="ap-muted">{t("approvals.author.position", {
@@ -165,8 +166,9 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
           <input type="search" aria-label={t("approvals.author.find")} placeholder={t("approvals.author.find")} value={term} onChange={e => search(e.target.value)}/>
           <div className="ap-insert-list">
             {kinds.map(kind => {
+              if (kind === "amount" && !approvalAmountFields(fields).length) return null;
               const title = t(kind === "branch" ? "approvals.designer.addBranch" : `approvals.target.${kind}`);
-              const help = t(`approvals.author.help.${kind}`);
+              const help = t(kind === "amount" ? "approvals.author.until_approval_limit" : `approvals.author.help.${kind}`);
               if (!(title + help).toLocaleLowerCase().includes(term.trim().toLocaleLowerCase())) return null;
               const Mark = kind === "branch" ? GitBranch : Users;
               return <button type="button" key={kind} onClick={() => {

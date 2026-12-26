@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "Langkah ini memerlukan pemberi persetujuan yang berwenang. Tambahkan peninjau setelah langkah ini.",
+  "approvals.design.limitChanged": "Batas draf tidak lagi sesuai dengan peran atau alur. Urungkan dan periksa batas saat ini.",
+  "approvals.route.fallbackRole": "{role} (persetujuan cadangan)",
+  "approvals.design.limitManager": "Admin peran harus meninjau dan menerbitkan batas tertunda.",
+  "approvals.design.fallback": "Tetapkan pemegang aktif dan batas yang sebanding untuk peran cadangan {role}.",
+  "approvals.design.coverage": "Tidak ada penyetuju dengan batas yang berlaku. Periksa manajer, peran, dan batas.",
+  "approvals.design.partial": "Sebagian pemohon tidak memiliki penyetuju. Uji alurnya sebelum diterbitkan.",
+  "approvals.route.amountRequired": "Masukkan jumlah untuk menentukan siapa yang dapat menyetujui {step}.",
+  "approvals.route.templateLimit": "Batas templat",
   "approvals.hub.definition": "Perbarui definisi bisnis · {name}",
   "approvals.structure.image": "URL gambar header tema harus memakai http:// atau https://.",
   "approvals.structure.sections": "Formulir harus memiliki minimal satu bagian.",

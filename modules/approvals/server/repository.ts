@@ -191,8 +191,9 @@ export interface ApprovalRequestFilter {
 
 export interface ApprovalSettings {
   workspaceId: string;
-  /** Empty for the organization catalog. A person id scopes private reports. */
+  /** Empty for the organization catalog, a person id for reports, or a template key for draft proposals. */
   ownerId: string;
+  limitChanges?: import("@open-workspace/core/approvals").ApprovalLimitProposal[];
   revision: number;
   categories?: import("@open-workspace/core/approvals").ApprovalCategory[];
   reports?: import("@open-workspace/core/approvals").ApprovalReportPreset[];

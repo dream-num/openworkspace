@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "Bước này cần người phê duyệt có thẩm quyền. Hãy thêm người xem xét sau bước này.",
+  "approvals.design.limitChanged": "Hạn mức nháp không còn phù hợp với vai trò hoặc luồng. Hoàn tác và kiểm tra hạn mức hiện tại.",
+  "approvals.route.fallbackRole": "{role} (phê duyệt dự phòng)",
+  "approvals.design.limitManager": "Quản trị viên vai trò phải xem xét và công bố các hạn mức đang chờ.",
+  "approvals.design.fallback": "Gán người đang hoạt động và hạn mức có thể so sánh cho vai trò dự phòng {role}.",
+  "approvals.design.coverage": "Không có người duyệt với hạn mức phù hợp. Kiểm tra quản lý, vai trò và hạn mức.",
+  "approvals.design.partial": "Một số người gửi chưa có người duyệt. Kiểm tra luồng của họ trước khi công bố.",
+  "approvals.route.amountRequired": "Nhập số tiền để xác định ai có thể phê duyệt {step}.",
+  "approvals.route.templateLimit": "Hạn mức của mẫu",
   "approvals.hub.definition": "Cập nhật định nghĩa nghiệp vụ · {name}",
   "approvals.structure.image": "URL ảnh đầu trang của chủ đề phải dùng http:// hoặc https://.",
   "approvals.structure.sections": "Biểu mẫu phải có ít nhất một phần.",
