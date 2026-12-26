@@ -74,7 +74,7 @@ A call carries Opus over RTP at a 48 kHz clock and nothing in a call transcodes 
 
 **Speech passes through where it can.** Where the speech model gives Ogg Opus, the worker reads the packets out of the pages and the service packetizes them, each at the duration its first byte says (`opusPacketMs`). Any Opus packet plays in any receiver: the RTP clock is 48 kHz whatever the stream's own bandwidth. A model that gives only PCM is sent as PCM, and libopus encodes it in the service at the rate it came in. MP3 is never asked for in a call, so nothing decodes it.
 
-The pinned SDK passes `opus` and `pcm` through as `response_format` (`@ai-sdk/openai` 4.0.122); it answers one whole file, so `speakStream` is an adapter of the module's own on `fetch`, as the design of models allows.
+The pinned SDK passes `opus` and `pcm` through as `response_format` (`@ai-sdk/openai` 4.0.126); it answers one whole file, so `speakStream` is an adapter of the module's own on `fetch`, as the design of models allows.
 
 ## 4. The live loop
 
