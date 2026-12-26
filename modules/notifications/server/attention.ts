@@ -70,6 +70,7 @@ import { moduleMessages, productLocalization, type LocalizationService } from "@
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { applyComplementarySuppression, getMinimumGroupSize, smallGroupMessage, suppressSmallGroup, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import { wordsForAnother, type KeptWords } from "./attention-words.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import type {
@@ -348,6 +349,15 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       return isDeclaredExecutableAction(item.kind, action.capability) && verifyAttentionAction(item.workspaceId, item.id, action);
     });
   }
+
+  /** What stands beside an item, for a colleague who takes it over and may read another language. */
+  const wordsOf = (item: StoredAttentionItem, actions: AttentionAction[]) => wordsForAnother({
+    account: item.accountText,
+    actions,
+    facts: parseJson<PendingChangeComputedFacts | undefined>(item.factsJson, undefined),
+    effect: parseJson<AttentionEffect | undefined>(item.effectJson, undefined),
+    links: parseJson<AttentionSecondLevelLink[]>(item.secondLevelLinksJson, []),
+  }, parseJson<KeptWords | undefined>(item.wordsJson, undefined));
 
   async function isActiveNonGuestMember(workspace: string, userId: string): Promise<boolean> {
     if (!userId) return false;
@@ -908,6 +918,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         ...(sanitizedEvidence.length ? { evidenceJson: JSON.stringify(sanitizedEvidence) } : {}),
         ...(meta?.effect ? { effectJson: JSON.stringify(meta.effect) } : {}),
         ...(secondLevelLinks.length ? { secondLevelLinksJson: JSON.stringify(secondLevelLinks) } : {}),
+        ...(request.words ? { wordsJson: JSON.stringify(request.words) } : {}),
         canUndo: meta?.canUndo ?? meta?.effect?.canUndo ?? false,
         ...(meta?.provenance ? { provenanceJson: JSON.stringify(meta.provenance) } : {}),
         escalatedCount: 0,
@@ -964,7 +975,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
             kind: created.item.kind,
             level: created.item.level,
             levelReason: reason ? { id: "notifications.attention.reason.delegatedWith", params: { reason } } : { id: "notifications.attention.reason.delegated" },
-            actions: trustedActions,
+            actions: wordsOf(created.item, trustedActions).actions,
             onBehalfOfUserId: onBehalfOf,
           },
         });
@@ -1383,13 +1394,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
                 ? { id: "notifications.attention.reason.handedOverNote", params: { person: { person: userId }, note: input.note } }
                 : { id: "notifications.attention.reason.handedOver", params: { person: { person: userId } } },
               decision: item.decision,
-              actions: trustedActions,
               requiresDetailReview: item.requiresDetailReview,
-              ...(item.accountText ? { account: item.accountText } : {}),
-              ...(item.factsJson ? { facts: parseJson<PendingChangeComputedFacts | undefined>(item.factsJson, undefined) } : {}),
+              ...wordsOf(item, trustedActions),
               evidence: parseJson<AttentionEvidence[]>(item.evidenceJson, []),
-              ...(item.effectJson ? { effect: parseJson<AttentionEffect | undefined>(item.effectJson, undefined) } : {}),
-              secondLevelLinks: parseJson<AttentionSecondLevelLink[]>(item.secondLevelLinksJson, []),
               canUndo: item.canUndo,
               ...(item.provenanceJson ? { provenance: parseJson<PendingChangeProvenance | undefined>(item.provenanceJson, undefined) } : {}),
               ...(item.deadlineAt !== undefined ? { deadlineAt: item.deadlineAt } : {}),
@@ -1966,13 +1973,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
               level: "P0",
               levelReason: { id: "notifications.attention.reason.escalated", params: { minutes: periodMinutes * 2 } },
               decision: item.decision,
-              actions: trustedActions,
               requiresDetailReview: item.requiresDetailReview,
-              ...(item.accountText ? { account: item.accountText } : {}),
-              ...(item.factsJson ? { facts: parseJson<PendingChangeComputedFacts | undefined>(item.factsJson, undefined) } : {}),
+              ...wordsOf(item, trustedActions),
               evidence: parseJson<AttentionEvidence[]>(item.evidenceJson, []),
-              ...(item.effectJson ? { effect: parseJson<AttentionEffect | undefined>(item.effectJson, undefined) } : {}),
-              secondLevelLinks: parseJson<AttentionSecondLevelLink[]>(item.secondLevelLinksJson, []),
               canUndo: item.canUndo,
               ...(item.provenanceJson ? { provenance: parseJson<PendingChangeProvenance | undefined>(item.provenanceJson, undefined) } : {}),
               ...(item.deadlineAt !== undefined ? { deadlineAt: item.deadlineAt } : {}),

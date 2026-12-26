@@ -863,13 +863,16 @@ test("what stands beside a notice is written for each recipient, and again for w
 
   // Handed over with a note: whoever takes it reads who gave it in their own language, by the name the directory has.
   await engine.act(ada, { id: (await only(ada, /both/)).id, actionId: "hand_over", via: "panel", delegateUserId: "bob", note: "Friday" });
-  assert.equal((await only(bob, /both/)).levelReason, "由ADA转交给你：Friday");
+  const taken = await only(bob, /both/);
+  assert.equal(taken.levelReason, "由ADA转交给你：Friday");
+  // What Ada read in English was a message: Bob reads all of it in Chinese, and what was given as text as it was given.
+  assert.deepEqual(words(taken).slice(1), ["已转交：draft", "已转交：option", "已转交：fact", "As given", "已转交：effect", "已转交：link"]);
 
   // Out of office: the reason follows to the colleague who covers, in that colleague's language.
   delegateByUser.set("ada", "bob");
   availabilityByUser.set("ada", { free: false, inMeeting: false, inFocusTime: false, outOfOffice: true, withinWorkingHours: true, timeZone: "UTC" });
   await notice("away", ["ada"], text("late"));
-  assert.equal((await only(bob, /away/)).levelReason, "你正在代替一位不在办公室的同事处理。已转交：late");
+  assert.deepEqual(words(await only(bob, /away/)), ["你正在代替一位不在办公室的同事处理。已转交：late", "已转交：draft", "已转交：option", "已转交：fact", "As given", "已转交：effect", "已转交：link"]);
   await notice("quiet", ["ada"]);
   assert.equal((await only(bob, /quiet/)).levelReason, "你正在代替一位不在办公室的同事处理。");
 

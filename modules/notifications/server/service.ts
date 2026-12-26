@@ -20,7 +20,7 @@ import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
 import type { Requests } from "@open-workspace/server-core/requests";
 import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
 import { safeAttentionHref, type AttentionAction, type AttentionKindOverride, type NotificationAttentionInput } from "@open-workspace/core/attention";
-import { attentionMessages, wordAttention } from "./attention-words.ts";
+import { attentionMessages, wordAttention, wordsToKeep, type KeptWords } from "./attention-words.ts";
 import type { PushMessage, PushProvider, PushSettings } from "./push/provider.ts";
 import { checkManufacturerGateway, sendManufacturerCall } from "./push/makers.ts";
 import { personalSenders } from "./personal-agent.ts";
@@ -37,7 +37,7 @@ export interface PreparedNotificationAttention {
 
 /** Optional Part K attention hook attached by `modules/notifications/server/index.ts`. */
 /** A request whose attention is written for the recipient at hand. */
-export type WordedRequest = Omit<NotificationRequest, "attention"> & { attention?: NotificationAttentionInput<string> };
+export type WordedRequest = Omit<NotificationRequest, "attention"> & { attention?: NotificationAttentionInput<string>; words?: KeptWords };
 
 export interface NotificationAttentionHook {
   paused?(workspace: string, user: string, at: number): Promise<boolean>;
@@ -664,6 +664,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
         }
       }
       const attentions = attentionHook && request.attention ? await attentionFor(context.workspace, recipients, request.attention) : undefined;
+      const words = attentions && wordsToKeep(request.attention);
       await repository.atomically(async (store) => {
         for (const user of recipients) {
           const preference = await preferenceOf(store, context.workspace, user, request.app);
@@ -688,7 +689,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
           told.push(user);
           let suppressPush = false;
           if (attentionHook && (delivery.list !== false || request.attention)) {
-            const created = await attentionHook.createForNotification(store, context, stored, { ...request, attention: attentions?.get(user) }, recipientDepartments?.get(user), preparedAttention);
+            const created = await attentionHook.createForNotification(store, context, stored, { ...request, attention: attentions?.get(user), ...(words && { words }) }, recipientDepartments?.get(user), preparedAttention);
             suppressPush = created.suppressPush;
             postCommit.push({ stored, created });
           }

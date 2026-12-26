@@ -1,7 +1,7 @@
 {
   "engine": "postgres",
-  "lastMigrationId": 884,
-  "migrationCount": 382,
+  "lastMigrationId": 885,
+  "migrationCount": 383,
   "migrations": {
     "1": {
       "name": "files",
@@ -1530,9 +1530,13 @@
     "884": {
       "name": "events and audit records of one person",
       "sha256": "60f6e25f76a22709ee39277c4f2e5189a9214f093b6f784db6ebe2decf0fece0"
+    },
+    "885": {
+      "name": "notifications: the messages an attention item was written from",
+      "sha256": "d154ab6c401cd88171db5e99ef44017e63615e3ec48d5a9b863fe2b07f0d0a86"
     }
   },
-  "migrationsHash": "9ca8bb4c88d75165ac578fb26d57266facd7ccfeaa15b399aad5ed0285609ef3",
+  "migrationsHash": "6caeb1886df89c2200de809da1ef6b6edaa1e84ae1a304223da87aa6b5ed5417",
   "schemaVersion": 1,
   "tables": {
     "account_links": {
@@ -40696,6 +40700,13 @@
           "default": null,
           "generated": false,
           "notNull": true,
+          "primaryKey": 0,
+          "type": "text"
+        },
+        "words_json": {
+          "default": null,
+          "generated": false,
+          "notNull": false,
           "primaryKey": 0,
           "type": "text"
         },
