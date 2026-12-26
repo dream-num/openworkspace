@@ -2,12 +2,40 @@ import type {
   ApprovalClassification,
   ApprovalChainSpec,
   ApprovalFormSchema,
+  ApprovalLimitChange,
+  ApprovalLimitProposal,
+  TemplateApprovalLimit,
   ApprovalStepMode,
   ApprovalStepStatus,
   ApprovalTimeoutConfig,
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import type { ApprovalLimit, OrganizationRole } from "@open-workspace/core/org-roles";
 import { token } from "./module.ts";
+
+export interface ResolvedApprovalLimit {
+  roleId: string;
+  approvalLimit: ApprovalLimit;
+  version: number;
+  templateId?: string;
+}
+
+export interface ApprovalLimitPolicy {
+  overrides: TemplateApprovalLimit[];
+  resolve(templateId: string, roles: OrganizationRole[], proposals?: ApprovalLimitProposal[]): ResolvedApprovalLimit[];
+}
+
+export interface ApprovalLimitsPort {
+  canManage(context: ExecutionContext): Promise<boolean>;
+  /** Validate before publication. Invoke the returned write inside the template transaction. */
+  prepare(context: ExecutionContext, changes: ApprovalLimitChange[]): Promise<() => Promise<void>>;
+  read(workspace: string): Promise<ApprovalLimitPolicy>;
+  change(context: ExecutionContext, input: ApprovalLimitChange): Promise<{ version: number }>;
+}
+
+export const APPROVAL_LIMITS = token<ApprovalLimitsPort>(
+  "authorization.approval-limits", "Per-template decision rights and general role limits for approval routes",
+);
 
 export const APPROVAL_CATEGORIES = token<{
   resolve(context: ExecutionContext, id: string): Promise<ApprovalClassification>;

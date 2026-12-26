@@ -33,6 +33,11 @@ export interface OrganizationRolesPort {
    * else organization root default (`departmentId: null`).
    */
   resolveHolders(workspace: string, roleId: string, departmentId: string | null): Promise<ResolvedRoleHolders | undefined>;
+  /** Resolve many department/role pairs against one active directory snapshot during workflow review. */
+  holderLookup?(workspace: string): Promise<{
+    resolve(role: OrganizationRole, departmentId: string | null): ResolvedRoleHolders;
+    managerOf(userId: string): string | undefined;
+  }>;
   /**
    * Whether `userId` currently holds `roleId`. When `departmentId` is provided (including `null` for root),
    * checks whether `userId` is among the resolved effective holders for that department; when omitted, checks
