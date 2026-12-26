@@ -106,6 +106,7 @@ export interface MailAbilityState { ability: MailAbility; available: boolean; re
 
 /** A mailbox a person may use, as the menu of mailboxes lists it (MAIL-022). */
 export interface Mailbox {
+  primary?: boolean;
   /** The full address, which is also how the mailbox is named to capabilities. */
   address: string;
   name: string;
@@ -301,7 +302,27 @@ export function hostAllowed(host: string, allowed: string[]): boolean {
 }
 /** Optional organization defaults for the two servers. A member still signs in to their own mailbox. */
 export interface MailServerPreset { displayName?: string; imap: MailServerAddress; smtp: MailServerAddress }
+/** One receiving provider per domain. Empty audiences apply to the entire organization. */
+export interface MailService {
+  domain: string;
+  name: string;
+  provider: MailConnectKind;
+  enabled: boolean;
+  departments: string[];
+  members: string[];
+  preset?: MailServerPreset;
+}
+
+export interface MailServiceDirectory {
+  workspace?: string;
+  version: number;
+  additional: boolean;
+  services: MailService[];
+  primary: { user: string; address: string }[];
+}
+
 export interface MailExternalPolicyUpdate {
+  directory?: MailServiceDirectory;
   allowed?: boolean;
   providers?: MailConnectKind[];
   preset?: MailServerPreset;
@@ -310,6 +331,8 @@ export interface MailExternalPolicyUpdate {
 
 /** Whether a person may connect a mailbox at a provider now, and if not, why (MAIL-007). */
 export interface MailConnectOption {
+  services?: Pick<MailService, "name" | "domain" | "preset">[];
+  managedOnly?: boolean;
   provider: MailConnectKind; available: boolean; reason?: string;
   /** G7: the region the organization declared its mail is kept in at this provider (G9), when it did. */
   region?: string;
@@ -392,7 +415,7 @@ export const mailPolicyFields = ["inbound", "domains", "outbound"] as const;
 export const mailImapServersKey = "mail.imap.servers";
 export const mailSyncKeys = ["mail.sync.mode", "mail.sync.days", "mail.sync.background"] as const;
 export const mailCacheDays = ["7", "30", "90"] as const;
-export const mailExternalPolicySettingKeys = ["mail.externalAccounts.allowed", "mail.connect.providers", "mail.imap.preset", ...mailSyncKeys] as const;
+export const mailExternalPolicySettingKeys = ["mail.connect.services", "mail.externalAccounts.allowed", "mail.connect.providers", "mail.imap.preset", ...mailSyncKeys] as const;
 export const mailPolicySettingKeys = mailPolicyFields.map(field => "mail.external." + field);
 export const externalMailModes = ["internal", "replies", "domains", "all"] as const;
 export type ExternalMailMode = (typeof externalMailModes)[number];
@@ -844,6 +867,9 @@ export interface MailStatus {
 
 /** What `mail.admin.overview.get` answers, for the organization's administrators (MAIL-010). */
 export interface MailOverview extends MailStatus {
+  directory?: MailServiceDirectory;
+  totals?: { connected: number; reconnect: number; shared: number };
+  departments?: { id: string; displayPath: string }[];
   /** Where the instance is reached from the workspace's server. Never its credentials. */
   address?: string;
   domains: string[];
@@ -869,7 +895,7 @@ export interface MailOverview extends MailStatus {
     redirectUri: string;
     providers: (MailConnectOption & { application?: boolean })[];
     imapServers: string[];
-    accounts: { user: string; name: string; address: string; provider: MailConnectKind; state: "active" | "reconnect"; sync?: MailExternalSync }[];
+    accounts: { user: string; name: string; address: string; shared?: boolean; provider: MailConnectKind; state: "active" | "reconnect"; sync?: MailExternalSync }[];
   };
 }
 
@@ -1028,6 +1054,7 @@ export const mailEvents: EventDefinition[] = [{
   data: {
     type: "object", required: ["allowed", "providers"],
     properties: {
+      directoryVersion: { type: "integer" },
       allowed: { type: "boolean", description: "Whether external mail accounts are allowed organization-wide." },
       providers: { type: "array", items: { type: "string", enum: ["gmail", "microsoft", "imap"] }, description: "External mail providers permitted by the organization." },
     },
