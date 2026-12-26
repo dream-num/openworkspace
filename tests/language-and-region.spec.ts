@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { interfaceLanguages } from "../platform/core/src/localization";
+import { openSettingChoices } from "./support/admin";
 import { preferences, resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
 import { openAccountSettings, row, SERVER, startEmpty, tool } from "./support/workspace";
 
@@ -295,12 +296,14 @@ test("the organization language picker stores the original language tags (GAT-06
   await page.goto("/#/admin/localization");
   const list = page.locator('[data-setting-key="localization.allowedUiLocales"]');
   await list.getByRole("button", { name: "Change", exact: true }).click();
-  const choices = list.getByRole("checkbox");
+  const panel = await openSettingChoices(list);
+  const choices = panel.getByRole("checkbox");
   await expect(choices).toHaveCount(19);
   for (const box of await choices.all()) await box.uncheck();
   for (const tag of ["en-US", "zh-CN", "ja-JP", "ar-SA"]) {
-    await list.getByRole("checkbox", { name: new RegExp(tag) }).check();
+    await panel.getByRole("checkbox", { name: new RegExp(tag) }).check();
   }
+  await panel.getByRole("button", { name: "Done" }).click();
   await list.getByRole("button", { name: "Save", exact: true }).click();
   await expect(list.getByRole("button", { name: "Change", exact: true })).toBeVisible();
   const allowed = ["ar-SA", "en-US", "ja-JP", "zh-CN"];
@@ -351,9 +354,11 @@ test("shows deployment defaults read-only and rejects a stale organization save 
     await expect(page.locator('[data-setting-key="localization.currencyDisplay"]')).toContainText("Managed by administrators");
     const languages = page.locator('[data-setting-key="localization.allowedUiLocales"]');
     await languages.getByRole("button", { name: "Change" }).click();
-    for (const box of await languages.getByRole("checkbox").all()) await box.uncheck();
+    const panel = await openSettingChoices(languages);
+    for (const box of await panel.getByRole("checkbox").all()) await box.uncheck();
     await expect(languages.getByRole("button", { name: "Save" })).toBeDisabled();
-    await languages.getByRole("checkbox", { name: /English/ }).check();
+    await panel.getByRole("checkbox", { name: /English/ }).check();
+    await panel.getByRole("button", { name: "Done" }).click();
     await expect(languages.getByRole("button", { name: "Save" })).toBeEnabled();
     await languages.getByRole("button", { name: "Cancel" }).click();
     await page.getByRole("link", { name: "Deployment language and region", exact: true }).click();

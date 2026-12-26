@@ -9,7 +9,7 @@ import { routes } from "@open-workspace/core/api";
 import { appAccessSettingKey } from "@open-workspace/core/developer";
 import { localizationSettingKeys } from "@open-workspace/core/localization-settings";
 import type { ConfigLayer, ConfigValue, EffectiveSetting, GroupExceptionOrder, ServiceDisplay, SettingTranslation, StoredSettingState } from "@open-workspace/core/configuration";
-import { departmentCapabilities, departmentSettingKeys, type Department } from "@open-workspace/core/departments";
+import { departmentCapabilities, type Department } from "@open-workspace/core/departments";
 import { administers, type Group } from "@open-workspace/core/organization";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { isSuiteEnabled, refreshSession, sessionScope, useSession } from "@open-workspace/client-core/account";
@@ -48,7 +48,8 @@ import Indexing from "./indexing";
 import KnowledgeConflicts from "./knowledge-conflicts";
 import Ontology from "./ontology";
 import SearchBackend from "./search-backend";
-import { ChoiceList, StartPageOptions, useSettingChoices, workspaceSettingKey } from "./setting-choices";
+import { ChoicePicker } from "./ChoicePicker";
+import { StartPageOptions, useSettingChoices, workspaceSettingKey } from "./setting-choices";
 import "./admin.css";
 
 /*
@@ -624,6 +625,7 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
     if (conflict) onSaved();
   }
   const [text, setText] = useState(() => original?.value ?? asText(setting));
+  const [selection, setSelection] = useState<string[]>();
   const [lock, setLock] = useState<string | undefined>(setting.own?.lock ?? undefined);
   const [error, setError] = useState<{ code: string; message: string; current?: EffectiveSetting }>();
   const [busy, setBusy] = useState(false);
@@ -644,18 +646,26 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
     : setting.key === KIND_OVERRIDES_SETTING ? "#/admin/p/notifications.settings" : undefined;
   const pageAvailable = target && adminPages().some(item => "#/admin/p/" + item.id === target && (!grants || mayOpenAdminPage(item, grants)));
   const languages = setting.key === localizationSettingKeys.allowedUiLocales;
-  const { choices, pending, failed, retry } = useSettingChoices(setting.key,
-    editing || Boolean(history) || (Array.isArray(effective.value) && effective.value.length > 0), Boolean(groupId));
+  const { choices, groups, hint, search, showIds, pending, failed, retry } = useSettingChoices(setting.key,
+    editing || Boolean(history) || Boolean(explanation) || (Array.isArray(effective.value) && effective.value.length > 0), Boolean(groupId));
   const display = (value: ConfigValue | undefined) => {
-    if (choices && Array.isArray(value) && value.length) return value.map(id => choices.get(id) ?? id).join(", ");
+    if (choices && Array.isArray(value) && value.length) {
+      const names = value.map(id => choices.get(id) ?? t("admin.unavailableChoice", { id }));
+      return displayFormats()?.list(names) ?? names.join(", ");
+    }
     return shown(setting, value, locale, t);
   };
   // Nobody chose a format region, so there is no one region to show: each person's formats follow their language (decision 0144).
   const followsLanguage = ({ source, locked }: Pick<EffectiveSetting, "source" | "locked">) => setting.key === localizationSettingKeys.formatLocale && source === "default" && !locked;
   const inEffect = (at: EffectiveSetting) => followsLanguage(at) ? t("admin.followsLanguage") : display(at.value);
-  const missingLanguage = languages && !listItems(text).some(tag => locales.includes(tag));
+  const kept = configuredHere(setting);
+  const saved = own?.value ?? effective.value;
+  const initial = Array.isArray(saved) && !(services && groupId && !kept) ? saved : [];
+  const selected = selection ?? initial;
+  const missingLanguage = languages && !selected.some(tag => locales.includes(tag));
   const invalid = pending || missingLanguage || (lock !== undefined && !lock.trim()) || (setting.key === workspaceSettingKey("startPage") && !text);
-  const modified = text !== asText(setting) || lock !== (own?.lock ?? undefined);
+  const valueChanged = choices ? selected.length !== initial.length || selected.some((id, i) => id !== initial[i]) : text !== asText(setting);
+  const modified = valueChanged || lock !== (own?.lock ?? undefined);
   const version = own?.version ?? 0;
   const stale = editing && original !== undefined && original.version !== version;
   const conflict = stale || (Boolean(onDraft) && error?.code === "conflict");
@@ -678,8 +688,7 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
   function help() {
     if (deploymentSwitch) return t("admin.deploymentSwitchHint");
     if (services) return t(groupId ? "admin.groupServicesHint" : "admin.servicesHint");
-    if (languages) return t("admin.languagesHint");
-    if (setting.key === departmentSettingKeys.directoryVisibleDepartments) return t("admin.visibleDepartmentsHint");
+    if (hint) return t(hint);
     if (setting.key === workspaceSettingKey("startPage")) return t("admin.startPage.organizationDefaultHint");
     return description(setting, locale);
   }
@@ -689,7 +698,6 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
   const assistantSetting = setting.module === "copilot" && scope === "organization" && setting.scopes.includes(scope);
   const personalDefault = assistantSetting && setting.scopes.includes("user") && !setting.narrows;
   const canLock = localization || personalDefault || setting.scopes.includes("group") || setting.scopes.includes("department");
-  const kept = configuredHere(setting);
   const targetParams = installation ? { deployment: true } : departmentId ? { departmentId } : groupId ? { groupId } : {};
 
   async function save(change: { value?: unknown; lock?: string | null }) {
@@ -718,8 +726,8 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
     }
   }
   function draft() {
-    const value = fromText(setting, text);
-    return canLock ? { value: localization && text === asText(setting) && own?.value === undefined && !followsLanguage(effective) ? undefined : value, lock: lock?.trim() || null } : { value };
+    const value = choices ? selected : fromText(setting, text);
+    return canLock ? { value: localization && !valueChanged && own?.value === undefined && !followsLanguage(effective) ? undefined : value, lock: lock?.trim() || null } : { value };
   }
   async function inspect(action: "preview" | "history") {
     setBusy(true); setError(undefined);
@@ -811,7 +819,15 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
         </div>
         <div className="ad-actions">
           {editable && dedicated && pageAvailable && !blocked && <a className="ad-button" href={dedicated + (setting.key === KIND_OVERRIDES_SETTING ? "/attention" : "")}>{t("admin.change")}</a>}
-          {editable && !dedicated && !blocked && <button ref={changeButton} type="button" className="ad-button" disabled={busy} onClick={() => { if (!installation) onSelect?.(setting); setText(services && groupId && !kept ? "" : asText(setting)); setLock(own?.lock ?? undefined); setError(undefined); setPreview(undefined); setEditing(true); }}><Pencil size={16}/>{t("admin.change")}</button>}
+          {editable && !dedicated && !blocked && <button ref={changeButton} type="button" className="ad-button" disabled={busy} onClick={() => {
+            if (!installation) onSelect?.(setting);
+            setText(asText(setting));
+            setSelection(undefined);
+            setLock(own?.lock ?? undefined);
+            setError(undefined);
+            setPreview(undefined);
+            setEditing(true);
+          }}><Pencil size={16}/>{t("admin.change")}</button>}
           {relatedPage && <a className="ad-button" href={"#/admin/p/" + relatedPage.id}>{entryName(relatedPage)}</a>}
           {editable && !dedicated && kept && <button type="button" className="ad-button" disabled={busy} onClick={() => void save(own?.lock ? { lock: null } : {})}>{t(own?.lock ? "admin.unlockAndInherit" : "admin.inherit")}</button>}
           {(departmentId || groupId) && <button type="button" className="ad-button" disabled={busy} aria-expanded={Boolean(history)}
@@ -855,7 +871,7 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
                 <strong>{t(layers[layer.layer])}</strong>{layer.scopeId ? ` (${layer.scopeId})` : ""}:{" "}
                 {setting.type === "secret"
                   ? (layer.set ? t("admin.secretSet") : t("admin.secretNotSet"))
-                  : layer.layer === "default" && followsLanguage({ source: "default", locked: effective.locked }) ? t("admin.followsLanguage") : shown(setting, layer.value, locale, t)}
+                  : layer.layer === "default" && followsLanguage({ source: "default", locked: effective.locked }) ? t("admin.followsLanguage") : display(layer.value)}
                 {layer.lock ? ` · ${t("admin.access.locked")} (${layer.lock})` : ""}
               </li>
             ))}
@@ -870,10 +886,12 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
       </>}
       {reviewServices && <ImpactDialog title={t("admin.review.title", { name })} busy={busy} action={t("admin.save")}
         onCancel={() => setReviewServices(false)} onConfirm={() => { setReviewServices(false); void save(draft()); }}>
-        <p>{display(effective.value)} → {display(listItems(text))}</p>
+        <p>{display(effective.value)} → {display(selected)}</p>
         <p>{t("admin.review.jobs")}</p>
       </ImpactDialog>}
       {editing && <form className="ad-edit" onSubmit={submit} onKeyDown={event => {
+        // Escape inside a portalled picker closes that panel first.
+        if (!event.currentTarget.contains(event.target as Node)) return;
         if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing && !busy) {
           event.stopPropagation();
           cancel();
@@ -883,7 +901,8 @@ function SettingEditor({ context, relatedPage, setting, installation, onSaved, o
           {t("admin.choicesFailed")} <button type="button" className="ad-text-button" onClick={retry}>{t("admin.reload")}</button>
         </div>}
         {pending && !failed && <LoadingBar label={t("admin.loading")}/>}
-        {choices && <ChoiceList choices={choices} name={name} selected={listItems(text)} settingKey={setting.key} disabled={busy} onChange={changeText}/>}
+        {choices && <ChoicePicker choices={choices} name={name} selected={selected} groups={groups} search={search} showIds={showIds} disabled={busy}
+          onChange={value => { setSelection(value); setPreview(undefined); }}/>}
         {!choices && !pending && <Field setting={setting} name={name} value={text} disabled={busy} onChange={changeText}/>}
         {missingLanguage && <p className="ad-error" role="alert">{t("admin.languageRequired")}</p>}
         {canLock && (!languages || own?.lock) && <label className="ad-lock-option">
