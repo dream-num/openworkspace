@@ -545,12 +545,14 @@ export function todoService(options: {
     }
     await notifyDueAttention(context, before, after);
   }
+  /** A reminder is the owner's, whoever set the date or runs the timer: its sentences are in the owner's language. */
+  const ownerLocalization = async (context: ExecutionContext, record: TodoRecord) =>
+    await options.localization?.resolve({ workspace: record.workspace, user: record.owner }).catch(() => undefined) ?? context.localization ?? productLocalization;
+
   /** Surfaces tasks due today or overdue into the Part K Attention inbox (P1 by default; P0 for process deadlines). */
   async function notifyDueAttention(context: ExecutionContext, before: TodoRecord | undefined, after: TodoRecord): Promise<boolean> {
     if (!notifications || after.state !== "open" || !after.due) return false;
-    // The reminder is the owner's, whoever set the date: its sentences are in the owner's language.
-    const owner = await options.localization?.resolve({ workspace: after.workspace, user: after.owner }).catch(() => undefined)
-      ?? context.localization ?? productLocalization;
+    const owner = await ownerLocalization(context, after);
     const zone = context.localization?.timeZone ?? owner.timeZone;
     const today = time.today(zone);
     const isOverdue = overdue(after, zone);
@@ -1575,6 +1577,7 @@ export function todoService(options: {
       const due = record.due as { date: PlainDate; time: string; timeZone: TimeZoneId };
       const isProcessDeadline = record.source?.type === "approvals.request" || record.source?.type === "forms.form" || record.source?.type === "automation.run";
       const fingerprint = createHash("sha256").update(`todos.item.complete:${record.id}:${record.version}`).digest("hex").slice(0, 16);
+      const t = await messages({ localization: await ownerLocalization(context, record) });
       return notifications.notify(context, {
         recipients: [record.owner], app: "todos", category: "reminder", key: `todos:${record.id}:reminder:${input.at}`, includeActor: true,
         link: `/#/calendar/tasks/item/${record.id}`, resource: { type: TODO, id: record.id },
@@ -1583,7 +1586,7 @@ export function todoService(options: {
         attention: {
           kind: "todos.task.due",
           level: isProcessDeadline ? "P0" : "P1",
-          levelReason: isProcessDeadline ? "Process deadline task reminder" : "Task due reminder",
+          levelReason: t(isProcessDeadline ? "todos.attention.processReminder" : "todos.attention.reminder"),
           decision: true,
           deadlineAt: input.at,
           actions: [
@@ -1596,8 +1599,8 @@ export function todoService(options: {
               primary: true,
             },
           ],
-          account: record.notes ?? `Task "${record.title}" is due soon.`,
-          secondLevelLinks: [{ kind: "task", label: "Open in Tasks", href: `/#/calendar/tasks/item/${record.id}` }],
+          account: record.notes ?? t("todos.attention.reminderAccount", { title: record.title }),
+          secondLevelLinks: [{ kind: "task", label: t("todos.attention.open"), href: `/#/calendar/tasks/item/${record.id}` }],
           canUndo: true,
         },
       });

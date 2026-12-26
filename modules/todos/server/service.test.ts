@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ExecutionContext } from "@open-workspace/core/context";
+import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { spaceTodoListId } from "@open-workspace/core/space-todos";
 import { deriveContext } from "@open-workspace/intl/context";
@@ -189,6 +189,23 @@ test("a deadline's reminder and a missing to-do are told in the reader's languag
     ["任务自 2026-11-23 起逾期", "任务「Late」已逾期（截止 2026-11-23）。", "在任务中打开"],
     ["任务今日到期", "任务「Today」今日到期（2026-11-24）。", "在任务中打开"],
     ["流程任务今日到期或已逾期", "任务「Sign-off」今日到期（2026-11-24）。", "在任务中打开"],
+  ]);
+
+  // The reminder before a time is a timer's as well, and names no language either.
+  told.clear();
+  const at = Date.UTC(2026, 10, 24, 11);
+  const timer: ExecutionContext = { workspace: "default", actor: SYSTEM_ACTOR, scopes: [], channel: "automation", requestId: "reminder" };
+  for (const owner of ["ada", "lin"]) for (const id of [`${owner}-Today`, `${owner}-Sign-off`]) {
+    await repository.putTodo({ ...(await repository.todo("default", id))!, due: { date: "2026-11-24", time: "11:00", timeZone: "UTC" } });
+    await service.remind({ item: id, at }, timer);
+  }
+  assert.deepEqual(told.get("ada"), [
+    ["Task due reminder", "Task \"Today\" is due soon.", "Open in Tasks"],
+    ["Process deadline task reminder", "Task \"Sign-off\" is due soon.", "Open in Tasks"],
+  ]);
+  assert.deepEqual(told.get("lin"), [
+    ["任务到期提醒", "任务「Today」即将到期。", "在任务中打开"],
+    ["流程任务截止提醒", "任务「Sign-off」即将到期。", "在任务中打开"],
   ]);
 
   const get = service.capabilities.find(({ definition }) => definition.id === "todos.item.get")!;
