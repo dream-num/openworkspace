@@ -10,7 +10,7 @@ Compared with Google Docs, whose menu structure was read from the live product o
 | --- | --- | --- | --- | --- |
 | File | Page setup | Available | `docs.operation.open-page-setting` | The page setup dialog has paper and margins |
 | File | Print | Available | `docs.operation.print`, which calls the browser's print | ⚠ A headless browser shows no system print dialog |
-| File | Import | Available (needs the workspace server) | `importDocToSnapshotAsync`; takes docx and doc and opens the result as a new document. Docs imports as a traditional document, Smart Docs as a modern one | The text is the same after a docx round trip, and paged in Docs |
+| File | Import | Available (needs the workspace server) | `importDocToSnapshotAsync` creates a new document from docx or doc. Docs imports as a traditional document, Smart Docs as a modern one | The text is the same after a docx round trip, and paged in Docs |
 | File | Download › Microsoft Word (.docx) | Available (needs the workspace server) | `exportDocBySnapshotAsync` | The download is a `.docx` with a zip structure |
 | File | Download › PDF Document (.pdf) | Available | Opens the print dialog, and the browser saves as PDF. Google downloads directly | |
 | File | Download › Plain Text (.txt) | Available | The application's own: one line per paragraph | The download matches the body |

@@ -6,7 +6,7 @@ import { createServer } from "node:net";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { startTestPostgres, type TestPostgres } from "../platform/database/src/testing/postgres.ts";
 import { startS3StandIn, STAND_IN_KEY } from "./support/s3-server.mjs";
-import { cell, downloadSnapshot, firstSheet, saved, SERVER } from "./support/workspace";
+import { cell, downloadSnapshot, firstSheet, saved, SERVER, confirmEditCopy } from "./support/workspace";
 
 /*
  * Shared storage (N1; connectors/storage): the same Drive and the same editors on the data directory, which the
@@ -27,15 +27,15 @@ type StandIn = { url: string; objects(bucket: string): Record<string, number>; c
 const A1 = { x: 76, y: 35 };
 const csv = "Item,Quantity\nPens,82\nCards,42\n";
 
-async function sameOnEveryStore(page: Page, request: APIRequestContext, origin: string, server: string) {
+async function sameOnEveryStore(preview: Page, request: APIRequestContext, origin: string, server: string) {
   expect((await request.post(`${server}/workspace-api/testing/reset`)).status()).toBe(204);
-  await page.goto(`${origin}/#/files`);
-  await page.getByLabel("File upload").setInputFiles({ name: "stock.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
-  await cell(page, "stock.csv").dblclick();
-  await expect(page.locator(".dv-paper pre")).toContainText("Pens,82");
+  await preview.goto(`${origin}/#/files`);
+  await preview.getByLabel("File upload").setInputFiles({ name: "stock.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await cell(preview, "stock.csv").dblclick();
+  await expect(preview.locator(".dv-paper pre")).toContainText("Pens,82");
   // Editing an uploaded file asks to create a collaborative copy on the server; the editor works on it through collaboration.
-  await page.getByTestId("drive-preview-edit-btn").click();
-  await page.getByRole("button", { name: "Create copy & edit" }).click();
+  await preview.getByTestId("drive-preview-edit-btn").click();
+  const page = await confirmEditCopy(preview);
   await expect(page.getByLabel("File name")).toHaveValue("stock");
   await saved(page, 30_000);
   expect(firstSheet(await downloadSnapshot(page))[2][0].v).toBe("Cards");

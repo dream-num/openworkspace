@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Request } from "@playwright/test";
-import { cell, downloadSnapshot, firstSheet, menu, openProduct, saved, SERVER, startEmpty, openDriveDocument } from "./support/workspace";
+import { resetPreferences, setLanguage } from "./support/localization";
+import { cell, downloadSnapshot, firstSheet, menu, openProduct, saved, SERVER, startEmpty, openDriveDocument, confirmEditCopy } from "./support/workspace";
 
 /*
  * Google Drive standard Office original preview + Edit-copy confirmation flow:
@@ -15,6 +16,30 @@ import { cell, downloadSnapshot, firstSheet, menu, openProduct, saved, SERVER, s
  */
 
 test.beforeEach(startEmpty);
+
+test("the Chinese upload notice links to the same copy if the browser blocks a new tab", async ({ page, request }) => {
+  await setLanguage(request, "zh-CN");
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#/files");
+    await page.getByLabel("上传文件", { exact: true }).setInputFiles("tests/fixtures/prices.xlsx");
+    await page.getByTestId("drive-upload-toast-edit").click();
+    const dialog = page.getByRole("dialog", { name: "创建可编辑副本？" });
+    await expect(dialog).toContainText("新标签页");
+    await dialog.getByLabel("副本名称").fill("库存核对");
+    await page.evaluate(() => { window.open = () => null; });
+    await dialog.getByRole("button", { name: "创建副本并编辑" }).click();
+    const link = page.getByRole("link", { name: "在新标签页中打开" });
+    await expect(link).toBeVisible();
+    const [editor] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+    await expect(editor).toHaveURL(/#\/file\//);
+    await expect(page).toHaveURL(/#\/files$/);
+    const files = await (await request.get(`${SERVER}/workspace-api/files`)).json();
+    expect(files.filter((file: { name: string }) => file.name === "库存核对")).toEqual([expect.objectContaining({ kind: "sheet" })]);
+  } finally {
+    await resetPreferences({ request });
+  }
+});
 
 test("uploads Office original, previews read-only without duplicating, confirms copy creation, and opens native copy directly", async ({ page, request }) => {
   test.setTimeout(120_000);
@@ -126,14 +151,17 @@ test("uploads Office original, previews read-only without duplicating, confirms 
   await page.getByTestId("drive-preview-edit-btn").click();
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("Copy name").fill("Q4 Prices Copy");
-  await dialog.getByRole("button", { name: "Create copy & edit" }).click();
+  await expect(dialog).toContainText("in a new tab");
+  const copy = await confirmEditCopy(page);
+  await expect(previewHost).toHaveAttribute("data-state", "ready");
 
-  await expect(page.getByLabel("File name")).toHaveValue("Q4 Prices Copy", { timeout: 30_000 });
-  await expect(page.getByRole("menubar")).toBeVisible({ timeout: 30_000 });
-  await saved(page, 30_000);
-  const snapshot = await downloadSnapshot(page);
+  await expect(copy.getByLabel("File name")).toHaveValue("Q4 Prices Copy", { timeout: 30_000 });
+  await expect(copy.getByRole("menubar")).toBeVisible({ timeout: 30_000 });
+  await saved(copy, 30_000);
+  const snapshot = await downloadSnapshot(copy);
   expect(snapshot.kind).toBe("sheet");
   expect(firstSheet(snapshot)[1][0].v).toBe("Pens");
+  await copy.close();
 
   // Returning to Drive confirms BOTH the untouched original prices.xlsx and the new Q4 Prices Copy exist.
   await page.goto("/#/files");
@@ -188,8 +216,9 @@ test("previews an exported PowerPoint original and keeps its bytes when opening 
   const originals = files.filter(file => file.name === name);
   expect(originals).toHaveLength(1);
   await page.getByTestId("drive-preview-edit-btn").click();
-  await page.getByRole("dialog").getByRole("button", { name: "Create copy & edit" }).click();
-  await saved(page);
-  expect(JSON.stringify((await downloadSnapshot(page)).data)).toContain("More visitors took a guided walk");
+  const copy = await confirmEditCopy(page);
+  await expect(thumbnails.nth(1)).toHaveAttribute("aria-current", "page");
+  await saved(copy);
+  expect(JSON.stringify((await downloadSnapshot(copy)).data)).toContain("More visitors took a guided walk");
   expect(await (await request.get(`${SERVER}/workspace-api/files/${originals[0].id}/content`)).body()).toEqual(bytes);
 });

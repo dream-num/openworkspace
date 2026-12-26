@@ -510,6 +510,12 @@ test("the calendar widget shows the next event and joins a meeting that is about
   const event = await tool(request, "calendar_event_create", {
     title: "Release review", time: { kind: "instant", start: at(start), end: at(start + 30 * 60000) }, attachments: [{ type: "meet.meeting", id: meeting.id }],
   }) as { id: string; version: number };
+  // An event another test left running now would come first.
+  await page.route("**/capabilities/calendar.event.list", async route => {
+    const response = await route.fetch();
+    const listed = await response.json() as { occurrences: { event: string }[] };
+    await route.fulfill({ response, json: { ...listed, occurrences: listed.occurrences.filter(entry => entry.event === event.id) } });
+  });
   try {
     await open(page);
     const agenda = tile(page, "calendar.agenda");

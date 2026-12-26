@@ -11,7 +11,7 @@ Compared with Google Sheets, whose menu structure was read from the live product
 | --- | --- | --- | --- |
 | New | Available | Scoped to this product's type (Spreadsheet, Help me create via Copilot, From a template via in-editor `TemplatePickerDialog`), matching Google Sheets | End-to-end test |
 | Open, Make a copy, Rename, Move to trash | Available | The application's own file actions; Rename enforces edit permission and preserves title focus across canvas focus restoration | End-to-end test |
-| Import | Available (needs the workspace server) | `importSheetToSnapshotAsync`; takes xlsx, xls, csv, tsv. The result opens as a new spreadsheet in the same folder, with at least 1000 rows and 26 columns | End-to-end test: cells read back after a CSV import. An xlsx round trip keeps formulas and fill colors |
+| Import | Available (needs the workspace server) | `importSheetToSnapshotAsync` creates a new spreadsheet with at least 1000 rows and 26 columns from xlsx, xls, csv or tsv | End-to-end test: cells read back after a CSV import. An xlsx round trip keeps formulas and fill colors |
 | Share › Share with others | Available (needs the workspace server) | Opens the Share dialog ([drive.md](../drive.md#the-share-dialog)) | End-to-end test |
 | Email | Disabled | Waits for mail integration from the editor | |
 | Version history | Available (needs the workspace server) | Opens the SDK's version history panel when permitted (`canReadHistory`) | `tests/collaboration.spec.ts` |

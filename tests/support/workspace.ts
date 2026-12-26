@@ -82,6 +82,37 @@ export async function openDriveDocument(target: Locator) {
   const [editor] = await Promise.all([target.page().waitForEvent("popup"), target.dblclick()]);
   return editor;
 }
+
+/** The original stays open even if creating the editable copy takes several requests. */
+export async function confirmEditCopy(page: Page) {
+  const original = page.url();
+  const [editor] = await Promise.all([page.waitForEvent("popup"), page.getByTestId("drive-edit-copy-confirm").click()]);
+  await expect(editor).toHaveURL(/#\/file\//, { timeout: 30_000 });
+  await expect(editor).not.toHaveURL(original);
+  await expect(page).toHaveURL(original);
+  await expect(page.getByTestId("drive-edit-copy-dialog")).toHaveCount(0);
+  expect(await editor.evaluate(() => window.opener === null)).toBe(true);
+  return editor;
+}
+
+/** Confirm the import in Drive's picker and open the result without leaving the original editor. */
+export async function importAndOpen(page: Page, source: Parameters<Locator["setInputFiles"]>[0]) {
+  const original = page.url();
+  await menu(page, "File", "Import");
+  const dialog = page.getByRole("dialog", { name: /^Import into / });
+  await expect(dialog.getByRole("tab", { name: "Upload" })).toHaveAttribute("aria-selected", "true");
+  const chooser = page.waitForEvent("filechooser");
+  await dialog.getByRole("button", { name: "Browse" }).click();
+  await (await chooser).setFiles(source);
+  await dialog.getByRole("button", { name: /^Import as new / }).click();
+  const open = page.getByRole("status").getByRole("button", { name: "Open in new tab" });
+  await expect(open).toBeVisible({ timeout: 30_000 });
+  const [imported] = await Promise.all([page.waitForEvent("popup"), open.click()]);
+  await expect(page).toHaveURL(original);
+  await expect(imported).toHaveURL(/#\/file\//);
+  await expect(imported).not.toHaveURL(original);
+  return imported;
+}
 export const actions = (page: Page, name: string) => page.getByLabel(`Actions for ${name}`, { exact: true });
 export const menuItem = (page: Page, name: string) => page.getByRole("menuitem", { name, exact: true });
 // The end-to-end tests run with the workspace server, which is where the files are then kept.

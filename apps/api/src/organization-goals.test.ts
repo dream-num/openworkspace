@@ -193,7 +193,9 @@ for (const engine of ["sqlite", "postgres"] as const) test(engine + ": an employ
       const search = t.mock.method(knowledge, "search");
       const answer: KnowledgeAnswer = await ok("chat.agent.ask", question, colleague);
       assert.deepEqual([answer.answer, answer.sources.map(source => [source.resource.id, source.anchor.kind])], ["Friday.", [[shared, "paragraph"]]]);
-      assert.deepEqual(search.mock.calls.map(call => Boolean(call.arguments[0].after)), [false, true]);
+      const [first, ...later] = search.mock.calls.map(call => Boolean(call.arguments[0].after));
+      // Whatever else enters the index between two pages moves SQLite's scores, and the next page may repeat the last.
+      assert.ok(!first && later.length && later.every(Boolean), "the search reads on past the full page");
       assert.equal(rosters.mock.callCount(), 3, "ranking, sending to the provider and returning the answer");
       const checked = access.mock.calls.filter(call => call.arguments[1] === hidden).map(call => call.arguments[0].user);
       assert.ok(checked.length);

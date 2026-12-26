@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronDown, Download, EllipsisVertical, Lock, Pencil, Star, Trash2, StarFilled } from "@open-workspace/client-core/ui/icons";
-import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { useSession } from "@open-workspace/client-core/account";
@@ -8,20 +8,18 @@ import { appById, appName, appOfKind, returnLabel, type FileViewProps } from "@o
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
-import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { can, formatBytes, type Kind } from "@open-workspace/client-core/model";
 import { currentPack } from "@open-workspace/client-core/interface";
 import { AppPanels, PanelButtons } from "@open-workspace/client-core/panels";
-import { serverStatus } from "@open-workspace/client-core/server";
-import { download, errorText, FileDialog, filePath, Popover, ProductIcon } from "@open-workspace/client-core/shell";
-import { readUpload, stashPreviewSnapshot, updateFile } from "@open-workspace/client-core/storage";
+import { download, errorText, FileDialog, Popover, ProductIcon } from "@open-workspace/client-core/shell";
+import { readUpload, updateFile } from "@open-workspace/client-core/storage";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
 import { editorsFor, isOfficePreviewable, officeFormatLabel, pdfForPreview, uploadIcon, uploadTone, viewerFor } from "@open-workspace/client-core/uploads";
-import { editUpload } from "./edit-upload";
+import { EditCopyDialog } from "./EditCopyDialog";
 import "./drive.css";
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { composing, limited, limitedInput, NAME_LENGTH, UserText } from "@open-workspace/client-core/text";
+import { UserText } from "@open-workspace/client-core/text";
 import { fileLabel } from "./FileName";
 
 // The Markdown renderer and Office read-only viewer load on demand so the entry script stays small.
@@ -49,9 +47,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const [waiting, setWaiting] = useState(false);
   const [citation, setCitation] = useState<{ passage?: KnowledgePassage; stale?: boolean }>();
   const [previewSnapshot, setPreviewSnapshot] = useState<unknown>(undefined);
-  const [copyDialog, setCopyDialog] = useState<{ kind: Kind; name: string } | null>(null);
-  const [copyBusy, setCopyBusy] = useState(false);
-  const [copyError, setCopyError] = useState("");
+  const [copyKind, setCopyKind] = useState<Kind>();
   const hash = location.hash;
   useEffect(() => {
     let live = true;
@@ -117,7 +113,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   }, [file.id, revision, viewer, restricted]);
 
   useEffect(() => {
-    if (!canDuplicate) setCopyDialog(null);
+    if (!canDuplicate) setCopyKind(undefined);
     if (!canRename) setRenaming(false);
   }, [canDuplicate, canRename]);
 
@@ -140,33 +136,6 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
     return () => { live = false; };
   }, [file.id]);
 
-  function openCopyDialog(kind: Kind) {
-    setCopyError("");
-    setCopyDialog({ kind, name: file.name.replace(/\.[^.]+$/, "") || file.name });
-  }
-
-  async function submitCopy(event: FormEvent) {
-    event.preventDefault();
-    if (!copyDialog || copyBusy || !canDuplicate) return;
-    const copyName = limited(copyDialog.name.trim(), NAME_LENGTH);
-    if (!copyName) return;
-    setCopyBusy(true);
-    setCopyError("");
-    try {
-      // The conversion runs on the workspace server; without it the new file could never open.
-      if (!(await serverStatus(true))?.ok) throw new Error(t("drive.startTheWorkspaceServerPnpmServe"));
-      const copy = await editUpload(file, copyDialog.kind, copyName);
-      if (previewSnapshot !== undefined && copyDialog.kind === editors[0]) {
-        stashPreviewSnapshot(copy.id, previewSnapshot);
-      }
-      setCopyDialog(null);
-      window.location.hash = filePath(copy);
-    } catch (err) {
-      setCopyError(errorText(err));
-    } finally {
-      setCopyBusy(false);
-    }
-  }
   const act = (operation: () => Promise<unknown>) => { setError(""); void operation().catch((error: unknown) => setError(errorText(error))); };
 
   return <PageSurface mode="file" app={appById("drive")} title={file.name} chrome={{ bar: false }}>
@@ -192,7 +161,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
             className="primary dv-edit-btn"
             data-testid="drive-preview-edit-btn"
             title={editUnavailable ?? t("drive.preview.editWithApp", { app: productName(editors[0]) })}
-            onClick={() => openCopyDialog(editors[0])}
+            onClick={() => setCopyKind(editors[0])}
           >
             <Pencil size={16} aria-hidden/>
             <span>{t("drive.preview.edit")}</span>
@@ -204,7 +173,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
               icon={<ChevronDown size={16}/>}
             >
               {editors.map((kind) => (
-                <button key={kind} type="button" onClick={() => openCopyDialog(kind)}>
+                <button key={kind} type="button" onClick={() => setCopyKind(kind)}>
                   <ProductIcon kind={kind} size={20}/>
                   <span>{t("drive.preview.editAsCopy", { app: productName(kind) })}</span>
                 </button>
@@ -265,58 +234,14 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         <strong>{t("drive.noPreviewAvailable")}</strong>
         <span>{formatBytes(file.size ?? 0)}</span>
         <div>
-          {editors[0] && !invalidPdf && <button type="button" className="primary" disabled={!blob || !canDuplicate} title={editUnavailable} onClick={() => openCopyDialog(editors[0])}>
+          {editors[0] && !invalidPdf && <button type="button" className="primary" disabled={!blob || !canDuplicate} title={editUnavailable} onClick={() => setCopyKind(editors[0])}>
             {t("drive.preview.editWithApp", { app: productName(editors[0]) })}</button>}
           <button type="button" className="secondary" disabled={!save} title={canDownload ? undefined : notAllowed} onClick={save}>
             <Download size={16}/> {t("drive.download")}</button>
         </div>
       </div>}
     </div>}
-    {copyDialog && <Dialog title={t("drive.copyDialog.title")} className="dv-copy-dialog" onClose={() => { if (!copyBusy) setCopyDialog(null); }}>
-      <form className="dv-copy-form" data-testid="drive-edit-copy-dialog" onSubmit={(event) => void submitCopy(event)}>
-        <p className="dv-copy-body">{t("drive.copyDialog.body", { name: file.name, app: productName(copyDialog.kind) })}</p>
-        <label className="dv-copy-field">
-          <span>{t("drive.copyDialog.nameLabel")}</span>
-          <input
-            type="text"
-            value={copyDialog.name}
-            dir="auto"
-            disabled={copyBusy}
-            required
-            onChange={(event) => setCopyDialog((current) => current ? { ...current, name: limitedInput(event, NAME_LENGTH) } : current)}
-            onKeyDown={(event) => { if (event.key === "Enter" && composing(event)) event.preventDefault(); }}
-          />
-        </label>
-        {editors.length > 1 && <div className="dv-copy-apps" role="radiogroup" aria-label={t("drive.copyDialog.appLabel")}>
-          <span className="dv-copy-apps-label">{t("drive.copyDialog.appLabel")}</span>
-          <div className="dv-copy-app-pills">
-            {editors.map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                role="radio"
-                aria-checked={copyDialog.kind === kind}
-                className={`dv-copy-app-pill ${copyDialog.kind === kind ? "active" : ""}`}
-                disabled={copyBusy}
-                onClick={() => setCopyDialog((current) => current ? { ...current, kind } : current)}
-              >
-                <ProductIcon kind={kind} size={18}/>
-                <span>{productName(kind)}</span>
-              </button>
-            ))}
-          </div>
-        </div>}
-        {copyError && <p className="error" role="alert">{copyError}</p>}
-        <div className="dialog-actions">
-          <button type="button" className="secondary" disabled={copyBusy} onClick={() => setCopyDialog(null)}>
-            {t("workspace.cancel")}
-          </button>
-          <button type="submit" className="primary" data-testid="drive-edit-copy-confirm" disabled={copyBusy || !copyDialog.name.trim()}>
-            {t(copyBusy ? "drive.copyDialog.creating" : "drive.copyDialog.confirm")}
-          </button>
-        </div>
-      </form>
-    </Dialog>}
+    {copyKind && <EditCopyDialog file={file} initialKind={copyKind} previewSnapshot={previewSnapshot} onClose={() => setCopyKind(undefined)}/>}
     {renaming && <FileDialog action={{ type: "name", file }} files={files} onClose={() => setRenaming(false)}
       onSubmit={async (value) => { await updateFile(file.id, { name: value }); }}/>}
   </main>

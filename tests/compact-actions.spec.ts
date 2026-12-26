@@ -14,6 +14,11 @@ for (const pack of ["google", "slack"]) {
     await expect(file).toBeVisible();
     expect(await file.locator("span").filter({ hasText: "Budget tracker" }).evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.getByRole("link", { name: /^Sheets( home)?$/ }).click({ trial: true });
+    await page.getByRole("button", { name: "Import", exact: true }).click();
+    const upload = page.getByRole("tab", { name: "Upload" });
+    await expect(upload).toHaveAttribute("aria-selected", "true");
+    await expect(upload).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Browse" })).toBeFocused();
   });
 
   test(`${pack} resizing Chat into a drawer leaves the Unread switch reachable`, async ({ page }) => {

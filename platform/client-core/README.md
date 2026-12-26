@@ -27,7 +27,7 @@ Header panels and contextual actions that watch availability events also recheck
 
 ## Offers to others
 
-- `files/PickerControls` supplies the search field, file type chips, cover card and grid navigation shared by Meet and the [Drive picker](../../docs/ui/drive.md#the-shared-picker-od3) (OD3, discuss). `FilePicker` defaults to the list. Callers can enable previews and supply a separate confirmation action for selected files.
+- `files/PickerControls` supplies the search field, file type chips, cover card and grid navigation shared by Meet and the [Drive picker](../../docs/ui/drive.md#the-shared-picker-od3) (OD3, discuss). `FilePicker` defaults to the list. Callers can enable previews and supply a separate confirmation action for selected files. Office homes and editors use `confirmFile` to accept a single device file or Drive upload in the formats declared by the product. The caller handles conversion after confirmation.
 
 For PEO-002, an app can register a `Fact` and `Action` together through `registerPersonSection`. They appear in the details list and action bar of a resolved directory card. The app owns availability and keeps both in sync with the viewer's permissions.
 

@@ -639,7 +639,7 @@ export default {
   "drive.preview.openOriginal": "预览原件（只读）",
   "drive.preview.editAsCopy": "在 {app} 中编辑（创建副本）",
   "drive.copyDialog.title": "创建可编辑副本？",
-  "drive.copyDialog.body": "原文件“{name}”将保持不变。系统会在当前文件夹中创建一个新的 {app} 副本，用于在线编辑与协作。",
+  "drive.copyDialog.body": "原文件“{name}”将保持不变。创建后，将在新标签页中用{app}打开可编辑的副本。",
   "drive.copyDialog.nameLabel": "副本名称",
   "drive.copyDialog.appLabel": "编辑应用",
   "drive.copyDialog.confirm": "创建副本并编辑",
