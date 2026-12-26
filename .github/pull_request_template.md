@@ -5,7 +5,9 @@
 <package id>. Part of #<issue>  <!-- or: Closes #<issue>, on the step that finishes the package -->
 
 **Done**
-<!-- The changes and their effect. For a new feature, begin with whose work it makes easier: who, what they do today, what gets simpler. -->
+<!-- The changes and their effect. For a new feature, begin with two answers.
+     Whose work it makes easier: who, what they do today, what gets simpler.
+     What it leaves behind, for the person or the organization: knowledge, memory, skills or flows, and how the LLMOps loop captures, evaluates and improves it. If nothing, say why. -->
 
 **Verified by**
 <!-- Commands run and their results; what could not be run, and why. -->

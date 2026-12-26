@@ -144,6 +144,13 @@ A piece of work is done when all of these hold:
 - **Secrets.** Keep client secrets and deployment licenses out of Git, logs, documentation and screenshots. Use `.env.local` for local secrets and follow the [Office installation guide](docs/guides/installation.md#configure-an-office-multi-node-license) for deployment credentials. Only the generated Univer development license in `platform/core/src/license.ts` and `platform/server-core/src/license.ts` is approved for distribution ([decision 0007](docs/decisions/0007-development-license.md)). Refresh it only with `pnpm license:sync`. Never print or copy its values.
 - **Public documentation.** Follow the [publication rules](docs/README.md#publishing-changes) for documents, commits, issues, pull requests and screenshots. Check staged documentation, source, tests, configuration and workflows with `node scripts/docs.mjs --staged` before committing. Review the diff before pushing, including deleted lines. Keep implementation status in the module README and use the [decision template](docs/decision-template.md) for new choices.
 - **Every new feature says whose work it makes easier.** The pull request says in one or two sentences who it is for, what they do today and what gets simpler. A feature nobody can say this about waits ([decision 0147](docs/decisions/0147-whose-work-gets-easier.md)).
+- **Every new feature says what it leaves behind.** Each use should make the next one better, for the person or for the whole organization. The pull request names which of these the feature adds to, and for whom:
+  - **Knowledge:** facts, sources and links that search and agents can find and cite.
+  - **Memory:** preferences, context and lessons an agent recalls next time.
+  - **Skills:** ways of working that people and agents can repeat and share.
+  - **Flows:** steps that run again without being done by hand.
+
+  It then says how the feature joins the LLMOps loop: capture the outcome and the feedback, evaluate them, improve the prompt, model, skill or flow, release the improvement, and use it in the next task. Use the loop the workspace has and build no second one. What comes from one person's work stays private until they share it, sources keep their permissions, and learning data never evaluates individuals ([decision 0077](docs/decisions/0077-learning-data-never-evaluates-individuals.md)). A feature that leaves nothing behind says so and why. Between two equally useful features, build the one that leaves more behind first.
 
 ## Required frontend checks
 
