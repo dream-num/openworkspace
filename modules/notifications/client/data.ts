@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { attentionText, dismissAttentionSnackbar, notifyAttentionChanged, openAttentionDetail, showAttentionSnackbar, subscribeAttentionChanged } from "@open-workspace/client-core/attention";
 import { appFor, appName } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { translate } from "@open-workspace/client-core/i18n";
+import { translate, useLocale } from "@open-workspace/client-core/i18n";
 import {
   ATTENTION_LIVE_EVENTS,
   safeAttentionHref,
@@ -140,8 +140,15 @@ export const setPauseDialog = (pauseDialog: boolean) => set({ pauseDialog });
 
 /** How many are unread, or `undefined` until the server has said, and where there is no server to say. */
 export const useUnread = () => useSyncExternalStore(subscribe, () => state.unread);
-/** Moves when what the lists show changed elsewhere: on another device, in the Detail Panel, or by a new notification. */
-export const useVersion = () => useSyncExternalStore(subscribe, () => state.version);
+/**
+ * Changes when what the lists show changed elsewhere: on another device, in the Detail Panel, or by a new notification.
+ * So it does with the person's language, since the server writes each notification in the language of its reader.
+ */
+export function useVersion() {
+  const locale = useLocale();
+  const version = useSyncExternalStore(subscribe, () => state.version);
+  return `${locale}:${version}`;
+}
 export const setUnread = (unread: number | undefined) => { if (unread !== state.unread) set({ unread }); };
 /** Asks the server again how many are unread, and has every list and card read again. */
 export async function refresh() {
