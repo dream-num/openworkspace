@@ -145,4 +145,6 @@ export default {
   "chat.standup.prompt.body": "请在截止前提交 {date} 的每日站会进展。",
   "chat.standup.remind.title": "站会提醒",
   "chat.standup.remind.body": "提醒：请在截止前提交 {date} 的每日站会进展。",
+  "chat.refusal.joinDirectly": "你可以直接加入此空间，无需申请。",
+  "chat.refusal.standup": "请先为此空间设置站会。",
 };

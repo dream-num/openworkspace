@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "Quá hạn: {title}",
   "chat.welcome.greeting": "Chào mừng {names} đến với {space}!",
   "chat.welcome.rules": "Quy tắc không gian:",
-  "chat.welcome.start": "Bắt đầu từ đây:"
+  "chat.welcome.start": "Bắt đầu từ đây:",
+  "chat.refusal.joinDirectly": "Bạn có thể tham gia không gian này mà không cần yêu cầu trước.",
+  "chat.refusal.standup": "Trước tiên, hãy thiết lập buổi họp nhanh cho không gian này.",
 };

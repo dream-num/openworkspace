@@ -19,6 +19,7 @@ import type { SharedFileAccess, SharedFileAnswers } from "@open-workspace/server
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { PlaceMemoryService } from "@open-workspace/server-core/place-memory";
 import type { Skills } from "@open-workspace/server-core/skills";
+import { changedRefusal } from "@open-workspace/server-core/refusals";
 import { audienceReading } from "./everyone.ts";
 import { asksToConclude } from "./summaries.ts";
 import { systemContext } from "./projection.ts";
@@ -523,7 +524,7 @@ export function spaceAnswers(deps: AnswerDeps) {
     const result = await repository.atomically(workspace, async (store) => {
       const entry = await store.faq(workspace, String(input.faq));
       if (!entry || entry.conversation !== conversation.id) throw new WorkspaceError("not_found", "There is no such frequent question in this space.");
-      if (entry.version !== input.version) throw new WorkspaceError("conflict", "The frequent question changed since you read it. Read it again with chat.faq.list.");
+      if (entry.version !== input.version) throw await changedRefusal(context, "chat.faq.list");
       if (action === "remove") {
         await store.removeFaq(workspace, entry.id);
         await events?.publish(context, "chat.faq.changed", { conversation: conversation.id, faq: entry.id, state: "removed" }, { subject: conversation.id });
