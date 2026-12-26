@@ -101,6 +101,8 @@ export interface RunStep {
   /** A saved branch of outputFile. Do not substitute the main document while it is pending. */
   outputWorktree?: string;
   reason?: string;
+  /** The setting that refused the call and the level that set it, for programs: `reason` says it for people. */
+  rule?: { key: string; level: string };
   at: number;
   endedAt?: number;
 }

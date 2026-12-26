@@ -90,7 +90,9 @@ const step: JsonSchema = {
     target: { type: "boolean", description: "Whether the call named the run's target." }, outcome: { type: "string", enum: [...stepOutcomes] },
     outputFile: { type: "string", description: "Drive ID of a file saved by this step. Access is checked when opened." },
     outputWorktree: { type: "string", description: "The exact worktree that received the edit. Read its current state before showing it." },
-    reason: { type: "string" }, at: { type: "number" }, endedAt: { type: "number" },
+    reason: { type: "string" },
+    rule: { type: "object", required: ["key", "level"], description: "The setting that refused the step and the level that set it.", properties: { key: { type: "string" }, level: { type: "string" } } },
+    at: { type: "number" }, endedAt: { type: "number" },
   },
 };
 /** How a prompt was given, as a caller says it (VOI-020). */

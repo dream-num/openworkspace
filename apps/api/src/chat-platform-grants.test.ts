@@ -125,7 +125,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const byPolicy = await invoke("HTTP", "identity.platform.mention.reply",
       { installationId: local, deliveryId: "g-task", text: "Fixture answer" }, graceApp.headers);
     assert.equal(byPolicy.error?.detail?.resolution, "forbidden_by_policy");
-    assert.match(byPolicy.error.message, /copilot.agentExternalActions/);
+    assert.match(byPolicy.error.message, /“Agent actions outside the workspace” is “Forbidden”/);
+    assert.equal(byPolicy.error.detail.rule, "copilot.agentExternalActions");
     const configured = await api.capability("admin.setting.change", { key: "copilot.agentExternalActions", value: "ask", expectedVersion: 1 }, ada);
     assert.equal(configured.status, 200);
     // The two background runs may enqueue their own status notices during an HTTP or MCP call.

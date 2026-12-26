@@ -204,10 +204,10 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         await approve(deniedTask);
         await taskOf(denied.id, "failed");
         await page.goto(details(deniedTask));
-        await expect(page.getByText(/copilot\.agentExternalActions/)).toBeVisible();
+        await expect(page.getByText(/“Agent actions outside the workspace” is “Forbidden”/)).toBeVisible();
         await grace.goto(details(deniedTask));
         await expect(grace.getByRole("group", { name: "Task status" }).getByRole("status")).toHaveText("Failed");
-        await expect(grace.getByText(/copilot\.agentExternalActions/)).toHaveCount(0);
+        await expect(grace.getByText(/Agent actions outside the workspace/)).toHaveCount(0);
       } finally { await command({ externalActions: "allowed" }); }
 
       await command("enableTool");

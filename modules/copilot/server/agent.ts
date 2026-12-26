@@ -1,7 +1,7 @@
 import type { ContextSources } from "@open-workspace/server-core/agent-access";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { AgentSupports, StepOutcome } from "@open-workspace/copilot-contracts";
+import type { AgentSupports, RunStep, StepOutcome } from "@open-workspace/copilot-contracts";
 
 /*
  * What Copilot asks of an agent runtime (COP-08; docs/design/copilot.md, sections 3 and 9). A provider runs one turn of
@@ -37,7 +37,7 @@ export interface AgentTool {
   execute(call: string, input: unknown, signal: AbortSignal): Promise<{ text: string; isError: boolean; readback?: string; pending?: { source: string; offset: number }; incompleteSource?: true }>;
 }
 
-export type GateAnswer = { allow: true } | { allow: false; outcome: Exclude<StepOutcome, "running" | "waiting" | "done" | "failed">; reason: string };
+export type GateAnswer = { allow: true } | { allow: false; outcome: Exclude<StepOutcome, "running" | "waiting" | "done" | "failed">; reason: string; rule?: RunStep["rule"] };
 
 export interface AgentHooks {
   /** Asked before every tool call, after its arguments were checked against its schema. */
