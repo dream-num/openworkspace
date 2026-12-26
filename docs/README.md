@@ -203,6 +203,7 @@ A record number identifies a decision. Its context describes the system at that 
 | [0143](decisions/0143-organization-currency.md) | The organization's own currency follows its format region until somebody sets it |
 | [0144](decisions/0144-formats-follow-language.md) | Dates and numbers follow a person's interface language until somebody chooses a format region |
 | [0147](decisions/0147-whose-work-gets-easier.md) | A new feature says whose work it makes easier and what knowledge, memory, skills or flows it leaves behind. The product is an agentic workspace, no longer a record of decisions |
+| [0148](decisions/0148-mail-services.md) | Domain services, primary mailboxes and independent delivery settings |
 
 ## Rules
 
