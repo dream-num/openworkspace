@@ -1,11 +1,12 @@
 import { findParameters, pageBudget, readParameters, readPage, READ_CONTEXT, toolLimit, type ContextPage, type ToolSearch } from "@open-workspace/server-core/agent-access";
-import { answerBody } from "@open-workspace/copilot-contracts";
+import { answerBody, AUTONOMOUS_USE } from "@open-workspace/copilot-contracts";
 import { claimsSheetSave, namedCell, namedCellResult, totalRowTarget } from "../sheet-selection.ts";
 import { skillLookup, verifiedLink } from "../search-evidence.ts";
 import { copilotMessages } from "../run-messages.ts";
 import { fitConversation, pageResults } from "../context-pages.ts";
 import { materialBudget, preservesFigures, requestCost, textCost } from "@open-workspace/server-core/models";
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { documentRoute } from "@open-workspace/core/navigation";
 import { Agent, type AgentMessage, type AgentTool as PiTool, type StreamFn } from "@earendil-works/pi-agent-core";
@@ -219,11 +220,45 @@ export function modelMessages(transcript: PiMessage[], linkedFlow?: AgentTask["l
   return messages;
 }
 
+/** A tool directory or a local page alone is not a completed workspace operation. */
+function completedSteps(messages: readonly AgentMessage[]) {
+  const results = messages.filter(entry => entry.role === "toolResult");
+  return !results.some(result => result.isError) &&
+    results.some(result => result.toolName !== FIND_TOOLS && result.toolName !== READ_CONTEXT);
+}
+
+/** Compare complete turns before paging or trimming. A new user instruction breaks the sequence. */
+function toolBatch(messages: readonly PiMessage[], end: number) {
+  let start = end;
+  while (start && messages[start - 1].role === "toolResult") start--;
+  const request = messages[start - 1];
+  if (start === end || request?.role !== "assistant") return;
+  const calls = request.content.filter(part => part.type === "toolCall");
+  if (calls.length !== end - start) return;
+  const steps = [];
+  for (const [index, call] of calls.entries()) {
+    const result = messages[start + index];
+    if (result.role !== "toolResult" || result.toolCallId !== call.id) return;
+    steps.push({ name: call.name, input: call.arguments, content: result.content, isError: result.isError });
+  }
+  return { start: start - 1, steps };
+}
+
 /**
  * The stream function pi calls for every model request: one `ModelService.generate` with the run's use, its text
  * streamed to pi as it arrives and its tool calls handed over at the end. A failure is told in the stream, as pi asks.
  */
-export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "totalRow" | "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" | "starter" | "answerReview" | "projectJudgment">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>, inspectDocuments = false): StreamFn {
+export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask,
+  "totalRow" | "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" |
+  "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" |
+  "starter" | "answerReview" | "projectJudgment">, { visible, pending, required, inspectDocuments, chatTurnsLeft, actions }: {
+    visible?: ReadonlySet<string>;
+    pending?: ReadonlyMap<string, number>;
+    required?: ReadonlySet<string>;
+    inspectDocuments?: boolean;
+    chatTurnsLeft?: () => number;
+    actions?: ReadonlySet<string>;
+  } = {}): StreamFn {
   let refresh: (AgentTask["initialRead"] & { draft?: boolean }) | undefined = task.initialRead;
   const worksheet = !task.lookup && task.initialRead?.name === "office_sheet_read" ? task.initialRead : undefined;
   const totalRow = worksheet && task.totalRow;
@@ -329,6 +364,12 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           }
         }
         const unread = pending?.entries().next().value;
+        const batch = actions && !unread && !refresh ? toolBatch(transcript.messages, transcript.messages.length) : undefined;
+        // An export may still be running when polled. Changing arguments, results or errors also count as progress.
+        const repeated = batch && !batch.steps.some(step => step.name === "workspace_task_get" && !step.isError) &&
+          isDeepStrictEqual(batch.steps, toolBatch(transcript.messages, batch.start)?.steps);
+        if (repeated && !chatTurnsLeft) throw new Error((await copilotMessages(task.context))("copilot.chat.repeated"));
+        const previousActions = batch?.steps.filter(step => !step.isError && actions?.has(step.name));
         if (task.contextSources) pageResults(messages, task.contextSources, required);
         let schemaRoom = materialBudget;
         const tools: ToolDefinition[] = getCurrentTools(transcript.messages)
@@ -452,13 +493,19 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         } }),
           priority: "interactive" as const, ...(options?.signal ? { signal: options.signal } : {}) };
         const budget = task.maxTurns - modelCalls - documentReads;
-        // A final tool call cannot be followed by a status message within the
-        // configured turn limit. Give the user an account of any saved work.
+        // Automatic reads consume pi turns, while retries consume model calls.
+        // Leave room for an answer under both limits once the chat has used tools.
+        const finishChat = chatTurnsLeft && !unread && (repeated || (Math.min(budget, chatTurnsLeft()) === 1 &&
+          transcript.messages.some(m => m.role === "toolResult" && m.toolName !== FIND_TOOLS)));
         const summarizeDraft = budget === 1 && !source && !task.linkedFlow && !unread &&
           (documentReads > 0 || (task.siteDraft && transcript.messages.some(m => m.role === "toolResult" && !m.isError &&
             ["sites_project_create", "sites_draft_update", "sites_part_replace", "office_board_add"].includes(m.toolName))));
+        const finalAnswer = summarizeDraft || finishChat;
         if (summarizeDraft) {
           messages.push({ role: "system", content: "No more tools are available. Report only confirmed saves. State clearly which requested changes are missing or unverified." });
+        } else if (finishChat) {
+          // Compatible providers can continue the tool exchange if the last message is still a tool result.
+          messages.push({ role: "user", content: "Give the final answer now in the requested language. No more tools are available for this reply. Use confirmed results only. Distinguish proposals from completed actions. If unfinished, say what remains and how the user can continue without repeating completed actions. Do not speculate about permissions or billing, simulate tool calls or promise further work." });
         }
         if (conversationSummary && budget < 1) throw new Error("The model call limit was reached before the conversation could be summarized.");
         // One part is answered directly. A longer thread reserves its last available call for the combined answer.
@@ -505,11 +552,11 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           answer = unread ? { text: "", toolCalls: [{ id: randomUUID(), name: READ_CONTEXT, input: { source: unread[0], offset: unread[1] } }], finish: "tool-calls", usage: {} }
             : material ? await writeConversationSummary(models, { ...request, output: replyBody }, task.context, material, source?.conversationSource) : await models.generate({
             ...request,
-            ...(!task.starter && offered.length && !proposal && !conversationSummary && !summarizeDraft && { tools: offered }),
-            ...(task.siteDraft && !summarizeDraft && offered.some(tool => tool.name === "sites_project_create" || tool.name === "sites_draft_update") &&
+            ...(!task.starter && offered.length && !proposal && !conversationSummary && !finalAnswer && { tools: offered }),
+            ...(task.siteDraft && !finalAnswer && offered.some(tool => tool.name === "sites_project_create" || tool.name === "sites_draft_update") &&
               { maxOutputTokens: Math.min(model.maxTokens, Math.max(4096, 16_384 - requestCost({ messages, tools: offered }))) }),
             ...(proposal && { output: proposal === "slideTitle" ? slideTitle : proposal === "slideText" ? slideText : replyBody }),
-            ...(!judgment && !summarizeDraft && !lookup && !review && !office && !needsSource && !compose && !proposal && !conversationSummary && !documents && { onText: forward }),
+            ...(!judgment && !finalAnswer && !previousActions?.length && !lookup && !review && !office && !needsSource && !compose && !proposal && !conversationSummary && !documents && { onText: forward }),
           }, task.context);
           // Only the initial read has happened. Give the model one chance to correct a fictitious
           // save before publishing text. Never retry an attempted write or add a tool to the catalog.
@@ -522,10 +569,16 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
             }] }, task.context);
             if (text) block().text = answerBody(answer.text);
           }
-          // Some compatible providers emit another call even on a tool-free
-          // final turn. Never execute it or report its requested changes as saved.
-          if (summarizeDraft && answer.toolCalls.length) {
-            answer = { ...answer, finish: "stop", text: (await copilotMessages(task.context))("copilot.output.unverified"), toolCalls: [] };
+          // Do not replay a just-completed mutation, even under a fresh call ID. A provider may
+          // also try to request more tools on the tool-free final turn.
+          const replay = previousActions?.some(step => answer.toolCalls.some(call =>
+            step.name === call.name && isDeepStrictEqual(step.input, toolArguments(call.name, call.input))));
+          if (replay || (finalAnswer && (answer.toolCalls.length || !answerBody(answer.text).trim()))) {
+            const t = await copilotMessages(task.context);
+            const text = summarizeDraft ? t("copilot.output.unverified") : repeated || (replay && !finishChat)
+              ? t("copilot.chat.repeated") : t("copilot.chat.turnLimit", { limit: task.maxTurns });
+            if (!summarizeDraft && (!chatTurnsLeft || !completedSteps(transcript.messages))) throw new Error(text);
+            answer = { ...answer, finish: "stop", text, toolCalls: [] };
           }
           if (judgment) {
             let correction: string | undefined;
@@ -934,9 +987,13 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
           return { content: [{ type: "text", text: JSON.stringify(page) }], details: {} };
         },
       });
+      const ordinaryChat = task.use === "copilot.chat" && sources && !task.starter && !task.totalRow && !task.sourceRead && !task.linkedFlow && !task.lookup && !task.projectJudgment &&
+        !task.requireReadback && !task.searchReadback && !cell && !task.linkEvidence && !task.verifyNumber && !task.historyTopic;
+      const actions = ordinaryChat || task.use === AUTONOMOUS_USE ? new Set(tools.filter(tool => tool.effect !== "none").map(tool => tool.name)) : undefined;
+      const inspectDocuments = byName.get("office_doc_read")?.effect === "none" && byName.get("office_doc_read")?.capability === "office.doc.read";
       const agent = new Agent({
         initialState: { systemPrompt: task.system, model, thinkingLevel: "off", tools: registered, messages: history },
-        streamFn: streamOver(models, task, visible, pending, required, byName.get("office_doc_read")?.effect === "none" && byName.get("office_doc_read")?.capability === "office.doc.read"),
+        streamFn: streamOver(models, task, { visible, pending, required, inspectDocuments, actions, chatTurnsLeft: ordinaryChat ? () => task.maxTurns - turns : undefined }),
         toolExecution: task.searchReadback || task.lookup ? "parallel" : "sequential",
         identity: { attribution: null },
         async beforeToolCall({ toolCall, args }, signal) {
@@ -1083,6 +1140,13 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
           return final ? { state: "done" as const, answer: final } : { state: "failed" as const, answer: "" };
         }
         if (limited && pending.size) return { answer: "", state: "failed" as const, error: (await copilotMessages(task.context))("copilot.lookup.partial") };
+        if (limited && ordinaryChat) {
+          // The first operation can use the last call, including immediately after discovery.
+          const notice = (await copilotMessages(task.context))("copilot.chat.turnLimit", { limit: task.maxTurns });
+          if (!completedSteps(agent.state.messages)) return { answer: "", state: "failed" as const, error: notice };
+          hooks.event({ type: "text.done", message: randomUUID(), text: notice });
+          return { answer: notice, state: "done" as const };
+        }
         if ((task.sourceRead || task.contextSources) && limited && !texts.length) return { answer: "", state: "failed" as const, error: (await copilotMessages(task.context))("copilot.lookup.incomplete") };
         return { answer: answer(), state: "done" as const, ...(limited ? { error: `It stopped after ${task.maxTurns} model calls. Ask it to go on.` } : {}) };
       }, (error: unknown) => ({ answer: answer(), state: aborted ? "cancelled" as const : "failed" as const, error: error instanceof Error ? error.message : String(error) }));

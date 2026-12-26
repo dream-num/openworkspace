@@ -164,6 +164,8 @@ export default {
   "copilot.lookup.cells": "无法核实指定的单元格，请检查工作表和范围。",
   "copilot.lookup.partial": "未能读取完整的结果，请缩小范围。",
   "copilot.lookup.incomplete": "助手未能处理完所选内容。",
+  "copilot.chat.turnLimit": "本次回答已达到模型调用上限（{limit, number} 次）。请查看上方步骤确认进度，再决定是否让我继续。",
+  "copilot.chat.repeated": "为避免重复执行同一操作，我已暂停。请先核对已完成的步骤，再决定是否继续。",
   "copilot.lookup.empty": "未找到匹配记录。",
   "copilot.flow.inspectTitle": "核查受阻事项的关联工作",
   "copilot.flow.inspectReason": "有一条未完成的待办可能需要你介入。手动运行时仅查询当前可见的关联工作，不修改记录。",

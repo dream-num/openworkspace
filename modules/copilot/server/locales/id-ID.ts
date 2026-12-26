@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "Tidak ada catatan yang cocok.",
   "copilot.lookup.emptyCell": "Sel yang diminta kosong.",
   "copilot.lookup.incomplete": "Asisten tidak dapat menyelesaikan tugas dengan konten yang dipilih.",
+  "copilot.chat.turnLimit": "Batas panggilan model untuk jawaban ini telah tercapai ({limit, number}). Periksa langkah-langkah di atas sebelum meminta saya melanjutkan.",
+  "copilot.chat.repeated": "Saya berhenti agar tidak mengulangi operasi yang sama. Periksa langkah yang sudah selesai sebelum melanjutkan.",
   "copilot.lookup.knowledge": "Pengetahuan",
   "copilot.lookup.mail": "Email",
   "copilot.lookup.operation": "Operasi ruang kerja gagal.",

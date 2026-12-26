@@ -150,6 +150,8 @@ export default {
   "copilot.lookup.empty": "Keine passenden Einträge.",
   "copilot.lookup.emptyCell": "Die angeforderte Zelle ist leer.",
   "copilot.lookup.incomplete": "Der Assistent konnte die Aufgabe mit dem ausgewählten Inhalt nicht abschließen.",
+  "copilot.chat.turnLimit": "Das Limit für Modellaufrufe pro Antwort ist erreicht ({limit, number}). Prüfe die bisherigen Schritte, bevor du mich bittest, fortzufahren.",
+  "copilot.chat.repeated": "Ich habe angehalten, um denselben Vorgang nicht zu wiederholen. Prüfe die abgeschlossenen Schritte, bevor du fortfährst.",
   "copilot.lookup.knowledge": "Wissen",
   "copilot.lookup.mail": "E-Mail",
   "copilot.lookup.operation": "Der Vorgang im Arbeitsbereich ist fehlgeschlagen.",

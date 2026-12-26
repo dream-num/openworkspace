@@ -137,7 +137,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "每次回答的模型呼叫次數",
-      description: "Copilot 回答一則提示時呼叫模型的次數上限，每次之後都會執行模型要求的工具。預設為 10，與 OpenAI Agents SDK 的 max_turns 相同。組織可調低上限。",
+      description: "Copilot 每次回答可呼叫模型的次數上限，含最終答覆。預設為 30 次，可在部署上限內設為 1 至 50 次。一次呼叫可要求使用多個工具。",
     },
     "copilot.meetingRecaps": {
       label: "缺席會議摘要",
@@ -320,7 +320,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "代理程式每日預算（模型呼叫次數）",
-      description: "依使用者所在時區計算代理程式每日自主呼叫模型的次數。用完後暫停自主工作至次日，仍會在 Copilot 回答。預設為 250 次，對應 Google 的 Gemini API 免費方案中 Gemini 2.5 Flash 的每日要求數。",
+      description: "依使用者所在時區計算代理程式每日自主呼叫模型的次數。用完後暫停自主工作至次日，仍會在 Copilot 回答。預設為 500 次。",
     },
     "copilot.prepareMyMeetings": {
       label: "為我的會議做準備",
@@ -474,7 +474,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "每次回答的模型調用次數",
-      description: "Copilot 回答一則提示時調用模型的次數上限，每次之後都會執行模型要求的工具。預設為 10，與 OpenAI Agents SDK 的 max_turns 相同。機構可調低上限。",
+      description: "Copilot 每次回答可調用模型的次數上限，包括最終答覆。預設為 30 次，可在部署上限內設為 1 至 50 次。一次調用可要求使用多個工具。",
     },
     "copilot.meetingRecaps": {
       label: "缺席會議摘要",
@@ -657,7 +657,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "代理程式每日預算（模型調用次數）",
-      description: "按用戶所在時區計算代理程式每日自主調用模型的次數。用完後暫停自主工作至翌日，仍會在 Copilot 回答。預設為 250 次，對應 Google 的 Gemini API 免費計劃中 Gemini 2.5 Flash 的每日要求數。",
+      description: "按用戶所在時區計算代理程式每日自主調用模型的次數。用完後暫停自主工作至翌日，仍會在 Copilot 回答。預設為 500 次。",
     },
     "copilot.prepareMyMeetings": {
       label: "為我的會議作準備",
@@ -811,7 +811,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "回答ごとのモデル呼び出し回数",
-      description: "Copilot が 1 件のプロンプトに回答する際にモデルを呼び出す上限です。毎回その後に要求されたツールを実行します。既定値は OpenAI Agents SDK の max_turns と同じ 10 です。組織で引き下げられます。",
+      description: "Copilot が最終回答を含めて 1 件の回答でモデルを呼び出せる回数です。既定は 30 回です。デプロイの上限内で 1～50 回に設定できます。1 回で複数のツールを要求できます。",
     },
     "copilot.meetingRecaps": {
       label: "欠席した会議の要約",
@@ -994,7 +994,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "エージェントの 1 日の予算（モデル呼び出し回数）",
-      description: "本人のタイムゾーンで数える自律的なモデル呼び出しの 1 日の上限です。使い切ると翌日まで自律動作を休止しますが、Copilot での回答は続けます。既定の 250 回は Google の Gemini API 無料枠での Gemini 2.5 Flash の 1 日のリクエスト数に基づきます。",
+      description: "本人のタイムゾーンで数える自律的なモデル呼び出しの 1 日の上限です。使い切ると翌日まで自律動作を休止しますが、Copilot での回答は続けます。既定は 500 回です。",
     },
     "copilot.prepareMyMeetings": {
       label: "自分の会議の準備",
@@ -1148,7 +1148,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "답변당 모델 호출 횟수",
-      description: "Copilot이 프롬프트 하나에 답할 때 모델을 호출할 수 있는 최대 횟수입니다. 각 호출 후 요청된 도구를 실행합니다. 기본값은 OpenAI Agents SDK의 max_turns와 같은 10이며 조직에서 낮출 수 있습니다.",
+      description: "Copilot이 최종 답변을 포함해 요청 하나에 대해 모델을 호출할 수 있는 최대 횟수입니다. 기본값은 30회이며 배포 한도 내에서 1~50회로 설정할 수 있습니다. 한 번에 여러 도구를 요청할 수 있습니다.",
     },
     "copilot.meetingRecaps": {
       label: "불참한 회의 요약",
@@ -1331,7 +1331,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "에이전트 일일 예산(모델 호출 횟수)",
-      description: "사용자 시간대를 기준으로 에이전트가 스스로 모델을 호출할 수 있는 하루 한도입니다. 소진하면 다음 날까지 자율 작업을 멈추지만 Copilot에서는 계속 답합니다. 기본값 250회는 Google Gemini API 무료 등급의 Gemini 2.5 Flash 일일 요청 수를 기준으로 합니다.",
+      description: "사용자 시간대를 기준으로 에이전트가 스스로 모델을 호출할 수 있는 하루 한도입니다. 소진하면 다음 날까지 자율 작업을 멈추지만 Copilot에서는 계속 답합니다. 기본값은 500회입니다.",
     },
     "copilot.prepareMyMeetings": {
       label: "내 회의 준비",
@@ -1485,7 +1485,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Appels au modèle par réponse",
-      description: "Nombre maximal d’appels au modèle par Copilot pour une demande, chacun suivi de l’exécution des outils demandés. Par défaut, 10, comme max_turns dans OpenAI Agents SDK. L’organisation peut réduire ce plafond.",
+      description: "Nombre maximal d’appels au modèle par réponse de Copilot, réponse finale comprise. La valeur par défaut est de 30. Choisissez entre 1 et 50 dans la limite du déploiement. Un appel peut demander plusieurs outils.",
     },
     "copilot.meetingRecaps": {
       label: "Résumés des réunions manquées",
@@ -1668,7 +1668,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Budget quotidien de l’agent (appels au modèle)",
-      description: "Nombre d’appels autonomes au modèle par jour dans le fuseau de la personne. À la limite, l’agent attend le lendemain mais répond dans Copilot. Le défaut de 250 reprend le quota quotidien de Gemini 2.5 Flash dans l’offre gratuite de Gemini API de Google.",
+      description: "Nombre d’appels autonomes au modèle par jour dans le fuseau de la personne. À la limite, l’agent attend le lendemain mais répond dans Copilot. La valeur par défaut est de 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Préparer mes réunions",
@@ -1822,7 +1822,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Modellaufrufe pro Antwort",
-      description: "Wie oft Copilot pro Eingabe das Modell aufrufen darf. Nach jedem Aufruf laufen die angeforderten Tools. Standard ist 10 wie bei max_turns im OpenAI Agents SDK. Die Organisation kann den Wert senken.",
+      description: "Maximale Anzahl an Modellaufrufen pro Copilot-Antwort einschließlich der abschließenden Antwort. Standard sind 30. Wählen Sie 1 bis 50 innerhalb des Bereitstellungslimits. Ein Aufruf kann mehrere Tools anfordern.",
     },
     "copilot.meetingRecaps": {
       label: "Zusammenfassungen verpasster Besprechungen",
@@ -2005,7 +2005,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Tagesbudget des Agenten (Modellaufrufe)",
-      description: "Tägliche eigenständige Modellaufrufe in der Zeitzone der Person. Ist das Budget aufgebraucht, pausiert der Agent bis zum nächsten Tag, antwortet in Copilot aber weiter. Standard sind 250, angelehnt an das Tageskontingent für Gemini 2.5 Flash in der kostenlosen Gemini API von Google.",
+      description: "Tägliche eigenständige Modellaufrufe in der Zeitzone der Person. Ist das Budget aufgebraucht, pausiert der Agent bis zum nächsten Tag, antwortet in Copilot aber weiter. Standard sind 500 Aufrufe.",
     },
     "copilot.prepareMyMeetings": {
       label: "Meine Besprechungen vorbereiten",
@@ -2159,7 +2159,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Llamadas al modelo por respuesta",
-      description: "Máximo de llamadas al modelo que puede hacer Copilot para responder a una petición. Tras cada llamada ejecuta las herramientas solicitadas. El valor predeterminado es 10, como max_turns de OpenAI Agents SDK. La organización puede reducirlo.",
+      description: "Máximo de llamadas al modelo por respuesta de Copilot, incluida la respuesta final. El valor predeterminado es 30. Elija entre 1 y 50 sin superar el límite del despliegue. Una llamada puede solicitar varias herramientas.",
     },
     "copilot.meetingRecaps": {
       label: "Resúmenes de reuniones a las que faltaste",
@@ -2342,7 +2342,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Presupuesto diario del agente (llamadas al modelo)",
-      description: "Límite diario de llamadas autónomas al modelo en la zona horaria de la persona. Al agotarse, el agente espera al día siguiente pero sigue respondiendo en Copilot. Por defecto son 250, según la cuota diaria de Gemini 2.5 Flash en el nivel gratuito de Gemini API de Google.",
+      description: "Límite diario de llamadas autónomas al modelo en la zona horaria de la persona. Al agotarse, el agente espera al día siguiente pero sigue respondiendo en Copilot. El valor predeterminado es 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Preparar mis reuniones",
@@ -2496,7 +2496,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Crides al model per resposta",
-      description: "Màxim de crides al model que pot fer Copilot per respondre a una petició. Després de cada crida executa les eines sol·licitades. Per defecte és 10, com max_turns d’OpenAI Agents SDK. L’organització el pot reduir.",
+      description: "Màxim de crides al model per resposta de Copilot, inclosa la resposta final. El valor per defecte és 30. Trieu entre 1 i 50 sense superar el límit del desplegament. Una crida pot sol·licitar diverses eines.",
     },
     "copilot.meetingRecaps": {
       label: "Resums de reunions a les quals no has assistit",
@@ -2679,7 +2679,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Pressupost diari de l’agent (crides al model)",
-      description: "Límit diari de crides autònomes al model segons el fus horari de la persona. Quan s’esgota, l’agent espera fins l’endemà però continua responent a Copilot. Per defecte són 250, segons la quota diària de Gemini 2.5 Flash al nivell gratuït de Gemini API de Google.",
+      description: "Límit diari de crides autònomes al model segons el fus horari de la persona. Quan s’esgota, l’agent espera fins l’endemà però continua responent a Copilot. El valor per defecte és 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Prepara les meves reunions",
@@ -2833,7 +2833,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Chiamate al modello per risposta",
-      description: "Numero massimo di chiamate al modello che Copilot può fare per una richiesta. Dopo ciascuna esegue gli strumenti richiesti. Il valore predefinito è 10 come max_turns di OpenAI Agents SDK. L’organizzazione può ridurlo.",
+      description: "Numero massimo di chiamate al modello per risposta di Copilot, inclusa la risposta finale. Il valore predefinito è 30. Scegli un valore da 1 a 50 entro il limite della distribuzione. Una chiamata può richiedere più strumenti.",
     },
     "copilot.meetingRecaps": {
       label: "Riepiloghi delle riunioni perse",
@@ -3016,7 +3016,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Budget giornaliero dell’agente (chiamate al modello)",
-      description: "Limite giornaliero di chiamate autonome al modello nel fuso della persona. Una volta esaurito, l’agente attende il giorno dopo ma continua a rispondere in Copilot. Il valore predefinito di 250 riprende la quota giornaliera di Gemini 2.5 Flash nel piano gratuito di Gemini API di Google.",
+      description: "Limite giornaliero di chiamate autonome al modello nel fuso della persona. Una volta esaurito, l’agente attende il giorno dopo ma continua a rispondere in Copilot. Il valore predefinito è 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Prepara le mie riunioni",
@@ -3170,7 +3170,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Chamadas ao modelo por resposta",
-      description: "Máximo de chamadas ao modelo que o Copilot pode fazer ao responder a uma solicitação. Após cada chamada, executa as ferramentas solicitadas. O padrão é 10, como max_turns do OpenAI Agents SDK. A organização pode reduzir o limite.",
+      description: "Máximo de chamadas ao modelo por resposta do Copilot, incluindo a resposta final. O padrão é 30. Escolha de 1 a 50 dentro do limite da implantação. Uma chamada pode solicitar várias ferramentas.",
     },
     "copilot.meetingRecaps": {
       label: "Resumos de reuniões perdidas",
@@ -3353,7 +3353,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Orçamento diário do agente (chamadas ao modelo)",
-      description: "Limite diário de chamadas autônomas ao modelo no fuso horário da pessoa. Ao esgotá-lo, o agente aguarda o dia seguinte, mas continua respondendo no Copilot. O padrão de 250 segue a cota diária do Gemini 2.5 Flash no nível gratuito da Gemini API do Google.",
+      description: "Limite diário de chamadas autônomas ao modelo no fuso horário da pessoa. Ao esgotá-lo, o agente aguarda o dia seguinte, mas continua respondendo no Copilot. O padrão é 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Preparar minhas reuniões",
@@ -3507,7 +3507,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Вызовы модели на один ответ",
-      description: "Сколько раз Copilot может вызвать модель для ответа на один запрос. После каждого вызова запускаются запрошенные инструменты. По умолчанию 10, как у max_turns в OpenAI Agents SDK. Организация может снизить предел.",
+      description: "Максимальное число вызовов модели на один запрос к Copilot, включая итоговый ответ. По умолчанию 30. Выберите от 1 до 50 в пределах лимита развертывания. Один вызов может запрашивать несколько инструментов.",
     },
     "copilot.meetingRecaps": {
       label: "Обзоры пропущенных встреч",
@@ -3690,7 +3690,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Дневной лимит агента (вызовы модели)",
-      description: "Дневной лимит самостоятельных вызовов модели в часовом поясе владельца. Исчерпав его, агент ждёт следующего дня, но продолжает отвечать в Copilot. По умолчанию 250, по дневной квоте Gemini 2.5 Flash в бесплатном тарифе Gemini API от Google.",
+      description: "Дневной лимит самостоятельных вызовов модели в часовом поясе владельца. Исчерпав его, агент ждёт следующего дня, но продолжает отвечать в Copilot. По умолчанию 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Готовить мои встречи",
@@ -3844,7 +3844,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Wywołania modelu na odpowiedź",
-      description: "Maksymalna liczba wywołań modelu przez Copilot dla jednego polecenia. Po każdym wywołaniu uruchamiane są wskazane narzędzia. Domyślnie 10 jak w max_turns w OpenAI Agents SDK. Organizacja może obniżyć limit.",
+      description: "Maksymalna liczba wywołań modelu przez Copilot na jedno polecenie, w tym na odpowiedź końcową. Domyślnie 30. Wybierz od 1 do 50 w granicach limitu wdrożenia. Jedno wywołanie może wymagać kilku narzędzi.",
     },
     "copilot.meetingRecaps": {
       label: "Podsumowania opuszczonych spotkań",
@@ -4027,7 +4027,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Dzienny budżet agenta (wywołania modelu)",
-      description: "Dzienny limit samodzielnych wywołań modelu w strefie czasowej właściciela. Po wyczerpaniu agent czeka do następnego dnia, ale nadal odpowiada w Copilot. Domyślnie 250, zgodnie z dziennym limitem Gemini 2.5 Flash w bezpłatnym planie Gemini API firmy Google.",
+      description: "Dzienny limit samodzielnych wywołań modelu w strefie czasowej właściciela. Po wyczerpaniu agent czeka do następnego dnia, ale nadal odpowiada w Copilot. Domyślnie 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Przygotuj moje spotkania",
@@ -4181,7 +4181,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Volania modelu na odpoveď",
-      description: "Koľkokrát môže Copilot zavolať model pri odpovedi na jednu požiadavku. Po každom volaní spustí vyžiadané nástroje. Predvolená hodnota je 10 ako pri max_turns v OpenAI Agents SDK. Organizácia ju môže znížiť.",
+      description: "Maximálny počet volaní modelu nástrojom Copilot na jednu požiadavku vrátane konečnej odpovede. Predvolená hodnota je 30. Vyberte 1 až 50 v rámci limitu nasadenia. Jedno volanie môže vyžiadať viacero nástrojov.",
     },
     "copilot.meetingRecaps": {
       label: "Súhrny zmeškaných stretnutí",
@@ -4364,7 +4364,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Denný rozpočet agenta (volania modelu)",
-      description: "Denný limit samostatných volaní modelu v časovom pásme vlastníka. Po vyčerpaní agent počká do ďalšieho dňa, ale ďalej odpovedá v Copilot. Predvolených 250 vychádza z dennej kvóty Gemini 2.5 Flash v bezplatnom programe Gemini API od Google.",
+      description: "Denný limit samostatných volaní modelu v časovom pásme vlastníka. Po vyčerpaní agent počká do ďalšieho dňa, ale ďalej odpovedá v Copilot. Predvolená hodnota je 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Pripraviť moje stretnutia",
@@ -4518,7 +4518,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Panggilan model per jawaban",
-      description: "Batas panggilan model oleh Copilot untuk menjawab satu perintah. Setelah setiap panggilan, alat yang diminta dijalankan. Nilai default 10, sama dengan max_turns di OpenAI Agents SDK. Organisasi dapat menurunkannya.",
+      description: "Batas panggilan model per jawaban Copilot, termasuk jawaban akhir. Nilai default adalah 30. Pilih 1 hingga 50 sesuai batas penerapan. Satu panggilan dapat meminta beberapa alat.",
     },
     "copilot.meetingRecaps": {
       label: "Ringkasan rapat yang terlewat",
@@ -4701,7 +4701,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Anggaran harian agen (panggilan model)",
-      description: "Batas harian panggilan model mandiri menurut zona waktu pemilik. Setelah habis, agen menunggu hingga esok tetapi tetap menjawab di Copilot. Default 250 mengikuti kuota harian Gemini 2.5 Flash pada paket gratis Gemini API dari Google.",
+      description: "Batas harian panggilan model mandiri menurut zona waktu pemilik. Setelah habis, agen menunggu hingga esok tetapi tetap menjawab di Copilot. Nilai default adalah 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Siapkan rapat saya",
@@ -4855,7 +4855,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "Lượt gọi mô hình cho mỗi câu trả lời",
-      description: "Số lần tối đa Copilot gọi mô hình để trả lời một yêu cầu. Sau mỗi lần gọi, các công cụ được yêu cầu sẽ chạy. Mặc định là 10 như max_turns của OpenAI Agents SDK. Tổ chức có thể giảm giới hạn.",
+      description: "Số lần tối đa Copilot gọi mô hình cho mỗi yêu cầu, kể cả câu trả lời cuối cùng. Mặc định là 30. Chọn từ 1 đến 50 trong giới hạn triển khai. Một lần gọi có thể yêu cầu nhiều công cụ.",
     },
     "copilot.meetingRecaps": {
       label: "Tóm tắt cuộc họp đã bỏ lỡ",
@@ -5038,7 +5038,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "Ngân sách mỗi ngày của tác nhân (lượt gọi mô hình)",
-      description: "Giới hạn lượt tự gọi mô hình mỗi ngày theo múi giờ của chủ sở hữu. Khi hết, tác nhân tạm dừng việc tự làm đến ngày mai nhưng vẫn trả lời trong Copilot. Mặc định 250 lượt theo hạn mức hằng ngày của Gemini 2.5 Flash trên gói Gemini API miễn phí của Google.",
+      description: "Giới hạn lượt tự gọi mô hình mỗi ngày theo múi giờ của chủ sở hữu. Khi hết, tác nhân tạm dừng việc tự làm đến ngày mai nhưng vẫn trả lời trong Copilot. Mặc định là 500 lượt.",
     },
     "copilot.prepareMyMeetings": {
       label: "Chuẩn bị cuộc họp của tôi",
@@ -5192,7 +5192,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "عدد استدعاءات النموذج لكل إجابة",
-      description: "أقصى عدد لاستدعاءات النموذج التي يجريها Copilot للرد على طلب واحد. تُشغّل الأدوات المطلوبة بعد كل استدعاء. القيمة التلقائية 10 مثل max_turns في OpenAI Agents SDK، ويمكن للمؤسسة خفضها.",
+      description: "أقصى عدد لاستدعاءات النموذج لكل رد من Copilot، بما في ذلك الرد النهائي. القيمة التلقائية 30. اختر من 1 إلى 50 ضمن حد النشر. يمكن لاستدعاء واحد طلب عدة أدوات.",
     },
     "copilot.meetingRecaps": {
       label: "ملخصات الاجتماعات الفائتة",
@@ -5375,7 +5375,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "ميزانية الوكيل اليومية (استدعاءات النموذج)",
-      description: "الحد اليومي لاستدعاءات النموذج المستقلة حسب توقيت صاحب الوكيل. عند نفاده يتوقف العمل المستقل إلى اليوم التالي ويستمر الرد في Copilot. القيمة التلقائية 250 استنادًا إلى الحصة اليومية لنموذج Gemini 2.5 Flash ضمن خطة Gemini API المجانية من Google.",
+      description: "الحد اليومي لاستدعاءات النموذج المستقلة حسب توقيت صاحب الوكيل. عند نفاده يتوقف العمل المستقل إلى اليوم التالي ويستمر الرد في Copilot. القيمة التلقائية 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "تحضير اجتماعاتي",
@@ -5529,7 +5529,7 @@ export default {
     },
     "copilot.maxTurns": {
       label: "تعداد فراخوانی مدل در هر پاسخ",
-      description: "حداکثر دفعاتی که Copilot برای پاسخ به یک درخواست مدل را فراخوانی می‌کند. پس از هر بار، ابزارهای درخواستی اجرا می‌شوند. پیش‌فرض مانند max_turns در OpenAI Agents SDK برابر 10 است و سازمان می‌تواند آن را کاهش دهد.",
+      description: "حداکثر دفعات فراخوانی مدل توسط Copilot برای هر درخواست، شامل پاسخ نهایی. مقدار پیش‌فرض 30 است. با رعایت سقف استقرار، عددی بین 1 تا 50 انتخاب کنید. هر فراخوانی می‌تواند چند ابزار درخواست کند.",
     },
     "copilot.meetingRecaps": {
       label: "خلاصهٔ جلسات ازدست‌رفته",
@@ -5712,7 +5712,7 @@ export default {
     },
     "copilot.agentDailyBudget": {
       label: "بودجهٔ روزانهٔ عامل (فراخوانی مدل)",
-      description: "حد روزانهٔ فراخوانی مستقل مدل بر اساس منطقهٔ زمانی صاحب عامل است. پس از اتمام، کار مستقل تا روز بعد متوقف می‌شود ولی پاسخ در Copilot ادامه دارد. پیش‌فرض 250 بر مبنای سهمیهٔ روزانهٔ Gemini 2.5 Flash در طرح رایگان Gemini API از Google است.",
+      description: "حد روزانهٔ فراخوانی مستقل مدل بر اساس منطقهٔ زمانی صاحب عامل است. پس از اتمام، کار مستقل تا روز بعد متوقف می‌شود ولی پاسخ در Copilot ادامه دارد. مقدار پیش‌فرض 500 است.",
     },
     "copilot.prepareMyMeetings": {
       label: "آماده‌سازی جلسات من",

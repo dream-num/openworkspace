@@ -211,7 +211,7 @@ copilotScenario("wakes with nothing new make no model call; the Agent page reads
   const search = context.mock.method(server.database.knowledge, "search");
   const { ok, ada } = server;
   const status = await ok<Status>("copilot.agent.status", {}, ada);
-  assert.deepEqual([status.proactive.on, status.budget.used, status.budget.limit, status.waiting], [true, 0, 250, 0]);
+  assert.deepEqual([status.proactive.on, status.budget.used, status.budget.limit, status.waiting], [true, 0, 500, 0]);
   assert.ok(["idle", "outsideHours"].includes(status.state), status.state);
   const before = await completions();
   for (let wake = 0; wake < 3; wake++) await ok("copilot.agent.wake", {}, ada);
