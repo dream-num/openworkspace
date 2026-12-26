@@ -21,10 +21,11 @@
 .editor-name { display: inline-grid; align-items: center; min-width: 0; max-width: min(44vw, 620px); margin-inline-end: 4px; }
 .editor-name > span, .editor-name > input { grid-area: 1 / 1; min-width: 0; height: var(--ow-control-height-24); padding: 1px 6px; border: 1px solid transparent; border-radius: var(--ow-radius-4); font: var(--ow-font-weight-regular) var(--ow-font-size-18)/var(--ow-font-line-20) var(--ow-font-family-display); }
 .editor-name > span { visibility: hidden; overflow: hidden; white-space: pre; }
-.editor-name > input { width: 100%; background: transparent; color: var(--ow-color-on-surface); text-overflow: ellipsis; transition: border-color var(--ow-motion-duration-short) var(--ow-motion-easing), background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
+/* The input contributes a minimum target to the grid, then fills the width measured by the hidden name. */
+.editor-name > input { width: var(--ow-control-height-24); min-width: 100%; background: transparent; color: var(--ow-color-on-surface); text-overflow: ellipsis; transition: border-color var(--ow-motion-duration-short) var(--ow-motion-easing), background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
 .editor-name > input:hover { border-color: var(--ow-color-divider); }
 .editor-name > input:focus { border-color: var(--ow-color-focus-ring); outline: 1px solid var(--ow-color-focus-ring) !important; outline-offset: 0 !important; background: var(--ow-color-surface); box-shadow: none; }
-.editor-tool { display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: var(--ow-control-height-28); translate: 0 1.5px; padding: 0; border: 0; border-radius: var(--ow-radius-circle); background: transparent; color: var(--ow-color-on-surface-variant); transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing); }
+.editor-tool { display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: var(--ow-control-height-28); padding: 0; border: 0; border-radius: var(--ow-radius-circle); background: transparent; color: var(--ow-color-on-surface-variant); transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing); }
 .editor-tool.starred svg { color: var(--ow-color-primary); }
 .editor-tool:disabled { color: var(--ow-color-on-surface-disabled); }
 /* Google's "View only" pill, for someone who may read and not change the file. */
@@ -32,7 +33,7 @@
 /* Return from an open file to its Chat thread (CHAT-043). */
 .editor-return { text-decoration: none; }
 .editor-return:hover { background: var(--ow-color-state-hover-variant); }
-.save-status { display: inline-flex; align-items: center; gap: 6px; min-width: 28px; height: var(--ow-control-height-28); translate: 0 1.5px; padding: 0 5px; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-14); white-space: nowrap; }
+.save-status { display: inline-flex; align-items: center; gap: 6px; min-width: 28px; height: var(--ow-control-height-28); padding: 0 5px; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-14); white-space: nowrap; }
 .save-status .icon-button { display: inline-flex; gap: 4px; }
 .editor-titleblock .ow-menubar { flex-wrap: wrap; min-height: var(--ow-control-height-24); margin: 0 0 2px; padding: 0; }
 .editor-people { list-style: none; margin: 0; padding: 4px 8px; }
@@ -75,7 +76,7 @@
 .editor-float-divider { flex: 0 0 auto; width: 1px; height: var(--ow-control-height-20); margin-inline: 2px; background: var(--ow-color-divider); }
 .editor-float .editor-name { max-width: min(24vw, 240px); margin-inline-end: 0; }
 .editor-float .editor-name > span, .editor-float .editor-name > input { height: var(--ow-control-height-28); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); }
-.editor-float .save-status { flex: 0 0 28px; justify-content: center; translate: 0; padding: 0; }
+.editor-float .save-status { flex: 0 0 28px; justify-content: center; padding: 0; }
 .editor-float .editor-return { margin-inline-start: 2px; }
 .editor-float .editor-share > .popover-trigger { gap: 6px; height: var(--ow-control-height-32); padding-block: 0; padding-inline: 12px 8px; border-radius: var(--ow-radius-16); }
 @media (max-width: 1080px) {
