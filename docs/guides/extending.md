@@ -211,7 +211,7 @@ The client side draws it, in a chunk of its own:
 widgets: { "calendar.agenda": { View: lazy(() => import("./AgendaWidget")) } },   // View receives { size, columns, compact, preview }
 ```
 
-- Offer only sizes in which the main drawing or the actions differ ([what each size shows](../../modules/workbench/DESIGN.md#what-each-size-shows)). The desk owns the card, its menu and its handles; the widget fills the inside.
+- Offer only sizes in which the main drawing or the actions differ ([what each size shows](../../modules/workbench/DESIGN.md#what-each-size-shows)). The desk owns the card, dragging and the menu in edit mode. The widget fills the inside.
 - Read with `useWidgetData(load, { events, sample })` from the client core's `desk`: it reads again on the live events named, keeps the last answer meanwhile, and answers with `sample` in the dialog for adding, where nothing may be requested. Return `<WidgetWaiting/>` until there is data. `useMinute()` keeps what is said about the time true.
 - Let people finish the work in the widget: open the item itself, settle it, or change its date or title where it stands. Run each change through `useWidgetAction()`, which shows it at once, says what happened, offers undo and explains a refusal ([rules](../../modules/workbench/DESIGN.md#acting-in-a-widget)). Titles, actions, fields, menus and people have shared parts in `widget-kit`.
 - Set type with `--wk-small`, `--wk-body`, `--wk-title` and `Figure`, and use flat colors that stand for a state or data. Leave out lines that only decorate.
