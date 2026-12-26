@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "Dostawcy modeli dla {use} są obecnie niedostępni. Standardowe reguły nadal działają bez modeli AI.",
   "models.provider.degraded.title": "Model AI jest niedostępny. Działają tylko reguły",
   "models.release.guardrail.breach.body": "Przekroczono limit procesu lub uwagi. Wdrożenie w dziale wycofano w jednym kroku. Szczegóły znajdziesz w historii wersji AI.",
-  "models.release.guardrail.breach.title": "P0: automatycznie wycofano wersję AI {release}"
+  "models.release.guardrail.breach.title": "P0: automatycznie wycofano wersję AI {release}",
+  "models.refusal.choice": "Nie można już wybrać modelu {model}. Wybierz inny model.",
+  "models.refusal.replayBudget": "To odtworzenie kosztowałoby więcej, niż zostało z budżetu odtworzeń na ten miesiąc. Administrator może zwiększyć budżet.",
+  "models.refusal.evaluateFirst": "Oceń ten model, zanim go wdrożysz.",
+  "models.refusal.tidy": "Twoja organizacja nie włączyła porządkowania dyktowanego tekstu dla żadnego wprowadzania głosowego.",
+  "models.learning.proposal.open": "Otwórz swoje dane treningowe",
+  "models.learning.erasure.open": "Otwórz dane treningowe",
+  "models.release.open": "Otwórz wersje AI",
+  "models.provider.open": "Otwórz połączenia AI",
 };

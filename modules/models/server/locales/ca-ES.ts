@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "Els proveïdors de models per a {use} no estan disponibles ara mateix. Les regles habituals es continuen executant sense models d’IA.",
   "models.provider.degraded.title": "Model d’IA no disponible. Només s’apliquen les regles",
   "models.release.guardrail.breach.body": "S’ha superat un límit de procés o d’atenció i s’ha revertit tot el desplegament del departament. Consulta l’historial de versions d’IA per veure’n els detalls.",
-  "models.release.guardrail.breach.title": "P0: S’ha revertit automàticament la versió d’IA {release}"
+  "models.release.guardrail.breach.title": "P0: S’ha revertit automàticament la versió d’IA {release}",
+  "models.refusal.choice": "Ja no pots triar {model}. Tria un altre model.",
+  "models.refusal.replayBudget": "Aquesta repetició costaria més del que queda del pressupost de repeticions d’aquest mes. Un administrador pot augmentar-lo.",
+  "models.refusal.evaluateFirst": "Avalua aquest model abans de promoure’l.",
+  "models.refusal.tidy": "La teva organització no té activada la revisió del text dictat en cap entrada de veu.",
+  "models.learning.proposal.open": "Obre les teves dades d’aprenentatge",
+  "models.learning.erasure.open": "Obre les dades d’aprenentatge",
+  "models.release.open": "Obre les versions d’IA",
+  "models.provider.open": "Obre les connexions d’IA",
 };

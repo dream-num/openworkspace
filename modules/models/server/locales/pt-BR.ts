@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "Os provedores de modelos para {use} estão temporariamente indisponíveis. As regras de rotina continuam em execução sem modelos de IA.",
   "models.provider.degraded.title": "Modelo de IA indisponível. Apenas as regras estão ativas",
   "models.release.guardrail.breach.body": "Um limite de processo ou atenção foi ultrapassado e toda a implantação do departamento foi revertida de uma só vez. Veja os detalhes no histórico de versões de IA.",
-  "models.release.guardrail.breach.title": "P0: a versão de IA {release} foi revertida automaticamente"
+  "models.release.guardrail.breach.title": "P0: a versão de IA {release} foi revertida automaticamente",
+  "models.refusal.choice": "Você não pode mais escolher {model}. Escolha outro modelo.",
+  "models.refusal.replayBudget": "Esta repetição custaria mais do que resta do orçamento de repetições deste mês. Um administrador pode aumentar o orçamento.",
+  "models.refusal.evaluateFirst": "Avalie este modelo antes de promovê-lo.",
+  "models.refusal.tidy": "Sua organização não ativou o ajuste do texto ditado para nenhuma entrada de voz.",
+  "models.learning.proposal.open": "Abrir seus dados de aprendizado",
+  "models.learning.erasure.open": "Abrir os dados de aprendizado",
+  "models.release.open": "Abrir as versões de IA",
+  "models.provider.open": "Abrir as conexões de IA",
 };

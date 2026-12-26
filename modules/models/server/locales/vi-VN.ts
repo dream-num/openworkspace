@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "Các nhà cung cấp mô hình cho {use} hiện không khả dụng. Các quy tắc thường lệ vẫn chạy mà không cần mô hình AI.",
   "models.provider.degraded.title": "Mô hình AI không khả dụng, chỉ áp dụng quy tắc",
   "models.release.guardrail.breach.body": "Đã vượt ngưỡng quy định về quy trình hoặc sự chú ý nên toàn bộ đợt triển khai cho phòng ban đã được hoàn tác. Xem chi tiết trong lịch sử phát hành AI.",
-  "models.release.guardrail.breach.title": "P0: Đã tự động hoàn tác bản phát hành AI {release}"
+  "models.release.guardrail.breach.title": "P0: Đã tự động hoàn tác bản phát hành AI {release}",
+  "models.refusal.choice": "Bạn không thể chọn {model} nữa. Hãy chọn mô hình khác.",
+  "models.refusal.replayBudget": "Lần chạy lại này sẽ tốn hơn phần ngân sách chạy lại còn lại của tháng này. Quản trị viên có thể tăng ngân sách.",
+  "models.refusal.evaluateFirst": "Hãy đánh giá mô hình này trước khi đưa lên sử dụng.",
+  "models.refusal.tidy": "Tổ chức của bạn chưa bật chỉnh sửa văn bản đọc cho kiểu nhập giọng nói nào.",
+  "models.learning.proposal.open": "Mở dữ liệu học của bạn",
+  "models.learning.erasure.open": "Mở dữ liệu học",
+  "models.release.open": "Mở các bản phát hành AI",
+  "models.provider.open": "Mở các kết nối AI",
 };

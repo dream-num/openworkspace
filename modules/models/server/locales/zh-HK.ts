@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "用途 {use} 的模型供應商暫時無法使用。例行規則會繼續執行，毋須使用 AI 模型。",
   "models.provider.degraded.title": "AI 模型暫時無法使用，已改為只執行規則",
   "models.release.guardrail.breach.body": "流程或注意力指標超出安全上限，已一次過撤回部門部署。詳情請查看 AI 發佈記錄。",
-  "models.release.guardrail.breach.title": "P0：AI 版本 {release} 已自動回復至上一版本"
+  "models.release.guardrail.breach.title": "P0：AI 版本 {release} 已自動回復至上一版本",
+  "models.refusal.choice": "你已無法選擇「{model}」。請選擇其他模型。",
+  "models.refusal.replayBudget": "此次重播的費用會超出本月剩餘的重播預算。管理員可以提高預算。",
+  "models.refusal.evaluateFirst": "請先評估此模型，再將其推廣使用。",
+  "models.refusal.tidy": "你的機構未對任何語音輸入開啟文字整理。",
+  "models.learning.proposal.open": "開啟你的學習資料",
+  "models.learning.erasure.open": "開啟學習資料",
+  "models.release.open": "開啟 AI 版本",
+  "models.provider.open": "開啟 AI 連接",
 };

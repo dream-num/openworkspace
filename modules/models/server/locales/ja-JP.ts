@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "{use} のモデルプロバイダーを現在利用できません。通常のルールは AI モデルを使わずに引き続き実行されます。",
   "models.provider.degraded.title": "AI モデルを利用できないためルールのみのモードに切り替えました",
   "models.release.guardrail.breach.body": "プロセスまたは注意管理の基準を超えたため、部門への展開を一括で取り消しました。詳細は AI リリース履歴をご確認ください。",
-  "models.release.guardrail.breach.title": "P0：AI リリース {release} が自動的にロールバックされました"
+  "models.release.guardrail.breach.title": "P0：AI リリース {release} が自動的にロールバックされました",
+  "models.refusal.choice": "{model} は選択できなくなりました。別のモデルを選んでください。",
+  "models.refusal.replayBudget": "このリプレイの費用は、今月のリプレイ予算の残りを超えます。予算は管理者が引き上げられます。",
+  "models.refusal.evaluateFirst": "昇格する前に、このモデルを評価してください。",
+  "models.refusal.tidy": "組織では、どの音声入力でも文章の整形がオンになっていません。",
+  "models.learning.proposal.open": "あなたの学習データを開く",
+  "models.learning.erasure.open": "学習データを開く",
+  "models.release.open": "AI リリースを開く",
+  "models.provider.open": "AI の接続を開く",
 };

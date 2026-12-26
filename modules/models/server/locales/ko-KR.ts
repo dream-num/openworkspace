@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "현재 {use}에 사용할 모델 제공업체에 연결할 수 없습니다. 일반 규칙은 AI 모델 없이 계속 실행됩니다.",
   "models.provider.degraded.title": "AI 모델을 사용할 수 없어 규칙 전용 모드로 전환했습니다",
   "models.release.guardrail.breach.body": "프로세스 또는 주의 관리 기준을 벗어나 부서 배포를 일괄 롤백했습니다. 자세한 내용은 AI 릴리스 기록을 확인하세요.",
-  "models.release.guardrail.breach.title": "P0: AI 릴리스 {release} 자동 롤백"
+  "models.release.guardrail.breach.title": "P0: AI 릴리스 {release} 자동 롤백",
+  "models.refusal.choice": "{model}을(를) 더 이상 선택할 수 없습니다. 다른 모델을 선택하세요.",
+  "models.refusal.replayBudget": "이 재생 비용이 이번 달에 남은 재생 예산을 초과합니다. 관리자가 예산을 늘릴 수 있습니다.",
+  "models.refusal.evaluateFirst": "이 모델을 승격하기 전에 평가하세요.",
+  "models.refusal.tidy": "조직에서 음성 입력의 텍스트 다듬기를 켜지 않았습니다.",
+  "models.learning.proposal.open": "내 학습 데이터 열기",
+  "models.learning.erasure.open": "학습 데이터 열기",
+  "models.release.open": "AI 릴리스 열기",
+  "models.provider.open": "AI 연결 열기",
 };

@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "Поставщики моделей для {use} сейчас недоступны. Обычные правила продолжают действовать без моделей ИИ.",
   "models.provider.degraded.title": "Модель ИИ недоступна. Действуют только правила",
   "models.release.guardrail.breach.body": "Из-за нарушения ограничения по процессам или вниманию развёртывание в отделе отменено за один шаг. Подробности доступны в истории выпусков ИИ.",
-  "models.release.guardrail.breach.title": "P0: автоматический откат версии ИИ {release}"
+  "models.release.guardrail.breach.title": "P0: автоматический откат версии ИИ {release}",
+  "models.refusal.choice": "Модель {model} больше нельзя выбрать. Выберите другую.",
+  "models.refusal.replayBudget": "Этот повторный прогон обойдётся дороже, чем осталось в бюджете прогонов на этот месяц. Администратор может увеличить бюджет.",
+  "models.refusal.evaluateFirst": "Оцените эту модель, прежде чем продвигать её.",
+  "models.refusal.tidy": "В вашей организации обработка надиктованного текста не включена ни для одного голосового ввода.",
+  "models.learning.proposal.open": "Открыть ваши данные обучения",
+  "models.learning.erasure.open": "Открыть данные обучения",
+  "models.release.open": "Открыть версии ИИ",
+  "models.provider.open": "Открыть подключения ИИ",
 };

@@ -75,6 +75,8 @@ import {
 } from "@open-workspace/server-core/privacy";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
 import type { OrganizationSkillSnapshot, Skills as SkillsPort } from "@open-workspace/server-core/skills";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
+import { refusalMessages } from "./refusals.ts";
 import { hasConfiguredModel, type DeclaredUse } from "./calls.ts";
 import { serves } from "./catalog.ts";
 import { deidentifyText, type DeidentificationContext } from "./learning-deidentify.ts";
@@ -686,7 +688,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       throw invalid(`Model "${ref.model}" cannot serve kind "${kind}" with required capabilities.`);
     }
     if (snap.allowedModels && !snap.allowedModels.includes(refKey(ref))) {
-      throw forbidden(`Model "${entry.name}" is not among the models allowed by organization policy (models.policy.allowedModels).`);
+      throw new WorkspaceError("forbidden", `Your organization does not allow the model "${entry.name}".`, { detail: { resolution: "forbidden_by_policy", rule: "models.policy.allowedModels", level: "organization" } });
     }
     return { conn, entry };
   }
@@ -814,9 +816,9 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
     }
   }
 
-  const requireAdminPrivilege = async (context: ExecutionContext, privilegeIds: string[], reason: string) => {
+  const requireAdminPrivilege = async (context: ExecutionContext, privilegeIds: string[]) => {
     if (!(await hasPrivilege(context, privilegeIds))) {
-      throw forbidden(reason);
+      throw await privilegeRefusal(context, privilegeIds);
     }
   };
 
@@ -1476,9 +1478,9 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
             attention: {
               kind: "models.release.guardrail.breach",
               level: "P0",
-              levelReason: `Release guardrail breached: ${reason}`,
+              levelReason: { id: "models.release.guardrail.breach.body" },
               decision: false,
-              secondLevelLinks: [{ kind: "other", label: "Open AI releases in Admin", href: "/#/admin/p/models.ai/releases" }],
+              secondLevelLinks: [{ kind: "other", label: { id: "models.release.open" }, href: "/#/admin/p/models.ai/releases" }],
             },
           }).catch(() => ({ told: [] as string[] }));
           p0Notified = sent.told;
@@ -1852,7 +1854,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
           kind: "models.provider.degraded",
           level: "P1",
           decision: false,
-          secondLevelLinks: [{ kind: "setting", label: "Open AI connections", href: "/#/admin/p/models.ai/connections" }],
+          secondLevelLinks: [{ kind: "setting", label: { id: "models.provider.open" }, href: "/#/admin/p/models.ai/connections" }],
         },
       }).catch(() => ({ told: [] as string[] }));
       notified = result.told.length > 0;
@@ -2180,7 +2182,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         properties: { processes: { type: "array", items: { type: "object" } } },
       },
     }, async (_input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage"], "Requires models.process.manage privilege to list processes.");
+      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage"]);
       return { processes: await repository.listProcesses(context.workspace) };
     }),
 
@@ -2199,7 +2201,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       },
       output: { type: "object", required: ["process"], properties: { process: { type: "object" } } },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage"], "Requires models.process.manage privilege to inspect processes.");
+      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage"]);
       const found = input.id
         ? await repository.getProcess(context.workspace, input.id)
         : input.slug
@@ -2264,7 +2266,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       },
       output: { type: "object", required: ["process"], properties: { process: { type: "object" } } },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage"], "Requires models.process.manage privilege to register processes.");
+      await requireAdminPrivilege(context, ["models.process.manage"]);
       const existing = await repository.getProcessBySlug(context.workspace, input.slug);
       const ts = now();
       const entry: ProcessCatalogEntry = {
@@ -2308,7 +2310,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage"], "Requires models.process.manage privilege to run process discovery.");
+      await requireAdminPrivilege(context, ["models.process.manage"]);
       const limit = input.limit ?? 500;
       const [outboxEvents, auditRecords] = await Promise.all([
         events ? events.list({ workspace: context.workspace, limit }).catch(() => []) : Promise.resolve([]),
@@ -2452,7 +2454,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       },
       output: { type: "object", required: ["process"], properties: { process: { type: "object" } } },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage"], "Requires models.process.manage privilege to configure process SLOs.");
+      await requireAdminPrivilege(context, ["models.process.manage"]);
       const found = input.processId
         ? await repository.getProcess(context.workspace, input.processId)
         : input.slug
@@ -2505,7 +2507,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       },
       output: { type: "object", required: ["instance"], properties: { instance: { type: "object" } } },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage", "models.release.promote"], "Requires models.process.manage privilege to record process instances.");
+      await requireAdminPrivilege(context, ["models.process.manage", "models.release.promote"]);
       const proc = input.processId
         ? await repository.getProcess(context.workspace, input.processId)
         : input.slug
@@ -2569,7 +2571,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage"], "Requires models.process.manage privilege to read process metrics.");
+      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage"]);
       const proc = input.processId
         ? await repository.getProcess(context.workspace, input.processId)
         : input.slug
@@ -2612,7 +2614,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage"], "Requires models.process.manage privilege to read process maps.");
+      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage"]);
       const proc = input.processId
         ? await repository.getProcess(context.workspace, input.processId)
         : input.slug
@@ -2773,7 +2775,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.release.promote", "models.learning.manage", "models.budget.manage"], "Requires AI release privileges to list releases.");
+      await requireAdminPrivilege(context, ["models.release.promote", "models.learning.manage", "models.budget.manage"]);
       const [releases, replays, rollouts] = await Promise.all([
         repository.listAiReleases(context.workspace, input.status),
         repository.listReplays(context.workspace),
@@ -2803,7 +2805,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async ({ id }, context) => {
-      await requireAdminPrivilege(context, ["models.release.promote", "models.learning.manage", "models.budget.manage"], "Requires AI release privileges to inspect a release.");
+      await requireAdminPrivilege(context, ["models.release.promote", "models.learning.manage", "models.budget.manage"]);
       const release = await repository.getAiRelease(context.workspace, id);
       if (!release) throw notFound(`AI release "${id}" was not found.`);
       const [replays, rollouts] = await Promise.all([
@@ -2837,7 +2839,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async ({ baselineId, candidateId }, context) => {
-      await requireAdminPrivilege(context, ["models.release.promote", "models.learning.manage", "models.budget.manage"], "Requires AI release privileges to diff releases.");
+      await requireAdminPrivilege(context, ["models.release.promote", "models.learning.manage", "models.budget.manage"]);
       const [base, cand] = await Promise.all([
         repository.getAiRelease(context.workspace, baselineId),
         repository.getAiRelease(context.workspace, candidateId),
@@ -2887,7 +2889,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       },
       output: { type: "object", required: ["release"], properties: { release: { type: "object" } } },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.release.promote", "models.budget.manage"], "Requires models.release.promote privilege to propose an AI release.");
+      await requireAdminPrivilege(context, ["models.release.promote", "models.budget.manage"]);
       const active = input.parentReleaseId
         ? await repository.getAiRelease(context.workspace, input.parentReleaseId)
         : await repository.getActiveAiRelease(context.workspace);
@@ -3002,7 +3004,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.release.promote", "models.learning.manage"], "Requires AI release privileges to run sandbox replay.");
+      await requireAdminPrivilege(context, ["models.release.promote", "models.learning.manage"]);
       const candidate = await repository.getAiRelease(context.workspace, input.releaseId);
       if (!candidate) throw notFound(`Candidate AI release "${input.releaseId}" was not found.`);
       if (!input.previewOnly && (candidate.status === "active" || candidate.status === "rolling_out" || candidate.status === "superseded")) {
@@ -3267,8 +3269,8 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       if (replayBudgetLimitUsd !== undefined && wouldExceedReplayBudget) {
         throw new WorkspaceError(
           "rate_limited",
-          `Sandbox replay estimated at $${budgetEstimateUsd.toFixed(4)} would exceed the organization's monthly replay budget ($${replayBudgetSpentUsd.toFixed(4)} of $${replayBudgetLimitUsd.toFixed(4)} used). Raise models.budget.replay in Admin › Apps › AI models › Policies to continue.`,
-          { detail: { state: "budget" }, retryable: false },
+          (await refusalMessages(context))("models.refusal.replayBudget"),
+          { detail: { rule: "models.budget.replay", estimateUsd: budgetEstimateUsd, spentUsd: replayBudgetSpentUsd, limitUsd: replayBudgetLimitUsd, state: "budget" }, retryable: false },
         );
       }
       // Fail closed: 0-case replay MUST never pass the promotion gate (Finding #3).
@@ -3741,7 +3743,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.release.promote"], "Requires models.release.promote privilege to start or widen a release rollout.");
+      await requireAdminPrivilege(context, ["models.release.promote"]);
       if (await emergencyStop?.()?.isActive(context.workspace)) {
         throw conflict("Organization-wide emergency stop is active; starting new AI release rollouts is paused until an administrator lifts it.");
       }
@@ -3900,7 +3902,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.release.promote", "models.process.manage"], "Requires release or process privileges to check rollout guardrails.");
+      await requireAdminPrivilege(context, ["models.release.promote", "models.process.manage"]);
       const active = input.rolloutId
         ? [await repository.getReleaseRollout(context.workspace, input.rolloutId)].filter((r): r is ReleaseRolloutRecord => Boolean(r && r.status === "active"))
         : await repository.listReleaseRollouts(context.workspace, { status: "active" });
@@ -3950,7 +3952,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.release.promote", "models.learning.manage"], "Requires release privileges to evaluate A/B rollouts.");
+      await requireAdminPrivilege(context, ["models.release.promote", "models.learning.manage"]);
       const rollout = await repository.getReleaseRollout(context.workspace, input.rolloutId);
       if (!rollout || rollout.mode !== "ab" || !rollout.abConfig) {
         throw notFound(`A/B rollout "${input.rolloutId}" was not found.`);
@@ -4030,7 +4032,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async ({ releaseId, resolvedFeedback: resolvedInput }, context) => {
-      await requireAdminPrivilege(context, ["models.release.promote"], "Promoting an AI configuration release requires the models.release.promote privilege.");
+      await requireAdminPrivilege(context, ["models.release.promote"]);
       if (await emergencyStop?.()?.isActive(context.workspace)) {
         throw conflict("Emergency stop is active: AI configuration releases cannot be promoted until the stop is lifted.");
       }
@@ -4140,7 +4142,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         properties: { release: { type: "object" }, restoredRelease: { type: "object" } },
       },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.release.promote"], "Rolling back an AI release requires the models.release.promote privilege.");
+      await requireAdminPrivilege(context, ["models.release.promote"]);
       const ts = now();
       let updatedRelease!: AiReleaseRecord;
       let restoredRelease: AiReleaseRecord | undefined;
@@ -4262,7 +4264,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       if ("userId" in raw || "personId" in raw || "actorId" in raw) {
         throw forbidden("Per-person trace queries are strictly prohibited under Part L.6 (decision 0077).");
       }
-      await requireAdminPrivilege(context, ["models.trace.read"], "Reading model call traces requires the models.trace.read privilege (M.6).");
+      await requireAdminPrivilege(context, ["models.trace.read"]);
       await writeAudit(context, "models.trace.list", { resource: { workspace: context.workspace, type: "models.trace", id: "list" } }, true);
 
       const [policies, allDepts, retentionDays] = await Promise.all([
@@ -4302,7 +4304,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       },
       output: { type: "object", required: ["trace"], properties: { trace: { type: "object" } } },
     }, async ({ id }, context) => {
-      await requireAdminPrivilege(context, ["models.trace.read"], "Reading model call traces requires the models.trace.read privilege (M.6).");
+      await requireAdminPrivilege(context, ["models.trace.read"]);
       await writeAudit(context, "models.trace.get", { resource: { workspace: context.workspace, type: "models.trace", id } }, true);
       const [tr, policies, allDepts, retentionDays] = await Promise.all([
         repository.getCallTrace(context.workspace, id),
@@ -4335,7 +4337,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       },
       output: { type: "object", required: ["tasks"], properties: { tasks: { type: "array", items: { type: "object" } } } },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage", "models.budget.manage"], "Requires task management privileges to list task cards.");
+      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage", "models.budget.manage"]);
       return { tasks: await repository.listTasks(context.workspace, input.useId) };
     }),
 
@@ -4352,7 +4354,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       },
       output: { type: "object", required: ["task"], properties: { task: { type: "object" } } },
     }, async ({ id }, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage", "models.budget.manage"], "Requires task management privileges to inspect a task card.");
+      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage", "models.budget.manage"]);
       const task = await repository.getTask(context.workspace, id);
       if (!task) throw notFound(`Task card "${id}" was not found.`);
       return { task };
@@ -4406,7 +4408,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       },
       output: { type: "object", required: ["task"], properties: { task: { type: "object" } } },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage"], "Requires models.process.manage privilege to edit task cards.");
+      await requireAdminPrivilege(context, ["models.process.manage", "models.learning.manage"]);
       const declared = declaredUses.get(input.useId);
       if (!declared) {
         throw notFound(`No module declares the AI use "${input.useId}".`);
@@ -4497,7 +4499,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       },
       output: { type: "object", required: ["deleted"], properties: { deleted: { type: "boolean" } } },
     }, async ({ id }, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage"], "Requires models.process.manage privilege to delete task cards.");
+      await requireAdminPrivilege(context, ["models.process.manage"]);
       const existing = await repository.getTask(context.workspace, id);
       const deleted = await repository.deleteTask(context.workspace, id);
       if (deleted && existing) {
@@ -4536,7 +4538,7 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
         },
       },
     }, async (input, context) => {
-      await requireAdminPrivilege(context, ["models.process.manage", "models.budget.manage", "models.learning.manage"], "Requires model administration privileges to inspect task binding resolution.");
+      await requireAdminPrivilege(context, ["models.process.manage", "models.budget.manage", "models.learning.manage"]);
       return resolveTaskBinding({
         workspace: context.workspace,
         useId: input.useId,

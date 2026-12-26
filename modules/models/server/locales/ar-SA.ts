@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "مزوّدو النماذج لاستخدام {use} غير متاحين حاليًا. يستمر تطبيق القواعد المعتادة من دون نماذج الذكاء الاصطناعي.",
   "models.provider.degraded.title": "نموذج الذكاء الاصطناعي غير متاح، لذا تُطبَّق القواعد فقط",
   "models.release.guardrail.breach.body": "تم تجاوز أحد حدود العملية أو الانتباه، فتراجع النظام عن نشر الإصدار في القسم بخطوة واحدة. راجع سجل إصدارات الذكاء الاصطناعي للاطّلاع على التفاصيل.",
-  "models.release.guardrail.breach.title": "P0: تم التراجع تلقائيًا عن إصدار الذكاء الاصطناعي {release}"
+  "models.release.guardrail.breach.title": "P0: تم التراجع تلقائيًا عن إصدار الذكاء الاصطناعي {release}",
+  "models.refusal.choice": "لم يعد بإمكانك اختيار {model}. اختر نموذجًا آخر.",
+  "models.refusal.replayBudget": "ستتجاوز تكلفة إعادة التشغيل هذه ما تبقّى من ميزانية إعادة التشغيل لهذا الشهر. يمكن للمسؤول زيادة الميزانية.",
+  "models.refusal.evaluateFirst": "قيّم هذا النموذج قبل ترقيته.",
+  "models.refusal.tidy": "لم تُفعّل مؤسستك تنقيح النص المُملى لأي إدخال صوتي.",
+  "models.learning.proposal.open": "فتح بيانات التعلّم الخاصة بك",
+  "models.learning.erasure.open": "فتح بيانات التعلّم",
+  "models.release.open": "فتح إصدارات الذكاء الاصطناعي",
+  "models.provider.open": "فتح اتصالات الذكاء الاصطناعي",
 };

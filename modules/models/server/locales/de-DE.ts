@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "Die Modellanbieter für {use} sind derzeit nicht verfügbar. Die üblichen Regeln werden ohne KI-Modelle weiter ausgeführt.",
   "models.provider.degraded.title": "KI-Modell nicht verfügbar – nur Regeln aktiv",
   "models.release.guardrail.breach.body": "Ein Grenzwert für Prozesse oder Aufmerksamkeit wurde überschritten. Die Einführung in der Abteilung wurde in einem Schritt zurückgenommen. Details finden Sie im KI-Versionsverlauf.",
-  "models.release.guardrail.breach.title": "P0: KI-Release {release} automatisch zurückgesetzt"
+  "models.release.guardrail.breach.title": "P0: KI-Release {release} automatisch zurückgesetzt",
+  "models.refusal.choice": "{model} kann nicht mehr gewählt werden. Wählen Sie ein anderes Modell.",
+  "models.refusal.replayBudget": "Diese Wiederholung würde mehr kosten, als vom Wiederholungsbudget dieses Monats übrig ist. Ein Administrator kann das Budget erhöhen.",
+  "models.refusal.evaluateFirst": "Bewerten Sie dieses Modell, bevor Sie es freigeben.",
+  "models.refusal.tidy": "Ihre Organisation überarbeitet diktierten Text bei keiner Spracheingabe.",
+  "models.learning.proposal.open": "Ihre Lerndaten öffnen",
+  "models.learning.erasure.open": "Lerndaten öffnen",
+  "models.release.open": "KI-Releases öffnen",
+  "models.provider.open": "KI-Verbindungen öffnen",
 };

@@ -29,4 +29,12 @@ export default {
   "models.learning.proposal.flow.thursday": "星期四",
   "models.learning.proposal.flow.friday": "星期五",
   "models.learning.proposal.flow.saturday": "星期六",
+  "models.refusal.choice": "你已无法选择“{model}”。请选择其他模型。",
+  "models.refusal.replayBudget": "此次回放的费用将超出本月剩余的回放预算。管理员可以提高预算。",
+  "models.refusal.evaluateFirst": "请先评估此模型，再将其推广使用。",
+  "models.refusal.tidy": "你的组织未对任何语音输入开启文字整理。",
+  "models.learning.proposal.open": "打开你的学习数据",
+  "models.learning.erasure.open": "打开学习数据",
+  "models.release.open": "打开 AI 发布版本",
+  "models.provider.open": "打开 AI 连接",
 };

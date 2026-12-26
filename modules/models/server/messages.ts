@@ -29,4 +29,12 @@ export default {
   "models.learning.proposal.flow.thursday": "Thursday",
   "models.learning.proposal.flow.friday": "Friday",
   "models.learning.proposal.flow.saturday": "Saturday",
+  "models.refusal.choice": "You can no longer choose {model}. Pick another model.",
+  "models.refusal.replayBudget": "This replay would cost more than is left of this month’s replay budget. An administrator can raise the budget.",
+  "models.refusal.evaluateFirst": "Evaluate this model before you promote it.",
+  "models.refusal.tidy": "Your organization does not tidy up dictated text for any voice input.",
+  "models.learning.proposal.open": "Open your learning data",
+  "models.learning.erasure.open": "Open learning data",
+  "models.release.open": "Open AI releases",
+  "models.provider.open": "Open AI connections",
 };

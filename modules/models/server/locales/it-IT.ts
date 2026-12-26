@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "I fornitori di modelli per {use} non sono al momento disponibili. Le regole abituali continuano a essere eseguite senza modelli IA.",
   "models.provider.degraded.title": "Modello IA non disponibile, sono attive solo le regole",
   "models.release.guardrail.breach.body": "È stato superato un limite di processo o di attenzione. Il deployment del reparto è stato annullato in un’unica operazione. Per i dettagli consulta la cronologia delle versioni IA.",
-  "models.release.guardrail.breach.title": "P0: ripristino automatico della versione precedente al rilascio IA {release}"
+  "models.release.guardrail.breach.title": "P0: ripristino automatico della versione precedente al rilascio IA {release}",
+  "models.refusal.choice": "Non puoi più scegliere {model}. Scegli un altro modello.",
+  "models.refusal.replayBudget": "Questa riesecuzione costerebbe più di quanto resta del budget di riesecuzione di questo mese. Un amministratore può aumentarlo.",
+  "models.refusal.evaluateFirst": "Valuta questo modello prima di promuoverlo.",
+  "models.refusal.tidy": "La tua organizzazione non ha attivato la revisione del testo dettato per nessun input vocale.",
+  "models.learning.proposal.open": "Apri i tuoi dati di apprendimento",
+  "models.learning.erasure.open": "Apri i dati di apprendimento",
+  "models.release.open": "Apri i rilasci IA",
+  "models.provider.open": "Apri le connessioni IA",
 };

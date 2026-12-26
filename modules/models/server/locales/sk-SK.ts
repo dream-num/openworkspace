@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "Poskytovatelia modelov pre {use} sú momentálne nedostupní. Bežné pravidlá naďalej fungujú bez modelov AI.",
   "models.provider.degraded.title": "Model AI nie je dostupný. Aktívne sú len pravidlá",
   "models.release.guardrail.breach.body": "Bol prekročený limit procesu alebo pozornosti. Nasadenie v oddelení sa vrátilo späť v jednom kroku. Podrobnosti nájdete v histórii vydaní AI.",
-  "models.release.guardrail.breach.title": "P0: Vydanie AI {release} bolo automaticky vrátené späť"
+  "models.release.guardrail.breach.title": "P0: Vydanie AI {release} bolo automaticky vrátené späť",
+  "models.refusal.choice": "Model {model} už nemožno vybrať. Vyberte iný model.",
+  "models.refusal.replayBudget": "Toto prehratie by stálo viac, než zostáva z rozpočtu prehratí na tento mesiac. Správca môže rozpočet zvýšiť.",
+  "models.refusal.evaluateFirst": "Pred nasadením tento model vyhodnoťte.",
+  "models.refusal.tidy": "Vaša organizácia nemá zapnutú úpravu nadiktovaného textu pre žiadny hlasový vstup.",
+  "models.learning.proposal.open": "Otvoriť vaše tréningové údaje",
+  "models.learning.erasure.open": "Otvoriť tréningové údaje",
+  "models.release.open": "Otvoriť vydania AI",
+  "models.provider.open": "Otvoriť pripojenia AI",
 };

@@ -114,7 +114,7 @@ export function refOfKey(key: string): ModelRef | undefined {
 }
 const modelKeys = (key: string) => (value: ConfigValue) => {
   const wrong = (value as string[]).find((entry) => !refOfKey(entry));
-  if (wrong) throw new WorkspaceError("invalid_input", `${key} lists models as <connection>/<model>, as models.model.list names them, not "${wrong}".`);
+  if (wrong) throw new WorkspaceError("invalid_input", `Models are listed as <connection>/<model>, not "${wrong}".`, { detail: { setting: key }, hint: "`models.model.list` names them.", hintCapabilities: ["models.model.list"] });
   return value;
 };
 
@@ -363,7 +363,7 @@ export function organizationPolicy(options: {
     const { whose, amounts } = budgetWords(state);
     if (state.state === "warning") return { warn: `${whose[0].toUpperCase()}${whose.slice(1)} is ${state.warnPercent}% used or more (${amounts}).` };
     if (state.of === "replay") {
-      return { refuse: `${whose} is used up (${amounts}). Sandbox replays pause until next month or until an administrator raises models.budget.replay.` };
+      return { refuse: `${whose} is used up (${amounts}). Sandbox replays pause until next month or until an administrator raises the replay budget.` };
     }
     if (state.of === "meetingHost" && state.placeLimitMicros !== undefined) return { refuse: `${whose} is used up (${amounts}). The agent stopped model calls for this meeting until an administrator raises the meeting budget.` };
     if (state.of === "spaceAgent" && state.placeLimitMicros !== undefined) return { refuse: `${whose} is used up (${amounts}). The agent paused model calls for this space until next month or until an administrator raises the space budget.` };

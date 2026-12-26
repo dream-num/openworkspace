@@ -28,5 +28,13 @@ export default {
   "models.provider.degraded.body": "ارائه‌دهندگان مدل برای {use} در حال حاضر در دسترس نیستند. قوانین معمول بدون مدل هوش مصنوعی همچنان اجرا می‌شوند.",
   "models.provider.degraded.title": "مدل هوش مصنوعی در دسترس نیست و فقط قوانین اجرا می‌شوند",
   "models.release.guardrail.breach.body": "به‌دلیل نقض محدودیت فرایند یا توجه، استقرار در واحد سازمانی در یک مرحله برگردانده شد. برای جزئیات، سابقهٔ انتشار هوش مصنوعی را ببینید.",
-  "models.release.guardrail.breach.title": "P0: انتشار نسخهٔ هوش مصنوعی {release} به‌طور خودکار برگردانده شد"
+  "models.release.guardrail.breach.title": "P0: انتشار نسخهٔ هوش مصنوعی {release} به‌طور خودکار برگردانده شد",
+  "models.refusal.choice": "دیگر نمی‌توانید {model} را انتخاب کنید. مدل دیگری برگزینید.",
+  "models.refusal.replayBudget": "هزینهٔ این بازپخش از باقی‌ماندهٔ بودجهٔ بازپخش این ماه بیشتر می‌شود. مدیر می‌تواند بودجه را افزایش دهد.",
+  "models.refusal.evaluateFirst": "پیش از ارتقای این مدل، آن را ارزیابی کنید.",
+  "models.refusal.tidy": "سازمان شما مرتب‌سازی متن گفته‌شده را برای هیچ ورودی صوتی روشن نکرده است.",
+  "models.learning.proposal.open": "باز کردن داده‌های یادگیری شما",
+  "models.learning.erasure.open": "باز کردن داده‌های یادگیری",
+  "models.release.open": "باز کردن نسخه‌های هوش مصنوعی",
+  "models.provider.open": "باز کردن اتصال‌های هوش مصنوعی",
 };
