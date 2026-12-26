@@ -475,6 +475,8 @@ export type StoredMentionTask = MentionTask & {
   /** Operations admitted on the mentioned MCP connector when the person asked. */
   operations?: string[];
   reason?: string;
+  /** The rule that refused the task, for programs: the reason says it in words. */
+  rule?: { id: string; level: string };
   /** An admission refusal the requester may see after losing a file they read. */
   refused?: true;
   /** The author's answer to a question, until it is sent. */

@@ -23,7 +23,9 @@ import { noteAudit, Unrecorded, type AuditRepository } from "@open-workspace/ser
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
-import { privateDataRefuses } from "@open-workspace/server-core/data-policy";
+import { PRIVATE_DATA_SETTING, privateDataRefuses } from "@open-workspace/server-core/data-policy";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import { formatters } from "@open-workspace/intl/format";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
@@ -898,7 +900,12 @@ export function startConnectors(options: ConnectorsOptions) {
       throw new WorkspaceError("forbidden", (await texts(context))("automation.refusal.privateOnly", { name: connector.name }), { detail: { resolution: "forbidden_by_policy", rule: "automation.connectionsPrivateOnly", level: "organization" }, hint: ADMIN_HINT });
     }
     if (Object.keys(args).length) {
-      if (privateDataRefuses(undefined, await settings.privateKinds(context.workspace), { name: connector.name, private: connector.data.private })) throw new WorkspaceError("forbidden", (await texts(context))("automation.refusal.privateData", { name: connector.name }), { detail: { resolution: "forbidden_by_policy", rule: "models.policy.privateData", level: "organization" }, hint: ADMIN_HINT });
+      const kept = await settings.privateKinds(context.workspace) ?? [];
+      if (privateDataRefuses(undefined, kept, { name: connector.name, private: connector.data.private })) {
+        const t = await texts(context);
+        const kinds = formatters(context.localization ?? productLocalization).list(kept.map((kind) => t("automation.data.kind", { kind })));
+        throw new WorkspaceError("forbidden", t("automation.refusal.privateData", { name: connector.name, kinds }), { detail: { resolution: "forbidden_by_policy", rule: PRIVATE_DATA_SETTING, level: "organization", kinds: [...kept] }, hint: ADMIN_HINT });
+      }
     }
     if (options.region) {
       try {

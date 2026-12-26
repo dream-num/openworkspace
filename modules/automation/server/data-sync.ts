@@ -49,6 +49,7 @@ import type { OutsideTransport } from "./outside.ts";
 import type {
   AutomationRepository, StoredDataConnection, StoredDataNode, StoredDataNodeGrant, StoredDataNodeVersion,
 } from "./repository.ts";
+import { texts } from "./texts.ts";
 import type { EngineStep, EngineStepInput, EngineStepResult } from "./runner.ts";
 import type { StepFinding, StepVerifier } from "./verify.ts";
 
@@ -718,6 +719,17 @@ export function startDataSync(options: DataSyncOptions) {
     }).catch(() => undefined);
   }
 
+  /** Refuses where policy lets no personal connection write out of the workspace. Answers the level the rule in effect is from. */
+  async function allowPersonalWrites(context: ExecutionContext, name: string): Promise<string> {
+    const policy = await configuration?.resolve(PERSONAL_CONNECTIONS_OUTBOUND_WRITE, { organization: context.workspace, user: context.actor.id });
+    const level = policy?.source ?? "default";
+    if (policy?.value === "forbidden") {
+      throw new WorkspaceError("forbidden", (await texts(context))("automation.refusal.personalWriteForbidden", { name }),
+        { detail: { resolution: "forbidden_by_policy", rule: PERSONAL_CONNECTIONS_OUTBOUND_WRITE, level } });
+    }
+    return level;
+  }
+
   /**
    * Enforces the decision 0042 safety floor before executing any outbound write through a personal connection.
    * Always validates workspace, asker, capability, and cryptographic canonical payload digest strictly through
@@ -734,21 +746,13 @@ export function startDataSync(options: DataSyncOptions) {
     },
     approvalRequestId?: string,
   ): Promise<void> {
-    const policyValue = (await configuration?.value<PersonalOutboundWritePolicy>(PERSONAL_CONNECTIONS_OUTBOUND_WRITE, {
-      organization: context.workspace,
-      user: context.actor.id,
-    })) ?? "ask_first";
-    if (policyValue === "forbidden") {
-      throw new WorkspaceError(
-        "forbidden",
-        `Writing out of the workspace through personal connection "${connection.name}" is forbidden by policy (${PERSONAL_CONNECTIONS_OUTBOUND_WRITE}).`,
-        { detail: { resolution: "forbidden_by_policy", rule: PERSONAL_CONNECTIONS_OUTBOUND_WRITE } },
-      );
-    }
+    const t = await texts(context);
+    const { name } = connection;
+    const level = await allowPersonalWrites(context, name);
     if (!requests) {
       throw new WorkspaceError(
         "forbidden",
-        `Writing out of the workspace through personal connection "${connection.name}" requires explicit approval under decision 0042.`,
+        t("automation.refusal.personalWriteApproval", { name }),
         { detail: { resolution: "approve_yourself", rule: PERSONAL_CONNECTIONS_OUTBOUND_WRITE } },
       );
     }
@@ -794,24 +798,25 @@ export function startDataSync(options: DataSyncOptions) {
     const ruling = {
       decision: "ask" as const,
       rule: { key: PERSONAL_CONNECTIONS_OUTBOUND_WRITE, level: "organization" as const },
-      because: `Writing out of the workspace through personal connection "${connection.name}" is a safety floor under decision 0042 and requires explicit approval.`,
+      because: t("automation.refusal.personalWriteApproval", { name }),
     };
     const promptOptions = {
-      title: `Approve outbound write to ${connection.name}`,
-      message: `Approve writing data out of the workspace via your personal connection "${connection.name}" (${connection.address}).`,
+      title: t("automation.request.personalWrite.title", { name }),
+      message: t("automation.request.personalWrite.message", { name, address: connection.address }),
     };
 
     let requestRecord = await requests.confirmation(context, definition, act, ruling, { make: true, ...promptOptions });
     if (!requestRecord) {
-      throw new WorkspaceError("forbidden", `Approval is required before writing out through personal connection "${connection.name}".`);
+      throw new WorkspaceError("forbidden", t("automation.refusal.personalWriteApproval", { name }));
     }
 
     // If caller supplied an explicit approvalRequestId, it MUST match the verified confirmation bound to this exact act!
     if (approvalRequestId && requestRecord.id !== approvalRequestId) {
       throw new WorkspaceError(
         "forbidden",
-        `Approval request "${approvalRequestId}" does not match an active confirmation for this exact outbound write.`,
-        { detail: { resolution: "approve_yourself", rule: PERSONAL_CONNECTIONS_OUTBOUND_WRITE } },
+        t("automation.refusal.personalWriteApproval", { name }),
+        // The approval named was given for another act, or for none.
+        { detail: { resolution: "approve_yourself", rule: PERSONAL_CONNECTIONS_OUTBOUND_WRITE, mismatched: approvalRequestId } },
       );
     }
 
@@ -819,11 +824,11 @@ export function startDataSync(options: DataSyncOptions) {
     if (requestRecord.state === "approved" && requestRecord.usedAt !== undefined) {
       requestRecord = await requests.confirmation(context, definition, act, ruling, { make: true, renew: true, ...promptOptions });
       if (!requestRecord) {
-        throw new WorkspaceError("forbidden", `A fresh approval is required before repeating this outbound write to "${connection.name}".`);
+        throw new WorkspaceError("forbidden", t("automation.refusal.personalWriteApproval", { name }));
       }
       throw new WorkspaceError(
         "forbidden",
-        `Previous approval was already used; writing out through personal connection "${connection.name}" requires a fresh explicit approval under decision 0042.`,
+        t("automation.refusal.personalWriteApproval", { name }),
         {
           detail: {
             resolution: "approve_yourself",
@@ -845,8 +850,8 @@ export function startDataSync(options: DataSyncOptions) {
       if (!claimed) {
         throw new WorkspaceError(
           "forbidden",
-          `The approval request (${requestRecord.id}) for writing out through personal connection "${connection.name}" was already consumed.`,
-          { detail: { resolution: "approve_yourself", rule: PERSONAL_CONNECTIONS_OUTBOUND_WRITE } },
+          t("automation.refusal.personalWriteApproval", { name }),
+          { detail: { resolution: "approve_yourself", rule: PERSONAL_CONNECTIONS_OUTBOUND_WRITE, consumed: requestRecord.id } },
         );
       }
       return;
@@ -855,7 +860,7 @@ export function startDataSync(options: DataSyncOptions) {
     if (requestRecord.state === "waiting") {
       throw new WorkspaceError(
         "forbidden",
-        `Writing out of the workspace through personal connection "${connection.name}" requires explicit approval under decision 0042.`,
+        t("automation.refusal.personalWriteApproval", { name }),
         {
           detail: {
             resolution: "approve_yourself",
@@ -873,8 +878,8 @@ export function startDataSync(options: DataSyncOptions) {
 
     throw new WorkspaceError(
       "forbidden",
-      `The approval request for writing out through personal connection "${connection.name}" was ${requestRecord.state}.`,
-      { detail: { resolution: "forbidden_by_policy", rule: PERSONAL_CONNECTIONS_OUTBOUND_WRITE, state: requestRecord.state } },
+      t("automation.refusal.personalWriteEnded", { name }),
+      { detail: { resolution: "forbidden_by_policy", rule: PERSONAL_CONNECTIONS_OUTBOUND_WRITE, level, state: requestRecord.state } },
     );
   }
 
@@ -1029,13 +1034,8 @@ export function startDataSync(options: DataSyncOptions) {
     if (!connection || connection.layer !== "personal") {
       throw new WorkspaceError("not_found", "Personal data connection not found.");
     }
-    const personalPolicy = await requirePersonalAccess(context, connection);
-    if (input.mode === "write" && personalPolicy.outboundWritePolicy === "forbidden") {
-      throw new WorkspaceError(
-        "forbidden",
-        "Your organization policy forbids outbound writes through personal data connections.",
-      );
-    }
+    await requirePersonalAccess(context, connection);
+    if (input.mode === "write") await allowPersonalWrites(context, connection.name);
 
     if (!connection.enabled) {
       throw new WorkspaceError(

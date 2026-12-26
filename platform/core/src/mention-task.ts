@@ -57,6 +57,8 @@ export interface MentionTaskView extends Pick<MentionTask, "id" | "conversation"
   /** Only the requester receives the id needed to decide this particular approval. */
   ask?: { id: string; question: string };
   reason?: string;
+  /** The rule that refused the task, beside the reason a person reads. */
+  rule?: { id: string; level: string };
   waitReason?: MentionTask["waitReason"];
   authorization_details?: AuthorizationDetail[];
   grantUrl?: string;
@@ -68,7 +70,8 @@ export const mentionTaskViewSchema = {
     id, conversation: id, thread: id, state: { enum: chatTaskStates }, author: id, canCancel: { type: "boolean" },
     read: { type: "array", items: resourceRefSchema }, answer: { type: "string" }, question: { type: "string" },
     ask: { type: "object", additionalProperties: false, required: ["id", "question"], properties: { id, question: id } },
-    reason: id, waitReason: { enum: waitReasons }, authorization_details: authorizationDetailsSchema, grantUrl: id,
+    reason: id, rule: { type: "object", additionalProperties: false, required: ["id", "level"], properties: { id, level: id } },
+    waitReason: { enum: waitReasons }, authorization_details: authorizationDetailsSchema, grantUrl: id,
   },
 } as const;
 
