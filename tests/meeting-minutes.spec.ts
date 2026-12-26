@@ -14,7 +14,6 @@ test("a meeting organizer requests minutes, plays their original evidence and re
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     await expect.poll(async () => Boolean((await (await page.request.get(server.origin + "/workspace-api/session")).json()).principal?.workspace?.id)).toBe(true);
     const { principal } = await (await page.request.get(server.origin + "/workspace-api/session")).json();
     const { id } = await finishedRecording(db, server.blobs, principal.user.id, principal.workspace.id);

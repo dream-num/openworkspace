@@ -57,12 +57,17 @@ copilotScenario("WAT-06 asks the meeting organizer to share exact highlights wit
   await t.waitFor(async () => assert.equal((await ok("minutes.summary.get", { summary })).state, "ready"), { timeout: 20000 });
   const ready = await ok("minutes.summary.get", { summary });
   const delivered = async (who: Headers) => (await ok("notifications.notification.list", { app: "copilot" }, who)).notifications.filter((notice: { body?: string }) => notice.body?.includes("staffing forecast"));
-  await ok("copilot.agent.wake", {});
   const requested = async () => (await ok("workspace.request.list", { role: "decider", states: ["waiting"] })).find((entry: { capability: string }) => entry.capability === "copilot.meeting.distribute");
   const blocked = async () => assert.fail(JSON.stringify({
     requests: (await ok("workspace.request.list", { role: "decider" })).map((row: { id: string; capability: string; state: string }) => [row.id, row.capability, row.state]),
     jobs: (await ok("workspace.task.list", { limit: 10 })).map((row: { kind: string; state: string; error?: object }) => [row.kind, row.state, row.error]),
   }));
+  // A summary reads as ready before its event reaches the agent. Woken sooner, the agent finds nothing, and the
+  // event's own wake waits for the end of its minute.
+  await t.waitFor(async () => assert.ok(
+    (await app.database.copilot.inbox("default", "ada", 50)).some(item => item.source.name === "minutes.summary.ready") || await requested(),
+  ), { timeout: 15000 }).catch(blocked);
+  await ok("copilot.agent.wake", {});
   // The background task commits the request before its listener creates the pending
   // change. Opening the details earlier cannot record the organizer's review.
   await t.waitFor(async () => {

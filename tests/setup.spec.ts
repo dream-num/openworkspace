@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { agentColors } from "../platform/core/src/agent-face.ts";
-import { chooseInitialLayout, CORE, fillAdministrator, freshServer, makeAdministrator, openAgentSetup, skipStarterPack, WITH_AI } from "./support/first-run";
+import { chooseInitialLayout, CORE, fillAdministrator, freshServer, makeAdministrator, openAgentSetup, skipStarterPack, submitAdministrator, WITH_AI } from "./support/first-run";
 import { expectReadableHover } from "./support/contrast";
 import { menuItem, row, side } from "./support/workspace";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
@@ -86,10 +86,10 @@ test("SET-053: only a refused link asks for a replacement, and the original link
     await page.route("**/workspace-api/setup/begin", route => route.fulfill({
       status: 429, json: { reason: "slow-down" },
     }), { times: 1 });
-    await makeAdministrator(page);
+    await submitAdministrator(page);
     await expect(page.getByRole("alert")).toBeVisible();
     await page.reload();
-    await makeAdministrator(page);
+    await submitAdministrator(page);
     await expect(page.getByText(/The server no longer accepts that link/)).toBeVisible();
     expect(await page.evaluate(() => sessionStorage.getItem("ow:setup:pending-token"))).toBeNull();
     await page.goto(server.link);

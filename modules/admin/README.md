@@ -14,6 +14,8 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 
 The AI & knowledge section puts organization defaults, employee assistants, proactive work and review controls under Copilot for employees. A default can be personalized until it is locked with a reason. Action limits can only be tightened. The shared agent page links to identity's profile editor when available. The editor keeps its own navigation entry for roles that cannot use the agent page. Model settings now appear in Advanced settings on the models page.
 
+Generated forms use a [shared dropdown](../../docs/ui/admin.md#finding-and-changing-settings-adm-01-adm-02) for services, flow modules, departments, groups, regions, file types and interface languages. Service and module checkboxes follow the app launcher groups. Administrators can review selections by name across languages without changing the saved identifiers.
+
 ## Owns
 
 - The Admin API and the default Admin interface

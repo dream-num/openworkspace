@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
+import { openSettingChoices } from "./support/admin";
 
 /*
  * BP51 Step B — Department policy layer, IT group exceptions & priority order, IT-locked groups,
@@ -124,8 +125,10 @@ test("DAT-05, DAT-06, DAT-07: department policy inheritance/lock, IT group excep
     await policySearch.fill("organization.directoryVisibleDepartments");
     const visible = groupPolicies.getByRole("region", { name: "Visible departments in directory" });
     await visible.getByRole("button", { name: "Change" }).click();
-    await visible.getByRole("searchbox").fill("EMEA");
-    await visible.getByRole("checkbox", { name: "/Sales/EMEA" }).check();
+    const departments = await openSettingChoices(visible);
+    await departments.getByRole("searchbox").fill("EMEA");
+    await departments.getByRole("checkbox", { name: "/Sales/EMEA" }).check();
+    await departments.getByRole("button", { name: "Done" }).click();
     await visible.getByRole("button", { name: "Preview" }).click();
     await expect(visible.getByRole("status").last()).toContainText("/Sales/EMEA");
     await visible.getByRole("button", { name: "Cancel" }).click();
@@ -330,15 +333,17 @@ test("a group exception uses service names, preserves saved IDs and keeps drafts
     await expect(services.getByRole("alert")).toBeVisible();
     await expect(services.getByRole("button", { name: "Save" })).toBeDisabled();
     await services.getByRole("alert").getByRole("button").click();
-    await expect(services.getByRole("checkbox", { name: /retired/ })).toBeChecked();
-    await expect(services.getByRole("checkbox", { name: /Identity/ })).toHaveCount(0);
-    await expect(services.getByRole("checkbox", { name: /Forms/ })).toHaveCount(0);
-    await services.getByRole("searchbox").fill("calendar");
-    await services.getByRole("checkbox", { name: /Calendar/ }).check();
-    await services.getByRole("button", { name: "Show selected only" }).click();
-    await expect(services.locator(".ad-choices label")).toHaveCount(2);
-    await expect(services.getByRole("checkbox", { name: /retired/ })).toBeChecked();
-    await services.getByRole("button", { name: "Show all" }).click();
+    const panel = await openSettingChoices(services);
+    await expect(panel.getByRole("checkbox", { name: /retired/ })).toBeChecked();
+    await expect(panel.getByRole("checkbox", { name: /Identity/ })).toHaveCount(0);
+    await expect(panel.getByRole("checkbox", { name: /Forms/ })).toHaveCount(0);
+    await panel.getByRole("searchbox").fill("calendar");
+    await panel.getByRole("checkbox", { name: /Calendar/ }).check();
+    await panel.getByRole("button", { name: "Show selected only" }).click();
+    await expect(panel.getByRole("checkbox")).toHaveCount(2);
+    await expect(panel.getByRole("checkbox", { name: /retired/ })).toBeChecked();
+    await panel.getByRole("button", { name: "Show all" }).click();
+    await panel.getByRole("button", { name: "Done" }).click();
     const filter = policies.getByRole("searchbox", { name: "Filter policies" });
     await filter.fill("workspace.startPage");
     const start = policies.locator('[data-setting-key="workspace.startPage"]');
@@ -346,7 +351,9 @@ test("a group exception uses service names, preserves saved IDs and keeps drafts
     await start.getByRole("combobox").selectOption("drive");
     await start.getByRole("button", { name: "Cancel" }).click();
     await filter.clear();
-    await expect(services.getByRole("checkbox", { name: /Calendar/ })).toBeChecked();
+    await openSettingChoices(services);
+    await expect(panel.getByRole("checkbox", { name: /Calendar/ })).toBeChecked();
+    await panel.getByRole("button", { name: "Done" }).click();
     await services.getByRole("button", { name: "Save" }).click();
     await expect(services.locator(".ad-value")).toContainText("Calendar");
     const saved = await call<{ key: string; own: { value: string[] } }[]>(page, "admin.setting.list", { scope: "group", groupId: group.id });

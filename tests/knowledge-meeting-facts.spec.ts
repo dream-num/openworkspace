@@ -22,7 +22,6 @@ test("an organizer enables meeting extraction and opens a cited decision at its 
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     await expect.poll(() => db.accounts.hasAdministratorSignIn()).toBe(true);
     const session = () => page.request.get(server.origin + "/workspace-api/session").then(r => r.json());
     await expect.poll(async () => Boolean((await session()).principal?.workspace?.id)).toBe(true);

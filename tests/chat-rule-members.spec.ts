@@ -17,7 +17,6 @@ test("BRG-031: inspect the members behind a saved app destination from its space
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     const created = await call("identity.platform.installation.create", { platform: "test-chat", installation: "channel-team", appName: "Fixture bot" });
     const installation = created.installation.id;
     await call("identity.platform.installation.update", { id: installation, credentials: { signingSecret: "fixture-signing", botToken: "fixture-token" } });

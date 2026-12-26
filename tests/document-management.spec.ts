@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { openSettingChoices } from "./support/admin";
 
 /*
  * BP30 Document management end-to-end acceptance scenarios (DOCM-AT-01 to DOCM-AT-04):
@@ -38,10 +39,13 @@ test("DOCM-AT-01: an administrator restricts document creation in Admin and disa
     const kindsRow = hedy.getByRole("region", { name: "Allowed file kinds for creation" });
     await expect(kindsRow).toBeVisible();
     await kindsRow.getByRole("button", { name: "Change" }).click();
-    const kindsInput = kindsRow.getByRole("textbox", { name: "Allowed file kinds for creation" });
-    await kindsInput.fill("sheet, folder");
+    const kinds = await openSettingChoices(kindsRow);
+    for (const checkbox of await kinds.getByRole("checkbox").all()) await checkbox.uncheck();
+    await kinds.getByRole("checkbox", { name: "Spreadsheet", exact: true }).check();
+    await kinds.getByRole("checkbox", { name: "Folder", exact: true }).check();
+    await kinds.getByRole("button", { name: "Done" }).click();
     await kindsRow.getByRole("button", { name: "Save" }).click();
-    await expect(kindsRow.locator(".ad-value")).toHaveText("sheet and folder");
+    await expect(kindsRow.locator(".ad-value")).toHaveText("Spreadsheet and Folder");
 
     // Step 2: Member opens Drive and clicks New — Docs and File upload are disabled with the policy reason, while Sheets stays enabled.
     await visit(grace, "#/files");

@@ -19,7 +19,6 @@ test("a member follows a Chat topic to its message and controls recommendations 
   try {
     await page.goto(site.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     const { id: connection } = await call("models.connection.create", { name: "Private topic model", preset: "openai-compatible", address: stub.url, key: stub.key, private: true });
     expect((await call("models.connection.test", { id: connection })).ok).toBe(true);
     await call("models.use.update", { use: "knowledge.extract", model: { connection, model: "gpt-4.1-mini" }, fallbacks: [], expectedVersion: 0 });

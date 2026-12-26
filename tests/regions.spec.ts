@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { expandAdmin, openAdminPage } from "./support/admin";
+import { expandAdmin, openAdminPage, openSettingChoices } from "./support/admin";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { SERVER } from "./support/workspace";
 
@@ -77,9 +77,12 @@ test("an administrator sees where the organization's data lives, registers a reg
   const stored = setting(page, "Regions data may be stored in");
   await expect(stored.locator(".ad-source")).toContainText("A limit: here it can only be made stricter");
   await stored.getByRole("button", { name: "Change" }).click();
-  await stored.getByLabel("Regions data may be stored in").fill(frankfurt);
+  const choices = await openSettingChoices(stored);
+  await choices.getByRole("searchbox").fill(frankfurt);
+  await choices.getByRole("checkbox", { name: /Frankfurt/ }).check();
+  await choices.getByRole("button", { name: "Done" }).click();
   await stored.getByRole("button", { name: "Save" }).click();
-  await expect(stored.locator(".ad-value")).toHaveText(frankfurt);
+  await expect(stored.locator(".ad-value")).toHaveText("Frankfurt");
   await expect(fact(page, "May be stored")).toContainText(`In its own region and ${frankfurt}`, { timeout: 15_000 });
   await expect(fact(page, "May be processed")).toContainText("No limit is set");
 

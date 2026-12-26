@@ -28,7 +28,6 @@ test("BP93: Project creation policy stays available without the retired register
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     await expect.poll(() => db.accounts.hasAdministratorSignIn()).toBe(true);
     const cleanSlate = page.getByRole("button", { name: "Continue with Clean Slate" });
     if (await cleanSlate.isVisible({ timeout: 2_000 }).catch(() => false)) {

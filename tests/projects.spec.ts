@@ -1,10 +1,36 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
+import { officeKinds } from "../modules/office/client/kinds";
+import { documentRoute, withReturn } from "../platform/core/src/navigation";
 import { expectReadableHover } from "./support/contrast";
 import { clickOnceWhilePending } from "./support/pending-action";
 import { instant } from "../platform/intl/src/time";
 import { expectSingleFocusRing, madeSheet, openProduct, saved, SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
+
+function editorProjects(page: Page) {
+  return page.locator(".editor-header-actions, .editor-float").getByRole("button", { name: "Projects", exact: true });
+}
+
+async function checkBoardTools(page: Page) {
+  const bar = page.locator(".editor-float");
+  const tools = page.locator('[data-board-top-right-menu="true"]');
+  await expect(tools).toBeVisible();
+  const right = (await tools.boundingBox())!;
+  const left = (await bar.boundingBox())!;
+  expect(left.x + left.width).toBeLessThan(right.x);
+  await page.locator('.univer-host button[aria-label="Shape"]:visible, .univer-host button[title="Shape"]:visible').first().click();
+  await page.getByText("More shapes", { exact: false }).first().click();
+  // Dismiss the shape flyout while leaving its docked panel open.
+  const shapes = page.locator("[data-board-shape-panel]").first();
+  await shapes.getByRole("textbox", { name: "Search shapes" }).click();
+  await expect.poll(async () => (await bar.boundingBox())!.y).toBeGreaterThan(right.y + right.height);
+  await bar.getByRole("button", { name: "Share", exact: true }).click({ trial: true });
+  await editorProjects(page).click();
+  await expect(page.getByTestId("editor-goal-link")).toBeVisible();
+  await expect(shapes).toBeVisible();
+}
 
 test("adding a message asks only when needed and keeps the user's confirmation", async ({ page, request }) => {
   const first = await tool(request, "projects_project_create", { title: "Design review" });
@@ -58,7 +84,7 @@ test("the open file and current schedule determine the project only when the mat
     });
     await bind(first.id);
     const link = page.getByTestId("editor-goal-link");
-    const projects = page.getByRole("button", { name: "Linked projects" });
+    const projects = editorProjects(page);
     const choice = page.getByRole("button", { name: /Design review/ });
     await page.goto("/?pack=google#/file/" + book.id);
     await projects.click();
@@ -91,7 +117,76 @@ test("the open file and current schedule determine the project only when the mat
   }
 });
 
-test("Slides keeps linked projects in the title row without moving the canvas", async ({ page, request }) => {
+for (const kind of officeKinds) {
+  test(`Projects stays beside the editor actions in both packs for ${kind}`, async ({ page, request }) => {
+    test.setTimeout(90_000);
+    const name = "Canary release decision";
+    let id: string;
+    if (kind === "pdf") {
+      // A PDF needs an imported revision before it can be linked.
+      const file = await request.post("/workspace-api/files", { data: { kind, name, parentId: null, importName: name + ".pdf" } });
+      id = (await file.json()).id;
+      const upload = await request.put(`/workspace-api/files/${id}/bytes`, {
+        headers: { "content-type": "application/octet-stream" }, data: Buffer.from(knowledgePdf()),
+      });
+      expect(upload.ok()).toBe(true);
+      await page.goto("/#/file/" + id);
+      await saved(page, 30_000);
+    } else {
+      id = (await tool(request, "office_document_create", { kind, name })).id;
+    }
+    const project = await tool(request, "projects_project_create", { title: "Canary release" });
+    try {
+      await tool(request, "projects_project_bind", {
+        projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id }, bindingRole: "primary_artifact",
+      });
+      const fromChat = kind === "slide" || kind === "base";
+      const route = fromChat ? withReturn(documentRoute(id), { route: "/chat/c/release", label: "conversation" }) : documentRoute(id);
+      for (const pack of ["google", "slack"]) {
+        await page.setViewportSize({ width: kind === "slide" ? 1152 : 768, height: 900 });
+        await page.goto(`/?pack=${pack}#${route}`);
+        await saved(page, 30_000);
+        const trigger = editorProjects(page);
+        await expect(trigger).toBeInViewport({ ratio: 1 });
+        const share = page.locator(".editor-shell").getByRole("button", { name: "Share", exact: true });
+        await expect(share).toBeInViewport({ ratio: 1 });
+        const button = (await trigger.boundingBox())!;
+        const sharing = (await share.boundingBox())!;
+        expect(Math.abs(button.y + button.height / 2 - (sharing.y + sharing.height / 2))).toBeLessThanOrEqual(1);
+        if (kind === "slide") {
+          const menu = page.getByRole("menubar");
+          expect((await menu.getByText("File", { exact: true }).boundingBox())!.y)
+            .toBe((await menu.getByText("Help", { exact: true }).boundingBox())!.y);
+        }
+        const canvas = page.locator(".univer-host");
+        const before = await canvas.boundingBox();
+        await trigger.click();
+        await expect(page.getByTestId("editor-goal-link")).toHaveAttribute("href", "#/projects/p/" + project.id);
+        expect(await canvas.boundingBox()).toEqual(before);
+        await page.keyboard.press("Escape");
+        if (kind === "board") {
+          await checkBoardTools(page);
+          expect(await canvas.boundingBox()).toEqual(before);
+        }
+        if (fromChat) {
+          await page.setViewportSize({ width: 390, height: 844 });
+          await expect(page.locator(".editor-mobile")).toBeVisible();
+          await saved(page, 30_000);
+          await expect(page.getByRole("link", { name: "Back to conversation" })).toHaveAttribute("href", "#/chat/c/release");
+          await expect(trigger).toBeInViewport({ ratio: 1 });
+          await expect(share).toBeInViewport({ ratio: 1 });
+          if (kind === "base") await expect(page.getByRole("button", { name: "Create form", exact: true })).toBeInViewport({ ratio: 1 });
+          const title = page.getByRole("textbox", { name: "File name", exact: true });
+          await expect.poll(async () => (await title.boundingBox())?.width).toBeGreaterThan(40);
+        }
+      }
+    } finally {
+      await tool(request, "projects_project_archive", { projectId: project.id });
+    }
+  });
+}
+
+test("Slides keeps Projects in the header actions without moving the canvas", async ({ page, request }) => {
   test.setTimeout(90_000);
   const { id } = await tool(request, "office_document_create", { kind: "slide", name: "Design System Review" });
   const first = await tool(request, "projects_project_create", { title: "Design review" });
@@ -99,7 +194,7 @@ test("Slides keeps linked projects in the title row without moving the canvas", 
   try {
     await page.goto("/?pack=google#/file/" + id);
     await saved(page, 30_000);
-    const trigger = page.getByRole("button", { name: "Linked projects" });
+    const trigger = editorProjects(page);
     await expect(trigger).toHaveCount(0);
     const canvas = page.locator(".univer-host");
     const initial = await canvas.boundingBox();
@@ -108,8 +203,9 @@ test("Slides keeps linked projects in the title row without moving the canvas", 
     });
     await page.reload();
     await saved(page, 30_000);
-    await expect(page.locator(".editor-titlerow").getByRole("button", { name: "Linked projects" })).toBeVisible();
-    const panel = page.getByRole("dialog", { name: "Linked projects" });
+    await expect(trigger.getByText("Projects", { exact: true })).toBeVisible();
+    await expectReadableHover(trigger);
+    const panel = page.getByRole("dialog", { name: "Projects", exact: true });
     const expectProjectArrows = async (count: number) => {
       const arrows = panel.locator(".prj-editor-project > svg");
       await expect(arrows).toHaveCount(count);
@@ -140,9 +236,14 @@ test("Slides keeps linked projects in the title row without moving the canvas", 
     expect(await canvas.boundingBox()).toEqual(initial);
     await page.keyboard.press("Escape");
 
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await expect(trigger).toBeInViewport({ ratio: 1 });
+    await expect(trigger.getByText("Projects", { exact: true })).toBeHidden();
+    expect((await canvas.boundingBox())!.y).toBe(initial!.y);
+
     await page.setViewportSize({ width: 768, height: 960 });
     await trigger.hover();
-    await expect(page.getByRole("tooltip")).toHaveText("Linked projects");
+    await expect(page.getByRole("tooltip")).toHaveText("Projects");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator(".editor-mobile")).toBeVisible();
@@ -170,8 +271,8 @@ test("Slides can pin separate project revisions and lock the file against furthe
   const change = (text: string) => request.post(SERVER + "/workspace-api/capabilities/office.slide.change", {
     data: { id, change: "set_title", slide: 1, text },
   });
-  const trigger = page.getByRole("button", { name: "Linked projects" });
-  const panel = page.getByRole("dialog", { name: "Linked projects" });
+  const trigger = editorProjects(page);
+  const panel = page.getByRole("dialog", { name: "Projects", exact: true });
   try {
     await tool(request, "office_slide_add", { id, slides: [{ title: "Draft" }] });
     await tool(request, "projects_project_bind", {

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
-import { appName, startPageApps } from "@open-workspace/client-core/apps";
+import { appName, apps, describe, kindById, startPageApps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { locales, localeNames, useLocale, useT } from "@open-workspace/client-core/i18n";
-import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
-import { TextField } from "@open-workspace/client-core/ui/TextField";
+import { locales, localeNames, translate, useLocale, useT, type Locale } from "@open-workspace/client-core/i18n";
+import { launcherGroupOf } from "@open-workspace/client-core/shell";
 import { departmentCapabilities, departmentSettingKeys, type Department } from "@open-workspace/core/departments";
+import { CREATION_KINDS, CREATION_KIND_LABELS } from "@open-workspace/core/document-management";
 import { localizationSettingKeys } from "@open-workspace/core/localization-settings";
+import type { Group } from "@open-workspace/core/organization";
 import { visibleServices, type Listed } from "./console";
 
 export function workspaceSettingKey(name: "startPage" | "servicesOff") {
@@ -43,79 +44,128 @@ export function StartPageOptions({ value }: { value: string }) {
 
 const languages = new Map(locales.map(tag => [tag, localeNames[tag]]));
 
-async function loadOptions(key: string, group: boolean, locale: string) {
-  if (key === departmentSettingKeys.directoryVisibleDepartments) {
-    const { departments } = await callCapability<{ departments: Department[] }>(departmentCapabilities.list.id, {});
-    return new Map(departments.filter(item => item.state === "active").map(item => [item.id, item.displayPath ?? item.name]));
+const searches = {
+  services: { prompt: "admin.overview.filter", empty: "admin.overview.empty" },
+  modules: { prompt: "admin.filterModules", empty: "workspace.admin.noMatches" },
+  departments: { prompt: "admin.filterDepartments", empty: "admin.noDepartments" },
+  groups: { prompt: "workspace.people.findGroup", empty: "workspace.admin.noMatches" },
+  regions: { prompt: "admin.filterRegions", empty: "workspace.admin.noMatches" },
+};
+type Directory = keyof typeof searches;
+type ChoiceSetting = { source: Directory | "languages" | "creationKinds"; hint?: string };
+
+// Only lists of references use a picker. Other lists can contain domains, patterns or structured rules.
+const choiceSettings = new Map<string, ChoiceSetting>([
+  [workspaceSettingKey("servicesOff"), { source: "services" }],
+  [localizationSettingKeys.allowedUiLocales, { source: "languages", hint: "admin.languagesHint" }],
+  [departmentSettingKeys.directoryVisibleDepartments, { source: "departments", hint: "admin.visibleDepartmentsHint" }],
+  ["automation.blockedModules", { source: "modules", hint: "admin.blockedModulesHint" }],
+  ["automation.personalConnections.departmentIds", { source: "departments", hint: "admin.connectionDepartmentsHint" }],
+  ["automation.personalConnections.groupIds", { source: "groups", hint: "admin.connectionGroupsHint" }],
+  ["region.storeRegions", { source: "regions" }],
+  ["region.processRegions", { source: "regions" }],
+  ["files.allowedCreationKinds", { source: "creationKinds", hint: "admin.creationKindsHint" }],
+]);
+
+/** A name should identify the same choice in the picker, preview and saved value. */
+function namedChoices(entries: [string, string][]) {
+  const names = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const [, name] of entries) {
+    if (names.has(name)) duplicates.add(name);
+    names.add(name);
   }
-  const listed = await callCapability<Listed[]>("workspace.module.list", {});
-  // Group exclusions only affect start pages. Drive uses the files service and Tasks uses todos.
-  const targets = new Set(startPageApps().map(app => app.id === "drive" ? "files" : app.service ?? app.id));
-  const names = visibleServices(listed)
-    .filter(item => item.state === "running" && !item.essential && (!group || (item.on !== false && targets.has(item.id))))
-    .map(item => [item.id, item.translations?.[locale] ?? item.name ?? item.id] as const);
-  return new Map(names.sort((a, b) => a[1].localeCompare(b[1], locale)));
+  return new Map(entries.map(([id, name]) => [id, duplicates.has(name) ? `${name} (${id})` : name]));
+}
+
+async function loadOptions(source: Directory, group: boolean, locale: Locale, signal: AbortSignal) {
+  if (source === "departments") {
+    const { departments } = await callCapability<{ departments: Department[] }>(departmentCapabilities.list.id, {}, { signal });
+    return namedChoices(departments.filter(item => item.state === "active").map(item => [item.id, item.displayPath ?? item.name]));
+  }
+  if (source === "groups") {
+    const groups = await callCapability<Group[]>("organization.group.list", {}, { signal });
+    return namedChoices(groups.map(item => [item.id, item.email ? `${item.name} (${item.email})` : item.name]));
+  }
+  if (source === "regions") {
+    const { regions } = await callCapability<{ regions: { id: string; name: string }[] }>("region.region.list", {}, { signal });
+    return namedChoices(regions.map(item => [item.id, item.name]));
+  }
+  const listed = await callCapability<Listed[]>("workspace.module.list", {}, { signal });
+  // Flows check module ids independently, including essential modules and both files and drive.
+  let items = listed.filter(item => item.state === "running");
+  if (source === "services") {
+    // Group exclusions only affect start pages. Drive uses the files service and Tasks uses todos.
+    const targets = new Set(startPageApps().map(app => app.id === "drive" ? "files" : app.service ?? app.id));
+    items = visibleServices(items).filter(item => !item.essential && (!group || (item.on !== false && targets.has(item.id))));
+  }
+  const names = items.map<[string, string]>(item => {
+    const name = item.translations?.[locale] ?? item.name ?? item.id;
+    if (source === "modules" && item.id === "files") return [item.id, `${name} · ${translate("admin.driveFileEvents", locale)}`];
+    if (source === "modules" && item.id === "drive") return [item.id, `${name} · ${translate("admin.driveActions", locale)}`];
+    return [item.id, name];
+  });
+  names.sort((a, b) => a[1].localeCompare(b[1], locale));
+  return source === "modules" ? namedChoices(names) : new Map(names);
+}
+
+// A service may back several apps, and a service turned off here is absent from the current user's launcher.
+function moduleGroups(choices: ReadonlyMap<string, string>) {
+  const other: string[] = [];
+  const groups = new Map<string, string[]>([["communication", []], ["files", []], ["workspace", []], ["more", other]]);
+  const byModule = new Map<string, string[]>();
+  for (const app of apps()) {
+    const group = groups.get(launcherGroupOf(app));
+    // A secondary entry in More must not override a named group for the same service.
+    if (!group || group === other) continue;
+    byModule.set(app.service ?? app.id, group);
+    if (app.id === "drive") byModule.set("files", group);
+  }
+  for (const id of choices.keys()) (byModule.get(id) ?? other).push(id);
+  return groups;
 }
 
 export function useSettingChoices(key: string, needed: boolean, group: boolean) {
   const locale = useLocale();
+  const t = useT();
+  const spec = choiceSettings.get(key);
+  const source = spec?.source;
+  const local = useMemo(() => {
+    if (source === "languages") return languages;
+    if (source === "creationKinds") return new Map(CREATION_KINDS.map(kind => {
+      if (kind === "upload") return [kind, t("workspace.picker.upload")];
+      const label = kind === "folder" || kindById(kind) ? describe(kind, locale).label : CREATION_KIND_LABELS[kind];
+      return [kind, label];
+    }));
+  }, [source, locale, t]);
   const [options, setOptions] = useState<Map<string, string>>();
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
-  const load = needed && (key === workspaceSettingKey("servicesOff") || key === departmentSettingKeys.directoryVisibleDepartments);
+  const directory = source === "languages" || source === "creationKinds" ? undefined : source;
   useEffect(() => {
-    if (!load) return;
-    let current = true;
+    if (!directory || !needed) return;
+    const controller = new AbortController();
+    const { signal } = controller;
     setFailed(false);
-    void loadOptions(key, group, locale).then(
-      result => { if (current) setOptions(result); },
-      () => { if (current) setFailed(true); },
+    void loadOptions(directory, group, locale, signal).then(
+      result => { if (!signal.aborted) setOptions(result); },
+      () => {
+        if (signal.aborted) return;
+        setOptions(undefined);
+        setFailed(true);
+      },
     );
-    return () => { current = false; };
-  }, [load, key, group, locale, revision]);
+    return () => controller.abort();
+  }, [needed, directory, group, locale, revision]);
 
-  const choices = key === localizationSettingKeys.allowedUiLocales ? languages : options;
-  return { choices, pending: load && !choices, failed, retry: () => setRevision(value => value + 1) };
-}
-
-/** Keep ids from older installations until the administrator explicitly clears them. */
-export function ChoiceList({ choices, name, selected, disabled, settingKey, onChange }: {
-  choices: ReadonlyMap<string, string>; name: string; selected: string[]; disabled?: boolean; settingKey: string;
-  onChange: (value: string) => void;
-}) {
-  const t = useT();
-  const locale = useLocale();
-  const [query, setQuery] = useState("");
-  const [reviewing, setReviewing] = useState(false);
-  const words = query.trim().toLocaleLowerCase(locale);
-  const departments = settingKey === departmentSettingKeys.directoryVisibleDepartments;
-  const searchable = departments || settingKey === workspaceSettingKey("servicesOff");
-  const prompt = t(departments ? "admin.filterDepartments" : "admin.overview.filter");
-  const ids = reviewing ? selected : [...selected.filter(id => !choices.has(id)), ...choices.keys()]
-    .filter(id => !words || [id, choices.get(id)].some(text => text?.toLocaleLowerCase(locale).includes(words)));
-  return <div className="ad-choice-list" role="group" aria-label={name}>
-    {searchable && <TextField autoFocus type="search" aria-label={prompt} placeholder={prompt}
-      value={query} disabled={disabled} onChange={event => { setQuery(event.target.value); setReviewing(false); }}
-      onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }}/>}
-    {searchable && <div className="ad-choice-count">
-      <span aria-live="polite">{t("admin.choicesSelected", { count: selected.length })}</span>
-      <button type="button" className="ad-text-button" disabled={disabled || !selected.length} onClick={() => {
-        setReviewing(!reviewing);
-        setQuery("");
-      }}>{t(reviewing ? "admin.showChoices" : "admin.reviewChoices")}</button>
-    </div>}
-    <div className="ad-choices">
-      {!ids.length && <span role="status">{t(departments ? "admin.noDepartments" : "admin.overview.empty")}</span>}
-      {ids.map((id, index) => <label key={id}>
-        <Checkbox autoFocus={!searchable && !index} checked={selected.includes(id)} disabled={disabled}
-          onChange={event => {
-            const next = event.target.checked ? [...selected, id] : selected.filter(item => item !== id);
-            if (!next.length) setReviewing(false);
-            onChange(next.join(", "));
-          }}/>
-        {choices.get(id) ?? t("admin.unavailableChoice", { id })}
-        {!departments && choices.has(id) && <code>{id}</code>}
-      </label>)}
-    </div>
-  </div>;
+  const choices = local ?? options;
+  const groups = useMemo(() => {
+    if (!choices || (source !== "modules" && source !== "services")) return;
+    return Array.from(moduleGroups(choices), ([key, ids]) => ({ label: t(`workspace.apps.group.${key}`), ids }));
+  }, [choices, source, t]);
+  return {
+    choices, groups, hint: spec?.hint, search: directory && searches[directory],
+    showIds: source === "services" || source === "languages",
+    pending: needed && Boolean(directory) && !choices, failed, retry: () => setRevision(value => value + 1),
+  };
 }

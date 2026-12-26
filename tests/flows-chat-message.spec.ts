@@ -19,7 +19,6 @@ test("BAT-06 and BAT-07: preview a quote for a real room and Me, then preview a 
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     const room = (name: string) => call("chat.conversation.create", { kind: "space", name, people: [] });
     const sales = await room("Japan sales"), source = await room("Approved quotes");
     const quote = { customer: "Northwind", number: "Q-83", amount: "Private amount 7941" };

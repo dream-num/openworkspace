@@ -33,6 +33,14 @@
 /* Return from an open file to its Chat thread (CHAT-043). */
 .editor-return { text-decoration: none; }
 .editor-return:hover { background: var(--ow-color-state-hover-variant); }
+@media (max-width: 1280px) {
+  .editor-return { margin-inline-start: 0; padding-inline: 7px; }
+  .editor-return span { display: none; }
+  .editor-desktop .editor-header-actions:has(> .ow-ui-popover-trigger) { gap: 4px; padding-inline-start: 8px; }
+}
+@media (max-width: 430px) {
+  .editor-mobile .editor-return ~ .editor-share .editor-caret { display: none; }
+}
 .save-status { display: inline-flex; align-items: center; gap: 6px; min-width: 28px; height: var(--ow-control-height-28); padding: 0 5px; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-14); white-space: nowrap; }
 .save-status .icon-button { display: inline-flex; gap: 4px; }
 .editor-titleblock .ow-menubar { flex-wrap: wrap; min-height: var(--ow-control-height-24); margin: 0 0 2px; padding: 0; }
@@ -68,7 +76,9 @@
 
 /* Floating top-start capsule over full-bleed canvas editors (e.g. Whiteboard). */
 .editor-stage { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.editor-floating .editor-float { position: absolute; inset-block-start: 20px; inset-inline-start: 20px; z-index: 25; display: flex; align-items: center; gap: 4px; max-inline-size: calc(100% - 40px); min-height: var(--ow-control-height-44); padding-block: 4px; padding-inline: 6px 8px; border: 1px solid var(--ow-color-divider); border-radius: var(--ow-radius-12); background: var(--ow-color-surface); box-shadow: var(--ow-elevation-menu); user-select: none; transition: margin-inline-start var(--ow-motion-duration-short) var(--ow-motion-easing); }
+/* Measure the canvas left after a docked panel takes its share of the width. */
+.editor-float-area { position: absolute; inset-block-start: 0; inset-inline: 0; z-index: 25; container-type: inline-size; transition: margin-inline-start var(--ow-motion-duration-short) var(--ow-motion-easing); }
+.editor-floating .editor-float { position: absolute; inset-block-start: 20px; inset-inline-start: 20px; display: flex; align-items: center; gap: 4px; max-inline-size: calc(100% - 40px); min-height: var(--ow-control-height-44); padding-block: 4px; padding-inline: 6px 8px; border: 1px solid var(--ow-color-divider); border-radius: var(--ow-radius-12); background: var(--ow-color-surface); box-shadow: var(--ow-elevation-menu); user-select: none; }
 :root[data-theme="dark"] .editor-floating .editor-float { background: var(--ow-color-surface-tonal); border-color: var(--ow-color-divider-soft); }
 .editor-float-menu { display: inline-flex; align-items: center; gap: 2px; height: var(--ow-control-height-36); padding-block: 0; padding-inline: 6px 4px; border: 0; border-radius: var(--ow-radius-8); background: transparent; color: var(--ow-color-on-surface-variant); cursor: pointer; text-decoration: none; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
 .editor-float-menu:hover, .editor-float-menu[data-popup-open] { background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
@@ -79,10 +89,27 @@
 .editor-float .save-status { flex: 0 0 28px; justify-content: center; padding: 0; }
 .editor-float .editor-return { margin-inline-start: 2px; }
 .editor-float .editor-share > .popover-trigger { gap: 6px; height: var(--ow-control-height-32); padding-block: 0; padding-inline: 12px 8px; border-radius: var(--ow-radius-16); }
-@media (max-width: 1080px) {
+@container (max-width: 1080px) {
+  /* Reserve the two 20 px insets, Univer's 389 px toolbar and a gap between the floating controls. */
+  .editor-floating .editor-float { max-inline-size: max(176px, 100% - 440px); overflow-x: auto; scrollbar-width: none; }
   .editor-float .editor-share > .popover-trigger span { display: none; }
   .editor-float .editor-share > .popover-trigger { padding-inline: 8px 6px; }
   .editor-float .editor-name { max-width: min(18vw, 160px); }
+}
+@container (max-width: 800px) {
+  .editor-floating .editor-float { gap: 2px; padding-inline: 4px; }
+  .editor-float .editor-caret, .editor-float-divider { display: none; }
+  .editor-float .editor-name { min-width: 32px; }
+  .editor-float .editor-share > .popover-trigger { padding-inline: 8px; }
+}
+@container (max-width: 660px) {
+  .editor-floating .editor-float { inset-inline-start: 8px; }
+  /* The first item in the Whiteboard menu already leads back to the source. */
+  .editor-float .editor-return { display: none; }
+}
+@container (width < 600px) {
+  /* With the shape picker open, keep both toolbars accessible over the full-height canvas. */
+  .editor-floating .editor-float { inset-block-start: 82px; max-inline-size: calc(100% - 16px); }
 }
 
 .univer-host { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; isolation: isolate; }
@@ -109,6 +136,10 @@
 @media (max-width: 670px) {
   .editor-header { flex-wrap: wrap; }
   .editor-header-actions { height: var(--ow-control-height-44); gap: 4px; padding-inline-start: 8px; }
+  /* Leave room for an extra popover without pushing the actions below the menu. */
+  .editor-desktop .editor-header-actions:has(> .ow-ui-popover-trigger) { gap: 2px; padding-inline-start: 4px; }
+  .editor-desktop .editor-header-actions:has(> .ow-ui-popover-trigger) .editor-round { width: 32px; height: var(--ow-control-height-32); }
+  .editor-desktop .editor-header-actions:has(> .ow-ui-popover-trigger) .editor-share > .popover-trigger { padding-inline: 7px; }
   .editor-header-actions .editor-round:disabled, .editor-share > .popover-trigger span { display: none; }
   .editor-share > .popover-trigger { padding: 0 11px; }
   .editor-name { max-width: 48vw; }
@@ -258,6 +289,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .editor-home, .editor-name > input, .editor-tool, .editor-round, .editor-header .secondary,
-  .editor-share > .popover-trigger, .editor-float, .editor-float-menu, .ow-menubar-button, .ow-search, .ow-tool, .ow-tool-select, .ow-preset-tile, .ow-row-item { transition: none; }
+  .editor-share > .popover-trigger, .editor-float-area, .editor-float-menu, .ow-menubar-button, .ow-search, .ow-tool, .ow-tool-select, .ow-preset-tile, .ow-row-item { transition: none; }
 }
 }

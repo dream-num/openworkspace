@@ -96,9 +96,19 @@ export async function fillAdministrator(page: Page) {
   await page.getByLabel("Organization name").fill("Analytical Engines");
 }
 
-export async function makeAdministrator(page: Page) {
+/** Sends the administrator's page and leaves what follows to the test, for a server that refuses it. */
+export async function submitAdministrator(page: Page) {
   await fillAdministrator(page);
   await page.getByRole("button", { name: "Create account" }).click();
+}
+
+/** Makes the administrator and waits for the step after it. */
+export async function makeAdministrator(page: Page) {
+  await submitAdministrator(page);
+  // The form goes as soon as the account exists. The page then saves the layout, returns to #/setup and reloads,
+  // which brings back a test that has already gone elsewhere. The title of the next step comes after all of it.
+  const title = page.locator("main.setup h1").filter({ hasNotText: "The administrator and the organization" });
+  await expect(title.first()).toBeVisible({ timeout: 30_000 });
 }
 
 /** Completes the optional Workspace starter pack step with defaults when no model step precedes them. */

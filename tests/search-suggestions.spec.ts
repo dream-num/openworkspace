@@ -8,7 +8,6 @@ test("Drive distinguishes file types and opens a spreadsheet and a calendar occu
   try {
     await page.goto(site.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     async function create(capability: string, data: object) {
       const response = await page.request.post(site.origin + "/workspace-api/capabilities/" + capability, { data, headers: { origin: site.origin } });
       expect(response.ok(), await response.text()).toBe(true);

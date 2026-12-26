@@ -33,7 +33,6 @@ test("BRG-014: an opted-in private Slack post shows its original author in Chat 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     for (const platform of ["Feishu", "Lark", "Discord"]) {
       const installation = await call("identity.platform.installation.create", { platform: platform.toLowerCase(), appName: "Paired groups" });
       await page.goto(origin + "/#/admin/p/identity.platforms/" + installation.installation.id);

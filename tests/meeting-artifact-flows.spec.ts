@@ -13,7 +13,6 @@ test("RAT-27: a person opens cited minutes and reviews their proposed calendar b
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     const session = async () => (await (await page.request.get(server.origin + "/workspace-api/session")).json()).principal;
     await expect.poll(async () => (await session())?.user?.name === "Ada Lovelace" && Boolean((await session())?.workspace?.id)).toBe(true);
     const owner = await session();

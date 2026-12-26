@@ -175,7 +175,7 @@ export default function EditorGoalBar({ fileId, fileName, compact }: EditorGoalS
       {hasProjects ? <Popover open={open} onOpenChange={next => {
         setOpen(next);
         if (!next) setChoosing(false);
-      }} align="start" triggerClassName={triggerClass} triggerLabel={label}
+      }} triggerClassName={triggerClass} triggerLabel={label}
         trigger={<><FolderKanban size={18}/><span aria-hidden>{label}</span><ChevronDown size={16}/></>}>
         <div className="prj-editor-panel" ref={panel}>
           {showChoices ? <>

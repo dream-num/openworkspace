@@ -345,7 +345,6 @@ test("DEC-AT-109 (BP91): Meet transcript segments and minutes stay free of decis
     if (await page.getByRole("heading", { name: "Workspace starter pack" }).isVisible({ timeout: 5_000 }).catch(() => false)) {
       await skipStarterPack(page);
     }
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     await expect.poll(async () =>
       Boolean((await (await page.request.get(`${server.origin}/workspace-api/session`)).json()).principal?.workspace?.id),
     ).toBe(true);
