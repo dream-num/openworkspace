@@ -89,6 +89,16 @@ test("a card can cross a full row on a phone without disturbing the rows around 
   }
 });
 
+test("a small card can cross a taller neighbor in either direction on a phone", () => {
+  for (const size of ["large", "xlarge"] as const) {
+    const widgets = desk(["a", "small"], ["b", "small"], ["c", size], ["d", "medium"]);
+    const height = spanOf(size, 4)[1];
+    const next = orderAt(widgets, "app.b", 2, height, 4);
+    assert.deepEqual(at(next, 4), { c: [0, 0], a: [0, height], b: [2, height], d: [0, height + 2] });
+    assert.deepEqual(at(orderAt(next, "app.b", 2, 0, 4), 4), at(widgets, 4));
+  }
+});
+
 test("the last small card moves up one row even when an earlier gap was filled late", () => {
   const widgets = desk(["a", "small"], ["b", "medium"], ["c", "small"], ["d", "small"]);
   const next = orderAt(widgets, "app.d", 0, 2, 4);

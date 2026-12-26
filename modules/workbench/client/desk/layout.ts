@@ -72,18 +72,22 @@ function acrossWideRow(widgets: readonly DeskWidget[], columns: Columns, places:
     const spot = places.get(widget)!;
     return spot.y === from.y && spot.w === from.w && spot.h === from.h;
   });
+  const upward = y < from.y;
   const wide = widgets.find(({ widget }) => {
     const spot = places.get(widget)!;
-    return spot.w === columns && spot.h === from.h && Math.abs(spot.y - from.y) === from.h && Math.abs(spot.y - y) < from.h / 2;
+    return spot.w === columns && (upward ? spot.y + spot.h === from.y : from.y + from.h === spot.y);
   });
   if (!wide) return;
-  const row = places.get(wide.widget)!.y;
+  const neighbor = places.get(wide.widget)!;
+  const row = upward ? neighbor.y : from.y + neighbor.h;
+  if (Math.abs(row - y) >= from.h / 2) return;
+  const wideRow = upward ? neighbor.y + from.h : from.y;
   const order = moved(widgets, wide.widget, widgets.indexOf(small[0]));
   const next = place(order, columns).places;
   for (const entry of widgets) {
     const before = places.get(entry.widget)!;
     const after = next.get(entry.widget)!;
-    const expected = entry === wide ? from.y : small.includes(entry) ? row : before.y;
+    const expected = entry === wide ? wideRow : small.includes(entry) ? row : before.y;
     if (after.x !== before.x || after.y !== expected) return;
   }
   return { order, row };
