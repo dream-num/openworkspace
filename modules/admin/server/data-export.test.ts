@@ -192,6 +192,44 @@ test("data export runs on worker, verifies SHA-256 manifest, excludes secrets, a
   await app.close();
 });
 
+test("organization download route refuses another member's personal Takeout export", async () => {
+  const { repository, tasks, service, run } = setup();
+  const personal = await run<DataExportJob>(dataExportCapabilities.personalCreate.id, { apps: ["drive"] }, as("member", "org-a", "u-bob"));
+  await tasks.tick();
+  await tasks.idle();
+  const ready = await run<DataExportJob>(dataExportCapabilities.personalGet.id, { id: personal.id }, as("member", "org-a", "u-bob"));
+  assert.equal(ready.status, "ready");
+  assert.equal(ready.scope, "personal");
+  assert.equal((await repository.get("org-a", personal.id))?.scope, "personal");
+
+  let activeUser = "u-bob";
+  let activeRole: WorkspaceRole = "member";
+  const app = fastify();
+  service.serve({
+    app,
+    allow: () => async (request) => {
+      request.principal = {
+        user: { id: activeUser, name: activeUser },
+        kind: "person",
+        scopes: ["read", "write"],
+        workspace: { id: "org-a", name: "org-a", role: activeRole },
+      };
+    },
+  });
+  try {
+    const ownRes = await app.inject({ method: "GET", url: dataExportRoutes.personalDownload(personal.id) });
+    assert.equal(ownRes.statusCode, 200);
+
+    activeUser = "u-ada";
+    activeRole = "owner";
+    const orgRouteRes = await app.inject({ method: "GET", url: dataExportRoutes.download(personal.id) });
+    assert.equal(orgRouteRes.statusCode, 404);
+    assert.equal(orgRouteRes.json().code, "not_found");
+  } finally {
+    await app.close();
+  }
+});
+
 test("data export refuses exporters that try to emit sensitive fields and supports cancellation", async () => {
   const { exporters, tasks, run } = setup();
   exporters.register({

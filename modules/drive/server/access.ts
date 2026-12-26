@@ -706,7 +706,7 @@ export function accessCapabilities(authorization: Authorization, hooks?: {
         const ab = hooks?.addressBook?.();
         const dir = hooks?.directory?.();
         if (ab && dir) {
-          const members = await dir.membersById(context.workspace, [who.id]).catch(() => undefined);
+          const members = await dir.membersById(context, [who.id]).catch(() => undefined);
           const target = members?.get(who.id);
           if (target?.email) {
             await ab.recordInteraction(context, { people: [{ email: target.email, name: target.name }], source: "drive" }).catch(() => undefined);
