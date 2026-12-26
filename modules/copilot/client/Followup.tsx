@@ -5,7 +5,7 @@ import { usePendingAction } from "@open-workspace/client-core/ui/usePendingActio
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { TextArea } from "@open-workspace/client-core/ui/TextArea";
-import { ArrowRight, ListChecks, Mail } from "@open-workspace/client-core/ui/icons";
+import { ExternalLink, ListChecks, Mail } from "@open-workspace/client-core/ui/icons";
 import { requestPage } from "@open-workspace/core/request";
 import type { AgentNotice } from "@open-workspace/copilot-contracts";
 
@@ -36,7 +36,7 @@ export function Followup({ notice, mail }: { notice: string; mail: NonNullable<A
     <div className="cp-card-actions">
       <Button variant="text" icon={ListChecks} href={`#/calendar/tasks/item/${encodeURIComponent(mail.item)}`}>{t("copilot.followup.task")}</Button>
       {mail.recipients.length > 0 && (request
-        ? <Button variant="filled" icon={ArrowRight} href={requestPage(request)}>{t("copilot.work.openRequest")}</Button>
+        ? <Button variant="filled" icon={ExternalLink} href={requestPage(request)}>{t("copilot.work.openRequest")}</Button>
         : <Button variant="filled" {...actions.button("review", !text.trim())} onClick={() => void actions.run("review", propose)}>{t("copilot.followup.review")}</Button>)}
     </div>
   </>;

@@ -6,7 +6,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Check, KeyRound, Pencil, Plus, RotateCw, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { Check, KeyRound, Pencil, Plus, Trash2, X, RefreshCw } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { api, useLoaded } from "./api";
 import { ConnectionHealthPanel } from "./ConnectionHealthPanel";
@@ -146,7 +146,7 @@ export default function AdminConnections() {
             : <span className="fl-conn-problem"><span className="ad-status refused">{t("flows.connections.failing")}</span>{connection.health.message}</span>}</td>
           <td className="fl-conn-actions">
             <button type="button" className="ad-button fl-conn-icon-button" disabled={testing !== undefined} aria-label={t("flows.connections.testName", { name: connection.name })}
-              onClick={() => void test(connection)}><RotateCw size={16}/>{testing === connection.id ? t("flows.connections.testing") : t("flows.connections.test")}</button>
+              onClick={() => void test(connection)}><RefreshCw size={16}/>{testing === connection.id ? t("flows.connections.testing") : t("flows.connections.test")}</button>
             <button type="button" className="ad-button fl-conn-icon" aria-label={t("flows.connections.editName", { name: connection.name })} title={t("flows.connections.edit")} onClick={() => setEditing(connection)}><Pencil size={16}/></button>
             <button type="button" className="ad-button fl-conn-icon" aria-label={t("flows.connections.rotateName", { name: connection.name })} title={t("flows.connections.rotate")} onClick={() => setRotating(connection)}><KeyRound size={16}/></button>
             <button type="button" className="ad-button fl-conn-icon" aria-label={t("flows.connections.removeName", { name: connection.name })} title={t("flows.connections.remove")} onClick={() => setRemoving(connection)}><Trash2 size={16}/></button>

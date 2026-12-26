@@ -5,7 +5,7 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Banner } from "@open-workspace/client-core/ui/Banner";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
-import { Mail, RotateCcw, ShieldCheck, Upload, Users } from "@open-workspace/client-core/ui/icons";
+import { Mail, Undo2, ShieldCheck, Upload, Users } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   groupArchiveVisibilities, groupJoinPolicies, groupModerationPolicies, groupPostPolicies,
@@ -66,7 +66,7 @@ export function AvatarEditor({ id, name, savedPicture, value, change, reading, s
       <Button variant="outlined" size="sm" icon={Upload} disabled={reading} onClick={() => input.current?.click()}>
         {t("organization.groups.uploadAvatar")}
       </Button>
-      {picture && <Button size="sm" icon={RotateCcw} disabled={reading}
+      {picture && <Button size="sm" icon={Undo2} disabled={reading}
         onClick={() => { setError(""); change(savedPicture ? null : undefined); }}>{t("organization.groups.resetAvatar")}</Button>}
       <GroupError message={error}/>
     </div>

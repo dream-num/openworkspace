@@ -11,7 +11,7 @@ import { Miniature } from "@open-workspace/client-core/Miniature";
 import { nameFilter } from "@open-workspace/client-core/names";
 import { errorText, Modal, Popover, ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
-import { Archive, ChevronLeft, ChevronRight, EllipsisVertical, Eye, Pencil, RotateCcw, Search, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { Archive, ChevronLeft, ChevronRight, EllipsisVertical, Eye, Pencil, Undo2, Search, Trash2, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useDestinations } from "./TemplateTypes";
 
@@ -196,7 +196,7 @@ export function TemplateLibraryList({ library, templates, hidden, edit, refresh,
                 <Popover align="end" label={t("office.admin.library.actions", { name: item.title })} icon={<EllipsisVertical size={18}/>}>
                   <button type="button" onClick={() => setDialog({ item, preview: true })}><Eye size={18}/>{t("office.admin.library.preview")}</button>
                   {shared && <button type="button" disabled={busy} onClick={() => void update(item)}>
-                    {item.removed ? <RotateCcw size={18}/> : <Archive size={18}/>}
+                    {item.removed ? <Undo2 size={18}/> : <Archive size={18}/>}
                     {t(item.removed ? "office.admin.docMgmt.restoreTemplate" : "office.admin.docMgmt.archiveTemplate")}
                   </button>}
                   {shared && <button type="button" disabled={busy} onClick={() => setDialog({ item })}>

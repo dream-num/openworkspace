@@ -6,7 +6,7 @@ import { displayMoney, displayNumber } from "@open-workspace/client-core/localiz
 import { useDirectoryEntries } from "@open-workspace/client-core/people/PeoplePicker";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Select } from "@open-workspace/client-core/ui/Select";
-import { ArrowRight, Check, FileSpreadsheet, FileText, Play, Presentation, RefreshCw } from "@open-workspace/client-core/ui/icons";
+import { Check, ChevronRight, FileSpreadsheet, FileText, Play, Presentation, RefreshCw } from "@open-workspace/client-core/ui/icons";
 import { parseCsvTable } from "@open-workspace/core/csv-import";
 import {
   localizeStarterPackText, starterCompany, starterPackById, starterTeamScenario,
@@ -142,7 +142,7 @@ export function ReviewFiles({ packId, files }: { packId: StarterPackId; files: N
           <Icon size={24} aria-hidden/>
           <span><strong>{t(`organization.demo.${kind}`)}</strong><small>{review && kind === "sheet" ? t("organization.demo.modelHint")
             : review && kind === "doc" ? t("organization.demo.decisionHint") : t(`organization.demo.${kind}Hint`)}</small></span>
-          <ArrowRight size={18} aria-hidden/>
+          <ChevronRight size={18} aria-hidden/>
         </a>;
       })}
     </div>;
@@ -274,7 +274,7 @@ export function StarterTeamPanel({ packId, locale, organization, busy, onStart, 
       <TeamMessages story={story}/>
       <small>{t("organization.demo.teamLead", { count })}</small>
       <div className="og-demo-actions">
-        <Button variant="filled" icon={ArrowRight} disabled={busy} onClick={onStart}>
+        <Button variant="filled" icon={ChevronRight} disabled={busy} onClick={onStart}>
           {progress || t(busy ? "organization.starterPack.applying" : "organization.demo.teamStart")}
         </Button>
         {progress && <Button variant="text" onClick={onContinue}>{t("organization.starterPack.continueNow")}</Button>}

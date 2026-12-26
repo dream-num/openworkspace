@@ -1,7 +1,7 @@
 import { CHAT_CONVERSATION_AVATAR_MAX_BYTES, type ConversationView } from "@open-workspace/chat-contracts";
 import { translate, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
-import { RotateCcw, Upload } from "@open-workspace/client-core/ui/icons";
+import { Upload, Undo2 } from "@open-workspace/client-core/ui/icons";
 import { useRef, useState, type ChangeEvent } from "react";
 import { chatApi } from "./api";
 import { ConversationAvatar } from "./GroupAvatar";
@@ -113,7 +113,7 @@ export function ConversationCoverEditor({
             title={refusal}
             onClick={() => void onClear()}
           >
-            <RotateCcw size={16} />
+            <Undo2 size={16} />
             <span>{t("chat.cover.restore")}</span>
           </button>
         )}
