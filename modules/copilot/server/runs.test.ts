@@ -25,7 +25,7 @@ import { copilotRunStarted, copilotSessionRemoved } from "@open-workspace/copilo
 import { personalAgentSession } from "./conversation.ts";
 import { piProvider } from "./providers/pi.ts";
 import { copilotCapabilities } from "./capabilities.ts";
-import type { Contexts } from "./context.ts";
+import { createContexts, type Contexts } from "./context.ts";
 import { createReadAloud } from "./speech.ts";
 import { memoryCopilot } from "./memory.ts";
 import type { Profiles } from "./profile.ts";
@@ -39,7 +39,7 @@ import chinese from "./messages.zh-CN.ts";
 import { addressReview, cancelMailPreview } from "./mail-review.ts";
 import type { StoredRun } from "./repository.ts";
 import { situation } from "./prompt.ts";
-import { ADMIN_CONTEXT_PROVIDER } from "@open-workspace/core/surface";
+import { ADMIN_CONTEXT_PROVIDER, GENERAL_CONTEXT } from "@open-workspace/core/surface";
 import { serverSkills } from "@open-workspace/server-core/server-skills";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
 
@@ -1471,6 +1471,39 @@ test("a crowded catalog keeps ordinary sheet writes and offers bound-cell tools 
     assert.ok(!general.includes(cell.id!));
     assert.ok(specific.includes(cell.id!));
   }
+});
+
+test("personal inbox searches follow the open mailbox and recheck it without exposing the route", async t => {
+  const catalog = registry([catalogTool("mail.mailbox.list", "mail"), catalogTool("mail.message.search", "mail")]);
+  const searched: string[] = [];
+  catalog.execute = async (id, input) => {
+    if (id === "mail.mailbox.list") return { mailboxes: [
+      { address: "first@example.test", kind: "personal", rights: { read: true } },
+      { address: "second@example.test", kind: "personal", rights: { read: true } },
+      { address: "shared@example.test", kind: "shared", rights: { read: true } },
+    ] };
+    assert.equal(id, "mail.message.search");
+    searched.push((input as { mailbox: string }).mailbox);
+    return { messages: [{ subject: "Quote", preview: "Please review" }] };
+  };
+  const provider = piProvider({ async generate(input) {
+    assert.doesNotMatch(JSON.stringify(input.messages), /@example\.test/);
+    return { text: "Review the quote.", finish: "stop", toolCalls: [], usage: {} };
+  } });
+  const runs = createRuns({ repository: memoryCopilot(), registry: catalog, profiles, settings, provider,
+    contexts: createContexts({ offered: async () => true }) });
+  t.after(() => runs.close());
+  for (const mailbox of ["second@example.test", "shared@example.test", "removed@example.test"]) {
+    const run = await runs.start({ prompt: "Which emails need my reply?", context: {
+      schemaVersion: 1, workspaceId: ada.workspace, moduleId: "mail", surfaceId: "mail:inbox", providerId: GENERAL_CONTEXT,
+      contextId: "inbox", capturedAt: Date.now(), resources: [], viewState: { mailbox },
+    } }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* drain */ }
+    const result = await runs.read(run.id, ada);
+    assert.doesNotMatch(JSON.stringify(result.context), /@example\.test/);
+    assert.equal(result.steps[0]?.outcome, mailbox === "second@example.test" ? "done" : "failed");
+  }
+  assert.deepEqual(searched, ["second@example.test"]);
 });
 
 test("a mail request keeps the employee's mailbox, composition and delivery tools within the model limit", async () => {

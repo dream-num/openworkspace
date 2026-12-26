@@ -386,6 +386,7 @@ interface Live {
   memberSources?: string[];
   record: StoredRun;
   mailReview?: ReturnType<typeof addressReview>;
+  personalInbox?: string;
   contextSources?: ContextSources;
   linkEvidence?: Set<string>;
   pageAnswer?: string;
@@ -1366,7 +1367,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               const list = await registry.execute("mail.mailbox.list", {}, { ...context, requestId: randomUUID() }, signal) as {
                 mailboxes: { address: string; kind: string; rights: { read: boolean } }[];
               };
-              const personal = list.mailboxes.filter(box => box.kind === "personal" && box.rights.read);
+              // An obsolete or untrusted page hint must never fall through to a different mailbox.
+              const personal = list.mailboxes.filter(box => box.kind === "personal" && box.rights.read &&
+                (live.personalInbox === undefined || box.address === live.personalInbox));
               if (personal.length !== 1) throw new WorkspaceError("invalid_input", "Choose a readable mailbox by address.");
               input = { ...input as object, mailbox: personal[0].address };
             }
@@ -2691,6 +2694,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         ...(mention ? { mention } : {}), ...(bounded ? { bounded } : {}), ...(starter && { starter }), ...(privateChat && !sources && { flowProposal: flowProposal(prompt) }), ...(timing.calendar ? { calendar: timing.calendar } : {}),
         ...(talksWithItsPerson(context, mention) ? { conversation: true as const } : {}),
       };
+      // General context deliberately leaves the address out of prompts and persisted page metadata.
+      if (resolved?.moduleId === "mail" && resolved.surfaceId === "mail:inbox") {
+        const mailbox = (input.context?.viewState as { mailbox?: unknown } | undefined)?.mailbox;
+        if (typeof mailbox === "string") live.personalInbox = mailbox;
+      }
       // The run is the person's agent at work: made at their first use, named on every call it makes.
       if (self) live.self = self;
       // Memory is saved only from the person's own words to their agent. In a meeting others speak too, and a mention,

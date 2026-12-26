@@ -953,7 +953,7 @@ export default function WebMail({ app, route }: AppPageProps) {
   const selectedMessage = visibleThread && !draft ? place.message : undefined;
   const canDraftReply = current?.rights.sendAs === true && current.abilities?.some(ability => ability.ability === "drafts" && ability.available) === true;
   const readableMailbox = current?.rights.read && !listProblem && !draft;
-  // A personal inbox can be resolved from the caller's rights without publishing its address in page context.
+  // A routing hint for Mail searches only. General page context omits view state from model prompts.
   const personalInbox = readableMailbox && current?.kind === "personal" && place.view === "inbox";
   const canAsk = current?.rights.read && !listProblem && status?.assistant?.state === "ready";
   const target = JSON.stringify([organization, me, address, selectedMessage]);
@@ -983,7 +983,10 @@ export default function WebMail({ app, route }: AppPageProps) {
   useEffect(() => {
     if (!address || !selectedMessage) {
       // The general shell otherwise includes the whole route, including the user's mailbox or search terms.
-      return provideSurface(() => ({ moduleId: "mail", surfaceId: personalInbox ? "mail:inbox" : readableMailbox ? "mail:mailbox" : "mail", providerId: GENERAL_CONTEXT, resources: [] }), "editor");
+      return provideSurface(() => ({
+        moduleId: "mail", surfaceId: personalInbox ? "mail:inbox" : readableMailbox ? "mail:mailbox" : "mail",
+        providerId: GENERAL_CONTEXT, resources: [], ...(personalInbox && { viewState: { mailbox: address } }),
+      }), "editor");
     }
     const resource = { workspace: organization, type: MAILBOX_RESOURCE, id: address };
     return provideSurface(() => ({
