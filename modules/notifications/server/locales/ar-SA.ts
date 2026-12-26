@@ -44,5 +44,10 @@ export default {
   "notifications.test.body": "أُرسل في {time}. ظهور هذا الإشعار يعني اكتمال إعداد الجهاز.",
   "notifications.test.title": "إشعار تجريبي",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "تفاصيل الإشعار غير متاحة."
+  "notifications.unavailable": "تفاصيل الإشعار غير متاحة.",
+  "notifications.attention.reason.delegated": "أنت تنوب عن زميل خارج المكتب.",
+  "notifications.attention.reason.delegatedWith": "أنت تنوب عن زميل خارج المكتب. {reason}",
+  "notifications.attention.reason.handedOver": "سلّمه إليك {person}.",
+  "notifications.attention.reason.handedOverNote": "سلّمه إليك {person}: {note}",
+  "notifications.attention.reason.escalated": "لم يتعامل أحد مع هذا خلال {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
 };

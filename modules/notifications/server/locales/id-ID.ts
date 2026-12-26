@@ -44,5 +44,10 @@ export default {
   "notifications.test.body": "Dikirim pukul {time}. Jika notifikasi ini muncul, perangkat sudah siap.",
   "notifications.test.title": "Notifikasi uji coba",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Detail notifikasi tidak tersedia."
+  "notifications.unavailable": "Detail notifikasi tidak tersedia.",
+  "notifications.attention.reason.delegated": "Anda menggantikan rekan yang sedang tidak masuk.",
+  "notifications.attention.reason.delegatedWith": "Anda menggantikan rekan yang sedang tidak masuk. {reason}",
+  "notifications.attention.reason.handedOver": "Dialihkan oleh {person}.",
+  "notifications.attention.reason.handedOverNote": "Dialihkan oleh {person}: {note}",
+  "notifications.attention.reason.escalated": "Tidak ada yang menanganinya dalam {minutes, plural, other {# menit}}.",
 };

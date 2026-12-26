@@ -46,4 +46,9 @@ export default {
   "notifications.digest.title": "注意力摘要（共 {count} 项）",
   "notifications.digest.body": "{summary}",
   "notifications.digest.account": "已汇总 {count} 项仅供了解或已收起的内容。",
+  "notifications.attention.reason.delegated": "你正在代替一位不在办公室的同事处理。",
+  "notifications.attention.reason.delegatedWith": "你正在代替一位不在办公室的同事处理。{reason}",
+  "notifications.attention.reason.handedOver": "由{person}转交给你。",
+  "notifications.attention.reason.handedOverNote": "由{person}转交给你：{note}",
+  "notifications.attention.reason.escalated": "此事项在 {minutes, plural, other {# 分钟}}内无人处理。",
 } satisfies Record<string, string>;

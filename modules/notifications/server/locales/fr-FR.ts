@@ -44,5 +44,10 @@ export default {
   "notifications.test.body": "Envoi à {time}. Si vous voyez cette notification, cet appareil est configuré.",
   "notifications.test.title": "Notification de test",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Les détails de la notification sont indisponibles."
+  "notifications.unavailable": "Les détails de la notification sont indisponibles.",
+  "notifications.attention.reason.delegated": "Vous remplacez une personne absente.",
+  "notifications.attention.reason.delegatedWith": "Vous remplacez une personne absente. {reason}",
+  "notifications.attention.reason.handedOver": "Transmis par {person}.",
+  "notifications.attention.reason.handedOverNote": "Transmis par {person} : {note}",
+  "notifications.attention.reason.escalated": "Personne ne s’en est occupé en {minutes, plural, one {# minute} other {# minutes}}.",
 };

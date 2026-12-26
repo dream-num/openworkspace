@@ -44,5 +44,10 @@ export default {
   "notifications.test.body": "送信時刻は {time} です。この通知が表示されればデバイスの設定は完了です。",
   "notifications.test.title": "テスト通知",
   "notifications.time.origin": "{time}（{origin}）",
-  "notifications.unavailable": "通知の詳細を表示できません。"
+  "notifications.unavailable": "通知の詳細を表示できません。",
+  "notifications.attention.reason.delegated": "不在の同僚に代わって対応をお願いしています。",
+  "notifications.attention.reason.delegatedWith": "不在の同僚に代わって対応をお願いしています。{reason}",
+  "notifications.attention.reason.handedOver": "{person} さんから引き継がれました。",
+  "notifications.attention.reason.handedOverNote": "{person} さんから引き継がれました：{note}",
+  "notifications.attention.reason.escalated": "{minutes, plural, other {# 分}}以内に誰も対応しませんでした。",
 };

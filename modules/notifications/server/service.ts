@@ -19,7 +19,8 @@ import type { HandoverCheck, Notifications } from "@open-workspace/server-core/n
 import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
 import type { Requests } from "@open-workspace/server-core/requests";
 import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
-import { safeAttentionHref, type AttentionAction, type AttentionKindOverride } from "@open-workspace/core/attention";
+import { safeAttentionHref, type AttentionAction, type AttentionKindOverride, type NotificationAttentionInput } from "@open-workspace/core/attention";
+import { attentionMessages, wordAttention } from "./attention-words.ts";
 import type { PushMessage, PushProvider, PushSettings } from "./push/provider.ts";
 import { checkManufacturerGateway, sendManufacturerCall } from "./push/makers.ts";
 import { personalSenders } from "./personal-agent.ts";
@@ -35,6 +36,9 @@ export interface PreparedNotificationAttention {
 }
 
 /** Optional Part K attention hook attached by `modules/notifications/server/index.ts`. */
+/** A request whose attention is written for the recipient at hand. */
+export type WordedRequest = Omit<NotificationRequest, "attention"> & { attention?: NotificationAttentionInput<string> };
+
 export interface NotificationAttentionHook {
   paused?(workspace: string, user: string, at: number): Promise<boolean>;
   prepareForNotification?(
@@ -47,7 +51,7 @@ export interface NotificationAttentionHook {
     store: NotificationsRepository,
     context: ExecutionContext,
     notification: StoredNotification,
-    request: NotificationRequest,
+    request: WordedRequest,
     departmentId?: string,
     prepared?: PreparedNotificationAttention,
   ): Promise<{ item: StoredAttentionItem; suppressPush: boolean; delegatedTo?: { userId: string; onBehalfOf: string } }>;
@@ -144,6 +148,8 @@ export interface NotificationsService extends Notifications {
   assertCanHandOver(context: ExecutionContext, notification: StoredNotification, delegate: string, kind: string): Promise<void>;
   /** Renders stored notifications in one recipient's language and time zone, keyed by notification id. */
   renderNotifications?(workspace: string, stored: StoredNotification[], user: string): Promise<Map<string, NotificationView>>;
+  /** What stands beside a notice, written for each person in their own language. */
+  wordAttention?(workspace: string, users: readonly string[], attention: NotificationAttentionInput): Promise<Map<string, NotificationAttentionInput<string>>>;
 }
 
 export interface ServiceOptions {
@@ -268,6 +274,22 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
   }
 
   /** Notifications as one reader sees them: every person named as the directory names them now. */
+  async function attentionFor(workspace: string, users: readonly string[], attention: NotificationAttentionInput): Promise<Map<string, NotificationAttentionInput<string>>> {
+    const texts = attentionMessages(attention);
+    if (!texts.length) return new Map(users.map((user) => [user, wordAttention(attention, (text) => text.id)]));
+    const people = [...new Set(texts.flatMap(renderer.people))];
+    const names = new Map<string, string>();
+    if (people.length) for (const member of await options.memberships?.people(workspace, people).catch(() => []) ?? []) names.set(member.id, member.name);
+    const worded = new Map<string, NotificationAttentionInput<string>>();
+    for (const user of users) {
+      // A module that tells people inside its own transaction cannot read settings here: the product's language stands in.
+      const reader = await options.localization?.resolve({ workspace, user }).catch(() => undefined) ?? productLocalization;
+      await renderer.prepare(reader.uiLocale, texts.map(({ id }) => id));
+      worded.set(user, wordAttention(attention, (text) => renderer.text(text, reader, names)));
+    }
+    return worded;
+  }
+
   async function views(workspace: string, stored: StoredNotification[], reader: LocalizationContext): Promise<NotificationView[]> {
     await renderer.prepare(reader.uiLocale, stored.flatMap(({ title, body }) => body ? [title.id, body.id] : [title.id]));
     const blocked = await blockedTargets(workspace, stored);
@@ -600,6 +622,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
       const rendered = await views(workspace, stored, reader);
       return new Map(rendered.map((view) => [view.id, view]));
     },
+    wordAttention: attentionFor,
     catalog(module, messages, load, labels) {
       renderer.catalog(module, messages, load, labels);
       sources.add(module);
@@ -609,7 +632,9 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
     async notify(context, request, delivery = {}) {
       if (options.isOn && !await options.isOn(context.workspace)) return { told: [] };
       if (!renderer.knows(request.title.id)) throw new Error(`${request.title.id} is in no catalog: a module registers its notification texts with catalog() while it starts.`);
-      if (request.body && !renderer.knows(request.body.id)) throw new Error(`${request.body.id} is in no catalog: a module registers its notification texts with catalog() while it starts.`);
+      for (const { id } of [...(request.body ? [request.body] : []), ...attentionMessages(request.attention)]) {
+        if (!renderer.knows(id)) throw new Error(`${id} is in no catalog: a module registers its notification texts with catalog() while it starts.`);
+      }
       if (request.call?.state === "stopped") return { told: (await stop(context, request)).map((entry) => entry.user) };
       const recipients = [...new Set(request.recipients)].filter((user) => user && (request.includeActor || user !== request.actor));
       if (delivery.id !== undefined && recipients.length > 1) throw new Error("A notification's own id is for one recipient: each recipient's notification is a record of its own.");
@@ -638,6 +663,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
           preparedAttention = { p0DailyCap: 5, delegates: new Map() };
         }
       }
+      const attentions = attentionHook && request.attention ? await attentionFor(context.workspace, recipients, request.attention) : undefined;
       await repository.atomically(async (store) => {
         for (const user of recipients) {
           const preference = await preferenceOf(store, context.workspace, user, request.app);
@@ -662,7 +688,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
           told.push(user);
           let suppressPush = false;
           if (attentionHook && (delivery.list !== false || request.attention)) {
-            const created = await attentionHook.createForNotification(store, context, stored, request, recipientDepartments?.get(user), preparedAttention);
+            const created = await attentionHook.createForNotification(store, context, stored, { ...request, attention: attentions?.get(user) }, recipientDepartments?.get(user), preparedAttention);
             suppressPush = created.suppressPush;
             postCommit.push({ stored, created });
           }

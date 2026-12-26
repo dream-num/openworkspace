@@ -44,5 +44,10 @@ export default {
   "notifications.test.body": "Gesendet um {time}. Wenn Sie diese Nachricht sehen, ist das Gerät eingerichtet.",
   "notifications.test.title": "Testbenachrichtigung",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Die Benachrichtigungsdetails sind nicht verfügbar."
+  "notifications.unavailable": "Die Benachrichtigungsdetails sind nicht verfügbar.",
+  "notifications.attention.reason.delegated": "Sie vertreten eine abwesende Person.",
+  "notifications.attention.reason.delegatedWith": "Sie vertreten eine abwesende Person. {reason}",
+  "notifications.attention.reason.handedOver": "Übergeben von {person}.",
+  "notifications.attention.reason.handedOverNote": "Übergeben von {person}: {note}",
+  "notifications.attention.reason.escalated": "Niemand hat sich innerhalb von {minutes, plural, one {# Minute} other {# Minuten}} darum gekümmert.",
 };

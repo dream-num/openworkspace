@@ -44,5 +44,10 @@ export default {
   "notifications.test.body": "Odoslané o {time}. Ak vidíte toto upozornenie, zariadenie je nastavené.",
   "notifications.test.title": "Skúšobné upozornenie",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Podrobnosti upozornenia nie sú dostupné."
+  "notifications.unavailable": "Podrobnosti upozornenia nie sú dostupné.",
+  "notifications.attention.reason.delegated": "Zastupujete neprítomného kolegu.",
+  "notifications.attention.reason.delegatedWith": "Zastupujete neprítomného kolegu. {reason}",
+  "notifications.attention.reason.handedOver": "Odovzdal/a: {person}.",
+  "notifications.attention.reason.handedOverNote": "Odovzdal/a: {person}. {note}",
+  "notifications.attention.reason.escalated": "Nikto sa tomu nevenoval {minutes, plural, one {# minútu} few {# minúty} many {# minúty} other {# minút}}.",
 };

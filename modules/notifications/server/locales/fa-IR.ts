@@ -44,5 +44,10 @@ export default {
   "notifications.test.body": "در {time} ارسال شد. اگر این اعلان را می‌بینید، دستگاه تنظیم شده است.",
   "notifications.test.title": "اعلان آزمایشی",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "جزئیات اعلان در دسترس نیست."
+  "notifications.unavailable": "جزئیات اعلان در دسترس نیست.",
+  "notifications.attention.reason.delegated": "شما به‌جای همکاری که حضور ندارد رسیدگی می‌کنید.",
+  "notifications.attention.reason.delegatedWith": "شما به‌جای همکاری که حضور ندارد رسیدگی می‌کنید. {reason}",
+  "notifications.attention.reason.handedOver": "{person} این را به شما واگذار کرد.",
+  "notifications.attention.reason.handedOverNote": "{person} این را به شما واگذار کرد: {note}",
+  "notifications.attention.reason.escalated": "هیچ‌کس تا {minutes, plural, one {# دقیقه} other {# دقیقه}} به این مورد رسیدگی نکرد.",
 };

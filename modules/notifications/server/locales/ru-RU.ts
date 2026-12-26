@@ -44,5 +44,10 @@ export default {
   "notifications.test.body": "Отправлено в {time}. Если вы видите это уведомление, устройство настроено.",
   "notifications.test.title": "Тестовое уведомление",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Подробности уведомления недоступны."
+  "notifications.unavailable": "Подробности уведомления недоступны.",
+  "notifications.attention.reason.delegated": "Вы замещаете отсутствующего коллегу.",
+  "notifications.attention.reason.delegatedWith": "Вы замещаете отсутствующего коллегу. {reason}",
+  "notifications.attention.reason.handedOver": "Передано вам. Кто передал: {person}.",
+  "notifications.attention.reason.handedOverNote": "Передано вам. Кто передал: {person}. {note}",
+  "notifications.attention.reason.escalated": "Никто не занялся этим в течение {minutes, plural, one {# минуты} few {# минут} many {# минут} other {# минуты}}.",
 };

@@ -44,5 +44,10 @@ export default {
   "notifications.test.body": "於 {time} 傳送。看到此通知即表示裝置已設定好。",
   "notifications.test.title": "測試通知",
   "notifications.time.origin": "{time}（{origin}）",
-  "notifications.unavailable": "無法取得通知詳情。"
+  "notifications.unavailable": "無法取得通知詳情。",
+  "notifications.attention.reason.delegated": "你正在代替一位不在辦公室的同事處理。",
+  "notifications.attention.reason.delegatedWith": "你正在代替一位不在辦公室的同事處理。{reason}",
+  "notifications.attention.reason.handedOver": "由{person}轉交給你。",
+  "notifications.attention.reason.handedOverNote": "由{person}轉交給你：{note}",
+  "notifications.attention.reason.escalated": "此事項在 {minutes, plural, other {# 分鐘}}內無人處理。",
 };

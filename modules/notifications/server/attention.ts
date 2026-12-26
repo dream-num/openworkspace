@@ -81,7 +81,7 @@ import type {
   StoredNotification,
   StoredP0CapAlert,
 } from "./repository.ts";
-import { MAIL_DELIVERY, type PreparedNotificationAttention } from "./service.ts";
+import { MAIL_DELIVERY, type PreparedNotificationAttention, type WordedRequest } from "./service.ts";
 
 /*
  * Part K (K.1–K.9) Unified Attention Engine:
@@ -189,6 +189,8 @@ export interface AttentionEngineOptions {
   actionSigningKey?: () => Buffer;
   assertCanHandOver: (context: ExecutionContext, notification: StoredNotification, delegate: string, kind: string) => Promise<void>;
   renderNotifications: (workspace: string, stored: StoredNotification[], user: string) => Promise<Map<string, NotificationView>>;
+  /** What stands beside a notice, written for each person in their own language. */
+  wordAttention?: (workspace: string, users: readonly string[], attention: NotificationAttentionInput) => Promise<Map<string, NotificationAttentionInput<string>>>;
   notifySystem: (context: ExecutionContext, request: NotificationRequest, options?: { push?: boolean }) => Promise<{ told: string[]; ids: string[] }>;
   now?: () => number;
   log?: (error: unknown) => void;
@@ -210,7 +212,7 @@ export interface AttentionEngine {
     store: NotificationsRepository,
     context: ExecutionContext,
     notification: StoredNotification,
-    request: NotificationRequest,
+    request: WordedRequest,
     departmentId?: string,
     prepared?: PreparedNotificationAttention,
   ): Promise<{ item: StoredAttentionItem; suppressPush: boolean; delegatedTo?: { userId: string; onBehalfOf: string } }>;
@@ -388,7 +390,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     await events?.publish(context, type, data, { subject: userId });
   };
 
-  function inferKind(request: NotificationRequest): string {
+  function inferKind(request: WordedRequest | NotificationRequest): string {
     if (request.attention?.kind) return request.attention.kind;
     if (request.app === "requests") return "notifications.request.pending";
     if (request.app === "notices") return "notifications.notice";
@@ -405,7 +407,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     return "notifications.notice";
   }
 
-  function defaultLevelFor(kind: string, request: NotificationRequest): { level: AttentionLevel; decision: boolean } {
+  function defaultLevelFor(kind: string, request: WordedRequest | NotificationRequest): { level: AttentionLevel; decision: boolean } {
     const decl = kindMap.get(kind);
     if (decl) return { level: decl.defaultLevel, decision: decl.decision };
     if (request.call?.state === "ringing") return { level: "P0", decision: true };
@@ -949,6 +951,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       if (!await isEligibleDelegate(notification.workspace, delegateId, onBehalfOf, notification.actor?.id)) return;
       const trustedActions = verifiedActionsForPropagation(created.item);
       try {
+        // The reason is written again: the colleague who takes over may read another language.
+        const own = request.attention?.levelReason;
+        const reason = typeof own === "object" ? (await options.wordAttention?.(notification.workspace, [delegateId], { kind: created.item.kind, levelReason: own }))?.get(delegateId)?.levelReason : own;
         await options.notifySystem(context, {
           ...request,
           recipients: [delegateId],
@@ -958,7 +963,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
             ...(request.attention ?? { kind: created.item.kind }),
             kind: created.item.kind,
             level: created.item.level,
-            levelReason: `Delegated while colleague is out of office${request.attention?.levelReason ? ` — ${request.attention.levelReason}` : ""}`,
+            levelReason: reason ? { id: "notifications.attention.reason.delegatedWith", params: { reason } } : { id: "notifications.attention.reason.delegated" },
             actions: trustedActions,
             onBehalfOfUserId: onBehalfOf,
           },
@@ -1374,7 +1379,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
             attention: {
               kind: item.kind,
               level: item.level,
-              levelReason: `Handed over by ${context.actor.name}${input.note ? `: ${input.note}` : ""}`,
+              levelReason: input.note
+                ? { id: "notifications.attention.reason.handedOverNote", params: { person: { person: userId }, note: input.note } }
+                : { id: "notifications.attention.reason.handedOver", params: { person: { person: userId } } },
               decision: item.decision,
               actions: trustedActions,
               requiresDetailReview: item.requiresDetailReview,
@@ -1957,7 +1964,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
             attention: {
               kind: item.kind,
               level: "P0",
-              levelReason: `Escalated after ${periodMinutes * 2} minutes unhandled`,
+              levelReason: { id: "notifications.attention.reason.escalated", params: { minutes: periodMinutes * 2 } },
               decision: item.decision,
               actions: trustedActions,
               requiresDetailReview: item.requiresDetailReview,

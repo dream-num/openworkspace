@@ -44,5 +44,10 @@ export default {
   "notifications.test.body": "Đã gửi lúc {time}. Nếu bạn thấy thông báo này thì thiết bị đã được thiết lập.",
   "notifications.test.title": "Thông báo thử nghiệm",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Không có thông tin chi tiết về thông báo."
+  "notifications.unavailable": "Không có thông tin chi tiết về thông báo.",
+  "notifications.attention.reason.delegated": "Bạn đang xử lý thay một đồng nghiệp vắng mặt.",
+  "notifications.attention.reason.delegatedWith": "Bạn đang xử lý thay một đồng nghiệp vắng mặt. {reason}",
+  "notifications.attention.reason.handedOver": "{person} đã bàn giao cho bạn.",
+  "notifications.attention.reason.handedOverNote": "{person} đã bàn giao cho bạn: {note}",
+  "notifications.attention.reason.escalated": "Không ai xử lý việc này trong {minutes, plural, other {# phút}}.",
 };

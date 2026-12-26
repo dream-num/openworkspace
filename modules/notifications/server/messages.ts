@@ -47,4 +47,9 @@ export default {
   "notifications.digest.title": "Attention digest ({count} items)",
   "notifications.digest.body": "{summary}",
   "notifications.digest.account": "Collected {count, plural, one {# informational or collapsed item} other {# informational or collapsed items}}.",
+  "notifications.attention.reason.delegated": "You are covering for a colleague who is out of office.",
+  "notifications.attention.reason.delegatedWith": "You are covering for a colleague who is out of office. {reason}",
+  "notifications.attention.reason.handedOver": "Handed over by {person}.",
+  "notifications.attention.reason.handedOverNote": "Handed over by {person}: {note}",
+  "notifications.attention.reason.escalated": "Nobody handled this within {minutes, plural, one {# minute} other {# minutes}}.",
 } satisfies Record<string, string>;
