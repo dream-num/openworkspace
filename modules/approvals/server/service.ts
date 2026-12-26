@@ -3986,10 +3986,22 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const cutoff = now() - olderThanDays * 86_400_000;
     const dryRun = input.dryRun === true;
 
-    const candidates = (await repository.listRequests(context.workspace, { limit: 500 })).filter((r) =>
-      (r.status === "approved" || r.status === "declined" || r.status === "withdrawn" || r.status === "expired") &&
-      (r.completedAt ?? r.createdAt) <= cutoff,
-    );
+    // Page through the whole workspace: the oldest finished requests are beyond the newest page, so one
+    // page would report "nothing to remove" (issue #1764). Collect every candidate before deleting anything.
+    const candidates: StoredApprovalRequest[] = [];
+    let after: { createdAt: number; id: string } | undefined;
+    for (;;) {
+      const page = await repository.listRequests(context.workspace, { after, limit: 500 });
+      for (const r of page) {
+        if (
+          (r.status === "approved" || r.status === "declined" || r.status === "withdrawn" || r.status === "expired") &&
+          (r.completedAt ?? r.createdAt) <= cutoff
+        ) candidates.push(r);
+      }
+      if (page.length < 500) break;
+      const last = page[page.length - 1];
+      after = { createdAt: last.createdAt, id: last.id };
+    }
 
     let preserved = 0;
     let purged = 0;
