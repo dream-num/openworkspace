@@ -118,12 +118,19 @@ enum Want {
     /// What everyone starts with, which changes with the workspace.
     Default,
 }
+/// What the head says of the last change.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Kept {
+    Saving,
+    Saved,
+}
 /// What is saved, and what is on its way there.
 #[derive(Default)]
 pub struct Keep {
     saved: Option<State>,
     want: Option<Want>,
     saving: bool,
+    pub kept: Option<Kept>,
     /// A widget is in the person's hand: the desk under it stays as it is.
     held: bool,
     /// The newest version that was heard of.
@@ -156,6 +163,7 @@ impl Desk {
                     };
                     this.state = Loaded::Ready(state);
                     if followed {
+                        this.keep.kept = None;
                         this.follow_others(cx);
                     }
                 }
@@ -196,6 +204,7 @@ impl Desk {
     }
     fn want(&mut self, want: Want, window: &mut Window, cx: &mut Context<Self>) {
         self.keep.want = Some(want);
+        self.keep.kept = Some(Kept::Saving);
         if !self.keep.saving {
             self.save(window, cx);
         }
@@ -262,6 +271,7 @@ impl Desk {
                 this.save(window, cx);
                 return;
             }
+            this.keep.kept = problem.is_none().then_some(Kept::Saved);
             if !this.keep.held || problem.is_some() {
                 // Where it did not go, this is the last one that was saved.
                 this.state = this

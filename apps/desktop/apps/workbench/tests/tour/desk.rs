@@ -32,6 +32,23 @@ impl Render for Stand {
             .child(does(&self.0).child(act("stand-in", "Press", Act::Tonal, &self.0, &tints)))
     }
 }
+/// In the place of one that has nothing to show now.
+struct Nothing;
+impl Tile for Nothing {
+    fn new(_: Frame, _: &mut Window, _: &mut Context<Self>) -> Self {
+        Self
+    }
+    fn frame(&mut self, _: Frame, _: &mut Window, _: &mut Context<Self>) {}
+    fn is_empty(&self) -> bool {
+        true
+    }
+}
+impl Render for Nothing {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        gpui::div()
+    }
+}
+const PROGRESS: &str = "projects.progress";
 const OTHERS: [(&str, &str, u32); 5] = [
     ("notifications.decisions", "notifications", 0xc26401ff),
     ("calendar.agenda", "calendar", 0x4285f4ff),
@@ -126,6 +143,15 @@ fn walk(look: (&str, Language)) {
         about: "workbench.widget.rhythm.description",
         view: tile!(Stand),
     }));
+    offer(&[Widget {
+        id: PROGRESS,
+        app: "projects",
+        icon: Some("flag"),
+        color: 0x1967_d2ff,
+        label: "workbench.title",
+        about: "workbench.widget.rhythm.description",
+        view: tile!(Nothing),
+    }]);
     let Some(mut tour) = open("workbench-desk", look) else {
         return;
     };
@@ -145,16 +171,18 @@ fn walk(look: (&str, Language)) {
 fn arrange(tour: &mut Tour) {
     tour.click("edit-layout");
     tour.wait("board-editing");
-    tour.bring("plus");
+    tour.pass(Duration::from_millis(400));
     tour.shot("editing");
-    tour.scroll("desk", -2000.);
     // The first goes behind the second: the others make room while it is held.
     tour.take_up(DECISIONS);
     tour.carry_by(500., 40.);
     tour.carry_by(20., 10.);
     tour.pass(Duration::from_millis(400));
+    // One dashed place says where it will stand.
+    tour.wait("landing");
     tour.picture("held");
     tour.let_go();
+    tour.wait_gone("landing");
     kept(tour, "a widget that was moved", |desk| {
         order(desk)[..2] == [AGENDA, DECISIONS]
     });
@@ -166,18 +194,15 @@ fn arrange(tour: &mut Tour) {
     tour.let_go();
     tour.wait("board-editing");
     assert_eq!(widgets(tour), before);
-    // Its corner makes it smaller and says how large it would be.
-    tour.take_up(&format!("corner {AGENDA}"));
-    tour.carry_by(-380., 0.);
-    tour.pass(Duration::from_millis(400));
-    tour.picture("sizing");
-    tour.let_go();
+    // Its menu makes it smaller, and the head says when that is kept.
+    chosen(tour, AGENDA, "size small", "sizes");
     kept(tour, "a size", |desk| {
         desk.widgets[0].widget == AGENDA && desk.widgets[0].size == "small"
     });
+    tour.wait("saved");
     // What is removed can be put back.
     let before = widgets(tour);
-    tour.click(&format!("remove {CHAT}"));
+    chosen(tour, CHAT, "remove", "");
     kept(tour, "a removal", |desk| !order(desk).contains(&CHAT));
     tour.wait_gone(CHAT);
     tour.shot("removed");
@@ -186,6 +211,16 @@ fn arrange(tour: &mut Tour) {
         order(desk).contains(&CHAT)
     });
     assert_eq!(widgets(tour), before);
+}
+/// Opens the menu of a widget and takes a line of it, with a picture of the menu where it has a name.
+fn chosen(tour: &mut Tour, widget: &str, line: &str, picture: &str) {
+    tour.hover(widget);
+    tour.click(&format!("options {widget}"));
+    tour.wait(line);
+    if !picture.is_empty() {
+        tour.shot(picture);
+    }
+    tour.click(line);
 }
 
 fn by_keys(tour: &mut Tour) {
@@ -199,45 +234,38 @@ fn by_keys(tour: &mut Tour) {
     });
     tour.keys("right");
     kept(tour, "one place later", |desk| order(desk)[at] == TASKS);
-    tour.keys("-");
-    kept(tour, "a smaller one", |desk| {
-        desk.widgets[at].size == "medium"
-    });
     tour.shot("keys");
-    tour.keys("+");
-    kept(tour, "a larger one", |desk| {
-        desk.widgets[at].size == "large"
-    });
-    tour.keys("delete");
-    kept(tour, "a removal by key", |desk| {
-        !order(desk).contains(&TASKS)
-    });
-    tour.click("toast-action");
-    kept(tour, "the desk before it", |desk| {
-        order(desk).contains(&TASKS)
-    });
     tour.keys("escape");
     tour.wait("board");
 }
 
 fn menus(tour: &mut Tour) {
-    // Outside of the layout the menu does the same, once the pointer is on the widget.
+    // Only a desk that is arranged offers it.
     tour.hover(RHYTHM);
-    tour.click(&format!("options {RHYTHM}"));
-    tour.wait("size medium");
-    tour.shot("menu");
-    tour.click("size medium");
+    assert!(!tour.sees(&format!("options {RHYTHM}")));
+    tour.shot("rests");
+    tour.click("edit-layout");
+    chosen(tour, RHYTHM, "size medium", "menu");
     kept(tour, "a size from the menu", |desk| {
         let one = desk.widgets.iter().find(|one| one.widget == RHYTHM);
         one.is_some_and(|one| one.size == "medium")
     });
+    tour.pass(Duration::from_millis(400));
     tour.shot("rhythm");
-    tour.hover(RHYTHM);
-    tour.click(&format!("options {RHYTHM}"));
-    tour.click("earlier");
+    chosen(tour, RHYTHM, "earlier", "");
     kept(tour, "a move from the menu", |desk| {
         order(desk).iter().position(|id| *id == RHYTHM) < Some(3)
     });
+    // Its sizes with made-up content, before one is taken.
+    chosen(tour, RHYTHM, "preview", "");
+    tour.wait("stage");
+    assert!(!tour.sees(&format!("widget {RHYTHM}")));
+    tour.click("size small");
+    tour.shot("preview");
+    tour.keys("escape");
+    tour.wait_gone("stage");
+    tour.click("edit-layout");
+    tour.wait("board");
 }
 
 fn adds(tour: &mut Tour) {
@@ -258,8 +286,8 @@ fn adds(tour: &mut Tour) {
     tour.wait(FILES);
     tour.shot("added");
     // One that is there takes another size.
-    tour.bring("plus");
-    tour.click("plus");
+    tour.scroll("desk", -2000.);
+    tour.click("desk-add");
     tour.click(&format!("widget {FILES}"));
     tour.click("size small");
     tour.click("put");
@@ -271,6 +299,27 @@ fn adds(tour: &mut Tour) {
     tour.wait_gone("stage");
     // The desk goes to what was changed, and the cards to their places.
     tour.pass(Duration::from_millis(500));
+    // One without anything to show is there and takes no room: the word about it says so, and it is taken off again
+    // where it was added.
+    tour.scroll("desk", -2000.);
+    tour.click("desk-add");
+    tour.click(&format!("widget {PROGRESS}"));
+    tour.click("put");
+    kept(tour, "one with nothing to show", |desk| {
+        order(desk).contains(&PROGRESS)
+    });
+    tour.pass(Duration::from_millis(500));
+    assert!(!tour.sees(PROGRESS));
+    tour.shot("waits");
+    tour.click("desk-add");
+    tour.click(&format!("widget {PROGRESS}"));
+    tour.wait("waits");
+    tour.shot("waits-add");
+    tour.click("take-off");
+    kept(tour, "the one that waits is taken off", |desk| {
+        !order(desk).contains(&PROGRESS)
+    });
+    tour.wait_gone("stage");
 }
 
 fn looks(tour: &mut Tour) {
@@ -282,6 +331,7 @@ fn looks(tour: &mut Tour) {
     tour.pass(Duration::from_secs(1));
     tour.shot("looks-picture");
     tour.click("template week");
+    tour.wait("replaces");
     tour.shot("looks-week");
     tour.click("template mine");
     tour.click("use");
@@ -370,5 +420,9 @@ fn narrow(tour: &mut Tour) {
         tour.resize(width, 860.);
         tour.pass(Duration::from_millis(500));
         tour.shot(name);
+        tour.click("edit-layout");
+        tour.pass(Duration::from_millis(400));
+        tour.shot(&format!("{name}-editing"));
+        tour.click("edit-layout");
     }
 }

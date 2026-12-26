@@ -49,6 +49,7 @@ pub fn show(
     let view = cx.new(|cx| Viewer::new(id.to_owned(), name, text, window, cx));
     let size = ows_ui::frame::inner(window).size;
     let focus = view.read(cx).focus.clone();
+    ows_ui::said::done(window, cx);
     window.open_dialog(cx, move |dialog, _, cx| {
         let head = view.update(cx, Viewer::head);
         dialog

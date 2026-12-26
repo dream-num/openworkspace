@@ -1,6 +1,8 @@
 # Material Symbols this app draws beyond ui/icons/names.txt.
 auto_awesome
+cloud_upload
 folder_special
+grid_on
 grid_view
-insert_chart
+remove
 space_dashboard

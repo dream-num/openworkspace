@@ -22,23 +22,24 @@ use gpui_component::{
     scroll::ScrollableElement,
 };
 pub use hold::margin;
-use hold::{Hand, Held, Motion, grid_of};
+use hold::{Held, Motion, grid_of};
 use ows_ui::{
     Calls, Loaded, Named, News, Paints, Route, When, Words, Workspace,
+    cut::cut,
     desk::{
-        Frame, Grid, Laid, Put, Size, Widget, card, ground, moved, place_all, resized, round,
-        widget, with_hidden,
+        Frame, Grid, Laid, Put, Size, Step, Widget, card, ground, moved, place_all, reordered,
+        resized, round, step, widget,
     },
     look::over,
     open,
     parts::{
-        base_button, button, column, failed, glyph, lifted, measured, menu_item, on_row, row,
-        symbol, toast, waiting,
+        base_button, button, column, failed, glyph, lifted, measured, menu_item, resting, row,
+        symbol, waiting,
     },
     said::{self, Kind, Said},
 };
 use scene::{Glass, Picture, Scenes, Under};
-use state::{CALM, Declared, Keep, Look, State, puts};
+use state::{CALM, Declared, Keep, Kept, Look, State, puts};
 use std::{
     cell::Cell,
     rc::Rc,
@@ -49,8 +50,10 @@ use std::{
 const UNDO: &str = "workbench-desk";
 /// A desk that was left for so long is read again by its widgets when the person comes back.
 const AWAY: Duration = Duration::from_secs(120);
-/// The empty place at the end of a desk that is arranged.
-const PLUS: &str = "+";
+/// How long the edge of the cards takes to grow quiet once the desk is arranged: the pack's `motion.duration.long`.
+const SHOWS: Duration = Duration::from_millis(350);
+/// For so long the word about a widget that was added is there, and says it when that one turns out to have nothing.
+const NEW: Duration = Duration::from_secs(9);
 
 /// A widget as it stands on the desk.
 struct Tile {
@@ -59,7 +62,7 @@ struct Tile {
     laid: Box<dyn Laid>,
     focus: FocusHandle,
     motion: Motion,
-    /// It has a place now. One with nothing to show has none, except while the desk is arranged.
+    /// It has a place now. One with nothing to show has none.
     stands: bool,
     _heard: Subscription,
 }
@@ -80,10 +83,14 @@ pub struct Desk {
     placed: f32,
     /// How many rows there are.
     rows: usize,
-    /// Where the dashed place is while the desk is arranged.
-    plus: [f32; 4],
     editing: bool,
     held: Option<Held>,
+    /// Where the held one will stand once it is let go.
+    landing: Option<[f32; 4]>,
+    /// The widget whose menu is open.
+    menu: Option<String>,
+    /// What was added last, how the desk was before, and when.
+    added: Option<(String, Look, Instant)>,
     /// Someone waits for the person's decision about what they answer for.
     waiting: bool,
     scenes: Entity<Scenes>,
@@ -126,9 +133,11 @@ impl Desk {
             wide: 0.,
             placed: 0.,
             rows: 0,
-            plus: [0.; 4],
             editing: false,
             held: None,
+            landing: None,
+            menu: None,
+            added: None,
             waiting: false,
             scenes,
             glass: None,
@@ -189,13 +198,24 @@ impl Desk {
             .map(|one| one.sizes.clone())
             .unwrap_or_default()
     }
-    /// What stands on the desk, in its order.
+    /// What is on the desk, in its order, also what has nothing to show now.
     fn order(&self) -> Vec<Put> {
         let Some(state) = self.state.ready() else {
             return vec![];
         };
         let mut order = puts(&state.widgets);
         order.retain(|(id, _)| self.declared(id).is_some() && widget(id).is_some());
+        order
+    }
+    /// It keeps listening for something to show, and leaves its place to the others until then.
+    fn is_empty(&self, id: &str, cx: &App) -> bool {
+        let tile = self.tiles.iter().find(|tile| tile.id == id);
+        tile.is_some_and(|tile| tile.laid.is_empty(cx))
+    }
+    /// What is seen of it.
+    fn seen(&self, cx: &App) -> Vec<Put> {
+        let mut order = self.order();
+        order.retain(|(id, _)| !self.is_empty(id, cx));
         order
     }
 
@@ -206,9 +226,7 @@ impl Desk {
         self.placed = self.room;
         self.tiles
             .retain(|tile| order.iter().any(|(id, _)| *id == tile.id));
-        let held = self.held.as_ref().filter(|held| held.begun);
-        let now = held.map_or_else(|| order.clone(), |held| held.order.clone());
-        for (id, size) in &now {
+        for (id, size) in &order {
             let Some(widget) = widget(id) else {
                 continue;
             };
@@ -238,104 +256,152 @@ impl Desk {
                 _heard: heard,
             });
         }
-        // One with nothing to show leaves its place to the next, except while the desk is arranged.
-        let mut resting = now;
-        if self.editing {
-            resting.push((PLUS.to_owned(), Size::Small));
-        } else {
-            resting.retain(|(id, _)| {
-                let tile = self.tiles.iter().find(|tile| tile.id == *id);
-                tile.is_some_and(|tile| !tile.laid.is_empty(cx))
-            });
-        }
-        let (spots, rows) = place_all(&resting, grid.columns);
+        let held = self.held.as_ref().filter(|held| held.begun);
+        let seen = held.map_or_else(|| self.seen(cx), |held| held.order.clone());
+        let (spots, rows) = place_all(&seen, grid.columns);
         self.rows = rows;
+        let spot = |id: &str| {
+            let at = seen.iter().position(|(one, _)| one == id)?;
+            Some(grid.bounds(spots[at]))
+        };
+        self.landing = held.and_then(|held| spot(&held.id));
         for tile in &mut self.tiles {
-            let at = resting.iter().position(|(id, _)| *id == tile.id);
+            let at = spot(&tile.id);
             if let Some(at) = at {
                 // One that was not there comes to its place at once, and does not fly in from the corner.
-                tile.motion
-                    .go(grid.bounds(spots[at]), at_once || !tile.stands);
+                tile.motion.go(at, at_once || !tile.stands);
             }
             tile.stands = at.is_some();
         }
-        if let Some(at) = resting.iter().position(|(id, _)| id == PLUS) {
-            self.plus = grid.bounds(spots[at]);
+        self.say_it_waits(window, cx);
+    }
+
+    /// What was added has nothing to show yet: the word about it says so.
+    fn say_it_waits(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((id, before, _)) = self.added.take_if(|(id, _, since)| {
+            since.elapsed() > NEW
+                || self
+                    .tiles
+                    .iter()
+                    .any(|tile| tile.id == *id && tile.laid.is_empty(cx))
+        }) else {
+            return;
+        };
+        if self.is_empty(&id, cx) {
+            let said = cx.text_with(
+                "workbench.desk.hidden",
+                &[("widget", name_of(&id, cx).into())],
+            );
+            let this = cx.entity();
+            window.defer(cx, move |window, cx| {
+                this.update(cx, |this, cx| this.done(said, before, None, window, cx));
+            });
         }
     }
 
-    /// Another order or other sizes of what is shown. An older offer to undo would take this back too, so it goes.
-    fn change(&mut self, shown: Vec<Put>, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(mut look) = self.state.ready().map(State::look) else {
+    /// Another order or other sizes. An older offer to undo would take this back too, so it goes.
+    fn change(&mut self, widgets: Vec<Put>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(look) = self.look() else {
             return;
         };
+        self.added = None;
         said::over(UNDO, window, cx);
-        look.widgets = with_hidden(&look.widgets, shown, |id| {
-            self.declared(id).is_some() && widget(id).is_some()
-        });
-        self.set(look, window, cx);
+        self.set(Look { widgets, ..look }, window, cx);
     }
-    /// Says what was done, and offers to put back the whole desk as it was before.
-    fn done(&self, said: SharedString, before: Look, window: &mut Window, cx: &mut Context<Self>) {
+    fn look(&self) -> Option<Look> {
+        self.state.ready().map(State::look)
+    }
+    /// Says what was done, and offers to put back the whole desk as it was before. The focus then goes to the widget
+    /// that it was about, where that is seen.
+    fn done(
+        &self,
+        said: SharedString,
+        before: Look,
+        about: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let this = cx.weak_entity();
         Said::new(Kind::Done, said)
             .only(UNDO)
             .action(cx.text("workbench.desk.undo"), move |window, cx| {
                 let _ = this.update(cx, |this, cx| {
+                    this.added = None;
                     this.set(before.clone(), window, cx);
-                    this.edit.focus(window, cx);
+                    this.next = Some(about.clone());
                 });
             })
             .say(window, cx);
     }
-    fn move_to(&mut self, id: &str, to: isize, window: &mut Window, cx: &mut Context<Self>) {
-        let order = self.order();
-        let Some(to) = usize::try_from(to).ok().filter(|to| *to < order.len()) else {
+    /// The widgets that are seen stand in another order.
+    fn reorder(&mut self, seen: &[Put], id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(before) = self.look() else {
             return;
         };
-        self.change(moved(&order, id, to), window, cx);
-        self.next = self.editing.then(|| Some(id.to_owned()));
+        self.change(reordered(&before.widgets, seen), window, cx);
+        // The grid fills earlier gaps: what is said is the position that people see.
+        let (spots, _) = place_all(seen, self.grid().columns);
+        let Some(here) = seen.iter().position(|(one, _)| one == id) else {
+            return;
+        };
+        let before_it =
+            |spot: &&ows_ui::desk::Spot| (spot.y, spot.x) < (spots[here].y, spots[here].x);
+        let position = 1 + spots.iter().filter(before_it).count();
+        let given = [
+            ("widget", name_of(id, cx).into()),
+            ("position", position.into()),
+            ("count", seen.len().into()),
+        ];
+        let said = cx.text_with("workbench.desk.moved", &given);
+        self.done(said, before, Some(id.to_owned()), window, cx);
+    }
+    fn step(&mut self, id: &str, later: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let seen = self.seen(cx);
+        if let Some(step) = step(&seen, id, self.grid().columns, later) {
+            self.reorder(&moved(&seen, id, step.to), id, window, cx);
+        }
     }
     fn size(&mut self, id: &str, size: Size, window: &mut Window, cx: &mut Context<Self>) {
-        self.change(resized(&self.order(), id, size), window, cx);
-    }
-    fn remove(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let order = self.order();
-        let (Some(at), Some(before)) = (
-            order.iter().position(|(one, _)| one == id),
-            self.state.ready().map(State::look),
-        ) else {
+        let Some(before) = self.look() else {
             return;
         };
-        let beside = order.get(at + 1).or(at.checked_sub(1).map(|at| &order[at]));
-        self.next = Some(beside.map(|(id, _)| id.clone()).filter(|_| self.editing));
-        let left = order.iter().filter(|(one, _)| one != id).cloned().collect();
-        self.change(left, window, cx);
-        let name = [("widget", name_of(id, cx).into())];
-        let said = cx.text_with("workbench.desk.removed", &name);
-        self.done(said, before, window, cx);
-    }
-    /// Puts a widget on the desk, or shows it in another size.
-    fn put(&mut self, id: &str, size: Size, window: &mut Window, cx: &mut Context<Self>) {
-        let mut order = self.order();
-        let there = order.iter().any(|(one, _)| one == id);
-        if there {
-            order = resized(&order, id, size);
-        } else {
-            order.push((id.to_owned(), size));
-        }
-        self.change(order, window, cx);
-        self.next = self.editing.then(|| Some(id.to_owned()));
+        self.change(resized(&before.widgets, id, size), window, cx);
         let given = [
             ("widget", name_of(id, cx).into()),
             ("size", size_name(size, cx).into()),
         ];
-        let said = if there { "sized" } else { "added" };
-        toast(
-            cx.text_with(&format!("workbench.desk.{said}"), &given),
-            window,
-            cx,
-        );
+        let said = cx.text_with("workbench.desk.sized", &given);
+        self.done(said, before, Some(id.to_owned()), window, cx);
+    }
+    fn remove(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(before) = self.look() else {
+            return;
+        };
+        let seen = self.seen(cx);
+        let at = seen.iter().position(|(one, _)| one == id);
+        let beside = at.and_then(|at| seen.get(at + 1).or(at.checked_sub(1).map(|at| &seen[at])));
+        let mut left = before.widgets.clone();
+        left.retain(|(one, _)| one != id);
+        self.change(left, window, cx);
+        self.next = Some(beside.map(|(id, _)| id.clone()));
+        let name = [("widget", name_of(id, cx).into())];
+        let said = cx.text_with("workbench.desk.removed", &name);
+        self.done(said, before, Some(id.to_owned()), window, cx);
+    }
+    /// Puts a widget on the desk, or shows it in another size.
+    fn put(&mut self, id: &str, size: Size, window: &mut Window, cx: &mut Context<Self>) {
+        if self.order().iter().any(|(one, _)| one == id) {
+            self.size(id, size, window, cx);
+        } else if let Some(before) = self.look() {
+            let mut widgets = before.widgets.clone();
+            widgets.push((id.to_owned(), size));
+            self.change(widgets, window, cx);
+            let name = [("widget", name_of(id, cx).into())];
+            let said = cx.text_with("workbench.desk.added", &name);
+            self.done(said, before.clone(), None, window, cx);
+            self.added = Some((id.to_owned(), before, Instant::now()));
+        }
+        self.next = Some(Some(id.to_owned()).filter(|_| self.editing));
         self.bring(id.to_owned(), cx);
     }
     /// Scrolls to a widget once it has its place.
@@ -369,6 +435,7 @@ impl Desk {
 
     fn arrange_by_hand(&mut self, editing: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.editing = editing;
+        self.menu = None;
         if !editing {
             self.let_go(false, window, cx);
         }
@@ -395,29 +462,12 @@ impl Desk {
         cx: &mut Context<Self>,
     ) {
         let keys = event.keystroke.modifiers;
-        if !self.editing || keys.platform || keys.control || keys.alt {
+        if !self.editing || self.held.is_some() || keys.platform || keys.control || keys.alt {
             return;
         }
-        let order = self.order();
-        let Some(at) = order.iter().position(|(one, _)| one == id) else {
-            return;
-        };
-        let sizes = self.sizes(id);
-        let size = sizes.iter().position(|size| *size == order[at].1);
-        let step = |by: isize| {
-            let next = size?.checked_add_signed(by)?;
-            sizes.get(next).copied()
-        };
-        let at = at as isize;
         match event.keystroke.key.as_str() {
-            "right" | "down" => self.move_to(id, at + 1, window, cx),
-            "left" | "up" => self.move_to(id, at - 1, window, cx),
-            key @ ("+" | "=" | "-") => {
-                if let Some(size) = step(if key == "-" { -1 } else { 1 }) {
-                    self.size(id, size, window, cx);
-                }
-            }
-            "delete" | "backspace" => self.remove(id, window, cx),
+            "right" | "down" => self.step(id, true, window, cx),
+            "left" | "up" => self.step(id, false, window, cx),
             _ => return,
         }
         cx.stop_propagation();
@@ -459,11 +509,16 @@ impl Desk {
 
     fn draw_head(&self, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
-        let (wide, narrow) = (self.wide > 820., self.wide <= 640.);
+        let (wide, narrow) = (self.wide > 860., self.wide <= 640.);
         let today = cx.clock().now().date();
-        let headline = (self.tiles.iter())
-            .filter(|_| !self.editing && wide)
-            .find_map(|tile| tile.laid.headline(cx));
+        // What waits is said by the first widget too: a narrow head keeps its room for what can be done here.
+        let line = if !wide {
+            None
+        } else if self.editing {
+            Some(cx.text("workbench.desk.arrange"))
+        } else {
+            self.tiles.iter().find_map(|tile| tile.laid.headline(cx))
+        };
         let there = self.state.ready().is_some();
         let label = cx.text("workbench.manage.title");
         let duties = Button::new("responsibilities")
@@ -513,100 +568,133 @@ impl Desk {
                 this.arrange_by_hand(!editing, window, cx);
             }))
             .named("edit-layout");
+        let kept = self.keep.kept.filter(|_| editing);
         let actions = row()
             .ml_auto()
+            .flex_none()
             .gap(px(8.))
             .children((!editing).then_some(duties))
+            .children(kept.map(|kept| self.draw_kept(kept, cx)))
             .when(there && editing, |actions| {
                 actions
                     .child(
-                        tonal("desk-looks", cx)
-                            .icon(glyph("space_dashboard"))
-                            .label(cx.text("workbench.desk.looks"))
+                        self.tool("desk-looks", "space_dashboard", "workbench.desk.looks", cx)
                             .on_click(cx.listener(|this, _, window, cx| this.ask_look(window, cx)))
                             .named("desk-looks"),
                     )
                     .child(
-                        tonal("desk-add", cx)
-                            .icon(glyph("add"))
-                            .label(cx.text("workbench.desk.add"))
-                            .on_click(
-                                cx.listener(|this, _, window, cx| this.ask_widget(window, cx)),
-                            )
+                        self.tool("desk-add", "add", "workbench.desk.add", cx)
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.ask_widget(None, window, cx);
+                            }))
                             .named("desk-add"),
                     )
             })
             .children(there.then_some(edit));
+        let has_day = self.wide > 520. && !(narrow && kept.is_some());
         row()
             .flex_none()
-            .flex_wrap()
             .min_h(px(if narrow { 64. } else { 88. }))
-            .gap_x(px(14.))
-            .gap_y(px(6.))
+            .gap(px(if self.wide > 520. { 14. } else { 8. }))
             .child(
                 div()
                     .id("desk-title")
+                    .flex_none()
                     .role(Role::Heading)
                     .text_size(px(if narrow { 20. } else { 26. }))
-                    .line_height(px(38.))
+                    .line_height(px(if narrow { 22. } else { 38. }))
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(cx.text("workbench.desk.title")),
             )
-            .children((self.wide > 520.).then(|| {
+            .children(has_day.then(|| {
                 div()
+                    .flex_none()
                     .text_color(paint.on_surface_variant)
                     .child(cx.clock().day_of(today))
             }))
-            .children(headline.map(|said| {
+            .children(line.map(|said| {
                 div()
                     .relative()
-                    .font_weight(ows_ui::MEDIUM)
-                    .child(said)
+                    .flex_1()
+                    .min_w_0()
+                    .line_height(px(20.))
+                    .map(|line| {
+                        if editing {
+                            line.text_color(paint.on_surface_variant)
+                        } else {
+                            line.font_weight(ows_ui::MEDIUM)
+                        }
+                    })
+                    .child(cut(said))
                     .named("headline")
             }))
             .child(actions)
     }
+    /// One of the two that arrange the desk. In a narrow window its sign stands alone.
+    fn tool(&self, id: &'static str, icon: &'static str, label: &str, cx: &App) -> Button {
+        let label = cx.text(label);
+        let tool = tonal(id, cx).icon(glyph(icon)).tooltip(label.clone());
+        if self.wide > 860. {
+            tool.label(label)
+        } else {
+            tool.accessibility_label(label).w(px(40.)).p_0()
+        }
+    }
+    /// Whether the last change has reached the workspace.
+    fn draw_kept(&self, kept: Kept, cx: &App) -> AnyElement {
+        let (icon, words) = match kept {
+            Kept::Saving => ("cloud_upload", "ui.saving"),
+            Kept::Saved => ("cloud_done", "ui.saved"),
+        };
+        let words = cx.text(words);
+        row()
+            .id("kept")
+            .role(Role::Status)
+            .aria_label(words.clone())
+            .flex_none()
+            .mr(px(if self.wide > 520. { 6. } else { 0. }))
+            .gap(px(6.))
+            .text_size(px(12.))
+            .line_height(px(18.))
+            .text_color(cx.paint().on_surface_variant)
+            .child(symbol(icon).size(px(18.)))
+            .children((self.wide > 520.).then_some(words))
+            .named(match kept {
+                Kept::Saving => "saving",
+                Kept::Saved => "saved",
+            })
+            .into_any_element()
+    }
 
-    fn draw_menu(&self, tile: &Tile, editing: bool, cx: &mut Context<Self>) -> AnyElement {
+    fn draw_menu(&self, tile: &Tile, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
-        let order = self.order();
-        let at = order.iter().position(|(id, _)| *id == tile.id).unwrap_or(0);
-        let (first, last) = (at == 0, at + 1 == order.len());
-        let (sizes, now, columns) = (self.sizes(&tile.id), order[at].1, self.grid().columns);
+        let (sizes, now, columns) = (self.sizes(&tile.id), tile.frame.size, self.grid().columns);
+        let seen = self.seen(cx);
+        let earlier = step(&seen, &tile.id, columns, false);
+        let later = step(&seen, &tile.id, columns, true);
         let name = [("widget", name_of(&tile.id, cx).into())];
         let label = cx.text_with("workbench.desk.options", &name);
         let (this, id) = (cx.entity(), tile.id.clone());
-        let circle = |ground: Hsla, ink: Hsla, hover: Hsla, cx: &App| {
-            ButtonCustomVariant::new(cx)
-                .color(ground)
-                .foreground(ink)
-                .hover(hover)
-                .active(hover)
-        };
-        let (size, look, ground) = if editing {
-            let (ground, ink) = (paint.inverse_surface, paint.on_inverse_surface);
-            (
-                30.,
-                circle(ground, ink, over(ink, 0.14, ground), cx),
-                ground,
-            )
+        let is_open = self.menu.as_ref() == Some(&tile.id);
+        let (ground, ink) = if is_open {
+            (paint.primary_container, paint.on_primary_container)
         } else {
-            let (ground, ink) = (paint.surface, paint.on_surface_variant);
-            let hover = over(paint.on_surface, 0.08, ground);
-            (28., circle(ground, ink, hover, cx), ground)
+            (paint.surface, paint.on_surface_variant)
         };
+        let look = ButtonCustomVariant::new(cx)
+            .color(ground)
+            .foreground(ink)
+            .hover(paint.primary_container)
+            .active(paint.primary_container);
         let button = base_button(SharedString::from(format!("options {}", tile.id)))
             .custom(look)
             .bg(ground)
-            .size(px(size))
+            .size(px(28.))
             .p_0()
             .rounded_full()
-            .when(!editing, |button| {
-                button
-                    .border_1()
-                    .border_color(paint.on_surface.opacity(0.07))
-                    .shadow(lifted())
-            })
+            .border_1()
+            .border_color(paint.on_surface.opacity(0.09))
+            .shadow(resting())
             .icon(symbol("more_horiz").size(px(20.)))
             .tooltip(label.clone())
             .accessibility_label(label);
@@ -617,84 +705,98 @@ impl Desk {
                     this.update(cx, |this, cx| what(this, &id, window, cx));
                 }
             };
-            let menu = sizes.iter().fold(menu, |menu, size| {
+            let menu = sizes.iter().fold(menu.min_w(px(240.)), |menu, size| {
                 let (this, id, size) = (this.clone(), id.clone(), *size);
-                let label = size_name(size, cx);
-                let read = label.clone();
+                let (label, (wide, high)) = (size_name(size, cx), size.span(columns));
+                let read = SharedString::from(format!("{label} {wide} \u{d7} {high}"));
                 menu.item(
                     PopupMenuItem::element(move |_, cx| {
                         row()
                             .relative()
-                            .gap(px(12.))
+                            .w_full()
+                            .gap(px(16.))
+                            .child(div().flex_1().child(label.clone()))
+                            .child(
+                                div()
+                                    .text_size(px(12.))
+                                    .child(format!("{wide} \u{d7} {high}")),
+                            )
                             .child(shape(size, columns, cx))
-                            .child(label.clone())
                             .named(format!("size {}", size.name()))
                     })
                     .accessibility_label(read)
                     .checked(size == now)
                     .on_click(move |_, window, cx| {
-                        this.update(cx, |this, cx| this.size(&id, size, window, cx));
+                        if size != now {
+                            this.update(cx, |this, cx| this.size(&id, size, window, cx));
+                        }
                     }),
                 )
             });
             let error = cx.paint().error;
             let remove = cx.text("workbench.desk.remove");
             let said = remove.clone();
-            menu.separator()
-                .item(
-                    menu_item("earlier", "arrow_upward", cx.text("workbench.desk.earlier"))
-                        .disabled(first)
-                        .on_click(act(|this, id, window, cx| this.step(id, -1, window, cx))),
+            let arrow = |step: Option<Step>, beside: &'static str, across: &'static str| {
+                if step.is_some_and(|step| step.beside) {
+                    beside
+                } else {
+                    across
+                }
+            };
+            let (before, after) = (
+                arrow(earlier, "arrow_back", "arrow_upward"),
+                arrow(later, "arrow_forward", "arrow_downward"),
+            );
+            menu.item(
+                menu_item(
+                    "preview",
+                    "visibility",
+                    cx.text("workbench.desk.previewSizes"),
                 )
-                .item(
-                    menu_item("later", "arrow_downward", cx.text("workbench.desk.later"))
-                        .disabled(last)
-                        .on_click(act(|this, id, window, cx| this.step(id, 1, window, cx))),
-                )
-                .separator()
-                .when(!editing, |menu| {
-                    menu.item(
-                        menu_item("edit", "edit", cx.text("workbench.desk.edit")).on_click(act(
-                            |this, _, window, cx| this.arrange_by_hand(true, window, cx),
-                        )),
-                    )
+                .on_click(act(|this, id, window, cx| {
+                    this.ask_widget(Some(id), window, cx);
+                })),
+            )
+            .separator()
+            .item(
+                menu_item("earlier", before, cx.text("workbench.desk.earlier"))
+                    .disabled(earlier.is_none())
+                    .on_click(act(|this, id, window, cx| this.step(id, false, window, cx))),
+            )
+            .item(
+                menu_item("later", after, cx.text("workbench.desk.later"))
+                    .disabled(later.is_none())
+                    .on_click(act(|this, id, window, cx| this.step(id, true, window, cx))),
+            )
+            .separator()
+            .item(
+                PopupMenuItem::element(move |_, _| {
+                    row()
+                        .relative()
+                        .gap(px(10.))
+                        .text_color(error)
+                        .child(symbol("remove").size(px(18.)))
+                        .child(said.clone())
+                        .named("remove")
                 })
-                .item(
-                    PopupMenuItem::element(move |_, _| {
-                        row()
-                            .relative()
-                            .gap(px(10.))
-                            .text_color(error)
-                            .child(symbol("close").size(px(18.)))
-                            .child(said.clone())
-                            .named("remove")
-                    })
-                    .accessibility_label(remove)
-                    .on_click(act(Self::remove)),
-                )
+                .accessibility_label(remove)
+                .on_click(act(Self::remove)),
+            )
         };
-        let name = format!("options {}", tile.id);
-        if editing {
-            return div()
-                .relative()
-                .child(button.dropdown_menu(menu))
-                .named(name)
-                .into_any_element();
-        }
-        on_row("options", group_of(&tile.id), move |focus| {
-            div()
-                .relative()
-                .child(button.track_focus(focus).dropdown_menu(menu))
-                .named(name)
-                .into_any_element()
-        })
-        .into_any_element()
-    }
-    fn step(&mut self, id: &str, by: isize, window: &mut Window, cx: &mut Context<Self>) {
-        let at = self.order().iter().position(|(one, _)| one == id);
-        if let Some(at) = at {
-            self.move_to(id, at as isize + by, window, cx);
-        }
+        let (named, this, id) = (
+            format!("options {}", tile.id),
+            cx.weak_entity(),
+            tile.id.clone(),
+        );
+        let menu = button
+            .dropdown_menu(menu)
+            .on_open_change(move |open, _, cx| {
+                let _ = this.update(cx, |this, cx| {
+                    this.menu = open.then(|| id.clone());
+                    cx.notify();
+                });
+            });
+        div().relative().child(menu).named(named).into_any_element()
     }
 
     fn draw_tile(
@@ -711,18 +813,21 @@ impl Desk {
             .as_ref()
             .filter(|held| held.begun && held.id == tile.id);
         let [mut x, mut y, mut wide, mut high] = tile.motion.at(now);
-        let is_carried = held.is_some_and(|held| held.hand == Hand::Move);
         if let Some((held_x, held_y)) = held.and_then(|held| held.at) {
             // A little larger than it is, as if it were nearer.
             (x, y) = (held_x - wide * 0.01, held_y - high * 0.01);
             (wide, high) = (wide * 1.02, high * 1.02);
         }
+        let is_held = held.is_some();
+        // While one is held, the others are neither pointed at nor offer anything.
+        let is_quiet = self.held.as_ref().is_some_and(|held| held.begun);
+        let is_open = self.menu.as_ref() == Some(&tile.id);
         let name = name_of(&tile.id, cx);
         let id = tile.id.clone();
         let keyed = tile.focus.is_focused(window) && window.last_input_was_keyboard();
         let body = card(&tile.frame, cx)
             .size_full()
-            .when(is_carried, |body| body.shadow(lifted()))
+            .when(is_held, |body| body.shadow(lifted()))
             .children(
                 (self.glass.as_ref())
                     .map(|glass| glass.draw(&self.under, round(tile.frame.compact))),
@@ -732,7 +837,7 @@ impl Desk {
             let (id, focus) = (tile.id.clone(), tile.focus.clone());
             cx.listener(move |this, event: &MouseDownEvent, window, cx| {
                 focus.focus(window, cx);
-                this.take(&id, Hand::Move, event.position, cx);
+                this.take(&id, event.position, cx);
             })
         };
         div()
@@ -766,7 +871,7 @@ impl Desk {
                         .inset_0()
                         .block_mouse_except_scroll()
                         .map(|hold| {
-                            if is_carried {
+                            if is_quiet {
                                 hold.cursor_grabbing()
                             } else {
                                 hold.cursor_grab()
@@ -785,144 +890,68 @@ impl Desk {
                     .border_2()
                     .border_color(paint.focus_ring)
             }))
-            .children(editing.then(|| self.draw_remove(&tile.id, &name, cx)))
-            .child(
+            .children(editing.then(|| {
+                let (line, clear) = (paint.primary, tile.focus.contains_focused(window, cx));
+                // It lies on the card, so that nothing in the widget moves.
+                let edge = div()
+                    .id("edge")
+                    .absolute()
+                    .inset_0()
+                    .rounded(px(round(tile.frame.compact)))
+                    .border_1();
+                if clear || is_held || is_open {
+                    return edge.border_color(line).into_any_element();
+                }
+                edge.when(!is_quiet, |edge| {
+                    edge.group_hover(group_of(&tile.id), move |edge| edge.border_color(line))
+                })
+                .with_animation("edits", Animation::new(SHOWS), move |edge, way| {
+                    let on = 1. - ((way - 0.25) / 0.75).clamp(0., 1.);
+                    edge.border_color(line.opacity(0.32 + 0.48 * on))
+                })
+                .into_any_element()
+            }))
+            .children((editing && !is_quiet).then(|| {
+                let shows = is_open || tile.focus.contains_focused(window, cx);
                 div()
                     .absolute()
-                    .top(px(if editing { -10. } else { -9. }))
-                    .right(px(if editing { -10. } else { -9. }))
+                    .top(px(-4.))
+                    .right(px(-4.))
                     .block_mouse_except_scroll()
-                    .child(self.draw_menu(tile, editing, cx)),
-            )
-            .children(
-                (editing && self.sizes(&tile.id).len() > 1).then(|| self.draw_corner(&tile.id, cx)),
-            )
-            .children(held.filter(|held| held.hand == Hand::Size).map(|_| {
-                row()
-                    .absolute()
-                    .top(px(-13.))
-                    .w_full()
-                    .justify_center()
-                    .child(
-                        div()
-                            .px(px(12.))
-                            .py(px(2.))
-                            .rounded_full()
-                            .bg(paint.inverse_surface)
-                            .text_color(paint.on_inverse_surface)
-                            .text_size(px(13.))
-                            .line_height(px(20.))
-                            .child(size_name(tile.frame.size, cx)),
-                    )
+                    .when(!shows, |menu| {
+                        menu.opacity(0.)
+                            .group_hover(group_of(&tile.id), |menu| menu.opacity(1.))
+                    })
+                    .child(self.draw_menu(tile, cx))
             }))
     }
     fn focused(&self, id: &str, window: &Window) -> bool {
         let tile = self.tiles.iter().find(|tile| tile.id == id);
         tile.is_some_and(|tile| tile.focus.is_focused(window))
     }
-    fn draw_remove(&self, id: &str, name: &SharedString, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
-        let (ground, ink) = (paint.inverse_surface, paint.on_inverse_surface);
-        let hover = over(ink, 0.14, ground);
-        let look = ButtonCustomVariant::new(cx)
-            .color(ground)
-            .foreground(ink)
-            .hover(hover)
-            .active(hover);
-        let given = [("widget", name.clone().into())];
-        let label = cx.text_with("workbench.desk.removeOne", &given);
-        let (gone, named) = (id.to_owned(), format!("remove {id}"));
-        div()
-            .absolute()
-            .top(px(-6.))
-            .left(px(-6.))
-            .block_mouse_except_scroll()
-            .child(
-                base_button("remove")
-                    .custom(look)
-                    .bg(ground)
-                    .size(px(24.))
-                    .p_0()
-                    .rounded_full()
-                    .icon(symbol("close").size(px(16.)))
-                    .tooltip(cx.text("workbench.desk.remove"))
-                    .accessibility_label(label)
-                    .on_click(
-                        cx.listener(move |this, _, window, cx| this.remove(&gone, window, cx)),
-                    )
-                    .named(named),
-            )
-    }
-    fn draw_corner(&self, id: &str, cx: &mut Context<Self>) -> Stateful<Div> {
-        let (taken, named) = (id.to_owned(), format!("corner {id}"));
-        div()
-            .id("corner")
-            .absolute()
-            .right(px(-8.))
-            .bottom(px(-8.))
-            .size(px(44.))
-            .block_mouse_except_scroll()
-            .cursor_nwse_resize()
-            .on_mouse_down(
-                MouseButton::Left,
-                cx.listener(move |this, event: &MouseDownEvent, _, cx| {
-                    cx.stop_propagation();
-                    this.take(&taken, Hand::Size, event.position, cx);
-                }),
-            )
-            .child(
-                div()
-                    .absolute()
-                    .right_0()
-                    .bottom_0()
-                    .size(px(28.))
-                    .border_r(px(3.))
-                    .border_b(px(3.))
-                    .rounded_br(px(28.))
-                    .border_color(cx.paint().on_surface),
-            )
-            .named(named)
-    }
-    /// Where the next widget would stand.
-    fn draw_plus(&self, on_picture: bool, cx: &mut Context<Self>) -> Stateful<Div> {
-        let paint = cx.paint();
-        let [x, y, wide, high] = self.plus;
-        let wash = paint.on_surface.opacity(0.06);
-        let label = cx.text("workbench.desk.add");
-        column()
-            .id("plus")
-            .role(Role::Button)
-            .aria_label(label.clone())
-            .tab_index(0)
-            .absolute()
-            .left(px(x))
-            .top(px(y))
-            .w(px(wide))
-            .h(px(high))
-            .items_center()
-            .justify_center()
-            .gap(px(4.))
-            .rounded(px(round(self.grid().compact)))
-            .border_2()
-            .border_dashed()
-            .border_color(paint.on_surface.opacity(0.26))
-            .text_color(paint.on_surface_variant)
-            .cursor_pointer()
-            // On a picture its words need a ground of their own, whatever the picture is.
-            .when(on_picture, |plus| plus.bg(paint.surface.opacity(0.84)))
-            .hover(|plus| {
-                let ground = if on_picture { paint.surface } else { wash };
-                plus.bg(ground).text_color(paint.on_surface)
-            })
-            .focus_visible(|plus| plus.border_color(paint.focus_ring))
-            .child(symbol("add").size(px(24.)))
-            .child(label)
-            .on_click(cx.listener(|this, _, window, cx| this.ask_widget(window, cx)))
-            .named("plus")
+    /// A row can be full also under the pointer: this is the one place where the held widget will stand.
+    fn draw_landing(&self, cx: &App) -> Option<Stateful<Div>> {
+        let [x, y, wide, high] = self.landing?;
+        let line = cx.paint().primary;
+        Some(
+            div()
+                .id("landing")
+                .absolute()
+                .left(px(x))
+                .top(px(y))
+                .w(px(wide))
+                .h(px(high))
+                .rounded(px(round(self.grid().compact)))
+                .bg(line.opacity(0.08))
+                .border_2()
+                .border_dashed()
+                .border_color(line.opacity(0.6))
+                .named("landing"),
+        )
     }
     /// In place of the widgets, where there are none.
     fn draw_empty(&self, on_picture: bool, cx: &mut Context<Self>) -> Option<Div> {
-        if self.editing || self.tiles.iter().any(|tile| tile.stands) {
+        if self.tiles.iter().any(|tile| tile.stands) {
             return None;
         }
         let paint = cx.paint();
@@ -946,9 +975,12 @@ impl Desk {
                     .named("nothing-now"),
             );
         }
+        let empty = empty.child(cx.text("workbench.desk.empty"));
+        if self.editing {
+            return Some(empty.named("no-widgets"));
+        }
         Some(
             empty
-                .child(cx.text("workbench.desk.empty"))
                 .child(
                     button("empty-looks")
                         .primary()
@@ -961,7 +993,9 @@ impl Desk {
                     tonal("empty-add", cx)
                         .icon(glyph("add"))
                         .label(cx.text("workbench.desk.add"))
-                        .on_click(cx.listener(|this, _, window, cx| this.ask_widget(window, cx)))
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.ask_widget(None, window, cx);
+                        }))
                         .named("empty-add"),
                 )
                 .named("no-widgets"),
@@ -988,12 +1022,6 @@ impl Desk {
             .map(|tile| self.draw_tile(tile, now, window, cx))
             .collect();
         let board = self.board.clone();
-        let wash = cx.paint().on_surface.opacity(0.036);
-        let lanes = self.editing.then(|| {
-            row().absolute().inset_0().gap(px(grid.gap)).children(
-                (0..grid.columns).map(|_| div().flex_1().h_full().rounded(px(16.)).bg(wash)),
-            )
-        });
         div()
             .id("board")
             .relative()
@@ -1008,9 +1036,8 @@ impl Desk {
                 .inset_0()
                 .size_full(),
             )
-            .children(lanes)
+            .children(self.draw_landing(cx))
             .children(tiles)
-            .children(self.editing.then(|| self.draw_plus(on_picture, cx)))
             .children(self.draw_empty(on_picture, cx))
             .named(if self.editing {
                 "board-editing"
@@ -1039,7 +1066,9 @@ impl Render for Desk {
             self.arrange(window, cx);
         }
         if let Some(next) = self.next.take() {
-            let tile = next.and_then(|id| self.tiles.iter().find(|tile| tile.id == id));
+            let is_there =
+                |tile: &&Tile| self.editing && tile.stands && Some(&tile.id) == next.as_ref();
+            let tile = self.tiles.iter().find(is_there);
             tile.map_or(&self.edit, |tile| &tile.focus)
                 .focus(window, cx);
         }

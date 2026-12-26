@@ -617,6 +617,7 @@ impl Desk {
         let Some(state) = self.state.ready() else {
             return;
         };
+        ows_ui::said::done(window, cx);
         let now = Look {
             widgets: self.order(),
             ..state.look()
@@ -650,7 +651,20 @@ impl Desk {
                 });
             framed(dialog, title.clone(), width(window))
                 .child(looks.clone())
-                .footer(row().w_full().justify_end().child(agree.named("use")))
+                .footer(
+                    row()
+                        .w_full()
+                        .justify_end()
+                        .gap(px(12.))
+                        .children(shown.other().map(|_| {
+                            div()
+                                .flex_1()
+                                .text_color(cx.paint().on_surface_variant)
+                                .child(cx.text("workbench.desk.replace"))
+                                .named("replaces")
+                        }))
+                        .child(agree.named("use")),
+                )
                 // Only the one the desk stands on is still needed.
                 .on_close(move |_, _, cx| closed.update(cx, |desk, cx| desk.keep_scene(cx)))
         });
@@ -696,6 +710,6 @@ impl Desk {
             }
             None => cx.text("workbench.desk.painted"),
         };
-        self.done(said, before, window, cx);
+        self.done(said, before, None, window, cx);
     }
 }

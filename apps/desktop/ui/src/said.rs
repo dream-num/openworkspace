@@ -112,6 +112,15 @@ pub fn over(only: &'static str, window: &mut Window, cx: &mut App) {
     });
 }
 
+/// Takes away what would go by itself, for a large dialog that opens where it stands. What did not work stays.
+pub fn done(window: &mut Window, cx: &mut App) {
+    let foot = Foot::of(window, cx);
+    foot.update(cx, |foot, cx| {
+        foot.keep(|said| said.left.is_none());
+        foot.look(window, cx);
+    });
+}
+
 /// What stands at the foot of one window.
 struct Foot {
     said: Vec<Said>,
@@ -402,6 +411,24 @@ mod tests {
         assert_eq!(undone.get(), 1);
         // What did not work stays until the person closes it.
         assert_eq!(after(60, window, cx), ["Not sent"]);
+    }
+
+    #[gpui::test]
+    fn a_large_dialog_opens_on_what_did_not_work_alone(cx: &mut TestAppContext) {
+        let window = window(cx);
+        for (kind, text) in [
+            (Kind::Done, "Added"),
+            (Kind::Problem, "Not sent"),
+            (Kind::Note, "Kept"),
+        ] {
+            say(Said::new(kind, text), window, cx);
+        }
+        let opens = window.update(cx, |_, window, cx| {
+            window.defer(cx, |window, cx| done(window, cx));
+        });
+        opens.expect("the window is there");
+        cx.run_until_parked();
+        assert_eq!(after(0, window, cx), ["Not sent"]);
     }
 
     #[gpui::test]

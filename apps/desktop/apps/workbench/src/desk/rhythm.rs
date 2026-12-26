@@ -24,7 +24,7 @@ pub const WIDGET: Widget = Widget {
     // In two parts: the test of the texts takes a whole one for the id of a text.
     id: concat!("workbench.", "rhythm"),
     app: "workbench",
-    icon: Some("insert_chart"),
+    icon: Some("grid_on"),
     color: 0x1a73_e8ff,
     label: "workbench.widget.rhythm.label",
     about: "workbench.widget.rhythm.description",

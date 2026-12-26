@@ -136,55 +136,115 @@ pub fn resized(widgets: &[Put], id: &str, size: Size) -> Vec<Put> {
     let to = |(one, kept): &Put| (one.clone(), if one == id { size } else { *kept });
     widgets.iter().map(to).collect()
 }
+/// Where one step of a menu or of a key takes a widget: its place in the order, and whether that is beside where it is.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Step {
+    pub to: usize,
+    pub beside: bool,
+}
+/// The next place before or after where a widget is. A smaller one can fill the same gap before or after a larger one:
+/// steps that nobody would see are passed over.
+pub fn step(widgets: &[Put], id: &str, columns: usize, later: bool) -> Option<Step> {
+    let at = widgets.iter().position(|(one, _)| one == id)?;
+    let from = place_all(widgets, columns).0[at];
+    let seen = |to: usize| {
+        let spot = place_all(&moved(widgets, id, to), columns).0[to];
+        ((spot.x, spot.y) != (from.x, from.y)).then_some(Step {
+            to,
+            beside: spot.y == from.y,
+        })
+    };
+    if later {
+        (at + 1..widgets.len()).find_map(seen)
+    } else {
+        (0..at).rev().find_map(seen)
+    }
+}
+/// On four columns a small card that is moved across a wide one can fill an earlier gap again and miss the row it was
+/// meant for. The wide one is moved across the small one instead, and across its neighbor in the row, where the two rows
+/// change places and everything else stays.
+fn across_wide(
+    widgets: &[Put],
+    columns: usize,
+    spots: &[Spot],
+    from: Spot,
+    y: f32,
+) -> Option<(Vec<Put>, usize)> {
+    let is_small = |spot: &Spot| (spot.y, spot.w, spot.h) == (from.y, from.w, from.h);
+    let up = y < from.y as f32;
+    let wide = spots.iter().position(|spot| {
+        let touches = if up {
+            spot.y + spot.h == from.y
+        } else {
+            from.y + from.h == spot.y
+        };
+        spot.w == columns && touches
+    })?;
+    let beside = spots[wide];
+    let row = if up { beside.y } else { from.y + beside.h };
+    if (row as f32 - y).abs() >= beside.h as f32 / 2. {
+        return None;
+    }
+    let wide_row = if up { beside.y + from.h } else { from.y };
+    let small = spots.iter().position(is_small)?;
+    let order = moved(widgets, &widgets[wide].0, small);
+    let (next, _) = place_all(&order, columns);
+    let stays = widgets.iter().enumerate().all(|(at, (id, _))| {
+        let before = spots[at];
+        let expected = if at == wide {
+            wide_row
+        } else if is_small(&before) {
+            row
+        } else {
+            before.y
+        };
+        let after = order.iter().position(|(one, _)| one == id);
+        after.is_some_and(|after| (next[after].x, next[after].y) == (before.x, expected))
+    });
+    stays.then_some((order, row))
+}
 /// The order in which a widget that is held at this place, in places of the grid, would stand closest to it. The order
 /// there is wins over one that is only a little closer, so that the desk does not flicker between two while the pointer
 /// rests.
 pub fn order_at(widgets: &[Put], id: &str, x: f32, y: f32, columns: usize) -> Vec<Put> {
-    let far = |order: &[Put]| {
-        let at = order.iter().position(|(one, _)| one == id);
-        at.map_or(f32::INFINITY, |at| {
-            let spot = place_all(order, columns).0[at];
-            (spot.x as f32 - x).hypot(spot.y as f32 - y)
-        })
+    let spots = place_all(widgets, columns).0;
+    let Some(held) = widgets.iter().position(|(one, _)| one == id) else {
+        return widgets.to_vec();
     };
-    let (mut best, mut least) = (widgets.to_vec(), far(widgets) - 0.25);
+    let from = spots[held];
+    let far = |spot: Spot| (spot.x as f32 - x).hypot(spot.y as f32 - y);
+    let (mut best, mut least) = (widgets.to_vec(), far(from) - 0.25);
     for at in 0..widgets.len() {
         let order = moved(widgets, id, at);
-        let far = far(&order);
+        let far = far(place_all(&order, columns).0[at]);
         if far < least {
             (best, least) = (order, far);
         }
     }
+    if from.w * 2 == columns && (y - from.y as f32).abs() > from.h as f32 / 2. {
+        let swapped = across_wide(widgets, columns, &spots, from, y);
+        if let Some((order, row)) = swapped
+            && (from.x as f32 - x).hypot(row as f32 - y) < least
+        {
+            return order;
+        }
+    }
     best
 }
-/// The size of those there are that is closest to a width and a height in places.
-pub fn size_at(sizes: &[Size], w: f32, h: f32, columns: usize) -> Option<Size> {
-    let far = |size: Size| {
-        let (across, down) = size.span(columns);
-        (across as f32 - w).abs() + (down as f32 - h).abs()
-    };
-    // The first of two that are as close.
-    let mut best = None;
-    for size in sizes {
-        if best.is_none_or(|(_, least)| far(*size) < least) {
-            best = Some((*size, far(*size)));
-        }
-    }
-    best.map(|(size, _)| size)
-}
-/// The whole order after the ones that are shown have changed: those of an app that is off keep their places.
-pub fn with_hidden(all: &[Put], shown: Vec<Put>, is_shown: impl Fn(&str) -> bool) -> Vec<Put> {
-    let mut next = shown.into_iter();
-    let mut merged = vec![];
-    for one in all {
-        if is_shown(&one.0) {
-            merged.extend(next.next());
+/// The whole order after those that are seen have changed places. What has nothing to show, and those of an app that is
+/// off, keep theirs.
+pub fn reordered(all: &[Put], order: &[Put]) -> Vec<Put> {
+    let mut next = order.iter();
+    let seen = |id: &str| order.iter().any(|(one, _)| one == id);
+    let put = |one: &Put| {
+        if seen(&one.0) {
+            next.next().unwrap_or(one)
         } else {
-            merged.push(one.clone());
+            one
         }
-    }
-    merged.extend(next);
-    merged
+        .clone()
+    };
+    all.iter().map(put).collect()
 }
 
 #[cfg(test)]
@@ -248,11 +308,122 @@ mod tests {
         assert_eq!(ids(&order_at(&[], "a", 0., 0., 6)), "");
     }
     #[test]
-    fn a_corner_snaps_to_the_closest_size_there_is() {
-        assert_eq!(size_at(&[Small, Medium], 5.6, 4., 6), Some(Medium));
-        assert_eq!(size_at(&[Icon, Small, Medium], 1.2, 1.1, 6), Some(Icon));
-        assert_eq!(size_at(&[Large, Xlarge], 4., 5.6, 4), Some(Xlarge));
-        assert_eq!(size_at(&[Small], 6., 6., 6), Some(Small));
+    fn a_step_passes_over_places_that_look_the_same() {
+        let desk = desk(&[("a", Medium), ("b", Small), ("c", Medium)]);
+        let to = |to, beside| Some(Step { to, beside });
+        assert_eq!(step(&desk, "c", 6, false), to(0, false));
+        assert_eq!(step(&desk, "b", 6, false), to(0, true));
+        assert_eq!(step(&desk, "b", 6, true), None);
+        assert_eq!(step(&desk, "c", 4, false), to(1, false));
+        assert_eq!(step(&desk, "b", 4, true), to(2, false));
+        assert_eq!(step(&desk, "x", 6, true), None);
+    }
+    #[test]
+    fn each_step_goes_where_its_arrow_points() {
+        for columns in [4, 6] {
+            for at in 0..125 {
+                let sizes = [SIZES[at % 5], SIZES[at / 5 % 5], SIZES[at / 25]];
+                let desk = desk(&[("a", sizes[0]), ("b", sizes[1]), ("c", sizes[2])]);
+                let spots = place_all(&desk, columns).0;
+                for (index, id) in ["a", "b", "c"].into_iter().enumerate() {
+                    for later in [false, true] {
+                        let Some(step) = step(&desk, id, columns, later) else {
+                            continue;
+                        };
+                        let (from, to) = (
+                            spots[index],
+                            place_all(&moved(&desk, id, step.to), columns).0[step.to],
+                        );
+                        assert_eq!(step.beside, from.y == to.y);
+                        let after = if step.beside {
+                            to.x > from.x
+                        } else {
+                            to.y > from.y
+                        };
+                        assert_eq!(after, later, "{columns} {sizes:?} {id}");
+                    }
+                }
+            }
+        }
+    }
+    /// Where each stands, by its name, on four columns.
+    fn on_four(widgets: &[Put]) -> Vec<(String, (usize, usize))> {
+        let ids = widgets.iter().map(|(id, _)| id.clone());
+        let mut all: Vec<_> = ids.zip(at(widgets, 4)).collect();
+        all.sort();
+        all
+    }
+    fn but(
+        mut all: Vec<(String, (usize, usize))>,
+        other: &[(&str, (usize, usize))],
+    ) -> Vec<(String, (usize, usize))> {
+        for (id, to) in other {
+            all.iter_mut()
+                .find(|(one, _)| one == id)
+                .expect("it stands there")
+                .1 = *to;
+        }
+        all
+    }
+    #[test]
+    fn a_card_crosses_a_full_row_and_leaves_the_rows_around_it() {
+        let desk = desk(&[
+            ("a", Medium),
+            ("b", Small),
+            ("c", Medium),
+            ("d", Medium),
+            ("e", Small),
+            ("f", Small),
+            ("g", Small),
+        ]);
+        let start = on_four(&desk);
+        let up = order_at(&desk, "e", 2., 0., 4);
+        let there = but(
+            start.clone(),
+            &[("a", (0, 2)), ("b", (0, 0)), ("e", (2, 0))],
+        );
+        assert_eq!(on_four(&up), there);
+        assert_eq!(order_at(&up, "e", 2., 2., 4), desk);
+        for (id, x) in [("f", 0.), ("g", 2.)] {
+            let next = order_at(&desk, id, x, 6., 4);
+            let there = but(
+                start.clone(),
+                &[("d", (0, 8)), ("f", (0, 6)), ("g", (2, 6))],
+            );
+            assert_eq!(on_four(&next), there);
+            assert_eq!(order_at(&next, id, x, 6., 4), next);
+        }
+    }
+    #[test]
+    fn a_small_card_crosses_a_taller_one_in_either_direction() {
+        for size in [Large, Xlarge] {
+            let desk = desk(&[("a", Small), ("b", Small), ("c", size), ("d", Medium)]);
+            let high = size.span(4).1;
+            // Each move of the pointer starts from what was shown before it.
+            let mut next = desk.clone();
+            for y in 0..=high * 2 {
+                next = order_at(&next, "b", 2., y as f32 / 2., 4);
+            }
+            let there = [
+                ("a", (0, high)),
+                ("b", (2, high)),
+                ("c", (0, 0)),
+                ("d", (0, high + 2)),
+            ];
+            assert_eq!(on_four(&next), there.map(|(id, at)| (id.to_owned(), at)));
+            for y in (0..=high * 2).rev() {
+                next = order_at(&next, "b", 2., y as f32 / 2., 4);
+            }
+            assert_eq!(on_four(&next), on_four(&desk));
+        }
+    }
+    #[test]
+    fn the_last_small_card_moves_up_one_row() {
+        let desk = desk(&[("a", Small), ("b", Medium), ("c", Small), ("d", Small)]);
+        let next = order_at(&desk, "d", 0., 2., 4);
+        let there = [("a", (0, 0)), ("b", (0, 4)), ("c", (2, 0)), ("d", (0, 2))];
+        assert_eq!(on_four(&next), there.map(|(id, at)| (id.to_owned(), at)));
+        assert_eq!(on_four(&order_at(&next, "d", 0., 4., 4)), on_four(&desk));
     }
     #[test]
     fn moving_and_sizing_leave_the_others_as_they_are() {
@@ -267,16 +438,11 @@ mod tests {
         assert_eq!(sizes, [Small, Small, Icon]);
     }
     #[test]
-    fn those_of_an_app_that_is_off_keep_their_places() {
-        let all = desk(&[("a", Small), ("x", Small), ("b", Small), ("y", Small)]);
-        let is_shown = |id: &str| !["x", "y"].contains(&id);
-        let shown = desk(&[("b", Small), ("a", Small)]);
-        assert_eq!(ids(&with_hidden(&all, shown.clone(), is_shown)), "bxay");
-        assert_eq!(
-            ids(&with_hidden(&all, desk(&[("b", Small)]), is_shown)),
-            "bxy"
-        );
-        let more = desk(&[("a", Small), ("b", Small), ("c", Icon)]);
-        assert_eq!(ids(&with_hidden(&all, more, is_shown)), "axbyc");
+    fn what_is_not_seen_keeps_its_place_and_its_size() {
+        let all = desk(&[("a", Small), ("x", Large), ("b", Medium), ("y", Icon)]);
+        let order = [all[2].clone(), all[0].clone()];
+        assert_eq!(ids(&reordered(&all, &order)), "bxay");
+        assert_eq!(reordered(&all, &order)[2], all[0]);
+        assert_eq!(reordered(&all, &[]), all);
     }
 }

@@ -13,7 +13,9 @@ mod rings;
 mod tint;
 mod write;
 
-pub use grid::{Grid, Put, Spot, moved, order_at, place, place_all, resized, size_at, with_hidden};
+pub use grid::{
+    Grid, Put, Spot, Step, moved, order_at, place, place_all, reordered, resized, step,
+};
 pub use kit::{
     Act, Actions, act, body, card, check, does, empty, figure, ground, head, icon_act, kicker,
     line, note, problem, round, says, text, title, waits,

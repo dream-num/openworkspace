@@ -22,7 +22,7 @@ pub fn widgets() {
         // The server's id. What begins with the app's name and a dot is read as the id of a text by the crate's test.
         id: concat!("todos", ".tasks"),
         app: "tasks",
-        icon: None,
+        icon: Some("task_alt"),
         color: 0x3267_daff,
         label: "todos.widget.tasks.label",
         about: "todos.widget.tasks.description",

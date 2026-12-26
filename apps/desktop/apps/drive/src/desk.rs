@@ -31,7 +31,7 @@ pub fn offer() {
         // In two parts, or the test of the texts would take it for the id of one.
         id: concat!("drive.", "recent"),
         app: "drive",
-        icon: None,
+        icon: Some("history"),
         color: 0x0097a7ff,
         label: "drive.widget.recent.label",
         about: "drive.widget.recent.description",

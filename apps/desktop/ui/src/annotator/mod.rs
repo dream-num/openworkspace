@@ -61,6 +61,7 @@ pub fn annotate(
     };
     let view = cx.new(|cx| Annotator::new(picture, action, Box::new(done), under, cx));
     let focus = view.read(cx).focus.clone();
+    crate::said::done(window, cx);
     window.open_dialog(cx, move |dialog, window, _| {
         let whole = crate::frame::inner(window).size;
         dialog

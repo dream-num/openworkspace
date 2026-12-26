@@ -123,9 +123,9 @@ A walk pretends the system: `ows_shell::testing::system::with_system`.
 - **An app says its widgets when it starts**, with `ows_ui::desk::offer`, and draws them as views with the trait `Tile`. The desk lays out only what the server offers this person and an installed app of the client can draw. A widget of the server that this version does not know keeps its place in the order when the desk is saved.
 - **The kit** is `ui/src/desk`: the card and its room, the four sizes of type, buttons, checks, lines, a field, rings, and the waiting, empty and failed states. Its measures are written in `u`, so that the dialogs show whole desks smaller with one number, `desk::scaled`.
 - **A widget in a dialog is a sample**: made-up content of the page, no reads, no clicks and no stops for the keyboard.
-- **A widget with nothing to show gives up its place** outside of editing (`Tile::is_empty`), and the first with a `headline` says it at the top. A desk that was left for two minutes or more reads again (`Tile::back`).
+- **A widget with nothing to show gives up its place** (`Tile::is_empty`), also while the desk is arranged. It keeps the one it has in the saved order, and the first with a `headline` says it at the top. A desk that was left for two minutes or more reads again (`Tile::back`).
 - **The glass is prepared, not painted.** The client cannot blur what lies behind a view, and the page does not either. One picture is blurred once, and each card shows its part of it. A person's own picture is read once from Drive and measured for its brightness by the page's formula (`desk/scene.rs`).
-- **Everything a pointer does has keys**: arrows move, plus and minus change the size, Delete removes, Escape puts a held widget back. Each change shows at once, is saved behind it and offers to be undone.
+- **Everything a pointer does has keys**: arrows move, the menu of a widget changes its size and removes it, Escape puts a held widget back. Each change shows at once, is saved behind it and offers to be undone.
 
 ## The columns and the messages of Chat
 

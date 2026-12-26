@@ -75,7 +75,7 @@ pub fn entry() -> Entry {
     ows_ui::desk::offer(&[Widget {
         id: "projects.progress",
         app: "projects",
-        icon: None,
+        icon: Some("flag"),
         color: 0x3267_daff,
         label: "projects.widget.progress.label",
         about: "projects.widget.progress.description",

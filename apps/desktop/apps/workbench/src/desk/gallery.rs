@@ -10,7 +10,7 @@ use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::Scr
 use ows_ui::{
     Named, Paints, Words,
     desk::{Frame, Grid, Laid, Put, Size, Widget, card, mixed, scaled},
-    parts::{button, column, framed, row, symbol},
+    parts::{button, column, framed, glyph, row, symbol},
     pieces::app_symbol,
 };
 
@@ -46,6 +46,10 @@ impl Sample {
 }
 
 struct Gallery {
+    /// Its one widget is looked at in its sizes, and no other is offered.
+    preview: bool,
+    /// Those on the desk that have nothing to show now.
+    empty: Vec<String>,
     known: Vec<(Declared, Widget)>,
     there: Vec<Put>,
     grid: Grid,
@@ -82,6 +86,11 @@ impl Gallery {
                 choice(widget.id, cx.text(widget.label), at == self.chosen, cx)
                     .child(symbol(icon).size(px(18.)))
                     .child(cx.text(widget.label))
+                    .children(self.size_there(at).map(|_| {
+                        let is_empty = self.empty.iter().any(|id| id == widget.id);
+                        let sign = if is_empty { "visibility_off" } else { "check" };
+                        symbol(sign).size(px(16.))
+                    }))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         let size = this.size_there(at).unwrap_or(this.known[at].0.first);
                         this.show(at, size, window, cx);
@@ -195,15 +204,15 @@ impl Render for Gallery {
         let general = self.draw_widgets("workbench.desk.general", true, cx);
         column()
             .gap(px(16.))
-            .child(
+            .children((!self.preview).then(|| {
                 row()
                     .items_start()
                     .flex_wrap()
                     .gap_x(px(28.))
                     .gap_y(px(14.))
                     .children(apps)
-                    .children(general),
-            )
+                    .children(general)
+            }))
             .child(stage)
             .child(sizes)
             .child(div().text_color(paint.on_surface_variant).child(about))
@@ -215,19 +224,31 @@ fn width(window: &Window) -> f32 {
 }
 
 impl Desk {
-    /// Offers every widget, and puts the chosen one on the desk.
-    pub(super) fn ask_widget(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// Offers every widget, and puts the chosen one on the desk. With `preview` it shows the sizes of that one alone.
+    pub(super) fn ask_widget(
+        &mut self,
+        preview: Option<&str>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let (known, there, grid) = (self.known(), self.order(), self.grid());
         if known.is_empty() {
             return;
         }
+        ows_ui::said::done(window, cx);
         // The first that is not on the desk yet.
         let new = |(one, _): &(Declared, Widget)| size_there(&there, &one.id).is_none();
-        let chosen = known.iter().position(new).unwrap_or(0);
+        let shown = preview.and_then(|id| known.iter().position(|(one, _)| one.id == id));
+        let preview = shown.is_some();
+        let chosen = shown.or_else(|| known.iter().position(new)).unwrap_or(0);
+        let empty = there.iter().map(|(id, _)| id);
+        let empty = empty.filter(|id| self.is_empty(id, cx)).cloned().collect();
         let (declared, widget) = &known[chosen];
         let size = size_there(&there, &declared.id).unwrap_or(declared.first);
         let sample = Sample::new(widget, size, &grid, window, cx);
         let gallery = cx.new(|_| Gallery {
+            preview,
+            empty,
             known,
             there,
             grid,
@@ -240,14 +261,25 @@ impl Desk {
     }
 }
 fn open(gallery: &Entity<Gallery>, desk: Entity<Desk>, window: &mut Window, cx: &mut App) {
-    let title = cx.text("workbench.desk.add");
+    let shown = gallery.read(cx);
+    let title = if shown.preview {
+        let label = cx.text(shown.known[shown.chosen].1.label);
+        let title = cx.text("workbench.desk.previewSizes");
+        format!("{title} \u{b7} {label}").into()
+    } else {
+        cx.text("workbench.desk.add")
+    };
     let gallery = gallery.clone();
     window.open_dialog(cx, move |dialog, window, cx| {
         let shown = gallery.read(cx);
         let (there, size) = (shown.size_there(shown.chosen), shown.size);
         let id = shown.known[shown.chosen].0.id.clone();
+        let is_empty = there.is_some() && shown.empty.contains(&id);
+        let label = cx.text(shown.known[shown.chosen].1.label);
+        let (gone, from) = (id.clone(), desk.clone());
         let (says, desk) = (
             match there {
+                Some(now) if now == size && shown.preview => "workbench.desk.inUse",
                 Some(now) if now == size => "workbench.desk.already",
                 Some(_) => "workbench.desk.useSize",
                 None => "workbench.desk.put",
@@ -275,6 +307,35 @@ fn open(gallery: &Entity<Gallery>, desk: Entity<Desk>, window: &mut Window, cx: 
                     .overflow_y_scrollbar()
                     .child(gallery.clone()),
             )
-            .footer(row().w_full().justify_end().child(put.named("put")))
+            .footer(
+                row()
+                    .w_full()
+                    .justify_end()
+                    .gap(px(8.))
+                    .when(is_empty, |foot| {
+                        let says =
+                            cx.text_with("workbench.desk.hidden", &[("widget", label.into())]);
+                        let remove = button("take-off")
+                            .ghost()
+                            .icon(glyph("remove"))
+                            .label(cx.text("workbench.desk.remove"))
+                            .on_click(move |_, window, cx| {
+                                window.close_dialog(cx);
+                                let (desk, id) = (from.clone(), gone.clone());
+                                window.defer(cx, move |window, cx| {
+                                    desk.update(cx, |desk, cx| desk.remove(&id, window, cx));
+                                });
+                            });
+                        foot.child(
+                            div()
+                                .flex_1()
+                                .text_color(cx.paint().on_surface_variant)
+                                .child(says)
+                                .named("waits"),
+                        )
+                        .child(remove.named("take-off"))
+                    })
+                    .children((!is_empty || there != Some(size)).then(|| put.named("put"))),
+            )
     });
 }

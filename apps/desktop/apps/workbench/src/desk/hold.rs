@@ -1,11 +1,11 @@
-//! Holding a widget to move it, or its corner to size it, and how a widget goes to its place. Escape puts it back. The
+//! Holding a widget to move it, and how a widget goes to its place. Escape puts it back. The
 //! page's side is `modules/workbench/client/desk/useDrag.ts`.
 
 use super::Desk;
 use gpui::{
     AnyElement, Context, MouseMoveEvent, MouseUpEvent, Pixels, Point, canvas, point, prelude::*, px,
 };
-use ows_ui::desk::{Grid, Put, order_at, place_all, resized, size_at};
+use ows_ui::desk::{Grid, Put, order_at};
 use std::time::{Duration, Instant};
 
 /// So near the edge of the page a held widget scrolls it.
@@ -14,30 +14,24 @@ const EDGE: f32 = 64.;
 const STILL: f64 = 5.;
 const FRAME: Duration = Duration::from_millis(16);
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Hand {
-    Move,
-    Size,
-}
 /// A widget in the person's hand.
 #[derive(Clone, Debug)]
 pub struct Held {
     pub id: String,
-    pub hand: Hand,
     /// Where on it the pointer took it, and where in the window that was.
     grab: Point<Pixels>,
     from: Point<Pixels>,
     pointer: Point<Pixels>,
     /// It was moved, and is no mere click any more.
     pub begun: bool,
-    /// Where it is drawn, from the grid's corner. Absent while its corner is held.
+    /// Where it is drawn, from the grid's corner.
     pub at: Option<(f32, f32)>,
     before: Vec<Put>,
     pub order: Vec<Put>,
 }
 
 impl Desk {
-    pub(super) fn take(&mut self, id: &str, hand: Hand, at: Point<Pixels>, cx: &mut Context<Self>) {
+    pub(super) fn take(&mut self, id: &str, at: Point<Pixels>, cx: &mut Context<Self>) {
         if !self.editing || self.held.is_some() {
             return;
         }
@@ -46,10 +40,9 @@ impl Desk {
         };
         let [x, y, ..] = tile.motion.at(Instant::now());
         let corner = self.board.get().origin + point(px(x), px(y));
-        let order = self.order();
+        let order = self.seen(cx);
         self.held = Some(Held {
             id: id.to_owned(),
-            hand,
             grab: at - corner,
             from: at,
             pointer: at,
@@ -65,31 +58,14 @@ impl Desk {
     fn follow_pointer(&mut self) {
         let grid = self.grid();
         let board = self.board.get().origin;
-        let sizes = self.held.as_ref().map(|held| self.sizes(&held.id));
-        let (Some(held), Some(sizes)) = (&mut self.held, sizes) else {
+        let Some(held) = &mut self.held else {
             return;
         };
+        let at = held.pointer - board - held.grab;
+        let (x, y) = (f32::from(at.x), f32::from(at.y));
         let (across, down) = (grid.cell + grid.gap, grid.row + grid.gap);
-        let to = held.pointer - board;
-        match held.hand {
-            Hand::Size => {
-                let Some(index) = held.order.iter().position(|(id, _)| *id == held.id) else {
-                    return;
-                };
-                let spot = place_all(&held.order, grid.columns).0[index];
-                let wide = (f32::from(to.x) - spot.x as f32 * across + grid.gap) / across;
-                let high = (f32::from(to.y) - spot.y as f32 * down + grid.gap) / down;
-                if let Some(size) = size_at(&sizes, wide, high, grid.columns) {
-                    held.order = resized(&held.order, &held.id, size);
-                }
-            }
-            Hand::Move => {
-                let at = to - held.grab;
-                let (x, y) = (f32::from(at.x), f32::from(at.y));
-                held.order = order_at(&held.order, &held.id, x / across, y / down, grid.columns);
-                held.at = Some((x, y));
-            }
-        }
+        held.order = order_at(&held.order, &held.id, x / across, y / down, grid.columns);
+        held.at = Some((x, y));
     }
 
     fn pull(&mut self, event: &MouseMoveEvent, cx: &mut Context<Self>) {
@@ -122,7 +98,7 @@ impl Desk {
                 tile.motion.is_at(x, y);
             }
             if keep && held.order != held.before {
-                self.change(held.order, window, cx);
+                self.reorder(&held.order, &held.id, window, cx);
             }
             self.hold(false, cx);
         }

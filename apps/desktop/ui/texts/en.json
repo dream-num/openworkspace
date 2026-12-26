@@ -141,6 +141,7 @@
   "ui.save": "Save",
   "ui.saveTable": "Save as a table",
   "ui.saved": "Saved",
+  "ui.saving": "Saving…",
   "ui.search": "Search",
   "ui.searchFiles": "Search files",
   "ui.source.automation": "External records",
