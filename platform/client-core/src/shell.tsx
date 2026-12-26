@@ -198,7 +198,7 @@ const LAUNCHER_COMMUNICATION = new Set(["mail", "meet", "chat", "contacts", "gro
 const LAUNCHER_FILES = new Set(["drive", "doc", "smartdoc", "sheet", "slide", "base", "board", "pdf"]);
 const LAUNCHER_WORKSPACE = new Set(["copilot", "flows", "approvals", "projects", "forms", "sites", "company"]);
 
-function launcherGroupOf(app: AppManifest): string {
+export function launcherGroupOf(app: AppManifest): string {
   if (app.launcherGroup) return app.launcherGroup;
   if (LAUNCHER_COMMUNICATION.has(app.id)) return "communication";
   if (LAUNCHER_FILES.has(app.id) || app.home || Boolean(app.kinds?.length && app.service === "office")) return "files";
