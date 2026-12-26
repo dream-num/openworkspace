@@ -6,15 +6,16 @@ use crate::{
     picker::{Picked, Picker},
     place::RoomPlace,
     pointing::Part,
+    receipts::Stand,
     stickers,
     style::Menu,
     timeline::Timeline,
     wire::{Post, React, Room, Unreact},
 };
 use gpui::{
-    AnyElement, AnyView, App, AppContext, ClipboardItem, Context, DismissEvent, Div, Entity,
-    Focusable, IntoElement, ParentElement, Pixels, Point, SharedString, Styled, Subscription,
-    Window, anchored, deferred, div, prelude::*, px,
+    Anchor, AnyElement, AnyView, App, AppContext, ClipboardItem, Context, DismissEvent, Div,
+    Entity, Focusable, IntoElement, ParentElement, Pixels, Point, SharedString, Styled,
+    Subscription, Window, anchored, deferred, div, prelude::*, px,
 };
 use gpui_component::{Disableable, menu::PopupMenu};
 use ows_api::chat;
@@ -44,6 +45,8 @@ pub fn pill(cx: &App) -> Div {
 pub struct Held {
     pub post: String,
     at: Point<Pixels>,
+    /// Which part of the view stands there.
+    by: Anchor,
     view: AnyView,
     _subscriptions: Vec<Subscription>,
 }
@@ -460,10 +463,20 @@ impl Timeline {
         self.held = Some(Held {
             post: id.to_owned(),
             at,
+            by: Anchor::TopLeft,
             view,
             _subscriptions: subscriptions,
         });
         cx.notify();
+    }
+    /// Something is open over this message.
+    pub fn holds(&self, post: &str) -> bool {
+        self.held.as_ref().is_some_and(|held| held.post == post)
+    }
+    pub fn held_by(&mut self, by: Anchor) {
+        if let Some(held) = &mut self.held {
+            held.by = by;
+        }
     }
     pub fn let_go(&mut self, cx: &mut Context<Self>) {
         self.held = None;
@@ -473,6 +486,7 @@ impl Timeline {
         let held = self.held.as_ref()?;
         let place = anchored()
             .position(held.at)
+            .anchor(held.by)
             .snap_to_window_with_margin(px(8.));
         Some(
             deferred(place.child(held.view.clone()))
@@ -504,7 +518,7 @@ impl Timeline {
                 // The menu that was clicked goes first.
                 let at = window.mouse_position();
                 cx.defer_in(window, move |this, window, cx| {
-                    this.open_readers(&message, at, window, cx);
+                    this.open_readers(&message, Stand::there(at), window, cx);
                 });
             }
             Act::Copy => {
