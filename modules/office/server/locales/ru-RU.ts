@@ -13,5 +13,13 @@ export default {
   "office.review.staleDiscardedBody": "Необъединённое рабочее дерево агента удалено, так как подтверждение не поступило в срок. Дней ожидания: {days, number}.",
   "office.review.staleDiscardedTitle": "Устаревший черновик агента удалён",
   "office.review.staleReminderBody": "Рабочее дерево агента ожидает проверки дольше установленного срока в днях ({days, number}). Его снова сравнили с последней версией документа.",
-  "office.review.staleReminderTitle": "Черновик агента ожидает проверки перед объединением"
+  "office.review.staleReminderTitle": "Черновик агента ожидает проверки перед объединением",
+  "office.refusal.file": "Такого файла нет, или вам не предоставлен к нему доступ.",
+  "office.refusal.worktree": "Этого рабочего дерева больше нет, или вы не можете его видеть.",
+  "office.refusal.worktreeHidden": "Рабочее дерево агента могут открыть только те, кто может изменять этот документ, и его рецензенты. В нём изменения, которые ещё никто не объединил.",
+  "office.review.staleWaiting": "Черновик ({agent}) ожидает подтверждения {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}.",
+  "office.review.staleConflict": "Черновик ({agent}) больше не соответствует документу. Кто-то другой изменил тот же фрагмент.",
+  "office.review.staleDiscardRule": "Если его никто не подтвердит, он будет удалён через {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}.",
+  "office.review.staleDiscarded": "Черновик ({agent}) удалён, потому что его никто не подтвердил в течение {days, plural, one {# дня} few {# дней} many {# дней} other {# дня}}. Документ не изменился.",
+  "office.review.openDraft": "Проверить черновик",
 };

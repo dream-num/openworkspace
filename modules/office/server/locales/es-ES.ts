@@ -13,5 +13,13 @@ export default {
   "office.review.staleDiscardedBody": "Se ha descartado un árbol de trabajo sin combinar del agente tras {days, number} días sin confirmación.",
   "office.review.staleDiscardedTitle": "Se ha descartado el borrador obsoleto del agente",
   "office.review.staleReminderBody": "Un árbol de trabajo del agente lleva más de {days, number} días en espera. Se ha vuelto a comparar con el documento más reciente.",
-  "office.review.staleReminderTitle": "Borrador del agente sin combinar pendiente de revisión"
+  "office.review.staleReminderTitle": "Borrador del agente sin combinar pendiente de revisión",
+  "office.refusal.file": "Este archivo no existe o no se ha compartido contigo.",
+  "office.refusal.worktree": "Este árbol de trabajo ya no existe o no puedes verlo.",
+  "office.refusal.worktreeHidden": "Solo quienes pueden editar este documento y sus revisores pueden abrir el árbol de trabajo de un agente. Contiene cambios que nadie ha fusionado todavía.",
+  "office.review.staleWaiting": "El borrador de {agent} lleva {days, plural, one {# día} other {# días}} esperando confirmación.",
+  "office.review.staleConflict": "El borrador de {agent} ya no encaja en el documento. Otra persona ha cambiado la misma parte.",
+  "office.review.staleDiscardRule": "Se descarta a los {days, plural, one {# día} other {# días}} si nadie lo confirma.",
+  "office.review.staleDiscarded": "El borrador de {agent} se ha descartado porque nadie lo confirmó en {days, plural, one {# día} other {# días}}. El documento no ha cambiado.",
+  "office.review.openDraft": "Revisar borrador",
 };

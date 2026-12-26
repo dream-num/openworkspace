@@ -13,5 +13,13 @@ export default {
   "office.review.staleDiscardedBody": "Pohon kerja agen yang belum digabungkan dibuang setelah {days, number} hari tanpa konfirmasi.",
   "office.review.staleDiscardedTitle": "Draf agen yang sudah usang dibuang",
   "office.review.staleReminderBody": "Pohon kerja agen telah menunggu lebih dari {days, number} hari. Sistem membandingkannya kembali dengan dokumen terbaru.",
-  "office.review.staleReminderTitle": "Draf agen yang belum digabungkan menunggu peninjauan"
+  "office.review.staleReminderTitle": "Draf agen yang belum digabungkan menunggu peninjauan",
+  "office.refusal.file": "File ini tidak ada atau tidak dibagikan kepada Anda.",
+  "office.refusal.worktree": "Pohon kerja ini sudah tidak ada atau Anda tidak dapat melihatnya.",
+  "office.refusal.worktreeHidden": "Hanya orang yang boleh mengedit dokumen ini dan peninjaunya yang dapat membuka pohon kerja agen. Isinya perubahan yang belum digabungkan siapa pun.",
+  "office.review.staleWaiting": "Draf dari {agent} sudah menunggu konfirmasi selama {days, plural, other {# hari}}.",
+  "office.review.staleConflict": "Draf dari {agent} tidak lagi cocok dengan dokumen. Orang lain telah mengubah bagian yang sama.",
+  "office.review.staleDiscardRule": "Draf dibuang setelah {days, plural, other {# hari}} jika tidak ada yang mengonfirmasi.",
+  "office.review.staleDiscarded": "Draf dari {agent} dibuang karena tidak ada yang mengonfirmasinya dalam {days, plural, other {# hari}}. Dokumen tidak berubah.",
+  "office.review.openDraft": "Tinjau draf",
 };
