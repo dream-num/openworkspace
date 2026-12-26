@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "訴訟ホールドを作成",
   "admin.retention.csvPlaceholder": "ID を半角カンマで区切って入力（省略可）",
   "admin.retention.daysValue": "{days, number} 日",
-  "admin.retention.decisionsDiscoveryNotice": "訴訟時の証拠開示に関する注意事項。決定、記録された理由、証拠、引用資料の固定バージョンは法的手続きで開示の対象になります。対象の訴訟ホールドが 1 件でも有効な間は、期限後も保持されます。",
+  "admin.retention.discoveryNotice": "ここで保持される記録は、法的手続きで開示の対象になることがあります。訴訟ホールドの対象は、有効なホールドが 1 件でもある間、期限後も保持されます。",
   "admin.retention.delete": "削除",
   "admin.retention.deleteRuleLead": "保持ルール「{name}」を削除しますか？有効な訴訟ホールドには影響しません。",
   "admin.retention.deleteRuleTitle": "保持ルールを削除しますか？",

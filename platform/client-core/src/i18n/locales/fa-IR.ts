@@ -2580,7 +2580,7 @@ export default {
   "workspace.brand.pillar.context": "زمینهٔ مشترک هوش مصنوعی",
   "workspace.brand.pillar.record": "تصمیم‌ها و سوابق حسابرسی",
   "workspace.brand.pillar.sovereign": "میزبانی و کنترل به دست شما",
-  "workspace.brand.positioning": "سامانه‌ای برای ثبت تصمیم‌ها و زمینهٔ هوش مصنوعی بر پایهٔ فضای کاری کامل که می‌توانید خودتان میزبانی کنید.",
+  "workspace.brand.positioning": "یک فضای مشترک برای همکاری تیم شما و عامل‌های هوش مصنوعی، روی زیرساخت خودتان.",
   "workspace.brand.showcaseLabel": "دربارهٔ {product}",
   "workspace.signIn": "ورود",
   "workspace.signInError.denied": "ورود لغو شد.",

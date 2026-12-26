@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "Criar guarda para fins legais",
   "admin.retention.csvPlaceholder": "IDs separados por vírgulas (opcional)",
   "admin.retention.daysValue": "{days, plural, one {# dia} other {# dias}}",
-  "admin.retention.decisionsDiscoveryNotice": "Aviso sobre produção de provas. Decisões, justificativas registradas, provas e versões fixadas dos materiais citados podem ser exigidas em processos judiciais. São mantidas após o vencimento enquanto houver uma guarda legal aplicável.",
+  "admin.retention.discoveryNotice": "Os registros mantidos aqui podem ser exigidos em processos judiciais. O que estiver sob guarda legal é mantido após o vencimento enquanto houver alguma guarda ativa.",
   "admin.retention.delete": "Excluir",
   "admin.retention.deleteRuleLead": "Excluir a regra de retenção “{name}”? As guardas legais ativas não serão afetadas.",
   "admin.retention.deleteRuleTitle": "Excluir regra de retenção?",

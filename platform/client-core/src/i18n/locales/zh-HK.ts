@@ -2580,7 +2580,7 @@ export default {
   "workspace.brand.pillar.context": "共用 AI 上下文",
   "workspace.brand.pillar.record": "決策及審計記錄",
   "workspace.brand.pillar.sovereign": "自行託管，完全掌控",
-  "workspace.brand.positioning": "以完整的工作區為基礎，可自行託管的決策及 AI 上下文記錄系統。",
+  "workspace.brand.positioning": "團隊與 AI 代理程式在同一個工作區協作，並在你自己的伺服器上運行。",
   "workspace.brand.showcaseLabel": "關於 {product}",
   "workspace.signIn": "登入",
   "workspace.signInError.denied": "已取消登入。",

@@ -2580,7 +2580,7 @@ export default {
   "workspace.brand.pillar.context": "共有 AI コンテキスト",
   "workspace.brand.pillar.record": "意思決定と監査証跡",
   "workspace.brand.pillar.sovereign": "セルフホストで自分の手に",
-  "workspace.brand.positioning": "充実したワークスペースに基づき、意思決定と AI のコンテキストを記録できるセルフホスト型のシステムです。",
+  "workspace.brand.positioning": "チームと AI エージェントが一緒に働ける場所を、自社のインフラで。",
   "workspace.brand.showcaseLabel": "{product} について",
   "workspace.signIn": "ログイン",
   "workspace.signInError.denied": "ログインをキャンセルしました。",

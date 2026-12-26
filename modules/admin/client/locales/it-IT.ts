@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "Crea vincolo di conservazione legale",
   "admin.retention.csvPlaceholder": "ID separati da virgole (facoltativo)",
   "admin.retention.daysValue": "{days, plural, one {# giorno} other {# giorni}}",
-  "admin.retention.decisionsDiscoveryNotice": "Avviso sull’esibizione di prove. Decisioni, motivazioni registrate, prove e versioni fissate dei materiali citati possono essere richieste in giudizio. Restano conservate oltre la scadenza finché è attivo un vincolo legale che le riguarda.",
+  "admin.retention.discoveryNotice": "I dati conservati qui possono essere richiesti in giudizio. Ciò che è coperto da un vincolo legale resta conservato oltre la scadenza finché è attivo almeno un vincolo.",
   "admin.retention.delete": "Elimina",
   "admin.retention.deleteRuleLead": "Eliminare la regola di conservazione «{name}»? I vincoli legali attivi restano invariati.",
   "admin.retention.deleteRuleTitle": "Eliminare la regola di conservazione?",

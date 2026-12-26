@@ -822,7 +822,7 @@ export default {
   "workspace.brand.pillar.context": "共享 AI 上下文",
   "workspace.brand.pillar.record": "决策与审计留痕",
   "workspace.brand.pillar.sovereign": "自主托管，数据归你",
-  "workspace.brand.positioning": "可自托管的决策记录与 AI 上下文平台，构建于完整工作区之上。",
+  "workspace.brand.positioning": "团队与智能体在同一个工作区里协作，运行在你自己的服务器上。",
   "workspace.brand.showcaseLabel": "关于 {product}",
   "workspace.signIn": "登录",
   "workspace.signInError.denied": "已取消登录。",

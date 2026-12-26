@@ -2580,7 +2580,7 @@ export default {
   "workspace.brand.pillar.context": "سياق ذكاء اصطناعي مشترك",
   "workspace.brand.pillar.record": "القرارات وسجل التدقيق",
   "workspace.brand.pillar.sovereign": "استضافة ذاتية وتحكّم كامل",
-  "workspace.brand.positioning": "نظام لتسجيل القرارات وسياق الذكاء الاصطناعي مبني على مساحة عمل متكاملة ويمكنك استضافته بنفسك.",
+  "workspace.brand.positioning": "مكان واحد يعمل فيه فريقك ووكلاء الذكاء الاصطناعي معًا، على بنيتك التحتية الخاصة.",
   "workspace.brand.showcaseLabel": "حول {product}",
   "workspace.signIn": "تسجيل الدخول",
   "workspace.signInError.denied": "تم إلغاء تسجيل الدخول.",

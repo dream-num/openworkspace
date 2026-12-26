@@ -2580,7 +2580,7 @@ export default {
   "workspace.brand.pillar.context": "공유 AI 컨텍스트",
   "workspace.brand.pillar.record": "의사결정 및 감사 기록",
   "workspace.brand.pillar.sovereign": "직접 호스팅하고 관리하세요",
-  "workspace.brand.positioning": "완전한 워크스페이스를 기반으로 의사결정과 AI 컨텍스트를 기록하며 직접 호스팅할 수 있는 시스템입니다.",
+  "workspace.brand.positioning": "팀과 AI 에이전트가 함께 일하는 하나의 공간을 자체 인프라에서 운영하세요.",
   "workspace.brand.showcaseLabel": "{product} 정보",
   "workspace.signIn": "로그인",
   "workspace.signInError.denied": "로그인이 취소되었습니다.",

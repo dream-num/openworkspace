@@ -2580,7 +2580,7 @@ export default {
   "workspace.brand.pillar.context": "Contexto de IA compartido",
   "workspace.brand.pillar.record": "Decisiones y registro de auditoría",
   "workspace.brand.pillar.sovereign": "Tu espacio, alojado por ti",
-  "workspace.brand.positioning": "Un sistema para registrar decisiones y contexto de IA que puedes alojar en tu servidor, basado en un espacio de trabajo completo.",
+  "workspace.brand.positioning": "Un solo lugar para que tu equipo y los agentes de IA trabajen juntos, en tu propia infraestructura.",
   "workspace.brand.showcaseLabel": "Acerca de {product}",
   "workspace.signIn": "Iniciar sesión",
   "workspace.signInError.denied": "Se ha cancelado el inicio de sesión.",

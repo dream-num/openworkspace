@@ -1654,7 +1654,7 @@ export default {
   "admin.retention.app.forms": "Forms",
   "admin.retention.app.projects": "Projects",
   "admin.retention.app.all": "All apps",
-  "admin.retention.decisionsDiscoveryNotice": "Litigation-discovery notice: decisions, recorded rationale, evidence items, and pinned versions of cited materials are discoverable in legal proceedings and stay retained past expiry for as long as any covering legal hold remains active.",
+  "admin.retention.discoveryNotice": "Records kept here can be requested in legal proceedings. What a legal hold covers stays past its retention period for as long as any hold on it is active.",
   "admin.retention.action.expire": "Expire",
   "admin.retention.action.keep": "Keep",
   "admin.retention.indefinite": "Indefinite",

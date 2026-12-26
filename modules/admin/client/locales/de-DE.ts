@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "Rechtliche Aufbewahrungssperre erstellen",
   "admin.retention.csvPlaceholder": "Optionale IDs, durch Kommas getrennt",
   "admin.retention.daysValue": "{days, plural, one {# Tag} other {# Tage}}",
-  "admin.retention.decisionsDiscoveryNotice": "Hinweis zur Offenlegung in Gerichtsverfahren. Entscheidungen, dokumentierte Gründe, Beweismittel und fixierte Fassungen zitierter Materialien können angefordert werden. Sie bleiben über den Fristablauf hinaus erhalten, solange mindestens eine rechtliche Aufbewahrungssperre gilt.",
+  "admin.retention.discoveryNotice": "Hier aufbewahrte Unterlagen können in Gerichtsverfahren angefordert werden. Was unter eine rechtliche Aufbewahrungssperre fällt, bleibt über den Fristablauf hinaus erhalten, solange mindestens eine Sperre gilt.",
   "admin.retention.delete": "Löschen",
   "admin.retention.deleteRuleLead": "Aufbewahrungsregel „{name}“ löschen? Aktive rechtliche Sperren bleiben bestehen.",
   "admin.retention.deleteRuleTitle": "Aufbewahrungsregel löschen?",

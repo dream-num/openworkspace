@@ -2580,7 +2580,7 @@ export default {
   "workspace.brand.pillar.context": "Общий контекст ИИ",
   "workspace.brand.pillar.record": "Решения и журнал аудита",
   "workspace.brand.pillar.sovereign": "На вашем сервере, под вашим контролем",
-  "workspace.brand.positioning": "Система учёта решений и контекста ИИ на базе полноценной рабочей области с возможностью размещения на своём сервере.",
+  "workspace.brand.positioning": "Единое пространство, где ваша команда и ИИ-агенты работают вместе, на вашей собственной инфраструктуре.",
   "workspace.brand.showcaseLabel": "О продукте {product}",
   "workspace.signIn": "Войти",
   "workspace.signInError.denied": "Вход отменён.",

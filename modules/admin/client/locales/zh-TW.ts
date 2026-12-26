@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "建立法律保全",
   "admin.retention.csvPlaceholder": "選填，多個 ID 請以半形逗號分隔",
   "admin.retention.daysValue": "{days, number} 天",
-  "admin.retention.decisionsDiscoveryNotice": "訴訟取證提醒：決策、記錄的理由、證據項目及引述資料的固定版本都可能在法律程序中被要求提供。只要仍適用任何生效中的法律保全，即使期限已過也會繼續保留。",
+  "admin.retention.discoveryNotice": "在此保留的記錄可能在法律程序中被要求提供。受法律保全涵蓋的內容，只要仍有保全生效，即使期限已過也會繼續保留。",
   "admin.retention.delete": "刪除",
   "admin.retention.deleteRuleLead": "要刪除保留規則「{name}」嗎？現行法律保全不受影響。",
   "admin.retention.deleteRuleTitle": "要刪除保留規則嗎？",
