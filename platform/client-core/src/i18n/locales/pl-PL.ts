@@ -2614,6 +2614,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "aby przejść do {product}",
   "workspace.panelLoading": "Otwieranie panelu…",
   "workspace.panelLoadFailed": "Nie udało się wczytać panelu.",
+  "workspace.panelReloadRequired": "Nie udało się pobrać panelu. Zapisz pracę i odśwież stronę, aby spróbować ponownie.",
   "workspace.panelResize": "Zmień rozmiar panelu bocznego",
   "workspace.tryAgain": "Spróbuj ponownie",
   "workspace.unavailable.agent": "Ta strona jest używana przez aplikację. Aby wykonać tę czynność, otwórz dokument samodzielnie.",

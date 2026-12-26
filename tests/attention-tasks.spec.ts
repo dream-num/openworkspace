@@ -55,6 +55,28 @@ test("scrolling the full inbox keeps the account navigation, tabs and status fil
   } finally { await clearAttention(request); }
 });
 
+test("a failed assistant download leaves the page usable and offers an explicit reload", async ({ page }) => {
+  await offerCapabilities(page, "copilot.run.start");
+  await page.goto("/#/tasks");
+  const button = page.locator('button[data-panel="copilot"]');
+  const panel = page.locator('aside[data-panel="copilot"]');
+  await page.route("**/Panel-*.js", route => route.abort());
+  await button.click();
+  const failure = panel.getByRole("alert");
+  await expect(failure).toContainText("Save your work");
+  await failure.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toBeHidden();
+  await page.unroute("**/Panel-*.js");
+  await button.click();
+  await Promise.all([
+    page.waitForEvent("load"),
+    failure.getByRole("button", { name: "Reload now" }).click(),
+  ]);
+  await expect(page).toHaveURL(/#\/tasks$/);
+  await button.click();
+  await expect(panel.getByRole("heading").first()).toBeVisible();
+});
+
 for (const pack of ["google", "slack"]) test(`Tasks signals a loading assistant in ${pack} and ignores repeated clicks until the panel opens`, async ({ page }) => {
   await offerCapabilities(page, "copilot.run.start");
   await page.emulateMedia({ reducedMotion: "no-preference" });

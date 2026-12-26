@@ -855,6 +855,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "to continue to {product}",
   "workspace.panelLoading": "Opening panel…",
   "workspace.panelLoadFailed": "This panel couldn't be loaded.",
+  "workspace.panelReloadRequired": "The panel failed to download. Save your work, then reload the page to try again.",
   "workspace.panelResize": "Resize side panel",
   "workspace.tryAgain": "Try again",
   "workspace.unavailable.agent": "This page works for an app. Open the document yourself to do this",

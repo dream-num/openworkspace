@@ -2614,6 +2614,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "para continuar em {product}",
   "workspace.panelLoading": "Abrindo painel…",
   "workspace.panelLoadFailed": "Não foi possível carregar este painel.",
+  "workspace.panelReloadRequired": "Não foi possível baixar o painel. Salve seu trabalho e recarregue a página para tentar de novo.",
   "workspace.panelResize": "Redimensionar painel lateral",
   "workspace.tryAgain": "Tentar de novo",
   "workspace.unavailable.agent": "Esta página é usada por um app. Abra o documento por conta própria para realizar esta ação.",

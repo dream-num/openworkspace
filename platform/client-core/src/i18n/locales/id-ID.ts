@@ -2614,6 +2614,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "untuk melanjutkan ke {product}",
   "workspace.panelLoading": "Membuka panel…",
   "workspace.panelLoadFailed": "Panel ini tidak dapat dimuat.",
+  "workspace.panelReloadRequired": "Panel gagal diunduh. Simpan pekerjaan Anda, lalu muat ulang halaman untuk mencoba lagi.",
   "workspace.panelResize": "Ubah ukuran panel samping",
   "workspace.tryAgain": "Coba lagi",
   "workspace.unavailable.agent": "Halaman ini digunakan oleh aplikasi. Buka sendiri dokumen untuk melakukan tindakan ini.",

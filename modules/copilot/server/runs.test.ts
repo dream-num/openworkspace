@@ -25,7 +25,7 @@ import { copilotRunStarted, copilotSessionRemoved } from "@open-workspace/copilo
 import { personalAgentSession } from "./conversation.ts";
 import { piProvider } from "./providers/pi.ts";
 import { copilotCapabilities } from "./capabilities.ts";
-import type { Contexts } from "./context.ts";
+import { createContexts, type Contexts } from "./context.ts";
 import { createReadAloud } from "./speech.ts";
 import { memoryCopilot } from "./memory.ts";
 import type { Profiles } from "./profile.ts";
@@ -39,7 +39,7 @@ import chinese from "./messages.zh-CN.ts";
 import { addressReview, cancelMailPreview } from "./mail-review.ts";
 import type { StoredRun } from "./repository.ts";
 import { situation } from "./prompt.ts";
-import { ADMIN_CONTEXT_PROVIDER } from "@open-workspace/core/surface";
+import { ADMIN_CONTEXT_PROVIDER, GENERAL_CONTEXT } from "@open-workspace/core/surface";
 import { serverSkills } from "@open-workspace/server-core/server-skills";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
 
@@ -520,6 +520,32 @@ test("a delegated tool uses its current grant role and scopes", async () => {
   assert.equal(observed?.role, "member");
   assert.deepEqual(observed?.scopes, ["read"]);
   assert.equal(observed?.delegation?.grant, via.grant);
+});
+
+test("an unverified worksheet edit cannot stream or persist a successful save", async t => {
+  const ref = { workspace: ada.workspace, type: "drive.file", id: "quote" };
+  const surface = { schemaVersion: 1 as const, workspaceId: ada.workspace, contextId: "book", moduleId: "office", surfaceId: "sheet:quote",
+    providerId: "office.sheet", resources: [ref], contentRefs: [], capturedAt: Date.now() };
+  const runs = createRuns({
+    registry: registry([catalogTool("office.sheet.read", "office"), catalogTool("office.sheet.write", "office", "command")]),
+    repository: memoryCopilot(), profiles, settings,
+    contexts: { resolve: async () => ({ ...surface, sight: "file", resources: [{ ref, kind: "sheet", revision: 1, may: { read: true, edit: true } }], refused: [], note: "" }), revisionOf: async () => 1 },
+    provider: { ...scripted(async hooks => {
+      hooks.event({ type: "text.delta", message: "m1", delta: "成功写入" });
+      return { state: "done", answer: "成功写入" };
+    }), toolDiscovery: true },
+  });
+  t.after(() => runs.close());
+  for (const prompt of ["Add a total row below the data", "在数据下方添加合计行", "请读取这份表格，在 A4 开始写一行合计。"]) {
+    const run = await runs.start({ prompt, context: surface }, ada);
+    for await (const event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) {
+      assert.notEqual(event.type, "text.delta");
+    }
+    const result = await runs.read(run.id, ada);
+    assert.equal(result.state, "failed");
+    assert.equal(result.answer, "");
+    assert.equal(result.error, english["copilot.lookup.cells"]);
+  }
 });
 
 test("a concrete spreadsheet proposal can only enter review on the authorized file", async t => {
@@ -1267,6 +1293,98 @@ test("a private answer can retry a bad total but cannot create a second file ove
   } finally { runs.close(); }
 });
 
+test("page guidance never exposes tools, and a model cannot add records or reorder recent files", async t => {
+  const catalog = registry([
+    catalogTool("drive.file.list", "drive"), catalogTool("office.document.create", "office", "command"),
+    catalogTool("todos.item.list", "todos"), catalogTool("mail.mailbox.list", "mail"), catalogTool("mail.message.search", "mail"),
+  ]);
+  const calls: string[] = [];
+  catalog.execute = async (id, input) => {
+    calls.push(id);
+    if (id === "drive.file.list") return [
+      { id: "old", kind: "doc", name: "Old", modifiedAt: 1000 },
+      { id: "folder", kind: "folder", name: "Skip", modifiedAt: 3000 },
+      { id: "new", kind: "sheet", name: "New", modifiedAt: 2000 },
+    ];
+    if (id === "todos.item.list") {
+      assert.deepEqual(input, { view: "open" });
+      return { items: [{ title: "Check quote", notes: "private notes" }] };
+    }
+    if (id === "mail.mailbox.list") return {
+      mailboxes: ["a", "b", "team"].map(address => ({ address, kind: address === "team" ? "shared" : "personal", rights: { read: true } })),
+    };
+    assert.equal(id, "mail.message.search");
+    const { mailbox } = input as { mailbox: string };
+    assert.ok(["a", "b"].includes(mailbox));
+    return { mailbox, messages: [{ id: "one", subject: "Review " + mailbox, unread: true, text: "private body" }] };
+  };
+  const provider = piProvider({ async generate(input) {
+    assert.equal(input.tools?.length ?? 0, 0);
+    assert.doesNotMatch(JSON.stringify(input.messages), /private notes|private body/);
+    return { text: input.output ? "Invented meeting" : "Here are the steps.", output: { order: [1, 1, -3, 15, "x"] },
+      finish: "stop", toolCalls: [], usage: {} };
+  } });
+  const runs = createRuns({ repository: memoryCopilot(), registry: catalog, contexts, profiles, settings, provider });
+  t.after(() => runs.close());
+  const ask = async (starterAction: "appWorkflow" | "recentFiles" | "priorities") => {
+    const run = await runs.start({ prompt: "Create a new document", starterAction }, ada);
+    for await (const event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) {
+      if (event.type === "text.delta") assert.doesNotMatch(event.delta, /Invented meeting/);
+    }
+    const result = await runs.read(run.id, ada);
+    assert.equal(result.state, "done", result.error);
+    return result.answer;
+  };
+  assert.equal(await ask("appWorkflow"), "Here are the steps.");
+  assert.deepEqual(calls, []);
+  const files = await ask("recentFiles");
+  assert.match(files, /New[\s\S]*Old/);
+  assert.doesNotMatch(files, /Skip|Invented/);
+  const today = await ask("priorities");
+  assert.match(today, /Check quote/);
+  assert.match(today, /Review a/);
+  assert.match(today, /Review b/);
+  assert.match(today, /Could not check/);
+  assert.doesNotMatch(today, /team|Invented/);
+  assert.equal(calls.filter(id => id === "mail.message.search").length, 2);
+  await assert.rejects(runs.start({ prompt: "Help", starterAction: "appWorkflow", mailAction: "draftReply" }, ada), /one assistant shortcut/);
+});
+
+test("Admin recommendations keep credentials and free text out of ranking and distinguish disabled features from missing models", async t => {
+  const catalog = registry([catalogTool("admin.setting.list", "admin"), catalogTool("models.feature.list", "models")]);
+  catalog.execute = async id => id === "admin.setting.list" ? [
+    { key: "files.limit", module: "files", label: "Size limit", type: "integer", scopes: ["organization"], effective: { source: "organization", value: 75 } },
+    { key: "mail.password", module: "mail", label: "Credential", type: "secret", scopes: ["organization"], effective: { source: "deployment", set: true } },
+    { key: "office.banner", module: "office", label: "Banner", type: "string", scopes: ["organization"], effective: { source: "default", value: "private copy" } },
+    ...Array.from({ length: 200 }, (_, i) => ({ key: "chat.limit" + i, label: "Chat retention ".repeat(10), type: "integer",
+      module: "chat", scopes: ["organization"], effective: { source: "organization", value: 10 } })),
+  ] : { features: [
+    { name: "Read aloud", enabled: false, uses: [{ kind: "speech", enabled: true }] },
+    { name: "Image", enabled: false, uses: [{ kind: "image", enabled: true, proposal: { connection: "internal id" } }] },
+    { name: "Assistant", enabled: true, uses: [{ kind: "chat", enabled: true, model: { connection: "internal id" } }] },
+  ] };
+  const provider = piProvider({ async generate(input) {
+    assert.doesNotMatch(JSON.stringify(input.messages), /private copy|internal id|chat\.limit199/);
+    return { text: "Everything configured", finish: "stop", toolCalls: [], output: { order: [] }, usage: {} };
+  } });
+  const runs = createRuns({ repository: memoryCopilot(), registry: catalog, contexts, profiles, settings, provider });
+  t.after(() => runs.close());
+  const person = { ...ada, role: "admin" as const };
+  for (const starterAction of ["adminReview", "adminAi"] as const) {
+    const started = await runs.start({ starterAction, prompt: "Review" }, person);
+    for await (const _event of runs.follow(started.id, 0, person, AbortSignal.timeout(5000))) { /* wait for the answer */ }
+    const { answer } = await runs.read(started.id, person);
+    assert.doesNotMatch(answer, /Everything configured|internal id|private copy/);
+    if (starterAction === "adminAi") {
+      assert.match(answer, /Read aloud.*speech.*Feature off/);
+      assert.doesNotMatch(answer, /Image|Assistant/);
+    } else {
+      assert.match(answer, /Size limit.*organization.*75/);
+      assert.match(answer, /Credential.*deployment.*Set/);
+    }
+  }
+});
+
 test("compact Drive lookup results allow links to the matches without granting invented IDs or producing a save card", async t => {
   const catalog = registry([catalogTool("drive.file.lookup", "drive"), catalogTool("office.document.create", "office", "command")]);
   catalog.execute = async capability => {
@@ -1353,6 +1471,48 @@ test("a crowded catalog keeps ordinary sheet writes and offers bound-cell tools 
     assert.ok(!general.includes(cell.id!));
     assert.ok(specific.includes(cell.id!));
   }
+});
+
+test("personal inbox searches follow the open mailbox and recheck it without exposing the route", async t => {
+  const catalog = registry([catalogTool("mail.mailbox.list", "mail"), catalogTool("mail.message.search", "mail")]);
+  const searched: string[] = [];
+  catalog.execute = async (id, input) => {
+    if (id === "mail.mailbox.list") return { mailboxes: [
+      { address: "first@example.test", kind: "personal", rights: { read: true } },
+      { address: "second@example.test", kind: "personal", rights: { read: true } },
+      { address: "shared@example.test", kind: "shared", rights: { read: true } },
+    ] };
+    assert.equal(id, "mail.message.search");
+    searched.push((input as { mailbox: string }).mailbox);
+    return { messages: [
+      { subject: "Welcome", preview: "Your account is ready.", unread: true },
+      { subject: "Quote", preview: "Please review and reply.", unread: false },
+    ] };
+  };
+  const sent: string[] = [];
+  const provider = piProvider({ async generate(input) {
+    sent.push(JSON.stringify(input.messages));
+    return { text: "Review the quote.", finish: "stop", toolCalls: [], usage: {} };
+  } });
+  const runs = createRuns({ repository: memoryCopilot(), registry: catalog, profiles, settings, provider,
+    contexts: createContexts({ offered: async () => true }) });
+  t.after(() => runs.close());
+  for (const mailbox of ["second@example.test", "shared@example.test", "removed@example.test"]) {
+    const run = await runs.start({ prompt: "Which emails need my reply?", context: {
+      schemaVersion: 1, workspaceId: ada.workspace, moduleId: "mail", surfaceId: "mail:inbox", providerId: GENERAL_CONTEXT,
+      contextId: "inbox", capturedAt: Date.now(), resources: [], viewState: { mailbox },
+    } }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* drain */ }
+    const result = await runs.read(run.id, ada);
+    assert.doesNotMatch(JSON.stringify(result.context), /@example\.test/);
+    assert.equal(result.steps[0]?.outcome, mailbox === "second@example.test" ? "done" : "failed");
+  }
+  assert.deepEqual(searched, ["second@example.test"]);
+  assert.doesNotMatch(sent.join(""), /@example\.test/);
+  const inbox = sent.find(messages => messages.includes("Your account is ready."));
+  assert.ok(inbox);
+  assert.match(inbox, /Please review and reply/);
+  assert.match(inbox, /Unread status alone does not require a reply/);
 });
 
 test("a mail request keeps the employee's mailbox, composition and delivery tools within the model limit", async () => {

@@ -2614,6 +2614,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "per continuar a {product}",
   "workspace.panelLoading": "S’està obrint el tauler…",
   "workspace.panelLoadFailed": "No s’ha pogut carregar aquest tauler.",
+  "workspace.panelReloadRequired": "No s’ha pogut baixar el tauler. Desa la feina i torna a carregar la pàgina per tornar-ho a provar.",
   "workspace.panelResize": "Canvia la mida del tauler lateral",
   "workspace.tryAgain": "Torna-ho a provar",
   "workspace.unavailable.agent": "Aquesta pàgina és per a una aplicació. Obre el document directament per fer aquesta acció.",

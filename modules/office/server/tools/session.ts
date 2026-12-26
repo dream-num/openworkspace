@@ -97,7 +97,7 @@ export function unitSessions(options: {
 
   /** Opens a file without a page, lets `work` use it, and keeps what `work` changed when `saves` says it may. */
   async function onUnit<Unit, Result>(context: ExecutionContext, file: WorkspaceFile, kind: UnitKind<Unit>, capability: string | undefined,
-    work: (api: FUniver, unit: Unit) => Result | Promise<Result>, onSaved?: (file: WorkspaceFile) => Promise<void>, expectedRevision?: number | "readRevision",
+    work: (api: FUniver, unit: Unit, revision: number) => Result | Promise<Result>, onSaved?: (file: WorkspaceFile) => Promise<void>, expectedRevision?: number | "readRevision",
     submitOptions?: { trustedReportingSync?: boolean }): Promise<Worked<Result>> {
     const owner = callerOf(context);
     const unit = { id: file.id, type: kind.type, keepNativePermissions: submitOptions?.trustedReportingSync };
@@ -123,7 +123,7 @@ export function unitSessions(options: {
       const beforeSnapshot = onDirectEdit ? structuredClone(before) : before;
       const { result, mutations } = await open(license, unit, async api => {
         const document = await kind.open(api, file, before);
-        return recorded(api, () => work(api, document));
+        return recorded(api, () => work(api, document, revision));
       });
       const changes = ofUnit(mutations, file.id);
       if (!capability || !changes.length) return { result };
@@ -151,7 +151,7 @@ export function unitSessions(options: {
       const beforeSnapshot = onDirectEdit ? structuredClone(before) : before;
       const { result, content } = await open(license, unit, async api => {
         const document = await kind.open(api, file, before);
-        const { result, mutations } = await recorded(api, () => work(api, document));
+        const { result, mutations } = await recorded(api, () => work(api, document, revision));
         if (!capability || !ofUnit(mutations, file.id).length) return { result, content: undefined };
         return { result, content: { snapshot: keepResources(kind.save(document), before), preview: kind.preview(document) } };
       });

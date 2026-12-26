@@ -370,6 +370,7 @@ test("the composer follows pages silently and only shows a pinned project across
     await expect(side.locator(".cp-dock .cp-context, .cp-source-bar")).toHaveCount(0);
     await expect(side.getByRole("button", { name: "Pin context" })).toHaveCount(0);
     await expect(side.getByText("Summarize this project", { exact: true })).toBeVisible();
+    await expect(side.getByText("How can I help with this project?")).toBeVisible();
     const tools = side.getByRole("button", { name: "Tools", exact: true });
     await tools.click();
     await expect(source).toHaveAttribute("title", "Project · " + title);
@@ -702,6 +703,29 @@ test("@ can narrow a named project to its linked tasks without sending the curre
   }
 });
 
+test("an empty assistant follows Workbench, Projects, Admin and the active app without resetting a draft", async ({ page }) => {
+  await page.goto("/#/workbench");
+  const side = await openPanel(page);
+  await expect(side.getByText("What should I focus on today?")).toBeVisible();
+  await expect(side.getByText("List my most recent files")).toBeVisible();
+  await composer(page).fill("A question in progress");
+  await page.goto("/#/projects");
+  await expect(side.getByText("Help me plan a new project")).toBeVisible();
+  await expect(side.getByText("Show active projects and their deadlines")).toBeVisible();
+  await expect(side.getByText("List my most recent files")).toHaveCount(0);
+  await expect(side.getByText("Summarize this project", { exact: true })).toHaveCount(0);
+  await page.goto("/#/admin");
+  await expect(side.getByText("Which settings would you like to review?")).toBeVisible();
+  await expect(side.getByText("Explain the settings on this page.")).toBeVisible();
+  await page.goto("/#/calendar");
+  await expect(side.getByText("How can I help in Calendar?")).toBeVisible();
+  await expect(side.getByText("What is on my calendar today?")).toBeVisible();
+  await expect(side.getByText("How do I invite people to a recurring event?")).toBeVisible();
+  await expect(side.getByText("Explain the settings on this page.")).toHaveCount(0);
+  await expect(side.getByText("Make a spreadsheet for a monthly budget")).toHaveCount(0);
+  await expect(composer(page)).toHaveValue("A question in progress");
+});
+
 test("from an app without a context provider the panel says Copilot does not see the app, and still answers (SAT-04)", async ({ page }) => {
   await page.goto("/#/contacts");
   const entry = page.locator('button[data-panel="copilot"]');
@@ -719,10 +743,10 @@ test("from an app without a context provider the panel says Copilot does not see
   await expect(page.locator('button[data-panel="copilot"]')).toHaveAttribute("aria-pressed", "true");
   await expectPageContext(side, "This app doesn't share what's on screen with Copilot");
   await expect(side.getByRole("heading", { name: /^Hello/ })).toBeVisible();
-  await script([{ text: "I can read and change your files, sheets and documents, as you could." }]);
-  await side.getByRole("listitem").filter({ hasText: "What can you do for me?" }).click();
-  await expect(side.locator(".cp-prompt")).toHaveText("What can you do for me?");
-  await expect(side.locator(".cp-text")).toHaveText("I can read and change your files, sheets and documents, as you could.");
+  await script([{ text: "I can help you plan how to organize contacts." }]);
+  await side.getByRole("listitem").filter({ hasText: "What can you help me do in Contacts?" }).click();
+  await expect(side.locator(".cp-prompt")).toHaveText("What can you help me do in Contacts?");
+  await expect(side.locator(".cp-text")).toHaveText("I can help you plan how to organize contacts.");
   await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
   await side.getByRole("button", { name: "Close" }).click();
   await expect(panel(page)).toHaveCount(0);
@@ -971,16 +995,31 @@ test("in a sheet Copilot sees the file and the selection, and its reads and writ
   const side = await openPanel(page);
   await expectPageContext(side, /^Range A1(:A1)? · Budget$/);
   await script([
-    { toolCalls: [{ name: "office_sheet_read", arguments: { id, range: "A1:B3" } }] },
     { toolCalls: [{ name: "office_sheet_write", arguments: { id, cell: "A4", rows: [["Total", "=SUM(B2:B3)"]] } }] },
     { text: "I added a **total** row: 1300." },
   ]);
   await composer(page).fill("Add a total row below the costs.");
   await composer(page).press("Enter");
-  await expect(step(page, "office.sheet.read")).toContainText("Done");
+  await expect(step(page, "office.sheet.read")).toHaveCount(2);
+  await expect(step(page, "office.sheet.read")).toContainText(["Done", "Done"]);
   await expect(step(page, "office.sheet.write")).toContainText("Done");
   await expect(side.locator(".cp-text strong")).toHaveText("total");
   await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
+  expect((await tool(request, "office_sheet_read", { id, range: "A4:B4" })).values).toEqual([["Total", 1300]]);
+});
+
+test("the total row shortcut reads, appends and checks the active sheet (COP-03, COP-09)", async ({ page, request }) => {
+  const id = await budget(request, page);
+  const side = await openPanel(page);
+  await expectPageContext(side, /^Range A1(:A1)? · Budget$/);
+  await script([
+    { toolCalls: [{ name: "office_sheet_write", arguments: { cell: "A4", values: ["Total", "=SUM(B2:B3)"] } }] },
+    { text: "The total is 1300." },
+  ]);
+  await side.getByText("Add a total row below the data", { exact: true }).click();
+  await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done", { timeout: 20000 });
+  await expect(step(page, "office.sheet.read")).toHaveCount(2);
+  await expect(step(page, "office.sheet.write")).toHaveCount(1);
   expect((await tool(request, "office_sheet_read", { id, range: "A4:B4" })).values).toEqual([["Total", 1300]]);
 });
 
@@ -1993,6 +2032,8 @@ test("Drive-backed attachments: local PNG upload into Copilot/<conversation>, Dr
   await page.goto("/");
   const side = await openPanel(page);
 
+  const starters = side.locator(".cp-empty .cp-suggestions[role=list]");
+  await expect(starters).toBeVisible();
   // Composer "+" menu offers local upload, Drive picker, and Skills.
   const addButton = side.getByRole("button", { name: "Add to prompt", exact: true });
   await addButton.click();
@@ -2029,6 +2070,7 @@ test("Drive-backed attachments: local PNG upload into Copilot/<conversation>, Dr
   const thumb = tray.locator(".cp-att-thumb");
   await expect(thumb).toBeVisible();
   await expect(thumb).toHaveAttribute("data-state", "ready");
+  await expect(starters).toBeHidden();
   await expect(thumb).toHaveCSS("width", "56px");
   await expect(thumb).toHaveCSS("height", "56px");
   await expect(thumb.locator('img[alt="diagram.png"]')).toBeVisible();

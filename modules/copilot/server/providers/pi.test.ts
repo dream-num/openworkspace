@@ -388,6 +388,52 @@ test("a cell read binds the native worksheet id without adding a display name", 
   assert.equal(result.answer, "checked");
 });
 
+const totalRead: AgentTool = {
+  ...sheetRead, input: { type: "object", properties: { id: { type: "string" }, sheet: { type: "string" } } },
+  execute: async () => ({ text: JSON.stringify({ sheet: "Costs", revision: 4, range: "A1:B3", values: [["Name", "Cost"], ["Rent", 30], ["Travel", 40]] }), isError: false }),
+};
+
+test("a premature worksheet save claim is reconsidered once, and a confirmed write is read back", async () => {
+  const write: AgentTool = { ...sheetRead, name: "office_sheet_write", capability: "office.sheet.write", effect: "write",
+    input: { type: "object", required: ["id", "cell", "rows"], properties: {
+      id: { type: "string" }, sheet: { type: "string" }, cell: { type: "string" }, rows: { type: "array" }, expectedRevision: { type: "integer" },
+    } },
+    execute: async (_call, input) => {
+      assert.deepEqual(input, { id: "book", sheet: "Costs", expectedRevision: 4, cell: "A4", rows: [["Total", "=SUM(B2:B3)"]] });
+      return { text: JSON.stringify({ saved: { file: "book" } }), isError: false };
+    } };
+  const { models, asked } = scriptedModels([
+    { text: "I added the total row." },
+    { toolCalls: [{ id: "save", name: write.name, input: { cell: "A4", values: ["Total", "=SUM(B2:B3)"] } }] },
+    { text: "I added the total row." },
+  ]);
+  const { hooks, after } = recorder();
+  const result = await piProvider(models).start({
+    system: "S", history: [], prompt: "Add a total row below the data", use: "copilot.chat", maxTurns: 6, context,
+    totalRow: true, initialRead: { name: totalRead.name, input: { id: "book", sheet: "Costs" } }, officeFiles: new Map(),
+  }, [totalRead, write], hooks).done;
+  assert.equal(result.state, "done");
+  assert.equal(asked.length, 3);
+  assert.equal(asked[2].tools, undefined);
+  assert.deepEqual(after, ["office.sheet.read:ok", "office.sheet.write:ok", "office.sheet.read:ok"]);
+});
+
+test("a total row cannot redirect the write or submit two rows", async () => {
+  const write: AgentTool = { ...sheetRead, name: "office_sheet_write", capability: "office.sheet.write", effect: "write",
+    execute: async () => assert.fail("unexpected write") };
+  for (const input of [{ id: "other", cell: "A4", values: ["Total"] }, { cell: "A4", values: [["Total"], ["Other"]] },
+    { cell: "A1", values: ["Total", null] }, { cell: "A4", values: ["Total", null, "Extra"] }]) {
+    const { models } = scriptedModels([{ toolCalls: [{ id: "save", name: write.name, input }] }]);
+    const { hooks, after } = recorder();
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt: "Ajouter une ligne de totaux", use: "copilot.chat", maxTurns: 5, context,
+      totalRow: true, initialRead: { name: totalRead.name, input: { id: "book", sheet: "Costs" } },
+    }, [totalRead, write], hooks).done;
+    assert.equal(result.state, "failed");
+    assert.deepEqual(after, ["office.sheet.read:ok"]);
+  }
+});
+
 test("a direct lookup without a successful read cannot publish a guessed answer, even while streaming", async () => {
   const { models } = scriptedModels([{ text: "Invented cell contents." }]);
   const { hooks, events } = recorder();
@@ -690,7 +736,7 @@ test("a model cannot save an unread conversation draft even when it returns the 
 });
 
 test("a Mail reply finishes only after saving one unsent draft through its write gate", async () => {
-  for (const outcome of ["saved", "tool proposal", "refused", "provider failure", "empty body", "budget exhausted"]) {
+  for (const outcome of ["saved", "tool proposal", "missing text", "refused", "provider failure", "empty body", "budget exhausted"]) {
     const written: unknown[] = [];
     const save: AgentTool = {
       name: "mail_draft_save", capability: "mail.draft.save", description: "Save the reply.", effect: "write",
@@ -701,7 +747,8 @@ test("a Mail reply finishes only after saving one unsent draft through its write
     const { models, asked } = scriptedModels([
       { text: "Saved without reading." },
       ...(outcome === "tool proposal" ? [{ toolCalls: [{ id: "proposed", name: save.name, input: { ...reply, text: "Friday works for me." } }] }] : [
-        { text: "Saved without writing." }, { output: { text: outcome === "empty body" ? " " : "Friday works for me." } },
+        outcome === "missing text" ? { toolCalls: [{ id: "missing", name: save.name, input: reply }] } : { text: "Saved without writing." },
+        { output: { text: outcome === "empty body" ? " " : "Friday works for me." } },
       ]),
       { text: "Ready in Drafts.", toolCalls: [{ id: "duplicate", name: save.name, input: {} }] },
     ]);
@@ -710,7 +757,7 @@ test("a Mail reply finishes only after saving one unsent draft through its write
       sourceRead: { name: sheetRead.name, input: { id: "opened" }, replyDraft: { name: save.name, input: reply }, authorize: async () => {} },
     }, [sheetRead, save], hooks);
     const result = await run.done;
-    const succeeded = outcome === "saved" || outcome === "tool proposal";
+    const succeeded = outcome === "saved" || outcome === "tool proposal" || outcome === "missing text";
     assert.equal(result.state, succeeded ? "done" : "failed");
     assert.equal(result.answer, succeeded ? "Friday works for me." : "");
     assert.deepEqual(written, succeeded || outcome === "provider failure" ? [{ ...reply, text: "Friday works for me." }] : []);

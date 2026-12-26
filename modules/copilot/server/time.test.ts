@@ -31,6 +31,14 @@ const only = (mentions: TimeMention[]) => {
 const dateOf = (mention: TimeMention) => mention.value?.kind === "date" ? mention.value.date : JSON.stringify(mention.value);
 const candidates = (mention: TimeMention) => (mention.candidates ?? []).map((entry) => entry.value.kind === "date" ? entry.value.date : entry.value.kind === "dateTime" ? entry.value.instant : "");
 
+test("a Chinese date with spaces names one local calendar day", () => {
+  const time = at("2026-12-25T22:00:00Z");
+  const frame = frameOf({ context: caller("Asia/Shanghai", 1, "zh-CN"), time });
+  const date = only(readTimes("查询 2026 年 12 月 29 日的会议", frame, time));
+  assert.equal(dateOf(date), "2026-12-29");
+  assert.equal(date.text, "2026 年 12 月 29 日");
+});
+
 // A five-day week with a holiday on Monday 30 November 2026 and a worked Saturday on 5 December.
 const office: BusinessCalendarRules = {
   timeZone: "Asia/Shanghai", workingDays: [1, 2, 3, 4, 5], hours: [{ start: "09:00", end: "18:00" }],

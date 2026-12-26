@@ -2614,6 +2614,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "{product}(으)로 계속하려면 로그인하세요",
   "workspace.panelLoading": "패널 여는 중…",
   "workspace.panelLoadFailed": "이 패널을 로드할 수 없습니다.",
+  "workspace.panelReloadRequired": "패널을 다운로드하지 못했습니다. 작업을 저장한 후 페이지를 새로고침하여 다시 시도하세요.",
   "workspace.panelResize": "측면 패널 크기 조절",
   "workspace.tryAgain": "다시 시도",
   "workspace.unavailable.agent": "이 페이지는 앱에서 사용합니다. 이 작업을 수행하려면 문서를 직접 여세요.",

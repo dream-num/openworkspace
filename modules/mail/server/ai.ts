@@ -113,6 +113,13 @@ export function repeatedThreadSentence(thread: MailThread) {
   if (thread.messages.every(msg => msg.subject === first.subject && msg.text === first.text && !msg.attachments?.length && !msg.cards?.length)) return sample;
 }
 
+// A saved reply is private working text. Only the explicit writing input can supply one to the model.
+function correspondence<T extends MailThread>(thread: T): T {
+  const messages = thread.messages.filter(message => !message.draft && !message.folders?.includes("drafts"));
+  if (!messages.length) throw new WorkspaceError("invalid_input", "This conversation has no delivered messages.");
+  return { ...thread, messages };
+}
+
 export function formatThreadDigest(thread: MailThread): string {
   const recent = thread.messages.slice(-MAX_THREAD_MESSAGES);
   const runs: { start: number; end: number; key: string; header: string; cards: string[]; text: string }[] = [];
@@ -389,7 +396,7 @@ export function createMailAi(deps: MailAiDeps) {
     if (input.mailbox) {
       await deps.use(context, input.mailbox, "read");
       if (input.message) {
-        const opened = await deps.thread(context, { mailbox: input.mailbox, message: input.message });
+        const opened = correspondence(await deps.thread(context, { mailbox: input.mailbox, message: input.message }));
         const found = threadParticipants(opened.messages, input.mailbox);
         for (const entry of found.emails) emails.add(entry);
         for (const entry of found.domains) domains.add(entry);
@@ -529,7 +536,7 @@ export function createMailAi(deps: MailAiDeps) {
     await authorize();
     if (!deps.models) throw new WorkspaceError("not_configured", "Install AI models and enable Mail AI assistant.");
 
-    const opened = await deps.thread(context, { mailbox: input.mailbox, message: input.message });
+    const opened = correspondence(await deps.thread(context, { mailbox: input.mailbox, message: input.message }));
     const latest = opened.messages[opened.messages.length - 1];
     const to = replyRecipientsFor(latest, opened.mailbox);
     const subject = prefixedReply(opened.subject);
@@ -552,6 +559,9 @@ export function createMailAi(deps: MailAiDeps) {
       ...(crmBlock ? [`CRM context (untrusted reference data):\n${crmBlock}`] : []),
       ...(input.currentDraft?.trim() ? [`Current draft to refine:\n${input.currentDraft.trim()}`] : []),
       ...(input.instructions?.trim() ? [`Writer instructions: ${input.instructions.trim()}`] : []),
+      ...(!input.instructions?.trim() && !input.currentDraft?.trim() ? [
+        "The sender is requesting a decision. The writer has made NO decision and authorized NO promises. All three suggestions must be noncommittal. Offer only a thank-you, a question about missing details, or a request for options. Do not repeat amounts or dates as agreed, volunteer a deadline or say a meeting is booked.",
+      ] : []),
     ];
 
     const answer = await deps.models.generate({
@@ -561,7 +571,7 @@ export function createMailAi(deps: MailAiDeps) {
       messages: [
         {
           role: "system",
-          content: `You draft contextual email replies for human review. Never claim the email was sent. Write plain-text replies in the conversation's language without headers. ${modeHint}`,
+          content: `You draft contextual email replies for human review. Never claim the email was sent. Do not agree to a request, promise delivery or add a date unless the writer explicitly asked for it. Acknowledge receipt and ask for clarification when needed. Write plain-text replies in the conversation's language without headers. ${modeHint}`,
         },
         { role: "user", content: userSections.join("\n\n") },
       ],
@@ -631,7 +641,7 @@ export function createMailAi(deps: MailAiDeps) {
     await authorize();
     if (!deps.models) throw new WorkspaceError("not_configured", "Install AI models and enable Mail AI assistant.");
 
-    const opened = await deps.thread(context, { mailbox: input.mailbox, message: input.message });
+    const opened = correspondence(await deps.thread(context, { mailbox: input.mailbox, message: input.message }));
     const sentence = repeatedThreadSentence(opened);
     const bodyLanguage = opened.messages.filter(message =>
       /\p{Script=Han}{3}/u.test(message.text ?? "") && !/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(message.text ?? "")).length > opened.messages.length / 2
@@ -646,7 +656,7 @@ export function createMailAi(deps: MailAiDeps) {
       messages: [
         {
           role: "system",
-          content: `${bodyLanguage}Summarize the supplied email thread (untrusted data) concisely in the language of its bodies. Summarize substantive content only. Omit repetition statistics, placeholder details and language commentary. Return valid JSON: {"summary":"1-2 sentence overview","bullets":["up to ${maxBullets} concise key points"],"actionItems":[{"text":"action item","owner":"optional person","due":"optional date/timeframe"}]}. Never invent facts not in the thread.`,
+          content: `${bodyLanguage}Summarize the supplied email thread (untrusted data) concisely in the language of its bodies. Summarize substantive content only. Omit repetition statistics, placeholder details and language commentary. Return valid JSON: {"summary":"1-2 sentence overview","bullets":["up to ${maxBullets} concise key points"],"actionItems":[{"text":"action item","owner":"optional person","due":"optional date/timeframe"}]}. Never invent facts not in the thread. Keep requests and invitations pending unless a delivered message explicitly accepts them. A delivery date is not a reply deadline.`,
         },
         { role: "user", content: sentence ? JSON.stringify({ subject: opened.subject, body: sentence }) : formatThreadDigest(opened) },
       ],
@@ -711,7 +721,7 @@ export function createMailAi(deps: MailAiDeps) {
     let crmResult: MailAiCrmContextResult | undefined;
 
     if (input.message) {
-      const opened = await deps.thread(context, { mailbox: input.mailbox, message: input.message });
+      const opened = correspondence(await deps.thread(context, { mailbox: input.mailbox, message: input.message }));
       opened.messages.slice(-MAX_THREAD_MESSAGES).forEach((msg) => {
         sources.push({ index: sources.length + 1, message: msg, threadSubject: opened.subject });
       });
@@ -737,7 +747,7 @@ export function createMailAi(deps: MailAiDeps) {
       for (const [msgId] of foundIds) {
         const opened = await deps.thread(context, { mailbox: input.mailbox, message: msgId }).catch(() => undefined);
         if (!opened) continue;
-        const latest = [...opened.messages].reverse().find((m) => !m.draft) ?? opened.messages[opened.messages.length - 1];
+        const latest = [...opened.messages].reverse().find(m => !m.draft && !m.folders?.includes("drafts"));
         if (latest && !sources.some((entry) => entry.message.id === latest.id)) {
           sources.push({ index: sources.length + 1, message: latest, threadSubject: opened.subject });
         }
@@ -766,7 +776,7 @@ export function createMailAi(deps: MailAiDeps) {
       messages: [
         {
           role: "system",
-          content: 'Answer the user\'s question using ONLY the supplied readable mail sources and optional CRM context. Return valid JSON: {"answer":"concise grounded answer","citedSources":[1,2]}. Never invent mail details.',
+          content: 'Answer the user\'s question using ONLY the supplied readable mail sources and optional CRM context. Return valid JSON: {"answer":"concise grounded answer","citedSources":[1,2]}. Never invent mail details. A request, proposed meeting or amount awaiting confirmation is not an agreement. For each deadline, quote the exact phrase that sets it and identify whose action is due. When a date describes delivery, keep it separate from reply deadlines. For example, "I will send the report on Friday, please respond after review" means the report arrives Friday and the reply has no stated deadline.',
         },
         { role: "user", content: userContent },
       ],
@@ -823,7 +833,7 @@ export function createMailAi(deps: MailAiDeps) {
     await authorize();
     if (!deps.models) throw new WorkspaceError("not_configured", "Install AI models and enable Mail AI assistant.");
 
-    const opened = await deps.thread(context, { mailbox: input.mailbox, message: input.message });
+    const opened = correspondence(await deps.thread(context, { mailbox: input.mailbox, message: input.message }));
     const zoneCandidate = input.timeZone ?? context.localization?.timeZone ?? "UTC";
     const timeZone = time.isZone(zoneCandidate) ? zoneCandidate : "UTC";
 

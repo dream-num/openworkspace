@@ -857,6 +857,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "以继续使用 {product}",
   "workspace.panelLoading": "正在打开侧边栏…",
   "workspace.panelLoadFailed": "此面板暂时无法加载。",
+  "workspace.panelReloadRequired": "面板下载失败。请先保存工作，再刷新页面重试。",
   "workspace.panelResize": "调整侧边栏宽度",
   "workspace.tryAgain": "重试",
   "workspace.unavailable.agent": "此页面以应用身份工作。请自己打开文档后再执行此操作",

@@ -258,15 +258,22 @@ export function pinnedContext(context: ResolvedContext, action?: ChatAction) {
 export const slideActions = ["summarizeSlide", "suggestSlideTitle", "reviseSlideText", "bulletSlideText"] as const;
 export type SlideAction = typeof slideActions[number];
 
-export const sheetActions = ["summarizeSheet", "explainSelection"] as const;
+export const sheetActions = ["summarizeSheet", "explainSelection", "totalRow"] as const;
 export type SheetAction = typeof sheetActions[number];
 
 /** A finished proofreadPassage returns the replacement, or an empty answer when the selected text needs no change. */
 export const docActions = ["summarizePassage", "suggestRewrite", "proofreadPassage", "summarizeDriveDocument", "referenceDocuments", "inlineDocumentSummary"] as const;
 export type DocAction = typeof docActions[number];
 
-const surfaceActions = { slideAction: slideActions, docAction: docActions, chatAction: chatActions, mailAction: mailActions, sheetAction: sheetActions };
-export type SurfaceAction = DocAction | ChatAction | MailAction | SheetAction | SlideAction;
+/** Page recommendations are restricted by intent, independently of the language of the button. */
+export const starterActions = [
+  "appHelp", "appWorkflow", "whatCanYouDo", "planProject", "priorities", "recentFiles", "openTasks",
+  "todayEvents", "waitingApprovals", "projectOverview", "adminPage", "adminAi", "adminReview", "summarizeFile",
+] as const;
+export type StarterAction = typeof starterActions[number];
+
+const surfaceActions = { starterAction: starterActions, slideAction: slideActions, docAction: docActions, chatAction: chatActions, mailAction: mailActions, sheetAction: sheetActions };
+export type SurfaceAction = StarterAction | DocAction | ChatAction | MailAction | SheetAction | SlideAction;
 
 export function surfaceAction(key: string) {
   for (const [field, actions] of Object.entries(surfaceActions)) {
@@ -482,6 +489,7 @@ export interface StartRun {
   memberTicket?: string;
   /** If present, only the chosen accounts and workspace source types may be read during this turn. */
   sourceSelection?: RunSourceSelection[];
+  starterAction?: StarterAction;
   slideAction?: SlideAction;
   sheetAction?: SheetAction;
   docAction?: DocAction;

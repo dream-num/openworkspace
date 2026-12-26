@@ -2614,6 +2614,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "pour accéder à {product}",
   "workspace.panelLoading": "Ouverture du panneau…",
   "workspace.panelLoadFailed": "Impossible de charger ce panneau.",
+  "workspace.panelReloadRequired": "Le téléchargement du panneau a échoué. Enregistrez votre travail, puis rechargez la page pour réessayer.",
   "workspace.panelResize": "Redimensionner le panneau latéral",
   "workspace.tryAgain": "Réessayer",
   "workspace.unavailable.agent": "Cette page est utilisée par une application. Ouvrez vous-même le document pour effectuer cette action.",

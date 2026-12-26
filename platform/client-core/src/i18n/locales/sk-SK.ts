@@ -2614,6 +2614,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "a pokračujte do {product}",
   "workspace.panelLoading": "Otvára sa panel…",
   "workspace.panelLoadFailed": "Panel sa nepodarilo načítať.",
+  "workspace.panelReloadRequired": "Panel sa nepodarilo stiahnuť. Uložte si prácu a skúste to znova po obnovení stránky.",
   "workspace.panelResize": "Zmeniť veľkosť bočného panela",
   "workspace.tryAgain": "Skúsiť znova",
   "workspace.unavailable.agent": "Túto stránku používa aplikácia. Ak chcete vykonať túto akciu, otvorte dokument priamo.",

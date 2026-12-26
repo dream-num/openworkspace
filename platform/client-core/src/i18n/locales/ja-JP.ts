@@ -2614,6 +2614,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "{product} に進むにはログインしてください",
   "workspace.panelLoading": "パネルを開いています…",
   "workspace.panelLoadFailed": "このパネルを読み込めませんでした。",
+  "workspace.panelReloadRequired": "パネルをダウンロードできませんでした。作業内容を保存してから、ページを再読み込みしてもう一度お試しください。",
   "workspace.panelResize": "サイドパネルのサイズを変更",
   "workspace.tryAgain": "もう一度試す",
   "workspace.unavailable.agent": "このページはアプリ用です。この操作を行うには、ご自身でドキュメントを開いてください。",

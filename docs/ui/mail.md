@@ -53,9 +53,15 @@ Add another mailbox (MAIL-007, MAIL-025) uses the same native modal as personal 
 | Unread and read | Unread: white, sender and subject 700, date `#202124`. Read: `#f2f6fc`, everything 400, snippet and date `#5f6368` |
 | Side panel | 56px wide at the right edge on the page color, with 56×56 cells for Calendar, Keep, Tasks, Contacts and add-ons |
 
-The Mail AI button and thread actions appear when the mailbox reports the Mail assistant ready. Help me write follows the separate writing feature. CRM setup opens **Settings → Connections**.
+## Assistant in Mail
 
-In Open Workspace, the Mail AI button uses a 20px star and a 6px gap to its label to distinguish it from the workspace assistant. The selected button uses the primary container color. At 720px and below, the workspace assistant leaves the bar and the 40px Mail AI button shows just the star.
+Open the workspace assistant and choose **Ask about mail**. The inbox searches the selected mailbox. A thread starts with **This conversation** and can switch to **This mailbox**. The thread shortcut opens the same view directly. It shows citations and CRM context. **Back** returns to the assistant conversation. The selected mailbox and message determine which questions and results stay visible.
+
+A mailbox with only Mail AI enabled keeps its own entry. With only Copilot enabled, [Ask about earlier mail](copilot.md#asking-about-earlier-mail) remains available. Thread summaries, suggested replies and meeting times stay in the thread. **Help me write** still follows the separate writing feature.
+
+Before the first question, Mail offers editable questions about recent mail, replies and deadlines. In a thread the action items question starts with that conversation selected. Choose **Ask** to submit the question. Search offers filters on the current results because a mailbox question searches All Mail. In Compose, writing shortcuts open the existing preview and leave the draft unchanged until the author accepts an edit.
+
+In Chrome at 1440 × 900 the shared panel measured 360 CSS px wide below the 64 px Google bar or the 40 px Slack bar. The 600 × 620 CSS px compose window ended 24 px before the Google panel and 20 px before the Slack panel. At 390 × 844 the assistant occupied the viewport in both packs. The [Mail browser test](../../tests/mail-ai.spec.ts) covers the tool, shortcuts and Mail-only entry.
 
 ## A conversation
 

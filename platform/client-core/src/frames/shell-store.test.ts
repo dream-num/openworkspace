@@ -51,6 +51,25 @@ test("split shell store isolates meta notifications from dynamic barSearch updat
   unsubHelp();
 });
 
+test("assistant tools follow the current page and ignore unrelated search updates", () => {
+  const page = Symbol("page");
+  const meta = { mode: "workspace", hasSidebar: true } as const;
+  const assistantTool = { label: "Ask", content: "Question", active: false, setActive() {} };
+  const assistantStarters = { actions: [{ label: "Refine", run() {} }] };
+  let changes = 0;
+  const unsubscribe = subscribeShellSlot("assistantTool", () => { changes++; });
+  updateSurfaceRegistration(page, meta, { assistantTool, assistantStarters });
+  updateSurfaceRegistration(page, meta, { assistantTool, assistantStarters, barSearch: "find" });
+  assert.equal(changes, 1);
+  assert.equal(getShellContribution("assistantTool"), assistantTool);
+  assert.equal(getShellContribution("assistantStarters"), assistantStarters);
+  clearSurfaceRegistration(page);
+  assert.equal(changes, 2);
+  assert.equal(getShellContribution("assistantTool"), undefined);
+  assert.equal(getShellContribution("assistantStarters"), undefined);
+  unsubscribe();
+});
+
 test("appShellElement records and clears the mounted .ow-app container reference", () => {
   assert.equal(getAppShellElement(), null);
   const fakeEl = { tagName: "DIV" } as unknown as HTMLElement;

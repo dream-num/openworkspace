@@ -10,6 +10,7 @@ import { Card } from "@open-workspace/client-core/ui/Card";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { useMeetingScheduler } from "@open-workspace/client-core/meeting-scheduler";
 import { appById, appName } from "@open-workspace/client-core/apps";
+import { useShellContribution, useShellMeta } from "@open-workspace/client-core/frames/shell-store";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { ADMIN_REVIEW, adminReviewTarget, requestEvents, requestOperations, requestPage, type WorkspaceRequest } from "@open-workspace/core/request";
 import { configLayers } from "@open-workspace/core/configuration";
@@ -87,7 +88,7 @@ const VoiceInput = lazy(() => import("@open-workspace/client-core/voice"));
 /** What Copilot sees of the open app, checked by the server, and the selection as it is now. */
 function useActiveContext(enabled: boolean) {
   const generation = useSyncExternalStore(watchSurface, surfaceGeneration);
-  const provider = useMemo(() => enabled ? describeSurface().providerId : undefined, [generation, enabled]);
+  const surface = useMemo(() => enabled ? describeSurface() : undefined, [generation, enabled]);
   const [checked, setChecked] = useState<{ generation: number; resolved: ResolvedContext | null }>();
   useEffect(() => {
     let live = true;
@@ -96,7 +97,7 @@ function useActiveContext(enabled: boolean) {
       .then((answer) => { if (live) setChecked({ generation, resolved: answer }); }, () => { if (live) setChecked({ generation, resolved: null }); });
     return () => { live = false; };
   }, [generation, enabled]);
-  return { resolved: enabled && checked?.generation === generation ? checked.resolved : undefined, generation, provider };
+  return { resolved: enabled && checked?.generation === generation ? checked.resolved : undefined, generation, provider: surface?.providerId, moduleId: surface?.moduleId };
 }
 
 // Read the live selection only when inspecting the page in Tools. Sending still captures it independently.
@@ -634,8 +635,15 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
 }
 
 /** What to ask first, by what is open. */
-function suggestionsFor(resolved: ResolvedContext | null | undefined) {
-  if (resolved?.providerId === providerId("projects", "project") && resolved.sight === "content") return ["summarizeProject", "whatCanYouDo"];
+const workflowApps = new Set([
+  "calendar", "contacts", "company", "meet", "chat", "groups", "tasks", "doc", "smartdoc", "slide", "base", "board",
+  "pdf", "flows", "media", "approvals", "forms", "sites", "agent", "agents", "security", "settings", "my-learning",
+  "connect", "connections", "notifications", "requests", "drive", "sheet",
+]);
+
+function suggestionsFor(resolved: ResolvedContext | null | undefined, fallback: string[] = []) {
+  if (resolved?.providerId === providerId("projects", "project") && resolved.sight === "content") return ["summarizeProject"];
+  if (resolved?.providerId === providerId("projects", "detail") && resolved.sight === "content") return ["summarizeDecision"];
   if (resolved?.providerId === providerId("drive", "documents")) return hasDriveDocuments(resolved) ? ["referenceDocuments"] : [];
   if (resolved?.providerId === providerId("drive", "document")) return driveDocument(resolved) ? ["summarizeDriveDocument"] : ["whatCanYouDo"];
   if (inlineDocument(resolved) && resolved?.resources[0]?.may.edit) return ["inlineDocumentSummary", "summarizeFile", "whatCanYouDo"];
@@ -655,11 +663,12 @@ function suggestionsFor(resolved: ResolvedContext | null | undefined) {
     if (slideTextBox(resolved) && resolved.resources[0]?.may.edit) return ["reviseSlideText", "bulletSlideText", "summarizeSlide", "summarizeFile"];
     return slideTitle(resolved) && resolved.resources[0]?.may.edit ? ["summarizeSlide", "suggestSlideTitle", "summarizeFile"] : ["summarizeSlide", "summarizeFile", "whatCanYouDo"];
   }
-  if (resolved?.sight === "content" && resolved.providerId.endsWith(".sheet")) return ["summarizeSheet", "totalRow", "explainSelection"];
-  if (resolved?.moduleId === "projects") return ["whatCanYouDo"];
+  if (resolved?.sight === "content" && resolved.providerId.endsWith(".sheet")) {
+    return resolved.resources[0]?.may.edit ? ["summarizeSheet", "totalRow", "explainSelection"] : ["summarizeSheet", "explainSelection"];
+  }
   const kind = resolved?.resources[0]?.kind;
-  if (kind && !isContainer(kind)) return ["summarizeFile", "whatCanYouDo"];
-  return ["whatCanYouDo", "recentFiles", "newSheet"];
+  if (kind && !isContainer(kind)) return ["summarizeFile"];
+  return fallback;
 }
 
 interface PrivateThread {
@@ -667,7 +676,8 @@ interface PrivateThread {
   recorder(selection: RunSourceSelection[], sent: () => void): ReactNode;
 }
 
-export function Conversation({ admin = false, wide = false, tools, setupStore, privateThread }: {
+export function Conversation({ admin = false, wide = false, tools, setupStore, privateThread, pageAction }: {
+  pageAction?: ReactNode;
   admin?: boolean; wide?: boolean; tools?: { menu: HTMLDivElement; close(): void }; setupStore?: typeof conversationStore; privateThread?: PrivateThread;
 }) {
   const store = privateThread?.store ?? setupStore ?? conversationStore;
@@ -809,7 +819,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   const [sources, setSources] = useState<{ generation: number; ids: string[] }>();
   const documents = sources?.generation === active.generation ? sources.ids : [];
   const editor = active.resolved;
-  const mailbox = editor?.moduleId === "mail" && ["mail:mailbox", "mail:conversation"].includes(editor.surfaceId) ? routedMailbox() : undefined;
+  const mailbox = editor?.moduleId === "mail" && ["mail:mailbox", "mail:inbox", "mail:conversation"].includes(editor.surfaceId) ? routedMailbox() : undefined;
   const currentDoc = !conversation.binding && editor && (editor.providerId === providerId("office", "doc") || editor.providerId === providerId("office", "smartdoc")) ? editor.resources[0]?.ref.id : undefined;
   // Whether the draft holds words the person said and kept to review: sent after editing, it is still a spoken prompt.
   const [dictated, setDictated] = useState(false);
@@ -1337,15 +1347,52 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   };
   // Names likely to be said, for engines that take hints: what is open (VOI-009).
   const hints = conversation.binding ? [bindingName(conversation.binding).slice(0, VOICE_LIMITS.hintLength)].filter(Boolean) : (active.resolved?.resources ?? []).flatMap((entry) => entry.name ? [entry.name.slice(0, VOICE_LIMITS.hintLength)] : []).slice(0, VOICE_LIMITS.hints);
-  const suggestion = (key: string) => key === "summarizeChat" && page.resolved?.surfaceId === "chat:thread"
-    ? t("copilot.suggest.summarizeThread") : t(`copilot.suggest.${key}`);
+  // Several apps share a service (e.g. Docs and Sheets). Name the app, never the route or a private selection.
+  const { appId } = useShellMeta();
+  const starters = useShellContribution("assistantStarters");
+  const route = location.hash.slice(2).split(/[/?]/)[0];
+  const app = (appId === "settings" && appById(route)) || appById(appId ?? page.moduleId ?? "");
+  const name = app && appName(app);
+  const followsPage = !privateThread && !setupStore && !store.personal && !explicit && !conversation.binding;
+  const workspace = app?.id === "workbench" || app?.id === "copilot";
+  const pageStarters = followsPage && !admin && !currentProject ? starters : undefined;
+  const suggestion = (key: string) => key === "appWorkflow" && app && workflowApps.has(app.id)
+    ? t(`copilot.workflow.${app.id}`)
+    : key === "summarizeChat" && page.resolved?.surfaceId === "chat:thread"
+    ? t("copilot.suggest.summarizeThread") : t(`copilot.suggest.${key}`, { app: name ?? "" });
+  function welcome() {
+    if (setupStore && !store.personal) return t("copilot.setup.help.intro");
+    if (!followsPage) return t("copilot.howCanIHelp");
+    if (admin) return t("copilot.help.settings");
+    if (projectId) return t("copilot.help.project");
+    if (pageStarters?.intro) return pageStarters.intro;
+    if (workspace) return t("copilot.help.workspace");
+    return name ? t("copilot.help.app", { app: name }) : t("copilot.howCanIHelp");
+  }
+  function appSuggestions() {
+    if (!followsPage || pageStarters?.actions.length) return [];
+    if (workspace) return ["priorities", "recentFiles", "whatCanYouDo"];
+    if (app?.id === "projects") return ["planProject", "projectOverview", "appHelp"];
+    if (app?.id === "drive") return ["recentFiles", "appHelp", "appWorkflow"];
+    if (app?.id === "sheet") return ["newSheet", "appHelp", "appWorkflow"];
+    if (app?.id === "tasks") return ["openTasks", "appHelp", "appWorkflow"];
+    if (app?.id === "calendar") return ["todayEvents", "appHelp", "appWorkflow"];
+    if (app?.id === "approvals") return ["waitingApprovals", "appHelp", "appWorkflow"];
+    return name ? ["appHelp", "appWorkflow"] : ["whatCanYouDo"];
+  }
   // Summaries open their own history, while a reply draft writes to the current one.
   const chatShortcuts = page.resolved?.moduleId === "chat" ? suggestionsFor(page.resolved).filter(key =>
     surfaceAction(key)?.field === "chatAction" && (key !== "draftChatReply" || active.resolved)) : [];
   const suggestions = currentProject ? ["summarizeProject", "projectChanges", "projectRisks", "projectReview"]
     : setupStore ? ["setupSite", "setupGroups", "setupPolicy"]
     : admin && !explicit && !conversation.binding ? ["adminPage", "adminAi", "adminReview"]
-    : chatShortcuts.length ? chatShortcuts : suggestionsFor(active.resolved);
+    : chatShortcuts.length ? chatShortcuts : suggestionsFor(active.resolved, appSuggestions());
+  function shortcut(key: string) {
+    const action = surfaceAction(key);
+    if (action?.field === "starterAction" && (limited || setupStore || store.personal || privateThread)) return;
+    if (key === "summarizeFile" && !["base", "board", "slide", "doc", "smartdoc", "sheet", "pdf"].includes(active.resolved?.resources[0]?.kind ?? "")) return;
+    return action?.action;
+  }
   const first = who?.principal?.user.name.split(" ")[0];
   const voiceSelection: RunSourceSelection[] = going ? [] : selection.map(item =>
     item.kind === "project" ? { kind: "project", projectId: item.projectId, linkedSince: item.linkedSince } : item);
@@ -1465,7 +1512,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
         {!setupStore && !privateThread && <AgentIntro/>}
         {!setupStore && privateThread && <div className="cp-agent-welcome-mark"><AgentMark store={store} size={56}/></div>}
         {!setupStore && <h2 className="cp-greeting">{first ? t("copilot.greeting", { name: first }) : t("copilot.greetingNoName")}</h2>}
-        <p className="cp-help">{t(setupStore && !store.personal ? "copilot.setup.help.intro" : "copilot.howCanIHelp")}</p>
+        <p className="cp-help">{welcome()}</p>
         {inSlides && (generation !== null || slideNarration !== null || slideImageOffered !== null) && <div className="cp-suggestions">
           {generation !== null && <>
             <button type="button" className="cp-chip" disabled={Boolean(generationReason) || !deck}
@@ -1544,9 +1591,12 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
             {driveOrganizeReason && driveOrganizeReason !== drivePdfAskReason && <p className="cp-plan-note">{driveOrganizeReason}</p>}
           </>}
         </div>}
-        {!blocked && !store.personal && (!showLimited || !!currentProject) && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
-          {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", surfaceAction(key)?.action)}>
+        {!blocked && !attachments.length && !store.personal && (!showLimited || !!currentProject) && suggestions.length > 0 && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
+          {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", shortcut(key))}>
             {suggestion(key)}</button>)}
+        </div>}
+        {!blocked && !showLimited && !!pageStarters?.actions.length && <div className="cp-suggestions">
+          {pageStarters.actions.map(action => <button key={action.label} type="button" className="cp-chip" onClick={action.run}>{action.label}</button>)}
         </div>}
         {!blocked && !showLimited && !setupStore && starterSkills.length > 0 && <div className="cp-skill-starters" role="group" aria-label={t("copilot.skills.starterLabel")}>
           <span className="cp-skill-starters-label">{t("copilot.skills.starterLabel")}</span>
@@ -1578,14 +1628,14 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
         <p className="cp-prompt">{conversation.pending.prompt}</p>
         <p className="cp-thinking" role="status"><ProgressActivity size={18} className="cp-spin"/>{t("copilot.thinking")}</p>
       </article>}
-      {conversation.turns.length > 0 && !blocked && !going && !setupStore && inlineDocument(active.resolved) && active.resolved?.resources[0]?.may.edit && <div className="cp-suggestions">
+      {conversation.turns.length > 0 && !blocked && !going && !attachments.length && !setupStore && inlineDocument(active.resolved) && active.resolved?.resources[0]?.may.edit && <div className="cp-suggestions">
         <button type="button" className="cp-chip" onClick={() => {
           if (last?.run.id) void recordImplicitFeedbackSignal(last.run.id, "regenerated", "copilot_answer");
           send(t("copilot.suggest.inlineDocumentSummary"), "text", "inlineDocumentSummary");
         }}>{t("copilot.doc.refreshSummary")}</button>
       </div>}
-      {conversation.turns.length > 0 && !blocked && !going && !setupStore && chatShortcuts.length > 0 && <div className="cp-suggestions">
-        {chatShortcuts.map(key => <button key={key} type="button" className="cp-chip" onClick={() => send(suggestion(key), "text", surfaceAction(key)?.action)}>{suggestion(key)}</button>)}
+      {conversation.turns.length > 0 && !blocked && !going && !attachments.length && !setupStore && chatShortcuts.length > 0 && <div className="cp-suggestions">
+        {chatShortcuts.map(key => <button key={key} type="button" className="cp-chip" onClick={() => send(suggestion(key), "text", shortcut(key))}>{suggestion(key)}</button>)}
       </div>}
       <div ref={end}/>
     </div>
@@ -1601,7 +1651,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
       <p className="cp-tidy-said" role="status">{t("copilot.tidy.proposal")} <q>{proposal.said}</q></p>
       <button type="button" className="cp-tidy-undo" onClick={undoTidy}>{t("copilot.tidy.undo")}</button>
     </div>}
-    {mailbox && !blocked && !going && <MailboxQuestion key={mailbox} mailbox={mailbox}/>}
+    {pageAction ?? (mailbox && !blocked && !going && <MailboxQuestion key={mailbox} mailbox={mailbox}/>)}
     {currentDoc && !blocked && !going && <DocumentSources key={currentDoc} current={currentDoc} selected={documents}
       onChange={ids => setSources({ generation: active.generation, ids })}/>}
     {scheduler.view}

@@ -149,7 +149,7 @@ export function imapProvider(credentials: MailCredentials) {
     }
   }
 
-  async function summaries(session: ImapSession, folder: string, validity: string, uids: number[], fileLinkHeaders: Map<string, string>): Promise<(MailSummary & { at: number })[]> {
+  async function summaries(session: ImapSession, folder: string, validity: string, uids: number[], fileLinkHeaders: Map<string, string>, drafts?: string): Promise<(MailSummary & { at: number })[]> {
     const fetched = await session.fetch(uids, `UID FLAGS INTERNALDATE BODYSTRUCTURE BODY.PEEK[]<0.${START}>`);
     return fetched.map((map) => {
       const parsed = parseMessage(bodyOf(map));
@@ -166,6 +166,7 @@ export function imapProvider(credentials: MailCredentials) {
         name: file.name, type: file.type, size: file.size, blobId: id + "/" + file.blobId,
       })));
       return {
+        ...((folder === drafts || flags.includes("\\draft")) && { draft: true }),
         id, ...(attachments.length ? { attachments } : {}), ...(messageId ? { messageId } : {}), from: addressesOf(parsed.header("from"))[0] ?? "", to: addressesOf(parsed.header("to")),
         subject: parsed.header("subject") ?? "", receivedAt: at, at, ...(sentDateOf(parsed.header("date")) ? { sent: sentDateOf(parsed.header("date")) } : {}), preview: previewOf(parsed.text), unread: !flags.includes("\\seen"), starred: flags.includes("\\flagged"), hasAttachment: attached(map.get("BODYSTRUCTURE")),
       };
@@ -324,9 +325,9 @@ export function imapProvider(credentials: MailCredentials) {
               const cached = recent?.summary(id);
               if (!cached) { missing.push(uid); continue; }
               if (cached.links) headers.set(id, cached.links);
-              byId.set(id, { ...cached.message, unread: !flags.includes("\\seen"), starred: flags.includes("\\flagged") });
+              byId.set(id, { ...cached.message, draft: folder === roles.drafts || flags.includes("\\draft"), unread: !flags.includes("\\seen"), starred: flags.includes("\\flagged") });
             }
-            for (const { at: _at, ...message } of await summaries(session, folder, validity, missing, headers)) {
+            for (const { at: _at, ...message } of await summaries(session, folder, validity, missing, headers, roles.drafts)) {
               byId.set(message.id, message);
               recent?.remember(message, headers.get(message.id));
             }
@@ -354,7 +355,7 @@ export function imapProvider(credentials: MailCredentials) {
           const mine = page.filter((entry) => entry.folder === name);
           if (!mine.length) continue;
           await session.select(name);
-          messages.push(...(await summaries(session, name, mine[0].validity, mine.map((entry) => entry.uid), fileLinkHeaders)).map(({ at: _at, ...summary }) => summary));
+          messages.push(...(await summaries(session, name, mine[0].validity, mine.map((entry) => entry.uid), fileLinkHeaders, roles.drafts)).map(({ at: _at, ...summary }) => summary));
         }
         const order = new Map(page.map((entry, index) => [idOf(entry), index]));
         messages.sort((left, right) => (order.get(left.id) ?? 0) - (order.get(right.id) ?? 0));

@@ -1,5 +1,5 @@
 import { createElement, Fragment, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import type { PageAccountStatus, PageHelpExtras, PageMode } from "./places.ts";
+import type { PageAccountStatus, PageAssistantStarters, PageAssistantTool, PageHelpExtras, PageMode } from "./places.ts";
 
 /*
  * Split static/dynamic external store connecting route-level `<PageSurface>` declarations to the persistent outer
@@ -15,6 +15,8 @@ export interface ShellMeta {
 
 export interface ShellContributions {
   barSearch?: ReactNode;
+  assistantTool?: PageAssistantTool;
+  assistantStarters?: PageAssistantStarters;
   helpExtras?: PageHelpExtras;
   accountStatus?: PageAccountStatus;
   accountItems?: ReactNode;
@@ -41,6 +43,8 @@ let currentMeta: ShellMeta = DEFAULT_META;
 
 const ALL_KEYS: readonly ShellContributionKey[] = [
   "barSearch",
+  "assistantTool",
+  "assistantStarters",
   "helpExtras",
   "accountStatus",
   "accountItems",
