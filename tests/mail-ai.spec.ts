@@ -16,7 +16,7 @@ import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
  * - Thread header "Summarize thread" card (overview, bullets, action items)
  * - Thread header "Suggest meeting times" card (Calendar free/busy checked, one-click Calendar booking + Insert into reply)
  * - Thread header "Suggest replies" card (3 contextual reply proposals -> Open in composer without sending)
- * - Mail AI side panel (Thread Q&A with clickable citation + CRM context unconfigured empty state -> live fake CRM connector card)
+ * - One assistant panel with thread Q&A, citations and CRM, including the Mail-only fallback
  */
 
 async function startFakeCrm() {
@@ -39,7 +39,7 @@ async function startFakeCrm() {
   };
 }
 
-test("BP24: Mail AI compose refinement, contextual replies, thread summary, meeting time suggestions with Calendar booking, and Mail AI side panel with CRM context", async ({ page }) => {
+test("BP24: Mail AI compose refinement, contextual replies, thread summary, meeting time suggestions with Calendar booking, and Mail AI side panel with CRM context", async ({ page }, info) => {
   test.setTimeout(150_000);
   page.setDefaultTimeout(15_000);
   const site = await freshServer(`${WITH_AI},calendar,automation`, "embedded", { WORKSPACE_TESTING: "1" });
@@ -104,12 +104,28 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
       await expect(mailToggle).toBeInViewport({ ratio: 1 });
       await expect(mailToggle.getByText("Mail AI", { exact: true })).toBeVisible({ visible: width > 720 });
     }
-    await page.locator(".ml-ai-zone").getByRole("button", { name: "Mail AI panel", exact: true }).click();
-    const aiPanel = page.getByRole("complementary", { name: "Mail AI" });
-    await expect(aiPanel).toBeVisible();
+    const shortcut = page.locator(".ml-ai-zone").getByRole("button", { name: "Ask about mail", exact: true });
+    await shortcut.click();
+    const fallback = page.getByRole("complementary", { name: "Mail AI" });
+    await expect(fallback).toBeVisible();
     await expect(mailToggle).toHaveAttribute("aria-pressed", "true");
-    await expect(aiPanel.getByRole("region", { name: "CRM context" })).toContainText("No CRM connector is configured");
-    await expect(aiPanel.getByRole("link", { name: "Open Connections" })).toHaveAttribute("href", "#/connections");
+    await expect(fallback.getByRole("region", { name: "CRM context" })).toContainText("No CRM connector is configured");
+    await expect(fallback.getByRole("link", { name: "Open Connections" })).toHaveAttribute("href", "#/connections");
+
+    const changeLanguage = async (value: string) => {
+      const { preferences } = await call("localization.preferences.get");
+      await call("localization.preferences.update", { changes: { uiLocale: { value, expectedVersion: preferences.uiLocale.version } } });
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("lang", value);
+    };
+    await turnOnWithDefaults(call, ["copilot.assistant"]);
+    await changeLanguage("zh-CN");
+    const assistant = page.locator('button[data-panel="copilot"]');
+    const aiPanel = page.locator('aside[data-panel="copilot"]');
+    await assistant.click();
+    await aiPanel.getByRole("button", { name: "询问邮件", exact: true }).click();
+    await expect(aiPanel.getByRole("region", { name: "CRM 上下文" })).toContainText("尚未配置 CRM 连接器。");
+    await expect(aiPanel.getByRole("textbox", { name: "询问当前邮件会话中的内容…" })).toBeVisible();
 
     await call("automation.admin.connector.create", {
       kind: "http",
@@ -125,8 +141,23 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
       audience: { everyone: true },
     });
 
-    // Reload thread so Mail picks up enabled AI status and live CRM connector.
-    await page.reload();
+    // Both models are available. The one header entry owns the mail tool and the conversation.
+    await changeLanguage("en-US");
+    const ask = aiPanel.getByRole("button", { name: "Ask about mail", exact: true });
+    await expect(assistant).toBeVisible();
+    await expect(mailToggle).toHaveCount(0);
+    await assistant.click();
+    await expect(ask).toBeVisible();
+    await expect(aiPanel.getByText("Ask about earlier mail")).toHaveCount(0);
+    await ask.click();
+    await expect(aiPanel.getByRole("button", { name: "This conversation" })).toHaveAttribute("aria-pressed", "true");
+    await expect(fallback).toHaveCount(0);
+    await expect(shortcut).toHaveAttribute("aria-pressed", "true");
+    await aiPanel.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(ask).toBeFocused();
+    await expect(shortcut).toHaveAttribute("aria-pressed", "false");
+    await assistant.click();
+    await expect(aiPanel).toBeHidden();
     await expect(page.getByRole("heading", { name: "Acme Q4 Renewal Sync" })).toBeVisible();
     await expect(summarizeBtn).toBeEnabled();
     await expect(suggestTimesBtn).toBeEnabled();
@@ -203,9 +234,11 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
     const sent = await call("mail.message.search", { mailbox: alice, folder: "sent" });
     expect(sent.messages).toHaveLength(0);
 
-    // 6. Mail AI side panel: Thread Q&A with clickable citation + Live CRM Context card (MAI-002, MAI-005).
-    await page.locator(".ml-ai-zone").getByRole("button", { name: "Mail AI panel", exact: true }).click();
+    // 6. The thread action goes straight to Q&A and CRM inside the same assistant (MAI-002, MAI-005).
+    await shortcut.click();
     await expect(aiPanel).toBeVisible();
+    await expect(assistant).toHaveAttribute("aria-pressed", "true");
+    await expect(fallback).toHaveCount(0);
     const crmSection = aiPanel.getByRole("region", { name: "CRM context" });
     await expect(crmSection).toContainText("Dana Patel");
     await expect(crmSection).toContainText("Acme Q4 Renewal");
@@ -223,6 +256,10 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
     await expect(answerBox).toBeVisible();
     await expect(answerBox).toContainText("December 20");
     await expect(answerBox.getByRole("link", { name: /Acme Q4 Renewal Sync/ })).toBeVisible();
+    await info.attach("mail-in-assistant", { body: await page.screenshot(), contentType: "image/png" });
+    await aiPanel.getByRole("button", { name: "This mailbox" }).click();
+    await expect(answerBox).toHaveCount(0);
+    await expect(aiPanel.getByRole("textbox", { name: "Ask a question about this mailbox…" })).toBeVisible();
 
     // 7. Zero horizontal overflow at desktop (1440x900) and mobile (390x844)!
     const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -231,6 +268,19 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
     await page.setViewportSize({ width: 390, height: 844 });
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(mobileOverflow).toBeLessThanOrEqual(1);
+    await aiPanel.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(assistant).toBeInViewport();
+    await expect(shortcut).toHaveAttribute("aria-pressed", "false");
+    const inbox = `${site.origin}/#/mail/${encodeURIComponent(alice)}/inbox`;
+    await page.goto(inbox);
+    await assistant.click();
+    await ask.click();
+    await expect(aiPanel.getByPlaceholder("Ask a question about this mailbox…")).toBeInViewport();
+    await expect(aiPanel.getByRole("group", { name: "Question scope" })).toHaveCount(0);
+    await expect(answerBox).toHaveCount(0);
+    await page.goto(`${site.origin}/#/calendar`);
+    await expect(aiPanel.getByRole("region", { name: "CRM context" })).toHaveCount(0);
+    await expect(ask).toHaveCount(0);
   } finally {
     await crm.close();
     try { await model.close(); } finally {

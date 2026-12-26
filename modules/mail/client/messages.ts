@@ -1164,6 +1164,7 @@ export default {
   "mail.ai.crm.refresh": "Refresh CRM context",
   "mail.ai.crm.loading": "Loading CRM context…",
   "mail.ai.crm.unconfigured": "No CRM connector is configured yet.",
+  "mail.ai.crm.unavailable": "CRM connections are unavailable in this workspace.",
   "mail.ai.crm.openConnectors": "Open Connections",
   "mail.ai.crm.searchLabel": "Search CRM by email or keyword",
   "mail.ai.crm.searchPlaceholder": "Lookup email or account…",

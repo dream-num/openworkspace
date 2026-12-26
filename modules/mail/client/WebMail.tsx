@@ -17,6 +17,7 @@ import {
 } from "@open-workspace/client-core/project-communication";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
+import { ensurePanelOpen, useAssistantAvailable, useOpenPanel } from "@open-workspace/client-core/panels";
 import { deviceTimeZone, useFormatLocale, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
@@ -40,7 +41,7 @@ import { canAddMailbox, mailApi, blobOf, PAGE_SIZE, type MailPageAnswer, type Th
 import { takeFileDraft } from "@open-workspace/client-core/files/draft";
 import { Composer, driveCard, type ComposerHandle } from "./Composer";
 import { parseMailPartAnchorQuery, resolveMailPartTarget } from "./knowledge-navigation";
-import { MailAiPanel } from "./MailAiPanel";
+import { MailAiContent, MailAiPanel } from "./MailAiPanel";
 import { ThreadAiTools } from "./MailAiWidgets";
 import { CalendarInviteCard, Delivery, FileCard, MailAttachmentName, MessageBody, MessagePreview, Original, type MailAnchorHighlight } from "./Reading";
 import { buildMailParagraphEvidenceTarget } from "./evidence-anchor";
@@ -698,7 +699,9 @@ export default function WebMail({ app, route }: AppPageProps) {
   function closePhoneDrawer() {
     if (window.matchMedia(PHONE_DRAWER).matches) setDrawer(false);
   }
-  const [aiPanel, setAiPanel] = useState(false);
+  const workspaceAssistant = useAssistantAvailable();
+  const openPanel = useOpenPanel();
+  const [aiHost, setAiHost] = useState<"mail" | "copilot">();
   const [draft, setDraft] = useState<Draft>();
   const [pending, setPending] = useState<PendingSend[]>([]);
   const [undoId, setUndoId] = useState<string>();
@@ -949,6 +952,30 @@ export default function WebMail({ app, route }: AppPageProps) {
   const selectedMessage = visibleThread && !draft ? place.message : undefined;
   const canDraftReply = current?.rights.sendAs === true && current.abilities?.some(ability => ability.ability === "drafts" && ability.available) === true;
   const readableMailbox = current?.rights.read && !listProblem && !draft;
+  const canAsk = current?.rights.read && !listProblem && status?.assistant?.state === "ready";
+  const aiPanel = workspaceAssistant ? aiHost === "copilot" && openPanel === "copilot" : aiHost === "mail";
+  useEffect(() => {
+    if (!canAsk || !aiPanel) setAiHost(undefined);
+  }, [canAsk, aiPanel]);
+  const setMailTool = useCallback((active: boolean) => {
+    if (!active) {
+      setAiHost(undefined);
+      return;
+    }
+    if (workspaceAssistant) ensurePanelOpen("copilot");
+    setAiHost(workspaceAssistant ? "copilot" : "mail");
+  }, [workspaceAssistant]);
+  // Remount on a new target so late answers, drafts and CRM results stay with their original message.
+  const mailTool = useMemo(() => {
+    if (!canAsk || !address) return undefined;
+    return {
+      label: t("mail.ai.ask.title"),
+      active: aiPanel,
+      setActive: setMailTool,
+      content: <MailAiContent key={JSON.stringify([organization, me, address, selectedMessage])}
+        mailbox={address} messageId={selectedMessage} subject={visibleThread?.subject}/>,
+    };
+  }, [canAsk, address, organization, me, selectedMessage, visibleThread?.subject, aiPanel, setMailTool, t]);
   useEffect(() => {
     if (!address || !selectedMessage) {
       // The general shell otherwise includes the whole route, including the user's mailbox or search terms.
@@ -1190,8 +1217,8 @@ export default function WebMail({ app, route }: AppPageProps) {
       {options && current && <SearchOptions key={typed} mailbox={current} query={parseSearch(typed, readerZone)} onSearch={search} onClose={closeOptions}/>}
     </div>,
     barActions: <>
-      {current && status?.assistant?.state === "ready" && <button type="button" className="ml-round ml-ai-toggle" aria-label={t("mail.ai.panel.open")} title={t("mail.ai.panel.open")}
-        aria-pressed={aiPanel} onClick={() => setAiPanel((open) => !open)}>
+      {mailTool && !workspaceAssistant && <button type="button" className="ml-round ml-ai-toggle" aria-label={t("mail.ai.panel.open")} title={t("mail.ai.panel.open")}
+        aria-pressed={aiPanel} onClick={() => setMailTool(!aiPanel)}>
         <AgentEntryMark size={20}/><span>{t("mail.ai.panel.title")}</span>
       </button>}
       {current && <Popover className="ml-settings" icon={<Settings size={24}/>} label={t("mail.web.settings")}>
@@ -1315,7 +1342,8 @@ export default function WebMail({ app, route }: AppPageProps) {
     {...mailSurface}
     className={pageClass}
     chrome={chrome}
-    aside={aiPanel && address && status?.assistant?.state === "ready" ? <MailAiPanel mailbox={address} messageId={selectedMessage} subject={visibleThread?.subject} assistant={status?.assistant} onClose={() => setAiPanel(false)}/> : undefined}
+    assistantTool={workspaceAssistant ? mailTool : undefined}
+    aside={!workspaceAssistant && mailTool?.active ? <MailAiPanel onClose={() => setMailTool(false)}>{mailTool.content}</MailAiPanel> : undefined}
     sidebarAction={headerAction ? (
       <IconButton
         icon={Pencil}
@@ -1479,7 +1507,7 @@ export default function WebMail({ app, route }: AppPageProps) {
         {listProblem && !(anchorBanner && !visibleThread) && !anchorPending && <p className="ml-problem" role="alert">{listProblem}</p>}
         {!listProblem && !(anchorBanner && !visibleThread) && place.message && !visibleThread && <LoadingBar label={t("mail.web.loading")}/>}
         {visibleThread && current && <Conversation thread={visibleThread} mailbox={current} locale={formatLocale} assistant={status?.assistant} timeZone={readerZone}
-          aiPanelOpen={aiPanel} onToggleAiPanel={() => setAiPanel((open) => !open)} changeStar={changeStar} back={back}
+          aiPanelOpen={aiPanel} onToggleAiPanel={() => setMailTool(!aiPanel)} changeStar={changeStar} back={back}
           targetMessage={mailPath.startsWith("/mail/message/") && !place.anchor ? place.message : undefined}
           anchorHighlight={anchorHighlight} anchorBanner={anchorBanner}
           onReply={reply} onReplyWithText={(message, text) => reply(message, false, text)}

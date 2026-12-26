@@ -667,7 +667,8 @@ interface PrivateThread {
   recorder(selection: RunSourceSelection[], sent: () => void): ReactNode;
 }
 
-export function Conversation({ admin = false, wide = false, tools, setupStore, privateThread }: {
+export function Conversation({ admin = false, wide = false, tools, setupStore, privateThread, pageAction }: {
+  pageAction?: ReactNode;
   admin?: boolean; wide?: boolean; tools?: { menu: HTMLDivElement; close(): void }; setupStore?: typeof conversationStore; privateThread?: PrivateThread;
 }) {
   const store = privateThread?.store ?? setupStore ?? conversationStore;
@@ -1601,7 +1602,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
       <p className="cp-tidy-said" role="status">{t("copilot.tidy.proposal")} <q>{proposal.said}</q></p>
       <button type="button" className="cp-tidy-undo" onClick={undoTidy}>{t("copilot.tidy.undo")}</button>
     </div>}
-    {mailbox && !blocked && !going && <MailboxQuestion key={mailbox} mailbox={mailbox}/>}
+    {pageAction ?? (mailbox && !blocked && !going && <MailboxQuestion key={mailbox} mailbox={mailbox}/>)}
     {currentDoc && !blocked && !going && <DocumentSources key={currentDoc} current={currentDoc} selected={documents}
       onChange={ids => setSources({ generation: active.generation, ids })}/>}
     {scheduler.view}

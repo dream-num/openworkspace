@@ -1167,6 +1167,7 @@ export default {
   "mail.ai.crm.refresh": "刷新 CRM 上下文",
   "mail.ai.crm.loading": "正在加载 CRM 上下文…",
   "mail.ai.crm.unconfigured": "尚未配置 CRM 连接器。",
+  "mail.ai.crm.unavailable": "此工作区暂时无法使用 CRM 连接。",
   "mail.ai.crm.openConnectors": "打开连接设置",
   "mail.ai.crm.searchLabel": "按邮箱或关键词查询 CRM",
   "mail.ai.crm.searchPlaceholder": "查询邮箱或客户…",

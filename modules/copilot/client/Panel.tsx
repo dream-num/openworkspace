@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { administers } from "@open-workspace/core/organization";
 import type { SidePanelProps } from "@open-workspace/client-core/apps";
+import { useShellContribution } from "@open-workspace/client-core/frames/shell-store";
 import { watchSecretaryRequests } from "@open-workspace/client-core/surface";
 import { useT } from "@open-workspace/client-core/i18n";
 import { composing } from "@open-workspace/client-core/text";
@@ -10,6 +11,7 @@ import {
   EllipsisVertical,
   History as HistoryIcon,
   Maximize,
+  MessageSquare,
   Minimize,
   Plus,
   SlidersHorizontal,
@@ -42,14 +44,24 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
   const principal = who?.principal;
   const setupScope = route && (principal?.scopes.includes("admin") || administers(principal?.workspace?.role)) ? sessionScope(who) : undefined;
   const [selected, setView] = useState<PanelView>(route === "bookmark" ? "setup" : "conversation");
-  const view = selected === "setup" && !setupScope ? "conversation" : selected;
+  const tool = useShellContribution("assistantTool");
+  const availableView = selected === "setup" && !setupScope ? "conversation" : selected;
+  const view = tool?.active ? "tool" : availableView;
+  const title = {
+    tool: tool?.label,
+    setup: t("copilot.setup.help.open"),
+    history: t("copilot.conversations"),
+    conversation: agent?.name ?? t("copilot.panelTitle"),
+  }[view];
   const setupButton = useRef<HTMLButtonElement>(null);
+  const toolButton = useRef<HTMLButtonElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
-  const focusSetup = useRef(false);
+  const restoreFocus = useRef<"tool" | "setup" | "back" | undefined>(undefined);
   useEffect(() => {
-    if (!focusSetup.current) return;
-    focusSetup.current = false;
-    (view === "setup" ? backButton : setupButton).current?.focus();
+    if (!restoreFocus.current) return;
+    const target = { tool: toolButton, setup: setupButton, back: backButton }[restoreFocus.current];
+    restoreFocus.current = undefined;
+    target.current?.focus();
   }, [view]);
   useEffect(() => {
     if (route === "bookmark") setView("setup");
@@ -58,7 +70,17 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
   const [toolsOpen, setToolsOpen] = useState(false);
   const [toolsMenu, setToolsMenu] = useState<HTMLDivElement | null>(null);
   const toolsRef = useRef<HTMLDivElement>(null);
-  useEffect(() => watchSecretaryRequests(() => { setToolsOpen(false); setView("conversation"); }), []);
+  useEffect(() => watchSecretaryRequests(() => {
+    if (tool?.active) tool.setActive(false);
+    setToolsOpen(false);
+    setView("conversation");
+  }), [tool]);
+  useEffect(() => {
+    if (view !== "tool") return;
+    setToolsOpen(false);
+    setView("conversation");
+    backButton.current?.focus();
+  }, [view]);
 
   useEffect(() => {
     if (!toolsOpen) return;
@@ -91,10 +113,11 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
       {view === "conversation"
         ? <span className="cp-mark"><AgentMark/></span>
         : <button ref={backButton} type="button" className="cp-icon" aria-label={t("copilot.back")} title={t("copilot.back")} onClick={() => {
-          focusSetup.current = view === "setup";
+          if (view === "tool") tool?.setActive(false);
+          if (view === "tool" || view === "setup") restoreFocus.current = view;
           setView("conversation");
         }}><ArrowLeft size={20} aria-hidden/></button>}
-      <h2 className="cp-title">{view === "setup" ? t("copilot.setup.help.open") : view === "history" ? t("copilot.conversations") : agent?.name ?? t("copilot.panelTitle")}</h2>
+      <h2 className="cp-title">{title}</h2>
       {view === "conversation" && <div className="cp-header-actions">
         <button type="button" className="cp-icon" aria-label={t("copilot.newConversation")} title={t("copilot.newConversation")} onClick={startOver}><Plus size={20} aria-hidden/></button>
         <button type="button" className="cp-icon" aria-label={t("copilot.conversations")} title={t("copilot.conversations")} onClick={() => setView("history")}><HistoryIcon size={20} aria-hidden/></button>
@@ -132,14 +155,18 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
     </header>
     {view === "conversation" && <>
       {setupScope && <button ref={setupButton} type="button" className="cp-chip cp-setup-shortcut" onClick={() => {
-        focusSetup.current = true;
+        restoreFocus.current = "back";
         setView("setup");
       }}>
         <SlidersHorizontal size={18} aria-hidden/>{t("copilot.setup.help.open")}
       </button>}
       <BackgroundWork onOpen={close}/>
-      <Conversation admin={Boolean(route)} wide={expanded} tools={toolsMenu ? { menu: toolsMenu, close: () => setToolsOpen(false) } : undefined}/>
+      <Conversation admin={Boolean(route)} wide={expanded} tools={toolsMenu ? { menu: toolsMenu, close: () => setToolsOpen(false) } : undefined}
+        pageAction={tool && <button ref={toolButton} type="button" className="cp-chip cp-setup-shortcut" onClick={() => tool.setActive(true)}>
+          <MessageSquare size={18} aria-hidden/>{tool.label}
+        </button>}/>
     </>}
+    {view === "tool" && tool?.content}
     {view === "setup" && setupScope && <Conversation key={setupScope} setupStore={setupStoreFor(setupScope)}/>}
     {view === "history" && <div className="cp-pane"><History onOpen={() => setView("conversation")}/></div>}
   </div>;
