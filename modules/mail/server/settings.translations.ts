@@ -68,6 +68,10 @@ export default {
       label: "允許連結的信箱類型",
       description: "可選 gmail（Gmail）、microsoft（Microsoft 365）或 imap（透過 IMAP 和 SMTP 連線）。前兩項還須在下方設定組織的應用程式。",
     },
+    "mail.connect.services": {
+      label: "組織郵件服務",
+      description: "在郵件服務中管理網域、適用的部門與成員，以及主要信箱。",
+    },
     "mail.imap.preset": {
       label: "建議的郵件伺服器",
       description: "設定郵件時向成員建議的 IMAP 和 SMTP 主機、連接埠與加密方式。兩台伺服器都須在允許清單中。",
@@ -312,6 +316,10 @@ export default {
     "mail.connect.providers": {
       label: "可連接的郵箱類型",
       description: "可選 gmail（Gmail）、microsoft（Microsoft 365）或 imap（透過 IMAP 和 SMTP 連接）。首兩項還須在下方設定機構的應用程式。",
+    },
+    "mail.connect.services": {
+      label: "機構電郵服務",
+      description: "在電郵服務中管理網域、適用的部門和成員，以及主要郵箱。",
     },
     "mail.imap.preset": {
       label: "建議的電郵伺服器",
@@ -558,6 +566,10 @@ export default {
       label: "接続できるメールボックス",
       description: "gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP) から選びます。最初の 2 つは以下で組織のアプリの設定も必要です。",
     },
+    "mail.connect.services": {
+      label: "組織のメールサービス",
+      description: "メールサービスで、ドメインの割り当て、対象の部門とメンバー、メインのメールボックスを管理します。",
+    },
     "mail.imap.preset": {
       label: "推奨メールサーバー",
       description: "メール設定時に提案する IMAP と SMTP のホスト、ポート、暗号化方式です。両サーバーとも許可リストに登録してください。",
@@ -802,6 +814,10 @@ export default {
     "mail.connect.providers": {
       label: "연결 가능한 사서함",
       description: "gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP) 중에서 선택합니다. 앞의 두 서비스는 아래에서 조직 앱도 설정해야 합니다.",
+    },
+    "mail.connect.services": {
+      label: "조직 메일 서비스",
+      description: "메일 서비스에서 도메인 할당, 이용 가능한 부서와 구성원, 기본 사서함을 관리합니다.",
     },
     "mail.imap.preset": {
       label: "추천 메일 서버",
@@ -1048,6 +1064,10 @@ export default {
       label: "Boîtes aux lettres autorisées",
       description: "Choix possibles : gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Les deux premiers nécessitent aussi la configuration de l’application de l’organisation ci-dessous.",
     },
+    "mail.connect.services": {
+      label: "Services de messagerie de l’organisation",
+      description: "Gérez les domaines attribués, les services et les membres autorisés ainsi que les boîtes aux lettres principales dans les services de messagerie.",
+    },
     "mail.imap.preset": {
       label: "Serveurs de messagerie suggérés",
       description: "Hôtes, ports et chiffrement IMAP et SMTP proposés lors de la configuration de la messagerie. Les deux serveurs doivent être autorisés.",
@@ -1292,6 +1312,10 @@ export default {
     "mail.connect.providers": {
       label: "Verbindbare Postfächer",
       description: "Auswahl aus gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Für die ersten beiden ist unten auch die Anwendung der Organisation einzurichten.",
+    },
+    "mail.connect.services": {
+      label: "E-Mail-Dienste der Organisation",
+      description: "Verwalten Sie unter „E-Mail-Dienste“ die Domainzuordnung, die berechtigten Abteilungen und Mitglieder sowie die primären Postfächer.",
     },
     "mail.imap.preset": {
       label: "Vorgeschlagene Mailserver",
@@ -1538,6 +1562,10 @@ export default {
       label: "Buzones que se pueden conectar",
       description: "Elige entre gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Los dos primeros requieren configurar también la aplicación de la organización más abajo.",
     },
+    "mail.connect.services": {
+      label: "Servicios de correo de la organización",
+      description: "Gestiona los dominios asignados, los departamentos y miembros autorizados y los buzones principales en Servicios de correo.",
+    },
     "mail.imap.preset": {
       label: "Servidores de correo sugeridos",
       description: "Hosts, puertos y cifrado IMAP y SMTP sugeridos al configurar el correo. Ambos servidores deben estar permitidos.",
@@ -1782,6 +1810,10 @@ export default {
     "mail.connect.providers": {
       label: "Bústies que es poden connectar",
       description: "Tria entre gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Els dos primers requereixen configurar també l’aplicació de l’organització a continuació.",
+    },
+    "mail.connect.services": {
+      label: "Serveis de correu de l’organització",
+      description: "Gestiona els dominis assignats, els departaments i membres autoritzats i les bústies principals a Serveis de correu.",
     },
     "mail.imap.preset": {
       label: "Servidors de correu suggerits",
@@ -2028,6 +2060,10 @@ export default {
       label: "Caselle di posta collegabili",
       description: "Scegli tra gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Per i primi due configura anche l’applicazione dell’organizzazione qui sotto.",
     },
+    "mail.connect.services": {
+      label: "Servizi di posta dell’organizzazione",
+      description: "In Servizi di posta puoi gestire i domini assegnati, i reparti e i membri autorizzati e le caselle di posta principali.",
+    },
     "mail.imap.preset": {
       label: "Server di posta suggeriti",
       description: "Host, porte e cifratura IMAP e SMTP suggeriti nella configurazione della posta. Entrambi i server devono essere consentiti.",
@@ -2272,6 +2308,10 @@ export default {
     "mail.connect.providers": {
       label: "Caixas de e-mail que podem ser conectadas",
       description: "Escolha entre gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Para os dois primeiros, configure também o aplicativo da organização abaixo.",
+    },
+    "mail.connect.services": {
+      label: "Serviços de e-mail da organização",
+      description: "Em Serviços de e-mail, gerencie os domínios atribuídos, os departamentos e membros autorizados e as caixas de correio principais.",
     },
     "mail.imap.preset": {
       label: "Servidores de e-mail sugeridos",
@@ -2518,6 +2558,10 @@ export default {
       label: "Доступные для подключения почтовые ящики",
       description: "Варианты подключения — gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Для первых двух также настройте приложение организации ниже.",
     },
+    "mail.connect.services": {
+      label: "Почтовые сервисы организации",
+      description: "В разделе почтовых сервисов можно назначить домены, выбрать отделы и участников с доступом к сервисам и указать основные почтовые ящики.",
+    },
     "mail.imap.preset": {
       label: "Рекомендуемые почтовые серверы",
       description: "Хосты, порты и шифрование IMAP и SMTP, предлагаемые при настройке почты. Оба сервера должны быть разрешены.",
@@ -2762,6 +2806,10 @@ export default {
     "mail.connect.providers": {
       label: "Skrzynki, które można podłączyć",
       description: "Dostępne opcje to gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Dla pierwszych dwóch skonfiguruj też poniżej aplikację organizacji.",
+    },
+    "mail.connect.services": {
+      label: "Usługi pocztowe organizacji",
+      description: "W usługach pocztowych zarządzaj przypisaniem domen, dostępem działów i członków oraz głównymi skrzynkami pocztowymi.",
     },
     "mail.imap.preset": {
       label: "Sugerowane serwery pocztowe",
@@ -3008,6 +3056,10 @@ export default {
       label: "Schránky, ktoré možno pripojiť",
       description: "Možnosti sú gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Pre prvé dve nastavte nižšie aj aplikáciu organizácie.",
     },
+    "mail.connect.services": {
+      label: "Poštové služby organizácie",
+      description: "V poštových službách spravujte priradené domény, oprávnené oddelenia a členov a hlavné poštové schránky.",
+    },
     "mail.imap.preset": {
       label: "Navrhované poštové servery",
       description: "Hostitelia, porty a šifrovanie IMAP a SMTP navrhované pri nastavení pošty. Oba servery musia byť povolené.",
@@ -3252,6 +3304,10 @@ export default {
     "mail.connect.providers": {
       label: "Kotak surat yang dapat dihubungkan",
       description: "Pilih dari gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Untuk dua opsi pertama, siapkan juga aplikasi organisasi di bawah ini.",
+    },
+    "mail.connect.services": {
+      label: "Layanan email organisasi",
+      description: "Kelola penetapan domain, departemen dan anggota yang diizinkan, serta kotak surat utama di Layanan email.",
     },
     "mail.imap.preset": {
       label: "Server email yang disarankan",
@@ -3498,6 +3554,10 @@ export default {
       label: "Hộp thư được phép kết nối",
       description: "Chọn trong các loại gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Hai loại đầu cần cấu hình thêm ứng dụng của tổ chức bên dưới.",
     },
+    "mail.connect.services": {
+      label: "Dịch vụ email của tổ chức",
+      description: "Quản lý các miền được chỉ định, phòng ban và thành viên được phép sử dụng cùng các hộp thư chính trong phần Dịch vụ email.",
+    },
     "mail.imap.preset": {
       label: "Máy chủ thư được đề xuất",
       description: "Máy chủ, cổng và phương thức mã hoá IMAP và SMTP được gợi ý khi thiết lập thư. Cả hai máy chủ phải được cho phép.",
@@ -3743,6 +3803,10 @@ export default {
       label: "صناديق البريد المسموح بربطها",
       description: "اختر من بين gmail ‏(Gmail) أو microsoft ‏(Microsoft 365) أو imap ‏(IMAP/SMTP). يتطلب الخياران الأولان إعداد تطبيق المؤسسة أدناه أيضًا.",
     },
+    "mail.connect.services": {
+      label: "خدمات البريد الإلكتروني للمؤسسة",
+      description: "يمكنك إدارة تعيين النطاقات والأقسام والأعضاء المسموح لهم بالوصول وصناديق البريد الأساسية ضمن خدمات البريد الإلكتروني.",
+    },
     "mail.imap.preset": {
       label: "خوادم البريد المقترحة",
       description: "المضيفون والمنافذ والتشفير المقترحون لخادمي IMAP وSMTP عند إعداد البريد. يجب السماح بكلا الخادمين.",
@@ -3987,6 +4051,10 @@ export default {
     "mail.connect.providers": {
       label: "صندوق‌های قابل اتصال",
       description: "گزینه‌ها شامل gmail ‏(Gmail)، microsoft ‏(Microsoft 365) و imap ‏(IMAP/SMTP) هستند. برای دو مورد اول برنامهٔ سازمان را نیز در پایین تنظیم کنید.",
+    },
+    "mail.connect.services": {
+      label: "سرویس‌های ایمیل سازمان",
+      description: "در بخش سرویس‌های ایمیل، تخصیص دامنه‌ها، بخش‌ها و اعضای مجاز و صندوق‌های پستی اصلی را مدیریت کنید.",
     },
     "mail.imap.preset": {
       label: "سرورهای ایمیل پیشنهادی",
