@@ -21,7 +21,7 @@ use gpui::{
 };
 use ows_ui::{
     Named, Page, Route, Words, apart, open, page,
-    parts::{column, row, side, side_section},
+    parts::{HEAD, column, row, side, side_section},
 };
 
 const PARTS: &[Part] =
@@ -87,9 +87,6 @@ const SETTINGS: &[Part] = &[
     .for_members()
     .by_address(),
 ];
-
-/// How high the agent stands over the parts.
-const HEAD: f32 = 64.;
 
 pub struct Own {
     work: Frame,

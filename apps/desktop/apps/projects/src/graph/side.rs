@@ -3,7 +3,7 @@
 use super::{Graph, SOME, Shown};
 use crate::{
     bits::{assistant, plain_chip, request_chip, small},
-    goal::role_text,
+    goal::{Room, role_text},
     map::{color, icon},
     relations::{Group, Path, overlap},
 };
@@ -197,9 +197,14 @@ impl Graph {
             .enumerate()
             .map(|(at, row)| draw_proof(at, row, cx));
         let proofs = proofs.collect::<Vec<_>>();
+        let wide: gpui::Length = match self.goal.read(cx).room {
+            Room::Whole => px(330.).into(),
+            Room::Tight => px(280.).into(),
+            Room::Least => gpui::relative(1.).into(),
+        };
         column()
             .relative()
-            .w(px(330.))
+            .w(wide)
             .flex_none()
             .gap(px(8.))
             .p(px(16.))

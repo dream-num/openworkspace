@@ -213,10 +213,9 @@ async fn opening(stages: &Stages) {
     own.shot("opening-text-window").await;
     own.press_close();
     alone().await;
-    // What was open before it is there again.
-    client.wait(&format!("name {next}")).await;
-    client.click("leave-place").await;
+    // Where it stood has closed, and what was open before it does not come back.
     client.wait("column name").await;
+    assert!(!is_there(&format!("name {next}")) && !is_there("leave-place"));
     client.click(&format!("choose {text}")).await;
     client.wait("do share").await;
     client.shot("opening-chosen").await;
@@ -256,18 +255,15 @@ async fn opening(stages: &Stages) {
     client.wait_gone("page").await;
     assert!(is_there(&line), "the list is where it was left");
 
-    // The menu of its line. A button takes it back to the right of the list.
+    // The menu of its line.
     client.click(&format!("more {name}")).await;
     client.click("window").await;
     let own = client.turn_to(&place).await;
     own.wait(&head).await;
     client.wait("column name").await;
     own.wait("page").await;
-    own.click_last("bring-back").await;
-    client.wait("leave-place").await;
+    own.press_close();
     alone().await;
-    client.click("leave-place").await;
-    client.wait("column name").await;
 
     // The first press on what the search found opens it here. The second takes it out, and the list is there again.
     client.click("find").await;

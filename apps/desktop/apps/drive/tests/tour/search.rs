@@ -129,8 +129,11 @@ fn search(look: &str, language: Language) {
         }
         follow_number(
             &mut tour,
-            &[&plan, "notes.md"]
-                .map(|name| format!("shown {}", me.file(name).unwrap()["id"].as_str().unwrap())),
+            // Another walk may have left notes of the same name elsewhere.
+            &[&plan, "notes.md"].map(|name| {
+                let file = me.file_in(&mark, name).unwrap();
+                format!("shown {}", file["id"].as_str().unwrap())
+            }),
         );
         let again = Route::of(["search"]).with("q", &word);
         tour.update(|window, cx| open(again, window, cx));

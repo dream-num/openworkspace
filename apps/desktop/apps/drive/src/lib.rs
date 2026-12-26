@@ -70,8 +70,10 @@ use ows_ui::{
     apart::{self, Alone, Kind},
     beside::Leaves,
     edge::Limits,
+    lists::Lists,
     open, page,
-    parts::{column, row},
+    pane::{Pane, Room},
+    parts::column,
     workspace::Neighbor,
 };
 use place::{Also, Place};
@@ -142,6 +144,9 @@ pub struct Drive {
     leaving: leaving::Leaving,
     /// The details of a file beside the list, which follow the one that is chosen.
     details: Option<Entity<Details>>,
+    details_at: Pane,
+    /// The places at the left, as wide as the person draws them.
+    lists: Lists,
     /// The file that is shown, where this page stands alone for one.
     preview: Option<Entity<Preview>>,
     /// The file that is open at the right of the list.
@@ -178,6 +183,8 @@ impl Drive {
         let mut this = Self {
             catalog: Loaded::Waiting,
             place: Place::Home,
+            details_at: Pane::kept("drive", Room::DETAILS, cx),
+            lists: Lists::kept("drive", 0., cx),
             filter: Query::default(),
             sorts: HashMap::new(),
             grid: Workspace::of(cx).store.choice(GRID).unwrap_or(false),
@@ -601,24 +608,23 @@ impl Render for Drive {
         if let Some(open) = &self.beside {
             return self.draw_beside(open, cx);
         }
-        row()
+        let list = column()
+            .relative()
             .size_full()
-            .items_stretch()
+            .child(self.draw_head(cx))
+            .child(div().flex_1().min_h_0().child(match &self.activity {
+                Some(activity) => activity.clone().into_any_element(),
+                None => self.draw_files(cx),
+            }))
+            .child(self.transfers.clone());
+        let details = self.details.clone().map(IntoElement::into_any_element);
+        let content =
+            self.details_at
+                .draw(|this: &mut Self| &mut this.details_at, list, details, cx);
+        let side = |cx: &mut Context<Self>| self.draw_side(cx);
+        self.lists
+            .draw(|this| &mut this.lists, side, content, cx)
             .bg(cx.paint().surface)
-            .child(self.draw_side(cx))
-            .child(
-                column()
-                    .relative()
-                    .flex_1()
-                    .min_w_0()
-                    .child(self.draw_head(cx))
-                    .child(div().flex_1().min_h_0().child(match &self.activity {
-                        Some(activity) => activity.clone().into_any_element(),
-                        None => self.draw_files(cx),
-                    }))
-                    .child(self.transfers.clone()),
-            )
-            .children(self.details.clone())
             .into_any_element()
     }
 }

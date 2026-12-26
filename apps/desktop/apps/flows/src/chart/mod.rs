@@ -60,8 +60,10 @@ pub struct Chart {
     /// Whether steps are put in, moved and taken out here.
     pub editable: bool,
     zoom: f32,
-    /// The chart is brought into the window once its size is known.
+    /// Nobody chose how large it is: a chart that is too wide is made to fit the room it has.
     fit: bool,
+    /// The room it was made to fit.
+    wide: Pixels,
     scroll: ScrollHandle,
     focus: FocusHandle,
 }
@@ -115,6 +117,7 @@ impl Chart {
             editable: false,
             zoom: 1.,
             fit: true,
+            wide: px(0.),
             scroll: ScrollHandle::new(),
             focus: cx.focus_handle(),
         }
@@ -197,6 +200,7 @@ impl Chart {
         let zoom = zoom.clamp(LEAST, MOST);
         let seen = self.scroll.bounds().size;
         let offset = self.scroll.offset();
+        self.fit = false;
         // What is in the middle of the window stays there.
         let ratio = zoom / self.zoom;
         let kept =
@@ -214,6 +218,7 @@ impl Chart {
         if seen.width <= px(0.) {
             return;
         }
+        self.fit = false;
         let across = seen.width / px(self.layout.width + 2. * MARGIN);
         let down = seen.height / px(self.layout.height + 2. * MARGIN);
         self.zoom = across.min(down).clamp(LEAST, 1.);
@@ -379,8 +384,8 @@ impl Render for Chart {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
         let bounds = self.scroll.bounds();
-        if self.fit && bounds.size.width > px(0.) {
-            self.fit = false;
+        if self.fit && bounds.size.width > px(0.) && self.wide != bounds.size.width {
+            self.wide = bounds.size.width;
             // A long flow is read from its start; one that is too wide is made to fit.
             let across = bounds.size.width / px(self.layout.width + 2. * MARGIN);
             self.zoom = across.clamp(0.6, 1.);

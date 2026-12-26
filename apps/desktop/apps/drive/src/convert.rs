@@ -13,14 +13,14 @@ use gpui_component::{
     Disableable, WindowExt,
     button::ButtonVariants,
     input::{InputEvent, InputState},
-    notification::Notification,
     radio::Radio,
 };
 use ows_ui::{
     Answer, Calls, Named, Route, Words,
     fields::{panel, problem},
     open,
-    parts::{Worded, button, column, field, input, row, small_button},
+    parts::{button, column, field, input, row},
+    said::{Kind, Said},
 };
 use serde_json::{Value, json};
 
@@ -52,38 +52,25 @@ impl Drive {
         let name = [("name", file.name.as_str().into())];
         let text = cx.text_with("drive.uploadToast.originalKept", &name);
         let (view, file) = (cx.entity().downgrade(), file.clone());
-        let note = Notification::success(text).content(move |_, _, cx| {
-            let (view, seen, copied) = (view.clone(), file.clone(), file.clone());
-            row()
-                .pt(px(8.))
-                .gap(px(8.))
-                .child(
-                    small_button("sent-preview")
-                        .worded(cx.text("drive.uploadToast.preview"))
-                        .on_click(cx.listener(move |note, _, window, cx| {
-                            note.dismiss(window, cx);
-                            let _ = view.update(cx, |this, cx| this.open_file(&seen, window, cx));
-                        }))
-                        .named("sent-preview"),
-                )
-                .children(file.capabilities.can_duplicate.then(|| {
-                    small_button("sent-copy")
-                        .primary()
-                        .worded(cx.text("drive.uploadToast.editCopy"))
-                        .on_click(cx.listener(move |note, _, window, cx| {
-                            note.dismiss(window, cx);
-                            ask_for_copy(&copied, kind, window, cx);
-                        }))
-                        .named("sent-copy")
-                }))
-                .into_any_element()
-        });
+        let copied = file.clone();
+        let mut said = Said::new(Kind::Done, text).action(
+            cx.text("drive.uploadToast.preview"),
+            move |window, cx| {
+                let _ = view.update(cx, |this, cx| this.open_file(&file, window, cx));
+            },
+        );
+        if copied.capabilities.can_duplicate {
+            let words = cx.text("drive.uploadToast.editCopy");
+            said = said.action(words, move |window, cx| {
+                ask_for_copy(&copied, kind, window, cx);
+            });
+        }
         // It says what the line of the transfer says, and would stand over it.
         if self.transfers.read(cx).were_all_sent() {
             self.transfers
                 .update(cx, |transfers, cx| transfers.close(cx));
         }
-        window.push_notification(note, cx);
+        said.say(window, cx);
     }
 }
 

@@ -21,10 +21,7 @@ use gpui::{
 };
 use meetings::Meetings;
 use names::Names;
-use ows_ui::{
-    Entry, Page, Route, enter, page,
-    parts::{column, row},
-};
+use ows_ui::{Entry, Page, Route, enter, lists::Lists, page, parts::column};
 use settings::Settings;
 
 pub fn entry() -> Entry {
@@ -89,6 +86,8 @@ pub struct Meet {
     names: Entity<Names>,
     meetings: Entity<Meetings>,
     place: Place,
+    /// The places at the left, as wide as the person draws them.
+    lists: Lists,
     home: Entity<Home>,
     calls: Entity<CallsPlace>,
     notes: Entity<Notes>,
@@ -124,6 +123,7 @@ impl Meet {
             names,
             meetings,
             place: Place::Meetings,
+            lists: Lists::kept("meet", 0., cx),
             home,
             calls,
             notes,
@@ -307,18 +307,12 @@ impl Render for Meet {
             return call;
         }
         let part = div().flex_1().min_h_0().children(self.part_view());
-        row()
-            .items_stretch()
+        let content = column()
             .size_full()
-            .child(self.draw_side(cx))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .children(self.draw_apart(cx))
-                    .child(part),
-            )
+            .children(self.draw_apart(cx))
+            .child(part);
+        let side = |cx: &mut Context<Self>| self.draw_side(cx);
+        self.lists.draw(|this| &mut this.lists, side, content, cx)
     }
 }
 

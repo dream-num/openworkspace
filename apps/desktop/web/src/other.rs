@@ -9,7 +9,7 @@ use crate::{
     page::NOTICES,
     told::{Fault, Plan, Said, Told},
 };
-use anyhow::{Context as _, Result};
+use anyhow::{Context as _, Result, bail};
 use futures_channel::{mpsc::UnboundedSender, oneshot};
 use gpui::{
     AnyElement, App, AppContext, Entity, FocusHandle, Focusable, Hsla, IntoElement, ParentElement,
@@ -230,6 +230,11 @@ impl Native {
         let Rgba { r, g, b, .. } = color.into();
         let [r, g, b] = [r, g, b].map(|part| (part * 255.).round() as u8);
         let _ = self.handle.raw().set_background_color((r, g, b, 255));
+    }
+
+    /// The system makes the view in a window, and it stays in that one.
+    pub fn attach(&mut self, _window: &mut Window, _cx: &mut App) -> Result<()> {
+        bail!("this system's view stays in its window")
     }
 
     pub fn element(&self) -> AnyElement {

@@ -18,7 +18,7 @@ use crate::{
 use gpui::{App, Context, Div, FontWeight, SharedString, Window, div, prelude::*, px};
 use ows_ui::{
     Named, Paints, Words,
-    parts::{column, icon_button, quiet, row},
+    parts::{HEAD, column, icon_button, quiet, row},
 };
 use serde_json::json;
 
@@ -391,7 +391,7 @@ impl Editor {
 pub fn heading(icon: &str, title: impl Into<SharedString>, cx: &App) -> Div {
     row()
         .flex_none()
-        .h(px(49.))
+        .h(px(HEAD))
         .mt(px(-16.))
         .mx(px(-16.))
         .px(px(16.))

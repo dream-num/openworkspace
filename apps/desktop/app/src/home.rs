@@ -6,12 +6,17 @@ use crate::{
     first_run::{Connected, FirstRun, Services},
 };
 use gpui::{AnyView, Context, Entity, Render, Subscription, Window, div, prelude::*};
-use gpui_component::{WindowExt, notification::Notification};
+use gpui_component::WindowExt;
 use ows_client::{Address, Api, Link, Store};
 use ows_computer::reports::Report;
 use ows_shell::{Begin, Ended, Setup, Shell, report};
 use ows_sync::link::DocumentLink;
-use ows_ui::{Paints, Route, Words, Workspace, frame::window_bar, parts::column, work};
+use ows_ui::{
+    Paints, Route, Words, Workspace,
+    frame::window_bar,
+    parts::{column, toast_note},
+    work,
+};
 use std::time::Duration;
 
 /// How long the start waits for the workspace before it asks about the last run without one.
@@ -105,6 +110,7 @@ impl Home {
                     });
                     this.shell = Some((shell, ended));
                     ows_web::get_editors(window, cx);
+                    ows_files::make_ready(window, cx);
                     this.setup = Setup::due(&this.store, cx).map(|setup| {
                         let done = cx.subscribe_in(&setup, window, |this, _, done, window, cx| {
                             this.setup = None;
@@ -119,7 +125,7 @@ impl Home {
                     this.ask(window, cx);
                     if let Some(notice) = notice {
                         let text = cx.text(notice);
-                        window.push_notification(Notification::warning(text), cx);
+                        toast_note(text, window, cx);
                     }
                     let here = Workspace::of(cx).api.address().clone();
                     if let Some(link) = this.open.take_if(|link| link.address == here)
@@ -200,7 +206,7 @@ impl Home {
         }
         let address = address.name().as_str().into();
         let text = cx.text_with("link.elsewhere", &[("address", address)]);
-        window.push_notification(Notification::warning(text), cx);
+        toast_note(text, window, cx);
     }
 
     /// A link of the page: to a place of the workspace that is open, or from one the person is not connected to yet.

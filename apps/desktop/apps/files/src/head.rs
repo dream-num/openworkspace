@@ -5,6 +5,7 @@ use crate::{
     File,
     editor::{Bar, Shape, bare, between, has_menus, tile},
     outline::{breathing, pill},
+    projects::Linked,
 };
 use gpui::{
     AnyElement, App, AppContext, ClickEvent, Context, Entity, FontWeight, InteractiveElement,
@@ -18,7 +19,7 @@ use gpui_component::{
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Words, Workspace, apart, kind,
-    parts::{HEAD, bar_button, column, icon_button, main_head, menu_item, row},
+    parts::{bar_button, column, icon_button, main_head, menu_item, row},
     pieces::mark,
     workspace::open_in_browser,
 };
@@ -26,9 +27,6 @@ use ows_web::{WebPage, Zoom, frame::Command};
 
 /// The room at the left that is not the page's: the system's buttons on a Mac.
 const SYSTEM: f32 = 80.;
-/// How high the head is with the menus under the name, and with everything in one line.
-const LINES: f32 = 57.;
-const LINE: f32 = 44.;
 
 /// How the name is written: over an editor as the page writes it there, and elsewhere as in the client's other heads.
 struct Writes {
@@ -132,8 +130,9 @@ impl File {
         let icon = kind::of(&self.kind, &self.name);
         let (icon, color) = kind::look(icon, cx);
         let apart = apart::is_apart(window, cx);
-        let mut marks = apart::marks(false, window, cx);
-        marks.extend(apart::back(false, window, cx));
+        let marks = apart::marks(false, window, cx);
+        // An editor's own menus have everything else.
+        let (browser, more) = (self.browser(false, cx), self.more(false, cx));
         let whole = f32::from(ows_ui::frame::inner(window).size.width);
         let whole = match f32::from(self.wide) {
             _ if apart => whole,
@@ -143,10 +142,19 @@ impl File {
         };
         // What of the bar is left for the menus and what stands beside them.
         let left = if apart { SYSTEM } else { 8. };
-        let buttons = marks.len() + if apart { 1 } else { 2 };
-        let wide = whole - left - 42. - buttons as f32 * 32. - 24.;
+        let buttons = marks.len() + 1 + usize::from(more.is_some()) + usize::from(!apart);
         let editor = self.editor.clone();
         let shape = editor.as_ref().and_then(|it| it.read(cx).shape(cx));
+        let is_board = shape == Some(Shape::Board);
+        let linked = self.projects.clone().filter(|_| shape.is_some());
+        let taken = linked
+            .as_ref()
+            .map(|it| it.read(cx).width(whole, is_board, cx));
+        let taken = taken
+            .filter(|&taken| taken > 0.)
+            .map_or(0., |taken| taken + 6.);
+        let linked = linked.and_then(|it| Linked::draw(&it, whole, is_board, cx));
+        let wide = whole - left - 42. - buttons as f32 * 32. - 24. - taken;
         let has = editor.map(|editor| editor.update(cx, |editor, cx| editor.bar(wide, cx)));
         let Bar {
             lead,
@@ -159,9 +167,8 @@ impl File {
             let surface = cx.paint().surface;
             let end = row().occlude().pr(px(8.)).gap(px(4.)).children(marks);
             let bar = apart::bar(cx).border_color(surface).child(div().flex_1());
-            return bar
-                .child(end.child(self.more(false, cx)))
-                .into_any_element();
+            let end = end.child(browser).children(more);
+            return bar.child(end).into_any_element();
         }
         let writes = Writes::of(shape, whole);
         let name = self.name(&writes, window, cx);
@@ -205,23 +212,18 @@ impl File {
             .occlude()
             .pr(px(8.))
             .gap(px(4.))
+            .children(linked)
             .children(acts)
             .children(marks)
-            .child(self.more(false, cx))
+            .child(browser)
+            .children(more)
             .children(apart::leave(false, window, cx));
-        let high = match shape {
-            Some(Shape::Lines) => LINES,
-            Some(Shape::Row) => LINE,
-            _ => HEAD,
-        };
         if apart {
-            let bar = apart::bar(cx).h(px(high));
-            return bar.child(front).child(end).into_any_element();
+            return apart::bar(cx).child(front).child(end).into_any_element();
         }
         main_head(cx)
             .pr_0()
             .gap(px(12.))
-            .h(px(high))
             .when(shape.is_some(), |bar| bar.pl(px(8.)))
             .child(front)
             .child(end)
@@ -313,12 +315,30 @@ impl File {
     pub(crate) fn buttons(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         row()
             .gap(px(4.))
-            .child(self.more(true, cx))
+            .child(self.browser(true, cx))
+            .children(self.more(true, cx))
             .children(apart::leave(true, window, cx))
             .into_any_element()
     }
 
-    fn more(&self, chrome: bool, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn browser(&self, chrome: bool, cx: &mut Context<Self>) -> AnyElement {
+        let label = cx.text("files.browser");
+        let browser = if chrome {
+            bar_button("browser", "open_in_new", label, cx)
+        } else {
+            icon_button("browser", "open_in_new", label)
+        };
+        browser
+            .on_click(cx.listener(|this, _, _, cx| open_in_browser(&this.route, cx)))
+            .named("browser")
+            .into_any_element()
+    }
+
+    /// What can be done with a file whose page has no menus of its own.
+    fn more(&self, chrome: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if has_menus(&self.kind) {
+            return None;
+        }
         let file = cx.entity();
         let label = cx.text("files.more");
         let more = if chrome {
@@ -326,24 +346,20 @@ impl File {
         } else {
             icon_button("more", "more_vert", label)
         };
-        more.named("more").dropdown_menu(move |menu, _, cx| {
-            let (page, edited) = {
-                let file = file.read(cx);
-                (file.page.clone(), has_menus(&file.kind))
-            };
-            // An editor's own menus have its name, its link, the search, printing and how large it is drawn.
+        let more = more.named("more").dropdown_menu(move |menu, _, cx| {
+            let page = file.read(cx).page.clone();
             let menu = match &page {
-                Some(page) if edited => menu.item(reload(page, cx)),
                 Some(page) => of_page(menu, page, cx).separator(),
                 None => menu,
             };
-            of_file(menu, &file, edited, cx)
-        })
+            of_file(menu, &file, cx)
+        });
+        Some(more.into_any_element())
     }
 }
 
 /// What can be done with the file besides what its page offers.
-fn of_file(menu: PopupMenu, file: &Entity<File>, edited: bool, cx: &App) -> PopupMenu {
+fn of_file(menu: PopupMenu, file: &Entity<File>, cx: &App) -> PopupMenu {
     type Act = fn(&mut File, &mut Window, &mut Context<File>);
     let item = |name: &'static str, icon, text, act: Act| -> PopupMenuItem {
         let file = file.clone();
@@ -352,30 +368,15 @@ fn of_file(menu: PopupMenu, file: &Entity<File>, edited: bool, cx: &App) -> Popu
         })
     };
     let can_rename = file.read(cx).can_rename(cx);
-    menu.when(can_rename && !edited, |menu| {
+    menu.when(can_rename, |menu| {
         menu.item(item("rename", "edit", "files.rename", File::rename))
     })
-    .when(!edited, |menu| {
-        menu.item(item(
-            "copy-link",
-            "link",
-            "files.copyLink",
-            |file, window, cx| file.copy_link(window, cx),
-        ))
-    })
     .item(item(
-        "browser",
-        "open_in_new",
-        "files.browser",
-        |file, _, cx| open_in_browser(&file.route, cx),
+        "copy-link",
+        "link",
+        "files.copyLink",
+        |file, window, cx| file.copy_link(window, cx),
     ))
-}
-
-fn reload(page: &Entity<WebPage>, cx: &App) -> PopupMenuItem {
-    let page = page.clone();
-    menu_item("reload", "refresh", cx.text("files.reload")).on_click(move |_, window, cx| {
-        page.update(cx, |page, cx| page.reload(window, cx));
-    })
 }
 
 /// What a browser would have around the page.
@@ -391,7 +392,6 @@ fn of_page(menu: PopupMenu, page: &Entity<WebPage>, cx: &App) -> PopupMenu {
         .item(item("print", "print", "files.print", |page, window, _| {
             page.print(window)
         }))
-        .item(reload(page, cx))
         .separator()
         .item(item("zoom-in", "zoom_in", "files.zoomIn", |page, _, cx| {
             page.zoom(Zoom::In, cx)

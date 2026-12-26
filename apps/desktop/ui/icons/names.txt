@@ -20,6 +20,7 @@ assignment
 attach_file
 audio_file-fill
 bedtime
+bedtime-fill
 blur_on
 bookmark
 calendar_month
@@ -92,6 +93,8 @@ keyboard_arrow_down
 keyboard_return
 label
 language
+left_panel_close
+left_panel_open
 light_mode
 lightbulb
 link

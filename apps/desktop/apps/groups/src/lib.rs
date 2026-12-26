@@ -9,18 +9,30 @@ mod group;
 mod list;
 mod members;
 mod moderation;
+mod one;
 mod settings;
 mod shared;
 mod spaces;
 mod thread;
 
-use ows_ui::{Entry, page};
+use ows_ui::{
+    Entry,
+    apart::{self, Alone, Kind},
+    page,
+};
 
 pub fn entry() -> Entry {
     ows_ui::texts::add(
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    let one = Alone {
+        under: &["groups"],
+        module: "organization",
+        kind: Kind::FILE,
+        page: page!(one::One),
+    };
+    apart::alone_in("groups", &[], one);
     Entry {
         id: "groups",
         name: "groups.app.title",
@@ -65,6 +77,7 @@ mod tests {
     /// The texts whose ids the code puts together while it runs: how each begins, and all that can follow. The rest
     /// comes from the code's own lists and from what the contracts of the server allow.
     const PUT_TOGETHER: &[(&str, &str)] = &[
+        ("groups.emptyView.", "recent all favorite my_groups"),
         (
             "groups.app.filter.",
             "all favorite managed my_groups recent stars",

@@ -108,9 +108,10 @@ fn writes_a_request() {
         settle(&mut tour);
         tour.shot("rest");
         press(&mut tour, "paper", "copy-to");
-        tour.write("elena");
-        tour.wait("found Elena Vance \u{b7} Demo");
-        tour.click("found Elena Vance \u{b7} Demo");
+        let name = ows_shell::testing::colleague(&mut tour);
+        tour.write(&name);
+        tour.wait(&format!("found {name}"));
+        tour.click(&format!("found {name}"));
         settle(&mut tour);
         tour.shot("end");
         tour.click("send");

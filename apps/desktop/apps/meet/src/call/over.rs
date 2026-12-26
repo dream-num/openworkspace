@@ -2,7 +2,7 @@
 //! person is in.
 
 use super::{
-    At, Desk, Room, Stand, joining,
+    Desk, Room, Stand, joining,
     look::{Tone, dark, filled, round},
 };
 use gpui::{
@@ -47,12 +47,6 @@ pub fn ringing(window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Over::new(window, cx)).into()
 }
 
-/// What the shell shows the system's notification of a call under: the link of the server's own notice of it
-/// (`modules/notifications/server/sources.ts`).
-fn tag(call: &str) -> String {
-    format!("/{}", At::Call(call.to_owned()).route())
-}
-
 impl Over {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let desk = Desk::of(cx);
@@ -95,9 +89,6 @@ impl Over {
         let known = self.chimes.as_ref().map(|(call, _)| call.clone());
         if known.as_deref() == now.as_ref().map(|it| it.call.as_str()) {
             return;
-        }
-        if let Some(call) = known {
-            cx.dismiss_system_notification(&tag(&call)).detach();
         }
         self.chimes = None;
         self.agent = None;

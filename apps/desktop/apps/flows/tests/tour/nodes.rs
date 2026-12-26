@@ -1,7 +1,7 @@
 //! Data the organization publishes for flows, in versions: a step that reads it, the strip about a newer version, a
 //! flow that stops because the columns are others now, and one that stopped because it kept failing.
 
-use crate::{Server, begin, choose, fill, go, needs, own_name, saved};
+use crate::{Server, all_mine, begin, choose, fill, go, needs, own_name, saved};
 use ows_ui::Language;
 use serde_json::{Value, json};
 use std::{path::PathBuf, time::Duration};
@@ -142,7 +142,7 @@ fn published(look: &str, language: Language) {
     go(&mut tour, ["flows", "r", &run]);
     tour.wait("state failed");
     tour.shot("stopped");
-    go(&mut tour, ["flows", "mine"]);
+    all_mine(&mut tour);
     fill(&mut tour, "search-flows", &name);
     tour.wait(&format!("flow {name}"));
     tour.shot("listed");
@@ -210,7 +210,7 @@ fn paused(look: &str, language: Language) {
     }
     limit(&server, None);
     assert_eq!(flow()["enabled"], false);
-    go(&mut tour, ["flows", "mine"]);
+    all_mine(&mut tour);
     fill(&mut tour, "search-flows", &name);
     tour.wait(&format!("flow {name}"));
     tour.shot("listed");

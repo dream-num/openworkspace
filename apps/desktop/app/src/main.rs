@@ -30,6 +30,7 @@ use std::sync::Arc;
 actions!(open_workspace, [Quit]);
 /// The client's name for the system: its bundle, its windows and its notifications go by it.
 const ID: &str = "io.openworkspace.desktop";
+const NAME: &str = "Open Workspace";
 const QUIT: &str = if cfg!(target_os = "macos") {
     "cmd-q"
 } else {
@@ -153,13 +154,18 @@ fn main() {
         // Kept here, so that the channel stays open while the client runs.
         let _links = &links;
         gpui_component::init(cx);
-        cx.set_app_identity(ID, "Open Workspace");
+        cx.set_app_identity(ID, NAME);
+        // After the components, which would hear the clicks on the system's notifications otherwise.
+        ows_shell::announce::begin(ID, NAME, cx);
         texts();
         ows_shell::init();
         ows_ui::voice::use_sound(ows_sound::devices(), cx);
         ows_ui::capture::use_capture(ows_capture::devices(), cx);
         ows_ui::capture::use_calls(ows_meet::call::goes_on, cx);
         ows_shell::keys(cx);
+        if let Some(memory) = ows_computer::memory() {
+            ows_ui::apart::has_memory(memory);
+        }
         // A computer whose disk takes nothing still runs the client: it only forgets.
         let store = Store::open(&folder).unwrap_or_else(|_| Store::in_memory());
         match start.look {
@@ -272,7 +278,8 @@ fn main() {
             }
         })
         .detach();
-        cx.on_app_quit(move |_| {
+        cx.on_app_quit(move |cx| {
+            ows_shell::announce::end(cx);
             reports::ended_well(&quits);
             async {}
         })

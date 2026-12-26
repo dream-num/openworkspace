@@ -1,6 +1,7 @@
 use super::{DENSE, Graph, Mode, Shown};
 use crate::{
     bits::{plain_chip, small, wide_button},
+    goal::Room,
     relations::CATEGORIES,
 };
 use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*, px};
@@ -31,10 +32,15 @@ impl Graph {
                 }))
                 .named(id)
         });
-        let find = div()
-            .relative()
-            .child(finder(&self.find, cx).w(px(220.)).cleanable(true))
-            .named("find-connection");
+        let whole = self.goal.read(cx).room == Room::Whole;
+        let find = finder(&self.find, cx).cleanable(true);
+        let field = div().relative();
+        let find = if whole {
+            field.child(find.w(px(220.)))
+        } else {
+            field.flex_1().min_w_0().child(find.w_full())
+        };
+        let find = find.named("find-connection");
         let modes = [
             (Mode::Overview, "mode-overview", "projects.graph.overview"),
             (Mode::Focus, "mode-focus", "projects.graph.focus"),
@@ -62,20 +68,25 @@ impl Graph {
                 .on_click(cx.listener(|this, _, _, cx| this.compare(None, cx)))
                 .named("stop-comparing"),
         };
-        row()
-            .flex_wrap()
+        let expand = wide_button(
+            &self.goal,
+            "projects.graph.expand",
+            "projects.graph.collapse",
+            cx,
+        );
+        let line = row()
             .gap(px(8.))
             .child(segments(cx).children(views))
             .children(modes.map(|modes| modes.ml(px(8.))))
-            .child(div().flex_1())
-            .child(find)
-            .child(compare)
-            .child(wide_button(
-                &self.goal,
-                "projects.graph.expand",
-                "projects.graph.collapse",
-                cx,
-            ))
+            .child(div().flex_1());
+        if whole {
+            return line.child(find).child(compare).child(expand);
+        }
+        // Where the line is short, what one looks for stands below how it is drawn.
+        column()
+            .gap(px(8.))
+            .child(line.child(expand))
+            .child(row().gap(px(8.)).child(find).child(compare))
     }
     pub(super) fn draw_filters(&self, shown: &Shown, cx: &mut Context<Self>) -> Div {
         let choose = |id: &'static str,

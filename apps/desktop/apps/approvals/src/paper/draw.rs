@@ -10,10 +10,13 @@ use gpui_component::{Disableable, button::ButtonVariants, scroll::ScrollableElem
 use ows_ui::{
     Loaded, Named, Off, Paints, Words,
     parts::{
-        Worded, button, chip, column, failed, field, heading, icon_button, input, main_head, quiet,
-        row, small_button, symbol, waiting_rows,
+        HEAD, Worded, button, chip, column, failed, field, heading, icon_button, input, main_head,
+        measured, quiet, row, small_button, symbol, waiting_rows,
     },
 };
+
+/// From how much room on the way a request will take stands beside it.
+const BESIDE: f32 = 640.;
 
 impl Paper {
     fn draw_head(&self, cx: &mut Context<Self>) -> Div {
@@ -83,7 +86,7 @@ impl Paper {
                 ),
         )
     }
-    fn draw_preview(&self, cx: &mut Context<Self>) -> Div {
+    fn draw_preview(&self, narrow: bool, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
         let version = self.preview.ready().map(|preview| {
             let words = cx.text_with(
@@ -112,10 +115,14 @@ impl Paper {
                 .into_any_element(),
         };
         column()
-            .w(px(320.))
             .flex_none()
-            .h_full()
-            .border_l_1()
+            .map(|way| {
+                if narrow {
+                    way.w_full().h_1_3().border_t_1()
+                } else {
+                    way.w(px(320.)).h_full().border_l_1()
+                }
+            })
             .border_color(paint.outline_variant)
             .bg(paint.surface_container_low)
             .child(
@@ -123,7 +130,7 @@ impl Paper {
                     .flex_none()
                     .justify_between()
                     .px(px(16.))
-                    .h(px(48.))
+                    .h(px(HEAD))
                     .child(
                         row()
                             .gap(px(6.))
@@ -207,16 +214,25 @@ impl Render for Paper {
             .children(materials)
             .children(copy)
             .children(note);
-        column().size_full().child(self.draw_head(cx)).child(
-            row()
-                .flex_1()
+        // One that is written anew stands under the head of its request.
+        let head = (!again).then(|| self.draw_head(cx));
+        let room = |this: &mut Self, room: gpui::Size<gpui::Pixels>, cx: &mut Context<Self>| {
+            if std::mem::replace(&mut this.room, room.width) != room.width {
+                cx.notify();
+            }
+        };
+        let narrow = self.room < px(BESIDE);
+        let both = if narrow { column() } else { row() };
+        let page = column().relative().size_full().child(measured(room, cx));
+        page.children(head).child(
+            both.flex_1()
                 .min_h_0()
                 .items_stretch()
                 .child(
                     column()
                         .flex_1()
                         .min_w_0()
-                        .h_full()
+                        .min_h_0()
                         .child(
                             div()
                                 .relative()
@@ -257,7 +273,7 @@ impl Render for Paper {
                                 ),
                         ),
                 )
-                .child(self.draw_preview(cx)),
+                .child(self.draw_preview(narrow, cx)),
         )
     }
 }

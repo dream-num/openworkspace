@@ -25,7 +25,10 @@ use ows_api::todos::{
     item_list::Item, list_list::List,
 };
 use ows_ui::{
-    Calls, Entry, Loaded, Named, Page, Route, When, Words, Workspace, page,
+    Calls, Entry, Loaded, Named, Page, Route, When, Words, Workspace,
+    lists::Lists,
+    page,
+    pane::{Pane, Room},
     parts::{
         Ask, button, column, confirm, count, heading, icon_button, main_head, menu_item, row, side,
         side_button, side_head, side_row, side_section, symbol, toast, toast_problem,
@@ -62,6 +65,9 @@ pub struct Todos {
     place: Place,
     composer: Entity<InputState>,
     open: Option<(String, Entity<Detail>)>,
+    /// The person's lists and the details are each as wide as they draw them.
+    lists_at: Lists,
+    detail_at: Pane,
     /// A to-do a link names, opened once the to-dos are read.
     wanted: Option<String>,
     done_shown: bool,
@@ -87,6 +93,8 @@ impl Todos {
             place: Place::View("all"),
             composer,
             open: None,
+            lists_at: Lists::kept("todos", 0., cx),
+            detail_at: Pane::kept("todos", Room::DETAILS, cx),
             wanted: None,
             done_shown: false,
             rules: cx.new(Rules::new),
@@ -491,26 +499,34 @@ impl Todos {
         let new_list = side_button("new-list", "add", cx.text("todos.newList"), cx)
             .on_click(cx.listener(|this, _, window, cx| this.name_list(None, window, cx)))
             .named("new-list");
+        let scroll = self.rules.read(cx).scroll.clone();
         side(cx)
             .child(side_head(cx.text("todos.name"), div()))
             .child(
-                div().flex_1().min_h_0().child(
-                    column()
-                        .size_full()
-                        .overflow_y_scrollbar()
-                        .pb(px(12.))
-                        .children(views)
-                        .child(
-                            row()
-                                .justify_between()
-                                .pt(px(8.))
-                                .pr(px(8.))
-                                .child(side_section(cx.text("todos.lists")))
-                                .child(new_list),
-                        )
-                        .children(lists)
-                        .child(self.rules.clone()),
-                ),
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_h_0()
+                    .vertical_scrollbar(&scroll)
+                    .child(
+                        column()
+                            .id("side")
+                            .size_full()
+                            .overflow_y_scroll()
+                            .track_scroll(&scroll)
+                            .pb(px(12.))
+                            .children(views)
+                            .child(
+                                row()
+                                    .justify_between()
+                                    .pt(px(8.))
+                                    .pr(px(8.))
+                                    .child(side_section(cx.text("todos.lists")))
+                                    .child(new_list),
+                            )
+                            .children(lists)
+                            .child(self.rules.clone()),
+                    ),
             )
     }
 
@@ -596,19 +612,19 @@ impl Render for Todos {
         {
             self.look_at(&id, window, cx);
         }
-        row()
-            .items_stretch()
+        let list = column()
             .size_full()
-            .child(self.draw_side(cx))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .child(self.draw_head(cx))
-                    .children(self.may_add().then(|| self.draw_add(window, cx)))
-                    .child(div().flex_1().min_h_0().child(self.draw_list(window, cx))),
-            )
-            .children(self.open.as_ref().map(|(_, detail)| detail.clone()))
+            .child(self.draw_head(cx))
+            .children(self.may_add().then(|| self.draw_add(window, cx)))
+            .child(div().flex_1().min_h_0().child(self.draw_list(window, cx)));
+        let detail = self.open.as_ref();
+        let detail = detail.map(|(_, detail)| detail.clone().into_any_element());
+        let content = self
+            .detail_at
+            .draw(|this: &mut Self| &mut this.detail_at, list, detail, cx);
+        let side = |cx: &mut Context<Self>| self.draw_side(cx);
+        self.lists_at
+            .draw(|this| &mut this.lists_at, side, content, cx)
     }
 }
 

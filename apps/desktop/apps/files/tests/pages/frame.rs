@@ -2,7 +2,7 @@
 
 use super::walk::{api, at, call, file, language, make, text_of, trash, uncovered, upload};
 use ows_client::Api;
-use ows_ui::{Route, Workspace, tour::Stands};
+use ows_ui::{Route, Workspace, apart, tour::Stands};
 use ows_web::testing::{OnPage, Stage, Stages};
 use serde_json::json;
 use std::{
@@ -370,8 +370,8 @@ fn below(folder: &Path, files: &mut Vec<PathBuf>) {
 }
 
 /// When the parts of a file are there after it was opened in the client's window: its name, its menus, the file itself,
-/// the end of its outline, and the use of the menus. The first of a kind has no menus to begin with, the next one has
-/// those of the first, and going back to that one is at once.
+/// the end of its outline, and the use of the menus. The first of a kind has no menus to begin with, the next ones have
+/// those of the first. Going back to one is at once, and so is taking it into a window of its own.
 pub(crate) async fn timed(stages: &Stages) {
     const PARTS: [&str; 5] = ["name", "menus", "file", "clear", "menus work"];
     let stage = at(stages, "clear:light", language()).await;
@@ -380,20 +380,38 @@ pub(crate) async fn timed(stages: &Stages) {
     if std::env::var_os("OWS_KEEP_FILES").is_some() {
         have_editors(&stage).await;
     }
+    // As on a computer with the memory for it.
+    apart::has_memory(16 << 30);
+    stage.update(ows_files::make_ready);
+    stage.pass(Duration::from_secs(9)).await;
+    let client = stage;
     for kind in kinds.split(' ') {
-        let files = [make(&api, kind), make(&api, kind)];
+        let files = [make(&api, kind), make(&api, kind), make(&api, kind)];
         for (turn, (id, name)) in [
             ("first", &files[0]),
             ("next", &files[1]),
+            ("third", &files[2]),
             ("back", &files[0]),
+            ("again", &files[1]),
+            ("window", &files[1]),
         ] {
             let mut took = [None; PARTS.len()];
             let mut pictures = 0;
+            let place = Route::of(["file", id]);
             let asked = Instant::now();
-            stage.update(|window, cx| {
+            client.update(|window, cx| {
                 Workspace::expect_file(id, name, kind, cx);
-                ows_ui::open(Route::of(["file", id]), window, cx);
+                if turn == "window" {
+                    apart::opens(&place, window, cx);
+                } else {
+                    ows_ui::open(place.clone(), window, cx);
+                }
             });
+            let own = match turn {
+                "window" => Some(client.turn_to(&place).await),
+                _ => None,
+            };
+            let stage = own.as_ref().unwrap_or(&client);
             while took.iter().any(Option::is_none) {
                 stage.draws_after(Duration::from_millis(4)).await;
                 let there = |name: &str| Stands::place(name).is_some();
@@ -428,16 +446,32 @@ pub(crate) async fn timed(stages: &Stages) {
             stage.shot(&format!("stages-{kind}-{turn}-2")).await;
             stage.pass(Duration::from_millis(3000)).await;
             stage.shot(&format!("stages-{kind}-{turn}-3")).await;
+            if let Some(own) = own {
+                own.press_close();
+                client.pass(Duration::from_millis(500)).await;
+            }
         }
         files.iter().for_each(|(id, _)| trash(&api, id));
     }
-    stage.close();
+    client.close();
 }
 
-/// Two documents one after the other in the client's window share one page. What was typed last into the first is saved
-/// before the second has the page, each shows its own text, name and menus, and the first is there again after it.
+const MARK: &str = "window.openWorkspaceWalk";
+/// The page of a document that is open already, and shows it at once.
+async fn used<'a>(stage: &'a Stage, name: &str) -> OnPage<'a> {
+    stage.wait(&format!("name {name}")).await;
+    stage.wait("acts").await;
+    assert!(Stands::place("outline").is_none(), "it loads again");
+    let page = stage.page().await;
+    assert_eq!(page.run(&format!("return String({MARK})")).await, "used");
+    page
+}
+
+/// Documents one after the other in the client's window. The first two keep their pages, on a computer with little
+/// memory. The next file has the page of the one that was left first, which has saved what was typed last. Each shows its
+/// own text, name and menus. One that is taken into a window of its own is there as it stands, and so it is when that
+/// window has closed and it is opened again.
 pub(crate) async fn turns(stages: &Stages) {
-    const MARK: &str = "window.openWorkspaceWalk";
     let stage = at(stages, "clear:light", language()).await;
     let api = api(&stage);
     let files = [make(&api, "doc"), make(&api, "doc"), make(&api, "sheet")];
@@ -490,7 +524,31 @@ pub(crate) async fn turns(stages: &Stages) {
         stage.pass(Duration::from_millis(1500)).await;
     }
     println!("the pages were {}", turned.join(", "));
-    assert_eq!(turned[1..], ["used"; 4], "a page was made anew");
+    assert_eq!(turned[2..], ["used"; 3], "a page was made anew");
+
+    let (id, name) = &files[1];
+    let place = Route::of(["file", id]);
+    stage.update(|window, cx| ows_ui::open(place.clone(), window, cx));
+    used(&stage, name).await;
+    stage.update(|window, cx| apart::opens(&place, window, cx));
+    let own = stage.turn_to(&place).await;
+    used(&own, name).await.click_into_text(400., 200.).await;
+    own.write(" and goes on").await;
+    own.shot("turns-window").await;
+    own.click("tool.bold").await;
+    stage.wait_gone("page").await;
+    own.press_close();
+    stage
+        .until("the end of its window", async || {
+            (stage.windows() == 0).then_some(())
+        })
+        .await;
+    has(&stage, &api, id, "and goes on").await;
+    stage.update(|window, cx| ows_ui::open(place.clone(), window, cx));
+    used(&stage, name).await.click_into_text(700., 200.).await;
+    stage.write(" here").await;
+    stage.shot("turns-client").await;
+    has(&stage, &api, id, "goes on here").await;
     for (at, words) in words.iter().enumerate() {
         let text = text_of(&api, &files[at].0);
         assert!(text.contains(words), "{text}");

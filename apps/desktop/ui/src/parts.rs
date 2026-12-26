@@ -5,6 +5,7 @@ use crate::{
     look::{Look, Paints, contrast, of_person, over},
     palette::AVATARS,
     picture::picture,
+    said::{Kind, Said},
     switch::Switch,
     workspace::Words,
 };
@@ -21,7 +22,6 @@ use gpui_component::{
     dialog::Dialog,
     input::{Input, InputState, Textarea, TextareaState},
     menu::PopupMenuItem,
-    notification::Notification,
     scroll::ScrollableElement,
     skeleton::Skeleton,
 };
@@ -410,7 +410,7 @@ impl RenderOnce for OnRow {
 }
 
 /// A button without a ground of its own, on one that is not the content's.
-fn on_ground(button: Button, on: Hsla, cx: &App) -> Button {
+pub(crate) fn on_ground(button: Button, on: Hsla, cx: &App) -> Button {
     button.custom(
         ButtonCustomVariant::new(cx)
             .foreground(on)
@@ -481,9 +481,12 @@ pub fn resting() -> Vec<BoxShadow> {
     vec![BoxShadow::new(px(0.), px(1.), gpui::black().opacity(0.06)).blur_radius(px(2.))]
 }
 
-/// How wide the list on the left is, and how high its head and the content's are: they are one line.
+/// How wide the list on the left is.
 pub const SIDE: f32 = 260.;
-pub const HEAD: f32 = 49.;
+/// How high every head is with the line under it: of a list, of the content, of a panel beside it, of a file with its
+/// menus, and the bar of a window of its own. Two lines of words have room in it. Whatever stands side by side then has
+/// its line at one height, and so nothing says a height of its own.
+pub const HEAD: f32 = 57.;
 /// The list on the left of an app.
 pub fn side(cx: &App) -> Div {
     let paint = cx.paint();
@@ -912,13 +915,10 @@ pub fn menu_item(
 /// Says that something was done. The same words again take the place of those that are there, as one setting after
 /// another says that it is saved.
 pub fn toast(text: impl Into<SharedString>, window: &mut Window, cx: &mut App) {
-    struct Done;
-    let text = text.into();
-    let note = Notification::success(text.clone()).id1::<Done>(text);
-    window.push_notification(note, cx);
+    Said::new(Kind::Done, text).say(window, cx);
 }
-/// Says that something was done, with a button that takes it back or leads on. It goes by itself after a while, and
-/// when the next one comes: only what was done last is taken back.
+/// Says that something was done, with a button that takes it back or leads on. It goes by itself after a while. What is
+/// done next does not take it away: each stands for itself.
 pub fn toast_with(
     text: impl Into<SharedString>,
     action: impl Into<SharedString>,
@@ -926,46 +926,18 @@ pub fn toast_with(
     window: &mut Window,
     cx: &mut App,
 ) {
-    offer_toast(text.into(), action.into(), Rc::new(then), window, cx);
-}
-/// The note with something to press: there is one at a time.
-struct Last;
-fn offer_toast(
-    text: SharedString,
-    action: SharedString,
-    then: Then,
-    window: &mut Window,
-    cx: &mut App,
-) {
-    let note = Notification::success(text)
-        .id::<Last>()
-        .action(move |_, _, cx| {
-            let then = then.clone();
-            small_button("toast-action")
-                .label(action.clone())
-                .on_click(cx.listener(move |note, _, window, cx| {
-                    note.dismiss(window, cx);
-                    then(window, cx);
-                }))
-                .named("toast-action")
-        })
-        .autohide(true);
-    window.push_notification(note, cx);
-}
-/// Takes back the offer of the last [`toast_with`], where it would now undo more than it says.
-pub fn toast_over(window: &mut Window, cx: &mut App) {
-    window.remove_notification::<Last>(cx);
+    Said::new(Kind::Done, text)
+        .action(action, then)
+        .say(window, cx);
 }
 /// Says why something is not done as it was asked.
 pub fn toast_note(text: impl Into<SharedString>, window: &mut Window, cx: &mut App) {
-    window.push_notification(Notification::warning(text.into()), cx);
+    Said::new(Kind::Note, text).say(window, cx);
 }
-/// Says that something did not work, and why. The same problem again takes the place of the one that is there.
+/// Says that something did not work, and why, until the person closes it. The same problem again takes the place of the
+/// one that is there.
 pub fn toast_problem(error: &CallError, window: &mut Window, cx: &mut App) {
-    struct Problem;
-    let text = cx.problem(error);
-    let note = Notification::error(text.clone()).id1::<Problem>(text);
-    window.push_notification(note, cx);
+    Said::new(Kind::Problem, cx.problem(error)).say(window, cx);
 }
 
 /// Asks before something that cannot be taken back, or reaches others. `danger` is for what destroys: then Enter does

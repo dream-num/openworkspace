@@ -1,6 +1,6 @@
 //! What a person does with the flows they have: a favorite, on and off, what the list shows, an approval, and a trace.
 
-use crate::{Server, begin, choose, confirm, fill, go, own_name};
+use crate::{Server, all_mine, begin, choose, confirm, fill, go, own_name};
 use ows_ui::Language;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -35,7 +35,9 @@ fn keeping(look: &str, language: Language) {
     tour.click(&format!("run {name}"));
     confirm(&mut tour);
     tour.wait("approve");
+    // What waits for the person stands over all the runs, once none is open beside them.
     go(&mut tour, ["flows", "activity"]);
+    tour.click("leave-place");
     let approve = format!("approve May {name} go on?");
     tour.wait(&approve);
     tour.shot("asked");
@@ -55,7 +57,7 @@ fn keeping(look: &str, language: Language) {
     tour.click("open-trace");
     tour.wait("timeline");
     tour.shot("trace");
-    go(&mut tour, ["flows", "mine"]);
+    all_mine(&mut tour);
     fill(&mut tour, "search-flows", &name);
     tour.wait(&format!("on {name}"));
     tour.click(&format!("on {name}"));

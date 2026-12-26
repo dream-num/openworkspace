@@ -341,6 +341,7 @@
   "chat.ephemeral.endedBadge": "已结束",
   "chat.ephemeral.endedBanner": "此阅后即焚会话已为双方结束，无法继续发送消息。",
   "chat.ephemeral.endedPreview": "阅后即焚会话已结束",
+  "chat.ephemeral.notificationBody": "收到一条新的阅后即焚消息",
   "chat.ephemeral.personLabel": "收件人",
   "chat.ephemeral.preview": "阅后即焚消息",
   "chat.ephemeral.rangeHint": "允许范围：{min} 至 {max}（当前：{current}）",

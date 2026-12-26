@@ -12,7 +12,7 @@ use crate::{
     model::{Preview, Request, RequestCreate, RequestPreview, RequestResubmit, Schema, Template},
     project::{self, OfProject},
 };
-use gpui::{AppContext, Context, Entity, EventEmitter, Subscription, Window};
+use gpui::{AppContext, Context, Entity, EventEmitter, Pixels, Subscription, Window, px};
 use gpui_component::input::{InputEvent, InputState};
 use ows_api::approvals as api;
 use ows_ui::{
@@ -55,6 +55,7 @@ pub struct Paper {
     /// Whether the name of the project was offered as the title.
     titled: bool,
     busy: bool,
+    room: Pixels,
     _heard: Vec<Subscription>,
 }
 impl EventEmitter<Said> for Paper {}
@@ -119,6 +120,10 @@ impl Paper {
         );
         (this.project, this.cover) = (Some(project), None);
         this
+    }
+    /// Something was written that is not sent.
+    pub fn is_dirty(&self) -> bool {
+        self.dirty
     }
     pub fn again(
         request: Request,
@@ -188,6 +193,11 @@ impl Paper {
                     this.changed(false, cx);
                 }
             }),
+            cx.subscribe(&note, |this, _, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    this.changed(false, cx);
+                }
+            }),
             cx.subscribe(&form, |this, _, _: &form::Changed, cx| {
                 this.changed(true, cx)
             }),
@@ -218,6 +228,7 @@ impl Paper {
             restored: false,
             dirty: false,
             busy: false,
+            room: px(0.),
             _heard: heard,
         };
         this.look_ahead(cx);

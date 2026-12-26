@@ -2,7 +2,7 @@
 //! --ignored`. It changes what it made itself and nothing else. With `OWS_TOUR_ALONE=1` the workspace is the tour's
 //! own: then it also begins a conversation and a call, merges every match and empties the trash.
 
-use ows_shell::testing::tour;
+use ows_shell::testing::{colleague, tour};
 use ows_ui::{Language, Workspace, tour::Tour};
 use serde_json::{Value, json};
 use std::{
@@ -164,6 +164,8 @@ impl Walk {
         tour.shot("saved");
         // And back to what it was.
         tour.click("toast-action");
+        // What is said waits while the pointer is over it.
+        tour.hover("find");
         tour.wait_gone("toast-action");
         tour.pass(Duration::from_millis(600));
         tour.click("detail-menu");
@@ -415,8 +417,9 @@ impl Walk {
             tour.shot("department");
         }
         tour.click("place directory");
-        look_for(tour, "Elena");
-        tour.click("member Elena Vance \u{b7} Demo");
+        let who = colleague(tour);
+        look_for(tour, &who);
+        tour.click(&format!("member {who}"));
         tour.wait("add-card");
         tour.shot("member");
         if alone() {

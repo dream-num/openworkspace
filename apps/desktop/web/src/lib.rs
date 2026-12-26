@@ -12,6 +12,7 @@ mod leave;
 #[cfg(target_os = "linux")]
 mod linux;
 mod lock;
+pub mod loose;
 #[cfg(target_os = "macos")]
 #[path = "mac/mod.rs"]
 mod native;
@@ -19,15 +20,17 @@ mod native;
 #[path = "other.rs"]
 mod native;
 mod page;
+mod stand;
 #[cfg(feature = "testing")]
 pub mod testing;
 mod text;
 mod told;
 
-pub use ahead::get_editors;
+pub use ahead::{get_editors, place as editors};
 pub use frames::origins_of_site;
 pub use leave::{leave_all, may_close};
 pub use page::{Happened, Part, WebPage, Zoom};
+pub use stand::{Stand, Stands};
 pub use text::{Pictures, WebText};
 
 use gpui::{App, Global};

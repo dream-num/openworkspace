@@ -37,7 +37,9 @@ use gpui_component::{Disableable, Selectable, scroll::ScrollableElement};
 use ows_api::Capability;
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{Worded, chip, column, glyph, heading, icon_button, quiet, row, small_button, symbol},
+    parts::{
+        HEAD, Worded, chip, column, glyph, heading, icon_button, quiet, row, small_button, symbol,
+    },
 };
 use std::time::Duration;
 
@@ -211,7 +213,7 @@ pub fn framed(
         .named("close-panel");
     let head = row()
         .flex_none()
-        .h(px(49.))
+        .h(px(HEAD))
         .pl(px(16.))
         .pr(px(12.))
         .justify_between()

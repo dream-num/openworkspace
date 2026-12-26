@@ -3,13 +3,16 @@
 //! read and how it is drawn ([`Sheet`]).
 
 use crate::{
+    apart,
     form::{self, Form, Given},
     look::Paints,
+    pane::{Pane, Room},
     parts::{
         Ask, Named, Parts, Worded, column, confirm, failed, heading, icon_button, main_head, quiet,
         row, small_button, toast, toast_problem, waiting,
     },
     pieces,
+    place::Head,
     route::Route,
     workspace::{Calls, Loaded, Page, Words},
 };
@@ -30,6 +33,14 @@ pub fn reading<T>(read: impl FnOnce(&Api) -> Answer<T> + Send + 'static) -> Read
 pub fn nothing() -> Reading<()> {
     reading(|_| Ok(()))
 }
+
+/// How wide the details beside a page are.
+const BESIDE: Room = Room {
+    least: 320.,
+    usual: 440.,
+    most: 720.,
+    content: 420.,
+};
 
 /// What a page shows under its head.
 pub enum Body {
@@ -90,6 +101,9 @@ pub struct Board<S: Sheet> {
     pub at: Route,
     pub busy: bool,
     beside: Option<(String, AnyView)>,
+    beside_at: Pane,
+    /// Set where it is a place that stands alone (`apart`): the app it is of, and its address.
+    alone: Option<(&'static str, Route)>,
     /// Takes the keys when a page opens beside, so that Escape closes it.
     focus: FocusHandle,
     /// Set where it stands beside another page: what closes it, and who hears that something changed.
@@ -114,6 +128,8 @@ impl<S: Sheet> Board<S> {
             at: Route::default(),
             busy: false,
             beside: None,
+            beside_at: Pane::kept("board", BESIDE, cx),
+            alone: None,
             focus: cx.focus_handle(),
             closed: None,
             changed: None,
@@ -138,6 +154,12 @@ impl<S: Sheet> Board<S> {
                 }
             },
         );
+    }
+
+    /// It stands alone at this address, at the right of what the app lists or in a window of its own.
+    pub fn stands_alone(mut self, app: &'static str, route: Route) -> Self {
+        self.alone = Some((app, route));
+        self
     }
 
     /// The tab that is open: the one the address names, or the first.
@@ -355,7 +377,7 @@ impl<S: Sheet> Board<S> {
     }
 
     /// `wide` is how wide the parts under it grow, where that is less than the page.
-    fn draw_head(&self, wide: Option<f32>, cx: &mut Context<Self>) -> AnyElement {
+    fn draw_head(&self, wide: Option<f32>, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let title = self.sheet.title(self.read.ready(), cx);
         let mut actions = match self.read.ready() {
             Some(read) => S::actions(self, read, cx),
@@ -364,6 +386,15 @@ impl<S: Sheet> Board<S> {
         // Beside details there is room for the main button, which stands last, and for the title.
         if self.beside.is_some() {
             actions.drain(..actions.len().saturating_sub(1));
+        }
+        if let Some((app, route)) = &self.alone {
+            let mut head = Head::of(app, title);
+            head.actions = actions;
+            // The browser opens what is open here, and not only the first part of it.
+            let mut here = route.clone();
+            here.path.extend(self.at.path.iter().cloned());
+            head.route = Some(here);
+            return head.draw(px(0.), window, cx);
         }
         let close = self.closed.is_some().then(|| {
             icon_button("close-details", "close", cx.text("ui.close"))
@@ -470,10 +501,18 @@ impl<S: Sheet> Page for Board<S> {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         self.turn_to(route.clone(), window, cx);
     }
+    fn title(&self, cx: &App) -> Option<SharedString> {
+        self.alone.as_ref()?;
+        Some(self.sheet.title(Some(self.read.ready()?), cx))
+    }
+    fn bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        self.alone.as_ref()?;
+        Some(self.draw_head(None, window, cx))
+    }
     /// Read again when the person comes back: the server announces no change of a member or a group.
     fn shown(&mut self, shown: bool, _: &mut Window, cx: &mut Context<Self>) {
         if shown && self.read.ready().is_some() {
-            self.again(cx);
+            self.touched(cx);
         }
     }
 }
@@ -483,9 +522,19 @@ impl<S: Sheet> Render for Board<S> {
         let pane = self.closed.is_some();
         let (body, wide) = self.draw_body(window, cx);
         let paint = cx.paint();
-        row()
-            .items_stretch()
+        // In a window of its own the head is the window's bar.
+        let has_head = self.alone.is_none() || !apart::is_apart(window, cx);
+        let head = has_head.then(|| self.draw_head(wide, window, cx));
+        let page = column()
             .size_full()
+            .when(pane, |page| page.bg(paint.surface))
+            .children(head)
+            .children(self.draw_tabs(cx))
+            .child(div().flex_1().min_h_0().child(body));
+        let beside = self.beside.as_ref();
+        let beside = beside.map(|(_, pane)| pane.clone().into_any_element());
+        self.beside_at
+            .draw(|board: &mut Self| &mut board.beside_at, page, beside, cx)
             .track_focus(&self.focus)
             // What stands beside is the last thing that was opened: Escape closes it first.
             .on_key_down(cx.listener(|board, event: &KeyDownEvent, window, cx| {
@@ -493,25 +542,6 @@ impl<S: Sheet> Render for Board<S> {
                     cx.stop_propagation();
                     board.close(window, cx);
                 }
-            }))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .when(pane, |page| page.bg(paint.surface))
-                    .child(self.draw_head(wide, cx))
-                    .children(self.draw_tabs(cx))
-                    .child(div().flex_1().min_h_0().child(body)),
-            )
-            .children(self.beside.as_ref().map(|(_, pane)| {
-                div()
-                    .w(px(440.))
-                    .flex_none()
-                    .h_full()
-                    .border_l_1()
-                    .border_color(paint.outline_variant)
-                    .child(pane.clone())
             }))
     }
 }

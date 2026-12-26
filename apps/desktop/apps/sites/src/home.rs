@@ -1,7 +1,7 @@
 //! The sites a person has: which ones the side shows, the way to start one, the list, and the chosen one beside it.
 
 use crate::{
-    Sites, copy_link, cover, place,
+    Sites, copy_link, cover, place, seen,
     start::{GAP, Grid, high},
 };
 use gpui::{
@@ -19,6 +19,7 @@ use ows_api::sites::project_list::Project as Site;
 use ows_ui::{
     Loaded, Named, Paints, Route, When, Words, Workspace, beside,
     cards::{Tone, state},
+    lists,
     parts::{
         Worded, column, empty, failed, heading, icon_button, lifted, main_head, measured,
         menu_item, quiet, row, side, side_head, side_row, side_section, small_button, symbol,
@@ -106,27 +107,106 @@ impl Sites {
             cx,
         );
         let width = f32::from(self.width) - 2. * EDGE;
-        row()
+        column()
             .size_full()
-            .items_stretch()
-            .child(self.draw_side(cx))
+            .bg(cx.paint().content)
+            .child(head)
             .child(
-                column()
+                div()
+                    .relative()
                     .flex_1()
-                    .min_w_0()
-                    .bg(cx.paint().content)
-                    .child(head)
-                    .child(
-                        div()
-                            .relative()
-                            .flex_1()
-                            .min_h_0()
-                            .child(measured)
-                            .children((width > 0.).then(|| self.draw_page(width, cx))),
-                    ),
+                    .min_h_0()
+                    .child(measured)
+                    .children((width > 0.).then(|| self.draw_page(width, cx))),
             )
-            .children(self.detail.clone())
             .into_any_element()
+    }
+
+    /// The sites that the side and the search leave.
+    pub(crate) fn listed(&self, cx: &App) -> Vec<Site> {
+        let words = self.search.read(cx).value().trim().to_lowercase();
+        let shown = |site: &&Site| belongs(site, self.view) && has_words(site, &words);
+        let sites = self.sites.ready().into_iter().flatten();
+        sites.filter(shown).cloned().collect()
+    }
+    /// The sites at the left of the one that is open.
+    pub(crate) fn draw_list(&self, cx: &mut Context<Self>) -> AnyElement {
+        let title = cx.text(&format!("sites.view.{}", self.view));
+        let make = icon_button("make", "add", cx.text("sites.create"))
+            .on_click(cx.listener(|this, _, window, cx| this.make_blank(window, cx)))
+            .named("make");
+        let head = self.lists.head(|this| &mut this.lists, title, make, cx);
+        let sites = self.listed(cx);
+        let list = if let Some(state) = self.state(&sites, cx) {
+            div().flex_1().min_h_0().child(state)
+        } else {
+            let count = sites.len();
+            let line =
+                move |this: &mut Self, at: usize, window: &mut Window, cx: &mut Context<Self>| {
+                    this.draw_short(&sites[at], window, cx)
+                };
+            self.lists.lines(count, line, cx)
+        };
+        column()
+            .size_full()
+            .bg(cx.paint().surface)
+            .child(head)
+            .child(lists::search(&self.search, cx))
+            .child(list)
+            .into_any_element()
+    }
+    fn draw_short(&self, site: &Site, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let state = match &site.published {
+            Some(_) => cx.text("sites.published"),
+            None => cx.text("sites.draft"),
+        };
+        let more = match (&site.address, site.updated_at) {
+            (Some(address), _) => format!(" \u{b7} /s/{address}"),
+            (None, Some(at)) => format!(" \u{b7} {}", cx.clock().short(at as i64)),
+            _ => String::new(),
+        };
+        let id = SharedString::from(site.id.clone());
+        let item = lists::item(id, self.is_open(site), cx)
+            .child(self.draw_sheet(site, (44., 32.), window, cx))
+            .child(lists::words(
+                site.name.clone(),
+                format!("{state}{more}"),
+                cx,
+            ));
+        self.active(item, site, cx)
+    }
+    pub(crate) fn is_open(&self, site: &Site) -> bool {
+        self.open
+            .as_deref()
+            .is_some_and(|open| seen::is(site, open))
+    }
+    /// The small picture of a site before its name.
+    fn draw_sheet(
+        &self,
+        site: &Site,
+        (wide, high): (f32, f32),
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let version = site.updated_at.unwrap_or_default() as i64;
+        let sheet = match picture(&cover_of(&site.id, version), window, cx) {
+            Some(picture) => div().size_full().child(
+                picture
+                    .size_full()
+                    .rounded(px(3.))
+                    .object_fit(ObjectFit::Cover),
+            ),
+            None => cover::drawn(&site.id, "", wide),
+        };
+        div()
+            .flex_none()
+            .w(px(wide))
+            .h(px(high))
+            .overflow_hidden()
+            .rounded(px(4.))
+            .border_1()
+            .border_color(cx.paint().card_outline)
+            .child(sheet)
     }
 
     /// Whether sites stand as cards or in lines.
@@ -152,7 +232,7 @@ impl Sites {
         }))
     }
 
-    fn draw_side(&self, cx: &mut Context<Self>) -> Div {
+    pub(crate) fn draw_side(&self, cx: &mut Context<Self>) -> Div {
         side(cx)
             .child(side_head(cx.text("sites.name"), div()))
             .children(VIEWS.map(|view| self.draw_view(view, cx)))
@@ -177,6 +257,7 @@ impl Sites {
             )
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.view = view;
+                this.lists.chose();
                 // The details beside the list are those of a site in it.
                 let open = this
                     .detail
@@ -198,31 +279,8 @@ impl Sites {
         if starts && self.whole_gallery {
             return self.draw_gallery(width, cx);
         }
-        let shown = |site: &&Site| belongs(site, self.view) && has_words(site, &words);
-        let sites = self.sites.ready().into_iter().flatten();
-        let sites: Vec<_> = sites.filter(shown).cloned().collect();
-        let state = match &self.sites {
-            Loaded::Waiting => Some(waiting_rows(6).into_any_element()),
-            Loaded::Failed(error) => {
-                let retry = cx.listener(|this, _, _, cx| {
-                    this.sites = Loaded::Waiting;
-                    this.read(cx);
-                    cx.notify();
-                });
-                Some(failed(error, retry, cx).into_any_element())
-            }
-            Loaded::Ready(_) if sites.is_empty() => {
-                let (title, lead) = if words.is_empty() {
-                    ("sites.none", "sites.noneLead")
-                } else {
-                    ("sites.noneFound", "sites.noneFoundLead")
-                };
-                let empty = empty("app-sites", cx.text(title), Some(cx.text(lead)), cx);
-                Some(empty.named("empty").into_any_element())
-            }
-            Loaded::Ready(_) => None,
-        };
-        if let Some(state) = state {
+        let sites = self.listed(cx);
+        if let Some(state) = self.state(&sites, cx) {
             let start = starts.then(|| self.draw_start(width, cx));
             return column()
                 .size_full()
@@ -298,6 +356,32 @@ impl Sites {
             .into_any_element()
     }
 
+    /// What stands in the place of the sites where there are none.
+    fn state(&self, sites: &[Site], cx: &mut Context<Self>) -> Option<AnyElement> {
+        let words = self.search.read(cx).value().trim().to_lowercase();
+        match &self.sites {
+            Loaded::Waiting => Some(waiting_rows(6).into_any_element()),
+            Loaded::Failed(error) => {
+                let retry = cx.listener(|this, _, _, cx| {
+                    this.sites = Loaded::Waiting;
+                    this.read(cx);
+                    cx.notify();
+                });
+                Some(failed(error, retry, cx).into_any_element())
+            }
+            Loaded::Ready(_) if sites.is_empty() => {
+                let (title, lead) = if words.is_empty() {
+                    ("sites.none", "sites.noneLead")
+                } else {
+                    ("sites.noneFound", "sites.noneFoundLead")
+                };
+                let empty = empty("app-sites", cx.text(title), Some(cx.text(lead)), cx);
+                Some(empty.named("empty").into_any_element())
+            }
+            Loaded::Ready(_) => None,
+        }
+    }
+
     fn rows(&self, sites: usize, starts: bool, many: usize) -> Vec<Row> {
         let mut rows = vec![];
         if starts {
@@ -317,9 +401,10 @@ impl Sites {
         detail.is_some_and(|detail| detail.read(cx).site() == site.id)
     }
 
-    /// What every site does wherever it stands: one click shows what there is to know of it, and a second opens it.
+    /// What every site does wherever it stands: a click opens it at the right, and the second press of a double click
+    /// takes it from there into a window of its own.
     fn active(&self, stands: Stateful<Div>, site: &Site, cx: &mut Context<Self>) -> AnyElement {
-        let (this, context_of, opened) = (cx.entity(), site.clone(), site.clone());
+        let (this, context_of, opened) = (cx.entity(), site.clone(), place_of(site));
         stands
             .role(Role::Button)
             .aria_label(site.name.clone())
@@ -327,15 +412,7 @@ impl Sites {
             .tab_index(0)
             .relative()
             .cursor_pointer()
-            .on_click(
-                cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {
-                    if event.click_count() > 1 {
-                        ows_ui::open(place_of(&opened), window, cx);
-                    } else {
-                        this.select(&opened.id, window, cx);
-                    }
-                }),
-            )
+            .on_click(move |_, window, cx| ows_ui::open(opened.clone(), window, cx))
             .context_menu(move |menu, _, cx| menu_of_site(menu, &this, &context_of, cx))
             .named(format!("site {}", site.name))
             .into_any_element()
@@ -454,25 +531,7 @@ impl Sites {
     ) -> AnyElement {
         let paint = cx.paint();
         let chosen = self.is_chosen(site, cx);
-        let version = site.updated_at.unwrap_or_default() as i64;
-        let sheet = match picture(&cover_of(&site.id, version), window, cx) {
-            Some(picture) => div().size_full().child(
-                picture
-                    .size_full()
-                    .rounded(px(3.))
-                    .object_fit(ObjectFit::Cover),
-            ),
-            None => cover::drawn(&site.id, "", 60.),
-        };
-        let sheet = div()
-            .flex_none()
-            .w(px(60.))
-            .h(px(44.))
-            .overflow_hidden()
-            .rounded(px(4.))
-            .border_1()
-            .border_color(paint.card_outline)
-            .child(sheet);
+        let sheet = self.draw_sheet(site, (60., 44.), window, cx);
         let changed = site
             .updated_at
             .map(|at| cx.clock().short(at as i64))
@@ -531,7 +590,10 @@ fn menu_of_site(menu: PopupMenu, sites: &Entity<Sites>, site: &Site, cx: &mut Ap
     let to = |item: PopupMenuItem, route: Route| {
         item.on_click(move |_, window, cx| ows_ui::open(route.clone(), window, cx))
     };
-    let mut menu = menu;
+    let mut menu = menu.item(to(
+        menu_item("site-details", "info", cx.text("sites.details")),
+        Sites::about(&site.id),
+    ));
     if site.access.can_edit {
         menu = menu.item(to(
             menu_item("edit-site", "edit", cx.text("sites.edit")),

@@ -18,7 +18,7 @@ fn copies_a_flow_of_an_earlier_project() {
         tour.shot("earlier");
         tour.click("open-linked");
         settle(&mut tour);
-        tour.click("back-to-projects");
+        tour.click("leave-place");
         quay(&mut tour);
         section(&mut tour, "reference");
         tour.click("prepare people");
@@ -295,7 +295,7 @@ fn reads_what_was_known_on_a_day() {
         tour.shot("findings");
         press(&mut tour, "project overview", "next-up");
         settle(&mut tour);
-        tour.click("back-to-projects");
+        tour.click("leave-place");
         tour.wait("begin-project");
     }
 }

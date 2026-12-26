@@ -10,20 +10,21 @@ use crate::{
     model::{Request, RequestComment, RequestGet, RequestSummarize, Summary},
     paper::{self, Paper},
 };
+use futures_channel::oneshot;
 use gpui::{
-    App, Context, Entity, EventEmitter, ScrollHandle, SharedString, Subscription, Window,
-    prelude::*, px,
+    App, Context, Entity, EventEmitter, Pixels, ScrollHandle, SharedString, Subscription, Task,
+    Window, prelude::*, px,
 };
 use gpui_component::input::{InputEvent, InputState};
 use ows_api::approvals as api;
 use ows_ui::{
     Answer, CallError, Calls, Loaded, Words,
     money::money,
-    parts::{toast, toast_problem},
+    parts::{confirm, toast, toast_problem},
 };
+use std::cell::Cell;
 
 pub enum Said {
-    Close,
     /// Something changed that lists show.
     Changed,
     /// This person decided, said with the words given, and what waits next may follow.
@@ -44,6 +45,8 @@ pub struct RequestView {
     busy: bool,
     thinking: bool,
     scroll: ScrollHandle,
+    /// How much room it has at the right of the list, or in a window of its own.
+    room: Pixels,
     _heard: [Subscription; 2],
 }
 impl EventEmitter<Said> for RequestView {}
@@ -78,10 +81,54 @@ impl RequestView {
             busy: false,
             thinking: false,
             scroll: ScrollHandle::new(),
+            room: px(0.),
             _heard: heard,
         };
         this.read(cx);
         this
+    }
+
+    /// What it is called, once it is read.
+    pub fn called(&self) -> Option<SharedString> {
+        Some(self.request.ready()?.title.clone().into())
+    }
+    /// Its place is to close. A request that is being written anew is given up only by the person, whom it asks where
+    /// they see it.
+    pub fn leave(
+        &mut self,
+        asks: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<Task<bool>> {
+        let (paper, _) = self.paper.as_ref()?;
+        if !paper.read(cx).is_dirty() {
+            return None;
+        }
+        if !asks {
+            return Some(Task::ready(false));
+        }
+        let (tell, answer) = oneshot::channel();
+        let tell = Cell::new(Some(tell));
+        confirm(
+            cx.text("ui.discard.title"),
+            cx.text("ui.discard.lead"),
+            cx.text("ui.discard"),
+            true,
+            move |_, _| {
+                if let Some(tell) = tell.take() {
+                    tell.send(()).ok();
+                }
+            },
+            window,
+            cx,
+        );
+        Some(cx.spawn(async move |this, cx| {
+            let agreed = answer.await.is_ok();
+            if agreed {
+                this.update(cx, |this, _| this.paper = None).ok();
+            }
+            agreed
+        }))
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {

@@ -1,7 +1,7 @@
 //! A file that is open: the page's own editor or view of it, in the client's window or in one of its own (decision
 //! 0145). A file is content of the web, so the workspace's page draws it (decision 0139, item 3). The client draws the
 //! bar over it with the file's name, the menus and the tools of its editor, and brings what a browser would have around
-//! the page.
+//! the page. What another app draws itself, as a form, is that app's page in the same place (`apart::draws`).
 //!
 //! A file opens in stages, each as soon as it can be: its name, its menus and its tools as the last file of its kind had
 //! them, with the outline of such a file under them; then the file itself, which the outline gives way to.
@@ -9,6 +9,7 @@
 mod editor;
 mod head;
 mod outline;
+mod projects;
 
 use editor::{Editor, is_edited};
 use gpui::{
@@ -19,11 +20,13 @@ use gpui::{
 use ows_api::drive::{FileVersions, FileVersionsInput};
 use ows_ui::{
     Calls, Named, Page, Paints, Route, Words, Workspace,
-    apart::{self, Alone, Kind},
+    apart::{self, Alone, Drawn, Kind},
     page,
     parts::{column, measured, toast},
+    workspace::Opened,
 };
-use ows_web::{Happened, Part, WebPage, origins_of_site};
+use ows_web::{Happened, Part, WebPage, loose, origins_of_site};
+use std::time::Duration;
 
 /// Lets the client open files. Once, when it starts.
 pub fn offer() {
@@ -62,6 +65,44 @@ const HEAD: &[&str] = &[
 /// (`modules/meet/client/RecordingFile.tsx`).
 const RECORDING_HEAD: &[&str] = &[".ph-bar", ".mr-file-back"];
 
+/// Has a page ready for the first file, some time after the start, where the computer has the memory for one that may
+/// never be needed.
+pub fn make_ready(window: &mut Window, cx: &mut App) {
+    if apart::awake() > 2 {
+        loose::make_ahead(AHEAD, START, window, cx);
+    }
+}
+/// How long the client is left alone with its own start, and with a file that has just been drawn.
+const START: Duration = Duration::from_secs(5);
+const DRAWN: Duration = Duration::from_millis(800);
+
+/// The page that is made ahead has what the editors are made of.
+const AHEAD: loose::Ahead = loose::Ahead {
+    kind: "file",
+    at: ows_web::editors,
+    part: || part(""),
+};
+fn place_of(id: &str) -> String {
+    format!("file/{id}")
+}
+
+/// What the page of a file is asked to leave out and to tell.
+fn part(kind: &str) -> Part {
+    Part {
+        // One that is made ahead is for the editors.
+        framed: is_edited(kind) || kind.is_empty(),
+        hides: match kind {
+            "recording" => RECORDING_HEAD,
+            _ => HEAD,
+        },
+        until: Some(DRAWS),
+        doubts: Some(".message"),
+        waits: Some(WAITS),
+        heads: Some(HEADS),
+        ..Part::default()
+    }
+}
+
 pub struct File {
     id: String,
     /// Where in the file it stands: at a comment, or on a slide.
@@ -71,8 +112,12 @@ pub struct File {
     kind: SharedString,
     /// None until the file is known.
     page: Option<Entity<WebPage>>,
+    /// The page of the app that draws such a file, in the place of the workspace's page.
+    drawn: Option<(Drawn, Box<dyn Opened>)>,
     /// Its menus and tools, where the client draws them.
     editor: Option<Entity<Editor>>,
+    /// The projects it belongs to, over an editor.
+    projects: Option<Entity<projects::Linked>>,
     /// Its name while it is written.
     renames: Option<head::Renames>,
     /// What stands in the file's place.
@@ -84,6 +129,7 @@ pub struct File {
     wide: Pixels,
     focus: FocusHandle,
     heard: Vec<Subscription>,
+    _goes: Subscription,
 }
 
 /// The outline of the file over its page.
@@ -106,21 +152,26 @@ enum Rest {
     Gave,
 }
 
-/// The files of a window that nobody looks at. The page of one shows the next file in a fraction of the time that a new
-/// page takes, and there is one page in the memory instead of two. Coming back to the first is as fast.
+/// The files that are open and the windows they are in, the one that was left last at the end. Each keeps its page while
+/// nobody looks at it, so that coming back to it is at once. Where a window has as many as the computer has memory for
+/// (`apart::awake`), the next file gets the page of the one that was left first, and shows in it in a fraction of the
+/// time that a new page takes.
 #[derive(Default)]
-struct Resting(Vec<(AnyWindowHandle, WeakEntity<File>)>);
-impl Global for Resting {}
+struct Files(Vec<(AnyWindowHandle, WeakEntity<File>)>);
+impl Global for Files {}
 
 impl File {
-    fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self::is_last(window, cx);
         Self {
             id: String::new(),
             route: Route::default(),
             name: SharedString::default(),
             kind: SharedString::default(),
             page: None,
+            drawn: None,
             editor: None,
+            projects: None,
             renames: None,
             cover: Cover::Stands,
             seen: false,
@@ -128,6 +179,11 @@ impl File {
             wide: Pixels::ZERO,
             focus: cx.focus_handle(),
             heard: vec![],
+            _goes: cx.on_release(|this, cx| {
+                if let Some(page) = this.page.take().filter(|_| is_edited(&this.kind)) {
+                    loose::leave(&place_of(&this.id), page, cx);
+                }
+            }),
         }
     }
 
@@ -152,14 +208,15 @@ impl File {
         cx.call_in::<FileVersions>(window, input, move |this, answer, window, cx| {
             let Ok(file) = answer else {
                 // What the server does not say, the page says itself, such as why the file cannot be opened.
-                if this.page.is_none() {
+                if this.page.is_none() && this.drawn.is_none() {
                     this.show_kind(window, cx);
                 }
                 return;
             };
             store.keep(&account, &known_as, &(&file.file_name, &file.file_kind));
             this.name = file.file_name.into();
-            if this.page.is_none() || *this.kind != *file.file_kind {
+            let none = this.page.is_none() && this.drawn.is_none();
+            if none || *this.kind != *file.file_kind {
                 this.kind = file.file_kind.into();
                 this.show_kind(window, cx);
             }
@@ -169,6 +226,10 @@ impl File {
 
     /// Opens the page, once it is known whose frames it may show.
     fn show_kind(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(drawn) = apart::drawn(&self.kind) {
+            return self.draw(drawn, window, cx);
+        }
+        self.drawn = None;
         if self.kind != "site" {
             return self.show(vec![], window, cx);
         }
@@ -181,28 +242,42 @@ impl File {
         cx.notify();
     }
 
+    /// Has the app draw it that such files belong to.
+    fn draw(&mut self, drawn: Drawn, window: &mut Window, cx: &mut Context<Self>) {
+        if self.drawn.is_some() {
+            return;
+        }
+        let page = (drawn.page)(window, cx);
+        page.go(&drawn.route(&self.route), window, cx);
+        if self.seen {
+            page.shown(true, window, cx);
+        }
+        self.drawn = Some((drawn, page));
+        cx.notify();
+    }
+
     fn show(&mut self, frames: Vec<String>, window: &mut Window, cx: &mut Context<Self>) {
-        let place = format!("file/{}", self.id);
+        let place = place_of(&self.id);
         let route = self.route.clone();
         let edited = is_edited(&self.kind);
-        let part = Part {
-            framed: edited,
-            hides: match self.kind.as_str() {
-                "recording" => RECORDING_HEAD,
-                _ => HEAD,
-            },
-            until: Some(DRAWS),
-            waits: Some(WAITS),
-            heads: Some(HEADS),
-            ..Part::default()
-        };
-        let rested = edited.then(|| Self::page_at_rest(window, cx)).flatten();
-        let page = match rested {
-            Some(page) => {
-                page.update(cx, |page, cx| page.turn(&place, route, cx));
-                page
-            }
-            None => cx.new(|cx| WebPage::framing(&[&place], route, frames, part, window, cx)),
+        let own = edited.then(|| self.own_page(cx)).flatten();
+        let page = if let Some(page) = own {
+            page.update(cx, |page, cx| {
+                page.moves_to(window, cx);
+                if !route.query.is_empty() {
+                    page.go(route, window, cx);
+                }
+            });
+            page
+        } else if let Some(page) = edited.then(|| Self::other_page(window, cx)).flatten() {
+            page.update(cx, |page, cx| {
+                page.moves_to(window, cx);
+                page.turn(&place, route, cx);
+            });
+            page
+        } else {
+            let part = part(&self.kind);
+            cx.new(|cx| WebPage::framing(&[&place], route, frames, part, window, cx))
         };
         let told =
             cx.subscribe_in(
@@ -231,17 +306,32 @@ impl File {
                         this.rename(window, cx)
                     }
                     Happened::Moved(route) => this.route = route.clone(),
+                    // The next one will not wait for what the editors are made of.
+                    Happened::Drawn if edited => {
+                        if Self::others(window, cx).len() + 1 < apart::awake() {
+                            loose::make_ahead(AHEAD, DRAWN, window, cx);
+                        }
+                    }
                     Happened::Drawn => {}
                 },
             );
         self.heard = vec![told, cx.observe(&page, Self::uncover)];
         self.editor =
             edited.then(|| cx.new(|cx| Editor::new(&self.kind, page.clone(), window, cx)));
+        if edited && self.projects.is_none() {
+            let (id, name) = (self.id.clone(), self.name.clone());
+            let linked = cx.new(|cx| projects::Linked::new(id, name, cx));
+            self.heard.push(cx.observe(&linked, |_, _, cx| cx.notify()));
+            self.projects = Some(linked);
+        }
         if self.seen {
             page.update(cx, |page, cx| page.take_keyboard(window, cx));
         }
+        self.cover = match page.read(cx).is_drawn() {
+            true => Cover::Gone,
+            false => Cover::Stands,
+        };
         self.page = Some(page);
-        self.cover = Cover::Stands;
         cx.notify();
     }
 
@@ -250,12 +340,7 @@ impl File {
         let Some(page) = self.page.clone().filter(|_| is_edited(&self.kind)) else {
             return;
         };
-        let (here, own) = (window.window_handle(), cx.weak_entity());
-        let resting = &mut cx.default_global::<Resting>().0;
-        resting.retain(|(_, file)| file.upgrade().is_some());
-        if !resting.iter().any(|(_, file)| *file == own) {
-            resting.push((here, own));
-        }
+        Self::is_last(window, cx);
         self.rest = match page.update(cx, |page, cx| page.rests(window, cx)) {
             None => Rest::Rests,
             Some(saves) => Rest::Comes(cx.spawn(async move |this, cx| {
@@ -265,14 +350,35 @@ impl File {
             })),
         };
     }
-    /// The page of another file in this window that rests, if there is one.
-    fn page_at_rest(window: &Window, cx: &mut Context<Self>) -> Option<Entity<WebPage>> {
-        let (here, own) = (window.window_handle(), cx.entity_id());
-        let resting = cx.try_global::<Resting>()?.0.iter();
-        let others: Vec<_> = resting
-            .filter(|(window, file)| *window == here && file.entity_id() != own)
-            .filter_map(|(_, file)| file.upgrade())
-            .collect();
+    /// Puts this one at the end of the files.
+    fn is_last(window: &Window, cx: &mut Context<Self>) {
+        let (here, own) = (window.window_handle(), cx.weak_entity());
+        let files = &mut cx.default_global::<Files>().0;
+        files.retain(|(_, file)| *file != own && file.upgrade().is_some());
+        files.push((here, own));
+    }
+
+    /// The page this file has in another window, which it leaves now, or had until a moment ago. It goes on in this one
+    /// with all that was done in it.
+    fn own_page(&self, cx: &mut Context<Self>) -> Option<Entity<WebPage>> {
+        let own = cx.entity_id();
+        let files = cx.try_global::<Files>()?.0.iter();
+        let mut others = files.filter_map(|(_, file)| file.upgrade());
+        let other = others.find(|file| file.entity_id() != own && file.read(cx).id == self.id);
+        let page = other.and_then(|file| {
+            let page = file.read(cx).page.as_ref()?;
+            let can = page.read(cx).can_turn();
+            can.then(|| file.update(cx, |file, _| file.gives_page()))?
+        });
+        page.or_else(|| loose::left_by(&place_of(&self.id), cx))
+    }
+    /// A page that has what the editors are made of: of the file that was left first, where no more pages are to stay,
+    /// and otherwise the one that was made ahead.
+    fn other_page(window: &Window, cx: &mut Context<Self>) -> Option<Entity<WebPage>> {
+        let others = Self::others(window, cx);
+        if others.len() < apart::awake() {
+            return loose::made_ahead(AHEAD.kind, cx);
+        }
         others.iter().find_map(|file| {
             let rests = {
                 let file = file.read(cx);
@@ -281,6 +387,17 @@ impl File {
             };
             rests.then(|| file.update(cx, |file, _| file.gives_page()))?
         })
+    }
+    /// The files that were left in this window and have a page.
+    fn others(window: &Window, cx: &Context<Self>) -> Vec<Entity<Self>> {
+        let (here, own) = (window.window_handle(), cx.entity_id());
+        let files = cx.try_global::<Files>();
+        let files = files.into_iter().flat_map(|files| &files.0);
+        files
+            .filter(|(window, file)| *window == here && file.entity_id() != own)
+            .filter_map(|(_, file)| file.upgrade())
+            .filter(|file| file.read(cx).page.is_some())
+            .collect()
     }
     /// What is left is what the file is called.
     fn gives_page(&mut self) -> Option<Entity<WebPage>> {
@@ -356,6 +473,9 @@ impl Page for File {
             return;
         }
         self.route = route.clone();
+        if let Some((drawn, page)) = &self.drawn {
+            page.go(&drawn.route(route), window, cx);
+        }
         if let Some(page) = &self.page {
             page.update(cx, |page, cx| page.go(route.clone(), window, cx));
         }
@@ -363,6 +483,9 @@ impl Page for File {
 
     fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.seen = shown;
+        if let Some((_, page)) = &self.drawn {
+            return page.shown(shown, window, cx);
+        }
         if !shown {
             return self.rest(window, cx);
         }
@@ -375,15 +498,25 @@ impl Page for File {
         }
     }
     fn title(&self, cx: &App) -> Option<SharedString> {
-        Some(self.called(cx))
+        let drawn = self.drawn.as_ref();
+        drawn.map_or_else(|| Some(self.called(cx)), |(_, page)| page.title(cx))
     }
     fn bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
-        Some(self.head(window, cx))
+        match &self.drawn {
+            Some((_, page)) => page.bar(window, cx),
+            None => Some(self.head(window, cx)),
+        }
     }
     fn aside(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if let Some((_, page)) = &self.drawn {
+            return page.aside(window, cx);
+        }
         self.heads_itself(cx).then(|| self.buttons(window, cx))
     }
     fn leave(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<Task<bool>> {
+        if let Some((_, page)) = &self.drawn {
+            return page.leave(window, cx);
+        }
         let page = self.page.clone()?;
         Some(page.update(cx, |page, cx| page.leave(window, cx)))
     }
@@ -397,6 +530,9 @@ impl Focusable for File {
 
 impl Render for File {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some((_, page)) = &self.drawn {
+            return div().size_full().child(page.view());
+        }
         // In a window of its own the head is the window's bar. Here the person can put it away.
         let editor = self.editor.as_ref();
         let hidden = editor.is_some_and(|editor| editor.read(cx).is_hidden());

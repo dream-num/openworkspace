@@ -2,7 +2,7 @@
 //! next weeks, the files, the chat, and the records of it.
 
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render,
+    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Pixels, Render,
     SharedString, Subscription, Window, div, linear_color_stop, linear_gradient, prelude::*, px,
 };
 use gpui_component::{Selectable, button::ButtonVariants};
@@ -12,8 +12,8 @@ use ows_ui::{
     look::over,
     open, open_link,
     parts::{
-        Pressed, Worded, card, chip, column, failed, glyph, quiet, row, small_button, symbol,
-        waiting_rows,
+        Pressed, Worded, card, chip, column, failed, glyph, measured, quiet, row, small_button,
+        symbol, waiting_rows,
     },
     people::person,
 };
@@ -36,6 +36,8 @@ use crate::{
 const DAY: i64 = 86_400_000;
 /// How wide the column at the right is.
 const SIDE: f32 = 336.;
+/// From how much room on it stands there. In less its cards follow the others.
+const TWO: f32 = 760.;
 
 /// The tasks by how they stand, in the order of the band under them.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -70,6 +72,8 @@ pub struct Overview {
     /// Which tasks are listed under the counts.
     state: Option<State>,
     records: bool,
+    /// How wide the page is.
+    room: Pixels,
     _heard: [Subscription; 3],
 }
 impl Overview {
@@ -90,6 +94,7 @@ impl Overview {
             reports: Loaded::Waiting,
             state: None,
             records: false,
+            room: px(0.),
             _heard: heard,
         };
         overview.read(cx);
@@ -102,6 +107,28 @@ impl Overview {
         cx.call::<api::ProjectReportList>(input, |this, answer, _| {
             this.reports.take(answer.map(|answer| answer.reports));
         });
+    }
+
+    /// What the project is for, as its people wrote it, and until when.
+    fn draw_about(&self, goal: &Project, cx: &App) -> Option<Div> {
+        let about = goal.summary.as_deref().map(str::trim);
+        let about = about.filter(|words| !words.is_empty());
+        let due = goal.deadline().map(|at| {
+            let late = goal.active() && at < cx.clock().now().timestamp().as_millisecond();
+            let when = [("when", cx.long(at).into())];
+            row()
+                .gap(px(4.))
+                .when(late, |due| due.text_color(cx.paint().error))
+                .child(symbol("schedule").size(px(16.)))
+                .child(cx.text_with("projects.workspace.deadlineDue", &when))
+        });
+        (about.is_some() || due.is_some()).then(|| {
+            column()
+                .gap(px(4.))
+                .text_color(cx.paint().on_surface_variant)
+                .children(due)
+                .children(about.map(|words| div().child(words.to_owned())))
+        })
     }
 
     /// The one thing to do now: a request that came back, the next task, or a request that waits.
@@ -708,39 +735,49 @@ impl Render for Overview {
                 .on_click(move |_, window, cx| change(&entity, window, cx))
         });
         let checks = (goal.open_findings_count > 0).then(|| self.checks.clone());
+        let two = self.room >= px(TWO);
+        let side = |card: Div| {
+            if two {
+                card.flex_none().w(px(SIDE))
+            } else {
+                card.w_full()
+            }
+        };
+        let line = || if two { row().items_start() } else { column() }.gap(px(16.));
         // What is done next stands beside how the tasks stand. While these are listed the first keeps its height.
-        let first = row()
-            .items_stretch()
-            .when(self.state.is_some(), |first| first.items_start())
-            .gap(px(16.))
-            .child(
-                self.draw_next(&goal, &tasks, &asked, cx)
-                    .flex_1()
-                    .min_w(px(360.)),
-            )
-            .child(self.draw_tasks(&goal, &tasks, cx).flex_none().w(px(SIDE)));
+        let next = self.draw_next(&goal, &tasks, &asked, cx);
+        let first = line()
+            .when(two && self.state.is_none(), |first| first.items_stretch())
+            .child(next.when(two, |next| next.flex_1().min_w_0()))
+            .child(side(self.draw_tasks(&goal, &tasks, cx)));
         let left = column()
-            .flex_1()
-            .min_w(px(360.))
+            .when(two, |left| left.flex_1())
+            .min_w_0()
             .gap(px(16.))
             .children(checks)
             .children(self.draw_requests(&goal, &asked, cx))
             .children(self.draw_weeks(&goal, cx))
             .child(self.materials.clone())
             .child(self.draw_records(&goal, cx));
-        let right = column()
-            .w(px(SIDE))
-            .flex_none()
+        let right = side(column())
             .gap(px(16.))
             .child(self.talk.clone())
             .child(self.draw_reports(&goal, cx))
             .child(self.reminders.clone());
+        let room = |this: &mut Self, room: gpui::Size<Pixels>, cx: &mut Context<Self>| {
+            if std::mem::replace(&mut this.room, room.width) != room.width {
+                cx.notify();
+            }
+        };
         column()
+            .relative()
             .gap(px(16.))
+            .child(measured(room, cx))
+            .children(self.draw_about(&goal, cx))
             .child(self.brief.clone())
             .children(hidden)
             .children(plan::summary(&goal, &tasks, edit, cx))
             .child(first)
-            .child(row().items_start().gap(px(16.)).child(left).child(right))
+            .child(line().child(left).child(right))
     }
 }

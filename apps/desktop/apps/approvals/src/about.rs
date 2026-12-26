@@ -2,10 +2,10 @@
 //! names of people, and how many requests wait.
 
 use crate::model::{
-    Catalog, Category, CategoryList, Department, Departments, HubList, Members, Starter, Template,
-    TemplateList, TemplateStarters, Templates,
+    Catalog, Category, CategoryList, Department, Departments, HubItem, HubList, Members, Starter,
+    Template, TemplateList, TemplateStarters, Templates,
 };
-use gpui::{App, Context, Subscription};
+use gpui::{App, AppContext, Context, Entity, EventEmitter, Global, Subscription, WeakEntity};
 use ows_api::approvals as api;
 use ows_ui::{Calls, Loaded, News, Workspace};
 use serde_json::json;
@@ -16,13 +16,34 @@ pub struct About {
     pub templates: Loaded<Templates>,
     pub starters: Loaded<Vec<Starter>>,
     pub departments: Vec<Department>,
-    pub waiting: usize,
+    /// What waits for the person's decision.
+    waiting: Vec<HubItem>,
     people: BTreeMap<String, String>,
     asked: BTreeSet<String>,
     _heard: [Subscription; 2],
 }
+/// Something was done that the lists show.
+pub struct Moved;
+impl EventEmitter<Moved> for About {}
+
+/// The one that is open, and the workspace and the person it is of.
+struct Shared(String, WeakEntity<About>);
+impl Global for Shared {}
+
 impl About {
-    pub fn new(cx: &mut Context<Self>) -> Self {
+    /// The lists and each request that is open have the same one.
+    pub fn shared(cx: &mut App) -> Entity<Self> {
+        let of = Workspace::of(cx);
+        let of = format!("{:?} {}", of.api, of.me.user.id);
+        let known = cx.try_global::<Shared>().filter(|shared| shared.0 == of);
+        if let Some(known) = known.and_then(|shared| shared.1.upgrade()) {
+            return known;
+        }
+        let new = cx.new(Self::new);
+        cx.set_global(Shared(of, new.downgrade()));
+        new
+    }
+    fn new(cx: &mut Context<Self>) -> Self {
         let heard = [
             cx.follow(
                 &[
@@ -45,7 +66,7 @@ impl About {
             templates: Loaded::Waiting,
             starters: Loaded::Waiting,
             departments: vec![],
-            waiting: 0,
+            waiting: vec![],
             people: BTreeMap::new(),
             asked: BTreeSet::new(),
             _heard: heard,
@@ -65,6 +86,21 @@ impl About {
         });
     }
 
+    /// Reads it again after something was done, and so do the lists.
+    pub fn renew(&mut self, cx: &mut Context<Self>) {
+        self.read(cx);
+        cx.emit(Moved);
+    }
+    /// How many requests wait for the person.
+    pub fn waiting(&self) -> usize {
+        self.waiting.len()
+    }
+    /// The request that waits after one that was just decided.
+    pub fn next_after(&self, id: &str) -> Option<String> {
+        let waits = |item: &&HubItem| item.kind == "template" && item.can_decide && item.id != id;
+        self.waiting.iter().find(waits).map(|item| item.id.clone())
+    }
+
     pub fn read(&mut self, cx: &mut Context<Self>) {
         cx.read::<CategoryList>("", api::CategoryListInput {}, |this, answer, _| {
             this.catalog.take(answer);
@@ -82,7 +118,7 @@ impl About {
         };
         cx.read::<HubList>("waiting", input, |this, answer, _| {
             if let Ok(answer) = answer {
-                this.waiting = answer.items.len();
+                this.waiting = answer.items;
             }
         });
     }

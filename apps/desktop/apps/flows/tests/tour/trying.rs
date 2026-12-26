@@ -1,6 +1,6 @@
 //! A flow that is tried, turned on, run by hand, looked at afterwards, and answered where it waits.
 
-use crate::{Server, begin, fill, go, own_name, saved};
+use crate::{Server, all_mine, begin, fill, go, own_name, saved};
 use ows_ui::Language;
 use serde_json::json;
 use std::time::Duration;
@@ -56,7 +56,7 @@ fn trying(look: &str, language: Language) {
     tour.wait("turn-off");
     tour.pass(Duration::from_millis(600));
     tour.shot("on");
-    go(&mut tour, ["flows", "mine"]);
+    all_mine(&mut tour);
     let run = format!("run {name}");
     // What is said in the corner covers the end of a long list for a while.
     fill(&mut tour, "search-flows", &name);

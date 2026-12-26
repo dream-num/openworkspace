@@ -71,12 +71,9 @@ impl Walk {
         self.tour.wait_gone("to-list");
         self.tour.turn_to(1);
         self.tour.wait("subject");
-        // Back in the client it is where it was.
-        self.tour.click("bring-back");
+        self.tour.keys("secondary-w");
         self.tour.turn_to(0);
         self.tour.until("one window", windows);
-        self.tour.wait("to-list");
-        self.back();
     }
 
     /// The list, a conversation, the assistant beside it and what is being written, in a small window.

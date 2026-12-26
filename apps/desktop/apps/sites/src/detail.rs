@@ -10,8 +10,8 @@ use crate::{
     start::high,
 };
 use gpui::{
-    AnyElement, App, Context, Div, FontWeight, IntoElement, ObjectFit, ParentElement, Render,
-    Styled, StyledImage, Subscription, WeakEntity, Window, div, prelude::FluentBuilder, px,
+    AnyElement, App, Context, Div, FontWeight, IntoElement, ObjectFit, ParentElement, Pixels,
+    Render, Styled, StyledImage, Subscription, WeakEntity, Window, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::sites::{
@@ -27,15 +27,15 @@ use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Route, Words,
     cards::{Tone, state},
     parts::{
-        HEAD, Worded, column, confirm, failed, heading, icon_button, quiet, row, small_button,
-        symbol, tiny_icon_button, toast, toast_problem, waiting,
+        HEAD, Worded, column, confirm, failed, heading, icon_button, measured, quiet, row,
+        small_button, symbol, tiny_icon_button, toast, toast_problem, waiting,
     },
     picture::picture,
 };
 
-/// How wide the details are, and the picture in them.
-const WIDTH: f32 = 340.;
-const PICTURE: f32 = WIDTH - 33.;
+/// The space beside the picture in the details, and the most the picture grows to.
+const BESIDE: f32 = 33.;
+const PICTURE: f32 = 420.;
 
 /// How far back the visits are counted, as in the site's settings.
 const DAYS: i64 = 30;
@@ -59,6 +59,8 @@ pub struct Detail {
     id: String,
     whole: Loaded<Whole>,
     busy: bool,
+    /// As wide as the person drew it.
+    wide: f32,
     _changed: Subscription,
 }
 
@@ -78,6 +80,7 @@ impl Detail {
             id,
             whole: Loaded::Waiting,
             busy: false,
+            wide: 0.,
             _changed: changed,
         };
         this.read(cx);
@@ -191,19 +194,21 @@ impl Detail {
         let paint = cx.paint();
         let project = &whole.project;
         let version = project.updated_at as i64;
+        let wide = (self.wide - BESIDE).clamp(160., PICTURE);
         let sheet = match picture(&cover_of(&project.id, version), window, cx) {
             Some(picture) => div().size_full().child(
                 picture
-                    .w(px(PICTURE - 2.))
-                    .h(px(high(PICTURE) - 2.))
+                    .w(px(wide - 2.))
+                    .h(px(high(wide) - 2.))
                     .rounded(px(7.))
                     .object_fit(ObjectFit::Fill),
             ),
-            None => cover::drawn(&project.id, &project.name, PICTURE - 2.),
+            None => cover::drawn(&project.id, &project.name, wide - 2.),
         };
         let sheet = div()
             .flex_none()
-            .h(px(high(PICTURE)))
+            .w(px(wide))
+            .h(px(high(wide)))
             .overflow_hidden()
             .rounded(px(8.))
             .border_1()
@@ -584,13 +589,17 @@ impl Render for Detail {
                 self.draw_whole(&whole, window, cx)
             }
         };
+        let wide = |this: &mut Self, room: gpui::Size<Pixels>, cx: &mut Context<Self>| {
+            let wide = f32::from(room.width);
+            if (std::mem::replace(&mut this.wide, wide) - wide).abs() > 1. {
+                cx.notify();
+            }
+        };
         column()
-            .flex_none()
-            .w(px(WIDTH))
-            .h_full()
+            .relative()
+            .size_full()
             .bg(paint.surface)
-            .border_l_1()
-            .border_color(paint.divider_soft)
+            .child(measured(wide, cx))
             .child(
                 row()
                     .flex_none()

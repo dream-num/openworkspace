@@ -5,7 +5,7 @@
 //! organized.
 
 use jiff::ZonedDateTime;
-use ows_shell::testing::tour;
+use ows_shell::testing::{colleague, tour};
 use ows_ui::{Language, Route, When, Workspace, open, tour::Tour};
 use serde_json::{Value, json};
 
@@ -51,11 +51,12 @@ fn walk(look: &str, language: Language, mark: &str) {
     tour.shot("due");
     tour.keys("escape");
     tour.click("people");
-    tour.write("el");
-    tour.wait("found Elena Vance \u{b7} Demo");
+    let who = colleague(&mut tour);
+    tour.write(&who);
+    tour.wait(&format!("found {who}"));
     tour.shot("people");
-    tour.click("found Elena Vance \u{b7} Demo");
-    tour.wait("chosen Elena Vance \u{b7} Demo");
+    tour.click(&format!("found {who}"));
+    tour.wait(&format!("chosen {who}"));
     tour.shot("detail");
     // Finishing asks about the open step.
     tour.click("finish");
@@ -130,8 +131,11 @@ fn rules(look: &str, language: Language) {
         let kept = here.api.call_value("calendar.businesscalendar.get", &mine);
         kept.map_or(json!(0), |kept| kept["version"].clone())
     });
+    // The server counts the days in the zone it knows for her, where it may be another day already.
+    let known = call(&mut tour, "localization.preferences.get", json!({}));
+    let zone = known["context"]["timeZone"].as_str().unwrap_or("UTC");
     let now: ZonedDateTime = tour.update(|_, cx| cx.clock().now());
-    let zone = now.time_zone().iana_name().unwrap_or("UTC").to_owned();
+    let now = now.in_tz(zone).expect("a time zone");
     let hours = json!({
         "expectedVersion": mine,
         "rules": {
@@ -188,7 +192,9 @@ fn rules(look: &str, language: Language) {
     tour.shot("undone");
 
     // What is due in a month is not planned this week.
-    tour.click(&format!("item {later}"));
+    let there = Route::of(["tasks", "item", other.as_str().unwrap_or_default()]);
+    tour.update(|window, cx| open(there, window, cx));
+    tour.wait_gone("undo weeklyPlan");
     tour.wait("suggest");
     tour.click("suggest");
     tour.wait("no-offer");
@@ -209,7 +215,12 @@ fn rules(look: &str, language: Language) {
         call(tour, "admin.setting.change", change);
     };
     allow(&mut tour, json!(["weeklyPlan"]));
+    // What was said of the to-do lies over the foot of the lists for a moment.
+    tour.wait_gone("toast");
     tour.click("rule organizedMeeting on");
+    // The reason stands under it now, which may take it out of sight.
+    tour.pass(std::time::Duration::from_millis(500));
+    tour.scroll("rules", 900.);
     tour.wait("rule organizedMeeting off");
     let kept = call(&mut tour, "todos.rules.settings", json!({}));
     assert_eq!(kept["allowed"], json!(["weeklyPlan"]));

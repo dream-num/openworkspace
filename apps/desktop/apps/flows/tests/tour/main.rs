@@ -23,6 +23,7 @@ macro_rules! walks {
 }
 
 mod beginning;
+mod beside;
 mod blocks;
 mod edit;
 mod files;
@@ -229,6 +230,15 @@ fn own_name(what: &str) -> String {
 fn go<const N: usize>(tour: &mut Tour, places: [&str; N]) {
     let route = Route::of(places);
     tour.update(|window, cx| ows_ui::open(route, window, cx));
+}
+/// The list with all it has: what stands beside it is closed.
+fn all_mine(tour: &mut Tour) {
+    go(tour, ["flows", "mine"]);
+    tour.pass(Duration::from_millis(400));
+    if tour.sees("leave-place") {
+        tour.click("leave-place");
+    }
+    tour.wait("search-flows");
 }
 /// Waits until something keeps its place. A page shows what it kept, then what the workspace says now, and what
 /// the second answer leaves out moves the rest.

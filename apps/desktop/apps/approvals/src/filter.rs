@@ -15,7 +15,8 @@ use jiff::civil::Date;
 use ows_api::approvals as api;
 use ows_ui::{
     Named, Paints, When, Words,
-    parts::{Worded, row, small_button},
+    parts::{Worded, row, small_button, tiny_icon_button},
+    people::person,
     pick::{Chosen, Day, People},
 };
 
@@ -199,6 +200,43 @@ impl Filter {
         let all = cx.text("approvals.filter.all");
         narrow_by(id, cx.text(label), value, all, choices, chosen, cx)
     }
+    /// The field that finds who takes part. Who was found stands in its place, as a choice of the other filters does:
+    /// a field so low has no room for both.
+    fn draw_person(&self, cx: &mut Context<Self>) -> Div {
+        let Some(who) = self.person.read(cx).chosen().first().cloned() else {
+            return frame(cx)
+                .w(px(240.))
+                .child(div().flex_1().min_w_0().child(self.person.clone()))
+                .named("filter-person");
+        };
+        let paint = cx.paint();
+        let (ground, ink) = (paint.primary_container, paint.on_primary_container);
+        let without = tiny_icon_button("other-person", "close", cx.text("ui.remove"))
+            .text_color(ink)
+            .on_click(cx.listener(|this, _, window, cx| {
+                this.person
+                    .update(cx, |person, cx| person.clear(window, cx));
+                cx.emit(Narrowed);
+                cx.notify();
+            }));
+        frame(cx)
+            .border_color(ground)
+            .bg(ground)
+            .text_color(ink)
+            .font_weight(ows_ui::MEDIUM)
+            .pl(px(4.))
+            .pr(px(2.))
+            .gap(px(6.))
+            .child(person(&who.id, who.name.clone(), who.picture, 20., cx))
+            .child(
+                div()
+                    .max_w(px(180.))
+                    .truncate()
+                    .child(ows_ui::cut::cut(who.name)),
+            )
+            .child(without.named("other-person"))
+            .named("filtered-person")
+    }
 }
 
 impl Render for Filter {
@@ -276,7 +314,7 @@ impl Render for Filter {
             div()
                 .relative()
                 .flex_none()
-                .w(px(136.))
+                .w(px(128.))
                 .child(picker)
                 .named(name)
         };
@@ -327,12 +365,7 @@ impl Render for Filter {
             .children(grouping)
             .child(date("filter-from", "approvals.filter.from", &self.from, cx))
             .child(date("filter-to", "approvals.filter.to", &self.to, cx))
-            .children((!self.counts).then(|| {
-                frame(cx)
-                    .w(px(240.))
-                    .child(div().flex_1().min_w_0().child(self.person.clone()))
-                    .named("filter-person")
-            }))
+            .children((!self.counts).then(|| self.draw_person(cx)))
             .children(some.then(|| {
                 small_button("clear-filters")
                     .ghost()

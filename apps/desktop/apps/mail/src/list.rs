@@ -18,6 +18,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Loaded, Named, Paints, Route, Words,
+    pane::Room,
     parts::{
         Worded, banner, button, column, empty, failed, glyph, heading, icon_button, icon_mark,
         main_head, quiet, row, small_button, waiting_rows,
@@ -26,22 +27,18 @@ use ows_ui::{
     workspace::open_in_browser,
 };
 
-/// How wide the list is beside an open conversation.
-const BESIDE: f32 = 380.;
-/// How wide the assistant's panel is.
-pub(crate) const PANEL: f32 = 320.;
-
-/// The room for the mail beside the rail and the folders.
-fn room(window: &Window) -> f32 {
-    f32::from(ows_ui::frame::inner(window).size.width) - 272. - 60.
-}
-/// Whether the window is too small for a conversation with the assistant's panel beside it.
-pub(crate) fn panel_alone(window: &Window) -> bool {
-    room(window) < PANEL + 360.
-}
+/// The assistant's panel beside the mail.
+pub(crate) const PANEL: Room = Room {
+    least: 300.,
+    usual: 320.,
+    most: 560.,
+    content: 360.,
+};
+/// The least in which one line holds the sender, the subject, the files and the time.
+const LINE: f32 = 640.;
 
 impl Mail {
-    pub(crate) fn draw_main(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    pub(crate) fn draw_main(&mut self, cx: &mut Context<Self>) -> AnyElement {
         if let Some(instead) = self.draw_not_ready(cx) {
             return instead;
         }
@@ -52,46 +49,25 @@ impl Mail {
                 .unwrap_or_else(|| waiting_rows(8))
                 .into_any_element();
         }
-        let beside = self.reading.is_some();
-        let panel = if self.panel.is_some() { PANEL } else { 0. };
+        let narrow = self.reading.is_some();
+        let narrow = narrow || self.list_at.room().is_some_and(|room| room < px(LINE));
+        let list = column()
+            .size_full()
+            .min_w_0()
+            .children(self.draw_notes(cx))
+            .child(self.draw_rows(narrow, cx));
         // Without room for both, the conversation stands in the list's place.
-        let room = room(window) - panel;
-        let hidden = beside && room < BESIDE + 420.;
-        // One line has to hold the sender, the subject, the files and the time.
-        let narrow = beside || room < 640.;
-        let list = (!hidden).then(|| {
-            column()
-                .h_full()
-                .min_w_0()
-                .map(|list| {
-                    if beside {
-                        list.w(px(BESIDE)).flex_none()
-                    } else {
-                        list.flex_1()
-                    }
-                })
-                .when(beside, |list| {
-                    list.border_r_1().border_color(cx.paint().outline_variant)
-                })
-                .children(self.draw_notes(cx))
-                .child(self.draw_rows(narrow, cx))
-        });
+        let (content, list) = match self.reading.clone() {
+            Some(reading) => (reading.into_any_element(), Some(list.into_any_element())),
+            None => (list.into_any_element(), None),
+        };
+        let content = self
+            .list_at
+            .draw(|this: &mut Self| &mut this.list_at, content, list, cx);
         column()
             .size_full()
             .child(self.draw_head(cx))
-            .child(
-                row()
-                    .relative()
-                    .flex_1()
-                    .min_h_0()
-                    .items_start()
-                    .children(list)
-                    .children(
-                        self.reading
-                            .clone()
-                            .map(|reading| div().flex_1().min_w_0().h_full().child(reading)),
-                    ),
-            )
+            .child(div().relative().flex_1().min_h_0().child(content))
             .children(self.draw_options(cx))
             .into_any_element()
     }

@@ -73,6 +73,7 @@ mod tasks;
 mod text;
 mod thread;
 mod timeline;
+mod told;
 mod translate;
 mod vanish;
 mod viewer;
@@ -111,6 +112,7 @@ pub fn entry() -> Entry {
         include_str!("../texts/zh-CN.json"),
     );
     ows_ui::workspace::over(capture::dock::view);
+    ows_ui::announce::tells(told::TELLS);
     ows_ui::desk::offer(&[ows_ui::desk::Widget {
         id: "chat.messages",
         app: "chat",
@@ -164,7 +166,7 @@ pub struct Chat {
     wide: bool,
     menu: Option<Popped>,
     /// The conversation that a press in a list has just opened, and where the person was before.
-    pressed: Option<Pressed<String, Place>>,
+    pressed: Option<Pressed<String>>,
     /// What is dragged is a conversation.
     holds_room: bool,
     /// The next way Home only leaves the conversation: the list stays.
@@ -289,29 +291,21 @@ impl Chat {
         cx.notify();
     }
 
-    /// Opens a conversation in a window of its own. The client goes on with the others.
-    fn pop_out(&mut self, room: &str, window: &mut Window, cx: &mut Context<Self>) {
-        self.take_out(room, Place::Home, window, cx);
-    }
-    /// The same, and shows `then` where the conversation stood here.
-    fn take_out(&mut self, room: &str, then: Place, window: &mut Window, cx: &mut Context<Self>) {
+    /// Opens a conversation in a window of its own, and closes it here.
+    fn take_out(&mut self, room: &str, window: &mut Window, cx: &mut Context<Self>) {
         let page = |window: &mut Window, cx: &mut App| -> Box<dyn Opened> {
             Box::new(cx.new(|cx| Self::make(true, window, cx)))
         };
         let name = self.book.read(cx).room(room).map(|room| room.name(cx));
         let (place, kind) = (RoomPlace::of(room).route(), Kind::CONVERSATION);
         open_apart(place, name.unwrap_or_default(), kind, page, window, cx);
-        let of = |place: &Place| matches!(place, Place::Room(one) if one.room == room);
-        if of(&self.place) {
-            match then {
-                Place::Room(_) | Place::App(_) if !of(&then) => open(then.route(), window, cx),
-                _ => self.leave(window, cx),
-            }
+        if matches!(&self.place, Place::Room(one) if one.room == room) {
+            self.leave(window, cx);
         }
     }
     /// A conversation was pressed in a list. It opens here, and a second press takes it into its own window.
     fn press_room(&mut self, room: &str, to: Route, window: &mut Window, cx: &mut Context<Self>) {
-        self.pressed = Some(Pressed::now(room.to_owned(), self.place.clone()));
+        self.pressed = Some(Pressed::now(room.to_owned()));
         open(to, window, cx);
     }
 
@@ -715,8 +709,8 @@ impl Page for Chat {
     fn title(&self, cx: &App) -> Option<SharedString> {
         self.shown_room(cx).map(|room| room.name(cx))
     }
-    fn bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
-        self.window_head(window, cx)
+    fn bar(&mut self, _: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        self.window_head(cx)
     }
     /// People go on talking about the file that is open.
     fn beside(
@@ -776,9 +770,9 @@ impl Render for Chat {
         Self::with_grips(row(), cx)
             .relative()
             .capture_any_mouse_down(cx.listener(|this, press, window, cx| {
-                if let Some((room, before)) = Pressed::again(&mut this.pressed, press) {
+                if let Some(room) = Pressed::again(&mut this.pressed, press) {
                     cx.stop_propagation();
-                    this.take_out(&room, before, window, cx);
+                    this.take_out(&room, window, cx);
                 }
             }))
             .items_start()

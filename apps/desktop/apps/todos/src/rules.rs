@@ -2,7 +2,8 @@
 //! administrator can rule one out. The page's are `PersonalTaskRules` of `modules/calendar/client`.
 
 use gpui::{
-    Context, IntoElement, Render, Role, SharedString, Subscription, Window, div, prelude::*, px,
+    Context, IntoElement, Render, Role, ScrollHandle, SharedString, Subscription, Window, div,
+    prelude::*, px,
 };
 use ows_api::todos::{
     RulesConfigure, RulesConfigureInput, RulesSettings, RulesSettingsInput, RulesSettingsOutput,
@@ -20,6 +21,8 @@ pub const MEETING: &str = "organizedMeeting";
 /// The person's choices, at the foot of the lists. Who has none, such as a guest, sees nothing of them.
 pub struct Rules {
     kept: Option<RulesSettingsOutput>,
+    /// Of the lists over them.
+    pub scroll: ScrollHandle,
     shown: bool,
     busy: bool,
     problem: Option<SharedString>,
@@ -31,6 +34,7 @@ impl Rules {
         let _heard = cx.follow(&["todos.rules."], Self::read);
         let mut this = Self {
             kept: None,
+            scroll: ScrollHandle::new(),
             shown: false,
             busy: false,
             problem: None,
@@ -171,6 +175,10 @@ impl Render for Rules {
                         .child(cx.text("todos.rules"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.shown = !this.shown;
+                            // Under a long list of lists they would unfold out of sight.
+                            if this.shown {
+                                this.scroll.scroll_to_bottom();
+                            }
                             cx.notify();
                         }))
                         .named("rules"),

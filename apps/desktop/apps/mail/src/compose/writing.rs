@@ -310,8 +310,21 @@ impl Composer {
                     .as_ref()
                     .map(|proposal| self.draw_proposal(proposal, window, cx)),
             );
+        // What is done with a proposal stands under it, however long the text over it is.
+        let actions = writing
+            .proposal
+            .as_ref()
+            .map(|it| self.proposal_acts(it, cx));
+        let actions = actions.filter(|actions| !actions.is_empty());
+        let room = if actions.is_some() { 234. } else { 280. };
+        let foot = actions.map(|actions| {
+            let foot = row().gap(px(6.)).px(px(12.)).py(px(9.));
+            foot.border_t_1()
+                .border_color(cx.paint().outline_variant)
+                .children(actions)
+        });
         Some(
-            div()
+            column()
                 .relative()
                 .flex_none()
                 .mx(px(16.))
@@ -319,14 +332,37 @@ impl Composer {
                 .rounded(px(8.))
                 .border_1()
                 .border_color(cx.paint().outline_variant)
-                .child(div().max_h(px(280.)).overflow_y_scrollbar().child(inside))
+                .child(div().max_h(px(room)).overflow_y_scrollbar().child(inside))
+                .children(foot)
                 .named("writing"),
         )
     }
 
+    fn proposal_acts(&self, proposal: &Proposal, cx: &mut Context<Self>) -> Vec<Button> {
+        let take = |name: &'static str, text: &str, over: bool, main: bool| {
+            let button = small_button(name).worded(cx.text(text));
+            let button = if main { button.primary() } else { button };
+            button
+                .on_click(
+                    cx.listener(move |this, _, window, cx| this.take_writing(over, window, cx)),
+                )
+                .named(name)
+        };
+        match proposal.way {
+            Way::Write => vec![take("take-writing", "mail.writing.insert", true, true)],
+            Way::Refine(_) => vec![
+                take("replace-writing", "mail.ai.refine.replace", false, true),
+                take("take-writing", "mail.writing.insert", true, false),
+            ],
+            Way::Correct if self.writing.skipped.len() < proposal.changes.len() => {
+                vec![take("replace-writing", "mail.writing.apply", false, true)]
+            }
+            Way::Correct => vec![],
+        }
+    }
+
     fn draw_proposal(&self, proposal: &Proposal, _: &mut Window, cx: &mut Context<Self>) -> Div {
         let corrects = proposal.way == Way::Correct;
-        let skipped = &self.writing.skipped;
         let title = match proposal.way {
             Way::Correct if proposal.changes.is_empty() => cx.text("mail.writing.unchanged"),
             Way::Correct => cx.text("mail.writing.chooseCorrections"),
@@ -337,26 +373,6 @@ impl Composer {
             div().child(self.draw_changes(proposal, cx))
         } else {
             div().child(proposal.text.clone())
-        };
-        let take = |name: &'static str, text: &str, over: bool, main: bool| {
-            let button = small_button(name).worded(cx.text(text));
-            let button = if main { button.primary() } else { button };
-            button
-                .on_click(
-                    cx.listener(move |this, _, window, cx| this.take_writing(over, window, cx)),
-                )
-                .named(name)
-        };
-        let actions = match proposal.way {
-            Way::Write => vec![take("take-writing", "mail.writing.insert", true, true)],
-            Way::Refine(_) => vec![
-                take("replace-writing", "mail.ai.refine.replace", false, true),
-                take("take-writing", "mail.writing.insert", true, false),
-            ],
-            Way::Correct if skipped.len() < proposal.changes.len() => {
-                vec![take("replace-writing", "mail.writing.apply", false, true)]
-            }
-            Way::Correct => vec![],
         };
         let notices = proposal
             .notices
@@ -372,7 +388,6 @@ impl Composer {
             .child(quiet(title, cx))
             .child(words)
             .children(notices)
-            .child(row().gap(px(6.)).children(actions))
             .named("proposal")
     }
     /// The text with what changes in it: struck out and followed by the new words. A click takes a change or leaves it.

@@ -7,6 +7,7 @@ use gpui_component::{Disableable, Selectable, button::ButtonVariants, checkbox::
 use ows_ui::{
     Loaded, Named, Paints, When, Words,
     formatted::unformatted,
+    lists,
     money::money,
     open,
     parts::{
@@ -29,12 +30,30 @@ const APART: f32 = 40.;
 const BEHIND: f32 = 20.;
 
 impl Inbox {
-    pub(super) fn draw_head(&self, cx: &mut Context<Self>) -> Div {
-        let title = if self.records {
+    pub fn title(&self, cx: &App) -> SharedString {
+        if self.records {
             cx.text("approvals.records")
         } else {
             cx.text(&format!("approvals.view.{}", self.view))
-        };
+        }
+    }
+    pub(super) fn draw_head(&self, cx: &mut Context<Self>) -> Div {
+        let choosing = self.chosen.is_some();
+        main_head(cx)
+            .child(div().flex_1().min_w_0().child(heading(self.title(cx))))
+            .child(self.draw_acts(cx))
+            .children((!self.records).then(|| {
+                small_button("begin-request")
+                    // While several are chosen, what is done with them is the one thing to do.
+                    .when(!choosing, |button| button.primary())
+                    .icon(glyph("note_add"))
+                    .worded(cx.text("approvals.nav.newRequest"))
+                    .on_click(|_, window, cx| open(place("new"), window, cx))
+                    .named("begin-request")
+            }))
+    }
+    /// What narrows the list, and what decides several of its lines together.
+    pub fn draw_acts(&self, cx: &mut Context<Self>) -> Div {
         let count = self.filter.update(cx, |filter, cx| filter.count(cx));
         let label = if count > 0 {
             cx.text_with("approvals.filter.count", &[("count", count.into())])
@@ -43,8 +62,8 @@ impl Inbox {
         };
         let choosing = self.chosen.is_some();
         let joins = self.items().iter().any(decide::joins);
-        main_head(cx)
-            .child(div().flex_1().min_w_0().child(heading(title)))
+        row()
+            .flex_none()
             .children((joins || choosing).then(|| {
                 icon_button(
                     "choose-several",
@@ -71,16 +90,6 @@ impl Inbox {
                     }))
                     .named("filters"),
             )
-            // Beside an open request there is no room for it, and the plus over the lists leads there as well.
-            .children((!self.records && self.open.is_none()).then(|| {
-                small_button("begin-request")
-                    // While several are chosen, what is done with them is the one thing to do.
-                    .when(!choosing, |button| button.primary())
-                    .icon(glyph("note_add"))
-                    .worded(cx.text("approvals.nav.newRequest"))
-                    .on_click(|_, window, cx| open(place("new"), window, cx))
-                    .named("begin-request")
-            }))
     }
 
     /// Whether the lines differ by their state. What waits for the person is all in the same.
@@ -282,24 +291,88 @@ impl Inbox {
             })
     }
 
+    /// A line beside an open request: whose it is, what it is, and what matters of it.
+    pub fn draw_short(&self, at: usize, cx: &mut Context<Self>) -> AnyElement {
+        let Some(item) = self.items().get(at) else {
+            return div().into_any_element();
+        };
+        let id = SharedString::from(format!("{} {}", item.kind, item.id));
+        if let Some(progress) = &item.progress_only {
+            let given = [
+                ("current", progress.current.into()),
+                ("total", progress.total.into()),
+            ];
+            let stage = cx.text_with("approvals.progress.stage", &given);
+            let sign = row().w(px(32.)).justify_center().flex_none();
+            return lists::item(id, false, cx)
+                .cursor_default()
+                .child(sign.child(symbol("lock").size(px(20.))))
+                .child(lists::words(item.title.clone(), stage, cx))
+                .named(format!("private {}", item.title))
+                .into_any_element();
+        }
+        let waits = item.due_at.filter(|_| item.status == "pending");
+        let sum = item.amount;
+        let sum = sum.map(|sum| money(sum, item.currency.as_deref(), cx).to_string());
+        let due = waits.map(|at| {
+            let day = cx.clock().date(at);
+            cx.text_with("approvals.due", &[("date", day.into())])
+                .to_string()
+        });
+        let lead: Vec<_> = if self.view == "sent" {
+            // The person knows whose it is: it says what it is instead.
+            let about = item.template_name.clone().or(item.summary.clone());
+            let about = about.map(|about| unformatted(&about));
+            let about = about.filter(|about| !about.is_empty() && *about != item.title);
+            let kind = format!("approvals.subject.{}", item.kind);
+            let about = about.unwrap_or_else(|| cx.text(&kind).to_string());
+            [Some(about), sum].into_iter().flatten().collect()
+        } else {
+            let whose = Some(item.requester.name.clone());
+            // Until when matters to those who decide. Beside a state there is no room to read it.
+            let due = due.filter(|_| !self.states());
+            [sum, due, whose].into_iter().flatten().collect()
+        };
+        let late = waits.is_some_and(|at| at < cx.clock().now().timestamp().as_millisecond());
+        let end = if self.states() {
+            Some(state_chip(&item.status, cx).flex_none())
+        } else {
+            late.then(|| {
+                let sign = symbol("schedule").size(px(16.));
+                div().flex_none().text_color(cx.paint().error).child(sign)
+            })
+        };
+        let opened = item.clone();
+        lists::item(id, self.open.as_deref() == Some(&item.id), cx)
+            .aria_label(item.title.clone())
+            .on_click(cx.listener(move |this, _, window, cx| {
+                if this.chosen.is_some() && decide::joins(&opened) {
+                    return this.toggle(&opened.id.clone(), cx);
+                }
+                window.focus(&this.focus, cx);
+                this.open_item(&opened, window, cx);
+            }))
+            .children(self.draw_tick(item, cx))
+            .child(person(
+                &item.requester.id,
+                item.requester.name.clone(),
+                None,
+                32.,
+                cx,
+            ))
+            .child(lists::words(item.title.clone(), lead.join(" \u{b7} "), cx))
+            .children(end)
+            .named(format!("request {}", item.title))
+            .into_any_element()
+    }
+
     fn draw_line(&self, item: &HubItem, decides: bool, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
-        // Beside an open request, and in a small window, a line has no columns.
-        let beside = self.open.is_some();
-        let narrow = beside || !self.roomy;
-        let open = self.open.as_deref() == Some(&item.id);
+        // In a small window a line has no columns.
+        let narrow = !self.roomy;
         let line = list_row(SharedString::from(format!("{} {}", item.kind, item.id)), cx)
             .aria_label(item.title.clone())
-            .py(px(10.))
-            .when(beside, |line| {
-                line.items_start()
-                    .mx(px(8.))
-                    .px(px(8.))
-                    .gap(px(8.))
-                    .rounded(px(6.))
-                    .border_0()
-            })
-            .when(open, |line| line.bg(paint.primary_container));
+            .py(px(10.));
         if let Some(progress) = &item.progress_only {
             // All of them have the same title, so the beginning of its number tells one from another.
             let number: String = item.id.chars().take(8).collect();
@@ -322,18 +395,12 @@ impl Inbox {
                 .named(format!("private {}", item.title))
                 .into_any_element();
         }
-        // On the ground of the chosen line the quiet color is too weak to read.
-        let soft = if open {
-            paint.on_surface
-        } else {
-            paint.on_surface_variant
-        };
         let small = |words: SharedString| {
             div()
                 .truncate()
                 .text_size(px(12.))
                 .line_height(px(18.))
-                .text_color(soft)
+                .text_color(paint.on_surface_variant)
                 .child(ows_ui::cut::cut(words))
         };
         let waits = item.due_at.filter(|_| item.status == "pending");
@@ -354,7 +421,7 @@ impl Inbox {
             &item.requester.id,
             item.requester.name.clone(),
             None,
-            if beside { 32. } else { 36. },
+            36.,
             cx,
         );
         let opened = item.clone();
@@ -379,15 +446,10 @@ impl Inbox {
                             .children(state)
                             .children(sum.map(|sum| sum.text_size(px(13.))))
                             .child(div().flex_1())
-                            .children(waits.map(|at| {
-                                let late = at < cx.clock().now().timestamp().as_millisecond();
-                                due(at, true, cx)
-                                    .flex_none()
-                                    .when(open && !late, |due| due.text_color(soft))
-                            }))
+                            .children(waits.map(|at| due(at, true, cx).flex_none()))
                     })),
             )
-            .children((!beside && decides).then(|| self.draw_decides(item, cx)))
+            .children(decides.then(|| self.draw_decides(item, cx)))
         } else {
             line.child(
                 column()
@@ -427,47 +489,76 @@ impl Inbox {
 }
 
 impl Inbox {
-    pub(super) fn draw_list(&self, cx: &mut Context<Self>) -> AnyElement {
+    /// What stands in the place of the lines while there are none.
+    fn instead(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         match &self.items {
-            Loaded::Waiting => waiting_rows(8).into_any_element(),
+            Loaded::Waiting => Some(waiting_rows(8).into_any_element()),
             Loaded::Failed(error) => {
                 let again = cx.listener(|this, _, _, cx| this.renew(cx));
-                failed(error, again, cx).into_any_element()
+                Some(failed(error, again, cx).into_any_element())
             }
             Loaded::Ready(items) if items.is_empty() => {
                 let lead = cx.text("approvals.empty.body");
-                empty("task_alt", cx.text("approvals.empty.title"), Some(lead), cx)
-                    .into_any_element()
+                let none = empty("task_alt", cx.text("approvals.empty.title"), Some(lead), cx);
+                Some(none.into_any_element())
             }
-            Loaded::Ready(items) => {
-                let decides = items.iter().any(|item| item.can_decide);
-                let lines: Vec<_> = items
-                    .iter()
-                    .map(|item| self.draw_line(item, decides, cx))
-                    .collect();
-                let beside = self.open.is_some();
-                let list = column()
-                    .id("requests")
-                    .size_full()
-                    .when(beside, |list| list.py(px(8.)).gap(px(2.)))
-                    .track_scroll(&self.scroll)
-                    .overflow_y_scroll()
-                    .children(lines);
-                let columns = !beside && self.roomy && self.chosen.is_none();
-                column()
-                    .size_full()
-                    .children(columns.then(|| self.draw_columns(decides, cx)))
-                    .child(
-                        div()
-                            .relative()
-                            .flex_1()
-                            .min_h_0()
-                            .child(list)
-                            .named("requests"),
-                    )
-                    .into_any_element()
-            }
+            Loaded::Ready(_) => None,
         }
+    }
+    /// The list beside an open request, with the lines given: what narrows it over them, and what is done with those that
+    /// were chosen under them.
+    pub fn draw_beside(&self, lines: Div, cx: &mut Context<Self>) -> Div {
+        let lines = match self.instead(cx) {
+            Some(instead) => div().flex_1().min_h_0().child(instead),
+            None => lines,
+        };
+        column()
+            .flex_1()
+            .min_h_0()
+            .children(self.draw_narrowing(cx))
+            .child(
+                column()
+                    .id("inbox")
+                    .track_focus(&self.focus)
+                    .on_key_down(cx.listener(Self::arrow))
+                    .relative()
+                    .flex_1()
+                    .min_h_0()
+                    .child(lines)
+                    .named("requests"),
+            )
+            .children(self.draw_pages(cx))
+            .children(self.draw_chosen(cx))
+    }
+    pub(super) fn draw_list(&self, cx: &mut Context<Self>) -> AnyElement {
+        if let Some(instead) = self.instead(cx) {
+            return instead;
+        }
+        let items = self.items();
+        let decides = items.iter().any(|item| item.can_decide);
+        let lines: Vec<_> = items
+            .iter()
+            .map(|item| self.draw_line(item, decides, cx))
+            .collect();
+        let list = column()
+            .id("requests")
+            .size_full()
+            .track_scroll(&self.scroll)
+            .overflow_y_scroll()
+            .children(lines);
+        let columns = self.roomy && self.chosen.is_none();
+        column()
+            .size_full()
+            .children(columns.then(|| self.draw_columns(decides, cx)))
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_h_0()
+                    .child(list)
+                    .named("requests"),
+            )
+            .into_any_element()
     }
 
     pub(super) fn draw_chosen(&self, cx: &mut Context<Self>) -> Option<Div> {

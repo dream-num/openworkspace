@@ -82,8 +82,9 @@ fn shared_drive(look: &str, language: Language) {
     tour.click("done");
     tour.wait_gone("done");
     tour.pass(Duration::from_millis(500));
-    // A file of the person's own is sent to be published there.
-    tour.click("place files");
+    // A file of the person's own is sent to be published there. It lies in a folder of the walk's: among the person's
+    // files, what is dropped may meet a folder of theirs.
+    folder(&mut tour, &mark);
     let file = format!("{mark}.txt");
     send(&mut tour, &file, "to be published");
     tour.right_click(&format!("file {file}"));
@@ -97,8 +98,7 @@ fn shared_drive(look: &str, language: Language) {
     tour.wait("see-request");
     tour.shot("published");
     tour.click("done");
-    choose(&mut tour, &file);
-    tour.click("do trash");
+    clean(&mut tour, &mark);
     tour.click("place shared-drives");
     choose(&mut tour, &mark);
     tour.click("do trash");

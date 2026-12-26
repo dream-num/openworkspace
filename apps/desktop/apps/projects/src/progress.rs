@@ -26,7 +26,7 @@ use crate::{
     bits::small,
     dashboard::change,
     gantt::{Gantt, Unscheduled, show},
-    goal::{Goal, Record},
+    goal::{Goal, Record, Room},
     history::History,
     link,
     month::Month,
@@ -185,6 +185,7 @@ impl Progressing {
         }
         let pages = items.len().div_ceil(PAGE);
         let page = self.page.min(pages - 1);
+        let tight = self.goal.read(cx).room != Room::Whole;
         let title = |label: &str, cx: &App| small(cx.text(label), false, cx);
         let shown = items.iter().skip(page * PAGE).take(PAGE).enumerate();
         let lines = shown.map(|(at, item)| {
@@ -239,10 +240,21 @@ impl Progressing {
                     )
             });
             let (goal, shown) = (self.goal.clone(), item.clone());
+            let what = div()
+                .truncate()
+                .when(how == State::Done, |title| {
+                    title.text_color(paint.on_surface_variant)
+                })
+                .child(ows_ui::cut::cut(item.title.clone()));
+            // Whose it is, by its first name alone where there are no columns.
+            let whose = item
+                .assignee
+                .as_ref()
+                .map(|who| person(&who.id, who.name.clone(), who.picture.clone(), 24., cx));
             row()
                 .id(SharedString::from(item.key()))
                 .relative()
-                .min_h(px(44.))
+                .min_h(px(if tight { 56. } else { 44. }))
                 .gap(px(12.))
                 .px(px(16.))
                 .when(at > 0, |line| {
@@ -252,21 +264,20 @@ impl Progressing {
                 .hover(|line| line.bg(paint.state_hover))
                 .on_click(move |_, window, cx| show(&goal, &shown, window, cx))
                 .child(symbol(icon).size(px(18.)))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .truncate()
-                        .when(how == State::Done, |title| {
-                            title.text_color(paint.on_surface_variant)
-                        })
-                        .child(ows_ui::cut::cut(item.title.clone())),
-                )
-                .child(row().w(px(160.)).min_w_0().children(who))
-                .child(small(Self::dates(item, cx), how == State::Late, cx).w(px(210.)))
+                .map(|line| {
+                    let dates = small(Self::dates(item, cx), how == State::Late, cx);
+                    if tight {
+                        return line
+                            .child(column().flex_1().min_w_0().child(what).child(dates))
+                            .children(whose);
+                    }
+                    line.child(what.flex_1().min_w_0())
+                        .child(row().w(px(160.)).min_w_0().children(who))
+                        .child(dates.w(px(210.)))
+                })
                 .child(
                     row()
-                        .w(px(90.))
+                        .when(!tight, |state| state.w(px(90.)))
                         .child(ows_ui::parts::chip(cx.text(words), ground, ink)),
                 )
                 .named(format!("item {}", item.title))
@@ -310,14 +321,14 @@ impl Progressing {
         card(cx)
             .relative()
             .overflow_hidden()
-            .child(
+            .children((!tight).then(|| {
                 list_head(cx)
                     .child(div().w(px(18.)))
                     .child(title("projects.plan.item", cx).flex_1())
                     .child(title("projects.team.owner", cx).w(px(160.)))
                     .child(title("projects.plan.dates", cx).w(px(210.)))
-                    .child(title("projects.filter.state", cx).w(px(90.))),
-            )
+                    .child(title("projects.filter.state", cx).w(px(90.)))
+            }))
             .children(lines)
             .children(turn)
             .named("items")
@@ -357,15 +368,19 @@ impl Progressing {
                 });
             },
         );
+        let whole = self.goal.read(cx).room == Room::Whole;
         let narrow = (self.view != View::Month).then(|| {
+            let find = finder(&self.find, cx).cleanable(true);
+            // On a line of its own the field takes what the choice beside it leaves.
+            let field = div().relative();
+            let field = if whole {
+                field.child(find)
+            } else {
+                field.flex_1().min_w_0().child(find.w_full())
+            };
             row()
-                .gap(px(6.))
-                .child(
-                    div()
-                        .relative()
-                        .child(finder(&self.find, cx).cleanable(true))
-                        .named("find-item"),
-                )
+                .gap(px(8.))
+                .child(field.named("find-item"))
                 .child(filter)
         });
         let goal = self.goal.read(cx).ready();
@@ -443,14 +458,19 @@ impl Progressing {
         let refresh = icon_button("refresh", "refresh", cx.text("projects.panel.refresh"))
             .on_click(cx.listener(|this, _, _, cx| this.goal.update(cx, |goal, cx| goal.read(cx))))
             .named("refresh");
-        row()
-            .flex_wrap()
+        let (in_line, below) = if whole {
+            (narrow, None)
+        } else {
+            (None, narrow)
+        };
+        let line = row()
             .gap(px(8.))
             .child(segments(cx).children(views))
             .child(div().flex_1())
-            .children(narrow)
+            .children(in_line)
             .child(refresh)
-            .children(create)
+            .children(create);
+        column().gap(px(8.)).child(line).children(below)
     }
     fn draw_plan(&self, tasks: &[Item], cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let done = tasks.iter().filter(|task| task.done()).count();

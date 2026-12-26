@@ -6,9 +6,9 @@ use crate::{
     Named, Paints, Route, Words,
     beside::{self, Asked, Beside, Leaves, Now, Visited},
     frame::{inner, on_close, window_bar, window_options},
-    parts::{bar_button, bar_mark, column, icon_button, icon_mark, row},
+    parts::{HEAD, bar_button, bar_mark, column, icon_button, icon_mark, row},
     pieces,
-    workspace::{Entry, Opened, Workspace, open},
+    workspace::{Entry, Opened, Workspace},
 };
 use gpui::{
     AnyElement, AnyWindowHandle, App, AppContext, Bounds, Context, Entity, FocusHandle, Global,
@@ -20,15 +20,34 @@ use gpui_component::{ActiveTheme, Root, TitleBar};
 use std::{
     collections::HashMap,
     rc::Rc,
-    sync::Mutex,
+    sync::{
+        Mutex,
+        atomic::{AtomicUsize, Ordering},
+    },
     time::{Duration, Instant},
 };
 
 actions!(apart, [Close]);
 const CONTEXT: &str = "Apart";
 
-/// How high the bar of such a window is.
-pub const BAR: f32 = 44.;
+/// How many places that stand alone keep their page in the client's window: the one that is seen and those before it, so
+/// that going from one to the other is at once. The page of a document is a program of its own with some hundred
+/// megabytes, so that it is the computer's memory that says it.
+static AWAKE: AtomicUsize = AtomicUsize::new(2);
+
+/// Says how much memory the computer has, in bytes, when the client starts.
+pub fn has_memory(bytes: u64) {
+    AWAKE.store(awake_with(bytes), Ordering::Relaxed);
+}
+/// One for every four gigabytes, two at least and four at most.
+fn awake_with(bytes: u64) -> usize {
+    (bytes / (4 << 30)).clamp(2, 4) as usize
+}
+/// How many there are.
+pub fn awake() -> usize {
+    AWAKE.load(Ordering::Relaxed)
+}
+
 /// How far each further window stands from the one before, and after how many they begin again.
 const STEP: f32 = 28.;
 const STEPS: usize = 6;
@@ -40,8 +59,6 @@ pub struct Kind {
     pub name: &'static str,
     pub size: (f32, f32),
     pub least: (f32, f32),
-    /// Whether the client's own window has the place too, so that it can go back there.
-    pub returns: bool,
     /// Whether the assistant has room beside the page.
     pub beside: bool,
 }
@@ -51,7 +68,6 @@ impl Kind {
         name: "conversation",
         size: (460., 640.),
         least: (360., 420.),
-        returns: true,
         beside: false,
     };
     /// One mail with its answers.
@@ -59,7 +75,6 @@ impl Kind {
         name: "letter",
         size: (780., 720.),
         least: (520., 420.),
-        returns: true,
         beside: false,
     };
     /// A whole app.
@@ -67,7 +82,6 @@ impl Kind {
         name: "app",
         size: (1060., 720.),
         least: (760., 480.),
-        returns: true,
         beside: true,
     };
     /// A document.
@@ -75,7 +89,6 @@ impl Kind {
         name: "file",
         size: (1180., 800.),
         least: (680., 420.),
-        returns: true,
         beside: true,
     };
 
@@ -95,13 +108,24 @@ pub struct Alone {
     pub kind: Kind,
     pub page: fn(&mut Window, &mut App) -> Box<dyn Opened>,
 }
-static ALONE: Mutex<Vec<Alone>> = Mutex::new(vec![]);
+/// Such places with the app they are of, and the parts after `under` that are places of the app itself.
+struct Of {
+    one: Alone,
+    app: &'static str,
+    but: &'static [&'static str],
+}
+static ALONE: Mutex<Vec<Of>> = Mutex::new(vec![]);
 
 /// Brings such places. Once, when the client starts.
 pub fn alone(one: Alone) {
+    alone_in(one.module, &[], one);
+}
+/// The same for the places of `app` where that has another name than its module, or where some addresses under them are
+/// the app's own: `but` are the parts these have after `under`.
+pub fn alone_in(app: &'static str, but: &'static [&'static str], one: Alone) {
     let mut all = ALONE.lock().unwrap();
-    if !all.iter().any(|known| known.under == one.under) {
-        all.push(one);
+    if !all.iter().any(|known| known.one.under == one.under) {
+        all.push(Of { one, app, but });
     }
 }
 
@@ -169,6 +193,40 @@ pub fn client(cx: &App) -> Option<AnyWindowHandle> {
     client.filter(|client| cx.windows().contains(client))
 }
 
+/// A kind of file that the client draws itself, by the page of the app it belongs to: a form. It opens where every file
+/// does, and nothing of the page is loaded for it.
+#[derive(Clone, Copy)]
+pub struct Drawn {
+    pub kind: &'static str,
+    /// How the address of one begins in its app, which takes the id of its file as well as its own.
+    pub under: &'static str,
+    pub page: fn(&mut Window, &mut App) -> Box<dyn Opened>,
+}
+impl Drawn {
+    /// Where the app has what stands at such a place of a file.
+    pub fn route(&self, file: &Route) -> Route {
+        let mut route = file.clone();
+        if let Some(first) = route.path.first_mut() {
+            *first = self.under.to_owned();
+        }
+        route
+    }
+}
+static DRAWN: Mutex<Vec<Drawn>> = Mutex::new(vec![]);
+
+/// Brings such a kind. Once, when the client starts.
+pub fn draws(one: Drawn) {
+    let mut all = DRAWN.lock().unwrap();
+    if !all.iter().any(|known| known.kind == one.kind) {
+        all.push(one);
+    }
+}
+/// Which app draws the files of a kind.
+pub fn drawn(kind: &str) -> Option<Drawn> {
+    let all = DRAWN.lock().unwrap();
+    all.iter().find(|one| one.kind == kind).copied()
+}
+
 /// Whether there is such a window.
 pub fn any(cx: &App) -> bool {
     cx.try_global::<Windows>()
@@ -177,7 +235,10 @@ pub fn any(cx: &App) -> bool {
 
 /// The place that stands alone to which a route leads, and how it is shown.
 pub fn alone_at(route: &Route, cx: &App) -> Option<(Alone, Route)> {
-    let one = kind_of(route).filter(|one| Workspace::of(cx).has(one.module))?;
+    let one = kind_of(route, |of| of.one)?;
+    if !Workspace::of(cx).has(one.module) {
+        return None;
+    }
     let path = route.path.get(..=one.under.len())?.to_vec();
     let place = Route {
         path,
@@ -185,20 +246,23 @@ pub fn alone_at(route: &Route, cx: &App) -> Option<(Alone, Route)> {
     };
     Some((one, place))
 }
-fn kind_of(route: &Route) -> Option<Alone> {
+fn kind_of<T>(route: &Route, what: impl Fn(&Of) -> T) -> Option<T> {
     let all = ALONE.lock().unwrap();
     let mut all = all.iter();
-    all.find(|one| {
-        let begins = one.under.iter().enumerate();
+    let of = all.find(|of| {
+        let under = of.one.under;
+        let begins = under.iter().enumerate();
+        let which = route.part(under.len());
         begins
             .into_iter()
             .all(|(at, part)| route.part(at) == Some(*part))
-    })
-    .copied()
+            && !which.is_some_and(|which| of.but.contains(&which))
+    });
+    of.map(what)
 }
-/// The module that such a place belongs to: `drive` for a file.
+/// The app that such a place belongs to, by its id: `drive` for a file.
 pub fn module_of(place: &Route) -> Option<&'static str> {
-    kind_of(place).map(|one| one.module)
+    kind_of(place, |of| of.app)
 }
 /// Whether a place has a window of its own now.
 pub fn has_window(place: &Route, cx: &App) -> bool {
@@ -336,7 +400,7 @@ fn open_what(
         focus: seen,
         titlebar: Some(TitlebarOptions {
             // In the middle of the bar, which is higher than the components'.
-            traffic_light_position: Some(point(px(14.), px(15.))),
+            traffic_light_position: Some(point(px(20.), px(21.))),
             ..TitleBar::title_bar_options()
         }),
         ..window_options()
@@ -403,10 +467,8 @@ pub(crate) fn takes(route: &Route, window: &mut Window, cx: &mut App) -> bool {
     true
 }
 fn go(view: &Entity<Apart>, route: Route, window: &mut Window, cx: &mut App) {
-    let (page, now) = view.update(cx, |apart, _| {
-        apart.what.at = route.clone();
-        (apart.page.clone(), apart.now.clone())
-    });
+    let Apart { page, now, .. } = view.read(cx);
+    let (page, now) = (page.clone(), now.clone());
     page.go(&route, window, cx);
     now.update(cx, |now, cx| {
         now.at = Some(route);
@@ -534,25 +596,6 @@ impl Apart {
         false
     }
 
-    /// Shows in the client's window what this one shows, once that is saved, and closes this one.
-    fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(leaves) = self.page.leave(window, cx) else {
-            return self.bring_back(window, cx);
-        };
-        cx.spawn_in(window, async move |this, cx| {
-            if leaves.await {
-                let _ = this.update_in(cx, Self::bring_back);
-            }
-        })
-        .detach();
-    }
-    fn bring_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let windows = cx.global_mut::<Windows>();
-        windows.open.retain(|one| one.place != self.what.place);
-        open(self.what.at.clone(), window, cx);
-        window.remove_window();
-    }
-
     fn bar(&self, title: SharedString, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         // Over an app stands the same bar as in the client's window, in the palette's color.
         let app = !self.what.routes.is_empty();
@@ -577,8 +620,7 @@ impl Apart {
                     .gap(px(4.))
                     .relative()
                     .occlude()
-                    .children(marks(app, window, cx))
-                    .children(back(app, window, cx)),
+                    .children(marks(app, window, cx)),
             )
             .into_any_element()
     }
@@ -597,46 +639,29 @@ impl Apart {
     }
 }
 
-/// What a press in a list has just opened, and what was open before. The second press of a double click takes it into
-/// a window of its own. By then the list may stand elsewhere, so the app hears of it wherever it lands.
-pub struct Pressed<T, B> {
+/// What a press in a list has just opened. The second press of a double click takes it into a window of its own, and
+/// the place where it stood closes. By then the list may stand elsewhere, so the app hears of it wherever it lands.
+pub struct Pressed<T> {
     what: T,
-    before: B,
     at: Instant,
 }
-impl<T, B> Pressed<T, B> {
-    pub fn now(what: T, before: B) -> Self {
+impl<T> Pressed<T> {
+    pub fn now(what: T) -> Self {
         let at = Instant::now();
-        Self { what, before, at }
+        Self { what, at }
     }
     /// What the second press is of, where this one is it.
-    pub fn again(pressed: &mut Option<Self>, press: &MouseDownEvent) -> Option<(T, B)> {
+    pub fn again(pressed: &mut Option<Self>, press: &MouseDownEvent) -> Option<T> {
         let is_second = press.button == MouseButton::Left && press.click_count == 2;
         let first = pressed.take_if(|_| is_second)?;
-        (first.at.elapsed() < Duration::from_secs(1)).then_some((first.what, first.before))
+        (first.at.elapsed() < Duration::from_secs(1)).then_some(first.what)
     }
 }
 
 /// The bar of a window of its own, which moves it: see [`window_bar`].
 pub fn bar(cx: &App) -> TitleBar {
     let paint = cx.paint();
-    window_bar(BAR, paint.surface, paint.on_surface).border_color(paint.outline_variant)
-}
-
-/// The button that shows the place of this window in the client again, for its bar.
-pub fn back(chrome: bool, window: &Window, cx: &App) -> Option<AnyElement> {
-    let one = one_of(window, cx).filter(|one| one.kind.returns)?;
-    let view = one.window.as_ref()?.1.clone();
-    let label = cx.text("ui.window.back");
-    let back = if chrome {
-        bar_button("bring-back", "fullscreen", label, cx)
-    } else {
-        icon_button("bring-back", "fullscreen", label)
-    };
-    let back = back.on_click(move |_, window, cx| {
-        let _ = view.update(cx, |this, cx| this.back(window, cx));
-    });
-    Some(back.named("bring-back").into_any_element())
+    window_bar(HEAD, paint.surface, paint.on_surface).border_color(paint.outline_variant)
 }
 
 /// The button that closes a place which stands alone in the client's window, at the end of its head or of the client's
@@ -653,6 +678,15 @@ pub fn leave(chrome: bool, window: &Window, cx: &App) -> Option<AnyElement> {
     };
     let leave = leave.on_click(|_, _, cx| Workspace::now(cx).update(cx, |_, cx| cx.emit(Leaves)));
     Some(leave.named("leave-place").into_any_element())
+}
+
+/// Closes the place that stands alone in this window, once what it showed is there no more: at the right of its app the
+/// place is closed, and otherwise its window.
+pub fn closes(window: &mut Window, cx: &mut App) {
+    if is_apart(window, cx) {
+        return window.remove_window();
+    }
+    Workspace::now(cx).update(cx, |_, cx| cx.emit(Leaves));
 }
 
 /// The buttons of what can stand beside the page of this window, such as the agents' star, for its bar. `chrome` says
@@ -728,5 +762,16 @@ impl Render for Apart {
                     .child(div().flex_1().min_w_0().h_full().child(self.page.view()))
                     .children(self.panel(window, cx)),
             )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::awake_with;
+
+    #[test]
+    fn the_memory_says_how_many_pages_stay() {
+        let with = |gigabytes: u64| awake_with(gigabytes << 30);
+        assert_eq!([4, 8, 12, 16, 64].map(with), [2, 2, 3, 4, 4]);
     }
 }

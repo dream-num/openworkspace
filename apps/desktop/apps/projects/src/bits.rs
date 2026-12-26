@@ -36,17 +36,6 @@ pub fn project_sign(size: f32, cx: &App) -> Icon {
         .text_color(cx.paint().primary)
 }
 
-/// The same on a ground, at the head of a project.
-pub fn project_tile(cx: &App) -> Div {
-    row()
-        .flex_none()
-        .size(px(33.))
-        .justify_center()
-        .rounded(px(12.))
-        .bg(cx.paint().primary_container)
-        .child(project_sign(20., cx))
-}
-
 /// The title of a part with what leads on from it.
 pub fn head(title: impl Into<SharedString>, end: impl IntoElement) -> Div {
     // Where there is no room for both, what leads on goes below the title.

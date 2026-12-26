@@ -8,9 +8,8 @@ use gpui::{
 };
 use gpui_component::{ActiveTheme, Root};
 use ows_ui::{
-    Named, Words,
     frame::{on_close, window_bar, window_options},
-    parts::{column, icon_button, row},
+    parts::column,
 };
 
 const SIZE: (f32, f32) = (480., 560.);
@@ -106,23 +105,14 @@ impl Render for Apart {
             .text_size(px(14.))
             .line_height(px(20.))
             .child(
-                window_bar(40., paint.page, paint.on_surface)
-                    .child(
-                        gpui::div()
-                            .flex_1()
-                            .min_w_0()
-                            .truncate()
-                            .font_weight(ows_ui::MEDIUM)
-                            .child(ows_ui::cut::cut(title)),
-                    )
-                    .child(
-                        row().pr(px(8.)).relative().occlude().child(
-                            icon_button("bring-back", "fullscreen", cx.text("meet.window.back"))
-                                .text_color(paint.on_surface)
-                                .on_click(|_, _, cx| bring_back(cx))
-                                .named("bring-back"),
-                        ),
-                    ),
+                window_bar(40., paint.page, paint.on_surface).child(
+                    gpui::div()
+                        .flex_1()
+                        .min_w_0()
+                        .truncate()
+                        .font_weight(ows_ui::MEDIUM)
+                        .child(ows_ui::cut::cut(title)),
+                ),
             )
             .child(gpui::div().flex_1().min_h_0().child(self.view.clone()))
     }

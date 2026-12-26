@@ -15,11 +15,13 @@ use crate::{
     who::Who,
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
+    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Styled,
     Subscription, Window, div, prelude::*, px, uniform_list,
 };
 use ows_ui::{
-    Loaded, Named, Page, Route, When, Words, Workspace, inside, open,
+    Loaded, Named, Page, Route, When, Words, Workspace, inside,
+    lists::Lists,
+    open,
     parts::{
         column, heading, main_head, row, side, side_head, side_row, side_row_button, side_section,
         symbol, waiting_rows,
@@ -98,6 +100,8 @@ pub struct Copilot {
     who: Entity<Who>,
     /// The parts beside the conversations.
     frame: Frame,
+    /// The conversations at the left, as wide as the person draws them.
+    lists: Lists,
     /// Whether a conversation is open, and none of the parts.
     talks: bool,
     _observed: [Subscription; 3],
@@ -127,6 +131,7 @@ impl Copilot {
         talk.update(cx, |talk, _| talk.welcome = Some(welcome.into()));
         let parts = search(cx).into_iter().chain(PARTS).chain(PLACES);
         Self {
+            lists: Lists::kept("copilot", 0., cx),
             _observed: [
                 cx.observe(&past, |_, _, cx| cx.notify()),
                 cx.observe(&who, |_, _, cx| cx.notify()),
@@ -206,7 +211,7 @@ impl Copilot {
         rows.collect()
     }
 
-    fn side(&mut self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn side(&mut self, cx: &mut Context<Self>) -> Div {
         let list = match &self.past.read(cx).sessions {
             Loaded::Waiting => waiting_rows(6).into_any_element(),
             Loaded::Failed(error) => {
@@ -327,10 +332,7 @@ impl Render for Copilot {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let body = self.frame.view(cx);
         let body = body.unwrap_or_else(|| self.conversation(cx));
-        row()
-            .size_full()
-            .items_stretch()
-            .child(self.side(cx))
-            .child(div().flex_1().min_w_0().h_full().child(body))
+        let side = self.side(cx);
+        self.lists.draw(|this| &mut this.lists, |_| side, body, cx)
     }
 }

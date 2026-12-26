@@ -115,16 +115,15 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
                 move |this, window, cx| this.open_file(&opened, window, cx),
             ));
         }
-        if !file.is_folder() {
-            if !is_open {
-                let shown = file.clone();
-                out.push(action(
-                    "window",
-                    "picture_in_picture_alt",
-                    cx.text("ui.window.apart"),
-                    move |this, window, cx| this.open_apart(&shown, window, cx),
-                ));
-            }
+        // The head of an open one has the browser as a button.
+        if !file.is_folder() && !is_open {
+            let shown = file.clone();
+            out.push(action(
+                "window",
+                "picture_in_picture_alt",
+                cx.text("ui.window.apart"),
+                move |this, window, cx| this.open_apart(&shown, window, cx),
+            ));
             let shown = file.clone();
             out.push(action(
                 "browser",

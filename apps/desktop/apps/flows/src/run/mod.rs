@@ -251,7 +251,12 @@ impl Watched {
     }
 
     /// How the whole run stands, in a line.
-    pub fn summary(&self, flow: Option<&Flow>, cx: &mut Context<Self>) -> Option<Div> {
+    pub fn summary(
+        &self,
+        flow: Option<&Flow>,
+        headed: bool,
+        cx: &mut Context<Self>,
+    ) -> Option<Div> {
         let run = self.run.ready()?;
         let clock = cx.clock();
         let may = self.is_mine(cx) || flow.is_some_and(|flow| flow.can_edit == Some(true));
@@ -283,16 +288,21 @@ impl Watched {
                 .filter(|_| run.state == "waiting")
                 .map(Into::into)
         });
+        let name = format!("state {}", run.state);
+        let said = quiet(said.join(" \u{b7} "), cx).min_w_0().max_w_full();
+        // On the page of a run its state stands beside its name.
+        let (became, said) = if headed {
+            (None, said.relative().named(name).into_any_element())
+        } else {
+            let became = state(&run.state, cx).relative().named(name);
+            (Some(became), said.into_any_element())
+        };
         Some(
             row()
                 .flex_wrap()
                 .gap(px(10.))
-                .child(
-                    state(&run.state, cx)
-                        .relative()
-                        .named(format!("state {}", run.state)),
-                )
-                .child(quiet(said.join(" \u{b7} "), cx).min_w_0().max_w_full())
+                .children(became)
+                .child(said)
                 .children(error.map(|error| div().min_w_0().child(error)))
                 .when(may && !ended(&run.state), |line| {
                     line.child(

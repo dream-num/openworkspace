@@ -17,7 +17,7 @@ use detail::Shown;
 use editor::Editor;
 use gpui::{
     AppContext, Context, Entity, IntoElement, Render, Subscription, UniformListScrollHandle,
-    Window, prelude::*,
+    Window, div, prelude::*,
 };
 use gpui_component::{
     VirtualListScrollHandle,
@@ -30,8 +30,11 @@ use ows_api::contacts::{
     OtherListOutput, TrashList, TrashListInput,
 };
 use ows_ui::{
-    Answer, Calls, Entry, Loaded, Page, Route, Words, Workspace, page,
-    parts::{column, row},
+    Answer, Calls, Entry, Loaded, Page, Route, Words, Workspace,
+    lists::Lists,
+    page,
+    pane::{Pane, Room},
+    parts::column,
     pick::{Chosen, People},
 };
 use std::{collections::BTreeSet, time::Duration};
@@ -105,6 +108,9 @@ pub struct Contacts {
     group: Option<String>,
     chosen: BTreeSet<String>,
     shown: Option<Shown>,
+    /// The places and the details are each as wide as the person draws them.
+    lists: Lists,
+    detail_at: Pane,
     editor: Option<Entity<Editor>>,
     looks: table::Looks,
     scroll: UniformListScrollHandle,
@@ -153,6 +159,8 @@ impl Contacts {
         editor::keys(cx);
         let mut this = Self {
             place: Place::Mine,
+            lists: Lists::kept("contacts", 0., cx),
+            detail_at: Pane::kept("contacts", Room::DETAILS, cx),
             search,
             lookup,
             query: String::new(),
@@ -561,20 +569,18 @@ impl Render for Contacts {
                 column()
                     .size_full()
                     .child(self.draw_head(cx))
-                    .child(
-                        row()
-                            .flex_1()
-                            .min_h_0()
-                            .items_stretch()
-                            .child(column().flex_1().min_w_0().child(list))
-                            .children(beside),
-                    )
+                    .child(div().flex_1().min_h_0().child(self.detail_at.draw(
+                        |this: &mut Self| &mut this.detail_at,
+                        column().size_full().child(list),
+                        beside,
+                        cx,
+                    )))
                     .into_any_element()
             }
         };
-        row()
-            .size_full()
-            .items_stretch()
+        let side = |cx: &mut Context<Self>| self.draw_side(window, cx);
+        self.lists
+            .draw(|this| &mut this.lists, side, content, cx)
             .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, _, cx| {
                 if event.keystroke.key == "escape" && this.editor.is_none() {
                     this.shown = None;
@@ -582,8 +588,6 @@ impl Render for Contacts {
                     cx.notify();
                 }
             }))
-            .child(self.draw_side(window, cx))
-            .child(column().flex_1().min_w_0().child(content))
     }
 }
 

@@ -110,9 +110,9 @@ fn acting(look: &str, language: Language) {
     tour.pass(SETTLE);
     tour.click("confirm");
     tour.wait_gone(&format!("file {beta}"));
-    tour.wait("undo");
+    tour.wait("toast-action");
     tour.shot("moved");
-    tour.click("undo");
+    tour.click("toast-action");
     tour.wait(&format!("file {beta}"));
     tour.pass(Duration::from_millis(1500));
     let folder_of = |name: &str| Person::me().file(name).unwrap()["parentId"].clone();
@@ -199,28 +199,29 @@ fn transfers(look: &str, language: Language) {
     let mark = mark();
     folder(&mut tour, &mark);
     let here = local(&mark, &[("words.txt", "small")]);
-    let large = here.join("large.bin");
+    let name = format!("{mark}.bin");
+    let large = here.join(&name);
     let bytes: Vec<u8> = (0..96 * 1024 * 1024u32).map(|at| (at >> 7) as u8).collect();
     std::fs::write(&large, bytes).unwrap();
     tour.drop_files(vec![large, here.join("words.txt")], "files", |_| {});
-    tour.click("pause large.bin");
+    tour.click(&format!("pause {name}"));
     tour.pass(Duration::from_millis(1500));
     tour.shot("paused");
     // It goes on, is held once more, and is given up. To a workspace on the same machine it would be there too soon.
-    tour.click("pause large.bin");
-    tour.click("pause large.bin");
-    tour.click("stop large.bin");
-    tour.wait("again large.bin");
+    tour.click(&format!("pause {name}"));
+    tour.click(&format!("pause {name}"));
+    tour.click(&format!("stop {name}"));
+    tour.wait(&format!("again {name}"));
     tour.shot("stopped");
-    assert_eq!(Person::me().file("large.bin"), None);
-    tour.click("again large.bin");
+    assert_eq!(Person::me().file(&name), None);
+    tour.click(&format!("again {name}"));
     for _ in 0..600 {
-        if tour.sees("file large.bin") {
+        if tour.sees(&format!("file {name}")) {
             break;
         }
         tour.pass(Duration::from_millis(100));
     }
-    tour.wait("file large.bin");
+    tour.wait(&format!("file {name}"));
     tour.wait("close-transfers");
     tour.shot("sent");
     tour.click("close-transfers");
@@ -302,7 +303,7 @@ fn making(look: &str, language: Language) {
     tour.pass(SETTLE);
     tour.drop_files(vec![here.join("Letter.docx")], "files", |_| {});
     tour.wait("file Letter.docx");
-    tour.wait("sent-copy");
+    tour.wait("toast-action");
     tour.shot("offered");
     std::fs::remove_dir_all(here).unwrap();
     // Only a workspace of the tour's own gets a template, since everyone would be offered it.

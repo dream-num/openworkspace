@@ -354,7 +354,7 @@ impl Reading {
             )
     }
     /// The same in the bar of a window of its own.
-    pub fn window_head(&self, mail: &Mail, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+    pub fn window_head(&self, mail: &Mail, cx: &mut Context<Self>) -> AnyElement {
         let (acts, fold) = self.tools(self.allowed(mail), cx);
         apart::bar(cx)
             .child(
@@ -362,14 +362,7 @@ impl Reading {
                     .flex_1()
                     .child(row().occlude().gap(px(4.)).children(acts)),
             )
-            .child(
-                row()
-                    .occlude()
-                    .pr(px(8.))
-                    .gap(px(4.))
-                    .children(fold)
-                    .children(apart::back(false, window, cx)),
-            )
+            .child(row().occlude().pr(px(8.)).gap(px(4.)).children(fold))
             .into_any_element()
     }
     /// Whether the conversation has a window of its own.

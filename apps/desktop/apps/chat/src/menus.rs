@@ -168,7 +168,7 @@ impl Chat {
             "pop-out",
             "picture_in_picture_alt",
             cx.text("chat.popup.open"),
-            move |this, window, cx| this.pop_out(&own, window, cx),
+            move |this, window, cx| this.take_out(&own, window, cx),
         ));
         let news = self.news_items(&room, at, cx);
         let (id, label) = (room.id.clone(), cx.text("chat.sections.moveTo"));

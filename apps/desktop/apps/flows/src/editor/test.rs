@@ -332,7 +332,7 @@ impl Render for Test {
         let run = self.watched.clone().map(|watched| {
             let (summary, detail) = watched.update(cx, |watched, cx| {
                 (
-                    watched.summary(flow.as_ref().as_ref(), cx),
+                    watched.summary(flow.as_ref().as_ref(), false, cx),
                     watched.detail(cx),
                 )
             });

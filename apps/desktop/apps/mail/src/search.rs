@@ -10,7 +10,7 @@ use jiff::{ToSpan, civil::Date, tz::TimeZone};
 use ows_api::mail::MessageSearchInput;
 use ows_ui::{
     Named, Off, Paints, When, Words,
-    parts::{button, column, field, icon_button, input, row},
+    parts::{HEAD, button, column, field, icon_button, input, row},
     pick::choice_button,
     pieces::finder,
 };
@@ -418,7 +418,7 @@ impl Mail {
             .occlude()
             .absolute()
             // Under the field it belongs to.
-            .top(px(46.))
+            .top(px(HEAD - 7.))
             .right(px(16.))
             .w(px(520.))
             .max_w_full()

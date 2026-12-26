@@ -464,7 +464,7 @@ impl Render for History {
             let day = div()
                 .relative()
                 .w(px(170.))
-                .child(Day::new(day).small().cleanable(true))
+                .child(Day::new(day).cleanable(true))
                 .named("history-day");
             field(cx.text("projects.schedule.day"), day, cx)
         });

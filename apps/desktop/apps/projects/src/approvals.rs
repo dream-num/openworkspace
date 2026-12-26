@@ -20,7 +20,7 @@ use ows_ui::{
 
 use crate::{
     bits::{nothing, request_chip, small},
-    goal::{Asked, Goal, Record, Request, Step},
+    goal::{Asked, Goal, Record, Request, Room, Step},
     link,
     sources::Kind,
 };
@@ -85,50 +85,81 @@ impl Requests {
             .template_name
             .clone()
             .filter(|name| !name.is_empty());
-        line.pressed(paint.focus_ring)
+        let line = line
+            .pressed(paint.focus_ring)
             .hover(|line| line.bg(paint.state_hover))
-            .on_click(move |_, window, cx| preview(&goal, &shown, window, cx))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .child(
-                        div()
-                            .truncate()
-                            .font_weight(MEDIUM)
-                            .child(ows_ui::cut::cut(request.title.clone())),
-                    )
-                    .children(template.map(|name| small(name, false, cx))),
-            )
-            .child(
-                row()
-                    .w(px(150.))
-                    .min_w_0()
-                    .gap(px(8.))
-                    .child(person(
-                        &request.requester_id,
-                        request.requester_name.clone(),
-                        None,
-                        24.,
-                        cx,
-                    ))
-                    .child(
-                        div()
-                            .min_w_0()
-                            .truncate()
-                            .child(ows_ui::cut::cut(request.requester_name.clone())),
-                    ),
-            )
-            .child(stage.w(px(170.)).min_w_0())
-            .child(quiet(cx.short(request.updated_at), cx).w(px(90.)))
-            .child(row().w(px(100.)).child(request_chip(&request.status, cx)))
-            .named(format!("request {}", request.title))
-            .into_any_element()
+            .on_click(move |_, window, cx| preview(&goal, &shown, window, cx));
+        if self.goal.read(cx).room != Room::Whole {
+            // Whose it is and where it is, under its title.
+            let at = active.map(|step| step.label.clone());
+            let name = Some(request.requester_name.clone());
+            let lead = [name, at].into_iter().flatten().collect::<Vec<_>>();
+            return line
+                .child(person(
+                    &request.requester_id,
+                    request.requester_name.clone(),
+                    None,
+                    32.,
+                    cx,
+                ))
+                .child(
+                    column()
+                        .flex_1()
+                        .min_w_0()
+                        .child(
+                            div()
+                                .truncate()
+                                .font_weight(MEDIUM)
+                                .child(ows_ui::cut::cut(request.title.clone())),
+                        )
+                        .child(small(lead.join(" \u{b7} "), false, cx)),
+                )
+                .child(request_chip(&request.status, cx))
+                .named(format!("request {}", request.title))
+                .into_any_element();
+        }
+        line.child(
+            column()
+                .flex_1()
+                .min_w_0()
+                .child(
+                    div()
+                        .truncate()
+                        .font_weight(MEDIUM)
+                        .child(ows_ui::cut::cut(request.title.clone())),
+                )
+                .children(template.map(|name| small(name, false, cx))),
+        )
+        .child(
+            row()
+                .w(px(150.))
+                .min_w_0()
+                .gap(px(8.))
+                .child(person(
+                    &request.requester_id,
+                    request.requester_name.clone(),
+                    None,
+                    24.,
+                    cx,
+                ))
+                .child(
+                    div()
+                        .min_w_0()
+                        .truncate()
+                        .child(ows_ui::cut::cut(request.requester_name.clone())),
+                ),
+        )
+        .child(stage.w(px(170.)).min_w_0())
+        .child(quiet(cx.short(request.updated_at), cx).w(px(90.)))
+        .child(row().w(px(100.)).child(request_chip(&request.status, cx)))
+        .named(format!("request {}", request.title))
+        .into_any_element()
     }
 }
 impl Render for Requests {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let asked = self.goal.read(cx).asked.clone();
+        let whole = self.goal.read(cx).room == Room::Whole;
         let edits = self
             .goal
             .read(cx)
@@ -142,7 +173,7 @@ impl Render for Requests {
                     .as_ref()
                     .is_some_and(|request| request.bucket() == filter)
         };
-        let filters = FILTERS.map(|which| {
+        let chips = FILTERS.map(|which| {
             let count = all.iter().filter(|one| of(which, one)).count();
             let label = cx.text(&format!("projects.approval.filter.{which}"));
             let label = format!("{label} {count}");
@@ -178,12 +209,20 @@ impl Render for Requests {
                         .named("start-request"),
                 )
         });
-        let center = small_button("approval-center")
-            .ghost()
-            .worded(cx.text("projects.approval.center"))
-            .child(glyph("open_in_new").size(px(16.)))
-            .on_click(|_, window, cx| open(Route::of(["approvals"]), window, cx))
-            .named("approval-center");
+        let to_center = |_: &gpui::ClickEvent, window: &mut Window, cx: &mut App| {
+            open(Route::of(["approvals"]), window, cx)
+        };
+        let words = cx.text("projects.approval.center");
+        // Its words have no room beside what one does here where the line is short.
+        let center = if whole {
+            small_button("approval-center")
+                .ghost()
+                .worded(words)
+                .child(glyph("open_in_new").size(px(16.)))
+        } else {
+            icon_button("approval-center", "approval", words)
+        };
+        let center = center.on_click(to_center).named("approval-center");
         let refresh = icon_button(
             "refresh-requests",
             "refresh",
@@ -211,14 +250,14 @@ impl Render for Requests {
                 card(cx)
                     .relative()
                     .overflow_hidden()
-                    .child(
+                    .children(whole.then(|| {
                         list_head(cx)
                             .child(title("projects.approval.request").flex_1())
                             .child(title("projects.approval.requester").w(px(150.)))
                             .child(title("projects.approval.stage").w(px(170.)))
                             .child(title("projects.approval.updated").w(px(90.)))
-                            .child(title("projects.approval.status").w(px(100.))),
-                    )
+                            .child(title("projects.approval.status").w(px(100.)))
+                    }))
                     .children(
                         shown
                             .iter()
@@ -232,16 +271,35 @@ impl Render for Requests {
         };
         column()
             .gap(px(16.))
-            .child(
+            .child(if whole {
                 row()
-                    .flex_wrap()
                     .gap(px(8.))
-                    .child(row().gap(px(4.)).children(filters))
+                    .child(row().gap(px(4.)).children(chips))
                     .child(div().flex_1())
                     .child(center)
                     .child(refresh)
-                    .children(acts),
-            )
+                    .children(acts)
+            } else if acts.is_none() {
+                // A project nobody may change has nothing to begin here: two icons need no line of their own.
+                let line = row().flex_1().min_w_0().flex_wrap().gap(px(4.));
+                row()
+                    .items_start()
+                    .gap(px(8.))
+                    .child(line.children(chips))
+                    .child(center)
+                    .child(refresh)
+            } else {
+                let acts = row()
+                    .gap(px(8.))
+                    .children(acts)
+                    .child(div().flex_1())
+                    .child(center)
+                    .child(refresh);
+                column()
+                    .gap(px(10.))
+                    .child(row().flex_wrap().gap(px(4.)).children(chips))
+                    .child(acts)
+            })
             .child(body)
     }
 }

@@ -15,15 +15,18 @@ use ows_api::drive::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, Workspace,
     fields::problem,
-    parts::{Worded, column, confirm, icon_button, quiet, row, signed, small_button, symbol},
+    parts::{
+        HEAD, Worded, column, confirm, icon_button, measured, quiet, row, signed, small_button,
+        symbol,
+    },
     picture::picture,
     pieces::{tab, tabs},
     when,
 };
 
-/// How wide it stands beside the list.
-pub const WIDTH: f32 = 340.;
 const EDGE: f32 = 16.;
+/// How wide its picture grows.
+const PICTURE: f32 = 420.;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Part {
@@ -50,6 +53,8 @@ pub struct Details {
     freeing: bool,
     /// What came of freeing its space.
     freed: Option<Result<SharedString, SharedString>>,
+    /// As wide as the person drew it.
+    wide: f32,
     _follow: Subscription,
 }
 
@@ -81,6 +86,7 @@ impl Details {
             space: Loaded::Waiting,
             freeing: false,
             freed: None,
+            wide: 0.,
             _follow: cx.follow(&["drive.", "files.", "authorization."], Self::read),
         };
         this.read(cx);
@@ -315,12 +321,13 @@ impl Details {
             )
             .rounded(px(7.)),
         };
+        let wide = (self.wide - 2. * EDGE).clamp(160., PICTURE);
         Some(
             div()
                 .flex_none()
-                .w_full()
+                .w(px(wide))
                 // The shape of a slide, which is the widest of them.
-                .h(px((WIDTH - 1. - 2. * EDGE - 2.) * 9. / 16. + 2.))
+                .h(px((wide - 2.) * 9. / 16. + 2.))
                 .rounded(px(8.))
                 .overflow_hidden()
                 .border_1()
@@ -397,7 +404,7 @@ impl Render for Details {
         let has_labels = Workspace::of(cx).me.workspace.is_some();
         let head = row()
             .flex_none()
-            .h(px(48.))
+            .h(px(HEAD))
             .gap(px(8.))
             .pl(px(16.))
             .pr(px(10.))
@@ -437,14 +444,17 @@ impl Render for Details {
                 .when(has_labels, |body| body.child(self.labels.clone()))
                 .children(self.draw_space(cx)),
         };
+        let wide = |this: &mut Self, room: gpui::Size<gpui::Pixels>, cx: &mut Context<Self>| {
+            let wide = f32::from(room.width);
+            if (std::mem::replace(&mut this.wide, wide) - wide).abs() > 1. {
+                cx.notify();
+            }
+        };
         column()
             .relative()
-            .flex_none()
-            .h_full()
-            .w(px(WIDTH))
-            .border_l_1()
-            .border_color(paint.outline_variant)
+            .size_full()
             .bg(paint.surface)
+            .child(measured(wide, cx))
             .child(head)
             .children(tabs)
             .child(

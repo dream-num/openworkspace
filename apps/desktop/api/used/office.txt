@@ -12,4 +12,5 @@ office.template.org.delete
 office.template.org.list
 office.template.org.publish
 office.template.org.use
+office.version.current
 office.worktree.list

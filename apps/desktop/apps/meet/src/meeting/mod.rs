@@ -17,7 +17,7 @@ use crate::page::{
     files::FileCards,
     meetings::{hosts, title_of},
     names::Names,
-    parts::{is_narrow, tab},
+    parts::tab,
 };
 use after::After;
 pub use agenda::AgendaPane;
@@ -36,7 +36,7 @@ use ows_api::meet::{
     meeting_get::Meeting,
 };
 use ows_ui::{
-    CallError, Calls, Loaded, Named, Paints, Words, Workspace,
+    CallError, Calls, Loaded, Named, Words, Workspace,
     parts::{column, empty, failed, heading, icon_button, main_head, toast_problem, waiting_rows},
     pick::{Chosen, People},
     pieces,
@@ -283,14 +283,9 @@ impl Render for Detail {
             .ready()
             .map(|meeting| title_of(meeting, cx))
             .unwrap_or_default();
-        let whole = is_narrow(window);
         column()
             .relative()
-            .when(whole, |pane| pane.flex_1().min_w_0())
-            .when(!whole, |pane| pane.w(px(380.)).flex_none())
-            .h_full()
-            .border_l_1()
-            .border_color(cx.paint().outline_variant)
+            .size_full()
             .child(
                 main_head(cx)
                     .child(div().flex_1().min_w_0().child(heading(title).truncate()))

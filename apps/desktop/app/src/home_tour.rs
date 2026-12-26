@@ -2,9 +2,10 @@
 //! workspace that runs, and `OWS_TOUR_BROWSER` a program that opens the page it is given, signed in, and agrees there.
 
 use super::*;
-use gpui::AppContext;
+use gpui::{App, AppContext};
 use ows_client::{Client, Session, Unavailable, Vault, testing::Relay};
 use ows_computer::Installed;
+use ows_shell::testing::system::{Allowed, System, with_system};
 use ows_ui::{Language, tour::Tour};
 use std::{
     process::Command,
@@ -33,6 +34,17 @@ fn open(
     vault: &Arc<Memory>,
     store: &Store,
 ) -> (Tour, Entity<Home>) {
+    let (tour, home, _) = open_where(Allowed::Yes, name, language, vault, store);
+    (tour, home)
+}
+/// The same on a computer whose system stands so with the client's notifications.
+fn open_where(
+    allowed: Allowed,
+    name: &str,
+    language: Language,
+    vault: &Arc<Memory>,
+    store: &Store,
+) -> (Tour, Entity<Home>, System) {
     crate::texts();
     ows_shell::init();
     let services = Services {
@@ -42,20 +54,17 @@ fn open(
         device: "Mac".into(),
     };
     let (store, mut home) = (store.clone(), None);
-    let tour = Tour::open(
-        name,
-        "clear:light",
-        language,
-        (1180., 760.),
-        |window, cx| {
-            ows_shell::keys(cx);
-            crate::begin(cx);
-            let view = cx.new(|cx| Home::new(services, store, window, cx));
-            home = Some(view.clone());
-            view
-        },
-    );
-    (tour, home.unwrap())
+    let made = &mut home;
+    let build = move |window: &mut Window, cx: &mut App| {
+        ows_shell::keys(cx);
+        crate::begin(cx);
+        let view = cx.new(|cx| Home::new(services, store, window, cx));
+        *made = Some(view.clone());
+        view
+    };
+    let (build, system) = with_system(allowed, build);
+    let tour = Tour::open(name, "clear:light", language, (1180., 760.), build);
+    (tour, home.unwrap(), system)
 }
 
 #[test]
@@ -115,9 +124,10 @@ fn on_a_new_computer() {
             Arc::new(Memory(Mutex::new(Some(session)))),
             Store::in_memory(),
         );
-        let (mut tour, home) = open(name, language, &vault, &store);
+        let (mut tour, home, system) = open_where(Allowed::Unasked, name, language, &vault, &store);
         tour.wait("setup skip");
         tour.wait("setup sync");
+        tour.wait("setup notices");
         tour.shot("1-offered");
         // The folder is chosen on the page itself, with a way back to the rest.
         tour.click("setup sync");
@@ -128,12 +138,14 @@ fn on_a_new_computer() {
         tour.click("setup agent");
         tour.wait("online");
         tour.wait("agent-head");
+        // The system asks once they are done here, and not before.
+        assert_eq!(system.board().allowed, Some(Allowed::Yes));
         tour.shot("3-agent");
         assert_eq!(store.choice("computerOffered"), Some(true));
         // A document of the sync folder opens here, and one of another workspace says where it belongs.
         let of =
             |address: &str, id: &str| Arriving::Document(DocumentLink::new(address, id, "slide"));
-        let (here, id) = tour.update(|_, cx| {
+        let (here, id, called) = tour.update(|_, cx| {
             let api = Workspace::of(cx).api.clone();
             let found = api
                 .call_value(
@@ -142,9 +154,14 @@ fn on_a_new_computer() {
                 )
                 .unwrap();
             let files = found["files"].as_array().unwrap();
-            let file = files.iter().find(|file| file["name"] == "Globex renewal");
-            let id = file.expect("the demo's file")["id"].as_str().unwrap();
-            (api.address().to_string(), id.to_owned())
+            // The demo of one day calls it by this name alone, that of another adds a word.
+            let is = |file: &&serde_json::Value| {
+                let name = file["name"].as_str();
+                name.is_some_and(|name| name.starts_with("Globex renewal"))
+            };
+            let file = files.iter().find(is).expect("the demo's file");
+            let word = |of: &str| file[of].as_str().unwrap().to_owned();
+            (api.address().to_string(), word("id"), word("name"))
         });
         tour.update(|window, cx| {
             home.update(cx, |home, cx| {
@@ -155,7 +172,7 @@ fn on_a_new_computer() {
         tour.update(|window, cx| {
             home.update(cx, |home, cx| home.arrive(of(&here, &id), window, cx))
         });
-        tour.wait("tab Globex renewal");
+        tour.wait(&format!("name {called}"));
         tour.shot("5-document");
         drop(home);
     }

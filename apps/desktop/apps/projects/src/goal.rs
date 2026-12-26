@@ -3,7 +3,7 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
-use gpui::{Context, Entity, EventEmitter, Subscription, Window};
+use gpui::{Context, Entity, EventEmitter, Pixels, Subscription, Window, px};
 use jiff::tz::TimeZone;
 use ows_api::{
     Capability, Value,
@@ -219,6 +219,28 @@ pub fn follow<V: 'static>(
     Subscription::join(here, cx.follow(&["projects."], read))
 }
 
+/// How much room a project is looked at in.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Room {
+    /// Tables have all their columns, and what stands beside another thing does so.
+    Whole,
+    /// A line of a table has two rows and no columns.
+    Tight,
+    /// Nothing stands beside anything.
+    Least,
+}
+impl Room {
+    fn of(room: Pixels) -> Self {
+        if room >= px(860.) {
+            Self::Whole
+        } else if room >= px(620.) {
+            Self::Tight
+        } else {
+            Self::Least
+        }
+    }
+}
+
 pub struct Goal {
     pub id: String,
     pub record: Loaded<Arc<Project>>,
@@ -230,6 +252,7 @@ pub struct Goal {
     pub busy: bool,
     /// The schedule or the graph has the whole window.
     pub wide: bool,
+    pub room: Room,
     turn: usize,
     _heard: Subscription,
 }
@@ -256,6 +279,7 @@ impl Goal {
             files: Loaded::Waiting,
             busy: false,
             wide: false,
+            room: Room::Whole,
             turn: 0,
             _heard: heard,
         };
@@ -266,6 +290,13 @@ impl Goal {
     pub fn widen(&mut self, wide: bool, cx: &mut Context<Self>) {
         self.wide = wide;
         cx.notify();
+    }
+    /// How wide what it is looked at in is now.
+    pub fn stands_in(&mut self, room: Pixels, cx: &mut Context<Self>) {
+        let now = Room::of(room);
+        if std::mem::replace(&mut self.room, now) != now {
+            cx.notify();
+        }
     }
     /// Reads it again, with everything that hangs from it, after something was saved.
     pub fn saved(&mut self, cx: &mut Context<Self>) {

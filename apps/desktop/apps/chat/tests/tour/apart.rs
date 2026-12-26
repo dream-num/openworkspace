@@ -1,6 +1,6 @@
 //! A conversation in a window of its own, a panel that takes the whole width, and what is asked of Copilot.
 
-use crate::{Sample, ask, leave, open, tours};
+use crate::{Sample, ask, open, tours};
 use ows_ui::Language;
 use serde_json::json;
 use std::time::Duration;
@@ -69,19 +69,11 @@ fn apart(look: &str, language: Language, mark: &str) {
     tour.pass(Duration::from_millis(400));
     tour.shot("window-thread");
 
-    // Back in the client it is where it was, and the window is gone.
-    tour.click("bring-back");
+    tour.keys("secondary-w");
     tour.turn_to(0);
-    tour.wait("message The chairs are missing");
-    tour.wait("message Almost");
-    let windows = tour.until("one window", |cx| {
-        (cx.windows().len() == 1).then(|| cx.windows().len())
-    });
-    assert_eq!(windows, 1);
-    tour.shot("back");
+    tour.until("one window", |cx| (cx.windows().len() == 1).then_some(()));
 
-    // A double click in a list takes a conversation out at once, and the client shows again what it showed before.
-    leave(&mut tour);
+    // A double click in a list takes a conversation out at once, and the client is left with its list.
     tour.wait(&line);
     tour.double_click(&line);
     tour.wait(&line);

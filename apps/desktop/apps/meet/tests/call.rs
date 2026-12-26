@@ -237,7 +237,8 @@ fn meet(look: &str, language: Language) {
     tour.wait(&seen);
     tour.pass(Duration::from_millis(900));
     tour.shot("window");
-    tour.click("bring-back");
+    // Closing it leaves no call: the app shows it again.
+    tour.update(ows_ui::frame::close);
     tour.turn_to(0);
     tour.wait(&seen);
 

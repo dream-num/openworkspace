@@ -15,25 +15,36 @@ mod import;
 mod library;
 mod mine;
 mod model;
+mod one;
 mod picker;
 mod record;
 mod run;
+mod short;
 mod start;
 mod traces;
 mod words;
 
+use activity::Activity;
 use catalog::Catalog;
 use gpui::{
-    AnyView, AppContext, Context, Entity, IntoElement, Render, SharedString, Window, div,
-    prelude::*, px,
+    AnyElement, AnyView, App, AppContext, Context, Div, Entity, IntoElement, Pixels, Render,
+    SharedString, Subscription, Window, div, prelude::*, px,
 };
+use mine::Mine;
+use one::One;
 use ows_ui::{
-    Entry, Named, Page, Paints, Route, Words, Workspace, open, page,
+    Entry, Named, Page, Paints, Route, Words, Workspace,
+    apart::{self, Alone, Drawn, Kind},
+    edge::Limits,
+    lists::Lists,
+    open, page,
     parts::{
-        Ask, column, quiet, row, side, side_button, side_head, side_row, side_section, symbol,
+        Ask, column, icon_button, quiet, side, side_button, side_head, side_row, side_section,
+        symbol,
     },
-    workspace::open_in_browser,
+    workspace::{Neighbor, open_in_browser},
 };
+use short::Short;
 
 pub fn entry() -> Entry {
     // The page's own words, and the few this client needs beside them.
@@ -45,6 +56,20 @@ pub fn entry() -> Entry {
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    let one = |under: &'static [&'static str]| Alone {
+        under,
+        module: "automation",
+        kind: Kind::FILE,
+        page: page!(One),
+    };
+    apart::alone_in("flows", &[], one(&["flows", "f"]));
+    apart::alone_in("flows", &[], one(&["flows", "r"]));
+    // A flow is a file as well, with the same id.
+    apart::draws(Drawn {
+        kind: "flow",
+        under: "flows",
+        page: page!(One),
+    });
     Entry {
         id: "flows",
         name: "flows.nav.studio",
@@ -64,32 +89,140 @@ const PLACES: [(&str, &str, &str); 5] = [
     ("catalog", "grid_view", "flows.catalog.title"),
 ];
 
+/// What a flow is looked at in before the list on the left has room beside it as well: about 720 are left to the chart
+/// and its panel where the flows are as wide as at first.
+const CONTENT: f32 = 780.;
+
 pub struct Flows {
     catalog: Entity<Catalog>,
     place: String,
     view: AnyView,
+    /// The two lists out of which something is opened. They stay as they were left while something is open.
+    mine: Entity<Mine>,
+    activity: Entity<Activity>,
+    lists: Lists,
+    /// What stands at their right: whether it is a run, and its id.
+    open: Option<(bool, String)>,
+    /// It was opened and is still to be brought into sight in its list.
+    unseen: bool,
+    _heard: [Subscription; 2],
 }
 
 impl Flows {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         words::learn_names();
-        let catalog = Catalog::open(cx);
+        let catalog = Catalog::shared(cx);
         let view = cx.new(|cx| home::Discover::new(window, cx)).into();
+        let mine = cx.new(|cx| Mine::new(catalog.clone(), window, cx));
+        let activity = cx.new(|cx| Activity::new(None, cx));
+        let heard = [
+            cx.observe(&mine, |this, _, cx| this.see(cx)),
+            cx.observe(&activity, |this, _, cx| this.see(cx)),
+        ];
         Self {
             catalog,
             place: String::new(),
             view,
+            mine,
+            activity,
+            lists: Lists::kept("flows", CONTENT, cx),
+            open: None,
+            unseen: false,
+            _heard: heard,
         }
     }
 
-    fn list(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    /// Shows one of the two lists.
+    fn list_of(&mut self, runs: bool, cx: &mut Context<Self>) {
+        self.view = if runs {
+            self.place = "activity".into();
+            self.activity.update(cx, Activity::show);
+            self.activity.clone().into()
+        } else {
+            self.place = "mine".into();
+            self.mine.update(cx, Mine::show);
+            self.mine.clone().into()
+        };
+    }
+    fn lists_runs(&self) -> bool {
+        self.place == "activity"
+    }
+    fn shorts(&self, cx: &App) -> Option<Vec<Short>> {
+        if self.lists_runs() {
+            self.activity.read(cx).shorts(cx)
+        } else {
+            self.mine.read(cx).shorts(cx)
+        }
+    }
+    fn is_open(&self, short: &Short) -> bool {
+        let here = self.open.as_ref();
+        here.is_some_and(|(run, id)| *run == self.lists_runs() && *id == short.id)
+    }
+    /// Brings what is open into sight, once its list is read.
+    fn see(&mut self, cx: &mut Context<Self>) {
+        cx.notify();
+        let Some(all) = self.shorts(cx).filter(|_| self.unseen) else {
+            return;
+        };
+        if let Some(line) = all.iter().position(|short| self.is_open(short)) {
+            self.unseen = false;
+            self.lists.sees(line);
+        }
+    }
+
+    /// The list beside what is open.
+    fn draw_beside(&self, cx: &mut Context<Self>) -> AnyElement {
+        let runs = self.lists_runs();
+        let begin = (!runs).then(|| {
+            icon_button("new-flow", "add", cx.text("flows.nav.create"))
+                .on_click(cx.listener(|_, _, window, cx| home::from_nothing(window, cx)))
+                .named("new-flow")
+        });
+        let title = cx.text(if runs {
+            "flows.nav.activity"
+        } else {
+            "flows.nav.mine"
+        });
+        let acts = div().children(begin);
+        let head = self.lists.head(|this| &mut this.lists, title, acts, cx);
+        let (over, instead) = if runs {
+            let list =
+                |list: &mut Activity, cx: &mut Context<Activity>| (list.over(cx), list.instead(cx));
+            self.activity.update(cx, list)
+        } else {
+            let list = |list: &mut Mine, cx: &mut Context<Mine>| (list.over(cx), list.instead(cx));
+            self.mine.update(cx, list)
+        };
+        let list = if let Some(instead) = instead {
+            div().flex_1().min_h_0().child(instead)
+        } else {
+            let all = self.shorts(cx).unwrap_or_default();
+            let count = all.len();
+            let line = move |this: &mut Self, at: usize, _: &mut Window, cx: &mut Context<Self>| {
+                all[at].draw(this.is_open(&all[at]), cx)
+            };
+            self.lists.lines(count, line, cx)
+        };
+        column()
+            .size_full()
+            .bg(cx.paint().surface)
+            .child(head)
+            .child(over)
+            .child(list)
+            .into_any_element()
+    }
+
+    fn groups(&self, cx: &mut Context<Self>) -> Div {
         let places = PLACES.iter().map(|(place, icon, label)| {
             side_row(
                 SharedString::from(format!("place {place}")),
                 self.place == *place,
                 cx,
             )
-            .on_click(move |_, window, cx| open(route(place), window, cx))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.lists.chose();
+                open(route(place), window, cx);
+            }))
             .child(symbol(icon).size(px(18.)))
             .child(cx.text(label))
             .named(format!("place {place}"))
@@ -109,12 +242,16 @@ impl Flows {
             .named(format!("place {place}"))
         });
         let connections: Vec<_> = connections.collect();
+        // Beside an open flow the list has it.
+        let begin = (!self.lists.is_beside() || self.lists_runs()).then(|| {
+            side_button("new-flow", "add", cx.text("flows.nav.create"), cx)
+                .on_click(cx.listener(|_, _, window, cx| home::from_nothing(window, cx)))
+                .named("new-flow")
+        });
         side(cx)
             .child(side_head(
                 cx.text("flows.nav.studio"),
-                side_button("new-flow", "add", cx.text("flows.nav.create"), cx)
-                    .on_click(cx.listener(|_, _, window, cx| home::from_nothing(window, cx)))
-                    .named("new-flow"),
+                div().children(begin),
             ))
             .children(places)
             .child(
@@ -154,12 +291,10 @@ impl Page for Flows {
         let catalog = self.catalog.clone();
         let mut place = route.part(1).unwrap_or_default().to_owned();
         self.view = match (place.as_str(), id.as_str()) {
-            ("f", id) if !id.is_empty() => cx
-                .new(|cx| editor::Editor::new(id, catalog, window, cx))
-                .into(),
-            ("r", id) if !id.is_empty() => cx.new(|cx| run::page::RunPage::new(id, cx)).into(),
-            ("mine", _) => cx.new(|cx| mine::Mine::new(catalog, window, cx)).into(),
-            ("activity", _) => cx.new(|cx| activity::Activity::new(None, cx)).into(),
+            (list @ ("mine" | "activity"), _) => {
+                self.list_of(list == "activity", cx);
+                return cx.notify();
+            }
             ("traces", id) => {
                 let named = |name: &str| route.get(name).map(str::to_owned);
                 let of = Some(id.to_owned())
@@ -208,26 +343,53 @@ impl Page for Flows {
         }
         cx.notify();
     }
+    fn beside(
+        &mut self,
+        other: Option<Neighbor>,
+        cx: &mut Context<Self>,
+    ) -> Option<(Pixels, Limits)> {
+        let was = self.lists.is_beside();
+        let other = other.filter(|other| other.place.part(0) == Some("flows"));
+        let open = other.as_ref().and_then(|other| one::leads_to(other.place));
+        let open = open.map(|(run, id)| (run, id.to_owned()));
+        let stands = self.lists.beside(other.as_ref(), cx);
+        if self.open != open {
+            // Beside a run stand the runs, and beside a flow the flows, wherever the person was here before.
+            if let Some((run, _)) = &open
+                && self.place != (if *run { "activity" } else { "mine" })
+            {
+                self.list_of(*run, cx);
+            }
+            (self.unseen, self.open) = (open.is_some(), open);
+            self.see(cx);
+        } else if was != stands.is_some() {
+            cx.notify();
+        }
+        stands
+    }
+    fn keeps(&self, route: &Route) -> bool {
+        matches!(route.part(1), Some("mine" | "activity"))
+    }
 }
 
 impl Render for Flows {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        // The chart takes the whole width, and a record is a place of its own.
-        let wide = matches!(self.place.as_str(), "f" | "r" | "external-ref");
-        row()
-            .items_stretch()
+        let page = div()
             .size_full()
             .bg(paint.surface)
-            .text_color(paint.on_surface)
-            .when(!wide, |page| page.child(self.list(cx)))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .child(self.view.clone()),
-            )
+            .text_color(paint.on_surface);
+        // A record is a place of its own.
+        if self.place == "external-ref" {
+            return page.child(self.view.clone());
+        }
+        let content = if self.lists.is_beside() {
+            self.draw_beside(cx)
+        } else {
+            self.view.clone().into_any_element()
+        };
+        let groups = |cx: &mut Context<Self>| self.groups(cx);
+        page.child(self.lists.draw(|this| &mut this.lists, groups, content, cx))
     }
 }
 

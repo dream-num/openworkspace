@@ -104,6 +104,8 @@ pub fn edge<T: 'static>(
                 .group_hover(id, move |line| line.bg(ink))
                 .group_drag_over::<T>(id, move |line| line.bg(ink)),
         )
+        // The bar of a list that scrolls lies under half of it, and would take the press as well.
+        .block_mouse_except_scroll()
         .on_drag(drag, |_, _, _, cx| cx.new(|_| EmptyView))
         .on_click(move |click: &ClickEvent, window, cx| {
             if click.click_count() == 2 {

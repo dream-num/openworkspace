@@ -212,9 +212,10 @@ fn designs_a_template() {
         tour.click("simulate");
         opens(&mut tour, "trial-requester");
         tour.click("trial-requester");
-        tour.write("Mark Hayes");
-        let hayes = first(&mut tour, "found Mark Hayes");
-        tour.click(&hayes);
+        let name = ows_shell::testing::colleague(&mut tour);
+        tour.write(&name);
+        let found = first(&mut tour, &format!("found {name}"));
+        tour.click(&found);
         settle(&mut tour);
         tour.click("sample 1");
         settle(&mut tour);

@@ -38,7 +38,9 @@ use ows_ui::{
     CallError, Calls, Entry, Loaded, News, Page, Route, When, Words, Workspace,
     apart::{Kind, Pressed, open_apart},
     collect::ask_collects,
+    lists::Lists,
     page,
+    pane::{Pane, Room},
     parts::{column, row, toast},
     workspace::Opened,
 };
@@ -117,7 +119,7 @@ pub struct Mail {
     /// One conversation in a window of its own, without the folders and the list around it: the mail it came from.
     from: Option<WeakEntity<Mail>>,
     /// What a press in the list has just opened, and what was open before.
-    pressed: Option<Pressed<Key, Option<Key>>>,
+    pressed: Option<Pressed<Key>>,
     status: Loaded<StatusGetOutput>,
     mailboxes: Loaded<Vec<Mailbox>>,
     /// The address of the mailbox that is open, or `ALL`.
@@ -136,6 +138,10 @@ pub struct Mail {
     search: Entity<InputState>,
     options: Option<Entity<search::Options>>,
     reading: Option<Entity<Reading>>,
+    /// The folders, the list beside a conversation and the assistant's panel are each as wide as the person draws them.
+    folders_at: Lists,
+    list_at: Pane,
+    panel_at: Pane,
     composer: Option<Entity<Composer>>,
     /// Where the assistant answers questions.
     panel: Option<(Entity<Panel>, Subscription)>,
@@ -206,6 +212,9 @@ impl Mail {
             search,
             options: None,
             reading: None,
+            folders_at: Lists::kept("mail", 640., cx),
+            list_at: Pane::kept("mail-list", Room::LIST, cx).at_left(),
+            panel_at: Pane::kept("mail-assistant", list::PANEL, cx),
             composer: None,
             panel: None,
             sending: None,
@@ -243,12 +252,11 @@ impl Mail {
     }
     /// A message was pressed in the list. It opens beside it, and a second press takes it into its own window.
     pub(crate) fn press_message(&mut self, key: Key, window: &mut Window, cx: &mut Context<Self>) {
-        let before = self.reading.as_ref().map(|one| one.read(cx).key());
-        self.pressed = Some(Pressed::now(key.clone(), before));
+        self.pressed = Some(Pressed::now(key.clone()));
         self.open_message(key, window, cx);
     }
     fn press_again(&mut self, press: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((key, before)) = Pressed::again(&mut self.pressed, press) else {
+        let Some(key) = Pressed::again(&mut self.pressed, press) else {
             return;
         };
         cx.stop_propagation();
@@ -257,9 +265,6 @@ impl Mail {
             return;
         }
         self.take_out(&key, window, cx);
-        if let Some(before) = before.filter(|before| *before != key) {
-            self.open_message(before, window, cx);
-        }
     }
 
     fn read(&mut self, window: &Window, cx: &mut Context<Self>) {
@@ -343,7 +348,7 @@ impl Mail {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.uncover(window);
+        self.uncover();
         if self.mailbox != mailbox {
             self.folders.clear();
             self.labels.clear();
@@ -535,13 +540,13 @@ impl Mail {
 
     /// Opens a conversation beside the list, or a draft to write on.
     /// What a person goes to is seen, also where the assistant's panel stood in its place.
-    fn uncover(&mut self, window: &Window) {
-        if list::panel_alone(window) {
+    fn uncover(&mut self) {
+        if self.panel_at.is_alone() {
             self.panel = None;
         }
     }
     pub(crate) fn open_message(&mut self, key: Key, window: &mut Window, cx: &mut Context<Self>) {
-        self.uncover(window);
+        self.uncover();
         self.cursor = self.pages.place(&key).or(self.cursor);
         if self.view == View::Drafts {
             return self.compose(Start::Draft(key.1), Some(key.0), window, cx);
@@ -707,9 +712,9 @@ impl Page for Mail {
         Some(list::subject(subject, cx))
     }
 
-    fn bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn bar(&mut self, _: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let reading = self.reading.clone().filter(|_| self.from.is_some())?;
-        Some(reading.update(cx, |reading, cx| reading.window_head(self, window, cx)))
+        Some(reading.update(cx, |reading, cx| reading.window_head(self, cx)))
     }
 
     fn leave(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<Task<bool>> {
@@ -737,44 +742,37 @@ impl Page for Mail {
 }
 
 impl Render for Mail {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.tell_panel(cx);
         let panel = self.panel.as_ref().map(|panel| panel.0.clone());
+        let panel = panel.map(IntoElement::into_any_element);
+        let main = self.draw_main(cx);
         // In a small window the panel stands in the mail's place until it is closed.
-        let covered = panel.is_some() && list::panel_alone(window);
-        let main = (!covered).then(|| self.draw_main(window, cx));
+        let main = self
+            .panel_at
+            .draw(|this: &mut Self| &mut this.panel_at, main, panel, cx);
         let composer = self.composer.clone();
-        row()
-            .capture_any_mouse_down(cx.listener(Self::press_again))
+        let content = column()
             .relative()
             .size_full()
-            .items_start()
-            .children(self.from.is_none().then(|| self.draw_side(cx)))
-            .child(
-                column()
-                    .relative()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .child(
-                        row()
-                            .size_full()
-                            .items_start()
-                            .children(
-                                main.map(|main| div().flex_1().min_w_0().h_full().child(main)),
-                            )
-                            .children(panel),
-                    )
-                    .children(self.draw_sending(cx))
-                    .children(composer.map(|composer| {
-                        div()
-                            .absolute()
-                            .size_full()
-                            .top_0()
-                            .left_0()
-                            .child(composer)
-                    })),
-            )
+            .child(main)
+            .children(self.draw_sending(cx))
+            .children(composer.map(|composer| {
+                div()
+                    .absolute()
+                    .size_full()
+                    .top_0()
+                    .left_0()
+                    .child(composer)
+            }));
+        let all = if self.from.is_some() {
+            row().relative().size_full().child(content)
+        } else {
+            let side = |cx: &mut Context<Self>| self.draw_side(cx);
+            self.folders_at
+                .draw(|this| &mut this.folders_at, side, content, cx)
+        };
+        all.capture_any_mouse_down(cx.listener(Self::press_again))
     }
 }
 

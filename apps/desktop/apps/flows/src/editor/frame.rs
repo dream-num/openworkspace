@@ -7,7 +7,8 @@ use crate::{
     model::{schedule::Start, tree::STARTER},
 };
 use gpui::{
-    AnyElement, App, Context, Div, Entity, Render, SharedString, Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, Entity, Focusable, Pixels, Render, SharedString, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -16,15 +17,20 @@ use gpui_component::{
 };
 use ows_api::Capability;
 use ows_ui::{
-    Loaded, Named, Paints, Route, Words, Workspace, open,
+    Loaded, Named, Paints, Route, Words, Workspace, apart,
+    cards::Tone,
+    pane::Pane,
     parts::{
-        Worded, banner, column, glyph, icon_button, main_head, menu_item, quiet, row, small_button,
+        Worded, banner, column, glyph, icon_button, measured, menu_item, row, small_button,
         small_input, waiting,
     },
+    place::Head,
 };
 use serde_json::json;
 
-const PANEL: f32 = 400.;
+/// From how much room on the buttons of the head have words.
+const CHECKS_FROM: f32 = 680.;
+const RUNS_FROM: f32 = 820.;
 
 /// The button of the panel that is shown.
 fn shown(button: Button, on: bool, cx: &App) -> Button {
@@ -47,6 +53,13 @@ impl Editor {
         let mut strips = vec![];
         if let Some(problem) = &self.problem {
             strips.push(Self::strip("error", problem.clone(), None, cx).named("problem"));
+        }
+        if let Some(paused) = &flow.paused
+            && !paused.reason.contains("paused_schema_drift")
+        {
+            let words = [("reason", (&paused.reason).into())];
+            let said = cx.text_with("flows.editor.paused", &words);
+            strips.push(Self::strip("pause_circle", said, None, cx).named("paused"));
         }
         if !self.is_editable() {
             let words = [("name", (&flow.owner.name).into())];
@@ -127,37 +140,32 @@ impl Editor {
         strips
     }
 
-    fn head(&mut self, flow: &Flow, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
-        let editable = self.is_editable();
-        let paused = flow.paused.as_ref().map(|paused| {
-            let words = [("reason", (&paused.reason).into())];
-            quiet(cx.text_with("flows.editor.paused", &words), cx)
-                .min_w_0()
-                .truncate()
-                .text_color(paint.error)
-                .named("paused")
-        });
-        let restore = |id: &'static str, icon: &str, label: &str, back: bool, any: bool| {
-            icon_button(id, icon, cx.text(label))
-                .disabled(!editable || !any)
-                .on_click(cx.listener(move |this, _, window, cx| this.restore(back, window, cx)))
-                .named(id)
+    /// Its name with what is undone right beside it, how it stands, and what can be done with it.
+    pub fn head(&mut self, room: Pixels, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        self.room = room;
+        let name = self.called().unwrap_or_default();
+        let mut head = Head::of("flows", name);
+        head.route = Some(Route::of(["flows", "f", &self.id]));
+        let Some(flow) = self.flow.ready() else {
+            return head.draw(room, window, cx);
         };
-        let undo = restore(
-            "undo",
-            "undo",
-            "flows.editor.undo",
-            true,
-            !self.past.is_empty(),
-        );
-        let redo = restore(
-            "redo",
-            "redo",
-            "flows.editor.redo",
-            false,
-            !self.future.is_empty(),
-        );
+        let tone = if flow.enabled {
+            Tone::Good
+        } else {
+            Tone::Plain
+        };
+        head.badges = vec![(cx.text(flow.state_words()), tone)];
+        head.field = Some(self.named_field(window, cx));
+        head.actions = vec![
+            self.draw_status(room, cx),
+            self.draw_runs(room, cx),
+            self.more(cx).into_any_element(),
+        ];
+        head.draw(room, window, cx)
+    }
+
+    fn draw_status(&self, room: Pixels, cx: &mut Context<Self>) -> AnyElement {
+        let paint = cx.paint();
         let errors = self.errors();
         let (icon, said) = match self.status {
             Status::Saving => ("progress_activity", cx.text("flows.editor.saving")),
@@ -169,12 +177,16 @@ impl Editor {
             }
             Status::Saved => ("check_circle", cx.text("flows.editor.checksPass")),
         };
-        let adding = self.adding.is_some();
-        let status = small_button("checks")
-            .ghost()
-            .icon(glyph(icon))
+        let status = if room >= px(CHECKS_FROM) {
+            small_button("checks")
+                .ghost()
+                .icon(glyph(icon))
+                .worded(said)
+        } else {
+            icon_button("checks", icon, said)
+        };
+        let status = status
             .disabled(self.status != Status::Saved)
-            .worded(said)
             .on_click(cx.listener(|this, _, window, cx| this.turn_to(Side::Checks, window, cx)));
         let wrong = self.status == Status::Failed || self.status == Status::Saved && errors > 0;
         let status = if wrong {
@@ -182,25 +194,73 @@ impl Editor {
         } else {
             status
         };
-        let runs = small_button("runs")
-            .ghost()
-            .icon(glyph("format_list_bulleted"))
-            .worded(cx.text("flows.editor.side.activity"))
+        let shows = self.side == Side::Checks && self.adding.is_none();
+        div()
+            .child(shown(status, shows, cx).named("checks"))
+            .named(if self.is_checked() {
+                "checked"
+            } else {
+                "checking"
+            })
+            .into_any_element()
+    }
+    fn draw_runs(&self, room: Pixels, cx: &mut Context<Self>) -> AnyElement {
+        let said = cx.text("flows.editor.side.activity");
+        let runs = if room >= px(RUNS_FROM) {
+            small_button("runs")
+                .ghost()
+                .icon(glyph("format_list_bulleted"))
+                .worded(said)
+        } else {
+            icon_button("runs", "format_list_bulleted", said)
+        };
+        let runs = runs
             .on_click(cx.listener(|this, _, window, cx| this.turn_to(Side::Activity, window, cx)));
-        // The name reads as the title of the page, and is a field as soon as the pointer is over it. It is as wide as
-        // its words, which stand unseen under it to say so.
+        let shows = self.side == Side::Activity && self.adding.is_none();
+        shown(runs, shows, cx).named("runs").into_any_element()
+    }
+
+    /// The name reads as the title of the page, and is a field as soon as the pointer is over it. It is as wide as its
+    /// words, which stand unseen under it to say so. While nobody writes, a name that is too long ends in dots, which a
+    /// field cannot do: the words lie over it, and it takes the click through them. Beside it, undo and redo stay where they are while the words about
+    /// saving and checking change.
+    fn named_field(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let editable = self.is_editable();
+        let restore = |id: &'static str, label: &str, back: bool, any: bool| {
+            icon_button(id, id, cx.text(label))
+                .disabled(!editable || !any)
+                .on_click(cx.listener(move |this, _, window, cx| this.restore(back, window, cx)))
+                .named(id)
+        };
+        let undo = restore("undo", "flows.editor.undo", true, !self.past.is_empty());
+        let redo = restore("redo", "flows.editor.redo", false, !self.future.is_empty());
         let said = self.name.read(cx).value();
         let name = small_input(&self.name, cx)
             .appearance(false)
             .text_size(px(16.))
             .font_weight(gpui::FontWeight::BOLD);
+        let writes = self.name.focus_handle(cx).is_focused(window);
+        let seen = (!writes).then(|| {
+            let words = div()
+                .w_full()
+                .truncate()
+                .child(ows_ui::cut::cut(said.clone()));
+            row()
+                .absolute()
+                .inset_0()
+                .px(px(12.))
+                .text_size(px(16.))
+                .font_weight(gpui::FontWeight::BOLD)
+                .child(words)
+        });
+        let hover = cx.paint().state_hover;
         let name = div()
             .relative()
             .flex_shrink_1()
-            .min_w(px(160.))
+            .min_w(px(120.))
             .max_w(px(420.))
             .rounded(px(6.))
-            .hover(|name| name.bg(paint.state_hover))
+            .hover(move |name| name.bg(hover))
             .child(
                 div()
                     .invisible()
@@ -211,28 +271,19 @@ impl Editor {
                     .whitespace_nowrap()
                     .child(said),
             )
-            .child(name)
+            .child(div().when(!writes, |field| field.opacity(0.)).child(name))
+            .children(seen)
             .named("flow-name");
-        main_head(cx)
+        row()
+            .occlude()
+            .min_w_0()
+            // What is written begins where a title does.
+            .ml(px(-10.))
             .gap(px(4.))
-            .child(back(cx))
             .child(name)
-            // Beside the name they stay where they are while the words about saving and checking change.
             .child(undo)
             .child(redo)
-            .children(paused)
-            .child(div().flex_1())
-            .child(
-                div()
-                    .child(shown(status, self.side == Side::Checks && !adding, cx).named("checks"))
-                    .named(if self.is_checked() {
-                        "checked"
-                    } else {
-                        "checking"
-                    }),
-            )
-            .child(shown(runs, self.side == Side::Activity && !adding, cx).named("runs"))
-            .child(self.more(cx))
+            .into_any_element()
     }
 
     fn more(&self, cx: &mut Context<Self>) -> Div {
@@ -412,67 +463,74 @@ impl Editor {
     }
 }
 
-fn back(cx: &App) -> impl IntoElement {
-    icon_button("back", "arrow_back", cx.text("flows.editor.back"))
-        .on_click(|_, window, cx| open(Route::of(["flows", "mine"]), window, cx))
-        .named("back")
-}
-
 impl Render for Editor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let paint = cx.paint();
+        let apart = apart::is_apart(window, cx);
+        let room = |this: &mut Self, room: gpui::Size<Pixels>, cx: &mut Context<Self>| {
+            if std::mem::replace(&mut this.room, room.width) != room.width {
+                cx.notify();
+            }
+        };
+        let page = column()
+            .relative()
+            .size_full()
+            .bg(cx.paint().surface)
+            .text_color(cx.paint().on_surface)
+            .child(measured(room, cx))
+            .children((!apart).then(|| self.head(self.room, window, cx)));
         let flow = match &self.flow {
-            Loaded::Waiting => return column().size_full().child(waiting(cx)),
+            Loaded::Waiting => return page.child(waiting(cx)),
             Loaded::Failed(error) => {
                 let again = cx.listener(|this, _, _, cx| {
                     this.flow = Loaded::Waiting;
                     this.read(cx);
                 });
-                return column()
-                    .size_full()
-                    .child(main_head(cx).child(back(cx)))
-                    .child(crate::draw::unread(error, "flows.gone.flow", again, cx));
+                return page.child(crate::draw::unread(error, "flows.gone.flow", again, cx));
             }
             Loaded::Ready(flow) => flow.clone(),
         };
         self.name_shown(&flow, window, cx);
         let strips = self.strips(&flow, cx);
-        let head = self.head(&flow, cx);
         let tools = self.tools(&flow, cx);
         let panel = self.panel(window, cx);
-        column()
+        let canvas = column()
             .size_full()
-            .on_key_down(cx.listener(Self::pressed))
-            .children(strips)
             .child(
-                row()
+                div()
+                    .relative()
                     .flex_1()
                     .min_h_0()
-                    .items_stretch()
-                    .child(
-                        column()
-                            .flex_1()
-                            .min_w_0()
-                            .child(head)
-                            .child(
-                                div()
-                                    .relative()
-                                    .flex_1()
-                                    .min_h_0()
-                                    .child(self.chart.clone())
-                                    .named("canvas"),
-                            )
-                            .child(tools),
-                    )
-                    .child(
-                        div()
-                            .flex_none()
-                            .w(px(PANEL))
-                            .h_full()
-                            .border_l_1()
-                            .border_color(paint.divider)
-                            .child(panel),
-                    ),
+                    .child(self.chart.clone())
+                    .named("canvas"),
             )
+            .child(tools);
+        page.on_key_down(cx.listener(Self::pressed))
+            .children(strips)
+            .child(both(&self.pane, |this| &mut this.pane, canvas, panel, cx))
     }
+}
+
+/// The chart and the panel: beside each other, or where there is no room for that one above the other.
+pub fn both<V: 'static>(
+    pane: &Pane,
+    of: fn(&mut V) -> &mut Pane,
+    chart: Div,
+    panel: AnyElement,
+    cx: &mut Context<V>,
+) -> Div {
+    let (content, panel) = if pane.is_alone() {
+        let line = cx.paint().outline_variant;
+        let below = div().h_1_2().min_h_0().border_t_1().border_color(line);
+        let chart = chart.flex_1().min_h_0();
+        (
+            column().size_full().child(chart).child(below.child(panel)),
+            None,
+        )
+    } else {
+        (chart, Some(panel))
+    };
+    div()
+        .flex_1()
+        .min_h_0()
+        .child(pane.draw(of, content, panel, cx))
 }

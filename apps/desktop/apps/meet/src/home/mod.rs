@@ -33,6 +33,7 @@ use jiff::{ToSpan, civil::Date};
 use ows_api::meet::{MeetingGet, MeetingGetInput, meeting_get::Meeting};
 use ows_ui::{
     CallError, Calls, Named, Paints, Route, When, Words, Workspace, open,
+    pane::{Pane, Room},
     parts::{
         Worded, banner, column, glyph, heading, main_head, menu_item, row, small_button,
         small_input, symbol,
@@ -51,6 +52,7 @@ pub struct Home {
     all: bool,
     trouble: Option<SharedString>,
     open: Option<(String, Entity<Detail>, Subscription)>,
+    detail_at: Pane,
     /// A meeting that was opened by its id, until the list tells its day.
     sought: Option<String>,
     focus: FocusHandle,
@@ -91,6 +93,7 @@ impl Home {
             }),
         ];
         Self {
+            detail_at: Pane::kept("meet", Room::DETAILS, cx),
             meetings,
             names,
             code,
@@ -389,24 +392,19 @@ impl Render for Home {
         } else {
             self.draw_week(cx)
         };
-        // In a narrow window a meeting's details stand in place of the list, and closing them leads back to it.
-        let (details, narrow) = (self.open.is_some(), is_narrow(window));
-        let list = (!details || !narrow).then(|| {
-            column()
-                .flex_1()
-                .min_w_0()
-                .child(self.draw_head(details || narrow, cx))
-                .children(off)
-                .children(trouble)
-                .child(over)
-                .child(div().flex_1().min_h_0().child(self.draw_list(cx)))
-        });
-        row()
+        let short = self.open.is_some() || is_narrow(window);
+        let list = column()
+            .size_full()
+            .child(self.draw_head(short, cx))
+            .children(off)
+            .children(trouble)
+            .child(over)
+            .child(div().flex_1().min_h_0().child(self.draw_list(cx)));
+        let detail = self.open.as_ref();
+        let detail = detail.map(|(_, detail, _)| detail.clone().into_any_element());
+        self.detail_at
+            .draw(|this: &mut Self| &mut this.detail_at, list, detail, cx)
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::press))
-            .items_stretch()
-            .size_full()
-            .children(list)
-            .children(self.open.as_ref().map(|(_, detail, _)| detail.clone()))
     }
 }

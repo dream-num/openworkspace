@@ -52,15 +52,15 @@ fn unanswered(look: &str, language: Language) {
     fill(&mut tour, "search-steps", "chat.flowmessage.send");
     again(&mut tour, "library", "entry chat.flowmessage.send");
     go(&mut tour, ["flows", "connections", "mine"]);
-    again(&mut tour, "connections", "add-server");
+    again(&mut tour, "connections", "add-data");
     // A workspace that answers may refuse: a flow that is not there, or no longer the person's to see.
     relay.mend();
     tour.wait("online");
     go(&mut tour, ["flows", "f", "no-such-flow"]);
     tour.wait("retry");
     tour.shot("refused");
-    tour.click("back");
-    tour.wait("search-flows");
+    tour.click("leave-place");
+    tour.wait("place mine");
     server.remove(&flow);
 }
 

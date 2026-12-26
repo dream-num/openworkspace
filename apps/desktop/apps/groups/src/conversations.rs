@@ -11,7 +11,21 @@ use ows_api::organization::{
     GroupTopicCreate, GroupTopicCreateInput, GroupTopicList, GroupTopicListInput,
 };
 use ows_ui::cut::cut;
-use ows_ui::{parts::tiny_icon_button, people::person, pick::small_choice_button, pieces::finder};
+use ows_ui::{
+    pane::{Pane, Room},
+    parts::tiny_icon_button,
+    people::person,
+    pick::small_choice_button,
+    pieces::finder,
+};
+
+/// How wide the conversations are beside the one that is open.
+const LIST: Room = Room {
+    least: 220.,
+    usual: 320.,
+    most: 560.,
+    content: 260.,
+};
 
 pub struct Conversations {
     id: String,
@@ -23,6 +37,7 @@ pub struct Conversations {
     open: Option<(String, Entity<Thread>)>,
     /// Replies that were begun, by their conversations.
     drafts: std::collections::BTreeMap<String, String>,
+    list_at: Pane,
     _heard: Vec<Subscription>,
 }
 
@@ -60,6 +75,7 @@ impl Conversations {
             search,
             state: "all".into(),
             open: None,
+            list_at: Pane::kept("groups-conversations", LIST, cx).at_left(),
             drafts: Default::default(),
             _heard: heard,
         };
@@ -396,25 +412,22 @@ impl Render for Conversations {
                 .children(write)
                 .into_any_element();
         }
+        let list = self.draw_list(&group, rights, cx).into_any_element();
         let thread = match &self.open {
             Some((_, thread)) => thread.clone().into_any_element(),
+            // Where there is room for one of them, the conversations come first.
+            None if self.list_at.is_alone() => {
+                return self
+                    .list_at
+                    .draw(|this: &mut Self| &mut this.list_at, list, None, cx)
+                    .into_any_element();
+            }
             None => {
                 empty("comment", cx.text("groups.app.selectTopic"), None, cx).into_any_element()
             }
         };
-        row()
-            .items_stretch()
-            .size_full()
-            .child(
-                div()
-                    .w(px(360.))
-                    .flex_none()
-                    .h_full()
-                    .border_r_1()
-                    .border_color(cx.paint().outline_variant)
-                    .child(self.draw_list(&group, rights, cx)),
-            )
-            .child(div().flex_1().min_w_0().h_full().child(thread))
+        self.list_at
+            .draw(|this: &mut Self| &mut this.list_at, thread, Some(list), cx)
             .into_any_element()
     }
 }

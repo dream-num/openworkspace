@@ -1,6 +1,7 @@
 //! Sites: the person's sites, starting a new one, and everything about one that is not its content: publishing, who
 //! sees it, its versions, its visits and what was proposed for it. A site itself is made of web content: the page draws
-//! it, and its editor opens as a file does (decision 0139, item 3). The page's app is `modules/sites/client/`.
+//! it (`seen`), and its editor opens as a file does (decision 0139, item 3). Both stand at the right of the sites. The
+//! page's app is `modules/sites/client/`.
 
 mod access;
 mod company;
@@ -8,14 +9,15 @@ mod cover;
 mod detail;
 mod home;
 mod publish;
+mod seen;
 mod start;
 
 pub use company::company_entry;
 
 use detail::Detail;
 use gpui::{
-    AnyElement, App, AppContext, ClipboardItem, Context, Div, Entity, IntoElement, ParentElement,
-    Pixels, Render, SharedString, Styled, Subscription, Window, div, px,
+    App, AppContext, ClipboardItem, Context, Div, Entity, IntoElement, ParentElement, Pixels,
+    Render, SharedString, Styled, Subscription, Window, div, px,
 };
 use gpui_component::{
     VirtualListScrollHandle,
@@ -26,11 +28,17 @@ use ows_api::{
     sites::{ProjectList, ProjectListInput, project_list::Project as Site},
 };
 use ows_ui::{
-    Answer, Calls, Entry, Loaded, Named, Page, Paints, Route, Words, Workspace, page,
-    parts::{Ask, column, confirm, heading, icon_button, main_head, toast, toast_problem, waiting},
-    workspace::open_in_browser,
+    Answer, Calls, Entry, Loaded, Named, Page, Route, Words, Workspace,
+    apart::{self, Alone, Kind},
+    edge::Limits,
+    lists::Lists,
+    page,
+    pane::{Pane, Room},
+    parts::{Ask, confirm, toast, toast_problem},
+    workspace::Neighbor,
 };
-use ows_web::{WebPage, origins_of_site};
+use ows_web::Stand;
+use seen::Seen;
 
 fn add_texts() {
     ows_ui::texts::add(
@@ -41,6 +49,15 @@ fn add_texts() {
 
 pub fn entry() -> Entry {
     add_texts();
+    // The first that fits is taken.
+    for under in [&["sites", "view"][..], &["sites", "preview"], &["sites"]] {
+        apart::alone(Alone {
+            under,
+            module: "sites",
+            kind: Kind::FILE,
+            page: page!(Stand<Seen>),
+        });
+    }
     Entry {
         id: "sites",
         name: "sites.name",
@@ -51,22 +68,8 @@ pub fn entry() -> Entry {
     }
 }
 
-/// A site as others see it, or a version of its draft.
-struct Shown {
-    /// Nothing until the workspace said where the site is drawn from.
-    page: Option<Entity<WebPage>>,
-    route: Route,
-    turn: usize,
-}
-impl Shown {
-    /// `sites/view/<site>`, `sites/preview/<site>/<version>` and `sites/<site>` name one.
-    fn site(&self) -> Option<&str> {
-        match self.route.part(1)? {
-            "view" | "preview" => self.route.part(2),
-            site => Some(site),
-        }
-    }
-}
+/// What a site is edited in before the groups have room beside it as well.
+const CONTENT: f32 = 640.;
 
 pub struct Sites {
     sites: Loaded<Vec<Site>>,
@@ -77,11 +80,14 @@ pub struct Sites {
     in_lines: bool,
     width: Pixels,
     scroll: VirtualListScrollHandle,
+    lists: Lists,
+    /// The site that is open at the right, by its id or its address.
+    open: Option<String>,
+    /// What there is to know of one, where no site is open.
     detail: Option<Entity<Detail>>,
-    shown: Option<Shown>,
+    pane: Pane,
     /// A site is being made: a second click makes no second one.
     making: bool,
-    turn: usize,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -109,10 +115,11 @@ impl Sites {
                 .unwrap_or(false),
             width: px(0.),
             scroll: VirtualListScrollHandle::new(),
+            lists: Lists::kept("sites", CONTENT, cx),
+            open: None,
             detail: None,
-            shown: None,
+            pane: Pane::kept("sites", Room::DETAILS, cx),
             making: false,
-            turn: 0,
             _subscriptions: vec![typed, changed],
         };
         this.read(cx);
@@ -124,6 +131,7 @@ impl Sites {
             this.sites.take(answer.map(|mut sites| {
                 let changed = |site: &Site| site.updated_at.unwrap_or_default();
                 sites.sort_by(|one, other| changed(other).total_cmp(&changed(one)));
+                seen::know(&sites, cx);
                 sites
             }));
             // What somebody took away has no details any more.
@@ -139,6 +147,10 @@ impl Sites {
         });
     }
 
+    /// Where the details of a site are.
+    fn about(id: &str) -> Route {
+        Route::of(["sites"]).with("details", id)
+    }
     fn select(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         let same = |open: &Entity<Detail>| open.read(cx).site() == id;
         if self.detail.as_ref().is_some_and(same) {
@@ -147,42 +159,6 @@ impl Sites {
         let (this, id) = (cx.entity().downgrade(), id.to_owned());
         self.detail = Some(cx.new(|cx| Detail::new(this, id, window, cx)));
         cx.notify();
-    }
-
-    /// Shows a site in the page, in frames of the origin the workspace names for it.
-    fn show(&mut self, route: Route, window: &mut Window, cx: &mut Context<Self>) {
-        self.turn += 1;
-        let turn = self.turn;
-        let shown = Shown {
-            page: None,
-            route: route.clone(),
-            turn,
-        };
-        let origins = origins_of_site(shown.site().unwrap_or_default(), cx);
-        self.shown = Some(shown);
-        cx.notify();
-        cx.spawn_in(window, async move |this, cx| {
-            let origins = origins.await;
-            let _ = this.update_in(cx, |this, window, cx| {
-                let Some(shown) = this.shown.as_mut().filter(|shown| shown.turn == turn) else {
-                    return;
-                };
-                let page = cx.new(|cx| {
-                    WebPage::framing(
-                        &["sites/"],
-                        route,
-                        origins,
-                        ows_web::Part::default(),
-                        window,
-                        cx,
-                    )
-                });
-                page.update(cx, |page, cx| page.take_keyboard(window, cx));
-                shown.page = Some(page);
-                cx.notify();
-            });
-        })
-        .detach();
     }
 
     fn rename(&mut self, site: &Site, window: &mut Window, cx: &mut Context<Self>) {
@@ -260,54 +236,6 @@ impl Sites {
         }
         self.read(cx);
     }
-
-    fn draw_shown(&self, shown: &Shown, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
-        let site = shown.site().and_then(|site| {
-            let mut sites = self.sites.ready()?.iter();
-            sites.find(|one| one.id == site || one.address.as_deref() == Some(site))
-        });
-        let title = match site {
-            Some(site) => site.name.clone().into(),
-            None => shown
-                .page
-                .as_ref()
-                .map(|page| page.read(cx).title().clone())
-                .unwrap_or_default(),
-        };
-        let edit = site.filter(|site| site.access.can_edit).map(|site| {
-            let route = Route::of(["file", &site.id]);
-            icon_button("edit", "edit", cx.text("sites.edit"))
-                .on_click(move |_, window, cx| ows_ui::open(route.clone(), window, cx))
-                .named("edit")
-        });
-        let route = shown.route.clone();
-        let bar = main_head(cx)
-            .child(
-                icon_button("back", "arrow_back", cx.text("sites.back"))
-                    .on_click(|_, window, cx| {
-                        ows_ui::open(Route::of(["sites"]), window, cx);
-                    })
-                    .named("sites-back"),
-            )
-            .child(div().flex_1().min_w_0().child(heading(title)))
-            .children(edit)
-            .child(
-                icon_button("browser", "open_in_new", cx.text("sites.browser"))
-                    .on_click(move |_, _, cx| open_in_browser(&route, cx))
-                    .named("browser"),
-            );
-        column()
-            .size_full()
-            .bg(paint.surface)
-            .child(bar)
-            .child(div().flex_1().min_h_0().child(match &shown.page {
-                Some(page) => page.clone().into_any_element(),
-                None => waiting(cx).into_any_element(),
-            }))
-            .named("site")
-            .into_any_element()
-    }
 }
 
 /// The address others open the published site at, `<workspace>/s/<name>`.
@@ -332,26 +260,60 @@ fn by(at: f64, name: &str, cx: &App) -> SharedString {
 
 impl Page for Sites {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
-        if route.part(1).is_some() {
-            return self.show(route.clone(), window, cx);
+        if let Some(site) = route.get("details") {
+            self.select(site, window, cx);
         }
-        self.shown = None;
         cx.notify();
+    }
+    fn beside(
+        &mut self,
+        other: Option<Neighbor>,
+        cx: &mut Context<Self>,
+    ) -> Option<(Pixels, Limits)> {
+        let was = self.lists.is_beside();
+        // The files open the editor of a site, and of much else.
+        let open = other.and_then(|other| {
+            let named = seen::site_of(other.place)?;
+            let known = self.sites.ready().into_iter().flatten();
+            let mut known = known.filter(|site| seen::is(site, named));
+            let own = other.place.part(0) == Some("sites") || known.next().is_some();
+            own.then(|| named.to_owned())
+        });
+        let other = other.filter(|_| open.is_some());
+        let stands = self.lists.beside(other.as_ref(), cx);
+        if self.open != open || was != stands.is_some() {
+            self.open = open;
+            let sites = self.listed(cx);
+            if let Some(line) = sites.iter().position(|site| self.is_open(site)) {
+                self.lists.sees(line);
+            }
+            cx.notify();
+        }
+        stands
+    }
+    fn keeps(&self, route: &Route) -> bool {
+        route.path.len() == 1 && route.get("details").is_none()
     }
 }
 
 impl Render for Sites {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        match &self.shown {
-            Some(shown) => self.draw_shown(shown, cx),
-            None => self.draw_home(cx),
-        }
+        let content = if self.lists.is_beside() {
+            self.draw_list(cx)
+        } else {
+            let detail = self.detail.clone().map(IntoElement::into_any_element);
+            let home = self.draw_home(cx);
+            self.pane
+                .draw(|this: &mut Self| &mut this.pane, home, detail, cx)
+                .into_any_element()
+        };
+        let side = |cx: &mut Context<Self>| self.draw_side(cx);
+        self.lists.draw(|this| &mut this.lists, side, content, cx)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
 
     #[test]
     fn texts_are_complete() {
@@ -366,26 +328,10 @@ mod tests {
                 include_str!("detail.rs"),
                 include_str!("home.rs"),
                 include_str!("publish.rs"),
+                include_str!("seen.rs"),
                 include_str!("start.rs"),
             ],
             &["sites."],
         );
-    }
-
-    #[test]
-    fn a_route_names_its_site() {
-        let of = |link: &str| {
-            let route = Route::parse(link, "http://127.0.0.1").expect("a route");
-            let shown = Shown {
-                page: None,
-                route,
-                turn: 0,
-            };
-            shown.site().map(str::to_owned)
-        };
-        assert_eq!(of("#/sites/view/s1/about"), Some("s1".into()));
-        assert_eq!(of("#/sites/preview/s1/3"), Some("s1".into()));
-        assert_eq!(of("#/sites/s1"), Some("s1".into()));
-        assert_eq!(of("#/sites"), None);
     }
 }

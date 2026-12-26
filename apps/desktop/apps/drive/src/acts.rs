@@ -10,16 +10,12 @@ use crate::{
     transfers::{Job, Way},
 };
 use gpui::{App, ClipboardItem, Context, SharedString, Window, div, prelude::*};
-use gpui_component::{
-    WindowExt,
-    input::{InputState, SelectAll},
-    notification::Notification,
-};
+use gpui_component::input::{InputState, SelectAll};
 use ows_api::drive::{DriveCreate, DriveCreateInput, FolderCreate, FolderCreateInput};
 use ows_api::forms::{FormCreate, FormCreateInput};
 use ows_ui::{
     Answer, Calls, Named, Route, When, Words, Workspace, open,
-    parts::{Ask, Worded, confirm, field, small_button, toast, toast_problem},
+    parts::{Ask, confirm, field, toast, toast_problem, toast_with},
     texts::Given,
     workspace::open_in_browser,
 };
@@ -52,21 +48,17 @@ impl Drive {
         cx: &mut Context<Self>,
     ) {
         let view = cx.entity().downgrade();
-        let note = Notification::success(text)
-            .action(move |_, _, cx| {
-                let (view, undo) = (view.clone(), undo.clone());
-                small_button("undo")
-                    .worded(cx.text("drive.undo"))
-                    .on_click(cx.listener(move |note, _, window, cx| {
-                        note.dismiss(window, cx);
-                        let undo = undo.clone();
-                        let _ = view.update(cx, |this, cx| undo(this, window, cx));
-                    }))
-                    .named("undo")
-            })
-            // One that waits for an answer would stay for good.
-            .autohide(true);
-        window.push_notification(note, cx);
+        let back = cx.text("drive.undo");
+        toast_with(
+            text,
+            back,
+            move |window, cx| {
+                let undo = undo.clone();
+                let _ = view.update(cx, |this, cx| undo(this, window, cx));
+            },
+            window,
+            cx,
+        );
     }
 
     /// Sends a change of each file, one after the other, and says what came of it. A refusal stops the rest.

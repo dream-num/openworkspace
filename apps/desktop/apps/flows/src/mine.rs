@@ -5,11 +5,13 @@ use crate::{
     choose::{Offer, choose},
     draw::{head, listed, marks, searched, state},
     flow::{self, Flow, Plain},
-    home, start, words,
+    home,
+    short::{Short, Sign},
+    start, words,
 };
 use gpui::{
-    App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Subscription, Window,
-    div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -18,10 +20,10 @@ use gpui_component::{
 };
 use ows_api::automation::{FlowList, FlowTurnoff, FlowTurnon};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open,
+    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, lists, open,
     parts::{
-        Worded, column, empty, failed, icon_button, quiet, row, small_button, switch, symbol,
-        toast_problem, waiting_rows,
+        Worded, column, empty, failed, glyph, icon_button, quiet, row, small_button, switch,
+        symbol, toast_problem, waiting_rows,
     },
     pick::small_choice_button,
     pieces::{list_head, list_row},
@@ -30,6 +32,8 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 
 pub struct Mine {
+    /// Someone looked at it: until then nothing is read.
+    asked: bool,
     catalog: Entity<Catalog>,
     flows: Loaded<Vec<Flow>>,
     made: HashMap<String, Made>,
@@ -75,14 +79,15 @@ impl Mine {
                 }
             }),
             cx.observe(&catalog, |this, _, cx| this.describe(cx)),
-            cx.follow(&["automation."], Self::read),
-            flow::follow(None, Self::read, cx),
+            cx.follow(&["automation."], Self::again),
+            flow::follow(None, Self::again, cx),
         ];
         let favorites = Workspace::of(cx)
             .store
             .choice(&kept(cx))
             .unwrap_or_default();
-        let mut this = Self {
+        Self {
+            asked: false,
             catalog,
             flows: Loaded::Waiting,
             made: HashMap::new(),
@@ -96,9 +101,17 @@ impl Mine {
             favorites,
             busy: vec![],
             _subscriptions: subscriptions,
-        };
-        this.read(cx);
-        this
+        }
+    }
+    /// It comes to be looked at.
+    pub fn show(&mut self, cx: &mut Context<Self>) {
+        self.asked = true;
+        self.read(cx);
+    }
+    fn again(&mut self, cx: &mut Context<Self>) {
+        if self.asked {
+            self.read(cx);
+        }
     }
     fn read(&mut self, cx: &mut Context<Self>) {
         let input = json!({ "format": "document" });
@@ -199,6 +212,64 @@ impl Mine {
         } else {
             cx.call_in::<Plain<FlowTurnoff>>(window, json!({ "id": id }), done);
         }
+    }
+
+    /// The flows that fit what was looked for and chosen, once they are read.
+    fn found(&self, cx: &App) -> Option<Vec<Flow>> {
+        let query = self.search.read(cx).value().to_string();
+        let flows = self.flows.ready()?.iter();
+        let found = flows.filter(|flow| self.fits(flow, &query, cx));
+        Some(found.cloned().collect())
+    }
+    /// They stand beside one that is open: each by what starts it, its name, and whether it is on.
+    pub fn shorts(&self, cx: &App) -> Option<Vec<Short>> {
+        let short = |flow: &Flow| {
+            let event = self.catalog.read(cx).starts(&flow.definition);
+            let starter = words::starter(
+                &flow.definition,
+                event.map(|event| event.description.as_str()),
+                cx,
+            );
+            let state = cx.text(flow.state_words());
+            Short {
+                id: flow.id.clone(),
+                name: flow.name.clone().into(),
+                lead: format!("{state} \u{b7} {starter}").into(),
+                sign: Sign::Of(words::starter_icon(&flow.definition)),
+                troubled: flow.needs_attention(),
+            }
+        };
+        Some(self.found(cx)?.iter().map(short).collect())
+    }
+    /// What stands over them there: the search, and what narrows them where something does.
+    pub fn over(&self, cx: &mut Context<Self>) -> Div {
+        let narrowed = self.is_filtered().then(|| {
+            let clear = small_button("clear-filters")
+                .ghost()
+                .icon(glyph("filter_list"))
+                .worded(cx.text("flows.activity.clearFilters"))
+                .on_click(cx.listener(|this, _, window, cx| this.clear(window, cx)))
+                .named("clear-filters");
+            row().px(px(10.)).pb(px(4.)).child(clear)
+        });
+        column()
+            .flex_none()
+            .child(lists::search(&self.search, cx))
+            .children(narrowed)
+    }
+    /// What stands there instead of them.
+    pub fn instead(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let none = match &self.flows {
+            Loaded::Waiting => return Some(waiting_rows(6).into_any_element()),
+            Loaded::Failed(error) => {
+                let again = cx.listener(|this, _, _, cx| this.read(cx));
+                return Some(failed(error, again, cx).into_any_element());
+            }
+            Loaded::Ready(flows) if flows.is_empty() => ("conversion_path", "flows.mine.empty"),
+            Loaded::Ready(_) if self.found(cx)?.is_empty() => ("search", "flows.catalog.empty"),
+            Loaded::Ready(_) => return None,
+        };
+        Some(empty(none.0, cx.text(none.1), None, cx).into_any_element())
     }
 
     fn line(&self, flow: &Flow, cx: &mut Context<Self>) -> Div {
@@ -523,7 +594,6 @@ impl Render for Mine {
             ],
             cx,
         );
-        let query = self.search.read(cx).value().to_string();
         let mut narrows = None;
         let body = match &self.flows {
             Loaded::Waiting => waiting_rows(6).into_any_element(),
@@ -537,12 +607,8 @@ impl Render for Mine {
                 cx,
             )
             .into_any_element(),
-            Loaded::Ready(flows) => {
-                let shown: Vec<_> = flows
-                    .iter()
-                    .filter(|flow| self.fits(flow, &query, cx))
-                    .cloned()
-                    .collect();
+            Loaded::Ready(_) => {
+                let shown = self.found(cx).unwrap_or_default();
                 narrows = Some(self.filters(cx));
                 let heads = list_head(cx)
                     .child(div().flex_1().child(cx.text("flows.mine.name")))

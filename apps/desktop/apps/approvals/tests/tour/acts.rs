@@ -1,5 +1,6 @@
 //! What is done with a request: decided, sent back, handed on, taken back and asked about again. The requests it needs
-//! are made before it, new for each walk: `Act <what> <zh or en> <run>`, with the run in `OWS_ACTS`.
+//! are made before it, new for each walk, out of the template for leave that every workspace begins with:
+//! `Act <what> <zh or en> <run>`, with the run in `OWS_ACTS`.
 
 use crate::common::*;
 use ows_ui::{Language, tour::Tour};
@@ -98,14 +99,15 @@ fn sends_back_and_asks_another() {
         let title = act("extra", language);
         show(&mut tour, &title);
         press(&mut tour, &format!("open {title}"), "comment");
-        tour.write("Elena knows them best.");
+        tour.write("Somebody else knows them best.");
         tour.keys("enter");
         settle(&mut tour);
         choose(&mut tour, "add-approver");
         opens(&mut tour, "approver");
-        tour.write("elena");
-        tour.wait("found Elena Vance \u{b7} Demo");
-        tour.click("found Elena Vance \u{b7} Demo");
+        let name = ows_shell::testing::colleague(&mut tour);
+        tour.write(&name);
+        tour.wait(&format!("found {name}"));
+        tour.click(&format!("found {name}"));
         tour.click("step-label");
         tour.write("Sales");
         tour.shot("approver");
@@ -150,7 +152,7 @@ fn follows_what_was_sent() {
         tour.click("write-again");
         tour.wait("paper");
         settle(&mut tour);
-        press(&mut tour, "paper", "field Why");
+        press(&mut tour, "paper", "field Reason & coverage plan");
         tour.keys("cmd-a");
         tour.write("They meet us on Tuesday.");
         press(&mut tour, "paper", "resubmit-note");
@@ -198,9 +200,12 @@ fn decides_several() {
         tour.write("grace");
         tour.wait("found Grace Hopper");
         tour.click("found Grace Hopper");
+        tour.wait_gone("filter-person");
         settle(&mut tour);
         tour.shot("narrowed");
-        tour.click("clear-filters");
+        tour.click("other-person");
+        tour.wait("filter-person");
+        tour.wait_gone("clear-filters");
         settle(&mut tour);
         tour.keys("escape");
     }
@@ -230,9 +235,132 @@ fn sums_up_a_request() {
         tour.wait_gone("decision-note");
         tour.click("close-summary");
         tour.wait_gone("summary");
-        tour.click("close-request");
+        tour.click("leave-place");
         tour.wait_gone("request-menu");
         settle(&mut tour);
         tour.shot("closed");
+    }
+}
+
+/// Walked as the one who sent `Act anew`, which came back. Nothing is sent again.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn keeps_what_is_written_anew() {
+    for (look, language) in LOOKS {
+        let Some(mut tour) = begin("approvals-anew", look, language) else {
+            return;
+        };
+        tour.resize(1280., 800.);
+        tour.click("sent");
+        let title = act("anew", language);
+        show(&mut tour, &title);
+        tour.shot("returned");
+        // What was only looked at closes without a question.
+        tour.click("write-again");
+        tour.wait("paper");
+        settle(&mut tour);
+        tour.shot("paper");
+        tour.click("cancel-paper");
+        tour.wait("write-again");
+        tour.click("write-again");
+        tour.wait("paper");
+        settle(&mut tour);
+        tour.click("request-title");
+        tour.write(" once more");
+        // Closed, it waits as it was left.
+        tour.click("leave-place");
+        tour.wait_gone("alone-grip");
+        press(&mut tour, "requests", &format!("request {title}"));
+        tour.wait("paper");
+        settle(&mut tour);
+        tour.shot("kept");
+        // A window of its own would begin anew: it asks, and stays where nobody agrees.
+        tour.double_click(&format!("request {title}"));
+        opens(&mut tour, "confirm");
+        tour.shot("ask");
+        tour.keys("escape");
+        tour.wait_gone("confirm");
+        assert!(tour.sees("paper"));
+        tour.double_click(&format!("request {title}"));
+        agree(&mut tour);
+        tour.wait_gone("alone-grip");
+        tour.turn_to(1);
+        tour.wait("write-again");
+        tour.keys("secondary-w");
+        tour.turn_to(0);
+    }
+}
+
+/// Walked as someone whose requests another person decides. What was sent is taken back at the end.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn sends_a_request_and_sees_it_beside() {
+    for (look, language) in LOOKS {
+        let Some(mut tour) = begin("approvals-send", look, language) else {
+            return;
+        };
+        tour.resize(1280., 800.);
+        // The template and its questions are in the language of the workspace.
+        let [template, kind, of_kind, start, end, days, reason] = match language {
+            Language::Chinese => [
+                "template 请假申请",
+                "field 请假类型",
+                "年假",
+                "field 开始日期",
+                "field 结束日期",
+                "field 总天数",
+                "field 请假事由与工作交接安排",
+            ],
+            _ => [
+                "template Leave request",
+                "field Leave type",
+                "Annual",
+                "field Start date",
+                "field End date",
+                "field Total days",
+                "field Reason & coverage plan",
+            ],
+        };
+        tour.click("new-request");
+        tour.wait(template);
+        settle(&mut tour);
+        tour.shot("chooser");
+        tour.click(template);
+        tour.wait("paper");
+        settle(&mut tour);
+        if tour.sees("discard") {
+            tour.click("discard");
+            agree(&mut tour);
+            tour.wait_gone("discard");
+            settle(&mut tour);
+        }
+        let title = of_now("Tour: two days");
+        press(&mut tour, "paper", "request-title");
+        tour.keys("cmd-a");
+        tour.write(&title);
+        pick(&mut tour, "paper", kind, of_kind);
+        for day in [start, end] {
+            press(&mut tour, "paper", day);
+            settle(&mut tour);
+            in_the_month(&mut tour, day);
+        }
+        press(&mut tour, "paper", days);
+        tour.write("2");
+        press(&mut tour, "paper", reason);
+        tour.write("Grace looks after the desk.");
+        settle(&mut tour);
+        tour.shot("written");
+        tour.click("send");
+        // It opens beside what the person sent, where it is lit.
+        tour.wait(&format!("open {title}"));
+        tour.wait(&format!("request {title}"));
+        tour.wait("alone-grip");
+        settle(&mut tour);
+        tour.shot("sent");
+        choose(&mut tour, "withdraw");
+        agree(&mut tour);
+        tour.wait_gone("confirm");
+        settle(&mut tour);
+        tour.shot("withdrawn");
     }
 }

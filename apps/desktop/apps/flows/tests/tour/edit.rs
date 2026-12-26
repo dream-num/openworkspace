@@ -29,7 +29,7 @@ pub fn throw_away(tour: &mut Tour) {
     tour.click("more");
     tour.wait("trash");
     tour.click("trash");
-    tour.wait("place mine");
+    tour.wait_gone("leave-place");
 }
 
 fn edit(look: &str, language: Language) {

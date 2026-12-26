@@ -4,7 +4,7 @@ use gpui::{App, AppContext, Entity, IntoElement, Window, div, prelude::*, px};
 use gpui_component::{WindowExt, input::TextareaState};
 use ows_api::projects as api;
 use ows_ui::{
-    Named, Paints, Route, Words, open,
+    Named, Paints, Words, apart,
     parts::{Ask, column, confirm, field, toast},
 };
 
@@ -119,7 +119,7 @@ pub fn remove(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
             };
             goal.update(cx, |goal, cx| {
                 goal.change::<api::ProjectRemove>(input, window, cx, |_, _, window, cx| {
-                    open(Route::of(["projects"]), window, cx);
+                    apart::closes(window, cx);
                 });
             });
         },

@@ -206,6 +206,23 @@ impl Tour {
         self.settle();
     }
 
+    /// A double click on a row takes what it opens out: into a window of its own, with nothing left at the right of the
+    /// list. `holds` stands in that window. It is closed again.
+    pub fn take_out(&mut self, row: &str, holds: &str) {
+        self.double_click(row);
+        self.turn_to(1);
+        self.wait(holds);
+        self.pass(Duration::from_millis(600));
+        self.shot("window");
+        self.turn_to(0);
+        self.wait_gone("leave-place");
+        self.shot("taken-out");
+        self.turn_to(1);
+        self.keys("secondary-w");
+        self.turn_to(0);
+        self.until("one window", |cx| (cx.windows().len() == 1).then_some(()));
+    }
+
     pub fn update<R>(&mut self, act: impl FnOnce(&mut Window, &mut App) -> R) -> R {
         let answer = self
             .cx

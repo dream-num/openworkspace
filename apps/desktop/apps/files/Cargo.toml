@@ -9,12 +9,13 @@ publish.workspace = true
 [dependencies]
 gpui.workspace = true
 gpui-component.workspace = true
+jiff.workspace = true
 ows-api.workspace = true
+ows-client.workspace = true
 ows-ui.workspace = true
 ows-web.workspace = true
 
 [dev-dependencies]
-ows-client.workspace = true
 ows-shell = { workspace = true, features = ["testing"] }
 ows-web = { workspace = true, features = ["testing"] }
 serde_json.workspace = true

@@ -27,9 +27,6 @@ use ows_ui::{
     pick::{Chosen, People, Someone},
 };
 
-/// How wide it is.
-pub const WIDE: f32 = 380.;
-
 /// What the list has to know.
 pub enum Changed {
     Saved,

@@ -3,25 +3,28 @@
 use std::collections::HashMap;
 
 use gpui::{
-    AnyView, App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, KeyDownEvent,
-    Render, Stateful, Subscription, Window, div, prelude::*, px,
+    AnyElement, AnyView, App, AppContext, Context, Div, Entity, IntoElement, KeyDownEvent, Pixels,
+    Render, SharedString, Stateful, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{button::ButtonVariants, menu::DropdownMenu, scroll::ScrollableElement};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Loaded, Named, Paints, Route, When, Words, open,
+    Loaded, MEDIUM, Named, Paints, Route, Words, apart,
+    cards::Tone,
+    open,
     parts::{
-        Worded, button, chip, column, empty, failed, glyph, heading, icon_button, menu_item, quiet,
-        row, small_button, symbol, waiting_rows,
+        Worded, column, empty, failed, glyph, icon_button, measured, menu_item, quiet, row,
+        small_button, waiting_rows,
     },
     people::person,
     pieces::{ground, page, tab, tabs},
+    place::Head,
 };
 
 use crate::{
     actions,
     approvals::Requests,
-    bits::{place, plain_chip, project_tile},
+    bits::place,
     communication::Communication,
     form,
     goal::{self, Goal, Record, me, name_of, role_text, state_text},
@@ -45,8 +48,11 @@ pub const SECTIONS: [&str; 6] = [
     "graph",
 ];
 pub const MORE: [&str; 4] = ["related", "reference", "review", "automation"];
-/// How many faces stand beside the title.
-const FACES: usize = 3;
+/// How many faces stand at the end of the sections, and from how much room on.
+const FACES: usize = 4;
+const FACES_FROM: f32 = 860.;
+/// From how wide the head has the words on its buttons.
+const WORDS_FROM: f32 = 600.;
 
 /// Opens the dialog that changes what the project says of itself.
 pub fn change(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
@@ -58,7 +64,7 @@ pub fn change(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
 
 pub struct Dashboard {
     goal: Entity<Goal>,
-    section: &'static str,
+    pub section: &'static str,
     /// What was opened stays as it was: notes that are being written, a place on the timeline.
     sections: HashMap<&'static str, AnyView>,
     progress: Option<Entity<Progressing>>,
@@ -66,11 +72,10 @@ pub struct Dashboard {
     /// A linked version of a file a route asks for, until the project is there.
     material: Option<String>,
     gone: bool,
+    /// How much room it has at the right of the list, or in a window of its own.
+    pub room: Pixels,
     _heard: [Subscription; 2],
 }
-/// The project is called something else, or it is not there any more.
-pub struct Changed;
-impl EventEmitter<Changed> for Dashboard {}
 
 impl Dashboard {
     pub fn new(id: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -85,7 +90,6 @@ impl Dashboard {
                     this.gone = true;
                     this.sections.clear();
                     (this.progress, this.graph) = (None, None);
-                    cx.emit(Changed);
                     cx.notify();
                 }
                 goal::Said::Saved => {}
@@ -99,11 +103,19 @@ impl Dashboard {
             graph: None,
             material: None,
             gone: false,
+            room: px(0.),
             _heard: heard,
         }
     }
     pub fn id(&self, cx: &App) -> String {
         self.goal.read(cx).id.clone()
+    }
+    pub fn called(&self, cx: &App) -> SharedString {
+        let goal = self.goal.read(cx).ready();
+        goal.map_or_else(
+            || cx.text("projects.nav.goals"),
+            |goal| goal.title.clone().into(),
+        )
     }
     /// Whether the schedule or the graph asks for the whole window.
     pub fn wide(&self, cx: &App) -> bool {
@@ -170,51 +182,36 @@ impl Dashboard {
         }
     }
 
-    fn draw_head(&self, goal: &Project, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
+    /// Its head at the right of the list, or the bar of a window of its own.
+    pub fn head(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let mut head = Head::of("projects", self.called(cx));
+        let goal = self.goal.read(cx).ready().filter(|_| !self.gone);
+        if let Some(goal) = goal {
+            let tone = match goal.state.as_str() {
+                "active" => Tone::Good,
+                "archived" => Tone::Plain,
+                _ => Tone::Bad,
+            };
+            head.badges.push((state_text(&goal.state, cx), tone));
+            if let Some(person) = goal.person(&me(cx)) {
+                head.badges.push((role_text(&person.role, cx), Tone::Plain));
+            }
+            head.actions = self.actions(&goal, cx);
+            head.route = Some(place(&goal.id, self.section));
+        }
+        head.draw(self.room, window, cx)
+    }
+    fn actions(&self, goal: &Project, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let (owns, manages, active) = (goal.owner_id == me(cx), goal.manages(), goal.active());
         let held = goal.keeps() == Some(true);
-        let state = match goal.state.as_str() {
-            "active" => (paint.success_container, paint.on_success_container),
-            "archived" => (paint.surface_container_high, paint.on_surface_variant),
-            _ => (paint.error_container, paint.on_error_container),
-        };
-        let role = goal.person(&me(cx));
-        let role = role.map(|person| plain_chip(role_text(&person.role, cx), cx));
-        let due = goal.deadline().map(|at| {
-            let now = cx.clock().now().timestamp().as_millisecond();
-            let words = cx.text_with(
-                "projects.workspace.deadlineDue",
-                &[("when", cx.long(at).into())],
-            );
-            row()
-                .flex_none()
-                .gap(px(4.))
-                .child(symbol("schedule").size(px(16.)))
-                .child(words)
-                .when(at < now && active, |due| due.text_color(paint.error))
-        });
-        let more = goal.participants.len().saturating_sub(FACES);
-        let faces = goal
-            .participants
-            .iter()
-            .take(FACES)
-            .map(|one| person(&one.user_id, name_of(one), None, 24., cx));
+        let worded = self.room >= px(WORDS_FROM);
         let shared = self.goal.clone();
         let label = if manages {
             "projects.workspace.shareButton"
         } else {
             "projects.workspace.accessButton"
         };
-        let faces = row()
-            .flex_none()
-            .gap(px(4.))
-            .pr(px(4.))
-            .children(faces.collect::<Vec<_>>())
-            .children((more > 0).then(|| quiet(format!("+{more}"), cx)));
-        let access = small_button("share-project")
-            .icon(glyph("share"))
-            .worded(cx.text(label))
+        let access = icon_button("share-project", "share", cx.text(label))
             .on_click(move |_, window, cx| share::open(&shared, window, cx))
             .named("share-project");
         let changed = self.goal.clone();
@@ -225,11 +222,14 @@ impl Dashboard {
         });
         let told = self.goal.clone();
         let tell = goal.editable().then(|| {
-            small_button("make-report")
-                .primary()
-                .icon(glyph("web"))
-                .worded(cx.text("projects.workspace.generateReportCta"))
-                .on_click(move |_, window, cx| report::open(&told, window, cx))
+            let words = cx.text("projects.workspace.generateReportCta");
+            let tell = if worded {
+                let tell = small_button("make-report").primary().icon(glyph("web"));
+                tell.worded(words)
+            } else {
+                icon_button("make-report", "web", words)
+            };
+            tell.on_click(move |_, window, cx| report::open(&told, window, cx))
                 .named("make-report")
         });
         let (entity, id) = (self.goal.clone(), goal.id.clone());
@@ -275,62 +275,49 @@ impl Dashboard {
             })
         });
         let menu = div().relative().child(menu).named("project-more");
-        let about = goal
-            .summary
-            .clone()
-            .filter(|words| !words.trim().is_empty());
-        let about = about.map(|words| {
-            div()
-                .min_w_0()
-                .truncate()
-                .child(ows_ui::cut::cut(words.replace('\n', " ")))
-        });
-        let parts = due.is_some() && about.is_some();
-        let under = row()
-            .gap(px(8.))
-            .text_size(px(12.))
-            .line_height(px(18.))
-            .text_color(paint.on_surface_variant)
-            .children(due)
-            .children(parts.then(|| div().flex_none().child("\u{b7}")))
-            .children(about);
-        row()
-            .flex_none()
-            .gap(px(8.))
-            .px(px(16.))
-            .pt(px(12.))
-            .pb(px(4.))
-            .child(
-                icon_button("back-to-projects", "arrow_back", cx.text("projects.back"))
-                    .on_click(|_, window, cx| open(Route::of(["projects"]), window, cx))
-                    .named("back-to-projects"),
-            )
-            .child(project_tile(cx))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .pl(px(4.))
-                    .child(
-                        row()
-                            .gap(px(8.))
-                            .child(
-                                heading(goal.title.clone())
-                                    .text_size(px(18.))
-                                    .line_height(px(24.)),
-                            )
-                            .child(chip(state_text(&goal.state, cx), state.0, state.1))
-                            .children(role),
-                    )
-                    .child(under),
-            )
-            .child(faces)
-            .children(edit)
-            .child(menu)
-            .child(access)
-            .children(tell)
+        let mut all: Vec<AnyElement> = vec![];
+        all.extend(edit.map(IntoElement::into_any_element));
+        all.extend([access.into_any_element(), menu.into_any_element()]);
+        all.extend(tell.map(IntoElement::into_any_element));
+        all
     }
-    fn draw_sections(&self, goal: &Project, cx: &App) -> Stateful<Div> {
+    /// Who takes part, at the end of the sections.
+    fn faces(&self, goal: &Project, cx: &App) -> Option<Div> {
+        if self.room < px(FACES_FROM) {
+            return None;
+        }
+        let more = goal.participants.len().saturating_sub(FACES);
+        let faces = goal.participants.iter().take(FACES);
+        let faces = faces.map(|one| person(&one.user_id, name_of(one), None, 24., cx));
+        let faces = row().flex_none().gap(px(4.)).children(faces);
+        Some(faces.children((more > 0).then(|| quiet(format!("+{more}"), cx))))
+    }
+    /// How many of the sections stand in the line. Those that would be cut at its end are in the menu instead,
+    /// which has the name of the open one where that is among them.
+    fn fits(&self, window: &Window, cx: &App) -> usize {
+        let long = |section: &str| {
+            let label = cx.text(&format!("projects.nav.{section}"));
+            let mut run = window.text_style().to_run(label.len());
+            run.font.weight = MEDIUM;
+            let text = window.text_system();
+            f32::from(text.shape_line(label, px(14.), &[run], None).width)
+        };
+        let faces = if self.room < px(FACES_FROM) {
+            0.
+        } else {
+            FACES as f32 * 28. + 40.
+        };
+        let room = f32::from(self.room) - 32. - faces;
+        let fit = |count: &usize| {
+            let (shown, folded) = SECTIONS.split_at(*count);
+            let open = folded.iter().chain(&MORE).find(|one| **one == self.section);
+            // The edges of a tab and the gap after it, and the sign at the end of the menu.
+            let menu = long(open.copied().unwrap_or("more")) + 24.;
+            shown.iter().map(|one| long(one) + 24.).sum::<f32>() + menu <= room
+        };
+        (2..=SECTIONS.len()).rev().find(fit).unwrap_or(1)
+    }
+    fn draw_sections(&self, goal: &Project, window: &Window, cx: &App) -> Stateful<Div> {
         let paint = cx.paint();
         let id = goal.id.clone();
         let one = |section: &'static str| {
@@ -340,7 +327,9 @@ impl Dashboard {
                 .on_click(move |_, window, cx| open(to.clone(), window, cx))
                 .named(format!("section {section}"))
         };
-        let extra = MORE.contains(&self.section);
+        let (shown, folded) = SECTIONS.split_at(self.fits(window, cx));
+        let rest: Vec<_> = folded.iter().chain(&MORE).copied().collect();
+        let extra = rest.contains(&self.section);
         let label = if extra {
             cx.text(&format!("projects.nav.{}", self.section))
         } else {
@@ -357,9 +346,12 @@ impl Dashboard {
             .worded(label)
             .dropdown_caret(true)
             .dropdown_menu(move |menu, _, cx| {
-                MORE.iter().fold(menu, |menu, section| {
+                rest.iter().fold(menu, |menu, section| {
                     let to = place(&project, section);
                     let icon = match *section {
+                        "progress" => "checklist",
+                        "approvals" => "approval",
+                        "graph" => "radar",
                         "related" => "link",
                         "reference" => "history",
                         "review" => "fact_check",
@@ -387,26 +379,36 @@ impl Dashboard {
                 gpui::transparent_black()
             })
             .child(more);
-        tabs(cx).children(SECTIONS.map(one)).child(more)
+        // In a small room the sections move under the pointer.
+        tabs(cx)
+            .overflow_x_scroll()
+            .children(shown.iter().map(|section| one(section)))
+            .child(more.flex_none())
+            .child(div().flex_1())
+            .children(self.faces(goal, cx))
     }
 }
 impl Render for Dashboard {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let page = column().relative().size_full();
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let apart = apart::is_apart(window, cx);
+        let room = |this: &mut Self, room: gpui::Size<Pixels>, cx: &mut Context<Self>| {
+            if std::mem::replace(&mut this.room, room.width) != room.width {
+                let goal = this.goal.clone();
+                goal.update(cx, |goal, cx| goal.stands_in(room.width, cx));
+                cx.notify();
+            }
+        };
+        let page = column()
+            .relative()
+            .size_full()
+            .bg(cx.paint().surface)
+            .text_color(cx.paint().on_surface)
+            .child(measured(room, cx));
+        let wide = self.wide(cx);
+        let page = page.children((!apart && !wide).then(|| self.head(window, cx)));
         if self.gone {
-            let back = button("back-to-projects")
-                .label(cx.text("projects.back"))
-                .on_click(|_, window, cx| open(Route::of(["projects"]), window, cx))
-                .named("back-to-projects");
-            return page.child(
-                empty(
-                    "folder_special",
-                    cx.text("projects.workspace.notFound"),
-                    None,
-                    cx,
-                )
-                .child(row().justify_center().pt(px(12.)).child(back)),
-            );
+            let gone = cx.text("projects.workspace.notFound");
+            return page.child(empty("folder_special", gone, None, cx));
         }
         let goal = match &self.goal.read(cx).record {
             Loaded::Waiting => return page.child(waiting_rows(8)),
@@ -419,7 +421,7 @@ impl Render for Dashboard {
             Loaded::Ready(goal) => goal.clone(),
         };
         let section = self.sections.get(self.section).cloned();
-        if self.wide(cx) {
+        if wide {
             let narrow = cx.listener(|this, event: &KeyDownEvent, _, cx| {
                 if event.keystroke.key == "escape" {
                     this.goal.update(cx, |goal, cx| goal.widen(false, cx));
@@ -429,8 +431,7 @@ impl Render for Dashboard {
                 .on_key_down(narrow)
                 .child(sheet(self.section, f32::MAX, section));
         }
-        page.child(self.draw_head(&goal, cx))
-            .child(self.draw_sections(&goal, cx))
+        page.child(self.draw_sections(&goal, window, cx))
             .child(ground(cx).child(sheet(self.section, 1180., section)))
     }
 }

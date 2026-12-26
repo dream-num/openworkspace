@@ -30,10 +30,8 @@ fn lists() {
         tour.wait("approve");
         settle(&mut tour);
         tour.shot("request");
-        assert!(
-            !tour.sees("begin-request"),
-            "there is no room beside a request"
-        );
+        // The list stands beside it, and a new request begins at the groups.
+        assert!(tour.sees("alone-grip") && !tour.sees("begin-request"));
     }
 }
 

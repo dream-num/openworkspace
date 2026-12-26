@@ -2,6 +2,7 @@
 //! workspace itself. An app is a crate that depends on this one and on no other app.
 
 pub mod annotator;
+pub mod announce;
 pub mod apart;
 pub mod assets;
 pub mod beside;
@@ -23,23 +24,27 @@ pub mod formatted;
 pub mod frame;
 pub mod inside;
 pub mod kind;
+pub mod lists;
 pub mod look;
 pub mod markdown;
 pub mod marks;
 pub mod money;
 pub mod offer;
 pub mod palette;
+pub mod pane;
 pub mod parts;
 pub mod passage;
 pub mod people;
 pub mod pick;
 pub mod picture;
 pub mod pieces;
+pub mod place;
 pub mod prose;
 pub mod quiet;
 pub mod records;
 pub mod report;
 pub mod route;
+pub mod said;
 pub mod setup;
 pub mod switch;
 pub mod telephone;

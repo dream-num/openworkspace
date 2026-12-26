@@ -4,10 +4,11 @@ use crate::{
     choose::{Offer, choose},
     draw::{head, listed, state},
     flow::{Flow, Plain, ended},
+    short::{Short, Sign},
 };
 use gpui::{
-    Context, Div, FontWeight, IntoElement, Render, SharedString, Subscription, Task, Window, div,
-    prelude::*, px,
+    AnyElement, App, Context, Div, FontWeight, IntoElement, Render, SharedString, Subscription,
+    Task, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::automation::{
@@ -38,6 +39,8 @@ const STATES: [&str; 8] = [
 ];
 
 pub struct Activity {
+    /// Someone looked at it: until then nothing is read.
+    asked: bool,
     /// The one flow whose runs are shown, where the editor shows them.
     only: Option<String>,
     flows: Vec<(String, SharedString)>,
@@ -54,8 +57,9 @@ pub struct Activity {
 
 impl Activity {
     pub fn new(only: Option<String>, cx: &mut Context<Self>) -> Self {
-        let changed = cx.follow(&["automation."], Self::read);
+        let changed = cx.follow(&["automation."], Self::again_read);
         let mut this = Self {
+            asked: false,
             flow: only.clone().unwrap_or_default(),
             only,
             flows: vec![],
@@ -67,8 +71,63 @@ impl Activity {
             again: None,
             _changed: changed,
         };
-        this.read(cx);
+        if this.only.is_some() {
+            this.show(cx);
+        }
         this
+    }
+    /// It comes to be looked at.
+    pub fn show(&mut self, cx: &mut Context<Self>) {
+        self.asked = true;
+        self.read(cx);
+    }
+    fn again_read(&mut self, cx: &mut Context<Self>) {
+        if self.asked {
+            self.read(cx);
+        }
+    }
+
+    /// The runs beside one that is open: what became of each, the flow it is of, and when it was.
+    pub fn shorts(&self, cx: &App) -> Option<Vec<Short>> {
+        let short = |run: &Run| {
+            let state = cx.text(&format!("flows.state.{}", run.state));
+            let when = cx.clock().long(run.at as i64);
+            let test = (run.mode == "test").then(|| cx.text("flows.run.test").to_string());
+            let lead = [Some(state.to_string()), test, Some(when)];
+            Short {
+                id: run.id.clone(),
+                name: self.name_of(run, cx),
+                lead: lead
+                    .into_iter()
+                    .flatten()
+                    .collect::<Vec<_>>()
+                    .join(" \u{b7} ")
+                    .into(),
+                sign: Sign::Became(run.state.clone()),
+                troubled: false,
+            }
+        };
+        Some(self.runs.ready()?.iter().map(short).collect())
+    }
+    /// What stands over them there: which of them are shown.
+    pub fn over(&self, cx: &mut Context<Self>) -> Div {
+        self.filters(cx)
+            .flex_none()
+            .px(px(10.))
+            .pt(px(10.))
+            .pb(px(4.))
+    }
+    /// What stands there instead of them.
+    pub fn instead(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let runs = self.runs.ready();
+        runs.is_none_or(Vec::is_empty).then(|| self.body(cx))
+    }
+    /// The name of the flow a run is of, as it is now or as it was then.
+    fn name_of(&self, run: &Run, cx: &App) -> SharedString {
+        let known = self.flows.iter().find(|(id, _)| *id == run.flow);
+        let name = run.name.clone().map(SharedString::from);
+        name.or_else(|| known.map(|(_, name)| name.clone()))
+            .unwrap_or_else(|| cx.text("flows.activity.deleted"))
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
@@ -316,11 +375,7 @@ impl Activity {
     fn line(&self, run: &Run, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let paint = cx.paint();
         let compact = self.only.is_some();
-        let known = self.flows.iter().find(|(id, _)| *id == run.flow);
-        let name = run.name.clone().map(SharedString::from);
-        let name = name
-            .or_else(|| known.map(|(_, name)| name.clone()))
-            .unwrap_or_else(|| cx.text("flows.activity.deleted"));
+        let name = self.name_of(run, cx);
         let route = Route::of(["flows", "r", &run.id]);
         let why = run.error.as_ref().map(|error| error.message.clone());
         let why = why.or_else(|| run.reason.clone().filter(|_| run.state == "waiting"));
@@ -367,7 +422,7 @@ impl Activity {
             .named(format!("run {name}"))
     }
 
-    fn body(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
+    fn body(&self, cx: &mut Context<Self>) -> AnyElement {
         let filtered = self.only.is_none() && !self.flow.is_empty() || !self.state.is_empty();
         match &self.runs {
             Loaded::Waiting => waiting_rows(6).into_any_element(),

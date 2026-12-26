@@ -26,6 +26,7 @@ mod list;
 mod map;
 mod materials;
 mod month;
+mod one;
 mod overview;
 mod pick_task;
 mod plan;
@@ -44,20 +45,25 @@ mod talk;
 mod task;
 mod team;
 
-use dashboard::Dashboard;
 use gpui::{
-    AppContext, Context, Div, Entity, IntoElement, Render, Subscription, Window, div, prelude::*,
-    px,
+    AnyElement, AppContext, Context, Div, Entity, IntoElement, Pixels, Render, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::scroll::ScrollableElement;
 use list::List;
-use ows_api::Value;
+use one::One;
+use ows_api::{Value, projects::project_list::Card};
 use ows_ui::{
     Calls, Entry, Named, News, Page, Paints, Route, Words, Workspace,
+    apart::{self, Alone, Kind},
     desk::Widget,
+    edge::Limits,
+    lists::{self, Lists},
     open, page,
-    parts::{column, side, side_button, side_head, side_row, symbol},
+    parts::{column, icon_button, side, side_button, side_head, side_row, symbol},
+    pieces::soft_tile,
     tile,
+    workspace::Neighbor,
 };
 use policies::Policies;
 
@@ -75,6 +81,12 @@ pub fn entry() -> Entry {
         about: "projects.widget.progress.description",
         view: tile!(desk::Progress),
     }]);
+    apart::alone(Alone {
+        under: &["projects", "p"],
+        module: "projects",
+        kind: Kind::FILE,
+        page: page!(One),
+    });
     Entry {
         id: "projects",
         name: "projects.nav.goals",
@@ -94,17 +106,18 @@ const SCOPES: [(&str, &str); 5] = [
     ("archived", "archive"),
 ];
 
-enum Shown {
-    List,
-    Policies(Entity<Policies>),
-    Project {
-        page: Entity<Dashboard>,
-        _heard: [Subscription; 2],
-    },
-}
+/// What a project is looked at in before the groups have room beside it as well.
+const CONTENT: f32 = 660.;
+
 pub struct Projects {
     list: Entity<List>,
-    shown: Shown,
+    lists: Lists,
+    /// The project that is open at the right.
+    open: Option<String>,
+    /// It was not brought into sight in the list yet.
+    unseen: bool,
+    /// The organization's policies, in the place of the projects.
+    shown: Option<Entity<Policies>>,
     /// Whether the organization keeps its policies here, once the workspace said so.
     policies: Option<bool>,
     _heard: [Subscription; 3],
@@ -112,56 +125,54 @@ pub struct Projects {
 
 impl Page for Projects {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
-        match (route.part(1), route.part(2)) {
-            (Some("p"), Some(id)) => {
-                let known = match &self.shown {
-                    Shown::Project { page: project, .. } if project.read(cx).id(cx) == id => {
-                        Some(project.clone())
-                    }
-                    _ => None,
-                };
-                let project = known.unwrap_or_else(|| {
-                    let project = cx.new(|cx| Dashboard::new(id.to_owned(), window, cx));
-                    let heard = [
-                        cx.subscribe(&project, |this, _, _: &dashboard::Changed, cx| {
-                            this.list.update(cx, |list, cx| list.read(cx));
-                        }),
-                        cx.observe(&project, |_, _, cx| cx.notify()),
-                    ];
-                    self.shown = Shown::Project {
-                        page: project.clone(),
-                        _heard: heard,
-                    };
-                    project
-                });
-                project.update(cx, |project, cx| project.go(route, window, cx));
-            }
-            (Some("policies"), _) => {
-                let wanted = route.get("policy").map(str::to_owned);
-                match (&self.shown, &wanted) {
-                    (Shown::Policies(page), Some(wanted)) => {
-                        page.update(cx, |page, cx| page.want(wanted, cx));
-                    }
-                    (Shown::Policies(_), None) => {}
-                    _ => {
-                        let page = cx.new(|cx| Policies::new(wanted, window, cx));
-                        self.shown = Shown::Policies(page);
-                    }
+        if route.part(1) == Some("policies") {
+            let wanted = route.get("policy").map(str::to_owned);
+            match (&self.shown, wanted) {
+                (Some(page), Some(wanted)) => {
+                    page.update(cx, |page, cx| page.want(&wanted, cx));
+                }
+                (Some(_), None) => {}
+                (None, wanted) => {
+                    self.shown = Some(cx.new(|cx| Policies::new(wanted, window, cx)));
                 }
             }
-            _ => {
-                self.shown = Shown::List;
-                if let Some(scope) = route.get("scope")
-                    && let Some((scope, _)) = SCOPES.iter().find(|(one, _)| *one == scope)
-                {
-                    self.list.update(cx, |list, cx| list.show(scope, cx));
-                }
-                if route.get("create") == Some("project") {
-                    self.begin(window, cx);
-                }
-            }
+            return cx.notify();
+        }
+        self.shown = None;
+        if let Some(scope) = route.get("scope")
+            && let Some((scope, _)) = SCOPES.iter().find(|(one, _)| *one == scope)
+        {
+            self.list.update(cx, |list, cx| list.show(scope, cx));
+        }
+        if route.get("create") == Some("project") {
+            self.begin(window, cx);
         }
         cx.notify();
+    }
+    fn beside(
+        &mut self,
+        other: Option<Neighbor>,
+        cx: &mut Context<Self>,
+    ) -> Option<(Pixels, Limits)> {
+        let was = self.lists.is_beside();
+        // Beside something else, such as a document a project led to, the projects have no place.
+        let own = |other: &Neighbor| other.place.part(0) == Some("projects");
+        let other = other.filter(|other| own(other) && !one::is_wide(other.place, cx));
+        let open = other
+            .as_ref()
+            .and_then(|other| other.place.path.last().cloned());
+        // Beside a project stand the projects, wherever the person was here before.
+        let shown = other.is_some() && self.shown.take().is_some();
+        let stands = self.lists.beside(other.as_ref(), cx);
+        if self.open != open || was != stands.is_some() || shown {
+            (self.unseen, self.open) = (open.is_some(), open);
+            self.see(cx);
+            cx.notify();
+        }
+        stands
+    }
+    fn keeps(&self, route: &Route) -> bool {
+        route.path.len() == 1
     }
 }
 
@@ -169,7 +180,10 @@ impl Projects {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let list = cx.new(|cx| List::new(window, cx));
         let heard = [
-            cx.observe(&list, |_, _, cx| cx.notify()),
+            cx.observe(&list, |this, _, cx| {
+                this.see(cx);
+                cx.notify();
+            }),
             cx.subscribe_in(&list, window, |this, _, said, window, cx| match said {
                 list::Said::Open(id) => open(Route::of(["projects", "p", id]), window, cx),
                 list::Said::New => this.begin(window, cx),
@@ -184,7 +198,10 @@ impl Projects {
         ];
         let mut this = Self {
             list,
-            shown: Shown::List,
+            lists: Lists::kept("projects", CONTENT, cx),
+            open: None,
+            unseen: false,
+            shown: None,
             policies: None,
             _heard: heard,
         };
@@ -213,10 +230,68 @@ impl Projects {
         );
     }
 
+    /// Brings the project that is open into sight in the list, once that is read.
+    fn see(&mut self, cx: &mut Context<Self>) {
+        let Some(cards) = self.list.read(cx).found(cx).filter(|_| self.unseen) else {
+            return;
+        };
+        self.unseen = false;
+        if let Some(line) = cards
+            .iter()
+            .position(|card| Some(&card.id) == self.open.as_ref())
+        {
+            self.lists.sees(line);
+        }
+    }
+
+    /// The projects beside the one that is open.
+    fn draw_list(&self, cx: &mut Context<Self>) -> AnyElement {
+        let list = self.list.read(cx);
+        let (title, find) = (list.title(cx), list.find.clone());
+        let begins = list.begins && list.scope != "archived";
+        let begin = begins.then(|| {
+            icon_button("new-project", "add", cx.text("projects.create"))
+                .on_click(cx.listener(|this, _, window, cx| this.begin(window, cx)))
+                .named("new-project")
+        });
+        let head = self
+            .lists
+            .head(|this| &mut this.lists, title, div().children(begin), cx);
+        let instead = self.list.update(cx, |list, cx| list.instead(cx));
+        let list = if let Some(instead) = instead {
+            div().flex_1().min_h_0().child(instead)
+        } else {
+            let cards = self.list.read(cx).found(cx).unwrap_or_default();
+            let count = cards.len();
+            let line = move |this: &mut Self, at: usize, _: &mut Window, cx: &mut Context<Self>| {
+                this.draw_short(&cards[at], cx)
+            };
+            self.lists.lines(count, line, cx)
+        };
+        column()
+            .size_full()
+            .bg(cx.paint().surface)
+            .child(head)
+            .child(lists::search(&find, cx))
+            .child(list)
+            .into_any_element()
+    }
+    fn draw_short(&self, card: &Card, cx: &mut Context<Self>) -> AnyElement {
+        let id = SharedString::from(&card.id);
+        let to = Route::of(["projects", "p", &card.id]);
+        lists::item(id, self.open.as_ref() == Some(&card.id), cx)
+            .aria_label(card.title.clone())
+            .on_click(move |_, window, cx| open(to.clone(), window, cx))
+            .child(soft_tile("folder_special", cx.paint().primary, 32., cx))
+            .child(lists::words(card.title.clone(), list::about(card, cx), cx))
+            .named(format!("project {}", card.title))
+            .into_any_element()
+    }
+
     fn draw_side(&self, cx: &mut Context<Self>) -> Div {
         let (scope, begins) = (self.list.read(cx).scope, self.list.read(cx).begins);
         let scopes = SCOPES.map(|(id, icon)| {
-            let here = !matches!(self.shown, Shown::Policies(_)) && scope == id;
+            let here = self.shown.is_none() && scope == id;
             let label = if id == "archived" {
                 cx.text("projects.archived")
             } else {
@@ -225,18 +300,20 @@ impl Projects {
             side_row(id, here, cx)
                 .child(symbol(icon).size(px(18.)))
                 .child(div().flex_1().truncate().child(ows_ui::cut::cut(label)))
-                .on_click(move |_, window, cx| {
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.lists.chose();
                     open(Route::of(["projects"]).with("scope", id), window, cx);
-                })
+                }))
                 .named(format!("scope {id}"))
         });
-        let begin = begins.then(|| {
+        // Beside an open project the list has it.
+        let begin = (begins && !self.lists.is_beside()).then(|| {
             side_button("new-project", "add", cx.text("projects.create"), cx)
                 .on_click(cx.listener(|this, _, window, cx| this.begin(window, cx)))
                 .named("new-project")
         });
         let policies = self.policies.unwrap_or(false).then(|| {
-            side_row("policies", matches!(self.shown, Shown::Policies(_)), cx)
+            side_row("policies", self.shown.is_some(), cx)
                 .child(symbol("admin_panel_settings").size(px(18.)))
                 .child(
                     div()
@@ -267,22 +344,16 @@ impl Projects {
 impl Render for Projects {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let main = match &self.shown {
-            Shown::List => self.list.clone().into_any_element(),
-            Shown::Policies(page) => page.clone().into_any_element(),
-            Shown::Project { page, .. } => page.clone().into_any_element(),
+        let content = match &self.shown {
+            _ if self.lists.is_beside() => self.draw_list(cx),
+            None => self.list.clone().into_any_element(),
+            Some(page) => page.clone().into_any_element(),
         };
-        let wide = match &self.shown {
-            Shown::Project { page, .. } => page.read(cx).wide(cx),
-            _ => false,
-        };
-        div()
-            .flex()
-            .size_full()
+        let side = |cx: &mut Context<Self>| self.draw_side(cx);
+        self.lists
+            .draw(|this| &mut this.lists, side, content, cx)
             .bg(paint.surface)
             .text_color(paint.on_surface)
-            .children((!wide).then(|| self.draw_side(cx)))
-            .child(div().flex_1().min_w_0().h_full().child(main))
     }
 }
 
@@ -328,6 +399,7 @@ mod tests {
                 include_str!("map.rs"),
                 include_str!("materials.rs"),
                 include_str!("month.rs"),
+                include_str!("one.rs"),
                 include_str!("overview.rs"),
                 include_str!("pick_task.rs"),
                 include_str!("plan.rs"),

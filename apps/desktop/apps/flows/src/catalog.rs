@@ -10,7 +10,7 @@ use crate::{
     },
     words,
 };
-use gpui::{App, AppContext, Context, Entity, SharedString};
+use gpui::{App, AppContext, Context, Entity, Global, SharedString, WeakEntity};
 use ows_api::automation::{
     FunctionList, StarterList, function_list::Function, starter_list::Starter as Event,
 };
@@ -304,8 +304,25 @@ fn shortcuts(list: &str, cx: &App) -> String {
     format!("flows {list} {}", me.user.id)
 }
 
+/// The catalog that is open, and the workspace and the person it is of.
+struct Shared(String, WeakEntity<Catalog>);
+impl Global for Shared {}
+
 impl Catalog {
-    pub fn open(cx: &mut App) -> Entity<Self> {
+    /// The list and each flow that is open have the same one: it is read once, and what was marked in one is marked in
+    /// all.
+    pub fn shared(cx: &mut App) -> Entity<Self> {
+        let of = ows_ui::Workspace::of(cx);
+        let of = format!("{:?} {}", of.api, of.me.user.id);
+        let known = cx.try_global::<Shared>().filter(|shared| shared.0 == of);
+        if let Some(known) = known.and_then(|shared| shared.1.upgrade()) {
+            return known;
+        }
+        let new = Self::open(cx);
+        cx.set_global(Shared(of, new.downgrade()));
+        new
+    }
+    fn open(cx: &mut App) -> Entity<Self> {
         words::learn_names();
         let (recent, favorites) = (shortcuts("recent", cx), shortcuts("favorites", cx));
         let store = &ows_ui::Workspace::of(cx).store;

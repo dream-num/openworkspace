@@ -4,6 +4,7 @@
 use crate::{Workspace, work};
 use base64::Engine;
 use gpui::{App, Asset, Image, ImageFormat, ImageSource, Img, SharedString, Window, img};
+use image::{DynamicImage, ImageDecoder, ImageReader};
 use std::{fs, future::Future, io::Cursor, path::Path, sync::Arc};
 
 const MOST: u64 = 32 * 1024 * 1024;
@@ -18,6 +19,8 @@ pub struct Place {
     account: String,
     path: SharedString,
     turn: usize,
+    /// It is an address outside of the workspace.
+    outside: bool,
 }
 
 impl Asset for Pictures {
@@ -28,6 +31,7 @@ impl Asset for Pictures {
         let api = Workspace::try_of(cx).map(|workspace| workspace.api.clone());
         let answer = work::aside(move || {
             let (kind, bytes) = match place.path.strip_prefix("data:") {
+                _ if place.outside => api?.outside(&place.path, MOST).ok()?,
                 Some(carried) => carried_bytes(carried)?,
                 None => api?.bytes(&place.path, MOST).ok()?,
             };
@@ -78,12 +82,27 @@ pub fn format(kind: &str, bytes: &[u8]) -> Option<ImageFormat> {
 /// A picture that is there, or none while it is fetched and where it cannot be had. `path` is a path of the workspace,
 /// or a `data:` address that carries the picture.
 pub fn picture(path: &str, window: &mut Window, cx: &mut App) -> Option<Img> {
+    let image = at(path, false, window, cx)?;
+    Some(img(ImageSource::Image(image)))
+}
+/// The same as what is drawn, for whoever has to know how large it is.
+pub fn image(path: &str, window: &mut Window, cx: &mut App) -> Option<Arc<Image>> {
+    at(path, false, window, cx)
+}
+/// A picture from an address outside of the workspace. Asking for it tells that place where the person is, as in a
+/// browser: this is for pictures that the page shows by themselves too, such as those of a form.
+pub fn outside(address: &str, window: &mut Window, cx: &mut App) -> Option<Arc<Image>> {
+    at(address, true, window, cx)
+}
+
+fn at(path: &str, outside: bool, window: &mut Window, cx: &mut App) -> Option<Arc<Image>> {
     let workspace = Workspace::try_of(cx)?;
     let path = SharedString::from(path.to_owned());
     let place = Place {
         account: workspace.account(),
         turn: workspace.missing.get(&path).copied().unwrap_or(0),
         path,
+        outside,
     };
     let Some(image) = window.use_asset::<Pictures>(&place, cx)? else {
         let returns = Workspace::hub(cx).read(cx).returns;
@@ -94,7 +113,7 @@ pub fn picture(path: &str, window: &mut Window, cx: &mut App) -> Option<Img> {
         }
         return None;
     };
-    Some(img(ImageSource::Image(image)))
+    Some(image)
 }
 
 /// A picture from a file, cut to a square of `side` points around its middle, as a PNG in base64: how the workspace
@@ -110,4 +129,68 @@ pub fn square(path: &Path, side: u32) -> Option<String> {
         .write_to(&mut content, image::ImageFormat::Png)
         .ok()?;
     Some(base64::engine::general_purpose::STANDARD.encode(content.into_inner()))
+}
+
+/// The longest side of a picture that something carries in itself, and the most letters of it, as on the page.
+const SIDE: f32 = 1440.;
+const LETTERS: usize = 512 * 1024;
+
+/// A copy of a picture that what shows it carries in itself, such as a form: whoever sees that needs no right to the
+/// file it was made from. It is made smaller until it fits. None where the bytes are no picture.
+pub fn carry(bytes: &[u8]) -> Option<String> {
+    let reader = ImageReader::new(Cursor::new(bytes));
+    let mut decoder = reader.with_guessed_format().ok()?.into_decoder().ok()?;
+    let turned = decoder.orientation().ok();
+    let mut picture = DynamicImage::from_decoder(decoder).ok()?;
+    if let Some(turned) = turned {
+        picture.apply_orientation(turned);
+    }
+    let longest = picture.width().max(picture.height()) as f32;
+    let scale = (SIDE / longest).min(1.);
+    let clear = picture.color().has_alpha() && picture.to_rgba8().pixels().any(|one| one[3] < 255);
+    [1., 0.75, 0.5, 0.25].into_iter().find_map(|factor| {
+        let long = |side: u32| ((side as f32 * scale * factor).round() as u32).max(1);
+        let (wide, high) = (long(picture.width()), long(picture.height()));
+        let filter = image::imageops::FilterType::CatmullRom;
+        let copy = picture.resize_exact(wide, high, filter);
+        let mut content = Cursor::new(vec![]);
+        let kind = if clear {
+            copy.write_to(&mut content, image::ImageFormat::Png).ok()?;
+            "png"
+        } else {
+            let to = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut content, 86);
+            copy.to_rgb8().write_with_encoder(to).ok()?;
+            "jpeg"
+        };
+        let content = base64::engine::general_purpose::STANDARD.encode(content.into_inner());
+        let copy = format!("data:image/{kind};base64,{content}");
+        (copy.len() <= LETTERS).then_some(copy)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_carried_picture_fits_and_keeps_what_is_clear() {
+        let draw = |letter: u8, alpha: u8| {
+            let picture = image::RgbaImage::from_fn(2000, 1000, |x, y| {
+                let mix = |by: u32| (x.wrapping_mul(by) ^ y.wrapping_mul(31)) as u8 ^ letter;
+                image::Rgba([mix(7), mix(13), mix(17), if x < 9 { alpha } else { 255 }])
+            });
+            let mut content = Cursor::new(vec![]);
+            let format = image::ImageFormat::Png;
+            picture.write_to(&mut content, format).unwrap();
+            content.into_inner()
+        };
+        let copy = carry(&draw(1, 255)).unwrap();
+        assert!(copy.starts_with("data:image/jpeg;base64,") && copy.len() <= LETTERS);
+        let copy = carry(&draw(2, 0)).unwrap();
+        assert!(copy.starts_with("data:image/png;base64,") && copy.len() <= LETTERS);
+        let (_, bytes) = carried_bytes(copy.strip_prefix("data:").unwrap()).unwrap();
+        let picture = image::load_from_memory(&bytes).unwrap();
+        assert_eq!(picture.width(), picture.height() * 2);
+        assert_eq!(carry(b"no picture"), None);
+    }
 }

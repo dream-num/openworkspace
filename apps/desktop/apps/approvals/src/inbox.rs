@@ -4,14 +4,14 @@
 mod draw;
 
 use crate::{
-    about::About,
+    about::{About, Moved},
     decide,
     filter::{Filter, Narrowed},
     model::{HubItem, HubList, Progress},
 };
 use gpui::{
-    App, Context, Div, Entity, EventEmitter, FocusHandle, IntoElement, KeyDownEvent, Render,
-    ScrollHandle, Subscription, Window, div, prelude::*, px,
+    App, Context, Div, Entity, EventEmitter, FocusHandle, IntoElement, KeyDownEvent, Pixels,
+    Render, ScrollHandle, Subscription, Window, div, prelude::*, px,
 };
 use ows_api::approvals as api;
 use ows_ui::{
@@ -19,20 +19,18 @@ use ows_ui::{
     money::money,
     open_link,
     palette::Paint,
-    parts::{Ask, chip, column, confirm, quiet, row, toast, toast_problem},
+    parts::{Ask, chip, column, confirm, measured, quiet, row, toast, toast_problem},
     people::person,
 };
 use std::collections::BTreeSet;
 
 /// How many lines a page has.
 const PAGE: i64 = 50;
+/// From how much room on a line has columns.
+const ROOMY: f32 = 940.;
 
-pub enum Said {
-    /// The person opens a request of a template.
-    Open(String),
-    /// Something was decided here: whatever shows the same reads again.
-    Decided,
-}
+/// The person opens a request of a template.
+pub struct Opened(pub String);
 
 pub struct Inbox {
     about: Entity<About>,
@@ -53,9 +51,9 @@ pub struct Inbox {
     turn: usize,
     focus: FocusHandle,
     scroll: ScrollHandle,
-    _heard: [Subscription; 2],
+    _heard: [Subscription; 3],
 }
-impl EventEmitter<Said> for Inbox {}
+impl EventEmitter<Opened> for Inbox {}
 
 /// The ground and the ink of a state.
 pub fn state_colors(state: &str, paint: &Paint) -> (gpui::Hsla, gpui::Hsla) {
@@ -121,6 +119,7 @@ impl Inbox {
                 this.page = 0;
                 this.renew(cx);
             }),
+            cx.subscribe(&about, |this, _, _: &Moved, cx| this.read(cx)),
         ];
         let mut this = Self {
             about,
@@ -163,20 +162,31 @@ impl Inbox {
         self.filter
             .update(cx, |this, cx| this.set(filter, window, cx));
     }
+    pub fn open(&self) -> Option<&str> {
+        self.open.as_deref()
+    }
+    /// Which line an address is of: a request, or what a decision is asked for elsewhere, as a file.
+    pub fn leads_to(&self, place: &Route) -> Option<String> {
+        if place.part(0) == Some("approvals") {
+            return place.part(1).map(str::to_owned);
+        }
+        let here = |item: &&HubItem| {
+            item.link
+                .trim_start_matches(['/', '#'])
+                .split(['?', '/'])
+                .take(2)
+                .eq([place.part(0), place.part(1)].into_iter().flatten())
+        };
+        let item = self
+            .items()
+            .iter()
+            .find(|item| item.kind != "template" && here(item))?;
+        Some(item.id.clone())
+    }
     pub fn set_open(&mut self, open: Option<String>, cx: &mut Context<Self>) {
         self.open = open;
         cx.notify();
     }
-    /// The request that waits after one that was just decided.
-    pub fn next_after(&self, id: &str) -> Option<String> {
-        let waits = |item: &&HubItem| item.kind == "template" && item.can_decide && item.id != id;
-        self.items
-            .ready()?
-            .iter()
-            .find(waits)
-            .map(|item| item.id.clone())
-    }
-
     /// Reads another list: what was shown is no answer to it.
     fn renew(&mut self, cx: &mut Context<Self>) {
         self.items = Loaded::Waiting;
@@ -219,7 +229,18 @@ impl Inbox {
         }
     }
 
-    fn items(&self) -> &[HubItem] {
+    fn draw_narrowing(&self, cx: &App) -> Option<Div> {
+        self.narrowing.then(|| {
+            div()
+                .flex_none()
+                .px(px(16.))
+                .py(px(8.))
+                .border_b_1()
+                .border_color(cx.paint().outline_variant)
+                .child(self.filter.clone())
+        })
+    }
+    pub fn items(&self) -> &[HubItem] {
         self.items.ready().map_or(&[], Vec::as_slice)
     }
 
@@ -228,12 +249,20 @@ impl Inbox {
             return;
         }
         if item.kind == "template" {
-            cx.emit(Said::Open(item.id.clone()));
+            cx.emit(Opened(item.id.clone()));
         } else {
             open_link(&item.link, window, cx);
         }
     }
 
+    /// The arrows open the next request, beside the one that is open as in the whole list.
+    fn arrow(&mut self, event: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
+        match event.keystroke.key.as_str() {
+            "down" => self.step(1, cx),
+            "up" => self.step(-1, cx),
+            _ => {}
+        }
+    }
     fn step(&mut self, by: isize, cx: &mut Context<Self>) {
         let fits = |item: &&HubItem| item.kind == "template" && item.progress_only.is_none();
         let ids: Vec<_> = self
@@ -251,7 +280,7 @@ impl Inbox {
             if let Some(line) = self.items().iter().position(|item| item.id == *id) {
                 self.scroll.scroll_to_item(line);
             }
-            cx.emit(Said::Open(id.clone()));
+            cx.emit(Opened(id.clone()));
         }
     }
 
@@ -301,9 +330,8 @@ impl Inbox {
         );
     }
     fn decided(&mut self, cx: &mut Context<Self>) {
-        self.read(cx);
-        self.about.update(cx, |about, cx| about.read(cx));
-        cx.emit(Said::Decided);
+        // The lists read again with it, this one among them.
+        self.about.update(cx, About::renew);
     }
 
     /// Approves the chosen lines one after another. What fails is named, and the others stand.
@@ -425,28 +453,21 @@ impl Inbox {
 }
 
 impl Render for Inbox {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.roomy = ows_ui::frame::inner(window).size.width >= px(1240.);
-        let narrowing = self.narrowing.then(|| {
-            div()
-                .flex_none()
-                .px(px(16.))
-                .py(px(8.))
-                .border_b_1()
-                .border_color(cx.paint().outline_variant)
-                .child(self.filter.clone())
-        });
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let room = |this: &mut Self, room: gpui::Size<Pixels>, cx: &mut Context<Self>| {
+            let roomy = room.width >= px(ROOMY);
+            if std::mem::replace(&mut this.roomy, roomy) != roomy {
+                cx.notify();
+            }
+        };
+        let narrowing = self.draw_narrowing(cx);
         column()
             .id("inbox")
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
-                match event.keystroke.key.as_str() {
-                    "down" => this.step(1, cx),
-                    "up" => this.step(-1, cx),
-                    _ => {}
-                }
-            }))
+            .on_key_down(cx.listener(Self::arrow))
+            .relative()
             .size_full()
+            .child(measured(room, cx))
             .child(self.draw_head(cx))
             .children(narrowing)
             .child(div().flex_1().min_h_0().child(self.draw_list(cx)))

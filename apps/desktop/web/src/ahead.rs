@@ -27,6 +27,11 @@ thread_local! {
     static KEPT_BY: RefCell<Option<Store>> = const { RefCell::new(None) };
 }
 
+/// The place of the workspace's page that loads them and shows nothing.
+pub fn place() -> Route {
+    Route::of(["prepare"]).with("kinds", KINDS)
+}
+
 /// To be called when the client begins to show a workspace.
 pub fn get_editors(window: &mut Window, cx: &mut App) {
     crate::get_ready(cx);
@@ -63,11 +68,8 @@ async fn get(cx: &mut AsyncWindowContext) -> Option<()> {
     if store.choice::<String>(MARK).as_deref() == Some(&version) {
         return None;
     }
-    let route = Route::of(["prepare"]).with("kinds", KINDS);
     let page: Entity<WebPage> = cx
-        .update(|window, cx| {
-            cx.new(|cx| WebPage::within(&["prepare"], route, Part::default(), window, cx))
-        })
+        .update(|window, cx| cx.new(|cx| WebPage::ahead(Part::default(), window, cx)))
         .ok()?;
     let rounds = PATIENCE.as_millis() / ROUND.as_millis();
     for _ in 0..rounds {

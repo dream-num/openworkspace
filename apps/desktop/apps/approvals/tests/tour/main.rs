@@ -2,6 +2,7 @@
 //! --ignored`.
 
 mod acts;
+mod beside;
 mod common;
 mod copies;
 mod design;

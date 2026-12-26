@@ -36,8 +36,10 @@ use crate::{
         variables::Variable,
     },
 };
+use futures_channel::oneshot;
 use gpui::{
-    AnyView, AppContext, Context, Entity, KeyDownEvent, SharedString, Subscription, Task, Window,
+    AnyView, AppContext, Context, Entity, Global, KeyDownEvent, Pixels, SharedString, Subscription,
+    Task, Window, px,
 };
 use gpui_component::input::{InputEvent, InputState};
 use ows_api::Capability;
@@ -45,16 +47,19 @@ use ows_api::automation::{
     DatasyncSchemaAcknowledge, FlowDelete, FlowGet, FlowTurnoff, FlowTurnon, FlowUpdate, FlowVerify,
 };
 use ows_ui::{
-    CallError, Calls, Loaded, Route, Words, Workspace, open,
-    parts::{toast, toast_problem},
+    CallError, Calls, Loaded, Words, Workspace, apart,
+    pane::{Pane, Room},
+    parts::{confirm, toast, toast_problem},
 };
 use serde_json::{Value, json};
 use std::{
+    cell::Cell,
     collections::HashMap,
     rc::Rc,
     time::{Duration, Instant},
 };
 
+pub use frame::both;
 pub use sides::export;
 
 /// What is shown beside the chart.
@@ -88,6 +93,24 @@ pub struct Finding {
 const REST: Duration = Duration::from_millis(500);
 const ONE_CHANGE: Duration = Duration::from_millis(1500);
 
+/// The panel beside the chart. Where the chart would have less, both stand one above the other: a card and all of its
+/// tools need this much.
+pub const PANEL: Room = Room {
+    least: 320.,
+    usual: 380.,
+    most: 640.,
+    content: 352.,
+};
+
+/// What could be undone in the flow that was left last. A flow that moves into a window of its own takes it along.
+struct Left {
+    id: String,
+    definition: Value,
+    past: Vec<Value>,
+    future: Vec<Value>,
+}
+impl Global for Left {}
+
 pub struct Editor {
     id: String,
     catalog: Entity<Catalog>,
@@ -116,6 +139,11 @@ pub struct Editor {
     revision: i64,
     sending: bool,
     waiting: Option<Task<()>>,
+    /// Its place is to close, and waits to hear whether what was typed is saved.
+    leaving: Option<oneshot::Sender<bool>>,
+    /// How much room it has at the right of the list, or in a window of its own.
+    room: Pixels,
+    pane: Pane,
     status: Status,
     findings: Option<Vec<Finding>>,
     problem: Option<SharedString>,
@@ -181,6 +209,9 @@ impl Editor {
             revision: 0,
             sending: false,
             waiting: None,
+            leaving: None,
+            room: px(0.),
+            pane: Pane::kept("flows", PANEL, cx),
             status: Status::Checking,
             findings: None,
             problem: None,
@@ -195,6 +226,11 @@ impl Editor {
         };
         this.read(cx);
         this
+    }
+
+    /// What it is called, once it is read.
+    pub fn called(&self) -> Option<SharedString> {
+        self.flow.ready().map(|flow| flow.name.clone().into())
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
@@ -217,6 +253,9 @@ impl Editor {
         if first || newer {
             self.definition = flow.definition.clone();
             self.revision = flow.draft_revision;
+            if first {
+                self.recall(cx);
+            }
             if !first && tree::task(&self.definition, &self.selected).is_none() {
                 self.selected = STARTER.to_owned();
                 self.chart
@@ -328,6 +367,7 @@ impl Editor {
                     this.flow = Loaded::Ready(flow);
                     this.problem = None;
                     if this.edit == edit {
+                        this.left(true);
                         this.check(cx);
                     } else {
                         this.save(cx);
@@ -338,6 +378,7 @@ impl Editor {
                     this.save(cx);
                 }
                 Err(error) => {
+                    this.left(false);
                     this.status = Status::Failed;
                     this.problem = Some(match error.code() {
                         "conflict" => cx.text("flows.editor.changedElsewhere"),
@@ -350,6 +391,65 @@ impl Editor {
     }
     fn draft(&self) -> Value {
         json!({ "id": self.id, "expectedRevision": self.revision, "definition": self.definition })
+    }
+    fn left(&mut self, saved: bool) {
+        if let Some(leaving) = self.leaving.take() {
+            leaving.send(saved).ok();
+        }
+    }
+    /// Its place is to close: what was typed in the last moment is saved first, and the answer says whether it is. What
+    /// could not be saved is given up only by the person, whom it asks where they see it.
+    pub fn leave(
+        &mut self,
+        asks: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<Task<bool>> {
+        self.rename(window, cx);
+        cx.set_global(Left {
+            id: self.id.clone(),
+            definition: self.definition.clone(),
+            past: self.past.clone(),
+            future: self.future.clone(),
+        });
+        if self.edit == self.saved {
+            return None;
+        }
+        let (tell, answer) = oneshot::channel();
+        let failed = self.status == Status::Failed && !self.sending;
+        if failed && !asks {
+            return Some(Task::ready(false));
+        }
+        if failed {
+            let (this, tell) = (cx.entity().downgrade(), Cell::new(Some(tell)));
+            confirm(
+                cx.text("ui.discard.title"),
+                cx.text("ui.discard.lead"),
+                cx.text("ui.discard"),
+                true,
+                move |_, cx| {
+                    this.update(cx, |this, _| this.saved = this.edit).ok();
+                    if let Some(tell) = tell.take() {
+                        tell.send(true).ok();
+                    }
+                },
+                window,
+                cx,
+            );
+        } else {
+            self.leaving = Some(tell);
+            self.waiting = None;
+            self.save(cx);
+        }
+        Some(cx.spawn(async move |_, _| answer.await.unwrap_or(false)))
+    }
+    /// What could be undone where it was open before.
+    fn recall(&mut self, cx: &Context<Self>) {
+        let left = cx.try_global::<Left>();
+        let left = left.filter(|left| left.id == self.id && left.definition == self.definition);
+        if let Some(left) = left {
+            (self.past, self.future) = (left.past.clone(), left.future.clone());
+        }
     }
     /// What was typed in the last moment is kept although the screen has gone.
     fn keep_rest(&mut self, cx: &mut gpui::App) {
@@ -600,7 +700,7 @@ impl Editor {
         cx.call_in::<Plain<FlowDelete>>(window, input, |this, answer, window, cx| match answer {
             Ok(_) => {
                 this.saved = this.edit;
-                open(Route::of(["flows", "mine"]), window, cx);
+                apart::closes(window, cx);
             }
             Err(error) => toast_problem(&error, window, cx),
         });

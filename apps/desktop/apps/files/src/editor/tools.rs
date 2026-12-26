@@ -98,6 +98,9 @@ fn shown(tool: &Tool, stand: &Stand) -> SharedString {
     of.map_or(placeholder.clone(), |one| one.label.clone())
 }
 
+/// The page's signs that end in a bar of a color.
+const BARRED: [&str; 3] = ["Baseline", "PaintBucket", "Highlighter"];
+
 impl Editor {
     /// How much of the row the search of the menus takes.
     fn find_width(&self) -> f32 {
@@ -345,10 +348,18 @@ impl Editor {
                         .rounded(px(1.5))
                         .bg(color)
                 });
+                // These signs have a bar of their own, 4 high. It gives way to that of the color.
+                let named = stand.icon.as_ref().or(icon.as_ref());
+                let has_bar = named.is_some_and(|name| BARRED.contains(&name.as_ref()));
+                let hidden = if under.is_some() && has_bar { 4. } else { 0. };
+                let picture = self.picture(icon, &stand, 20., cx).map(|picture| {
+                    let shown = div().h(px(20. - hidden)).mb(px(hidden));
+                    shown.flex_none().overflow_hidden().child(picture)
+                });
                 let button = self
                     .face(tool, &stand, false, cx)
                     .w(px(30.))
-                    .children(self.picture(icon, &stand, 20., cx))
+                    .children(picture)
                     .named(id.clone());
                 self.opener(At::Tool(id), button, off, cx)
                     .children(under)

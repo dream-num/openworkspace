@@ -9,12 +9,13 @@ fn lists_projects() {
         let Some(mut tour) = begin("projects-list", look, language) else {
             return;
         };
-        tour.wait("project Atlas launch");
+        first(&mut tour, "project ");
         settle(&mut tour);
         tour.shot("all");
+        // It may stand far below the others, who are gone once it is looked for.
         tour.click("find-project");
         tour.write("atlas");
-        tour.wait_gone("project Globex renewal · Demo");
+        tour.wait("project Atlas launch");
         tour.shot("found");
         tour.click("scope archived");
         settle(&mut tour);
@@ -73,6 +74,8 @@ fn looks_at_the_schedule() {
         settle(&mut tour);
         tour.shot("month");
         press(&mut tour, "project progress", "event-history");
+        settle(&mut tour);
+        tour.scroll("project progress", 2000.);
         settle(&mut tour);
         tour.shot("history");
     }

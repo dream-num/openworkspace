@@ -2,7 +2,7 @@
 //! time and only the latest, so that quick moves make few versions. The page's side is
 //! `modules/workbench/client/desk/useDesk.ts`.
 
-use super::Desk;
+use super::{Desk, UNDO};
 use gpui::{Context, Window};
 use ows_api::{
     Capability,
@@ -12,7 +12,8 @@ use ows_client::CallError;
 use ows_ui::{
     Calls, Loaded, Words,
     desk::{Put, Size},
-    parts::{toast_note, toast_over},
+    parts::toast_note,
+    said,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -179,7 +180,7 @@ impl Desk {
     fn follow_others(&self, cx: &mut Context<Self>) {
         let window = self.window;
         cx.defer(move |cx| {
-            let _ = window.update(cx, |_, window, cx| toast_over(window, cx));
+            let _ = window.update(cx, |_, window, cx| said::over(UNDO, window, cx));
         });
     }
 
@@ -270,7 +271,7 @@ impl Desk {
                     .map_or(Loaded::Waiting, Loaded::Ready);
             }
             if let Some(problem) = problem {
-                toast_over(window, cx);
+                said::over(UNDO, window, cx);
                 toast_note(cx.text(problem), window, cx);
             }
             if problem.is_some() || this.keep.seen > this.keep.version() {

@@ -25,6 +25,7 @@ use ows_api::contacts::{ContactCreate, ContactCreateInput, ContactUpdate, Contac
 use ows_ui::{
     Calls, Language, Words, files, main_key,
     parts::{confirm, toast_problem},
+    said::{Kind, Said},
 };
 use std::path::PathBuf;
 
@@ -456,8 +457,7 @@ impl Editor {
                     None => {
                         let _ = handle.update(cx, |_, window, cx| {
                             let text = cx.text("contacts.noPicture");
-                            let note = gpui_component::notification::Notification::error(text);
-                            gpui_component::WindowExt::push_notification(window, note, cx);
+                            Said::new(Kind::Problem, text).say(window, cx);
                         });
                     }
                 },

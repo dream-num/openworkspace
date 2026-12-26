@@ -18,6 +18,7 @@ projects.project.remove
 projects.project.reopen
 projects.project.report.generate
 projects.project.report.list
+projects.project.report.resource
 projects.project.share.grant
 projects.project.share.list
 projects.project.share.revoke

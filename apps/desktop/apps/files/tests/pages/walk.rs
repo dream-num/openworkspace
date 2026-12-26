@@ -160,13 +160,12 @@ async fn windows(stages: &Stages) {
     call(&api, "drive.file.update", input);
     cells.wait(&format!("name {renamed}")).await;
 
-    cells.click("more").await;
-    cells.wait("reload").await;
+    // The menus of the editor have everything else.
     cells.shot("menu").await;
-    // The menus of the editor have these.
-    for again in ["zoom-in", "print", "copy-link", "rename"] {
-        assert!(Stands::place(again).is_none(), "{again} stands there twice");
-    }
+    assert!(
+        Stands::place("more").is_none(),
+        "a second menu stands there"
+    );
     browsed();
     cells.click("browser").await;
     assert!(browsed()[0].ends_with(&format!("/#/file/{sheet}")));
@@ -273,8 +272,8 @@ async fn inside(stages: &Stages) {
             own != said,
             "{kind}: the page has a head: {own}, the client: {said}"
         );
-        client.wait("more").await;
-        // Into a window of its own, and back.
+        client.wait("browser").await;
+        // Into a window of its own.
         if kind == "site" {
             client.click("more").await;
             client.wait("zoom-in").await;
@@ -290,17 +289,12 @@ async fn inside(stages: &Stages) {
         client.wait_gone("page").await;
         apart.pass(Duration::from_millis(2500)).await;
         apart.shot(&format!("inside-{kind}-window")).await;
-        apart.click_last("bring-back").await;
-        client.wait("page").await;
+        apart.press_close();
         client
             .until("the end of its window", async || {
                 (client.windows() == count).then_some(())
             })
             .await;
-        client
-            .click(if said { "leave-place" } else { "back" })
-            .await;
-        client.wait_gone("page").await;
         trash(&api, &id);
     }
     client.close();
@@ -407,5 +401,7 @@ pub fn main() {
         run!(words cells others turns timed kept);
         use super::bars::bars;
         run!(bars);
+        use super::linked::linked;
+        run!(linked);
     });
 }

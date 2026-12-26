@@ -341,6 +341,7 @@
   "chat.ephemeral.endedBadge": "Ended",
   "chat.ephemeral.endedBanner": "This ephemeral conversation was ended for both participants. No further messages can be sent.",
   "chat.ephemeral.endedPreview": "Ephemeral chat ended",
+  "chat.ephemeral.notificationBody": "New disappearing message",
   "chat.ephemeral.personLabel": "Recipient",
   "chat.ephemeral.preview": "Disappearing message",
   "chat.ephemeral.rangeHint": "Allowed: {min} to {max} ({current})",

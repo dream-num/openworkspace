@@ -22,7 +22,7 @@ const OWN: [(&str, &str); 2] = [
     ("on-side-selected", "on-chrome-selected"),
 ];
 /// The roles the client draws with, as the packs name them.
-const ROLES: [&str; 64] = [
+const ROLES: [&str; 65] = [
     "page",
     "surface",
     "surface-hover",
@@ -79,6 +79,7 @@ const ROLES: [&str; 64] = [
     "on-success",
     "inverse-surface",
     "on-inverse-surface",
+    "inverse-primary",
     "scrim",
     "file-icon-document",
     "file-icon-sheet",

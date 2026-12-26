@@ -78,7 +78,7 @@ pub(super) fn caret() -> Icon {
     Icon::empty().data(DRAWN).size(px(10.)).flex_none()
 }
 /// The smaller one in the head, with the room around it.
-pub(super) fn small_caret(size: f32) -> Icon {
+pub(crate) fn small_caret(size: f32) -> Icon {
     const DRAWN: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M5 7.5l4 4 4-4z"/></svg>"#;
     Icon::empty().data(DRAWN).size(px(size)).flex_none()
 }

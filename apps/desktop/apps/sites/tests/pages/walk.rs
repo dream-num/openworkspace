@@ -56,10 +56,13 @@ async fn shown(stages: &Stages) {
     let (id, name) = make(&api, "folio");
     go(&stage, ["sites"]);
     stage.wait(&format!("site {name}")).await;
-    stage.click(&format!("site {name}")).await;
+    stage.click(&format!("more {name}")).await;
+    stage.click("site-details").await;
     stage.wait("view-published").await;
     stage.click("view-published").await;
-    stage.wait("sites-back").await;
+    // The sites and their groups stay at the left of the one that is seen.
+    stage.wait("leave-place").await;
+    stage.wait("view all").await;
     drawn(&stage).await;
     stage.shot("view").await;
     go(&stage, ["sites", "preview", &id, "1"]);
@@ -68,7 +71,7 @@ async fn shown(stages: &Stages) {
     // The page's own switch between a phone, a tablet and the whole width.
     let page = stage.page().await;
     let wide = "document.querySelector('iframe').getBoundingClientRect().width";
-    page.wait(&format!("{wide} > 900")).await;
+    page.wait(&format!("{wide} > 560")).await;
     page.click("document.querySelector('.ss-preview-bar button')")
         .await;
     page.wait(&format!("{wide} < 500")).await;
@@ -85,7 +88,7 @@ async fn shown(stages: &Stages) {
             led.then_some(())
         })
         .await;
-    stage.click("sites-back").await;
+    stage.click("about").await;
     stage.wait("visits").await;
     stage.shot("visited").await;
     call(&api, "drive.file.trash", json!({ "id": id }));

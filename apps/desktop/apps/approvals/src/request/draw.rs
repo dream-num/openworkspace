@@ -1,38 +1,50 @@
 //! How one request is drawn: its head, what it asks for, its summary, and the bar with what may be done.
 
-use super::{RequestView, Said, sum_of};
+use super::{RequestView, sum_of};
 use crate::{
     answers, chain,
-    inbox::state_chip,
     model::{Request, Summary},
     tone::group_title,
 };
 use gpui::{
-    AnyElement, App, Context, Div, FontWeight, IntoElement, Render, SharedString, Window, div,
-    prelude::*, px,
+    AnyElement, App, Context, Div, FontWeight, IntoElement, Pixels, Render, SharedString, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants, menu::DropdownMenu};
 use ows_ui::{
-    CallError, Loaded, Named, Paints, When, Words,
+    CallError, Loaded, Named, Paints, Route, When, Words, apart,
+    cards::Tone,
     parts::{
-        Worded, banner, button, card, chip, column, empty, failed, field, glyph, heading,
-        icon_button, input, main_head, menu_item, quiet, row, small_button, symbol,
-        tiny_icon_button, waiting,
+        Worded, banner, button, card, chip, column, empty, failed, field, glyph, icon_button,
+        input, measured, menu_item, quiet, row, small_button, symbol, tiny_icon_button, waiting,
     },
     people::person,
     pieces::star,
+    place::Head,
 };
 
 /// How wide the two halves of a request want to be before they stand one under the other.
-const FORM: f32 = 400.;
-const WAY: f32 = 260.;
+const FORM: f32 = 360.;
+const WAY: f32 = 240.;
+const APART: f32 = 40.;
+const EDGE: f32 = 16.;
+
+fn tone_of(status: &str) -> Tone {
+    match status {
+        "pending" => Tone::Look,
+        "approved" => Tone::Good,
+        "declined" | "expired" => Tone::Bad,
+        _ => Tone::Plain,
+    }
+}
 
 impl RequestView {
-    fn draw_head(&self, cx: &mut Context<Self>) -> Div {
+    /// Its title, where it stands, and what more can be done with it.
+    pub fn head(&mut self, room: Pixels, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        self.room = room;
         let request = self.request.ready();
-        let title = request
-            .map(|request| request.title.clone())
-            .unwrap_or_default();
+        let mut head = Head::of("approvals", self.called().unwrap_or_default());
+        head.route = Some(Route::of(["approvals", &self.id]));
         let menu = request.map(|request| {
             let (view, request) = (cx.entity(), request.clone());
             div().relative().named("request-menu").child(
@@ -86,22 +98,18 @@ impl RequestView {
                 }),
             )
         });
-        let state = request.map(|request| state_chip(&request.status, cx));
-        main_head(cx)
-            .child(
-                row()
-                    .flex_1()
-                    .min_w_0()
-                    .gap(px(8.))
-                    .child(heading(title))
-                    .children(state),
-            )
-            .children(menu)
-            .child(
-                icon_button("close-request", "close", cx.text("approvals.action.close"))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(Said::Close)))
-                    .named("close-request"),
-            )
+        head.badges = request
+            .map(|request| {
+                let words = cx.text(&format!("approvals.status.{}", request.status));
+                (words, tone_of(&request.status))
+            })
+            .into_iter()
+            .collect();
+        head.actions = menu
+            .map(IntoElement::into_any_element)
+            .into_iter()
+            .collect();
+        head.draw(room, window, cx)
     }
 
     fn draw_facts(&self, request: &Request, cx: &App) -> Div {
@@ -327,32 +335,29 @@ impl RequestView {
             .child(talk)
             .children(write)
             .into_any_element();
+        let form = section(None, "approvals.detail.formHeading", form, cx);
+        let route = section(None, "approvals.detail.chainHeading", route, cx);
+        let label = "approvals.detail.discussion";
+        let discussion = section(Some("comment"), label, discussion, cx);
         // What is asked for and who decides are seen together where there is room, and one after the other where not.
-        let both = row()
-            .flex_wrap()
-            .items_start()
-            .gap_x(px(48.))
-            .gap_y(px(24.))
-            .child(
-                column()
-                    .flex_grow(3.)
-                    .flex_basis(px(FORM))
-                    .min_w_0()
-                    .gap(px(24.))
-                    .child(section(None, "approvals.detail.formHeading", form, cx))
-                    .child(section(
-                        Some("comment"),
-                        "approvals.detail.discussion",
-                        discussion,
-                        cx,
-                    )),
-            )
-            .child(
-                section(None, "approvals.detail.chainHeading", route, cx)
-                    .flex_grow(1.)
-                    .flex_basis(px(WAY))
-                    .min_w_0(),
-            );
+        let both = if self.room >= px(FORM + APART + WAY + 2. * EDGE) {
+            let said = column()
+                .flex_grow(3.)
+                .flex_basis(px(FORM))
+                .min_w_0()
+                .gap(px(24.));
+            row()
+                .items_start()
+                .gap(px(APART))
+                .child(said.child(form).child(discussion))
+                .child(route.flex_grow(1.).flex_basis(px(WAY)).min_w_0())
+        } else {
+            column()
+                .gap(px(24.))
+                .child(form)
+                .child(route)
+                .child(discussion)
+        };
         div()
             .id("request")
             .size_full()
@@ -363,7 +368,7 @@ impl RequestView {
                     // It begins where the title does, also where the window is wider than it grows.
                     .max_w(px(960.))
                     .gap(px(20.))
-                    .px(px(16.))
+                    .px(px(EDGE))
                     .pt(px(20.))
                     .pb(px(32.))
                     .child(self.draw_facts(request, cx))
@@ -453,12 +458,23 @@ impl RequestView {
 }
 
 impl Render for RequestView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let page = column().size_full();
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let apart = apart::is_apart(window, cx);
+        let room = |this: &mut Self, room: gpui::Size<Pixels>, cx: &mut Context<Self>| {
+            if std::mem::replace(&mut this.room, room.width) != room.width {
+                cx.notify();
+            }
+        };
+        let page = column()
+            .relative()
+            .size_full()
+            .bg(cx.paint().surface)
+            .text_color(cx.paint().on_surface)
+            .child(measured(room, cx))
+            .children((!apart).then(|| self.head(self.room, window, cx)));
         if let Some((paper, _)) = &self.paper {
-            return page.child(paper.clone());
+            return page.child(div().flex_1().min_h_0().child(paper.clone()));
         }
-        let page = page.child(self.draw_head(cx));
         match &self.request {
             Loaded::Waiting => page.child(waiting(cx)),
             Loaded::Failed(CallError::Refused(refused))

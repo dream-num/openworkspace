@@ -34,7 +34,7 @@ use ows_web::{
         self, Command, Entry, Frame, Item, Kept, Keys, Kind, Layout, Panel, Place, Tool, Value,
     },
 };
-pub(crate) use pieces::{bare, tile};
+pub(crate) use pieces::{bare, small_caret, tile};
 use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
@@ -232,7 +232,9 @@ impl Editor {
                 .answer::<Kept>(&workspace.account(), &known_as);
             kept.map(Frame::from)
         };
-        let kept = waits.then(kept).flatten();
+        // One that comes from another window has said everything already.
+        let said = page.read(cx).frame().is_whole();
+        let kept = (waits && !said).then(kept).flatten();
         let keyed = page.read(cx).frame().keys;
         Self {
             page,
@@ -250,7 +252,7 @@ impl Editor {
             coming: None,
             pressed: false,
             waits,
-            said: false,
+            said,
             kept,
             known_as,
             settles: None,

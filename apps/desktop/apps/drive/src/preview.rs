@@ -4,6 +4,7 @@
 
 use crate::{
     Drive,
+    acts::open_in_the_browser,
     content::{Archive, Content, Packed, SELECTABLE, Way, fenced, fetch, path_of, read, way_of},
     convert::{ask_for_copy, edit_in},
     disk::name_on_disk,
@@ -295,6 +296,11 @@ impl Preview {
                     .named("fetch"),
             )
             .child(
+                icon_button("browser", "open_in_new", cx.text("drive.openInBrowser"))
+                    .on_click(cx.listener(|this, _, _, cx| open_in_the_browser(&this.file, cx)))
+                    .named("browser"),
+            )
+            .child(
                 div()
                     .relative()
                     .child(
@@ -306,7 +312,6 @@ impl Preview {
                     .named("preview-more"),
             )
             .children(apart::marks(false, window, cx))
-            .children(apart::back(false, window, cx))
             .children(apart::leave(false, window, cx));
         if apart::is_apart(window, cx) {
             let bar = apart::bar(cx).child(front).child(end.pr(px(8.)));
@@ -611,23 +616,19 @@ impl Drive {
             }
             _ => waiting(cx).into_any_element(),
         };
-        row()
+        let file = column()
+            .relative()
             .size_full()
-            .items_stretch()
+            .children((!has_head).then(|| {
+                let head = main_head(cx).pr(px(8.)).child(div().flex_1());
+                head.children(apart::leave(false, window, cx))
+            }))
+            .child(div().flex_1().min_h_0().child(body))
+            .child(self.transfers.clone());
+        let details = self.details.clone().map(IntoElement::into_any_element);
+        self.details_at
+            .draw(|this: &mut Self| &mut this.details_at, file, details, cx)
             .bg(cx.paint().surface)
-            .child(
-                column()
-                    .relative()
-                    .flex_1()
-                    .min_w_0()
-                    .children((!has_head).then(|| {
-                        let head = main_head(cx).pr(px(8.)).child(div().flex_1());
-                        head.children(apart::leave(false, window, cx))
-                    }))
-                    .child(div().flex_1().min_h_0().child(body))
-                    .child(self.transfers.clone()),
-            )
-            .children(self.details.clone())
             .into_any_element()
     }
 }

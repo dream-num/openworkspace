@@ -233,12 +233,8 @@ impl Contacts {
         let height = if self.place.is_book() { 36. } else { HEAD };
         column()
             .relative()
-            .w(px(380.))
-            .flex_none()
-            .h_full()
+            .size_full()
             .bg(paint.surface)
-            .border_l_1()
-            .border_color(paint.outline_variant)
             .child(
                 main_head(cx)
                     .h(px(height))

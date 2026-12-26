@@ -19,8 +19,6 @@ home-fill
 image
 keep-fill
 keyboard_arrow_up
-left_panel_close
-left_panel_open
 mark_chat_read
 mark_chat_unread
 move_to_inbox

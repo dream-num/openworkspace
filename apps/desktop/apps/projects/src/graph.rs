@@ -6,7 +6,7 @@ mod tools;
 
 use crate::{
     bits::{plain_chip, small},
-    goal::{Goal, requests, zone},
+    goal::{Goal, Room, requests, zone},
     map::{self, Drawn, Line, Map},
     relations::{Found, Group, Tie, found, groups},
     sources::{self, Kind},
@@ -410,9 +410,11 @@ impl Render for Graph {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let shown = self.shown(cx);
         let wide = self.goal.read(cx).wide;
-        if self.map.read(cx).wide != wide {
+        let low = !self.list && self.goal.read(cx).room == Room::Least;
+        let map = self.map.read(cx);
+        if (map.wide, map.low) != (wide, low) {
             self.map.update(cx, |map, cx| {
-                map.wide = wide;
+                (map.wide, map.low) = (wide, low);
                 cx.notify();
             });
         }
@@ -466,12 +468,16 @@ impl Render for Graph {
             } else {
                 self.map.clone().into_any_element()
             };
-            row()
-                .items_start()
-                .gap(px(16.))
-                .child(div().flex_1().min_w_0().child(main))
-                .children(evidence)
-                .into_any_element()
+            // Where there is no room beside the map, what is known of the chosen one follows it.
+            let least = self.goal.read(cx).room == Room::Least;
+            let body = if least {
+                column().child(div().w_full().child(main))
+            } else {
+                row()
+                    .items_start()
+                    .child(div().flex_1().min_w_0().child(main))
+            };
+            body.gap(px(16.)).children(evidence).into_any_element()
         };
         column()
             .gap(px(12.))

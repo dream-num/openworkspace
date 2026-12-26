@@ -35,22 +35,16 @@ impl Chat {
             .children(self.name_and_tools(room, narrow, cx))
     }
     /// The same in the bar of a window of its own.
-    pub fn window_head(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub fn window_head(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let room = self.shown_room(cx).filter(|_| self.apart)?;
-        let head = apart::bar(cx)
-            .child(
-                row()
-                    .flex_1()
-                    .min_w_0()
-                    .gap(px(8.))
-                    .children(self.name_and_tools(&room, true, cx)),
-            )
-            .child(
-                div()
-                    .occlude()
-                    .pr(px(8.))
-                    .children(apart::back(false, window, cx)),
-            );
+        let head = apart::bar(cx).child(
+            row()
+                .flex_1()
+                .min_w_0()
+                .pr(px(8.))
+                .gap(px(8.))
+                .children(self.name_and_tools(&room, true, cx)),
+        );
         Some(head.into_any_element())
     }
 
@@ -218,7 +212,7 @@ impl Chat {
                             "picture_in_picture_alt",
                             label,
                             move |this, window, cx| {
-                                this.pop_out(&id, window, cx);
+                                this.take_out(&id, window, cx);
                             },
                         )
                     });
@@ -249,7 +243,7 @@ impl Chat {
         let popup = popup.map(|(id, label)| {
             icon_button("pop-out", "picture_in_picture_alt", label)
                 .text_color(quiet_ink)
-                .on_click(cx.listener(move |this, _, window, cx| this.pop_out(&id, window, cx)))
+                .on_click(cx.listener(move |this, _, window, cx| this.take_out(&id, window, cx)))
                 .named("pop-out")
                 .into_any_element()
         });

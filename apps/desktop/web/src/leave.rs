@@ -51,7 +51,10 @@ impl WebPage {
         cx.spawn_in(window, async move |page, cx| {
             let saved = saves(&page, cx).await;
             let may = saved || gives_up(cx).await;
-            let _ = page.update(cx, |page, cx| page.set_leaving(false, cx));
+            let _ = page.update(cx, |page, cx| {
+                page.given_up = may && !saved;
+                page.set_leaving(false, cx);
+            });
             may
         })
     }

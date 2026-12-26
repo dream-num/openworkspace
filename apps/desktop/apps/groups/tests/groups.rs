@@ -4,7 +4,7 @@
 
 use gpui_component::WindowExt;
 use ows_client::{Address, Api, Client};
-use ows_shell::testing::tour;
+use ows_shell::testing::{colleague, tour};
 use ows_ui::{Language, Route, Workspace, tour::Tour};
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -138,8 +138,11 @@ fn views(look: Look) {
         assert!(!tour.sees("retry"), "{view} was not read");
     }
     let name = format!("Harbor {}", own(look.1));
-    make(&mut tour, &name, false);
     tour.click("view my_groups");
+    make(&mut tour, &name, false);
+    // The groups stand beside it, and in all their columns once it is closed.
+    tour.wait(&format!("group {name}"));
+    tour.take_out(&format!("group {name}"), "favorite");
     find(&mut tour, &name);
     step(&mut tour, &format!("menu {name}"), "favorite", "menu");
     tour.keys("escape");
@@ -173,8 +176,10 @@ fn conversations(look: Look) {
     tour.click("favorite");
     later(&mut tour, "starred");
     tour.click("view stars");
-    tour.wait(&format!("record {subject}"));
+    tour.wait(&format!("group {subject}"));
     later(&mut tour, "stars");
+    tour.click("leave-place");
+    tour.wait(&format!("record {subject}"));
     tour.click(&format!("record {subject}"));
     tour.wait("reply");
     // The group becomes an inbox that its members work through together.
@@ -209,19 +214,20 @@ fn members(look: Look) {
     later(&mut tour, "list");
     step(&mut tour, "add-members", "confirm", "add");
     tour.click("who");
-    tour.write("marcus");
-    tour.wait("found Marcus Chen · Demo");
-    tour.click("found Marcus Chen · Demo");
+    let who = colleague(&mut tour);
+    tour.write(&who);
+    tour.wait(&format!("found {who}"));
+    tour.click(&format!("found {who}"));
     agree(&mut tour);
-    tour.wait("record Marcus Chen · Demo");
+    tour.wait(&format!("record {who}"));
     later(&mut tour, "added");
-    step(&mut tour, "menu Marcus Chen · Demo", "to-manager", "menu");
+    step(&mut tour, &format!("menu {who}"), "to-manager", "menu");
     tour.click("to-manager");
     later(&mut tour, "manager");
-    tour.click("menu Marcus Chen · Demo");
+    tour.click(&format!("menu {who}"));
     step(&mut tour, "remove", "confirm", "remove");
     agree(&mut tour);
-    tour.wait_gone("record Marcus Chen · Demo");
+    tour.wait_gone(&format!("record {who}"));
     tour.click("tab about");
     later(&mut tour, "about");
     tour.click("tab settings");

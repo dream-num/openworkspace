@@ -69,12 +69,10 @@ fn talk(look: &str, language: Language, mark: &str) {
                 .as_str()
                 .is_some_and(|link| link.ends_with(&end))
         };
-        Some(told.iter().find(of_it)?["id"].as_str()?.to_owned())
+        Some(told.iter().find(of_it)?["link"].as_str()?.to_owned())
     });
-    tour.click("bell");
-    let notice = format!("notice {notice}");
-    tour.wait(&notice);
-    tour.click(&notice);
+    // The list under the bell belongs to another app: where its line leads is what is followed here.
+    tour.update(move |window, cx| ows_ui::open_link(&notice, window, cx));
     tour.wait("thread");
     tour.wait("message They are with me");
     tour.wait("message Who has the keys?");

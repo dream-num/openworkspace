@@ -44,6 +44,12 @@ const PAUSE: Duration = Duration::from_secs(300);
 const APART: f32 = 20.;
 /// How wide one is that has nothing to say, beside others that do.
 const EMPTY: f32 = 200.;
+/// From how much room on the three stand beside each other, each with its name on one line, and from how much on one
+/// that stands under another has its name at its left.
+const BESIDE: f32 = 748.;
+const NAMED: f32 = 500.;
+/// How wide a name at the left is.
+const NAME: f32 = 220.;
 
 pub struct Brief {
     goal: Entity<Goal>,
@@ -68,7 +74,23 @@ enum Line {
     Signal(Signal),
 }
 
+/// How the three parts stand.
+#[derive(Clone, Copy, PartialEq)]
+enum Stands {
+    Beside,
+    /// One under another, with their names at the left or over them.
+    Under(bool),
+}
+
 impl Brief {
+    fn stands(&self) -> Stands {
+        // Before it is measured it stands as in much room.
+        if self.width == 0. || self.width >= BESIDE {
+            Stands::Beside
+        } else {
+            Stands::Under(self.width >= NAMED)
+        }
+    }
     pub fn new(goal: Entity<Goal>, cx: &mut Context<Self>) -> Self {
         let heard = [
             cx.observe(&goal, |this, goal, cx| {
@@ -208,7 +230,11 @@ impl Brief {
         // The parts share what the gaps and the empty ones leave, and all but the first have a hairline before them.
         let empty = (PARTS.len() - self.filled) as f32 * EMPTY.min(self.width / 3.);
         let gaps = (PARTS.len() - 1) as f32 * APART;
-        let width = px((self.width - gaps - empty) / self.filled.max(1) as f32 - APART - 1.);
+        let width = px(match self.stands() {
+            Stands::Beside => (self.width - gaps - empty) / self.filled.max(1) as f32 - APART - 1.,
+            Stands::Under(true) => self.width - NAME - APART,
+            Stands::Under(false) => self.width,
+        });
         let body = |at: usize, words: SharedString| {
             div()
                 .id(("brief", at))
@@ -338,6 +364,7 @@ impl Render for Brief {
         let says = |kind: &str| pending || lines.iter().any(|line| kind_of(line) == kind);
         let filled = PARTS.iter().filter(|(kind, ..)| says(kind)).count();
         self.filled = if filled == 0 { PARTS.len() } else { filled };
+        let stands = self.stands();
         let mut hidden = 0;
         let mut at = 0;
         let parts = PARTS.map(|(kind, icon, none)| {
@@ -371,34 +398,42 @@ impl Render for Brief {
                 _ => ink_of(hsla(AVATARS[4]), cx),
             };
             let count = (!these.is_empty()).then(|| quiet(these.len().to_string(), cx));
-            // A hairline parts the three, and the first begins where the title does.
-            column()
-                .map(|part| {
-                    if says(kind) || filled == 0 {
-                        part.flex_1().min_w_0()
-                    } else {
-                        part.flex_none().w(px(EMPTY)).max_w(relative(1. / 3.))
-                    }
-                })
-                .gap(px(8.))
-                .when(kind != PARTS[0].0, |part| {
-                    part.pl(px(APART))
-                        .border_l_1()
-                        .border_color(paint.divider_soft)
-                })
+            let name = row()
+                .gap(px(6.))
+                .child(symbol(icon).size(px(18.)).text_color(color))
                 .child(
-                    row()
-                        .gap(px(6.))
-                        .child(symbol(icon).size(px(18.)).text_color(color))
-                        .child(
-                            div()
-                                .font_weight(MEDIUM)
-                                .child(cx.text(&format!("projects.brief.{kind}"))),
-                        )
-                        .children(count),
+                    div()
+                        .font_weight(MEDIUM)
+                        .child(cx.text(&format!("projects.brief.{kind}"))),
                 )
-                .children((!shown.is_empty()).then(|| column().gap(px(12.)).children(shown)))
-                .children(nothing)
+                .children(count);
+            let said = column().gap(px(12.)).children(shown).children(nothing);
+            // A hairline parts the three, and the first begins where the title does.
+            let later = kind != PARTS[0].0;
+            match stands {
+                Stands::Beside => column()
+                    .map(|part| {
+                        if says(kind) || filled == 0 {
+                            part.flex_1().min_w_0()
+                        } else {
+                            part.flex_none().w(px(EMPTY)).max_w(relative(1. / 3.))
+                        }
+                    })
+                    .gap(px(8.))
+                    .when(later, |part| part.pl(px(APART)).border_l_1())
+                    .border_color(paint.divider_soft)
+                    .child(name)
+                    .child(said),
+                Stands::Under(named) => if named {
+                    let name = name.flex_none().w(px(NAME));
+                    row().items_start().gap(px(APART)).child(name)
+                } else {
+                    column().gap(px(6.)).child(name)
+                }
+                .when(later, |part| part.pt(px(10.)).border_t_1())
+                .border_color(paint.divider_soft)
+                .child(said.when(named, |said| said.flex_1().min_w_0())),
+            }
         });
         let more = (hidden > 0).then(|| {
             let label = if self.more {
@@ -449,33 +484,44 @@ impl Render for Brief {
             },
             cx,
         );
+        // Where little stands in a line, whom it is for goes below the title and the button stays beside that.
+        let beside = stands == Stands::Beside;
+        let basis = small(basis, false, cx);
+        let (in_line, below) = if beside {
+            (Some(basis), None)
+        } else {
+            (None, Some(basis))
+        };
         card(cx)
             .relative()
             .p(px(16.))
             .gap(px(12.))
             .child(
                 row()
-                    .flex_wrap()
                     .gap(px(8.))
                     .child(star(22.))
                     .child(
                         div()
+                            .flex_none()
                             .text_size(px(15.))
                             .line_height(px(22.))
                             .font_weight(FontWeight::BOLD)
                             .child(cx.text("projects.brief.title")),
                     )
-                    .child(small(basis, false, cx))
+                    .children(in_line)
                     .child(div().flex_1())
                     .children(asks),
             )
+            .children(below.map(|basis| basis.mt(px(-4.))))
             .child(
-                row()
-                    .relative()
-                    .items_stretch()
-                    .gap(px(APART))
-                    .child(measure)
-                    .children(parts),
+                if beside {
+                    row().items_stretch().gap(px(APART))
+                } else {
+                    column().gap(px(10.))
+                }
+                .relative()
+                .child(measure)
+                .children(parts),
             )
             .children(more)
             .named("brief")

@@ -46,7 +46,8 @@ pub(crate) const STAYS: bool = true;
 
 pub(crate) struct Native {
     view: Retained<WKWebView>,
-    element: NativeView,
+    /// None only on its way from one window to another.
+    element: Option<NativeView>,
     // The view holds its delegate weakly.
     delegate: Retained<Delegate>,
     store: Retained<WKWebsiteDataStore>,
@@ -131,13 +132,23 @@ impl Native {
         let element = unsafe { NativeView::new(NonNull::from(&*view).cast(), window, cx)? };
         let native = Self {
             view,
-            element,
+            element: Some(element),
             delegate,
             store,
             tell,
         };
         native.set_dark(plan.dark, cx);
         Ok(native)
+    }
+
+    /// Takes the view into another window, as it is.
+    pub fn attach(&mut self, window: &mut Window, cx: &mut App) -> Result<()> {
+        // It leaves the one where it was with its last handle.
+        self.element = None;
+        // SAFETY: The view is a live `NSView` that is in no window any more, and only the main thread has views.
+        let element = unsafe { NativeView::new(NonNull::from(&*self.view).cast(), window, cx)? };
+        self.element = Some(element);
+        Ok(())
     }
 
     /// Loads an address of the workspace. The session is in the view's cookie store before anything is asked for, and
@@ -307,7 +318,9 @@ impl Native {
     }
     /// The color where the page has not drawn yet.
     pub fn set_background(&self, color: Hsla, cx: &mut App) {
-        self.element.set_background(color, cx);
+        if let Some(element) = &self.element {
+            element.set_background(color, cx);
+        }
         let gpui::Rgba { r, g, b, .. } = color.into();
         let [r, g, b] = [r, g, b].map(f64::from);
         let color = NSColor::colorWithSRGBRed_green_blue_alpha(r, g, b, 1.);
@@ -318,10 +331,11 @@ impl Native {
         edit::editable(self).into_any_element()
     }
     pub fn focus_handle(&self, cx: &App) -> FocusHandle {
-        self.element.focus_handle(cx)
+        let element = self.element.as_ref();
+        element.expect("the view is in a window").focus_handle(cx)
     }
     pub fn take_keyboard(&self, window: &mut Window, cx: &mut App) {
-        window.focus(&self.element.focus_handle(cx), cx);
+        window.focus(&self.focus_handle(cx), cx);
     }
 
     /// The client shows the workspace at this address. Answers whether its page's files stay on the computer.

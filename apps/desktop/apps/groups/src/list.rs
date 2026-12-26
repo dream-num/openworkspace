@@ -17,7 +17,7 @@ pub struct List {
     _heard: Subscription,
 }
 
-fn groups(api: &Api, view: &str) -> Answer<Vec<Group>> {
+pub fn groups(api: &Api, view: &str) -> Answer<Vec<Group>> {
     let filter = if view == "my_groups" { view } else { "all" };
     let input = GroupBrowseInput {
         query: None,
@@ -333,14 +333,14 @@ impl Sheet for List {
 
 /// A starred conversation, and the group it is in.
 #[derive(Clone)]
-struct Star {
-    group: String,
-    topic: Topic,
+pub struct Star {
+    pub group: String,
+    pub topic: Topic,
 }
 pub struct Stars {
     list: Entity<Records<Star>>,
 }
-fn stars(api: &Api) -> Answer<Vec<Star>> {
+pub fn stars(api: &Api) -> Answer<Vec<Star>> {
     let mut stars = vec![];
     for group in groups(api, "all")? {
         let starred = preference(&group).starred.unwrap_or_default();

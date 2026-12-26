@@ -29,6 +29,7 @@ use ows_api::{
 use ows_client::api::Api;
 use ows_ui::{
     CallError, Calls, Loaded, Named, Paints, When, Words, Workspace,
+    pane::{Pane, Room},
     parts::{
         Ask, button, chip, column, confirm, empty, failed, field, glyph, heading, icon_button,
         main_head, menu_item, quiet, row, toast, toast_problem, waiting,
@@ -50,6 +51,7 @@ pub struct Reader {
     gone: Option<&'static str>,
     speech: Option<Entity<Speech>>,
     minutes: Option<Entity<Minutes>>,
+    minutes_at: Pane,
     chosen: Option<usize>,
     /// The role a person gets who the recording is shared with.
     role: String,
@@ -76,6 +78,7 @@ impl Reader {
             gone: None,
             speech: None,
             minutes: None,
+            minutes_at: Pane::kept("meet-minutes", Room::DETAILS, cx),
             chosen: None,
             role: "viewer".into(),
             focus: cx.focus_handle(),
@@ -550,38 +553,26 @@ impl Render for Reader {
             }
             (Loaded::Ready(_), _) => {
                 let line = cx.paint().outline_variant;
+                let speech = div().size_full().children(self.speech.clone());
+                let minutes = self.minutes.clone();
                 // In a narrow window the minutes stand under what was said.
-                let under = is_narrow(window);
-                let minutes = self.minutes.clone().map(|minutes| {
-                    div()
-                        .border_color(line)
-                        .when(under, |pane| pane.flex_1().min_h_0().border_t_1())
-                        .when(!under, |pane| {
-                            pane.w(px(380.)).flex_none().h_full().border_l_1()
-                        })
-                        .child(minutes)
-                });
-                let both = if under {
+                let both = if is_narrow(window) {
+                    let half = || div().flex_1().min_h_0();
+                    let minutes = minutes
+                        .map(|minutes| half().border_t_1().border_color(line).child(minutes));
                     column()
+                        .size_full()
+                        .child(half().child(speech))
+                        .children(minutes)
                 } else {
-                    row().items_stretch()
+                    let minutes = minutes.map(IntoElement::into_any_element);
+                    let of: fn(&mut Self) -> &mut Pane = |this| &mut this.minutes_at;
+                    self.minutes_at.draw(of, speech, minutes, cx)
                 };
                 column()
                     .size_full()
                     .children(known.as_ref().map(|it| self.draw_facts(it, cx)))
-                    .child(
-                        both.flex_1()
-                            .min_h_0()
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .min_h_0()
-                                    .h_full()
-                                    .children(self.speech.clone()),
-                            )
-                            .children(minutes),
-                    )
+                    .child(div().flex_1().min_h_0().child(both))
                     .into_any_element()
             }
         };

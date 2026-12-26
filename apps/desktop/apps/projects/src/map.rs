@@ -18,6 +18,8 @@ use crate::relations::{CATEGORIES, Group};
 
 /// How high the map is beside the rest of a project.
 const HEIGHT: f32 = 600.;
+/// How high it is where what is known of the chosen thing follows it.
+const LOW: f32 = 380.;
 const NODE: f32 = 30.;
 /// With more things than this, only those that matter now carry their name.
 const NAMED: usize = 26;
@@ -148,10 +150,14 @@ pub struct Map {
     places: Vec<(f32, f32)>,
     zoom: f32,
     pan: Point<Pixels>,
+    /// The person moved it or came nearer. Until then all of it stays in sight, however its room changes.
+    moved: bool,
     hold: Option<Point<Pixels>>,
     shown: Bounds<Pixels>,
     /// It has the window to itself, and as much of its height as the tools leave.
     pub wide: bool,
+    /// What is known of the chosen thing stands below it, and is to be in sight as well.
+    pub low: bool,
     high: f32,
     over: Option<usize>,
 }
@@ -163,9 +169,11 @@ impl Map {
             places: vec![],
             zoom: 1.,
             pan: Point::default(),
+            moved: false,
             hold: None,
             shown: Bounds::default(),
             wide: false,
+            low: false,
             high: HEIGHT,
             over: None,
         }
@@ -200,8 +208,12 @@ impl Map {
     }
     /// Shows all of it.
     fn fit(&mut self) {
-        self.pan = Point::default();
-        let wide = f32::from(self.shown.size.width).max(560.);
+        (self.pan, self.moved) = (Point::default(), false);
+        let wide = match f32::from(self.shown.size.width) {
+            // It was not laid out yet.
+            0. => 560.,
+            wide => wide,
+        };
         let (mut x, mut y) = (220_f32, 160_f32);
         for place in self.places.iter().chain(&self.roots()) {
             (x, y) = (x.max(place.0.abs() + 110.), y.max(place.1.abs() + 50.));
@@ -212,7 +224,7 @@ impl Map {
         let zoom = (self.zoom * by).clamp(0.1, 3.);
         // What is in the middle stays there.
         self.pan *= zoom / self.zoom;
-        self.zoom = zoom;
+        (self.zoom, self.moved) = (zoom, true);
         cx.notify();
     }
     fn at(&self, (x, y): (f32, f32)) -> (f32, f32) {
@@ -279,7 +291,7 @@ impl Map {
                     // A view cannot ask to be drawn again while it is drawn.
                     cx.defer(move |cx| {
                         let _ = view.update(cx, |this, cx| {
-                            if before == px(0.) {
+                            if !this.moved {
                                 this.fit();
                             }
                             cx.notify();
@@ -393,7 +405,14 @@ impl Render for Map {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
         let room = f32::from(ows_ui::frame::inner(window).size.height) - 240.;
-        self.high = if self.wide { room.max(HEIGHT) } else { HEIGHT };
+        let high = match (self.low, self.wide) {
+            (true, _) => LOW,
+            (_, true) => room.max(HEIGHT),
+            _ => HEIGHT,
+        };
+        if std::mem::replace(&mut self.high, high) != high && !self.moved {
+            self.fit();
+        }
         let chosen = self.chosen();
         let mut near = HashMap::new();
         for line in &self.drawn.lines {
@@ -494,6 +513,7 @@ impl Render for Map {
                         this.hold = None;
                     } else {
                         this.pan += event.position - from;
+                        this.moved = true;
                         this.hold = Some(event.position);
                     }
                     cx.notify();

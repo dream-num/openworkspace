@@ -3,25 +3,39 @@
 use super::{Moved, Watched, faces};
 use crate::{
     chart::{Act, Chart},
+    editor::{PANEL, both},
     flow::{Flow, Plain},
     model::tree::read,
 };
-use gpui::{Context, Entity, Render, SharedString, Subscription, Window, div, prelude::*, px};
+use gpui::{
+    AnyElement, App, Context, Entity, Pixels, Render, SharedString, Subscription, Window, div,
+    prelude::*, px,
+};
 use gpui_component::button::ButtonVariants;
 use ows_api::automation::FlowGet;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, open,
-    parts::{Worded, column, glyph, heading, icon_button, main_head, row, small_button, waiting},
+    Calls, Loaded, Named, Paints, Route, Words, apart,
+    cards::Tone,
+    open,
+    pane::Pane,
+    parts::{Worded, column, glyph, icon_button, measured, small_button, waiting},
+    place::Head,
 };
 use serde_json::{Value, json};
 
-/// `#/flows/r/<run>`: a run on a page of its own.
+/// From how much room on the buttons of the head have words.
+const WORDS_FROM: f32 = 680.;
+
+/// `#/flows/r/<run>`: a run that is open.
 pub struct RunPage {
     watched: Entity<Watched>,
     chart: Entity<Chart>,
     flow: Option<Flow>,
     /// The definition the run used, once it is read.
     definition: Option<Value>,
+    /// How much room it has at the right of the list, or in a window of its own.
+    room: Pixels,
+    pane: Pane,
     _subscriptions: Vec<Subscription>,
 }
 impl RunPage {
@@ -41,6 +55,8 @@ impl RunPage {
             chart,
             flow: None,
             definition: None,
+            room: px(0.),
+            pane: Pane::kept("flows", PANEL, cx),
             _subscriptions: subscriptions,
         }
     }
@@ -85,97 +101,107 @@ impl RunPage {
     }
 }
 
+impl RunPage {
+    /// What it is called: as its flow is now, or as it was when it ran.
+    pub fn called(&self, cx: &App) -> Option<SharedString> {
+        let flow = self.flow.as_ref().map(|flow| flow.name.clone());
+        let run = self.watched.read(cx).run.ready();
+        let name = flow.or_else(|| run?.name.clone())?;
+        Some(name.into())
+    }
+
+    pub fn head(&mut self, room: Pixels, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        self.room = room;
+        let name = self.called(cx);
+        let name = name.unwrap_or_else(|| cx.text("flows.run.title"));
+        let mut head = Head::of("flows", name);
+        let Some(run) = self.watched.read(cx).run.ready() else {
+            return head.draw(room, window, cx);
+        };
+        let tone = match run.state.as_str() {
+            "done" => Tone::Good,
+            "failed" => Tone::Bad,
+            "waiting" | "retrying" => Tone::Look,
+            _ => Tone::Plain,
+        };
+        head.badges = vec![(cx.text(&format!("flows.state.{}", run.state)), tone)];
+        head.route = Some(Route::of(["flows", "r", &run.id]));
+        let trace = Route::of(["flows", "traces"]).with("run", &run.id);
+        let flow = self.flow.as_ref();
+        let flow = flow.map(|flow| Route::of(["flows", "f", &flow.id]));
+        let act = |id: &'static str, icon: &str, label: &str, to: Route| {
+            let button = if room >= px(WORDS_FROM) {
+                small_button(id)
+                    .ghost()
+                    .icon(glyph(icon))
+                    .worded(cx.text(label))
+            } else {
+                icon_button(id, icon, cx.text(label))
+            };
+            button
+                .on_click(move |_, window, cx| open(to.clone(), window, cx))
+                .named(id)
+                .into_any_element()
+        };
+        let trace = act("open-trace", "history", "flows.nav.traces", trace);
+        let flow = flow.map(|flow| act("open-flow", "conversion_path", "flows.run.openFlow", flow));
+        head.actions = [trace].into_iter().chain(flow).collect();
+        head.draw(room, window, cx)
+    }
+}
+
 impl Render for RunPage {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let back = icon_button("back", "arrow_back", cx.text("flows.nav.activity"))
-            .on_click(|_, window, cx| open(Route::of(["flows", "activity"]), window, cx));
+        let apart = apart::is_apart(window, cx);
+        let room = |this: &mut Self, room: gpui::Size<Pixels>, cx: &mut Context<Self>| {
+            if std::mem::replace(&mut this.room, room.width) != room.width {
+                cx.notify();
+            }
+        };
+        let page = column()
+            .relative()
+            .size_full()
+            .bg(paint.surface)
+            .text_color(paint.on_surface)
+            .child(measured(room, cx))
+            .children((!apart).then(|| self.head(self.room, window, cx)));
         match &self.watched.read(cx).run {
-            Loaded::Waiting => return div().size_full().child(waiting(cx)),
+            Loaded::Waiting => return page.child(waiting(cx)),
             Loaded::Failed(error) => {
                 let error = error.clone();
                 let again = cx.listener(|this, _, _, cx| {
                     this.watched.update(cx, |watched, cx| watched.read(cx));
                 });
-                return column()
-                    .size_full()
-                    .child(main_head(cx).child(back))
-                    .child(crate::draw::unread(&error, "flows.gone.run", again, cx));
+                return page.child(crate::draw::unread(&error, "flows.gone.run", again, cx));
             }
             Loaded::Ready(_) => {}
         }
-        let watched = self
-            .watched
-            .read(cx)
-            .run
-            .ready()
-            .cloned()
-            .unwrap_or_default();
-        let name = self
-            .flow
-            .as_ref()
-            .map(|flow| flow.name.clone())
-            .or(watched.name);
-        let name = name.map_or_else(|| cx.text("flows.run.title"), SharedString::from);
         let flow = self.flow.clone();
         let (summary, detail) = self.watched.update(cx, |watched, cx| {
-            (watched.summary(flow.as_ref(), cx), watched.detail(cx))
+            (watched.summary(flow.as_ref(), true, cx), watched.detail(cx))
         });
-        let route = flow.map(|flow| Route::of(["flows", "f", &flow.id]));
-        let trace = Route::of(["flows", "traces"]).with("run", watched.id);
-        column()
+        let chart = div().size_full().child(self.chart.clone());
+        let detail = div()
             .size_full()
             .child(
-                main_head(cx)
-                    .child(back.named("back"))
-                    .child(heading(name))
-                    .child(div().flex_1())
-                    .child(
-                        small_button("open-trace")
-                            .ghost()
-                            .icon(glyph("history"))
-                            .worded(cx.text("flows.nav.traces"))
-                            .on_click(move |_, window, cx| open(trace.clone(), window, cx))
-                            .named("open-trace"),
-                    )
-                    .children(route.map(|route| {
-                        small_button("open-flow")
-                            .worded(cx.text("flows.run.openFlow"))
-                            .on_click(move |_, window, cx| open(route.clone(), window, cx))
-                            .named("open-flow")
-                    })),
-            )
-            .child(
                 div()
-                    .px(px(16.))
-                    .py(px(10.))
-                    .border_b_1()
-                    .border_color(paint.divider)
-                    .children(summary),
+                    .id("details")
+                    .size_full()
+                    .overflow_y_scroll()
+                    .p(px(16.))
+                    .child(detail),
             )
-            .child(
-                row()
-                    .items_stretch()
-                    .flex_1()
-                    .min_h_0()
-                    .child(div().flex_1().min_w_0().h_full().child(self.chart.clone()))
-                    .child(
-                        div()
-                            .w(px(400.))
-                            .flex_none()
-                            .h_full()
-                            .border_l_1()
-                            .border_color(paint.divider)
-                            .child(
-                                div()
-                                    .id("details")
-                                    .size_full()
-                                    .overflow_y_scroll()
-                                    .p(px(16.))
-                                    .child(detail),
-                            )
-                            .named("detail"),
-                    ),
-            )
+            .named("detail")
+            .into_any_element();
+        page.child(
+            div()
+                .px(px(16.))
+                .py(px(10.))
+                .border_b_1()
+                .border_color(paint.divider)
+                .children(summary),
+        )
+        .child(both(&self.pane, |this| &mut this.pane, chart, detail, cx))
     }
 }

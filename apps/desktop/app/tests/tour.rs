@@ -53,26 +53,16 @@ fn every_app_apart(look: &str, language: Language, part: usize, of: usize) {
     };
     tour.click("app all");
     let ids = cards(&mut tour);
-    for (at, id) in ids.into_iter().enumerate().skip(part).step_by(of) {
+    for id in ids.into_iter().skip(part).step_by(of) {
         tour.right_click(&format!("card {id}"));
         tour.click("rail-apart");
         tour.turn_to(1);
-        tour.wait("bring-back");
         read(&mut tour);
         assert!(!tour.sees("app all"), "{id} has a rail in its window");
         tour.shot(&format!("apart-{id}"));
-        // The first goes back into the client, the others close.
-        if at == part {
-            tour.click("bring-back");
-        } else {
-            tour.keys("secondary-w");
-        }
+        tour.keys("secondary-w");
         tour.turn_to(0);
         tour.until("one window", |cx| (cx.windows().len() == 1).then_some(()));
-        if at == part {
-            tour.wait_gone(&format!("card {id}"));
-            tour.click("app all");
-        }
     }
 }
 

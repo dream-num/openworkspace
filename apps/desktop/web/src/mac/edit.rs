@@ -39,5 +39,5 @@ pub(super) fn editable(native: &Native) -> impl IntoElement {
         .on_action(move |_: &SelectAll, _, _| all())
         .on_action(move |_: &Undo, _, _| undo())
         .on_action(move |_: &Redo, _, _| redo())
-        .child(native.element.clone())
+        .children(native.element.clone())
 }

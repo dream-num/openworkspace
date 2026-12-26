@@ -10,6 +10,9 @@ mod bars;
 #[path = "pages/frame.rs"]
 mod frame;
 #[cfg(target_os = "macos")]
+#[path = "pages/linked.rs"]
+mod linked;
+#[cfg(target_os = "macos")]
 #[path = "pages/walk.rs"]
 mod walk;
 

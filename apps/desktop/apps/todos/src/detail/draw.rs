@@ -1,7 +1,7 @@
 //! How the open to-do is drawn: its title and what is written about it as text that can be changed where it stands, a
 //! line for each of its properties, then its steps, and what the person's own agent can do.
 
-use super::{Changed, Detail, WIDE};
+use super::{Changed, Detail};
 use crate::filter::due_text;
 use gpui::{
     AnyElement, App, Context, Div, FocusHandle, Focusable, FontWeight, IntoElement, Render, Role,
@@ -628,12 +628,8 @@ impl Render for Detail {
         let steps = self.item.parent.is_none();
         let steps = steps.then(|| self.draw_steps(window, cx));
         column()
-            .w(px(WIDE))
-            .flex_none()
-            .h_full()
+            .size_full()
             .bg(paint.surface)
-            .border_l_1()
-            .border_color(paint.outline_variant)
             .child(self.draw_head(cx))
             .child(
                 div()

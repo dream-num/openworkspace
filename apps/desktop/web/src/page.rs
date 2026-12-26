@@ -11,18 +11,17 @@ use crate::{
 use futures_channel::{mpsc, oneshot};
 use futures_util::StreamExt;
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable,
-    InteractiveElement, IntoElement, KeyBinding, ParentElement, Render, SharedString,
+    AnyElement, AnyWindowHandle, App, AppContext, Context, Entity, EventEmitter, FocusHandle,
+    Focusable, InteractiveElement, IntoElement, KeyBinding, ParentElement, Render, SharedString,
     StatefulInteractiveElement, Styled, Subscription, Task, Window, actions, div,
     prelude::FluentBuilder, px,
 };
-use gpui_component::{
-    WindowExt, button::Button, button::ButtonVariants, notification::Notification,
-};
+use gpui_component::WindowExt;
 use ows_client::CallError;
 use ows_ui::{
     Calls, Language, Look, Named, News, Paints, Route, Words, Workspace,
     parts::{self, button, empty},
+    said::{Kind, Said as Notice},
     workspace::{open_in_browser, open_link},
 };
 use std::{
@@ -106,6 +105,8 @@ pub struct Part {
     /// What the page draws when it has what it was opened for, as a selector. Until then whoever opened it shows what
     /// stands there, and hears of it by `Happened::Drawn`.
     pub until: Option<&'static str>,
+    /// What of that counts only once it has stood for a second, as a selector: that there is no such thing.
+    pub doubts: Option<&'static str>,
     /// What the page shows while it still waits for that itself, as a selector.
     pub waits: Option<&'static str>,
     /// The head that the page may have of its own over it, with the name and a way back, as a selector.
@@ -121,9 +122,15 @@ pub struct WebPage {
     part: Part,
     frame: Frame,
     native: Option<Native>,
+    /// The window it is shown in.
+    window: AnyWindowHandle,
     state: State,
     /// Whether what it was opened for is there to be seen.
     drawn: bool,
+    /// It has no file yet, and what the editors are made of (`WebPage::ahead`).
+    ahead: bool,
+    /// The person gave up what could not be saved in it.
+    pub(crate) given_up: bool,
     heads: Option<bool>,
     /// Ends the wait for that.
     draws: Option<Task<()>>,
@@ -178,6 +185,26 @@ impl WebPage {
         Self::make(places, route, frames, part, window, cx)
     }
 
+    /// Whether a page can `turn` and move here at all.
+    pub const TURNS: bool = !COVERS;
+
+    /// A page that nobody sees and that loads what the editors are made of, to `turn` to the first file at once.
+    pub fn ahead(part: Part, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self::ahead_at(crate::ahead::place(), part, window, cx)
+    }
+    /// The same at another place, which has loaded all that the ones it is to `turn` to are made of.
+    pub(crate) fn ahead_at(
+        at: Route,
+        part: Part,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let place = at.path.join("/");
+        let mut this = Self::within(&[&place], at, part, window, cx);
+        this.ahead = true;
+        this
+    }
+
     fn make(
         places: &[&str],
         route: Route,
@@ -188,9 +215,16 @@ impl WebPage {
     ) -> Self {
         crate::get_ready(cx);
         let hub = Workspace::hub(cx);
-        let _news = cx.subscribe_in(&hub, window, |this, _, news, window, cx| match news {
+        let _news = cx.subscribe(&hub, |this, _, news, cx| match news {
             News::SignedOut => this.end(cx),
-            News::Online(true) if this.state == State::Offline => this.load(window, cx),
+            News::Online(true) if this.state == State::Offline => {
+                let (window, own) = (this.window, cx.weak_entity());
+                cx.defer(move |cx| {
+                    let _ = window.update(cx, |_, window, cx| {
+                        own.update(cx, |this, cx| this.load(window, cx))
+                    });
+                });
+            }
             _ => {}
         });
         let mut this = Self {
@@ -200,8 +234,11 @@ impl WebPage {
             part,
             frame: Frame::default(),
             native: None,
+            window: window.window_handle(),
             state: State::Waiting(false),
             drawn: false,
+            ahead: false,
+            given_up: false,
             heads: None,
             draws: None,
             turns_to: None,
@@ -343,7 +380,7 @@ impl WebPage {
         self.route = route;
         self.title = SharedString::default();
         self.find = None;
-        self.touched = false;
+        (self.touched, self.ahead) = (false, false);
         (self.drawn, self.heads) = (false, None);
         self.forget_frame(cx);
         self.zoom(Zoom::Normal, cx);
@@ -354,7 +391,25 @@ impl WebPage {
     }
     /// Whether it can do that. Where the view covers the client, the file before would be seen until the next is there.
     pub fn can_turn(&self) -> bool {
-        !COVERS && self.is_shown() && self.drawn && self.turns_to.is_none()
+        let is_done = (self.drawn && self.turns_to.is_none()) || self.ahead;
+        !COVERS && self.is_shown() && is_done && !self.given_up
+    }
+
+    /// Takes the page into another window as it stands, with what was written and where the person is in it. For one
+    /// that can `turn`.
+    pub fn moves_to(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.window == window.window_handle() {
+            return;
+        }
+        self.window = window.window_handle();
+        self.find = None;
+        if let Some(native) = &mut self.native {
+            if native.attach(window, cx).is_err() {
+                return self.load(window, cx);
+            }
+            native.set_background(cx.paint().surface, cx);
+        }
+        cx.notify();
     }
 
     /// The page's own window, with the Google pack: that one draws an editor without the workspace's rail and bar.
@@ -376,6 +431,7 @@ impl WebPage {
             "frame": (self.part.framed && frame::DRAWN).then_some(frame::VERSION),
             "hides": self.part.hides,
             "until": self.part.until,
+            "doubts": self.part.doubts,
             "waits": self.part.waits,
             "heads": self.part.heads,
         });
@@ -390,8 +446,10 @@ impl WebPage {
         self.dark = cx.global::<Look>().dark;
         self.touched = false;
         (self.drawn, self.heads, self.turns_to) = (false, None, None);
+        self.given_up = false;
         self.forget_frame(cx);
         self.state = State::Waiting(false);
+        self.window = window.window_handle();
         let (tell, mut told) = mpsc::unbounded();
         let address = Workspace::of(cx).api.address().to_string();
         let plan = Plan {
@@ -412,14 +470,15 @@ impl WebPage {
         native.zoom(ZOOMS[self.zoom], cx);
         native.load(&self.address(cx), Workspace::of(cx).api.view_cookie());
         self.native = Some(native);
-        self.listens = cx.spawn_in(window, async move |this, cx| {
+        self.listens = cx.spawn(async move |this, cx| {
             while let Some(told) = told.next().await {
-                if this
-                    .update_in(cx, |this, window, cx| this.hear(told, window, cx))
-                    .is_err()
-                {
+                let Ok(window) = this.read_with(cx, |this, _| this.window) else {
                     break;
-                }
+                };
+                // Between two windows nobody looks at it.
+                let _ = window.update(cx, |_, window, cx| {
+                    this.update(cx, |this, cx| this.hear(told, window, cx))
+                });
             }
         });
         self.ask_who(cx);
@@ -492,7 +551,7 @@ impl WebPage {
             Told::Saved(to) => said_saved(to, window, cx),
             Told::NotSaved(why) => {
                 let text = cx.text_with("web.notSaved", &[("name", why.into())]);
-                window.push_notification(Notification::error(text), cx);
+                Notice::new(Kind::Problem, text).say(window, cx);
             }
         }
         cx.notify();
@@ -815,14 +874,8 @@ fn stands_over(window: &mut Window, cx: &mut App) -> bool {
 fn said_saved(to: PathBuf, window: &mut Window, cx: &mut App) {
     let name = to.file_name().unwrap_or_default().to_string_lossy();
     let text = cx.text_with("web.saved", &[("name", name.into_owned().into())]);
-    let note = Notification::success(text).action(move |_, _, cx| {
-        let to = to.clone();
-        Button::new("show-saved")
-            .link()
-            .label(cx.text("web.show"))
-            .on_click(move |_, _, cx| cx.reveal_path(&to))
-    });
-    window.push_notification(note, cx);
+    let shows = move |_: &mut Window, cx: &mut App| cx.reveal_path(&to);
+    parts::toast_with(text, cx.text("web.show"), shows, window, cx);
 }
 
 /// Where a person's saved files go, as every system names it.

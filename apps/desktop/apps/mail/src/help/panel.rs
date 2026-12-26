@@ -2,7 +2,6 @@
 //! on, and what a connected customer system knows of the people in it.
 
 use super::Asked;
-use crate::list;
 use gpui::{
     AppContext, ClickEvent, Context, Div, Entity, EventEmitter, IntoElement, Render, Window, div,
     prelude::*, px,
@@ -19,7 +18,7 @@ use ows_api::mail::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words,
     parts::{
-        Worded, column, failed, heading, icon_button, quiet, row, small_button, small_input,
+        HEAD, Worded, column, failed, heading, icon_button, quiet, row, small_button, small_input,
         symbol, waiting,
     },
     pieces::star,
@@ -284,8 +283,7 @@ fn words(value: &Value) -> Option<String> {
 }
 
 impl Render for Panel {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let alone = list::panel_alone(window);
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let close = icon_button("close-panel", "close", cx.text("mail.read.close"))
             .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed)))
             .named("close-panel");
@@ -343,20 +341,12 @@ impl Render for Panel {
             .child(div().h(px(88.)));
         column()
             .relative()
-            .h_full()
-            .map(|panel| {
-                if alone {
-                    panel.flex_1()
-                } else {
-                    panel.flex_none().w(px(list::PANEL)).border_l_1()
-                }
-            })
-            .border_color(cx.paint().outline_variant)
+            .size_full()
             .bg(cx.paint().surface)
             .child(
                 row()
                     .flex_none()
-                    .h(px(48.))
+                    .h(px(HEAD))
                     .pl(px(14.))
                     .pr(px(6.))
                     .gap(px(8.))

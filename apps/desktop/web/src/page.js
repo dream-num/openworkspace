@@ -104,21 +104,31 @@
     let heads;
     let since = Date.now();
     let before = [];
+    // A page that does not know a new file yet says for a moment that there is none.
+    let said = new WeakMap();
+    const stands = (one) => {
+      if (!given.doubts || !one.matches(given.doubts)) return true;
+      if (!said.has(one)) {
+        said.set(one, Date.now());
+        setTimeout(look, 1010);
+      }
+      return Date.now() - said.get(one) >= 1000;
+    };
     const look = () => {
       looks = false;
       // One outline gives way to the document, and not to another outline. A page that keeps its own too long shows it.
       const waits = given.waits && Date.now() - since < 5000 && document.querySelector(given.waits);
-      const drawn = () => !waits && [...document.querySelectorAll(given.until)].some((one) => !before.includes(one));
+      const drawn = () => !waits && [...document.querySelectorAll(given.until)].some((one) => !before.includes(one) && stands(one));
       if (heads === undefined && !drawn()) return;
       before = [];
       const now = Boolean(given.heads && document.querySelector(given.heads));
       if (now === heads) return;
       const first = heads === undefined;
       heads = now;
-      let said = false;
+      let told = false;
       const tell = () => {
-        if (!said) say({ kind: "drawn", heads: now });
-        said = true;
+        if (!told) say({ kind: "drawn", heads: now });
+        told = true;
       };
       if (!first) return tell();
       // Two pictures later it is seen. Where nobody looks, there are no pictures.
@@ -146,6 +156,7 @@
     // The client shows another file in this page, where it draws the frame. What stands here is the file before.
     if (given.frame) globalThis.openWorkspaceTurn = (to) => {
       before = [...document.querySelectorAll(given.until)];
+      said = new WeakMap();
       heads = undefined;
       since = began = Date.now();
       setTimeout(look, 5100);

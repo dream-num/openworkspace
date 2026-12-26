@@ -13,6 +13,7 @@ use ows_ui::{
     Calls, Named, Paints, Words, Workspace, files,
     parts::{Ask, button, column, field, glyph, quiet, row, toast, toast_problem},
     pick::choice_button,
+    said::{Kind, Said},
 };
 use std::path::PathBuf;
 
@@ -279,11 +280,7 @@ impl Contacts {
                                                 toast(said, window, cx);
                                             } else {
                                                 let said = cx.text("contacts.notSaved");
-                                                let note =
-                                        gpui_component::notification::Notification::error(said);
-                                                gpui_component::WindowExt::push_notification(
-                                                    window, note, cx,
-                                                );
+                                                Said::new(Kind::Problem, said).say(window, cx);
                                             }
                                         },
                                     );

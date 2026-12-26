@@ -37,6 +37,7 @@ use ows_api::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open,
+    pane::{Pane, Room},
     parts::{
         Worded, button, card, chip, column, heading, icon_button, main_head, quiet, row,
         small_button, symbol, toast_problem, waiting_rows,
@@ -57,6 +58,7 @@ pub struct Held {
     attendance: Option<Entity<Attendance>>,
     agenda: Option<Entity<AgendaPane>>,
     posting: bool,
+    beside_at: Pane,
     focus: FocusHandle,
     /// The next look, while a recording is being made.
     again: Option<gpui::Task<()>>,
@@ -88,6 +90,7 @@ impl Held {
             cx.new(|cx| AgendaPane::new(of, false, live, names, window, cx))
         });
         let mut this = Self {
+            beside_at: Pane::kept("meet-held", Room::DETAILS, cx),
             meeting: None,
             recordings: Loaded::Waiting,
             posts: vec![],
@@ -446,20 +449,26 @@ impl Render for Held {
             (None, beside)
         };
         let beside = beside.map(|beside| {
-            div()
-                .w(px(340.))
-                .flex_none()
-                .h_full()
-                .border_l_1()
-                .border_color(cx.paint().outline_variant)
-                .child(
-                    column()
-                        .size_full()
-                        .overflow_y_scrollbar()
-                        .p(px(16.))
-                        .child(beside),
-                )
+            column()
+                .size_full()
+                .overflow_y_scrollbar()
+                .p(px(16.))
+                .child(beside)
+                .into_any_element()
         });
+        let content = column()
+            .size_full()
+            .overflow_y_scrollbar()
+            .gap(px(24.))
+            .p(px(16.))
+            .children(left)
+            .child(self.draw_recordings(cx))
+            .children(posts)
+            .children(self.agenda.clone())
+            .children(below);
+        let content =
+            self.beside_at
+                .draw(|this: &mut Self| &mut this.beside_at, content, beside, cx);
         column()
             .track_focus(&self.focus)
             .on_key_down(cx.listener(leave))
@@ -475,26 +484,6 @@ impl Render for Held {
                     .child(quiet(when, cx))
                     .children(joins),
             )
-            .child(
-                row()
-                    .flex_1()
-                    .min_h_0()
-                    .items_stretch()
-                    .child(
-                        div().flex_1().min_w_0().h_full().child(
-                            column()
-                                .size_full()
-                                .overflow_y_scrollbar()
-                                .gap(px(24.))
-                                .p(px(16.))
-                                .children(left)
-                                .child(self.draw_recordings(cx))
-                                .children(posts)
-                                .children(self.agenda.clone())
-                                .children(below),
-                        ),
-                    )
-                    .children(beside),
-            )
+            .child(div().flex_1().min_h_0().child(content))
     }
 }

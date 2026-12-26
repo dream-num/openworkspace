@@ -77,11 +77,12 @@ pub fn of_now(words: &str) -> String {
     format!("{words} {}", now.as_millis())
 }
 /// Scrolls a pane until something in it can be clicked, clear of the messages in the corner. What is out of sight is
-/// not drawn, so it is looked for downwards first and then upwards.
+/// not drawn, so it is looked for downwards first and then upwards,
+/// and once more for what came meanwhile.
 pub fn reach(tour: &mut Tour, pane: &str, name: &str) {
     let within = tour.wait(pane);
     let mut before = None;
-    for step in 0..60 {
+    for step in 0..180 {
         if tour.sees(name) {
             let at = tour.wait(name);
             let below = f32::from(at.bottom() - within.bottom()) + 84.;
@@ -93,7 +94,7 @@ pub fn reach(tour: &mut Tour, pane: &str, name: &str) {
             tour.scroll(pane, if below > 0. { below } else { -above });
             before = Some(at);
         } else {
-            tour.scroll(pane, if step < 20 { 300. } else { -300. });
+            tour.scroll(pane, if step % 60 < 20 { 300. } else { -300. });
         }
         tour.pass(Duration::from_millis(40));
     }
@@ -210,7 +211,10 @@ pub fn clear(tour: &mut Tour) {
     tour.wait_gone("confirm");
     act_then(tour, "delete-project");
     agree(tour);
+    // The dialog lies over the list until it has slid away.
+    tour.wait_gone("confirm");
     tour.wait("begin-project");
+    settle(tour);
 }
 /// The first thing on the screen whose name begins so, for what is named after the data.
 pub fn first(tour: &mut Tour, begins: &str) -> String {

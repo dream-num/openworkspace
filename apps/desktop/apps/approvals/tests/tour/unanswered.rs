@@ -32,7 +32,7 @@ fn says_that_nothing_answers() {
 
         cut(&mut tour, &relay);
         tour.click(&request);
-        again(&mut tour, &relay, "request", "close-request");
+        again(&mut tour, &relay, "request", "leave-place");
 
         let new = new_for_atlas(&mut tour);
         cut(&mut tour, &relay);

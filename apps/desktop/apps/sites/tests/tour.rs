@@ -2,7 +2,7 @@
 //! What the page draws is in `pages.rs`, which needs a real window.
 
 use ows_client::Api;
-use ows_shell::testing::tour;
+use ows_shell::testing::{colleague, tour};
 use ows_ui::{Language, Route, Workspace, tour::Tour};
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -85,7 +85,7 @@ fn walk(look: &str, language: Language, mark: &str) {
     tour.keys("enter");
     tour.wait(&format!("site {name}"));
 
-    tour.click(&format!("site {name}"));
+    about(&mut tour, &name);
     tour.wait("publish");
     tour.shot("detail");
     publish(&mut tour, &id, &format!("tour-{mark}-{}", now.as_secs()));
@@ -123,6 +123,13 @@ fn walk(look: &str, language: Language, mark: &str) {
     assert!(!tour.sees("card company"));
 }
 
+/// Opens the details of a site, which its menu has.
+fn about(tour: &mut Tour, name: &str) {
+    tour.right_click(&format!("site {name}"));
+    tour.click("site-details");
+    tour.wait("detail");
+}
+
 /// Publishes the draft at an address of the tour's own.
 fn publish(tour: &mut Tour, id: &str, address: &str) {
     tour.click("publish");
@@ -150,17 +157,17 @@ fn publish(tour: &mut Tour, id: &str, address: &str) {
 }
 
 fn share(tour: &mut Tour, id: &str) {
-    const ELENA: &str = "Elena Vance \u{b7} Demo";
+    let who = colleague(tour);
     let input = json!({ "site": id });
     reach(tour, "share");
     tour.click("share");
     dialog(tour, "add-published");
     tour.click("add-published");
-    tour.write("el");
-    tour.wait(&format!("found {ELENA}"));
-    tour.click(&format!("found {ELENA}"));
+    tour.write(&who);
+    tour.wait(&format!("found {who}"));
+    tour.click(&format!("found {who}"));
     tour.click("send published");
-    tour.wait(&format!("role published {ELENA}"));
+    tour.wait(&format!("role published {who}"));
     let of = |grants: &Value, kind: &str| {
         let grants = grants["grants"].as_array().unwrap().iter();
         grants.filter(|one| one["subject"]["kind"] == kind).count()
@@ -184,11 +191,11 @@ fn share(tour: &mut Tour, id: &str) {
                 == 1
         },
     );
-    tour.click(&format!("role published {ELENA}"));
+    tour.click(&format!("role published {who}"));
     tour.keys("up enter");
     until(
         tour,
-        "she is removed",
+        "they are removed",
         "sites.access.get",
         input.clone(),
         |access| {

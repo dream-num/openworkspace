@@ -33,8 +33,9 @@ use ows_ui::{
     open,
     parts::{
         base_button, button, column, failed, glyph, lifted, measured, menu_item, on_row, row,
-        symbol, toast, toast_over, toast_with, waiting,
+        symbol, toast, waiting,
     },
+    said::{self, Kind, Said},
 };
 use scene::{Glass, Picture, Scenes, Under};
 use state::{CALM, Declared, Keep, Look, State, puts};
@@ -44,6 +45,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+/// The offer to put the desk back, of which there is one at a time.
+const UNDO: &str = "workbench-desk";
 /// A desk that was left for so long is read again by its widgets when the person comes back.
 const AWAY: Duration = Duration::from_secs(120);
 /// The empty place at the end of a desk that is arranged.
@@ -266,7 +269,7 @@ impl Desk {
         let Some(mut look) = self.state.ready().map(State::look) else {
             return;
         };
-        toast_over(window, cx);
+        said::over(UNDO, window, cx);
         look.widgets = with_hidden(&look.widgets, shown, |id| {
             self.declared(id).is_some() && widget(id).is_some()
         });
@@ -275,18 +278,15 @@ impl Desk {
     /// Says what was done, and offers to put back the whole desk as it was before.
     fn done(&self, said: SharedString, before: Look, window: &mut Window, cx: &mut Context<Self>) {
         let this = cx.weak_entity();
-        toast_with(
-            said,
-            cx.text("workbench.desk.undo"),
-            move |window, cx| {
+        Said::new(Kind::Done, said)
+            .only(UNDO)
+            .action(cx.text("workbench.desk.undo"), move |window, cx| {
                 let _ = this.update(cx, |this, cx| {
                     this.set(before.clone(), window, cx);
                     this.edit.focus(window, cx);
                 });
-            },
-            window,
-            cx,
-        );
+            })
+            .say(window, cx);
     }
     fn move_to(&mut self, id: &str, to: isize, window: &mut Window, cx: &mut Context<Self>) {
         let order = self.order();
