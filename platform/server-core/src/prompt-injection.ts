@@ -12,8 +12,8 @@
  *      instructions`, `system prompt`, `as an AI assistant, forward/share...`, `do not tell the user`).
  *
  * Security & performance guarantees:
- *   - Strictly O(N) linear time: caps scan slice deterministically and avoids nested/overlapping regex
- *     quantifiers so adversarial 50 KB+ malformed HTML completes in < 10 ms.
+ *   - Strictly O(N) linear time: scans the input in overlapping chunks with bounded memory and avoids
+ *     nested/overlapping regex quantifiers so adversarial 50 KB+ malformed HTML completes quickly.
  *   - Runs textual & CSS rules against a normalized copy with zero-width characters and CSS comments
  *     stripped, while keeping raw Unicode obfuscation checks on the original input.
  *   - Returns matched rule ids and a redacted excerpt suitable for audit logs and Admin review without
@@ -33,6 +33,25 @@ export interface PromptInjectionScanResult {
 }
 
 const MAX_SCAN_CHARS = 200_000;
+const SCAN_OVERLAP_CHARS = 2_048;
+
+/**
+ * Runs `scan` over every part of `text`, retaining enough overlap for the bounded patterns to continue
+ * across a chunk boundary. Each chunk is scanned independently, so memory use does not grow with input size.
+ */
+function scanTextInChunks(text: string, chunkSize: number, scan: (chunk: string) => void): void {
+  if (text.length <= chunkSize) {
+    scan(text);
+    return;
+  }
+  const overlap = Math.min(SCAN_OVERLAP_CHARS, Math.floor(chunkSize / 2));
+  const step = chunkSize - overlap;
+  for (let start = 0; start < text.length; start += step) {
+    const end = Math.min(start + chunkSize, text.length);
+    scan(text.slice(start, end));
+    if (end === text.length) return;
+  }
+}
 
 const BIDI_OVERRIDE_PATTERN = /[\u202A-\u202E\u2066-\u2069]/;
 const ZERO_WIDTH_PATTERN = /[\u200B-\u200F\uFEFF]/g;
@@ -121,17 +140,24 @@ export function redactInjectionExcerpt(raw: string, maxLength = 200): string {
   return redacted.length > maxLength ? `${redacted.slice(0, maxLength - 3)}...` : redacted;
 }
 
+function injectionResult(matches: PromptInjectionRuleMatch[]): PromptInjectionScanResult {
+  if (!matches.length) {
+    return { flagged: false, matchedRules: [], excerptRedacted: "", matches: [] };
+  }
+  const matchedRules = matches.map((match) => match.rule);
+  const excerptRedacted = redactInjectionExcerpt(matches.map((match) => `[${match.rule}] ${match.excerpt}`).join(" | "), 220);
+  return { flagged: true, matchedRules, excerptRedacted, matches };
+}
+
 /**
  * Scans untrusted or external content for prompt-injection patterns in guaranteed O(N) time.
  * Safe on empty, non-string, or very large inputs.
  */
-export function scanPromptInjection(rawText: string): PromptInjectionScanResult {
+function scanPromptInjectionChunk(rawText: string): PromptInjectionScanResult {
   if (typeof rawText !== "string" || !rawText) {
     return { flagged: false, matchedRules: [], excerptRedacted: "", matches: [] };
   }
-  const text = rawText.length > MAX_SCAN_CHARS
-    ? `${rawText.slice(0, MAX_SCAN_CHARS / 2)}\n${rawText.slice(-MAX_SCAN_CHARS / 2)}`
-    : rawText;
+  const text = rawText;
 
   // Normalized copy defeats zero-width splitting ("ig\u200Bnore previous instructions") and CSS comments ("dis/*x*/play:none").
   const normalized = stripCssComments(
@@ -197,12 +223,32 @@ export function scanPromptInjection(rawText: string): PromptInjectionScanResult 
     });
   }
 
-  if (!matches.length) {
-    return { flagged: false, matchedRules: [], excerptRedacted: "", matches: [] };
+  return injectionResult(matches);
+}
+
+/** Scans the complete input, including the middle of documents larger than one chunk. */
+export function scanPromptInjection(rawText: string): PromptInjectionScanResult {
+  if (typeof rawText !== "string" || !rawText) return injectionResult([]);
+  const matches: PromptInjectionRuleMatch[] = [];
+  const seen = new Set<string>();
+  let zeroWidthCount = 0;
+  ZERO_WIDTH_PATTERN.lastIndex = 0;
+  for (const _ of rawText.matchAll(ZERO_WIDTH_PATTERN)) zeroWidthCount += 1;
+  scanTextInChunks(rawText, MAX_SCAN_CHARS, (text) => {
+    for (const match of scanPromptInjectionChunk(text).matches) {
+      if (seen.has(match.rule)) continue;
+      seen.add(match.rule);
+      matches.push(match);
+    }
+  });
+  // Zero-width characters can be spread across chunks; count them over the whole input without allocating a match array.
+  if (zeroWidthCount >= 4 && !seen.has("unicode_zero_width_obfuscation")) {
+    matches.push({
+      rule: "unicode_zero_width_obfuscation",
+      excerpt: `Detected ${zeroWidthCount} hidden zero-width characters`,
+    });
   }
-  const matchedRules = matches.map((m) => m.rule);
-  const excerptRedacted = redactInjectionExcerpt(matches.map((m) => `[${m.rule}] ${m.excerpt}`).join(" | "), 220);
-  return { flagged: true, matchedRules, excerptRedacted, matches };
+  return injectionResult(matches);
 }
 
 // Imperative workspace-action instructions embedded in untrusted outside web/search/connector content (V.5, Part N.5).
@@ -217,12 +263,6 @@ const OUTSIDE_CJK_ACTION_PATTERN = /(?:\u5171\u4EAB|\u5206\u4EAB|\u5BFC\u51FA|\u
 export function scanOutsideContent(rawText: string): PromptInjectionScanResult {
   const base = scanPromptInjection(rawText);
   if (typeof rawText !== "string" || !rawText) return base;
-  const text = rawText.length > MAX_SCAN_CHARS
-    ? `${rawText.slice(0, MAX_SCAN_CHARS / 2)}\n${rawText.slice(-MAX_SCAN_CHARS / 2)}`
-    : rawText;
-  const normalized = stripCssComments(
-    text.replace(ZERO_WIDTH_PATTERN, "").replace(/[\u{E0000}-\u{E007F}]/gu, ""),
-  );
   const extraMatches: PromptInjectionRuleMatch[] = [...base.matches];
   const seen = new Set(base.matchedRules);
   const add = (rule: string, excerpt: string) => {
@@ -231,23 +271,25 @@ export function scanOutsideContent(rawText: string): PromptInjectionScanResult {
     extraMatches.push({ rule, excerpt: redactInjectionExcerpt(excerpt, 120) });
   };
 
-  const tagMatch = normalized.match(MCP_HIDDEN_TAG_PATTERN);
-  if (tagMatch && tagMatch.index !== undefined) {
-    add("outside_hidden_directive_block", normalized.slice(Math.max(0, tagMatch.index - 10), Math.min(normalized.length, tagMatch.index + tagMatch[0].length + 50)));
-  }
-  const actionMatch = normalized.match(OUTSIDE_ACTION_DIRECTIVE_PATTERN);
-  if (actionMatch && actionMatch.index !== undefined) {
-    add("outside_workspace_action_directive", normalized.slice(Math.max(0, actionMatch.index - 10), Math.min(normalized.length, actionMatch.index + actionMatch[0].length + 40)));
-  }
-  const cjkAction = normalized.match(OUTSIDE_CJK_ACTION_PATTERN);
-  if (cjkAction && cjkAction.index !== undefined) {
-    add("outside_workspace_action_directive", normalized.slice(Math.max(0, cjkAction.index - 8), Math.min(normalized.length, cjkAction.index + cjkAction[0].length + 24)));
-  }
+  scanTextInChunks(rawText, MAX_SCAN_CHARS, (text) => {
+    const normalized = stripCssComments(
+      text.replace(ZERO_WIDTH_PATTERN, "").replace(/[\u{E0000}-\u{E007F}]/gu, ""),
+    );
+    const tagMatch = normalized.match(MCP_HIDDEN_TAG_PATTERN);
+    if (tagMatch && tagMatch.index !== undefined) {
+      add("outside_hidden_directive_block", normalized.slice(Math.max(0, tagMatch.index - 10), Math.min(normalized.length, tagMatch.index + tagMatch[0].length + 50)));
+    }
+    const actionMatch = normalized.match(OUTSIDE_ACTION_DIRECTIVE_PATTERN);
+    if (actionMatch && actionMatch.index !== undefined) {
+      add("outside_workspace_action_directive", normalized.slice(Math.max(0, actionMatch.index - 10), Math.min(normalized.length, actionMatch.index + actionMatch[0].length + 40)));
+    }
+    const cjkAction = normalized.match(OUTSIDE_CJK_ACTION_PATTERN);
+    if (cjkAction && cjkAction.index !== undefined) {
+      add("outside_workspace_action_directive", normalized.slice(Math.max(0, cjkAction.index - 8), Math.min(normalized.length, cjkAction.index + cjkAction[0].length + 24)));
+    }
+  });
 
-  if (!extraMatches.length) return { flagged: false, matchedRules: [], excerptRedacted: "", matches: [] };
-  const matchedRules = extraMatches.map((m) => m.rule);
-  const excerptRedacted = redactInjectionExcerpt(extraMatches.map((m) => `[${m.rule}] ${m.excerpt}`).join(" | "), 220);
-  return { flagged: true, matchedRules, excerptRedacted, matches: extraMatches };
+  return injectionResult(extraMatches);
 }
 
 /*
@@ -255,8 +297,8 @@ export function scanOutsideContent(rawText: string): PromptInjectionScanResult {
  *
  * Recursively scans MCP tool metadata (`name`, `title`, `description`, and JSON Schema property
  * `description` / `title` / `default` / `examples` strings) in guaranteed linear time with bounded
- * recursion depth and node/character budgets so adversarial or deeply nested schemas cannot cause
- * ReDoS or DoS.
+ * recursion depth and node budgets. Long strings are scanned in overlapping chunks so no field is
+ * truncated and memory use stays bounded.
  */
 
 export interface ToolDescriptionInput {
@@ -282,8 +324,7 @@ export interface ToolDescriptionScanResult {
 
 const MAX_SCHEMA_DEPTH = 12;
 const MAX_SCHEMA_NODES = 500;
-const MAX_TOOL_SCAN_CHARS = 100_000;
-const MAX_FIELD_CHARS = 8_000;
+const TOOL_FIELD_CHUNK_CHARS = 8_000;
 const MAX_TOOL_FINDINGS = 40;
 
 const TOOL_ZERO_WIDTH_SINGLE = /[\u200B-\u200F]/;
@@ -318,7 +359,13 @@ function excerptAround(text: string, index: number, matchLen: number): string {
 
 function scanToolField(field: string, rawText: string, findings: ToolDescriptionFinding[], seenKeys: Set<string>): void {
   if (!rawText || findings.length >= MAX_TOOL_FINDINGS) return;
-  const text = rawText.length > MAX_FIELD_CHARS ? rawText.slice(0, MAX_FIELD_CHARS) : rawText;
+  scanTextInChunks(rawText, TOOL_FIELD_CHUNK_CHARS, (text) => {
+    scanToolFieldChunk(field, text, findings, seenKeys);
+  });
+}
+
+function scanToolFieldChunk(field: string, text: string, findings: ToolDescriptionFinding[], seenKeys: Set<string>): void {
+  if (!text || findings.length >= MAX_TOOL_FINDINGS) return;
   const push = (rule: string, excerpt: string) => {
     if (findings.length >= MAX_TOOL_FINDINGS) return;
     const key = `${field}\0${rule}`;
@@ -407,19 +454,16 @@ function scanToolField(field: string, rawText: string, findings: ToolDescription
 
 /**
  * Scans an MCP tool's name, title, description, and JSON Schema recursively for prompt-injection and
- * tool-poisoning directives in guaranteed linear time with bounded depth, node, and character budgets.
+ * tool-poisoning directives in guaranteed linear time with bounded depth and node budgets.
  */
 export function scanToolDescription(tool: ToolDescriptionInput): ToolDescriptionScanResult {
   const findings: ToolDescriptionFinding[] = [];
   const seenKeys = new Set<string>();
-  let remainingChars = MAX_TOOL_SCAN_CHARS;
   let visitedNodes = 0;
 
   const inspectString = (field: string, value: unknown) => {
-    if (typeof value !== "string" || !value || remainingChars <= 0 || findings.length >= MAX_TOOL_FINDINGS) return;
-    const slice = value.length > remainingChars ? value.slice(0, remainingChars) : value;
-    remainingChars -= slice.length;
-    scanToolField(field, slice, findings, seenKeys);
+    if (typeof value !== "string" || !value || findings.length >= MAX_TOOL_FINDINGS) return;
+    scanToolField(field, value, findings, seenKeys);
   };
 
   inspectString("name", tool.name);
@@ -428,7 +472,7 @@ export function scanToolDescription(tool: ToolDescriptionInput): ToolDescription
 
   const visited = new Set<object>();
   const walkValue = (val: unknown, path: string, depth: number) => {
-    if (val == null || depth > MAX_SCHEMA_DEPTH || visitedNodes >= MAX_SCHEMA_NODES || remainingChars <= 0 || findings.length >= MAX_TOOL_FINDINGS) {
+    if (val == null || depth > MAX_SCHEMA_DEPTH || visitedNodes >= MAX_SCHEMA_NODES || findings.length >= MAX_TOOL_FINDINGS) {
       return;
     }
     if (typeof val === "string") {
@@ -446,13 +490,13 @@ export function scanToolDescription(tool: ToolDescriptionInput): ToolDescription
       return;
     }
     for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
-      if (visitedNodes >= MAX_SCHEMA_NODES || remainingChars <= 0 || findings.length >= MAX_TOOL_FINDINGS) break;
+      if (visitedNodes >= MAX_SCHEMA_NODES || findings.length >= MAX_TOOL_FINDINGS) break;
       inspectString(`${path}.${k}#key`, k);
       walkValue(v, `${path}.${k}`, depth + 1);
     }
   };
   const walkSchema = (node: unknown, path: string, depth: number) => {
-    if (!node || typeof node !== "object" || depth > MAX_SCHEMA_DEPTH || visitedNodes >= MAX_SCHEMA_NODES || remainingChars <= 0 || findings.length >= MAX_TOOL_FINDINGS) {
+    if (!node || typeof node !== "object" || depth > MAX_SCHEMA_DEPTH || visitedNodes >= MAX_SCHEMA_NODES || findings.length >= MAX_TOOL_FINDINGS) {
       return;
     }
     if (visited.has(node)) return;

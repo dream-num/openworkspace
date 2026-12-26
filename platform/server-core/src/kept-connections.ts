@@ -1,6 +1,9 @@
 import type { ClusterRepository } from "./cluster/repository.ts";
+import { isIP } from "node:net";
+import { Agent, WebSocket } from "undici";
 import { token } from "./module.ts";
 import { backoff as taskBackoff } from "./tasks/queue.ts";
+import { guardedLookup, refusedAddress } from "./subscriptions/webhooks.ts";
 
 /*
  * Connections the workers keep open (BRG-061, decision 0071): where a platform delivers only over a connection the
@@ -127,13 +130,33 @@ export function guardOutsideSocket(open: OpenOutsideSocket): OpenOutsideSocket {
 }
 
 /**
- * Node's WebSocket. Node's client takes no lookup of its own, so the address is not checked against private networks
- * as the guarded HTTPS transport checks it: only the hosts a connector names are reached.
+ * Node's WebSocket client resolves through the same guarded lookup as the HTTPS transport. Literal IP addresses
+ * are checked before constructing the client too, since IP literals do not necessarily pass through DNS lookup.
  */
+const PUBLIC_ADDRESS_RULES = { privateNetworks: false, loopback: false } as const;
+
 export const openPublicSocket: OpenOutsideSocket = guardOutsideSocket((url, on) => {
-  const socket = new WebSocket(url);
+  const parsed = URL.parse(url);
+  const host = parsed?.hostname.replace(/^\[(.*)\]$/, "$1") ?? "";
+  if (isIP(host)) {
+    const refused = refusedAddress(host, PUBLIC_ADDRESS_RULES);
+    if (refused) throw new Error(refused);
+  }
+  const dispatcher = new Agent({ connect: { lookup: guardedLookup(PUBLIC_ADDRESS_RULES) } });
+  let socket: WebSocket;
+  try {
+    socket = new WebSocket(url, { dispatcher });
+  } catch (error) {
+    void dispatcher.close().catch(() => {});
+    throw error;
+  }
   let closed = false;
-  const end = (code: number, reason: string) => { if (!closed) { closed = true; on.close(code, reason); } };
+  const end = (code: number, reason: string) => {
+    if (closed) return;
+    closed = true;
+    void dispatcher.close().catch(() => {});
+    on.close(code, reason);
+  };
   socket.addEventListener("open", () => on.open());
   socket.addEventListener("message", (event) => { if (typeof event.data === "string") on.message(event.data); });
   socket.addEventListener("close", (event) => end(event.code || 1006, event.reason));

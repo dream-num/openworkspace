@@ -259,7 +259,8 @@ export function acceptWebSocket(request: IncomingMessage, socket: Duplex, head: 
         if (opcode !== CONTINUATION && parts) return fail(closeCodes.protocolError, "A message began before the last one ended.");
         if (opcode === CONTINUATION && !parts) return fail(closeCodes.protocolError, "A continuation came without a message to continue.");
         if (opcode !== CONTINUATION) partsBinary = opcode === BINARY;
-        parts = [...parts ?? [], payload];
+        if (parts) parts.push(payload);
+        else parts = [payload];
         partsLength += length;
         if (!fin) continue;
         const message = parts.length === 1 ? parts[0] : Buffer.concat(parts);

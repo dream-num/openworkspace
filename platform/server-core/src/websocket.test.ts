@@ -165,6 +165,19 @@ test("a message sent in several frames arrives whole", async (context) => {
   connection.socket.destroy();
 });
 
+test("many small fragments are accumulated into the whole message", async (context) => {
+  const { port, next } = await serve(context);
+  const connection = await raw(port);
+  const server = await next();
+  const heard = new Promise<string>((resolve) => server.once("message", resolve));
+  const count = 2_000;
+  for (let index = 0; index < count; index += 1) {
+    connection.frame(index === 0 ? 0x1 : 0x0, Buffer.from("x"), { fin: index === count - 1 });
+  }
+  assert.equal(await heard, "x".repeat(count));
+  connection.socket.destroy();
+});
+
 test("an endpoint that asks for binary receives whole messages beside text", { timeout: 5_000 }, async (context) => {
   const { url, port, next } = await serve(context, { binary: true, maxMessageBytes: 8 });
   const client = new WebSocket(url);
