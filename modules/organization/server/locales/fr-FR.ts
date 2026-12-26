@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "Conflit de séparation des tâches : le périmètre de « {first} » de cette personne dans {parent} chevauche celui de « {second} » dans {place}{suffix}.",
   "organization.sod.root": "racine de l’organisation (/)",
   "organization.sod.same": "Conflit de séparation des tâches : cette personne ne peut pas cumuler « {first} » et « {second} » dans {place}{suffix}.",
-  "organization.sod.wide": "Conflit de séparation des tâches : le périmètre de « {first} » de cette personne à l’échelle de l’organisation chevauche celui de « {second} » dans {place}{suffix}."
+  "organization.sod.wide": "Conflit de séparation des tâches : le périmètre de « {first} » de cette personne à l’échelle de l’organisation chevauche celui de « {second} » dans {place}{suffix}.",
+  "organization.refusal.lockedGroup": "Ce groupe détient des rôles d’administrateur. Seul un administrateur disposant des autorisations de ces rôles peut modifier ses membres.",
+  "organization.refusal.selfEditable": "Chacun peut modifier {attribute, select, title {son poste} other {son lieu}}. Ce champ ne peut donc pas déterminer l’appartenance à un groupe. Désactivez d’abord cette modification.",
+  "organization.refusal.groupCreation": "Dans votre organisation, seuls les administrateurs peuvent créer des groupes.",
+  "organization.refusal.alreadyMember": "Cette personne fait déjà partie du groupe. Modifiez plutôt son rôle dans la liste des membres.",
+  "organization.refusal.departed": "Cette personne a quitté l’organisation. Réintégrez-la avant toute modification.",
 };

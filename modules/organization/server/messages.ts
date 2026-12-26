@@ -112,4 +112,9 @@ export default {
   "organization.csv.computedGroup": "Group \"{name}\" is a dynamic group whose membership is computed automatically from its rule and cannot be edited via CSV import.",
   "organization.csv.self": "A member cannot be their own manager.",
   "organization.csv.managerInvalid": "Invalid manager_email \"{email}\".",
+  "organization.refusal.lockedGroup": "This group holds administrator roles. Only an administrator who holds those roles’ permissions can change its members.",
+  "organization.refusal.selfEditable": "People can edit their own {attribute, select, title {job title} other {location}}, so it cannot decide who belongs to a group. Stop letting people edit it first.",
+  "organization.refusal.groupCreation": "Only administrators can create groups in your organization.",
+  "organization.refusal.alreadyMember": "This person is already in the group. Change their role in the list of members instead.",
+  "organization.refusal.departed": "This person has left the organization. Bring them back before you change anything.",
 };

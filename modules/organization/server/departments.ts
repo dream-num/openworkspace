@@ -19,6 +19,7 @@ import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-post
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import { isScimProvisioning, type AccountProvisioning } from "@open-workspace/server-core/scim";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import {
   activeAdminScopesFor, coveredDepartmentIds, isOrgAdmin, matchDepartmentAdmin, matchDepartmentMoveAdmin,
   privilegesOnDepartment, requireOrgOrDepartmentAdmin, requireOrgOrMemberAdmin,
@@ -347,7 +348,7 @@ export function createDepartments(options: {
               ? await matchDepartmentAdmin(store, context.workspace, context.actor.id, parentId, "departments.manage", { requireDescendants: true })
               : undefined;
             if (!matched) {
-              throw new WorkspaceError("forbidden", "Only organization administrators or department administrators with descending departments.manage over the parent department can create sub-departments.");
+              throw await privilegeRefusal(context, ["departments.manage"], "department");
             }
             noteAudit(context, { adminScope: matched });
           }
@@ -408,7 +409,6 @@ export function createDepartments(options: {
         const updated = await repository.atomically(async (store) => {
           await requireOrgOrDepartmentAdmin(
             store, context, input.id, "departments.manage",
-            "Only organization administrators or department administrators with departments.manage over this department can update it.",
           );
           assertManualDepartmentEditAllowed(scimOwned);
           const all = await store.departments(context.workspace, { includeArchived: true });
@@ -645,7 +645,6 @@ export function createDepartments(options: {
         return repository.atomically(async (store) => {
           await requireOrgOrDepartmentAdmin(
             store, context, input.id, "departments.manage",
-            "Only organization administrators or department administrators with departments.manage over this department can archive it.",
           );
           assertManualDepartmentEditAllowed(scimOwned);
           const all = await store.departments(context.workspace, { includeArchived: true });
@@ -880,7 +879,6 @@ export function createDepartments(options: {
           if (!target) throw new WorkspaceError("not_found", "That person is not a member of this organization.");
           await requireOrgOrMemberAdmin(
             store, context, input.userId, "people.manage",
-            "Only organization administrators or department administrators with people.manage over this member's primary department can update their profile.",
           );
 
           if ("managerId" in patch && patch.managerId !== null && patch.managerId !== undefined) {
@@ -1192,7 +1190,6 @@ export function createDepartments(options: {
 
         const scope = await requireOrgOrDepartmentAdmin(
           repository, context, input.id, "groups.department",
-          "Only organization administrators or department administrators with groups.department over this department can manage its Chat space.",
         );
         const target = await repository.department(context.workspace, input.id);
         if (!target) throw new WorkspaceError("not_found", "There is no such department in this organization.");

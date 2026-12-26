@@ -112,4 +112,9 @@ export default {
   "organization.csv.computedGroup": "群组“{name}”的成员由规则自动计算，无法通过 CSV 导入编辑。",
   "organization.csv.self": "成员不能担任自己的主管。",
   "organization.csv.managerInvalid": "manager_email 的值“{email}”无效。",
+  "organization.refusal.lockedGroup": "此群组拥有管理员角色。只有同时拥有这些角色权限的管理员才能更改其成员。",
+  "organization.refusal.selfEditable": "成员可以自行编辑{attribute, select, title {职位} other {地点}}，因此不能用它决定群组成员。请先关闭成员自行编辑。",
+  "organization.refusal.groupCreation": "在你的组织中，只有管理员可以创建群组。",
+  "organization.refusal.alreadyMember": "此人已在群组中。请在成员列表中更改其角色。",
+  "organization.refusal.departed": "此人已离开组织。请先让其重新加入，再进行更改。",
 };

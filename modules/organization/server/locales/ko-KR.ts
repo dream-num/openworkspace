@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "직무 분리 충돌: 이 사용자의 {parent} 내 ‘{first}’ 역할 범위가 {place}의 ‘{second}’ 역할 범위와 겹칩니다{suffix}.",
   "organization.sod.root": "조직 루트(/)",
   "organization.sod.same": "직무 분리 충돌: 이 사용자는 {place}에서 ‘{first}’ 및 ‘{second}’ 역할을 동시에 맡을 수 없습니다{suffix}.",
-  "organization.sod.wide": "직무 분리 충돌: 이 사용자의 조직 전체 ‘{first}’ 역할 범위가 {place}의 ‘{second}’ 역할 범위와 겹칩니다{suffix}."
+  "organization.sod.wide": "직무 분리 충돌: 이 사용자의 조직 전체 ‘{first}’ 역할 범위가 {place}의 ‘{second}’ 역할 범위와 겹칩니다{suffix}.",
+  "organization.refusal.lockedGroup": "이 그룹에는 관리자 역할이 있습니다. 해당 역할의 권한을 가진 관리자만 구성원을 변경할 수 있습니다.",
+  "organization.refusal.selfEditable": "사용자가 자신의 {attribute, select, title {직함을} other {위치를}} 편집할 수 있으므로 그룹 구성원을 정하는 데 사용할 수 없습니다. 먼저 본인 편집을 끄세요.",
+  "organization.refusal.groupCreation": "조직에서는 관리자만 그룹을 만들 수 있습니다.",
+  "organization.refusal.alreadyMember": "이 사용자는 이미 그룹에 있습니다. 구성원 목록에서 역할을 변경하세요.",
+  "organization.refusal.departed": "이 사용자는 조직을 떠났습니다. 변경하기 전에 먼저 복귀시키세요.",
 };

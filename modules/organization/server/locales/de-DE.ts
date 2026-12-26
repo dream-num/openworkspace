@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "Konflikt bei der Funktionstrennung: Der Geltungsbereich von „{first}“ dieser Person in {parent} überschneidet sich mit „{second}“ in {place}{suffix}.",
   "organization.sod.root": "Stammverzeichnis der Organisation (/)",
   "organization.sod.same": "Konflikt bei der Funktionstrennung: Diese Person darf in {place} nicht zugleich „{first}“ und „{second}“ innehaben{suffix}.",
-  "organization.sod.wide": "Konflikt bei der Funktionstrennung: Der organisationsweite Geltungsbereich von „{first}“ dieser Person überschneidet sich mit „{second}“ in {place}{suffix}."
+  "organization.sod.wide": "Konflikt bei der Funktionstrennung: Der organisationsweite Geltungsbereich von „{first}“ dieser Person überschneidet sich mit „{second}“ in {place}{suffix}.",
+  "organization.refusal.lockedGroup": "Diese Gruppe hat Administratorrollen. Nur ein Administrator mit den Berechtigungen dieser Rollen kann ihre Mitglieder ändern.",
+  "organization.refusal.selfEditable": "Personen können {attribute, select, title {ihre Stellenbezeichnung} other {ihren Standort}} selbst bearbeiten. Darum kann dieses Feld nicht über die Gruppenzugehörigkeit entscheiden. Schalten Sie zuerst die eigene Bearbeitung aus.",
+  "organization.refusal.groupCreation": "In Ihrer Organisation können nur Administratoren Gruppen erstellen.",
+  "organization.refusal.alreadyMember": "Diese Person ist bereits in der Gruppe. Ändern Sie stattdessen ihre Rolle in der Mitgliederliste.",
+  "organization.refusal.departed": "Diese Person hat die Organisation verlassen. Nehmen Sie sie wieder auf, bevor Sie etwas ändern.",
 };

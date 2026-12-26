@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "職務分掌の競合：このユーザーの {parent} での「{first}」の範囲が、{place} の「{second}」と重複しています{suffix}。",
   "organization.sod.root": "組織のルート（/）",
   "organization.sod.same": "職務分掌の競合：このユーザーは {place} で「{first}」と「{second}」を兼任できません{suffix}。",
-  "organization.sod.wide": "職務分掌の競合：このユーザーの組織全体にわたる「{first}」の範囲が、{place} の「{second}」と重複しています{suffix}。"
+  "organization.sod.wide": "職務分掌の競合：このユーザーの組織全体にわたる「{first}」の範囲が、{place} の「{second}」と重複しています{suffix}。",
+  "organization.refusal.lockedGroup": "このグループには管理者ロールが割り当てられています。メンバーを変更できるのは、それらのロールの権限を持つ管理者だけです。",
+  "organization.refusal.selfEditable": "{attribute, select, title {役職} other {場所}}は本人が編集できるため、グループの所属条件には使えません。先に本人による編集をオフにしてください。",
+  "organization.refusal.groupCreation": "この組織でグループを作成できるのは管理者だけです。",
+  "organization.refusal.alreadyMember": "このユーザーはすでにグループのメンバーです。ロールはメンバー一覧で変更してください。",
+  "organization.refusal.departed": "このユーザーは組織を離れています。変更する前に復帰させてください。",
 };
