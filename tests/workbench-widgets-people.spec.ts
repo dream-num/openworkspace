@@ -91,6 +91,33 @@ test("marking a space as read is undone when its unread part begins with a notic
   }
 });
 
+test("an invitation is accepted with the stronger of its two buttons", async ({ browser }) => {
+  const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+  const [, ada, grace] = accounts;
+  const title = "Board preview " + Date.now(), start = Date.now() + 30 * 60_000;
+  const at = (time: number) => new Date(time).toISOString();
+  const { id: event } = await call<{ id: string }>(grace, "calendar.event.create", {
+    title, time: { kind: "instant", start: at(start), end: at(start + 30 * 60_000) }, attendees: [await sessionUserId(ada)],
+  });
+  try {
+    const agenda = tile(ada, "calendar.agenda");
+    const yes = agenda.getByRole("button", { name: "Going", exact: true }), no = agenda.getByRole("button", { name: "Not going", exact: true });
+    // The next event of the small tile, and the day's plan in the large one.
+    for (const size of ["small", "large"]) {
+      await arrange(ada, ["calendar.agenda", size]);
+      await expect(agenda.getByRole("link", { name: title }).first()).toBeVisible();
+      await expect(yes, size).toHaveAttribute("data-variant", "filled");
+      await expect(no, size).toHaveAttribute("data-variant", "tonal");
+    }
+    await yes.click();
+    await expect(yes).toHaveCount(0);
+  } finally {
+    await call(grace, "calendar.event.delete", { event }).catch(() => {});
+    await everyones(ada).catch(() => {});
+    await closeAccounts(accounts);
+  }
+});
+
 test("what a blocked person writes stays hidden in the chat tile, as in Chat", async ({ browser }) => {
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [, ada, grace] = accounts;
