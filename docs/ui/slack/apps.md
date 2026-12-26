@@ -6,7 +6,7 @@ Every Open Workspace app renders unmodified through `<PageSurface>` and shared `
 
 | App | Template | Slack-aligned behaviors |
 | --- | --- | --- |
-| **Chat** | S1 / S2 | Declares `chat.message: "flat"`: both own and other messages render left-aligned with `36×36px` rounded-square avatars (`6px` radius), no chat bubbles, and a crisp `6px`-rounded hover action bar anchored top-right. Channel/DM thread pane splits inside the white sheet with a `1px` divider. |
+| **Chat** | S1 / S2 | Starts in the message style `slack` until the organization or the person sets another ([Message style](../chat.md#message-style)): both own and other messages render left-aligned with `36×36px` rounded-square avatars (`6px` radius), no chat bubbles, and a crisp `6px`-rounded hover action bar at the end of the row. `chat.message: "flat"` keeps the bar's corners and the rows of Chat's home in every style. Channel/DM thread pane splits inside the white sheet with a `1px` divider. |
 | **Drive** | S1 | Hoists `.dr-side` into the chrome sidebar (`49px` header); white sheet shows `49px` view header, filter chips (`6px` radius, solid primary active state), and dense file rows. |
 | **Notifications** | S3 | Full-width 4-corner rounded sheet (`--no-sidebar`) mirroring Slack's `/activity-inbox` with `38px` underlined filter tabs. |
 | **Office / Media / Sites / Forms editors** | S4 | `mode="file"` opens a full-width sheet with collapsible `70px` rail; thin `EditorFrame` omits duplicated `panels`/`account` because outer `AppShell` owns them (`fileFrameOwnsWorkspacePlaces: false`). |

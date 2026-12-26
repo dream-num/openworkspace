@@ -1,0 +1,76 @@
+/* The message style's panel (CHAT-175; docs/ui/chat.md, "Message style"): in Chat's settings, personal settings and Admin. */
+.ch-style { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; container: message-style / inline-size; color: var(--ow-color-on-surface); font-family: var(--ow-font-family-body); font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
+.ch-style-locked { margin: 0; padding: 10px 12px; border-radius: var(--ow-radius-8); background: var(--ow-color-surface-tonal); color: var(--ow-color-on-surface-variant); }
+.ch-style > .ch-error { margin: 0; }
+
+/* The picture: messages of a conversation on its own ground. It is no message-column: narrower than any conversation, it
+   still shows the menu where it was chosen, and the bubble gives way. */
+.ch-style-preview { container: style-preview / inline-size; padding: 16px 0; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); background: var(--ow-color-surface); overflow: hidden; user-select: none; }
+.ch-style-preview > div { display: flow-root; }
+.ch-style-preview .ch-message.ch-message { padding-inline: 16px; }
+.ch-style-preview .ch-message.ch-message:first-child { padding-block-start: 0; }
+.ch-style-preview .ch-message.ch-message:last-child { padding-block-end: 0; }
+.ch-style-preview[data-menu="above"] .ch-message:not(.end) .ch-actions { inset-inline: 76px auto; }
+/* Without bubbles the text stands nearer to the edge, and the time keeps within the row's fill. */
+.ch-style-preview[data-others="none"][data-own="none"] .ch-hover-time { margin-inline-end: -4px; }
+/* Only the second message shows its menu, and only its bubble leaves room for one. */
+.ch-style-preview .ch-message:not([data-pointed]) .ch-actions { display: none; }
+/* As wide as a phone, half of the menu shows its place. */
+@container style-preview (width < 420px) {
+  .ch-style-preview .ch-actions-reactions { display: none; }
+}
+
+.ch-style-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ch-style .ch-style-card { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-width: 0; padding: 8px 10px 10px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); cursor: pointer; }
+.ch-style-card input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.ch-style-card:hover { background: var(--ow-color-state-hover); }
+.ch-style-card[data-chosen] { border-color: var(--ow-color-primary); box-shadow: inset 0 0 0 1px var(--ow-color-primary); }
+.ch-style-card:has(input:focus-visible) { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
+.ch-style-card:has(input:disabled) { background: none; cursor: default; }
+/* What cannot be chosen has a pale drawing and a plain name. Its words stay readable: they say what it is. */
+.ch-style-card:not([data-chosen]):has(input:disabled) .ch-style-drawing { opacity: .45; }
+.ch-style-card:not([data-chosen]):has(input:disabled) .ch-style-name { font-weight: var(--ow-font-weight-regular); color: var(--ow-color-on-surface-variant); }
+.ch-style-name { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 20px; margin-block-start: 8px; font-weight: var(--ow-font-weight-medium); }
+.ch-style-name svg { flex: none; color: var(--ow-color-primary); }
+.ch-style .ch-style-card small { font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); color: var(--ow-color-on-surface-variant); }
+
+.ch-style-drawing { display: block; width: 100%; height: 56px; }
+.ch-style-drawing:dir(rtl) { transform: scaleX(-1); }
+.ch-style-drawing .picture { fill: var(--ow-color-outline-variant); }
+.ch-style-drawing .text { fill: var(--ow-color-outline); }
+.ch-style-drawing .neutral { fill: var(--ow-color-surface-container-highest); }
+.ch-style-drawing .accent { fill: var(--ow-color-primary-container); }
+.ch-style-drawing .menu { fill: var(--ow-color-surface); stroke: var(--ow-color-outline); }
+
+.ch-style-choices { display: grid; }
+.ch-style-choice { flex-wrap: wrap; gap: 6px 16px; min-height: 54px; padding-block: 7px; box-sizing: border-box; }
+.ch-style-choice > div:first-child { flex: 1 1 160px; min-width: 0; }
+.ch-style .ch-settings-row small { font-weight: var(--ow-font-weight-regular); line-height: var(--ow-font-line-16); }
+.ch-style-choice .ch-segments { flex: 0 1 auto; flex-direction: row; min-width: 0; }
+.ch-style-choice .ch-segments span { display: flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 12px; text-align: center; line-height: 16px; }
+.ch-style-swatch { flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-4); }
+.ch-style-swatch[data-fill="neutral"] { background: var(--ch-neutral); }
+.ch-style-swatch[data-fill="accent"] { background: var(--ow-color-primary-container); }
+/* No fill: a stroke through an empty square, so that it is not taken for white. */
+.ch-style-swatch[data-fill="none"] { background: linear-gradient(to top right, transparent calc(50% - .75px), var(--ow-color-outline) calc(50% - .75px) calc(50% + .75px), transparent calc(50% + .75px)); }
+
+.ch-style-source { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; min-height: 32px; margin: 0; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); }
+/* The button's words end where the controls above it end. */
+.ch-style-source > button { margin-inline-end: -12px; }
+
+@container message-style (width < 440px) {
+  .ch-style-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ch-style-choice > div:first-child { flex-basis: 100%; }
+  .ch-style-choice .ch-segments { flex: 1 1 auto; }
+  .ch-style-choice .ch-segments label { flex: 1 1 0; }
+}
+@media (pointer: coarse) {
+  .ch-style-choice .ch-segments span { min-height: 40px; }
+}
+
+/* In Admin: whom the style is for, above it, and whether people may leave it, below. */
+.ch-style-place { display: flex; align-items: end; flex-wrap: wrap; gap: 12px 16px; }
+.ch-style-place > * { flex: 0 1 260px; min-width: min(100%, 200px); }
+.ch-style-admin { max-width: 720px; }
+.ch-style-admin + .ch-error, .ch-style-place + .ch-style-admin { margin-block-start: 16px; }
+.ch-style-personal { padding-block-start: 12px; border-block-start: 1px solid var(--ow-color-divider-subtle); }

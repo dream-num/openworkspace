@@ -26,6 +26,8 @@ Both interface packs use a single surface up to 360px wide, with an 8px inset an
 
 **Profile and appearance** opens with an editable profile and the theme controls below it. Portrait changes apply immediately. Save applies the display name and signature together. The editor waits for the organization’s permissions and offers a retry if it cannot read them. The local workspace has only appearance controls. The desktop navigation and phone drawer list the same available sections.
 
+**Message style** follows Notifications in the Account group while Chat is offered. It is the same panel as in Chat's settings ([Message style](chat.md#message-style)), on a shared card in the 792px column, and each choice holds without a Save button.
+
 **AI assistant** groups peer links for Agent profile, Instructions & style, Memory, Background work, Permissions & approvals, Activity log and Voice & speech. Skills appears when models are available. **Apps & connections** groups Shared agents, Connections, Workspace apps and Model service according to the current account's access. Each link changes the content in the same settings shell. The mobile drawer closes on selection.
 
 **Ask** holds the operational pages. Task progress shows running work, results and failures. Needs approval collects decisions and pending changes. The Pending changes link in Permissions & approvals opens this queue. When Ask is unavailable, it opens the review page for outside agents directly. Scheduled tasks holds concrete schedules including reports and meeting preparation. Settings in Ask opens Agent profile in the same shell as the account menu.

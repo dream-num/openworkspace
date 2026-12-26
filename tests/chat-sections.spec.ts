@@ -193,10 +193,12 @@ test("a compact drawer keeps shortcuts, hidden unread counts and the open conver
       await expect(timeline.getByText("Update 0", { exact: true })).toBeVisible();
       await hedy.unroute(get);
       if (pack === "slack") {
+        // The message style, and no longer the pack, puts one's own messages at the start.
+        await call(hedy, "chat.style.update", { preset: "slack" });
         await call(hedy, "chat.message.send", { conversation: groups[0], text: "Acknowledged" });
         const bubble = hedy.locator(".ch-message.own .ch-receipt-line .ch-bubble").filter({ hasText: "Acknowledged" });
         await expect(bubble).toBeVisible();
-        expect((await bubble.boundingBox())!.x).toBeLessThan(panel!.x + panel!.width / 2);
+        await expect.poll(async () => (await bubble.boundingBox())!.x).toBeLessThan(panel!.x + panel!.width / 2);
         await bubble.hover();
         await expect(hedy.locator(".ch-message.own .ch-actions")).toBeVisible();
         await info.attach("compact-message-actions", { body: await hedy.screenshot(), contentType: "image/png" });
@@ -205,6 +207,7 @@ test("a compact drawer keeps shortcuts, hidden unread counts and the open conver
   } finally {
     gate.resolve();
     await hedy.unroute(get);
+    await call(hedy, "chat.style.update", { reset: true });
     await hedy.goto("about:blank");
     for (const conversation of groups) {
       for (const page of accounts) await call(page, "chat.conversation.leave", { conversation });

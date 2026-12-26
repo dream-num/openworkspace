@@ -6,6 +6,7 @@ import { MessageReceipt, Readers } from "./Receipts";
 import { External, personCardOf } from "./PersonLabel";
 import { Quote } from "./Quote";
 import { conversationHref, paneRoute, useHomePane } from "./home-pane";
+import { flatMessages, showRowTime, useRowTime, useStyleOfMessages } from "./message-style";
 import type { TranslatedMention } from "@open-workspace/core/translation";
 import { routes } from "@open-workspace/core/api";
 import type { ResolvedCard, ResolvedCardKind, ResolvedCardOk, ResourceLinkTarget } from "@open-workspace/core/resource-links";
@@ -608,6 +609,10 @@ export type DisplayMessage = ChatMessage & { delivery?: "sending" | { retry(): v
 interface MessageProps {
   message: DisplayMessage; time: string; conversation: ConversationView; me: string; people: Map<string, ChatPerson>; actions: MessageActions;
   compact?: boolean; highlighted?: boolean; meetReady: boolean; takeBack?: TakeBackPolicy; canReedit?: boolean; onReedit?: (message: ChatMessage) => void;
+  /** The first message of the row of one person's messages this one stands in; its own id when left out. */
+  row?: string;
+  /** Keeps the message's actions shown, for the picture of a style. */
+  actionsShown?: boolean;
   children?: ReactNode;
 }
 
@@ -709,7 +714,15 @@ function positionMoreMenu(menu: HTMLDivElement, trigger: HTMLButtonElement, clos
   };
 }
 
-function MessageRow({ message, time, conversation, me, people, actions, compact, highlighted, meetReady, takeBack, canReedit, onReedit, children, locale }: MessageProps & { locale: string }) {
+/** The time of whichever message of a row is pointed at. A screen reader has each time in its message's name. */
+function RowTime({ row }: { row: string }) {
+  return <span className="ch-row-time" aria-hidden>{useRowTime(row)}</span>;
+}
+
+/** The time of a following message has the width of a picture: a day part in front of the hour, as in Chinese, is left out. */
+const shortTime = (time: string) => time.replace(/^\P{Nd}+/u, "");
+
+function MessageRow({ message, time, conversation, me, people, actions, compact, row = message.id, actionsShown, highlighted, meetReady, takeBack, canReedit, onReedit, children, locale }: MessageProps & { locale: string }) {
   const t = useT();
   const inHome = useHomePane();
   // A3's action and A5's automatic translation show their result the same way: in place of the text, with the
@@ -722,6 +735,9 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
   const pendingTodoReminder = !message.todoReminder && conversation.kind === "space" && message.sender.kind === "app"
     && (message.sender.personalAgent || message.sender.organizationAgent || message.sender.spaceAgent) && message.id.startsWith(TODO_REMINDER_MESSAGE_PREFIX);
   const mine = !app && message.sender.id === me;
+  const style = useStyleOfMessages();
+  const atEnd = mine && style.side === "end";
+  const pictureSize = flatMessages(style) ? 36 : 32;
   const personal = !app && !message.delivery && !message.edited && !message.removed && message.mentions.find(item => item.secretary);
   const taskLink = conversation.kind === "space" && !app && !message.quote && !message.forwarded && !message.voice && !message.files.length
     && isTaskMention(message, message.links) ? message.links?.[0] : undefined;
@@ -755,6 +771,11 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
   const removed = Boolean(message.removed);
   const interactive = !delivery && !removed;
   const group = conversation.kind === "group" || conversation.kind === "space";
+  // Between two people the pictures and the sides already say who wrote. What is not a person always says what it is.
+  const briefNames = style.names === "compact";
+  const named = !briefNames || group || app;
+  const [pointed, setPointed] = useState(false);
+  const [focused, setFocused] = useState(false);
   const receipts = conversation.receiptsAvailable !== false && !message.unavailable && !message.notice && !removed;
   let marker: ReactNode;
   if (delivery === "sending") {
@@ -774,6 +795,13 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
   const reviewedActivity = reviewedReply && (message.poll || message.survey);
   const hasBubble = !taskLink && !reviewedActivity && Boolean(message.text || message.quote || message.voice);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const actionsOpen = Boolean(actionsShown || moreOpen || reacting || sheetOpen);
+  const timeShown = briefNames && (pointed || focused || actionsOpen);
+  useEffect(() => {
+    if (!timeShown) return;
+    showRowTime(row, message.id, time);
+    return () => showRowTime(row, message.id, undefined);
+  }, [timeShown, row, message.id, time]);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const longPressTimer = useRef<number | undefined>(undefined);
@@ -1067,9 +1095,64 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
   );
   const label = delivery ? t(delivery === "sending" ? "chat.sending" : "chat.notSent")
     : t("chat.messageFrom", { name: senderDisplayName, time });
-  return <article className={`ch-message ${mine ? "own" : ""} ${compact ? "compact" : ""} ${highlighted ? "highlighted" : ""} ${removed ? "removed" : ""}`} id={delivery ? undefined : `message-${message.id}`}
+  const toolbar = interactive && <div className="ch-actions" role="toolbar" aria-label={t("chat.messageActions")} data-menu-open={actionsShown || moreOpen || reacting ? "true" : undefined}>
+    <div className="ch-actions-pill ch-actions-reactions" role="group" aria-label={t("chat.quickReactions")}>
+      {quickEmojis.map((emoji) => {
+        const pressed = message.reactions.some((reaction) => reaction.emoji === emoji && reaction.mine);
+        const label = t("chat.quickReaction", { emoji });
+        return <button key={emoji} type="button" data-testid="chat-quick-reaction" aria-label={label} title={label} aria-pressed={pressed}
+          onErrorCapture={() => actions.onQuickReactionUnavailable?.(emoji)}
+          onClick={() => actions.react(message, emoji, !pressed)}><EmojiGlyph value={emoji}/></button>;
+      })}
+    </div>
+    <div className="ch-actions-pill ch-actions-tools" role="group" aria-label={t("chat.moreMessageActions")}>
+      <button ref={emojiTrigger} type="button" aria-expanded={reacting} aria-label={t("chat.addReaction")} title={t("chat.addReaction")} onClick={() => { setMoreOpen(false); setReacting(!reacting); }}><SmilePlus size={18}/></button>
+      {replyActions.map((item) => <button key={item.key} type="button" aria-label={item.label} title={item.label} onClick={item.onSelect}>{item.icon}</button>)}
+      {canEdit && (editDisabledReason
+        ? <button type="button" disabled aria-label={t("chat.edit")} title={editDisabledReason} aria-description={editDisabledReason}><Pencil size={18}/></button>
+        : <button type="button" aria-label={t("chat.edit")} title={t("chat.edit")} onClick={() => actions.edit!(message)}><Pencil size={18}/></button>)}
+      {moreGroups.length > 0 && <div className="ch-more-wrap">
+        <button ref={moreTriggerRef} type="button" className="ch-more-trigger" aria-label={t("chat.moreOptions")} title={t("chat.moreOptions")}
+          aria-haspopup="menu" aria-expanded={moreOpen}
+          onClick={() => { setReacting(false); refreshClock(); setMoreOpen((open) => !open); }}>
+          <EllipsisVertical size={18}/>
+        </button>
+        {moreOpen && <div ref={moreMenuRef} popover="manual" className="ch-more-menu" role="menu" data-testid="chat-more-menu" aria-label={t("chat.moreOptions")} onKeyDown={handleMoreMenuKeyDown}>
+          {moreGroups.map((group, groupIndex) => <div key={groupIndex} className="ch-more-group" role="group">
+            {groupIndex > 0 && <hr className="ch-more-divider" role="separator"/>}
+            {group.map((item) => <button key={item.key} type="button" role="menuitem" className={item.danger ? "danger" : undefined}
+              data-testid={item.testId} data-action={item.key} disabled={item.disabled} title={item.reason} aria-description={item.reason}
+              onClick={() => {
+                if (item.disabled) return;
+                setMoreOpen(false);
+                item.onSelect?.();
+              }}>
+              <span className="ch-more-icon" aria-hidden>{item.icon}</span>
+              <span className="ch-more-label">
+                <span>{item.label}</span>
+                {item.disabled && item.reason && <small className="ch-more-reason">{item.reason}</small>}
+              </span>
+            </button>)}
+          </div>)}
+        </div>}
+      </div>}
+    </div>
+    {reacting && <EmojiPicker trigger={emojiTrigger} onPick={(emoji) => { setReacting(false); actions.react(message, emoji, true); }} onClose={() => setReacting(false)}/>}
+  </div>;
+  // Right behind the bubble the menu is part of its line, which leaves room for it. A card alone keeps it above.
+  const menuBeside = style.menu === "beside" && Boolean(toolbar) && (hasBubble || Boolean(attachments));
+  const inLine = (content: ReactNode, menu: boolean) => marker || menu
+    ? <div className="ch-receipt-line">{atEnd && marker}{content}{!atEnd && marker}{menu && toolbar}</div> : content;
+  return <article className={`ch-message ${mine ? "own" : ""} ${atEnd ? "end" : ""} ${compact ? "compact" : ""} ${highlighted ? "highlighted" : ""} ${removed ? "removed" : ""}`} id={delivery ? undefined : `message-${message.id}`}
     tabIndex={interactive ? 0 : undefined} data-message={delivery ? undefined : message.id} data-starred={message.starred ? "true" : undefined} aria-label={label}
-    onFocus={refreshClock}
+    data-pointed={actionsShown || undefined}
+    onFocus={() => { refreshClock(); setFocused(true); }}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
+    onPointerOver={briefNames ? (event) => {
+      // A finger has no hover: there the time shows while the message's sheet is open.
+      if (event.pointerType !== "touch") setPointed(style.menu === "row" || Boolean((event.target as Element).closest("[data-message-content], .ch-actions")));
+    } : undefined}
+    onPointerLeave={briefNames ? () => setPointed(false) : undefined}
     onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={clearLongPress} onPointerCancel={clearLongPress}
     onContextMenu={(event) => {
       if (!interactive || !window.matchMedia?.("(max-width: 600px)").matches) return;
@@ -1078,17 +1161,17 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
       refreshClock();
       setSheetOpen(true);
     }}>
-    <div className="ch-gutter">{compact ? <span className="ch-hover-time">{time}</span> : clickableSender
-      ? <PersonName id={message.sender.id} entry={{ name: senderDisplayName }} fallbackCard={senderCard}><Avatar plain person={message.sender}/></PersonName>
-      : <Avatar person={message.sender}/>}</div>
+    <div className="ch-gutter">{compact ? !briefNames && <span className="ch-hover-time">{shortTime(time)}</span> : clickableSender
+      ? <PersonName id={message.sender.id} entry={{ name: senderDisplayName }} fallbackCard={senderCard}><Avatar plain person={message.sender} size={pictureSize}/></PersonName>
+      : <Avatar person={message.sender} size={pictureSize}/>}</div>
     <div className="ch-body">
       {!compact && <div className="ch-head">
-        <span className="ch-name">{clickableSender
+        {named && <><span className="ch-name">{clickableSender
           ? <PersonName id={message.sender.id} entry={{ name: senderDisplayName }} fallbackCard={senderCard}><AuthorName author={message.sender}/></PersonName>
           : <AuthorName author={message.sender}/>}</span>
         {message.sender.kind === "person" && message.sender.state === "departed" && <span className="ch-chip ch-former-badge">{t("chat.formerMember")}</span>}
-        {message.sender.kind === "person" && message.sender.external && <External/>}
-        <time dateTime={new Date(message.sentAt).toISOString()}>{time}</time>
+        {message.sender.kind === "person" && message.sender.external && <External/>}</>}
+        {briefNames ? <RowTime row={row}/> : <time dateTime={new Date(message.sentAt).toISOString()}>{time}</time>}
         {conversation.kind === "ephemeral" && message.expiresAt !== undefined && !removed && (
           <EphemeralCountdown expiresAt={message.expiresAt} readTriggeredAt={message.readTriggeredAt}/>
         )}
@@ -1103,7 +1186,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
         <span>{removedNoticeText(message, me, t)}</span>
         {isOwnRecall && canReedit && onReedit && <button type="button" className="ch-reedit" onClick={() => onReedit(message)}>{t("chat.reedit")}</button>}
       </p> : <p className="ch-removed">{t("chat.messageRemoved")}</p>) : <>
-        {marker && hasBubble ? <div className="ch-receipt-line">{marker}{bubble}</div> : bubble}
+        {hasBubble ? inLine(bubble, menuBeside) : bubble}
         {translation && readable && <TranslationToggle from={translation.from} original={original} onToggle={() => setOriginal(!original)}/>}
         {asking && !translation && <div className="ch-translation">
           {asking === "loading" ? <p role="status">{t("chat.translating")}</p> : <p role="alert">{asking.error}</p>}
@@ -1111,7 +1194,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
         {app && message.thread && message.task && <ThreadTaskStatus key={message.task.task} conversation={conversation.id} task={message.task} me={me} onCancel={(id) => actions.cancelTask(message, id)}/>}
         {message.edited && <span className="ch-edited">{t("chat.edited")}</span>}
         {/* File attachments and recognized workspace link cards hang underneath the bubble (CHAT-040, CHAT-130, CHAT-134). */}
-        {marker && !hasBubble && attachments ? <div className="ch-receipt-line">{marker}{attachments}</div> : attachments}
+        {!hasBubble && attachments ? inLine(attachments, menuBeside) : attachments}
         {message.agentAnswer && <AnswerFeedback message={message} conversation={conversation}/>}
         {message.todoReminder && <TodoReminderCardView card={message.todoReminder}/>}
         {pendingTodoReminder && <PendingTodoReminder key={message.id} conversation={conversation.id} message={message.id}/>}
@@ -1133,50 +1216,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
       </>}
       {children}
     </div>
-    {interactive && <div className="ch-actions" role="toolbar" aria-label={t("chat.messageActions")} data-menu-open={moreOpen || reacting ? "true" : undefined}>
-      <div className="ch-actions-pill ch-actions-reactions" role="group" aria-label={t("chat.quickReactions")}>
-        {quickEmojis.map((emoji) => {
-          const pressed = message.reactions.some((reaction) => reaction.emoji === emoji && reaction.mine);
-          const label = t("chat.quickReaction", { emoji });
-          return <button key={emoji} type="button" data-testid="chat-quick-reaction" aria-label={label} title={label} aria-pressed={pressed}
-            onErrorCapture={() => actions.onQuickReactionUnavailable?.(emoji)}
-            onClick={() => actions.react(message, emoji, !pressed)}><EmojiGlyph value={emoji}/></button>;
-        })}
-      </div>
-      <div className="ch-actions-pill ch-actions-tools" role="group" aria-label={t("chat.moreMessageActions")}>
-        <button ref={emojiTrigger} type="button" aria-expanded={reacting} aria-label={t("chat.addReaction")} title={t("chat.addReaction")} onClick={() => { setMoreOpen(false); setReacting(!reacting); }}><SmilePlus size={18}/></button>
-        {replyActions.map((item) => <button key={item.key} type="button" aria-label={item.label} title={item.label} onClick={item.onSelect}>{item.icon}</button>)}
-        {canEdit && (editDisabledReason
-          ? <button type="button" disabled aria-label={t("chat.edit")} title={editDisabledReason} aria-description={editDisabledReason}><Pencil size={18}/></button>
-          : <button type="button" aria-label={t("chat.edit")} title={t("chat.edit")} onClick={() => actions.edit!(message)}><Pencil size={18}/></button>)}
-        {moreGroups.length > 0 && <div className="ch-more-wrap">
-          <button ref={moreTriggerRef} type="button" className="ch-more-trigger" aria-label={t("chat.moreOptions")} title={t("chat.moreOptions")}
-            aria-haspopup="menu" aria-expanded={moreOpen}
-            onClick={() => { setReacting(false); refreshClock(); setMoreOpen((open) => !open); }}>
-            <EllipsisVertical size={18}/>
-          </button>
-          {moreOpen && <div ref={moreMenuRef} popover="manual" className="ch-more-menu" role="menu" data-testid="chat-more-menu" aria-label={t("chat.moreOptions")} onKeyDown={handleMoreMenuKeyDown}>
-            {moreGroups.map((group, groupIndex) => <div key={groupIndex} className="ch-more-group" role="group">
-              {groupIndex > 0 && <hr className="ch-more-divider" role="separator"/>}
-              {group.map((item) => <button key={item.key} type="button" role="menuitem" className={item.danger ? "danger" : undefined}
-                data-testid={item.testId} data-action={item.key} disabled={item.disabled} title={item.reason} aria-description={item.reason}
-                onClick={() => {
-                  if (item.disabled) return;
-                  setMoreOpen(false);
-                  item.onSelect?.();
-                }}>
-                <span className="ch-more-icon" aria-hidden>{item.icon}</span>
-                <span className="ch-more-label">
-                  <span>{item.label}</span>
-                  {item.disabled && item.reason && <small className="ch-more-reason">{item.reason}</small>}
-                </span>
-              </button>)}
-            </div>)}
-          </div>}
-        </div>}
-      </div>
-      {reacting && <EmojiPicker trigger={emojiTrigger} onPick={(emoji) => { setReacting(false); actions.react(message, emoji, true); }} onClose={() => setReacting(false)}/>}
-    </div>}
+    {!menuBeside && toolbar}
     {interactive && sheetOpen && <div className="ch-sheet-backdrop" onClick={() => setSheetOpen(false)}>
       <div className="ch-message-sheet" role="dialog" aria-modal="true" aria-label={t("chat.messageActions")} data-testid="chat-message-sheet" onClick={(event) => event.stopPropagation()}>
         <div className="ch-sheet-handle" aria-hidden/>

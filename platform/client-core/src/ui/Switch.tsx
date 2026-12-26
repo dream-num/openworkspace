@@ -12,6 +12,8 @@ export interface SwitchProps {
   id?: string;
   label?: ReactNode;
   "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
   "data-testid"?: string;
   className?: string;
 }
@@ -28,6 +30,8 @@ export function Switch({
   id,
   label,
   "aria-label": ariaLabel,
+  "aria-labelledby": labelledBy,
+  "aria-describedby": describedBy,
   "data-testid": testId,
   className = "",
 }: SwitchProps) {
@@ -42,6 +46,8 @@ export function Switch({
       readOnly={readOnly}
       required={required}
       aria-label={ariaLabel}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
       data-testid={testId}
       className={`ow-ui-switch ${label ? "" : className}`.trim()}
     >

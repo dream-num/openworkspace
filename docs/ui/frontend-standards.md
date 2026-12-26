@@ -14,6 +14,7 @@ A person moves between the page and the [desktop client](../../apps/desktop/READ
 
 - It covers what a person sees and does: the arrangement, the icon and the words of each control, the order of menus, the states, the cards, empty places, keyboard shortcuts and default colors. The page is the reference where the two differ, unless the difference is recorded with its reason in the relevant UI page or in the client's [DESIGN.md](../../apps/desktop/DESIGN.md).
 - Exempt is what only one of them has. The client opens Admin in the browser and has no phone layout, interface packs or right-to-left arrangement. The page has no window, tray, sync folder or updates of its own.
+- Chat stands in three columns in the client and in two on the page ([DESIGN.md](../../apps/desktop/DESIGN.md#the-columns-and-the-messages-of-chat)). Its groups, their order of conversations and what a conversation shows are the same.
 - An icon is chosen by its use. Look at the symbol that the name in `scripts/icons.mjs` stands for before using it, and give a new use a name of its own. The client takes the symbol that the page has in the same place.
 - Compare both with the same workspace, person and state, in a light and a dark palette and in English and Chinese, and put the two pictures in the pull request.
 - Where the other side cannot follow in the same pull request, open an issue labeled `area:desktop` that names the places, and link it under Not done. A difference without one is a defect.

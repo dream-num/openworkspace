@@ -1,6 +1,6 @@
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { holdsPrivilege, useAdminGrants } from "@open-workspace/client-core/admin";
+import { holdsPrivilege, useAdminGrants, type AdminPageProps } from "@open-workspace/client-core/admin";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { formatWhen } from "@open-workspace/client-core/model";
@@ -12,6 +12,7 @@ import { AdminForwardRules } from "./ForwardRules";
 import { ForwardPolicy } from "./ForwardPolicy";
 import { AdminEmoji } from "./OrganizationEmoji";
 import { ChatPolicyPanel } from "./ChatPolicyPanel";
+import { MessageStylePolicy } from "./MessageStylePolicy";
 import "./chat.css";
 
 /*
@@ -70,7 +71,12 @@ function ConversationMembers({ entry }: { entry: Listed }) {
   </details>;
 }
 
-export default function AdminChat({ panel }: { panel?: string }) {
+export default function AdminChat(props: AdminPageProps) {
+  // Its people read nothing else here: a department's administrator is refused what the rest of the page asks for.
+  return props.panel === "style" ? <MessageStylePolicy scopes={props.delegatedScopes} roleAssignments={props.roleAssignments}/> : <ChatAdministration panel={props.panel}/>;
+}
+
+function ChatAdministration({ panel }: { panel?: string }) {
   const t = useT();
   const locale = useLocale();
   const grants = useAdminGrants();

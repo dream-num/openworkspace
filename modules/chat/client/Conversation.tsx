@@ -130,6 +130,7 @@ function Timeline({ readingSummary, messages, gap, fillGap, formatTime, conversa
   const breaks = dayBreaks(messages, displayFormats()?.day ?? dayIn(deviceTimeZone()));
   const shown: React.ReactNode[] = [];
   let previous: ChatMessage | undefined;
+  let row = "";
   let marked = false;
   for (const message of messages) {
     if (!message.delivery && gap && previous && previous.position < gap.before && message.position >= gap.before) {
@@ -148,9 +149,10 @@ function Timeline({ readingSummary, messages, gap, fillGap, formatTime, conversa
       if (conversation.kind === "space" && conversation.agent?.summaries && !conversation.encrypted) shown.push(<CatchUpOffer key="catch-up" conversation={conversation} readingSummary={readingSummary}/>);
     }
     const compact = Boolean(previous?.sender.kind === "person" && message.sender.kind === "person" && !previous.notice && !message.notice && previous.sender.id === message.sender.id && message.sentAt - previous.sentAt < 5 * 60_000 && !message.removed);
+    if (!compact) row = message.id;
     const replies = message.replies;
     shown.push(<MessageView key={message.id} message={message} time={formatTime(message.sentAt)} conversation={conversation} me={me} people={people} actions={actions}
-      compact={compact} highlighted={message.id === highlight} meetReady={meetReady} takeBack={conversation.takeBack} canReedit={canReedit(message)} onReedit={onReedit}>
+      compact={compact} row={row} highlighted={message.id === highlight} meetReady={meetReady} takeBack={conversation.takeBack} canReedit={canReedit(message)} onReedit={onReedit}>
       {replies && replies.replies > 0 && threadLink && <a className={`ch-thread-summary ${replies.unread ? "unread" : ""}`} href={threadLink(message)}>
         <span className="ch-repliers">{replies.repliers.map((person) => <Avatar key={person.id} person={person} size={20}/>)}</span>
         <span className="ch-replies">{t("chat.replies", { count: replies.replies })}</span>

@@ -1248,3 +1248,6 @@ img.file-cover.whole { height: 100%; object-fit: contain; }
   .ow-slack-bar-btn, .ow-slack-bar-home, .ow-slack-bar-search form[role="search"], .ow-slack-workspace-badge, .ow-slack-rail-item, .ow-slack-rail-tile, .primary, .secondary, .icon-button, .text-button, .ow-panel-button, .popover > .popover-trigger { transition: none; }
 }
 }
+
+/* Slack's dark tonal surface is a shade from its ground: a gray bubble in it could not be seen (CHAT-175). */
+:root[data-theme="dark"] { --ch-neutral: var(--ow-color-surface-container-highest); }

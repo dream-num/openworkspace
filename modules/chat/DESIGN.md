@@ -252,7 +252,7 @@ With automatic translation on (CHAT-016), the conversation names the messages it
 
 A message that is not shown translated keeps **Translate message** among its actions, with the setting on or off. Its result shows the same way, with the same button. Editing or removing the original makes the row again, without its translation. A failed request appears on the message and the reader can retry.
 
-The gear in the bar opens **Chat settings**, laid out as Google Chat's: the sections as pills on the left, of which only Message & Media exists here, and a card holding the switch "Automatic translation" with where its value comes from. Under a lock the switch is disabled and the reason shown (CAT-45). The switch calls `translation.automatic.set`.
+The gear in the bar opens **Chat settings**, laid out as Google Chat's: the sections as pills on the left, of which Message & Media and Message style exist here. [Message style](../../docs/ui/chat.md#message-style) sets how messages look to the person, over `chat.style.get` and `chat.style.update`. Message & Media is a card holding the switch "Automatic translation" with where its value comes from. Under a lock the switch is disabled and the reason shown (CAT-45). The switch calls `translation.automatic.set`.
 
 ### From a message to a workbook and back
 

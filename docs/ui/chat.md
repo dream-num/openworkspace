@@ -456,7 +456,7 @@ Rendered inside `ChatPolicyPanel` (`Admin › Apps › Chat`) with the existing 
 
 `CHAT-139` to `CHAT-146` ([requirements-chat.md](../requirements-chat.md#41-workspace-link-cards-outside-link-previews-and-the-message-toolbar-lk0lk5)). Follows Google Chat's floating hover/focus toolbar above every message (plain bubbles and messages with cards) and three-group More menu (`docs/ui/chat.md`, "A space and its threads"):
 
-- Hovering a bubble, a standalone emoji, a voice message or a file-only card reveals actions. Blank space on the row stays inactive. Keyboard focus and the open menu keep actions reachable. The flat presentation aligns the toolbar with its left-aligned content.
+- Hovering a bubble, a standalone emoji, a voice message or a file-only card reveals actions. Blank space on the row stays inactive. Keyboard focus and the open menu keep actions reachable. Where the toolbar stands follows the [message style](#message-style). What follows describes it above the bubble.
 - **Two-pill hover / keyboard-focus toolbar (`.ch-actions`)**: floats above the message (`top: -24px`), rendered as two side-by-side rounded pill groups (`border-radius: 20px`, `padding: 2px 4px`, `28 × 28px` round icon buttons, `6px` gap between pills):
   - **Quick reactions pill (`.ch-actions-reactions`)**: 3 per-person most recently used emoji buttons synced across devices via user-scoped `chat.quickReactions`. Until a person has used 3 emoji, remaining slots are filled from the defaults `["👍", "😂", "❤️"]`; adding a reaction prepends that emoji to the caller's recent-3 list.
   - **Actions pill (`.ch-actions-tools`)** places Reply in thread and Quote in reply immediately after Add reaction when available. Edit follows for eligible authors, then More (`⋮`). With both reply actions and no Edit, the two pills together measured 232 × 34px in OWS on desktop Chrome. A message shows a thread summary beneath it once it has replies.
@@ -470,17 +470,19 @@ Rendered inside `ChatPolicyPanel` (`Admin › Apps › Chat`) with the existing 
 
 ## Message style
 
-`CHAT-175` ([requirements-chat.md](../requirements-chat.md)). The page and the desktop client draw messages, and the panel that sets their style, alike.
+`CHAT-175` ([requirements-chat.md](../requirements-chat.md)). The page and the desktop client draw messages, and the panel that sets their style, alike. What stands beside the messages differs: the client has its groups, their list and the conversation in [three columns](../../apps/desktop/DESIGN.md#the-columns-and-the-messages-of-chat), and the page keeps its sections as a tree.
 
 ### The five choices
 
 | Choice | Values | Drawn as |
 | --- | --- | --- |
-| `others` | `neutral`, `none` | `surface-tonal` bubble with 8 × 12px padding, 20px corners and 4px at the bottom of the sender's side; or the text alone, with no fill and no padding |
-| `own` | `accent`, `neutral`, `none` | `primary-container`, `surface-tonal` or no fill. All follow the color palette, so the accent is light blue in the default one |
+| `others` | `neutral`, `none` | `surface-tonal` bubble with 8 × 12px padding, 20px corners and 4px at the bottom of the sender's side; or the text alone, with no fill and no padding. In the Slack pack's dark theme and in the client's, where `surface-tonal` can hardly be told from the background, the gray is `surface-container-highest` |
+| `own` | `accent`, `neutral`, `none` | `primary-container`, the gray of `others` or no fill. All follow the color palette, so the accent is light blue in the default one |
 | `side` | `end`, `start` | One's own messages at the end of the line without a picture; or at the start with the picture and name like everyone's |
 | `menu` | `above`, `row`, `beside` | See below |
 | `names` | `full`, `compact` | See below |
+
+`start` and `end` follow the reading direction: in Arabic and Persian one's own messages at the start stand on the right. The interface pack keeps the shape of the menu's pills, small corners in Slack's, whatever the style. A quote in a message without a bubble keeps a tonal fill of its own.
 
 | Preset | `others` | `own` | `side` | `menu` | `names` |
 | --- | --- | --- | --- | --- | --- |
@@ -488,33 +490,37 @@ Rendered inside `ChatPolicyPanel` (`Admin › Apps › Chat`) with the existing 
 | `slack` | `none` | `none` | `start` | `row` | `full` |
 | `lark` | `neutral` | `accent` | `start` | `beside` | `compact` |
 
-**Without any bubble** (`others` and `own` both `none`) the rows are flat: 36px pictures with small corners and 6px above and below each message. With any bubble the pictures are round.
+**Without any bubble** (`others` and `own` both `none`) the rows are flat: 36px pictures with small corners and 6px above and below each message, the following ones too. With any bubble the pictures are round.
+
+**Read receipts** of one's own messages stand before the bubble with `side` `end`. With `start` they stand 2px behind it, so that all bubbles begin on one line. Behind a picture or a file the receipt follows the picture, and behind a text without a bubble it is level with the line and does not make the row higher.
 
 **The menu** is the one of "Message hover toolbar, More menu, and phone action sheet" in three places:
 
 - `above`: over the top edge of the bubble, as described there.
-- `row`: at the end of the row, over its top edge, whatever the width of the message. The whole row answers the pointer and gets the hover fill.
-- `beside`: 8px behind the bubble's end, level with its bottom edge. The bubble's largest width leaves room for it, so it never covers the message or leaves the conversation. Moving the pointer from the bubble to the menu keeps it open.
+- `row`: at the end of the row, over its top edge, whatever the width of the message: its top 24px above the row's and its end 12px before the row's. The whole row answers the pointer and gets a fill of half the hover color, with 12px corners and 8px in from both sides. A click on a row does not keep its menu open.
+- `beside`: 8px behind the bubble's end, or behind the receipt that follows it, level with the bubble's bottom edge. The bubble's largest width leaves room for it, so it never covers the message or leaves the conversation. Moving the pointer from the bubble to the menu keeps it open. Where the conversation's column is narrower than 600px, as in the thread pane and the pop-up, the menu stands as with `above`. So does the menu of a message that is a poll or an approval alone.
+
+Where nothing can hover, `row` and `beside` have no menu of their own: holding a message opens the action sheet as in every style.
 
 **Names and times**
 
-- `full`: the picture, the name and the time above the first of someone's messages in a row, and the time beside each following one on hover.
-- `compact` in a group or a space: the first message of someone's row has the name alone above it. The picture stands level with the first bubble, not with the name. Pointing at any message of the row shows that message's time after the name.
-- `compact` in a direct conversation: no name. Pointing at a message shows its time above the first bubble of the row, in space that is always there: nothing moves.
+- `full`: the picture, the name and the time above the first of someone's messages in a row, and the time beside each following one on hover. That time stands in the 40px gutter on one line, in tabular figures, ends towards the bubble and is level with its first line. A day part that the language puts before the hour, as Chinese and Korean do, is left out there. One's own following messages at the end of the line show none.
+- `compact` in a group or a space: the first message of someone's row has the name alone above it, in a line 20px high. The picture stands level with the first bubble, not with the name. Pointing at any message of the row shows that message's time after the name, or before it for one's own at the end of the line. A screen reader reads the name, then the time, in both.
+- `compact` in a direct conversation: no name. Pointing at a message shows its time above the first bubble of the row, in a line 20px high that is always there: nothing moves. Messages of apps and agents keep their name and mark.
 - A time shown on hover is also shown on keyboard focus and while the message's actions are open, and is always part of what a screen reader reads. One's own messages at the end of the line show their time at their end.
 
 ### The panel
 
 The same panel stands in Chat's settings (**Message style**), in personal settings under Account (**Message style**) and in Admin › Apps › Chat › **Message style**. From top to bottom:
 
-1. **Preview**: 12px corners, the conversation's background, 16px padding. A group with two messages from someone and one of one's own, drawn by the same code or the same measures as a conversation, with the menu open on the second message. It changes with each choice at once. It is one picture to a screen reader.
-2. **Style**: four cards in a row, two by two under 480px: Google, Slack, Lark and Custom. Each has a 56px high drawing of its bubbles made of plain shapes, its name (14px, medium) and one line on it (12px). The chosen card has a 2px `primary` border and a check. The cards are one radio group. Custom cannot be chosen by itself: it is dimmed until a choice below differs from the presets.
-3. **The five choices**, one row each, at least 54px high: the label with a 12px hint under it, and at the end a segmented control with every value written out. The bubbles' values carry a 14px swatch of their color. Next to the bubble is disabled while one's own messages are on the right, and the hint says why. Moving one's own messages to the right with that menu chosen changes the menu to above the bubble.
+1. **Preview**: 12px corners, the conversation's background, 16px padding on all sides, with nothing above the first name. A group with two messages from someone and one of one's own, drawn by the same code or the same measures as a conversation, with the menu open on the second message in the chosen place at every width: with `beside` the bubble wraps where the menu needs the room, and under 420px the menu is drawn without the quick reactions. It changes with each choice at once. It is one picture to a screen reader.
+2. **Style**: four cards in a row, two by two where the panel is narrower than 440px: Google, Slack, Lark and Custom. Each has a 56px high drawing of its bubbles made of plain shapes, its name (14px, medium) and one line on it (12px). The chosen card has a 2px `primary` border and a check. The cards are one radio group. Custom cannot be chosen by itself: until a choice below differs from the presets, its radio is disabled and its drawing is pale, while its words keep their contrast.
+3. **The five choices**, one row each, at least 54px high: the label with a 12px hint under it, and at the end a segmented control with every value written out. The bubbles' values carry a 14px swatch of their color. One's own messages are Left, then Right. Next to the bubble is disabled while one's own messages are on the right, and the hint says why. Moving one's own messages to the right with that menu chosen changes the menu to above the bubble.
 4. **Whose choice it is**, 12px, with **Use the default style** beside it when there is a choice of one's own to drop.
 
 Each choice holds at once, with no Save button, and goes back with a message when the server refuses it. When people may not choose, a line at the top says that the organization sets the style, everything is disabled, and the preview shows the style in effect.
 
-In Admin the panel starts with whom it is for (the organization, a department or a group) and ends with the switch **Let people choose their own style**. Both the style and the switch say where they come from, and **Inherit** drops what is set at that level.
+In Admin the panel starts with whom it is for (the organization, a department or a group) and ends with the switch **Let people choose their own style**. Both the style and the switch say where they come from, and **Inherit** drops what is set at that level. Who administers Chat for departments alone finds this tab and no other of the Chat page, without the choice of whom it is for, and chooses among their departments.
 
 ## Capture: screenshots and screen recordings (CP1)
 

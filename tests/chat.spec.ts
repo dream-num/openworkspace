@@ -2823,7 +2823,7 @@ test("CAT-44 and CAT-45: with automatic translation on, another's message shows 
     await grace.getByRole("button", { name: "Chat settings" }).click();
     const settings = grace.getByRole("dialog", { name: "Chat settings" });
     await expect(settings).toHaveCSS("border-radius", "28px");
-    await expect(settings.getByRole("link", { name: "Message & Media" })).toHaveCSS("height", "56px");
+    await expect(settings.getByRole("tab", { name: "Message & Media" })).toHaveCSS("height", "56px");
     const toggle = settings.getByRole("switch", { name: "Automatic translation" });
     await expect(toggle).toHaveAttribute("aria-checked", "false");
     await expect(toggle).toHaveCSS("width", "39px");

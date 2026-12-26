@@ -2,6 +2,7 @@ import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { chatPlace, chatRoute, DEFAULT_QUICK_REACTIONS, normalizeQuickReactions, type ChatInvitationView, type ChatPerson, type ChatSectionView, type ConversationView, type EphemeralPolicy } from "@open-workspace/chat-contracts";
+import { messageStylePresets } from "@open-workspace/chat-contracts/message-style";
 import { snippet } from "@open-workspace/chat-contracts/text";
 import { CHAT_MESSAGE_PRESENTATION } from "@open-workspace/core/interface";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
@@ -38,6 +39,7 @@ import { ChatSettings } from "./Settings";
 import { conversationHref, HomePane, inHomePane, searchHref } from "./home-pane";
 import { HomeColumn } from "./HomeColumn";
 import { taskPlace, TaskView } from "./Task";
+import { MessageStyleContext, messageStyleData, useMessageStyle } from "./message-style";
 import { Avatar, External } from "./Message";
 import { InboxSection, useInbox } from "./Inbox";
 import { BrowseSpaces, ChatEmptyState, Found, EmptyPanel, HomeList, HomeSelection, MentionsList, SearchView, StarredView } from "./Views";
@@ -53,7 +55,7 @@ import { BrowseSpaces, ChatEmptyState, Found, EmptyPanel, HomeList, HomeSelectio
 interface BuiltinCollapsed { agents: boolean; direct: boolean; spaces: boolean }
 const OPEN_SECTIONS: BuiltinCollapsed = { agents: false, direct: false, spaces: false };
 
-// Presentation option declared by Chat (U8-5, AC7): default "bubble" or "flat" (flat message rows).
+// The interface pack's option (U8-5, AC7): how Home's rows look, and the messages until the person's style is known.
 registerPresentationOption(CHAT_MESSAGE_PRESENTATION, ["bubble", "flat"], "bubble");
 
 type Status = { configured: boolean; ready: boolean; reason?: string; notificationPauseMinutes?: number[]; ephemeral?: EphemeralPolicy; hasMailbox?: boolean; hasTasks?: boolean; quickReactions?: string[] } | { missing: string };
@@ -62,12 +64,14 @@ export default function Chat({ app, route, files }: AppPageProps) {
   const t = useT();
   const headerAction = useSidebarHeaderAction();
   const locale = useLocale();
-  const messagePresentation = usePresentation(CHAT_MESSAGE_PRESENTATION, "bubble");
+  const presentation = usePresentation(CHAT_MESSAGE_PRESENTATION, "bubble");
   const who = useSession();
   const sharedNotifications = !!notificationStream(who?.servicesOff);
   const me = who?.principal?.user.id ?? "";
   const workspace = who?.principal?.workspace?.id;
   const storage = useMemo(() => workspace && me ? chatStorage(workspace, me) : undefined, [workspace, me]);
+  const messageStyle = useMessageStyle(workspace, me).view?.style ?? messageStylePresets[presentation === "flat" ? "slack" : "google"];
+  const messageLook = { "data-presentation-message": presentation, ...messageStyleData(messageStyle) };
   useEffect(() => { storage?.timelines.prune(); }, [storage]);
   const place = route.split("?")[0] === "/chat/agent" ? { view: "agent" as const } : taskPlace(route) ?? chatPlace(route);
   const inbox = useInbox(who?.servicesOff, storage?.scope);
@@ -800,7 +804,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
       </SurfaceSidebar>
   );
 
-  return <SecretaryInbox key={storage.scope} me={me} enabled={!!ready && assistant}><PageSurface
+  return <SecretaryInbox key={storage.scope} me={me} enabled={!!ready && assistant}><MessageStyleContext value={messageStyle}><PageSurface
     {...surfaceBase}
     className={`ch ${drawer ? "drawer-open" : ""}`}
     chrome={chatChrome}
@@ -812,7 +816,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
     sidebar={floating ? undefined : navigation}
     overlays={<>
       {floating && navigation}
-      {floatingRoom && popup && <section className="ch-popup ch-content" aria-label={t("chat.popup.title")} data-presentation-message={messagePresentation}>
+      {floatingRoom && popup && <section className="ch-popup ch-content" aria-label={t("chat.popup.title")} {...messageLook}>
         {popup.minimized ? <div className="ch-popup-bar">
           <button type="button" title={t("chat.popup.restore")} onClick={() => setPopup({ ...popup, minimized: false })}>
             <PictureInPicture size={18}/><strong>{nameOf(floatingRoom, me, t)}</strong>{unreadSummary([floatingRoom])}</button>
@@ -835,7 +839,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
       {sectionDialog && <SectionDialog section={sectionDialog.section} assignConversation={sectionDialog.assignConversation} onClose={() => setSectionDialog(undefined)} onSaved={() => { setSectionDialog(undefined); load(); }}/>}
     </>}
   >
-      <HomePane value={inHome}><div className="ch-content" data-presentation-message={messagePresentation} data-home={showHome ? (inHome ? "reading" : "list") : undefined}>
+      <HomePane value={inHome}><div className="ch-content" {...messageLook} data-home={showHome ? (inHome ? "reading" : "list") : undefined}>
         {!inConversation && calls.placement}
         {showHome && <HomeColumn key={storage.scope} storage={storage} split={split}>
           <HomeList conversations={conversations} me={me} current={place.view === "search" ? place.conversation : current}
@@ -855,5 +859,5 @@ export default function Chat({ app, route, files }: AppPageProps) {
           : place.view === "search" ? <SearchView key={route} inHome={inHome} place={place} conversations={conversations ?? []} me={me} people={people}/>
           : split && <HomeSelection/>}
       </div></HomePane>
-  </PageSurface></SecretaryInbox>;
+  </PageSurface></MessageStyleContext></SecretaryInbox>;
 }
