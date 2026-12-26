@@ -674,7 +674,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       const { status } = step;
       if (status === "waiting" || status === "active" || status === "reassigned" || status === known.get(step.id)) continue;
       const { status: ended } = current.request;
-      const last = status === "auto_passed" ? undefined : step.decisions.at(-1);
+      const last = status === "auto_passed" || status === "skipped" ? undefined : step.decisions.at(-1);
       await advanceBackingFlowStep(context, run, step.id, status === "skipped" && (ended === "withdrawn" || ended === "expired") ? ended : status,
         last && { id: last.userId, name: last.userName ?? last.userId }, last?.comment ?? undefined);
     }

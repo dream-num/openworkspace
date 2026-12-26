@@ -2418,7 +2418,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     beforeStored = async id => {
       turn = "decision";
       late = decide(id);
-      await read.raised;
+      await Promise.race([read.raised, late]);
     };
     const slow = await submit();
     assert.ifError(failure);
