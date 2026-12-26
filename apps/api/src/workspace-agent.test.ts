@@ -231,7 +231,7 @@ copilotScenario("the administrator fixes the organization at Suggest: Ada's choi
   assert.ok((await asked()).some(request => request.tools.includes("office_sheet_write")), "the workspace catalog offered the spreadsheet write");
   assert.equal(waiting.state, "waiting", JSON.stringify(waiting.steps));
   assert.equal(waiting.ask!.capability, "office.sheet.write");
-  assert.match(waiting.ask!.question, /^May .+ · bob's agent call office\.sheet\.write\? The agent asks first: copilot\.agentAutonomy is suggest, set by the organization\./);
+  assert.match(waiting.ask!.question, /^May .+ · bob's agent call office\.sheet\.write\? The agent asks first\. “Agent autonomy” is “Suggest”, set by the organization and locked\./);
   await ok("workspace.request.decide", { id: waiting.ask!.id, decision: "decline" }, bob);
   assert.equal((await server.until(started.id, bob, server.ended)).steps[0].outcome, "declined");
   assert.deepEqual((await ok<{ values: unknown[][] }>("office.sheet.read", { id: sheet, range: "A2" }, bob)).values, [[null]]);
@@ -341,7 +341,7 @@ copilotScenario("a program asks over MCP what Ada's agent may do with mail.messa
   assert.equal(answer.isError, undefined, JSON.stringify(answer.value));
   assert.deepEqual([answer.value.installed, answer.value.effect, answer.value.decision, answer.value.rule.key, answer.value.rule.value, answer.value.rule.level],
     [false, "external", "ask", "copilot.agentSpeaksMail", "ask", "organization"]);
-  assert.match(answer.value.because, /^The agent asks its person first: copilot\.agentSpeaksMail is ask, set by the organization\.$/);
+  assert.equal(answer.value.because, "The agent asks its person first. “Agent speaking by mail” is “Ask first”, set by the organization.");
   // Every rule that applies is listed with what it says.
   assert.deepEqual(answer.value.rules.map((entry) => `${entry.key} ${entry.decision}`), [
     "copilot.agentAppMail allowed", "copilot.agentExternalActions ask", "copilot.agentSpeaksMail ask", "copilot.agentOutsideMail ask", "copilot.agentAutonomy ask",
@@ -382,7 +382,7 @@ copilotScenario("an administrator forbids writing to Drive in the middle of a ru
   assert.deepEqual(run.steps.map((step) => [step.capability, step.outcome]),
     [["office.sheet.write", "done"], ["modelsfixture.text.summarize", "done"], ["office.sheet.write", "refused"], ["office.sheet.read", "done"]]);
   // A sheet is a Drive file: Drive's rule holds for it, at the gate, before the call is made.
-  assert.match(run.steps[2].reason!, /copilot\.agentAppDrive is read, set by the organization/);
+  assert.match(run.steps[2].reason!, /“Agent use of Drive” is “Read only”, set by the organization/);
   assert.deepEqual((await ok<{ values: unknown[][] }>("office.sheet.read", { id: sheet, range: "A2:A3" }, bob)).values, [["January"], [null]]);
   // The audit names the person and their agent, the run, and the refusal.
   const audit = await ok<{ actor: { id: string; agent?: { id: string; name: string } }; outcome: string; correlationId?: string; operation?: { rule?: object } }[]>("admin.audit.list", { capability: "office.sheet.write" }, ada);
@@ -403,7 +403,7 @@ copilotScenario("an administrator forbids writing to Drive in the middle of a ru
   const second = await ok<{ id: string }>("copilot.run.start", { prompt: "Read A1." }, bob);
   const refused = await server.until(second.id, bob, server.ended);
   assert.equal(refused.steps[0].outcome, "refused");
-  assert.match(refused.steps[0].reason!, /copilot\.agentAppOffice is off, set by the organization/);
+  assert.match(refused.steps[0].reason!, /“Agent use of Docs, Sheets and Slides” is “Off”, set by the organization/);
   const gate = await ok<{ outcome: string; operation?: { rule?: { key: string; level: string } } }[]>("admin.audit.list", { capability: "office.sheet.read" }, ada);
   assert.deepEqual(gate[0].operation?.rule, { key: "copilot.agentAppOffice", level: "organization", decision: "forbidden" });
   // The person themselves is not held to their agent's rules.

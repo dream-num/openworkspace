@@ -574,7 +574,7 @@ for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: HAT-04: t
     assert.equal((await call("standin.room.open", { room }, ada)).error, undefined);
     // Appointing is shown disabled with the rule and its level, and refused with the same.
     assert.deepEqual((await call("standin.room.appointable", {}, ada)).value, { allowed: false, rule: { key: "copilot.agentHosts", level: "group" },
-      because: "Agents may not be appointed to this role here: copilot.agentHosts is off, set by the group " + sales + "." });
+      because: "Agents may not be appointed to this role here. “Agents host meetings” is “Off”, set by the group Sales." });
     const refusal = (await call("standin.room.appoint", { room }, ada)).error!;
     assert.deepEqual([refusal.code, refusal.detail?.resolution, refusal.detail?.rule, refusal.detail?.level], ["forbidden", "forbidden_by_policy", "copilot.agentHosts", "group"]);
     // copilot.policy.explain answers the same of appointing a host.
