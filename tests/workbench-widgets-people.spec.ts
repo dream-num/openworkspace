@@ -60,6 +60,37 @@ test("a message is answered and marked as read in the chat tile, and both can be
   }
 });
 
+test("marking a space as read is undone when its unread part begins with a notice or a message taken back", async ({ browser }) => {
+  const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+  const [, ada, grace] = accounts;
+  const stamp = Date.now(), name = `Launch room ${stamp}`;
+  type Conversation = { id: string; unread: number };
+  try {
+    const { id: conversation } = await call<Conversation>(grace, "chat.conversation.create", { kind: "space", name: `Room ${stamp}`, people: [await sessionUserId(ada)] });
+    const unread = async () => (await call<Conversation[]>(ada, "chat.conversation.list", { ids: [conversation] }))[0].unread;
+    const said = async (text: string) => (await call<{ id: string }>(grace, "chat.message.send", { conversation, text })).id;
+    await call(ada, "chat.read.mark", { conversation, all: true });
+
+    // The new name is a line of its own. What follows is what Ada has not read.
+    await call(grace, "chat.conversation.update", { conversation, name });
+    await call(grace, "chat.message.remove", { message: await said(`Too early ${stamp}`) });
+    await said(`The date holds ${stamp}`);
+    await said(`Who tells the press? ${stamp}`);
+    expect(await unread()).toBe(2);
+
+    await arrange(ada, ["chat.messages", "medium"]);
+    await tile(ada, "chat.messages").getByRole("button", { name: `Mark ${name} as read` }).click();
+    await expect.poll(unread).toBe(0);
+    await undo(ada);
+    // All of it is unread again, and nothing is refused.
+    await expect.poll(unread).toBe(2);
+    await expect(ada.getByText("That message was removed.")).toHaveCount(0);
+  } finally {
+    await everyones(ada).catch(() => {});
+    await closeAccounts(accounts);
+  }
+});
+
 test("what a blocked person writes stays hidden in the chat tile, as in Chat", async ({ browser }) => {
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [, ada, grace] = accounts;
