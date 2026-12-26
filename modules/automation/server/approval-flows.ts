@@ -700,15 +700,12 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
           nextStepsBySpecId[fallbackKey] = list;
         }
 
-        await store.putDocumentRun({
-          ...run,
-          input: {
-            ...wfInput,
-            stepsBySpecId: nextStepsBySpecId,
-            stepMetaById: nextStepMetaById,
-          },
-        });
-        return { inserted: true };
+        // The run may be under way, so leave how it stands to the runner.
+        return { inserted: await store.setDocumentRunInput(ctx.workspace, run.id, {
+          ...wfInput,
+          stepsBySpecId: nextStepsBySpecId,
+          stepMetaById: nextStepMetaById,
+        }) };
       });
     },
 
