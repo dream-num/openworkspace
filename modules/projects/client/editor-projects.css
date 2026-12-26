@@ -1,16 +1,16 @@
 .prj-editor-trigger {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: none;
-  height: var(--ow-control-height-26); padding-inline: 8px 6px; border: 0; border-radius: var(--ow-radius-pill);
+  height: var(--ow-control-height-32); padding-inline: 8px 6px; border: 0; border-radius: var(--ow-radius-pill);
   background: var(--ow-color-surface-tonal); color: var(--ow-color-on-surface-variant); white-space: nowrap;
   font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-display);
 }
 .prj-editor-trigger:is(:hover, [aria-expanded="true"]) {
   background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container);
 }
-.prj-editor-trigger.prj-editor-compact { width: 32px; height: var(--ow-control-height-32); padding: 0; }
+.prj-editor-trigger.prj-editor-compact { width: 32px; padding: 0; }
 .prj-editor-compact > :not(:first-child) { display: none; }
-@media (max-width: 960px) {
-  .prj-editor-trigger { width: 28px; padding: 0; }
+@media (max-width: 1080px) {
+  .prj-editor-trigger { width: 32px; padding: 0; }
   .prj-editor-trigger > :not(:first-child) { display: none; }
 }
 
