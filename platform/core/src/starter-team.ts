@@ -58,6 +58,8 @@ export interface StarterTeamMessage {
   files?: ("doc" | "sheet" | "slide")[];
 }
 
+export type StarterTeamScenario = ReturnType<typeof starterTeamScenario>;
+
 /** The preview and the installed team tell the same story, regardless of the interface language. */
 export function starterTeamScenario(pack: StarterPackDefinition, locale?: string | StarterPackLanguage, administrator?: string) {
   if (pack.id === "blank") throw new Error("Clean Slate has no sample team.");
@@ -193,9 +195,9 @@ export function starterTeamScenario(pack: StarterPackDefinition, locale?: string
         steps: [{ title: t(teamMessages.budgetRead), days: 0 }, { title: t(teamMessages.budgetSend), days: 29 }],
       },
     ],
-    /** The rest of the week, in days from the case's first meeting and hours of the day. */
+    /** The rest of the week, in working days from the case's first meeting and hours of the day. */
     standUp: t(teamMessages.standUp),
-    visit: { title: t(teamMessages.customerVisit), people: [3, 4], day: 3, days: 2 },
+    visit: { title: t(teamMessages.customerVisit), people: [3, 4], day: 2 },
     events: [
       { title: t(teamMessages.oneOnOne, { name: people[1].name }), people: [1], day: 0, hour: 11, hours: 0.5, color: green },
       { title: t(teamMessages.teamLunch), people: [2, 4], day: 0, hour: 12.5, hours: 1, color: orange },
@@ -203,7 +205,7 @@ export function starterTeamScenario(pack: StarterPackDefinition, locale?: string
       { title: t(teamMessages.website), people: [0, 1, 3], day: 1, hour: 11, hours: 1, color: pink },
       { title: t(teamMessages.customerCall), people: [4], day: 1, hour: 14, hours: 1, color: teal },
       { title: t(teamMessages.budget), people: [0, 1, 2], day: 1, hour: 16, hours: 1, color: purple },
-      { title: t(teamMessages.designReview), people: [1, 3], day: 2, hour: 10, hours: 1.5, color: pink },
+      { title: t(teamMessages.designReview), people: [0, 1], day: 2, hour: 10, hours: 1.5, color: pink },
       { title: t(teamMessages.oneOnOne, { name: people[2].name }), people: [2], day: 2, hour: 13, hours: 0.5, color: green },
       { title: t(teamMessages.interview), people: [2], day: 2, hour: 15, hours: 1, color: orange },
       { title: t(teamMessages.workshop), people: [0, 1, 2, 3, 4], day: 3, hour: 10, hours: 3, color: teal },

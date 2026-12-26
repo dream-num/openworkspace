@@ -15,7 +15,7 @@ import { packLanguage, starterLanguage, starterPackTag, type StarterPackLanguage
 import { northstarSamples } from "./northstar-samples.ts";
 import { SIMULATED_COMPANY } from "./simulated-company.ts";
 
-export { starterCompany, starterTeamScenario, starterTeamSize, type StarterTeamRequest } from "./starter-team.ts";
+export { starterCompany, starterTeamScenario, starterTeamSize, type StarterTeamRequest, type StarterTeamScenario } from "./starter-team.ts";
 export { starterLanguage, starterPackTag, type StarterPackLanguage };
 
 /*
@@ -2338,7 +2338,7 @@ const appliedResourcesSchema: JsonSchema = {
         directIds: { type: "array", items: { type: "string" } },
         eventIds: { type: "array", items: { type: "string" } },
         groupId: { type: "string" }, spaceId: { type: "string" }, roomId: { type: "string" }, deskVersion: { type: "integer" },
-        projectId: { type: "string" }, flowId: { type: "string" }, 
+        projectId: { type: "string" }, flowId: { type: "string" },
         projectIds: { type: "array", items: { type: "string" } }, requestIds: { type: "array", items: { type: "string" } },
       },
     },
