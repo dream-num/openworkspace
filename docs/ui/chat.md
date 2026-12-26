@@ -468,6 +468,54 @@ Rendered inside `ChatPolicyPanel` (`Admin › Apps › Chat`) with the existing 
 - **Phone long-press bottom sheet (`390 × 844`, `CHAT-146`)**: long-pressing a message opens `.ch-message-sheet` (`border-radius: 24px 24px 0 0`) with the 3 quick reactions + Add reaction (`48 × 48px` targets) on top, followed by Edit when available, the reply actions, and the More menu groups (`48px` minimum row height).
 - **Starred messages view**: `#/chat/starred` adds a dedicated **Starred messages** section (`chat.starred.list`, newest first) above starred conversations, each clicking through to its message and offering an inline Unstar button. Verified at `1440 × 900` and `390 × 844` in `tests/chat-toolbar.spec.ts`.
 
+## Message style
+
+`CHAT-175` ([requirements-chat.md](../requirements-chat.md)). The page and the desktop client draw messages, and the panel that sets their style, alike.
+
+### The five choices
+
+| Choice | Values | Drawn as |
+| --- | --- | --- |
+| `others` | `neutral`, `none` | `surface-tonal` bubble with 8 × 12px padding, 20px corners and 4px at the bottom of the sender's side; or the text alone, with no fill and no padding |
+| `own` | `accent`, `neutral`, `none` | `primary-container`, `surface-tonal` or no fill. All follow the color palette, so the accent is light blue in the default one |
+| `side` | `end`, `start` | One's own messages at the end of the line without a picture; or at the start with the picture and name like everyone's |
+| `menu` | `above`, `row`, `beside` | See below |
+| `names` | `full`, `compact` | See below |
+
+| Preset | `others` | `own` | `side` | `menu` | `names` |
+| --- | --- | --- | --- | --- | --- |
+| `google` | `neutral` | `accent` | `end` | `above` | `full` |
+| `slack` | `none` | `none` | `start` | `row` | `full` |
+| `lark` | `neutral` | `accent` | `start` | `beside` | `compact` |
+
+**Without any bubble** (`others` and `own` both `none`) the rows are flat: 36px pictures with small corners and 6px above and below each message. With any bubble the pictures are round.
+
+**The menu** is the one of "Message hover toolbar, More menu, and phone action sheet" in three places:
+
+- `above`: over the top edge of the bubble, as described there.
+- `row`: at the end of the row, over its top edge, whatever the width of the message. The whole row answers the pointer and gets the hover fill.
+- `beside`: 8px behind the bubble's end, level with its bottom edge. The bubble's largest width leaves room for it, so it never covers the message or leaves the conversation. Moving the pointer from the bubble to the menu keeps it open.
+
+**Names and times**
+
+- `full`: the picture, the name and the time above the first of someone's messages in a row, and the time beside each following one on hover.
+- `compact` in a group or a space: the first message of someone's row has the name alone above it. The picture stands level with the first bubble, not with the name. Pointing at any message of the row shows that message's time after the name.
+- `compact` in a direct conversation: no name. Pointing at a message shows its time above the first bubble of the row, in space that is always there: nothing moves.
+- A time shown on hover is also shown on keyboard focus and while the message's actions are open, and is always part of what a screen reader reads. One's own messages at the end of the line show their time at their end.
+
+### The panel
+
+The same panel stands in Chat's settings (**Message style**), in personal settings under Account (**Message style**) and in Admin › Apps › Chat › **Message style**. From top to bottom:
+
+1. **Preview**: 12px corners, the conversation's background, 16px padding. A group with two messages from someone and one of one's own, drawn by the same code or the same measures as a conversation, with the menu open on the second message. It changes with each choice at once. It is one picture to a screen reader.
+2. **Style**: four cards in a row, two by two under 480px: Google, Slack, Lark and Custom. Each has a 56px high drawing of its bubbles made of plain shapes, its name (14px, medium) and one line on it (12px). The chosen card has a 2px `primary` border and a check. The cards are one radio group. Custom cannot be chosen by itself: it is dimmed until a choice below differs from the presets.
+3. **The five choices**, one row each, at least 54px high: the label with a 12px hint under it, and at the end a segmented control with every value written out. The bubbles' values carry a 14px swatch of their color. Next to the bubble is disabled while one's own messages are on the right, and the hint says why. Moving one's own messages to the right with that menu chosen changes the menu to above the bubble.
+4. **Whose choice it is**, 12px, with **Use the default style** beside it when there is a choice of one's own to drop.
+
+Each choice holds at once, with no Save button, and goes back with a message when the server refuses it. When people may not choose, a line at the top says that the organization sets the style, everything is disabled, and the preview shows the style in effect.
+
+In Admin the panel starts with whom it is for (the organization, a department or a group) and ends with the switch **Let people choose their own style**. Both the style and the switch say where they come from, and **Inherit** drops what is set at that level.
+
 ## Capture: screenshots and screen recordings (CP1)
 
 An extension beyond Google Chat ([decision 0096](../decisions/0096-chat-captures-beyond-google-chat.md)): Google Chat's composer has no screenshot tool and no screen recorder, so there is no Google screen to measure. What is drawn follows **Material Design 3's components**, through the pack's tokens, and the icons are Material Symbols (`content_cut`, `screen_record`, `crop`, `rectangle`, `arrow_outward`, `edit`, `text_fields`, `blur_on`, `pause`, `undo`, `redo`). The values below were read in Chrome at `1440 × 900` on 2026-12-10.
