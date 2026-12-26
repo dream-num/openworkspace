@@ -9,6 +9,7 @@ import type { EventEnvelope } from "@open-workspace/core/event";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { MEET_REPOSITORY, type MeetRepository } from "@open-workspace/meet-server/repository";
 import { AGENT_DELEGATIONS, HOST_ACTS, withAppointment, type AgentDelegations, type HostActs } from "@open-workspace/server-core/agent-delegations";
+import { CALLS, type Calls } from "@open-workspace/server-core/calls";
 import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
@@ -29,10 +30,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const media = await mediaStandIn(t, secret, { addresses: ["203.0.113.10"], protocols: ["udp"], ports: { first: 44100, last: 44110 }, webRtcServer: true });
     const observedEvents: EventEnvelope[] = [];
     let meetRepo!: MeetRepository;
+    let calls!: Calls;
     const observer: ServerModule = {
-      manifest: { id: "ma7observer", platform: PLATFORM_API, version: "1.0.0", testing: true, requires: [EVENTS, MEET_REPOSITORY] },
+      manifest: { id: "ma7observer", platform: PLATFORM_API, version: "1.0.0", testing: true, requires: [CALLS, EVENTS, MEET_REPOSITORY] },
       start(_ctx, services) {
         meetRepo = services.get(MEET_REPOSITORY);
+        calls = services.get(CALLS);
         const stop = services.get(EVENTS).listen((ev) => { observedEvents.push(ev); });
         return { close() { stop(); } };
       },
@@ -287,12 +290,22 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(closingBr.breakout.inCountdown, true);
     assert.ok(closingBr.breakout.remainingSeconds <= 30);
 
+    // Who may stay in a call is asked on a timer too, and may be asked just before each room's call ends.
+    const closeCall = calls.closeCall!.bind(calls);
+    const closing = t.mock.method(calls as Required<Pick<Calls, "closeCall">>, "closeCall", async (...input: Parameters<typeof closeCall>) => {
+      const room = closingBr.breakout.rooms.find((r: { callId?: string }) => r.callId === input[1]);
+      await calls.revisit({ workspace: input[0], actor: SYSTEM_ACTOR, scopes: [], channel: "page", requestId: "revisit" }, { type: "meet.breakout", id: room.id });
+      return closeCall(...input);
+    });
     const closedBr = await mcp("meet_breakout_close", { call: callId }, ada);
+    assert.equal(closing.mock.callCount(), 3);
+    closing.mock.restore();
     assert.equal(closedBr.breakout.state, "closed");
     await waitForEvent("meet.breakout.closed", (e) => e.type === "meet.breakout.closed");
     // Breakout room RTC call is ended cleanly!
     const room0After = await ok("rtc.call.get", { call: room0.callId }, memberInRoom0);
     assert.equal(room0After.call.state, "ended");
+    assert.ok(!observedEvents.some((e) => e.type === "rtc.participant.removed"), "closing the rooms removes nobody from their call");
 
     // B2c: Reopen closed breakout session WITHOUT durationSeconds — stale endsAt & help alerts must be cleared!
     const reopenedBr = await ok("meet.breakout.open", { call: callId }, ada);
