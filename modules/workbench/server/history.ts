@@ -36,6 +36,8 @@ const pageSize = 500;
  * `heads` is what the counts take of it, `kept` what is left to each later kind of work: many files hide no task.
  */
 const page = { heads: 400, kept: 160, title: 80 };
+/** How many items each source answers for in one call. */
+const named = { drive: 1000, tasks: 1000, chat: 100 };
 /** Results come before the traces of work. */
 const reviewed: Source[] = ["tasks", "approvals", "drive", "chat"];
 const links: Record<Source, (id: string) => string> = {
@@ -96,6 +98,10 @@ function sourceOfWrite(capability: string): Source | undefined {
     case "drive.file.create": case "drive.file.save": case "office.document.create": case "office.document.commit": return "drive";
     case "approvals.request.create": case "approvals.request.decide": case "approvals.request.return": return "approvals";
   }
+}
+
+function batches(ids: string[], size: number) {
+  return Array.from({ length: Math.ceil(ids.length / size) }, (_, i) => ids.slice(i * size, (i + 1) * size));
 }
 
 async function history(deps: Dependencies, input: Input, context: ExecutionContext) {
@@ -178,10 +184,14 @@ async function history(deps: Dependencies, input: Input, context: ExecutionConte
         continue;
       }
       type Item = { id: string; title?: string; name?: string; people?: { id: string; name?: string }[]; state?: string; firstDaySample?: boolean };
-      let visible: Item[];
-      if (source === "tasks") visible = (await read<{ items: Item[] }>("todos.item.list", { view: "all" })).items;
-      else if (source === "chat") visible = await read<Item[]>("chat.conversation.list", {});
-      else visible = await read<Item[]>("drive.file.list", {});
+      // Only what was worked on is asked for. The whole of someone's files, tasks or conversations would make each
+      // answer as slow as everything they can see, however little they did in the period.
+      const visible: Item[] = [];
+      for (const ids of batches([...new Set(rows.map(row => row.id))], named[source])) {
+        // Asked for by name, a dismissed task answers too. It is on no list, so it is no result either.
+        if (source === "tasks") visible.push(...(await read<{ items: Item[] }>("todos.item.list", { ids })).items.filter(({ state }) => state !== "dismissed"));
+        else visible.push(...await read<Item[]>(source === "chat" ? "chat.conversation.list" : "drive.file.list", { ids }));
+      }
       const readable = new Map(visible.filter(row => !row.firstDaySample).map(row => [row.id, row]));
       for (const row of rows) {
         const item = readable.get(row.id);
