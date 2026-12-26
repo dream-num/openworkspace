@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "Просмотреть заместителя согласующего",
   "workspace.capability.approvals.delegate.set": "Назначить заместителя согласующего",
   "workspace.capability.approvals.hub.list": "Вывести список моих согласований",
+  "workspace.capability.approvals.limit.change": "Изменить лимит согласования шаблона",
+  "workspace.capability.approvals.limit.list": "Показать лимиты согласования",
   "workspace.capability.approvals.reporting.sync": "Синхронизировать отчёт о согласованиях",
   "workspace.capability.approvals.request.comment": "Прокомментировать заявку на согласование",
   "workspace.capability.approvals.request.create": "Создать заявку на согласование",

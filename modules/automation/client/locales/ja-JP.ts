@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "ストレージ上限が変更された",
   "flows.event.admin.storage.threshold.reached": "ストレージがしきい値に達した",
   "flows.event.approvals.category.changed": "承認カテゴリが変更された",
+  "flows.event.approvals.limit.changed": "承認限度額が変更された",
   "flows.event.approvals.report.changed": "承認レポートが変更された",
   "flows.event.approvals.request.assigned": "承認リクエストが割り当てられた",
   "flows.event.approvals.request.completed": "承認リクエストが完了した",

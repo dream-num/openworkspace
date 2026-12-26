@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "На этом этапе требуется уполномоченный согласующий. Добавьте проверяющего после этого этапа.",
+  "approvals.design.limitChanged": "Лимит черновика больше не соответствует роли или процессу. Отмените изменение и проверьте текущий лимит.",
+  "approvals.route.fallbackRole": "{role} (резервное согласование)",
+  "approvals.design.limitManager": "Администратор ролей должен проверить и опубликовать новые лимиты.",
+  "approvals.design.fallback": "Назначьте активного сотрудника и сопоставимый лимит для резервной роли {role}.",
+  "approvals.design.coverage": "Нет согласующего с подходящим лимитом. Проверьте руководителей, роли и лимиты.",
+  "approvals.design.partial": "Для части заявителей нет согласующего. Проверьте их маршруты перед публикацией.",
+  "approvals.route.amountRequired": "Введите сумму, чтобы определить, кто может согласовать этап «{step}».",
+  "approvals.route.templateLimit": "Лимит шаблона",
   "approvals.hub.definition": "Обновить бизнес-определение · {name}",
   "approvals.structure.image": "Адрес изображения в шапке темы должен начинаться с http:// или https://.",
   "approvals.structure.sections": "В форме должен быть хотя бы один раздел.",

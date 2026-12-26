@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "儲存空間上限已變更",
   "flows.event.admin.storage.threshold.reached": "已達儲存空間警示門檻",
   "flows.event.approvals.category.changed": "核准類別已變更",
+  "flows.event.approvals.limit.changed": "簽核額度已變更",
   "flows.event.approvals.report.changed": "核准報表已變更",
   "flows.event.approvals.request.assigned": "核准要求已指派",
   "flows.event.approvals.request.completed": "核准要求已完成",

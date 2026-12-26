@@ -105,6 +105,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "查看审批代理人",
   "workspace.capability.approvals.delegate.set": "设置审批代理人",
   "workspace.capability.approvals.hub.list": "查看我参与的审批",
+  "workspace.capability.approvals.limit.change": "修改模板审批额度",
+  "workspace.capability.approvals.limit.list": "列出审批额度",
   "workspace.capability.approvals.reporting.sync": "同步审批报表",
   "workspace.capability.approvals.request.comment": "评论审批申请",
   "workspace.capability.approvals.request.create": "创建审批申请",

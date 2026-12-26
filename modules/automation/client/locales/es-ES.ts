@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "Límite de almacenamiento modificado",
   "flows.event.admin.storage.threshold.reached": "Umbral de almacenamiento alcanzado",
   "flows.event.approvals.category.changed": "Categoría de aprobación modificada",
+  "flows.event.approvals.limit.changed": "Se ha cambiado el límite de aprobación",
   "flows.event.approvals.report.changed": "Informe de aprobación modificado",
   "flows.event.approvals.request.assigned": "Solicitud de aprobación asignada",
   "flows.event.approvals.request.completed": "Solicitud de aprobación completada",

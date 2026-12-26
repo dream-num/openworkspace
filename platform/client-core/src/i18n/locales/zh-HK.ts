@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "查看代理審批人",
   "workspace.capability.approvals.delegate.set": "設定代理審批人",
   "workspace.capability.approvals.hub.list": "列出我的審批項目",
+  "workspace.capability.approvals.limit.change": "更改範本審批額度",
+  "workspace.capability.approvals.limit.list": "列出審批額度",
   "workspace.capability.approvals.reporting.sync": "同步審批報告",
   "workspace.capability.approvals.request.comment": "在審批申請中留言",
   "workspace.capability.approvals.request.create": "建立審批申請",

@@ -43,7 +43,7 @@ test("route helpers name every target, comparison, audience and approval mode in
     for (const key of ["levels", "until_title_or_role", "until_department_level", "until_approval_limit", ...approvalStepModes]) {
       assert.ok(catalog["approvals.author." + key], key);
     }
-    for (const key of Object.keys(targets)) assert.ok(catalog[`approvals.target.${key}`], key);
+    for (const key of [...Object.keys(targets), "amount"]) assert.ok(catalog[`approvals.target.${key}`], key);
     for (const key of Object.keys(options)) assert.ok(catalog[`approvals.routing.${key}`], key);
     for (const mode of approvalStepModes) assert.ok(catalog[`approvals.mode.${mode}`], mode);
   }

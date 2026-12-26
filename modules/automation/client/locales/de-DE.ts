@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "Speicherlimit geändert",
   "flows.event.admin.storage.threshold.reached": "Speicherschwelle erreicht",
   "flows.event.approvals.category.changed": "Genehmigungskategorie geändert",
+  "flows.event.approvals.limit.changed": "Genehmigungslimit geändert",
   "flows.event.approvals.report.changed": "Genehmigungsbericht geändert",
   "flows.event.approvals.request.assigned": "Genehmigungsantrag zugewiesen",
   "flows.event.approvals.request.completed": "Genehmigungsantrag abgeschlossen",

@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "تم تغيير حد مساحة التخزين",
   "flows.event.admin.storage.threshold.reached": "تم بلوغ حد التنبيه لمساحة التخزين",
   "flows.event.approvals.category.changed": "تم تغيير فئة الموافقة",
+  "flows.event.approvals.limit.changed": "تم تغيير حد الموافقة",
   "flows.event.approvals.report.changed": "تم تغيير تقرير الموافقات",
   "flows.event.approvals.request.assigned": "تم إسناد طلب الموافقة",
   "flows.event.approvals.request.completed": "اكتمل طلب الموافقة",

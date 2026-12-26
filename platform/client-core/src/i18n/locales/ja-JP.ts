@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "代理承認者を表示",
   "workspace.capability.approvals.delegate.set": "代理承認者を設定",
   "workspace.capability.approvals.hub.list": "自分の承認を一覧表示",
+  "workspace.capability.approvals.limit.change": "テンプレートの承認限度額を変更",
+  "workspace.capability.approvals.limit.list": "承認限度額を一覧表示",
   "workspace.capability.approvals.reporting.sync": "承認レポートを同期",
   "workspace.capability.approvals.request.comment": "承認申請にコメント",
   "workspace.capability.approvals.request.create": "承認申請を作成",

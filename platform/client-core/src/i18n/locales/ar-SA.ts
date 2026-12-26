@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "عرض المفوّض بالموافقة",
   "workspace.capability.approvals.delegate.set": "تحديد المفوّض بالموافقة",
   "workspace.capability.approvals.hub.list": "عرض قائمة موافقاتي",
+  "workspace.capability.approvals.limit.change": "تغيير حد الموافقة للقالب",
+  "workspace.capability.approvals.limit.list": "عرض قائمة حدود الموافقة",
   "workspace.capability.approvals.reporting.sync": "مزامنة تقرير الموافقات",
   "workspace.capability.approvals.request.comment": "التعليق على طلب الموافقة",
   "workspace.capability.approvals.request.create": "إنشاء طلب موافقة",

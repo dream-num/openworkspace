@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "مشاهدهٔ نمایندهٔ تأیید",
   "workspace.capability.approvals.delegate.set": "تعیین نمایندهٔ تأیید",
   "workspace.capability.approvals.hub.list": "فهرست کردن تأییدهای من",
+  "workspace.capability.approvals.limit.change": "تغییر سقف تأیید الگو",
+  "workspace.capability.approvals.limit.list": "نمایش فهرست سقف‌های تأیید",
   "workspace.capability.approvals.reporting.sync": "همگام‌سازی گزارش تأییدها",
   "workspace.capability.approvals.request.comment": "ثبت نظر دربارهٔ درخواست تأیید",
   "workspace.capability.approvals.request.create": "ایجاد درخواست تأیید",

@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "Wyświetl zastępcę osoby zatwierdzającej",
   "workspace.capability.approvals.delegate.set": "Ustaw zastępcę osoby zatwierdzającej",
   "workspace.capability.approvals.hub.list": "Wyświetl listę moich zatwierdzeń",
+  "workspace.capability.approvals.limit.change": "Zmień limit zatwierdzania w szablonie",
+  "workspace.capability.approvals.limit.list": "Wyświetl limity zatwierdzania",
   "workspace.capability.approvals.reporting.sync": "Zsynchronizuj raport zatwierdzeń",
   "workspace.capability.approvals.request.comment": "Skomentuj wniosek o zatwierdzenie",
   "workspace.capability.approvals.request.create": "Utwórz wniosek o zatwierdzenie",

@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "Zmieniono limit miejsca na dane",
   "flows.event.admin.storage.threshold.reached": "Osiągnięto próg wykorzystania miejsca",
   "flows.event.approvals.category.changed": "Zmieniono kategorię zatwierdzania",
+  "flows.event.approvals.limit.changed": "Zmieniono limit zatwierdzania",
   "flows.event.approvals.report.changed": "Zmieniono raport zatwierdzeń",
   "flows.event.approvals.request.assigned": "Przypisano wniosek o zatwierdzenie",
   "flows.event.approvals.request.completed": "Zakończono obsługę wniosku o zatwierdzenie",

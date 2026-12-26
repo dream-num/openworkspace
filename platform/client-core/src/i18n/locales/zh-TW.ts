@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "查看代理核准者",
   "workspace.capability.approvals.delegate.set": "設定代理核准者",
   "workspace.capability.approvals.hub.list": "列出我的核准項目",
+  "workspace.capability.approvals.limit.change": "變更範本簽核額度",
+  "workspace.capability.approvals.limit.list": "列出簽核額度",
   "workspace.capability.approvals.reporting.sync": "同步核准報表",
   "workspace.capability.approvals.request.comment": "在核准申請中留言",
   "workspace.capability.approvals.request.create": "建立核准申請",

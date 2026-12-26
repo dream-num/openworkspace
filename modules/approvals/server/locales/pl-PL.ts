@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "Ten krok wymaga uprawnionej osoby zatwierdzającej. Dodaj recenzenta po tym kroku.",
+  "approvals.design.limitChanged": "Limit wersji roboczej nie pasuje już do roli lub przepływu. Cofnij zmianę i sprawdź aktualny limit.",
+  "approvals.route.fallbackRole": "{role} (zatwierdzenie zastępcze)",
+  "approvals.design.limitManager": "Administrator ról musi sprawdzić i opublikować oczekujące limity.",
+  "approvals.design.fallback": "Przypisz aktywną osobę i porównywalny limit do roli zastępczej {role}.",
+  "approvals.design.coverage": "Brak osoby zatwierdzającej z odpowiednim limitem. Sprawdź przełożonych, role i limity.",
+  "approvals.design.partial": "Część wnioskodawców nie ma zatwierdzającego. Przetestuj ich ścieżki przed publikacją.",
+  "approvals.route.amountRequired": "Wpisz kwotę, aby ustalić, kto może zatwierdzić krok {step}.",
+  "approvals.route.templateLimit": "Limit szablonu",
   "approvals.hub.definition": "Zaktualizuj definicję biznesową · {name}",
   "approvals.structure.image": "Adres URL obrazu nagłówka motywu musi zaczynać się od http:// lub https://.",
   "approvals.structure.sections": "Formularz musi zawierać co najmniej jedną sekcję.",

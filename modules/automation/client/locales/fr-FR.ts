@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "Limite de stockage modifiée",
   "flows.event.admin.storage.threshold.reached": "Seuil de stockage atteint",
   "flows.event.approvals.category.changed": "Catégorie d’approbation modifiée",
+  "flows.event.approvals.limit.changed": "Plafond d’approbation modifié",
   "flows.event.approvals.report.changed": "Rapport d’approbation modifié",
   "flows.event.approvals.request.assigned": "Demande d’approbation attribuée",
   "flows.event.approvals.request.completed": "Demande d’approbation traitée",

@@ -145,6 +145,14 @@ The Knowledge page uses labeled Admin fields for organization terms, source type
 | Reporting › Tasks | Not there: Google runs its own queues | The organization's tasks with their state, place in line, what they wait for, who asked, the attempts and the last error, with Cancel and Try again; for the deployment's administrators the queues with their limits and whether one rests. It reads again every five seconds |
 | Account › Organizations | Not there: a Google account is one organization | For the deployment's administrators only: every organization of the deployment, how many people each has, "Create organization" with an owner to invite, and a way to work in it |
 
+## Approval limits (ROL-BP-005, APR-BP-006)
+
+The limit editor defaults to General. A published workflow that escalates by amount appears in Applies to. Choosing one shows the role's general amount alongside the exception. Removal identifies the template and the resulting limit.
+
+Open **Simulate** to compare the published route with a proposed change. A general limit lists only workflows where the role has no template exception. The editor waits 300ms after input and aborts a pending preview when dismissed. Switching requesters requires organization-wide template management.
+
+Apps → Approvals uses the existing [category controls](../../modules/approvals/client/management.css) and [compact dialog](../../modules/approvals/client/approvals.css). The heading is 24 px with a 12 px gap to the action. At a panel width of 500 px or less the heading is 22 px. The dialog is at most 640 px wide and fills the phone screen with a fixed action row. These are workspace values. The [Admin reference](#measured-on-2026-11-23) covers navigation. There is no measured Google equivalent for the limits editor. The [browser test](../../tests/approvals-hub.spec.ts) checks desktop and phone layouts and hover contrast in light and dark themes.
+
 ## AI models
 
 The provider dialog groups proxy choices as radio buttons following [Firefox Connection Settings](https://support.mozilla.org/en-US/kb/connection-settings-firefox). It uses the Admin 12 px legend and 14 px labels, 36 px minimum rows and a 12 px column gap. The choices wrap into one column on a phone. The 40 px select appears only when choosing a saved proxy. Model-list timings use the table's 12 px secondary text with a 2 px top margin. Google Admin has no equivalent per-provider proxy setting.

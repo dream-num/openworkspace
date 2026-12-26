@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "Vertretung für Genehmigungen ansehen",
   "workspace.capability.approvals.delegate.set": "Vertretung für Genehmigungen festlegen",
   "workspace.capability.approvals.hub.list": "Meine Genehmigungen auflisten",
+  "workspace.capability.approvals.limit.change": "Genehmigungslimit der Vorlage ändern",
+  "workspace.capability.approvals.limit.list": "Genehmigungslimits auflisten",
   "workspace.capability.approvals.reporting.sync": "Genehmigungsbericht synchronisieren",
   "workspace.capability.approvals.request.comment": "Genehmigungsantrag kommentieren",
   "workspace.capability.approvals.request.create": "Genehmigungsantrag erstellen",

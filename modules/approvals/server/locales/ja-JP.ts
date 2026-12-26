@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "このステップには承認権限が必要です。確認者はこのステップの後に追加してください。",
+  "approvals.design.limitChanged": "下書きの限度額がロールまたは経路に一致しません。変更を取り消して現在の限度額を確認してください。",
+  "approvals.route.fallbackRole": "{role}（予備承認）",
+  "approvals.design.limitManager": "保留中の限度額はロール管理者が確認して公開してください。",
+  "approvals.design.fallback": "予備ロール「{role}」に有効な担当者と比較可能な限度額を設定してください。",
+  "approvals.design.coverage": "適用可能な限度額を持つ承認者がいません。上司、ロール、限度額を確認してください。",
+  "approvals.design.partial": "承認者がいない申請者がいます。公開前に経路をテストしてください。",
+  "approvals.route.amountRequired": "「{step}」の承認者を決めるには金額を入力してください。",
+  "approvals.route.templateLimit": "テンプレート別の上限",
   "approvals.hub.definition": "業務定義を更新 · {name}",
   "approvals.structure.image": "テーマのヘッダー画像の URL には http:// または https:// を使用してください。",
   "approvals.structure.sections": "フォームにはセクションが 1 つ以上必要です。",

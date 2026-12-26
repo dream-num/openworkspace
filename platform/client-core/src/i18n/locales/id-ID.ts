@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "Lihat penerima delegasi persetujuan",
   "workspace.capability.approvals.delegate.set": "Tetapkan penerima delegasi persetujuan",
   "workspace.capability.approvals.hub.list": "Tampilkan daftar persetujuan saya",
+  "workspace.capability.approvals.limit.change": "Ubah batas persetujuan templat",
+  "workspace.capability.approvals.limit.list": "Tampilkan daftar batas persetujuan",
   "workspace.capability.approvals.reporting.sync": "Sinkronkan laporan persetujuan",
   "workspace.capability.approvals.request.comment": "Beri komentar pada permintaan persetujuan",
   "workspace.capability.approvals.request.create": "Buat permintaan persetujuan",

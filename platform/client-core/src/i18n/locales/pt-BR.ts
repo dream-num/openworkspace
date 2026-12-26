@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "Ver responsável delegado pela aprovação",
   "workspace.capability.approvals.delegate.set": "Definir responsável delegado pela aprovação",
   "workspace.capability.approvals.hub.list": "Listar minhas aprovações",
+  "workspace.capability.approvals.limit.change": "Alterar limite de aprovação do modelo",
+  "workspace.capability.approvals.limit.list": "Listar limites de aprovação",
   "workspace.capability.approvals.reporting.sync": "Sincronizar relatório de aprovação",
   "workspace.capability.approvals.request.comment": "Comentar uma solicitação de aprovação",
   "workspace.capability.approvals.request.create": "Criar solicitação de aprovação",

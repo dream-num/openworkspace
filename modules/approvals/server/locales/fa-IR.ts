@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "این مرحله به تأییدکننده مجاز نیاز دارد. بازبین را پس از این مرحله اضافه کنید.",
+  "approvals.design.limitChanged": "سقف پیش‌نویس دیگر با نقش یا گردش کار سازگار نیست. تغییر را لغو کرده و سقف فعلی را بررسی کنید.",
+  "approvals.route.fallbackRole": "{role} (تأیید جایگزین)",
+  "approvals.design.limitManager": "مدیر نقش باید سقف‌های معلق را بررسی و منتشر کند.",
+  "approvals.design.fallback": "برای نقش جایگزین {role} فرد فعال و سقف قابل مقایسه تعیین کنید.",
+  "approvals.design.coverage": "تأییدکننده‌ای با سقف مناسب نیست. مدیران، نقش‌ها و سقف‌ها را بررسی کنید.",
+  "approvals.design.partial": "برخی درخواست‌کنندگان تأییدکننده ندارند. پیش از انتشار مسیرشان را آزمایش کنید.",
+  "approvals.route.amountRequired": "برای تعیین تأییدکنندهٔ {step} مبلغ را وارد کنید.",
+  "approvals.route.templateLimit": "سقف الگو",
   "approvals.hub.definition": "به‌روزرسانی تعریف کسب‌وکار · {name}",
   "approvals.structure.image": "نشانی تصویر سربرگ پوسته باید با http:// یا https:// آغاز شود.",
   "approvals.structure.sections": "فرم باید دست‌کم یک بخش داشته باشد.",

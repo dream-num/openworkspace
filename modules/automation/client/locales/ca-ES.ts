@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "Límit d’emmagatzematge modificat",
   "flows.event.admin.storage.threshold.reached": "S’ha assolit el llindar d’emmagatzematge",
   "flows.event.approvals.category.changed": "Categoria d’aprovació modificada",
+  "flows.event.approvals.limit.changed": "S’ha canviat el límit d’aprovació",
   "flows.event.approvals.report.changed": "Informe d’aprovació modificat",
   "flows.event.approvals.request.assigned": "Sol·licitud d’aprovació assignada",
   "flows.event.approvals.request.completed": "Sol·licitud d’aprovació completada",
