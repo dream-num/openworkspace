@@ -834,6 +834,11 @@ for (const pack of ["google", "slack"]) {
       await expectContrast(page.locator(".wd-more > i").first(), 3);
       const { ink, fill } = await colors(page.locator(".wd-more > i").first());
       expect([ink.alpha, fill.alpha]).toEqual([1, 1]);
+      await page.locator(".wd-more").first().click();
+      const dimensions = page.locator(".wd-menu [aria-checked=true] .wd-size bdi");
+      await dimensions.hover();
+      await expectContrast(dimensions);
+      await page.keyboard.press("Escape");
       await page.getByRole("button", { name: add, exact: true }).click();
       const dialog = page.getByRole("dialog", { name: add });
       for (const text of await dialog.locator("legend, .wd-choice, .wd-about").all()) await expectContrast(text);
