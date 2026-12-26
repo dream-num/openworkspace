@@ -478,7 +478,11 @@ impl Shell {
                 cx.notify();
             });
         }
-        Workspace::arrive(place, cx);
+        let first = place.as_ref().and_then(|place| place.part(0));
+        let mut entries = self.entries.iter();
+        let app = entries.find(|entry| first.is_some_and(|first| entry.routes.contains(&first)));
+        let app = app.map(|entry| (entry.id, entry.name));
+        Workspace::arrive(place, app, cx);
         cx.notify();
     }
 

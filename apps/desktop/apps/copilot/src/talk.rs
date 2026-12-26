@@ -5,7 +5,7 @@ use crate::{
     composer::{Action, Composer, Message, Wish},
     mode::{self, Mode},
     notices::Notices,
-    on_screen::OnScreen,
+    on_screen::{self, OnScreen},
     order::Place,
     output::Output,
     rating::Rating,
@@ -19,7 +19,7 @@ use crate::{
 use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{
-    AnyView, App, AppContext, Context, Entity, EventEmitter, FollowMode, IntoElement,
+    AnyElement, AnyView, App, AppContext, Context, Entity, EventEmitter, FollowMode, IntoElement,
     ListAlignment, ListState, ParentElement, Render, SharedString, Styled, Subscription, Window,
     div, list, prelude::*, px, relative,
 };
@@ -34,9 +34,9 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Answer, Calls, Loaded, Route, Words, Workspace,
-    beside::Now,
-    parts::{column, failed, quiet, toast_problem, waiting_rows},
+    Answer, Calls, Loaded, Named, Paints, Route, Words, Workspace,
+    beside::{self, Now},
+    parts::{column, failed, quiet, symbol, toast_problem, waiting_rows},
     work,
 };
 use std::{
@@ -351,7 +351,12 @@ impl Talk {
         let about = message.about.as_ref().map(|about| about.context.clone());
         let context = match self.sets_up() {
             Some(what) => Some(mode::context(what, workspace)),
-            None => about,
+            None => about.or_else(|| {
+                let now = self.composer.read(cx).beside.as_ref()?.read(cx);
+                let (at, (app, _)) = (now.at.as_ref()?, now.app?);
+                let said = now.offered().and_then(|offers| offers.surface.clone());
+                Some(on_screen::general(at, app, said, workspace))
+            }),
         };
         let mut input = RunStartInput {
             prompt: message.prompt.clone(),
@@ -365,6 +370,11 @@ impl Talk {
         match message.action {
             Some(Action::Chat(action)) => input.chat_action = Some(action.into()),
             Some(Action::Mail(action)) => input.mail_action = Some(action.into()),
+            // Only the person's open conversation has them.
+            Some(Action::Starter(action)) if self.mode == Mode::Open => {
+                input.starter_action = Some(action.into());
+            }
+            Some(Action::Starter(_)) => {}
             None => {}
         }
         let own = match &self.mode {
@@ -755,6 +765,23 @@ pub fn decide(api: &ows_client::Api, id: String, allow: bool) -> Answer<()> {
 
 impl Talk {
     /// The field, with what kept the last question over it and what to keep in mind under it.
+    /// The way to what the app beside the panel does itself, such as Mail's questions about a mailbox.
+    fn tool(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let now = self.composer.read(cx).beside.clone()?;
+        let tool = now.read(cx).offered()?.tool.clone()?;
+        let ink = cx.paint().primary;
+        let line = crate::welcome::begin("beside-tool", cx)
+            .w_full()
+            .min_h(px(40.))
+            .gap(px(10.))
+            .rounded(px(8.))
+            .text_color(ink)
+            .child(symbol("comment").size(px(18.)).flex_none())
+            .child(div().min_w_0().child(tool.label))
+            .on_click(|_, window, cx| beside::use_tool(true, window, cx));
+        Some(line.named("beside-tool").into_any_element())
+    }
+
     fn foot(&self, cx: &mut Context<Self>) -> gpui::Div {
         let notice = quiet(cx.text("copilot.notice"), cx).text_center();
         column()
@@ -766,6 +793,7 @@ impl Talk {
             .pt(px(6.))
             .gap(px(8.))
             .children(self.trouble(cx))
+            .children(self.tool(cx))
             .child(
                 div()
                     .w_full()

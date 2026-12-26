@@ -217,10 +217,10 @@ impl Workspace {
         cx.global_mut::<Self>().left = Some(route);
     }
     /// Said by the shell when another place is opened.
-    pub fn arrive(route: Option<Route>, cx: &mut App) {
+    pub fn arrive(route: Option<Route>, app: Option<(&'static str, &'static str)>, cx: &mut App) {
         Self::now(cx).update(cx, |now, cx| {
-            if now.at != route {
-                now.at = route;
+            if now.at != route || now.app != app {
+                (now.at, now.app) = (route, app);
                 cx.notify();
             }
         });

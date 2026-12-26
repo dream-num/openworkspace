@@ -20,7 +20,9 @@ use gpui_component::{
 };
 use ows_api::copilot::{AgentStop, AgentStopInput, session_list::Session};
 use ows_ui::{
-    Calls, Loaded, Named, Page, Paints, Route, When, Words, beside, open,
+    Calls, Loaded, Named, Page, Paints, Route, When, Words,
+    beside::{self, Now},
+    open,
     parts::{
         column, empty, failed, icon_button, main_head, menu_item, quiet, row, symbol,
         toast_problem, waiting_rows,
@@ -33,6 +35,8 @@ enum View {
     History,
     /// One of the parts that work with the place beside the panel.
     Part,
+    /// What the app beside the panel brings into it.
+    Tool,
 }
 
 pub struct Panel {
@@ -41,6 +45,7 @@ pub struct Panel {
     who: Entity<Who>,
     parts: Frame,
     view: View,
+    now: Entity<Now>,
     shown: bool,
     /// Whether the agent is being stopped.
     stops: bool,
@@ -64,8 +69,16 @@ impl Panel {
                 cx.observe(&past, |_, _, cx| cx.notify()),
                 cx.observe(&who, |_, _, cx| cx.notify()),
                 cx.observe(&talk, |_, _, cx| cx.notify()),
-                cx.observe(&now, |_, _, cx| cx.notify()),
+                cx.observe_in(&now, window, |this, now, window, cx| {
+                    let tool = now.read(cx).tool().is_some();
+                    if tool != (this.view == View::Tool) {
+                        let view = if tool { View::Tool } else { View::Conversation };
+                        this.look(view, window, cx);
+                    }
+                    cx.notify();
+                }),
             ],
+            now,
             talk,
             past,
             who,
@@ -92,7 +105,7 @@ impl Panel {
         match self.view {
             View::Conversation => self.talk.update(cx, |talk, cx| talk.attend(here, cx)),
             View::Part => self.parts.shown(here, window, cx),
-            View::History => {}
+            View::History | View::Tool => {}
         }
     }
 
@@ -123,14 +136,18 @@ impl Panel {
             }
             View::History => cx.text("copilot.conversations"),
             View::Part => cx.text(self.parts.title().unwrap_or("copilot.panelTitle")),
+            View::Tool => {
+                (self.now.read(cx).tool()).map_or_else(Default::default, |tool| tool.label.clone())
+            }
         };
         let talks = self.view == View::Conversation;
         let front = if talks {
             self.who.read(cx).face(24., cx)
         } else {
             icon_button("beside-back", "arrow_back", cx.text("copilot.back"))
-                .on_click(cx.listener(|this, _, window, cx| {
-                    this.look(View::Conversation, window, cx);
+                .on_click(cx.listener(|this, _, window, cx| match this.view {
+                    View::Tool => beside::use_tool(false, window, cx),
+                    _ => this.look(View::Conversation, window, cx),
                 }))
                 .named("beside-back")
                 .into_any_element()
@@ -379,6 +396,7 @@ impl Panel {
 impl Page for Panel {
     /// It takes the addresses of the page, and what the page has beside its conversations opens there.
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
+        beside::use_tool(false, window, cx);
         match route.part(1) {
             None => {
                 self.talk
@@ -399,6 +417,9 @@ impl Page for Panel {
     fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.shown = shown;
         self.attend(shown, window, cx);
+        if !shown {
+            beside::use_tool(false, window, cx);
+        }
     }
 }
 
@@ -412,6 +433,10 @@ impl Render for Panel {
             View::Part => div()
                 .size_full()
                 .children(self.parts.view(cx))
+                .into_any_element(),
+            View::Tool => div()
+                .size_full()
+                .children(self.now.read(cx).tool().map(|tool| tool.content.clone()))
                 .into_any_element(),
         };
         column()

@@ -28,7 +28,7 @@ use ows_api::{
 use ows_client::CallError;
 use ows_ui::{
     Answer, Calls, Named, Paints, Route, Words, Workspace,
-    beside::Now,
+    beside::{self, Now},
     parts::{column, glyph, icon_button, lifted, menu_item, quiet, resting, row},
     voice::{Clip, Recorded, Recorder},
 };
@@ -49,6 +49,8 @@ pub enum Wish {
 pub enum Action {
     Chat(&'static str),
     Mail(&'static str),
+    /// What is offered of the app that is open. The workspace answers it from that app alone, and changes nothing.
+    Starter(&'static str),
 }
 
 /// A question on its way.
@@ -351,6 +353,11 @@ impl Composer {
     pub fn seen(&self) -> Option<&OnScreen> {
         let before = self.before.as_ref().and_then(|(_, seen)| seen.as_ref());
         self.about.as_ref().or(before)
+    }
+
+    /// What the app beside the panel brings.
+    pub fn of_app(&self, cx: &gpui::App) -> Option<beside::Offers> {
+        self.beside.as_ref()?.read(cx).offered().cloned()
     }
 
     /// Why no file can be added now.

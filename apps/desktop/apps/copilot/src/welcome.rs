@@ -3,6 +3,7 @@
 use crate::{
     composer::{Action, Composer},
     drawn::WIDTH,
+    mode::Mode,
     on_screen::{self, OnScreen},
     talk::Talk,
     who::Who,
@@ -20,17 +21,62 @@ use ows_ui::{
 };
 use std::rc::Rc;
 
+/// The apps that have a question of their own about how something is done there.
+const WORKFLOWS: [&str; 29] = [
+    "calendar",
+    "contacts",
+    "company",
+    "meet",
+    "chat",
+    "groups",
+    "tasks",
+    "doc",
+    "smartdoc",
+    "slide",
+    "base",
+    "board",
+    "pdf",
+    "flows",
+    "media",
+    "approvals",
+    "forms",
+    "sites",
+    "agent",
+    "agents",
+    "security",
+    "settings",
+    "my-learning",
+    "connect",
+    "connections",
+    "notifications",
+    "requests",
+    "drive",
+    "sheet",
+];
+/// The files that the workspace can say the content of in short.
+const SUMMED_UP: [&str; 7] = ["base", "board", "slide", "doc", "smartdoc", "sheet", "pdf"];
+type Asks = Vec<(&'static str, Option<Action>)>;
+
 /// The page's `suggestionsFor`, for what this client can say of a place: what is selected in an editor it does not know.
-fn suggested(about: Option<&OnScreen>) -> Vec<(&'static str, Option<Action>)> {
-    let provider = about.map(|about| about.context.provider_id.as_str());
-    match provider {
-        Some("projects.project") => vec![
+fn suggested(about: Option<&OnScreen>) -> Asks {
+    let Some(about) = about else {
+        return vec![];
+    };
+    let summary = || {
+        let sums_up = about
+            .kind
+            .as_deref()
+            .is_some_and(|it| SUMMED_UP.contains(&it));
+        sums_up.then_some(Action::Starter("summarizeFile"))
+    };
+    match about.context.provider_id.as_str() {
+        "projects.project" => vec![
             ("summarizeProject", None),
             ("projectChanges", None),
             ("projectRisks", None),
             ("projectReview", None),
         ],
-        Some("chat.conversation") => vec![
+        "chat.conversation" => vec![
             ("summarizeChat", Some(Action::Chat("summarizeChat"))),
             (
                 "summarizeChatWithDocuments",
@@ -38,21 +84,36 @@ fn suggested(about: Option<&OnScreen>) -> Vec<(&'static str, Option<Action>)> {
             ),
             ("draftChatReply", Some(Action::Chat("draftChatReply"))),
         ],
-        Some("mail.thread") => vec![
+        "mail.thread" => vec![
             (
                 "summarizeConversation",
                 Some(Action::Mail("summarizeConversation")),
             ),
             ("draftReply", Some(Action::Mail("draftReply"))),
         ],
-        Some("office.sheet") => vec![("summarizeSheet", None), ("totalRow", None)],
-        Some(_) => vec![("summarizeFile", None)],
-        None => vec![],
+        "office.sheet" if about.edits => vec![("summarizeSheet", None), ("totalRow", None)],
+        "office.sheet" => vec![("summarizeSheet", None)],
+        _ => vec![("summarizeFile", summary())],
     }
+}
+/// The page's `appSuggestions`: what can be asked of an app where nothing in it is open.
+fn of_app(app: Option<&str>) -> Asks {
+    let asks: &[&'static str] = match app {
+        Some("workbench" | "copilot") => &["priorities", "recentFiles", "whatCanYouDo"],
+        Some("projects") => &["planProject", "projectOverview", "appHelp"],
+        Some("drive") => &["recentFiles", "appHelp", "appWorkflow"],
+        Some("tasks") => &["openTasks", "appHelp", "appWorkflow"],
+        Some("calendar") => &["todayEvents", "appHelp", "appWorkflow"],
+        Some("approvals") => &["waitingApprovals", "appHelp", "appWorkflow"],
+        Some(_) => &["appHelp", "appWorkflow"],
+        None => &["whatCanYouDo"],
+    };
+    let ask = |id: &&'static str| (*id, Some(Action::Starter(id)));
+    asks.iter().map(ask).collect()
 }
 
 /// The parts of Copilot that work with the place the person comes from, each with its icon and its name.
-fn parts(composer: &Composer) -> Vec<(Route, &'static str, &'static str)> {
+fn parts(composer: &Composer, cx: &App) -> Vec<(Route, &'static str, &'static str)> {
     let Some((left, seen)) = &composer.before else {
         return vec![];
     };
@@ -74,6 +135,15 @@ fn parts(composer: &Composer) -> Vec<(Route, &'static str, &'static str)> {
             _ => return vec![],
         },
     };
+    // Mail's own questions about the mailbox stand under the conversation then.
+    let mailbox = to.0.part(1) == Some("mailbox");
+    if mailbox
+        && composer
+            .of_app(cx)
+            .is_some_and(|offers| offers.tool.is_some())
+    {
+        return vec![];
+    }
     vec![to]
 }
 const ORGANIZE: &str = "copilot.driveOrganize.start";
@@ -126,8 +196,55 @@ impl Welcome {
         Self { talk, who }
     }
 
+    /// The app that the person looks at, with its name. On its own page the assistant is that app.
+    fn app(&self, cx: &App) -> (Option<&'static str>, Option<SharedString>) {
+        let composer = self.talk.read(cx).composer.read(cx);
+        let Some(now) = &composer.beside else {
+            return (Some("copilot"), None);
+        };
+        let file = composer.seen().and_then(|seen| seen.kind.as_deref());
+        if let Some(kind) = SUMMED_UP.iter().find(|kind| Some(**kind) == file) {
+            return (Some(kind), Some(cx.text(&format!("copilot.editor.{kind}"))));
+        }
+        match now.read(cx).app {
+            Some((id, name)) => (Some(id), Some(cx.text(name))),
+            None => (None, None),
+        }
+    }
+
+    /// What is said under the greeting. The page's is `welcome()` in `Conversation.tsx`.
+    fn lead(&self, cx: &App) -> SharedString {
+        let talk = self.talk.read(cx);
+        let composer = talk.composer.read(cx);
+        let project = |seen: &OnScreen| seen.context.provider_id == "projects.project";
+        if talk.mode != Mode::Open {
+            return cx.text("copilot.howCanIHelp");
+        }
+        if composer.beside.is_some() && composer.seen().is_some_and(project) {
+            return cx.text("copilot.help.project");
+        }
+        let starters = composer.of_app(cx).and_then(|offers| offers.starters);
+        if let Some(intro) = starters.and_then(|starters| starters.intro) {
+            return intro;
+        }
+        match self.app(cx) {
+            (Some("workbench" | "copilot"), _) => cx.text("copilot.help.workspace"),
+            (_, Some(name)) => cx.text_with("copilot.help.app", &[("app", (&*name).into())]),
+            _ => cx.text("copilot.howCanIHelp"),
+        }
+    }
+
     fn ask(&self, id: &str, about: Option<OnScreen>, action: Option<Action>, cx: &App) -> Start {
-        let words = cx.text(&format!("copilot.suggest.{id}"));
+        let (app, name) = self.app(cx);
+        let name = name.unwrap_or_default();
+        let own = app.filter(|app| WORKFLOWS.contains(app));
+        let words = match own {
+            Some(app) if id == "appWorkflow" => cx.text(&format!("copilot.workflow.{app}")),
+            _ => cx.text_with(
+                &format!("copilot.suggest.{id}"),
+                &[("app", (&*name).into())],
+            ),
+        };
         let (talk, said) = (self.talk.clone(), words.to_string());
         let ask = move |window: &mut Window, cx: &mut App| {
             talk.update(cx, |talk, cx| {
@@ -147,11 +264,26 @@ impl Welcome {
     fn starts(&self, cx: &App) -> Vec<Start> {
         let composer = self.talk.read(cx).composer.read(cx);
         let seen = composer.seen().cloned();
-        let about = suggested(seen.as_ref()).into_iter();
-        let mut starts: Vec<_> = about
+        let starters = composer.of_app(cx).and_then(|offers| offers.starters);
+        let own = starters.map_or(vec![], |starters| starters.actions);
+        let about = suggested(seen.as_ref());
+        // What can be asked of the app is not about what was open.
+        let (about, seen) = match about.is_empty() && own.is_empty() {
+            true => (of_app(self.app(cx).0), None),
+            false => (about, seen),
+        };
+        let mut starts: Vec<_> = (about.into_iter())
             .map(|(id, action)| self.ask(id, seen.clone(), action, cx))
             .collect();
-        starts.extend(parts(composer).into_iter().map(|(to, icon, name)| {
+        // What the app does itself, with what it has selected.
+        starts.extend(own.into_iter().map(|one| Start {
+            name: one.name.into(),
+            icon: None,
+            words: one.label,
+            lead: SharedString::default(),
+            press: one.run,
+        }));
+        starts.extend(parts(composer, cx).into_iter().map(|(to, icon, name)| {
             let part = SharedString::from(to.part(1).unwrap_or_default());
             // Beside the place it stays beside it.
             let go = move |window: &mut Window, cx: &mut App| beside::ask(to.clone(), window, cx);
@@ -163,12 +295,6 @@ impl Welcome {
                 press: Rc::new(go),
             }
         }));
-        // What can always be asked is not about what was open.
-        let general: &[&str] = match starts.is_empty() {
-            true => &["whatCanYouDo", "recentFiles", "newSheet"],
-            false => &["whatCanYouDo"],
-        };
-        starts.extend(general.iter().map(|id| self.ask(id, None, None, cx)));
         starts
     }
 
@@ -321,7 +447,7 @@ impl Render for Welcome {
         let size = if beside { 44. } else { 56. };
         // Its name stands over the list at the side and over the panel already.
         let face = self.who.read(cx).face(size, cx);
-        let (title, lead) = (greeting(cx), cx.text("copilot.howCanIHelp"));
+        let (title, lead) = (greeting(cx), self.lead(cx));
         let one = |start: Start| {
             let name = SharedString::from(format!("suggest {}", start.name));
             let start = draw(start, name.clone(), cx);
@@ -369,18 +495,57 @@ mod tests {
 
     #[test]
     fn what_can_be_asked_follows_what_was_open() {
-        let of = |provider: &str| {
+        let of = |provider: &str, kind: Option<&str>, edits| {
             let mut seen = OnScreen {
                 name: Ok("A".into()),
+                kind: kind.map(str::to_owned),
+                edits,
                 context: Default::default(),
             };
             seen.context.provider_id = provider.into();
             suggested(Some(&seen))
         };
+        let names = |asks: Asks| asks.into_iter().map(|(id, _)| id).collect::<Vec<_>>();
         assert!(suggested(None).is_empty());
-        assert_eq!(of("office.sheet")[0].0, "summarizeSheet");
-        assert_eq!(of("drive.pdf"), [("summarizeFile", None)]);
-        assert_eq!(of("mail.thread")[1].1, Some(Action::Mail("draftReply")));
-        assert_eq!(of("chat.conversation").len(), 3);
+        let sheet = of("office.sheet", Some("sheet"), true);
+        assert_eq!(names(sheet), ["summarizeSheet", "totalRow"]);
+        // Whoever may only read is not offered a change.
+        let sheet = of("office.sheet", Some("sheet"), false);
+        assert_eq!(names(sheet), ["summarizeSheet"]);
+        let sums_up = Some(Action::Starter("summarizeFile"));
+        let pdf = of("drive.pdf", Some("pdf"), false);
+        assert_eq!(pdf, [("summarizeFile", sums_up)]);
+        let kept = of("drive.file", Some("file"), false);
+        assert_eq!(kept, [("summarizeFile", None)]);
+        let mail = of("mail.thread", None, true);
+        assert_eq!(mail[1].1, Some(Action::Mail("draftReply")));
+        assert_eq!(of("chat.conversation", None, true).len(), 3);
+    }
+    #[test]
+    fn an_app_has_questions_of_its_own() {
+        let names = |app| {
+            of_app(app)
+                .into_iter()
+                .map(|(id, _)| id)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            names(Some("tasks")),
+            ["openTasks", "appHelp", "appWorkflow"]
+        );
+        assert_eq!(names(Some("contacts")), ["appHelp", "appWorkflow"]);
+        assert_eq!(names(Some("copilot"))[0], "priorities");
+        assert_eq!(names(None), ["whatCanYouDo"]);
+    }
+    #[test]
+    fn every_app_with_a_question_has_its_words() {
+        crate::texts();
+        let words = include_str!(concat!(env!("OUT_DIR"), "/en.json"));
+        for app in WORKFLOWS {
+            assert!(
+                words.contains(&format!("copilot.workflow.{app}\"")),
+                "{app}"
+            );
+        }
     }
 }

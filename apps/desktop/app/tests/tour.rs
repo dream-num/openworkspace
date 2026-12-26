@@ -100,6 +100,51 @@ fn ways(look: &str, language: Language) {
     tour.shot("noticed");
 }
 
+/// The assistant beside an app says what it can do there, and answers a question of that app from it alone.
+fn helps(look: &str, language: Language) {
+    let Some(mut tour) = all(look, language, (1320., 860.)) else {
+        return;
+    };
+    for (app, own) in [
+        ("tasks", "openTasks"),
+        ("calendar", "todayEvents"),
+        ("approvals", "waitingApprovals"),
+        ("projects", "projectOverview"),
+        ("drive", "recentFiles"),
+        ("contacts", "appHelp"),
+        ("workbench", "priorities"),
+    ] {
+        tour.click("app all");
+        tour.click(&format!("card {app}"));
+        read(&mut tour);
+        if !tour.sees("beside-close") {
+            tour.click("beside copilot");
+        }
+        tour.wait(&format!("suggest {own}"));
+        read(&mut tour);
+        tour.shot(&format!("helps-{app}"));
+    }
+    tour.click("suggest recentFiles");
+    tour.wait("copy-answer");
+    read(&mut tour);
+    tour.shot("helps-answer");
+    // A question in the person's own words says which app it comes from: in Groups their groups are what is looked up.
+    tour.click("app all");
+    tour.click("card groups");
+    read(&mut tour);
+    tour.click("beside-new");
+    tour.click("field");
+    tour.write(if language == Language::Chinese {
+        "\u{5217}\u{51fa}\u{6211}\u{7684}\u{7fa4}\u{7ec4}"
+    } else {
+        "List my groups"
+    });
+    tour.click("send");
+    tour.wait("copy-answer");
+    read(&mut tour);
+    tour.shot("helps-groups");
+}
+
 /// The rail as wide as the person wants it: icons alone, a name under each, a name beside each. And the agents' star,
 /// which opens the assistant beside any app and takes its whole page back to the side.
 fn rail(look: &str, language: Language) {
@@ -275,6 +320,8 @@ tours! {
     apart_dark_2: every_app_apart(DARK.0, DARK.1, 1, 2);
     ways_light: ways(LIGHT.0, LIGHT.1);
     ways_dark: ways(DARK.0, DARK.1);
+    helps_light: helps(LIGHT.0, LIGHT.1);
+    helps_dark: helps(DARK.0, DARK.1);
     desk_light: whole_desk(LIGHT.0, LIGHT.1);
     desk_dark: whole_desk(DARK.0, DARK.1);
     desk_as_the_page: whole_desk("slack:light", Language::English);

@@ -7,8 +7,8 @@ use crate::{
     route::Route,
     workspace::{Opened, Workspace, open},
 };
-use gpui::{App, Entity, EventEmitter, Pixels, Window, px};
-use std::sync::Mutex;
+use gpui::{AnyView, App, Entity, EventEmitter, Pixels, SharedString, Window, px};
+use std::{rc::Rc, sync::Mutex};
 
 /// A panel an app brings. It is a [`Page`](crate::Page) like any other: `go` gets the address it was asked for, and
 /// `title` is what its button is called, where it has a name of its own.
@@ -44,9 +44,14 @@ pub fn all(cx: &App) -> Vec<Beside> {
 #[derive(Default)]
 pub struct Now {
     pub at: Option<Route>,
+    /// The app that this is a place of: its id, and the text id of its name. A file has none.
+    pub app: Option<(&'static str, &'static str)>,
     pub beside: Option<&'static str>,
     /// How wide a place that stands alone is, such as a file, with the app that stays at its left.
     pub wide: Pixels,
+    /// What the app that is open brings into the assistant beside it, and whether its tool is what the panel shows.
+    pub(crate) offers: Offers,
+    pub(crate) tool: bool,
 }
 /// The panel that is open is asked for a place in it.
 pub struct Asked(pub Route);
@@ -97,6 +102,86 @@ pub fn close(window: &mut Window, cx: &mut App) {
         now.beside = None;
         cx.notify();
     });
+}
+
+/// What an app brings into the assistant beside it, for as long as the person is in the app. On the page it is
+/// `assistantTool` and `assistantStarters` of `PageSurface`.
+#[derive(Clone, Default)]
+pub struct Offers {
+    /// The first part of the app's own addresses: `mail`.
+    pub of: &'static str,
+    pub tool: Option<Tool>,
+    pub starters: Option<Starters>,
+    /// What the app says of its place where nothing of it is open: Mail names the inbox that a question means.
+    pub surface: Option<Surface>,
+}
+/// A part of an app by the name the workspace knows it by, such as `mail:inbox`, and what is shown there.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Surface {
+    pub id: &'static str,
+    pub shows: Option<serde_json::Value>,
+}
+/// A part of the app that opens inside the assistant, such as Mail's questions about a mailbox.
+#[derive(Clone)]
+pub struct Tool {
+    pub label: SharedString,
+    pub content: AnyView,
+}
+/// What an empty conversation begins with here. The app does it itself, with what it has selected and may do.
+#[derive(Clone, Default)]
+pub struct Starters {
+    pub intro: Option<SharedString>,
+    pub actions: Vec<Starter>,
+}
+#[derive(Clone)]
+pub struct Starter {
+    /// What a tour calls it.
+    pub name: &'static str,
+    pub label: SharedString,
+    pub run: Rc<dyn Fn(&mut Window, &mut App)>,
+}
+
+/// The address of the assistant, which is where the offers show.
+const ASSISTANT: &str = "copilot";
+
+/// Whether the assistant can stand beside the app in this window. A window of its own has no room for it.
+pub fn assistant(window: &Window, cx: &App) -> bool {
+    crate::apart::now(window, cx).is_none() && all(cx).iter().any(|one| one.id == ASSISTANT)
+}
+/// Says what the app that is open brings, in place of what it brought before.
+pub fn offer(offers: Offers, window: &mut Window, cx: &mut App) {
+    now(window, cx).update(cx, |now, cx| {
+        now.tool &= offers.tool.is_some();
+        now.offers = offers;
+        cx.notify();
+    });
+}
+/// Shows the tool of the app that is open in the assistant's panel, which opens for it, or leads back to the
+/// conversation there. A panel that closes forgets it.
+pub fn use_tool(on: bool, window: &mut Window, cx: &mut App) {
+    now(window, cx).update(cx, |now, cx| {
+        let has = now.offered().is_some_and(|offers| offers.tool.is_some());
+        let on = on && has;
+        if on {
+            now.beside = Some(ASSISTANT);
+        }
+        if on || now.tool {
+            now.tool = on;
+            cx.notify();
+        }
+    });
+}
+impl Now {
+    /// What the app that is open offers. What another offered before is not heard any more.
+    pub fn offered(&self) -> Option<&Offers> {
+        let at = self.at.as_ref()?.part(0)?;
+        (self.offers.of == at).then_some(&self.offers)
+    }
+    /// The tool that the assistant's panel shows in place of its conversation.
+    pub fn tool(&self) -> Option<&Tool> {
+        let shown = self.tool && self.beside == Some(ASSISTANT);
+        shown.then(|| self.offered()?.tool.as_ref())?
+    }
 }
 
 /// How wide the panel is before anyone draws it wider, and what it can be.

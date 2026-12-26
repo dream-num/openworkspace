@@ -7,7 +7,7 @@ use ows_api::copilot::{
     run_start::{ContentRef, Context, Resource},
 };
 use ows_client::{Api, api::Answer};
-use ows_ui::Route;
+use ows_ui::{Route, beside::Surface};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -15,6 +15,9 @@ use serde_json::{Value, json};
 pub struct OnScreen {
     /// The name it has, or the text id of what it is where it has none.
     pub name: Result<String, &'static str>,
+    /// What kind of file it is, and whether the person may change it.
+    pub kind: Option<String>,
+    pub edits: bool,
     pub context: Context,
 }
 
@@ -116,13 +119,47 @@ pub fn about(route: &Route) -> bool {
     file_of(route).is_some() || place(route).is_some()
 }
 
+/// Where a question comes from that is about nothing on the screen: the app that is open, and what it says of its
+/// place. The workspace then looks there first, and a question about "my inbox" means the one that is open.
+pub fn general(at: &Route, app: &str, said: Option<Surface>, workspace: &str) -> Context {
+    let (surface, view_state) = match said {
+        Some(said) => (said.id.to_owned(), said.shows),
+        // An address of Mail names a mailbox, which is for Mail to tell.
+        None if app == "mail" => (app.to_owned(), None),
+        None => (at.to_string(), None),
+    };
+    // Two apps have another name on the server.
+    let module = match app {
+        "flows" => "automation",
+        "tasks" => "todos",
+        app => app,
+    };
+    let captured = jiff::Timestamp::now().as_millisecond();
+    Context {
+        schema_version: 1.,
+        context_id: format!("desktop-{captured}"),
+        workspace_id: workspace.to_owned(),
+        module_id: module.to_owned(),
+        surface_id: surface,
+        provider_id: "workspace.general".into(),
+        captured_at: captured as f64,
+        view_state,
+        ..Default::default()
+    }
+}
+
 /// Asks the workspace what is at an address, and whether the person may read it.
 pub fn read(api: &Api, route: &Route, workspace: &str) -> Answer<Option<OnScreen>> {
-    let mut named = None;
+    let (mut named, mut kind) = (None, None);
     let place = match file_of(route) {
         Some(id) => {
             let opened = api.get::<Opened>(&format!("/workspace-api/files/{id}"))?;
             let place = file(id, &opened);
+            // What was only kept, as a PDF, is a file to the workspace. The page calls it by what it is.
+            kind = Some(match place.provider.as_str() {
+                "drive.pdf" => "pdf".to_owned(),
+                _ => opened.kind,
+            });
             named = Some(opened.name);
             place
         }
@@ -164,6 +201,8 @@ pub fn read(api: &Api, route: &Route, workspace: &str) -> Answer<Option<OnScreen
     };
     Ok(Some(OnScreen {
         name: named.or(main.name).ok_or(place.word),
+        kind,
+        edits: main.may.edit == Some(true),
         context,
     }))
 }
@@ -171,6 +210,32 @@ pub fn read(api: &Api, route: &Route, workspace: &str) -> Answer<Option<OnScreen
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_question_about_nothing_on_the_screen_says_which_app_is_open() {
+        let at = |address: &str| Route::parse(address, "").unwrap();
+        let groups = general(&at("#/groups"), "groups", None, "w");
+        assert_eq!(groups.provider_id, "workspace.general");
+        assert_eq!(
+            (&*groups.module_id, &*groups.surface_id),
+            ("groups", "#/groups")
+        );
+        assert!(groups.resources.is_empty());
+        assert_eq!(
+            general(&at("#/tasks"), "tasks", None, "w").module_id,
+            "todos"
+        );
+        // The mailbox is told where Mail tells it, and not by its address.
+        let mail = at("#/mail/ada@example.com/inbox");
+        assert_eq!(general(&mail, "mail", None, "w").surface_id, "mail");
+        let inbox = Surface {
+            id: "mail:inbox",
+            shows: Some(json!({ "mailbox": "ada@example.com" })),
+        };
+        let told = general(&mail, "mail", Some(inbox), "w");
+        assert_eq!(told.surface_id, "mail:inbox");
+        assert_eq!(told.view_state.unwrap()["mailbox"], "ada@example.com");
+    }
 
     #[test]
     fn a_question_can_be_about_a_thing_and_not_about_a_list() {
