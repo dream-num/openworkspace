@@ -56,19 +56,29 @@ impl Walk {
         tour.wait("confirm");
         tour.click("confirm");
         tour.wait_gone("composer");
-        tour.click("assistant-panel");
+        // The conversation has the way to the questions as well.
+        tour.click("ask-mail");
         tour.wait("question");
         tour.pass(Duration::from_millis(700));
         tour.shot("panel");
+        tour.click("ask-mail");
+        tour.wait_gone("panel");
+        tour.click("assistant-panel");
+        tour.wait("question");
         tour.click("question");
         tour.write("Where do we eat on Thursday?");
         tour.click("ask");
         tour.wait("answer");
         tour.pass(Duration::from_millis(300));
         tour.shot("answer");
+        // An answer about the conversation does not stand under a question about the mailbox.
         tour.click("ask-mailbox");
+        tour.wait_gone("answer");
         tour.click("ask");
-        tour.pass(Duration::from_millis(1200));
+        tour.pass(Duration::from_millis(300));
+        tour.shot("asking-mailbox");
+        tour.wait("answer");
+        tour.pass(Duration::from_millis(300));
         tour.shot("answer-mailbox");
         tour.click("close-panel");
         tour.wait_gone("panel");

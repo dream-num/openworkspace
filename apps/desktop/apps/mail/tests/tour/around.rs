@@ -27,6 +27,8 @@ impl Walk {
         let tour = &mut self.tour;
         tour.click("mailboxes");
         tour.wait("mailbox support@openworkspace.test");
+        // Among several the person's main one says so.
+        tour.wait("main-mailbox");
         tour.pass(Duration::from_millis(300));
         tour.shot("mailboxes");
         tour.click("mailbox support@openworkspace.test");
@@ -97,6 +99,38 @@ impl Walk {
         self.tour.wait_gone(&format!("message {}", subjects[2]));
         self.tour.shot("one-spam");
         assert_eq!(self.find(&subjects[2], "spam").len(), 1);
+    }
+
+    /// The person's mailboxes elsewhere, where the workspace has some: one that waits to be connected again says so and
+    /// is not asked, and one the organization turned off stands in the menu, with the server's reason in place of mail.
+    pub fn outside(&mut self) {
+        let all = self.call("mail.mailbox.list", json!({}));
+        let all = all["mailboxes"].as_array().unwrap().clone();
+        for mailbox in all.iter().filter(|one| one["provider"] != "native") {
+            let address = mailbox["address"].as_str().unwrap();
+            let tour = &mut self.tour;
+            tour.click("mailboxes");
+            tour.wait(&format!("mailbox {address}"));
+            tour.pass(Duration::from_millis(300));
+            tour.shot("mailboxes-outside");
+            tour.click(&format!("mailbox {address}"));
+            let name = if mailbox["state"] == "reconnect" {
+                tour.wait("reconnect");
+                tour.wait("nothing");
+                "outside-waits"
+            } else if mailbox["rights"]["read"] == false {
+                tour.wait("retry");
+                "outside-off"
+            } else {
+                "outside"
+            };
+            tour.hover("sync");
+            tour.pass(Duration::from_millis(900));
+            tour.shot(name);
+        }
+        self.tour.click("mailboxes");
+        self.tour.click(&format!("mailbox {MINE}"));
+        self.tour.wait("message Budget, draft 3");
     }
 
     pub fn labels(&mut self) {

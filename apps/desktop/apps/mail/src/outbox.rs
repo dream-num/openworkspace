@@ -288,7 +288,7 @@ impl Mail {
 
     /// Says something about a mail that went, in the window that is open.
     fn say(&self, words: SharedString, cx: &mut Context<Self>) {
-        let Some(window) = self.window else { return };
+        let window = self.window;
         cx.defer(move |cx| {
             let _ = window.update(cx, |_, window, cx| ows_ui::parts::toast(words, window, cx));
         });

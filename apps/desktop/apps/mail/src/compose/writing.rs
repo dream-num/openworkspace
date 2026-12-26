@@ -1,7 +1,7 @@
 //! Help with what is being written: a draft from a few words, corrections to take or leave one by one, and the same in
 //! another tone. Nothing is put into the mail before it is taken.
 
-use super::Composer;
+use super::{Composer, Size};
 use crate::known::Change;
 use gpui::{
     Context, Div, Entity, HighlightStyle, InteractiveText, SharedString, StrikethroughStyle,
@@ -125,6 +125,28 @@ impl Composer {
             self.writing.prompt = Some(prompt);
         }
         cx.notify();
+    }
+
+    /// Whether the mail that is written has words, where a model can help with it now.
+    pub(crate) fn asks_for_help(&self, cx: &gpui::App) -> Option<bool> {
+        self.helps()?.ok()?;
+        Some(!self.editor.read(cx).rich().text.trim().is_empty())
+    }
+    /// Opens the help for the workspace's assistant: to write from a few words, or in another tone at once.
+    pub(crate) fn open_writing(&mut self, way: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let busy = self.sending || self.done || self.opening || self.writing.going.is_some();
+        if busy || !matches!(self.helps(), Some(Ok(()))) {
+            return;
+        }
+        if self.size == Size::Small {
+            self.size = Size::Docked;
+        }
+        if !self.writing.open {
+            self.turn_writing(window, cx);
+        }
+        if let Some(tone) = TONES.iter().position(|tone| *tone == way) {
+            self.ask_writing(Way::Refine(tone), cx);
+        }
     }
 
     fn ask_writing(&mut self, way: Way, cx: &mut Context<Self>) {

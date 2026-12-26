@@ -243,6 +243,7 @@ impl Letter {
             let held = ows_web::Pictures::Blocked;
             WebText::new(html, held, follow, window, cx)
         });
+        ows_ui::said::done(window, cx);
         window.open_dialog(cx, move |dialog, window, cx| {
             let height = f32::from(ows_ui::frame::inner(window).size.height) - 160.;
             let text = div().relative().size_full().child(text.clone());

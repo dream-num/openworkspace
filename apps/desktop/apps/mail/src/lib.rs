@@ -2,12 +2,14 @@
 //! what is being written. The page's app is `modules/mail/client/WebMail.tsx`.
 
 mod act;
+mod assist;
 mod body;
 mod compose;
 mod desk;
 mod help;
 mod known;
 mod list;
+mod mailboxes;
 mod outbox;
 mod pages;
 mod reading;
@@ -19,6 +21,7 @@ mod tests;
 mod told;
 
 use crate::known::{Folder, Label, Mailbox};
+use assist::Offered;
 use compose::{Composer, Start};
 use gpui::{
     AnyElement, AnyWindowHandle, App, AppContext, Context, Entity, FocusHandle, IntoElement,
@@ -29,7 +32,8 @@ use gpui_component::{
     dialog::Dialog,
     input::{InputEvent, InputState},
 };
-use help::panel::{Closed, Panel};
+use help::panel::Panel;
+use mailboxes::{ALL, can_read, can_send, waits};
 use ows_api::mail::{
     FolderList, FolderListInput, MailboxList, MailboxListInput, MailboxWatch, MailboxWatchInput,
     MessageSearch, MessageSearchInput, StatusGet, StatusGetInput, StatusGetOutput,
@@ -76,8 +80,6 @@ pub fn entry() -> Entry {
     }
 }
 
-/// Stands for the inboxes of all the person's mailboxes together, as in the page's addresses.
-const ALL: &str = "__all__";
 /// Under which name the client remembers the mailbox that was open last.
 const LAST: &str = "mail/mailbox";
 
@@ -143,8 +145,12 @@ pub struct Mail {
     list_at: Pane,
     panel_at: Pane,
     composer: Option<Entity<Composer>>,
-    /// Where the assistant answers questions.
+    /// Where questions are answered, in a pane of Mail's own.
     panel: Option<(Entity<Panel>, Subscription)>,
+    /// Whether the workspace's assistant can stand beside Mail. The same questions open in it then.
+    within: bool,
+    tool: Option<Entity<Panel>>,
+    offered: Option<Offered>,
     sending: Option<outbox::Sending>,
     /// Drafts that are on their way out: until then they are still among the drafts, and not shown.
     held: HashSet<String>,
@@ -156,7 +162,7 @@ pub struct Mail {
     scroll: UniformListScrollHandle,
     focus: FocusHandle,
     /// The window it is in, for what is said there later.
-    window: Option<AnyWindowHandle>,
+    window: AnyWindowHandle,
     /// Raised whenever another list is asked for, so that an answer that comes late is left alone.
     turn: usize,
     _subscriptions: Vec<Subscription>,
@@ -187,6 +193,13 @@ impl Mail {
                 }
             }),
             cx.follow(&["mail."], |this, cx| this.refresh(cx)),
+            // A mailbox is added and connected again in the browser.
+            cx.follow(
+                &["mail.account.", "mail.binding.", "mail.external."],
+                Self::read_mailboxes,
+            ),
+            // The questions are opened and closed in the assistant as well.
+            cx.observe(&ows_ui::beside::now(window, cx), |_, _, cx| cx.notify()),
             // The first project may come later than Mail, and so may the line.
             cx.follow(&["projects."], Self::ask_collects),
             cx.subscribe(&Workspace::hub(cx), |this, _, news, cx| {
@@ -217,6 +230,9 @@ impl Mail {
             panel_at: Pane::kept("mail-assistant", list::PANEL, cx),
             composer: None,
             panel: None,
+            within: false,
+            tool: None,
+            offered: None,
             sending: None,
             held: HashSet::new(),
             collects: false,
@@ -224,11 +240,11 @@ impl Mail {
             syncing: false,
             scroll: UniformListScrollHandle::new(),
             focus: cx.focus_handle(),
-            window: Some(window.window_handle()),
+            window: window.window_handle(),
             turn: 0,
             _subscriptions: subscriptions,
         };
-        this.read(window, cx);
+        this.read(cx);
         this.ask_collects(cx);
         compose::draw::keys(cx);
         this
@@ -267,11 +283,14 @@ impl Mail {
         self.take_out(&key, window, cx);
     }
 
-    fn read(&mut self, window: &Window, cx: &mut Context<Self>) {
+    fn read(&mut self, cx: &mut Context<Self>) {
         cx.read::<StatusGet>("", StatusGetInput {}, |this, answer, _| {
             this.status.take(answer);
         });
-        let window = window.window_handle();
+        self.read_mailboxes(cx);
+    }
+    fn read_mailboxes(&mut self, cx: &mut Context<Self>) {
+        let window = self.window;
         cx.read::<MailboxList>("", MailboxListInput {}, move |this, answer, cx| {
             this.mailboxes.take(answer.map(|answer| answer.mailboxes));
             // The mailbox to open is chosen with the window, for what the link that waits may open in it.
@@ -293,34 +312,35 @@ impl Mail {
         }
     }
 
-    /// Opens the mailbox that was open last, once the mailboxes are known, or where the link leads that waited.
+    /// Opens a mailbox once they are known, or where the link leads that waited.
     fn begin(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let known: Vec<String> = self
-            .readable()
-            .map(|mailbox| mailbox.address.clone())
-            .collect();
-        let Some(first) = known.first().cloned() else {
+        let last = Workspace::of(cx).store.choice::<String>(LAST);
+        let Some(mailbox) = mailboxes::to_open(self.known(), &self.mailbox, last.as_deref()) else {
             return;
         };
-        let there = |address: &String| known.contains(address) || address == ALL && known.len() > 1;
-        if !there(&self.mailbox) {
-            let last = Workspace::of(cx).store.choice::<String>(LAST);
-            self.mailbox = last.filter(there).unwrap_or(first);
-            self.show(self.mailbox.clone(), self.view.clone(), window, cx);
+        let asked = mailboxes::asked(self.known(), &mailbox);
+        if mailbox != self.mailbox {
+            self.show(mailbox, self.view.clone(), window, cx);
+        } else if self.pages.parts.iter().map(|part| &part.mailbox).ne(&asked) {
+            // One was added, or waits no longer to be connected again. What is read stays open.
+            self.pages = Pages::of(asked);
+            self.turn += 1;
+            self.refresh(cx);
         }
         if let Some(route) = self.asked.take() {
             self.go(&route, window, cx);
         }
     }
 
+    /// Every mailbox the person has, also what they cannot read at the moment.
+    fn known(&self) -> &[Mailbox] {
+        self.mailboxes.ready().map_or(&[], Vec::as_slice)
+    }
     fn readable(&self) -> impl Iterator<Item = &Mailbox> {
-        let all = self.mailboxes.ready().map_or(&[][..], Vec::as_slice);
-        all.iter()
-            .filter(|mailbox| mailbox.rights.read == Some(true))
+        self.known().iter().filter(|mailbox| can_read(mailbox))
     }
     fn mailbox_of(&self, address: &str) -> Option<&Mailbox> {
-        self.mailboxes
-            .ready()?
+        self.known()
             .iter()
             .find(|mailbox| mailbox.address == address)
     }
@@ -330,15 +350,10 @@ impl Mail {
     }
     /// The mailbox a new message is written from.
     fn sender(&self) -> Option<&Mailbox> {
-        let sends = |mailbox: &&Mailbox| mailbox.rights.send_as == Some(true);
-        self.current().filter(sends).or_else(|| {
-            let own = |mailbox: &&Mailbox| sends(mailbox) && mailbox.kind == "personal";
-            let mut all = self.mailboxes.ready()?.iter();
-            all.clone()
-                .find(own)
-                .or_else(|| all.find(sends))
-                .filter(|_| self.current().is_none())
-        })
+        if self.mailbox == ALL {
+            return mailboxes::primary(self.known());
+        }
+        self.current().filter(|mailbox| can_send(mailbox))
     }
 
     pub(crate) fn show(
@@ -356,11 +371,7 @@ impl Mail {
         if self.from.is_none() {
             Workspace::of(cx).store.choose(LAST, &mailbox);
         }
-        self.pages = if mailbox == ALL {
-            Pages::of(self.readable().map(|mailbox| mailbox.address.clone()))
-        } else {
-            Pages::of([mailbox.clone()])
-        };
+        self.pages = Pages::of(mailboxes::asked(self.known(), &mailbox));
         self.mailbox = mailbox;
         let typed = match &view {
             View::Search(query) => query.clone(),
@@ -416,7 +427,7 @@ impl Mail {
     fn read_folders(&mut self, cx: &mut Context<Self>) {
         let mailboxes: Vec<_> = self
             .readable()
-            .filter(|mailbox| mailbox.state.as_deref() != Some("reconnect"))
+            .filter(|mailbox| !waits(mailbox))
             .map(|mailbox| mailbox.address.clone())
             .collect();
         for mailbox in mailboxes {
@@ -552,7 +563,9 @@ impl Mail {
             return self.compose(Start::Draft(key.1), Some(key.0), window, cx);
         }
         let (this, status) = (cx.entity().downgrade(), self.status.ready().cloned());
-        self.reading = Some(cx.new(|cx| Reading::new(this, key.0, key.1, status, window, cx)));
+        let reading = cx.new(|cx| Reading::new(this, key.0, key.1, status, window, cx));
+        cx.observe(&reading, |this, _, cx| this.heed(cx)).detach();
+        self.reading = Some(reading);
         cx.notify();
     }
     pub(crate) fn close_reading(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -584,50 +597,11 @@ impl Mail {
             let mail = this.downgrade();
             let composer = cx.new(|cx| Composer::new(mail, mailbox, start, window, cx));
             this.update(cx, |this, cx| {
+                cx.observe(&composer, |this, _, cx| this.heed(cx)).detach();
                 this.composer = Some(composer);
                 cx.notify();
             });
         });
-    }
-}
-
-impl Mail {
-    /// Opens the panel where the assistant answers questions, or closes it.
-    pub(crate) fn turn_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.panel.take().is_none() {
-            let mailbox = self.current().or_else(|| self.sender());
-            let Some(mailbox) = mailbox.map(|mailbox| mailbox.address.clone()) else {
-                return;
-            };
-            let panel = cx.new(|cx| Panel::new(mailbox, window, cx));
-            let closed = cx.subscribe(&panel, |this, _, _: &Closed, cx| {
-                this.panel = None;
-                cx.notify();
-            });
-            self.panel = Some((panel, closed));
-            self.tell_panel(cx);
-        }
-        cx.notify();
-    }
-    /// Tells the panel which conversation is open.
-    fn tell_panel(&self, cx: &mut Context<Self>) {
-        let Some((panel, _)) = &self.panel else {
-            return;
-        };
-        let (mailbox, message) = match &self.reading {
-            Some(reading) => {
-                let reading = reading.read(cx);
-                let message = reading.thread().and_then(|thread| {
-                    Some((thread.messages.last()?.id.clone(), thread.subject.clone()))
-                });
-                (reading.mailbox().to_owned(), message)
-            }
-            None => match self.current() {
-                Some(mailbox) => (mailbox.address.clone(), None),
-                None => return,
-            },
-        };
-        panel.update(cx, |panel, cx| panel.look_at(mailbox, message, cx));
     }
 }
 
@@ -648,7 +622,7 @@ impl Page for Mail {
             if let Some(reason) = known.iter().find(|reason| **reason == said) {
                 toast(cx.text(&format!("mail.web.connect.{reason}")), window, cx);
             }
-            return self.read(window, cx);
+            return self.read(cx);
         }
         let Some(first) = route.part(1) else {
             return;
@@ -742,8 +716,8 @@ impl Page for Mail {
 }
 
 impl Render for Mail {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.tell_panel(cx);
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.tell_assistant(window, cx);
         let panel = self.panel.as_ref().map(|panel| panel.0.clone());
         let panel = panel.map(IntoElement::into_any_element);
         let main = self.draw_main(cx);

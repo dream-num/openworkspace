@@ -436,6 +436,7 @@ pub fn draw_cards(cards: &[Card], cx: &App) -> Option<Div> {
 pub fn look(file: Wanted, window: &mut Window, cx: &mut App) {
     let title = file.name.clone();
     let look = cx.new(|cx| Look::new(file, cx));
+    ows_ui::said::done(window, cx);
     window.open_dialog(cx, move |dialog, window, _| {
         let height = f32::from(ows_ui::frame::inner(window).size.height) - 160.;
         crate::framed(dialog, title.clone(), 860.)

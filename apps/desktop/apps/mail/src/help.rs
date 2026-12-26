@@ -8,7 +8,7 @@ use crate::{compose::Start, reading::Reading, told};
 use gpui::{
     App, Context, Div, IntoElement, Render, SharedString, WeakEntity, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants};
+use gpui_component::{Disableable, Selectable, button::ButtonVariants};
 use ows_api::mail::{
     AiReply, AiReplyInput, AiReplyOutput, AiSummarize, AiSummarizeInput, AiSummarizeOutput,
     AiTimesSuggest, AiTimesSuggestInput, AiTimesSuggestOutput, DraftSave, DraftSaveInput,
@@ -435,7 +435,7 @@ fn title_of(cx: &gpui::App) -> SharedString {
 }
 
 impl Render for Help {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         type Do = fn(&mut Help, &mut Context<Help>);
         let asks: [(&'static str, bool, &str, &str, Do); 3] = [
             (
@@ -472,12 +472,27 @@ impl Render for Help {
                 }))
                 .named(name)
         });
+        let mail = self.reading.upgrade();
+        let mail = mail.map(|reading| reading.read(cx).mail());
+        let open = mail
+            .as_ref()
+            .and_then(|mail| Some(mail.upgrade()?.read(cx).is_asking(window, cx)));
+        let ask = small_button("ask-mail")
+            .selected(open == Some(true))
+            .child(star(16.))
+            .worded(cx.text("mail.ai.ask.title"))
+            .on_click(move |_, window, cx| {
+                if let Some(mail) = &mail {
+                    let _ = mail.update(cx, |mail, cx| mail.turn_panel(window, cx));
+                }
+            })
+            .named("ask-mail");
         column()
             .relative()
             .gap(px(10.))
             .px(px(20.))
             .py(px(10.))
-            .child(row().flex_wrap().gap(px(8.)).children(asks))
+            .child(row().flex_wrap().gap(px(8.)).children(asks).child(ask))
             .children(
                 self.problem
                     .as_ref()

@@ -3,8 +3,8 @@
 
 use super::Asked;
 use gpui::{
-    AppContext, ClickEvent, Context, Div, Entity, EventEmitter, IntoElement, Render, Window, div,
-    prelude::*, px,
+    AppContext, ClickEvent, Context, Div, Entity, EventEmitter, IntoElement, Render, SharedString,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable, Selectable,
@@ -16,10 +16,10 @@ use ows_api::mail::{
     AiAsk, AiAskInput, AiAskOutput, AiCrmContext, AiCrmContextInput, AiCrmContextOutput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words,
+    Calls, Loaded, Named, Paints, Route, Words, Workspace,
     parts::{
-        HEAD, Worded, column, failed, heading, icon_button, quiet, row, small_button, small_input,
-        symbol, waiting,
+        HEAD, Off, Worded, column, failed, heading, icon_button, quiet, row, small_button,
+        small_input, symbol, waiting,
     },
     pieces::star,
     workspace::{open, open_in_browser},
@@ -29,18 +29,26 @@ use serde_json::Value;
 /// As long as a question may be.
 const LONGEST: usize = 2000;
 
+/// What questions are about: a mailbox, and the conversation of it that is open, by its message and its subject.
+pub type About = (String, Option<(String, String)>);
+
 /// The panel is closed.
 pub struct Closed;
 
 pub struct Panel {
+    /// Whether it stands beside the mail under a head of its own. In the workspace's assistant that one has the head.
+    alone: bool,
     mailbox: String,
-    /// The conversation that is open, by its message, and its subject.
     message: Option<(String, String)>,
     /// Whether the question is about the whole mailbox.
     whole: bool,
     question: Entity<TextareaState>,
+    /// What the empty field says: it goes with what is asked about.
+    hint: SharedString,
     answer: Asked<AiAskOutput>,
     crm: Loaded<AiCrmContextOutput>,
+    /// Whether what the customer system knows is still to be read. It is asked once somebody looks at the panel.
+    stale: bool,
     search: Entity<InputState>,
     turn: usize,
     _typed: Vec<gpui::Subscription>,
@@ -48,9 +56,9 @@ pub struct Panel {
 impl EventEmitter<Closed> for Panel {}
 
 impl Panel {
-    pub fn new(mailbox: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let hint = cx.text("mail.ai.ask.placeholder");
-        let question = cx.new(|cx| TextareaState::new(window, cx).placeholder(hint));
+    pub fn new(about: About, alone: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let (mailbox, message) = about;
+        let question = cx.new(|cx| TextareaState::new(window, cx));
         let hint = cx.text("mail.ai.crm.searchPlaceholder");
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
         let typed = vec![
@@ -61,27 +69,23 @@ impl Panel {
                 }
             }),
         ];
-        let mut this = Self {
+        Self {
+            alone,
             mailbox,
-            message: None,
-            whole: true,
+            whole: message.is_none(),
+            message,
             question,
+            hint: SharedString::default(),
             answer: Asked::Not,
             crm: Loaded::Waiting,
+            stale: true,
             search,
             turn: 0,
             _typed: typed,
-        };
-        this.read_crm(cx);
-        this
+        }
     }
     /// Another conversation or mailbox is open: questions are about that one now.
-    pub fn look_at(
-        &mut self,
-        mailbox: String,
-        message: Option<(String, String)>,
-        cx: &mut Context<Self>,
-    ) {
+    pub fn look_at(&mut self, (mailbox, message): About, cx: &mut Context<Self>) {
         if self.mailbox == mailbox && self.message == message {
             return;
         }
@@ -89,7 +93,17 @@ impl Panel {
         self.mailbox = mailbox;
         self.message = message;
         self.answer = Asked::Not;
-        self.read_crm(cx);
+        self.stale = true;
+        cx.notify();
+    }
+    /// Begins with a question that is there to be sent or changed.
+    pub fn begin(&mut self, question: SharedString, window: &mut Window, cx: &mut Context<Self>) {
+        self.whole = self.message.is_none();
+        self.answer = Asked::Not;
+        self.question.update(cx, |field, cx| {
+            field.set_value(question, window, cx);
+            field.focus(window, cx);
+        });
         cx.notify();
     }
 
@@ -108,7 +122,9 @@ impl Panel {
         };
         let about = (self.mailbox.clone(), self.message.clone());
         cx.call::<AiAsk>(input, move |this, answer, cx| {
-            if about == (this.mailbox.clone(), this.message.clone()) {
+            let same = (&about.0, &about.1) == (&this.mailbox, &this.message);
+            // Another question may have been begun in the meantime.
+            if same && this.answer.is_going() {
                 this.answer = Asked::of(answer, cx);
                 cx.notify();
             }
@@ -116,6 +132,7 @@ impl Panel {
         cx.notify();
     }
     fn read_crm(&mut self, cx: &mut Context<Self>) {
+        self.stale = false;
         self.turn += 1;
         let turn = self.turn;
         let asked = self.search.read(cx).value().trim().to_owned();
@@ -217,15 +234,23 @@ impl Panel {
             Loaded::Ready(crm) => crm,
         };
         if !crm.configured {
-            // The server says the same, in English only.
-            let reason = cx.text("mail.ai.crm.unconfigured");
-            let connect = small_button("crm-connect")
-                .ghost()
-                .worded(cx.text("mail.ai.crm.openConnectors"))
-                .on_click(|_, _, cx| open_in_browser(&Route::of(["connections"]), cx));
+            // Connections belong to the module of the flows, and there are none without it.
+            let connects = Workspace::of(cx).has("automation");
+            let reason = cx.text(if connects {
+                "mail.ai.crm.unconfigured"
+            } else {
+                "mail.ai.crm.unavailable"
+            });
+            let connect = connects.then(|| {
+                small_button("crm-connect")
+                    .ghost()
+                    .worded(cx.text("mail.ai.crm.openConnectors"))
+                    .on_click(|_, _, cx| open_in_browser(&Route::of(["connections"]), cx))
+                    .named("crm-connect")
+            });
             return part
                 .child(quiet(reason, cx))
-                .child(row().child(connect.named("crm-connect")));
+                .children(connect.map(|connect| row().child(connect)));
         }
         let sign = symbol("search").size(px(16.));
         let sign = sign.text_color(cx.paint().on_surface_variant);
@@ -283,18 +308,35 @@ fn words(value: &Value) -> Option<String> {
 }
 
 impl Render for Panel {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let close = icon_button("close-panel", "close", cx.text("mail.read.close"))
-            .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed)))
-            .named("close-panel");
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.stale {
+            self.read_crm(cx);
+        }
+        let hint = cx.text(if self.whole {
+            "mail.ai.ask.placeholder"
+        } else {
+            "mail.ai.ask.placeholderThread"
+        });
+        if self.hint != hint {
+            self.hint = hint.clone();
+            self.question.update(cx, |question, cx| {
+                question.set_placeholder(hint, window, cx);
+            });
+        }
+        let going = self.answer.is_going();
         let scopes = self.message.as_ref().map(|(_, subject)| {
             let scope = |name: &'static str, text: &str, whole: bool, cx: &mut Context<Self>| {
                 small_button(name)
                     .selected(self.whole == whole)
+                    // The one it is about still shows that while the answer is written.
+                    .disabled(going && self.whole != whole)
                     .worded(cx.text(text))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.whole = whole;
-                        cx.notify();
+                        if this.whole != whole {
+                            this.whole = whole;
+                            this.answer = Asked::Not;
+                            cx.notify();
+                        }
                     }))
                     .named(name)
             };
@@ -306,6 +348,9 @@ impl Render for Panel {
                 .gap(px(6.))
                 .child(
                     row()
+                        .id("ask-scope")
+                        .role(gpui::Role::Group)
+                        .aria_label(cx.text("mail.ai.ask.scope"))
                         .gap(px(6.))
                         .child(scope("ask-thread", "mail.ai.ask.scopeThread", false, cx))
                         .child(scope("ask-mailbox", "mail.ai.ask.scopeMailbox", true, cx)),
@@ -313,7 +358,6 @@ impl Render for Panel {
                 .children(about)
         });
         let asked = !self.question.read(cx).value().trim().is_empty();
-        let going = self.answer.is_going();
         let submit = small_button("ask")
             .primary()
             .loading(going)
@@ -332,28 +376,36 @@ impl Render for Panel {
             .child(
                 div()
                     .relative()
-                    .child(ows_ui::parts::area(&self.question, cx).h(px(72.)))
+                    .child(
+                        ows_ui::parts::area(&self.question, cx)
+                            .h(px(72.))
+                            .off(going, cx),
+                    )
                     .named("question"),
             )
             .child(row().justify_end().child(submit))
             .children(self.draw_answer(cx))
             .child(self.draw_crm(cx))
-            .child(div().h(px(88.)));
+            .children(self.alone.then(|| div().h(px(88.))));
+        let head = self.alone.then(|| {
+            let close = icon_button("close-panel", "close", cx.text("mail.read.close"))
+                .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed)))
+                .named("close-panel");
+            row()
+                .flex_none()
+                .h(px(HEAD))
+                .pl(px(14.))
+                .pr(px(6.))
+                .gap(px(8.))
+                .child(star(18.))
+                .child(heading(cx.text("mail.ai.panel.title")).flex_1())
+                .child(close)
+        });
         column()
             .relative()
             .size_full()
             .bg(cx.paint().surface)
-            .child(
-                row()
-                    .flex_none()
-                    .h(px(HEAD))
-                    .pl(px(14.))
-                    .pr(px(6.))
-                    .gap(px(8.))
-                    .child(star(18.))
-                    .child(heading(cx.text("mail.ai.panel.title")).flex_1())
-                    .child(close),
-            )
+            .children(head)
             .child(
                 div()
                     .flex_1()

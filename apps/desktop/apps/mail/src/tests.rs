@@ -10,6 +10,7 @@ fn every_text_is_there_and_used() {
         &[
             &lib,
             include_str!("act.rs"),
+            include_str!("assist.rs"),
             include_str!("body/draw.rs"),
             include_str!("compose.rs"),
             include_str!("compose/attach.rs"),

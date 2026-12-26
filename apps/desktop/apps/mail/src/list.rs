@@ -4,8 +4,10 @@
 mod rows;
 
 use crate::{
-    ALL, Mail, View,
+    Mail, View,
     act::{Act, acts},
+    known::Mailbox,
+    mailboxes::{ALL, waits},
     pages::Key,
     side::able,
 };
@@ -75,9 +77,7 @@ impl Mail {
     /// What stands in place of the list while there is no mailbox to show.
     fn draw_not_ready(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let again =
-            |this: &mut Self, _: &ClickEvent, window: &mut Window, cx: &mut Context<Self>| {
-                this.read(window, cx);
-            };
+            |this: &mut Self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>| this.read(cx);
         match (&self.mailboxes, &self.status) {
             (Loaded::Failed(error), _) => {
                 return Some(failed(error, cx.listener(again), cx).into_any_element());
@@ -135,11 +135,8 @@ impl Mail {
     }
 
     fn draw_head(&self, cx: &mut Context<Self>) -> Div {
-        let assistant = self
-            .status
-            .ready()
-            .and_then(|status| status.assistant.as_ref());
-        let helps = assistant.is_some_and(|assistant| assistant.state == "ready");
+        // Beside the workspace's assistant the questions open in that one.
+        let helps = !self.within && self.asks(cx).is_some();
         let many = self.chosen.len();
         let head = main_head(cx).children(self.draw_choose_all(cx));
         // What is chosen takes the place of the list's name, and what can be done with it stands beside it: the rows
@@ -174,7 +171,10 @@ impl Mail {
             }))
             .child(
                 icon_button("refresh", "refresh", cx.text("mail.web.refresh"))
-                    .on_click(cx.listener(|this, _, _, cx| this.refresh(cx)))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.read(cx);
+                        this.refresh(cx);
+                    }))
                     .named("refresh"),
             )
     }
@@ -260,21 +260,22 @@ impl Mail {
 
     fn draw_notes(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let mut out = vec![];
-        if let Some(mailbox) = self.readable().find(|mailbox| {
-            mailbox.state.as_deref() == Some("reconnect")
-                && (self.mailbox == ALL || self.mailbox == mailbox.address)
-        }) {
+        let is_open = |mailbox: &&Mailbox| self.mailbox == ALL || self.mailbox == mailbox.address;
+        let mut waiting = self.known().iter().filter(|mailbox| waits(mailbox));
+        if let Some(mailbox) = waiting.find(is_open) {
             let given = [("address", (&mailbox.address).into())];
             let strip = banner("error", cx.text_with("mail.web.reconnectSays", &given), cx);
             out.push(
                 strip
+                    .relative()
                     .child(
                         small_button("reconnect")
                             .icon(glyph("open_in_new").size(px(16.)))
                             .worded(cx.text("mail.web.reconnect"))
                             .on_click(|_, _, cx| {
                                 open_in_browser(&Route::of(["mail"]).with("setup", "1"), cx);
-                            }),
+                            })
+                            .named("reconnect"),
                     )
                     .into_any_element(),
             );

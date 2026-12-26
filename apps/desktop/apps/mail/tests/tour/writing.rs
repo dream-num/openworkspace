@@ -377,5 +377,7 @@ impl Walk {
         tour.wait("confirm");
         tour.click("confirm");
         tour.wait_gone("composer");
+        // The question goes away slowly, and hears the next press until then.
+        tour.pass(Duration::from_millis(400));
     }
 }

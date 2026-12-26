@@ -106,6 +106,9 @@ impl Reading {
         this
     }
 
+    pub(crate) fn mail(&self) -> WeakEntity<Mail> {
+        self.mail.clone()
+    }
     pub fn mailbox(&self) -> &str {
         &self.mailbox
     }

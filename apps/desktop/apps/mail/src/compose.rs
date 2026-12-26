@@ -230,6 +230,9 @@ impl Composer {
         this
     }
 
+    pub(crate) fn mailbox(&self) -> &str {
+        &self.mailbox
+    }
     fn of_mailbox<T>(&self, cx: &gpui::App, ask: impl Fn(&Mailbox) -> T) -> Option<T> {
         self.mail
             .upgrade()?

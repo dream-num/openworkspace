@@ -151,8 +151,9 @@ fn walk(look: &str, language: Language, mark: &str) {
     };
     walk.tour.wait("message Budget, draft 3");
     type Part = fn(&mut Walk);
-    let parts: [(&str, Part); 14] = [
+    let parts: [(&str, Part); 15] = [
         ("around", Walk::around),
+        ("outside", Walk::outside),
         ("several", Walk::several),
         ("labels", Walk::labels),
         ("read", Walk::read),
