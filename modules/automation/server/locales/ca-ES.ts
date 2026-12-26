@@ -29,6 +29,6 @@ export default {
   "automation.refusal.personalWriteForbidden": "La teva organització no permet que les connexions personals escriguin fora de l’espai de treball. No s’ha enviat res mitjançant «{name}».",
   "automation.refusal.personalWriteApproval": "Per enviar dades fora de l’espai de treball mitjançant «{name}» cal la teva aprovació cada vegada.",
   "automation.refusal.personalWriteEnded": "No s’ha enviat res mitjançant «{name}». La sol·licitud d’aprovació s’ha rebutjat o ja no és oberta.",
-  "automation.request.personalWrite.title": "Voleu enviar dades mitjançant «{name}»?",
+  "automation.request.personalWrite.title": "Vols enviar dades mitjançant «{name}»?",
   "automation.request.personalWrite.message": "La teva connexió personal «{name}» enviaria dades fora de l’espai de treball, a {address}.",
 };
