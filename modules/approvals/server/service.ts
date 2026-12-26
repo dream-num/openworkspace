@@ -317,15 +317,31 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     authorization.register(templateResourceResolver);
   }
 
+  const sameVersion = (a: StoredApprovalRequest, b: StoredApprovalRequest) =>
+    a.status === b.status && a.currentStepIndex === b.currentStepIndex &&
+    a.resubmissionCount === b.resubmissionCount && a.updatedAt === b.updatedAt;
+
+  // The request and its steps are two reads, and a decision may commit between them. The request then still says
+  // pending while no step is active, and the approver would be refused as somebody without a right instead of being
+  // told that it is decided. Read that pair again, unless the request really is pending without an active step.
+  async function readRequest(context: ExecutionContext, requestId: string) {
+    for (;;) {
+      const request = await repository.getRequest(context.workspace, requestId);
+      if (!request) {
+        throw new WorkspaceError("not_found", await message(context, "approvals.error.requestMissing"));
+      }
+      const steps = await repository.listSteps(context.workspace, request.id);
+      if (request.status !== "pending" || steps.some(s => s.status === "active")) return { request, steps };
+      const latest = await repository.getRequest(context.workspace, requestId);
+      if (latest && sameVersion(latest, request)) return { request, steps };
+    }
+  }
+
   async function assertCanReadRequest(
     context: ExecutionContext,
     requestId: string,
   ): Promise<{ request: StoredApprovalRequest; steps: StoredApprovalStep[]; template?: StoredApprovalTemplate; audience: ReadAudience | "system" }> {
-    const request = await repository.getRequest(context.workspace, requestId);
-    if (!request) {
-      throw new WorkspaceError("not_found", await message(context, "approvals.error.requestMissing"));
-    }
-    let steps = await repository.listSteps(context.workspace, request.id);
+    let { request, steps } = await readRequest(context, requestId);
     const template = request.templateId ? await repository.getTemplate(context.workspace, request.templateId) : undefined;
     if (context.actor.kind !== "system" && !readAudienceOf(context.actor.id, request, steps, template)) {
       throw new WorkspaceError("not_found", await message(context, "approvals.error.requestMissing"));
@@ -333,7 +349,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const current = steps.find(s => s.status === "active");
     if (current && request.status === "pending" && current.assignedMeta.some(m => m.onBehalfOfUserId)) {
       if (await refreshCover(context, request, steps, current, now())) {
-        steps = await repository.listSteps(context.workspace, request.id);
+        ({ request, steps } = await readRequest(context, requestId));
       }
     }
     if (context.actor.kind === "system") {
@@ -2269,8 +2285,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
   // withdrawn request, and a timeout must not replace a vote committed in the meantime.
   async function sameRequest(store: ApprovalsRepository, request: StoredApprovalRequest) {
     const row = await store.getRequest(request.workspaceId, request.id, "update");
-    return row?.status === request.status && row.currentStepIndex === request.currentStepIndex &&
-      row.resubmissionCount === request.resubmissionCount && row.updatedAt === request.updatedAt;
+    return Boolean(row && sameVersion(row, request));
   }
 
   async function sameAssignment(store: ApprovalsRepository, request: StoredApprovalRequest, step: StoredApprovalStep) {

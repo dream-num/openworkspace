@@ -14,6 +14,7 @@ import {
   type ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { APPROVALS_REPOSITORY, type ApprovalsRepository } from "@open-workspace/approvals-server/repository";
 import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
 import { APPROVAL_CARD_ACTIONS, type ApprovalCardActionsPort } from "@open-workspace/server-core/approvals";
 import { AGENT_ACCOUNTS, type AgentAccounts } from "@open-workspace/server-core/agents";
@@ -42,6 +43,7 @@ async function setup(context: TestContext, engine: Engine) {
   let cardActions!: ApprovalCardActionsPort;
   let agentAccounts!: AgentAccounts;
   let collaboration!: Collaboration;
+  let repository!: ApprovalsRepository;
 
   const observer: ServerModule = {
     manifest: {
@@ -50,6 +52,7 @@ async function setup(context: TestContext, engine: Engine) {
       platform: 1,
       optional: [
         CAPABILITIES,
+        APPROVALS_REPOSITORY,
         { ...COLLABORATION, lookup: "on-use" },
         { ...APPROVAL_CARD_ACTIONS, lookup: "on-use" },
         { ...AGENT_ACCOUNTS, lookup: "on-use" },
@@ -68,6 +71,7 @@ async function setup(context: TestContext, engine: Engine) {
     manifest: observer.manifest,
     async start(_host, services) {
       registry = services.find(CAPABILITIES)!;
+      repository = services.find(APPROVALS_REPOSITORY)!;
       servicesRef = services as unknown as { find: <T>(t: unknown) => T | undefined };
       return {};
     },
@@ -175,7 +179,7 @@ async function setup(context: TestContext, engine: Engine) {
   };
 
   return {
-    server, ok, capability, mcp, database, registry, cardActions, agentAccounts, collaboration, outboxTypes,
+    server, ok, capability, mcp, database, repository, registry, cardActions, agentAccounts, collaboration, outboxTypes,
     orgId, ada, adaId, grace, linus, carol, bob, eve, frank, gus,
     engDeptId: engDept.id,
     finDeptId: finDept.id,
@@ -2195,5 +2199,66 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal(addition.status, 409);
       assert.equal(queued.status, "approved");
     }
+  });
+}
+
+for (const engine of ["sqlite", "postgres"] as const) {
+  // The request and its steps are two reads. A decision that commits between them leaves a request that still says
+  // pending with no active step, which must be told as somebody having decided and not as a right that is missing.
+  test(`${engine}: a decision between reading a request and its steps is a conflict, not a missing right`, async t => {
+    const { ok, capability, repository, ada, grace, linus, bob, carol, eve, frank } = await setup(t, engine);
+    const formSchema = { fields: [{ id: "reason", type: "paragraph", label: "Proposal" }] };
+    const step = (id: string, userId: string) => ({ kind: "step", id, label: id, mode: "any_one", target: { kind: "users", userIds: [userId] } });
+    const template = (name: string, nodes: object[]) => ok<ApprovalTemplateView>("approvals.template.create", {
+      name, formSchema, publish: true, chainSpec: { nodes },
+    }, ada);
+    const single = await template("One signature", [step("Sign", bob.id)]);
+    const double = await template("Two signatures", [step("Lead", linus.id), step("Director", bob.id)]);
+    const submit = (templateId: string) => ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId, formValues: { reason: "Office move" }, copyToUserIds: [eve.id],
+    }, grace.headers);
+
+    const listSteps = repository.listSteps.bind(repository);
+    let landing: { id: string; approver: Headers } | undefined;
+    t.mock.method(repository, "listSteps", async (...args: Parameters<typeof listSteps>) => {
+      if (landing?.id === args[1]) {
+        const { id, approver } = landing;
+        landing = undefined;
+        await ok("approvals.request.decide", { id, decision: "approved" }, approver);
+      }
+      return listSteps(...args);
+    });
+    const decidedMeanwhile = async (capabilityId: string, input: object, who: Headers, templateId: string, approver: Headers) => {
+      const { id } = await submit(templateId);
+      landing = { id, approver };
+      const answer = await capability(capabilityId, { id, ...input }, who);
+      assert.equal(landing, undefined, `${capabilityId} never read the steps`);
+      return answer;
+    };
+
+    for (const [id, input, who] of [
+      ["approvals.approver.add", { userId: carol.id }, bob.headers],
+      ["approvals.approver.add", { userId: carol.id, position: "after_current" }, bob.headers],
+      ["approvals.request.return", { comment: "Add the floor plan." }, bob.headers],
+      ["approvals.request.decide", { decision: "declined" }, bob.headers],
+      ["approvals.request.withdraw", {}, grace.headers],
+      ["approvals.request.remind", {}, grace.headers],
+    ] as const) {
+      const late = await decidedMeanwhile(id, input, who, single.id, bob.headers);
+      assert.deepEqual([late.status, late.body.code], [409, "conflict"], `${id}: ${JSON.stringify(late.body)}`);
+    }
+    const read = await decidedMeanwhile("approvals.request.get", {}, grace.headers, single.id, bob.headers);
+    assert.deepEqual([read.status, read.body.status], [200, "approved"]);
+
+    // The first of two signatures leaves the request pending with the next person, so its approver has no right left.
+    const handedOn = await decidedMeanwhile("approvals.approver.add", { userId: carol.id }, linus.headers, double.id, linus.headers);
+    assert.deepEqual([handedOn.status, handedOn.body.code], [403, "forbidden"]);
+
+    const { id } = await submit(single.id);
+    for (const [who, status] of [[grace, 403], [eve, 403], [frank, 404]] as const) {
+      assert.equal((await capability("approvals.approver.add", { id, userId: carol.id }, who.headers)).status, status);
+      assert.equal((await capability("approvals.request.return", { id, comment: "Add the floor plan." }, who.headers)).status, status);
+    }
+    assert.equal((await ok<ApprovalRequestDetail>("approvals.request.get", { id }, grace.headers)).status, "pending");
   });
 }
