@@ -37,4 +37,6 @@ export default {
   "models.learning.erasure.open": "Открыть данные обучения",
   "models.release.open": "Открыть версии ИИ",
   "models.provider.open": "Открыть подключения ИИ",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Доля успеха с первого раза} overdueShare {Доля просрочек} discardRate {Доля отклонений} cardConfirmRate {Доля подтверждений карточек} escalationRate {Доля эскалаций P0} detailOpenRate {Доля открытий подробностей} badFeedbackRate {Доля оценок «Плохо»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (предел {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Длительность цикла в минутах} costPerCase {Стоимость случая в USD} satisfaction {Оценка удовлетворённости} throughput {Случаев на человека в неделю} p0Alerts {Оповещений P0 на человека в день} timeToDecision {Время принятия решения в минутах} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (предел {limit, number})",
 };

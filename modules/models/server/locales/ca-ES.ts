@@ -37,4 +37,6 @@ export default {
   "models.learning.erasure.open": "Obre les dades d’aprenentatge",
   "models.release.open": "Obre les versions d’IA",
   "models.provider.open": "Obre les connexions d’IA",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Taxa d’èxit al primer intent} overdueShare {Proporció de retards} discardRate {Taxa de descart} cardConfirmRate {Taxa de confirmació de targetes} escalationRate {Taxa d’escalat P0} detailOpenRate {Taxa d’obertura de detalls} badFeedbackRate {Percentatge de «Dolent»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (límit {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Durada del cicle en minuts} costPerCase {Cost per cas en USD} satisfaction {Puntuació de satisfacció} throughput {Casos per persona i setmana} p0Alerts {Alertes P0 per persona i dia} timeToDecision {Temps fins a la decisió en minuts} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (límit {limit, number})",
 };

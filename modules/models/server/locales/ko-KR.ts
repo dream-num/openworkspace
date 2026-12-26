@@ -37,4 +37,6 @@ export default {
   "models.learning.erasure.open": "학습 데이터 열기",
   "models.release.open": "AI 릴리스 열기",
   "models.provider.open": "AI 연결 열기",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {1차 통과율} overdueShare {기한 초과 비율} discardRate {폐기율} cardConfirmRate {카드 확인율} escalationRate {P0 에스컬레이션 비율} detailOpenRate {세부정보 열람률} badFeedbackRate {‘나쁨’ 평가 비율} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (한도 {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {주기 시간(분)} costPerCase {사례당 비용(USD)} satisfaction {만족도 점수} throughput {1인당 주간 사례 수} p0Alerts {1인당 일일 P0 알림 수} timeToDecision {결정 소요 시간(분)} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (한도 {limit, number})",
 };

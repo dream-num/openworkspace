@@ -65,6 +65,7 @@ import {
   type ReleaseModelResolver,
   type ResolvedModelBinding,
 } from "@open-workspace/server-core/models";
+import type { NotificationText } from "@open-workspace/core/notification";
 import type { AttentionMetricsPort, Notifications } from "@open-workspace/server-core/notifications";
 import {
   applyComplementarySuppression,
@@ -582,6 +583,13 @@ function synthesizeSandboxAnswer(
 
   return `decision=${expected.decision} route=${expected.route} tokens=${expected.requiredTokens.join(" ")} notes=${expected.writingRubricKeywords.join(" ")} (${promptText.slice(0, 60)})`;
 }
+
+/** What a rollout is held to, each a share or a number. The notice of a breach has a word for each. */
+export const guardrailMeasures = {
+  firstPassYield: "share", overdueShare: "share", discardRate: "share", cardConfirmRate: "share", escalationRate: "share", detailOpenRate: "share", badFeedbackRate: "share",
+  cycleTime: "number", costPerCase: "number", satisfaction: "number", throughput: "number", p0Alerts: "number", timeToDecision: "number",
+} as const;
+type GuardrailMeasure = keyof typeof guardrailMeasures;
 
 export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsService {
   const {
@@ -1314,6 +1322,15 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
     for (const rollout of active) {
       const g = rollout.guardrails;
       const breaches: string[] = [];
+      // The same breaches for the notice, as messages written in the language of whoever is told.
+      const words: NotificationText[] = [];
+      const breach = (reason: string, measure: GuardrailMeasure, value: number, limit: number, process?: string) => {
+        breaches.push(reason);
+        words.push({
+          id: `models.release.guardrail.breach.${guardrailMeasures[measure]}`,
+          params: { measure, value, limit, scope: process ? "process" : "rollout", process: process ?? "" },
+        });
+      };
 
       const rolloutScope = new Set<string>();
       for (const d of rollout.departmentIds) {
@@ -1353,22 +1370,22 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
           if (relevant.length > 0) {
             const live = computeProcessMetricsRaw(relevant, cohortHeadcount, now());
             if (g.minFirstPassYield !== undefined && live.firstPassYield < g.minFirstPassYield) {
-              breaches.push(`first-pass yield ${(live.firstPassYield * 100).toFixed(1)}% fell below guardrail ${(g.minFirstPassYield * 100).toFixed(1)}% on ${g.processSlug}`);
+              breach(`first-pass yield ${(live.firstPassYield * 100).toFixed(1)}% fell below guardrail ${(g.minFirstPassYield * 100).toFixed(1)}% on ${g.processSlug}`, "firstPassYield", live.firstPassYield, g.minFirstPassYield, proc.name);
             }
             if (g.maxCycleTimeMs !== undefined && live.cycleTimeMs > g.maxCycleTimeMs) {
-              breaches.push(`cycle time ${live.cycleTimeMs}ms exceeded guardrail ${g.maxCycleTimeMs}ms on ${g.processSlug}`);
+              breach(`cycle time ${live.cycleTimeMs}ms exceeded guardrail ${g.maxCycleTimeMs}ms on ${g.processSlug}`, "cycleTime", live.cycleTimeMs / 60_000, g.maxCycleTimeMs / 60_000, proc.name);
             }
             if (g.maxOverdueShare !== undefined && live.overdueShare > g.maxOverdueShare) {
-              breaches.push(`overdue share ${(live.overdueShare * 100).toFixed(1)}% exceeded guardrail ${(g.maxOverdueShare * 100).toFixed(1)}% on ${g.processSlug}`);
+              breach(`overdue share ${(live.overdueShare * 100).toFixed(1)}% exceeded guardrail ${(g.maxOverdueShare * 100).toFixed(1)}% on ${g.processSlug}`, "overdueShare", live.overdueShare, g.maxOverdueShare, proc.name);
             }
             if (g.maxCostPerCaseUsd !== undefined && live.costPerCaseUsd > g.maxCostPerCaseUsd) {
-              breaches.push(`cost per case $${live.costPerCaseUsd.toFixed(4)} exceeded guardrail $${g.maxCostPerCaseUsd} on ${g.processSlug}`);
+              breach(`cost per case $${live.costPerCaseUsd.toFixed(4)} exceeded guardrail $${g.maxCostPerCaseUsd} on ${g.processSlug}`, "costPerCase", live.costPerCaseUsd, g.maxCostPerCaseUsd, proc.name);
             }
             if (g.minSatisfactionScore !== undefined && live.satisfactionScore !== null && live.satisfactionScore < g.minSatisfactionScore) {
-              breaches.push(`satisfaction score ${live.satisfactionScore.toFixed(2)} fell below guardrail ${g.minSatisfactionScore} on ${g.processSlug}`);
+              breach(`satisfaction score ${live.satisfactionScore.toFixed(2)} fell below guardrail ${g.minSatisfactionScore} on ${g.processSlug}`, "satisfaction", live.satisfactionScore, g.minSatisfactionScore, proc.name);
             }
             if (g.minCasesPerPersonPerWeek !== undefined && live.casesPerPersonPerWeek < g.minCasesPerPersonPerWeek) {
-              breaches.push(`throughput ${live.casesPerPersonPerWeek.toFixed(2)} cases/person/week fell below guardrail ${g.minCasesPerPersonPerWeek} on ${g.processSlug}`);
+              breach(`throughput ${live.casesPerPersonPerWeek.toFixed(2)} cases/person/week fell below guardrail ${g.minCasesPerPersonPerWeek} on ${g.processSlug}`, "throughput", live.casesPerPersonPerWeek, g.minCasesPerPersonPerWeek, proc.name);
             }
           }
         }
@@ -1404,22 +1421,22 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       }
 
       if (g.maxAttentionP0PerPersonPerDay !== undefined && effectiveAttention?.p0PerPersonPerDay !== undefined && effectiveAttention.p0PerPersonPerDay > g.maxAttentionP0PerPersonPerDay) {
-        breaches.push(`P0 rate ${effectiveAttention.p0PerPersonPerDay}/person/day exceeded guardrail ${g.maxAttentionP0PerPersonPerDay}`);
+        breach(`P0 rate ${effectiveAttention.p0PerPersonPerDay}/person/day exceeded guardrail ${g.maxAttentionP0PerPersonPerDay}`, "p0Alerts", effectiveAttention.p0PerPersonPerDay, g.maxAttentionP0PerPersonPerDay);
       }
       if (g.maxDiscardRate !== undefined && effectiveAttention?.discardRate !== undefined && effectiveAttention.discardRate > g.maxDiscardRate) {
-        breaches.push(`discard rate ${(effectiveAttention.discardRate * 100).toFixed(1)}% exceeded guardrail ${(g.maxDiscardRate * 100).toFixed(1)}%`);
+        breach(`discard rate ${(effectiveAttention.discardRate * 100).toFixed(1)}% exceeded guardrail ${(g.maxDiscardRate * 100).toFixed(1)}%`, "discardRate", effectiveAttention.discardRate, g.maxDiscardRate);
       }
       if (g.maxTimeToDecisionMs !== undefined && effectiveAttention?.avgTimeToDecisionMs !== undefined && effectiveAttention.avgTimeToDecisionMs > g.maxTimeToDecisionMs) {
-        breaches.push(`time to decision ${effectiveAttention.avgTimeToDecisionMs}ms exceeded guardrail ${g.maxTimeToDecisionMs}ms`);
+        breach(`time to decision ${effectiveAttention.avgTimeToDecisionMs}ms exceeded guardrail ${g.maxTimeToDecisionMs}ms`, "timeToDecision", effectiveAttention.avgTimeToDecisionMs / 60_000, g.maxTimeToDecisionMs / 60_000);
       }
       if (g.minCardConfirmRate !== undefined && effectiveAttention?.cardConfirmRate !== undefined && effectiveAttention.cardConfirmRate < g.minCardConfirmRate) {
-        breaches.push(`card confirm rate ${(effectiveAttention.cardConfirmRate * 100).toFixed(1)}% fell below guardrail ${(g.minCardConfirmRate * 100).toFixed(1)}%`);
+        breach(`card confirm rate ${(effectiveAttention.cardConfirmRate * 100).toFixed(1)}% fell below guardrail ${(g.minCardConfirmRate * 100).toFixed(1)}%`, "cardConfirmRate", effectiveAttention.cardConfirmRate, g.minCardConfirmRate);
       }
       if (g.maxEscalationRate !== undefined && effectiveAttention?.escalationRate !== undefined && effectiveAttention.escalationRate > g.maxEscalationRate) {
-        breaches.push(`escalation rate ${(effectiveAttention.escalationRate * 100).toFixed(1)}% exceeded guardrail ${(g.maxEscalationRate * 100).toFixed(1)}%`);
+        breach(`escalation rate ${(effectiveAttention.escalationRate * 100).toFixed(1)}% exceeded guardrail ${(g.maxEscalationRate * 100).toFixed(1)}%`, "escalationRate", effectiveAttention.escalationRate, g.maxEscalationRate);
       }
       if (g.minDetailOpenRate !== undefined && effectiveAttention?.detailOpenRate !== undefined && effectiveAttention.detailOpenRate < g.minDetailOpenRate) {
-        breaches.push(`detail open rate ${(effectiveAttention.detailOpenRate * 100).toFixed(1)}% fell below guardrail ${(g.minDetailOpenRate * 100).toFixed(1)}%`);
+        breach(`detail open rate ${(effectiveAttention.detailOpenRate * 100).toFixed(1)}% fell below guardrail ${(g.minDetailOpenRate * 100).toFixed(1)}%`, "detailOpenRate", effectiveAttention.detailOpenRate, g.minDetailOpenRate);
       }
 
       // BP69 X.4 / M.5 user feedback guardrail (strictly honoring S.1 minimum group size via AI_FEEDBACK_PORT).
@@ -1437,8 +1454,9 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
           && fbSummary.badRate !== null
           && fbSummary.badRate > g.maxBadFeedbackRate
         ) {
-          breaches.push(
+          breach(
             `bad feedback rate ${(fbSummary.badRate * 100).toFixed(1)}% exceeded guardrail ${(g.maxBadFeedbackRate * 100).toFixed(1)}% (${fbSummary.badCount}/${fbSummary.totalCount})`,
+            "badFeedbackRate", fbSummary.badRate, g.maxBadFeedbackRate,
           );
         }
       }
@@ -1478,7 +1496,8 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
             attention: {
               kind: "models.release.guardrail.breach",
               level: "P0",
-              levelReason: { id: "models.release.guardrail.breach.body" },
+              levelReason: words[0],
+              ...(words.length > 1 && { facts: { kind: "request", summaryLines: words } }),
               decision: false,
               secondLevelLinks: [{ kind: "other", label: { id: "models.release.open" }, href: "/#/admin/p/models.ai/releases" }],
             },

@@ -37,4 +37,6 @@ export default {
   "models.learning.erasure.open": "Lerndaten öffnen",
   "models.release.open": "KI-Releases öffnen",
   "models.provider.open": "KI-Verbindungen öffnen",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Erstdurchlaufquote} overdueShare {Anteil überfälliger Fälle} discardRate {Verwerfungsquote} cardConfirmRate {Kartenbestätigungsquote} escalationRate {P0-Eskalationsquote} detailOpenRate {Öffnungsquote der Details} badFeedbackRate {Anteil „Schlecht“} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (Grenzwert {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Zykluszeit in Minuten} costPerCase {Kosten pro Fall in USD} satisfaction {Zufriedenheitswert} throughput {Fälle pro Person und Woche} p0Alerts {P0-Warnungen pro Person und Tag} timeToDecision {Entscheidungszeit in Minuten} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (Grenzwert {limit, number})",
 };

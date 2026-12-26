@@ -37,4 +37,6 @@ export default {
   "models.learning.erasure.open": "Mở dữ liệu học",
   "models.release.open": "Mở các bản phát hành AI",
   "models.provider.open": "Mở các kết nối AI",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Tỷ lệ đạt ở lần đầu} overdueShare {Tỷ lệ quá hạn} discardRate {Tỷ lệ loại bỏ} cardConfirmRate {Tỷ lệ xác nhận thẻ} escalationRate {Tỷ lệ chuyển cấp P0} detailOpenRate {Tỷ lệ mở chi tiết} badFeedbackRate {Tỷ lệ đánh giá “Kém”} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (giới hạn {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Thời gian chu kỳ tính bằng phút} costPerCase {Chi phí mỗi trường hợp tính bằng USD} satisfaction {Điểm hài lòng} throughput {Số trường hợp mỗi người mỗi tuần} p0Alerts {Số cảnh báo P0 mỗi người mỗi ngày} timeToDecision {Thời gian ra quyết định tính bằng phút} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (giới hạn {limit, number})",
 };

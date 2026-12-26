@@ -37,4 +37,6 @@ export default {
   "models.learning.erasure.open": "Open learning data",
   "models.release.open": "Open AI releases",
   "models.provider.open": "Open AI connections",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {First-pass yield} overdueShare {Overdue share} discardRate {Discard rate} cardConfirmRate {Card confirm rate} escalationRate {P0 escalation rate} detailOpenRate {Detail open rate} badFeedbackRate {Bad feedback rate} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limit {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Cycle time in minutes} costPerCase {Cost per case in USD} satisfaction {Satisfaction score} throughput {Cases per person and week} p0Alerts {P0 alerts per person and day} timeToDecision {Time to decision in minutes} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limit {limit, number})",
 };

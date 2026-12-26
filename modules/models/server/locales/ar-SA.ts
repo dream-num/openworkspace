@@ -37,4 +37,6 @@ export default {
   "models.learning.erasure.open": "فتح بيانات التعلّم",
   "models.release.open": "فتح إصدارات الذكاء الاصطناعي",
   "models.provider.open": "فتح اتصالات الذكاء الاصطناعي",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {معدّل النجاح من المحاولة الأولى} overdueShare {نسبة التأخّر} discardRate {معدّل الاستبعاد} cardConfirmRate {معدّل تأكيد البطاقات} escalationRate {معدّل تصعيد P0} detailOpenRate {معدّل فتح التفاصيل} badFeedbackRate {نسبة تقييم «سيئ»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (الحد {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {مدة الدورة بالدقائق} costPerCase {التكلفة لكل حالة بالدولار الأمريكي} satisfaction {درجة الرضا} throughput {الحالات لكل شخص أسبوعيًا} p0Alerts {تنبيهات P0 لكل شخص يوميًا} timeToDecision {وقت اتخاذ القرار بالدقائق} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (الحد {limit, number})",
 };

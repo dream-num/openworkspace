@@ -37,4 +37,6 @@ export default {
   "models.learning.erasure.open": "開啟學習資料",
   "models.release.open": "開啟 AI 版本",
   "models.provider.open": "開啟 AI 連接",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {首次通過率} overdueShare {逾期比例} discardRate {捨棄率} cardConfirmRate {卡片確認率} escalationRate {P0 升級率} detailOpenRate {詳細資料開啟率} badFeedbackRate {「不佳」評價比例} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number, ::percent .#}（限值 {limit, number, ::percent .#}）",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {週期時間（分鐘）} costPerCase {每個案例的費用（美元）} satisfaction {滿意度分數} throughput {每人每週案例數} p0Alerts {每人每日 P0 警示數} timeToDecision {決策時間（分鐘）} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number}（限值 {limit, number}）",
 };

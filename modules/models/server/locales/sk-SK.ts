@@ -37,4 +37,6 @@ export default {
   "models.learning.erasure.open": "Otvoriť tréningové údaje",
   "models.release.open": "Otvoriť vydania AI",
   "models.provider.open": "Otvoriť pripojenia AI",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Úspešnosť na prvý pokus} overdueShare {Podiel oneskorení} discardRate {Miera zahodení} cardConfirmRate {Miera potvrdení kariet} escalationRate {Miera eskalácie P0} detailOpenRate {Miera otvorenia podrobností} badFeedbackRate {Podiel hodnotení „Zlé“} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limit {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Čas cyklu v minútach} costPerCase {Náklady na prípad v USD} satisfaction {Skóre spokojnosti} throughput {Prípady na osobu za týždeň} p0Alerts {Upozornenia P0 na osobu denne} timeToDecision {Čas na rozhodnutie v minútach} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limit {limit, number})",
 };

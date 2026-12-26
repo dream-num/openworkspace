@@ -37,4 +37,6 @@ export default {
   "models.learning.erasure.open": "Buka data pembelajaran",
   "models.release.open": "Buka rilis AI",
   "models.provider.open": "Buka koneksi AI",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Rasio keberhasilan pada upaya pertama} overdueShare {Proporsi keterlambatan} discardRate {Tingkat pembuangan} cardConfirmRate {Tingkat konfirmasi kartu} escalationRate {Tingkat eskalasi P0} detailOpenRate {Tingkat pembukaan detail} badFeedbackRate {Persentase penilaian “Buruk”} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (batas {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Waktu siklus dalam menit} costPerCase {Biaya per kasus dalam USD} satisfaction {Skor kepuasan} throughput {Kasus per orang per minggu} p0Alerts {Peringatan P0 per orang per hari} timeToDecision {Waktu hingga keputusan dalam menit} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (batas {limit, number})",
 };
