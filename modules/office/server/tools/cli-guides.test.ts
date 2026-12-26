@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { pageBudget } from "@open-workspace/server-core/agent-access";
 import { textCost } from "@open-workspace/server-core/models";
-import { readCliGuide } from "./cli-guides.ts";
+import { loadPinnedGuide, readCliGuide } from "./cli-guides.ts";
 
 const manifest = JSON.parse(readFileSync(new URL("../../cli-guides/manifest.json", import.meta.url), "utf8")) as {
   revision: string; hashes: Record<string, string>;
@@ -30,6 +33,24 @@ test("pinned CLI skills and linked references round-trip exactly through bounded
       offset = "next" in page ? page.next : undefined;
     }
     assert.equal(result, source);
+  }
+});
+
+test("the pinned loader accepts intact bytes and rejects a modified guide", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "ow-cli-guides-"));
+  const name = "base/SKILL.md";
+  const root = pathToFileURL(directory + "/");
+  const file = join(directory, "base", "SKILL.md");
+  try {
+    const source = await readFile(new URL("../../cli-guides/" + name, import.meta.url));
+    const hashes = { [name]: createHash("sha256").update(source).digest("hex") };
+    await mkdir(join(directory, "base"), { recursive: true });
+    await writeFile(file, source);
+    assert.equal(await loadPinnedGuide(root, hashes, name), source.toString("utf8"));
+    await writeFile(file, Buffer.concat([source, Buffer.from("\nTampered\n")]));
+    await assert.rejects(loadPinnedGuide(root, hashes, name), /CLI guide SHA-256 mismatch/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
   }
 });
 

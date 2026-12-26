@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { readPage } from "@open-workspace/server-core/agent-access";
@@ -23,10 +24,19 @@ const sections = {
 type Unit = keyof typeof sections;
 interface Request { unit: Unit; resource?: string; query?: string; offset?: number; limit?: number; start?: boolean }
 
+export async function loadPinnedGuide(root: URL, hashes: Record<string, string>, name: string) {
+  if (!Object.hasOwn(hashes, name)) throw new ToolInputError("Unknown CLI reference. Read the unit SKILL.md for available references.");
+  const bytes = await readFile(new URL(name, root));
+  const actual = createHash("sha256").update(bytes).digest();
+  const expected = Buffer.from(hashes[name], "hex");
+  if (expected.length !== actual.length || !timingSafeEqual(actual, expected)) {
+    throw new Error(`CLI guide SHA-256 mismatch for ${name}.`);
+  }
+  return bytes.toString("utf8");
+}
+
 async function load(unit: Unit, resource: string) {
-  const name = unit + "/" + resource;
-  if (!Object.hasOwn(manifest.hashes, name)) throw new ToolInputError("Unknown CLI reference. Read the unit SKILL.md for available references.");
-  return readFile(new URL("../../cli-guides/" + name, import.meta.url), "utf8");
+  return loadPinnedGuide(new URL("../../cli-guides/", import.meta.url), manifest.hashes, unit + "/" + resource);
 }
 
 function excerpt(source: string, heading?: string) {
