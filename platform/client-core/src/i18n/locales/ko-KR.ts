@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "대리 승인자 보기",
   "workspace.capability.approvals.delegate.set": "대리 승인자 설정",
   "workspace.capability.approvals.hub.list": "내 승인 목록 보기",
+  "workspace.capability.approvals.limit.change": "템플릿 승인 한도 변경",
+  "workspace.capability.approvals.limit.list": "승인 한도 목록 보기",
   "workspace.capability.approvals.reporting.sync": "승인 보고서 동기화",
   "workspace.capability.approvals.request.comment": "승인 요청에 댓글 달기",
   "workspace.capability.approvals.request.create": "승인 요청 만들기",

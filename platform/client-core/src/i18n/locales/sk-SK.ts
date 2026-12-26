@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "Zobraziť zástupcu schvaľovateľa",
   "workspace.capability.approvals.delegate.set": "Nastaviť zástupcu schvaľovateľa",
   "workspace.capability.approvals.hub.list": "Vypísať moje schválenia",
+  "workspace.capability.approvals.limit.change": "Zmeniť limit schvaľovania šablóny",
+  "workspace.capability.approvals.limit.list": "Zobraziť limity schvaľovania",
   "workspace.capability.approvals.reporting.sync": "Synchronizovať prehľad schvaľovania",
   "workspace.capability.approvals.request.comment": "Komentovať žiadosť o schválenie",
   "workspace.capability.approvals.request.create": "Vytvoriť žiadosť o schválenie",

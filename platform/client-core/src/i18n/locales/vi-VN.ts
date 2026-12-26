@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "Xem người được uỷ quyền phê duyệt",
   "workspace.capability.approvals.delegate.set": "Đặt người được uỷ quyền phê duyệt",
   "workspace.capability.approvals.hub.list": "Liệt kê các mục phê duyệt của tôi",
+  "workspace.capability.approvals.limit.change": "Thay đổi hạn mức phê duyệt của mẫu",
+  "workspace.capability.approvals.limit.list": "Liệt kê hạn mức phê duyệt",
   "workspace.capability.approvals.reporting.sync": "Đồng bộ hoá báo cáo phê duyệt",
   "workspace.capability.approvals.request.comment": "Bình luận về yêu cầu phê duyệt",
   "workspace.capability.approvals.request.create": "Tạo yêu cầu phê duyệt",

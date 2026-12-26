@@ -165,6 +165,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "Consulta el delegat d’aprovació",
   "workspace.capability.approvals.delegate.set": "Defineix el delegat d’aprovació",
   "workspace.capability.approvals.hub.list": "Llista les meves aprovacions",
+  "workspace.capability.approvals.limit.change": "Canvia el límit d’aprovació de la plantilla",
+  "workspace.capability.approvals.limit.list": "Llista els límits d’aprovació",
   "workspace.capability.approvals.reporting.sync": "Sincronitza un informe d’aprovació",
   "workspace.capability.approvals.request.comment": "Comenta una sol·licitud d’aprovació",
   "workspace.capability.approvals.request.create": "Crea una sol·licitud d’aprovació",
