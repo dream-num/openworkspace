@@ -1013,6 +1013,8 @@ export interface ConversationView {
     sentAt: number;
     expiresAt?: number;
     snippet: string;
+    /** It was removed or recalled, so that its snippet is empty. */
+    removed?: boolean;
     voice?: boolean;
     card?: { state: "ok"; kind: ResolvedCardKind; name: string } | { state: "restricted" };
   };

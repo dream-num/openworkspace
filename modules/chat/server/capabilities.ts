@@ -123,6 +123,7 @@ const conversation = {
       type: "object",
       properties: {
         id: { type: "string" }, sender: chatAuthorSchema, sentAt: { type: "integer" }, expiresAt: { type: "integer" }, snippet: { type: "string" },
+        removed: { type: "boolean", description: "The message was removed or recalled, so its snippet is empty." },
         voice: { type: "boolean", description: "A voice message; its snippet is its transcript once that is ready." },
         card: {
           type: "object",

@@ -617,6 +617,16 @@ test("CHAT-014: quoted replies keep their timeline and read the current source u
   assert.equal(await refusal(send("Deleted original", { quote: original.id })), "not_found");
 });
 
+test("the list says that the latest message was removed, and nothing of what it said", async () => {
+  const setup = chatFor(homeserver.url);
+  const room = await space(setup, ["grace"]);
+  const sent = await setup.call<ChatMessage>("chat.message.send", { conversation: room.id, text: "Bring the kyes" }, as("ada"));
+  await setup.call("chat.message.remove", { conversation: room.id, message: sent.id }, as("ada"));
+  const listed = await setup.call<ConversationView[]>("chat.conversation.list", {}, as("grace"));
+  const last = listed.find(({ id }) => id === room.id)?.last;
+  assert.deepEqual([last?.id, last?.removed, last?.snippet], [sent.id, true, ""]);
+});
+
 test("assistant reads respect conversation membership, visible history and encrypted content", async () => {
   const setup = chatFor(homeserver.url);
   const room = await space(setup, ["grace"]);
