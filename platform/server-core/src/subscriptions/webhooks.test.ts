@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import { Agent } from "node:https";
 import { connect, type AddressInfo } from "node:net";
@@ -138,6 +139,34 @@ test("the outside port returns a bounded body and retry advice and leaves redire
   assert.equal((await sendPublic({ ...input, url: url + "/redirect" })).status, 302);
   await assert.rejects(sendPublic({ ...input, url: url + "/oversize" }), /bounded response/);
   assert.equal(count, 3);
+});
+
+test("an upload the receiver answered in full succeeds although the end of its file is read late", async t => {
+  let received = 0;
+  const fixture = createServer(async (request, response) => {
+    for await (const chunk of request) received += chunk.length;
+    response.end("OK");
+  });
+  await new Promise<void>(resolve => fixture.listen(0, "127.0.0.1", resolve));
+  t.after(() => { fixture.closeAllConnections(); fixture.close(); });
+  const port = (fixture.address() as AddressInfo).port;
+  t.mock.method(Agent.prototype, "createConnection", () => connect(port, "127.0.0.1"));
+  // A busy machine delivers the read that finds the end of the file after the receiver's answer.
+  const read = fs.read as (...input: unknown[]) => void;
+  t.mock.method(fs, "read", (...input: unknown[]) => {
+    const done = input.pop() as (error: unknown, count: number, buffer: unknown) => void;
+    read(...input, (error: unknown, count: number, buffer: unknown) => {
+      if (count === 0) setTimeout(() => done(error, count, buffer), 50);
+      else done(error, count, buffer);
+    });
+  });
+  for (const size of [0, 5, 300_000]) {
+    received = 0;
+    const bytes = Buffer.alloc(size, 7);
+    const sent = await sendPublic({ method: "POST", headers: {}, url: "https://93.184.215.14/staged", body: "", timeoutMs: 2000,
+      upload: { size, sha256: createHash("sha256").update(bytes).digest("hex"), bytes: (async function* () { yield bytes; })() } });
+    assert.deepEqual([sent.status, sent.body, received], [200, "OK", size]);
+  }
 });
 
 test("a connector upload streams its approved bytes and rejects a changed digest or size", async t => {

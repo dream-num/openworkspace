@@ -476,6 +476,8 @@ export function knowledgeService(store: KnowledgeRepository, sources: ReadonlyMa
           }
           if (!await shared.readable(hit.passage.resource)) continue;
         }
+        // Scores can depend on the whole index. One that changes between two batches may bring a passage back.
+        if (kept.some(({ passage }) => passage.id === hit.passage.id)) continue;
         if (kept.length === limit) {
           const payload = Buffer.from(JSON.stringify({ ...kept[kept.length - 1].cursor, model })).toString("base64url");
           return page(payload + "." + signature(queryKey, payload).toString("base64url"));
