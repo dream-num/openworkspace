@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "Previsualitza l’original (només lectura)",
   "drive.preview.editAsCopy": "Edita a {app} (crea una còpia)",
   "drive.copyDialog.title": "Vols crear una còpia editable?",
-  "drive.copyDialog.body": "L’original «{name}» no canviarà. Es crearà una còpia de {app} en aquesta carpeta per editar i col·laborar en línia.",
+  "drive.copyDialog.body": "L’original «{name}» no canviarà. S’obrirà una còpia editable amb {app} en una pestanya nova.",
   "drive.copyDialog.nameLabel": "Nom de la còpia",
   "drive.copyDialog.appLabel": "Obre amb",
   "drive.copyDialog.confirm": "Crea una còpia i edita-la",

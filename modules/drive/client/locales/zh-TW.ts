@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "預覽原始檔案（唯讀）",
   "drive.preview.editAsCopy": "使用 {app} 編輯（建立副本）",
   "drive.copyDialog.title": "要建立可編輯的副本嗎？",
-  "drive.copyDialog.body": "原始檔案「{name}」會保持不變。系統會在這個資料夾建立新的 {app} 副本，供線上編輯與共同作業。",
+  "drive.copyDialog.body": "原始檔案「{name}」會保持不變。系統會在新分頁中使用{app}開啟可編輯的副本。",
   "drive.copyDialog.nameLabel": "副本名稱",
   "drive.copyDialog.appLabel": "開啟方式",
   "drive.copyDialog.confirm": "建立副本並編輯",

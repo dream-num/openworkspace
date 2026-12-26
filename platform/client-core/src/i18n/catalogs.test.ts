@@ -6,7 +6,7 @@ import { interfaceLanguages, type LocaleTag } from "@open-workspace/core/localiz
 import { computeDocumentFacts, computeRequestFacts, documentCount, requestFact } from "@open-workspace/core/pending-changes";
 import { deriveContext } from "@open-workspace/intl/context";
 import { formatInputNumber, formatters } from "@open-workspace/intl/format";
-import { argumentsOf, compareCatalogs, formatMessage, loadMessageRuntime } from "@open-workspace/intl/messages";
+import { argumentsOf, compareCatalogs, formatMessage, loadMessageRuntime, nounParams } from "@open-workspace/intl/messages";
 import { capabilityLabel, capabilityText } from "../capabilities.ts";
 import { englishMessages, loadLocale, missingMessages, pickLocalized, registerMessages, setOrganizationTexts, translate } from "./index.ts";
 import english from "./messages.ts";
@@ -41,6 +41,19 @@ test("import names count files and embedded titles retain the product name", asy
   for (const key of ["workspace.embedPickerTitle", "workspace.embedEditorTitle"] as const) {
     assert.notEqual(english[key], chinese[key]);
     assert.ok(chinese[key].endsWith(" · Open Workspace"));
+  }
+});
+
+test("the import action names the new file type and keeps PDF capitalized in every language", async () => {
+  await loadMessageRuntime();
+  const id = "workspace.fileImport.create";
+  assert.equal(formatMessage("en-US", english[id], nounParams("Spreadsheet")), "Import as new spreadsheet");
+  assert.equal(formatMessage("zh-CN", chinese[id], nounParams("电子表格")), "导入为新电子表格");
+  for (const { tag } of interfaceLanguages) {
+    const catalog = tag === "en-US" ? english : tag === "zh-CN" ? chinese : (await import(`./locales/${tag}.ts`)).default;
+    const label = formatMessage(tag, catalog[id], nounParams("PDF"));
+    assert.match(label, /PDF/, tag);
+    if (tag !== "en-US") assert.doesNotMatch(label, /Import as new/, tag);
   }
 });
 
