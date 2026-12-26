@@ -80,9 +80,21 @@
 .editor-float .editor-return { margin-inline-start: 2px; }
 .editor-float .editor-share > .popover-trigger { gap: 6px; height: var(--ow-control-height-32); padding-block: 0; padding-inline: 12px 8px; border-radius: var(--ow-radius-16); }
 @media (max-width: 1080px) {
+  .editor-desktop .editor-header-actions:has(> .ow-ui-popover-trigger) { gap: 4px; padding-inline-start: 8px; }
+  /* Reserve the two 20 px insets, Univer's 389 px toolbar and a gap between the floating controls. */
+  .editor-floating .editor-float { max-inline-size: max(176px, 100% - 440px); overflow-x: auto; scrollbar-width: none; }
   .editor-float .editor-share > .popover-trigger span { display: none; }
   .editor-float .editor-share > .popover-trigger { padding-inline: 8px 6px; }
   .editor-float .editor-name { max-width: min(18vw, 160px); }
+}
+@media (max-width: 800px) {
+  .editor-floating .editor-float { gap: 2px; padding-inline: 4px; }
+  .editor-float .editor-caret, .editor-float-divider { display: none; }
+  .editor-float .editor-name { min-width: 32px; }
+  .editor-float .editor-share > .popover-trigger { padding-inline: 8px; }
+}
+@media (max-width: 640px) {
+  .editor-floating .editor-float { inset-inline-start: 8px; }
 }
 
 .univer-host { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; isolation: isolate; }
@@ -109,6 +121,10 @@
 @media (max-width: 670px) {
   .editor-header { flex-wrap: wrap; }
   .editor-header-actions { height: var(--ow-control-height-44); gap: 4px; padding-inline-start: 8px; }
+  /* Leave room for an extra popover without pushing the actions below the menu. */
+  .editor-desktop .editor-header-actions:has(> .ow-ui-popover-trigger) { gap: 2px; padding-inline-start: 4px; }
+  .editor-desktop .editor-header-actions:has(> .ow-ui-popover-trigger) .editor-round { width: 32px; height: var(--ow-control-height-32); }
+  .editor-desktop .editor-header-actions:has(> .ow-ui-popover-trigger) .editor-share > .popover-trigger { padding-inline: 7px; }
   .editor-header-actions .editor-round:disabled, .editor-share > .popover-trigger span { display: none; }
   .editor-share > .popover-trigger { padding: 0 11px; }
   .editor-name { max-width: 48vw; }
