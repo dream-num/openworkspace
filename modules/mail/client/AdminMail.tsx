@@ -15,7 +15,7 @@ import { serviceAccountCapabilities, type ServiceAccount } from "@open-workspace
 import { importImapProviders } from "@open-workspace/core/mail-import";
 import { mailApi } from "./api";
 import { MailSetup, SetupEntry } from "./MailSetup";
-import { MailServices, PrimaryMailbox, ProviderFilter } from "./MailServices";
+import { MailServices, MailServiceSummary, PrimaryMailbox, ProviderFilter } from "./MailServices";
 import { DeliverabilityAdmin } from "./AdminDeliverability";
 import { ExternalMailPolicy, MailRuleExamples } from "./ExternalMailPolicy";
 import { AccessPolicyAdmin, AliasesAdmin, GatewayAdmin, OrgRulesAdmin, SecurityPolicyAdmin } from "./AdminMailPolicies";
@@ -443,7 +443,7 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
   const load = useCallback(() => refresh(value => value + 1), []);
   const pageSize = 20;
   const paged = panel === "mailboxes" || panel === "migration";
-  const view = paged ? panel : "external";
+  const view = paged ? panel : panel === "external" || panel === "setup" ? "external" : "summary";
   const [department, setDepartment] = useState("");
   const [provider, setProvider] = useState("");
   const [connection, setConnection] = useState("");
@@ -478,7 +478,7 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
     {error && <p className="ad-error" role="alert">{error}</p>}
     {overview && panel === "overview" && <>
       <SetupEntry overview={overview}/>
-      <MailServices summary overview={overview} reload={load}/>
+      <MailServiceSummary overview={overview}/>
     </>}
     {overview && panel === "external" && <MailServices overview={overview} reload={load} add={<SetupEntry compact overview={overview}/>}/>}
     {panel === "setup" && overview && <MailSetup overview={overview} reload={load} domainsLink={domainsLink}/>}

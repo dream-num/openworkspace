@@ -385,7 +385,7 @@ export function SetupEntry({ overview, compact }: { overview: MailOverview; comp
   const draft = key === discarded ? undefined : progress(key);
   const href = draft ? "#/admin/p/mail.settings/setup?resume=1" : "#/admin/p/mail.settings/setup?new=1";
   if (compact) return <Button variant="filled" href={href}>{t(draft ? "mail.services.resume" : "mail.services.add")}</Button>;
-  const configured = overview.configured || overview.directory?.services.length || overview.connect?.some(item => item.preset || item.available && item.provider !== "imap");
+  const configured = overview.configured || overview.serviceSummary?.length || overview.connect?.some(item => item.preset || item.available && item.provider !== "imap");
   return <>
     <div className="ml-setup-launch">
       <div><strong>{t(draft ? "mail.services.unfinished" : configured ? "mail.admin.tabs.external" : "mail.setup.title")}</strong>

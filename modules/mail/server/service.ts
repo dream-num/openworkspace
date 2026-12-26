@@ -1745,8 +1745,17 @@ export function createMail(deps: {
       const address = current.mode === "off" ? undefined : await settings.address(context.workspace);
       const overview: MailOverview = { ...current, ...(address ? { address } : {}), domains: [], accounts: 0, testMailboxes: [], testCommand: MAIL_TEST_COMMAND };
       const { view, offset = 0, limit } = options;
-      const wantsConnected = view !== "summary";
-      if (wantsConnected && deps.configuration) {
+      const summary = view === "summary";
+      if (summary) {
+        // Report status without resolving member names or returning assignments and sync histories.
+        const directory = await settings.directory(context.workspace);
+        const hosts = await settings.imapServers(context.workspace);
+        overview.serviceSummary = directory.services.map(({ name, domain, provider, enabled, preset }) => ({
+          name, domain, provider, enabled,
+          ready: Boolean(current.connect?.some(option => option.provider === provider && option.available) &&
+            (!preset || mailServerPreset(preset, hosts))),
+        }));
+      } else if (deps.configuration) {
         const stored = await deps.configuration.stored("mail.connect.services", "organization", { organization: context.workspace });
         overview.directory = { ...readDirectory(stored.value as string | undefined), version: stored.version, workspace: context.workspace };
         overview.departments = (await deps.memberships?.listDepartments?.(context.workspace) ?? []).map(({ id, displayPath }) => ({ id, displayPath }));
@@ -1763,10 +1772,14 @@ export function createMail(deps: {
         if (limit && offset + limit < rows.length) overview.moreAccounts = true;
         return rows.slice(offset, limit ? offset + limit : undefined);
       }
-      if (deps.accounts && wantsConnected) {
+      const connected = deps.accounts ? await deps.accounts.everyone(context.workspace) : [];
+      if (deps.accounts) {
+        overview.totals = { connected: connected.length, reconnect: connected.filter(row => row.state === "reconnect").length,
+          shared: current.ready ? (await repository.sharedMailboxes(context.workspace)).length : 0 };
+      }
+      if (deps.accounts && !summary) {
         // E3 / BP40: what people connect themselves, and what the organization set for it; never a credential.
-        const [connected, allSyncs, externalAllowed, allowedProviders] = await Promise.all([
-          deps.accounts.everyone(context.workspace),
+        const [allSyncs, externalAllowed, allowedProviders] = await Promise.all([
           repository.externalSyncs(context.workspace),
           settings.externalAccountsAllowed(context.workspace),
           settings.providers(context.workspace),
@@ -1777,8 +1790,6 @@ export function createMail(deps: {
           inboxTotal: entry.inboxTotal, inboxUnread: entry.inboxUnread, folderCount: entry.folderCount,
           ...(entry.cursor ? { cursor: entry.cursor } : {}), ...(entry.lastError ? { lastError: entry.lastError } : {}), updatedAt: entry.updatedAt,
         } satisfies MailExternalSync]));
-        overview.totals = { connected: connected.length, reconnect: connected.filter(row => row.state === "reconnect").length,
-          shared: current.ready ? (await repository.sharedMailboxes(context.workspace)).length : 0 };
         overview.connected = {
           allowed: externalAllowed,
           allowedProviders,

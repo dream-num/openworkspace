@@ -1040,6 +1040,10 @@ export function mailCapabilities(mail: Mail, accounts?: MailAccounts, imports?: 
       output: {
         type: "object", required: ["selfHosted", "mode", "configured", "ready", "abilities", "domains", "accounts", "testMailboxes", "testCommand"],
         properties: {
+          serviceSummary: { type: "array", items: { type: "object", additionalProperties: false,
+            required: ["domain", "name", "provider", "enabled", "ready"],
+            properties: { domain: serviceFields.domain, name: serviceFields.name, provider: { type: "string", enum: [...mailConnectKinds] },
+              enabled: { type: "boolean" }, ready: { type: "boolean" } } } },
           directory: directorySchema,
           departments: { type: "array", items: { type: "object", properties: { id: { type: "string" }, displayPath: { type: "string" } } } },
           totals: { type: "object", properties: { connected: { type: "integer" }, reconnect: { type: "integer" }, shared: { type: "integer" } } },

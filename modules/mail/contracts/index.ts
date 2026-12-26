@@ -870,6 +870,8 @@ export interface MailStatus {
 
 /** What `mail.admin.overview.get` answers, for the organization's administrators (MAIL-010). */
 export interface MailOverview extends MailStatus {
+  /** Read-only service status on the summary view, without audience or mailbox details. */
+  serviceSummary?: (Pick<MailService, "name" | "domain" | "provider" | "enabled"> & { ready: boolean })[];
   directory?: MailServiceDirectory;
   totals?: { connected: number; reconnect: number; shared: number };
   departments?: { id: string; displayPath: string }[];

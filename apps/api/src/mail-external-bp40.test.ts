@@ -242,6 +242,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const gmailService = { domain: "gmail.test", name: "Team", provider: "gmail", members: ["grace"], departments: [legacy.id], enabled: true };
     const primary = [{ user: "grace", address: "grace@contoso.test" }];
     await ok("mail.external.policy.set", { directory: { ...await directoryView(hedy), services: [gmailService], primary } }, hedy);
+    const summary = await ok<{ serviceSummary: object[]; totals: { connected: number } }>("mail.admin.overview.get", { view: "summary" }, hedy);
+    assert.deepEqual(summary.serviceSummary, [{ name: "Team", domain: "gmail.test", provider: "gmail", enabled: true, ready: true }]);
+    assert.equal(summary.totals.connected, 2);
+    for (const key of ["directory", "departments", "connected", "bindings"]) assert.ok(!(key in summary));
     const personal = await ok<{ mailboxes: { primary?: boolean; address: string }[] }>("mail.mailbox.list", {}, grace);
     assert.deepEqual(personal.mailboxes.filter(row => row.primary).map(row => row.address), ["grace@contoso.test"]);
     await ok("mail.external.policy.set", { providers: ["gmail"] }, hedy);
