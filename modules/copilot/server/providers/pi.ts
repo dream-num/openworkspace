@@ -1133,19 +1133,20 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
         if ((cell || task.requireReadback) && !publishedRead) {
           return { answer: "", state: "failed" as const, error: (await copilotMessages(task.context))(task.requireReadback === "publication" ? "copilot.lookup.sources" : "copilot.lookup.cells") };
         }
-        if ((task.stoppedEdit || task.authorizeHistory || task.authorizeSources) && !publishedRead) {
-          // Text written while choosing tools may predate every read. Only the final answer can cite their results.
-          const final = last?.stopReason === "stop" && answerBody(textOf(last.content)).trim();
-          if (final && (task.stoppedEdit || task.authorizeHistory)) hooks.event({ type: "text.done", message: randomUUID(), text: final });
-          return final ? { state: "done" as const, answer: final } : { state: "failed" as const, answer: "" };
-        }
         if (limited && pending.size) return { answer: "", state: "failed" as const, error: (await copilotMessages(task.context))("copilot.lookup.partial") };
         if (limited && ordinaryChat) {
           // The first operation can use the last call, including immediately after discovery.
           const notice = (await copilotMessages(task.context))("copilot.chat.turnLimit", { limit: task.maxTurns });
           if (!completedSteps(agent.state.messages)) return { answer: "", state: "failed" as const, error: notice };
+          await task.authorizeSources?.();
           hooks.event({ type: "text.done", message: randomUUID(), text: notice });
           return { answer: notice, state: "done" as const };
+        }
+        if ((task.stoppedEdit || task.authorizeHistory || task.authorizeSources) && !publishedRead) {
+          // Text written while choosing tools may predate every read. Only the final answer can cite their results.
+          const final = last?.stopReason === "stop" && answerBody(textOf(last.content)).trim();
+          if (final && (task.stoppedEdit || task.authorizeHistory)) hooks.event({ type: "text.done", message: randomUUID(), text: final });
+          return final ? { state: "done" as const, answer: final } : { state: "failed" as const, answer: "" };
         }
         if ((task.sourceRead || task.contextSources) && limited && !texts.length) return { answer: "", state: "failed" as const, error: (await copilotMessages(task.context))("copilot.lookup.incomplete") };
         return { answer: answer(), state: "done" as const, ...(limited ? { error: `It stopped after ${task.maxTurns} model calls. Ask it to go on.` } : {}) };

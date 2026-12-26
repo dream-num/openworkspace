@@ -1381,6 +1381,30 @@ test("a single allowed call distinguishes completed steps from refusals and repo
   }
 });
 
+test("a follow-up at the call limit rechecks history and sources before reporting progress", async () => {
+  for (const revoked of ["none", "history", "source"]) {
+    const { models } = scriptedModels([{ text: "Speculation", toolCalls: [{ id: "read", name: sheetRead.name, input: { id: "team" } }] }]);
+    const { hooks, events, after } = recorder();
+    const check = async (kind: string) => {
+      if (after.length && revoked === kind) throw Error("Access revoked");
+    };
+    const run = piProvider(models).start({
+      system: "S", history: [], prompt: "Check again.", use: "copilot.chat", maxTurns: 1, context, contextSources: {},
+      authorizeHistory: () => check("history"), authorizeSources: () => check("source"),
+    }, [sheetRead], hooks);
+    if (revoked === "none") {
+      const result = await run.done;
+      assert.equal(result.state, "done");
+      assert.match(result.answer, /model call limit.*1/);
+      assert.deepEqual(events.filter(event => event.type === "text.done").map(event => event.text), [result.answer]);
+    } else {
+      await assert.rejects(run.done, /Access revoked/);
+      assert.ok(!events.some(event => event.type === "text.done" || event.type === "text.delta"));
+    }
+    assert.deepEqual(after, ["office.sheet.read:ok"]);
+  }
+});
+
 test("arguments that do not fit the schema never reach the tool; a run stops after its model calls; abort ends it as cancelled", async () => {
   let ran = 0;
   const counted: AgentTool = { ...sheetRead, execute: async () => { ran += 1; return { text: "{}", isError: false }; } };
