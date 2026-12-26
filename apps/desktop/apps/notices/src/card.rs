@@ -1,6 +1,9 @@
 //! The one card that appears by itself, whichever app is open: what is urgent at once, and the rest when the person
 //! is free. The server decides both. Left alone, a card goes back into the list, unless it is urgent. The page's is
 //! `modules/notifications/client/AttentionCard.tsx`.
+//!
+//! It shows only where the system's own notifications do not (`ows_ui::announce`): those reach the person whichever
+//! program is in front.
 
 use crate::{
     act::{self, LATER},
@@ -19,15 +22,17 @@ use ows_api::{
     Capability,
     notifications::{
         AttentionAct, AttentionActInput, AttentionCollapse, AttentionCollapseInput,
-        AttentionDismiss, AttentionDismissInput, AttentionMutekind, AttentionMutekindInput,
-        AttentionNextcard, AttentionNextcardInput, AttentionNextcardOutput, AttentionPresent,
-        AttentionPresentInput, AttentionSnooze, AttentionSnoozeInput, NotificationRead,
-        NotificationReadInput,
+        AttentionDismiss, AttentionDismissInput, AttentionGet, AttentionGetInput,
+        AttentionMutekind, AttentionMutekindInput, AttentionNextcard, AttentionNextcardInput,
+        AttentionNextcardOutput, AttentionPresent, AttentionPresentInput, AttentionSnooze,
+        AttentionSnoozeInput, NotificationRead, NotificationReadInput,
         attention_list::{Action, Item},
     },
 };
 use ows_ui::{
-    Calls, Language, Named, Paints, When, Words, Workspace, open_link,
+    Calls, Language, Named, Paints, When, Words, Workspace,
+    announce::{Comes, Teller},
+    open_link,
     parts::{
         Worded, column, glyph, icon_button, lifted, quiet as small, row, small_button, toast,
         toast_problem,
@@ -50,6 +55,8 @@ struct Card {
     busy: bool,
     detail: Option<(Entity<Detail>, Subscription)>,
     focus: FocusHandle,
+    /// Whether the system tells the person, and what it is told.
+    teller: Entity<Teller>,
     /// Runs while the card is left alone.
     alone: Option<Task<()>>,
     _heard: Vec<Subscription>,
@@ -90,6 +97,7 @@ impl Card {
             busy: false,
             detail: None,
             focus: cx.focus_handle(),
+            teller: Teller::of(cx),
             alone: None,
             _heard: vec![],
         };
@@ -105,6 +113,10 @@ impl Card {
         this._heard = vec![
             cx.follow(kinds, Self::read),
             cx.observe_in(&quiet, window, |this, quiet, _, cx| this.pause(&quiet, cx)),
+            cx.observe(&this.teller, |this, _, cx| {
+                this.hand_over(cx);
+                cx.notify();
+            }),
             cx.observe_keystrokes(|this, event, window, cx| {
                 let plain =
                     event.keystroke.key == "escape" && !event.keystroke.modifiers.modified();
@@ -144,38 +156,92 @@ impl Card {
             resume: self.resume.window(),
         };
         cx.read::<AttentionNextcard>("", input, |this, answer, cx| {
-            let Ok(next) = answer else {
-                this.next.item = None;
-                return cx.notify();
-            };
+            // Without an answer the card stays as it is.
+            let Ok(next) = answer else { return };
             this.resume = std::mem::take(&mut this.resume).after(&next);
             let quiet = Quiet::of(cx);
             quiet.update(cx, |quiet, cx| {
                 quiet.heard(next.paused_until, next.focus_until, cx);
             });
-            let id = |of: &AttentionNextcardOutput| of.item.as_ref().map(|item| item.id.clone());
-            if id(&this.next) != id(&next) {
-                (this.later, this.hovered, this.alone) = (false, false, None);
+            this.teller.update(cx, |teller, _| teller.busy = next.busy);
+            let paused = next.paused_until.or(next.focus_until).is_some();
+            match &this.next.item {
+                Some(item) if next.item.is_none() && next.busy && !paused => {
+                    this.look_again(item.id.clone(), next, cx);
+                }
+                _ => this.take(next, cx),
             }
-            if let Some(item) = &next.item
-                && matches!(item.state.as_str(), "new" | "snoozed")
-                && this.presented.insert(item.id.clone())
-            {
-                let id = item.id.clone();
-                let input = AttentionPresentInput { id: id.clone() };
-                cx.call::<AttentionPresent>(input, move |this, answer, _| {
-                    if answer.is_err() {
-                        this.presented.remove(&id);
-                    }
-                });
-            }
-            this.next = next;
-            cx.notify();
         });
+    }
+    /// While the person is busy the server names no card. The one that is there may be done with, or a meeting may have
+    /// begun under it: then it stays.
+    fn look_again(&mut self, id: String, next: AttentionNextcardOutput, cx: &mut Context<Self>) {
+        cx.call::<AttentionGet>(AttentionGetInput { id }, move |this, answer, cx| {
+            let item = match answer {
+                Ok(answer) => Some(answer.item).filter(is_open),
+                Err(_) => this.next.item.clone(),
+            };
+            this.take(AttentionNextcardOutput { item, ..next }, cx);
+        });
+    }
+    fn take(&mut self, next: AttentionNextcardOutput, cx: &mut Context<Self>) {
+        let id = |of: &AttentionNextcardOutput| of.item.as_ref().map(|item| item.id.clone());
+        if id(&self.next) != id(&next) {
+            (self.later, self.alone) = (false, None);
+        }
+        if let Some(item) = &next.item
+            && matches!(item.state.as_str(), "new" | "snoozed")
+            && self.presented.insert(item.id.clone())
+        {
+            let id = item.id.clone();
+            let input = AttentionPresentInput { id: id.clone() };
+            cx.call::<AttentionPresent>(input, move |this, answer, _| {
+                if answer.is_err() {
+                    this.presented.remove(&id);
+                }
+            });
+        }
+        self.next = next;
+        self.hand_over(cx);
+        cx.notify();
+    }
+
+    /// Where the system tells the person, it is told of what comes now, and no card shows. The item gives way to the
+    /// next one after the time a card has. What stands in the notification center was not passed over for that.
+    fn hand_over(&mut self, cx: &mut Context<Self>) {
+        if !self.teller.read(cx).by_system {
+            return;
+        }
+        let Some(item) = &self.next.item else {
+            return;
+        };
+        let (id, waits) = (item.id.clone(), item.level != "P0");
+        self.teller.update(cx, |_, cx| cx.emit(Comes(id)));
+        if waits && self.alone.is_none() {
+            self.leave_alone(cx);
+        }
+    }
+    fn leave_alone(&mut self, cx: &mut Context<Self>) {
+        let seconds = self.next.card_collapse_seconds.max(5) as u64;
+        self.alone = Some(cx.spawn(async move |this, cx| {
+            let time = Duration::from_secs(seconds);
+            cx.background_executor().timer(time).await;
+            let _ = this.update(cx, |this, cx| this.collapse(cx));
+        }));
     }
 
     /// Lets the card go back into the list after a while, if nobody touches it. What is urgent stays.
     fn pace(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.teller.read(cx).by_system {
+            return;
+        }
+        // Once it is gone, neither the pointer nor the keys are at it. Nobody says so of what is not there any more.
+        if self.next.item.is_none() {
+            self.hovered = false;
+            if self.focus.is_focused(window) {
+                window.defer(cx, |window, cx| window.blur(cx));
+            }
+        }
         let item = self.next.item.as_ref();
         let stays = item.is_none_or(|item| item.level == "P0")
             || self.later
@@ -187,13 +253,7 @@ impl Card {
         if stays {
             self.alone = None;
         } else if self.alone.is_none() {
-            let seconds = self.next.card_collapse_seconds.max(5) as u64;
-            self.alone = Some(cx.spawn(async move |this, cx| {
-                cx.background_executor()
-                    .timer(Duration::from_secs(seconds))
-                    .await;
-                let _ = this.update(cx, |this, cx| this.collapse(cx));
-            }));
+            self.leave_alone(cx);
         }
     }
     fn collapse(&mut self, cx: &mut Context<Self>) {
@@ -202,7 +262,7 @@ impl Card {
         };
         let input = AttentionCollapseInput {
             id: item.id,
-            unshown: None,
+            unshown: self.teller.read(cx).by_system.then_some(true),
         };
         cx.call::<AttentionCollapse>(input, |this, _, cx| this.read(cx));
         cx.notify();
@@ -211,8 +271,10 @@ impl Card {
         if self.detail.take().is_some() || std::mem::take(&mut self.later) {
             return cx.notify();
         }
+        // Escape is for what the person is at. Pressed anywhere else, the card has no part in it.
+        let at_it = self.hovered || self.focus.contains_focused(window, cx);
         let urgent = |item: &Item| item.level == "P0";
-        if self.next.item.as_ref().is_some_and(|item| !urgent(item)) {
+        if at_it && self.next.item.as_ref().is_some_and(|item| !urgent(item)) {
             if self.focus.contains_focused(window, cx) {
                 window.blur(cx);
             }
@@ -595,6 +657,12 @@ fn main_action(item: &Item) -> Option<&Action> {
         .find(|action| action.primary == Some(true));
     marked.or(item.actions.first())
 }
+/// Whether nobody dealt with it yet, here or elsewhere.
+fn is_open(item: &Item) -> bool {
+    let state = item.state.as_str();
+    let put_away = state == "new" && item.collapsed_at.is_some();
+    matches!(state, "new" | "presented") && !put_away && item.read_at.is_none()
+}
 /// Whether an item only says something.
 fn tells(item: &Item) -> bool {
     !item.decision && !item.requires_detail_review && item.actions.is_empty()
@@ -630,7 +698,8 @@ impl Render for Card {
         self.pace(window, cx);
         let item = self.next.item.clone();
         let detail = self.detail.as_ref().map(|(detail, _)| detail.clone());
-        let card = item.filter(|_| detail.is_none());
+        let by_system = self.teller.read(cx).by_system;
+        let card = item.filter(|_| detail.is_none() && !by_system);
         // Its places are counted from the edges of the window.
         div()
             .absolute()

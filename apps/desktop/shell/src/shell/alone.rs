@@ -6,7 +6,7 @@ use super::{At, Grip, Shell};
 use gpui::{AnyElement, App, Context, Div, Pixels, Stateful, Window, div, prelude::*, px};
 use ows_ui::{
     Named, Paints, Route, Words, Workspace,
-    apart::{alone_at, module_of, opens},
+    apart::{alone_at, awake, module_of, opens},
     edge::{GRIP, Limits, Moved, Side, edge},
     workspace::{Neighbor, Opened},
 };
@@ -16,9 +16,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-/// How many of them keep their page: the one that is seen, and the one before, so that going back is at once. The page
-/// of a document is a program of its own with some hundred megabytes.
-const AWAKE: usize = 2;
 /// After how long out of sight the page goes as well.
 const RESTS: Duration = Duration::from_secs(600);
 /// The least such a place is read in. Where an app beside it would leave less, it has the whole room.
@@ -240,7 +237,7 @@ impl Shell {
         self.alone.push(one);
         page.go(&at, window, cx);
         page.shown(true, window, cx);
-        while self.alone.len() > AWAKE {
+        while self.alone.len() > awake() {
             let longest_ago = self.alone.remove(0);
             Self::put_away(longest_ago, window, cx);
         }
@@ -260,7 +257,7 @@ impl Shell {
         }
     }
 
-    /// Opens the place that is seen in a window of its own, once it has saved, and goes back to where the person was.
+    /// Opens the place that is seen in a window of its own, once it has saved, and closes it here.
     pub(super) fn take_out(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let At::Alone(place) = &self.at else { return };
         let Some(one) = self.alone_of(place) else {
@@ -286,9 +283,9 @@ impl Shell {
             return;
         };
         let gone = At::Alone(place.clone());
-        if self.at == gone && !self.back_past(|at| *at == gone, window, cx) {
-            let app = self.app_of(&gone);
-            self.open(app.map_or(At::All, At::App), None, window, cx);
+        // Where it stood closes. What was there before it does not come back unasked.
+        if self.at == gone {
+            self.close_alone(window, cx);
         }
         if let Some(at) = self.alone.iter().position(|one| one.place == place) {
             let one = self.alone.remove(at);

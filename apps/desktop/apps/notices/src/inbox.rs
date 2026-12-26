@@ -2,9 +2,9 @@
 //! it. The page's is `modules/notifications/client/List.tsx`.
 
 use crate::{
-    act,
     detail::{Closed, Detail},
     notice,
+    told::{Counted, STATES, Told, kinds},
     words::{self, safe, title, waits},
 };
 use gpui::{
@@ -15,14 +15,9 @@ use gpui_component::{
     Disableable, button::ButtonVariants, menu::DropdownMenu, scroll::ScrollableElement,
     spinner::Spinner,
 };
-use ows_api::notifications::{
-    AttentionDigest, AttentionDigestInput, AttentionDismiss, AttentionDismissInput, AttentionList,
-    AttentionListInput, AttentionListOutput, AttentionRestore, AttentionRestoreInput,
-    NotificationRead, NotificationReadInput, attention_list::Item,
-};
-use ows_client::Api;
+use ows_api::notifications::{AttentionDigest, AttentionDigestInput, attention_list::Item};
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
+    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
         Worded, column, empty, failed, glyph, heading, icon_button, main_head, menu_item, quiet,
         row, small_button, symbol, toast, toast_problem, waiting_rows,
@@ -30,48 +25,17 @@ use ows_ui::{
     pick::small_choice_button,
 };
 
+/// How many come at a time.
 const PAGE: i64 = 30;
-/// The longest page the workspace gives, and how many of those are looked through for one app's part before the person
-/// is asked whether to go on.
-const LONG: i64 = 100;
-const PAGES: usize = 5;
-/// How the list can be narrowed: the page's address, and the text beside it.
-pub const STATES: [(&str, &str, &str); 5] = [
-    ("all", "notifications", "notices.all"),
-    ("unread", "mail", "notices.unreadOnly"),
-    ("todo", "fact_check", "notices.attention.filterTodo"),
-    ("done", "check_circle", "notices.attention.filterDone"),
-    ("dismissed", "close", "notices.attention.state.dismissed"),
-];
-const KINDS: [(&str, &str); 9] = [
-    ("todos.task.due", "todosDue"),
-    ("approvals.request.pending", "approvals"),
-    ("copilot.pending_change", "pendingChanges"),
-    ("copilot.proposal", "copilotProposals"),
-    ("admin.incident", "incidents"),
-    ("models.learning.proposal", "learningProposals"),
-    ("notifications.request.pending", "requests"),
-    ("notifications.mention", "mentions"),
-    ("notifications.digest", "digest"),
-];
 
 pub struct Inbox {
-    state: &'static str,
-    kind: String,
-    /// The one app whose part is shown, or none.
-    app: String,
-    pub unread: usize,
-    list: Loaded<Vec<Item>>,
-    next: Option<String>,
-    more: bool,
+    told: Entity<Told>,
     /// What the arrows stand on.
     at: Option<String>,
     detail: Option<(Entity<Detail>, Subscription)>,
     focus: FocusHandle,
-    _heard: Subscription,
+    _changes: [Subscription; 2],
 }
-/// Said when the number of unread changes.
-pub struct Counted;
 impl EventEmitter<Counted> for Inbox {}
 impl Focusable for Inbox {
     fn focus_handle(&self, _: &gpui::App) -> FocusHandle {
@@ -81,180 +45,40 @@ impl Focusable for Inbox {
 
 impl Inbox {
     pub fn new(cx: &mut Context<Self>) -> Self {
-        let mut this = Self {
-            state: STATES[0].0,
-            kind: String::new(),
-            app: String::new(),
-            unread: 0,
-            list: Loaded::Waiting,
-            next: None,
-            more: false,
+        let told = cx.new(|cx| Told::new(PAGE, false, cx));
+        let changes = [
+            cx.observe(&told, |_, _, cx| cx.notify()),
+            cx.subscribe(&told, |_, _, _: &Counted, cx| cx.emit(Counted)),
+        ];
+        Self {
+            told,
             at: None,
             detail: None,
             focus: cx.focus_handle(),
-            _heard: cx.follow(&["notifications."], Self::read),
-        };
-        this.read(cx);
-        this
+            _changes: changes,
+        }
     }
 
-    pub fn state(&self) -> &'static str {
-        self.state
+    pub fn state(&self, cx: &App) -> &'static str {
+        self.told.read(cx).state()
+    }
+    pub fn unread(&self, cx: &App) -> usize {
+        self.told.read(cx).unread
     }
     pub fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
-        let state = route.get("status").unwrap_or_default();
-        let state = STATES.iter().find(|(id, ..)| *id == state);
-        let state = state.map_or(STATES[0].0, |(id, ..)| id);
-        let kind = route.get("kind").unwrap_or_default();
-        let kind = KINDS.iter().find(|(id, _)| *id == kind);
-        let kind = kind.map_or("", |(id, _)| id);
-        let app = route.get("app").unwrap_or_default();
-        if state != self.state || kind != self.kind || app != self.app {
-            (self.state, self.kind, self.app) = (state, kind.to_owned(), app.to_owned());
-            (self.list, self.next, self.at) = (Loaded::Waiting, None, None);
-            self.read(cx);
+        let [state, kind, app] =
+            ["status", "kind", "app"].map(|name| route.get(name).unwrap_or_default());
+        if self
+            .told
+            .update(cx, |told, cx| told.choose(state, kind, app, cx))
+        {
+            self.at = None;
         }
         self.focus.focus(window, cx);
         cx.notify();
     }
-    fn route(state: &str, kind: &str, app: &str) -> Route {
-        let mut route = Route::of(["notifications"]);
-        if state != STATES[0].0 {
-            route = route.with("status", state);
-        }
-        if !kind.is_empty() {
-            route = route.with("kind", kind);
-        }
-        if !app.is_empty() {
-            route = route.with("app", app);
-        }
-        route
-    }
-    /// What the list is of: an answer that was asked for something else is not shown.
-    fn asked(&self) -> (&'static str, String, String) {
-        (self.state, self.kind.clone(), self.app.clone())
-    }
-
-    fn input(&self, limit: i64, before: Option<String>) -> AttentionListInput {
-        AttentionListInput {
-            status: Some(self.state.into()),
-            kind: (!self.kind.is_empty()).then(|| self.kind.clone()),
-            limit: Some(limit),
-            before,
-            ..Default::default()
-        }
-    }
     fn read(&mut self, cx: &mut Context<Self>) {
-        // As many as are shown, so that what was read further down stays in its place.
-        let shown = self.list.ready().map_or(0, Vec::len) as i64;
-        let input = self.input(shown.clamp(PAGE, LONG), None);
-        let asked = self.asked();
-        let name = format!("{} {}", asked.0, asked.1);
-        let take =
-            move |this: &mut Self, answer: Answer<AttentionListOutput>, cx: &mut Context<Self>| {
-                if asked != this.asked() {
-                    return;
-                }
-                if let Ok(answer) = &answer {
-                    this.next = answer.next.clone();
-                    this.unread = answer.unread as usize;
-                    cx.emit(Counted);
-                }
-                this.list.take(answer.map(|answer| answer.items));
-            };
-        if self.app.is_empty() {
-            return cx.read::<AttentionList>(&name, input, take);
-        }
-        let app = self.app.clone();
-        cx.work(move |api| of_app(&api, input, &app), take);
-    }
-    fn read_on(&mut self, window: &Window, cx: &mut Context<Self>) {
-        let Some(before) = self.next.take() else {
-            return;
-        };
-        self.more = true;
-        let input = self.input(PAGE, Some(before.clone()));
-        let (asked, app) = (self.asked(), self.app.clone());
-        let read = move |api: Api| match app.as_str() {
-            "" => api.call::<AttentionList>(&input),
-            app => of_app(&api, input, app),
-        };
-        cx.work_in(window, read, move |this, answer, window, cx| {
-            this.more = false;
-            if asked != this.asked() {
-                return;
-            }
-            match answer {
-                Ok(answer) => {
-                    this.next = answer.next;
-                    if let Some(list) = this.list.ready_mut() {
-                        list.extend(answer.items);
-                    }
-                }
-                Err(error) => {
-                    this.next = Some(before);
-                    toast_problem(&error, window, cx);
-                }
-            }
-        });
-        cx.notify();
-    }
-
-    fn mark(
-        &mut self,
-        ids: Option<Vec<String>>,
-        read: bool,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) {
-        // Shown at once, and put right by the answer.
-        let now = read.then(|| cx.clock().now().timestamp().as_millisecond() as f64);
-        for item in self.list.ready_mut().into_iter().flatten() {
-            if ids.as_ref().is_none_or(|ids| ids.contains(&item.id)) {
-                item.read_at = now;
-            }
-        }
-        let input = NotificationReadInput {
-            all: ids.is_none().then_some(true),
-            ids,
-            read: Some(read),
-        };
-        cx.call_in::<NotificationRead>(window, input, |this, answer, window, cx| {
-            if let Err(error) = answer {
-                toast_problem(&error, window, cx);
-            }
-            this.read(cx);
-        });
-        cx.notify();
-    }
-    /// Takes an item out of the list before the workspace answers, which then says what stands there.
-    fn take(&mut self, id: &str) {
-        if let Some(list) = self.list.ready_mut() {
-            list.retain(|item| item.id != id);
-        }
-    }
-    fn dismiss(&mut self, id: String, window: &Window, cx: &mut Context<Self>) {
-        self.take(&id);
-        let input = AttentionDismissInput { id: id.clone() };
-        cx.call_in::<AttentionDismiss>(window, input, move |this, answer, window, cx| {
-            match answer {
-                Ok(_) => act::dismissed(id, window, cx),
-                Err(error) => toast_problem(&error, window, cx),
-            }
-            this.read(cx);
-        });
-        cx.notify();
-    }
-    fn restore(&mut self, id: String, window: &Window, cx: &mut Context<Self>) {
-        self.take(&id);
-        let input = AttentionRestoreInput { id };
-        cx.call_in::<AttentionRestore>(window, input, |this, answer, window, cx| {
-            if let Err(error) = answer {
-                toast_problem(&error, window, cx);
-            }
-            this.read(cx);
-        });
-        cx.notify();
+        self.told.update(cx, Told::read);
     }
     fn digest(&mut self, window: &Window, cx: &mut Context<Self>) {
         let input = AttentionDigestInput::default();
@@ -280,7 +104,9 @@ impl Inbox {
             && let Some(link) = link
         {
             if item.read_at.is_none() {
-                self.mark(Some(vec![item.id.clone()]), true, window, cx);
+                let ids = Some(vec![item.id.clone()]);
+                self.told
+                    .update(cx, |told, cx| told.mark(ids, true, window, cx));
             }
             return open_link(&link, window, cx);
         }
@@ -299,7 +125,8 @@ impl Inbox {
     }
 
     fn key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let list = self.list.ready().map(Vec::as_slice).unwrap_or_default();
+        let list = self.told.read(cx).list.ready().cloned();
+        let list = list.unwrap_or_default();
         let at = list
             .iter()
             .position(|item| Some(&item.id) == self.at.as_ref());
@@ -337,7 +164,8 @@ impl Inbox {
                     .named(format!("restore {}", item.id))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         cx.stop_propagation();
-                        this.restore(back.clone(), window, cx);
+                        this.told
+                            .update(cx, |told, cx| told.restore(back.clone(), window, cx));
                     })),
             ]
         } else {
@@ -349,14 +177,17 @@ impl Inbox {
                 ))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     cx.stop_propagation();
-                    this.mark(Some(vec![read.clone()]), new, window, cx);
+                    let ids = Some(vec![read.clone()]);
+                    this.told
+                        .update(cx, |told, cx| told.mark(ids, new, window, cx));
                 }));
             let dismiss = waits(&item.state).then(|| {
                 button("close", "notices.attention.dismiss", cx)
                     .named(format!("dismiss {}", item.id))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         cx.stop_propagation();
-                        this.dismiss(gone.clone(), window, cx);
+                        this.told
+                            .update(cx, |told, cx| told.dismiss(gone.clone(), window, cx));
                     }))
             });
             [Some(mark), dismiss].into_iter().flatten().collect()
@@ -400,7 +231,8 @@ impl Inbox {
 
     fn list(&self, items: &[Item], cx: &mut Context<Self>) -> AnyElement {
         // What is to be done stands in the order of its importance, where a day says nothing.
-        let dated = self.state != "todo";
+        let told = self.told.read(cx);
+        let (dated, goes_on, more) = (told.state() != "todo", told.goes_on(), told.more);
         let clock = cx.clock().clone();
         let today = clock.now().date();
         let day = |item: &Item| {
@@ -438,19 +270,19 @@ impl Inbox {
                     // The last one ends above the window's edge, so that the end can be seen.
                     .pb(px(32.))
                     .children(rows)
-                    .when(self.next.is_some(), |list| {
+                    .when(goes_on, |list| {
                         list.child(
                             row().justify_center().p(px(10.)).child(
                                 small_button("more")
                                     .worded(cx.text("notices.showMore"))
                                     .named("more")
-                                    .on_click(
-                                        cx.listener(|this, _, window, cx| this.read_on(window, cx)),
-                                    ),
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        this.told.update(cx, |told, cx| told.read_on(window, cx));
+                                    })),
                             ),
                         )
                     })
-                    .when(self.more, |list| {
+                    .when(more, |list| {
                         list.child(row().justify_center().p(px(10.)).child(Spinner::new()))
                     }),
             )
@@ -459,11 +291,12 @@ impl Inbox {
     }
 
     /// The one app whose part is shown. A press shows all of them again.
-    fn only(&self, cx: &App) -> AnyElement {
+    fn only(&self, app: &str, cx: &App) -> AnyElement {
         let paint = cx.paint();
-        let name = words::told_by(cx.language(), &self.app);
+        let name = words::told_by(cx.language(), app);
         let label = cx.text_with("notices.showAllApps", &[("app", name.as_ref().into())]);
-        let all = Self::route(self.state, &self.kind, "");
+        let told = self.told.read(cx);
+        let all = Told::route(told.state(), told.kind(), "");
         row()
             .id("app-filter")
             .role(Role::Link)
@@ -490,20 +323,18 @@ impl Inbox {
     }
 
     fn head(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let (_, _, label) = STATES[STATES
-            .iter()
-            .position(|(id, ..)| *id == self.state)
-            .unwrap_or_default()];
-        let language = cx.language();
-        let every = (String::new(), cx.text("notices.attention.allKinds"));
-        let kinds = KINDS.iter().map(|(id, name)| {
-            let name = language.text(&format!("notices.attention.kind.{name}"));
-            (id.to_string(), name)
-        });
-        let kinds = std::iter::once(every).chain(kinds).collect();
-        let (state, app) = (self.state, self.app.clone());
-        let read = if self.unread > 0 {
-            cx.text_with("notices.markAllReadCount", &[("count", self.unread.into())])
+        let told = self.told.read(cx);
+        let (state, kind, app, unread) = (
+            told.state(),
+            told.kind().to_owned(),
+            told.app().to_owned(),
+            told.unread,
+        );
+        let label = STATES.iter().find(|(id, ..)| *id == state);
+        let label = label.map_or("", |(_, _, label)| label);
+        let only = (!app.is_empty()).then(|| self.only(&app, cx));
+        let read = if unread > 0 {
+            cx.text_with("notices.markAllReadCount", &[("count", unread.into())])
         } else {
             cx.text("notices.markAllRead")
         };
@@ -513,24 +344,25 @@ impl Inbox {
             .child(div().flex_1())
             .child(small_choice_button(
                 "kind",
-                &self.kind,
-                kinds,
+                &kind,
+                kinds(cx),
                 move |kind: String, window, cx| {
-                    open(Self::route(state, &kind, &app), window, cx);
+                    open(Told::route(state, &kind, &app), window, cx);
                 },
             ))
-            .children((!self.app.is_empty()).then(|| self.only(cx)))
-            .when(self.state != "dismissed", |head| {
+            .children(only)
+            .when(state != "dismissed", |head| {
                 head.child(
                     small_button("read-all")
                         .ghost()
                         .icon(glyph("check"))
                         .worded(read)
-                        .disabled(self.unread == 0)
+                        .disabled(unread == 0)
                         .named("read-all")
-                        .on_click(
-                            cx.listener(|this, _, window, cx| this.mark(None, true, window, cx)),
-                        ),
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.told
+                                .update(cx, |told, cx| told.mark(None, true, window, cx));
+                        })),
                 )
                 .child(
                     icon_button("more-actions", "more_vert", cx.text("notices.moreActions"))
@@ -549,34 +381,21 @@ impl Inbox {
     }
 }
 
-/// One app's part of the list. The workspace filters by kind and not by app, so it is picked here, from longer pages.
-fn of_app(api: &Api, mut input: AttentionListInput, app: &str) -> Answer<AttentionListOutput> {
-    input.limit = Some(LONG);
-    let mut page = api.call::<AttentionList>(&input)?;
-    for _ in 1..PAGES {
-        if page.next.is_none() || page.items.iter().any(|item| item.app == app) {
-            break;
-        }
-        input.before = page.next;
-        page = api.call::<AttentionList>(&input)?;
-    }
-    page.items.retain(|item| item.app == app);
-    Ok(page)
-}
-
 impl Render for Inbox {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let content = if !Workspace::of(cx).has("notifications") {
             empty("notifications_off", cx.text("notices.off"), None, cx).into_any_element()
         } else {
-            match &self.list {
+            let told = self.told.read(cx);
+            let (state, goes_on) = (told.state(), told.goes_on());
+            match &told.list.clone() {
                 Loaded::Waiting => waiting_rows(8).into_any_element(),
                 Loaded::Failed(error) => {
                     failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx)
                         .into_any_element()
                 }
-                Loaded::Ready(items) if items.is_empty() && self.next.is_none() => {
-                    let text = match self.state {
+                Loaded::Ready(items) if items.is_empty() && !goes_on => {
+                    let text = match state {
                         "unread" => "notices.noneUnread",
                         "todo" => "notices.noTasks",
                         "done" => "notices.noneDone",
@@ -588,7 +407,7 @@ impl Render for Inbox {
                         .named("nothing")
                         .into_any_element()
                 }
-                Loaded::Ready(items) => self.list(&items.clone(), cx),
+                Loaded::Ready(items) => self.list(items, cx),
             }
         };
         // On a narrow window the details take the list's place.

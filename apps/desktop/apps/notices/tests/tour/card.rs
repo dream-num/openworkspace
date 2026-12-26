@@ -4,6 +4,10 @@ use super::{
     inbox::{easy, urgent},
     *,
 };
+use ows_shell::testing::{
+    shell,
+    system::{Allowed, Done, with_system},
+};
 
 /// What is urgent stays until something is done with it.
 fn urgency(how: How) {
@@ -70,8 +74,14 @@ fn ordinary(how: How) {
     settle(tour, "put off", || item(&ada, &id)["state"] == "snoozed");
     tour.shot("put-off");
 
+    tour.hover("bell");
     let id = tell(&ada, &mut made, urgent(&own("import"), "P1"));
     tour.wait("card P1");
+    // Escape is for what the person is at: pressed while they do something else, the card stays.
+    tour.keys("escape");
+    tour.pass(Duration::from_millis(300));
+    assert!(tour.sees("card P1"));
+    tour.hover("card P1");
     tour.keys("escape");
     tour.wait_gone("card P1");
     settle(tour, "put away", || {
@@ -115,6 +125,73 @@ fn ordinary_light_in_chinese() {
 #[ignore = "needs a workspace that runs"]
 fn ordinary_dark_in_english() {
     ordinary(DARK);
+}
+
+/// Where the system shows the client's notifications no card comes up: the system tells it, also in front.
+fn by_the_system((look, language): How) {
+    let mine = ONE.lock().unwrap_or_else(PoisonError::into_inner);
+    HELD.with_borrow_mut(|held| *held = Some(mine));
+    let Some(built) = shell(look, language, vec![ows_notices::entry()]) else {
+        return;
+    };
+    let (built, system) = with_system(Allowed::Yes, built);
+    let mut tour = Tour::open("notices-system", look, language, (1280., 860.), built);
+    let tour = &mut tour;
+    tour.wait("bell");
+    let (ada, mut made) = (api(tour), Made::default());
+    nothing_waits(tour, &ada, &mut made);
+    let update = "notifications.attention.preferences.update";
+    let wanted = ask(&ada, "notifications.attention.preferences.get", json!({}));
+    let seconds = json!({ "cardCollapseSeconds": wanted["cardCollapseSeconds"] });
+    made.then(&ada, update, seconds);
+    ask(&ada, update, json!({ "cardCollapseSeconds": 5 }));
+
+    let name = own("export");
+    let id = tell(&ada, &mut made, urgent(&name, "P1"));
+    let note = tour.until("the system's note", |_| system.note(&name));
+    assert!(note.sounds && note.read.is_some() && note.reply.is_none());
+    assert!(!tour.sees("card P1"));
+    // It gives way to the next one, without a word that the person had passed it over, and stays where it was shown.
+    settle(tour, "gave way", || {
+        item(&ada, &id)["collapsedAt"].is_number()
+    });
+    assert!(system.note(&name).is_some());
+    tour.shot("shown");
+    // A click opens it, and it goes.
+    system.press(&note, Done::Opened);
+    tour.until("the note to go", |_| {
+        system.note(&name).is_none().then_some(())
+    });
+    settle(tour, "read", || item(&ada, &id)["readAt"].is_number());
+    tour.shot("opened");
+
+    // What was put off comes again when its time is over.
+    let name = own("import");
+    let id = tell(&ada, &mut made, urgent(&name, "P1"));
+    tour.until("the system's note", |_| system.note(&name));
+    let until = Timestamp::now().as_millisecond() + 12_000;
+    let input = json!({ "id": id, "until": until });
+    ask(&ada, "notifications.attention.snooze", input);
+    tour.until("the note to go", |_| {
+        system.note(&name).is_none().then_some(())
+    });
+    for _ in 0..90 {
+        if system.note(&name).is_some() {
+            break;
+        }
+        tour.pass(Duration::from_millis(500));
+    }
+    assert!(system.note(&name).is_some(), "it does not come again");
+}
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn by_the_system_light_in_chinese() {
+    by_the_system(LIGHT);
+}
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn by_the_system_dark_in_english() {
+    by_the_system(DARK);
 }
 
 /// Left alone, a card goes back into the list by itself; the settings say after how long.

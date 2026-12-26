@@ -112,15 +112,6 @@ fn open(name: &str, (_, look, language): How, width: f32, shown: &[(&str, Size)]
 fn rest(tour: &mut Tour) {
     tour.pass(Duration::from_millis(1500));
 }
-/// A card that comes up by itself would lie over the widgets.
-fn put_away(tour: &mut Tour) {
-    for _ in 0..6 {
-        if tour.first("card P").is_some() {
-            tour.keys("escape");
-        }
-        tour.pass(Duration::from_millis(250));
-    }
-}
 
 fn sizes(how: How) {
     let all = [
@@ -140,7 +131,6 @@ fn sizes(how: How) {
             return;
         };
         rest(&mut tour);
-        put_away(&mut tour);
         tour.shot("sizes");
     }
 }
@@ -191,14 +181,13 @@ fn a_decision_is_made_where_it_stands() {
         json!({ "facts": { "kind": "request", "summaryLines": [], "amounts": ["EUR 1.500,00"] } }),
     );
     tour.wait(&format!("decision {first}"));
-    put_away(tour);
+    rest(tour);
     tour.shot("first");
 
     // The hand is on it: something more urgent waits behind it until the hand has gone.
     tour.hover("decide-yes");
     let urgent = made.decision("Urgent", -30, json!({}));
     tour.pass(Duration::from_millis(1500));
-    put_away(tour);
     assert_eq!(shown(tour, &made), first);
     tour.hover_at(gpui::point(gpui::px(90.), gpui::px(60.)));
     tour.wait(&format!("decision {urgent}"));
@@ -264,7 +253,7 @@ fn a_decision_can_wait() {
     let first = made.decision("Open", 2, read);
     let second = made.decision("Second", 30, json!({}));
     tour.wait(&format!("decision {first}"));
-    put_away(tour);
+    rest(tour);
     // What has to be read in full first is not decided from here.
     assert!(!tour.sees("decide-yes"));
     tour.shot("read-first");
@@ -324,7 +313,8 @@ fn a_decision_is_taken_back() {
     );
     let state = |made: &Made| ask(&made.api, "todos.item.get", todo.clone())["state"].clone();
     tour.wait(&format!("decision {id}"));
-    put_away(tour);
+    // As it comes it is not pressed yet.
+    rest(tour);
     tour.click("decide-yes");
     tour.wait("toast-action");
     tour.shot("done");
@@ -354,7 +344,6 @@ fn the_day_leads_to_the_list() {
         before["total"].as_i64().map(|total| total + 1)
     );
     tour.pass(Duration::from_millis(900));
-    put_away(tour);
     tour.hover("hour 0");
     tour.pass(Duration::from_millis(900));
     tour.shot("hour");
@@ -386,8 +375,9 @@ fn a_noisy_kind_goes_to_the_list_only() {
     let tour = &mut tour;
     let mut made = Made::new(tour);
     assert!(!muted(&made.api, kind), "the kind interrupts");
+    hear(&made.api, kind);
     // Three are a habit, unless others of the kind were taken up today.
-    for at in 0..12 {
+    for at in 0..40 {
         let day = ask(&made.api, "notifications.attention.summary", json!({}));
         if day["suggestion"]["kind"] == kind {
             break;
@@ -401,7 +391,6 @@ fn a_noisy_kind_goes_to_the_list_only() {
         ask(&made.api, "notifications.attention.present", input);
     }
     tour.wait("day-silence");
-    put_away(tour);
     rest(tour);
     tour.shot("offered");
     tour.click("day-silence");

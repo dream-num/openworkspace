@@ -108,6 +108,8 @@ Section "Uninstall"
   Delete "$LOCALAPPDATA\Microsoft\WindowsApps\ows.cmd"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${NAME}"
   DeleteRegKey HKCU "Software\Classes\open-workspace"
+  ; The name the client gave its notifications.
+  DeleteRegKey HKCU "Software\Classes\AppUserModelId\io.openworkspace.desktop"
   DeleteRegKey HKCU "Software\Classes\OpenWorkspace.Document"
   DeleteRegKey HKCU "Software\Classes\.owlink"
   DeleteRegKey HKCU "${UNINSTALL}"

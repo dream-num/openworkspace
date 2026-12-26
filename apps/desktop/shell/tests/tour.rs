@@ -2,12 +2,19 @@
 
 use gpui::{AppContext, Context, IntoElement, ParentElement, Render, Styled, Window, div, px};
 use ows_shell::{
-    testing::tour,
+    testing::{
+        shell,
+        system::{Allowed, with_system},
+        tour,
+    },
     updates::{State, Updates},
 };
 use ows_ui::{
-    Entry, Language, Named, Page, Route, Workspace,
+    Entry, Language, Named, Page, Route, Words, Workspace,
     beside::{self, Beside},
+    inside::{self, Inside},
+    said::{Kind, Said},
+    tour::Tour,
 };
 
 /// A place that says its name and the last address it was led to, as an app and as a panel.
@@ -109,16 +116,27 @@ fn a_panel_beside_the_apps() {
     tour.wait_gone("panel helper/one");
 }
 
+/// The app of the notices draws what opens under the bell. This stands in for it.
+fn under_the_bell() {
+    inside::add(Inside {
+        app: "shell",
+        id: "bell",
+        page: |_, cx| Box::new(cx.new(|_| Plain("bell's", "list".into()))),
+    });
+}
+
 fn walk(look: &str, language: Language) {
+    under_the_bell();
     let Some(mut tour) = tour("shell", look, language, (1180., 760.), vec![]) else {
         return;
     };
     tour.wait("online");
     tour.click("bell");
     tour.wait("notices");
+    tour.wait("bell's list");
     tour.shot("notices");
     // It leaves for the page, which this shell has no app for: the list closes, and the address is the browser's.
-    tour.click("notices-page");
+    tour.update(|window, cx| ows_ui::open(Route::of(["notifications"]), window, cx));
     tour.wait_gone("notices");
     let gone = tour.opened();
     assert!(
@@ -200,6 +218,85 @@ fn walk(look: &str, language: Language) {
     tour.shot("sign-out");
     tour.click("cancel");
     tour.wait_gone("confirm");
+}
+
+/// What the window says of what the person did, and how the client stands with the system's notifications.
+fn told(look: &str, language: Language) {
+    let Some(built) = shell(look, language, vec![]) else {
+        return;
+    };
+    let (built, system) = with_system(Allowed::Unasked, built);
+    let mut tour = Tour::open("told", look, language, (1180., 760.), built);
+    tour.wait("online");
+    tour.update(|window, cx| {
+        let done = cx.text("shell.copied");
+        Said::new(Kind::Done, done).say(window, cx);
+        let saved = cx.text("shell.update.failed");
+        Said::new(Kind::Problem, saved).say(window, cx);
+        let undo = cx.text("shell.notices.allow");
+        let moved = cx.text("shell.notices.offer");
+        let moved = Said::new(Kind::Note, moved).action(undo, |_, _| ());
+        moved.say(window, cx);
+    });
+    tour.wait("toast-action");
+    tour.wait("toast-close");
+    tour.pass(std::time::Duration::from_millis(600));
+    tour.shot("said");
+    // Another thing the person does does not take them away.
+    tour.click("me");
+    tour.wait("account-leave");
+    tour.keys("escape");
+    tour.wait_gone("account-leave");
+    assert!(tour.sees("toast-action") && tour.sees("toast-close"));
+    tour.click("toast-action");
+    tour.click("toast-close");
+    tour.wait_gone("toast-close");
+
+    tour.update(|window, cx| ows_ui::open(Route::of(["settings", "notices"]), window, cx));
+    tour.wait("notices allow");
+    tour.pass(std::time::Duration::from_millis(400));
+    tour.shot("unasked");
+    system.board().says = Some(Allowed::No);
+    tour.click("notices allow");
+    tour.pass(std::time::Duration::from_millis(400));
+    assert_eq!(system.board().allowed, Some(Allowed::No));
+    tour.shot("refused");
+    // They turned it on in the system's settings, and come back.
+    system.board().allowed = Some(Allowed::Yes);
+    tour.update(|_, cx| {
+        let system = ows_shell::announce::System::of(cx).expect("it was begun");
+        system.update(cx, |system, cx| system.look(cx));
+    });
+    tour.wait_gone("notices allow");
+    tour.shot("allowed");
+    // The number on the icon is the bell's, and goes when it is not wanted.
+    let bell = tour.until("the number of the bell", |cx| {
+        let api = Workspace::of(cx).api.clone();
+        let input = serde_json::json!({});
+        let count = api.call_value("notifications.notification.count", &input);
+        let count = count.ok()?["unread"].as_u64()? as usize;
+        (system.board().count == count).then_some(count)
+    });
+    tour.click("switch number");
+    tour.until("the number to go", |_| {
+        (system.board().count == 0).then_some(())
+    });
+    tour.click("switch number");
+    tour.until("the number again", |_| {
+        (system.board().count == bell).then_some(())
+    });
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn told_light_in_chinese() {
+    told("clear:light", Language::Chinese);
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn told_dark_in_english() {
+    told("clear:dark", Language::English);
 }
 
 #[test]

@@ -23,6 +23,8 @@ use std::{
 mod acts;
 #[path = "tour/approvals.rs"]
 mod approvals;
+#[path = "tour/bell.rs"]
+mod bell;
 #[path = "tour/card.rs"]
 mod card;
 #[path = "tour/inbox.rs"]
@@ -146,7 +148,11 @@ fn settle(tour: &mut Tour, what: &str, done: impl Fn() -> bool) {
 /// Something that waits for a decision comes up as a card as well. Escape puts it back into the list.
 fn put_away(tour: &mut Tour) {
     for _ in 0..12 {
-        if tour.sees("card P1") || tour.sees("card P2") {
+        let card = ["card P1", "card P2"]
+            .into_iter()
+            .find(|card| tour.sees(card));
+        if let Some(card) = card {
+            tour.hover(card);
             tour.keys("escape");
             tour.pass(Duration::from_millis(300));
             return;

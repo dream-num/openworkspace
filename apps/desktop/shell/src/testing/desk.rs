@@ -1,7 +1,10 @@
 //! Widgets of the Workbench's desk by themselves, for the tours of the apps that draw them: `OWS_SAMPLE=1` shows them
 //! with the made-up content of the dialogs.
 
-use super::tour;
+use super::{
+    shell,
+    system::{Allowed, with_system},
+};
 use gpui::{App, Context, IntoElement, Render, Window, div, prelude::*, px};
 use ows_ui::{
     Entry, Language, Named, Page, Paints, Route,
@@ -46,7 +49,9 @@ pub fn desk(
     };
     let entries = std::iter::once(bench).chain(entries).collect();
     let size = (width + 2. * EDGE + 120., high + 2. * EDGE + 110.);
-    let mut tour = tour(name, look, language, size, entries)?;
+    // The system tells what is new: a card of the window would lie over the widgets.
+    let (shell, _) = with_system(Allowed::Yes, shell(look, language, entries)?);
+    let mut tour = Tour::open(name, look, language, size, shell);
     tour.update(|window, cx| ows_ui::open(Route::of(["bench"]), window, cx));
     tour.wait("bench");
     Some(tour)

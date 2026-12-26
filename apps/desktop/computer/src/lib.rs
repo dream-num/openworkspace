@@ -1,9 +1,10 @@
 //! What the client does with the computer it runs on, and no window: it runs once, starts with the computer, writes a
-//! report when it ends unexpectedly, takes updates, and brings the command line with it. The rules are in
-//! `apps/desktop/DESIGN.md`, "On the computer".
+//! report when it ends unexpectedly, takes updates, brings the command line with it, and shows the system's
+//! notifications. The rules are in `apps/desktop/DESIGN.md`, "On the computer".
 
 pub mod command_line;
 pub mod installed;
+pub mod notify;
 pub mod once;
 pub mod reports;
 pub mod start_up;
@@ -23,6 +24,33 @@ pub(crate) fn home() -> Option<PathBuf> {
     ows_client::named_folder(name)
 }
 
+/// How much memory the computer has, in bytes.
+pub fn memory() -> Option<u64> {
+    #[cfg(unix)]
+    {
+        // SAFETY: Both only ask the system for a number.
+        let (pages, page) = unsafe {
+            (
+                libc::sysconf(libc::_SC_PHYS_PAGES),
+                libc::sysconf(libc::_SC_PAGESIZE),
+            )
+        };
+        u64::try_from(pages)
+            .ok()?
+            .checked_mul(u64::try_from(page).ok()?)
+    }
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+        // SAFETY: The structure is plain numbers, says its own size and is written by the system alone.
+        unsafe {
+            let mut state: MEMORYSTATUSEX = std::mem::zeroed();
+            state.dwLength = size_of::<MEMORYSTATUSEX>() as u32;
+            (GlobalMemoryStatusEx(&mut state) != 0).then_some(state.ullTotalPhys)
+        }
+    }
+}
+
 /// Writes a file that only this person reads, whole or not at all.
 pub(crate) fn write_own(path: &Path, text: &str) -> io::Result<()> {
     let partial = path.with_extension("part");
@@ -34,6 +62,15 @@ pub(crate) fn write_own(path: &Path, text: &str) -> io::Result<()> {
     file.write_all(text.as_bytes())?;
     file.sync_all()?;
     fs::rename(&partial, path)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_computer_has_memory() {
+        let memory = super::memory().unwrap();
+        assert!((1 << 30..1 << 50).contains(&memory), "{memory}");
+    }
 }
 
 #[cfg(test)]

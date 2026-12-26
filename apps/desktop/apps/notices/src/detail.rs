@@ -27,8 +27,8 @@ use ows_api::notifications::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside,
     parts::{
-        Worded, column, failed, glyph, heading, icon_button, quiet, row, small_button, symbol,
-        toast, waiting_rows,
+        HEAD, Worded, column, failed, glyph, heading, icon_button, quiet, row, small_button,
+        symbol, toast, waiting_rows,
     },
     pick::{Chosen, People},
 };
@@ -435,7 +435,7 @@ impl Render for Detail {
             .child(
                 row()
                     .flex_none()
-                    .h(px(49.))
+                    .h(px(HEAD))
                     .px(px(16.))
                     .gap(px(8.))
                     .border_b_1()

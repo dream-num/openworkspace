@@ -25,7 +25,7 @@ use ows_api::{
 };
 use ows_client::{Api, CallError, Store};
 use ows_ui::{
-    Entry, Look, Named, News, Paints, Route, Words, Workspace,
+    Entry, Look, Named, News, Paints, Route, When, Words, Workspace,
     apart::{self, alone_at, has_window},
     beside::{self, Asked, Beside, Leaves, Visited},
     edge::{Limits, Moved, Side, edge},
@@ -195,7 +195,7 @@ pub struct Shell {
     /// How narrow and how wide the one that is there now can be drawn.
     stands: Cell<Option<Limits>>,
     /// Such a place that a press has just opened. The second press of a double click gives it a window.
-    pressed: Option<apart::Pressed<Route, ()>>,
+    pressed: Option<apart::Pressed<Route>>,
     at: At,
     /// The address each app was last opened with.
     places: HashMap<usize, Route>,
@@ -301,10 +301,7 @@ impl Shell {
         );
         let hub = Workspace::hub(cx);
         let search = cx.new(|cx| Search::new(entries.clone(), administers, window, cx));
-        let has_cards = entries
-            .iter()
-            .any(|entry| entry.routes.contains(&"notifications"));
-        let notices = cx.new(|cx| Notices::new(has_cards, window, cx));
+        let notices = cx.new(|cx| Notices::new(window, cx));
         let settings = cx.new(|cx| Settings::new(begin.preferences, window, cx));
         let updates = Updates::of(cx);
         let quiet = Quiet::of(cx);
@@ -399,7 +396,7 @@ impl Shell {
                 self.notices_open = false;
                 return cx.notify();
             }
-            self.pressed = Some(apart::Pressed::now(route.clone(), ()));
+            self.pressed = Some(apart::Pressed::now(route.clone()));
             return self.open(At::Alone(place), Some(route), window, cx);
         }
         let first = route.part(0).unwrap_or_default().to_owned();
@@ -558,6 +555,13 @@ impl Shell {
         let paint = cx.paint();
         let online = Workspace::hub(cx).read(cx).online;
         let unread = self.notices.read(cx).unread;
+        // As the page's: filled while something is unread, and a moon while Do not disturb lasts.
+        let holds = Quiet::of(cx).read(cx).until(cx.clock()).is_some();
+        let bell = match (holds, unread) {
+            (true, _) => "bedtime-fill",
+            (_, 0) => "notifications",
+            _ => "notifications-fill",
+        };
         let shell = cx.entity();
         let notices = self.notices.clone();
         let on = paint.on_chrome;
@@ -636,7 +640,7 @@ impl Shell {
                     .gap(px(8.))
                     .pl(px(8.))
                     // Room for the count, which stands out over the bell's right side.
-                    .pr(px(16.))
+                    .pr(px(20.))
                     // A newer client is there: one click, whenever it suits the person.
                     .children(
                         matches!(self.updates.read(cx).state, State::Ready { .. }).then(|| {
@@ -668,13 +672,8 @@ impl Shell {
                                         });
                                     })
                                     .trigger(
-                                        bar_button(
-                                            "bell",
-                                            "notifications",
-                                            cx.text("shell.notices"),
-                                            cx,
-                                        )
-                                        .named("bell"),
+                                        bar_button("bell", bell, cx.text("shell.notices"), cx)
+                                            .named("bell"),
                                     )
                                     .content(move |_, _, _| notices.clone()),
                             )

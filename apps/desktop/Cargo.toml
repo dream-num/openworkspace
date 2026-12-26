@@ -40,6 +40,8 @@ sys-locale = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 url = "2"
+# The expressions that an answer to a form has to fit. GPUI's own dependencies bring the same version.
+regex = "1"
 # TLS with ring, and the system's own trust store: a certificate the system refuses is refused here.
 ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "platform-verifier", "json"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }

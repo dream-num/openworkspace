@@ -6394,6 +6394,7 @@ dependencies = [
 name = "ows-approvals"
 version = "0.1.0"
 dependencies = [
+ "futures-channel",
  "gpui",
  "gpui-component",
  "jiff 1.1.1",
@@ -6530,16 +6531,23 @@ version = "0.1.0"
 dependencies = [
  "backtrace",
  "base64 0.23.1",
+ "block2 0.6.2",
  "getrandom 0.4.4",
  "libc",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "objc2-user-notifications",
  "ows-client",
  "ring",
  "semver",
  "serde",
  "serde_json",
  "sha2 0.11.3",
+ "windows 0.62.2",
  "windows-registry",
  "windows-sys 0.61.2",
+ "zbus 5.19.0",
 ]
 
 [[package]]
@@ -6669,6 +6677,7 @@ version = "0.1.0"
 dependencies = [
  "gpui",
  "gpui-component",
+ "jiff 1.1.1",
  "ows-api",
  "ows-client",
  "ows-shell",
@@ -6682,6 +6691,7 @@ name = "ows-flows"
 version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
+ "futures-channel",
  "gpui",
  "gpui-component",
  "jiff 1.1.1",
@@ -6698,13 +6708,17 @@ dependencies = [
 name = "ows-forms"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
+ "futures-channel",
  "gpui",
  "gpui-component",
+ "jiff 1.1.1",
  "ows-api",
  "ows-client",
  "ows-shell",
  "ows-ui",
- "ows-web",
+ "regex",
+ "serde",
  "serde_json",
 ]
 
@@ -6787,6 +6801,7 @@ name = "ows-notices"
 version = "0.1.0"
 dependencies = [
  "gpui",
+ "gpui-base",
  "gpui-component",
  "jiff 1.1.1",
  "ows-api",
@@ -6829,6 +6844,8 @@ dependencies = [
 name = "ows-shell"
 version = "0.1.0"
 dependencies = [
+ "futures-channel",
+ "futures-util",
  "gpui",
  "gpui-component",
  "jiff 1.1.1",
@@ -6837,6 +6854,7 @@ dependencies = [
  "ows-computer",
  "ows-shell",
  "ows-ui",
+ "raw-window-handle",
  "serde",
  "serde_json",
  "url",

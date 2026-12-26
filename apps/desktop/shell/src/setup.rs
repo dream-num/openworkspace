@@ -1,14 +1,17 @@
 //! What is offered once on a new computer: the client's own choices, and what the apps have to set up. Nothing changes
 //! before the person says so, and all of it can be passed.
 
-use crate::computer::{line, refused};
+use crate::{
+    announce::System,
+    computer::{line, refused},
+};
 use gpui::{
     AnyElement, AnyView, App, Context, Div, Entity, EventEmitter, Render, WeakEntity, Window, div,
     prelude::*, px,
 };
 use gpui_component::{Sizable, button::ButtonVariants};
 use ows_client::Store;
-use ows_computer::{command_line, start_up};
+use ows_computer::{command_line, notify::Allowed, start_up};
 use ows_ui::{
     Named, Paints, Route, Words,
     parts::{Worded, button, column, icon_button, lifted, row, small_button, switch, symbol},
@@ -25,6 +28,8 @@ pub struct Offered(pub Option<Route>);
 pub struct Setup {
     store: Store,
     starts: bool,
+    /// Whether the system is to ask about notifications, where it has not yet.
+    notifies: bool,
     command: Option<bool>,
     /// What an app has the person set up on the page itself.
     within: Option<(SetupPart, AnyView)>,
@@ -49,9 +54,13 @@ impl Setup {
                 }
             })
             .detach();
+            if let Some(system) = System::of(cx) {
+                cx.observe(&system, |_, _, cx| cx.notify()).detach();
+            }
             Self {
                 store,
                 starts: true,
+                notifies: true,
                 command: None,
                 within: None,
             }
@@ -71,12 +80,21 @@ impl Setup {
             {
                 refused(&error, window, cx);
             }
+            if let Some(system) = self.unasked(cx).filter(|_| self.notifies) {
+                system.update(cx, |system, cx| system.ask(cx));
+            }
             if self.command == Some(true) {
                 drop(work::aside(command_line::put));
             }
         }
         self.store.choose(OFFERED, &true);
         cx.emit(Offered(then));
+    }
+
+    /// The system's notifications, where the person was not asked about them.
+    fn unasked(&self, cx: &App) -> Option<Entity<System>> {
+        let unasked = |system: &Entity<System>| system.read(cx).allowed() == Some(Allowed::Unasked);
+        System::of(cx).filter(unasked)
     }
 
     fn set_up(&mut self, part: &SetupPart, window: &mut Window, cx: &mut Context<Self>) {
@@ -111,6 +129,19 @@ impl Setup {
         });
         let lead = cx.text("shell.computer.start.lead");
         let mut lines = vec![line(start, Some(lead), starts, "setup start", cx).into_any_element()];
+        let notifies = self.unasked(cx).map(|_| {
+            let label = cx.text("shell.notices.system");
+            let switch = switch("notices", cx)
+                .checked(self.notifies)
+                .accessibility_label(label.clone())
+                .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    this.notifies = *on;
+                    cx.notify();
+                }));
+            let lead = cx.text("shell.notices.system.unasked");
+            line(label, Some(lead), switch, "setup notices", cx)
+        });
+        lines.extend(notifies.map(IntoElement::into_any_element));
         lines.extend(command.map(IntoElement::into_any_element));
         pieces::group(None, lines, cx)
     }

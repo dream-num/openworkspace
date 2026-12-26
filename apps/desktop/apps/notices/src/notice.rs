@@ -74,19 +74,12 @@ pub fn mark(icon: &str, size: f32, cx: &App) -> Div {
 pub fn level(item: &Item, cx: &App) -> Option<Div> {
     let paint = cx.paint();
     let (label, ground, ink) = match item.level.as_str() {
-        "P0" => ("urgent", paint.error_container, paint.on_error_container),
-        "P1" => (
-            "important",
-            paint.warning_container,
-            paint.on_warning_container,
-        ),
+        "P0" => ("urgent", paint.error, paint.on_error),
+        "P1" => ("important", paint.primary, paint.on_primary),
         _ => return None,
     };
-    Some(chip(
-        cx.text(&format!("notices.attention.{label}")),
-        ground,
-        ink,
-    ))
+    let label = chip(cx.text(&format!("notices.attention.{label}")), ground, ink);
+    Some(label.h(px(18.)).px(px(6.)).text_size(px(11.)))
 }
 /// A quiet word beside it.
 pub fn note(text: impl Into<SharedString>, cx: &App) -> Div {

@@ -3,7 +3,9 @@
 //! `modules/notifications/client` and the requests of `modules/identity/client`.
 
 mod act;
+mod ago;
 mod asked;
+mod bell;
 mod card;
 mod desk;
 mod detail;
@@ -14,6 +16,7 @@ mod preview;
 mod request;
 mod requests;
 mod settings;
+mod told;
 mod words;
 
 use gpui::{
@@ -21,15 +24,19 @@ use gpui::{
     div, prelude::*, px,
 };
 use gpui_component::scroll::ScrollableElement;
-use inbox::{Inbox, STATES};
+use inbox::Inbox;
 use ows_ui::{
-    Entry, Named, Page, Route, When, Words, Workspace, open, page,
+    Entry, Named, Page, Route, When, Words, Workspace,
+    inside::{self, Inside},
+    lists::Lists,
+    open, page,
     parts::{column, count, row, side, side_button, side_head, side_row, side_section, symbol},
     quiet::{self, Quiet},
 };
 use request::One;
 use requests::{ROLES, Requests};
 pub use settings::part as settings;
+use told::{Counted, STATES};
 
 pub fn entry() -> Entry {
     ows_ui::texts::add(
@@ -38,6 +45,11 @@ pub fn entry() -> Entry {
     );
     ows_ui::workspace::over(card::view);
     desk::offer();
+    inside::add(Inside {
+        app: "shell",
+        id: "bell",
+        page: page!(bell::Bell),
+    });
     Entry {
         id: "notifications",
         name: "notices.title",
@@ -57,6 +69,8 @@ enum Place {
 
 pub struct Notices {
     place: Place,
+    /// The places at the left, as wide as the person draws them.
+    lists: Lists,
     inbox: Entity<Inbox>,
     requests: Entity<Requests>,
     quiet: Entity<Quiet>,
@@ -80,12 +94,13 @@ impl Notices {
         let requests = cx.new(Requests::new);
         let quiet = Quiet::of(cx);
         let changes = [
-            cx.subscribe(&inbox, |_, _, _: &inbox::Counted, cx| cx.notify()),
+            cx.subscribe(&inbox, |_, _, _: &Counted, cx| cx.notify()),
             cx.subscribe(&requests, |_, _, _: &requests::Counted, cx| cx.notify()),
             cx.observe(&quiet, |_, _, cx| cx.notify()),
         ];
         Self {
             place: Place::Inbox,
+            lists: Lists::kept("notices", 0., cx),
             inbox,
             requests,
             quiet,
@@ -97,7 +112,7 @@ impl Notices {
         let told = Workspace::of(cx).has("notifications");
         let (state, unread) = {
             let inbox = self.inbox.read(cx);
-            (inbox.state(), inbox.unread)
+            (inbox.state(cx), inbox.unread(cx))
         };
         let on_inbox = matches!(self.place, Place::Inbox);
         let states = STATES.iter().map(|(id, icon, label)| {
@@ -220,7 +235,7 @@ impl Page for Notices {
         cx.notify();
     }
     fn waiting(&self, cx: &App) -> usize {
-        self.inbox.read(cx).unread
+        self.inbox.read(cx).unread(cx)
     }
     fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
         if shown {
@@ -241,11 +256,8 @@ impl Render for Notices {
             Place::Requests => self.requests.clone().into_any_element(),
             Place::One(one) => one.clone().into_any_element(),
         };
-        div()
-            .flex()
-            .size_full()
-            .child(self.draw_side(cx))
-            .child(div().flex_1().min_w_0().h_full().child(content))
+        let side = |cx: &mut Context<Self>| self.draw_side(cx);
+        self.lists.draw(|this| &mut this.lists, side, content, cx)
     }
 }
 
@@ -258,7 +270,9 @@ mod tests {
             include_str!("../texts/zh-CN.json"),
             &[
                 include_str!("act.rs"),
+                include_str!("ago.rs"),
                 include_str!("asked.rs"),
+                include_str!("bell.rs"),
                 include_str!("card.rs"),
                 include_str!("desk.rs"),
                 include_str!("desk/asks.rs"),
@@ -274,6 +288,7 @@ mod tests {
                 include_str!("request.rs"),
                 include_str!("requests.rs"),
                 include_str!("settings.rs"),
+                include_str!("told.rs"),
                 include_str!("words.rs"),
             ],
             &["notices."],
@@ -296,6 +311,7 @@ mod tests {
     /// comes from the code's own lists and from what the contracts of the server allow.
     const PUT_TOGETHER: &[(&str, &str)] = &[
         ("notices.attention.", "urgent important"),
+        ("notices.ago.", "minute hour day week month year"),
         (
             "notices.attention.kind.",
             "todosDue approvals pendingChanges copilotProposals incidents learningProposals requests mentions digest",

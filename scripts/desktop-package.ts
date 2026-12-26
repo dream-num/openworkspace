@@ -265,6 +265,8 @@ function windows(work: string, program: string, ows: string, calls: string, to: 
   mkdirSync(join(folder, "command"));
   copyFileSync(program, exe);
   copyFileSync(ows, join(folder, "command/ows.exe"));
+  // The picture over the client's notifications (`computer/src/notify/windows.rs`).
+  copyFileSync(join(client, "app/icons/256.png"), join(folder, "open-workspace.png"));
   writeFileSync(join(folder, "package"), "exe\n");
   const signs = (file: string) => {
     const [tool, ...args] = process.env.OWS_WINDOWS_SIGN?.split(" ") ?? [];

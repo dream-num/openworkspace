@@ -2,6 +2,7 @@
 
 mod desk;
 mod screens;
+pub mod system;
 pub use crate::search::compose;
 pub use desk::desk;
 pub use screens::screens;
@@ -9,7 +10,8 @@ pub use screens::screens;
 use crate::{Appearance, Begin, Shell};
 use gpui::{App, AppContext, Entity, Window};
 use ows_client::{Address, Api, Client, Store};
-use ows_ui::{Entry, Language, tour::Tour};
+use ows_ui::{Entry, Language, Workspace, tour::Tour};
+use serde_json::json;
 
 /// Tours the workspace of `OWS_TOUR` with the apps of `entries`, as whoever `OWS_TOUR_COOKIE` signs in.
 pub fn tour(
@@ -37,6 +39,17 @@ pub fn tour_at(
 ) -> Tour {
     let shell = shell_at(address, cookie, look, language, entries);
     Tour::open(name, look, language, size, shell)
+}
+
+/// Somebody else who is a member of the workspace, by the name that the demo gave them: it has other people each time.
+pub fn colleague(tour: &mut Tour) -> String {
+    let api = tour.update(|_, cx| Workspace::of(cx).api.clone());
+    let members = api.call_value("organization.member.list", &json!({}));
+    let members = members.expect("the members");
+    let mut members = members.as_array().expect("a list").iter();
+    let other = members.find(|one| one["source"] == "starter-team" && one["state"] == "active");
+    let name = other.expect("the demo's people")["name"].as_str();
+    name.expect("a name").to_owned()
 }
 
 /// What makes the shell for a tour, for one that brings its own window.

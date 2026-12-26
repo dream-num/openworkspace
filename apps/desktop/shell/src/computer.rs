@@ -7,9 +7,8 @@ use gpui::{
     div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, WindowExt,
+    Disableable,
     button::{Button, ButtonVariants},
-    notification::Notification,
 };
 use ows_client::Store;
 use ows_computer::{command_line, start_up};
@@ -18,6 +17,7 @@ use ows_ui::{
     offer::leave,
     parts::{Worded, column, glyph, quiet, row, small_button, switch, tiny_icon_button, toast},
     pieces,
+    said::{Kind, Said},
     texts::Given,
     work,
     workspace::open_in_browser,
@@ -237,7 +237,7 @@ pub(crate) fn refused(error: &io::Error, window: &mut Window, cx: &mut gpui::App
         "shell.computer.refused",
         &[("reason", error.to_string().as_str().into())],
     );
-    window.push_notification(Notification::error(text), cx);
+    Said::new(Kind::Problem, text).say(window, cx);
 }
 
 pub(crate) fn restart_button(updates: &Entity<Updates>, cx: &gpui::App) -> Button {
