@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "Найти адрес почты или клиента…",
   "mail.ai.crm.title": "Контекст CRM",
   "mail.ai.crm.unconfigured": "Коннектор CRM пока не настроен.",
+  "mail.ai.crm.unavailable": "Подключения к CRM недоступны в этом рабочем пространстве.",
   "mail.ai.panel.open": "Панель ИИ Почты",
   "mail.ai.panel.title": "ИИ Почты",
   "mail.ai.refine.elaborate": "Дополнить",

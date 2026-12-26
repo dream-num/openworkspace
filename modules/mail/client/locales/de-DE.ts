@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "E-Mail-Adresse oder Kundenkonto suchen…",
   "mail.ai.crm.title": "CRM-Kontext",
   "mail.ai.crm.unconfigured": "Noch kein CRM-Konnektor eingerichtet.",
+  "mail.ai.crm.unavailable": "CRM-Verbindungen sind in diesem Arbeitsbereich nicht verfügbar.",
   "mail.ai.panel.open": "Bereich für E-Mail-KI",
   "mail.ai.panel.title": "E-Mail-KI",
   "mail.ai.refine.elaborate": "Ausführlicher schreiben",

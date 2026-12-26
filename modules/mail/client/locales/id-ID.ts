@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "Cari email atau akun pelanggan…",
   "mail.ai.crm.title": "Konteks CRM",
   "mail.ai.crm.unconfigured": "Belum ada konektor CRM yang disiapkan.",
+  "mail.ai.crm.unavailable": "Koneksi CRM tidak tersedia di ruang kerja ini.",
   "mail.ai.panel.open": "Panel AI Email",
   "mail.ai.panel.title": "AI Email",
   "mail.ai.refine.elaborate": "Perinci",

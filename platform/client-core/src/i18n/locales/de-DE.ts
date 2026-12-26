@@ -2606,6 +2606,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "um mit {product} fortzufahren",
   "workspace.panelLoading": "Bereich wird geöffnet…",
   "workspace.panelLoadFailed": "Dieser Bereich konnte nicht geladen werden.",
+  "workspace.panelReloadRequired": "Das Panel konnte nicht heruntergeladen werden. Speichern Sie Ihre Arbeit und laden Sie die Seite neu, um es erneut zu versuchen.",
   "workspace.panelResize": "Größe der Seitenleiste ändern",
   "workspace.tryAgain": "Noch einmal versuchen",
   "workspace.unavailable.agent": "Diese Seite wird von einer App verwendet. Öffnen Sie das Dokument selbst, um diese Aktion auszuführen.",

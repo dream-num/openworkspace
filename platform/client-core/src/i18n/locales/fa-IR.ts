@@ -2606,6 +2606,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "برای ادامه به {product}",
   "workspace.panelLoading": "در حال باز کردن پنل…",
   "workspace.panelLoadFailed": "این پنل بارگیری نشد.",
+  "workspace.panelReloadRequired": "بارگیری پنل انجام نشد. کارتان را ذخیره کنید و برای تلاش دوباره، صفحه را بازخوانی کنید.",
   "workspace.panelResize": "تغییر اندازهٔ پنل کناری",
   "workspace.tryAgain": "دوباره امتحان کنید",
   "workspace.unavailable.agent": "این صفحه را یک برنامه به کار می‌برد. برای این کار خودتان سند را باز کنید.",

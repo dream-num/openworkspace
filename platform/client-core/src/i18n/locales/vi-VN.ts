@@ -2606,6 +2606,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "để tiếp tục tới {product}",
   "workspace.panelLoading": "Đang mở bảng điều khiển…",
   "workspace.panelLoadFailed": "Không thể tải bảng điều khiển này.",
+  "workspace.panelReloadRequired": "Không tải được bảng điều khiển. Hãy lưu công việc rồi tải lại trang để thử lại.",
   "workspace.panelResize": "Đổi kích thước bảng bên",
   "workspace.tryAgain": "Thử lại",
   "workspace.unavailable.agent": "Trang này dành cho một ứng dụng. Hãy tự mở tài liệu để thực hiện thao tác này.",

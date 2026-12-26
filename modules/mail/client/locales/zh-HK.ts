@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "查詢電郵地址或客戶…",
   "mail.ai.crm.title": "CRM 相關資料",
   "mail.ai.crm.unconfigured": "尚未設定 CRM 連接器。",
+  "mail.ai.crm.unavailable": "此工作區暫時無法使用 CRM 連線。",
   "mail.ai.panel.open": "電郵 AI 面板",
   "mail.ai.panel.title": "電郵 AI",
   "mail.ai.refine.elaborate": "補充細節",

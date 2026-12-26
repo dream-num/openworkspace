@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "Cerca un correu o compte…",
   "mail.ai.crm.title": "Context del CRM",
   "mail.ai.crm.unconfigured": "Encara no s’ha configurat cap connector de CRM.",
+  "mail.ai.crm.unavailable": "Les connexions de CRM no estan disponibles en aquest espai de treball.",
   "mail.ai.panel.open": "Tauler d’IA del Correu",
   "mail.ai.panel.title": "IA del Correu",
   "mail.ai.refine.elaborate": "Amplia",

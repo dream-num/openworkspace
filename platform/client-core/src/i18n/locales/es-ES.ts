@@ -2606,6 +2606,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "para continuar a {product}",
   "workspace.panelLoading": "Abriendo el panel…",
   "workspace.panelLoadFailed": "No se ha podido cargar este panel.",
+  "workspace.panelReloadRequired": "No se ha podido descargar el panel. Guarda tu trabajo y vuelve a cargar la página para intentarlo de nuevo.",
   "workspace.panelResize": "Cambiar el tamaño del panel lateral",
   "workspace.tryAgain": "Volver a intentarlo",
   "workspace.unavailable.agent": "Esta página funciona para una aplicación. Abre tú mismo el documento para realizar esta acción.",

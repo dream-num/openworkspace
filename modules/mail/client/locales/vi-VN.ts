@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "Tra cứu email hoặc khách hàng…",
   "mail.ai.crm.title": "Ngữ cảnh CRM",
   "mail.ai.crm.unconfigured": "Chưa thiết lập trình kết nối CRM nào.",
+  "mail.ai.crm.unavailable": "Không gian làm việc này không hỗ trợ kết nối CRM.",
   "mail.ai.panel.open": "Bảng AI của Thư",
   "mail.ai.panel.title": "AI của Thư",
   "mail.ai.refine.elaborate": "Viết chi tiết hơn",

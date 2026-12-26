@@ -2606,6 +2606,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "以繼續前往 {product}",
   "workspace.panelLoading": "正在開啟面板…",
   "workspace.panelLoadFailed": "無法載入此面板。",
+  "workspace.panelReloadRequired": "未能下載面板。請先儲存工作，然後重新載入頁面再試。",
   "workspace.panelResize": "調整側面板大小",
   "workspace.tryAgain": "再試一次",
   "workspace.unavailable.agent": "此頁面供應用程式使用。請自行開啟文件以執行此操作。",

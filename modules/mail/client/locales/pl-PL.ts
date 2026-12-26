@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "Wyszukaj e-mail lub konto klienta…",
   "mail.ai.crm.title": "Kontekst CRM",
   "mail.ai.crm.unconfigured": "Nie skonfigurowano jeszcze łącznika CRM.",
+  "mail.ai.crm.unavailable": "Połączenia z CRM są niedostępne w tym obszarze roboczym.",
   "mail.ai.panel.open": "Panel AI Poczty",
   "mail.ai.panel.title": "AI Poczty",
   "mail.ai.refine.elaborate": "Rozwiń",

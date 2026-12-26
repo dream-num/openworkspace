@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "Vyhľadať e-mail alebo zákazníka…",
   "mail.ai.crm.title": "Kontext CRM",
   "mail.ai.crm.unconfigured": "Zatiaľ nie je nastavený žiadny konektor CRM.",
+  "mail.ai.crm.unavailable": "Pripojenia k CRM nie sú v tomto pracovnom priestore dostupné.",
   "mail.ai.panel.open": "Panel AI Pošty",
   "mail.ai.panel.title": "AI Pošty",
   "mail.ai.refine.elaborate": "Rozvinúť",

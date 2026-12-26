@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "Cerca email o cliente…",
   "mail.ai.crm.title": "Contesto CRM",
   "mail.ai.crm.unconfigured": "Nessun connettore CRM configurato.",
+  "mail.ai.crm.unavailable": "Le connessioni CRM non sono disponibili in questo spazio di lavoro.",
   "mail.ai.panel.open": "Pannello IA di Posta",
   "mail.ai.panel.title": "IA di Posta",
   "mail.ai.refine.elaborate": "Amplia",

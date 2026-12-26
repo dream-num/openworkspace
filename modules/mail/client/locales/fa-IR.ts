@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "جستجوی ایمیل یا حساب مشتری…",
   "mail.ai.crm.title": "زمینهٔ CRM",
   "mail.ai.crm.unconfigured": "هنوز هیچ رابط CRM پیکربندی نشده است.",
+  "mail.ai.crm.unavailable": "اتصال به CRM در این فضای کاری در دسترس نیست.",
   "mail.ai.panel.open": "پنل هوش مصنوعی ایمیل",
   "mail.ai.panel.title": "هوش مصنوعی ایمیل",
   "mail.ai.refine.elaborate": "افزودن جزئیات",

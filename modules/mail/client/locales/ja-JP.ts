@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "メールアドレスまたは取引先を検索…",
   "mail.ai.crm.title": "CRM の関連情報",
   "mail.ai.crm.unconfigured": "CRM コネクタがまだ設定されていません。",
+  "mail.ai.crm.unavailable": "このワークスペースでは CRM 接続を利用できません。",
   "mail.ai.panel.open": "メール AI パネル",
   "mail.ai.panel.title": "メール AI",
   "mail.ai.refine.elaborate": "詳しくする",

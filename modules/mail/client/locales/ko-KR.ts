@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "이메일 또는 고객사 조회…",
   "mail.ai.crm.title": "CRM 관련 정보",
   "mail.ai.crm.unconfigured": "아직 설정된 CRM 커넥터가 없습니다.",
+  "mail.ai.crm.unavailable": "이 워크스페이스에서는 CRM 연결을 사용할 수 없습니다.",
   "mail.ai.panel.open": "메일 AI 패널",
   "mail.ai.panel.title": "메일 AI",
   "mail.ai.refine.elaborate": "자세히 쓰기",

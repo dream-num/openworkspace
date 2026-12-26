@@ -2606,6 +2606,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "للمتابعة إلى {product}",
   "workspace.panelLoading": "جارٍ فتح اللوحة…",
   "workspace.panelLoadFailed": "تعذّر تحميل هذه اللوحة.",
+  "workspace.panelReloadRequired": "تعذّر تنزيل اللوحة. احفظ عملك، ثم أعِد تحميل الصفحة للمحاولة مرة أخرى.",
   "workspace.panelResize": "تغيير حجم اللوحة الجانبية",
   "workspace.tryAgain": "المحاولة مجددًا",
   "workspace.unavailable.agent": "يستخدم أحد التطبيقات هذه الصفحة. افتح المستند بنفسك لتنفيذ هذا الإجراء.",

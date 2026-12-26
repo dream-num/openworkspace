@@ -368,6 +368,7 @@ export default {
   "mail.ai.crm.searchPlaceholder": "البحث عن بريد إلكتروني أو حساب عميل…",
   "mail.ai.crm.title": "سياق CRM",
   "mail.ai.crm.unconfigured": "لم يتم إعداد أي موصّل CRM بعد.",
+  "mail.ai.crm.unavailable": "اتصالات CRM غير متاحة في مساحة العمل هذه.",
   "mail.ai.panel.open": "لوحة الذكاء الاصطناعي للبريد الإلكتروني",
   "mail.ai.panel.title": "الذكاء الاصطناعي للبريد الإلكتروني",
   "mail.ai.refine.elaborate": "إضافة تفاصيل",

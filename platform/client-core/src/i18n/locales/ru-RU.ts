@@ -2606,6 +2606,7 @@ export default {
   "workspace.toContinueToOpenWorkspace": "чтобы перейти в {product}",
   "workspace.panelLoading": "Открытие панели…",
   "workspace.panelLoadFailed": "Не удалось загрузить панель.",
+  "workspace.panelReloadRequired": "Не удалось загрузить панель. Сохраните изменения и обновите страницу, чтобы повторить попытку.",
   "workspace.panelResize": "Изменить размер боковой панели",
   "workspace.tryAgain": "Попробовать снова",
   "workspace.unavailable.agent": "Эта страница используется приложением. Для выполнения действия откройте документ самостоятельно.",
