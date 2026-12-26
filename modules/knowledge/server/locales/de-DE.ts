@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "Wegen „{reason}“ gemeldete Wissensquellen: {count, number}. Veraltete oder widersprüchliche Angaben: {conflicts, number}. Prüfen Sie vor der Modellanpassung die Quellen unter Verwaltung › Apps › Wissen.",
   "knowledge.notify.sourceReview.missingSources": "Fehlende Quellen",
   "knowledge.notify.sourceReview.outOfDate": "Veraltete Informationen",
-  "knowledge.notify.sourceReview.title": "Prüfung einer Wissensquelle angefordert ({reason})"
+  "knowledge.notify.sourceReview.title": "Prüfung einer Wissensquelle angefordert ({reason})",
+  "knowledge.notify.conflict.accept": "Option {number} übernehmen",
+  "knowledge.notify.open": "Wissenskonflikte öffnen",
 };

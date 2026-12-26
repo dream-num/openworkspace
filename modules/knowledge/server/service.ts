@@ -295,7 +295,7 @@ export function knowledgeService(store: KnowledgeRepository, sources: ReadonlyMa
     const term = published?.mappings.find(item => item.kind === "type" && item.id === requested);
     if (mapped && !term) throw new WorkspaceError("not_found", "No such published ontology mapping is available.");
     // A connector-backed term must never widen to all local instances of its base type.
-    if (term?.outside) throw new WorkspaceError("invalid_input", "Use knowledge.entity.search for connected business records.");
+    if (term?.outside) throw new WorkspaceError("invalid_input", "Connected business records are searched on their own.", { hint: "Use `knowledge.entity.search`.", hintCapabilities: ["knowledge.entity.search"] });
     const type = term?.source ?? requested;
     async function matches(refs: readonly ResourceRef[]): Promise<(ref: ResourceRef, passage?: string) => boolean> {
       // Only the policy source can attest that a policy is in force. An incidental graph mention cannot.

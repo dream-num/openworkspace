@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "Źródła zgłoszone przez użytkowników z powodu „{reason}”: {count, number}. Nieaktualne lub sprzeczne dane: {conflicts, number}. Przed dostrajaniem modeli sprawdź źródła w sekcji Administracja › Aplikacje › Wiedza.",
   "knowledge.notify.sourceReview.missingSources": "brak źródeł",
   "knowledge.notify.sourceReview.outOfDate": "nieaktualne informacje",
-  "knowledge.notify.sourceReview.title": "Prośba o sprawdzenie źródła wiedzy ({reason})"
+  "knowledge.notify.sourceReview.title": "Prośba o sprawdzenie źródła wiedzy ({reason})",
+  "knowledge.notify.conflict.accept": "Przyjmij opcję {number}",
+  "knowledge.notify.open": "Otwórz konflikty wiedzy",
 };

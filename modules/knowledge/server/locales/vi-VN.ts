@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "Người dùng đã đánh dấu {count, number} nguồn kiến thức với lý do “{reason}” và phát hiện {conflicts, number} trường hợp lỗi thời hoặc mâu thuẫn. Kiểm tra nguồn trong Quản trị › Ứng dụng › Kiến thức trước khi tinh chỉnh mô hình.",
   "knowledge.notify.sourceReview.missingSources": "thiếu nguồn",
   "knowledge.notify.sourceReview.outOfDate": "thông tin lỗi thời",
-  "knowledge.notify.sourceReview.title": "Yêu cầu kiểm tra nguồn kiến thức ({reason})"
+  "knowledge.notify.sourceReview.title": "Yêu cầu kiểm tra nguồn kiến thức ({reason})",
+  "knowledge.notify.conflict.accept": "Chấp nhận lựa chọn {number}",
+  "knowledge.notify.open": "Mở xung đột tri thức",
 };

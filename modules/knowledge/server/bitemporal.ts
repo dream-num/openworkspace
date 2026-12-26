@@ -952,20 +952,21 @@ export function createBitemporalKnowledge({
             // Strictly content-free labels carrying valid `{ id, winningFactId }` inputs — NEVER embed fact values (Round 2).
             const actions = txResult.attentionFacts.slice(0, 3).map((fact, idx) => ({
               id: `accept_${fact.id.slice(0, 12)}`,
-              label: `Accept option ${idx + 1}`,
+              label: { id: "knowledge.notify.conflict.accept", params: { number: idx + 1 } },
               capability: knowledgeBitemporalCapabilities.resolveConflict.id,
               input: { id: txResult.conflict!.id, winningFactId: fact.id },
               fingerprint: `knowledge.conflict.resolve:${txResult.conflict!.id}:${fact.id}:${txResult.conflict!.updatedAt}`,
               primary: idx === 0,
               style: (idx === 0 ? "primary" : "outlined") as "primary" | "outlined",
             }));
+            const title = { id: "knowledge.notify.conflict.title", params: { predicate: txResult.conflict.predicate, entityType: txResult.conflict.entityType } };
             await notifications.notify(context, {
               recipients: authorizedRecipients,
               includeActor: authorizedRecipients.includes(context.actor.id),
               app: "knowledge",
               category: "review",
               key: `knowledge.conflict:${txResult.conflict.id}`,
-              title: { id: "knowledge.notify.conflict.title", params: { predicate: txResult.conflict.predicate, entityType: txResult.conflict.entityType } },
+              title,
               body: { id: "knowledge.notify.conflict.body", params: { factKey: txResult.conflict.factKey, count: txResult.conflict.factIds.length } },
               link: "/#/admin/knowledge",
               resource: { type: "knowledge.conflict", id: txResult.conflict.id },
@@ -974,9 +975,9 @@ export function createBitemporalKnowledge({
                 kind: "knowledge.conflict",
                 level: "P2",
                 decision: true,
-                account: `Conflicting knowledge values for ${txResult.conflict.entityType} (${txResult.conflict.predicate})`,
+                account: title,
                 actions,
-                secondLevelLinks: [{ kind: "other", label: "Open Knowledge Conflicts", href: "/#/admin/knowledge" }],
+                secondLevelLinks: [{ kind: "other", label: { id: "knowledge.notify.open" }, href: "/#/admin/knowledge" }],
               },
             }).catch(() => undefined);
           }
@@ -1557,6 +1558,10 @@ export function createBitemporalKnowledge({
         const visibleIssueCount = visibleConflicts.length + visibleStaleCount;
         const safeResourceId = visibleConflicts[0]?.id ?? dedupHash;
 
+        const body = {
+          id: "knowledge.notify.sourceReview.body",
+          params: { count: cleanedKeys.length, conflicts: visibleIssueCount, reason: input.reason },
+        };
         const sent = await notifications.notify(sysContext, {
           recipients: [recipientId],
           includeActor: false,
@@ -1567,14 +1572,7 @@ export function createBitemporalKnowledge({
             id: "knowledge.notify.sourceReview.title",
             params: { reason: input.reason },
           },
-          body: {
-            id: "knowledge.notify.sourceReview.body",
-            params: {
-              count: cleanedKeys.length,
-              conflicts: visibleIssueCount,
-              reason: input.reason,
-            },
-          },
+          body,
           link: "/#/admin/knowledge",
           resource: { type: "knowledge.conflict", id: safeResourceId },
           actor: "system",
@@ -1582,9 +1580,9 @@ export function createBitemporalKnowledge({
           attention: {
             kind: "knowledge.source.review",
             level: "P2",
-            levelReason: `User feedback flagged ${cleanedKeys.length} knowledge source(s) as ${input.reason}; inspect knowledge validity before tuning models.`,
+            levelReason: body,
             decision: false,
-            secondLevelLinks: [{ kind: "other", label: "Review Knowledge Sources & Conflicts", href: "/#/admin/knowledge" }],
+            secondLevelLinks: [{ kind: "other", label: { id: "knowledge.notify.open" }, href: "/#/admin/knowledge" }],
           },
         }).catch(() => ({ told: [] as string[] }));
         notified += sent.told.length;
