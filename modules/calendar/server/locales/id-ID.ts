@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "Sinkronisasi dijeda · {named, select, yes {{title}} other {Rapat tanpa judul}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {Jadwal: {occurrence}. } other {}}OWS tidak dapat mengimpor aturan pengulangan ini. Tinjau rangkaian acara di Google Kalender.",
   "calendar.syncConflict.roster": "{dated, select, yes {Jadwal: {occurrence}. } other {}}Google hanya mengembalikan sebagian daftar tamu. Perbarui daftar tamu di Google Kalender.",
-  "calendar.syncConflict.title": "Konflik sinkronisasi kalender · {named, select, yes {{title}} other {Rapat tanpa judul}}"
+  "calendar.syncConflict.title": "Konflik sinkronisasi kalender · {named, select, yes {{title}} other {Rapat tanpa judul}}",
+  "calendar.refusal.calendar": "Kalender ini tidak ada atau tidak dibagikan kepada Anda.",
+  "calendar.refusal.event": "Acara ini tidak ada atau Anda tidak dapat melihatnya.",
+  "calendar.refusal.resource": "Ruang atau sumber daya ini tidak dapat dipesan lagi. Pilih yang lain.",
+  "calendar.refusal.external": "Anda belum menghubungkan kalender eksternal.",
 };

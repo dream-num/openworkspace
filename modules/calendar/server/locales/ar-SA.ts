@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "توقفت المزامنة مؤقتًا · {named, select, yes {{title}} other {اجتماع بلا عنوان}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {الموعد: {occurrence}. } other {}}يتعذّر على OWS استيراد قاعدة التكرار هذه. راجع السلسلة في «تقويم Google».",
   "calendar.syncConflict.roster": "{dated, select, yes {الموعد: {occurrence}. } other {}}أعاد Google قائمة ضيوف غير مكتملة. عدّل قائمة الضيوف في «تقويم Google».",
-  "calendar.syncConflict.title": "تعارض في مزامنة التقويم · {named, select, yes {{title}} other {اجتماع بلا عنوان}}"
+  "calendar.syncConflict.title": "تعارض في مزامنة التقويم · {named, select, yes {{title}} other {اجتماع بلا عنوان}}",
+  "calendar.refusal.calendar": "لا يوجد هذا التقويم، أو لم تتم مشاركته معك.",
+  "calendar.refusal.event": "لا يوجد هذا الحدث، أو لا يمكنك رؤيته.",
+  "calendar.refusal.resource": "لم يعد من الممكن حجز هذه القاعة أو هذا المورد. اختر غيره.",
+  "calendar.refusal.external": "لم تربط تقويمًا خارجيًا بعد.",
 };

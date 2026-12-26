@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "Sincronización en pausa · {named, select, yes {{title}} other {Reunión sin título}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {Repetición del {occurrence}. } other {}}OWS no puede importar esta regla de repetición. Revisa la serie en Google Calendar.",
   "calendar.syncConflict.roster": "{dated, select, yes {Repetición del {occurrence}. } other {}}Google solo ha devuelto parte de la lista de invitados. Actualízala en Google Calendar.",
-  "calendar.syncConflict.title": "Conflicto al sincronizar el calendario · {named, select, yes {{title}} other {Reunión sin título}}"
+  "calendar.syncConflict.title": "Conflicto al sincronizar el calendario · {named, select, yes {{title}} other {Reunión sin título}}",
+  "calendar.refusal.calendar": "Este calendario no existe o no se ha compartido contigo.",
+  "calendar.refusal.event": "Este evento no existe o no puedes verlo.",
+  "calendar.refusal.resource": "Esta sala o recurso ya no se puede reservar. Elige otro.",
+  "calendar.refusal.external": "Todavía no has conectado un calendario externo.",
 };

@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "Synchronisierung pausiert · {named, select, yes {{title}} other {Unbenannte Besprechung}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {Termin am {occurrence}. } other {}}OWS kann diese Wiederholungsregel nicht importieren. Prüfen Sie die Terminserie in Google Kalender.",
   "calendar.syncConflict.roster": "{dated, select, yes {Termin am {occurrence}. } other {}}Google hat eine unvollständige Gästeliste zurückgegeben. Aktualisieren Sie sie in Google Kalender.",
-  "calendar.syncConflict.title": "Konflikt bei der Kalendersynchronisierung · {named, select, yes {{title}} other {Unbenannte Besprechung}}"
+  "calendar.syncConflict.title": "Konflikt bei der Kalendersynchronisierung · {named, select, yes {{title}} other {Unbenannte Besprechung}}",
+  "calendar.refusal.calendar": "Diesen Kalender gibt es nicht, oder er ist nicht für Sie freigegeben.",
+  "calendar.refusal.event": "Diesen Termin gibt es nicht, oder Sie können ihn nicht sehen.",
+  "calendar.refusal.resource": "Dieser Raum oder diese Ressource kann nicht mehr gebucht werden. Wählen Sie etwas anderes.",
+  "calendar.refusal.external": "Sie haben noch keinen externen Kalender verbunden.",
 };

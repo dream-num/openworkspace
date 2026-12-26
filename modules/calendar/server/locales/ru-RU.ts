@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "Синхронизация приостановлена · {named, select, yes {{title}} other {Встреча без названия}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {Встреча {occurrence}. } other {}}OWS не может импортировать это правило повторения. Проверьте серию встреч в Google Календаре.",
   "calendar.syncConflict.roster": "{dated, select, yes {Встреча {occurrence}. } other {}}Google вернул неполный список гостей. Обновите его в Google Календаре.",
-  "calendar.syncConflict.title": "Конфликт синхронизации календаря · {named, select, yes {{title}} other {Встреча без названия}}"
+  "calendar.syncConflict.title": "Конфликт синхронизации календаря · {named, select, yes {{title}} other {Встреча без названия}}",
+  "calendar.refusal.calendar": "Такого календаря нет, или вам не предоставлен к нему доступ.",
+  "calendar.refusal.event": "Такого события нет, или вы не можете его видеть.",
+  "calendar.refusal.resource": "Эту переговорную или ресурс больше нельзя забронировать. Выберите другой вариант.",
+  "calendar.refusal.external": "Вы ещё не подключили внешний календарь.",
 };

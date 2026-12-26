@@ -1,4 +1,5 @@
 import type { Notifications } from "@open-workspace/server-core/notifications";
+import { texts } from "./texts.ts";
 import { mirrorId, occurrenceConflict, resolveOccurrenceTime, syncGoogleMeetings } from "./google-meeting-sync.ts";
 import { googleOAuth, googleRedirect, rejectedGoogleGrant, supportsGoogleLogin, type GoogleAuthorization, type GoogleGrant } from "./google-oauth.ts";
 import { createHash, randomUUID } from "node:crypto";
@@ -982,7 +983,7 @@ export function createCalendarCoexistence(deps: CalendarCoexistenceDeps) {
       return {
         ok: false,
         reason: "no_connected_account",
-        message: "You have no connected external calendar account. Connect one with calendar.externalAccount.connect.",
+        message: (await texts(context))("calendar.refusal.external"),
       };
     }
     const connection = await repository.providerConnection(context.workspace, account.connectionId);

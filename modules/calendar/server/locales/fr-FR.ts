@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "Synchronisation suspendue · {named, select, yes {{title}} other {Réunion sans titre}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {Occurrence du {occurrence}. } other {}}OWS ne peut pas importer cette règle de récurrence. Vérifiez la série dans Google Agenda.",
   "calendar.syncConflict.roster": "{dated, select, yes {Occurrence du {occurrence}. } other {}}Google n’a renvoyé qu’une partie de la liste des invités. Mettez-la à jour dans Google Agenda.",
-  "calendar.syncConflict.title": "Conflit de synchronisation de l’agenda · {named, select, yes {{title}} other {Réunion sans titre}}"
+  "calendar.syncConflict.title": "Conflit de synchronisation de l’agenda · {named, select, yes {{title}} other {Réunion sans titre}}",
+  "calendar.refusal.calendar": "Cet agenda n’existe pas ou n’est pas partagé avec vous.",
+  "calendar.refusal.event": "Cet événement n’existe pas ou vous ne pouvez pas le voir.",
+  "calendar.refusal.resource": "Cette salle ou ressource ne peut plus être réservée. Choisissez-en une autre.",
+  "calendar.refusal.external": "Vous n’avez pas encore connecté d’agenda externe.",
 };

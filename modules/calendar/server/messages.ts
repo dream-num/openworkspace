@@ -42,4 +42,8 @@ export default {
   "calendar.invitation.newOccurrence": "{actor} invited you to one occurrence of {hasTitle, select, yes {“{title}”} other {an event}}",
   "calendar.invitation.changedOccurrence": "{actor} changed the time of one occurrence of {hasTitle, select, yes {“{title}”} other {an event}}",
   "calendar.invitation.cancelledOccurrence": "{actor} cancelled one occurrence of {hasTitle, select, yes {“{title}”} other {an event}}",
+  "calendar.refusal.calendar": "There is no such calendar, or it is not shared with you.",
+  "calendar.refusal.event": "There is no such event, or you cannot see it.",
+  "calendar.refusal.resource": "This room or resource can no longer be booked. Choose another one.",
+  "calendar.refusal.external": "You have not connected an external calendar yet.",
 };

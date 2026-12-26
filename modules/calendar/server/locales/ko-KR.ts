@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "동기화 일시중지됨 · {named, select, yes {{title}} other {제목 없는 회의}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {해당 일정: {occurrence}. } other {}}OWS에서 이 반복 규칙을 가져올 수 없습니다. Google Calendar에서 반복 일정을 확인하세요.",
   "calendar.syncConflict.roster": "{dated, select, yes {해당 일정: {occurrence}. } other {}}Google에서 일부 참석자 목록만 반환했습니다. Google Calendar에서 참석자를 업데이트하세요.",
-  "calendar.syncConflict.title": "캘린더 동기화 충돌 · {named, select, yes {{title}} other {제목 없는 회의}}"
+  "calendar.syncConflict.title": "캘린더 동기화 충돌 · {named, select, yes {{title}} other {제목 없는 회의}}",
+  "calendar.refusal.calendar": "이 캘린더가 없거나 공유되지 않았습니다.",
+  "calendar.refusal.event": "이 일정이 없거나 볼 수 없습니다.",
+  "calendar.refusal.resource": "이 회의실이나 리소스는 더 이상 예약할 수 없습니다. 다른 것을 선택하세요.",
+  "calendar.refusal.external": "아직 외부 캘린더를 연결하지 않았습니다.",
 };

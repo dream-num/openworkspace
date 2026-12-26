@@ -7,6 +7,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
+import { texts } from "./texts.ts";
 import { reminderResource, type AccessLevel } from "./definitions.ts";
 import { inviteesOf, type CalendarRecord, type CalendarRepository, type EventRecord } from "./repository.ts";
 
@@ -299,7 +300,7 @@ export function calendarAccess(repository: CalendarRepository, authorization: Au
     async require(context, id, needed) {
       const found = await calendar(context.workspace, id, context);
       const reached = found && await level(context, found);
-      if (!found || !reached) throw new WorkspaceError("not_found", "There is no such calendar, or it is not shared with you. calendar.calendar.list names yours.", { hintCapabilities: ["calendar.calendar.list"] });
+      if (!found || !reached) throw new WorkspaceError("not_found", (await texts(context))("calendar.refusal.calendar"), { hint: "`calendar.calendar.list` names yours.", hintCapabilities: ["calendar.calendar.list"] });
       if (!atLeast(reached, needed)) {
         const want = needed === "read" ? "see its events' details" : needed === "write" ? "change its events" : "change its settings and whom it is shared with";
         throw new WorkspaceError("forbidden", `This calendar is shared with you ${reached === "freeBusy" ? "for free and busy only" : `to ${reached}`}: you cannot ${want}. Ask its owner.`,

@@ -42,4 +42,8 @@ export default {
   "calendar.invitation.newOccurrence": "{actor}邀请您参加{hasTitle, select, yes {“{title}”} other {一个活动}}中的一次",
   "calendar.invitation.changedOccurrence": "{actor}更改了{hasTitle, select, yes {“{title}”} other {一个活动}}中一次的时间",
   "calendar.invitation.cancelledOccurrence": "{actor}取消了{hasTitle, select, yes {“{title}”} other {一个活动}}中的一次",
+  "calendar.refusal.calendar": "找不到此日历，或未与你共享。",
+  "calendar.refusal.event": "找不到此日程，或你无权查看。",
+  "calendar.refusal.resource": "此会议室或资源已无法预订。请选择其他资源。",
+  "calendar.refusal.external": "你尚未连接外部日历。",
 };
