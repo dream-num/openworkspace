@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "Đã thay đổi giới hạn dung lượng lưu trữ",
   "flows.event.admin.storage.threshold.reached": "Đã đạt ngưỡng cảnh báo dung lượng",
   "flows.event.approvals.category.changed": "Đã thay đổi danh mục phê duyệt",
+  "flows.event.approvals.limit.changed": "Đã thay đổi hạn mức phê duyệt",
   "flows.event.approvals.report.changed": "Đã thay đổi báo cáo phê duyệt",
   "flows.event.approvals.request.assigned": "Đã phân công yêu cầu phê duyệt",
   "flows.event.approvals.request.completed": "Đã hoàn tất yêu cầu phê duyệt",

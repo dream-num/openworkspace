@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "Zmenil sa limit úložiska",
   "flows.event.admin.storage.threshold.reached": "Dosiahol sa prah úložiska",
   "flows.event.approvals.category.changed": "Zmenila sa kategória schvaľovania",
+  "flows.event.approvals.limit.changed": "Limit schvaľovania sa zmenil",
   "flows.event.approvals.report.changed": "Zmenil sa výkaz schvaľovania",
   "flows.event.approvals.request.assigned": "Žiadosť o schválenie bola priradená",
   "flows.event.approvals.request.completed": "Žiadosť o schválenie bola vybavená",

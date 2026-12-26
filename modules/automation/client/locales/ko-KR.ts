@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "저장용량 한도 변경됨",
   "flows.event.admin.storage.threshold.reached": "저장용량 기준에 도달함",
   "flows.event.approvals.category.changed": "승인 카테고리 변경됨",
+  "flows.event.approvals.limit.changed": "승인 한도 변경됨",
   "flows.event.approvals.report.changed": "승인 보고서 변경됨",
   "flows.event.approvals.request.assigned": "승인 요청 할당됨",
   "flows.event.approvals.request.completed": "승인 요청 완료됨",

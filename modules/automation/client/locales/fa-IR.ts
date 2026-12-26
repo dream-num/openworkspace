@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "سقف فضای ذخیره‌سازی تغییر کرد",
   "flows.event.admin.storage.threshold.reached": "آستانهٔ فضای ذخیره‌سازی فرا رسید",
   "flows.event.approvals.category.changed": "دستهٔ تأیید تغییر کرد",
+  "flows.event.approvals.limit.changed": "سقف تأیید تغییر کرد",
   "flows.event.approvals.report.changed": "گزارش تأیید تغییر کرد",
   "flows.event.approvals.request.assigned": "درخواست تأیید تخصیص یافت",
   "flows.event.approvals.request.completed": "درخواست تأیید تکمیل شد",

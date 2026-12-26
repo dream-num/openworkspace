@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "Изменён лимит хранилища",
   "flows.event.admin.storage.threshold.reached": "Достигнут порог заполнения хранилища",
   "flows.event.approvals.category.changed": "Изменена категория согласования",
+  "flows.event.approvals.limit.changed": "Лимит согласования изменён",
   "flows.event.approvals.report.changed": "Изменён отчёт о согласованиях",
   "flows.event.approvals.request.assigned": "Назначен исполнитель запроса на согласование",
   "flows.event.approvals.request.completed": "Завершена обработка запроса на согласование",

@@ -873,6 +873,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "Batas penyimpanan diubah",
   "flows.event.admin.storage.threshold.reached": "Ambang penyimpanan tercapai",
   "flows.event.approvals.category.changed": "Kategori persetujuan diubah",
+  "flows.event.approvals.limit.changed": "Batas persetujuan diubah",
   "flows.event.approvals.report.changed": "Laporan persetujuan diubah",
   "flows.event.approvals.request.assigned": "Permintaan persetujuan ditugaskan",
   "flows.event.approvals.request.completed": "Permintaan persetujuan selesai",
