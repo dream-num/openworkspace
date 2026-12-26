@@ -5,12 +5,13 @@ use crate::{
     arrange::arranges,
     attach::Attached,
     book::Book,
-    draft::{Draft, Pick, Quoted},
-    format::{self, Bold, Bullets, Dictate, Italic, Line, Link, Screenshot, Strike, Underline},
+    draft::{Draft, Quoted},
+    format::{self, Bold, Bullets, Dictate, Italic, Link, Screenshot, Strike, Underline},
+    looks::Line,
     mention::Offers,
     picker::{Picked, Picker},
     resource,
-    text::{self, LIMIT, units},
+    text::{self, LIMIT, Mark, units},
     wire::{Post, Room, again},
 };
 use gpui::{
@@ -20,9 +21,12 @@ use gpui::{
     px,
 };
 use gpui_component::{
-    Disableable, Selectable, Sizable,
+    ActiveTheme, Disableable, Selectable, Sizable,
     button::{Button, ButtonVariants},
-    input::{Enter, Escape, IndentInline, InputEvent, MoveDown, MoveUp, Textarea, TextareaState},
+    input::{
+        Copy, Cut, Enter, Escape, IndentInline, InputEvent, MoveDown, MoveUp, Redo, Textarea,
+        TextareaState, Undo,
+    },
     menu::DropdownMenu,
 };
 use ows_api::chat;
@@ -34,9 +38,11 @@ use std::{cell::Cell, collections::HashMap, rc::Rc, time::Duration};
 
 mod capture;
 mod closed;
+mod pen;
 mod voice;
 
 pub use capture::{Latest, disc};
+use pen::Pen;
 use voice::Speech;
 pub use voice::Spoken;
 
@@ -71,6 +77,7 @@ pub struct Composer {
     pub room: Room,
     pub thread: Option<String>,
     pub field: Entity<TextareaState>,
+    pen: Pen,
     hint: SharedString,
     quote: Option<Quoted>,
     /// The message that is written anew, and what was being written before.
@@ -79,6 +86,8 @@ pub struct Composer {
     pub meeting: bool,
     pub offers: Option<Offers>,
     formats: bool,
+    /// The colors are offered.
+    pub inks: bool,
     emoji: Option<(Point<Pixels>, Entity<Picker>, Vec<Subscription>)>,
     /// The cards of links to things of the workspace, and the preview of the first address outside.
     pub cards: HashMap<String, chat::message_get::Card>,
@@ -123,6 +132,7 @@ impl Composer {
             InputEvent::Focus => cx.set_global(Latest(cx.weak_entity())),
             _ => {}
         });
+        let moved = cx.observe(&field, |this, _, cx| this.moved(cx));
         let rolls = ows_ui::capture::roll::rolls(cx);
         let recorded = cx.observe(&rolls, |_, _, cx| cx.notify());
         cx.set_global(Latest(cx.weak_entity()));
@@ -134,6 +144,7 @@ impl Composer {
             room,
             thread,
             field,
+            pen: Pen::default(),
             hint,
             quote: None,
             editing: None,
@@ -141,6 +152,7 @@ impl Composer {
             meeting: false,
             offers: None,
             formats: false,
+            inks: false,
             emoji: None,
             cards: HashMap::new(),
             preview: None,
@@ -150,7 +162,7 @@ impl Composer {
             speech,
             recording: None,
             height: Rc::default(),
-            _subscriptions: vec![typed, left, recorded],
+            _subscriptions: vec![typed, moved, left, recorded],
         };
         let kept: Option<Draft> = Workspace::of(cx).store.choice(&this.place());
         if let Some(kept) = kept {
@@ -180,14 +192,8 @@ impl Composer {
 
     /// What is written now.
     pub fn draft(&self, cx: &gpui::App) -> Draft {
-        let field = self.field.read(cx);
-        let picks = field.tokens().iter().map(|token| Pick {
-            id: token.token().id().to_string(),
-            start: token.range().start,
-            length: token.range().len(),
-        });
+        let (text, picks) = self.written(cx);
         let away = |url: &str| self.dismissed.iter().any(|gone| gone == url);
-        let text = field.value().to_string();
         let links = self.cards.iter().filter(|(url, _)| text.contains(*url));
         let links: Vec<_> = links.collect();
         let keeps = links.iter().any(|(url, _)| away(url)).then(|| {
@@ -201,7 +207,7 @@ impl Composer {
         });
         let outside = text::first_outside(&text, &Workspace::of(cx).api.address().to_string());
         Draft {
-            picks: picks.collect(),
+            picks,
             quote: self.quote.clone(),
             files: self.files.iter().filter_map(Attached::ready).collect(),
             meeting: self.meeting,
@@ -219,11 +225,7 @@ impl Composer {
 
     /// Puts a draft into the field.
     pub fn show(&mut self, draft: Draft, window: &mut Window, cx: &mut Context<Self>) {
-        self.field.update(cx, |field, cx| {
-            let end = draft.text.len();
-            field.set_value(draft.content(), window, cx);
-            field.set_selected_range(end..end, cx);
-        });
+        self.show_text(&draft.text, &draft.picks, window, cx);
         self.quote = draft.quote;
         self.files = draft.files.into_iter().map(Attached::there).collect();
         self.meeting = draft.meeting;
@@ -277,6 +279,7 @@ impl Composer {
     }
 
     pub fn changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.settle(window, cx);
         self.offer(cx);
         self.look_up(window, cx);
         cx.notify();
@@ -297,7 +300,7 @@ impl Composer {
         if self.room.kind() == "ephemeral" {
             return;
         }
-        let text = self.field.read(cx).value();
+        let text = self.source().to_owned();
         let address = Workspace::of(cx).api.address().to_string();
         let own = text::addresses(&text).into_iter().map(|place| &text[place]);
         let own = own.filter(|url| url.starts_with(&address) && !self.cards.contains_key(*url));
@@ -340,18 +343,20 @@ impl Composer {
     pub fn is_editing(&self) -> bool {
         self.editing.is_some()
     }
-    pub fn is_over(&self, cx: &gpui::App) -> bool {
-        units(&self.field.read(cx).value()) > LIMIT
+    pub fn is_over(&self) -> bool {
+        units(self.source()) > LIMIT
     }
     fn can_send(&self, cx: &gpui::App) -> bool {
+        // The first letters of a word that is being put together are something already.
         let nothing = self.field.read(cx).value().trim().is_empty();
         let more = self.editing.is_none() && (!self.files.is_empty() || self.meeting);
         let settled =
             self.editing.is_some() || self.files.iter().all(|file| file.ready().is_some());
-        !self.busy && settled && (!nothing || more) && !self.is_over(cx) && self.room.allows("post")
+        !self.busy && settled && (!nothing || more) && !self.is_over() && self.room.allows("post")
     }
 
     pub fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.settle(window, cx);
         if !self.can_send(cx) {
             return;
         }
@@ -389,6 +394,11 @@ impl Composer {
         self.changed(window, cx);
     }
 
+    /// Whether the keys go into the field, and not into something that stands over it.
+    fn writes(&self, window: &Window, cx: &App) -> bool {
+        self.field.focus_handle(cx).is_focused(window)
+    }
+
     fn open_emoji(&mut self, at: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
         let picker = cx.new(|cx| Picker::new(window, cx));
         let picked = cx.subscribe_in(&picker, window, |this, _, picked: &Picked, window, cx| {
@@ -413,8 +423,13 @@ impl Composer {
             return true;
         }
         // Words that were copied with a picture of them are pasted as words.
-        if item.text().is_some_and(|text| !text.trim().is_empty()) {
-            return false;
+        let words = item.entries.iter().find_map(|entry| match entry {
+            ClipboardEntry::String(words) if !words.text.trim().is_empty() => Some(words),
+            _ => None,
+        });
+        if let Some(words) = words {
+            self.paste_words(words, window, cx);
+            return true;
         }
         let pictures = item.entries.iter().filter_map(|entry| match entry {
             ClipboardEntry::Image(image) => Some(image),
@@ -453,7 +468,7 @@ impl Composer {
 
     /// The cards the message will carry, each with a way to leave it out.
     fn cards(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let text = self.field.read(cx).value();
+        let text = self.source();
         let paint = cx.paint();
         let there =
             |url: &str| text.contains(url) && !self.dismissed.iter().any(|gone| gone == url);
@@ -595,8 +610,10 @@ impl Composer {
         let editing = self.editing.is_some();
         let format = icon_button("format", "text_fields", cx.text("chat.formatting"))
             .selected(self.formats)
-            .on_click(cx.listener(|this, _, _, cx| {
+            .when(self.formats, |button| button.bg(cx.theme().button_active))
+            .on_click(cx.listener(|this, _, window, cx| {
                 this.formats = !this.formats;
+                this.field.update(cx, |field, cx| field.focus(window, cx));
                 cx.notify();
             }));
         let emoji = icon_button("emoji", "mood", cx.text("chat.addEmoji")).on_click(cx.listener(
@@ -610,14 +627,20 @@ impl Composer {
             (_, true) => ("send-fill", "chat.send"),
             _ => ("send", "chat.send"),
         };
-        let left = LIMIT as i64 - units(&self.field.read(cx).value()) as i64;
+        let left = LIMIT as i64 - units(self.source()) as i64;
         let paint = cx.paint();
         let left = (left < 200).then(|| {
             let count = div().text_size(px(12.)).child(left.to_string());
             count.when(left < 0, |count| count.text_color(paint.error))
         });
         // It takes its color only once there is something to send.
-        let send = icon_button("send", icon, cx.text(label))
+        let label = cx.text(label);
+        let hint = match self.goes_on() {
+            true => format!("{label} ({})", format::pressed("Enter")).into(),
+            false => label.clone(),
+        };
+        let send = icon_button("send", icon, label)
+            .tooltip(hint)
             .when(can_send, |send| send.primary())
             .disabled(!can_send)
             .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
@@ -664,19 +687,17 @@ impl Render for Composer {
         if let Some(closed) = self.closed(cx) {
             return frame.child(closed);
         }
+        // The colors of the palette may be others by now.
+        self.dress(cx);
         let view = cx.entity();
+        let writer = cx.weak_entity();
         let field = Textarea::new(&self.field)
             .appearance(false)
             .bordered(false)
             .aria_label(cx.text("chat.messageField"))
-            .token(|token, _, cx| {
-                let paint = cx.paint();
-                div()
-                    .px(px(2.))
-                    .rounded(px(4.))
-                    .bg(paint.primary_container)
-                    .text_color(paint.on_primary_container)
-                    .child(token.token().label().clone())
+            .token(move |token, window, cx| match writer.upgrade() {
+                Some(writer) => writer.update(cx, |this, cx| this.piece(token, window, cx)),
+                None => div().into_any_element(),
             })
             .on_paste(move |item, window, cx| {
                 view.update(cx, |this, cx| this.paste(item, window, cx))
@@ -705,7 +726,15 @@ impl Render for Composer {
             })
             .children(self.formats.then(|| self.formats(cx)))
             .children(self.attached(window, cx))
-            .child(div().relative().w_full().child(field).named(name))
+            .child(
+                div()
+                    .relative()
+                    .w_full()
+                    .line_height(px(20.))
+                    .child(self.grounds(cx))
+                    .child(field)
+                    .named(name),
+            )
             .children(self.cards(cx))
             .children(self.recording_panel(cx))
             .child(self.buttons(cx))
@@ -721,10 +750,44 @@ impl Render for Composer {
             .capture_action(cx.listener(|this, _: &MoveDown, _, cx| this.walk(1, cx)))
             .capture_action(cx.listener(|this, enter: &Enter, window, cx| {
                 // Enter goes no further: the field would hand it on, and the system write a line break of its own.
-                if !enter.shift {
-                    if !this.ends_dictation(true, window, cx) && !this.take(window, cx) {
-                        this.submit(window, cx);
-                    }
+                // In the search of the emoji it is not the message's.
+                if !this.writes(window, cx) {
+                    return;
+                }
+                this.settle(window, cx);
+                let goes_on = this.goes_on() && !enter.secondary;
+                if enter.shift && !goes_on {
+                    return;
+                }
+                let taken = !enter.shift
+                    && (this.ends_dictation(true, window, cx) || this.take(window, cx));
+                match goes_on {
+                    _ if taken => {}
+                    // A message with a look has lines: it is sent by the button, or with the main modifier.
+                    true => this.break_line(enter.shift, window, cx),
+                    false => this.submit(window, cx),
+                }
+                cx.stop_propagation();
+            }))
+            .capture_action(cx.listener(|this, _: &Undo, window, cx| {
+                if this.writes(window, cx) {
+                    this.step(true, window, cx);
+                    cx.stop_propagation();
+                }
+            }))
+            .capture_action(cx.listener(|this, _: &Redo, window, cx| {
+                if this.writes(window, cx) {
+                    this.step(false, window, cx);
+                    cx.stop_propagation();
+                }
+            }))
+            .capture_action(cx.listener(|this, _: &Copy, window, cx| {
+                if this.writes(window, cx) && this.copy(false, window, cx) {
+                    cx.stop_propagation();
+                }
+            }))
+            .capture_action(cx.listener(|this, _: &Cut, window, cx| {
+                if this.writes(window, cx) && this.copy(true, window, cx) {
                     cx.stop_propagation();
                 }
             }))
@@ -744,16 +807,30 @@ impl Render for Composer {
                     cx.notify();
                 }
             }))
-            .on_action(cx.listener(|this, _: &Bold, window, cx| this.wrap("*", "*", window, cx)))
-            .on_action(cx.listener(|this, _: &Italic, window, cx| this.wrap("_", "_", window, cx)))
-            .on_action(cx.listener(|this, _: &Strike, window, cx| this.wrap("~", "~", window, cx)))
+            .on_action(cx.listener(|this, _: &Bold, window, cx| {
+                this.formats = true;
+                this.mark(Mark::Bold, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &Italic, window, cx| {
+                this.formats = true;
+                this.mark(Mark::Italic, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &Strike, window, cx| {
+                this.formats = true;
+                this.mark(Mark::Strike, window, cx);
+            }))
             .on_action(cx.listener(|this, _: &Underline, window, cx| {
-                this.wrap("[u]", "[/u]", window, cx);
+                this.formats = true;
+                this.mark(Mark::Underline, window, cx);
             }))
             .on_action(cx.listener(|this, _: &Bullets, window, cx| {
-                this.line(Line::Bullet, window, cx);
+                this.formats = true;
+                this.turn_lines(Line::Bullet, window, cx);
             }))
-            .on_action(cx.listener(|this, _: &Link, window, cx| this.ask_link(window, cx)))
+            .on_action(cx.listener(|this, _: &Link, window, cx| {
+                this.formats = true;
+                this.ask_link(window, cx);
+            }))
             .on_action(cx.listener(|this, _: &Dictate, window, cx| this.dictate(window, cx)))
             .on_action(cx.listener(|this, _: &Screenshot, window, cx| this.screenshot(window, cx)))
             .children(self.above(cx))

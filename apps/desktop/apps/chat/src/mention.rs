@@ -145,6 +145,7 @@ impl Composer {
                 .tokens()
                 .iter()
                 .any(|token| token.range().end == chosen.end)
+            || self.look().is_code()
         {
             return;
         }

@@ -16,7 +16,7 @@ use gpui::{
     img, prelude::*, px, relative,
 };
 use gpui_component::{
-    ActiveTheme, Disableable, Icon, Sizable, WindowExt,
+    ActiveTheme, Disableable, Icon, Selectable, Sizable, WindowExt,
     button::{Button, ButtonCustomVariant, ButtonVariants},
     dialog::Dialog,
     input::{Input, InputState, Textarea, TextareaState},
@@ -194,11 +194,7 @@ pub fn tiny_button(id: impl Into<ElementId>) -> Button {
 }
 /// A button that matters beside the first: on a ground of its own, and quieter than `.primary()`.
 pub fn tonal(button: Button, cx: &App) -> Button {
-    let paint = cx.paint();
-    let (ground, ink) = match cx.global::<Look>().palette.id {
-        "google" => (paint.secondary_container, paint.on_secondary_container),
-        _ => (paint.primary_container, paint.on_primary_container),
-    };
+    let (ground, ink) = chosen(cx);
     let look = ButtonCustomVariant::new(cx)
         .color(ground)
         .foreground(ink)
@@ -206,6 +202,21 @@ pub fn tonal(button: Button, cx: &App) -> Button {
         .active(over(gpui::black(), 0.05, ground));
     // A look of one's own is drawn at a fifth of its color until the pointer comes, so the ground is said again.
     button.custom(look).bg(ground).px(px(16.))
+}
+/// The palette's color for what is chosen and is no main action.
+fn chosen(cx: &App) -> (Hsla, Hsla) {
+    let paint = cx.paint();
+    match cx.global::<Look>().palette.id {
+        "google" => (paint.secondary_container, paint.on_secondary_container),
+        _ => (paint.primary_container, paint.on_primary_container),
+    }
+}
+/// A button of a toolbar, which is on while what it makes is there: a bold letter, a list.
+pub fn held(button: Button, on: bool, cx: &App) -> Button {
+    let (ground, ink) = chosen(cx);
+    button
+        .selected(on)
+        .when(on, |button| button.bg(ground).text_color(ink))
 }
 /// A button that holds one of several values: the page's `select`, with its small triangle. What it holds is content
 /// and not an action, so it has the weight of a text.

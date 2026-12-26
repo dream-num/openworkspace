@@ -1,0 +1,510 @@
+//! What is written in the field, as it looks. The field holds the words, and here is kept how each of them looks: the
+//! signs that are sent for a look are never seen. What was changed can be taken back, a look as well as a word.
+
+use super::Composer;
+use crate::{
+    draft::Pick,
+    looks::{Drawn, Line, Look, Looks, Sent},
+    rich, stickers,
+    text::{LIMIT, Mark, named_links, units},
+};
+use gpui::{
+    AnyElement, App, Bounds, ClipboardItem, ClipboardString, ContentMask, Context, HighlightStyle,
+    IntoElement, ParentElement, Pixels, Styled, Window, div, fill, point, px, size,
+};
+use gpui_component::input::{
+    InlineToken, InlineTokenContext, InputContent, TextDecoration, TextareaState,
+};
+use ows_ui::Paints;
+use std::{
+    ops::Range,
+    time::{Duration, Instant},
+};
+
+/// Typing that goes on without a pause is taken back in one step.
+const PAUSE: Duration = Duration::from_millis(700);
+const STEPS: usize = 100;
+/// What the names of the pieces begin with that are drawn, and are nobody's names.
+const DRAWN: &str = "look:";
+/// What stands before a message's own text beside the words on the clipboard.
+const COPIED: &str = "ows-chat-message:";
+
+/// How the message stood before a change.
+struct Step {
+    looks: Looks,
+    chosen: Range<usize>,
+}
+
+#[derive(Default)]
+pub struct Pen {
+    looks: Looks,
+    /// What it is sent as.
+    source: String,
+    picks: Vec<Pick>,
+    /// What is selected, as it was seen last.
+    chosen: Range<usize>,
+    /// How the next letter looks, where that was said with nothing selected.
+    next: Option<Look>,
+    past: Vec<Step>,
+    future: Vec<Step>,
+    /// Whether letters were added or taken away last, and when.
+    typed: Option<(bool, Instant)>,
+}
+
+/// Who is named in the field, each where the name stands now.
+fn names(field: &TextareaState) -> Vec<Pick> {
+    let named = field.tokens().iter();
+    let named = named.filter(|token| !token.token().id().starts_with(DRAWN));
+    let named = named.map(|token| Pick {
+        id: token.token().id().to_string(),
+        start: token.range().start,
+        length: token.range().len(),
+    });
+    named.collect()
+}
+
+/// Where a part of the text stands in the field, line by line as it is broken there.
+fn lines(field: &TextareaState, place: Range<usize>, height: Pixels) -> Vec<Bounds<Pixels>> {
+    let mut lines: Vec<Bounds<Pixels>> = vec![];
+    let text = field.value();
+    // The field may be ahead of what is known of it.
+    let words = text.get(place.clone()).unwrap_or_default();
+    for (at, letter) in words.char_indices() {
+        let at = place.start + at;
+        if letter == '\n' {
+            continue;
+        }
+        let Some(own) = field.range_to_bounds(&(at..at + letter.len_utf8())) else {
+            continue;
+        };
+        // The last letter of a line ends where the next line begins. It is a space, as good as always.
+        let right = match own.size.width > px(0.) {
+            true => own.right(),
+            false => own.left() + px(4.),
+        };
+        match lines.last_mut() {
+            Some(line) if line.top() == own.top() => line.size.width = right - line.left(),
+            _ => {
+                let size = size(right - own.left(), height);
+                lines.push(Bounds::new(own.origin, size));
+            }
+        }
+    }
+    lines
+}
+
+/// The text for the field: each name is one piece, and so is what is drawn in place of its letters.
+fn content(looks: &Looks) -> InputContent {
+    let words = |place: &Range<usize>| looks.text[place.clone()].to_owned();
+    let named = looks.picks.iter().filter_map(|pick| {
+        let place = pick.start..pick.start + pick.length;
+        let words = looks.text.get(place.clone())?.to_owned();
+        Some((place, InlineToken::new(pick.id.clone(), words)))
+    });
+    let drawn = looks.drawn().into_iter().map(|(place, drawn)| {
+        let words = words(&place);
+        let token = match drawn {
+            Drawn::Bullet => InlineToken::new("look:bullet", words),
+            Drawn::Quote => InlineToken::new("look:quote", words),
+            Drawn::Emoji => InlineToken::new("look:emoji", words),
+            Drawn::Link => {
+                let label = named_links(&words).first().map(|link| link.1.to_owned());
+                let token = InlineToken::new("look:link", words);
+                match label {
+                    Some(label) => token.with_label(label),
+                    None => token,
+                }
+            }
+        };
+        (place, token)
+    });
+    let whole = InputContent::new(looks.text.clone());
+    named.chain(drawn).fold(whole, |content, (place, token)| {
+        content.clone().with_token(place, token).unwrap_or(content)
+    })
+}
+
+impl Composer {
+    /// What is written, as it is sent.
+    pub fn source(&self) -> &str {
+        &self.pen.source
+    }
+    /// The same with who is named in it. The field may be ahead, while letters are put together to a word.
+    pub fn written(&self, cx: &App) -> (String, Vec<Pick>) {
+        match self.ahead(cx) {
+            Some((looks, _)) => {
+                let sent = looks.sent();
+                (sent.text, sent.picks)
+            }
+            None => (self.pen.source.clone(), self.pen.picks.clone()),
+        }
+    }
+    /// What the field holds, where that is not what is known here, and what of it was typed.
+    fn ahead(&self, cx: &App) -> Option<(Looks, (Range<usize>, usize))> {
+        let field = self.field.read(cx);
+        let names = names(field);
+        let same = *field.text() == *self.pen.looks.text;
+        if same && names == self.pen.looks.picks {
+            return None;
+        }
+        let mut looks = self.pen.looks.clone();
+        let place = if same {
+            (0..0, 0)
+        } else {
+            looks.follow(&field.value(), field.cursor(), self.pen.next)
+        };
+        looks.picks = names;
+        Some((looks, place))
+    }
+
+    /// Takes in what was typed.
+    pub fn settle(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((looks, (gone, came))) = self.ahead(cx) else {
+            return;
+        };
+        let chosen = self.field.read(cx).selected_range();
+        let adds = gone.is_empty();
+        let small = gone.len().max(came) <= 8;
+        let follows = self.pen.typed.is_some_and(|(added, when)| {
+            added == adds && when.elapsed() < PAUSE && small && (adds != (came == 0))
+        });
+        let before = self.pen.looks.look_of(gone.start);
+        if !follows {
+            self.remember();
+        }
+        self.pen.future.clear();
+        self.pen.typed = Some((adds, Instant::now()));
+        if looks.text.is_empty() {
+            self.pen.next = None;
+        } else if came == 0 && !gone.is_empty() && !before.is_plain() {
+            // What is written in the place of what was taken away looks the same.
+            self.pen.next = Some(before);
+        }
+        let (looks, chosen, sent) = looks.settled(&chosen);
+        self.present(looks, sent, chosen, window, cx);
+    }
+
+    fn remember(&mut self) {
+        self.pen.past.push(Step {
+            looks: self.pen.looks.clone(),
+            chosen: self.pen.chosen.clone(),
+        });
+        if self.pen.past.len() > STEPS {
+            self.pen.past.remove(0);
+        }
+    }
+
+    /// Shows a message in the field that is written anew.
+    pub fn show_text(
+        &mut self,
+        source: &str,
+        picks: &[Pick],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let looks = Looks::read(source, picks);
+        let end = looks.text.len();
+        let sent = looks.sent();
+        self.pen = Pen::default();
+        self.present(looks, sent, end..end, window, cx);
+        // It is sent as it was, as long as nothing is changed in it.
+        self.pen.source = source.to_owned();
+        self.pen.picks = picks.to_vec();
+    }
+
+    fn present(
+        &mut self,
+        looks: Looks,
+        sent: Sent,
+        chosen: Range<usize>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let content = content(&looks);
+        // The cursor never stands inside of a piece.
+        let within = content.tokens().iter().map(|token| token.range());
+        let cut = |at: usize| {
+            let mut within = within.clone();
+            let piece = within.find(|piece| piece.start < at && at < piece.end);
+            piece.map_or(at, |piece| piece.end)
+        };
+        let chosen = cut(chosen.start)..cut(chosen.end);
+        self.field.update(cx, |field, cx| {
+            if *field.text() != *looks.text {
+                field.set_value(content, window, cx);
+                field.set_selected_range(chosen.clone(), cx);
+                return;
+            }
+            if field.selected_range() != chosen {
+                field.set_selected_range(chosen.clone(), cx);
+            }
+            // It takes none while a word is put together. That comes here again.
+            field.set_tokens(content, cx).ok();
+        });
+        self.pen.looks = looks;
+        self.pen.source = sent.text;
+        self.pen.picks = sent.picks;
+        self.pen.chosen = chosen;
+        self.dress(cx);
+        cx.notify();
+    }
+
+    /// Has the words look as they are to, in the colors there are now.
+    pub fn dress(&self, cx: &mut Context<Self>) {
+        let runs = self.pen.looks.runs().into_iter();
+        let runs = runs.map(|(place, look)| TextDecoration::new(place, dressed(look, cx)));
+        let runs: Vec<_> = runs.collect();
+        self.field.update(cx, |field, cx| {
+            if *field.text() == *self.pen.looks.text {
+                field.set_decorations(runs, cx);
+            }
+        });
+    }
+
+    /// Where the person goes in the text, a look that was only said is forgotten.
+    pub fn moved(&mut self, cx: &mut Context<Self>) {
+        let field = self.field.read(cx);
+        let chosen = field.selected_range();
+        if chosen != self.pen.chosen && *field.text() == *self.pen.looks.text {
+            self.pen.chosen = chosen;
+            self.pen.next = None;
+            self.pen.typed = None;
+            cx.notify();
+        }
+    }
+
+    /// Changes the message in one step that can be taken back.
+    fn change(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        change: impl FnOnce(&mut Looks, Range<usize>) -> (Range<usize>, Option<Look>),
+    ) {
+        self.settle(window, cx);
+        let mut looks = self.pen.looks.clone();
+        let (chosen, next) = change(&mut looks, self.pen.chosen.clone());
+        let (looks, chosen, sent) = looks.settled(&chosen);
+        // A look takes room as well. One that has none left is not given.
+        let long = units(&sent.text);
+        if long <= LIMIT || long <= units(&self.pen.source) {
+            self.remember();
+            self.pen.future.clear();
+            self.pen.typed = None;
+            self.pen.next = next;
+            self.present(looks, sent, chosen, window, cx);
+        }
+        self.field.update(cx, |field, cx| field.focus(window, cx));
+        self.changed(window, cx);
+    }
+
+    /// Takes the last step back, or does it again.
+    pub fn step(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.settle(window, cx);
+        let now = Step {
+            looks: self.pen.looks.clone(),
+            chosen: self.pen.chosen.clone(),
+        };
+        let pen = &mut self.pen;
+        let (from, to) = match back {
+            true => (&mut pen.past, &mut pen.future),
+            false => (&mut pen.future, &mut pen.past),
+        };
+        let Some(step) = from.pop() else { return };
+        to.push(now);
+        pen.next = None;
+        pen.typed = None;
+        let sent = step.looks.sent();
+        self.present(step.looks, sent, step.chosen, window, cx);
+        self.changed(window, cx);
+    }
+
+    /// Gives what is selected a look, or takes it away. With nothing selected, what is typed next has it.
+    pub fn mark(&mut self, mark: Mark, window: &mut Window, cx: &mut Context<Self>) {
+        self.settle(window, cx);
+        if !self.pen.chosen.is_empty() {
+            return self.change(window, cx, |looks, chosen| {
+                looks.turn(&chosen, mark);
+                (chosen, None)
+            });
+        }
+        let look = self.look();
+        if !look.block {
+            self.pen.next = Some(look.turned(mark));
+        }
+        self.field.update(cx, |field, cx| field.focus(window, cx));
+        cx.notify();
+    }
+    /// Makes the chosen lines a list, a quote or code, or plain again where all of them are that.
+    pub fn turn_lines(&mut self, line: Line, window: &mut Window, cx: &mut Context<Self>) {
+        let ends = line == Line::Block && self.pen.next == Some(Look::BLOCK);
+        self.change(window, cx, |looks, chosen| {
+            let (chosen, next) = looks.turn_lines(chosen, line);
+            (chosen, next.filter(|_| !ends))
+        });
+    }
+    pub fn break_line(&mut self, soft: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.change(window, cx, |looks, chosen| {
+            let cursor = looks.break_line(chosen, soft);
+            (cursor..cursor, None)
+        });
+    }
+    /// Writes something in the place of what stood at a place.
+    pub fn write_at(
+        &mut self,
+        place: Range<usize>,
+        words: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.change(window, cx, |looks, _| {
+            let end = place.start + words.len();
+            looks.replace(place, words, Look::default());
+            (end..end, None)
+        });
+    }
+
+    /// How what is selected looks, or what is typed next.
+    pub fn look(&self) -> Look {
+        let next = self.pen.next;
+        next.unwrap_or_else(|| self.pen.looks.look_at(&self.pen.chosen))
+    }
+    /// What the line is that the cursor stands in.
+    pub fn line(&self) -> Option<Line> {
+        match self.pen.next {
+            Some(next) if next.block => Some(Line::Block),
+            _ => self.pen.looks.line(self.pen.chosen.start),
+        }
+    }
+    /// The text of the field, and what is selected in it.
+    pub fn chosen(&self) -> (&str, Range<usize>) {
+        (&self.pen.looks.text, self.pen.chosen.clone())
+    }
+    /// Whether the message has more than one plain line to it. Then Enter goes on writing, and does not send.
+    pub fn goes_on(&self) -> bool {
+        self.formats || self.pen.next.is_some() || self.pen.looks.is_styled()
+    }
+
+    /// Copies what is selected with its looks, where it has any. Answers whether that was so.
+    pub fn copy(&mut self, cut: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        self.settle(window, cx);
+        let chosen = self.pen.chosen.clone();
+        let part = self.pen.looks.part(&chosen);
+        let sent = part.sent();
+        if part.text.is_empty() || sent.text == part.text {
+            return false;
+        }
+        let words = ClipboardString {
+            text: part.text,
+            metadata: Some(format!("{COPIED}{}", sent.text)),
+        };
+        cx.write_to_clipboard(ClipboardItem {
+            entries: vec![gpui::ClipboardEntry::String(words)],
+        });
+        if cut {
+            self.write_at(chosen, "", window, cx);
+        }
+        true
+    }
+    /// Puts words in that were copied: with their looks where they are from a message, else as they are.
+    pub fn paste_words(
+        &mut self,
+        words: &ClipboardString,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let copied = words.metadata.as_deref();
+        let copied = copied.and_then(|words| words.strip_prefix(COPIED));
+        let plain = words.text.replace("\r\n", "\n").replace('\r', "\n");
+        self.change(window, cx, |looks, chosen| {
+            let look = looks.look_at(&chosen);
+            let part = match copied {
+                // In code everything is code.
+                _ if look.is_code() => Looks::of(&plain, look),
+                Some(source) => Looks::read(source, &[]),
+                None => Looks::of(&plain, Look::default()),
+            };
+            let end = chosen.start + part.text.len();
+            looks.put(chosen, &part);
+            (end..end, None)
+        });
+    }
+
+    /// The grounds of code, drawn behind the field: it draws none itself where a piece of the text is drawn as one.
+    pub fn grounds(&self, cx: &App) -> impl IntoElement + use<> {
+        let code = self.pen.looks.runs().into_iter();
+        let code = code.filter_map(|(place, look)| look.is_code().then_some((place, look.block)));
+        let code: Vec<_> = code.collect();
+        let field = self.field.clone();
+        let ground = cx.paint().surface_container;
+        // The field has its place by the time this is drawn.
+        let draw = move |seen, (), window: &mut Window, cx: &mut App| {
+            let field = field.read(cx);
+            let height = window.line_height();
+            // What was scrolled out of the field is not seen beside it.
+            window.with_content_mask(Some(ContentMask { bounds: seen }), |window| {
+                for (place, block) in &code {
+                    let beside = px(if *block { 6. } else { 3. });
+                    for line in lines(field, place.clone(), height) {
+                        let from = line.origin - point(beside, px(-1.));
+                        let size = size(line.size.width + beside * 2., height - px(2.));
+                        let ground = fill(Bounds::new(from, size), ground);
+                        window.paint_quad(ground.corner_radii(px(4.)));
+                    }
+                }
+            });
+        };
+        gpui::canvas(|_, _, _| (), draw).absolute().inset_0()
+    }
+
+    /// A piece of the text that is drawn as one: a name, a link, an emoji, or what a line begins with.
+    pub fn piece(
+        &self,
+        piece: &InlineTokenContext,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> AnyElement {
+        let paint = cx.paint();
+        let look = self.pen.looks.look_of(piece.range().start);
+        let words = piece.token().label().clone();
+        let place = div()
+            .h(piece.line_height())
+            .flex()
+            .items_center()
+            .flex_none();
+        match &**piece.token().id() {
+            "look:bullet" => place.pr(px(6.)).child("\u{2022}").into_any_element(),
+            "look:quote" => place
+                .w(px(12.))
+                .border_l_3()
+                .border_color(paint.outline)
+                .into_any_element(),
+            "look:emoji" => {
+                // It is written with, not looked at: it moves once it is sent.
+                let still = crate::moving::When::Over { over: false };
+                let emoji = stickers::emoji(&words, 14., still, window, cx);
+                place.child(emoji).into_any_element()
+            }
+            id => {
+                let mut style = dressed(look, cx);
+                style.color = Some(paint.primary);
+                if id == "look:link" {
+                    style.underline = Some(rich::line());
+                } else {
+                    style.font_weight = Some(gpui::FontWeight::SEMIBOLD);
+                }
+                let long = words.len();
+                let words = gpui::StyledText::new(words).with_highlights([(0..long, style)]);
+                place.px(px(2.)).child(words).into_any_element()
+            }
+        }
+    }
+}
+
+/// How the field draws a look. It has one font, so that code is known by its ground alone until it is sent.
+fn dressed(look: Look, cx: &App) -> HighlightStyle {
+    let mut style = HighlightStyle::default();
+    for mark in look.marks() {
+        rich::dress(&mut style, mark, cx);
+    }
+    style
+}

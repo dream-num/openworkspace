@@ -6,8 +6,6 @@ use crate::{
     text::{self, EVERYONE, units},
     wire::Post,
 };
-use gpui_base::input::InlineToken;
-use gpui_component::input::InputContent;
 use ows_api::chat;
 use serde::{Deserialize, Serialize};
 
@@ -105,19 +103,6 @@ impl Draft {
         self.text.trim().is_empty() && self.files.is_empty() && !self.meeting
     }
 
-    /// The text for the field, with each name as one piece.
-    pub fn content(&self) -> InputContent {
-        let whole = InputContent::new(self.text.clone());
-        self.picks.iter().fold(whole, |content, pick| {
-            let place = pick.start..pick.start + pick.length;
-            let Some(words) = self.text.get(place.clone()) else {
-                return content;
-            };
-            let token = InlineToken::new(pick.id.clone(), words.to_owned());
-            content.clone().with_token(place, token).unwrap_or(content)
-        })
-    }
-
     /// Whom the text names, as the server wants it: with places in UTF-16 units.
     fn mentions(&self, workspace: &str, room: &str) -> Option<Vec<chat::message_edit::Mention>> {
         let named = self.picks.iter().filter(|pick| pick.id != ALL);
@@ -202,7 +187,6 @@ mod tests {
         assert_eq!((named[0].start, named[0].length), (5, 6));
         assert_eq!(named[0].r#ref.id, "grace");
         assert_eq!((sent.everyone, sent.files), (Some(true), None));
-        assert_eq!(draft.content().tokens().len(), 2);
         // What is recalled comes back as it was written.
         let mention = chat::message_remove::Mention {
             start: named[0].start,

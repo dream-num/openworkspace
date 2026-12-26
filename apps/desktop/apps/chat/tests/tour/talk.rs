@@ -33,7 +33,7 @@ fn talk(look: &str, language: Language, mark: &str) {
     tour.keys("shift-enter");
     tour.write("and the lists");
     tour.shot("writing");
-    tour.keys("enter");
+    tour.keys("secondary-enter");
     tour.wait("message I will bring the badges and the lists");
     let sent = "I will bring the *badges*\nand the lists";
     tour.until("the message on the server", |_| {

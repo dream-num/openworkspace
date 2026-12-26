@@ -101,6 +101,29 @@ const TAGS: [(&str, &str, Mark); 11] = [
     ("[color=yellow]", "[/color]", Mark::Color(Color::Yellow)),
     ("[color=grey]", "[/color]", Mark::Color(Color::Grey)),
 ];
+/// What a mark is written with around the words at `place`: the short sign where they are whole words and it is the
+/// only one, else the tags.
+pub fn written_with(
+    text: &str,
+    place: &Range<usize>,
+    mark: Mark,
+    alone: bool,
+) -> (&'static str, &'static str) {
+    let sign = match mark {
+        Mark::Bold => "*",
+        Mark::Italic => "_",
+        Mark::Strike => "~",
+        Mark::Code => "`",
+        Mark::Underline | Mark::Color(_) => "",
+    };
+    let words = alone && !sign.is_empty() && !text[place.clone()].contains(sign);
+    if words && opens_after(before(text, place.start)) && closes_before(after(text, place.end)) {
+        return (sign, sign);
+    }
+    let tag = TAGS.iter().find(|(.., known)| *known == mark);
+    tag.map_or(("", ""), |(open, close, _)| (open, close))
+}
+
 fn short(letter: char) -> Option<Mark> {
     Some(match letter {
         '*' => Mark::Bold,
@@ -113,7 +136,7 @@ fn short(letter: char) -> Option<Mark> {
 
 /// What is a space to the page: JavaScript counts the mark at the beginning of a file as one, and the old line end of
 /// some machines as none.
-fn is_space(letter: char) -> bool {
+pub fn is_space(letter: char) -> bool {
     letter == '\u{feff}' || letter.is_whitespace() && letter != '\u{85}'
 }
 
@@ -199,7 +222,7 @@ pub fn addresses(text: &str) -> Vec<Range<usize>> {
 }
 
 /// `[label](https://…)`: its place, its label and its address.
-fn named_links(text: &str) -> Vec<(Range<usize>, &str, &str)> {
+pub fn named_links(text: &str) -> Vec<(Range<usize>, &str, &str)> {
     let mut out = vec![];
     let mut from = 0;
     while let Some(at) = text[from..].find("](").map(|at| at + from) {
@@ -228,7 +251,10 @@ fn named_links(text: &str) -> Vec<(Range<usize>, &str, &str)> {
     out
 }
 
-fn inline(text: &str, offset: usize, named: &[Named], everyone: bool) -> Vec<Inline> {
+type Pieces = BTreeMap<usize, Piece>;
+
+/// What stands in a text as one thing: who is named, and the links.
+fn pieces(text: &str, offset: usize, named: &[Named], everyone: bool) -> Pieces {
     let mut pieces: Vec<(usize, Piece)> = vec![];
     let mut piece = |place: Range<usize>, node: Inline, whole: bool| {
         let end = place.end;
@@ -277,27 +303,69 @@ fn inline(text: &str, offset: usize, named: &[Named], everyone: bool) -> Vec<Inl
             kept.insert(start, piece);
         }
     }
-    marked(text, &kept, 0..text.len())
+    kept
 }
 
-fn marked(text: &str, pieces: &BTreeMap<usize, Piece>, place: Range<usize>) -> Vec<Inline> {
-    let Range { start, end } = place;
+fn inline(text: &str, offset: usize, named: &[Named], everyone: bool) -> Vec<Inline> {
+    let pieces = pieces(text, offset, named, everyone);
     let mut out = vec![];
-    let mut plain = String::new();
+    // The marks that are open, each with what stands before it.
+    let mut open: Vec<(Mark, Vec<Inline>)> = vec![];
+    marked(text, &pieces, 0..text.len(), &mut |part| match part {
+        Part::Words(place) => out.push(Inline::Text(text[place].to_owned())),
+        Part::Code(place) => out.push(Inline::Code(text[place].to_owned())),
+        Part::Piece(_, node) => out.push(node),
+        Part::Opens(mark) => open.push((mark, std::mem::take(&mut out))),
+        Part::Closes => {
+            if let Some((mark, before)) = open.pop() {
+                let children = std::mem::replace(&mut out, before);
+                out.push(Inline::Marked(mark, children));
+            }
+        }
+    });
+    out
+}
+
+/// What a line is made of, in its order, with the place of each in it.
+pub enum Part {
+    Words(Range<usize>),
+    Code(Range<usize>),
+    /// A name or a link.
+    Piece(Range<usize>, Inline),
+    Opens(Mark),
+    Closes,
+}
+/// Reads the lines of a paragraph, a quote or an item: what has no mark of its own around it, but all inside.
+pub fn parts(text: &str, offset: usize, named: &[Named], see: &mut dyn FnMut(Part)) {
+    let pieces = pieces(text, offset, named, false);
+    marked(text, &pieces, 0..text.len(), see);
+}
+
+fn marked(text: &str, pieces: &Pieces, place: Range<usize>, see: &mut dyn FnMut(Part)) {
+    let Range { start, end } = place;
     let mut at = start;
+    // Where the words begin that have been read since the last mark.
+    let mut plain = start;
+    let words = |plain: usize, at: usize, see: &mut dyn FnMut(Part)| {
+        if plain < at {
+            see(Part::Words(plain..at));
+        }
+    };
     while at < end {
         if let Some(piece) = pieces.get(&at) {
-            flush(&mut plain, &mut out);
+            words(plain, at, see);
             if matches!(piece.node, Inline::Link { .. }) && !piece.whole && piece.end > end {
                 let href = text[at..end].to_owned();
-                out.push(Inline::Link {
+                let node = Inline::Link {
                     text: href.clone(),
                     href,
-                });
+                };
+                see(Part::Piece(at..end, node));
             } else {
-                out.push(piece.node.clone());
+                see(Part::Piece(at..piece.end, piece.node.clone()));
             }
             at = piece.end;
+            plain = at;
             continue;
         }
         let Some(letter) = after(text, at) else { break };
@@ -313,30 +381,27 @@ fn marked(text: &str, pieces: &BTreeMap<usize, Piece>, place: Range<usize>) -> V
             && after(text, body).is_some_and(|letter| !is_space(letter))
             && let Some(close) = closing(text, pieces, body..end, letter, tag.map(|tag| tag.1))
         {
-            flush(&mut plain, &mut out);
-            out.push(match mark {
-                Mark::Code => Inline::Code(text[body..close].to_owned()),
-                mark => Inline::Marked(mark, marked(text, pieces, body..close)),
-            });
+            words(plain, at, see);
+            if mark == Mark::Code {
+                see(Part::Code(body..close));
+            } else {
+                see(Part::Opens(mark));
+                marked(text, pieces, body..close, see);
+                see(Part::Closes);
+            }
             at = close + tag.map_or(letter.len_utf8(), |(_, close, _)| close.len());
+            plain = at;
             continue;
         }
-        plain.push(letter);
         at += letter.len_utf8();
     }
-    flush(&mut plain, &mut out);
-    out
-}
-fn flush(plain: &mut String, out: &mut Vec<Inline>) {
-    if !plain.is_empty() {
-        out.push(Inline::Text(std::mem::take(plain)));
-    }
+    words(plain, at.min(end), see);
 }
 
 /// Where the mark that opened before `body` closes.
 fn closing(
     text: &str,
-    pieces: &BTreeMap<usize, Piece>,
+    pieces: &Pieces,
     body: Range<usize>,
     letter: char,
     tag: Option<&str>,
@@ -384,7 +449,7 @@ fn closing(
 }
 
 /// The number or dot a line of a list begins with: how long it is, and whether the list counts.
-fn item(line: &str) -> Option<(usize, bool)> {
+pub fn item(line: &str) -> Option<(usize, bool)> {
     let indent = line.len() - line.trim_start_matches(is_space).len();
     let rest = &line[indent..];
     let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
@@ -401,65 +466,91 @@ fn item(line: &str) -> Option<(usize, bool)> {
     (space > 0).then_some((indent + sign + space, ordered))
 }
 
-pub fn blocks(text: &str, named: &[Named], everyone: bool) -> Vec<Block> {
-    let mut out: Vec<Block> = vec![];
-    let mut paragraph: Option<Range<usize>> = None;
-    let read = |place: Range<usize>| inline(&text[place.clone()], place.start, named, everyone);
-    let end_paragraph = |paragraph: &mut Option<Range<usize>>, out: &mut Vec<Block>| {
-        if let Some(place) = paragraph.take() {
-            out.push(Block::Paragraph(read(place)));
-        }
-    };
+/// What the lines of a stretch of the text are.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Words,
+    Quote,
+    Item { ordered: bool },
+    Code,
+}
+/// Lines that are read together. Only words and code are more than one.
+pub struct Stretch {
+    pub kind: Kind,
+    /// What a quote or an item begins with.
+    pub sign: Range<usize>,
+    pub body: Range<usize>,
+}
+
+/// The stretches of a text, in their order. The lines around code belong to none.
+pub fn stretches(text: &str) -> Vec<Stretch> {
+    let mut out: Vec<Stretch> = vec![];
+    let is_fence = |line: &str| line.trim_matches(is_space) == "```";
     let mut offset = 0;
-    let mut lines = text.split('\n').peekable();
-    let mut in_list = false;
+    let mut lines = text.split('\n');
     while let Some(line) = lines.next() {
         let start = offset;
-        offset += line.len() + 1;
-        if line.trim_matches(is_space) == "```" {
-            end_paragraph(&mut paragraph, &mut out);
-            in_list = false;
-            let mut body = vec![];
+        let end = start + line.len();
+        offset = end + 1;
+        let (kind, sign) = if is_fence(line) {
+            let from = offset.min(text.len());
+            let mut to = from;
             for line in lines.by_ref() {
+                let begins = offset;
                 offset += line.len() + 1;
-                if line.trim_matches(is_space) == "```" {
+                if is_fence(line) {
                     break;
                 }
-                body.push(line);
+                to = begins + line.len();
             }
-            out.push(Block::Code(body.join("\n")));
+            out.push(Stretch {
+                kind: Kind::Code,
+                sign: from..from,
+                body: from..to,
+            });
+            continue;
         } else if let Some(rest) = line.strip_prefix('>') {
-            end_paragraph(&mut paragraph, &mut out);
-            in_list = false;
-            let rest = rest.strip_prefix(' ').unwrap_or(rest);
-            let place = start + line.len() - rest.len()..start + line.len();
-            out.push(Block::Quote(read(place)));
+            (Kind::Quote, 1 + usize::from(rest.starts_with(' ')))
         } else if let Some((sign, ordered)) = item(line) {
-            end_paragraph(&mut paragraph, &mut out);
-            let words = read(start + sign..start + line.len());
-            match out.last_mut() {
-                Some(Block::List {
-                    ordered: same,
-                    items,
-                }) if in_list && *same == ordered => {
-                    items.push(words);
-                }
-                _ => out.push(Block::List {
-                    ordered,
-                    items: vec![words],
-                }),
-            }
-            in_list = true;
+            (Kind::Item { ordered }, sign)
         } else {
-            in_list = false;
-            let end = start + line.len();
-            match &mut paragraph {
-                Some(place) => place.end = end,
-                None => paragraph = Some(start..end),
+            (Kind::Words, 0)
+        };
+        match out.last_mut() {
+            Some(last) if last.kind == Kind::Words && kind == Kind::Words => last.body.end = end,
+            _ => out.push(Stretch {
+                kind,
+                sign: start..start + sign,
+                body: start + sign..end,
+            }),
+        }
+    }
+    out
+}
+
+pub fn blocks(text: &str, named: &[Named], everyone: bool) -> Vec<Block> {
+    let read = |place: Range<usize>| inline(&text[place.clone()], place.start, named, everyone);
+    let mut out: Vec<Block> = vec![];
+    for stretch in stretches(text) {
+        match stretch.kind {
+            Kind::Words => out.push(Block::Paragraph(read(stretch.body))),
+            Kind::Quote => out.push(Block::Quote(read(stretch.body))),
+            Kind::Code => out.push(Block::Code(text[stretch.body].to_owned())),
+            Kind::Item { ordered } => {
+                let words = read(stretch.body);
+                match out.last_mut() {
+                    Some(Block::List {
+                        ordered: same,
+                        items,
+                    }) if *same == ordered => items.push(words),
+                    _ => out.push(Block::List {
+                        ordered,
+                        items: vec![words],
+                    }),
+                }
             }
         }
     }
-    end_paragraph(&mut paragraph, &mut out);
     out
 }
 
@@ -873,6 +964,8 @@ mod tests {
     #[test]
     fn a_line_without_marks() {
         assert_eq!(snippet("*Ship* it\n_now_", 40), "Ship it now");
+        let named = "See [The plan](https://example.com/plan)";
+        assert_eq!(snippet(named, 40), "See The plan");
         assert_eq!(snippet("a long line", 6), "a lon\u{2026}");
         assert_eq!(
             first_outside("http://127.0.0.1/#/x https://example.com/b.", "https://w").as_deref(),

@@ -46,6 +46,30 @@ fn tone(color: Color, dark: bool) -> Option<u32> {
     Some(if dark { on_dark } else { light })
 }
 
+/// The line under what is underlined, and under a link.
+pub fn line() -> UnderlineStyle {
+    UnderlineStyle {
+        thickness: px(1.),
+        ..Default::default()
+    }
+}
+/// What a mark makes of the letters in it: the same in a message and in the field that writes it.
+pub fn dress(style: &mut HighlightStyle, mark: Mark, cx: &App) {
+    match mark {
+        Mark::Bold => style.font_weight = Some(FontWeight::BOLD),
+        Mark::Italic => style.font_style = Some(FontStyle::Italic),
+        Mark::Strike => {
+            style.strikethrough = Some(StrikethroughStyle {
+                thickness: px(1.),
+                ..Default::default()
+            });
+        }
+        Mark::Underline => style.underline = Some(line()),
+        Mark::Color(color) => style.color = Some(shade(color, cx)),
+        Mark::Code => {}
+    }
+}
+
 /// Where a part of a text leads.
 #[derive(Clone)]
 enum Leads {
@@ -137,10 +161,7 @@ impl Laid<'_> {
                 Inline::Link { href, text } => {
                     let style = HighlightStyle {
                         color: Some(paint.primary),
-                        underline: Some(UnderlineStyle {
-                            thickness: px(1.),
-                            ..Default::default()
-                        }),
+                        underline: Some(line()),
                         ..style
                     };
                     let place = self.push(text, style);
@@ -175,24 +196,7 @@ impl Laid<'_> {
                 Inline::Everyone => _ = self.push(EVERYONE, named),
                 Inline::Marked(mark, children) => {
                     let mut style = style;
-                    match mark {
-                        Mark::Bold => style.font_weight = Some(FontWeight::BOLD),
-                        Mark::Italic => style.font_style = Some(FontStyle::Italic),
-                        Mark::Strike => {
-                            style.strikethrough = Some(StrikethroughStyle {
-                                thickness: px(1.),
-                                ..Default::default()
-                            });
-                        }
-                        Mark::Underline => {
-                            style.underline = Some(UnderlineStyle {
-                                thickness: px(1.),
-                                ..Default::default()
-                            });
-                        }
-                        Mark::Color(color) => style.color = Some(shade(*color, cx)),
-                        Mark::Code => {}
-                    }
+                    dress(&mut style, *mark, cx);
                     self.add(children, style, me, cx);
                 }
             }

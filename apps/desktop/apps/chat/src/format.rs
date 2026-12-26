@@ -1,21 +1,20 @@
-//! Formatting what is written: the marks around words, the beginnings of lines, links, and the bar that offers them.
+//! Formatting what is written: the keys for it, links, and the bar that offers all of it.
 
-use crate::{composer::Composer, rich::shade, text::Color};
+use crate::{
+    composer::Composer,
+    looks::Line,
+    rich::shade,
+    text::{Color, Mark, is_space, named_links},
+};
 use gpui::{
-    AnyElement, App, AppContext, Context, IntoElement, ParentElement, SharedString, Styled, Window,
+    Anchor, AnyElement, App, AppContext, Context, IntoElement, ParentElement, Styled, Window,
     actions, div, px,
 };
-use gpui_component::{
-    Selectable,
-    button::Button,
-    input::InputState,
-    menu::{DropdownMenu, PopupMenuItem},
-};
+use gpui_component::{Disableable, button::Button, input::InputState, popover::Popover};
 use ows_ui::{
-    Named, Words, main_key,
-    parts::{Ask, column, field, icon_button, input, row, symbol},
+    Named, Paints, Words, main_key,
+    parts::{Ask, column, field, held, icon_button, icon_mark, input, row},
 };
-use std::ops::Range;
 
 actions!(
     chat,
@@ -48,108 +47,26 @@ const COLORS: [(&str, Color); 6] = [
     ("grey", Color::Grey),
 ];
 
-/// What a line begins with.
-#[derive(Clone, Copy, PartialEq)]
-pub enum Line {
-    Bullet,
-    Number,
-    Quote,
-}
-impl Line {
-    fn mark(self, at: usize) -> String {
-        match self {
-            Self::Bullet => "- ".into(),
-            Self::Number => format!("{}. ", at + 1),
-            Self::Quote => "> ".into(),
-        }
-    }
-    /// How long the mark is that a line has already.
-    fn found(self, line: &str) -> Option<usize> {
-        match self {
-            Self::Bullet => line.starts_with("- ").then_some(2),
-            Self::Quote => line.starts_with("> ").then_some(2),
-            Self::Number => {
-                let digits = line.bytes().take_while(u8::is_ascii_digit).count();
-                (digits > 0 && line[digits..].starts_with(". ")).then_some(digits + 2)
-            }
-        }
-    }
-}
-
-/// Where each line begins that a selection touches.
-fn lines(text: &str, chosen: &Range<usize>) -> Vec<usize> {
-    let first = text[..chosen.start].rfind('\n').map_or(0, |at| at + 1);
-    let within = text[first..chosen.end].match_indices('\n');
-    let more = within.map(|(at, _)| first + at + 1);
-    std::iter::once(first).chain(more).collect()
-}
-
 impl Composer {
-    /// Puts a mark around what is chosen, or takes it away where it is there.
-    pub fn wrap(&mut self, open: &str, close: &str, window: &mut Window, cx: &mut Context<Self>) {
-        self.field.update(cx, |state, cx| {
-            let chosen = state.selected_range();
-            let text = state.value();
-            let inside =
-                text[..chosen.start].ends_with(open) && text[chosen.end..].starts_with(close);
-            if inside {
-                state.set_selected_range(chosen.end..chosen.end + close.len(), cx);
-                state.replace("", window, cx);
-                state.set_selected_range(chosen.start - open.len()..chosen.start, cx);
-                state.replace("", window, cx);
-                let start = chosen.start - open.len();
-                state.set_selected_range(start..chosen.end - open.len(), cx);
-            } else {
-                // From the end, so that the names inside stay the pieces they are.
-                state.set_selected_range(chosen.end..chosen.end, cx);
-                state.insert(close.to_owned(), window, cx);
-                state.set_selected_range(chosen.start..chosen.start, cx);
-                state.insert(open.to_owned(), window, cx);
-                state.set_selected_range(chosen.start + open.len()..chosen.end + open.len(), cx);
-            }
-            state.focus(window, cx);
-        });
-        self.changed(window, cx);
-    }
-
-    /// Makes the chosen lines a list or a quote, or plain again where all of them are one.
-    pub fn line(&mut self, line: Line, window: &mut Window, cx: &mut Context<Self>) {
-        self.field.update(cx, |state, cx| {
-            let (chosen, text) = (state.selected_range(), state.value());
-            let starts = lines(&text, &chosen);
-            let all = starts.iter().all(|at| line.found(&text[*at..]).is_some());
-            let mut end = chosen.end;
-            for (at, start) in starts.into_iter().enumerate().rev() {
-                if let (true, Some(length)) = (all, line.found(&text[start..])) {
-                    state.set_selected_range(start..start + length, cx);
-                    state.replace("", window, cx);
-                    end = end.saturating_sub(length);
-                } else {
-                    let mark = line.mark(at);
-                    state.set_selected_range(start..start, cx);
-                    end += mark.len();
-                    state.insert(mark, window, cx);
-                }
-            }
-            state.set_selected_range(end..end, cx);
-            state.focus(window, cx);
-        });
-        self.changed(window, cx);
-    }
-
     /// Asks for an address and what it is called.
     pub fn ask_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let state = self.field.read(cx);
-        let chosen = state.selected_range();
-        let words = state.value()[chosen.clone()].to_owned();
+        self.settle(window, cx);
+        if self.look().block {
+            return;
+        }
+        let (text, chosen) = self.chosen();
+        let words = text[chosen.clone()].to_owned();
         let is_address = |text: &str| {
             let web = text.starts_with("http://") || text.starts_with("https://");
             web && text.len() > 10 && !text.contains([' ', '\n', '<', '>', '"', '`'])
         };
-        let (label, address) = if is_address(&words) {
-            (String::new(), words)
-        } else {
-            (words, "https://".into())
+        // A link that is there already is asked for again with what it has.
+        let known = named_links(&words).into_iter().next();
+        let known = known.filter(|(place, ..)| *place == (0..words.len()));
+        let (label, address) = match known {
+            Some((_, label, address)) => (label.to_owned(), address.to_owned()),
+            None if is_address(&words) => (String::new(), words),
+            None => (words, "https://".into()),
         };
         let label = cx.new(|cx| InputState::new(window, cx).default_value(label));
         let address = cx.new(|cx| InputState::new(window, cx).default_value(address));
@@ -185,11 +102,26 @@ impl Composer {
                     format!("[{label}]({address})")
                 };
                 view.update(cx, |this, cx| {
-                    this.field.update(cx, |state, cx| {
-                        state.set_selected_range(chosen.clone(), cx);
-                        state.replace(link, window, cx);
-                    });
-                    this.changed(window, cx);
+                    let (text, _) = this.chosen();
+                    let Some((before, after)) =
+                        text.get(..chosen.start).zip(text.get(chosen.end..))
+                    else {
+                        return;
+                    };
+                    // An address on its own begins and ends at a space.
+                    let bare = !link.starts_with('[');
+                    let ends = |letter: Option<char>| letter.is_none_or(is_space);
+                    let front = if bare && !ends(before.chars().next_back()) {
+                        " "
+                    } else {
+                        ""
+                    };
+                    let back = if bare && !ends(after.chars().next()) {
+                        " "
+                    } else {
+                        ""
+                    };
+                    this.write_at(chosen.clone(), &format!("{front}{link}{back}"), window, cx);
                 });
                 true
             },
@@ -198,142 +130,154 @@ impl Composer {
         );
     }
 
-    /// The bar with everything that formats.
+    /// The bar with everything that formats, in the page's groups. Each button shows whether the cursor stands in what
+    /// it makes.
     pub fn formats(&self, cx: &mut Context<Self>) -> AnyElement {
-        let wrapping = |name: &'static str,
-                        icon,
-                        label: &str,
-                        open: &'static str,
-                        close,
-                        cx: &mut Context<Self>| {
-            icon_button(name, icon, cx.text(label))
-                .on_click(
-                    cx.listener(move |this, _, window, cx| this.wrap(open, close, window, cx)),
-                )
+        let (look, line) = (self.look(), self.line());
+        let part = || div().w(px(1.)).h(px(20.)).mx(px(6.)).flex_none();
+        let part = || part().bg(cx.paint().outline_variant);
+        let (first, second, third) = (part(), part(), part());
+        let mark = |name, icon, label, keys: Option<&str>, mark, cx: &mut Context<Self>| {
+            // Code is read as it is written: nothing else formats it.
+            self.tool(name, icon, label, keys, look.has(mark), look.block, cx)
+                .on_click(cx.listener(move |this, _, window, cx| this.mark(mark, window, cx)))
                 .named(name)
-                .into_any_element()
         };
-        let lining = |name: &'static str, icon, label: &str, line, cx: &mut Context<Self>| {
-            icon_button(name, icon, cx.text(label))
-                .on_click(cx.listener(move |this, _, window, cx| this.line(line, window, cx)))
+        let lines = |name, icon, label, keys: Option<&str>, kind, cx: &mut Context<Self>| {
+            let closed = look.block && kind != Line::Block;
+            self.tool(name, icon, label, keys, line == Some(kind), closed, cx)
+                .on_click(cx.listener(move |this, _, window, cx| this.turn_lines(kind, window, cx)))
                 .named(name)
-                .into_any_element()
         };
-        let link = icon_button("link", "link", cx.text("chat.insertLink"))
+        let bold = mark(
+            "bold",
+            "format_bold",
+            "chat.bold",
+            Some("B"),
+            Mark::Bold,
+            cx,
+        );
+        let italic = Mark::Italic;
+        let italic = mark(
+            "italic",
+            "format_italic",
+            "chat.italic",
+            Some("I"),
+            italic,
+            cx,
+        );
+        let under = Mark::Underline;
+        let icon = "format_underlined";
+        let under = mark("underline", icon, "chat.underline", Some("U"), under, cx);
+        let label = "chat.strikethrough";
+        let icon = "strikethrough_s";
+        let strike = mark("strike", icon, label, Some("+X"), Mark::Strike, cx);
+        let label = "chat.bulletedList";
+        let icon = "format_list_bulleted";
+        let bullets = lines("bullets", icon, label, Some("+8"), Line::Bullet, cx);
+        let label = "chat.numberedList";
+        let icon = "format_list_numbered";
+        let numbers = lines("numbers", icon, label, None, Line::Number, cx);
+        let label = "chat.blockQuote";
+        let quote = lines("quote-line", "format_quote", label, None, Line::Quote, cx);
+        let link = self
+            .tool(
+                "link",
+                "link",
+                "chat.insertLink",
+                Some("K"),
+                false,
+                look.block,
+                cx,
+            )
             .on_click(cx.listener(|this, _, window, cx| this.ask_link(window, cx)))
             .named("link");
+        let code = mark("code", "code", "chat.code", None, Mark::Code, cx);
+        let label = "chat.codeBlock";
+        let block = lines("code-block", "code_blocks", label, None, Line::Block, cx);
         row()
             .relative()
             .flex_wrap()
-            .gap(px(2.))
-            .child(wrapping("bold", "format_bold", "chat.bold", "*", "*", cx))
-            .child(wrapping(
-                "italic",
-                "format_italic",
-                "chat.italic",
-                "_",
-                "_",
-                cx,
-            ))
-            .child(wrapping(
-                "underline",
-                "format_underlined",
-                "chat.underline",
-                "[u]",
-                "[/u]",
-                cx,
-            ))
+            .children([bold, italic, under])
             .child(self.colors(cx))
-            .child(wrapping(
-                "strike",
-                "strikethrough_s",
-                "chat.strikethrough",
-                "~",
-                "~",
-                cx,
-            ))
-            .child(lining(
-                "bullets",
-                "format_list_bulleted",
-                "chat.bulletedList",
-                Line::Bullet,
-                cx,
-            ))
-            .child(lining(
-                "numbers",
-                "format_list_numbered",
-                "chat.numberedList",
-                Line::Number,
-                cx,
-            ))
-            .child(lining(
-                "quote-line",
-                "format_quote",
-                "chat.blockQuote",
-                Line::Quote,
-                cx,
-            ))
-            .child(link)
-            .child(wrapping("code", "code", "chat.code", "`", "`", cx))
-            .child(wrapping(
-                "code-block",
-                "code_blocks",
-                "chat.codeBlock",
-                "```\n",
-                "\n```",
-                cx,
-            ))
+            .child(strike)
+            .child(first)
+            .children([bullets, numbers])
+            .child(second)
+            .children([quote, link])
+            .child(third)
+            .children([code, block])
             .named("formats")
             .into_any_element()
     }
 
+    /// One button of the bar. `keys` are what is pressed with the main modifier, and with Shift behind a plus.
+    #[allow(clippy::too_many_arguments)]
+    fn tool(
+        &self,
+        name: &'static str,
+        icon: &'static str,
+        label: &str,
+        keys: Option<&str>,
+        on: bool,
+        closed: bool,
+        cx: &App,
+    ) -> Button {
+        let label = cx.text(label);
+        let hint = match keys {
+            Some(keys) => format!("{label} ({})", pressed(keys)).into(),
+            None => label.clone(),
+        };
+        let button = icon_button(name, icon, label).size(px(32.)).tooltip(hint);
+        held(button, on, cx).disabled(closed)
+    }
+
     fn colors(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let look = self.look();
+        let on = look.marks().any(|mark| matches!(mark, Mark::Color(_)));
+        let label = "chat.textColor";
+        let button = self.tool("ink", "format_color_text", label, None, on, look.block, cx);
         let view = cx.entity();
-        let label = cx.text("chat.textColor");
-        let button = icon_button("color", "format_color_text", label).selected(false);
-        div()
-            .relative()
-            .named("color")
-            .child(Button::dropdown_menu(button, move |menu, _, cx| {
-                COLORS.into_iter().fold(menu, |menu, (color, ink)| {
+        let turn = cx.listener(|this: &mut Self, open: &bool, _, cx| {
+            this.inks = *open;
+            cx.notify();
+        });
+        let offered = Popover::new("inks")
+            .anchor(Anchor::BottomLeft)
+            .open(self.inks && !look.block)
+            .on_open_change(turn)
+            .trigger(button)
+            .content(move |_, _, cx| {
+                let colors = COLORS.into_iter().map(|(name, ink)| {
                     let view = view.clone();
-                    let label = cx.text(&format!("chat.color.{color}"));
-                    let read: SharedString = label.clone();
-                    let item = PopupMenuItem::element(move |_, cx| {
-                        let ink = shade(ink, cx);
-                        row()
-                            .relative()
-                            .gap(px(8.))
-                            .child(symbol("format_color_text").size(px(18.)).text_color(ink))
-                            .child(label.clone())
-                            .named(format!("color {color}"))
-                    });
-                    menu.item(
-                        item.accessibility_label(read)
-                            .on_click(move |_, window, cx| {
-                                let open = format!("[color={color}]");
-                                view.update(cx, |this, cx| {
-                                    this.wrap(&open, "[/color]", window, cx)
-                                });
-                            }),
-                    )
-                })
-            }))
+                    let mark = Mark::Color(ink);
+                    let dot = div().size(px(20.)).rounded_full().bg(shade(ink, cx));
+                    let ink = icon_mark(name, dot, cx.text(&format!("chat.color.{name}")));
+                    held(ink.size(px(32.)), look.has(mark), cx)
+                        .on_click(move |_, window, cx| {
+                            view.update(cx, |this, cx| {
+                                this.inks = false;
+                                this.mark(mark, window, cx);
+                            });
+                        })
+                        .named(format!("color {name}"))
+                });
+                row().relative().children(colors.collect::<Vec<_>>())
+            });
+        div().relative().named("color").child(offered)
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_selection_touches_whole_lines() {
-        let text = "one\ntwo\nthree";
-        assert_eq!(lines(text, &(1..2)), [0]);
-        assert_eq!(lines(text, &(5..9)), [4, 8]);
-        assert_eq!(lines(text, &(3..3)), [0]);
-        assert_eq!(Line::Number.found("12. twelve"), Some(4));
-        assert_eq!(Line::Number.found("12 twelve"), None);
-        assert_eq!(Line::Bullet.found("-none"), None);
+/// Keys with the system's main modifier, as the system writes them.
+pub fn pressed(keys: &str) -> String {
+    let (shift, key) = match keys.strip_prefix('+') {
+        Some(key) => (true, key),
+        None => (false, keys),
+    };
+    if cfg!(target_os = "macos") {
+        let shift = if shift { "\u{21e7}" } else { "" };
+        return format!("{shift}\u{2318}{key}");
     }
+    let shift = if shift { "Shift+" } else { "" };
+    format!("Ctrl+{shift}{key}")
 }

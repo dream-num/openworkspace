@@ -37,6 +37,7 @@ mod home;
 mod invitation;
 mod kinds;
 mod links;
+mod looks;
 mod manage;
 mod marks;
 mod mention;

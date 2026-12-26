@@ -27,13 +27,13 @@ fn write(look: &str, language: Language, mark: &str) {
     tour.write("look: ");
     tour.keys("secondary-b");
     tour.write("today");
-    tour.keys("end");
+    tour.keys("secondary-b");
     tour.write(" :rocket");
     tour.wait("offer \u{1f680}");
     tour.keys("down up enter shift-enter");
     tour.write("Second line");
     tour.shot("written");
-    tour.keys("enter");
+    tour.keys("secondary-enter");
     let said = "Hello @Grace Hopper look: *today* \u{1f680}\nSecond line";
     tour.wait("message Hello @Grace Hopper look: today \u{1f680} Second line");
     tour.pass(std::time::Duration::from_millis(500));
@@ -43,8 +43,7 @@ fn write(look: &str, language: Language, mark: &str) {
     assert_eq!(named["ref"]["id"], sample.grace, "{message}");
     assert_eq!((&named["start"], &named["length"]), (&json!(6), &json!(13)));
 
-    // The bar with the formats, and a link by its dialog.
-    tour.click("format");
+    // The bar with the formats, which the shortcut opened, and a link by its dialog.
     tour.wait("formats");
     tour.click("bullets");
     tour.write("First");
