@@ -69,6 +69,8 @@ As built: steps 1 to 3. Its second part (DESIGN.md, "E3's second part as built")
 
 The existing native Mail CI job runs the HTTP/MCP exchange on each database. For the production desktop variant, set `WORKSPACE_TEST_IMAP_WEB_ROOT` to the built Web Mail assets when running `node --test --test-concurrency=1 tests/support/mail-vacation-native.ts` with `WORKSPACE_TEST_DATABASE_URL` pointing to a disposable PostgreSQL database. Its temporary certificate is trusted only within the test process (Node.js 24.5 or later); OpenSSL creates it for the loopback listeners.
 
+Domain setup (MAIL-007, MAIL-010, MAIL-022) adds a resumable guide and editable services, member and department scope with primary mailbox selection, and relay and DNS checks. Exercise the policy through HTTP and MCP in [the API suite](../../apps/api/src/mail-external-bp40.test.ts), then the [employee and administrator flows](../../tests/mail-external.spec.ts) and [hosted delivery](../../tests/mail-core.spec.ts). Public MX changes and live AWS delivery remain operator checks.
+
 ## E4: Delivery, original messages, sheet cards, privacy
 
 Needs: E2.

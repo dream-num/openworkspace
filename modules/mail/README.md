@@ -23,11 +23,16 @@ Message rows show attachment names and accessible Drive files under the subject.
 
 ## Mail setup
 
-In Admin › Apps › Mail, open **Configuration guide**. These paths can coexist.
+In Admin › Apps › Mail, start from the overview. **Start setup** becomes **Add mail service** after configuration. **Finish later** keeps the current step and public service details in the same browser tab for the same administrator and organization. Passwords and grants are excluded. Discarding the draft leaves any already saved changes in place. The two employee paths can coexist.
 
-- **Connect existing mailboxes** keeps the provider’s MX and filtering. Choose the service employees use. Gmail and Microsoft 365 lead to the application settings. For other providers, choose a work mailbox preset or enter the two servers. Allow the hosts, then optionally recommend them under a name employees recognize. When this is the only available connection for a first mailbox, Mail › Add a mailbox opens the short form directly. Members check their address and sign in or enter their own app password. Back opens all choices.
+- **Connect existing mailboxes** keeps the provider’s MX and filtering. Choose Gmail or Microsoft 365 for OAuth, or set the IMAP and SMTP servers together. Approve both hosts separately from saving the service. Give each domain a recognizable name. Limit access to departments and their descendants or individual members if needed. Employees see eligible services, with their domain suggested first. Each employee still signs in or provides an app password.
 - **Host mailboxes in OWS** checks domain ownership, links to the existing server and member assignment pages, and walks through inbound routing and outbound SMTP separately. Members with an assigned mailbox can open Mail directly. The deployment operator owns the [SMTP listener and optional scanners](../../services/mail/README.md). The DNS operator changes MX only after confirming forwarding, access rules and a pilot mailbox.
-- **Send system notifications only** uses the sender and test in Workspace mail. It does not create mailboxes or change employee delivery.
+
+Use **Mail services** to search, edit, disable or remove a domain connection and manage the server and provider settings. To keep using the original organization-wide suggestion, open **Recommend a mailbox to employees**. **Mailboxes** shows hosted and connected accounts. Administrators can choose a personal mailbox as primary. Composing from All inboxes uses that address when available. A specific inbox or reply keeps its own sender. Shared mailboxes and aliases retain their existing rights.
+
+Use the separate **Open Workspace mail** link on the overview for system notifications and their delivery test. Notification settings do not create employee mailboxes.
+
+For Amazon SES, enter the region to fill the SMTP relay host, port 587 and STARTTLS. Use the SMTP credentials for that region. The preset does not provision an AWS account. To receive through SES Mail Manager, forward from its ingress endpoint to a separate OWS host. In **Migration**, check the expected MX against live DNS and confirm external delivery in a pilot inbox before retiring the old service. Keep the original MX records for rollback.
 
 For internal receiving with an outgoing relay, choose **Use an SMTP relay** and **Save and test connection**. A fixed sender replaces the sender address on relayed mail. Select **Receive internal mail only** and apply the organization default. OWS preserves the outbound rule, domain list and narrower overrides. The review screen can send a diagnostic message with a separate click. Confirm receipt in the destination inbox. Public incoming routes remain plans. The guide cannot verify gateway firewall rules or scanner availability. See the [setup interaction](../../docs/ui/mail.md#mail-setup) and [administrator runbook](skills/admin-mail-providers/SKILL.md).
 
