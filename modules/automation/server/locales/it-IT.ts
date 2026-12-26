@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "{step} non è installato o non è disponibile per i flussi qui.",
   "flows.restart": "L’accesso è scaduto o i dati sono illeggibili. Riprova in Impostazioni › Connessioni.",
   "flows.timeout": "Il tempo per l’accesso è scaduto. Accedi di nuovo.",
-  "flows.untitled": "Flusso senza titolo"
+  "flows.untitled": "Flusso senza titolo",
+  "automation.refusal.privateOnly": "La tua organizzazione consente a flussi e agenti di usare solo servizi sulle proprie macchine, e {name} non è tra questi.",
+  "automation.refusal.privateData": "Non è stato inviato nulla a {name}. La tua organizzazione conserva questo tipo di dati sui propri server.",
+  "automation.refusal.region": "Non è stato inviato nulla a {name}. {reason}",
+  "automation.refusal.ownServers": "La tua organizzazione non consente di aggiungere o modificare server MCP personali.",
+  "automation.refusal.webhooksDepartment": "I webhook in entrata sono disattivati per questo reparto.",
+  "automation.refusal.webhooksOrganization": "I webhook in entrata sono disattivati per la tua organizzazione.",
+  "automation.refusal.webhooksFix": "Chiedi a un amministratore di attivare i webhook in entrata per la tua organizzazione o il tuo reparto.",
 };

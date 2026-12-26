@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "الخطوة {step} غير مثبّتة أو غير متاحة للتدفقات هنا.",
   "flows.restart": "انتهت مهلة تسجيل الدخول أو تعذّرت قراءة بياناته. أعد المحاولة من الإعدادات › الاتصالات.",
   "flows.timeout": "انتهت مهلة تسجيل الدخول. سجّل الدخول مجددًا.",
-  "flows.untitled": "مسار عمل بلا عنوان"
+  "flows.untitled": "مسار عمل بلا عنوان",
+  "automation.refusal.privateOnly": "تسمح مؤسستك للتدفقات والوكلاء باستخدام الخدمات الموجودة على أجهزتها فقط، و{name} ليست منها.",
+  "automation.refusal.privateData": "لم يُرسَل أي شيء إلى {name}. تحتفظ مؤسستك بهذا النوع من البيانات على خوادمها.",
+  "automation.refusal.region": "لم يُرسَل أي شيء إلى {name}. {reason}",
+  "automation.refusal.ownServers": "لا تسمح مؤسستك للأشخاص بإضافة خوادم MCP خاصة بهم أو تغييرها.",
+  "automation.refusal.webhooksDepartment": "خطافات الويب الواردة متوقفة لهذا القسم.",
+  "automation.refusal.webhooksOrganization": "خطافات الويب الواردة متوقفة لمؤسستك.",
+  "automation.refusal.webhooksFix": "اطلب من مسؤول تشغيل خطافات الويب الواردة لمؤسستك أو قسمك.",
 };

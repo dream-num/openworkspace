@@ -20,6 +20,7 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import { checkAddress, newSecret, verify, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
 import { A2A_VERSION, agentSteps } from "@open-workspace/automation-contracts/agents";
+import { texts } from "./texts.ts";
 import { A2A_HEADER, errorOf, getTask, hasEnded, NotA2a, readAnswer, sendMessage, type AgentAnswer } from "./a2a.ts";
 import { dataKinds, notAllowed } from "./kinds.ts";
 import { answerBody, createOutside, refusalOf, type OutsideTransport, type ProofSecrets } from "./outside.ts";
@@ -305,7 +306,7 @@ export function startConnections(options: ConnectionsOptions) {
   };
 
   /** What a step must pass before it may call: the connection, its operation, who uses it and what it would send. */
-  async function admitted(workspace: string, actor: { id: string; name: string }, input: StepInput, definition: FlowDocument, pointer: string, task: unknown) {
+  async function admitted(workspace: string, actor: { id: string; name: string }, input: StepInput, definition: FlowDocument, pointer: string, task: unknown, reader: Pick<ExecutionContext, "localization"> = {}) {
     const connection = await repository.connection(workspace, input.connection);
     if (!connection) throw new WorkspaceError("not_found", `There is no connection ${input.connection} in this organization: it was never added, or it was removed.`, { hint: `${adminHint} Then choose it in the step, or resume the run.` });
     if (!connection.enabled) throw new WorkspaceError("not_enabled", `The connection ${connection.name} is turned off.`, { hint: "An administrator can turn it on in Admin › Apps › Connections for flows; then resume the run." });
@@ -319,7 +320,7 @@ export function startConnections(options: ConnectionsOptions) {
       });
     }
     if (!connection.data.private && await settings.privateOnly(workspace)) {
-      throw new WorkspaceError("forbidden", `Your organization keeps its flows to services that run on its own machines (the setting automation.connectionsPrivateOnly), and ${connection.name} is not marked as one.`, { hint: "An administrator marks the connection as the company's own, or changes the setting in Admin › Apps › Flows settings." });
+      throw new WorkspaceError("forbidden", (await texts(reader))("automation.refusal.privateOnly", { name: connection.name }), { detail: { resolution: "forbidden_by_policy", rule: "automation.connectionsPrivateOnly", level: "organization" }, hint: "An administrator marks the connection as the company's own, or changes the setting in Admin › Apps › Flows settings." });
     }
     // A call sends its body; a message to an agent its text and data (F4).
     const given = (task as { with?: { body?: unknown; text?: unknown; data?: unknown } } | undefined)?.with;
@@ -893,7 +894,7 @@ export function startConnections(options: ConnectionsOptions) {
     }
     if (findings.length || typeof input.connection !== "string" || typeof input.operation !== "string") return findings;
     try {
-      const { connection, kinds } = await admitted(context.workspace, context.actor, input as StepInput, definition, pointer, task);
+      const { connection, kinds } = await admitted(context.workspace, context.actor, input as StepInput, definition, pointer, task, context);
       const limit = await settings.callbackSeconds(context.workspace);
       if (typeof input.timeoutSeconds === "number" && input.timeoutSeconds > limit) {
         findings.push({ severity: "warning", code: "callback_time", message: `Your organization lets a step wait ${limit} seconds for a callback at most; this step asks for ${input.timeoutSeconds}.`, fix: "It will wait as long as the organization allows.", path: "/timeoutSeconds" });

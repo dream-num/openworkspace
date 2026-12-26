@@ -18,4 +18,11 @@ export default {
   "automation.breaker.openedTitle": "Outside connection circuit breaker opened ({connection})",
   "automation.breaker.openedBody": "{connection} tripped its circuit breaker after {failures, number} consecutive failures. Affected flow runs are held until recovery. Outside contact (manual only): {contact}.",
   "automation.breaker.openedNoContact": "{connection} tripped its circuit breaker after {failures, number} consecutive failures. Affected flow runs are held until recovery.",
+  "automation.refusal.privateOnly": "Your organization lets flows and agents use only services on its own machines, and {name} is not one of them.",
+  "automation.refusal.privateData": "Nothing was sent to {name}. Your organization keeps this kind of data on its own servers.",
+  "automation.refusal.region": "Nothing was sent to {name}. {reason}",
+  "automation.refusal.ownServers": "Your organization does not let people add or change MCP servers of their own.",
+  "automation.refusal.webhooksDepartment": "Incoming webhooks are turned off for this department.",
+  "automation.refusal.webhooksOrganization": "Incoming webhooks are turned off for your organization.",
+  "automation.refusal.webhooksFix": "Ask an administrator to turn on incoming webhooks for your organization or department.",
 };

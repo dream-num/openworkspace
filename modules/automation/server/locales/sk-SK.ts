@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "Krok {step} tu nie je nainštalovaný alebo dostupný pre toky.",
   "flows.restart": "Čas na prihlásenie vypršal alebo sa údaje nedajú prečítať. Skúste to znova v časti Nastavenia › Pripojenia.",
   "flows.timeout": "Čas na prihlásenie vypršal. Prihláste sa znova.",
-  "flows.untitled": "Postup bez názvu"
+  "flows.untitled": "Postup bez názvu",
+  "automation.refusal.privateOnly": "Vaša organizácia povoľuje tokom a agentom používať iba služby na vlastných počítačoch a {name} medzi ne nepatrí.",
+  "automation.refusal.privateData": "Do {name} sa nič neodoslalo. Vaša organizácia uchováva tento druh údajov na vlastných serveroch.",
+  "automation.refusal.region": "Do {name} sa nič neodoslalo. {reason}",
+  "automation.refusal.ownServers": "Vaša organizácia nepovoľuje pridávať ani meniť vlastné servery MCP.",
+  "automation.refusal.webhooksDepartment": "Prichádzajúce webhooky sú pre toto oddelenie vypnuté.",
+  "automation.refusal.webhooksOrganization": "Prichádzajúce webhooky sú pre vašu organizáciu vypnuté.",
+  "automation.refusal.webhooksFix": "Požiadajte správcu, aby zapol prichádzajúce webhooky pre vašu organizáciu alebo oddelenie.",
 };

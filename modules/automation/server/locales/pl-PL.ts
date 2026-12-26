@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "Tutaj {step} nie jest zainstalowany lub dostępny dla przepływów.",
   "flows.restart": "Upłynął czas logowania lub nie można odczytać danych. Zaloguj się ponownie w sekcji Ustawienia › Połączenia.",
   "flows.timeout": "Upłynął limit czasu logowania. Zaloguj się ponownie.",
-  "flows.untitled": "Przepływ bez tytułu"
+  "flows.untitled": "Przepływ bez tytułu",
+  "automation.refusal.privateOnly": "Twoja organizacja pozwala przepływom i agentom korzystać tylko z usług na własnych maszynach, a {name} do nich nie należy.",
+  "automation.refusal.privateData": "Do {name} niczego nie wysłano. Twoja organizacja przechowuje tego rodzaju dane na własnych serwerach.",
+  "automation.refusal.region": "Do {name} niczego nie wysłano. {reason}",
+  "automation.refusal.ownServers": "Twoja organizacja nie pozwala dodawać ani zmieniać własnych serwerów MCP.",
+  "automation.refusal.webhooksDepartment": "Przychodzące webhooki są wyłączone dla tego działu.",
+  "automation.refusal.webhooksOrganization": "Przychodzące webhooki są wyłączone dla Twojej organizacji.",
+  "automation.refusal.webhooksFix": "Poproś administratora o włączenie przychodzących webhooków dla Twojej organizacji lub działu.",
 };

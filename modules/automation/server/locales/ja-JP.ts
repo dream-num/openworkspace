@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "ここでは {step} が未インストールか、フローで利用できません。",
   "flows.restart": "ログインがタイムアウトしたか、ログイン情報を読み取れません。［設定］›［接続］からやり直してください。",
   "flows.timeout": "ログインがタイムアウトしました。もう一度ログインしてください。",
-  "flows.untitled": "無題のフロー"
+  "flows.untitled": "無題のフロー",
+  "automation.refusal.privateOnly": "組織の設定により、フローとエージェントが使えるのは自社のマシン上のサービスだけです。{name} はそれに含まれていません。",
+  "automation.refusal.privateData": "{name} には何も送信されていません。組織はこの種類のデータを自社のサーバーに保持しています。",
+  "automation.refusal.region": "{name} には何も送信されていません。{reason}",
+  "automation.refusal.ownServers": "組織の設定により、個人の MCP サーバーを追加または変更することはできません。",
+  "automation.refusal.webhooksDepartment": "この部門では受信 Webhook がオフになっています。",
+  "automation.refusal.webhooksOrganization": "組織では受信 Webhook がオフになっています。",
+  "automation.refusal.webhooksFix": "組織または部門で受信 Webhook をオンにするよう、管理者に依頼してください。",
 };

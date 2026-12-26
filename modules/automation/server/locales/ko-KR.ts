@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "여기서는 {step}이 설치되지 않았거나 흐름에 제공되지 않습니다.",
   "flows.restart": "로그인 시간이 초과되었거나 로그인 정보를 읽을 수 없습니다. 설정 › 연결에서 다시 로그인하세요.",
   "flows.timeout": "로그인 시간이 초과되었습니다. 다시 로그인하세요.",
-  "flows.untitled": "제목 없는 흐름"
+  "flows.untitled": "제목 없는 흐름",
+  "automation.refusal.privateOnly": "조직에서는 플로와 에이전트가 자체 머신의 서비스만 사용하도록 허용하며, {name}은(는) 여기에 포함되지 않습니다.",
+  "automation.refusal.privateData": "{name}(으)로 아무것도 전송되지 않았습니다. 조직에서는 이 종류의 데이터를 자체 서버에 보관합니다.",
+  "automation.refusal.region": "{name}(으)로 아무것도 전송되지 않았습니다. {reason}",
+  "automation.refusal.ownServers": "조직에서 개인 MCP 서버를 추가하거나 변경하는 것을 허용하지 않습니다.",
+  "automation.refusal.webhooksDepartment": "이 부서에서는 수신 웹훅이 꺼져 있습니다.",
+  "automation.refusal.webhooksOrganization": "조직에서 수신 웹훅이 꺼져 있습니다.",
+  "automation.refusal.webhooksFix": "관리자에게 조직이나 부서의 수신 웹훅을 켜 달라고 요청하세요.",
 };

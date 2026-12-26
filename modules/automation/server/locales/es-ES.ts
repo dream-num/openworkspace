@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "{step} no está instalado o no está disponible para los flujos aquí.",
   "flows.restart": "La sesión ha caducado o no se puede leer. Vuelve a iniciarla en Configuración › Conexiones.",
   "flows.timeout": "Se agotó el tiempo de espera. Vuelve a iniciar sesión.",
-  "flows.untitled": "Flujo sin título"
+  "flows.untitled": "Flujo sin título",
+  "automation.refusal.privateOnly": "Tu organización solo permite que los flujos y los agentes usen servicios de sus propias máquinas, y {name} no es uno de ellos.",
+  "automation.refusal.privateData": "No se envió nada a {name}. Tu organización conserva este tipo de datos en sus propios servidores.",
+  "automation.refusal.region": "No se envió nada a {name}. {reason}",
+  "automation.refusal.ownServers": "Tu organización no permite añadir ni cambiar servidores MCP propios.",
+  "automation.refusal.webhooksDepartment": "Los webhooks entrantes están desactivados para este departamento.",
+  "automation.refusal.webhooksOrganization": "Los webhooks entrantes están desactivados para tu organización.",
+  "automation.refusal.webhooksFix": "Pide a un administrador que active los webhooks entrantes para tu organización o departamento.",
 };

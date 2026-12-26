@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "گام {step} اینجا نصب نشده یا برای گردش کار در دسترس نیست.",
   "flows.restart": "مهلت ورود تمام شده یا اطلاعات ورود خوانده نمی‌شود. از تنظیمات › اتصال‌ها دوباره وارد شوید.",
   "flows.timeout": "مهلت ورود تمام شد. دوباره وارد شوید.",
-  "flows.untitled": "گردش‌کار بدون عنوان"
+  "flows.untitled": "گردش‌کار بدون عنوان",
+  "automation.refusal.privateOnly": "سازمان شما به جریان‌ها و عامل‌ها فقط اجازهٔ استفاده از سرویس‌های روی دستگاه‌های خودش را می‌دهد و {name} جزو آن‌ها نیست.",
+  "automation.refusal.privateData": "چیزی به {name} فرستاده نشد. سازمان شما این نوع داده را روی کارسازهای خودش نگه می‌دارد.",
+  "automation.refusal.region": "چیزی به {name} فرستاده نشد. {reason}",
+  "automation.refusal.ownServers": "سازمان شما اجازه نمی‌دهد افراد کارسازهای MCP خودشان را بیفزایند یا تغییر دهند.",
+  "automation.refusal.webhooksDepartment": "وب‌هوک‌های ورودی برای این بخش خاموش هستند.",
+  "automation.refusal.webhooksOrganization": "وب‌هوک‌های ورودی برای سازمان شما خاموش هستند.",
+  "automation.refusal.webhooksFix": "از مدیر بخواهید وب‌هوک‌های ورودی را برای سازمان یا بخش شما روشن کند.",
 };

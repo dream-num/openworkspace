@@ -39,6 +39,7 @@ import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import { checkAddress, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import {
   assertWithinRunWindow, checkPostgresHost, ConnectionConcurrencyLimiter, detectSchemaDrift, executeDatabaseQuery,
   executeHttpOperation, inferSchema, parsePostgresUrlSafe, probeSucceeded, sqlProbe, testDataConnection, validateRunWindow, validateSqlQuery, validateSqlitePath,
@@ -2257,7 +2258,7 @@ export function startDataSync(options: DataSyncOptions) {
     }, async (input, context) => {
       const layer = input.layer ?? "personal";
       if (layer !== "personal") {
-        throw new WorkspaceError("forbidden", "Organization and department data connections must be created via the administrative capability automation.dataconnection.admin.create.");
+        throw new WorkspaceError("forbidden", "An administrator creates the connections of the organization and its departments.", { hint: "Use `automation.dataconnection.admin.create`.", hintCapabilities: ["automation.dataconnection.admin.create"] });
       }
       const name = input.name.trim();
       if (!name) throw new WorkspaceError("invalid_input", "Connection name is required.");
@@ -2380,7 +2381,7 @@ export function startDataSync(options: DataSyncOptions) {
         if (!isOrgAdmin(context)) {
           const matched = await matchDeptScopePrivilege(context.workspace, context.actor.id, departmentId, "departments.connections");
           if (!matched) {
-            throw new WorkspaceError("forbidden", "You need the departments.connections privilege over this department to create a department data connection.");
+            throw await privilegeRefusal(context, ["departments.connections"], "department");
           }
           noteAudit(context, { adminScope: matched });
         } else if (memberships?.departmentExists && !await memberships.departmentExists(context.workspace, departmentId)) {
@@ -2492,12 +2493,11 @@ export function startDataSync(options: DataSyncOptions) {
       const current = await repository.dataConnection(context.workspace, input.id);
       if (!current) throw new WorkspaceError("not_found", `Data connection "${input.id}" does not exist.`);
       if (current.layer !== "personal") {
-        throw new WorkspaceError("forbidden", "Organization and department data connections must be updated via the administrative capability automation.dataconnection.admin.update.");
+        throw new WorkspaceError("forbidden", "An administrator changes the connections of the organization and its departments.", { hint: "Use `automation.dataconnection.admin.update`.", hintCapabilities: ["automation.dataconnection.admin.update"] });
       }
       if (current.ownerUserId !== context.actor.id) {
-        throw new WorkspaceError("forbidden", isOrgAdmin(context)
-          ? "Use automation.dataconnection.personal.disable to disable or re-enable another member's personal connection."
-          : "You cannot modify another person's personal data connection.");
+        throw new WorkspaceError("forbidden", "You cannot change another person's data connection.",
+          isOrgAdmin(context) ? { hint: "An administrator turns it off and on with `automation.dataconnection.personal.disable`.", hintCapabilities: ["automation.dataconnection.personal.disable"] } : {});
       }
       if (!current.enabled && current.disabledBy !== context.actor.id && input.enabled) {
         throw new WorkspaceError("forbidden", "Only an administrator can restore this connection.");
@@ -2660,7 +2660,7 @@ export function startDataSync(options: DataSyncOptions) {
       const current = await repository.dataConnection(context.workspace, input.id);
       if (!current) throw new WorkspaceError("not_found", `Data connection "${input.id}" does not exist.`);
       if (current.layer === "personal") {
-        throw new WorkspaceError("forbidden", "Personal connections cannot be altered via automation.dataconnection.admin.update; use automation.dataconnection.personal.disable for the kill switch.");
+        throw new WorkspaceError("forbidden", "An administrator cannot change a person's own connection, only turn it off.", { hint: "Use `automation.dataconnection.personal.disable`.", hintCapabilities: ["automation.dataconnection.personal.disable"] });
       }
       if (input.expectedVersion !== undefined && current.version !== input.expectedVersion) {
         throw new WorkspaceError("conflict", "This data connection was changed by someone else. Reload and retry.");
@@ -2673,7 +2673,7 @@ export function startDataSync(options: DataSyncOptions) {
         const matched = current.departmentId
           ? await matchDeptScopePrivilege(context.workspace, context.actor.id, current.departmentId, "departments.connections")
           : undefined;
-        if (!matched) throw new WorkspaceError("forbidden", "You need departments.connections over this department to modify its data connection.");
+        if (!matched) throw await privilegeRefusal(context, ["departments.connections"], "department");
         noteAudit(context, { adminScope: matched });
       }
 
@@ -2803,10 +2803,10 @@ export function startDataSync(options: DataSyncOptions) {
       const current = await repository.dataConnection(context.workspace, id);
       if (!current) throw new WorkspaceError("not_found", `Data connection "${id}" does not exist.`);
       if (current.layer !== "personal") {
-        throw new WorkspaceError("forbidden", "Organization and department data connections must be deleted via the administrative capability automation.dataconnection.admin.delete.");
+        throw new WorkspaceError("forbidden", "An administrator deletes the connections of the organization and its departments.", { hint: "Use `automation.dataconnection.admin.delete`.", hintCapabilities: ["automation.dataconnection.admin.delete"] });
       }
       if (current.ownerUserId !== context.actor.id) {
-        throw new WorkspaceError("forbidden", "You cannot delete another person's personal data connection via automation.dataconnection.delete.");
+        throw new WorkspaceError("forbidden", "You cannot delete another person's data connection.");
       }
       if (current.secretRef) await secrets.write("", current.secretRef).catch(() => undefined);
       await repository.atomically(async (store) => {
@@ -2845,7 +2845,7 @@ export function startDataSync(options: DataSyncOptions) {
         const matched = current.departmentId
           ? await matchDeptScopePrivilege(context.workspace, context.actor.id, current.departmentId, "departments.connections")
           : undefined;
-        if (!matched) throw new WorkspaceError("forbidden", "You need departments.connections over this department to delete its data connection.");
+        if (!matched) throw await privilegeRefusal(context, ["departments.connections"], "department");
         noteAudit(context, { adminScope: matched });
       }
       if (current.layer === "personal" && !isOrgAdmin(context)) {
@@ -3083,7 +3083,7 @@ export function startDataSync(options: DataSyncOptions) {
           ? await matchDeptScopePrivilege(context.workspace, context.actor.id, connection.departmentId, "departments.connections")
           : undefined;
         if (!matched) {
-          throw new WorkspaceError("forbidden", "You need departments.connections over this department to publish a department data node.");
+          throw await privilegeRefusal(context, ["departments.connections"], "department");
         }
         noteAudit(context, { adminScope: matched });
       }
@@ -3228,7 +3228,7 @@ export function startDataSync(options: DataSyncOptions) {
         const matched = node.departmentId
           ? await matchDeptScopePrivilege(context.workspace, context.actor.id, node.departmentId, "departments.connections")
           : undefined;
-        if (!matched) throw new WorkspaceError("forbidden", "You need departments.connections over this department to modify its data node.");
+        if (!matched) throw await privilegeRefusal(context, ["departments.connections"], "department");
         noteAudit(context, { adminScope: matched });
       }
       const currentVersion = await repository.dataNodeVersion(context.workspace, node.id, node.currentVersion);
@@ -3407,7 +3407,7 @@ export function startDataSync(options: DataSyncOptions) {
         const matched = node.departmentId
           ? await matchDeptScopePrivilege(context.workspace, context.actor.id, node.departmentId, "departments.connections")
           : undefined;
-        if (!matched) throw new WorkspaceError("forbidden", "You need departments.connections over this department to delete its data node.");
+        if (!matched) throw await privilegeRefusal(context, ["departments.connections"], "department");
         noteAudit(context, { adminScope: matched });
       }
       await repository.atomically(async (store) => {
@@ -3546,7 +3546,7 @@ export function startDataSync(options: DataSyncOptions) {
         // Department admin with departments.connections granting a department node strictly inside their scope!
         if (!node.departmentId) throw new WorkspaceError("forbidden", "This department node has no department scope.");
         const nodeMatch = await matchDeptScopePrivilege(context.workspace, context.actor.id, node.departmentId, "departments.connections");
-        if (!nodeMatch) throw new WorkspaceError("forbidden", "You need departments.connections over this node's department to grant it.");
+        if (!nodeMatch) throw await privilegeRefusal(context, ["departments.connections"], "department");
         if (input.subjectKind === "department") {
           const targetMatch = await matchDeptScopePrivilege(context.workspace, context.actor.id, input.subjectId, "departments.connections", includeDescendants);
           if (!targetMatch) {
@@ -3578,7 +3578,7 @@ export function startDataSync(options: DataSyncOptions) {
           throw new WorkspaceError("forbidden", "Department administrators cannot grant organization nodes onward to arbitrary groups.");
         }
         if (!adminScopeMatch || !targetDeptId) {
-          throw new WorkspaceError("forbidden", "You need departments.nodeGrants covering this target strictly inside your department scope.");
+          throw await privilegeRefusal(context, ["departments.nodeGrants"], "department");
         }
 
         // Find an active parent grant that covers targetDeptId (and descendants if requested) AND allows regranting!

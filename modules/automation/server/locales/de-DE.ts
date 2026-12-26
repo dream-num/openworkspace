@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "{step} ist hier nicht installiert oder für Abläufe nicht verfügbar.",
   "flows.restart": "Die Anmeldung ist abgelaufen oder nicht lesbar. Starten Sie sie unter Einstellungen › Verbindungen erneut.",
   "flows.timeout": "Die Anmeldung hat zu lange gedauert. Melden Sie sich erneut an.",
-  "flows.untitled": "Unbenannter Ablauf"
+  "flows.untitled": "Unbenannter Ablauf",
+  "automation.refusal.privateOnly": "Ihre Organisation lässt Abläufe und Agenten nur Dienste auf eigenen Rechnern nutzen, und {name} gehört nicht dazu.",
+  "automation.refusal.privateData": "An {name} wurde nichts gesendet. Ihre Organisation behält diese Art von Daten auf eigenen Servern.",
+  "automation.refusal.region": "An {name} wurde nichts gesendet. {reason}",
+  "automation.refusal.ownServers": "Ihre Organisation lässt nicht zu, dass Personen eigene MCP-Server hinzufügen oder ändern.",
+  "automation.refusal.webhooksDepartment": "Eingehende Webhooks sind für diese Abteilung ausgeschaltet.",
+  "automation.refusal.webhooksOrganization": "Eingehende Webhooks sind für Ihre Organisation ausgeschaltet.",
+  "automation.refusal.webhooksFix": "Bitten Sie einen Administrator, eingehende Webhooks für Ihre Organisation oder Abteilung einzuschalten.",
 };

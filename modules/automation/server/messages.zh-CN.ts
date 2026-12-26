@@ -18,4 +18,11 @@ export default {
   "automation.breaker.openedTitle": "外部连接熔断器已打开（{connection}）",
   "automation.breaker.openedBody": "连接 {connection} 在连续失败 {failures, number} 次后触发熔断，受影响的流程运行已暂挂，等待恢复。外部联系人（仅限人工联系）：{contact}。",
   "automation.breaker.openedNoContact": "连接 {connection} 在连续失败 {failures, number} 次后触发熔断，受影响的流程运行已暂挂，等待恢复。",
+  "automation.refusal.privateOnly": "你的组织只允许流程和智能体使用自有机器上的服务，而“{name}”不在其中。",
+  "automation.refusal.privateData": "未向“{name}”发送任何内容。你的组织只在自有服务器上保存此类数据。",
+  "automation.refusal.region": "未向“{name}”发送任何内容。{reason}",
+  "automation.refusal.ownServers": "你的组织不允许成员添加或更改自己的 MCP 服务器。",
+  "automation.refusal.webhooksDepartment": "此部门已关闭传入 Webhook。",
+  "automation.refusal.webhooksOrganization": "你的组织已关闭传入 Webhook。",
+  "automation.refusal.webhooksFix": "请管理员为你的组织或部门开启传入 Webhook。",
 };

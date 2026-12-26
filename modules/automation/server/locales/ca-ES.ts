@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "{step} no està instal·lat o no està disponible per als fluxos aquí.",
   "flows.restart": "La sessió ha caducat o no es pot llegir. Torna a iniciar-la a Configuració › Connexions.",
   "flows.timeout": "S’ha esgotat el temps d’espera. Torna a iniciar la sessió.",
-  "flows.untitled": "Flux sense títol"
+  "flows.untitled": "Flux sense títol",
+  "automation.refusal.privateOnly": "La teva organització només permet que els fluxos i els agents facin servir serveis de les seves màquines, i {name} no n’és un.",
+  "automation.refusal.privateData": "No s’ha enviat res a {name}. La teva organització conserva aquest tipus de dades als seus servidors.",
+  "automation.refusal.region": "No s’ha enviat res a {name}. {reason}",
+  "automation.refusal.ownServers": "La teva organització no permet afegir ni canviar servidors MCP propis.",
+  "automation.refusal.webhooksDepartment": "Els webhooks entrants estan desactivats per a aquest departament.",
+  "automation.refusal.webhooksOrganization": "Els webhooks entrants estan desactivats per a la teva organització.",
+  "automation.refusal.webhooksFix": "Demana a un administrador que activi els webhooks entrants per a la teva organització o departament.",
 };

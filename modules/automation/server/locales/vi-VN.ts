@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "{step} chưa được cài đặt hoặc không khả dụng cho quy trình ở đây.",
   "flows.restart": "Đã hết thời gian đăng nhập hoặc không đọc được thông tin đăng nhập. Hãy thử lại trong Cài đặt › Kết nối.",
   "flows.timeout": "Đã hết thời gian đăng nhập. Hãy đăng nhập lại.",
-  "flows.untitled": "Luồng chưa có tiêu đề"
+  "flows.untitled": "Luồng chưa có tiêu đề",
+  "automation.refusal.privateOnly": "Tổ chức của bạn chỉ cho phép luồng và tác nhân dùng dịch vụ trên máy của tổ chức, và {name} không nằm trong số đó.",
+  "automation.refusal.privateData": "Không có gì được gửi đến {name}. Tổ chức của bạn giữ loại dữ liệu này trên máy chủ riêng.",
+  "automation.refusal.region": "Không có gì được gửi đến {name}. {reason}",
+  "automation.refusal.ownServers": "Tổ chức của bạn không cho phép thêm hoặc thay đổi máy chủ MCP cá nhân.",
+  "automation.refusal.webhooksDepartment": "Webhook đến đã bị tắt cho phòng ban này.",
+  "automation.refusal.webhooksOrganization": "Webhook đến đã bị tắt cho tổ chức của bạn.",
+  "automation.refusal.webhooksFix": "Hãy nhờ quản trị viên bật webhook đến cho tổ chức hoặc phòng ban của bạn.",
 };

@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "{step} n’est pas installé ou proposé aux flux ici.",
   "flows.restart": "La connexion a expiré ou ses données sont illisibles. Recommencez dans Paramètres › Connexions.",
   "flows.timeout": "Le délai de connexion a expiré. Reconnectez-vous.",
-  "flows.untitled": "Flux sans titre"
+  "flows.untitled": "Flux sans titre",
+  "automation.refusal.privateOnly": "Votre organisation n’autorise les flux et les agents à utiliser que les services de ses propres machines, et {name} n’en fait pas partie.",
+  "automation.refusal.privateData": "Rien n’a été envoyé à {name}. Votre organisation conserve ce type de données sur ses propres serveurs.",
+  "automation.refusal.region": "Rien n’a été envoyé à {name}. {reason}",
+  "automation.refusal.ownServers": "Votre organisation n’autorise pas l’ajout ou la modification de serveurs MCP personnels.",
+  "automation.refusal.webhooksDepartment": "Les webhooks entrants sont désactivés pour ce service.",
+  "automation.refusal.webhooksOrganization": "Les webhooks entrants sont désactivés pour votre organisation.",
+  "automation.refusal.webhooksFix": "Demandez à un administrateur d’activer les webhooks entrants pour votre organisation ou votre service.",
 };

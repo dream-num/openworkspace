@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "{step} belum diinstal atau tidak tersedia untuk alur di sini.",
   "flows.restart": "Waktu masuk habis atau datanya tidak terbaca. Masuk lagi melalui Setelan › Koneksi.",
   "flows.timeout": "Waktu masuk habis. Silakan masuk lagi.",
-  "flows.untitled": "Alur tanpa judul"
+  "flows.untitled": "Alur tanpa judul",
+  "automation.refusal.privateOnly": "Organisasi Anda hanya mengizinkan alur dan agen memakai layanan di mesinnya sendiri, dan {name} bukan salah satunya.",
+  "automation.refusal.privateData": "Tidak ada yang dikirim ke {name}. Organisasi Anda menyimpan jenis data ini di servernya sendiri.",
+  "automation.refusal.region": "Tidak ada yang dikirim ke {name}. {reason}",
+  "automation.refusal.ownServers": "Organisasi Anda tidak mengizinkan orang menambah atau mengubah server MCP milik sendiri.",
+  "automation.refusal.webhooksDepartment": "Webhook masuk dinonaktifkan untuk departemen ini.",
+  "automation.refusal.webhooksOrganization": "Webhook masuk dinonaktifkan untuk organisasi Anda.",
+  "automation.refusal.webhooksFix": "Minta administrator menyalakan webhook masuk untuk organisasi atau departemen Anda.",
 };

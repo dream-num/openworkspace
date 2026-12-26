@@ -17,5 +17,12 @@ export default {
   "flows.missingStep": "這裏未安裝 {step}，或未有提供給流程使用。",
   "flows.restart": "登入逾時或無法讀取登入資料。請在「設定 › 連接」中重新登入。",
   "flows.timeout": "登入逾時，請重新登入。",
-  "flows.untitled": "未命名工作流程"
+  "flows.untitled": "未命名工作流程",
+  "automation.refusal.privateOnly": "你的機構只允許流程和代理程式使用自有機器上的服務，而「{name}」不在其中。",
+  "automation.refusal.privateData": "未傳送任何內容到「{name}」。你的機構只在自有伺服器上保存這類資料。",
+  "automation.refusal.region": "未傳送任何內容到「{name}」。{reason}",
+  "automation.refusal.ownServers": "你的機構不允許成員新增或更改自己的 MCP 伺服器。",
+  "automation.refusal.webhooksDepartment": "此部門已關閉傳入 Webhook。",
+  "automation.refusal.webhooksOrganization": "你的機構已關閉傳入 Webhook。",
+  "automation.refusal.webhooksFix": "請管理員為你的機構或部門開啟傳入 Webhook。",
 };
