@@ -253,14 +253,14 @@ impl Copilot {
                 )
         };
         let begins = self.talks && self.talk.read(cx).session.is_none();
-        let new = line("new", "edit_square", "copilot.newConversation", begins)
+        let new = line("new", "add_comment", "copilot.newConversation", begins)
             .on_click(|_, window, cx| open(Route::of(["copilot"]).with("new", "1"), window, cx));
         // A guest has no agent whose settings these could be.
         let to = match is_member(cx) {
             true => Route::of(["agent", "profile"]),
             false => Route::of(["settings", "personal"]),
         };
-        let settings = line("agent-settings", "tune", "shell.settings", false)
+        let settings = line("agent-settings", "settings", "shell.settings", false)
             .child(symbol("chevron_right").size(px(16.)).opacity(0.76))
             .on_click(move |_, window, cx| open(to.clone(), window, cx));
         side(cx)

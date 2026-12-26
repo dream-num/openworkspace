@@ -187,9 +187,9 @@ impl Analytics {
             paint.on_surface_variant
         };
         let numbers = [
-            ("total", "approval", paint.primary, count(total.total)),
+            ("total", "task_alt", paint.primary, count(total.total)),
             ("pending", "schedule", paint.warning, count(total.pending)),
-            ("overdue", "event_busy", late, count(total.overdue)),
+            ("overdue", "warning", late, count(total.overdue)),
             ("average", "tune", paint.success, average(total, cx)),
         ];
         let cards = numbers.map(|(word, icon, color, value)| {
@@ -270,7 +270,7 @@ impl Analytics {
         let paint = cx.paint();
         let rows = report.group(self.group);
         if rows.is_empty() {
-            return empty("bar_chart", cx.text("approvals.report.empty"), None, cx)
+            return empty("insert_chart", cx.text("approvals.report.empty"), None, cx)
                 .into_any_element();
         }
         let most = rows.iter().map(|row| row.total).max().unwrap_or(1).max(1);

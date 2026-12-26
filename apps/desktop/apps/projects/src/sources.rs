@@ -92,14 +92,13 @@ impl Kind {
     pub fn icon(self) -> &'static str {
         match self {
             Self::Meeting => "videocam",
-            Self::Conversation => "chat_bubble",
-            Self::Calendar => "calendar_month",
-            Self::Event => "event",
-            Self::Task => "check_circle",
-            Self::Flow => "account_tree",
+            Self::Conversation => "chat",
+            Self::Calendar | Self::Event => "calendar_month",
+            Self::Task => "checklist",
+            Self::Flow => "flowchart",
             Self::Dependency => "link",
             Self::Reference => "history",
-            Self::Request => "approval",
+            Self::Request => "assignment",
         }
     }
 }

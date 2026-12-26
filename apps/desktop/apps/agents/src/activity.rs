@@ -413,7 +413,7 @@ fn rail(mark: impl IntoElement, above: f32, first: bool, last: bool, cx: &App) -
 fn row_of(task: &Told, first: bool, last: bool, cx: &mut Context<Board<Activity>>) -> AnyElement {
     let paint = cx.paint();
     let mark = if task.agent.kind == "app" {
-        soft_tile("apps", app_color("connect"), 28., cx)
+        soft_tile("key", app_color("connect"), 28., cx)
     } else {
         app_tile("copilot", 28., cx)
     };
@@ -628,6 +628,7 @@ fn done(
     let place = step.resource.as_ref().filter(|_| outcome == "done");
     if let Some(to) = place.and_then(|on| route(&on.r#type, &on.id)) {
         let button = press("open-result", "agents.own.open", cx)
+            .icon(glyph("open_in_new"))
             .on_click(move |_, window, cx| open(to.clone(), window, cx));
         alone = false;
         actions = actions.child(button);
@@ -638,6 +639,7 @@ fn done(
             operation: step.operation.clone(),
         };
         let undo = press("undo", "agents.undo", cx)
+            .icon(glyph("undo"))
             .disabled(board.busy)
             .on_click(cx.listener(move |board, _, window, cx| {
                 let input = input.clone();

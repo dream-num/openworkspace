@@ -313,7 +313,7 @@ impl Reading {
             menu.when(sends, |menu| {
                 menu.item(entry(
                     "reply-to-all",
-                    "reply_all",
+                    "reply",
                     cx.text("mail.web.replyAll"),
                     |this, message, window, cx| {
                         let start = Start::Reply {
@@ -327,7 +327,7 @@ impl Reading {
                 ))
                 .item(entry(
                     "forward-this",
-                    "forward",
+                    "reply-mirrored",
                     cx.text("mail.web.forward"),
                     |this, message, window, cx| {
                         this.answer(Start::Forward(Box::new(message.clone())), window, cx);
@@ -345,14 +345,14 @@ impl Reading {
             })
             .item(entry(
                 "mark-unread",
-                "mark_email_unread",
+                "mail",
                 cx.text("mail.web.markUnread"),
                 |this, message, window, cx| this.leave_unread(&message.id, window, cx),
             ))
             .when(!own, |menu| {
                 menu.item(entry(
                     "block",
-                    "block",
+                    "person_remove",
                     block,
                     |this, message, window, cx| {
                         this.ask_block(&message.from, window, cx);
@@ -368,7 +368,7 @@ impl Reading {
             ))
             .item(entry(
                 "show-original",
-                "code",
+                "code_blocks",
                 cx.text("mail.read.showOriginal"),
                 |this, message, window, cx| this.show_original(message, window, cx),
             ))
@@ -540,7 +540,7 @@ fn details(message: &Message, cx: &App) -> Div {
                 .items_start()
                 .gap(px(6.))
                 .child(
-                    symbol("lock")
+                    symbol("admin_panel_settings")
                         .size(px(16.))
                         .text_color(paint.on_surface_variant),
                 )

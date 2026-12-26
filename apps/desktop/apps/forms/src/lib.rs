@@ -15,7 +15,6 @@ use gpui::{
 };
 use gpui_component::{
     VirtualListScrollHandle,
-    button::Button,
     input::{InputEvent, InputState},
 };
 use ows_api::{
@@ -27,7 +26,7 @@ use ows_api::{
 };
 use ows_ui::{
     Calls, Entry, Loaded, Named, Page, Paints, Route, Words, Workspace, page,
-    parts::{Ask, button, column, confirm, heading, icon_button, main_head, toast, toast_problem},
+    parts::{Ask, column, confirm, heading, icon_button, main_head, toast, toast_problem},
     workspace::open_in_browser,
 };
 use ows_web::WebPage;
@@ -283,7 +282,7 @@ impl Forms {
         let bar = shown.filling.then(|| {
             main_head(cx)
                 .child(
-                    icon_button("forms", "arrow_back", cx.text("forms.back"))
+                    icon_button("forms", "chevron_left", cx.text("forms.back"))
                         .on_click(|_, window, cx| {
                             ows_ui::open(Route::of(["forms"]), window, cx);
                         })
@@ -377,13 +376,6 @@ impl Render for Forms {
 /// A control the tour finds by its name.
 fn place(name: impl Into<String>, control: impl IntoElement) -> Div {
     div().relative().child(control).named(name)
-}
-
-/// A button of a dialog's or the gallery's, with an icon before its words.
-fn named_button(name: &'static str, icon: &str, label: SharedString) -> Button {
-    button(name)
-        .icon(ows_ui::parts::symbol(icon).size(px(18.)))
-        .label(label)
 }
 
 #[cfg(test)]

@@ -16,6 +16,7 @@ use ows_ui::{
     parts::{Pressed, Worded, card, column, glyph, icon_button, quiet, row, small_button, symbol},
     people::person,
     pick::choice_button,
+    pieces::star,
 };
 use std::collections::HashMap;
 
@@ -183,7 +184,7 @@ impl Graph {
                 words = format!("{words} {since}");
             }
             small_button("ask-connection")
-                .icon(glyph("wand_stars").size(px(16.)))
+                .child(star(16.))
                 .worded(cx.text("projects.graph.ask"))
                 .on_click(move |_, window, cx| {
                     ask(assistant(words.as_str()), window, cx);
@@ -294,7 +295,7 @@ fn draw_proof(at: usize, row_of: &Path, cx: &App) -> AnyElement {
         .child(
             row()
                 .gap(px(6.))
-                .child(symbol("folder_open").size(px(14.)))
+                .child(symbol("folder_special").size(px(14.)))
                 .child(
                     div()
                         .min_w_0()

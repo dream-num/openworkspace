@@ -406,11 +406,7 @@ impl Dictation {
 
     /// Where what is said can be sent at once, the page shows the microphone.
     fn icon(&self) -> &'static str {
-        if self.may_send {
-            "mic"
-        } else {
-            "speech_to_text"
-        }
+        if self.may_send { "mic" } else { "voice_chat" }
     }
     fn label(&self) -> &'static str {
         if self.may_send {

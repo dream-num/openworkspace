@@ -400,9 +400,9 @@ impl Reader {
                             let object = object.clone();
                             let size = ows_ui::when::size(object.size);
                             let icon = if object.media_type.starts_with("audio/") {
-                                "graphic_eq"
+                                "audio_file"
                             } else {
-                                "movie"
+                                "video_file"
                             };
                             menu.item(
                                 menu_item(
@@ -539,7 +539,7 @@ impl Render for Reader {
         let shown = known.as_ref().filter(|_| self.gone.is_none());
         let head = self.draw_head(shown, is_narrow(window), cx);
         let body: AnyElement = match (&self.recording, self.gone) {
-            (_, Some(gone)) => empty("link_off", cx.text(gone), None, cx)
+            (_, Some(gone)) => empty("error", cx.text(gone), None, cx)
                 .relative()
                 .named("gone")
                 .into_any_element(),

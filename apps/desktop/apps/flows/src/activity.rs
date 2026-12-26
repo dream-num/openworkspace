@@ -307,7 +307,8 @@ impl Activity {
             ))
     }
     fn again(cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        icon_button("refresh", "refresh", cx.text("flows.activity.refresh"))
+        let label = cx.text("flows.activity.refresh");
+        icon_button("refresh", "refresh", label)
             .on_click(cx.listener(|this, _, _, cx| this.read(cx)))
             .named("refresh")
     }
@@ -382,7 +383,7 @@ impl Activity {
                         Some(cx.text("flows.activity.emptyHint")),
                     )
                 };
-                empty("history", cx.text(title), lead, cx).into_any_element()
+                empty("format_list_bulleted", cx.text(title), lead, cx).into_any_element()
             }
             Loaded::Ready(runs) => {
                 let more = runs.len() > self.shown;

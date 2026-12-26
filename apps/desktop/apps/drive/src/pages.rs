@@ -293,7 +293,7 @@ impl Render for Pages {
                             .named("larger"),
                     )
                     .child(
-                        button("fit", "fit_width", "drive.pages.fit", cx)
+                        button("fit", "fit_screen", "drive.pages.fit", cx)
                             .on_click(cx.listener(|this, _, _, cx| this.set_zoom(None, cx)))
                             .named("fit"),
                     ),

@@ -11,6 +11,11 @@ use ows_ui::{
     parts::{chip, row, symbol},
 };
 
+/// What goes on to others: the arrow of an answer the other way round, as the page draws it.
+pub const FORWARD: &str = "reply-mirrored";
+/// A picture of a part of the screen: scissors that point up, as the page draws them.
+pub const SCREENSHOT: &str = "content_cut-upright";
+
 fn pill(words: impl Into<SharedString>, ground: Hsla, ink: Hsla) -> Div {
     row()
         .flex_none()

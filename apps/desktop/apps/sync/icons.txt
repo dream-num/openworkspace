@@ -1,6 +1,6 @@
+# The icons only the synced folder draws.
+# Its mark.
 call_split
 cloud_sync
-cloud_sync-fill
 folder_open
 hard_drive-fill
-pause

@@ -155,7 +155,7 @@ impl Forward {
         let rows = found.iter().enumerate().map(|(at, found)| {
             let closed = found.unavailable.is_some() || self.opening;
             let face = match found.kind.as_str() {
-                "conversation" => soft_tile("forum", paint.primary, 28., cx).into_any_element(),
+                "conversation" => soft_tile("group", paint.primary, 28., cx).into_any_element(),
                 _ => {
                     let id = found.account.as_deref().or(found.id.as_deref());
                     let picture = found.picture.clone();

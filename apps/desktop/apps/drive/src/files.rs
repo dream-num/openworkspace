@@ -325,15 +325,15 @@ impl Drive {
     fn draw_empty(&self, cx: &App) -> AnyElement {
         let filtered = !self.filter.is_empty();
         let (icon, title, lead) = match &self.place {
-            Place::Search(_) => ("search", "drive.noMatchingFiles", None),
-            _ if filtered => ("filter_list", "drive.noMatchingFiles", None),
+            Place::Search(_) => ("folder", "drive.noMatchingFiles", None),
+            _ if filtered => ("folder", "drive.noMatchingFiles", None),
             Place::Trash => (
                 "delete",
                 "drive.trashIsEmpty",
                 Some("drive.itemsMovedToTheTrashAppear"),
             ),
             Place::Starred => (
-                "star",
+                "folder",
                 "drive.noStarredFiles",
                 Some("drive.addAStarToTheFiles"),
             ),
@@ -342,14 +342,14 @@ impl Drive {
                 "drive.nothingSharedWithYou",
                 Some("drive.filesOthersShareAppearHere"),
             ),
-            Place::Recent => ("schedule", "drive.noRecentFiles", None),
+            Place::Recent => ("folder", "drive.noRecentFiles", None),
             Place::Kind(kind) => (ows_ui::kind::look(kind, cx).0, "drive.noFilesHereYet", None),
             Place::Drives => (
-                "folder_shared",
+                "folder_special",
                 "drive.noProjectsYet",
                 Some("drive.aProjectKeepsTheFilesOf"),
             ),
-            Place::Storage => ("cloud", "drive.noUploadedFiles", None),
+            Place::Storage => ("folder", "drive.noUploadedFiles", None),
             _ => (
                 "folder",
                 "drive.noFilesHereYet",
@@ -723,7 +723,7 @@ impl Drive {
                 // An owner is told by the face before the name is read. What lies in a shared drive is the drive's.
                 let face = (*column == "owner" && !file.owner.name.is_empty()).then(|| {
                     if file.drive_id.is_some() {
-                        let icon = symbol("folder_shared").size(px(18.));
+                        let icon = symbol("folder_special").size(px(18.));
                         icon.text_color(paint.on_surface_variant).into_any_element()
                     } else {
                         let name = file.owner.name.clone();

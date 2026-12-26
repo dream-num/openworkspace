@@ -117,7 +117,7 @@ impl Render for Apart {
                     )
                     .child(
                         row().pr(px(8.)).relative().occlude().child(
-                            icon_button("bring-back", "pip_exit", cx.text("meet.window.back"))
+                            icon_button("bring-back", "fullscreen", cx.text("meet.window.back"))
                                 .text_color(paint.on_surface)
                                 .on_click(|_, _, cx| bring_back(cx))
                                 .named("bring-back"),

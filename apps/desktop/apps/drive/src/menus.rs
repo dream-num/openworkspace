@@ -76,7 +76,7 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
         out.push(
             action(
                 "restore",
-                "history",
+                "restore_from_trash",
                 cx.text("drive.restore"),
                 move |this, window, cx| this.restore(restored.clone(), window, cx),
             )
@@ -86,7 +86,7 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
         out.push(
             action(
                 "delete",
-                "delete_forever",
+                "delete",
                 cx.text("drive.deleteForever"),
                 move |this, window, cx| this.ask_to_delete(all.clone(), window, cx),
             )
@@ -106,10 +106,10 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
             let opened = file.clone();
             out.push(action(
                 "open",
-                if file.is_folder() {
-                    "folder"
-                } else {
-                    "visibility"
+                match file.kind.as_str() {
+                    _ if file.is_folder() => "folder",
+                    "upload" => "visibility",
+                    kind => look(kind, cx).0,
                 },
                 cx.text("drive.open"),
                 move |this, window, cx| this.open_file(&opened, window, cx),
@@ -120,7 +120,7 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
                 let shown = file.clone();
                 out.push(action(
                     "window",
-                    "pip",
+                    "picture_in_picture_alt",
                     cx.text("ui.window.apart"),
                     move |this, window, cx| this.open_apart(&shown, window, cx),
                 ));
@@ -204,7 +204,7 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
             if file.capabilities.can_edit && file.source.is_none() {
                 out.push(action(
                     "approval",
-                    "approval",
+                    "admin_panel_settings",
                     cx.text("drive.approvals.requestAction"),
                     move |this, window, cx| this.ask_for_approval(&asked, window, cx),
                 ));
@@ -213,7 +213,7 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
                 let published = file.clone();
                 out.push(action(
                     "publish",
-                    "send",
+                    "cloud_upload",
                     cx.text("drive.publish.action"),
                     move |this, window, cx| this.publish(&published, window, cx),
                 ));
@@ -267,7 +267,12 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
     out.push(
         action(
             "star",
-            if starred { "star-fill" } else { "star" },
+            // Filled in the menu of an open file alone, as on the page.
+            if starred && is_open {
+                "star-fill"
+            } else {
+                "star"
+            },
             cx.text(if starred {
                 "drive.removeFromStarred"
             } else {
@@ -399,17 +404,27 @@ pub fn new_files(
         .max_h(gpui::px(560.))
         .scrollable(true)
         .item(
-            entry("new-folder", "folder", "drive.newFolder", "folder")
-                .on_click(act(Drive::new_folder)),
+            entry(
+                "new-folder",
+                "create_new_folder",
+                "drive.newFolder",
+                "folder",
+            )
+            .on_click(act(Drive::new_folder)),
         )
         .separator()
         .item(
-            entry("upload-files", "upload", "drive.fileUpload", "upload")
+            entry("upload-files", "upload_file", "drive.fileUpload", "upload")
                 .on_click(act(Drive::choose_files)),
         )
         .item(
-            entry("upload-folder", "folder", "drive.folderUpload", "upload")
-                .on_click(act(Drive::choose_folder)),
+            entry(
+                "upload-folder",
+                "drive_folder_upload",
+                "drive.folderUpload",
+                "upload",
+            )
+            .on_click(act(Drive::choose_folder)),
         )
         .item(
             menu_item(
@@ -427,7 +442,7 @@ pub fn new_files(
             .on_click(act(Drive::choose_template)),
         )
         .item(
-            menu_item("import", "open_in_new", cx.text("drive.importInBrowser"))
+            menu_item("import", "archive", cx.text("drive.importInBrowser"))
                 .on_click(|_, _, cx| open_in_browser(&Place::Mine.route(), cx)),
         )
         .separator();
@@ -446,7 +461,7 @@ pub fn new_files(
         );
     }
     menu = menu.separator().item(
-        menu_item("new-drive", "folder_shared", cx.text("drive.newProject"))
+        menu_item("new-drive", "folder_special", cx.text("drive.newProject"))
             .disabled(!may_make_drives)
             .on_click(act(Drive::new_drive)),
     );

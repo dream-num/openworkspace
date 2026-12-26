@@ -89,13 +89,13 @@ fn new_things(entries: &[Entry], cx: &App) -> Vec<Line> {
         (
             "chat",
             "shell.find.new.message",
-            "edit_square",
+            "add_comment",
             begin("chat", "create", "conversation"),
         ),
         (
             "chat",
             "shell.find.new.space",
-            "tag",
+            "group",
             begin("chat", "create", "space"),
         ),
         (
@@ -107,7 +107,7 @@ fn new_things(entries: &[Entry], cx: &App) -> Vec<Line> {
         (
             "calendar",
             "shell.find.new.event",
-            "event",
+            "calendar_month",
             begin("calendar", "create", "event"),
         ),
         (
@@ -119,7 +119,7 @@ fn new_things(entries: &[Entry], cx: &App) -> Vec<Line> {
         (
             "approvals",
             "shell.find.new.approval",
-            "approval",
+            "task_alt",
             Route::of(["approvals", "new"]),
         ),
         (
@@ -131,7 +131,7 @@ fn new_things(entries: &[Entry], cx: &App) -> Vec<Line> {
         (
             "flows",
             "shell.find.new.flow",
-            "account_tree",
+            "flowchart",
             begin("flows", "create", "flow"),
         ),
     ]
@@ -151,8 +151,8 @@ fn looks(cx: &App) -> Vec<Line> {
     };
     let modes = [
         ("shell.find.light", "light_mode", Some(false)),
-        ("shell.find.dark", "dark_mode", Some(true)),
-        ("shell.find.asSystem", "contrast", None),
+        ("shell.find.dark", "bedtime", Some(true)),
+        ("shell.find.asSystem", "computer", None),
     ];
     let modes = modes.into_iter().filter(|(.., dark)| *dark != kept.dark);
     let modes = modes.map(|(name, icon, dark)| {

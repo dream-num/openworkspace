@@ -21,7 +21,7 @@ use ows_ui::{
     cards::{Tone, block, line, lines, note},
     form::Form,
     inside,
-    parts::{Ask, icon_button, quiet},
+    parts::{Ask, glyph, icon_button, quiet},
     workspace::{Opened, open_link},
 };
 use serde_json::json;
@@ -226,6 +226,7 @@ fn references(
             }));
         let href = choice.href.clone();
         let source = press("open-reference", "copilot.reference.excerpt", cx)
+            .icon(glyph("open_in_new"))
             .on_click(move |_, window, cx| open_link(&href, window, cx));
         let back = gpui::div()
             .id(("reference", at))

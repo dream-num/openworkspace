@@ -183,7 +183,7 @@ impl Question {
             .rounded(px(8.))
             .cursor_pointer()
             .hover(|line| line.bg(cx.paint().surface_hover))
-            .child(symbol(if said { "chat" } else { "draft" }).size(px(18.)))
+            .child(symbol(if said { "comment" } else { "draft" }).size(px(18.)))
             .child(
                 column().flex_1().min_w_0().child(label.clone()).children(
                     source

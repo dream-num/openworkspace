@@ -68,7 +68,7 @@ impl Sharing {
             &[("name", calendar.name.as_str().into())],
         );
         let view = cx.new(|cx| Self::new(calendar, window, cx));
-        show(title, 560., view.clone(), window, cx);
+        show(title, None, 560., view.clone(), window, cx);
         view
     }
     fn new(calendar: Shared, window: &mut Window, cx: &mut Context<Self>) -> Self {

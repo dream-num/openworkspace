@@ -35,14 +35,14 @@ use std::{ops::Range, rc::Rc};
 
 /// The views of the side, by what the person may do and by how far the form is.
 const ROLES: [(&str, &str); 4] = [
-    ("all", "list_alt"),
+    ("all", "app-forms"),
     ("editor", "edit"),
-    ("reader", "inbox"),
-    ("respondent", "edit_note"),
+    ("reader", "insert_chart"),
+    ("respondent", "assignment"),
 ];
 const STATES: [(&str, &str); 3] = [
     ("draft", "draft"),
-    ("published", "public"),
+    ("published", "send"),
     ("closed", "lock"),
 ];
 /// The space beside what the page holds.
@@ -134,7 +134,7 @@ impl Forms {
     fn draw_layouts(&self, cx: &mut Context<Self>) -> Div {
         let layouts = [
             ("cards", "grid_view", "forms.layoutCards", false),
-            ("lines", "view_list", "forms.layoutLines", true),
+            ("lines", "format_list_bulleted", "forms.layoutLines", true),
         ];
         segments(cx).children(layouts.map(|(name, icon, text, in_lines)| {
             let text = cx.text(text);
@@ -171,8 +171,13 @@ impl Forms {
                 .count(),
             _ => 0,
         };
+        // The open one is filled where its icon has a filled form.
+        let icon = match icon {
+            "assignment" | "draft" | "send" | "lock" if open => symbol(&format!("{icon}-fill")),
+            icon => symbol(icon),
+        };
         side_row(view, open, cx)
-            .child(symbol(icon).size(px(18.)))
+            .child(icon.size(px(18.)))
             .child(
                 div()
                     .flex_1()
@@ -211,7 +216,7 @@ impl Forms {
                 } else {
                     ("forms.none", "forms.noneLead")
                 };
-                let empty = empty("list_alt", cx.text(title), Some(cx.text(lead)), cx);
+                let empty = empty("app-forms", cx.text(title), Some(cx.text(lead)), cx);
                 Some(empty.named("empty").into_any_element())
             }
             Loaded::Ready(_) => None,
@@ -453,7 +458,7 @@ impl Forms {
             .border_b_1()
             .hover(|line| line.bg(paint.card_hover))
             .focus_visible(|line| line.bg(paint.state_hover))
-            .child(soft_tile("list_alt", accent_of(form, cx), 36., cx))
+            .child(soft_tile("app-forms", accent_of(form, cx), 36., cx))
             .child(
                 column()
                     .flex_1()
@@ -518,7 +523,7 @@ fn menu_of_form(
     let mut menu = menu.item(
         menu_item(
             "open-form",
-            if edits { "edit" } else { "open_in_new" },
+            if edits { "edit" } else { "visibility" },
             cx.text("forms.open"),
         )
         .on_click({
@@ -528,13 +533,13 @@ fn menu_of_form(
     );
     if form.role != "respondent" {
         menu = menu.item(to(
-            menu_item("fill-form", "edit_note", cx.text("forms.fill")),
+            menu_item("fill-form", "assignment", cx.text("forms.fill")),
             fill,
         ));
     }
     if form.status == "published" {
         menu = menu.item(act(
-            menu_item("copy-link", "link", cx.text("forms.copyLink")),
+            menu_item("copy-link", "content_copy", cx.text("forms.copyLink")),
             |forms, form, window, cx| forms.copy_link(form, window, cx),
         ));
     }
@@ -546,7 +551,7 @@ fn menu_of_form(
                 Forms::publish,
             ))
             .item(act(
-                menu_item("rename-form", "edit", cx.text("forms.rename")),
+                menu_item("rename-form", "text_fields", cx.text("forms.rename")),
                 Forms::rename,
             ));
     }
@@ -556,13 +561,13 @@ fn menu_of_form(
         .filter(|_| form.role != "respondent")
     {
         menu = menu.item(to(
-            menu_item("open-table", "dataset", cx.text("forms.table")),
+            menu_item("open-table", "app-tables", cx.text("forms.table")),
             Route::of(["file", base]),
         ));
     }
     let route = place_of(form);
     menu = menu.item(
-        menu_item("open-browser", "public", cx.text("forms.browser"))
+        menu_item("open-browser", "open_in_new", cx.text("forms.browser"))
             .on_click(move |_, _, cx| open_in_browser(&route, cx)),
     );
     if edits {

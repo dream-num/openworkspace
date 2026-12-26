@@ -44,7 +44,7 @@ pub fn part() -> SettingsPart {
     SettingsPart {
         id: "attention",
         name: "notices.settings.name",
-        icon: "bolt",
+        icon: "notifications",
         module: "notifications",
         view: |window, cx| -> AnyView { cx.new(|cx| Settings::new(window, cx)).into() },
     }

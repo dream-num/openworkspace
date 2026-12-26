@@ -62,17 +62,13 @@ impl Speech {
                 };
                 menu = menu
                     .item(
-                        menu_item(
-                            "subtitles",
-                            "subtitles",
-                            cx.text("meet.transcript.download"),
-                        )
-                        .on_click(move |_, window, cx| {
-                            exported.update(cx, |this, cx| this.export(window, cx));
-                        }),
+                        menu_item("subtitles", "download", cx.text("meet.transcript.download"))
+                            .on_click(move |_, window, cx| {
+                                exported.update(cx, |this, cx| this.export(window, cx));
+                            }),
                     )
                     .item(
-                        menu_item("to-drive", "add_to_drive", cx.text(save)).on_click(
+                        menu_item("to-drive", "description", cx.text(save)).on_click(
                             move |_, window, cx| saved.update(cx, |this, cx| this.file(window, cx)),
                         ),
                     );
@@ -83,7 +79,7 @@ impl Speech {
                 menu = menu.item(
                     menu_item(
                         "in-drive",
-                        "description",
+                        "open_in_new",
                         cx.text_with("meet.transcript.openInDrive", &name),
                     )
                     .on_click(move |_, window, cx| open(route.clone(), window, cx)),
@@ -215,12 +211,12 @@ impl Speech {
                 "finalizing" => "meet.recording.saving",
                 _ => "meet.detail.stillRecording",
             };
-            return empty("graphic_eq", cx.text(says), None, cx).into_any_element();
+            return empty("screen_record", cx.text(says), None, cx).into_any_element();
         }
         if !self.looked {
             let comes = self.comes();
             let text =
-                comes.then(|| note("hourglass", cx.text("meet.recording.preparingNotes"), cx));
+                comes.then(|| note("schedule", cx.text("meet.recording.preparingNotes"), cx));
             return column()
                 .p(px(16.))
                 .children(text)
@@ -243,7 +239,7 @@ impl Speech {
                 // The workspace names only the transcript that the person asked for. There may be another one.
                 (true, _) => "meet.detail.noTranscriptForYou",
             };
-            return empty("subtitles", cx.text(text), None, cx)
+            return empty("audio_file", cx.text(text), None, cx)
                 .relative()
                 .named("no-transcript")
                 .into_any_element();
@@ -255,7 +251,7 @@ impl Speech {
             "meet.transcript.destination"
         };
         empty(
-            "subtitles",
+            "audio_file",
             cx.text("meet.detail.noTranscript"),
             Some(cx.text(lead)),
             cx,
@@ -278,7 +274,7 @@ impl Speech {
                 (_, "ready") => cx.text("meet.transcript.silence"),
                 _ => self.status(transcript, cx),
             };
-            return empty("subtitles", text, None, cx)
+            return empty("audio_file", text, None, cx)
                 .relative()
                 .named("transcript-empty")
                 .into_any_element();

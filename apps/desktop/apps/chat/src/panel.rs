@@ -42,12 +42,16 @@ impl Tool {
             Self::Board => "tool-board",
         }
     }
-    pub fn icon(self) -> &'static str {
+    /// Its symbol, which the page fills for some of them while they are open.
+    pub fn icon(self, open: bool) -> &'static str {
         match self {
             Self::Members => "group",
+            Self::Files if open => "folder_open-fill",
             Self::Files => "folder_open",
             Self::Tasks => "check_circle",
+            Self::Threads if open => "forum-fill",
             Self::Threads => "forum",
+            Self::Board if open => "keep-fill",
             Self::Board => "keep",
         }
     }
@@ -253,7 +257,7 @@ impl Panel {
         let room = self.room.clone();
         let add = (self.room.is_group() && self.room.allows("addMembers")).then(|| {
             let button = small_button("add-people")
-                .icon(glyph("person_add"))
+                .icon(glyph("add"))
                 .worded(cx.text("chat.addPeople"));
             button
                 .on_click(move |_, window, cx| crate::manage::ask_people(&room, window, cx))
@@ -334,7 +338,7 @@ impl Panel {
                 .unwrap_or_default();
             let there = icon_button(
                 SharedString::from(format!("there {}", one.message)),
-                "chat",
+                "comment",
                 cx.text("chat.goToMessage"),
             )
             .on_click(move |_, window, cx| {

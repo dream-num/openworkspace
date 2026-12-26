@@ -56,7 +56,7 @@ impl Private {
                     },
                     name: project.title.clone(),
                     detail: String::new(),
-                    icon: "assignment",
+                    icon: "folder_special",
                 });
                 let composer = this.talk.read(cx).composer.clone();
                 composer.update(cx, |composer, cx| {
@@ -235,18 +235,14 @@ impl Render for Private {
                 .on_click(cx.listener(|this, _, window, cx| this.highlights(window, cx)))
                 .named("highlights")
         });
-        let calls = icon_button(
-            "call-settings",
-            "phone_forwarded",
-            cx.text("copilot.call.settings"),
-        )
-        .disabled(self.read.ready().is_none())
-        .on_click(cx.listener(|this, _, window, cx| {
-            if let Some(read) = this.read.ready() {
-                calls::settings(read.calling.clone(), window, cx);
-            }
-        }))
-        .named("call-settings");
+        let calls = icon_button("call-settings", "call", cx.text("copilot.call.settings"))
+            .disabled(self.read.ready().is_none())
+            .on_click(cx.listener(|this, _, window, cx| {
+                if let Some(read) = this.read.ready() {
+                    calls::settings(read.calling.clone(), window, cx);
+                }
+            }))
+            .named("call-settings");
         let remove = icon_button(
             "remove-history",
             "delete",

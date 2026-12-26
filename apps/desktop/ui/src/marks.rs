@@ -28,6 +28,7 @@ fn art(app: &str) -> (&'static str, u32) {
         "forms" => ("app-forms", 0x7746c0ff),
         "groups" | "organization" => ("app-groups", 0x7746c0ff),
         "mail" => ("app-mail", 0xf56858ff),
+        "media" => ("app-media", 0xe878abff),
         "meet" | "minutes" | "recording" | "rtc" | "transcription" => ("app-meet", 0x097f96ff),
         "my-learning" => ("app-my-learning", 0x98602dff),
         "notifications" => ("app-notifications", 0xbc7510ff),
@@ -39,7 +40,7 @@ fn art(app: &str) -> (&'static str, u32) {
         "sites" => ("app-sites", 0x5069caff),
         "sync" => ("cloud_sync-fill", 0x22a2b2ff),
         "tasks" | "todos" => ("app-tasks", 0x3267daff),
-        "workbench" => ("dashboard-fill", 0x1a73e8ff),
+        "workbench" => ("space_dashboard-fill", 0x1a73e8ff),
         _ => ("apps", 0x69799cff),
     }
 }

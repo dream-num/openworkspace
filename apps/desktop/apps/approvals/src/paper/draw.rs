@@ -11,7 +11,7 @@ use ows_ui::{
     Loaded, Named, Off, Paints, Words,
     parts::{
         Worded, button, chip, column, failed, field, heading, icon_button, input, main_head, quiet,
-        row, small_button, waiting_rows,
+        row, small_button, symbol, waiting_rows,
     },
 };
 
@@ -124,7 +124,12 @@ impl Paper {
                     .justify_between()
                     .px(px(16.))
                     .h(px(48.))
-                    .child(group_title(cx.text("approvals.preview.title")))
+                    .child(
+                        row()
+                            .gap(px(6.))
+                            .child(symbol("admin_panel_settings").size(px(16.)))
+                            .child(group_title(cx.text("approvals.preview.title"))),
+                    )
                     .children(version),
             )
             .child(
@@ -159,6 +164,7 @@ impl Render for Paper {
                     .any(|error| error.message == *message)
             })
         });
+        let ready = !self.busy && whole && self.current && !stopped;
         let title = div()
             .relative()
             .child(input(&self.title, cx).off(self.busy, cx))
@@ -233,13 +239,14 @@ impl Render for Paper {
                                         .primary()
                                         .label(cx.text(send))
                                         .loading(self.busy)
-                                        .disabled(self.busy || !whole || !self.current || stopped)
+                                        .disabled(!ready)
                                         .on_click(
                                             cx.listener(|this, _, window, cx| {
                                                 this.send(window, cx)
                                             }),
                                         )
-                                        .named("send"),
+                                        // A walk presses it when it can be pressed: the route is worked out on the server first.
+                                        .named(if ready { "send" } else { "send-waits" }),
                                 )
                                 .child(
                                     button("cancel-paper")

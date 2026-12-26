@@ -26,9 +26,9 @@ pub fn act(act: &str, resource: &str, cx: &App) -> SharedString {
     let given = [("form", "row".into()), ("resource", resource.into())];
     let language = Workspace::of(cx).clock.language;
     let id = format!("agents.grantAct.{act}");
-    match language.text_if(&id) {
-        Some(_) => cx.text_with(&id, &given),
-        None => cx.text_with("agents.grantAct.other", &given),
+    match language.has(&id) {
+        true => cx.text_with(&id, &given),
+        false => cx.text_with("agents.grantAct.other", &given),
     }
 }
 

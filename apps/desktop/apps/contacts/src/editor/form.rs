@@ -53,7 +53,7 @@ impl Editor {
         row()
             .gap(px(16.))
             .child(if nobody {
-                // Nobody is named yet: a person's outline instead of a question mark.
+                // Nobody is named yet: the page's plus instead of a question mark.
                 row()
                     .size(px(72.))
                     .flex_none()
@@ -61,7 +61,7 @@ impl Editor {
                     .rounded_full()
                     .bg(cx.paint().secondary_container)
                     .text_color(cx.paint().on_secondary_container)
-                    .child(symbol("person").size(px(32.)))
+                    .child(symbol("add").size(px(32.)))
                     .into_any_element()
             } else {
                 avatar(name, picture, 72.).into_any_element()
@@ -377,7 +377,7 @@ impl Render for Editor {
         let star = if self.starred { "star-fill" } else { "star" };
         let head = main_head(cx)
             .child(
-                icon_button("leave", "arrow_back", cx.text("contacts.back"))
+                icon_button("leave", "chevron_left", cx.text("contacts.back"))
                     .on_click(leave)
                     .named("leave"),
             )

@@ -358,7 +358,7 @@ fn of_file(menu: PopupMenu, file: &Entity<File>, edited: bool, cx: &App) -> Popu
     .when(!edited, |menu| {
         menu.item(item(
             "copy-link",
-            "content_copy",
+            "link",
             "files.copyLink",
             |file, window, cx| file.copy_link(window, cx),
         ))
@@ -404,7 +404,7 @@ fn of_page(menu: PopupMenu, page: &Entity<WebPage>, cx: &App) -> PopupMenu {
         ))
         .item(item(
             "zoom-normal",
-            "zoom_out_map",
+            "fit_screen",
             "files.zoomNormal",
             |page, _, cx| page.zoom(Zoom::Normal, cx),
         ))

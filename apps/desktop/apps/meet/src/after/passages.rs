@@ -1,7 +1,7 @@
 //! One passage of a transcript: when it was said, by whom, how sure that is, and the form that corrects it.
 
 use super::{clock_of, files::play, transcript::Speech};
-use crate::page::{names::chip as person_chip, parts::link};
+use crate::page::names::chip as person_chip;
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Role,
     SharedString, Styled, Window, div, prelude::*, px,
@@ -262,28 +262,26 @@ impl Speech {
         });
         let plays = self.recording.as_ref().map(|recording| {
             let (recording, segment) = (recording.id.clone(), segment.clone());
-            link(
-                "play-passage",
-                cx.text("meet.detail.playFrom"),
-                cx.listener(move |this, _, window, cx| {
+            small_button("play-passage")
+                .icon(glyph("play_arrow").size(px(16.)))
+                .worded(cx.text("meet.detail.playFrom"))
+                .on_click(cx.listener(move |this, _, window, cx| {
                     let Some(transcript) = this.transcript.ready().cloned() else {
                         return;
                     };
                     play(&recording, Some((&transcript, &segment)), window, cx);
-                }),
-                cx,
-            )
-            .named("play-passage")
+                }))
+                .named("play-passage")
         });
         let corrected = segment.clone();
         let corrects = self.may_correct().then(|| {
-            link(
-                "correct",
-                cx.text("meet.transcript.correct"),
-                cx.listener(move |this, _, window, cx| this.correct(&corrected, window, cx)),
-                cx,
-            )
-            .named("correct")
+            small_button("correct")
+                .icon(glyph("edit").size(px(16.)))
+                .worded(cx.text("meet.transcript.correct"))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.correct(&corrected, window, cx);
+                }))
+                .named("correct")
         });
         column()
             .gap(px(4.))
@@ -291,7 +289,7 @@ impl Speech {
             .children(confirmed)
             .children(voice)
             .children(evidence)
-            .child(row().gap(px(16.)).children(plays).children(corrects))
+            .child(row().gap(px(8.)).children(plays).children(corrects))
     }
 
     fn draw_correcting(&self, correcting: &Correcting, cx: &mut Context<Self>) -> Div {
@@ -300,7 +298,7 @@ impl Speech {
             let speaker = speaker.clone();
             icon_button(
                 "clear-speaker",
-                "person_off",
+                "person_remove",
                 cx.text("meet.transcript.clearSpeaker"),
             )
             .on_click(move |_, window, cx| {

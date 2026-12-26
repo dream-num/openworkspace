@@ -230,7 +230,7 @@ impl Thread {
         let assignee = if rights.manages {
             let now = topic.assignee_id.clone();
             small_button("assignee")
-                .icon(glyph("person"))
+                .icon(glyph("person_add"))
                 .worded(name)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.ask_assignee(now.clone(), window, cx);
@@ -242,14 +242,15 @@ impl Thread {
         };
         let note = topic.resolution_note.clone().unwrap_or_default();
         let edit = editable.then(|| {
-            let label = if note.is_empty() {
-                "groups.addNote"
+            let (icon, label) = if note.is_empty() {
+                ("sticky_note_2", "groups.addNote")
             } else {
-                "groups.editNote"
+                ("edit", "groups.editNote")
             };
             let now = note.clone();
             small_button("note")
                 .ghost()
+                .icon(glyph(icon))
                 .worded(cx.text(label))
                 .on_click(
                     cx.listener(move |this, _, window, cx| this.ask_note(now.clone(), window, cx)),
@@ -267,7 +268,7 @@ impl Thread {
             )
             .children(
                 (!note.is_empty())
-                    .then(|| ows_ui::cards::note("description", note, Tone::Plain, cx)),
+                    .then(|| ows_ui::cards::note("sticky_note_2", note, Tone::Plain, cx)),
             )
             .into_any_element()
     }
@@ -378,6 +379,7 @@ impl Render for Thread {
                 .child(
                     row().justify_end().px(px(8.)).pb(px(8.)).child(
                         press_first("send", "groups.app.sendReply", cx)
+                            .icon(glyph("send"))
                             .disabled(empty || self.busy)
                             .on_click(cx.listener(|this, _, window, cx| this.send(window, cx))),
                     ),
@@ -413,9 +415,16 @@ impl Render for Thread {
                                             .child(topic.subject.clone()),
                                     )
                                     .child(
-                                        quiet(cx.text_with("groups.app.postCount", &count), cx)
+                                        row()
                                             .flex_none()
-                                            .pt(px(2.)),
+                                            .gap(px(4.))
+                                            .pt(px(2.))
+                                            .text_color(cx.paint().on_surface_variant)
+                                            .child(symbol("comment").size(px(16.)))
+                                            .child(quiet(
+                                                cx.text_with("groups.app.postCount", &count),
+                                                cx,
+                                            )),
                                     ),
                             )
                             .children(inbox.then(|| self.draw_inbox(topic, rights, cx)))

@@ -295,8 +295,10 @@ pub(super) fn section(label: &str, cx: &gpui::App) -> Div {
         .border_t_1()
         .border_color(cx.paint().divider_soft)
         .child(
-            div()
+            row()
+                .gap(px(6.))
                 .font_weight(FontWeight::SEMIBOLD)
+                .children((label == "sectionHistory").then(|| symbol("history").size(px(16.))))
                 .child(cx.text(&format!("notices.detail.{label}"))),
         )
 }

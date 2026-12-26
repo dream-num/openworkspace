@@ -125,7 +125,7 @@ impl Composer {
         let view = cx.entity();
         let button = icon_button(
             "voice-mode",
-            "arrow_drop_down",
+            "keyboard_arrow_down",
             cx.text("chat.voice.choose"),
         );
         let menu = Button::dropdown_menu(button.small(), move |menu, _, cx| {
@@ -138,7 +138,7 @@ impl Composer {
                 ),
                 (
                     true,
-                    "speech_to_text",
+                    "voice_chat",
                     "chat.voice.dictate",
                     "chat.voice.dictateHelp",
                 ),

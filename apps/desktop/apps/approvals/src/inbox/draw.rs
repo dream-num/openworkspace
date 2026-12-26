@@ -23,7 +23,7 @@ const AMOUNT: f32 = 128.;
 const DUE: f32 = 184.;
 const STATE: f32 = 72.;
 const CHANGED: f32 = 64.;
-const DECIDES: f32 = 156.;
+const DECIDES: f32 = 204.;
 /// From the amounts to the times, and to the words of a time behind its icon.
 const APART: f32 = 40.;
 const BEHIND: f32 = 20.;
@@ -76,7 +76,7 @@ impl Inbox {
                 small_button("begin-request")
                     // While several are chosen, what is done with them is the one thing to do.
                     .when(!choosing, |button| button.primary())
-                    .icon(glyph("add"))
+                    .icon(glyph("note_add"))
                     .worded(cx.text("approvals.nav.newRequest"))
                     .on_click(|_, window, cx| open(place("new"), window, cx))
                     .named("begin-request")
@@ -253,16 +253,17 @@ impl Inbox {
     /// The two answers at the end of a line, in one column: of one shape, and each in its color.
     fn draw_decides(&self, item: &HubItem, cx: &mut Context<Self>) -> Div {
         let button = |approve: bool, cx: &mut Context<Self>| {
-            let (id, word) = if approve {
-                ("approve", "approvals.action.approve")
+            let (id, icon, word) = if approve {
+                ("approve", "check", "approvals.action.approve")
             } else {
-                ("decline", "approvals.action.decline")
+                ("decline", "close", "approvals.action.decline")
             };
             let item = item.clone();
             let name = format!("{id} {}", item.title);
             let paint = cx.paint();
             small_button(id)
                 .disabled(self.busy)
+                .icon(glyph(icon))
                 .worded(cx.text(word))
                 .text_color(if approve { paint.primary } else { paint.error })
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -435,7 +436,7 @@ impl Inbox {
             }
             Loaded::Ready(items) if items.is_empty() => {
                 let lead = cx.text("approvals.empty.body");
-                empty("approval", cx.text("approvals.empty.title"), Some(lead), cx)
+                empty("task_alt", cx.text("approvals.empty.title"), Some(lead), cx)
                     .into_any_element()
             }
             Loaded::Ready(items) => {

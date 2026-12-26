@@ -125,7 +125,7 @@ impl Designer {
         };
         let head = row()
             .gap(px(8.))
-            .child(symbol(if is_branch { "account_tree" } else { "person" }).size(px(18.)))
+            .child(symbol(if is_branch { "call_split" } else { "group" }).size(px(18.)))
             .child(
                 column()
                     .flex_1()

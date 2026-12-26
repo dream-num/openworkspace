@@ -47,20 +47,21 @@ pub fn decide(
 /// The two buttons beside a message that waits.
 pub fn draw_decision(message: Waiting, board: WeakEntity<Board<Detail>>, cx: &App) -> AnyElement {
     let message = std::rc::Rc::new(message);
-    let button = |name: &str, label: &str, approves: bool| {
+    let button = |name: &str, icon: &str, label: &str, approves: bool| {
         let (message, board) = (message.clone(), board.clone());
         small_button(SharedString::from(format!("{name}-{}", message.id)))
+            .icon(glyph(icon))
             .worded(cx.text(label))
             .on_click(move |_, window, cx| decide(&message, approves, &board, window, cx))
     };
     row()
         .gap(px(8.))
         .child(
-            button("reject", "groups.app.reject", false)
+            button("reject", "close", "groups.app.reject", false)
                 .named(format!("reject {}", message.author)),
         )
         .child(
-            button("approve", "groups.app.approve", true)
+            button("approve", "check", "groups.app.approve", true)
                 .primary()
                 .named(format!("approve {}", message.author)),
         )

@@ -19,7 +19,7 @@ use jiff::civil::Date;
 use ows_ui::{
     Named, When, Words,
     fields::{Days, Offer, panel, select, tick},
-    parts::{button, column, field, input, row},
+    parts::{button, column, field, glyph, input, row},
 };
 
 /// The first and the last day of a query, which keeps the day after the last.
@@ -353,6 +353,7 @@ impl Render for Advanced {
                     .child(
                         button("search")
                             .primary()
+                            .icon(glyph("search"))
                             .label(cx.text("drive.search"))
                             .on_click(cx.listener(|this, _, window, cx| this.search(window, cx)))
                             .named("search"),

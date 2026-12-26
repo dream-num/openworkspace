@@ -21,7 +21,8 @@ use ows_api::chat;
 use ows_ui::{
     Named, Paints, Words, Workspace, apart, open,
     parts::{
-        Worded, column, heading, icon_button, main_head, quiet, row, small_button, symbol, toast,
+        Worded, column, heading, icon_button, main_head, quiet, row, signed, small_button, symbol,
+        toast,
     },
 };
 
@@ -72,12 +73,12 @@ impl Chat {
             })
         });
         let ephemeral = room.ephemeral.as_ref().map(|ends| {
-            let over = ends.ended_at.is_some();
-            mark(if over {
+            let words = mark(if ends.ended_at.is_some() {
                 "chat.ephemeral.endedBadge"
             } else {
                 "chat.ephemeral.badge"
-            })
+            });
+            signed(words, "schedule")
         });
         let gone = (room.peer_departed == Some(true)).then(|| {
             let erased = room.peer_state.as_deref() == Some("erased");
@@ -201,15 +202,25 @@ impl Chat {
                     let tools = tools.iter().map(|tool| {
                         let tool = *tool;
                         let label = cx.text(tool.label());
-                        item(tool.name(), tool.icon(), label, move |this, window, cx| {
-                            this.use_tool(Some(tool), window, cx);
-                        })
+                        item(
+                            tool.name(),
+                            tool.icon(false),
+                            label,
+                            move |this, window, cx| {
+                                this.use_tool(Some(tool), window, cx);
+                            },
+                        )
                     });
                     let tools = tools.collect();
                     let popup = popup.clone().map(|(id, label)| {
-                        item("pop-out", "pip", label, move |this, window, cx| {
-                            this.pop_out(&id, window, cx);
-                        })
+                        item(
+                            "pop-out",
+                            "picture_in_picture_alt",
+                            label,
+                            move |this, window, cx| {
+                                this.pop_out(&id, window, cx);
+                            },
+                        )
                     });
                     let more = [search].into_iter().chain(popup).collect();
                     this.pop(event.position(), vec![more, tools], window, cx);
@@ -223,7 +234,7 @@ impl Chat {
         let quiet_ink = cx.paint().on_surface_variant;
         let tools = tools.into_iter().map(|tool| {
             let on = self.tool == Some(tool);
-            icon_button(tool.name(), tool.icon(), cx.text(tool.label()))
+            icon_button(tool.name(), tool.icon(on), cx.text(tool.label()))
                 // Whom one speaks with is asked for more often than what they keep.
                 .when(tool != Tool::Members && !on, |button| {
                     button.text_color(quiet_ink)
@@ -236,7 +247,7 @@ impl Chat {
                 .into_any_element()
         });
         let popup = popup.map(|(id, label)| {
-            icon_button("pop-out", "pip", label)
+            icon_button("pop-out", "picture_in_picture_alt", label)
                 .text_color(quiet_ink)
                 .on_click(cx.listener(move |this, _, window, cx| this.pop_out(&id, window, cx)))
                 .named("pop-out")
@@ -277,8 +288,9 @@ impl Chat {
             .api
             .address()
             .at(&format!("/{}", RoomPlace::of(id).route()));
+        let star = if starred { "star-fill" } else { "star" };
         let mut keep = vec![
-            item("star", "star", label, move |this, window, cx| {
+            item("star", star, label, move |this, window, cx| {
                 let change = change.clone();
                 this.book
                     .update(cx, |book, cx| book.prefer(change, window, cx));
@@ -303,12 +315,7 @@ impl Chat {
         };
         if room.is_group() && room.allows("addMembers") {
             let label = cx.text("chat.addPeople");
-            manage.push(item(
-                "add-people",
-                "person_add",
-                label,
-                to(Self::add_people),
-            ));
+            manage.push(item("add-people", "add", label, to(Self::add_people)));
         }
         if room.is_space() {
             let label = cx.text("chat.spaceSettings");
@@ -320,7 +327,7 @@ impl Chat {
             ));
             let label = cx.text("chat.rules.title");
             let show = to(Self::show_forwarding);
-            manage.push(item("forwarding", "forward", label, show));
+            manage.push(item("forwarding", marks::FORWARD, label, show));
             // Where there is none, a manager who may not appoint one is told why.
             if room.agent.is_some() || room.manages() {
                 let label = cx.text(if room.agent.is_some() {
@@ -329,7 +336,7 @@ impl Chat {
                     "chat.spaceAgent.title"
                 });
                 let agent = to(|_, room, window, cx| open_agent(room, window, cx));
-                manage.push(item("room-agent", "wand_stars", label, agent));
+                manage.push(item("room-agent", "app-agent", label, agent));
             }
         } else if room.allows("toggleHistory")
             && room.kind() != "ephemeral"
@@ -341,18 +348,18 @@ impl Chat {
             } else {
                 "chat.history.turnOn"
             });
-            manage.push(item("history", "history", label, to(Self::turn_history)));
+            manage.push(item("history", "schedule", label, to(Self::turn_history)));
         }
         if room.is_group() && room.allows("changeAvatar") {
             let label = cx.text("chat.cover.change");
-            manage.push(item("cover", "image", label, to(Self::choose_cover)));
+            manage.push(item("cover", "group", label, to(Self::choose_cover)));
             if room
                 .avatar_url
                 .as_ref()
                 .is_some_and(|cover| !cover.is_empty())
             {
                 let label = cx.text("chat.cover.restore");
-                manage.push(item("no-cover", "hide_image", label, to(Self::clear_cover)));
+                manage.push(item("no-cover", "undo", label, to(Self::clear_cover)));
             }
         }
         if room.kind() == "group" && room.allows("manageRoles") {
@@ -371,7 +378,7 @@ impl Chat {
         }
         if room.allows("enableApps") && room.kind() != "self" && room.kind() != "ephemeral" {
             let label = cx.text("chat.appsAndIntegrations");
-            manage.push(item("apps", "widgets", label, to(Self::show_apps)));
+            manage.push(item("apps", "grid_view", label, to(Self::show_apps)));
         }
         let asked = room.mentionable_organization_agents.iter().flatten();
         let mut tools: Vec<_> = asked
@@ -391,7 +398,7 @@ impl Chat {
             let label = cx.text("chat.meeting.arrange");
             tools.push(item(
                 "arrange",
-                "event",
+                "calendar_month",
                 label,
                 to(|_, room, window, cx| ask_meeting(room, None, window, cx)),
             ));
@@ -399,12 +406,7 @@ impl Chat {
         let mut exit = vec![];
         if room.kind() != "ephemeral" {
             let label = cx.text("chat.clearHistory.action");
-            exit.push(item(
-                "clear",
-                "cleaning_services",
-                label,
-                to(Self::ask_clear),
-            ));
+            exit.push(item("clear", "history", label, to(Self::ask_clear)));
         }
         if room.allows("leave") && room.is_group() {
             let label = cx.text(if room.is_space() {

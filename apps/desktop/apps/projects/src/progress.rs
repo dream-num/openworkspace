@@ -409,7 +409,7 @@ impl Progressing {
                     let menu = menu.item(
                         menu_item(
                             "create-milestone",
-                            "flag",
+                            "add",
                             cx.text("projects.plan.createMark"),
                         )
                         .on_click(act(|goal, window, cx| milestone(goal, None, window, cx))),

@@ -5,7 +5,7 @@
 use super::Composer;
 use crate::{
     capture::{self, Offer, dock, video},
-    format,
+    format, marks,
 };
 use gpui::{
     AnyElement, App, Context, IntoElement, ParentElement, Pixels, SharedString, Styled, WeakEntity,
@@ -130,14 +130,14 @@ impl Composer {
             return Some(button.named("screen-recording").into_any_element());
         }
         let label = cx.text("chat.capture.screenshot");
-        let picture = icon_button("screenshot", "screenshot_region", label.clone())
+        let picture = icon_button("screenshot", marks::SCREENSHOT, label.clone())
             .tooltip_with_action(label, &format::Screenshot, Some(format::CONTEXT))
             .on_click(cx.listener(|this, _, window, cx| this.screenshot(window, cx)))
             .named("screenshot");
         let view = cx.entity();
         let more = icon_button(
             "capture-more",
-            "arrow_drop_down",
+            "keyboard_arrow_down",
             cx.text("chat.capture.more"),
         );
         let more = more.small().selected(records);
@@ -145,7 +145,7 @@ impl Composer {
             let without_us = without_us(cx);
             let (shoots, films, hides) = (view.clone(), view.clone(), without_us);
             let label = cx.text("chat.capture.screenshot");
-            let picture = menu_item("capture-screenshot", "screenshot_region", label);
+            let picture = menu_item("capture-screenshot", marks::SCREENSHOT, label);
             let picture = picture.on_click(move |_, window, cx| {
                 shoots.update(cx, |this, cx| this.screenshot(window, cx));
             });
@@ -365,7 +365,7 @@ impl Composer {
                 .named("recording-discard");
                 let stop = button("recording-stop")
                     .danger()
-                    .icon(glyph("stop"))
+                    .icon(glyph("stop_circle"))
                     .label(cx.text("chat.capture.stop"))
                     .disabled(ends)
                     .on_click(|_, _, cx| dock::stop(cx))

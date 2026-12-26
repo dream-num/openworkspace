@@ -181,7 +181,7 @@ impl Lacking {
             .gap(px(12.))
             .child(heading(cx.text(title)))
             .when(outside, |body| {
-                body.child(banner("warning", cx.text("drive.fileAccess.external"), cx))
+                body.child(banner("error", cx.text("drive.fileAccess.external"), cx))
             })
             .children(lines);
         if self.roles.is_empty() {

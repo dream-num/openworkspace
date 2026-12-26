@@ -373,7 +373,7 @@ impl Render for Library {
         let detail = match self.entry.clone() {
             Some(entry) => self.detail(&entry, cx).into_any_element(),
             None => empty(
-                "apps",
+                "grid_view",
                 cx.text("flows.catalog.title"),
                 Some(cx.text("flows.catalog.search")),
                 cx,

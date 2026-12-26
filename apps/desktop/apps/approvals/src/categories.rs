@@ -350,6 +350,7 @@ impl Categories {
                     .child(
                         small_button(SharedString::from(format!("merge {}", category.id)))
                             .ghost()
+                            .icon(glyph("cell_merge"))
                             .worded(cx.text("approvals.catalog.merge"))
                             .disabled(self.busy || (active < 2 && category.enabled) || active == 0)
                             .on_click(cx.listener(move |this, _, window, cx| {

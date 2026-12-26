@@ -27,8 +27,8 @@ use ows_client::{Api, CallError};
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Off, Paints, When, Words, open_link,
     parts::{
-        Worded, banner, button, chip, column, confirm, failed, field, icon_button, input, quiet,
-        row, small_button, waiting_rows,
+        Worded, banner, button, chip, column, confirm, failed, field, glyph, icon_button, input,
+        quiet, row, small_button, waiting_rows,
     },
 };
 use std::collections::HashMap;
@@ -94,6 +94,7 @@ impl Outside {
         });
         show(
             cx.text("calendar.coex.title"),
+            Some("language"),
             620.,
             view.clone(),
             window,
@@ -623,6 +624,7 @@ impl Outside {
             .child(
                 row().child(
                     button("connect-outside")
+                        .when(!oauth, |button| button.icon(glyph("add").size(px(18.))))
                         .loading(self.busy)
                         .label(cx.text(if oauth {
                             "calendar.coex.oauth.connect"
@@ -678,7 +680,14 @@ impl Render for Outside {
             .relative()
             .max_h(ows_ui::frame::inner(window).size.height - px(240.))
             .gap(px(16.))
-            .child(banner("lock", cx.text("calendar.coex.privacyNote"), cx).rounded(px(8.)))
+            .child(
+                banner(
+                    "admin_panel_settings",
+                    cx.text("calendar.coex.privacyNote"),
+                    cx,
+                )
+                .rounded(px(8.)),
+            )
             .children(problem_text(self.problem.as_ref(), cx))
             .children(note)
             .child(body)

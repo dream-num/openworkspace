@@ -101,7 +101,7 @@ impl EffectsPanel {
                     .justify_center()
                     .gap(px(8.))
                     .text_color(paint.on_surface_variant)
-                    .child(symbol("videocam_off-fill").size(px(24.)))
+                    .child(symbol("videocam_off").size(px(24.)))
                     .child(cx.text("meet.green.cameraOff")),
             ),
         }
@@ -204,7 +204,7 @@ impl EffectsPanel {
             .p(px(RING))
             .child(
                 button("own-background")
-                    .icon(glyph("add_photo_alternate").size(px(24.)))
+                    .icon(glyph("image").size(px(24.)))
                     .size_full()
                     .p_0()
                     .rounded(px(8.))

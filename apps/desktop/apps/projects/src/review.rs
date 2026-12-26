@@ -150,13 +150,13 @@ impl Render for Review {
         };
         let counts = Counts::of(&goal).0;
         let totals = [
-            ("tasks", "check_circle", "meet", counts[4]),
+            ("tasks", "checklist", "meet", counts[4]),
             ("files", "folder", "drive", counts[1]),
             ("meetings", "videocam", "chat", counts[2]),
-            ("approvals", "approval", "approvals", counts[5]),
+            ("approvals", "assignment", "approvals", counts[5]),
             (
                 "findings",
-                "lightbulb",
+                "fact_check",
                 "flows",
                 goal.open_findings_count as usize,
             ),

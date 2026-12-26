@@ -35,7 +35,7 @@ pub const TYPES: [&str; 14] = [
 /// The apps a file can have been sent in. Texts: `drive.source.<app>`.
 pub const SOURCES: [&str; 6] = ["chat", "mail", "copilot", "meet", "calendar", "projects"];
 
-/// A value a filter can have, as its menu offers it.
+/// A value a filter can have, as its menu offers it. Most have no icon, as on the page: the tick stands in its place.
 struct Filter {
     value: String,
     text: SharedString,
@@ -138,7 +138,7 @@ impl Drive {
     fn draw_layouts(&self, cx: &mut Context<Self>) -> Div {
         let layouts = [
             ("grid_view", "drive.gridLayout", true),
-            ("view_list", "drive.listLayout", false),
+            ("format_list_bulleted", "drive.listLayout", false),
         ];
         segments(cx).children(layouts.map(|(icon, text, grid)| {
             let (text, shown) = (cx.text(text), self.grid == grid);
@@ -351,7 +351,14 @@ impl Drive {
         if searching {
             let offered = LOCATIONS
                 .iter()
-                .map(|place| Filter::new(*place, cx.text(location_text(place)), "folder"))
+                .map(|place| {
+                    let icon = match *place {
+                        "my-files" => "folder_open",
+                        "shared-with-me" => "group",
+                        _ => "folder_special",
+                    };
+                    Filter::new(*place, cx.text(location_text(place)), icon)
+                })
                 .collect();
             chips.push(self.menu_chip(
                 "filter-location",
@@ -366,7 +373,7 @@ impl Drive {
             let offered = self
                 .labels
                 .iter()
-                .map(|label| Filter::new(&*label.id, label.name.clone(), "label"))
+                .map(|label| Filter::new(&*label.id, label.name.clone(), ""))
                 .collect();
             chips.push(self.menu_chip(
                 "filter-label",
@@ -381,7 +388,8 @@ impl Drive {
             let offered = SOURCES
                 .iter()
                 .map(|source| {
-                    Filter::new(*source, cx.text(&format!("drive.source.{source}")), "send")
+                    let text = cx.text(&format!("drive.source.{source}"));
+                    Filter::new(*source, text, ows_ui::pieces::app_shape(source))
                 })
                 .collect();
             chips.push(self.menu_chip(
@@ -445,13 +453,13 @@ impl Drive {
     fn draw_people(&self, query: &Query, cx: &mut Context<Self>) -> AnyElement {
         let owners = self.files().map(|files| files.owners()).unwrap_or_default();
         let mut offered = vec![
-            Filter::new("me", cx.text("drive.search.ownedByMe"), "person"),
-            Filter::new("-me", cx.text("drive.search.notOwnedByMe"), "group"),
+            Filter::new("me", cx.text("drive.search.ownedByMe"), ""),
+            Filter::new("-me", cx.text("drive.search.notOwnedByMe"), ""),
         ];
         offered.extend(
             owners
                 .into_iter()
-                .map(|owner| Filter::new(&*owner.id, owner.name.clone(), "person")),
+                .map(|owner| Filter::new(&*owner.id, owner.name.clone(), "")),
         );
         let not = if query.not_owner { "-" } else { "" };
         let holds = query.owner.as_ref().map(|owner| format!("{not}{owner}"));
@@ -482,9 +490,9 @@ impl Drive {
         };
         let mut offered: Vec<_> = DAYS
             .iter()
-            .map(|name| Filter::new(*name, text(name), "schedule"))
+            .map(|name| Filter::new(*name, text(name), ""))
             .collect();
-        offered.push(Filter::new("custom", text("custom"), "calendar_month"));
+        offered.push(Filter::new("custom", text("custom"), ""));
         let holds = days_named(query, &DAYS, today);
         // Days of their own are said as they are.
         let say = |day: jiff::civil::Date| cx.clock().date_of(day);
@@ -615,7 +623,7 @@ impl Drive {
                             .dropdown_menu(move |menu, _, _| {
                                 offered.iter().fold(menu, |menu, (by, text)| {
                                     let (view, by) = (view.clone(), *by);
-                                    let icon = if by == sort.by { "check" } else { "sort" };
+                                    let icon = if by == sort.by { "check" } else { "" };
                                     menu.item(menu_item(by.name(), icon, text.clone()).on_click(
                                         move |_, _, cx| {
                                             view.update(cx, |this, cx| {

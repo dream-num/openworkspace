@@ -1,4 +1,5 @@
 # The icons only Groups draws.
-group_add
+drafts
+move_to_inbox
 person_remove
-domain
+sticky_note_2

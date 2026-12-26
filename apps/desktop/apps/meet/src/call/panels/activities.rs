@@ -12,7 +12,7 @@ use ows_ui::{
 };
 
 const TABS: [(&str, &str); 4] = [
-    ("polls", "bar_chart"),
+    ("polls", "insert_chart"),
     ("qa", "help"),
     ("breakout", "grid_view"),
     ("quizzes", "checklist"),

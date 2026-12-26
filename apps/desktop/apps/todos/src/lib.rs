@@ -439,6 +439,11 @@ impl Todos {
                     "pending" | "overdue" | "today" => self.how_many(view, cx),
                     _ => 0,
                 };
+                let icon = if open && *view == "starred" {
+                    "star-fill"
+                } else {
+                    *icon
+                };
                 side_row(*view, open, cx)
                     .child(symbol(icon).size(px(18.)))
                     .child(
@@ -472,7 +477,7 @@ impl Todos {
                 let open = self.place == place;
                 let shared = list.owner.id != Workspace::of(cx).me.user.id;
                 side_row(SharedString::from(list.id.clone()), open, cx)
-                    .child(symbol(if shared { "group" } else { "list_alt" }).size(px(18.)))
+                    .child(symbol(if shared { "group" } else { "checklist" }).size(px(18.)))
                     .child(
                         div()
                             .flex_1()

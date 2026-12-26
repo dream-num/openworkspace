@@ -16,7 +16,7 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{Ask, button, column, quiet, row, toast_problem},
+    parts::{Ask, button, column, glyph, quiet, row, toast_problem},
 };
 
 impl Home {
@@ -79,6 +79,7 @@ fn show_link(meeting: &Meeting, window: &mut Window, cx: &mut Context<Home>) {
                             )
                             .child(
                                 button("copy-new")
+                                    .icon(glyph("content_copy").size(px(18.)))
                                     .label(cx.text("meet.home.copy"))
                                     .on_click(move |_, window, cx| {
                                         copy(copied.clone(), window, cx);

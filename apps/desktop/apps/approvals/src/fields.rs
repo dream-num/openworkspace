@@ -10,7 +10,8 @@ use ows_api::Value;
 use ows_ui::{
     Named, Paints, Words,
     parts::{
-        Worded, chip, column, field, glyph, icon_button, part, row, small_button, tiny_icon_button,
+        Worded, chip, column, field, glyph, icon_button, part, row, small_button, symbol,
+        tiny_icon_button,
     },
 };
 use serde_json::json;
@@ -247,12 +248,14 @@ impl Designer {
                 .p(px(8.))
                 .rounded(px(8.))
                 .bg(paint.surface_container)
+                .child(symbol("flip_to_front").size(px(14.)))
                 .child(chip(
                     (at + 1).to_string(),
                     paint.surface_container_high,
                     paint.on_surface_variant,
                 ))
                 .child(div().flex_1().child(title))
+                .child(symbol("call_split").size(px(14.)))
                 .child(self.draw_way(format!("{path}/nextAction"), &id, cx))
                 .child(
                     icon_button(
@@ -342,7 +345,7 @@ impl Designer {
                 .child(
                     tiny_icon_button(
                         SharedString::from(format!("remove-option {at} {choice}")),
-                        "close",
+                        "delete",
                         cx.text("approvals.action.remove"),
                     )
                     .disabled(options.len() < 2)
@@ -588,11 +591,12 @@ impl Designer {
 
     pub fn draw_fields(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let button = |name: &'static str,
+                      icon: &str,
                       word: &str,
                       act: fn(&mut Self, &mut Context<Self>),
                       cx: &mut Context<Self>| {
             small_button(name)
-                .icon(glyph("add"))
+                .icon(glyph(icon))
                 .worded(cx.text(word))
                 .on_click(cx.listener(move |this, _, _, cx| act(this, cx)))
                 .named(name)
@@ -613,12 +617,14 @@ impl Designer {
                     .gap(px(8.))
                     .child(button(
                         "add-field",
+                        "add",
                         "approvals.designer.addField",
                         Self::add_field,
                         cx,
                     ))
                     .child(button(
                         "add-section",
+                        "flip_to_front",
                         "approvals.designer.addSection",
                         Self::add_section,
                         cx,

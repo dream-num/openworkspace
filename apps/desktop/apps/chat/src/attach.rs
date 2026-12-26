@@ -486,7 +486,7 @@ impl Composer {
             let draws = draws && computer(cx).is_some() && is_picture(&name);
             let draw = draws.then(|| {
                 let words = cx.text_with("chat.capture.editPicture", &named);
-                icon_button(("draw", key), "edit", words)
+                icon_button(("draw", key), "crop", words)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.edit_picture(key, window, cx);
                     }))
@@ -497,7 +497,7 @@ impl Composer {
                 .filter(|_| file.recorded.is_some())
                 .map(|file| {
                     let words = cx.text_with("chat.capture.copyLink", &named);
-                    icon_button(("link", key), "link", words)
+                    icon_button(("link", key), "content_copy", words)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             copy_link(&file.id, cx);
                             this.say(key, "chat.capture.linkCopied", cx);

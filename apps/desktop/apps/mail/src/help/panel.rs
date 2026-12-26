@@ -20,8 +20,9 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words,
     parts::{
         Worded, column, failed, heading, icon_button, quiet, row, small_button, small_input,
-        waiting,
+        symbol, waiting,
     },
+    pieces::star,
     workspace::{open, open_in_browser},
 };
 use serde_json::Value;
@@ -227,9 +228,11 @@ impl Panel {
                 .child(quiet(reason, cx))
                 .child(row().child(connect.named("crm-connect")));
         }
+        let sign = symbol("search").size(px(16.));
+        let sign = sign.text_color(cx.paint().on_surface_variant);
         let search = div()
             .relative()
-            .child(small_input(&self.search, cx))
+            .child(small_input(&self.search, cx).prefix(sign))
             .named("crm-search");
         let groups = [
             (
@@ -356,8 +359,9 @@ impl Render for Panel {
                     .h(px(48.))
                     .pl(px(14.))
                     .pr(px(6.))
-                    .justify_between()
-                    .child(heading(cx.text("mail.ai.panel.title")))
+                    .gap(px(8.))
+                    .child(star(18.))
+                    .child(heading(cx.text("mail.ai.panel.title")).flex_1())
                     .child(close),
             )
             .child(

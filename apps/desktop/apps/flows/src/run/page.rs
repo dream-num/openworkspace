@@ -133,7 +133,7 @@ impl Render for RunPage {
                     .child(
                         small_button("open-trace")
                             .ghost()
-                            .icon(glyph("route"))
+                            .icon(glyph("history"))
                             .worded(cx.text("flows.nav.traces"))
                             .on_click(move |_, window, cx| open(trace.clone(), window, cx))
                             .named("open-trace"),

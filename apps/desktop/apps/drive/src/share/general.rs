@@ -105,7 +105,7 @@ impl Share {
                         symbol(if value == "restricted" {
                             "lock"
                         } else {
-                            "group"
+                            "corporate_fare"
                         })
                         .size(px(18.)),
                     ),

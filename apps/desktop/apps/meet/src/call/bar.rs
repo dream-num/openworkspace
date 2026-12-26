@@ -103,9 +103,9 @@ impl CallView {
         let on = own.held(control) == Held::On;
         let camera = control == Control::Camera;
         let (id, icon, text) = match (camera, on) {
-            (true, true) => ("camera", "videocam-fill", "meet.control.cameraOff"),
+            (true, true) => ("camera", "videocam", "meet.control.cameraOff"),
             (true, false) => ("camera", "videocam_off-fill", "meet.control.cameraOn"),
-            (false, true) => ("microphone", "mic-fill", "meet.control.micOff"),
+            (false, true) => ("microphone", "mic", "meet.control.micOff"),
             (false, false) => ("microphone", "mic_off-fill", "meet.control.micOn"),
         };
         let why = room.why_not(control).filter(|_| !on);
@@ -208,7 +208,7 @@ impl CallView {
             let shown = view.clone();
             let screen = shown_item(
                 "share screen",
-                "present_to_all",
+                "computer",
                 text,
                 why.map(|why| cx.text(why)),
             );
@@ -341,7 +341,7 @@ impl CallView {
             let menu = match &private {
                 Some(title) => {
                     let id = "private-agent";
-                    let item = menu_item(format!("more {id}"), "wand_stars", title.clone());
+                    let item = menu_item(format!("more {id}"), "smart_toy", title.clone());
                     menu.item(item.on_click(act(id, view.clone())))
                 }
                 None => menu,
@@ -350,7 +350,7 @@ impl CallView {
             let mut items = vec![];
             if width < WIDE {
                 if now.reactions_on {
-                    items.push(("emojis-shown", "add_reaction", "meet.control.react"));
+                    items.push(("emojis-shown", "mood", "meet.control.react"));
                 }
                 if now.captions_why.is_none() {
                     items.push(if now.captions_on {
@@ -378,12 +378,12 @@ impl CallView {
                 ("layout", "view_sidebar", "meet.layout.speaker")
             });
             items.push(if apart {
-                ("window", "pip_exit", "meet.window.back")
+                ("window", "fullscreen", "meet.window.back")
             } else {
-                ("window", "pip", "meet.window.open")
+                ("window", "picture_in_picture_alt", "meet.window.open")
             });
             if now.may("call.end") {
-                items.push(("end", "call_end-fill", "meet.hangup.end"));
+                items.push(("end", "call_end", "meet.hangup.end"));
             }
             items.into_iter().fold(menu, |menu, (id, icon, text)| {
                 let item = menu_item(format!("more {id}"), icon, cx.text(text));
@@ -465,10 +465,13 @@ impl CallView {
         let shown = self.offered(helping, cx).into_iter().take(room_for(width));
         let buttons = shown.map(|panel| {
             let (id, icon, text) = panel.named(meeting);
-            let tone = if panels.open() == Some(panel) {
-                Tone::On
+            let open = panels.open() == Some(panel);
+            let tone = if open { Tone::On } else { Tone::Bare };
+            // The mark of an agent has one form.
+            let icon = if open && panel != Panel::Assistant {
+                format!("{icon}-fill")
             } else {
-                Tone::Bare
+                icon.to_owned()
             };
             let mark = match panel {
                 Panel::People => Some(people.clone()),
@@ -495,7 +498,7 @@ impl CallView {
             div()
                 .relative()
                 .child(
-                    self.command_button(id, icon, cx.text(text), tone, cx)
+                    self.command_button(id, &icon, cx.text(text), tone, cx)
                         .named(id),
                 )
                 .children(mark)
@@ -550,6 +553,7 @@ impl CallView {
                     .named("share"),
             );
         if width >= WIDE {
+            let reacts = self.card == Some(Card::Emojis);
             let react = cx.text(if reactions {
                 "meet.control.react"
             } else {
@@ -594,9 +598,9 @@ impl CallView {
                     div().relative().child(
                         self.command_button(
                             "emojis-shown",
-                            "add_reaction",
+                            icon(reacts, "mood", "mood-fill"),
                             react,
-                            on(self.card == Some(Card::Emojis)),
+                            on(reacts),
                             cx,
                         )
                         .disabled(!reactions)
@@ -644,7 +648,7 @@ impl CallView {
             div().relative().child(
                 round(
                     "leave",
-                    "call_end-fill",
+                    "call_end",
                     cx.text("meet.control.leave"),
                     Tone::Leave,
                     (56., 40.),

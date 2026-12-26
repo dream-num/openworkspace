@@ -62,7 +62,7 @@ impl Search {
         let all = cx.text("knowledge.search.allSources");
         let mut pills = vec![one(
             "",
-            symbol("apps").size(px(16.)).into_any_element(),
+            symbol("grid_view").size(px(16.)).into_any_element(),
             all,
             cx,
         )];

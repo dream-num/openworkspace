@@ -437,7 +437,7 @@ impl Render for Map {
                             .rounded(px(8.))
                             .bg(paint.primary)
                             .text_color(paint.on_primary)
-                            .child(symbol("folder_open").size(px(18.)))
+                            .child(symbol("folder_special").size(px(18.)))
                             .child(
                                 div()
                                     .min_w_0()
@@ -451,7 +451,7 @@ impl Render for Map {
         let zooms = [
             ("map-in", "zoom_in", "projects.graph.zoomIn", 1.25_f32),
             ("map-out", "zoom_out", "projects.graph.zoomOut", 0.8),
-            ("map-fit", "fit_width", "projects.graph.reset", 0.),
+            ("map-fit", "filter_center_focus", "projects.graph.reset", 0.),
         ];
         let zooms = zooms.map(|(id, icon, label, by)| {
             icon_button(id, icon, cx.text(label))

@@ -12,7 +12,7 @@ use ows_ui::parts::switch;
 use ows_ui::{
     Route, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
-    cards::{Tone, block, facts, note},
+    cards::{Tone, block_with, facts, note},
     form::{Form, choices},
     parts::Ask,
     workspace::open_in_browser,
@@ -109,7 +109,8 @@ fn dictation(
             .into_any_element()
     });
     let presses = speak.into_iter().chain([change.into_any_element()]);
-    block(
+    block_with(
+        "mic",
         cx.text("copilot.settings.voice.dictationTitle"),
         Some(cx.text("copilot.settings.voice.dictationIntro")),
         presses.collect(),
@@ -197,7 +198,8 @@ fn reading_aloud(
         }));
     let locked = (!speech.may.read_aloud)
         .then(|| note("lock", cx.text("copilot.read.locked"), Tone::Plain, cx));
-    block(
+    block_with(
+        "volume_up",
         cx.text("copilot.settings.voice.readingTitle"),
         Some(cx.text("copilot.own.readingLead")),
         vec![],

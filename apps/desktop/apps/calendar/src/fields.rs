@@ -161,7 +161,7 @@ impl Form {
                 .gap(px(self.gap()))
                 .child(row().h(px(28.)).child(check))
                 .children(note);
-            line("event_busy", body, cx)
+            line("calendar_month", body, cx)
         })
     }
 
@@ -329,14 +329,14 @@ impl Form {
 
     pub(crate) fn draw_location(&self, window: &Window, cx: &Context<Self>) -> Div {
         let field = calm::text("location", &self.location, self.high(), window, cx);
-        self.line("location_on", field, cx)
+        self.line("corporate_fare", field, cx)
     }
     pub(crate) fn draw_words(&self, cx: &mut Context<Self>) -> Div {
         // A page has room for what is to be talked about.
         let least = if self.full { 150. } else { 0. };
         self.words.update(cx, |words, _| words.least = least);
         let words = div().ml(px(-OUT)).child(self.words.clone());
-        self.line("notes", words, cx)
+        self.line("format_align_left", words, cx)
     }
 
     /// The calendar it is in and its color, how it counts, who sees it, and when the person is reminded.
@@ -386,7 +386,7 @@ impl Form {
             .children(self.color.is_some().then(|| {
                 tiny_icon_button(
                     "calendar-color",
-                    "undo",
+                    "close",
                     cx.text("calendar.useCalendarColor"),
                 )
                 .on_click(cx.listener(|this, _, _, cx| {
@@ -473,11 +473,11 @@ impl Form {
                 if self.full {
                     // There is room for how it counts beside the calendar it is in.
                     let both = where_it_is.children(how);
-                    lines.child(self.line("event", both, cx))
+                    lines.child(self.line("calendar_month", both, cx))
                 } else {
                     let how = row().flex_wrap().gap(px(8.)).ml(px(-OUT)).children(how);
                     lines
-                        .child(self.line("event", where_it_is, cx))
+                        .child(self.line("calendar_month", where_it_is, cx))
                         .child(self.line("lock", how, cx))
                 }
             })
@@ -529,7 +529,7 @@ impl Form {
                 cx.notify();
             }))
             .named("options");
-        line("event", body, cx)
+        line("calendar_month", body, cx)
     }
 
     /// Which list a to-do goes to.

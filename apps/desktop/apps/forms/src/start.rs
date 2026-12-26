@@ -15,6 +15,7 @@ use ows_api::forms::{
 use ows_ui::{
     Calls, Named, Paints, Route, Words,
     parts::{Worded, column, lifted, quiet, row, small_button, symbol, toast_problem},
+    pieces::star,
 };
 use serde_json::Value;
 
@@ -197,24 +198,23 @@ impl Forms {
 
     fn draw_start_head(&self, grid: Grid, cx: &mut Context<Self>) -> Div {
         let (icon, text) = if self.whole_gallery {
-            ("keyboard_arrow_up", "forms.fewerTemplates")
+            ("unfold_less", "forms.fewerTemplates")
         } else {
-            ("keyboard_arrow_down", "forms.templateGallery")
+            ("unfold_more", "forms.templateGallery")
         };
         let title = if self.whole_gallery {
             "forms.templateGallery"
         } else {
             "forms.startNew"
         };
-        let does = |name: &'static str, icon: &str, text| {
-            small_button(name)
-                .icon(symbol(icon).size(px(16.)))
-                .worded(cx.text(text))
-        };
-        let draft = self
-            .drafts
-            .then(|| does("draft", "wand_stars", "forms.draftWithAi"));
-        let table = does("from-table", "dataset", "forms.fromTable");
+        let draft = self.drafts.then(|| {
+            small_button("draft")
+                .child(star(16.))
+                .worded(cx.text("forms.draftWithAi"))
+        });
+        let table = small_button("from-table")
+            .child(ows_ui::kind::mark("base", 18., cx))
+            .worded(cx.text("forms.fromTable"));
         let has_more = self.whole_gallery || self.offered().count() >= grid.tiles;
         row()
             .h(px(28.))

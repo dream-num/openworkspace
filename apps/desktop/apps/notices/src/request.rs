@@ -114,7 +114,7 @@ pub fn card_title(text: SharedString) -> Div {
 pub fn state(request: &Request, cx: &App) -> Div {
     let paint = cx.paint();
     let (icon, ink) = match request.state.as_str() {
-        "approved" => ("check", paint.primary),
+        "approved" => ("check_circle", paint.primary),
         "waiting" | "lapsed" => ("schedule", paint.on_surface_variant),
         _ => ("close", paint.on_surface_variant),
     };
@@ -497,6 +497,12 @@ impl One {
             let votes = votes.map(|vote| {
                 row()
                     .gap(px(6.))
+                    .child(
+                        symbol("check")
+                            .size(px(14.))
+                            .flex_none()
+                            .text_color(cx.paint().success),
+                    )
                     .child(person(
                         &vote.id,
                         vote.name.clone(),
@@ -578,7 +584,12 @@ impl One {
                 card(cx)
                     .gap(px(12.))
                     .p(px(16.))
-                    .child(card_title(cx.text("notices.request.details")))
+                    .child(
+                        row()
+                            .gap(px(8.))
+                            .child(symbol("admin_panel_settings").size(px(18.)))
+                            .child(card_title(cx.text("notices.request.details"))),
+                    )
                     .child(facts)
             }))
     }

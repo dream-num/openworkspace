@@ -20,7 +20,7 @@ use ows_ui::{
 
 /// What it does at one press. The answers are the person's alone.
 const QUICK: [(&str, &str); 4] = [
-    ("summary", "summarize"),
+    ("summary", "description"),
     ("actions", "checklist"),
     ("questions", "help"),
     ("catchup", "history"),

@@ -123,7 +123,7 @@ impl Calendar {
             .child(self.draw_settings_menu(cx))
             .child(self.draw_view_menu(cx))
             .children(Workspace::of(cx).has("todos").then(|| {
-                icon_button("to-tasks", "task_alt", cx.text("calendar.tasks.title"))
+                icon_button("to-tasks", "check_circle", cx.text("calendar.tasks.title"))
                     .on_click(|_, window, cx| open(Route::of(["tasks"]), window, cx))
                     .named("to-tasks")
             }))
@@ -174,11 +174,15 @@ impl Calendar {
                     let menu = if places {
                         let this = this.clone();
                         let text = cx.text("calendar.workloc.title");
-                        menu.item(menu_item("settings-place", "location_on", text).on_click(
-                            move |_, window, cx| {
-                                this.update(cx, |this, cx| this.ask_place(this.date, window, cx));
-                            },
-                        ))
+                        menu.item(
+                            menu_item("settings-place", "corporate_fare", text).on_click(
+                                move |_, window, cx| {
+                                    this.update(cx, |this, cx| {
+                                        this.ask_place(this.date, window, cx)
+                                    });
+                                },
+                            ),
+                        )
                     } else {
                         menu
                     };
@@ -190,10 +194,14 @@ impl Calendar {
                             }),
                     )
                     .item(
-                        menu_item("settings-outside", "sync", cx.text("calendar.coex.title"))
-                            .on_click(move |_, window, cx| {
-                                outside.update(cx, |this, cx| this.ask_outside(None, window, cx));
-                            }),
+                        menu_item(
+                            "settings-outside",
+                            "language",
+                            cx.text("calendar.coex.title"),
+                        )
+                        .on_click(move |_, window, cx| {
+                            outside.update(cx, |this, cx| this.ask_outside(None, window, cx));
+                        }),
                     )
                 },
             ),

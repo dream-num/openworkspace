@@ -10,7 +10,7 @@ use ows_api::copilot::{
 use ows_ui::{
     Route, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
-    cards::{Tone, block, meter},
+    cards::{Tone, block, block_with, meter},
     form::Form,
     open,
     parts::{Ask, quiet},
@@ -91,9 +91,15 @@ impl Sheet for Background {
         let tone = if share < 0.8 { Tone::Good } else { Tone::Look };
         let used = cx.text_with("copilot.work.budgetUsed", &used);
         parts.push(
-            block(cx.text("copilot.work.budget"), Some(used), vec![], cx)
-                .child(meter(share, tone, cx))
-                .into_any_element(),
+            block_with(
+                "insert_chart",
+                cx.text("copilot.work.budget"),
+                Some(used),
+                vec![],
+                cx,
+            )
+            .child(meter(share, tone, cx))
+            .into_any_element(),
         );
         Body::Parts(parts)
     }
@@ -118,7 +124,7 @@ fn hours(status: &AgentStatusOutput, cx: &App) -> AnyElement {
     let calendar = press("set-hours", "copilot.work.hoursOpen", cx)
         .on_click(|_, window, cx| open(Route::of(["calendar"]), window, cx));
     let title = cx.text("copilot.work.settingsTitle");
-    block(title, None, vec![calendar.into_any_element()], cx)
+    block_with("tune", title, None, vec![calendar.into_any_element()], cx)
         .child(quiet(text, cx))
         .into_any_element()
 }
@@ -178,7 +184,8 @@ fn cadence(
     }
     let every = [("count", minutes.into())];
     let every = cx.text_with("copilot.work.cadenceEvery", &every);
-    block(
+    block_with(
+        "schedule",
         cx.text("copilot.work.cadenceTitle"),
         Some(lead),
         actions,

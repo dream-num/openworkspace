@@ -14,7 +14,7 @@ use jiff::{Timestamp, civil::Date, tz::TimeZone};
 use ows_api::calendar::{FreebusyQuery, FreebusyQueryInput};
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, When, Words,
-    parts::{Worded, column, icon_button, quiet, row, small_button},
+    parts::{Worded, column, icon_button, quiet, row, small_button, symbol},
 };
 
 const HOUR: f32 = 40.;
@@ -139,7 +139,8 @@ impl Preview {
                 let lines = (1..=count).filter(|_| step >= 6.).map(|line| {
                     div()
                         .absolute()
-                        .left_0()
+                        // Beside the mark, as on the page.
+                        .left(px(22.))
                         .right_0()
                         .top(px(step * line as f32))
                         .h(px(1.))
@@ -158,6 +159,14 @@ impl Preview {
                     .overflow_hidden()
                     .bg(paint.primary_container)
                     .children(lines.collect::<Vec<_>>())
+                    .child(
+                        symbol("calendar_month")
+                            .absolute()
+                            .top(px(5.))
+                            .left(px(3.))
+                            .size(px(16.))
+                            .text_color(paint.on_primary_container),
+                    )
                     .named(format!("band {day} {at}"))
             })
             .collect();

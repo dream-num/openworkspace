@@ -324,9 +324,9 @@ impl Editor {
             choose(title, hint, offers, chosen, window, cx);
         };
         let button = if optional {
-            div().child(icon_button(name.clone(), "data_object", label).on_click(open))
+            div().child(icon_button(name.clone(), "add", label).on_click(open))
         } else {
-            let button = small_button(name.clone()).icon(glyph("data_object"));
+            let button = small_button(name.clone()).icon(glyph("add"));
             div().child(button.label(label).on_click(open))
         };
         Some(button.relative().flex_none().named(name))

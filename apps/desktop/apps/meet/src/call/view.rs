@@ -197,14 +197,14 @@ impl CallView {
     fn panel(&self, over: bool, cx: &mut Context<Self>) -> Option<Div> {
         let panels = self.panels.as_ref()?;
         let (panel, body) = (panels.open()?, panels.body()?);
-        let (_, _, title) = panel.named(self.room.read(cx).is_meeting());
+        let (_, icon, title) = panel.named(self.room.read(cx).is_meeting());
         let view = cx.entity();
         let close = move |window: &mut Window, cx: &mut App| {
             view.update(cx, |view, cx| view.show(panel, window, cx));
         };
         let escape = close.clone();
         Some(
-            framed(title, !over, close, cx)
+            framed(icon, title, !over, close, cx)
                 .rounded(px(8.))
                 .when(panel == Panel::Effects, |frame| {
                     frame.on_key_down(move |event, window, cx| {
@@ -328,7 +328,7 @@ impl CallView {
         let again =
             again && (room.is_meeting() || ending == Ending::Left || ending == Ending::Failed);
         self.quiet_middle(cx)
-            .child(soft_tile("call_end-fill", app_color("meet"), 56., cx).rounded_full())
+            .child(soft_tile("call_end", app_color("meet"), 56., cx).rounded_full())
             .child(large(cx.text(ending.text())))
             .children(problem)
             .child(

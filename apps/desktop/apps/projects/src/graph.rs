@@ -454,7 +454,7 @@ impl Render for Graph {
             if waits {
                 waiting_rows(6).into_any_element()
             } else {
-                empty("hub", cx.text("projects.graph.empty"), None, cx)
+                empty("radar", cx.text("projects.graph.empty"), None, cx)
                     .h(px(300.))
                     .into_any_element()
             }

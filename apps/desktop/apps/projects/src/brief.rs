@@ -17,11 +17,11 @@ use ows_ui::{
     open, open_link,
     palette::AVATARS,
     parts::{
-        Pressed, Worded, card, column, glyph, measured, quiet, row, small_button, symbol,
-        tiny_button, waiting_rows,
+        Pressed, Worded, card, column, measured, quiet, row, small_button, symbol, tiny_button,
+        waiting_rows,
     },
     people::person,
-    pieces::{app_color, ink_of, soft_tile},
+    pieces::{ink_of, star},
 };
 
 use crate::{
@@ -35,7 +35,7 @@ use crate::{
 
 const PARTS: [(&str, &str, &str); 3] = [
     ("progress", "check_circle", "projects.brief.noneProgress"),
-    ("difference", "forum", "projects.brief.noneDifference"),
+    ("difference", "chat", "projects.brief.noneDifference"),
     ("risk", "warning", "projects.brief.noneRisk"),
 ];
 /// How often a model may be asked again while people write.
@@ -432,7 +432,7 @@ impl Render for Brief {
         );
         let asks = id.filter(|_| Workspace::of(cx).has("copilot")).map(|id| {
             small_button("ask-project")
-                .icon(glyph("wand_stars"))
+                .child(star(18.))
                 .worded(cx.text("projects.context.ask"))
                 .on_click(move |_, window, cx| {
                     ask(assistant("").with("project", id.as_str()), window, cx);
@@ -457,7 +457,7 @@ impl Render for Brief {
                 row()
                     .flex_wrap()
                     .gap(px(8.))
-                    .child(soft_tile("wand_stars", app_color("copilot"), 28., cx))
+                    .child(star(22.))
                     .child(
                         div()
                             .text_size(px(15.))

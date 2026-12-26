@@ -96,9 +96,14 @@ impl Chat {
         if room.allows("post") {
             ways.extend(plan.map(|route| {
                 let label = cx.text("chat.call.schedule");
-                item("plan-meeting", "event", label, move |_, window, cx| {
-                    open(route.clone(), window, cx);
-                })
+                item(
+                    "plan-meeting",
+                    "calendar_month",
+                    label,
+                    move |_, window, cx| {
+                        open(route.clone(), window, cx);
+                    },
+                )
             }));
             let label = cx.text("chat.call.sendLink");
             ways.push(item("send-link", "videocam", label, |this, window, cx| {

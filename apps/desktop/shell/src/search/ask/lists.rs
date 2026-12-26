@@ -97,7 +97,7 @@ pub fn events(api: &Api, asking: &Asking) -> Answer<Found> {
         };
         let line = Line::at(
             format!("event {}", one.event),
-            Face::Icon("event", "calendar"),
+            Face::Icon("calendar_month", "calendar"),
             title,
             route,
         );

@@ -247,12 +247,18 @@ impl Entry {
             Choice::Control(control, _) => match control {
                 Control::Choice => "call_split",
                 Control::Loop => "repeat",
-                Control::Filter => "filter_list",
+                Control::Filter => "call_split",
                 Control::Wait => "schedule",
                 Control::Listen => "notifications",
-                Control::Try => "shield",
+                Control::Try => "admin_panel_settings",
             },
-            _ => words::icon(&self.id),
+            Choice::Event(_) => "notifications",
+            Choice::Call(_) => match self.sort {
+                Sort::Ai => "app-agent-color",
+                Sort::Human => "back_hand",
+                Sort::Wait => "schedule",
+                _ => "bolt",
+            },
         }
     }
     /// How near it is to what is looked for, from 0; none where it is not it.

@@ -23,7 +23,12 @@ const small = new Map(readdirSync(page).flatMap((file) => {
   const { d20, f20 } = JSON.parse(paths);
   return [[name, d20], ...(f20 ? [[`${name}-fill`, f20]] : [])];
 }));
-const missing = names.filter((name) => !small.has(name) && !existsSync(join(symbols, `${name}.svg`)));
+// A name that ends in `-mirrored` or `-upright` is the symbol before that, turned to the other side or by a quarter, as
+// the page's style sheets turn it.
+const turns = { mirrored: "matrix(-1 0 0 1 960 0)", upright: "rotate(-90 480 -480)" };
+const turn = (name) => turns[name.split("-").at(-1)];
+const drawn = (name) => turn(name) ? name.slice(0, name.lastIndexOf("-")) : name;
+const missing = names.filter((name) => !small.has(drawn(name)) && !existsSync(join(symbols, `${drawn(name)}.svg`)));
 if (missing.length) { console.error(`Material Symbols has no ${missing.join(", ")}.`); process.exit(1); }
 const root = fileURLToPath(new URL("..", import.meta.url));
 const text = (path) => readFileSync(join(root, path), "utf8");
@@ -45,9 +50,10 @@ for (const file of readdirSync(folder)) {
   if (file.endsWith(".svg") && !names.includes(name) && !marks.has(name)) rmSync(join(folder, file));
 }
 for (const name of names) {
-  const [path, to] = [small.get(name), join(folder, `${name}.svg`)];
-  if (path) writeFileSync(to, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="${path}"/></svg>\n`);
+  const [path, to] = [small.get(drawn(name)), join(folder, `${name}.svg`)];
+  const turned = turn(name) ? ` transform="${turn(name)}"` : "";
+  if (path) writeFileSync(to, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path${turned} d="${path}"/></svg>\n`);
   else copyFileSync(join(symbols, `${name}.svg`), to);
 }
 for (const [name, mark] of marks) writeFileSync(join(folder, `${name}.svg`), mark);
-console.log(`${names.length} icons, ${names.filter((name) => small.has(name)).length} of them as the page draws them, ${marks.size} marks of the page`);
+console.log(`${names.length} icons, ${names.filter((name) => small.has(drawn(name))).length} of them as the page draws them, ${marks.size} marks of the page`);

@@ -27,7 +27,7 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words, open, open_link,
     parts::{
         Worded, button, card, chip, column, glyph, heading, icon_button, main_head, quiet, row,
-        small_button, symbol, toast_problem, waiting_rows,
+        signed, small_button, symbol, toast_problem, waiting_rows,
     },
 };
 use serde_json::json;
@@ -190,10 +190,13 @@ impl RecordPage {
         main_head(cx)
             .child(back)
             .child(heading(name).truncate())
-            .child(chip(
-                label,
-                paint.surface_container_high,
-                paint.on_surface_variant,
+            .child(signed(
+                chip(
+                    label,
+                    paint.surface_container_high,
+                    paint.on_surface_variant,
+                ),
+                "language",
             ))
     }
 

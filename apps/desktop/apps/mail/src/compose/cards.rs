@@ -476,7 +476,7 @@ pub(super) fn warning(words: SharedString, cx: &gpui::App) -> Div {
         .bg(paint.warning_container)
         .text_color(paint.on_warning_container)
         .text_size(px(13.))
-        .child(symbol("warning").size(px(16.)))
+        .child(symbol("error").size(px(16.)))
         .child(div().flex_1().min_w_0().child(words))
 }
 

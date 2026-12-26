@@ -298,6 +298,7 @@ impl Templates {
         let archive = (template.can_edit && template.status != "archived").then(|| {
             button("archive", "approvals.action.archive")
                 .ghost()
+                .icon(glyph("archive"))
                 .on_click(cx.listener(move |this, _, window, cx| this.archive(&four, window, cx)))
                 .named(format!("archive {name}"))
         });
@@ -419,7 +420,7 @@ impl Templates {
         let starters = about.starters.ready().cloned().unwrap_or_default();
         let none = templates.is_empty().then(|| {
             empty(
-                "approval",
+                "space_dashboard",
                 cx.text("approvals.empty.templates"),
                 Some(cx.text("approvals.templates.empty")),
                 cx,

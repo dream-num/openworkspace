@@ -330,7 +330,7 @@ impl Timing {
             .children(talk)
             .children(plan)
             .child(
-                act("task-connections", "hub", "projects.plan.relations", cx)
+                act("task-connections", "radar", "projects.plan.relations", cx)
                     .on_click(leave(connections))
                     .named("task-connections"),
             )

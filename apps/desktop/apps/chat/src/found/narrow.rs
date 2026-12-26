@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, App, Context, Div, IntoElement, ParentElement, SharedString, Stateful, Styled, div,
     prelude::*, px,
 };
-use ows_ui::parts::{column, row};
+use ows_ui::parts::{column, row, signed};
 use ows_ui::pick::{Day, choice_button};
 use ows_ui::{Named, Words, pieces};
 use std::collections::HashSet;
@@ -18,7 +18,9 @@ pub fn sieve_button(
     on: bool,
     cx: &App,
 ) -> Stateful<Div> {
-    pieces::filter(name.into(), label, on, cx)
+    let name = name.into();
+    let follows = name == "threads-followed";
+    pieces::filter(name, label, on, cx).when(follows, |sieve| signed(sieve, "star"))
 }
 
 impl Found {

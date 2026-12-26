@@ -158,7 +158,7 @@ impl Panel {
                     false => Route::of(["settings", "personal"]),
                 };
                 let words = cx.text("shell.settings");
-                menu.item(menu_item("beside-settings", "settings", words).on_click(
+                menu.item(menu_item("beside-settings", "tune", words).on_click(
                     move |_, window, cx| {
                         beside::close(window, cx);
                         open(to.clone(), window, cx);
@@ -167,7 +167,7 @@ impl Panel {
             });
             let wide = icon_button(
                 "beside-full",
-                "open_in_full",
+                "fullscreen",
                 cx.text("copilot.tools.openFull"),
             )
             .on_click(cx.listener(|this, _, window, cx| this.widen(window, cx)))
@@ -252,9 +252,9 @@ impl Panel {
         if !status.proactive.on && who.waiting == 0 {
             return None;
         }
-        let (icon, words, part) = match who.waiting {
-            0 => ("checklist", "copilot.nav.tasks", "tasks"),
-            _ => ("fact_check", "copilot.nav.approvals", "approvals"),
+        let (words, part) = match who.waiting {
+            0 => ("copilot.nav.tasks", "tasks"),
+            _ => ("copilot.nav.approvals", "approvals"),
         };
         let given = [("count", who.waiting.into())];
         let waiting = (who.waiting > 0).then(|| {
@@ -264,7 +264,7 @@ impl Panel {
         let line = line("beside-work")
             .role(Role::Button)
             .child(
-                symbol(icon)
+                symbol("checklist")
                     .size(px(18.))
                     .text_color(paint.on_surface_variant),
             )

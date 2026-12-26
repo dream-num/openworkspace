@@ -220,6 +220,7 @@ pub fn review(
         cx.text("approvals.author.review"),
         cx.text("approvals.author.publish"),
     )
+    .icon("check")
     .width(640.)
     .careful()
     .ready(move |cx| {
@@ -451,6 +452,7 @@ pub fn simulate(designer: &Designer, window: &mut Window, cx: &mut Context<Desig
         cx.text("approvals.author.simulation"),
         cx.text("approvals.author.run"),
     )
+    .icon("play_arrow")
     .width(680.)
     .ready(move |cx| asked.read(cx).is_ready())
     .open(
@@ -503,7 +505,7 @@ impl Render for Assistant {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let empty = self.goal.read(cx).value().trim().is_empty();
         let generate = button("generate")
-            .icon(glyph("wand_stars"))
+            .icon(glyph("auto_awesome"))
             .label(cx.text("approvals.author.generate"))
             .disabled(empty || self.busy)
             .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
@@ -573,6 +575,7 @@ pub fn assist(designer: &Designer, window: &mut Window, cx: &mut Context<Designe
         cx.text("approvals.author.assistant"),
         cx.text("approvals.author.apply"),
     )
+    .icon("check")
     .width(640.)
     .ready(move |cx| asked.read(cx).design().is_some())
     .open(

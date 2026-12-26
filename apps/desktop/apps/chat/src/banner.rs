@@ -2,7 +2,7 @@
 //! or somebody is, that messages do not stay, that the connection is gone, and that a link led to something removed.
 
 use crate::{
-    Chat,
+    Chat, marks,
     new::span,
     place::{Place, RoomPlace},
     wire::{GetPost, Room},
@@ -75,7 +75,7 @@ impl Chat {
         if room.external == Some(true) {
             let words = cx.text("chat.externalConversation");
             lines.push(
-                line("public", words, cx)
+                line("language", words, cx)
                     .named("banner-external")
                     .into_any_element(),
             );
@@ -86,7 +86,7 @@ impl Chat {
             let hours = room.history_off_expiry_hours.unwrap_or(HOURS);
             let words = cx.text_with("chat.history.offBanner", &[("hours", hours.into())]);
             lines.push(
-                line("history", words, cx)
+                line("schedule", words, cx)
                     .named("banner-history")
                     .into_any_element(),
             );
@@ -132,7 +132,7 @@ impl Chat {
         for (name, words) in rules.into_iter().flatten() {
             let room = room.clone();
             lines.push(
-                line("forward", words, cx)
+                line(marks::FORWARD, words, cx)
                     .id(name)
                     .cursor_pointer()
                     .on_click(cx.listener(move |this, _, window, cx| {

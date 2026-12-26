@@ -20,6 +20,7 @@ use ows_ui::{
         tiny_icon_button, waiting,
     },
     people::person,
+    pieces::star,
 };
 
 /// How wide the two halves of a request want to be before they stand one under the other.
@@ -50,7 +51,7 @@ impl RequestView {
                     let mut menu = menu.item(
                         menu_item(
                             "summarize",
-                            "wand_stars",
+                            "app-agent",
                             cx.text("approvals.action.summarize"),
                         )
                         .on_click(act(Self::summarize)),
@@ -219,7 +220,7 @@ impl RequestView {
             .child(
                 row()
                     .gap(px(8.))
-                    .child(symbol("wand_stars").size(px(18.)))
+                    .child(star(18.))
                     .child(
                         div()
                             .font_weight(FontWeight::BOLD)
@@ -258,11 +259,12 @@ impl RequestView {
     }
 
     fn draw_request(&self, request: &Request, cx: &mut Context<Self>) -> AnyElement {
-        let section = |label: &str, body: AnyElement, cx: &App| {
-            column()
-                .gap(px(12.))
-                .child(group_title(cx.text(label)))
-                .child(body)
+        let section = |icon: Option<&str>, label: &str, body: AnyElement, cx: &App| {
+            let title = row()
+                .gap(px(6.))
+                .children(icon.map(|icon| symbol(icon).size(px(16.))))
+                .child(group_title(cx.text(label)));
+            column().gap(px(12.)).child(title).child(body)
         };
         let about = self.about.read(cx);
         let cover = request.leave_cover.as_ref().map(|cover| {
@@ -337,11 +339,16 @@ impl RequestView {
                     .flex_basis(px(FORM))
                     .min_w_0()
                     .gap(px(24.))
-                    .child(section("approvals.detail.formHeading", form, cx))
-                    .child(section("approvals.detail.discussion", discussion, cx)),
+                    .child(section(None, "approvals.detail.formHeading", form, cx))
+                    .child(section(
+                        Some("comment"),
+                        "approvals.detail.discussion",
+                        discussion,
+                        cx,
+                    )),
             )
             .child(
-                section("approvals.detail.chainHeading", route, cx)
+                section(None, "approvals.detail.chainHeading", route, cx)
                     .flex_grow(1.)
                     .flex_basis(px(WAY))
                     .min_w_0(),

@@ -629,6 +629,7 @@ impl Render for Form {
         let next = more.then(|| {
             button("section-after")
                 .label(cx.text("approvals.form.nextSection"))
+                .child(glyph("chevron_right").size(px(18.)))
                 .on_click(cx.listener(|this, _, _, cx| this.go_on(cx)))
                 .named("section-after")
         });

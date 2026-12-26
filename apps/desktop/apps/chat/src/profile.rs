@@ -156,7 +156,7 @@ impl Profile {
         let lines = [
             ("mail", &entry.email),
             ("call", &entry.phone),
-            ("location_on", &entry.location),
+            ("corporate_fare", &entry.location),
             ("info", &entry.bio),
         ];
         let lines = lines.into_iter().filter_map(|(icon, words)| {

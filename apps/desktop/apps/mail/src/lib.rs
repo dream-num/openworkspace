@@ -93,11 +93,11 @@ pub(crate) enum View {
 }
 impl View {
     const FOLDERS: [(Self, &'static str, &'static str); 6] = [
-        (Self::Inbox, "inbox", "inbox"),
+        (Self::Inbox, "inbox", "mail"),
         (Self::Sent, "sent", "send"),
-        (Self::Drafts, "drafts", "draft"),
-        (Self::All, "all", "all_inbox"),
-        (Self::Spam, "spam", "report"),
+        (Self::Drafts, "drafts", "description"),
+        (Self::All, "all", "mail"),
+        (Self::Spam, "spam", "warning"),
         (Self::Trash, "trash", "delete"),
     ];
     /// The folder's name in addresses and calls. A search and a label have none.

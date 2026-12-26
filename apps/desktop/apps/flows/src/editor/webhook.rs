@@ -27,7 +27,8 @@ use ows_api::automation::{
 use ows_ui::{
     CallError, Calls, Loaded, Named, Off, Paints, When, Words, Workspace,
     parts::{
-        Worded, banner, column, confirm, failed, icon_button, row, small_button, waiting_rows,
+        Worded, banner, column, confirm, failed, glyph, icon_button, row, small_button, symbol,
+        waiting_rows,
     },
 };
 use serde_json::{Value, json};
@@ -441,6 +442,7 @@ impl Webhook {
             }
         }
         let rotate = small_button("rotate-secret")
+            .icon(glyph("refresh").size(px(16.)))
             .worded(cx.text("flows.webhook.rotateSecret"))
             .disabled(!self.editable || self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.rotate(window, cx)));
@@ -453,7 +455,13 @@ impl Webhook {
             )
             .child(copied("copy-url", "flows.webhook.copyUrl", url, cx))
             .child(hint(cx.text("flows.webhook.urlHint"), cx))
-            .child(hint(cx.text("flows.webhook.secretHidden"), cx))
+            .child(
+                row()
+                    .gap(px(4.))
+                    .text_color(cx.paint().on_surface_variant)
+                    .child(symbol("admin_panel_settings").size(px(16.)))
+                    .child(hint(cx.text("flows.webhook.secretHidden"), cx).min_w_0()),
+            )
             .child(row().child(rotate.named("rotate-secret")))
             .child(hint(said, cx))
     }
@@ -563,7 +571,7 @@ impl Render for Webhook {
             let own = known["policyReason"].as_str().map(str::to_owned);
             let own = own.unwrap_or_else(|| cx.text("flows.webhook.policyDisabledLead").into());
             let title = cx.text("flows.webhook.policyDisabledTitle");
-            banner("warning", format!("{title}. {own}"), cx)
+            banner("error", format!("{title}. {own}"), cx)
         });
         let secret = self.secret.clone().map(|secret| {
             let dismiss = cx.text("flows.webhook.dismissSecret");
@@ -581,9 +589,14 @@ impl Render for Webhook {
                 .text_color(paint.on_warning_container)
                 .child(
                     row()
-                        .justify_between()
+                        .gap(px(4.))
                         .font_weight(ows_ui::MEDIUM)
-                        .child(cx.text("flows.webhook.secretOnceTitle"))
+                        .child(symbol("key").size(px(16.)))
+                        .child(
+                            div()
+                                .flex_1()
+                                .child(cx.text("flows.webhook.secretOnceTitle")),
+                        )
                         .child(dismiss.named("dismiss-secret")),
                 )
                 .child(
@@ -670,6 +683,7 @@ impl Render for Webhook {
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)));
         let remove = webhook.as_ref().map(|_| {
             small_button("remove-webhook")
+                .icon(glyph("delete").size(px(16.)))
                 .disabled(!self.editable || self.busy)
                 .worded(cx.text("flows.webhook.delete"))
                 .on_click(cx.listener(|_, _, window, cx| {

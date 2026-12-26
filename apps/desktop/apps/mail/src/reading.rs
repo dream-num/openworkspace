@@ -339,14 +339,18 @@ impl Reading {
             .child(div().flex_1())
             .children(fold)
             .child(
-                icon_button("apart", "pip", cx.text("mail.read.apart"))
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        let (mail, key) = (this.mail.clone(), this.key());
-                        window.defer(cx, move |window, cx| {
-                            let _ = mail.update(cx, |mail, cx| mail.take_out(&key, window, cx));
-                        });
-                    }))
-                    .named("mail-apart"),
+                icon_button(
+                    "apart",
+                    "picture_in_picture_alt",
+                    cx.text("mail.read.apart"),
+                )
+                .on_click(cx.listener(|this, _, window, cx| {
+                    let (mail, key) = (this.mail.clone(), this.key());
+                    window.defer(cx, move |window, cx| {
+                        let _ = mail.update(cx, |mail, cx| mail.take_out(&key, window, cx));
+                    });
+                }))
+                .named("mail-apart"),
             )
     }
     /// The same in the bar of a window of its own.
@@ -579,14 +583,14 @@ impl Reading {
         };
         answers.push((
             "reply-all".into(),
-            "reply_all",
+            "reply",
             cx.text("mail.web.replyAll"),
             all,
         ));
         let forward = Start::Forward(Box::new(last.clone()));
         answers.push((
             "forward".into(),
-            "forward",
+            "reply-mirrored",
             cx.text("mail.web.forward"),
             forward,
         ));

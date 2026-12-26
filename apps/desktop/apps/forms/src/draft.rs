@@ -1,6 +1,6 @@
 //! A form out of a description: a model drafts it, the person looks at it and takes it, or asks again.
 
-use crate::{Forms, named_button, place};
+use crate::{Forms, place};
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
     Window, div, px,
@@ -9,7 +9,8 @@ use gpui_component::{checkbox::Checkbox, input::TextareaState, scroll::Scrollabl
 use ows_api::forms::{AiDraft, AiDraftInput, FormCreateInput};
 use ows_ui::{
     Calls, Loaded, Named, Words,
-    parts::{Ask, column, failed, quiet, row, symbol, waiting_rows},
+    parts::{Ask, button, column, failed, quiet, row, symbol, waiting_rows},
+    pieces::star,
 };
 use serde_json::{Value, json};
 
@@ -169,7 +170,10 @@ impl Render for Draft {
                             .named("quiz"),
                     )
                     .child(
-                        named_button("generate", "wand_stars", cx.text(label))
+                        button("generate")
+                            .accessibility_label(cx.text(label))
+                            .child(star(18.))
+                            .child(cx.text(label))
                             .on_click(cx.listener(|this, _, window, cx| this.ask(window, cx)))
                             .named("generate"),
                     ),

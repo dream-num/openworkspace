@@ -10,8 +10,8 @@ use ows_client::Api;
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, Words, open,
     parts::{
-        Worded, card, chip, column, failed, glyph, quiet, row, small_button, tiny_button, toast,
-        toast_problem, waiting_rows,
+        Worded, card, chip, column, failed, glyph, quiet, row, signed, small_button, symbol,
+        tiny_button, toast, toast_problem, waiting_rows,
     },
 };
 
@@ -172,7 +172,8 @@ impl Checks {
             cx.text(&format!("projects.workspace.severity.{}", of.severity)),
             ground,
             ink,
-        );
+        )
+        .when(of.severity == "high", |chip| signed(chip, "warning"));
         let model = (of.source_path == "model")
             .then(|| plain_chip(cx.text("projects.workspace.sourceAi"), cx));
         let kind = plain_chip(
@@ -334,10 +335,17 @@ impl Render for Checks {
             .relative()
             .p(px(16.))
             .gap(px(8.))
-            .child(head(
-                title,
-                row().gap(px(6.)).children(urgent).children(run),
-            ))
+            .child(
+                row()
+                    .items_start()
+                    .gap(px(8.))
+                    .child(symbol("fact_check").size(px(18.)).mt(px(2.)))
+                    .child(
+                        head(title, row().gap(px(6.)).children(urgent).children(run))
+                            .flex_1()
+                            .min_w_0(),
+                    ),
+            )
             .child(body)
             .named("checks")
     }

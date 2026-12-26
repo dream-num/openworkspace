@@ -21,7 +21,7 @@ pub use ows_ui::{
         Board, Body, Reading, Sheet, also, asking, counted, filling, first, nothing, on, on_one,
         press, press_first, reading, with,
     },
-    cards::{Tone, block, facts, line, lines, note},
+    cards::{Tone, block, block_with, facts, line, lines, note},
     cells::{chip_in, two, who},
     form::{Choice, Form, Given, Making, choices},
     open,
@@ -136,7 +136,7 @@ pub fn status_icon(status: &str) -> &'static str {
         "in_progress" => "schedule",
         "resolved" => "check_circle",
         "duplicate" => "content_copy",
-        _ => "inbox",
+        _ => "move_to_inbox",
     }
 }
 /// What stands beside a message that is not there for all: waiting, or refused.

@@ -25,13 +25,17 @@ use ows_ui::{
         waiting_rows,
     },
     picture::picture,
-    pieces::{finder, segment, segments},
+    pieces::{finder, segment, segments, star},
     workspace::open_in_browser,
 };
 use std::{ops::Range, rc::Rc};
 
-const VIEWS: [(&str, &str); 3] = [("all", "web"), ("mine", "edit"), ("visible", "visibility")];
-const STATES: [(&str, &str); 2] = [("published", "public"), ("draft", "draft")];
+const VIEWS: [(&str, &str); 3] = [
+    ("all", "app-sites"),
+    ("mine", "edit"),
+    ("visible", "visibility"),
+];
+const STATES: [(&str, &str); 2] = [("published", "language"), ("draft", "draft")];
 /// The space beside what the page holds.
 pub const EDGE: f32 = 16.;
 /// The height of a line, and of what a card says under its picture: only those that are seen are drawn.
@@ -76,7 +80,7 @@ impl Sites {
         let helps = beside::all(cx).iter().any(|one| one.id == "copilot");
         let build = helps.then(|| {
             small_button("build")
-                .icon(symbol("wand_stars").size(px(16.)))
+                .child(star(16.))
                 .worded(cx.text("sites.buildWithAi"))
                 .on_click(|_, window, cx| {
                     let prompt = cx.text("sites.buildPrompt");
@@ -129,7 +133,7 @@ impl Sites {
     fn draw_layouts(&self, cx: &mut Context<Self>) -> Div {
         let layouts = [
             ("cards", "grid_view", "sites.layoutCards", false),
-            ("lines", "view_list", "sites.layoutLines", true),
+            ("lines", "format_list_bulleted", "sites.layoutLines", true),
         ];
         segments(cx).children(layouts.map(|(name, icon, text, in_lines)| {
             let text = cx.text(text);
@@ -157,8 +161,14 @@ impl Sites {
     }
 
     fn draw_view(&self, (view, icon): (&'static str, &str), cx: &mut Context<Self>) -> AnyElement {
-        side_row(view, self.view == view, cx)
-            .child(symbol(icon).size(px(18.)))
+        let open = self.view == view;
+        // The open one is filled where its icon has a filled form.
+        let icon = match icon {
+            "visibility" | "draft" if open => symbol(&format!("{icon}-fill")),
+            icon => symbol(icon),
+        };
+        side_row(view, open, cx)
+            .child(icon.size(px(18.)))
             .child(
                 div()
                     .flex_1()
@@ -207,7 +217,7 @@ impl Sites {
                 } else {
                     ("sites.noneFound", "sites.noneFoundLead")
                 };
-                let empty = empty("web", cx.text(title), Some(cx.text(lead)), cx);
+                let empty = empty("app-sites", cx.text(title), Some(cx.text(lead)), cx);
                 Some(empty.named("empty").into_any_element())
             }
             Loaded::Ready(_) => None,
@@ -536,7 +546,7 @@ fn menu_of_site(menu: PopupMenu, sites: &Entity<Sites>, site: &Site, cx: &mut Ap
     }
     if site.published.is_some() {
         menu = menu.item(to(
-            menu_item("view-site", "web", cx.text("sites.viewPublished")),
+            menu_item("view-site", "language", cx.text("sites.viewPublished")),
             Route::of(["sites", "view", &site.id]),
         ));
         if let Some(address) = site.address.clone() {
@@ -553,7 +563,7 @@ fn menu_of_site(menu: PopupMenu, sites: &Entity<Sites>, site: &Site, cx: &mut Ap
     );
     if site.access.can_edit {
         menu = menu.separator().item(act(
-            menu_item("rename-site", "edit_note", cx.text("sites.rename")),
+            menu_item("rename-site", "text_fields", cx.text("sites.rename")),
             Sites::rename,
         ));
     }

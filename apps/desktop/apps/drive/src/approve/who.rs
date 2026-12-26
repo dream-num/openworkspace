@@ -184,8 +184,8 @@ impl Approving {
                 Some(id) => person(id, label.clone(), None, 20., cx).into_any_element(),
                 None => symbol(match approver.kind.as_str() {
                     "external" => "mail",
-                    "group" => "group",
-                    _ => "person",
+                    "department_head" => "corporate_fare",
+                    _ => "group",
                 })
                 .size(px(18.))
                 .into_any_element(),

@@ -24,7 +24,7 @@ use std::collections::HashMap;
 pub const ROLES: [(&str, &str, &str, &str); 3] = [
     (
         "decider",
-        "approval",
+        "schedule",
         "notices.request.toDecide",
         "notices.request.noneToDecide",
     ),
@@ -36,7 +36,7 @@ pub const ROLES: [(&str, &str, &str, &str); 3] = [
     ),
     (
         "decided",
-        "history",
+        "task_alt",
         "notices.request.decided",
         "notices.request.noneDecided",
     ),
@@ -216,12 +216,10 @@ impl Render for Requests {
             Loaded::Failed(error) => {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
             }
-            Loaded::Ready(list) if list.is_empty() => {
-                empty("verified_user", cx.text(none), None, cx)
-                    .relative()
-                    .named("nothing")
-                    .into_any_element()
-            }
+            Loaded::Ready(list) if list.is_empty() => empty("key", cx.text(none), None, cx)
+                .relative()
+                .named("nothing")
+                .into_any_element(),
             Loaded::Ready(list) => {
                 let list = list.clone();
                 let rows: Vec<_> = list.iter().map(|one| self.entry(one, cx)).collect();

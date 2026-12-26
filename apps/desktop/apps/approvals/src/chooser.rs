@@ -44,12 +44,12 @@ impl EventEmitter<Said> for Chooser {}
 pub fn category_symbol(icon: &str) -> &'static str {
     match icon {
         "people" => "group",
-        "money" => "payments",
-        "cart" => "shopping_cart",
-        "office" => "apartment",
-        "shield" => "gavel",
-        "travel" => "flight",
-        "project" => "account_tree",
+        "money" => "attach_money",
+        "cart" => "assignment",
+        "office" => "corporate_fare",
+        "shield" => "admin_panel_settings",
+        "travel" => "language",
+        "project" => "folder_special",
         "key" => "key",
         "tag" => "label",
         _ => "folder",
@@ -330,7 +330,7 @@ impl Render for Chooser {
                 });
                 column()
                     .child(empty(
-                        "approval",
+                        "space_dashboard",
                         cx.text("approvals.empty.templates"),
                         Some(cx.text(lead)),
                         cx,

@@ -89,21 +89,21 @@ impl Chat {
         let vanishing = vanishing.is_some_and(|limits| limits.enabled);
         let mut chats = vec![item(
             "new conversation",
-            "edit_square",
+            "add_comment",
             cx.text("chat.startConversation"),
             Self::new_conversation,
         )];
         if vanishing {
             chats.push(item(
                 "new ephemeral",
-                "timer",
+                "schedule",
                 cx.text("chat.ephemeral.start"),
                 Self::new_ephemeral,
             ));
         }
         chats.push(item(
             "find someone",
-            "person_search",
+            "search",
             cx.text("chat.find.open"),
             Self::find_chat,
         ));
@@ -116,20 +116,20 @@ impl Chat {
         let spaces = vec![
             item(
                 "new space",
-                "group_add",
+                "group",
                 cx.text("chat.createSpace"),
                 Self::new_space,
             ),
             item(
                 "browse",
-                "travel_explore",
+                "explore",
                 cx.text("chat.browseSpaces"),
                 |_, window, cx| open(Place::Browse.route(), window, cx),
             ),
         ];
         let sections = vec![item(
             "new section",
-            "create_new_folder",
+            "add",
             cx.text("chat.sections.create"),
             |this, window, cx| this.name_section(None, None, window, cx),
         )];
@@ -179,7 +179,7 @@ impl Chat {
         let own = room.id.clone();
         first.push(item(
             "pop-out",
-            "pip",
+            "picture_in_picture_alt",
             cx.text("chat.popup.open"),
             move |this, window, cx| this.pop_out(&own, window, cx),
         ));
@@ -203,7 +203,7 @@ impl Chat {
     pub fn pin_item(room: &Room, cx: &App) -> Option<Item> {
         let pinned = room.pinned_at.is_some();
         let (icon, label) = if pinned {
-            ("keep_off", "chat.unpinConversation")
+            ("keep-fill", "chat.unpinConversation")
         } else {
             ("keep", "chat.pin")
         };
@@ -240,7 +240,7 @@ impl Chat {
                 ..Default::default()
             };
             let label = cx.text("chat.sections.unmute");
-            news.push(item("heed", "notifications", label, to(change)));
+            news.push(item("heed", "notifications_off", label, to(change)));
         } else {
             if room.paused_until(cx).is_some() {
                 let change = chat::PreferenceUpdateInput {
@@ -248,12 +248,17 @@ impl Chat {
                     ..Default::default()
                 };
                 let label = cx.text("chat.resumeNotifications");
-                news.push(item("resume", "notifications_active", label, to(change)));
+                news.push(item("resume", "notifications", label, to(change)));
             } else {
                 let (id, label) = (room.id.clone(), cx.text("chat.pauseNotifications"));
-                news.push(item("pause", "timer", label, move |this, window, cx| {
-                    this.pause_menu(&id, at, window, cx);
-                }));
+                news.push(item(
+                    "pause",
+                    "notifications_off",
+                    label,
+                    move |this, window, cx| {
+                        this.pause_menu(&id, at, window, cx);
+                    },
+                ));
             }
             let (id, label) = (room.id.clone(), cx.text("chat.notificationsShortcut"));
             news.push(item(
@@ -290,16 +295,11 @@ impl Chat {
         if blocked {
             let change = block(false, &id);
             let label = cx.text("chat.dm.unblock");
-            items.push(item(
-                "unblock",
-                "lock_open",
-                label,
-                move |this, window, cx| {
-                    let change = change.clone();
-                    this.book
-                        .update(cx, |book, cx| book.prefer(change, window, cx));
-                },
-            ));
+            items.push(item("unblock", "block", label, move |this, window, cx| {
+                let change = change.clone();
+                this.book
+                    .update(cx, |book, cx| book.prefer(change, window, cx));
+            }));
         } else if room.peer_departed != Some(true) {
             let change = block(true, &id);
             let label = cx.text("chat.dm.block");
@@ -463,7 +463,11 @@ impl Chat {
         let items = own
             .chain(built)
             .map(|(section, name): (String, SharedString)| {
-                let icon = if section == now { "check" } else { "folder" };
+                let icon = if section == now {
+                    "check"
+                } else {
+                    "drive_file_move"
+                };
                 let id = id.to_owned();
                 item(
                     format!("into {name}"),
@@ -521,7 +525,7 @@ impl Chat {
         let height = vec![
             item(
                 "all rows",
-                "expand_content",
+                "unfold_more",
                 cx.text("chat.sections.all"),
                 move |this, _, cx| {
                     this.whole.remove(&whole);
@@ -530,7 +534,7 @@ impl Chat {
             ),
             item(
                 "usual rows",
-                "height",
+                "unfold_less",
                 cx.text("chat.sections.reset"),
                 move |this, _, cx| {
                     this.whole.remove(&usual);

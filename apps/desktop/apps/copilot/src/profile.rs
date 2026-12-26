@@ -15,7 +15,7 @@ use ows_ui::{
     Named, Paints, Route, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, note},
-    parts::{column, field, heading, input, quiet, row},
+    parts::{column, field, glyph, heading, input, quiet, row},
     pick::choice_button,
     pieces::{app_color, tint_of, wash},
 };
@@ -217,21 +217,21 @@ impl Sheet for Profile {
                 }))
                 .into_any_element()
         });
-        let random = press("random-face", "copilot.agent.random", cx).on_click(cx.listener(
-            |board, _, _, cx| {
+        let random = press("random-face", "copilot.agent.random", cx)
+            .icon(glyph("refresh"))
+            .on_click(cx.listener(|board, _, _, cx| {
                 board.sheet.random();
                 cx.notify();
-            },
-        ));
+            }));
         let first = agent.first_face.clone();
-        let reset = press("first-face", "copilot.agent.reset", cx).on_click(cx.listener(
-            move |board, _, _, cx| {
+        let reset = press("first-face", "copilot.agent.reset", cx)
+            .icon(glyph("undo"))
+            .on_click(cx.listener(move |board, _, _, cx| {
                 if let Some(draft) = &mut board.sheet.draft {
                     draft.face = first.clone();
                 }
                 cx.notify();
-            },
-        ));
+            }));
         let name = board.sheet.name.read(cx).value();
         let unnamed = name.trim().is_empty() || name.chars().count() > NAME_MOST;
         let version = agent.version;

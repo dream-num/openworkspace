@@ -135,7 +135,7 @@ impl Mail {
             ),
             (
                 "settings-blocked",
-                "block",
+                "person_remove",
                 "mail.blocked.title",
                 true,
                 |mailbox, window, cx| {
@@ -146,7 +146,7 @@ impl Mail {
             ),
             (
                 "settings-access",
-                "public",
+                "language",
                 "mail.access.title",
                 native,
                 |mailbox, window, cx| {

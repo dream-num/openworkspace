@@ -54,8 +54,14 @@ impl Drive {
                 format!("drive.page.{name}")
             };
             let to = place.clone();
+            // The open one is filled. The marks of the Office's apps and the history have one form alone.
+            let icon = match place {
+                Place::Kind(_) | Place::Activity => symbol(icon),
+                _ if open => symbol(&format!("{icon}-fill")),
+                _ => symbol(icon),
+            };
             let mut entry = side_row(name, open, cx)
-                .child(symbol(icon).size(px(18.)))
+                .child(icon.size(px(18.)))
                 .child(
                     div()
                         .flex_1()
@@ -145,7 +151,14 @@ impl Drive {
         side_row(SharedString::from(drive.id.clone()), open, cx)
             // Its icon stands under the first letter of what it belongs to.
             .ml(px(34.))
-            .child(symbol("folder_shared").size(px(18.)))
+            .child(
+                symbol(if open {
+                    "folder_special-fill"
+                } else {
+                    "folder_special"
+                })
+                .size(px(18.)),
+            )
             .child(
                 div()
                     .flex_1()

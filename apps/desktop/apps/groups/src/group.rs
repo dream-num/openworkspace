@@ -138,7 +138,9 @@ impl Sheet for Detail {
             let one = group.clone();
             // Seldom wanted, and no main action.
             let quiet = cx.paint().on_surface_variant;
-            let button = press("leave", "groups.app.leave", cx).ghost();
+            let button = press("leave", "groups.app.leave", cx)
+                .ghost()
+                .icon(glyph("logout"));
             let button =
                 button
                     .text_color(quiet)
@@ -242,6 +244,14 @@ fn draw_what(group: &Group, cx: &App) -> AnyElement {
     let fixed = rights
         .fixed
         .then(|| quiet(cx.text("groups.managedMembers"), cx).truncate());
+    let fixed = fixed.map(|fixed| {
+        row()
+            .min_w_0()
+            .gap(px(6.))
+            .text_color(cx.paint().on_surface_variant)
+            .child(symbol("lock").flex_none().size(px(16.)))
+            .child(fixed)
+    });
     row()
         .flex_none()
         .min_w_0()
@@ -328,7 +338,8 @@ fn draw_subscription(group: &Group, cx: &mut Context<Board<Detail>>) -> AnyEleme
             });
         },
     );
-    block(
+    block_with(
+        "mail",
         cx.text("groups.delivery"),
         Some(cx.text("groups.subscriptionHint")),
         vec![],

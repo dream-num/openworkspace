@@ -189,7 +189,7 @@ impl Render for Talk {
                     .ghost()
                     .ml(px(-8.))
                     .px(px(8.))
-                    .icon(glyph("forum"))
+                    .icon(glyph("chat"))
                     .child(
                         div()
                             .max_w(px(180.))
@@ -278,10 +278,14 @@ impl Render for Talk {
                         .named("chat-words"),
                 )
                 .child(
-                    icon_button("send-chat", "send", cx.text("projects.summary.send"))
-                        .disabled(none || self.busy)
-                        .on_click(cx.listener(|this, _, window, cx| this.send(window, cx)))
-                        .named("send-chat"),
+                    icon_button(
+                        "send-chat",
+                        "arrow_upward",
+                        cx.text("projects.summary.send"),
+                    )
+                    .disabled(none || self.busy)
+                    .on_click(cx.listener(|this, _, window, cx| this.send(window, cx)))
+                    .named("send-chat"),
                 )
         });
         page.child(title)

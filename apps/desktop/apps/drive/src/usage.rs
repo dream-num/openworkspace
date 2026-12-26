@@ -94,7 +94,7 @@ impl Drive {
                 .gap(px(12.))
                 .px(px(16.))
                 .py(px(8.))
-                .child(symbol("folder_shared").size(px(20.)))
+                .child(symbol("folder_special").size(px(20.)))
                 .child(
                     Button::new("drive-people")
                         .link()

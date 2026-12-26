@@ -93,8 +93,8 @@ impl Timeline {
         });
     }
 
-    /// The mark at a message of one's own, as quiet as the time it stands beside: one check once it is sent, two once
-    /// everyone has read it, and between them how many did.
+    /// The mark at a message of one's own, as quiet as the time it stands beside: a ring once it is sent, with a check
+    /// in it once everyone has read it, and between them how many did.
     pub fn receipt(&self, post: &Post, cx: &mut Context<Self>) -> Option<AnyElement> {
         let paint = cx.paint();
         let mine = post.is_mine(&Workspace::of(cx).me.user.id) && post.is_whole();
@@ -112,6 +112,11 @@ impl Timeline {
         };
         let read = count.is_some_and(|count| count >= others);
         let some = count.filter(|count| *count > 0 && !read);
+        let ring = if read {
+            "check_circle"
+        } else {
+            "radio_button_unchecked"
+        };
         let mark = row()
             .id(SharedString::from(format!("receipt {}", post.id)))
             .relative()
@@ -120,7 +125,7 @@ impl Timeline {
             .gap(px(2.))
             .text_color(paint.on_surface_variant)
             .text_size(px(11.))
-            .child(symbol(if read { "done_all" } else { "check" }).size(px(14.)))
+            .child(symbol(ring).size(px(14.)))
             .children(some.map(|count| count.to_string()));
         if direct {
             let label = cx.text(if read {

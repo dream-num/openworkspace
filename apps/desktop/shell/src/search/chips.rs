@@ -299,7 +299,7 @@ impl Search {
             _ => Mark::Sign(match kind {
                 "link" => "link",
                 "image" => "image",
-                "video" => "movie",
+                "video" => "videocam",
                 _ => "attach_file",
             }),
         };

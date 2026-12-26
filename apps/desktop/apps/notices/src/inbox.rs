@@ -37,15 +37,11 @@ const LONG: i64 = 100;
 const PAGES: usize = 5;
 /// How the list can be narrowed: the page's address, and the text beside it.
 pub const STATES: [(&str, &str, &str); 5] = [
-    ("all", "inbox", "notices.all"),
+    ("all", "notifications", "notices.all"),
     ("unread", "mail", "notices.unreadOnly"),
-    ("todo", "pending_actions", "notices.attention.filterTodo"),
-    ("done", "task_alt", "notices.attention.filterDone"),
-    (
-        "dismissed",
-        "do_not_disturb_on",
-        "notices.attention.state.dismissed",
-    ),
+    ("todo", "fact_check", "notices.attention.filterTodo"),
+    ("done", "check_circle", "notices.attention.filterDone"),
+    ("dismissed", "close", "notices.attention.state.dismissed"),
 ];
 const KINDS: [(&str, &str); 9] = [
     ("todos.task.due", "todosDue"),
@@ -528,7 +524,7 @@ impl Inbox {
                 head.child(
                     small_button("read-all")
                         .ghost()
-                        .icon(glyph("done_all"))
+                        .icon(glyph("check"))
                         .worded(read)
                         .disabled(self.unread == 0)
                         .named("read-all")
@@ -542,7 +538,7 @@ impl Inbox {
                         .dropdown_menu(move |menu, _, cx| {
                             let this = this.clone();
                             let label = cx.text("notices.attention.buildDigest");
-                            menu.item(menu_item("digest", "summarize", label).on_click(
+                            menu.item(menu_item("digest", "", label).on_click(
                                 move |_, window, cx| {
                                     this.update(cx, |this, cx| this.digest(window, cx));
                                 },

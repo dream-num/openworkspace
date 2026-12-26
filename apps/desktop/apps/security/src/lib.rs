@@ -13,7 +13,7 @@ use ows_client::{CallError, api::Answer};
 use ows_ui::{
     Entry, Named, Route, When, Words,
     board::{Board, Body, Reading, Sheet, also, asking, reading, with},
-    cards::{Tone, block, front, line, lines, note, state},
+    cards::{Tone, block_with, front, line, lines, note, state},
     form::Form,
     parts::{Parts, button, quiet},
     workspace::open_in_browser,
@@ -164,7 +164,8 @@ fn draw_passkeys(passkeys: &[Passkey], cx: &mut Context<Page>) -> AnyElement {
         rows.push(line(None, none, None, vec![], cx).into_any_element());
     }
     let create = in_browser("passkey", "security.createPasskey", cx);
-    block(
+    block_with(
+        "key",
         text("passkeys", cx),
         Some(text("passkeysLead", cx)),
         vec![create],
@@ -221,7 +222,7 @@ fn draw_password(account: &Account, cx: &mut Context<Page>) -> AnyElement {
         with("security.passwordChangedOn", "date", date, cx)
     });
     let said = changed.unwrap_or_else(|| text("noPassword", cx));
-    block(text("password", cx), Some(said), actions, cx).into_any_element()
+    block_with("lock", text("password", cx), Some(said), actions, cx).into_any_element()
 }
 fn draw_second_step(account: &Account, cx: &mut Context<Page>) -> AnyElement {
     let (said, action) = match &account.second_step {
@@ -253,14 +254,22 @@ fn draw_second_step(account: &Account, cx: &mut Context<Page>) -> AnyElement {
         }
     };
     let actions = action.into_iter().collect();
-    block(text("twoStep", cx), Some(said), actions, cx).into_any_element()
+    block_with(
+        "admin_panel_settings",
+        text("twoStep", cx),
+        Some(said),
+        actions,
+        cx,
+    )
+    .into_any_element()
 }
 fn draw_browsers(browsers: Option<&[Browser]>, cx: &mut Context<Page>) -> AnyElement {
     let manage = also("browsers", "security.manageBrowsers", cx, |_, _, cx| {
         open_in_browser(&Route::of(["security"]), cx);
     });
     let part = |actions, cx: &App| {
-        block(
+        block_with(
+            "computer",
             at_browsers("title", cx),
             Some(at_browsers("lead", cx)),
             actions,

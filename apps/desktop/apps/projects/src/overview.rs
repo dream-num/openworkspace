@@ -112,6 +112,10 @@ impl Overview {
         let open_ones = open_tasks(tasks);
         let waits = asked.iter().find(|one| one.status == "pending");
         let request = back.or(if open_ones.is_empty() { waits } else { None });
+        let icon = match request {
+            Some(_) => "assignment",
+            None => "checklist",
+        };
         let next = if let Some(request) = request {
             let status = cx.text(&format!("projects.approval.state.{}", request.status));
             let who = (request.requester_id.clone(), request.requester_name.clone());
@@ -164,7 +168,7 @@ impl Overview {
             .text_size(px(13.))
             .font_weight(MEDIUM)
             .text_color(paint.primary)
-            .child(symbol("checklist").size(px(18.)))
+            .child(symbol(icon).size(px(18.)))
             .child(cx.text("projects.summary.next"));
         let body = match next {
             Some((title, status, urgent, who, to, notes)) => {
@@ -248,8 +252,8 @@ impl Overview {
                 row()
                     .flex_wrap()
                     .gap(px(8.))
-                    .child(way("progress", "event_available", schedule))
-                    .child(way("communication", "forum", "projects.summary.activity")),
+                    .child(way("progress", "calendar_month", schedule))
+                    .child(way("communication", "chat", "projects.summary.activity")),
             )
     }
 

@@ -25,6 +25,24 @@ pub fn block(
     actions: Parts,
     cx: &App,
 ) -> Div {
+    drawn(heading(title), lead, actions, cx)
+}
+/// The same with an icon before its title, where the page has one.
+pub fn block_with(
+    icon: &str,
+    title: impl Into<SharedString>,
+    lead: Option<SharedString>,
+    actions: Parts,
+    cx: &App,
+) -> Div {
+    let icon = symbol(icon).size(px(20.)).flex_none();
+    let title = row()
+        .gap(px(8.))
+        .child(icon.text_color(cx.paint().primary))
+        .child(heading(title).min_w_0());
+    drawn(title, lead, actions, cx)
+}
+fn drawn(title: Div, lead: Option<SharedString>, actions: Parts, cx: &App) -> Div {
     let paint = cx.paint();
     column()
         .w_full()
@@ -46,7 +64,7 @@ pub fn block(
                         .min_w(px(if actions.is_empty() { 0. } else { 160. }))
                         .flex_1()
                         .gap(px(3.))
-                        .child(heading(title))
+                        .child(title)
                         .children(lead.map(|lead| quiet(lead, cx))),
                 )
                 .when(!actions.is_empty(), |head| {

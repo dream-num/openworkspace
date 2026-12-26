@@ -110,7 +110,7 @@ impl CallView {
                 .relative()
                 .cursor_pointer()
                 .hover(|pill| pill.bg(paint.surface_hover))
-                .child(symbol("checklist").size(px(16.)).flex_none())
+                .child(symbol("assignment").size(px(16.)).flex_none())
                 .child(
                     div()
                         .flex_none()

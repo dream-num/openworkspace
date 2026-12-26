@@ -249,7 +249,7 @@ impl Detail {
             Loaded::Waiting => return waiting_rows(6).into_any_element(),
             Loaded::Failed(CallError::Refused(refused)) if refused.code == "not_found" => {
                 let gone = cx.text("meet.detail.gone");
-                let gone = empty("link_off", gone, None, cx).relative();
+                let gone = empty("error", gone, None, cx).relative();
                 return gone.named("gone").into_any_element();
             }
             Loaded::Failed(error) => {

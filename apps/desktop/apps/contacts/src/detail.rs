@@ -25,7 +25,7 @@ use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace, enter, open,
     parts::{
         HEAD, Worded, avatar, card, chip, column, confirm, empty, failed, glyph, icon_button,
-        main_head, quiet, row, small_button, toast, toast_problem, waiting,
+        main_head, quiet, row, small_button, symbol, toast, toast_problem, waiting,
     },
     people::person,
 };
@@ -302,6 +302,7 @@ impl Contacts {
         name: &str,
         lead: String,
         labels: Vec<String>,
+        icon: Option<&str>,
         cx: &App,
     ) -> Div {
         let paint = cx.paint();
@@ -331,11 +332,9 @@ impl Contacts {
                     .justify_center()
                     .gap(px(4.))
                     .children(labels.into_iter().map(|label| {
-                        chip(
-                            label,
-                            paint.secondary_container,
-                            paint.on_secondary_container,
-                        )
+                        chip("", paint.secondary_container, paint.on_secondary_container)
+                            .children(icon.map(|icon| symbol(icon).size(px(14.)).mr(px(4.))))
+                            .child(label)
                     }))
             }))
     }
@@ -506,7 +505,14 @@ impl Contacts {
         let email = contact.emails.first().cloned();
         column()
             .gap(px(20.))
-            .child(self.draw_face(face, &contact.name.full, lead.join(" \u{b7} "), labels, cx))
+            .child(self.draw_face(
+                face,
+                &contact.name.full,
+                lead.join(" \u{b7} "),
+                labels,
+                Some("label"),
+                cx,
+            ))
             .child(self.draw_ways(email, shown.member.as_ref(), cx))
             .child(facts.draw(cx))
             .children(
@@ -568,7 +574,7 @@ impl Contacts {
 
     fn draw_card(&self, shown: &Shown, entry: &Entry, cx: &mut Context<Self>) -> Div {
         if !matches!(entry.kind.as_str(), "person" | "group" | "agent") {
-            return empty("person", entry.name.clone(), None, cx);
+            return empty("contacts", entry.name.clone(), None, cx);
         }
         let state = entry.member_state.as_deref().unwrap_or("active");
         let face = if entry.source == "directory" {
@@ -680,7 +686,7 @@ impl Contacts {
         let email = entry.email.clone();
         column()
             .gap(px(20.))
-            .child(self.draw_face(face, &entry.name, lead.join(" \u{b7} "), marks, cx))
+            .child(self.draw_face(face, &entry.name, lead.join(" \u{b7} "), marks, None, cx))
             .child(self.draw_ways(email, shown.member.as_ref(), cx))
             .children(add.map(|add| row().justify_center().child(add)))
             .child(facts.draw(cx))

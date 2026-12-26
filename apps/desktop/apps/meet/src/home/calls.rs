@@ -191,11 +191,6 @@ impl Calls {
         let caller = &call.created_by;
         let known = self.names.read(cx);
         let picture = known.member(caller).and_then(|it| it.picture.clone());
-        let way = if mine {
-            "arrow_upward"
-        } else {
-            "arrow_downward"
-        };
         list_row(SharedString::from(call.id.clone()), cx)
             .aria_label(label.clone())
             .h(px(56.))
@@ -213,7 +208,7 @@ impl Calls {
                     .child(
                         row()
                             .gap(px(4.))
-                            .child(symbol(way).size(px(16.)).text_color(if live {
+                            .child(symbol("call").size(px(16.)).text_color(if live {
                                 paint.error
                             } else {
                                 paint.on_surface_variant
@@ -341,7 +336,9 @@ impl Calls {
         };
         let number = self.phone.read(cx).extension(&one.id, cx)?;
         let text = cx.text_with("meet.phone.extension", &[("number", number.clone().into())]);
-        let button = button("extension").label(text);
+        let button = button("extension")
+            .icon(glyph("call").size(px(16.)))
+            .label(text);
         let button = button.on_click(cx.listener(move |this, _, window, cx| {
             this.people
                 .update(cx, |people, cx| people.clear(window, cx));

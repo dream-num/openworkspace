@@ -25,25 +25,25 @@ use ows_ui::{
 };
 
 const PARTS: &[Part] =
-    &[Part::new("talk", "forum", "copilot.own.talk", page!(Private)).for_members()];
+    &[Part::new("talk", "chat", "copilot.own.talk", page!(Private)).for_members()];
 const SETTINGS: &[Part] = &[
     Part::new(
         "profile",
-        "mood",
+        "app-agent",
         "copilot.work.settings",
         board_with!(Profile::new),
     )
     .for_members(),
     Part::new(
         "instructions",
-        "edit_note",
+        "tune",
         "copilot.settings.tab.profile",
         board!(Instructions::default()),
     )
     .for_members(),
     Part::new(
         "memory",
-        "psychology",
+        "menu_book",
         "copilot.memory.title",
         board_with!(Memories::new),
     )
@@ -57,7 +57,7 @@ const SETTINGS: &[Part] = &[
     .for_members(),
     Part::new(
         "permissions",
-        "verified_user",
+        "admin_panel_settings",
         "copilot.work.myAgents",
         board!(Permissions),
     )
@@ -65,22 +65,22 @@ const SETTINGS: &[Part] = &[
     Part::new("voice", "mic", "copilot.settings.tab.voice", board!(Voice)).for_members(),
     Part::new(
         "skills",
-        "bolt",
+        "auto_awesome",
         "copilot.settings.tab.skills",
         board!(Skills),
     )
     .for_members(),
     Part::new(
         "apps",
-        "apps",
+        "link",
         "copilot.settings.tab.connected",
         board!(Connected),
     )
     .for_members(),
-    Part::new("models", "tune", "copilot.keys.title", board!(Models)).for_members(),
+    Part::new("models", "smart_toy", "copilot.keys.title", board!(Models)).for_members(),
     Part::new(
         "own-model",
-        "tune",
+        "smart_toy",
         "copilot.keys.personal",
         page!(OwnModel),
     )

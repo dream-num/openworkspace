@@ -19,7 +19,7 @@ use ows_ui::{
     board::{Board, Body, Reading, Sheet, press_first, press_said, reading},
     cards::block,
     open,
-    parts::{card, column, empty, field, input, quiet, row},
+    parts::{card, column, empty, field, glyph, input, quiet, row},
     pick::choice_button,
 };
 
@@ -128,6 +128,7 @@ impl Sheet for Mailbox {
             .aria_label(label.clone())
             .off(board.busy, cx);
         let send = press_first("ask-mailbox", "copilot.mail.historyAsk", cx)
+            .icon(glyph("search"))
             .loading(board.busy)
             .disabled(board.busy)
             .on_click(cx.listener(|board, _, window, cx| ask(board, window, cx)));
@@ -164,6 +165,7 @@ fn shown(answer: &MailAnswerOutput, cx: &App) -> gpui::AnyElement {
     let label = cx.text_with("copilot.mail.historySource", &given);
     let to = Route::of(["mail", &source.mailbox, "all", &source.message]);
     let link = press_said("open-answer", label)
+        .icon(glyph("mail"))
         .on_click(move |_, window, cx| open(to.clone(), window, cx));
     let words = div()
         .pl(px(12.))

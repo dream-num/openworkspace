@@ -159,7 +159,7 @@ impl Policies {
                     row()
                         .flex_wrap()
                         .gap(px(8.))
-                        .child(symbol("verified_user").size(px(18.)))
+                        .child(symbol("admin_panel_settings").size(px(18.)))
                         .child(
                             div()
                                 .font_weight(FontWeight::BOLD)
@@ -234,7 +234,7 @@ impl Policies {
                     .text_size(px(12.))
                     .line_height(px(18.))
                     .when(!on, |words| words.text_color(paint.on_surface_variant))
-                    .child(symbol("event_available").size(px(16.)))
+                    .child(symbol("lock").size(px(14.)))
                     .child(under)
                     .child("\u{b7}")
                     .child(cx.text(scope)),
@@ -362,9 +362,13 @@ impl Render for Policies {
             Loaded::Failed(error) => {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
             }
-            Loaded::Ready(all) if all.is_empty() => {
-                empty("policy", cx.text("projects.policies.empty"), None, cx).into_any_element()
-            }
+            Loaded::Ready(all) if all.is_empty() => empty(
+                "admin_panel_settings",
+                cx.text("projects.policies.empty"),
+                None,
+                cx,
+            )
+            .into_any_element(),
             Loaded::Ready(all) => {
                 let shown = all.iter().find(|one| Some(&one.id) == self.wanted.as_ref());
                 let shown = shown.unwrap_or(&all[0]).clone();

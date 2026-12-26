@@ -447,7 +447,7 @@ impl Detail {
                 .and_then(|anchor| anchor[name].as_str())
         };
         let (icon, name) = match source.r#type.as_str() {
-            "chat.conversation" => ("chat", "todos.source.chat"),
+            "chat.conversation" => ("comment", "todos.source.chat"),
             "mail.mailbox" => ("mail", "todos.source.mail"),
             "minutes.summary" => ("videocam", "todos.source.minutes"),
             _ => ("description", "todos.source.file"),

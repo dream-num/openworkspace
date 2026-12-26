@@ -146,7 +146,12 @@ impl Lobby {
             return Some(kept.into_any_element());
         }
         let text = told(self.room.read(cx).meeting.ready()?)?;
-        let note = note("radio_button_checked", cx.text(text), cx);
+        let icon = if text == "meet.green.videoHint" {
+            "videocam"
+        } else {
+            "edit"
+        };
+        let note = note(icon, cx.text(text), cx);
         Some(note.relative().named("lobby-kept").into_any_element())
     }
 
@@ -306,7 +311,7 @@ impl Lobby {
             lobby.update(cx, |lobby, cx| lobby.turn_effects(window, cx));
         };
         let escape = close.clone();
-        let frame = framed("meet.panel.effects", beside, close, cx)
+        let frame = framed("image", "meet.panel.effects", beside, close, cx)
             .on_key_down(move |event, window, cx| {
                 if event.keystroke.key == "escape" {
                     cx.stop_propagation();
@@ -567,7 +572,7 @@ impl Render for Lobby {
                                 div().relative().child(
                                     small_button("chime")
                                         .ghost()
-                                        .icon(symbol("play_arrow"))
+                                        .icon(symbol("volume_up"))
                                         .worded(cx.text(if self.chimes {
                                             "meet.devices.testing"
                                         } else {

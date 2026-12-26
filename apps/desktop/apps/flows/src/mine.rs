@@ -259,7 +259,11 @@ impl Mine {
                 "flows.mine.sharedBy",
                 &[("name", (&flow.owner.name).into())],
             );
-            quiet(by, cx)
+            row()
+                .gap(px(4.))
+                .text_color(cx.paint().on_surface_variant)
+                .child(symbol("group").size(px(14.)))
+                .child(quiet(by, cx))
         });
         let on = cx.text_with("flows.mine.toggle", &[("name", (&flow.name).into())]);
         let switch = div()
@@ -367,6 +371,10 @@ impl Mine {
                     )
                 };
                 let route = Route::of(["flows", "f", &flow.id]);
+                let icon = match flow.paused {
+                    Some(_) => "pause_circle",
+                    None => "error",
+                };
                 Some(
                     row()
                         .gap(px(10.))
@@ -375,7 +383,7 @@ impl Mine {
                         .rounded(px(8.))
                         .bg(paint.error_container)
                         .text_color(paint.on_error_container)
-                        .child(symbol("error").size(px(18.)))
+                        .child(symbol(icon).size(px(18.)))
                         .child(div().flex_1().min_w_0().child(said))
                         .child(
                             small_button(SharedString::from(format!("attend {}", flow.id)))
@@ -523,7 +531,7 @@ impl Render for Mine {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
             }
             Loaded::Ready(flows) if flows.is_empty() => empty(
-                "account_tree",
+                "conversion_path",
                 cx.text("flows.mine.empty"),
                 Some(cx.text("flows.mine.emptyHint")),
                 cx,

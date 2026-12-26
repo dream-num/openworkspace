@@ -82,7 +82,7 @@ impl Render for Import {
                     }))
                     .child(
                         button("choose-file")
-                            .icon(glyph("upload_file").size(px(18.)))
+                            .icon(glyph("cloud_upload").size(px(18.)))
                             .label(cx.text("contacts.chooseFile"))
                             .on_click(cx.listener(|this, _, window, cx| this.choose(window, cx)))
                             .named("choose-file"),
@@ -303,25 +303,27 @@ impl Contacts {
     pub(crate) fn ask_sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let address = format!("{}/workspace-api/carddav/", Workspace::of(cx).api.address());
         let copied = address.clone();
-        Ask::new(cx.text("contacts.sync"), cx.text("contacts.copyAddress")).open(
-            move |_, cx| {
-                column()
-                    .gap(px(12.))
-                    .child(cx.text("contacts.syncLead"))
-                    .child(field(
-                        cx.text("contacts.syncAddress"),
-                        div().child(address.clone()),
-                        cx,
-                    ))
-                    .into_any_element()
-            },
-            move |window, cx| {
-                cx.write_to_clipboard(ClipboardItem::new_string(copied.clone()));
-                toast(cx.text("contacts.addressCopied"), window, cx);
-                true
-            },
-            window,
-            cx,
-        );
+        Ask::new(cx.text("contacts.sync"), cx.text("contacts.copyAddress"))
+            .icon("content_copy")
+            .open(
+                move |_, cx| {
+                    column()
+                        .gap(px(12.))
+                        .child(cx.text("contacts.syncLead"))
+                        .child(field(
+                            cx.text("contacts.syncAddress"),
+                            div().child(address.clone()),
+                            cx,
+                        ))
+                        .into_any_element()
+                },
+                move |window, cx| {
+                    cx.write_to_clipboard(ClipboardItem::new_string(copied.clone()));
+                    toast(cx.text("contacts.addressCopied"), window, cx);
+                    true
+                },
+                window,
+                cx,
+            );
     }
 }

@@ -428,14 +428,15 @@ impl Editor {
                 }
             };
             let id = format!("watch {at}");
-            let choose =
-                link(id.clone(), "bolt", name).on_click(cx.listener(move |this, _, window, cx| {
+            let choose = link(id.clone(), "notifications", name).on_click(cx.listener(
+                move |this, _, window, cx| {
                     this.choose_event(window, cx, move |this, event, cx| {
                         let place = format!("{WATCHED}/{at}");
                         let next = json!({ "with": { "type": event } });
                         this.put(&place, Some(next), cx);
                     });
-                }));
+                },
+            ));
             let key = format!("subject {at}");
             let line = Line::new(&key, Kind::Plain, filter["subject"].clone())
                 .hint(cx.text("flows.agentStarter.subjectPlaceholder"));

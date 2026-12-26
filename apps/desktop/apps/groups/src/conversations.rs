@@ -130,6 +130,7 @@ impl Conversations {
             cx.text("groups.app.newTopic"),
             cx.text("groups.app.postTopic"),
         )
+        .icon("send")
         .width(620.);
         let (id, group) = (self.id.clone(), self.id.clone());
         let work = move |api: &Api, given: &Given| {
@@ -292,7 +293,7 @@ impl Conversations {
                 let shown = self.shown(cx);
                 if shown.is_empty() {
                     let (icon, words) = if all.is_empty() {
-                        ("chat", "groups.app.noTopics")
+                        ("comment", "groups.app.noTopics")
                     } else {
                         ("search", "groups.noMatchingTopics")
                     };
@@ -325,6 +326,7 @@ impl Conversations {
         });
         let compose = rights.posts.then(|| {
             press_first("compose", "groups.app.newTopic", cx)
+                .icon(glyph("add"))
                 .on_click(cx.listener(|this, _, window, cx| this.compose(window, cx)))
         });
         column()
@@ -351,7 +353,13 @@ impl Conversations {
                             .children(compose),
                     )
                     .children(states.map(|states| row().child(states)))
-                    .children((!rights.posts).then(|| quiet(cx.text("groups.readOnly"), cx))),
+                    .children((!rights.posts).then(|| {
+                        row()
+                            .gap(px(6.))
+                            .text_color(cx.paint().on_surface_variant)
+                            .child(symbol("lock").size(px(16.)))
+                            .child(quiet(cx.text("groups.readOnly"), cx))
+                    })),
             )
             .child(div().flex_1().min_h_0().child(list))
             .into_any_element()
@@ -373,6 +381,7 @@ impl Render for Conversations {
             let who = cx.text(&format!("groups.archiveVisibility.{policy}"));
             let write = rights.posts.then(|| {
                 press_first("compose", "groups.app.newTopic", cx)
+                    .icon(glyph("add"))
                     .on_click(cx.listener(|this, _, window, cx| this.compose(window, cx)))
             });
             return column()
@@ -389,7 +398,9 @@ impl Render for Conversations {
         }
         let thread = match &self.open {
             Some((_, thread)) => thread.clone().into_any_element(),
-            None => empty("chat", cx.text("groups.app.selectTopic"), None, cx).into_any_element(),
+            None => {
+                empty("comment", cx.text("groups.app.selectTopic"), None, cx).into_any_element()
+            }
         };
         row()
             .items_stretch()

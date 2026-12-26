@@ -175,7 +175,7 @@ impl Panel {
         let pins: Vec<_> = pins.collect();
         let nothing = pins.is_empty().then(|| {
             let lead = Some(cx.text("chat.board.hint"));
-            empty("keep", cx.text("chat.noPins"), lead, cx).h(px(180.))
+            empty("keep-fill", cx.text("chat.noPins"), lead, cx).h(px(180.))
         });
         let offers = board.offers.iter().map(|(message, words, kind)| {
             let message = message.clone();
@@ -255,6 +255,7 @@ impl Panel {
         let add = shares.then(|| {
             let send = small_button("board-post")
                 .primary()
+                .icon(glyph("link"))
                 .worded(cx.text("chat.board.post"));
             let send = send.on_click(cx.listener(|this, _, window, cx| this.share(window, cx)));
             column()

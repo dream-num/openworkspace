@@ -316,7 +316,7 @@ fn materials(request: &Request, shown: &Shown, cx: &App) -> Option<Div> {
         .map(|(at, id)| {
             let route = id.clone();
             small_button(("related", at))
-                .icon(glyph("approval"))
+                .icon(glyph("task_alt"))
                 .worded(cx.text("notices.request.related"))
                 .on_click(move |_, window, cx| open(Route::of(["approvals", &route]), window, cx))
                 .named(format!("related {id}"))

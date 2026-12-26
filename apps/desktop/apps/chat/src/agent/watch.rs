@@ -9,7 +9,7 @@ use gpui::{
 use ows_api::chat;
 use ows_ui::{
     Calls, Words,
-    parts::{column, quiet, row, toast_problem},
+    parts::{column, quiet, row, symbol, toast_problem},
     people::person,
 };
 use serde::Deserialize;
@@ -309,7 +309,12 @@ impl Render for Watch {
         let why = (!self.keeps).then(|| quiet(cx.text("chat.governance.needsHousekeeping"), cx));
         column()
             .gap(px(12.))
-            .child(title("chat.governance.title", cx))
+            .child(
+                row()
+                    .gap(px(6.))
+                    .child(symbol("admin_panel_settings").size(px(16.)))
+                    .child(title("chat.governance.title", cx)),
+            )
             .child(quiet(cx.text("chat.governance.means"), cx))
             .child(list(
                 cx.text("chat.governance.proposals"),

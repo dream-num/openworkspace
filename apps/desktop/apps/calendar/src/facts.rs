@@ -22,8 +22,8 @@ use ows_api::calendar::event_get::Event;
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
-        Worded, column, failed, icon_button, quiet, row, small_button, symbol, tiny_icon_button,
-        waiting_rows,
+        Worded, column, failed, glyph, icon_button, quiet, row, small_button, symbol,
+        tiny_icon_button, waiting_rows,
     },
 };
 
@@ -97,12 +97,12 @@ impl Details {
             .pt(px(12.))
             .pb(px(4.))
             .children(guest.map(|allowed| {
-                let (icon, id) = if allowed.modify {
-                    ("edit", "calendar.editEvent")
+                let id = if allowed.modify {
+                    "calendar.editEvent"
                 } else {
-                    ("person_add", "calendar.guestInvite")
+                    "calendar.guestInvite"
                 };
-                icon_button("guest-changes", icon, cx.text(id))
+                icon_button("guest-changes", "edit", cx.text(id))
                     .on_click(cx.listener(|this, _, window, cx| this.ask_guest_changes(window, cx)))
                     .named("guest-changes")
             }))
@@ -289,6 +289,7 @@ impl Details {
                 .child(
                     small_button("join")
                         .primary()
+                        .icon(glyph("videocam").size(px(16.)))
                         .worded(cx.text("calendar.openMeeting"))
                         .on_click(cx.listener(|this, _, window, cx| this.join(window, cx)))
                         .named("join"),
@@ -313,7 +314,7 @@ impl Details {
                     .label(cx.text("calendar.privateMeetingBrief"))
                     .on_click(move |_, window, cx| open(route.clone(), window, cx))
                     .named("brief");
-                return Some(line("draft", row().child(link), cx));
+                return Some(line("attach_file", row().child(link), cx));
             }
             let points = brief.points.as_deref().unwrap_or_default();
             if !points.is_empty() {
@@ -334,7 +335,7 @@ impl Details {
                     .font_weight(MEDIUM)
                     .child(cx.text("calendar.privateMeetingBrief"));
                 let body = column().gap(px(4.)).child(head).children(points);
-                return Some(told("draft", body, cx));
+                return Some(told("attach_file", body, cx));
             }
         }
         let prep = self
@@ -354,7 +355,7 @@ impl Details {
                     .named("prepare"),
             )
         };
-        Some(line("draft", body, cx))
+        Some(line("attach_file", body, cx))
     }
 
     fn draw_body(&self, event: &Event, cx: &mut Context<Self>) -> Div {
@@ -365,7 +366,7 @@ impl Details {
             if event.auto_decline == Some(true) {
                 said.push(cx.text("calendar.eventKind.autoDeclineShort").to_string());
             }
-            told("event_busy", said.join(" · "), cx)
+            told("calendar_month", said.join(" · "), cx)
         });
         let mail = event.mail_source.as_ref().map(|source| {
             let given = [("subject", source.subject.as_str().into())];
@@ -402,7 +403,11 @@ impl Details {
                 }
                 None => words::draw("words", &crate::marks::read(text, &[]), cx),
             };
-            told("notes", body.relative().named("details-words"), cx)
+            told(
+                "format_align_left",
+                body.relative().named("details-words"),
+                cx,
+            )
         });
         let files: Vec<_> = self
             .files()
@@ -463,7 +468,7 @@ impl Details {
                     .filter(|place| !place.is_empty())
                     .map(|place| {
                         told(
-                            "location_on",
+                            "corporate_fare",
                             div().relative().child(place).named("details-place"),
                             cx,
                         )
@@ -500,7 +505,7 @@ impl Details {
         if let Some(minutes) = self.reminder.filter(|_| !it.can_edit) {
             said.push(lead_text(minutes, cx).to_string());
         }
-        told("event", said.join(" · "), cx)
+        told("calendar_month", said.join(" · "), cx)
     }
 }
 

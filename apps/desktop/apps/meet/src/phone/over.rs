@@ -123,7 +123,7 @@ impl Over {
         };
         let declines = action(
             "phone-ring-decline",
-            "call_end-fill",
+            "call_end",
             "meet.ring.decline",
             paint.error,
             cx,
@@ -170,7 +170,7 @@ impl Over {
                             .rounded_full()
                             .bg(paint.primary_container)
                             .text_color(paint.on_primary_container)
-                            .child(symbol("call-fill").size(px(24.))),
+                            .child(symbol("call").size(px(24.))),
                     )
                     .child(
                         column()
@@ -206,9 +206,9 @@ impl Over {
         let paint = dark(cx);
         let phone = self.phone.read(cx);
         let (icon, text, tone) = if phone.muted {
-            ("mic_off-fill", "meet.phone.unmute", Tone::Off)
+            ("mic_off", "meet.phone.unmute", Tone::Off)
         } else {
-            ("mic-fill", "meet.phone.mute", Tone::Plain)
+            ("mic", "meet.phone.mute", Tone::Plain)
         };
         let busy = phone.busy;
         let mute = round(
@@ -241,6 +241,7 @@ impl Over {
         let leads = filled(button("phone-back"), ground, ink, cx)
             .h(px(40.))
             .rounded_full()
+            .icon(glyph("fullscreen"))
             .label(cx.text("meet.phone.return"))
             .on_click(|_, window, cx| back(window, cx))
             .named("phone-back");

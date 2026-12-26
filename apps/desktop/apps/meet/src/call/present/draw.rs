@@ -478,7 +478,7 @@ impl Presented {
             column()
                 .relative()
                 .gap(px(4.))
-                .child(Self::heading("slideshow", cx.text("meet.present.preview")))
+                .child(Self::heading("co_present", cx.text("meet.present.preview")))
                 .child(
                     div()
                         .p(px(10.))
@@ -556,9 +556,9 @@ impl Presented {
             cx,
         );
         let (id, icon, text) = if plays {
-            ("end-show", "stop_circle", "meet.present.exitPlayback")
+            ("end-show", "co_present", "meet.present.exitPlayback")
         } else {
-            ("start-show", "slideshow", "meet.present.play")
+            ("start-show", "co_present", "meet.present.play")
         };
         let play = self.button(id, icon, cx.text(text), true, cx, move |this, _, cx| {
             this.play(!plays, cx);
@@ -566,9 +566,14 @@ impl Presented {
         let mut toggles = vec![];
         if plays {
             let text = cx.text("meet.present.presenterView");
+            let icon = if self.console {
+                "sticky_note_2-fill"
+            } else {
+                "sticky_note_2"
+            };
             let button = self.button(
                 "presenter-view",
-                "sticky_note_2",
+                icon,
                 text,
                 self.console,
                 cx,
@@ -595,6 +600,10 @@ impl Presented {
             ];
             for (aside, id, icon, text) in choices {
                 let on = self.aside == aside;
+                let icon = match aside {
+                    Aside::Notes if on => "sticky_note_2-fill",
+                    _ => icon,
+                };
                 let button = self.button(id, icon, cx.text(text), on, cx, move |this, _, cx| {
                     this.aside = if on { Aside::Nothing } else { aside };
                     cx.notify();

@@ -23,10 +23,10 @@ use ows_api::{
 use ows_ui::{
     Named, Route, When, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, press_said, reading},
-    cards::{Tone, block, line, lines, note, state},
+    cards::{Tone, block_with, line, lines, note, state},
     form::{Choice, Form, Given, choices},
     open,
-    parts::{Ask, column, confirm, quiet, row, switch, toast},
+    parts::{Ask, column, confirm, glyph, quiet, row, switch, toast},
     pick::Someone,
 };
 use std::sync::Arc;
@@ -200,6 +200,7 @@ fn actions(
     let ready = list.availability.state == "ready";
     let full = list.active_count >= list.limit;
     let new = press_first("new-schedule", "copilot.scheduled.new", cx)
+        .icon(glyph("add"))
         .disabled(!ready || full || board.busy)
         .on_click(cx.listener(|board, _, window, cx| plan(board, window, cx)));
     let quota = [
@@ -226,7 +227,8 @@ fn actions(
         .map(|action| planned(board, action, ready && !full, cx));
     let rows: Vec<_> = rows.collect();
     let none = (ready && rows.is_empty()).then(|| quiet(cx.text("copilot.scheduled.empty"), cx));
-    block(
+    block_with(
+        "schedule",
         cx.text("copilot.scheduled.title"),
         Some(cx.text("copilot.scheduled.lead")),
         vec![quota.into_any_element(), new.into_any_element()],
@@ -270,6 +272,7 @@ fn planned(
     let revision = action.active_revision.unwrap_or(action.draft_revision);
     let label = if on { "pause" } else { "resume" };
     let toggle = press("toggle-schedule", &format!("copilot.scheduled.{label}"), cx)
+        .icon(glyph(if on { "stop_circle" } else { "play_arrow" }))
         .disabled(board.busy || !on && !may_begin)
         .on_click(cx.listener(move |board, _, window, cx| {
             let id = id.clone();
@@ -289,6 +292,7 @@ fn planned(
         .named(format!("toggle {}", action.name));
     let (id, name) = (action.id.clone(), action.name.clone());
     let delete = press("delete-schedule", "copilot.scheduled.delete", cx)
+        .icon(glyph("delete"))
         .disabled(board.busy)
         .on_click(cx.listener(move |board, _, window, cx| {
             let id = id.clone();
@@ -304,6 +308,7 @@ fn planned(
         .named(format!("delete {}", action.name));
     let flow = Route::of(["flows", "f", &action.id]);
     let flow = press("open-flow", "copilot.scheduled.openFlow", cx)
+        .icon(glyph("open_in_new"))
         .ghost()
         .on_click(move |_, window, cx| open(flow.clone(), window, cx));
     let last = action.last_run.as_ref().map(|run| {
@@ -316,6 +321,7 @@ fn planned(
             "last-run",
             cx.text_with("copilot.scheduled.lastRun", &given),
         )
+        .icon(glyph("open_in_new"))
         .ghost()
         .on_click(move |_, window, cx| open(place.clone(), window, cx))
     });
@@ -484,15 +490,21 @@ fn meetings(
     });
     let off = (!setting.allowed).then(|| cx.text("copilot.work.preparationDisabled"));
     let prepare = prepare.into_any_element();
-    block(cx.text("copilot.work.meetingTitle"), off, vec![], cx)
-        .child(setting_row(
-            "copilot.work.prepareMeetings",
-            prepare,
-            "prepare",
-            cx,
-        ))
-        .children(light)
-        .into_any_element()
+    block_with(
+        "videocam",
+        cx.text("copilot.work.meetingTitle"),
+        off,
+        vec![],
+        cx,
+    )
+    .child(setting_row(
+        "copilot.work.prepareMeetings",
+        prepare,
+        "prepare",
+        cx,
+    ))
+    .children(light)
+    .into_any_element()
 }
 
 /// What a switch is for, and the switch.
@@ -558,7 +570,14 @@ fn report(
         .disabled(board.busy)
         .on_click(cx.listener(move |_, _, window, cx| edit_report(&current, window, cx)));
     buttons.push(set.into_any_element());
-    block(cx.text("copilot.daily.title"), Some(lead), buttons, cx).into_any_element()
+    block_with(
+        "chat",
+        cx.text("copilot.daily.title"),
+        Some(lead),
+        buttons,
+        cx,
+    )
+    .into_any_element()
 }
 
 fn source(source: &str, cx: &App) -> SharedString {

@@ -153,7 +153,7 @@ impl Contacts {
 
     fn draw_no_contacts(&self, cx: &mut Context<Self>) -> Div {
         if !self.query.is_empty() {
-            return empty("search", cx.text("contacts.noSearch"), None, cx).named("nothing");
+            return empty("contacts", cx.text("contacts.noSearch"), None, cx).named("nothing");
         }
         empty("contacts", cx.text("contacts.empty"), None, cx)
             .child(
@@ -240,7 +240,7 @@ impl Contacts {
                     .child(cx.text_with("contacts.selection", &[("count", many.into())])),
             )
             .children((many > 1).then(|| {
-                button("merge", "merge", "contacts.merge", cx)
+                button("merge", "cell_merge", "contacts.merge", cx)
                     .on_click(cx.listener(|this, _, window, cx| this.ask_combine(window, cx)))
             }))
             .child(
@@ -540,7 +540,7 @@ pub fn contact_menu(
         )),
     )
     .item(
-        menu_item("export-one", "download", cx.text("contacts.exportShort")).on_click(act(
+        menu_item("export-one", "upload", cx.text("contacts.exportShort")).on_click(act(
             |this, contact, window, cx| {
                 this.chosen = [contact.id.clone()].into();
                 this.ask_export(window, cx);
@@ -548,7 +548,7 @@ pub fn contact_menu(
         )),
     )
     .item(
-        menu_item("hide", "visibility_off", cx.text("contacts.hide")).on_click(act(
+        menu_item("hide", "archive", cx.text("contacts.hide")).on_click(act(
             |this, contact, window, cx| this.hide(contact, window, cx),
         )),
     )

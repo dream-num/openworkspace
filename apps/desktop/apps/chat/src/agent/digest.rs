@@ -11,7 +11,7 @@ use gpui_component::{Disableable, WindowExt, checkbox::Checkbox, radio::Radio};
 use ows_api::{Capability, chat};
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, open,
-    parts::{column, field, icon_button, quiet, row, toast_problem},
+    parts::{column, field, icon_button, quiet, row, symbol, toast_problem},
     pick::choice_button,
 };
 use serde_json::{Value, json};
@@ -158,7 +158,12 @@ impl Digest {
                             .font_weight(ows_ui::MEDIUM)
                             .child(cx.text_with("chat.digest.mine", &period)),
                     )
-                    .child(quiet(cx.text("chat.catchUp.private"), cx))
+                    .child(
+                        row()
+                            .gap(px(4.))
+                            .child(symbol("lock").size(px(14.)).flex_none())
+                            .child(quiet(cx.text("chat.catchUp.private"), cx)),
+                    )
                     .children(items)
                     .child(quiet(cx.long(own.at), cx)),
             )

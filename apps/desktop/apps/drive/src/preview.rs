@@ -28,8 +28,8 @@ use ows_ui::{
     fields::{hint, problem},
     markdown::markdown,
     parts::{
-        Worded, banner, button, chip, column, failed, heading, icon_button, main_head, quiet, row,
-        small_button, symbol, waiting,
+        Worded, banner, button, chip, column, failed, glyph, heading, icon_button, main_head,
+        quiet, row, signed, small_button, symbol, waiting,
     },
     passage::Passage,
     when,
@@ -221,6 +221,7 @@ impl Preview {
                 .child(
                     small_button("edit-copy")
                         .primary()
+                        .icon(glyph("edit"))
                         .worded(cx.text("drive.preview.edit"))
                         .disabled(!can_copy)
                         .on_click(cx.listener(move |this, _, window, cx| {
@@ -273,7 +274,10 @@ impl Preview {
             .when(!editors(file).is_empty(), |bar| {
                 let text =
                     cx.text_with("drive.preview.originalBadge", &[("format", format.into())]);
-                bar.child(chip(text, paint.surface_container_high, paint.on_surface))
+                bar.child(signed(
+                    chip(text, paint.surface_container_high, paint.on_surface),
+                    "lock",
+                ))
             });
         let end = row()
             .flex_none()
@@ -312,6 +316,10 @@ impl Preview {
         head.into_any_element()
     }
 
+    fn is_forbidden(&self) -> bool {
+        !self.file.capabilities.can_download && self.file.source.is_none()
+    }
+
     /// In place of what cannot be shown: what it is, and what else can be done with it.
     fn draw_card(&self, title: &str, action: Option<AnyElement>, cx: &App) -> AnyElement {
         column()
@@ -319,7 +327,11 @@ impl Preview {
             .items_center()
             .justify_center()
             .gap(px(12.))
-            .child(self.file.mark(56., cx))
+            .child(if self.is_forbidden() {
+                symbol("lock").size(px(48.)).into_any_element()
+            } else {
+                self.file.mark(56., cx).into_any_element()
+            })
             .child(heading(cx.text(title)))
             .child(quiet(when::size(self.file.bytes()), cx))
             .children(action)
@@ -544,8 +556,7 @@ fn written(path: &str, text: &str) -> SharedString {
 impl Render for Preview {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let apart = apart::is_apart(window, cx);
-        let forbidden = !self.file.capabilities.can_download && self.file.source.is_none();
-        let body = if forbidden {
+        let body = if self.is_forbidden() {
             self.draw_card("drive.preview.restricted", None, cx)
         } else {
             match &self.shown {

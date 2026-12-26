@@ -18,7 +18,7 @@ use ows_api::{
 use ows_ui::{
     Named, Route, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
-    cards::{Tone, block, line, lines, note, state},
+    cards::{Tone, block, block_with, line, lines, note, state},
     form::Form,
     open,
     parts::{Ask, quiet, row, toast_note},
@@ -90,17 +90,19 @@ impl Sheet for Connected {
             actions.push(manage.into_any_element());
         }
         Body::Parts(vec![
-            block(
+            block_with(
+                "admin_panel_settings",
                 cx.text(&format!("copilot.bp29.apps.{bound}")),
                 Some(cx.text(&format!("copilot.bp29.apps.{hint}"))),
                 vec![],
                 cx,
             )
             .into_any_element(),
-            block(title, None, vec![], cx)
+            block_with("link", title, None, vec![], cx)
                 .child(lines(rows, cx))
                 .into_any_element(),
-            block(
+            block_with(
+                "admin_panel_settings",
                 cx.text("copilot.settings.connected.organizationTitle"),
                 Some(connectors),
                 actions,

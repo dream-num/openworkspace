@@ -4,7 +4,7 @@ use super::{
     Editor,
     form::{hint, link},
 };
-use crate::model::tree::{STARTER, walk};
+use crate::model::tree::walk;
 use gpui::{Context, Div, div, prelude::*, px};
 use ows_ui::{
     Named, Paints, Words,
@@ -19,7 +19,7 @@ impl Editor {
             .w_full()
             .gap(px(12.))
             .p(px(16.))
-            .child(super::step::heading("task_alt", title, cx));
+            .child(super::step::heading("check_circle", title, cx));
         let Some(findings) = self.findings.clone() else {
             return panel
                 .child(quiet(cx.text("flows.editor.checking"), cx))
@@ -54,12 +54,7 @@ impl Editor {
             let go = card.zip(name).map(|(pointer, name)| {
                 let id = format!("go-to {at}");
                 let label = cx.text_with("flows.checks.goTo", &[("name", name.into())]);
-                let icon = if pointer == STARTER {
-                    "bolt"
-                } else {
-                    "arrow_forward"
-                };
-                let button = link(id.clone(), icon, label);
+                let button = link(id.clone(), "chevron_right", label);
                 let button = button.on_click(cx.listener(move |this, _, window, cx| {
                     this.reveal(&pointer, window, cx);
                 }));

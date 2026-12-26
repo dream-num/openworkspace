@@ -20,7 +20,8 @@ use ows_api::calendar::{
 use ows_client::CallError;
 use ows_ui::{
     Calls, Named, Paints, When, Words,
-    parts::{Worded, column, quiet, row, small_button, small_input, symbol},
+    parts::{Worded, column, quiet, row, small_button, small_input},
+    pieces::star,
 };
 
 /// Said when a time is taken: the instants, a title for what has none, and a room.
@@ -271,7 +272,7 @@ impl Render for Helper {
                     .child(
                         row()
                             .gap(px(6.))
-                            .child(symbol("app-agent").size(px(16.)))
+                            .child(star(16.))
                             .child(cx.text("calendar.ai.title")),
                     )
                     .child(

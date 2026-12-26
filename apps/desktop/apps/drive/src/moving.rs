@@ -151,7 +151,7 @@ impl Render for Folders {
             lines.push(
                 self.line(
                     "into files".into(),
-                    ("folder", paint.on_surface_variant),
+                    ("hard_drive", paint.on_surface_variant),
                     cx.text("drive.page.files"),
                     At::Mine,
                     cx,

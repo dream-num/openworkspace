@@ -18,17 +18,17 @@ use crate::{
 
 /// The kinds of things in the order they are shown, with their icons and the hue each has on the map.
 pub const CATEGORIES: [(&str, &str, f32); 11] = [
-    ("target", "flag", 0.59),
-    ("milestone", "flag", 0.10),
+    ("target", "radar", 0.59),
+    ("milestone", "check", 0.10),
     ("person", "group", 0.49),
     ("task", "checklist", 0.70),
     ("file", "description", 0.61),
-    ("approval", "approval", 0.08),
+    ("approval", "assignment", 0.08),
     ("event", "calendar_month", 0.55),
-    ("chat", "chat_bubble", 0.95),
-    ("link", "folder_open", 0.62),
-    ("flow", "account_tree", 0.23),
-    ("booking", "event_available", 0.87),
+    ("chat", "chat", 0.95),
+    ("link", "link", 0.62),
+    ("flow", "radar", 0.23),
+    ("booking", "calendar_month", 0.87),
 ];
 
 /// One thing of one project, and what is known of it there.

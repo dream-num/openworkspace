@@ -21,7 +21,7 @@ const PLACES: [(Place, &str, &str, &str); 5] = [
     (
         Place::Meetings,
         "meetings",
-        "calendar_month",
+        "videocam",
         "meet.home.meetings",
     ),
     (Place::All, "all", "history", "meet.home.all"),
@@ -44,6 +44,10 @@ impl Meet {
     pub(super) fn draw_side(&self, cx: &mut Context<Self>) -> Div {
         let places = PLACES.map(|(place, name, icon, label)| {
             let open = self.place == place && self.over.is_empty();
+            let icon = match place {
+                Place::Meetings if open => "videocam-fill",
+                _ => icon,
+            };
             side_row(name, open, cx)
                 .child(symbol(icon).size(px(18.)))
                 .child(

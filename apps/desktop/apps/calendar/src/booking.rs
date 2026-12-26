@@ -104,7 +104,7 @@ impl Booking {
                 cx,
             ))
             .child(line(
-                "event",
+                "calendar_month",
                 column()
                     .child(
                         div()
@@ -128,7 +128,7 @@ impl Render for Booking {
             // An appointment is only there for whom it concerns.
             Loaded::Failed(error) if matches!(error.code(), "not_found" | "invalid_input") => {
                 empty(
-                    "event",
+                    "calendar_month",
                     cx.text("calendar.booking.verifiedOnly"),
                     None::<SharedString>,
                     cx,

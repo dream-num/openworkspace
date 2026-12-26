@@ -18,7 +18,7 @@ use jiff::civil::Date;
 use ows_api::projects::project_get::{Milestone, Project};
 use ows_ui::{
     MEDIUM, Named, Paints, Route, When, Words, open,
-    parts::{Ask, Worded, column, icon_button, quiet, row, small_button, symbol},
+    parts::{Ask, Worded, column, icon_button, quiet, row, signed, small_button, symbol},
     pieces::filter,
 };
 use std::{collections::BTreeMap, sync::Arc};
@@ -248,6 +248,7 @@ impl Gantt {
             |id: &'static str, label: &str, on: bool, cx: &App| filter(id, cx.text(label), on, cx);
         let compare = planned.then(|| {
             toggle("compare", "projects.plan.compare", self.compare, cx)
+                .when(self.compare, |pill| signed(pill, "check"))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.compare = !this.compare;
                     let items = std::mem::take(&mut this.items);
@@ -256,7 +257,8 @@ impl Gantt {
                 }))
                 .named("compare")
         });
-        let events = toggle("events-track", "projects.plan.track", self.events, cx)
+        let events = toggle("events-track", "projects.plan.track", self.events, cx);
+        let events = signed(events, "calendar_month")
             .on_click(cx.listener(|this, _, _, cx| {
                 this.events = !this.events;
                 cx.notify();
@@ -274,7 +276,7 @@ impl Gantt {
                     .named("timeline-today"),
             )
             .child(
-                icon_button("fit", "fit_width", cx.text("projects.plan.fit"))
+                icon_button("fit", "filter_center_focus", cx.text("projects.plan.fit"))
                     .on_click(cx.listener(|this, _, _, cx| this.fit(cx)))
                     .named("fit"),
             )

@@ -251,7 +251,8 @@ impl Render for Chat {
                 failed(error, again, cx).into_any_element()
             }
             Loaded::Ready(messages) if messages.is_empty() => {
-                ows_ui::parts::empty("chat", cx.text("meet.chat.none"), None, cx).into_any_element()
+                ows_ui::parts::empty("comment", cx.text("meet.chat.none"), None, cx)
+                    .into_any_element()
             }
             Loaded::Ready(_) => {
                 let chat = cx.entity();

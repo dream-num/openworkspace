@@ -215,7 +215,7 @@ impl Held {
             .filter(|_| recording.state == "failed");
         let by = [("name", (&recording.started_by.name).into())];
         let video = recording.tracks.iter().any(|track| track.kind == "video");
-        let icon = if video { "movie" } else { "graphic_eq" };
+        let icon = if video { "video_file" } else { "audio_file" };
         row()
             .id(SharedString::from(id.clone()))
             .role(Role::Button)
@@ -278,7 +278,7 @@ impl Held {
         let waits = post.state == "pending_review";
         let writes = Workspace::of(cx).has("exchange");
         let state = match post.state.as_str() {
-            "pending_review" => note("pending", cx.text("meet.afterMeeting.pendingReview"), cx),
+            "pending_review" => note("schedule", cx.text("meet.afterMeeting.pendingReview"), cx),
             "posted" => note("check_circle", cx.text("meet.afterMeeting.posted"), cx),
             "failed" => {
                 let error = post.error.clone();
@@ -354,7 +354,7 @@ fn draw_ending(ending: Ending, at: At, cx: &mut Context<Held>) -> Div {
         .p(px(12.))
         .rounded(px(8.))
         .bg(cx.paint().surface_container)
-        .child(symbol("call_end-fill").size(px(20.)).flex_none())
+        .child(symbol("call_end").size(px(20.)).flex_none())
         .child(heading(cx.text(ending.text())).flex_1())
         .child(again)
         .child(home)
@@ -378,7 +378,7 @@ fn draw_preview(preview: &Preview, cx: &gpui::App) -> Div {
             Some(owner) => format!("{} · {owner}", item.text),
             None => item.text.clone(),
         };
-        line("task_alt", text)
+        line("checklist", text)
     });
     let parked = preview.parked_items.iter().flatten();
     let parked = parked.map(|item| line("bookmark", item.text.clone()));

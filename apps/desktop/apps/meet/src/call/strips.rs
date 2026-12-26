@@ -120,7 +120,7 @@ impl CallView {
 
         if let Some(notice) = notice {
             let text = cx.text(notice);
-            let icon = if moving { "sync" } else { "info" };
+            let icon = if moving { "progress_activity" } else { "info" };
             strips.push(
                 self.strip(icon, text, vec![], cx)
                     .named(format!("notice {notice}")),
@@ -149,7 +149,7 @@ impl CallView {
         // Everyone sees that they are recorded, for as long as they are.
         if let Some(told) = told {
             let paint = dark(cx);
-            let dot = symbol("radio_button_checked")
+            let dot = symbol("screen_record")
                 .size(px(18.))
                 .text_color(paint.error);
             strips.push(
@@ -187,7 +187,7 @@ impl CallView {
                 view.room.update(cx, Room::take_back);
             });
             strips.push(
-                self.strip("devices", cx.text(elsewhere), vec![back], cx)
+                self.strip("computer", cx.text(elsewhere), vec![back], cx)
                     .named("taken"),
             );
         }

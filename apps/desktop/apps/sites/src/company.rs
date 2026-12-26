@@ -124,7 +124,7 @@ impl Company {
             ("sites.company.toDrive", Route::of(["files"]))
         };
         empty(
-            if none { "domain" } else { "lock" },
+            if none { "corporate_fare" } else { "lock" },
             cx.text(title),
             Some(cx.text(lead)),
             cx,
@@ -172,7 +172,7 @@ impl Render for Company {
                 }
             },
             (Loaded::Ready(home), _) if home.release.is_none() => empty(
-                "domain",
+                "corporate_fare",
                 cx.text("sites.company.notPublished"),
                 Some(cx.text("sites.company.notPublishedLead")),
                 cx,

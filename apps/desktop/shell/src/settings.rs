@@ -64,12 +64,7 @@ const PARTS: [(Part, &str, &str, &str); 5] = [
         "computer",
         "shell.settings.computer",
     ),
-    (
-        Part::Account,
-        "account",
-        "account_circle",
-        "shell.settings.account",
-    ),
+    (Part::Account, "account", "person", "shell.settings.account"),
 ];
 
 pub struct Settings {

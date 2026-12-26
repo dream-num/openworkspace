@@ -494,7 +494,7 @@ impl Render for Gantt {
             )
             .named("timeline");
         let nothing = (self.lines.is_empty() && self.items.is_empty()).then(|| {
-            empty("view_timeline", cx.text("projects.plan.inMonth"), None, cx).h(px(140.))
+            empty("calendar_month", cx.text("projects.plan.inMonth"), None, cx).h(px(140.))
         });
         column()
             .gap(px(8.))

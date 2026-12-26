@@ -629,9 +629,9 @@ pub fn back(chrome: bool, window: &Window, cx: &App) -> Option<AnyElement> {
     let view = one.window.as_ref()?.1.clone();
     let label = cx.text("ui.window.back");
     let back = if chrome {
-        bar_button("bring-back", "pip_exit", label, cx)
+        bar_button("bring-back", "fullscreen", label, cx)
     } else {
-        icon_button("bring-back", "pip_exit", label)
+        icon_button("bring-back", "fullscreen", label)
     };
     let back = back.on_click(move |_, window, cx| {
         let _ = view.update(cx, |this, cx| this.back(window, cx));

@@ -344,6 +344,7 @@ impl Review {
             } else {
                 "chevron_right"
             }))
+            .child(symbol("history").size(px(16.)))
             .worded(title)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.versions_shown = !this.versions_shown;

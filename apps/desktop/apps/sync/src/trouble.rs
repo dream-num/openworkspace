@@ -79,10 +79,10 @@ pub fn stands(status: &Status, cx: &App) -> (&'static str, SharedString, Option<
         (icon, cx.text(id), lead)
     };
     match &status.state {
-        State::Looking => said("sync", "sync.state.looking"),
+        State::Looking => said("refresh", "sync.state.looking"),
         State::Working => {
             let left = [("count", status.waiting.into())];
-            ("sync", cx.text_with("sync.state.working", &left), None)
+            ("refresh", cx.text_with("sync.state.working", &left), None)
         }
         State::Even => {
             let not = status.troubles.iter();

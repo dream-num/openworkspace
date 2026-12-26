@@ -17,7 +17,7 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside,
     parts::{
-        Worded, column, empty, failed, glyph, heading, icon_button, main_head, quiet, row,
+        Worded, column, empty, failed, glyph, heading, icon_button, main_head, quiet, row, signed,
         small_button, switch, symbol, waiting,
     },
 };
@@ -302,14 +302,15 @@ impl Home {
             )
             .children(
                 (thread.is_none() && room.pinned_at.is_some())
-                    .then(|| symbol("keep").size(px(13.))),
+                    .then(|| symbol("keep-fill").size(px(13.))),
             )
             .children(room.ephemeral.as_ref().map(|ends| {
-                mark(if ends.ended_at.is_some() {
+                let words = mark(if ends.ended_at.is_some() {
                     "chat.ephemeral.endedBadge"
                 } else {
                     "chat.ephemeral.badge"
-                })
+                });
+                signed(words, "schedule")
             }))
             .children((room.peer_departed == Some(true)).then(|| {
                 let erased = room.peer_state.as_deref() == Some("erased");
@@ -413,7 +414,7 @@ fn ask_unread(room: &Room, at: i64, cx: &App) -> Option<AnyElement> {
         .with("prompt", question.to_string());
     let ask = icon_button(
         SharedString::from(format!("ask {at}")),
-        "wand_stars",
+        "app-agent",
         cx.text_with("chat.askUnread", &given),
     );
     let ask = ask.small().on_click(move |_, window, cx| {
@@ -522,7 +523,7 @@ impl Render for Home {
                 } else {
                     "chat.noConversations"
                 };
-                empty("chat", cx.text(words), None, cx).into_any_element()
+                empty("comment", cx.text(words), None, cx).into_any_element()
             }
             Loaded::Ready(_) => {
                 let view = cx.entity();

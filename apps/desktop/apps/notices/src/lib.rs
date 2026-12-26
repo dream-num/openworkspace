@@ -63,6 +63,17 @@ pub struct Notices {
     _changes: [Subscription; 3],
 }
 
+/// The icon of a list on the left, which is filled while the list is open where it has a filled form.
+fn place_icon(icon: &str, open: bool) -> gpui_component::Icon {
+    let filled = open && !matches!(icon, "close" | "task_alt");
+    let icon = if filled {
+        symbol(&format!("{icon}-fill"))
+    } else {
+        symbol(icon)
+    };
+    icon.size(px(18.))
+}
+
 impl Notices {
     fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
         let inbox = cx.new(Inbox::new);
@@ -91,8 +102,9 @@ impl Notices {
         let on_inbox = matches!(self.place, Place::Inbox);
         let states = STATES.iter().map(|(id, icon, label)| {
             let new = if *id == "unread" { unread } else { 0 };
-            side_row(*id, on_inbox && state == *id, cx)
-                .child(symbol(icon).size(px(18.)))
+            let open_now = on_inbox && state == *id;
+            side_row(*id, open_now, cx)
+                .child(place_icon(icon, open_now))
                 .child(
                     div()
                         .flex_1()
@@ -114,8 +126,9 @@ impl Notices {
         let on_requests = matches!(self.place, Place::Requests);
         let roles = ROLES.iter().enumerate().map(|(at, (id, icon, label, _))| {
             let waits = if at == 0 { waiting } else { 0 };
-            side_row(*id, on_requests && role == at, cx)
-                .child(symbol(icon).size(px(18.)))
+            let open_now = on_requests && role == at;
+            side_row(*id, open_now, cx)
+                .child(place_icon(icon, open_now))
                 .child(
                     div()
                         .flex_1()
@@ -138,7 +151,7 @@ impl Notices {
                         .named("quiet-button"),
                 )
                 .child(
-                    side_button("settings", "tune", cx.text("notices.settings"), cx)
+                    side_button("settings", "settings", cx.text("notices.settings"), cx)
                         .on_click(|_, window, cx| {
                             open(Route::of(["settings", "attention"]), window, cx);
                         })
@@ -148,7 +161,7 @@ impl Notices {
         // While nothing pops up, the side says so, and until when.
         let quiet = until.map(|until| {
             side_row("quiet-on", false, cx)
-                .child(symbol("bedtime").size(px(18.)))
+                .child(symbol("bedtime-fill").size(px(18.)))
                 .child(
                     column()
                         .flex_1()

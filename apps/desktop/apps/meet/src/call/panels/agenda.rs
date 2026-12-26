@@ -24,7 +24,7 @@ use ows_api::{
 };
 use ows_ui::{
     Named, Words,
-    parts::{Worded, button, column, input, quiet, row, small_button},
+    parts::{Worded, button, column, glyph, input, quiet, row, small_button},
     people,
 };
 
@@ -132,6 +132,7 @@ impl Agenda {
         let next = (room.hosts() && !raised.is_empty()).then(|| {
             div().relative().flex_none().child(
                 small_button("call-next")
+                    .icon(glyph("back_hand").size(px(16.)))
                     .worded(cx.text("meet.agenda.callNext"))
                     .disabled(self.doing.busy)
                     .on_click(cx.listener(|this, _, window, cx| this.call_next(window, cx)))

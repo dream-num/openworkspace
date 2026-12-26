@@ -315,7 +315,7 @@ impl Video {
                 let ends = matches!(roll.step, Step::Ending);
                 let stop = button("video-stop")
                     .danger()
-                    .icon(glyph("stop"))
+                    .icon(glyph("stop_circle"))
                     .label(cx.text("chat.capture.stop"))
                     .disabled(ends)
                     .on_click(|_, _, cx| dock::stop(cx))

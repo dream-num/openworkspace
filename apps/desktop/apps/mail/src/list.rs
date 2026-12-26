@@ -19,9 +19,10 @@ use gpui_component::{
 use ows_ui::{
     Loaded, Named, Paints, Route, Words,
     parts::{
-        Worded, banner, button, column, empty, failed, glyph, heading, icon_button, main_head,
-        quiet, row, small_button, waiting_rows,
+        Worded, banner, button, column, empty, failed, glyph, heading, icon_button, icon_mark,
+        main_head, quiet, row, small_button, waiting_rows,
     },
+    pieces,
     workspace::open_in_browser,
 };
 
@@ -186,9 +187,9 @@ impl Mail {
         head.child(div().flex_1())
             .child(self.draw_search(cx))
             .children(helps.then(|| {
-                icon_button(
+                icon_mark(
                     "assistant-panel",
-                    "diamond_shine",
+                    pieces::star(18.),
                     cx.text("mail.ai.panel.open"),
                 )
                 .selected(self.panel.is_some())
@@ -288,11 +289,7 @@ impl Mail {
                 && (self.mailbox == ALL || self.mailbox == mailbox.address)
         }) {
             let given = [("address", (&mailbox.address).into())];
-            let strip = banner(
-                "warning",
-                cx.text_with("mail.web.reconnectSays", &given),
-                cx,
-            );
+            let strip = banner("error", cx.text_with("mail.web.reconnectSays", &given), cx);
             out.push(
                 strip
                     .child(

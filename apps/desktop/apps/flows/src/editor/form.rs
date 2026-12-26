@@ -143,13 +143,23 @@ impl Editor {
         label: SharedString,
         cx: &mut Context<Self>,
     ) -> (Div, bool) {
-        let open = self.manual.contains_key(name);
-        let id = SharedString::from(name.to_owned());
-        let icon = if open {
+        let icon = if self.manual.contains_key(name) {
             "keyboard_arrow_up"
         } else {
             "keyboard_arrow_down"
         };
+        self.unfolds(name, icon, label, cx)
+    }
+    /// The same with an icon that says what stands there.
+    pub(super) fn unfolds(
+        &self,
+        name: &str,
+        icon: &'static str,
+        label: SharedString,
+        cx: &mut Context<Self>,
+    ) -> (Div, bool) {
+        let open = self.manual.contains_key(name);
+        let id = SharedString::from(name.to_owned());
         let key = name.to_owned();
         let button = link(id.clone(), icon, label).on_click(cx.listener(move |this, _, _, cx| {
             if this.manual.remove(&key).is_none() {

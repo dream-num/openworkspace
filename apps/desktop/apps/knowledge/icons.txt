@@ -1,18 +1,4 @@
 # Material Symbols (Outlined, weight 400) of the workspace's search.
-account_tree-fill
-article-fill
-ballot-fill
-database-fill
-description-fill
-draft-fill
-draw-fill
-folder-fill
-folder_zip-fill
-image-fill
-movie-fill
-music_note
-picture_as_pdf-fill
-slideshow-fill
-table-fill
+# The kinds of files.
+grid_view
 visibility_off
-web-fill

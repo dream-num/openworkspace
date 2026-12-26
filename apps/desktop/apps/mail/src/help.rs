@@ -15,7 +15,8 @@ use ows_api::mail::{
 };
 use ows_ui::{
     CallError, Calls, Named, Paints, Route, When, Words,
-    parts::{Worded, chip, column, glyph, icon_button, quiet, row, small_button, symbol, toast},
+    parts::{Worded, chip, column, glyph, icon_button, quiet, row, small_button, toast},
+    pieces::star,
     workspace::open,
 };
 use serde_json::json;
@@ -237,7 +238,7 @@ impl Help {
             .child(
                 row()
                     .gap(px(8.))
-                    .child(symbol("diamond_shine").size(px(18.)))
+                    .child(star(18.))
                     .child(
                         div()
                             .flex_1()
@@ -462,7 +463,8 @@ impl Render for Help {
         let asks = asks.map(|(name, going, text, works, act)| {
             small_button(name)
                 .loading(going)
-                .icon(glyph("diamond_shine").size(px(16.)))
+                // While it works, what turns takes the place of the star.
+                .children((!going).then(|| star(16.)))
                 .worded(cx.text(if going { works } else { text }))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.problem = None;

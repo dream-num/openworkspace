@@ -191,15 +191,11 @@ impl Sites {
         let (title, icon, text) = if self.whole_gallery {
             (
                 "sites.templateGallery",
-                "keyboard_arrow_up",
+                "unfold_less",
                 "sites.fewerTemplates",
             )
         } else {
-            (
-                "sites.startNew",
-                "keyboard_arrow_down",
-                "sites.templateGallery",
-            )
+            ("sites.startNew", "unfold_more", "sites.templateGallery")
         };
         row()
             .h(px(28.))

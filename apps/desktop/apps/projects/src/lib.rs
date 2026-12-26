@@ -87,10 +87,10 @@ pub fn entry() -> Entry {
 
 /// Whose projects the list shows, and those that are over.
 const SCOPES: [(&str, &str); 5] = [
-    ("all", "folder_open"),
+    ("all", "folder_special"),
     ("mine", "person"),
     ("team", "group"),
-    ("shared", "folder_shared"),
+    ("shared", "share"),
     ("archived", "archive"),
 ];
 
@@ -237,7 +237,7 @@ impl Projects {
         });
         let policies = self.policies.unwrap_or(false).then(|| {
             side_row("policies", matches!(self.shown, Shown::Policies(_)), cx)
-                .child(symbol("policy").size(px(18.)))
+                .child(symbol("admin_panel_settings").size(px(18.)))
                 .child(
                     div()
                         .flex_1()

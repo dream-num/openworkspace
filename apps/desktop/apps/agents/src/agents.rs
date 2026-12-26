@@ -115,7 +115,7 @@ impl Render for Agents {
         let mut rows = vec![
             self.row(
                 "access",
-                "verified_user",
+                "admin_panel_settings",
                 cx.text("agents.title"),
                 Route::of(["agents"]),
                 self.open == Open::Access,
@@ -159,7 +159,7 @@ impl Render for Agents {
             ),
             self.row(
                 "learning",
-                "school",
+                "admin_panel_settings",
                 cx.text("agents.own.learning"),
                 Route::of(["my-learning"]),
                 false,

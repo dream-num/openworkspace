@@ -207,7 +207,7 @@ fn modes(cx: &mut App) -> impl IntoElement + use<> {
     let modes = [
         ("shell.look.auto", "computer", None),
         ("shell.look.light", "light_mode", Some(false)),
-        ("shell.look.dark", "dark_mode", Some(true)),
+        ("shell.look.dark", "bedtime", Some(true)),
     ];
     pieces::segments(cx)
         .mx(px(10.))
@@ -264,7 +264,7 @@ fn who(cx: &mut Context<PopoverState>) -> impl IntoElement + use<> {
         });
         row()
             .gap(px(6.))
-            .child(symbol("domain").size(px(14.)))
+            .child(symbol("corporate_fare").size(px(14.)))
             .child(
                 div()
                     .min_w_0()

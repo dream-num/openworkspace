@@ -31,8 +31,8 @@ use std::{collections::HashMap, time::Duration};
 pub const TABS: [(&str, &str); 4] = [
     ("mine", "link"),
     ("shared", "group"),
-    ("catalog", "hub"),
-    ("nodes", "database"),
+    ("catalog", "apps"),
+    ("nodes", "dataset"),
 ];
 /// The tab an address names; the person's own otherwise.
 pub fn tab(name: &str) -> &'static str {
@@ -590,9 +590,7 @@ impl Connections {
         if nodes.is_empty() {
             let none = cx.text("flows.datasync.step.noNodes");
             if self.tab == "nodes" {
-                return card(cx)
-                    .py(px(16.))
-                    .child(empty("database", none, None, cx));
+                return card(cx).py(px(16.)).child(empty("dataset", none, None, cx));
             }
             return head.child(card(cx).p(px(16.)).child(quiet(none, cx)));
         }

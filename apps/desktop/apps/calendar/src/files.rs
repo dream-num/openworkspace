@@ -17,7 +17,7 @@ use ows_api::{
     office::{DocumentCreate, DocumentCreateInput},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, open,
+    Calls, Loaded, Named, Paints, Route, When, Words, kind, open,
     parts::{
         Ask, column, empty, failed, input, quiet, row, symbol, tiny_icon_button, waiting_rows,
     },
@@ -105,7 +105,11 @@ impl Files {
             })
             .when(!on, |row| row.hover(|row| row.bg(paint.state_hover)))
             .when(there, |row| row.opacity(0.5))
-            .child(symbol(if on { "check" } else { "description" }).size(px(18.)))
+            .child(if on {
+                symbol("check").size(px(18.)).into_any_element()
+            } else {
+                kind::mark(kind::of(&file.kind, &file.name), 18., cx)
+            })
             .child(
                 div()
                     .flex_1()

@@ -168,7 +168,7 @@ impl Detail {
             .map(|conversation| {
                 let route = Route::of(["chat", "c", &conversation.id]);
                 fact(
-                    "chat_bubble",
+                    "chat",
                     link(
                         "conversation",
                         cx.text("meet.afterMeeting.openConversation"),
@@ -231,14 +231,14 @@ impl Detail {
         let kept = meeting.auto_capture.as_ref()?;
         let on = |choice: Option<bool>| choice == Some(true);
         let notes = on(kept.notes) && on(kept.notes_audio);
-        let text = match (notes, on(kept.recording)) {
+        let (icon, text) = match (notes, on(kept.recording)) {
             _ if hosts(meeting) => return None,
-            (true, true) => "meet.green.bothHint",
-            (true, false) => "meet.detail.notesHint",
-            (false, true) => "meet.green.legacyVideo",
+            (true, true) => ("edit", "meet.green.bothHint"),
+            (true, false) => ("edit", "meet.detail.notesHint"),
+            (false, true) => ("videocam", "meet.green.legacyVideo"),
             (false, false) => return None,
         };
-        Some(note("radio_button_checked", cx.text(text), cx))
+        Some(note(icon, cx.text(text), cx))
     }
 }
 

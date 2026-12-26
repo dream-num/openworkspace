@@ -369,7 +369,7 @@ fn more(file: Wanted, cx: &App) -> impl IntoElement {
             ))
             .item(entry(
                 "file-drive",
-                "drive_file_move",
+                "add_to_drive",
                 "mail.files.toDrive",
                 Wanted::to_drive,
             ))
@@ -383,11 +383,14 @@ pub fn draw_cards(cards: &[Card], cx: &App) -> Option<Div> {
     }
     let paint = cx.paint();
     let cards = cards.iter().map(|card| {
-        let shut = card.access != "open";
-        let (icon, name) = if shut {
-            ("lock", cx.text("mail.card.restricted"))
+        let (icon, color, name) = if card.access == "open" {
+            let name = card.name.clone().unwrap_or_default();
+            let kind = kind::of(card.kind.as_deref().unwrap_or_default(), &name);
+            let (icon, color) = kind::look(kind, cx);
+            (icon, color, name.into())
         } else {
-            ("draft", card.name.clone().unwrap_or_default().into())
+            let name = cx.text("mail.card.restricted");
+            ("lock", paint.on_surface_variant, name)
         };
         let link = card.link.clone();
         row()
@@ -405,16 +408,7 @@ pub fn draw_cards(cards: &[Card], cx: &App) -> Option<Div> {
             .aria_label(name.clone())
             .hover(|card| card.bg(paint.state_hover))
             .on_click(move |_, window, cx| open_link(&link, window, cx))
-            .child(soft_tile(
-                icon,
-                if shut {
-                    paint.on_surface_variant
-                } else {
-                    paint.primary
-                },
-                36.,
-                cx,
-            ))
+            .child(soft_tile(icon, color, 36., cx))
             .child(
                 div()
                     .flex_1()

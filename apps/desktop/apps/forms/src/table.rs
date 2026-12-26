@@ -20,18 +20,19 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, Named, Words,
+    Calls, Loaded, Named, Words, kind,
     parts::{
         Ask, column, empty, failed, field, icon_button, input, quiet, row, side_row, symbol,
         waiting_rows,
     },
-    pieces::{app_color, soft_tile},
+    pieces::soft_tile,
 };
 use serde_json::json;
 
 /// A smart table's sign, in the color Drive gives it.
 fn sign(cx: &App) -> gpui::Div {
-    soft_tile("dataset", app_color("flows"), 28., cx)
+    let (icon, color) = kind::look("base", cx);
+    soft_tile(icon, color, 28., cx)
 }
 
 /// The longest title a form takes.
@@ -265,7 +266,7 @@ impl FromTable {
         };
         if bases.is_empty() {
             return empty(
-                "dataset",
+                "app-tables",
                 cx.text("forms.noTables"),
                 Some(cx.text("forms.noTablesLead")),
                 cx,

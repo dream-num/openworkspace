@@ -439,7 +439,7 @@ fn proposal(
                 .gap(px(6.))
                 .text_color(paint.primary)
                 .font_weight(MEDIUM)
-                .child(sign("account_tree", 18.))
+                .child(sign("flowchart", 18.))
                 .child(cx.text("copilot.work.flowSuggestion"))
                 .into_any_element(),
         );

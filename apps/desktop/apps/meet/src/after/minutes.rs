@@ -459,7 +459,7 @@ impl Minutes {
         });
         let proposes = (you.propose_todos == Some(true)).then(|| {
             small_button("propose")
-                .icon(glyph("task_alt").size(px(16.)))
+                .icon(glyph("checklist").size(px(16.)))
                 .worded(cx.text("meet.minutes.proposeTasks"))
                 .loading(self.busy)
                 .on_click(cx.listener(|this, _, window, cx| this.propose(window, cx)))
@@ -478,9 +478,15 @@ impl Minutes {
             return None;
         }
         let said = self.verdict.as_ref().map(|(_, good)| *good);
-        let button = |good: bool, id: &'static str, icon, label, cx: &mut Context<Self>| {
-            icon_button(id, icon, cx.text(label))
-                .toggled(said == Some(good))
+        let button = |good: bool, id: &'static str, icon: &str, label, cx: &mut Context<Self>| {
+            let chosen = said == Some(good);
+            let icon = if chosen {
+                format!("{icon}-fill")
+            } else {
+                icon.to_owned()
+            };
+            icon_button(id, &icon, cx.text(label))
+                .toggled(chosen)
                 .on_click(cx.listener(move |this, _, window, cx| this.judge(good, window, cx)))
                 .named(id)
         };
@@ -575,7 +581,7 @@ impl Minutes {
         match summary.state.as_str() {
             "ready" => None,
             "failed" | "partial" => Some(trouble(text, cx)),
-            _ => Some(note("hourglass", text, cx).into_any_element()),
+            _ => Some(note("schedule", text, cx).into_any_element()),
         }
     }
 }

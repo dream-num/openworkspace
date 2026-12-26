@@ -35,7 +35,7 @@ use ows_ui::{
     CallError, Calls, Named, Paints, Route, When, Words, Workspace, open,
     parts::{
         Worded, banner, column, glyph, heading, main_head, menu_item, row, small_button,
-        small_input,
+        small_input, symbol,
     },
     pieces::finder,
 };
@@ -275,7 +275,7 @@ impl Home {
         div().relative().named("new-meeting").child(
             small_button("new-meeting")
                 .primary()
-                .icon(glyph("add").size(px(16.)))
+                .icon(glyph("video_call").size(px(16.)))
                 .worded(cx.text("meet.home.newMeeting"))
                 .dropdown_caret(true)
                 .dropdown_menu(move |menu, _, cx| {
@@ -288,14 +288,14 @@ impl Home {
                         ),
                     )
                     .item(
-                        menu_item("instant", "videocam", cx.text("meet.home.instant"))
+                        menu_item("instant", "add", cx.text("meet.home.instant"))
                             .disabled(!begins)
                             .on_click(move |_, window, cx| {
                                 now.update(cx, |this, cx| this.start_now(window, cx));
                             }),
                     )
                     .item(
-                        menu_item("schedule", "calendar_add_on", cx.text("meet.home.schedule"))
+                        menu_item("schedule", "calendar_month", cx.text("meet.home.schedule"))
                             .disabled(!schedules)
                             .on_click(|_, window, cx| {
                                 open(
@@ -325,7 +325,7 @@ impl Home {
                 div()
                     .relative()
                     .w(px(if tight { 150. } else { 220. }))
-                    .child(small_input(&self.code, cx))
+                    .child(small_input(&self.code, cx).prefix(symbol("keyboard").size(px(18.))))
                     .named("code"),
             )
             .child(

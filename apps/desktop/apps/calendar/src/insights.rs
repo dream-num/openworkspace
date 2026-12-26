@@ -53,7 +53,14 @@ impl Insights {
             this.read(cx);
             this
         });
-        show(cx.text("calendar.insights.title"), 600., view, window, cx);
+        show(
+            cx.text("calendar.insights.title"),
+            Some("insert_chart"),
+            600.,
+            view,
+            window,
+            cx,
+        );
     }
     fn look(&mut self, cx: &mut Context<Self>) {
         self.turn += 1;

@@ -12,7 +12,7 @@ use ows_ui::{Page, workspace::Opened};
 const VIEWS: [(&str, &str); 5] = [
     ("my_groups", "group"),
     ("recent", "schedule"),
-    ("all", "domain"),
+    ("all", "corporate_fare"),
     ("favorite", "folder"),
     ("stars", "star"),
 ];

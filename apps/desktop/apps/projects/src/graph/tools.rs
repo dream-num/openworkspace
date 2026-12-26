@@ -52,7 +52,7 @@ impl Graph {
         let compare = match &self.other {
             None => small_button("compare-projects")
                 .selected(self.offers.is_some())
-                .icon(glyph("compare_arrows").size(px(16.)))
+                .icon(glyph("folder_special").size(px(18.)))
                 .worded(cx.text("projects.graph.discover"))
                 .on_click(cx.listener(|this, _, _, cx| this.offer(cx)))
                 .named("compare-projects"),
@@ -256,7 +256,7 @@ impl Graph {
             row()
                 .min_h(px(44.))
                 .gap(px(12.))
-                .child(symbol("folder_open").size(px(18.)))
+                .child(symbol("folder_special").size(px(18.)))
                 .child(
                     div()
                         .min_w_0()

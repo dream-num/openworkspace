@@ -217,7 +217,7 @@ impl Detail {
         let address = project.address.clone();
         let address = address.filter(|_| project.published.is_some());
         let copy = address.clone().map(|address| {
-            tiny_icon_button("copy", "content_copy", cx.text("sites.copyLink"))
+            tiny_icon_button("copy", "link", cx.text("sites.copyLink"))
                 .on_click(move |_, window, cx| copy_link(&address, window, cx))
                 .named("copy-link")
         });
@@ -250,7 +250,7 @@ impl Detail {
         });
         let view = project.published.is_some().then(|| {
             let route = Route::of(["sites", "view", &project.id]);
-            does("view", "web", "sites.view", route).named("view-published")
+            does("view", "language", "sites.view", route).named("view-published")
         });
         let preview = (project.access.can_edit && project.version > 0).then(|| {
             let route = preview_of(&project.id, project.version);
@@ -313,7 +313,7 @@ impl Detail {
         section(cx.text("sites.access")).children(lead).child(
             row().child(
                 small_button("share")
-                    .icon(symbol("group_add").size(px(16.)))
+                    .icon(symbol("person_add").size(px(16.)))
                     .worded(
                         cx.text(if project.access.can_share || project.access.can_manage {
                             "sites.share"
@@ -418,7 +418,11 @@ impl Detail {
             )
         });
         let lines: Vec<_> = lines.collect();
-        Some(section(cx.text("sites.proposals")).children(lines))
+        let title = row()
+            .gap(px(8.))
+            .child(symbol("fact_check").size(px(18.)))
+            .child(section(cx.text("sites.proposals")));
+        Some(column().gap(px(8.)).child(title).children(lines))
     }
 
     fn draw_releases(&self, whole: &Whole, cx: &mut Context<Self>) -> Option<Div> {
@@ -458,7 +462,8 @@ impl Detail {
                         .named(format!("restore {}", release.number))
                         .into_any_element()
                 };
-                row().gap(px(8.)).child(head).child(end)
+                let sign = symbol("language").flex_none().size(px(18.));
+                row().gap(px(8.)).child(sign).child(head).child(end)
             })
             .collect();
         Some(section(cx.text("sites.releases")).children(lines))

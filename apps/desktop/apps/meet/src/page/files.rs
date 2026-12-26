@@ -7,7 +7,7 @@ use gpui::{
 };
 use ows_api::drive::{FileList, FileListInput, file_list::File};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, open,
+    Calls, Loaded, Named, Paints, Route, Words, kind, open,
     parts::{column, quiet, row, symbol},
 };
 
@@ -45,19 +45,6 @@ impl FileCards {
     }
 }
 
-fn icon_of(kind: &str) -> &'static str {
-    match kind {
-        "doc" => "description",
-        "sheet" => "table_chart",
-        "slide" | "slides" => "slideshow",
-        "image" => "image",
-        "video" => "movie",
-        "audio" => "graphic_eq",
-        "folder" => "folder",
-        _ => "draft",
-    }
-}
-
 impl Render for FileCards {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
@@ -81,7 +68,7 @@ impl Render for FileCards {
                 card.role(Role::Link)
                     .cursor_pointer()
                     .hover(|card| card.bg(paint.surface_container))
-                    .child(symbol(icon_of(&file.kind)).size(px(18.)))
+                    .child(kind::mark(kind::of(&file.kind, &file.name), 18., cx))
                     .child(
                         div()
                             .min_w_0()

@@ -107,7 +107,8 @@ impl Editor {
             ask
         });
         let holds = Rc::new(holds);
-        let button = link("try-connection", "check_circle", label).on_click(cx.listener({
+        let icon = "refresh";
+        let button = link("try-connection", icon, label).on_click(cx.listener({
             let key = key.clone();
             move |this, _, _, cx| {
                 if this.manual.get(&key).is_some_and(|state| state == "busy") {

@@ -2,6 +2,7 @@
 
 use crate::{
     draft::Draft,
+    marks::FORWARD,
     picker::{Picked, Picker},
     place::RoomPlace,
     stickers,
@@ -162,12 +163,7 @@ impl Timeline {
             ));
         }
         if self.room.allows("post") {
-            answer.push(offer(
-                Act::Quote,
-                "act quote",
-                "format_quote",
-                "chat.quote.action",
-            ));
+            answer.push(offer(Act::Quote, "act quote", "reply", "chat.quote.action"));
         }
         // A message that became a task is changed in the task.
         let task = self.task_of(post).is_some();
@@ -180,7 +176,7 @@ impl Timeline {
             answer.push(offer(
                 Act::Forward,
                 "act forward",
-                "forward",
+                FORWARD,
                 "chat.forward.action",
             ));
         }
@@ -191,7 +187,7 @@ impl Timeline {
             keep.push(offer(
                 Act::Readers,
                 "act readers",
-                "visibility",
+                "group",
                 "chat.receipts.show",
             ));
         }
@@ -218,7 +214,12 @@ impl Timeline {
             ));
         }
         if status.has_tasks == Some(true) && !task {
-            keep.push(offer(Act::Task, "act task", "task_alt", "chat.addToTasks"));
+            keep.push(offer(
+                Act::Task,
+                "act task",
+                "check_circle",
+                "chat.addToTasks",
+            ));
         }
         keep.push(offer(Act::Link, "act link", "link", "chat.copyLink"));
         let said = !post.text.trim().is_empty() && post.voice.is_none();
@@ -319,7 +320,7 @@ impl Timeline {
         let direct: Vec<_> = direct.collect();
         let more = {
             let id = id.clone();
-            icon_button("more", "more_horiz", cx.text("chat.moreMessageActions"))
+            icon_button("more", "more_vert", cx.text("chat.moreMessageActions"))
                 .on_click(
                     cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {
                         this.open_menu(&id, event.position(), window, cx);

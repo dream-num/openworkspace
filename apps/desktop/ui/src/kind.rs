@@ -101,7 +101,7 @@ pub fn look(kind: &str, cx: &App) -> (&'static str, Hsla) {
     let of = |app: &str| (marks::app_symbol(app), marks::app_color(app));
     match kind {
         "folder" | "project" => ("folder-fill", hsla(0x69799cff)),
-        "drive" => ("folder_shared-fill", marks::app_color("drive")),
+        "drive" => ("folder_special-fill", marks::app_color("drive")),
         "doc" => ("description-fill", hsla(0x5c99ffff)),
         "smartdoc" => ("app-smartdoc", hsla(0x02b6caff)),
         "sheet" => ("app-sheets", hsla(0x33ba70ff)),
@@ -113,9 +113,9 @@ pub fn look(kind: &str, cx: &App) -> (&'static str, Hsla) {
         "site" => of("sites"),
         "flow" => of("flows"),
         "image" => ("image-fill", paint.file_icon_media),
-        "video" => ("movie-fill", paint.file_icon_media),
+        "video" => ("video_file-fill", paint.file_icon_media),
         "recording" => ("video_file-fill", hsla(0xd93025ff)),
-        "audio" => ("music_note", paint.file_icon_media),
+        "audio" => ("audio_file-fill", paint.file_icon_media),
         "archive" => ("folder_zip-fill", paint.file_icon_archive),
         _ => (UNKNOWN, hsla(0x69799cff)),
     }

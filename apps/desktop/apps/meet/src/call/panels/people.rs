@@ -279,9 +279,15 @@ impl People {
             let shown = called(person, cx);
             let text = cx.text_with("meet.people.lowerHand", &[("name", shown.clone().into())]);
             let id = SharedString::from(format!("lower {name}"));
-            Self::line(Self::face(person, cx), shown, None, cx).children(hosts.then(|| {
+            // Here the hand stands where the list of all people has their faces.
+            let raised = row()
+                .flex_none()
+                .size(px(32.))
+                .justify_center()
+                .child(symbol("back_hand").size(px(20.)));
+            Self::line(raised.into_any_element(), shown, None, cx).children(hosts.then(|| {
                 div().relative().child(
-                    icon_button(id.clone(), "back_hand-fill", text)
+                    icon_button(id.clone(), "keyboard_arrow_down", text)
                         .on_click(
                             cx.listener(move |people, _, _, cx| people.lower(own.clone(), cx)),
                         )
@@ -327,9 +333,9 @@ impl People {
         let hosting = self.hosting.read(cx);
         if let Some(agent) = hosting.agent(&person.id).filter(|_| room.hosts()) {
             acts.push(if hosting.has_floor(agent) {
-                (Act::Floor, "mic_off-fill", "meet.hosting.releaseFloor")
+                (Act::Floor, "stop_circle", "meet.hosting.releaseFloor")
             } else {
-                (Act::Floor, "campaign", "meet.hosting.giveFloor")
+                (Act::Floor, "volume_up", "meet.hosting.giveFloor")
             });
         }
         let sends = |source| {
@@ -341,14 +347,10 @@ impl People {
         use ows_calls::contract::Source;
         if room.may("call.mute") {
             if sends(Source::Microphone) {
-                acts.push((Act::Mute, "mic_off-fill", "meet.people.mute"));
+                acts.push((Act::Mute, "mic_off", "meet.people.mute"));
             }
             if sends(Source::Camera) {
-                acts.push((
-                    Act::StopCamera,
-                    "videocam_off-fill",
-                    "meet.people.stopCamera",
-                ));
+                acts.push((Act::StopCamera, "videocam_off", "meet.people.stopCamera"));
             }
             if sends(Source::Screen) {
                 acts.push((Act::StopScreen, "present_to_all", "meet.people.stopScreen"));
@@ -358,11 +360,15 @@ impl People {
         let is_host = meeting.is_some_and(|meeting| meeting.you == "host");
         if is_host && person.agent.is_none() && person.role != "guest" {
             if person.role == "cohost" {
-                acts.push((Act::RemoveCohost, "person", "meet.people.removeCohost"));
+                acts.push((Act::RemoveCohost, "group", "meet.people.removeCohost"));
             } else {
-                acts.push((Act::MakeCohost, "security", "meet.people.makeCohost"));
+                acts.push((
+                    Act::MakeCohost,
+                    "admin_panel_settings",
+                    "meet.people.makeCohost",
+                ));
             }
-            acts.push((Act::Transfer, "swap_horiz", "meet.people.transferTo"));
+            acts.push((Act::Transfer, "arrow_outward", "meet.people.transferTo"));
         }
         if room.may("call.remove") {
             acts.push((Act::Remove, "person_remove", "meet.people.removeFrom"));
@@ -411,9 +417,9 @@ impl People {
         Self::line(Self::face(person, cx), name, under, cx)
             .children(talks.map(|on| {
                 let (icon, ink) = match (on, speaks) {
-                    (true, true) => ("mic-fill", paint.primary),
+                    (true, true) => ("mic", paint.primary),
                     (true, false) => ("mic", paint.on_surface_variant),
-                    (false, _) => ("mic_off-fill", paint.on_surface_variant),
+                    (false, _) => ("mic_off", paint.on_surface_variant),
                 };
                 symbol(icon).size(px(20.)).text_color(ink)
             }))

@@ -359,7 +359,7 @@ impl Share {
         let id = grant.subject.id.clone().unwrap_or_default();
         let face = match grant.subject.kind.as_str() {
             "user" => person(&id, name.clone(), None, 26., cx).into_any_element(),
-            DEPARTMENT => symbol("account_tree").size(px(20.)).into_any_element(),
+            DEPARTMENT => symbol("corporate_fare").size(px(20.)).into_any_element(),
             _ => symbol("group").size(px(20.)).into_any_element(),
         };
         let role = ROLES.iter().find(|role| role.0 == grant.role);
@@ -453,7 +453,7 @@ impl Render for Share {
         };
         let id = goal.id.clone();
         let copy = small_button("copy-link")
-            .icon(glyph("link").size(px(16.)))
+            .icon(glyph("content_copy").size(px(16.)))
             .worded(cx.text("projects.workspace.shareCopyLink"))
             .on_click(move |_, window, cx| copy_link(&id, window, cx))
             .named("copy-link");

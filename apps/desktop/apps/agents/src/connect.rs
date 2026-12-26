@@ -7,7 +7,7 @@ use gpui::{
 use ows_ui::{
     Named, Paints, Route, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, reading},
-    cards::{block, copied, lines},
+    cards::{block, block_with, copied, lines},
     open,
     parts::{Parts, chip, column, quiet},
     pick::small_choice_button,
@@ -97,7 +97,8 @@ impl Sheet for Connect {
         let editor = json!({ "servers": { "workspace": { "type": "http", "url": address } } });
         let editor = serde_json::to_string_pretty(&editor).unwrap_or_default();
         let terminal = format!("claude mcp add --transport http workspace '{address}'");
-        let mcp = block(
+        let mcp = block_with(
+            "link",
             cx.text("agents.connect.mcpTitle"),
             Some(cx.text("agents.connect.mcpLead")),
             vec![],
@@ -147,7 +148,8 @@ impl Sheet for Connect {
             sign_in = sign_in.child(lines(scopes.collect(), cx));
         }
 
-        let mut program = block(
+        let mut program = block_with(
+            "keyboard",
             cx.text("agents.connect.cliTitle"),
             Some(cx.text("agents.connect.cliLead")),
             vec![],

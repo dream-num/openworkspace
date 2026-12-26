@@ -207,7 +207,7 @@ impl Talk {
         let reading = self.aloud.reading.as_ref();
         let reading = reading.filter(|reading| reading.run == run);
         if reading.is_some_and(|reading| reading.player.read(cx).plays()) {
-            let button = icon_button(("aloud", at), "stop", cx.text("copilot.read.stop"));
+            let button = icon_button(("aloud", at), "stop-fill", cx.text("copilot.read.stop"));
             let button = button
                 .small()
                 .on_click(cx.listener(|this, _, _, cx| this.stop_reading(cx)));

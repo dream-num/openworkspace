@@ -114,7 +114,7 @@ impl CatchUp {
             .rounded(px(14.))
             .bg(paint.secondary_container)
             .text_color(paint.on_secondary_container)
-            .icon(glyph("wand_stars"))
+            .icon(glyph("app-agent"))
             .worded(label)
             .disabled(self.busy || !ready)
             .on_click(cx.listener(|this, _, _, cx| this.ask(cx)));
@@ -169,7 +169,7 @@ impl CatchUp {
             .named("close-catch-up");
         let head = row()
             .gap(px(8.))
-            .child(symbol("wand_stars").text_color(paint.primary).size(px(18.)))
+            .child(ows_ui::pieces::star(18.))
             .child(
                 div()
                     .font_weight(FontWeight::SEMIBOLD)

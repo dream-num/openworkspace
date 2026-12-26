@@ -181,7 +181,7 @@ impl Editor {
     pub fn draw_tools(&mut self, formats: bool, cx: &mut Context<Self>) -> AnyElement {
         let bar = icon_button(
             "formatting",
-            "text_format",
+            "text_fields",
             cx.text("mail.compose.formatting"),
         )
         .selected(self.bar)
@@ -256,7 +256,7 @@ impl Editor {
             Menu::Ink => ("ink", "format_color_text", "mail.compose.textColor", &INKS),
             _ => (
                 "ground",
-                "format_color_fill",
+                "format_ink_highlighter",
                 "mail.compose.highlightColor",
                 &GROUNDS,
             ),

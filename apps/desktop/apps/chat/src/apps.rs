@@ -30,7 +30,7 @@ impl Chat {
                     .relative()
                     .items_start()
                     .gap(px(10.))
-                    .child(symbol("widgets").size(px(20.)))
+                    .child(symbol("grid_view").size(px(20.)))
                     .child(words.child(quiet(app.description.clone(), cx)))
                     .named(format!("connector {}", app.name))
                     .into_any_element()
@@ -57,7 +57,7 @@ impl Chat {
             let shown: Parts = apps.chain(agents).collect();
             let nothing = shown
                 .is_empty()
-                .then(|| empty("widgets", cx.text("chat.apps.empty"), None, cx).h(px(140.)));
+                .then(|| empty("grid_view", cx.text("chat.apps.empty"), None, cx).h(px(140.)));
             let speaks = room
                 .mentionable_connectors
                 .iter()

@@ -9,7 +9,7 @@ use gpui_component::{Sizable, WindowExt};
 use ows_api::drive::{FileList, FileListInput, file_list::File};
 use ows_client::transfer::{self, media_type};
 use ows_ui::{
-    Calls, Named, Paints, Route, Words, Workspace, files, open,
+    Calls, Named, Paints, Route, Words, Workspace, files, kind, open,
     parts::{column, icon_button, quiet, row, symbol, toast, toast_problem, waiting},
     picture::picture,
     work,
@@ -79,19 +79,11 @@ impl Files {
     }
 }
 
-pub fn icon_of(name: &str) -> &'static str {
-    match media_type(name).and_then(|kind| kind.split('/').next()) {
-        Some("image") => "image",
-        Some("video") => "movie",
-        Some("audio") => "graphic_eq",
-        _ => "description",
-    }
-}
 fn is_upload(file: &File) -> bool {
     file.kind == "upload"
 }
 fn is_picture(file: &File) -> bool {
-    is_upload(file) && icon_of(&file.name) == "image"
+    is_upload(file) && media_type(&file.name).is_some_and(|kind| kind.starts_with("image/"))
 }
 
 /// A picture as large as the window allows.
@@ -206,7 +198,7 @@ pub fn draw(
         .cursor_pointer()
         .hover(|card| card.bg(paint.surface_hover))
         .on_click(move |_, window, cx| open(route.clone(), window, cx))
-        .child(symbol(icon_of(&file.name)).size(px(22.)))
+        .child(kind::mark(kind::of(&file.kind, &file.name), 22., cx))
         .child(
             column()
                 .flex_1()

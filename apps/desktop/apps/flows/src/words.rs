@@ -1,11 +1,14 @@
 //! What a flow, a step, an event and an input are called. The words are the page's own, taken from its catalogs when
 //! the client is built; what they do not name, such as an outside service's operation, keeps the name the server gives.
 
-use crate::model::{
-    condition::{Condition, Join, Operator, Row, Rules, rules},
-    expression::{Part, Piece, Reference, pieces},
-    schedule::{Length, Start, event},
-    tree::{Filter, Kind, Node},
+use crate::{
+    catalog::{AGENT_STEP, ASK, WAIT_UNTIL},
+    model::{
+        condition::{Condition, Join, Operator, Row, Rules, rules},
+        expression::{Part, Piece, Reference, pieces},
+        schedule::{Length, Start, event},
+        tree::{Filter, Kind, Node},
+    },
 };
 use gpui::{App, SharedString};
 use ows_ui::{Language, Words, pieces::app_symbol};
@@ -465,42 +468,46 @@ pub fn condition(when: &str, cx: &App) -> String {
     }
 }
 
-/// A Material Symbol for a capability or an event, by what it belongs to.
+/// The page's icon for a capability or an event: the mark of the app it belongs to, or a bolt where it is of none.
 pub fn icon(id: &str) -> &'static str {
+    icon_of(id, None)
+}
+/// The same where the step itself, or what the flow listens for, says which kind of file it makes.
+fn icon_of(id: &str, made: Option<&str>) -> &'static str {
     let mut parts = id.split('.');
     let module = parts.next().unwrap_or_default();
-    let noun = parts.next().unwrap_or_default();
+    let noun = parts.next();
     match module {
-        "automation" => match noun {
-            "ai" => "wand_stars",
-            "decision" | "announcement" => "back_hand",
-            "time" => "schedule",
-            "connection" | "connector" => "hub",
-            "datanode" | "datasync" | "dataconnection" => "database",
-            "table" => "table",
-            "agent" => "app-agent-color",
-            _ => "app-flows",
-        },
-        "copilot" | "agent" | "agents" => "app-agent-color",
-        "outbound" => "app-mail",
-        "nextcloud" => "app-drive",
-        "decisions" => "app-approvals",
+        _ if id == AGENT_STEP || id.starts_with("automation.ai.") => "app-agent-color",
+        _ if id == ASK => "back_hand",
+        _ if id == WAIT_UNTIL => "schedule",
+        "automation" => "app-flows",
+        "copilot" | "agent" | "agents" | "identity" => "app-agent-color",
         "chat" | "mail" | "calendar" | "contacts" | "todos" | "drive" | "files" | "meet"
-        | "rtc" | "recording" | "minutes" | "projects" | "approvals" | "sites" | "forms"
-        | "notifications" | "organization" => app_symbol(module),
+        | "projects" | "approvals" | "sites" | "forms" | "notifications" | "admin" | "security" => {
+            app_symbol(module)
+        }
+        "localization" => "app-settings",
+        "models" => "app-my-learning",
+        "media" => "app-media",
         "office" => match noun {
-            "sheet" | "range" => "app-sheets",
-            "base" => "app-tables",
-            "slide" | "presentation" => "app-slides",
-            "board" => "app-whiteboard",
-            _ => "description-fill",
+            None => "description-fill",
+            Some("document") => made.map_or("bolt", of_office),
+            Some(noun) => of_office(noun),
         },
-        "transcription" | "translation" | "localization" => "language",
-        "knowledge" => "menu_book",
-        "models" => "wand_stars",
-        "identity" => "app-security",
-        "workspace" | "admin" | "authorization" | "region" | "security" => "settings",
-        "media" => "image",
+        _ => "bolt",
+    }
+}
+
+/// The mark of the office app a file of a kind opens in.
+fn of_office(kind: &str) -> &'static str {
+    match kind {
+        "doc" => "description-fill",
+        "sheet" | "range" => "app-sheets",
+        "base" => "app-tables",
+        "slide" | "presentation" => "app-slides",
+        "board" => "app-whiteboard",
+        "smartdoc" => "app-smartdoc",
         _ => "bolt",
     }
 }
@@ -508,25 +515,29 @@ pub fn icon(id: &str) -> &'static str {
 pub fn starter_icon(definition: &Value) -> &'static str {
     match Start::of(definition) {
         Start::Agent => "app-agent-color",
-        Start::Webhook => "webhook",
+        Start::Webhook => "language",
         Start::Timed => "schedule",
-        Start::Event => event(definition)
-            .filter(|kind| !kind.is_empty())
-            .map_or("app-notifications", icon),
+        Start::Event => {
+            let made = definition["schedule"]["on"]["one"]["with"]["data"]["kind"].as_str();
+            match event(definition).map_or("bolt", |kind| icon_of(kind, made)) {
+                "bolt" => "notifications",
+                app => app,
+            }
+        }
         Start::ByHand => "play_arrow",
     }
 }
 
 pub fn node_icon(node: &Node) -> &'static str {
     match &node.kind {
-        Kind::Call(function) => icon(id_of(function)),
+        Kind::Call(function) => icon_of(id_of(function), node.task["with"]["kind"].as_str()),
         Kind::Branch(..) => "call_split",
         Kind::Loop(_) | Kind::Group(_) => "repeat",
         Kind::Wait => "schedule",
         Kind::Listen(_) => "notifications",
-        Kind::Try(..) => "shield",
-        Kind::Set if Filter::of(&node.task).is_some() => "filter_list",
-        Kind::Set => "data_object",
+        Kind::Try(..) => "admin_panel_settings",
+        Kind::Set if Filter::of(&node.task).is_some() => "call_split",
+        Kind::Set => "play_arrow",
         Kind::Raise | Kind::Unknown(_) => "error",
     }
 }
@@ -565,7 +576,7 @@ pub fn failure(code: &str, detail: Option<&str>, actor: &str, cx: &App) -> Share
         _ => {}
     }
     let id = format!("flows.hint.{code}");
-    let id = if cx.language().text_if(&id).is_some() {
+    let id = if cx.language().has(&id) {
         id
     } else {
         "flows.hint.other".to_owned()

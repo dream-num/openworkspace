@@ -165,7 +165,7 @@ fn draw_action(action: &Action, names: &Entity<Names>, cx: &App) -> Div {
         None => cx.text("meet.agenda.dateOpen"),
     };
     let about = vec![owner, quiet(due, cx).into_any_element()];
-    draw_came("task_alt", &action.text, about, action.confirmed, cx)
+    draw_came("checklist", &action.text, about, action.confirmed, cx)
 }
 
 /// What came of an item: a decision, or something to do with who does it and until when.

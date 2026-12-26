@@ -272,6 +272,7 @@ impl Render for Spaces {
                 let back = vec![
                     button("open", "groups.spaces.open")
                         .ghost()
+                        .icon(glyph("open_in_new"))
                         .on_click(move |_, window, cx| open(place.clone(), window, cx))
                         .named(format!("open {}", space.name))
                         .into_any_element(),
@@ -292,11 +293,18 @@ impl Render for Spaces {
             });
         let rows: Parts = rows.collect();
         let link = press("link-space", "groups.spaces.link", cx)
+            .icon(glyph("add"))
             .on_click(cx.listener(|this, _, window, cx| this.ask(None, false, window, cx)))
             .into_any_element();
         let lead = Some(cx.text("groups.spaces.description"));
-        block(cx.text("groups.spaces.title"), lead, vec![link], cx)
-            .child(lines(rows, cx))
-            .into_any_element()
+        block_with(
+            "comment",
+            cx.text("groups.spaces.title"),
+            lead,
+            vec![link],
+            cx,
+        )
+        .child(lines(rows, cx))
+        .into_any_element()
     }
 }

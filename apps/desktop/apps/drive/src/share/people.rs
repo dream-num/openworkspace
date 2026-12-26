@@ -42,7 +42,7 @@ impl Share {
                 )
             }
             // People another app keeps together, such as those of a conversation.
-            _ => (cx.text("drive.share.moduleSubject"), None, round("forum")),
+            _ => (cx.text("drive.share.moduleSubject"), None, round("group")),
         }
     }
 

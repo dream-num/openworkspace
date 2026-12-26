@@ -481,6 +481,7 @@ impl Render for Analytics {
             .named("export");
         let save = small_button("save-report")
             .primary()
+            .icon(glyph("add"))
             .worded(cx.text("approvals.report.save"))
             .disabled(!there)
             .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))

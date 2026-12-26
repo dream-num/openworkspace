@@ -186,7 +186,7 @@ impl Calendar {
                     let icon = if at.kind == "home" {
                         "home"
                     } else {
-                        "apartment"
+                        "corporate_fare"
                     };
                     row()
                         .id(SharedString::from(format!("place {day}")))

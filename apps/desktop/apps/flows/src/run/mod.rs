@@ -569,6 +569,7 @@ impl Watched {
                 let button = |key: &'static str, yes: bool| {
                     let id = id.clone();
                     let button = small_button(key)
+                        .icon(glyph(if yes { "check" } else { "close" }))
                         .worded(cx.text(&format!("flows.decision.{key}")))
                         .disabled(self.busy)
                         .on_click(cx.listener(move |this, _, window, cx| {

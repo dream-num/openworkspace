@@ -151,7 +151,7 @@ pub fn summary(goal: &Project, tasks: &[Item], edit: Option<Button>, cx: &App) -
                         .min_w(px(260.))
                         .items_start()
                         .gap(px(12.))
-                        .child(soft_tile("flag", app_color("projects"), 40., cx))
+                        .child(soft_tile("radar", app_color("projects"), 40., cx))
                         .child(words),
                 )
                 .children(next)
@@ -205,7 +205,7 @@ pub fn track(
             words.push_str(&format!(" \u{b7} {}", cx.text(warns)));
         }
         let (icon, color) = match (mark.done, warns) {
-            (true, _) => ("check_circle", paint.success),
+            (true, _) => ("check", paint.success),
             (_, Some(_)) => ("error", paint.error),
             _ => ("flag", paint.primary),
         };
@@ -594,7 +594,7 @@ impl Links {
                     .truncate()
                     .child(ows_ui::cut::cut(before)),
             )
-            .child(symbol("arrow_forward").size(px(16.)))
+            .child(symbol("chevron_right").size(px(16.)))
             .child(
                 div()
                     .flex_1()

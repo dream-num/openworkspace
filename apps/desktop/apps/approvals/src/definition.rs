@@ -286,7 +286,11 @@ impl Render for Definition {
             "definition-reason",
             cx,
         );
-        let notice = banner("verified_user", cx.text("approvals.definition.notice"), cx);
+        let notice = banner(
+            "admin_panel_settings",
+            cx.text("approvals.definition.notice"),
+            cx,
+        );
         column()
             .gap(px(16.))
             .child(notice.rounded(px(8.)))

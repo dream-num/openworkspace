@@ -138,7 +138,7 @@ impl Meet {
                 .px(px(16.))
                 .py(px(8.))
                 .bg(paint.surface_container)
-                .child(symbol("pip").size(px(20.)))
+                .child(symbol("picture_in_picture_alt").size(px(20.)))
                 .child(
                     column()
                         .flex_1()

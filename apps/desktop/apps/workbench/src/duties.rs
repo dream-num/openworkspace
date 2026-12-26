@@ -177,7 +177,7 @@ impl Duties {
                         .gap(px(6.))
                         .text_size(px(13.))
                         .child(label)
-                        .child(symbol("arrow_drop_down").size(px(18.))),
+                        .child(symbol("keyboard_arrow_down").size(px(18.))),
                 )
                 .dropdown_menu(move |menu, _, _| {
                     options.iter().fold(menu, |menu, (source, label)| {

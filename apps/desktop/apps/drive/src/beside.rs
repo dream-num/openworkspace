@@ -169,7 +169,7 @@ fn places_menu(menu: PopupMenu, view: &Entity<Drive>, cx: &mut Context<PopupMenu
                     menu = menu.item(
                         menu_item(
                             format!("drive {}", drive.name),
-                            "folder_shared",
+                            "folder_special",
                             drive.name.clone(),
                         )
                         .on_click(move |_, window, cx| go(&to, window, cx)),

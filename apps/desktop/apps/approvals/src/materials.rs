@@ -209,6 +209,11 @@ impl Materials {
                 .with("docVersion", version.to_string());
         }
         let kind = shown.map_or("file", |seen| seen.kind.as_str());
+        let opens = if shown.is_some() {
+            "visibility"
+        } else {
+            "open_in_new"
+        };
         let bytes = shown
             .and_then(|seen| seen.size)
             .map(|bytes| quiet(size(bytes), cx));
@@ -231,6 +236,7 @@ impl Materials {
                     .child(ows_ui::cut::cut(label)),
             )
             .children(bytes)
+            .child(symbol(opens).size(px(16.)))
             .children(self.draw_remove(&name, at, true, cx))
             .on_click(move |_, window, cx| open(route.clone(), window, cx))
             .named(format!("material {name}"))
@@ -269,7 +275,7 @@ impl Materials {
             .bg(paint.surface_container)
             .pressed(paint.focus_ring)
             .hover(|line| line.bg(paint.surface_container_high))
-            .child(symbol("approval").size(px(18.)))
+            .child(symbol("task_alt").size(px(18.)))
             .child(
                 column()
                     .flex_1()
@@ -281,6 +287,7 @@ impl Materials {
                     )
                     .child(quiet(words.join(" \u{b7} "), cx)),
             )
+            .child(symbol("visibility").size(px(16.)))
             .children(self.draw_remove(&request.title, at, false, cx))
             .on_click(move |_, window, cx| linked::show(shown.clone(), window, cx))
             .named(format!("linked {}", request.title))
@@ -331,12 +338,17 @@ impl Materials {
 
 impl Render for Materials {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let group = |label: &str, count: usize, lines: Vec<AnyElement>, cx: &Context<Self>| {
-            (count > 0).then(|| {
-                let title = cx.text_with(label, &[("count", count.into())]);
-                column().gap(px(6.)).child(quiet(title, cx)).children(lines)
-            })
-        };
+        let group =
+            |icon: &str, label: &str, count: usize, lines: Vec<AnyElement>, cx: &Context<Self>| {
+                (count > 0).then(|| {
+                    let title = cx.text_with(label, &[("count", count.into())]);
+                    let title = row()
+                        .gap(px(6.))
+                        .child(symbol(icon).size(px(18.)))
+                        .child(quiet(title, cx));
+                    column().gap(px(6.)).child(title).children(lines)
+                })
+            };
         let files: Vec<_> = self
             .files
             .iter()
@@ -376,7 +388,7 @@ impl Render for Materials {
                 )
                 .child(
                     small_button("link-requests")
-                        .icon(glyph("approval"))
+                        .icon(glyph("task_alt"))
                         .worded(cx.text("approvals.materials.link"))
                         .disabled(self.disabled)
                         .on_click(cx.listener(|this, _, window, cx| this.link(window, cx)))
@@ -388,12 +400,14 @@ impl Render for Materials {
         column()
             .gap(px(8.))
             .children(group(
+                "attach_file",
                 "approvals.materials.files",
                 self.files.len(),
                 files,
                 cx,
             ))
             .children(group(
+                "task_alt",
                 "approvals.materials.requests",
                 self.requests.len(),
                 requests,

@@ -70,6 +70,7 @@ pub fn ask<V: 'static>(
 pub fn show(request: Request, window: &mut Window, cx: &mut App) {
     let id = request.id.clone();
     Ask::new(request.title.clone(), cx.text("approvals.materials.open"))
+        .icon("open_in_new")
         .width(620.)
         .open(
             move |_, cx| {
@@ -217,7 +218,7 @@ impl Linked {
                     line.hover(|line| line.bg(paint.surface_container))
                 }
             })
-            .child(symbol(if on { "check" } else { "approval" }).size(px(18.)))
+            .child(symbol(if on { "check" } else { "task_alt" }).size(px(18.)))
             .child(
                 column()
                     .flex_1()
@@ -268,7 +269,7 @@ impl Render for Linked {
                 let shown = items.iter().filter(|item| !self.without.contains(&item.id));
                 let lines: Vec<_> = shown.map(|item| self.draw_item(item, cx)).collect();
                 if lines.is_empty() {
-                    empty("approval", cx.text("approvals.materials.empty"), None, cx)
+                    empty("task_alt", cx.text("approvals.materials.empty"), None, cx)
                         .into_any_element()
                 } else {
                     let last = items.last().map(|item| api::hub_list::After {

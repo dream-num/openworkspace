@@ -165,7 +165,7 @@ impl Review {
         let link = cx.text("drive.approvals.relatedRequest");
         let requests = requests
             .into_iter()
-            .map(|id| (Route::of(["requests", &id]), "approval", link.clone(), id));
+            .map(|id| (Route::of(["requests", &id]), "task_alt", link.clone(), id));
         files
             .chain(requests)
             .map(|(route, icon, name, id)| {
@@ -184,13 +184,14 @@ impl Review {
 
     pub(super) fn draw_decision(&self, approval: &Approval, cx: &mut Context<Self>) -> Div {
         let button = |approved: bool, cx: &mut Context<Self>| {
-            let (name, text) = if approved {
-                ("approve", "drive.approvals.approve")
+            let (name, icon, text) = if approved {
+                ("approve", "check", "drive.approvals.approve")
             } else {
-                ("decline", "drive.approvals.decline")
+                ("decline", "close", "drive.approvals.decline")
             };
             let approval = approval.clone();
             small_button(SharedString::from(format!("{name} {}", approval.id)))
+                .icon(glyph(icon))
                 .worded(cx.text(text))
                 .disabled(self.busy)
                 .map(|button| if approved { button.primary() } else { button })

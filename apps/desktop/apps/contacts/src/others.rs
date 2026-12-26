@@ -32,7 +32,7 @@ use ows_ui::{
 use std::ops::Range;
 
 /// How wide the ways to save somebody or to leave them out are together.
-const TOOLS: f32 = 220.;
+const TOOLS: f32 = 240.;
 /// How wide the last column is, which holds the way to save somebody.
 const ADD: f32 = 140.;
 
@@ -236,6 +236,7 @@ impl Contacts {
                         .child(
                             small_button("dismiss")
                                 .ghost()
+                                .icon(glyph("close").size(px(16.)))
                                 .worded(cx.text("contacts.dismiss"))
                                 .on_click(cx.listener(move |_, _, window, cx| {
                                     cx.stop_propagation();
@@ -460,7 +461,7 @@ impl Contacts {
                 .ready()
                 .is_some_and(|(_, next)| next.is_some());
             let list = if rows.is_empty() {
-                empty("language", cx.text("contacts.noExternal"), None, cx)
+                empty("corporate_fare", cx.text("contacts.noExternal"), None, cx)
                     .named("empty")
                     .into_any_element()
             } else {
@@ -493,7 +494,7 @@ impl Contacts {
     pub(crate) fn draw_fix(&self, cx: &mut Context<Self>) -> AnyElement {
         read_or(&self.pairs, cx, |pairs, cx| {
             if pairs.is_empty() {
-                return empty("merge", cx.text("contacts.noDuplicates"), None, cx)
+                return empty("cell_merge", cx.text("contacts.noDuplicates"), None, cx)
                     .named("empty")
                     .into_any_element();
             }
@@ -756,6 +757,7 @@ impl Contacts {
                         .child(
                             small_button("recover-one")
                                 .ghost()
+                                .icon(glyph("restore_from_trash").size(px(16.)))
                                 .worded(cx.text("contacts.recover"))
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     cx.stop_propagation();

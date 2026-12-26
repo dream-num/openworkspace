@@ -272,7 +272,7 @@ impl Details {
             })
             .collect();
         let rooms = column().py(px(4.)).gap(px(4.)).children(rooms);
-        Some(line("apartment", rooms, cx))
+        Some(line("computer", rooms, cx))
     }
 
     /// The question whether they take part, for whom is invited.

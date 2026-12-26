@@ -18,7 +18,8 @@ use ows_api::mail::{
 };
 use ows_ui::{
     Answer, Calls, Named, Paints, Words,
-    parts::{Worded, column, icon_button, quiet, row, small_button, waiting},
+    parts::{Worded, column, icon_button, icon_mark, quiet, row, small_button, waiting},
+    pieces::star,
 };
 use std::{collections::BTreeSet, ops::Range};
 
@@ -99,13 +100,9 @@ impl Composer {
     pub(super) fn draw_help_button(&self, cx: &mut Context<Self>) -> Option<Button> {
         // As the page does, what cannot help is not shown.
         self.helps()?.ok()?;
-        let button = icon_button(
-            "writing-help",
-            "diamond_shine",
-            cx.text("mail.writing.title"),
-        )
-        .selected(self.writing.open)
-        .on_click(cx.listener(|this, _, window, cx| this.turn_writing(window, cx)));
+        let button = icon_mark("writing-help", star(18.), cx.text("mail.writing.title"))
+            .selected(self.writing.open)
+            .on_click(cx.listener(|this, _, window, cx| this.turn_writing(window, cx)));
         Some(button.named("writing-help"))
     }
     fn turn_writing(&mut self, window: &mut Window, cx: &mut Context<Self>) {

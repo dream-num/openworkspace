@@ -161,7 +161,7 @@ impl Render for Reply {
                 let to = Route::of(["requests", request]);
                 button("open-request")
                     .primary()
-                    .icon(glyph("arrow_right"))
+                    .icon(glyph("open_in_new"))
                     .label(cx.text("copilot.work.openRequest"))
                     .on_click(move |_, window, cx| open(to.clone(), window, cx))
                     .named("open-request")

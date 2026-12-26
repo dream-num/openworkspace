@@ -37,7 +37,7 @@ use gpui_component::{Disableable, Selectable, scroll::ScrollableElement};
 use ows_api::Capability;
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{Worded, chip, column, glyph, heading, icon_button, quiet, row, small_button},
+    parts::{Worded, chip, column, glyph, heading, icon_button, quiet, row, small_button, symbol},
 };
 use std::time::Duration;
 
@@ -69,18 +69,18 @@ impl Panel {
     /// Its name in menus and for a tour, its icon, and its title.
     pub fn named(self, meeting: bool) -> (&'static str, &'static str, &'static str) {
         match self {
-            Self::Assistant => ("assistant", "wand_stars", "meet.panel.assistant"),
-            Self::Agenda => ("agenda", "checklist", "meet.panel.agenda"),
-            Self::Sources => ("sources", "library_books", "meet.panel.sources"),
+            Self::Assistant => ("assistant", "app-agent", "meet.panel.assistant"),
+            Self::Agenda => ("agenda", "assignment", "meet.panel.agenda"),
+            Self::Sources => ("sources", "menu_book", "meet.panel.sources"),
             Self::Info => ("info", "info", "meet.info.title"),
             Self::People => ("people", "group", "meet.people.title"),
-            Self::Chat => ("chat", "chat", "meet.chat.title"),
-            Self::Activities => ("activities", "bar_chart", "meet.panel.activities"),
-            Self::Host => ("host", "security", "meet.host.title"),
+            Self::Chat => ("chat", "comment", "meet.chat.title"),
+            Self::Activities => ("activities", "insert_chart", "meet.panel.activities"),
+            Self::Host => ("host", "admin_panel_settings", "meet.host.title"),
             // What is recorded of a meeting becomes its notes.
-            Self::Recording if meeting => ("recording", "edit_note", "meet.recording.notesTitle"),
-            Self::Recording => ("recording", "radio_button_checked", "meet.recording.title"),
-            Self::Effects => ("effects", "background_replace", "meet.panel.effects"),
+            Self::Recording if meeting => ("recording", "edit", "meet.recording.notesTitle"),
+            Self::Recording => ("recording", "screen_record", "meet.recording.title"),
+            Self::Effects => ("effects", "image", "meet.panel.effects"),
         }
     }
 }
@@ -197,8 +197,9 @@ fn effects(room: Entity<Room>, window: &mut Window, cx: &mut App) -> Entity<Effe
     panel
 }
 
-/// A panel with its title and what closes it, `beside` as wide as every panel is, or over what it stands in.
+/// A panel with its icon, its title and what closes it, `beside` as wide as every panel is, or over what it stands in.
 pub fn framed(
+    icon: &str,
     title: &str,
     beside: bool,
     close: impl Fn(&mut Window, &mut App) + 'static,
@@ -216,7 +217,12 @@ pub fn framed(
         .justify_between()
         .border_b_1()
         .border_color(paint.outline_variant)
-        .child(heading(cx.text(title)))
+        .child(
+            row()
+                .gap(px(8.))
+                .child(symbol(icon).size(px(22.)))
+                .child(heading(cx.text(title))),
+        )
         .child(div().relative().child(close));
     column()
         .flex_none()
@@ -307,7 +313,7 @@ fn who_reads(
     cx: &App,
 ) -> Div {
     let choices = [
-        (true, "groups", "meet.sources.scopePublic", "to-everyone"),
+        (true, "group", "meet.sources.scopePublic", "to-everyone"),
         (false, "lock", "meet.sources.scopePrivate", "to-me"),
     ];
     let choices = choices.map(|(to, icon, text, id)| {

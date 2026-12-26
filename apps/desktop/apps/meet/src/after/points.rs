@@ -344,7 +344,7 @@ impl Minutes {
                 let owner = owner.clone();
                 icon_button(
                     "clear-owner",
-                    "person_off",
+                    "person_remove",
                     cx.text("meet.minutes.clearOwner"),
                 )
                 .on_click(move |_, window, cx| {

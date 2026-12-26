@@ -114,7 +114,7 @@ impl Choose {
                             Some(picture) => {
                                 frame.child(img(picture).size_full().object_fit(ObjectFit::Contain))
                             }
-                            None => frame.child(symbol("present_to_all").size(px(32.))),
+                            None => frame.child(symbol("computer").size(px(32.))),
                         }),
                 )
                 .child(

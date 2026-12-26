@@ -24,8 +24,8 @@ use ows_api::meet::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
     parts::{
-        Ask, button, chip, column, failed, icon_button, input, quiet, row, symbol, toast_problem,
-        waiting_rows,
+        Ask, button, chip, column, failed, glyph, icon_button, input, quiet, row, symbol,
+        toast_problem, waiting_rows,
     },
     pick::{People, Someone},
     when::length,
@@ -461,8 +461,11 @@ impl AgendaPane {
         if !self.host || !self.runs {
             return None;
         }
-        let step = |action: &'static str, label: &str, cx: &mut Context<Self>| {
+        let step = |action: &'static str, icon: &str, label: &str, cx: &mut Context<Self>| {
             button(action)
+                .when(!icon.is_empty(), |step| {
+                    step.icon(glyph(icon).size(px(16.)))
+                })
                 .label(cx.text(label))
                 .on_click(cx.listener(move |this, _, window, cx| this.advance(action, window, cx)))
                 .named(format!("agenda {action}"))
@@ -470,11 +473,13 @@ impl AgendaPane {
         let current = agenda.current_item_id.clone();
         let steps: Vec<AnyElement> = match (agenda.phase.as_str(), current) {
             ("planned", _) if !agenda.items.is_empty() => {
-                vec![step("open", "meet.agenda.start", cx).into_any_element()]
+                vec![step("open", "play_arrow", "meet.agenda.start", cx).into_any_element()]
             }
-            ("closing", _) => vec![step("close", "meet.agenda.finish", cx).into_any_element()],
+            ("closing", _) => {
+                vec![step("close", "check", "meet.agenda.finish", cx).into_any_element()]
+            }
             (_, Some(current)) => vec![
-                step("next", "meet.agenda.nextItem", cx).into_any_element(),
+                step("next", "play_arrow", "meet.agenda.nextItem", cx).into_any_element(),
                 button("extend")
                     .label(cx.text("meet.agenda.extendFive"))
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -486,7 +491,7 @@ impl AgendaPane {
                     }))
                     .named("agenda extend")
                     .into_any_element(),
-                step("closing", "meet.agenda.moveClosing", cx).into_any_element(),
+                step("closing", "", "meet.agenda.moveClosing", cx).into_any_element(),
             ],
             _ => return None,
         };
@@ -648,7 +653,7 @@ impl AgendaPane {
         });
         let lines = decided
             .map(|text| ("check_circle", text))
-            .chain(acted.map(|text| ("task_alt", text)))
+            .chain(acted.map(|text| ("checklist", text)))
             .chain(parked.map(|text| ("bookmark", text)));
         let lines: Vec<_> = lines
             .map(|(icon, text)| {

@@ -216,13 +216,13 @@ impl Render for Kept {
         }
         if !writes(Workspace::of(cx)) {
             // Something set earlier still records. It can be turned off, and nothing can be added to it.
-            let text = if video {
-                "meet.green.scheduledVideo"
+            let (icon, text) = if video {
+                ("videocam", "meet.green.scheduledVideo")
             } else {
-                "meet.green.scheduledAudio"
+                ("mic", "meet.green.scheduledAudio")
             };
             return ground
-                .child(note("radio_button_checked", cx.text(text), cx))
+                .child(note(icon, cx.text(text), cx))
                 .child(self.cancels(cx));
         }
         let hint = if video && notes {

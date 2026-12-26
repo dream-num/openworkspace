@@ -63,14 +63,14 @@ const ROLES: Which = Which {
     name: "pick-role",
     label: "forms.audience.orgRoles",
     add: "forms.publish.selectRole",
-    icon: "badge",
+    icon: "admin_panel_settings",
     of: |publish| &mut publish.roles,
 };
 const DEPARTMENTS: Which = Which {
     name: "pick-department",
     label: "forms.audience.departments",
     add: "forms.publish.selectDepartment",
-    icon: "domain",
+    icon: "corporate_fare",
     of: |publish| &mut publish.departments,
 };
 
@@ -104,6 +104,7 @@ impl Forms {
             "forms.publish"
         };
         Ask::new(cx.text("forms.publishAndShare"), cx.text(action))
+            .icon(if published { "check" } else { "send" })
             .width(520.)
             .open(
                 move |_, _| shown.clone().into_any_element(),
@@ -515,9 +516,13 @@ impl Render for Publish {
             _ => None,
         };
         let refused = (!self.public).then(|| {
-            fields::hint(cx.text("forms.noPublic"), cx)
-                .pl(px(24.))
+            row()
+                .items_start()
+                .gap(px(8.))
                 .mt(px(-6.))
+                .text_color(cx.paint().on_surface_variant)
+                .child(symbol("info").flex_none().size(px(16.)))
+                .child(fields::hint(cx.text("forms.noPublic"), cx).min_w_0())
         });
         body.child(field(
             cx.text("forms.whoFills"),

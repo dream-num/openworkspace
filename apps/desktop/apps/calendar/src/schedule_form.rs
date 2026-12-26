@@ -132,6 +132,8 @@ impl Schedule {
                 .child(more);
         }
         let last = periods.len() - 1;
+        // A day of its own is taken back with the cross, so its periods have a minus.
+        let less = if copy.is_some() { "close" } else { "remove" };
         let mut more = Some(more);
         let rows: Vec<_> = periods
             .iter()
@@ -158,7 +160,7 @@ impl Schedule {
                     .child(
                         tiny_icon_button(
                             SharedString::from(format!("remove {name} {at}")),
-                            "close",
+                            less,
                             cx.text("calendar.schedule.removePeriod"),
                         )
                         .on_click(cx.listener(move |this, _, _, cx| {
@@ -331,7 +333,7 @@ impl Schedule {
                     .child(
                         tiny_icon_button(
                             SharedString::from(format!("restore {day}")),
-                            "undo",
+                            "close",
                             cx.text("calendar.schedule.restoreHours"),
                         )
                         .on_click(cx.listener(move |this, _, _, cx| {
@@ -353,7 +355,7 @@ impl Schedule {
             )
             .named("adjust-date");
         part(
-            "event_available",
+            "schedule",
             "calendar.schedule.adjusted",
             cx.text("calendar.schedule.adjustHint"),
             column().gap(px(8.)).children(days).child(add),
@@ -408,7 +410,7 @@ impl Schedule {
             .named("schedule-description");
         let nothing = SharedString::default;
         vec![
-            part("person", "calendar.schedule.identity", nothing(), host, cx).into_any_element(),
+            part("group", "calendar.schedule.identity", nothing(), host, cx).into_any_element(),
             part(
                 "videocam",
                 "calendar.schedule.conferencing",
@@ -418,7 +420,7 @@ impl Schedule {
             )
             .into_any_element(),
             part(
-                "notes",
+                "format_align_left",
                 "calendar.schedule.description",
                 cx.text("calendar.schedule.descriptionHint"),
                 description,
@@ -485,7 +487,7 @@ impl Render for Schedule {
         let calendar = (self.calendars.len() > 1).then(|| {
             let choice = self.calendar_choice(cx);
             part(
-                "event",
+                "calendar_month",
                 "calendar.calendar",
                 SharedString::default(),
                 row().child(choice),
@@ -493,7 +495,7 @@ impl Render for Schedule {
             )
         });
         let range = part(
-            "event_upcoming",
+            "schedule",
             "calendar.schedule.range",
             SharedString::default(),
             row()
@@ -509,7 +511,7 @@ impl Render for Schedule {
             cx,
         );
         let limits = part(
-            "tune",
+            "calendar_month",
             "calendar.schedule.limits",
             SharedString::default(),
             row()

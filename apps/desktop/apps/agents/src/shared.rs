@@ -19,7 +19,7 @@ use ows_ui::{
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, line, lines, listed, note, state},
     form::{Choice, Form, choices},
-    parts::{Ask, Parts, column, empty, quiet, row, toast},
+    parts::{Ask, Parts, column, empty, glyph, quiet, row, symbol, toast},
     people::{Face, agent as face, person},
 };
 use serde_json::json;
@@ -123,6 +123,7 @@ impl Sheet for Shared {
             return vec![];
         }
         let new = press_first("new-shared", "agents.shared.create", cx)
+            .icon(glyph("add"))
             .disabled(board.busy)
             .on_click(cx.listener(|board, _, window, cx| create(board, window, cx)));
         vec![new.into_any_element()]
@@ -140,7 +141,8 @@ impl Sheet for Shared {
                 account.responsible.name
             );
             let under = [SharedString::from(&account.purpose), under.into()];
-            let back = vec![standing(account, cx)];
+            let opens = symbol("chevron_right").size(px(18.)).into_any_element();
+            let back = vec![standing(account, cx), opens];
             let id = account.id.clone();
             div()
                 .id(SharedString::from(&account.id))

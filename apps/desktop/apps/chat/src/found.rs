@@ -458,7 +458,7 @@ impl Found {
                 Some("chat.noMentionsHint"),
             ),
             Of::Starred => ("star", "chat.noStarredMessages", Some("chat.noStarred")),
-            Of::Browse => ("travel_explore", "chat.noSpacesToBrowse", None),
+            Of::Browse => ("explore", "chat.noSpacesToBrowse", None),
             Of::Threads(_) if self.sieve == Sieve::default() => ("forum", "chat.noThreads", None),
             Of::Threads(_) => ("forum", "chat.thread.noMatches", None),
             Of::Search(terms) if terms.words.is_empty() && terms.kind.is_none() => {

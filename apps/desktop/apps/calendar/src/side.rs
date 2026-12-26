@@ -46,6 +46,7 @@ impl Calendar {
             side_main("create", cx)
                 .icon(glyph("add").size(px(18.)))
                 .label(cx.text("calendar.create"))
+                .dropdown_caret(true)
                 .dropdown_menu(move |menu, _, cx| {
                     let item = |name, icon, text: &str, kind: Kind| {
                         let this = this.clone();
@@ -55,14 +56,14 @@ impl Calendar {
                     };
                     let mut menu = menu.item(item(
                         "create-event",
-                        "event",
+                        "calendar_month",
                         "calendar.createEvent",
                         Kind::Event,
                     ));
                     if todos {
                         menu = menu.item(item(
                             "create-task",
-                            "task_alt",
+                            "check_circle",
                             "calendar.createTask",
                             Kind::Task,
                         ));
@@ -83,24 +84,23 @@ impl Calendar {
                     if places {
                         let this = this.clone();
                         let text = cx.text("calendar.workloc.title");
-                        menu = menu.item(menu_item("create-place", "location_on", text).on_click(
-                            move |_, window, cx| {
-                                this.update(cx, |this, cx| this.ask_place(this.date, window, cx));
-                            },
-                        ));
+                        menu =
+                            menu.item(menu_item("create-place", "corporate_fare", text).on_click(
+                                move |_, window, cx| {
+                                    this.update(cx, |this, cx| {
+                                        this.ask_place(this.date, window, cx)
+                                    });
+                                },
+                            ));
                     }
                     if schedules {
                         let this = this.clone();
                         let text = cx.text("calendar.schedule.new");
-                        menu = menu.item(
-                            menu_item("create-schedule", "event_available", text).on_click(
-                                move |_, window, cx| {
-                                    this.update(cx, |this, cx| {
-                                        this.open_schedules(true, window, cx)
-                                    });
-                                },
-                            ),
-                        );
+                        menu = menu.item(menu_item("create-schedule", "schedule", text).on_click(
+                            move |_, window, cx| {
+                                this.update(cx, |this, cx| this.open_schedules(true, window, cx));
+                            },
+                        ));
                     }
                     menu
                 }),
@@ -257,7 +257,7 @@ impl Calendar {
         self.may_schedule(cx).then(|| {
             side_row("schedules", false, cx)
                 .mt(px(12.))
-                .child(symbol("event_available").size(px(18.)))
+                .child(symbol("schedule").size(px(18.)))
                 .child(
                     div()
                         .flex_1()
@@ -271,7 +271,7 @@ impl Calendar {
 
     fn draw_insights_line(&self, cx: &mut Context<Self>) -> Stateful<Div> {
         side_row("insights", false, cx)
-            .child(symbol("bar_chart").size(px(18.)))
+            .child(symbol("insert_chart").size(px(18.)))
             .child(
                 div()
                     .flex_1()
@@ -303,7 +303,7 @@ impl Calendar {
                 .child(
                     side_button(
                         "discover",
-                        "travel_explore",
+                        "explore",
                         cx.text("calendar.team.browseTitle"),
                         cx,
                     )

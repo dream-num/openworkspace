@@ -2,7 +2,6 @@
 //! conversation. It is offered by its name, and goes with a question only once the person takes it. The question then
 //! says where the content is; Copilot reads it with the person's own rights.
 
-use crate::attach::icon_of;
 use ows_api::copilot::{
     ContextResolve, ContextResolveInput,
     run_start::{ContentRef, Context, Resource},
@@ -16,7 +15,6 @@ use serde_json::{Value, json};
 pub struct OnScreen {
     /// The name it has, or the text id of what it is where it has none.
     pub name: Result<String, &'static str>,
-    pub icon: &'static str,
     pub context: Context,
 }
 
@@ -35,7 +33,6 @@ struct Place {
     surface: String,
     resource: (&'static str, String),
     read: (&'static str, Value),
-    icon: &'static str,
     word: &'static str,
 }
 
@@ -71,7 +68,6 @@ fn file(id: &str, opened: &Opened) -> Place {
         surface: format!("{surface}:{id}"),
         resource: ("drive.file", id.to_owned()),
         read: (read, json!({ "id": id })),
-        icon: icon_of(&opened.name, &opened.kind),
         word: "copilot.context.resource",
     }
 }
@@ -86,7 +82,6 @@ fn place(route: &Route) -> Option<Place> {
             surface: route.to_string(),
             resource: ("projects.project", id.to_owned()),
             read: ("projects.project.get", json!({ "projectId": id })),
-            icon: "assignment",
             word: "copilot.context.project",
         },
         ["mail", mailbox, _, message] => Place {
@@ -98,7 +93,6 @@ fn place(route: &Route) -> Option<Place> {
                 "mail.thread.get",
                 json!({ "mailbox": mailbox, "message": message }),
             ),
-            icon: "mail",
             word: "copilot.context.mail",
         },
         ["chat", "c", room, ..] => Place {
@@ -110,7 +104,6 @@ fn place(route: &Route) -> Option<Place> {
                 "chat.message.list",
                 json!({ "conversation": room, "forAssistant": true }),
             ),
-            icon: "chat_bubble",
             word: "copilot.context.chat",
         },
         _ => return None,
@@ -171,7 +164,6 @@ pub fn read(api: &Api, route: &Route, workspace: &str) -> Answer<Option<OnScreen
     };
     Ok(Some(OnScreen {
         name: named.or(main.name).ok_or(place.word),
-        icon: place.icon,
         context,
     }))
 }

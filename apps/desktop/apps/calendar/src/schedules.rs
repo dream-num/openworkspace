@@ -322,7 +322,7 @@ impl Schedules {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
             }
             Loaded::Ready(rows) if rows.is_empty() => empty(
-                "event_available",
+                "schedule",
                 cx.text("calendar.schedule.empty"),
                 None::<SharedString>,
                 cx,

@@ -48,7 +48,7 @@ impl Mail {
                 view => {
                     let known = View::FOLDERS.iter().find(|(one, ..)| one == view);
                     let (folder, icon) =
-                        known.map_or(("inbox", "inbox"), |(_, folder, icon)| (*folder, *icon));
+                        known.map_or(("inbox", "mail"), |(_, folder, icon)| (*folder, *icon));
                     (icon, format!("mail.web.empty.{folder}"))
                 }
             };

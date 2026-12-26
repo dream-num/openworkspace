@@ -102,8 +102,7 @@ impl Communication {
         let source = binding.communication.as_ref()?;
         let kind = source.anchor.kind.as_str();
         let icon = match kind {
-            "message" => "forum",
-            "comment" => "comment",
+            "message" | "comment" => "chat",
             "mailPart" => "mail",
             _ => return None,
         };
@@ -127,6 +126,7 @@ impl Communication {
             small_button(SharedString::from(format!("origin {}", binding.id)))
                 .ghost()
                 .worded(cx.text("projects.communication.open"))
+                .child(glyph("open_in_new").size(px(16.)))
                 .on_click(move |_, window, cx| open(to.clone(), window, cx))
                 .named(format!("origin {quote}"))
         });

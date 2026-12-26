@@ -499,9 +499,9 @@ impl Chat {
         let wide = self.wide;
         let grow = (!shares.little).then(|| {
             let (icon, label) = if wide {
-                ("close_fullscreen", "chat.panel.restore")
+                ("fullscreen_exit", "chat.panel.restore")
             } else {
-                ("open_in_full", "chat.panel.expand")
+                ("fullscreen", "chat.panel.expand")
             };
             icon_button("grow-panel", icon, cx.text(label))
                 .on_click(cx.listener(|this, _, _, cx| {
@@ -523,7 +523,7 @@ impl Chat {
 
     fn nothing_open(cx: &App) -> AnyElement {
         let (title, lead) = ("chat.noConversationOpen", "chat.noConversationHint");
-        empty("chat", cx.text(title), Some(cx.text(lead)), cx).into_any_element()
+        empty("comment", cx.text(title), Some(cx.text(lead)), cx).into_any_element()
     }
 
     fn main(&self, shares: &Shares, cx: &mut Context<Self>) -> AnyElement {
@@ -534,7 +534,7 @@ impl Chat {
             }
             _ if self.book.read(cx).absent => {
                 let (title, lead) = ("chat.notSetUp", "chat.notSetUpHint");
-                let words = empty("chat", cx.text(title), Some(cx.text(lead)), cx);
+                let words = empty("comment", cx.text(title), Some(cx.text(lead)), cx);
                 return words.named("not-set-up").into_any_element();
             }
             Place::Home | Place::Threads if self.split && shares.home => {

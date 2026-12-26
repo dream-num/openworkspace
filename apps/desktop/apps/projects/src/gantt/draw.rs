@@ -306,7 +306,7 @@ impl Gantt {
             let icon = if before {
                 "arrow_back"
             } else {
-                "arrow_forward"
+                "arrow_back-mirrored"
             };
             tiny_icon_button(
                 SharedString::from(format!("seek {}", item.key())),

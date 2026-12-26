@@ -184,7 +184,7 @@ impl Editor {
         };
         let runs = small_button("runs")
             .ghost()
-            .icon(glyph("history"))
+            .icon(glyph("format_list_bulleted"))
             .worded(cx.text("flows.editor.side.activity"))
             .on_click(cx.listener(|this, _, window, cx| this.turn_to(Side::Activity, window, cx)));
         // The name reads as the title of the page, and is a field as soon as the pointer is over it. It is as wide as
@@ -251,7 +251,7 @@ impl Editor {
                 })
             }
         };
-        let button = icon_button("more", "more_vert", cx.text("flows.editor.more"));
+        let button = icon_button("more", "more_horiz", cx.text("flows.editor.more"));
         let button = button.dropdown_menu(move |menu, _, cx| {
             let menu = menu
                 .item(item(
@@ -317,7 +317,7 @@ impl Editor {
         let into = act("zoom-in", "zoom_in", "flows.editor.zoomIn", |chart, cx| {
             chart.zoom_by(1, cx);
         });
-        let fit = act("fit", "fit_screen", "flows.editor.fit", Chart::fit);
+        let fit = act("fit", "fullscreen", "flows.editor.fit", Chart::fit);
         let testing = self.side == Side::Test && self.adding.is_none();
         let test = small_button("test")
             .icon(glyph("science"))
@@ -383,11 +383,11 @@ impl Editor {
                 let title = cx.text("flows.editor.side.activity");
                 column()
                     .w_full()
-                    .child(
-                        div()
-                            .p(px(16.))
-                            .child(super::step::heading("history", title, cx)),
-                    )
+                    .child(div().p(px(16.)).child(super::step::heading(
+                        "format_list_bulleted",
+                        title,
+                        cx,
+                    )))
                     .children(self.aside.clone())
             }
             Side::Versions => div().w_full().children(self.aside.clone()),

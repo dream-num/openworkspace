@@ -95,20 +95,6 @@ fn key() -> u64 {
     NEXT.fetch_add(1, Relaxed)
 }
 
-/// The icon of a file, by its kind in Drive and the end of its name.
-pub fn icon_of(name: &str, kind: &str) -> &'static str {
-    let end = name.rsplit('.').next().unwrap_or_default().to_lowercase();
-    match (kind, end.as_str()) {
-        ("folder", _) => "folder",
-        ("sheet", _) | (_, "xlsx" | "xls" | "csv") => "table_chart",
-        ("slide", _) | (_, "pptx" | "ppt") => "slideshow",
-        ("doc", _) | (_, "docx" | "doc" | "md" | "txt") => "description",
-        (_, "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg") => "image",
-        (_, "pdf") => "picture_as_pdf",
-        _ => "draft",
-    }
-}
-
 /// What a file is, and how large: `attachmentMeta` of the page.
 pub fn meta(name: &str, kind: &str, size: Option<i64>, cx: &App) -> SharedString {
     if !matches!(kind, "" | "upload" | "file") {

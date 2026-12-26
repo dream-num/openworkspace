@@ -125,7 +125,7 @@ pub fn begin(cx: &mut gpui::App) {
         id: "agent",
         name: "copilot.own.name",
         lead: "copilot.own.setup.lead",
-        icon: "psychology",
+        icon: "app-agent",
         module: "copilot",
         // Everyone but a guest has one, and what it may do can always be said again.
         stands: |cx| match frame::is_member(cx) {

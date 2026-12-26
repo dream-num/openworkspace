@@ -119,6 +119,7 @@ impl Render for Dock {
         let discard = icon_button("dock-discard", "delete", cx.text("chat.capture.discard"));
         let back = back.map(|route| {
             small_button("dock-back")
+                .icon(glyph("fullscreen"))
                 .worded(cx.text("chat.capture.back"))
                 .on_click(move |_, window, cx| open(route.clone(), window, cx))
                 .named("dock-back")
@@ -126,6 +127,7 @@ impl Render for Dock {
         let stop = runs.then(|| {
             small_button("dock-stop")
                 .danger()
+                .icon(glyph("stop_circle"))
                 .worded(cx.text("chat.capture.stop"))
                 .on_click(|_, _, cx| stop(cx))
                 .named("dock-stop")

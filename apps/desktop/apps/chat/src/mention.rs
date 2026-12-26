@@ -228,8 +228,8 @@ impl Composer {
                 Face::Agent(face) => {
                     agent(id, offer.name.clone(), face.clone(), "idle", 24.).into_any_element()
                 }
-                Face::App => sign("widgets"),
-                Face::Everyone => sign("group"),
+                Face::App => sign("grid_view"),
+                Face::Everyone => sign("alternate_email"),
                 Face::Emoji => {
                     let (moved, when) = stickers::heeded(line, &offer.name, false, window, cx);
                     line = moved;

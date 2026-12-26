@@ -108,7 +108,7 @@ impl Sheet for Access {
             .collect();
         if parts.is_empty() {
             let none = cx.text("agents.none");
-            parts.push(nothing("verified_user", none, cx).into_any_element());
+            parts.push(nothing("admin_panel_settings", none, cx).into_any_element());
         }
         parts.extend(appointed(board, &read.appointments, cx));
         // The rules are changed where the settings of the person's own agent are.
@@ -139,7 +139,7 @@ fn acting(
         cx.text_with("agents.inOrganization", &place)
     );
     let picture = if agent.kind == "app" {
-        front("apps", cx)
+        front("key", cx)
     } else {
         let shape = agent.face.as_ref().map(|face| Face {
             shape: face.shape.clone(),
@@ -441,8 +441,10 @@ fn actions(
         } else {
             "agents.pauseOf"
         };
+        let icon = if paused { "play_arrow" } else { "pause_circle" };
         let label = cx.text_with(id, &[("agent", (&agent.name).into())]);
         let turn = press_said("pause", label)
+            .icon(glyph(icon))
             .disabled(board.busy)
             .on_click(cx.listener(move |board, _, window, cx| pause(board, paused, window, cx)));
         actions.push(turn.into_any_element());
@@ -579,7 +581,7 @@ fn appointed(
                 }));
             back.push(revoke.into_any_element());
         }
-        let icon = Some(front("assignment_ind", cx));
+        let icon = Some(front("assignment", cx));
         let id = SharedString::from(&one.id);
         let row = line(icon, title.clone(), under, back, cx);
         let row = div().id(id).relative().w_full().child(row);
@@ -588,7 +590,7 @@ fn appointed(
     let title = cx.text("agents.appointments");
     let lead = Some(cx.text("agents.appointmentsLead"));
     let rows = listed(rows, cx);
-    Some(section(title, lead, vec![], rows, cx).into_any_element())
+    Some(section(Some("assignment"), title, lead, vec![], rows, cx).into_any_element())
 }
 
 /// The rules that bound every agent and app here. That a rule is the workspace's default is said once for all of them,
@@ -698,5 +700,6 @@ fn ruled(rules: &[Rule], changeable: bool, cx: &App) -> AnyElement {
         lead += &cx.text("agents.own.rulesDefault");
     }
     let title = cx.text("agents.rules");
-    section(title, Some(lead.into()), vec![], rows, cx).into_any_element()
+    let icon = Some("admin_panel_settings");
+    section(icon, title, Some(lead.into()), vec![], rows, cx).into_any_element()
 }

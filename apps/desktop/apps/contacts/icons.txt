@@ -1,6 +1,7 @@
 # Material Symbols this app draws and the shared list has not.
-merge
+cell_merge
+cloud_upload
+label-fill
+mobile
 print
-upload_file
-visibility_off
-work
+restore_from_trash

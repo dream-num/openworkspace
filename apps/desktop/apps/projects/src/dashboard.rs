@@ -213,7 +213,7 @@ impl Dashboard {
             .children(faces.collect::<Vec<_>>())
             .children((more > 0).then(|| quiet(format!("+{more}"), cx)));
         let access = small_button("share-project")
-            .icon(glyph("person_add"))
+            .icon(glyph("share"))
             .worded(cx.text(label))
             .on_click(move |_, window, cx| share::open(&shared, window, cx))
             .named("share-project");
@@ -227,7 +227,7 @@ impl Dashboard {
         let tell = goal.editable().then(|| {
             small_button("make-report")
                 .primary()
-                .icon(glyph("description"))
+                .icon(glyph("web"))
                 .worded(cx.text("projects.workspace.generateReportCta"))
                 .on_click(move |_, window, cx| report::open(&told, window, cx))
                 .named("make-report")
@@ -250,7 +250,7 @@ impl Dashboard {
             let menu = menu.item(
                 menu_item(
                     "copy-project-link",
-                    "link",
+                    "content_copy",
                     cx.text("projects.workspace.shareCopyLink"),
                 )
                 .on_click(move |_, window, cx| share::copy_link(&id, window, cx)),
@@ -305,7 +305,7 @@ impl Dashboard {
                     .on_click(|_, window, cx| open(Route::of(["projects"]), window, cx))
                     .named("back-to-projects"),
             )
-            .child(project_tile(40., cx))
+            .child(project_tile(cx))
             .child(
                 column()
                     .flex_1()
@@ -363,7 +363,7 @@ impl Dashboard {
                         "related" => "link",
                         "reference" => "history",
                         "review" => "fact_check",
-                        _ => "account_tree",
+                        _ => "flowchart",
                     };
                     menu.item(
                         menu_item(
@@ -400,7 +400,7 @@ impl Render for Dashboard {
                 .named("back-to-projects");
             return page.child(
                 empty(
-                    "folder_open",
+                    "folder_special",
                     cx.text("projects.workspace.notFound"),
                     None,
                     cx,

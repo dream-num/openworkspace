@@ -233,7 +233,7 @@ impl Designer {
             ))
             .child(
                 small_button("assistant")
-                    .icon(glyph("wand_stars"))
+                    .icon(glyph("auto_awesome"))
                     .worded(cx.text("approvals.author.assistant"))
                     .on_click(cx.listener(|this, _, window, cx| tools::assist(this, window, cx)))
                     .named("assistant"),
@@ -275,6 +275,7 @@ impl Designer {
             .child(
                 button("publish")
                     .primary()
+                    .icon(glyph("check"))
                     .label(cx.text("approvals.action.savePublish"))
                     .disabled(!ready)
                     .on_click(cx.listener(|this, _, window, cx| {

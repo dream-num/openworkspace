@@ -233,18 +233,23 @@ impl List {
                 words.join(" ").into()
             })
             .searched("groups.app.searchPlaceholder", window, cx)
-            .act("join", "group_add", "groups.app.join", joins)
+            .act("join", "add", "groups.app.join", joins)
             .may(may_join)
             .act("each", "mail", "groups.mail.each", each)
             .may(mailed)
             .many()
-            .act("digest", "mail", "groups.mail.digest", digest)
+            .act(
+                "digest",
+                "format_list_bulleted",
+                "groups.mail.digest",
+                digest,
+            )
             .may(mailed)
             .many()
-            .act("abridged", "mail", "groups.mail.abridged", abridged)
+            .act("abridged", "drafts", "groups.mail.abridged", abridged)
             .may(mailed)
             .many()
-            .act("no-mail", "mail", "groups.mail.none", none)
+            .act("no-mail", "notifications_off", "groups.mail.none", none)
             .may(mailed)
             .many()
             .act("favorite", "star", "groups.favorite", favors)
@@ -406,7 +411,7 @@ impl Stars {
             .wide(170.)
             .found_by(|star, _| star.group.clone().into())
             .searched("groups.searchTopics", window, cx)
-            .act("unstar", "star", "groups.unstarTopic", unstar)
+            .act("unstar", "star-fill", "groups.unstarTopic", unstar)
             .opens(|star, window, cx| {
                 let topic = &star.topic;
                 let place = Route::of(["groups", &topic.group_id, "conversations", &topic.id]);

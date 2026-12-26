@@ -58,10 +58,10 @@ pub fn entry() -> Entry {
 /// The places of the list on the left, in the page's order.
 const PLACES: [(&str, &str, &str); 5] = [
     ("", "explore", "flows.nav.discover"),
-    ("mine", "account_tree", "flows.nav.mine"),
-    ("activity", "history", "flows.nav.activity"),
-    ("traces", "route", "flows.nav.traces"),
-    ("catalog", "apps", "flows.catalog.title"),
+    ("mine", "conversion_path", "flows.nav.mine"),
+    ("activity", "format_list_bulleted", "flows.nav.activity"),
+    ("traces", "history", "flows.nav.traces"),
+    ("catalog", "grid_view", "flows.catalog.title"),
 ];
 
 pub struct Flows {
@@ -129,7 +129,7 @@ impl Flows {
                 side.child(
                     side_row("place skills", false, cx)
                         .on_click(|_, _, cx| open_in_browser(&Route::of(["flows", "skills"]), cx))
-                        .child(symbol("school").size(px(18.)))
+                        .child(symbol("menu_book").size(px(18.)))
                         .child(div().flex_1().child(cx.text("flows.nav.skills")))
                         .child(symbol("open_in_new").size(px(14.)).opacity(0.7))
                         .named("place skills"),

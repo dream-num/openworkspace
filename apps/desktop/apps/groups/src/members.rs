@@ -167,8 +167,10 @@ impl Members {
             let words = [&request.user_email, &request.message];
             let words: Vec<_> = words.into_iter().flatten().cloned().collect();
             let (yes, no) = (request.clone(), request.clone());
-            let button = |id: String, label: &str| {
-                small_button(SharedString::from(id)).worded(cx.text(label))
+            let button = |id: String, icon: &str, label: &str| {
+                small_button(SharedString::from(id))
+                    .icon(glyph(icon))
+                    .worded(cx.text(label))
             };
             row()
                 .justify_between()
@@ -184,20 +186,28 @@ impl Members {
                     row()
                         .gap(px(8.))
                         .child(
-                            button(format!("reject-{}", request.id), "groups.app.reject")
-                                .on_click(cx.listener(move |this, _, window, cx| {
-                                    this.decide(&no, false, window, cx)
-                                }))
-                                .named(format!("reject {}", request.user_name)),
+                            button(
+                                format!("reject-{}", request.id),
+                                "close",
+                                "groups.app.reject",
+                            )
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                this.decide(&no, false, window, cx)
+                            }))
+                            .named(format!("reject {}", request.user_name)),
                         )
                         .child(
-                            button(format!("approve-{}", request.id), "groups.app.approve")
-                                .primary()
-                                .disabled(fixed)
-                                .on_click(cx.listener(move |this, _, window, cx| {
-                                    this.decide(&yes, true, window, cx)
-                                }))
-                                .named(format!("approve {}", request.user_name)),
+                            button(
+                                format!("approve-{}", request.id),
+                                "check",
+                                "groups.app.approve",
+                            )
+                            .primary()
+                            .disabled(fixed)
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                this.decide(&yes, true, window, cx)
+                            }))
+                            .named(format!("approve {}", request.user_name)),
                         ),
                 )
         });
@@ -304,13 +314,18 @@ fn direct(
         .wide(110.)
         .searched("groups.searchMembers", window, cx)
         .tools(beside(view))
-        .act("to-member", "person", "groups.makeMember", to_member)
+        .act("to-member", "group", "groups.makeMember", to_member)
         .may(is_member)
         .many()
-        .act("to-manager", "person", "groups.makeManager", to_manager)
+        .act(
+            "to-manager",
+            "admin_panel_settings",
+            "groups.makeManager",
+            to_manager,
+        )
         .may(is_manager)
         .many()
-        .act("to-owner", "person", "groups.makeOwner", to_owner)
+        .act("to-owner", "key", "groups.makeOwner", to_owner)
         .may(is_owner)
         .act(
             "remove",
@@ -392,6 +407,7 @@ impl Members {
         });
         let add = (rights.manages && !rights.fixed).then(|| {
             press_first("add-members", "groups.addMembers", cx)
+                .icon(glyph("person_add"))
                 .on_click(cx.listener(|this, _, window, cx| this.ask_add(window, cx)))
                 .into_any_element()
         });

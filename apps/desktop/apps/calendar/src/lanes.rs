@@ -20,7 +20,7 @@ use jiff::{Timestamp, tz::TimeZone};
 use ows_api::calendar::{FreebusyQuery, FreebusyQueryInput, freebusy_query::Calendar as Busy};
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, When, Words, Workspace,
-    parts::{column, icon_button, row, tiny_button, waiting},
+    parts::{column, icon_button, row, symbol, tiny_button, waiting},
     people::person,
     when::offset,
 };
@@ -487,6 +487,7 @@ impl Lanes {
                 .flex_wrap()
                 .gap(px(6.))
                 .text_size(px(12.))
+                .child(symbol("schedule").size(px(16.)))
                 .child(cx.text("calendar.lanes.suggestions"))
                 .children(buttons),
         )

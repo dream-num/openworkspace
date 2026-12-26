@@ -11,7 +11,7 @@ use gpui_component::{
 };
 use ows_ui::{
     Named, Paints, Route, Words, open,
-    parts::{button, column, icon_button, row, symbol},
+    parts::{button, column, glyph, icon_button, row, symbol},
     people,
 };
 
@@ -90,6 +90,7 @@ impl CallView {
         // The call goes on beside it.
         let route = Route::of(["copilot", "search"]);
         let search = button("private-search")
+            .icon(glyph("search").size(px(18.)))
             .label(cx.text_with("meet.agent.search", &name))
             .on_click(cx.listener(move |view, _, window, cx| {
                 view.close_card(cx);
@@ -97,6 +98,7 @@ impl CallView {
             }));
         let press = button("private-listen")
             .map(|button| if on { button } else { button.primary() })
+            .icon(glyph(if on { "mic_off" } else { "mic" }).size(px(18.)))
             .label(label)
             .disabled(!on && !ready)
             .on_click(cx.listener(move |view, _, _, cx| {
@@ -175,7 +177,7 @@ impl CallView {
             return vec![];
         }
         let face = private.face(24.).unwrap_or_else(|| {
-            let icon = symbol("wand_stars").size(px(18.));
+            let icon = symbol("smart_toy").size(px(18.));
             icon.into_any_element()
         });
         let text = match &private.problem {

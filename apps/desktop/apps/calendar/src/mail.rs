@@ -12,7 +12,7 @@ use ows_api::calendar::{
 };
 use ows_ui::{
     Calls, Loaded, Named, When, Words,
-    parts::{button, column, failed, quiet, row, toast, waiting_rows},
+    parts::{button, column, failed, glyph, quiet, row, toast, waiting_rows},
 };
 
 pub struct FromMail {
@@ -38,6 +38,7 @@ impl FromMail {
         });
         show(
             cx.text("calendar.mail.title"),
+            Some("mail"),
             520.,
             view.clone(),
             window,
@@ -132,6 +133,7 @@ impl Render for FromMail {
                     .child(
                         row().child(
                             button("look-mail")
+                                .icon(glyph("refresh").size(px(18.)))
                                 .loading(self.looking)
                                 .disabled(!chosen.enabled)
                                 .label(label)

@@ -195,7 +195,7 @@ impl Calendar {
     pub(crate) fn draw_schedule(&self, cx: &mut Context<Self>) -> AnyElement {
         if self.drawn.agenda.is_empty() {
             return empty(
-                "event_available",
+                "calendar_month",
                 cx.text("calendar.scheduleEmpty"),
                 None,
                 cx,

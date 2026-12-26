@@ -161,7 +161,7 @@ impl<R: Send + Clone + 'static> Records<R> {
             tools: None,
             open: None,
             saves: None,
-            empty: ("list_alt", "ui.nothing", None),
+            empty: ("assignment", "ui.nothing", None),
             search: None,
             asks: false,
             rows: Loaded::Waiting,

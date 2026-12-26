@@ -577,6 +577,13 @@ pub fn chip(text: impl Into<SharedString>, ground: Hsla, ink: Hsla) -> Div {
         .font_weight(crate::MEDIUM)
         .child(text.into())
 }
+/// The same, a tab or a pill with a sign before its words, where the page has one.
+pub fn signed<E: ParentElement + Styled>(part: E, icon: &str) -> E {
+    // The words are in it already: the sign follows them, and the row runs the other way.
+    part.flex_row_reverse()
+        .gap(px(4.))
+        .child(symbol(icon).size(px(14.)).flex_none())
+}
 
 pub fn card(cx: &App) -> Div {
     let paint = cx.paint();
@@ -945,6 +952,8 @@ pub fn confirm(
 pub struct Ask {
     pub title: SharedString,
     pub action: SharedString,
+    /// What stands before the word on its button, where the page has something there.
+    pub icon: Option<&'static str>,
     pub width: f32,
     /// What it does destroys something.
     pub danger: bool,
@@ -968,6 +977,7 @@ impl Ask {
         Self {
             title: title.into(),
             action: action.into(),
+            icon: None,
             width: 480.,
             danger: false,
             careful: false,
@@ -978,6 +988,10 @@ impl Ask {
     }
     pub fn width(mut self, width: f32) -> Self {
         self.width = width;
+        self
+    }
+    pub fn icon(mut self, icon: &'static str) -> Self {
+        self.icon = Some(icon);
         self
     }
     /// For what reaches others: Enter does not do it, and Cancel has the focus.
@@ -1053,7 +1067,8 @@ impl Ask {
             let ready = self.ready.as_ref().is_none_or(|ready| ready(cx));
             let agree = button("confirm")
                 .label(self.action.clone())
-                .disabled(!ready);
+                .disabled(!ready)
+                .when_some(self.icon, |agree, icon| agree.icon(glyph(icon)));
             let agree = if self.danger {
                 agree.danger()
             } else {

@@ -2,10 +2,11 @@
 //! is nothing yet.
 
 use gpui::{App, Div, IntoElement, SharedString, prelude::*, px};
-use ows_ui::parts::{Parts, card, column, empty, heading, quiet, row};
+use ows_ui::parts::{Parts, card, column, empty, heading, quiet, row, symbol};
 
-/// What some decisions are about, over the card that holds them.
+/// What some decisions are about, over the card that holds them. The icon stands where the page draws one.
 pub fn section(
+    icon: Option<&str>,
     title: impl Into<SharedString>,
     lead: Option<SharedString>,
     actions: Parts,
@@ -16,7 +17,12 @@ pub fn section(
         .flex_1()
         .min_w_0()
         .gap(px(2.))
-        .child(heading(title))
+        .child(
+            row()
+                .gap(px(8.))
+                .children(icon.map(|icon| symbol(icon).size(px(20.))))
+                .child(heading(title)),
+        )
         .children(lead.map(|lead| quiet(lead, cx)));
     let head = row()
         .w_full()

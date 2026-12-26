@@ -84,16 +84,16 @@ pub const ROUTES: &[&str] = &[
 pub const PLACES: [&[(&str, &str)]; 5] = [
     &[
         ("home", "home"),
-        ("shared-drives", "folder_shared"),
-        ("files", "folder"),
+        ("shared-drives", "folder_special"),
+        ("files", "folder_open"),
     ],
     &[
         ("doc", "description"),
-        ("smartdoc", "article"),
-        ("sheet", "table"),
-        ("slide", "slideshow"),
-        ("base", "database"),
-        ("board", "draw"),
+        ("smartdoc", "app-smartdoc"),
+        ("sheet", "app-sheets"),
+        ("slide", "app-slides"),
+        ("base", "app-tables"),
+        ("board", "app-whiteboard"),
         ("pdf", "picture_as_pdf"),
     ],
     &[
@@ -102,7 +102,7 @@ pub const PLACES: [&[(&str, &str)]; 5] = [
         ("starred", "star"),
     ],
     &[("trash", "delete"), ("storage", "cloud")],
-    &[("activity", "notifications")],
+    &[("activity", "history")],
 ];
 /// The kinds that have a place of their own, which are the apps of the Office.
 const KINDS: [&str; 7] = ["doc", "smartdoc", "sheet", "slide", "base", "board", "pdf"];

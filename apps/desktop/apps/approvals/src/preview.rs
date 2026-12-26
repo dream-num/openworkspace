@@ -43,7 +43,7 @@ pub fn draw(preview: &Preview, cx: &App) -> Div {
                 .bg(paint.error_container)
                 .text_color(paint.on_error_container)
                 .text_size(px(13.))
-                .child(symbol("warning").size(px(18.)))
+                .child(symbol("error").size(px(18.)))
                 .child(div().flex_1().min_w_0().child(message.clone()))
         });
     let incomplete = (!preview.field_errors.is_empty())

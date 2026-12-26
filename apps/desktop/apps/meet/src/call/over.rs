@@ -215,7 +215,7 @@ impl Over {
             div().relative().child(
                 answers(
                     "send-agent",
-                    "app-agent",
+                    "support_agent",
                     text,
                     paint.secondary_container,
                     paint.on_secondary_container,
@@ -266,7 +266,7 @@ impl Over {
                         div().relative().flex_1().flex().child(
                             answers(
                                 "decline",
-                                "call_end-fill",
+                                "call",
                                 cx.text("meet.ring.decline"),
                                 paint.error,
                                 paint.surface,
@@ -281,7 +281,7 @@ impl Over {
                         div().relative().flex_1().flex().child(
                             answers(
                                 "accept",
-                                "call",
+                                "videocam",
                                 cx.text(answer),
                                 paint.success,
                                 paint.surface,
@@ -308,13 +308,11 @@ impl Over {
             let now = room.read(cx);
             let on = now.own.held(control) == Held::On;
             let (id, icon, text) = match (control, on) {
-                (Control::Camera, true) => {
-                    ("strip-camera", "videocam-fill", "meet.control.cameraOff")
-                }
+                (Control::Camera, true) => ("strip-camera", "videocam", "meet.control.cameraOff"),
                 (Control::Camera, false) => {
                     ("strip-camera", "videocam_off-fill", "meet.control.cameraOn")
                 }
-                (_, true) => ("strip-microphone", "mic-fill", "meet.control.micOff"),
+                (_, true) => ("strip-microphone", "mic", "meet.control.micOff"),
                 (_, false) => ("strip-microphone", "mic_off-fill", "meet.control.micOn"),
             };
             let why = now.why_not(control).filter(|_| !on);
@@ -367,7 +365,7 @@ impl Over {
                 div().relative().child(
                     round(
                         "strip-window",
-                        "pip",
+                        "picture_in_picture_alt",
                         cx.text("meet.window.open"),
                         Tone::Plain,
                         (40., 40.),
@@ -387,6 +385,7 @@ impl Over {
                     )
                     .h(px(40.))
                     .rounded_full()
+                    .icon(glyph("fullscreen"))
                     .label(cx.text("meet.strip.back"))
                     .on_click(move |_, window, cx| open(place.clone(), window, cx))
                     .named("back-to-call"),
@@ -396,7 +395,7 @@ impl Over {
                 div().relative().child(
                     round(
                         "strip-leave",
-                        "call_end-fill",
+                        "call_end",
                         cx.text("meet.control.leave"),
                         Tone::Leave,
                         (56., 40.),

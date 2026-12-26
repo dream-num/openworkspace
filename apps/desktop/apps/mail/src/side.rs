@@ -7,7 +7,7 @@ use gpui::{
     prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
+    Disableable, Icon,
     button::ButtonVariants,
     input::InputState,
     menu::{DropdownMenu, PopupMenuItem},
@@ -43,6 +43,15 @@ pub(crate) fn provider(provider: &str, cx: &App) -> SharedString {
     match known.iter().find(|known| **known == provider) {
         Some(known) => cx.text(&format!("mail.provider.{known}")),
         None => provider.to_owned().into(),
+    }
+}
+
+/// The icon of a row, which is filled while the row is open.
+fn filled(icon: &str, open: bool) -> Icon {
+    if open {
+        symbol(&format!("{icon}-fill"))
+    } else {
+        symbol(icon)
     }
 }
 
@@ -116,7 +125,7 @@ impl Mail {
             let ways = status.connect.as_deref().unwrap_or_default();
             ways.iter().any(|way| way.available)
         });
-        let this = cx.entity();
+        let (this, now) = (cx.entity(), self.mailbox.clone());
         let button = button("mailboxes")
             .custom(self.on_side(cx))
             .w_full()
@@ -167,6 +176,7 @@ impl Mail {
                         let (this, to) = (this.clone(), address.clone());
                         let (name, note, unread) = (name.clone(), note.clone(), *unread);
                         let tour = format!("mailbox {address}");
+                        let on = *address == now;
                         menu.item(
                             PopupMenuItem::element(move |_, cx| {
                                 row()
@@ -182,6 +192,7 @@ impl Mail {
                                             .child(ows_ui::parts::quiet(note.clone(), cx)),
                                     )
                                     .children((unread > 0).then(|| unread.to_string()))
+                                    .children(on.then(|| symbol("check").size(px(18.))))
                                     .named(tour.clone())
                             })
                             .on_click(move |_, window, cx| {
@@ -195,10 +206,11 @@ impl Mail {
                     return menu;
                 }
                 menu.separator().item(
-                    menu_item("add-mailbox", "open_in_new", cx.text("mail.web.addMailbox"))
-                        .on_click(|_, _, cx| {
+                    menu_item("add-mailbox", "add", cx.text("mail.web.addMailbox")).on_click(
+                        |_, _, cx| {
                             open_in_browser(&Route::of(["mail"]).with("setup", "1"), cx);
-                        }),
+                        },
+                    ),
                 )
             });
         div()
@@ -231,13 +243,13 @@ impl Mail {
                 .opacity(0.8)
                 .child(ows_ui::cut::cut(text))
         };
-        let sync = side_button("sync", "sync", cx.text("mail.web.syncNow"), cx)
+        let sync = side_button("sync", "refresh", cx.text("mail.web.syncNow"), cx)
             .loading(self.syncing)
             .on_click(cx.listener(|this, _, window, cx| this.sync(window, cx)))
             .named("sync");
         let remove = side_button(
             "disconnect",
-            "logout",
+            "delete",
             cx.text("mail.web.disconnectMailbox"),
             cx,
         )
@@ -346,7 +358,7 @@ impl Mail {
                 })
             };
             side_row(*folder, open, cx)
-                .child(symbol(icon).size(px(18.)))
+                .child(filled(icon, open).size(px(18.)))
                 .child(
                     div()
                         .flex_1()
@@ -423,7 +435,7 @@ impl Mail {
                     ),
                 )
                 .item(
-                    menu_item("delete-label", "delete", named("mail.label.delete", cx)).on_click(
+                    menu_item("delete-label", "close", named("mail.label.delete", cx)).on_click(
                         move |_, window, cx| {
                             second.update(cx, |this, cx| {
                                 this.ask_delete_label(&delete, window, cx);
@@ -444,7 +456,7 @@ impl Mail {
         side_row(group.clone(), open, cx)
             .group(group)
             .pr(px(0.))
-            .child(symbol("label").size(px(18.)))
+            .child(filled("label", open).size(px(18.)))
             .child(
                 div()
                     .flex_1()

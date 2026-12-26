@@ -120,15 +120,8 @@ impl Lobby {
         let shown = self.effects.is_some() || !matches!(mode, "off" | "blur");
         let blur = round("quick-blur", "blur_on", blur, tone(blurs), CONTROL, cx)
             .on_click(move |_, _, cx| backgrounds.update(cx, Backgrounds::turn_blur));
-        let all = round(
-            "effects",
-            "background_replace",
-            all,
-            tone(shown),
-            CONTROL,
-            cx,
-        )
-        .on_click(cx.listener(|lobby, _, window, cx| lobby.turn_effects(window, cx)));
+        let all = round("effects", "image", all, tone(shown), CONTROL, cx)
+            .on_click(cx.listener(|lobby, _, window, cx| lobby.turn_effects(window, cx)));
         row()
             .absolute()
             .bottom(px(12.))
@@ -148,15 +141,13 @@ impl Lobby {
             let lobby = lobby.clone();
             let effects = cx.text("meet.panel.effects");
             let network = cx.text("meet.network.checkButton");
-            menu.item(
-                menu_item("lobby effects", "background_replace", effects).on_click(
-                    move |_, window, cx| {
-                        lobby.update(cx, |lobby, cx| lobby.turn_effects(window, cx));
-                    },
-                ),
-            )
+            menu.item(menu_item("lobby effects", "image", effects).on_click(
+                move |_, window, cx| {
+                    lobby.update(cx, |lobby, cx| lobby.turn_effects(window, cx));
+                },
+            ))
             .item(
-                menu_item("lobby network", "network_check", network)
+                menu_item("lobby network", "language", network)
                     .on_click(|_, window, cx| check(window, cx)),
             )
         };
@@ -239,9 +230,9 @@ impl Lobby {
     fn draw_toggle(&self, control: Control, on: bool, cx: &mut Context<Self>) -> Div {
         let paint = cx.paint();
         let (icon, text, id) = match (control, on) {
-            (Control::Camera, true) => ("videocam-fill", "meet.control.cameraOff", "camera"),
+            (Control::Camera, true) => ("videocam", "meet.control.cameraOff", "camera"),
             (Control::Camera, false) => ("videocam_off-fill", "meet.control.cameraOn", "camera"),
-            (_, true) => ("mic-fill", "meet.control.micOff", "microphone"),
+            (_, true) => ("mic", "meet.control.micOff", "microphone"),
             (_, false) => ("mic_off-fill", "meet.control.micOn", "microphone"),
         };
         let (ground, ink) = if on {

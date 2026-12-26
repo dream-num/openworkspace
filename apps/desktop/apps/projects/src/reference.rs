@@ -15,10 +15,10 @@ pub const PARTS: [(&str, &str); 7] = [
     ("people", "group"),
     ("files", "description"),
     ("meetings", "videocam"),
-    ("groups", "chat_bubble"),
-    ("tasks", "check_circle"),
-    ("approvals", "approval"),
-    ("flows", "account_tree"),
+    ("groups", "chat"),
+    ("tasks", "checklist"),
+    ("approvals", "assignment"),
+    ("flows", "flowchart"),
 ];
 
 #[derive(Clone, Debug, Default, PartialEq)]

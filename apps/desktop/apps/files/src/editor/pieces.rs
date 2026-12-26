@@ -27,7 +27,7 @@ const OWN: [(&str, &str); 19] = [
     ("StarFilled", "star-fill"),
     ("FolderInput", "drive_file_move"),
     ("CloudCheck", "cloud_done"),
-    ("CloudUpload", "cloud_sync"),
+    ("CloudUpload", "cloud_upload"),
     ("CircleAlert", "error"),
     ("Eye", "visibility"),
     ("MessageSquareText", "chat"),

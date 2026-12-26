@@ -201,13 +201,13 @@ impl Chart {
                     }),
             )
             .children(state)
-            .when(matches!(face.problem, Some((false, _))), |card| {
-                card.child(
-                    symbol("info")
-                        .size(at(16.))
-                        .text_color(paint.on_surface_variant),
-                )
-            });
+            .children(face.problem.as_ref().map(|(wrong, _)| {
+                let (icon, ink) = match wrong {
+                    true => ("error", paint.error),
+                    false => ("info", paint.on_surface_variant),
+                };
+                symbol(icon).size(at(16.)).text_color(ink)
+            }));
         let whole = whole.when_some(folds.filter(|_| !small), |card, (folded, _)| {
             let label = cx.text(if folded {
                 "flows.chart.unfold"
@@ -215,9 +215,9 @@ impl Chart {
                 "flows.chart.fold"
             });
             let icon = if folded {
-                "keyboard_arrow_down"
+                "chevron_right"
             } else {
-                "keyboard_arrow_up"
+                "keyboard_arrow_down"
             };
             card.child(
                 icon_button(SharedString::from(format!("fold {pointer}")), icon, label)

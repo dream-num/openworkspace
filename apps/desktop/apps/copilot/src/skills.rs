@@ -25,7 +25,7 @@ use ows_ui::{
     files,
     form::{Choice, Form},
     markdown::markdown,
-    parts::{Ask, Parts, confirm, empty, quiet, row, toast, toast_note},
+    parts::{Ask, Parts, confirm, empty, glyph, quiet, row, toast, toast_note},
 };
 
 /// `SKILL_LIMITS` of platform/core/src/skills.ts.
@@ -194,6 +194,7 @@ impl Sheet for Skills {
     fn actions(board: &Board<Self>, read: &Listed, cx: &mut Context<Board<Self>>) -> Parts {
         let flows = read.flows.clone();
         let write = press_first("write-skill", "copilot.skills.write", cx)
+            .icon(glyph("add"))
             .disabled(board.busy)
             .on_click(cx.listener(move |board, _, window, cx| {
                 create(Begun::default(), None, flows.clone(), window, cx, board);
@@ -207,18 +208,20 @@ impl Sheet for Skills {
         _: &mut Window,
         cx: &mut Context<Board<Self>>,
     ) -> Body {
-        let template = press("skill-templates", "copilot.skills.fromTemplate", cx).on_click(
-            cx.listener(|board, _, window, cx| {
+        let template = press("skill-templates", "copilot.skills.fromTemplate", cx)
+            .icon(glyph("menu_book"))
+            .on_click(cx.listener(|board, _, window, cx| {
                 board.beside("templates", window, cx, |_, _| Templates);
-            }),
-        );
+            }));
         let flows = read.flows.clone();
         let describe = press("describe-skill", "copilot.skills.describe", cx)
+            .icon(glyph("app-agent"))
             .disabled(board.busy)
             .on_click(cx.listener(move |board, _, window, cx| {
                 describe(board, flows.clone(), window, cx);
             }));
         let import = press("import-skill", "copilot.skillPicker.tab.import", cx)
+            .icon(glyph("place_item"))
             .disabled(board.busy)
             .on_click(cx.listener(|_, _, window, cx| import(window, cx)));
         let ways = row().flex_wrap().gap(px(8.));
@@ -226,7 +229,7 @@ impl Sheet for Skills {
         let mut parts = vec![ways.into_any_element()];
         if read.skills.is_empty() {
             let none = cx.text("copilot.skills.none");
-            parts.push(empty("bolt", none, None, cx).into_any_element());
+            parts.push(empty("menu_book", none, None, cx).into_any_element());
         }
         let group = |skill: &Skill| match (skill.scope.as_str(), skill.mine) {
             ("organization", _) => "organization",
@@ -263,7 +266,7 @@ fn skill_line(board: &Board<Skills>, skill: &Skill, cx: &mut Context<Board<Skill
         .min_w_0()
         .cursor_pointer()
         .child(line(
-            Some(front("bolt", cx)),
+            Some(front("menu_book", cx)),
             &skill.name,
             [SharedString::from(&skill.description)],
             vec![],
@@ -436,7 +439,7 @@ impl Sheet for Templates {
                     .child(button)
                     .named(format!("customize {}", template.id));
                 let back = vec![button.into_any_element()];
-                let icon = Some(front("bolt", cx));
+                let icon = Some(front("menu_book", cx));
                 line(icon, name, [SharedString::from(outcome)], back, cx).into_any_element()
             });
             let rows: Vec<_> = rows.collect();
@@ -493,6 +496,7 @@ impl Sheet for One {
         } else {
             let id = skill.id.clone();
             let copy = press_first("copy-skill", "copilot.skills.copy", cx)
+                .icon(glyph("content_copy"))
                 .disabled(board.busy)
                 .on_click(cx.listener(move |board, _, window, cx| {
                     let input = SkillCopyInput { id: id.clone() };
@@ -584,6 +588,7 @@ fn given_to(board: &Board<One>, skill: &Skill, cx: &mut Context<Board<One>>) -> 
     if skill.scope == "personal" && skill.mine {
         let id = skill.id.clone();
         let share = press("share-skill", "copilot.skills.share", cx)
+            .icon(glyph("person_add"))
             .disabled(board.busy)
             .on_click(cx.listener(move |board, _, window, cx| {
                 share(board, id.clone(), window, cx);
@@ -603,7 +608,7 @@ fn linked_line(flow: &Linked, there: &[Linked], cx: &App) -> AnyElement {
     };
     let under = changed.map(|text| cx.text(text));
     let name = now.map_or(&flow.name, |now| &now.name);
-    line(Some(front("account_tree", cx)), name, under, vec![], cx).into_any_element()
+    line(Some(front("conversion_path", cx)), name, under, vec![], cx).into_any_element()
 }
 
 fn edit(

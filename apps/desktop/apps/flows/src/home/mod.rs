@@ -26,7 +26,7 @@ use ows_ui::{
         Worded, column, glyph, icon_button, lifted, quiet, row, small_button, symbol,
         toast_problem, waiting_rows,
     },
-    pieces::{ground, middle, soft_tile, wash},
+    pieces::{ground, middle, soft_tile, star, wash},
 };
 use serde_json::{Value, json};
 use templates::{Approval, Template, topic_name};
@@ -271,8 +271,9 @@ impl Discover {
             .named("description");
         let make = small_button("describe")
             .primary()
-            .icon(glyph("wand_stars"))
             .loading(making)
+            // While it works, what turns takes the place of the star.
+            .children((!making).then(|| star(18.)))
             .disabled(!words || self.drafting() != "ready")
             .worded(cx.text(if making {
                 "flows.describe.creating"
@@ -343,6 +344,12 @@ impl Discover {
         let id = template.id.clone();
         // The one that is offered because something waits for the person says why, and what it would look at.
         let is_for_you = template.id == "business-review";
+        let plain = |icon| symbol(icon).size(px(16.)).into_any_element();
+        let icon = match template.category.as_str() {
+            _ if is_for_you => plain("auto_awesome"),
+            "ai" => star(16.),
+            _ => plain("star"),
+        };
         let label = if is_for_you {
             cx.text("flows.studio.personalReview")
         } else {
@@ -396,7 +403,7 @@ impl Discover {
             .line_height(px(18.))
             .font_weight(ows_ui::MEDIUM)
             .text_color(paint.primary)
-            .child(symbol(if is_for_you { "wand_stars" } else { "star" }).size(px(16.)))
+            .child(icon)
             .child(label);
         let make = small_button("use-featured")
             .disabled(template.definition.is_none())

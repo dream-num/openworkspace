@@ -280,10 +280,10 @@ impl Home {
                                 .on_click(move |_, window, cx| copy(code.clone(), window, cx)),
                             );
                         match event {
-                            Some(event) => menu
-                                .item(menu_item("event", "event", cx.text(label)).on_click(
-                                    move |_, window, cx| open(event.clone(), window, cx),
-                                )),
+                            Some(event) => menu.item(
+                                menu_item("event", "calendar_month", cx.text(label))
+                                    .on_click(move |_, window, cx| open(event.clone(), window, cx)),
+                            ),
                             None => menu,
                         }
                     },

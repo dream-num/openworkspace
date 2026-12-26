@@ -82,7 +82,7 @@ impl Todos {
         let again = item.repeat.is_some();
         let again = again.then(|| symbol("repeat").size(px(14.)));
         let weight = if late { Weight::Late } else { Weight::Date };
-        due_text(item, cx).map(|text| fact("event", text, weight, cx).children(again))
+        due_text(item, cx).map(|text| fact("flag", text, weight, cx).children(again))
     }
 
     /// When it is planned, and how many of its steps are done.
@@ -111,7 +111,7 @@ impl Todos {
                 ("total", item.steps.total.into()),
             ];
             let text = cx.text_with("todos.stepsDone", &given);
-            let steps = fact("checklist", text, Weight::Words, cx);
+            let steps = fact("check_box", text, Weight::Words, cx);
             facts.push(steps.flex_none().into_any_element());
         }
         facts
@@ -122,17 +122,22 @@ impl Todos {
         let mine = item.owner.id == Workspace::of(cx).me.user.id;
         let who = match (&item.assigned_by, &item.assigned_to) {
             (Some(by), _) if mine && by.id != item.owner.id => {
-                by.name.as_ref().map(|name| ("todos.assignedBy", name))
+                let name = by.name.as_ref();
+                name.map(|name| ("person_add", "todos.assignedBy", name))
             }
             (_, Some(to)) if to.id != item.owner.id => {
-                to.name.as_ref().map(|name| ("todos.waitsFor", name))
+                let name = to.name.as_ref();
+                name.map(|name| ("person_add", "todos.waitsFor", name))
             }
-            _ if !mine => item.owner.name.as_ref().map(|name| ("todos.of", name)),
+            _ if !mine => {
+                let name = item.owner.name.as_ref();
+                name.map(|name| ("group", "todos.of", name))
+            }
             _ => None,
         };
-        who.map(|(text, name)| {
+        who.map(|(icon, text, name)| {
             let text = cx.text_with(text, &[("name", name.into())]);
-            fact("person", text, Weight::Words, cx)
+            fact(icon, text, Weight::Words, cx)
         })
     }
 
@@ -142,7 +147,7 @@ impl Todos {
             .then(|| self.list(&item.list))
             .flatten();
         let listed = listed.filter(|list| !list.primary);
-        listed.map(|list| fact("list_alt", list.title.clone(), Weight::Words, cx))
+        listed.map(|list| fact("checklist", list.title.clone(), Weight::Words, cx))
     }
 
     fn draw_tick(&self, item: &Item, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -392,7 +397,7 @@ impl Todos {
                     }))
                     .named("empty-add")
             });
-            return empty("task_alt", cx.text("todos.empty"), lead, cx)
+            return empty("checklist", cx.text("todos.empty"), lead, cx)
                 .children(adds)
                 .named("empty")
                 .into_any_element();

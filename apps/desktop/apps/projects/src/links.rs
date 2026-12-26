@@ -18,7 +18,7 @@ use ows_ui::{
         symbol, toast, toast_problem, waiting_rows,
     },
     people::person,
-    pieces::list_head,
+    pieces::{list_head, star},
 };
 use serde_json::json;
 
@@ -419,7 +419,7 @@ impl Links {
                 });
                 row()
                     .gap(px(8.))
-                    .child(symbol("account_tree").size(px(18.)))
+                    .child(symbol("flowchart").size(px(18.)))
                     .child(div().flex_1().child(flow.title.clone()))
                     .children(copy)
             });
@@ -517,7 +517,7 @@ impl Render for Links {
             let asks = Workspace::of(cx).has("copilot").then(|| {
                 small_button("ask-secretary")
                     .ghost()
-                    .icon(glyph("wand_stars").size(px(16.)))
+                    .child(star(16.))
                     .worded(cx.text("projects.secretary.workflow"))
                     .on_click(|_, window, cx| {
                         let words = cx.text("projects.secretary.flowPrompt").to_string();

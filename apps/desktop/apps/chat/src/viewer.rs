@@ -203,7 +203,7 @@ impl Viewer {
             let given = [("name", (&*self.name).into())];
             let words = cx.text_with("chat.capture.editPicture", &given);
             let (id, name) = (self.id.clone(), self.name.clone());
-            let button = icon_button("draw-on-picture", "edit", words);
+            let button = icon_button("draw-on-picture", "crop", words);
             let button = button.on_click(move |_, window, cx| {
                 window.close_dialog(cx);
                 draw::draw_on_copy(&id, &name, &composer, window, cx);

@@ -125,9 +125,9 @@ impl Detail {
                 if leads {
                     let cohost = role == "meet.role.cohost";
                     let (icon, words, next) = if cohost {
-                        ("person_remove", "meet.people.removeCohost", "participant")
+                        ("group", "meet.people.removeCohost", "participant")
                     } else {
-                        ("supervisor_account", "meet.people.makeCohost", "cohost")
+                        ("admin_panel_settings", "meet.people.makeCohost", "cohost")
                     };
                     let (user, detail) = (id.clone(), this.clone());
                     menu = menu.item(menu_item("cohost", icon, cx.text(words)).on_click(
@@ -141,7 +141,7 @@ impl Detail {
                     menu = menu.item(
                         menu_item(
                             "transfer",
-                            "swap_horiz",
+                            "arrow_outward",
                             cx.text("meet.people.transferHost"),
                         )
                         .on_click(move |_, window, cx| {

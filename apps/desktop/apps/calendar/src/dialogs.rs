@@ -20,7 +20,7 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
     parts::{
         Ask, Worded, button, chip, column, empty, failed, field, input, quiet, row, small_button,
-        toast, waiting_rows,
+        symbol, toast, waiting_rows,
     },
 };
 use std::time::Duration;
@@ -28,6 +28,7 @@ use std::time::Duration;
 /// Shows a view that does by itself what it offers: there is nothing to save at the end.
 pub fn show<V: Render>(
     title: SharedString,
+    icon: Option<&'static str>,
     width: f32,
     view: Entity<V>,
     window: &mut Window,
@@ -35,7 +36,10 @@ pub fn show<V: Render>(
 ) {
     let done = cx.text("calendar.done");
     window.open_dialog(cx, move |dialog, _, _| {
-        ows_ui::parts::framed(dialog, title.clone(), width)
+        let icon = icon.map(|icon| symbol(icon).flex_none().size(px(20.)));
+        let words = div().min_w_0().child(title.clone());
+        let head = row().gap(px(8.)).children(icon).child(words);
+        ows_ui::parts::framed(dialog, head, width)
             .child(view.clone())
             .footer(
                 row().w_full().justify_end().child(
@@ -252,6 +256,7 @@ impl Discover {
         });
         show(
             cx.text("calendar.team.browseTitle"),
+            None,
             520.,
             view.clone(),
             window,
@@ -316,7 +321,7 @@ impl Render for Discover {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
             }
             Loaded::Ready(found) if found.is_empty() => empty(
-                "event",
+                "calendar_month",
                 cx.text("calendar.team.empty"),
                 None::<SharedString>,
                 cx,

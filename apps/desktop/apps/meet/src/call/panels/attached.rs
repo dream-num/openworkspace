@@ -12,8 +12,8 @@ use ows_client::{
     transfer::{self, Destination, media_type},
 };
 use ows_ui::{
-    Answer, Calls, Named, Paints, Words, Workspace, files,
-    parts::{column, icon_button, quiet, row, symbol, toast},
+    Answer, Calls, Named, Paints, Words, Workspace, files, kind,
+    parts::{column, icon_button, quiet, row, toast},
     when, work,
 };
 use std::{
@@ -268,7 +268,7 @@ impl Chat {
                 .border_1()
                 .border_color(edge)
                 .rounded(px(8.))
-                .child(symbol(super::files::icon_of(&name)).size(px(20.)))
+                .child(kind::mark(kind::of("", &name), 20., cx))
                 .child(words)
                 .children(again)
                 .child(div().relative().child(away))

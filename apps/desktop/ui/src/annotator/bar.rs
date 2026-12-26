@@ -82,7 +82,7 @@ pub(super) const TOOLS: [Shown; 11] = [
     ),
     shown(
         Tool::Pen,
-        "draw",
+        "edit",
         "ui.annotator.pen",
         "ui.annotator.hint.pen",
         "p",

@@ -215,7 +215,7 @@ impl Team {
         });
         line(
             format!("group {title}"),
-            symbol(if chat { "forum" } else { "group" }).size(px(20.)),
+            symbol(if chat { "comment" } else { "group" }).size(px(20.)),
             title,
             (!under.is_empty()).then(|| small(under, false, cx).into_any_element()),
             unlink,
@@ -266,7 +266,7 @@ impl Render for Team {
             row()
                 .gap(px(6.))
                 .child(
-                    button("link-chat", "forum", "projects.panel.add.conversation", cx)
+                    button("link-chat", "chat", "projects.panel.add.conversation", cx)
                         .on_click(move |_, window, cx| {
                             link::open(&chat, Kind::Conversation, window, cx)
                         })
@@ -279,7 +279,7 @@ impl Render for Team {
                         .named("link-group"),
                 )
                 .child(
-                    button("make-group", "group_add", "projects.team.create", cx)
+                    button("make-group", "add", "projects.team.create", cx)
                         .disabled(!known)
                         .on_click(move |_, window, cx| begin(&group, window, cx))
                         .named("make-group"),

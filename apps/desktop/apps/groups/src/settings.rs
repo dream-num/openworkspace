@@ -101,22 +101,28 @@ pub fn draw(group: &Group, cx: &mut Context<Board<Detail>>) -> Parts {
             change_details(board, &one, window, cx);
         },
     );
-    let details = block(cx.text("groups.groupDetails"), None, vec![details], cx)
-        .child(
-            row()
-                .gap(px(16.))
-                .child(portrait(group, 56., cx))
-                .child(two(group.name.clone(), text(&group.description), cx)),
+    let details = block_with(
+        "group",
+        cx.text("groups.groupDetails"),
+        None,
+        vec![details],
+        cx,
+    )
+    .child(
+        row()
+            .gap(px(16.))
+            .child(portrait(group, 56., cx))
+            .child(two(group.name.clone(), text(&group.description), cx)),
+    )
+    .children(group.department_id.is_some().then(|| {
+        note(
+            "corporate_fare",
+            cx.text("groups.departmentManaged"),
+            Tone::Plain,
+            cx,
         )
-        .children(group.department_id.is_some().then(|| {
-            note(
-                "domain",
-                cx.text("groups.departmentManaged"),
-                Tone::Plain,
-                cx,
-            )
-        }))
-        .into_any_element();
+    }))
+    .into_any_element();
 
     let one = group.clone();
     let access = also(
@@ -162,9 +168,15 @@ pub fn draw(group: &Group, cx: &mut Context<Board<Detail>>) -> Parts {
             yes(settings.collaborative_inbox, cx),
         ),
     ];
-    let access = block(cx.text("groups.joinSettings"), None, vec![access], cx)
-        .child(facts(rows, cx))
-        .into_any_element();
+    let access = block_with(
+        "admin_panel_settings",
+        cx.text("groups.joinSettings"),
+        None,
+        vec![access],
+        cx,
+    )
+    .child(facts(rows, cx))
+    .into_any_element();
 
     let one = group.clone();
     let mail = also(
@@ -188,7 +200,7 @@ pub fn draw(group: &Group, cx: &mut Context<Board<Detail>>) -> Parts {
             ),
         ),
     ];
-    let mail = block(cx.text("groups.delivery"), lead, vec![mail], cx)
+    let mail = block_with("mail", cx.text("groups.delivery"), lead, vec![mail], cx)
         .child(facts(rows, cx))
         .into_any_element();
     vec![details, access, mail]

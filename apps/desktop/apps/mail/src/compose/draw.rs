@@ -18,7 +18,7 @@ use gpui_component::{
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Words, main_key,
-    parts::{Worded, button, column, icon_button, quiet, row, small_button, waiting},
+    parts::{Worded, button, column, glyph, icon_button, quiet, row, small_button, waiting},
     pick::{People, small_choice_button},
 };
 
@@ -69,20 +69,16 @@ impl Composer {
         };
         let less = icon_button(
             "minimize",
-            if small {
-                "keyboard_arrow_up"
-            } else {
-                // The sign with the line in its middle, as high as those of its neighbors.
-                "remove"
-            },
+            // The sign with the line in its middle, as high as those of its neighbors.
+            "remove",
             cx.text(words),
         )
         .on_click(cx.listener(move |this, _, _, cx| this.resize(less, cx)))
         .named("minimize");
         let (more, icon, words) = if full {
-            (Size::Docked, "close_fullscreen", "mail.compose.collapse")
+            (Size::Docked, "fullscreen_exit", "mail.compose.collapse")
         } else {
-            (Size::Full, "open_in_full", "mail.compose.expand")
+            (Size::Full, "fullscreen", "mail.compose.expand")
         };
         let more = icon_button("expand", icon, cx.text(words))
             .on_click(cx.listener(move |this, _, _, cx| this.resize(more, cx)))
@@ -211,6 +207,7 @@ impl Composer {
             self.aside("merge-mode", words, cx)
                 // Its words end where the lines do.
                 .mr(px(-8.))
+                .icon(glyph("group").size(px(16.)))
                 .selected(merges)
                 .on_click(cx.listener(|this, _, window, cx| this.turn_merge(window, cx)))
                 .named("merge-mode")
@@ -365,7 +362,7 @@ impl Composer {
             ),
             (
                 "insert-drive",
-                "add_to_drive",
+                "hard_drive",
                 "mail.compose.insertFiles",
                 true,
                 Self::ask_drive,

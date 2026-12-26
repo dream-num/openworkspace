@@ -161,7 +161,7 @@ impl Render for Overview {
             .gap(px(4.))
             .child(
                 small_button("overview")
-                    .icon(glyph("wand_stars"))
+                    .icon(glyph("bolt"))
                     .worded(text)
                     .disabled(busy)
                     .on_click(cx.listener(|this, _, _, cx| this.ask(cx)))
@@ -173,7 +173,7 @@ impl Render for Overview {
                     .child(
                         icon_button(
                             "overview-sources",
-                            "tune",
+                            "flip_to_front",
                             cx.text("drive.find.sourcesHint"),
                         )
                         .dropdown_menu(move |menu, _, cx| {

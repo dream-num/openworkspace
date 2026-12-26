@@ -17,7 +17,7 @@ use crate::{
 use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
 use ows_api::Capability;
 use ows_ui::{
-    Named, Paints, When, Words, Workspace,
+    Named, Paints, When, Words, Workspace, kind,
     parts::{column, icon_button, row, symbol},
 };
 use serde_json::{Value, json};
@@ -36,15 +36,12 @@ pub struct Files {
     pub value: Value,
 }
 
-pub fn icon(kind: &str) -> &'static str {
-    match kind {
+/// The mark of a file; what holds others has the plain sign of a folder.
+fn icon(file: &Value, cx: &App) -> &'static str {
+    let text = |key: &str| file[key].as_str().unwrap_or_default();
+    match text("kind") {
         "folder" | "project" => "folder",
-        "sheet" | "base" => "table",
-        "slide" => "slideshow",
-        "image" => "image",
-        "board" => "dashboard",
-        "upload" => "draft",
-        _ => "description",
+        kind => kind::look(kind::of(kind, text("name")), cx).0,
     }
 }
 
@@ -94,7 +91,7 @@ impl Editor {
                 None => when.to_string(),
             };
             let offer = Offer::new(file["id"].as_str()?, file["name"].as_str()?.to_owned());
-            Some(offer.line(line).icon(icon(file["kind"].as_str()?)))
+            Some(offer.line(line).icon(icon(file, cx)))
         });
         let offers = offers.collect();
         let view = cx.entity();
@@ -169,7 +166,14 @@ impl Editor {
                 None if is_expression(text) => text.to_owned().into(),
                 None => cx.text("flows.drive.reference"),
             };
-            let kind = file.and_then(|file| file["kind"].as_str());
+            let sign = match file {
+                Some(file) if icon(file, cx) != "folder" => {
+                    let kind = file["kind"].as_str().unwrap_or_default();
+                    kind::mark(kind::of(kind, &title), 18., cx)
+                }
+                Some(_) => symbol("folder").size(px(18.)).into_any_element(),
+                None => symbol("description").size(px(18.)).into_any_element(),
+            };
             let said = cx.text_with("flows.drive.remove", &[("name", title.to_string().into())]);
             let button = SharedString::from(format!("remove {name}"));
             form = form.child(
@@ -179,7 +183,7 @@ impl Editor {
                     .py(px(4.))
                     .rounded(px(8.))
                     .bg(paint.surface_container)
-                    .child(symbol(icon(kind.unwrap_or_default())).size(px(18.)))
+                    .child(sign)
                     .child(
                         div()
                             .flex_1()
@@ -240,7 +244,7 @@ impl Editor {
                     .named(name),
             );
             let paste = format!("paste {key}");
-            let (head, open) = self.disclosure(&paste, cx.text("flows.drive.link"), cx);
+            let (head, open) = self.unfolds(&paste, "link", cx.text("flows.drive.link"), cx);
             actions = actions.child(head);
             if open {
                 form = form.child(self.pasted(&paste, target, &chosen, add.clone(), window, cx));

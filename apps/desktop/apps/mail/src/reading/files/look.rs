@@ -268,7 +268,7 @@ impl Render for Look {
                     .children(has_drive.then(|| {
                         button(
                             "look-drive",
-                            "drive_file_move",
+                            "add_to_drive",
                             "mail.files.toDrive",
                             Wanted::to_drive,
                         )

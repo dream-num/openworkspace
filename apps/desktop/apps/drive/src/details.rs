@@ -15,7 +15,7 @@ use ows_api::drive::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words, Workspace,
     fields::problem,
-    parts::{Worded, column, confirm, icon_button, quiet, row, small_button, symbol},
+    parts::{Worded, column, confirm, icon_button, quiet, row, signed, small_button, symbol},
     picture::picture,
     pieces::{tab, tabs},
     when,
@@ -290,6 +290,9 @@ impl Details {
             "tab-review"
         };
         tab(name, cx.text(text), self.part == part, cx)
+            .when(part == Part::Review, |tab| {
+                signed(tab, "admin_panel_settings")
+            })
             .on_click(cx.listener(move |this, _, _, cx| this.turn_to(part, cx)))
             .named(name)
     }

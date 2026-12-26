@@ -255,11 +255,12 @@ pub fn origin(post: &Post, cx: &App) -> Option<Div> {
     });
     // The words and the link wrap beside the sign, not below it.
     let said = row().flex_1().min_w_0().flex_wrap().gap_x(px(6.));
+    let sign = symbol(marks::FORWARD).size(px(16.));
     let line = row()
         .relative()
         .items_start()
         .gap(px(6.))
-        .child(symbol("forward").flex_none().mt(px(2.)).size(px(16.)))
+        .child(sign.flex_none().mt(px(2.)))
         .child(said.child(quiet(words, cx)).children(there));
     Some(div().child(line.named("forwarded")))
 }

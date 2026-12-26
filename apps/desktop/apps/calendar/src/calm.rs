@@ -140,7 +140,7 @@ pub fn date(
         .justify_center()
         .bg(cx.paint().surface)
         .text_color(cx.paint().on_surface_variant)
-        .child(symbol("event").size(px(16.)));
+        .child(symbol("calendar_month").size(px(16.)));
     let field = field.w(px(152. + 2. * room)).px(px(room));
     let field = field.child(picker).child(sign);
     div().relative().flex_none().child(field).named(id)

@@ -519,11 +519,12 @@ impl Detail {
 
     fn draw_source(&self, cx: &Context<Self>) -> Option<Div> {
         let (icon, name, route) = self.source()?;
-        let label = cx.text(if route.is_some() {
-            name
+        let (icon, name) = if route.is_some() {
+            (icon, name)
         } else {
-            "todos.source.gone"
-        });
+            ("lock", "todos.source.gone")
+        };
+        let label = cx.text(name);
         Some(
             row().child(
                 small_button("source")
@@ -609,7 +610,7 @@ impl Render for Detail {
         let plan = self.draw_plan(window, cx);
         let lists = self.draw_lists(cx);
         let mut lines: Vec<AnyElement> =
-            vec![line("event", cx.text("todos.due"), due, cx).into_any_element()];
+            vec![line("calendar_month", cx.text("todos.due"), due, cx).into_any_element()];
         // What has no day cannot come again.
         let repeat = self.due_date().filter(|_| edit);
         lines.extend(repeat.map(|date| {
@@ -618,11 +619,11 @@ impl Render for Detail {
         }));
         lines.extend([
             line("schedule", cx.text("todos.planned"), plan, cx).into_any_element(),
-            line("list_alt", cx.text("todos.list"), lists, cx).into_any_element(),
+            line("checklist", cx.text("todos.list"), lists, cx).into_any_element(),
         ]);
         let related = related.map(|value| line("group", cx.text("todos.people"), value, cx));
         lines.extend(related.map(IntoElement::into_any_element));
-        let assign = assign.map(|value| line("assignment_ind", cx.text("todos.assign"), value, cx));
+        let assign = assign.map(|value| line("person_add", cx.text("todos.assign"), value, cx));
         lines.extend(assign.map(IntoElement::into_any_element));
         let steps = self.item.parent.is_none();
         let steps = steps.then(|| self.draw_steps(window, cx));

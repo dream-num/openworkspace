@@ -76,7 +76,7 @@ impl Timeline {
         let arrange = arranges(&self.room).then(|| {
             let (room, thread) = (self.room.clone(), root.id.clone());
             let words = cx.text("chat.meeting.arrange");
-            icon_button("arrange-in-thread", "event", words)
+            icon_button("arrange-in-thread", "calendar_month", words)
                 .on_click(move |_, window, cx| {
                     ask_meeting(&room, Some(thread.clone()), window, cx);
                 })

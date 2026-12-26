@@ -14,7 +14,7 @@ use ows_ui::{
     cards::{Tone, block, lines, note},
     files,
     form::{Choice, Form, choices},
-    parts::{Ask, quiet, row, toast, toast_note},
+    parts::{Ask, glyph, quiet, row, symbol, toast, toast_note},
 };
 
 const STYLES: [&str; 5] = ["balanced", "concise", "detailed", "friendly", "formal"];
@@ -78,6 +78,8 @@ impl Sheet for Instructions {
                 (_, Some(value)) => value.into(),
                 (_, None) => "\u{2013}".into(),
             };
+            let locked = item.locked.as_ref();
+            let locked = locked.map(|_| symbol("lock").size(px(14.)).flex_none());
             let source = match &item.locked {
                 Some(reason) => {
                     cx.text_with("copilot.profile.locked", &[("reason", reason.into())])
@@ -98,7 +100,15 @@ impl Sheet for Instructions {
                             .child(cx.text(&format!("copilot.profile.{id}"))),
                     )
                     .child(div().flex_1().min_w_0().whitespace_normal().child(value))
-                    .child(quiet(source, cx).flex_none().pt(px(1.)))
+                    .child(
+                        row()
+                            .flex_none()
+                            .gap(px(4.))
+                            .pt(px(1.))
+                            .text_color(cx.paint().on_surface_variant)
+                            .children(locked)
+                            .child(quiet(source, cx)),
+                    )
                     .into_any_element(),
             )
         });
@@ -108,9 +118,11 @@ impl Sheet for Instructions {
             .on_click(cx.listener(|board, _, window, cx| change(board, window, cx)));
         let title = cx.text("copilot.profile.title");
         let import = press("import-instructions", "copilot.profile.import", cx)
+            .icon(glyph("place_item"))
             .disabled(board.busy)
             .on_click(cx.listener(|board, _, window, cx| import(board, window, cx)));
         let export = press("export-instructions", "copilot.profile.export", cx)
+            .icon(glyph("download"))
             .on_click(cx.listener(|board, _, window, cx| export(board, window, cx)));
         let actions = vec![
             import.into_any_element(),

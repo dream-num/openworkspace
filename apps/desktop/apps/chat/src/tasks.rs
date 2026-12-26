@@ -16,8 +16,8 @@ use ows_api::{chat, todos};
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open,
     parts::{
-        Worded, column, confirm, empty, failed, glyph, icon_button, quiet, row, small_button,
-        toast_problem, waiting,
+        Worded, column, confirm, empty, failed, glyph, icon_button, quiet, row, signed,
+        small_button, toast_problem, waiting,
     },
     people::person,
 };
@@ -191,7 +191,7 @@ impl Tasks {
             let name = SharedString::from(format!("discuss {}", item.title));
             icon_button(
                 SharedString::from(format!("discuss {id}")),
-                "chat",
+                "comment",
                 cx.text("chat.tasks.discuss"),
             )
             .on_click(cx.listener(move |_, _, window, cx| {
@@ -459,7 +459,7 @@ impl Render for Tasks {
             board.items.iter().partition(|item| item.state == "done");
         let add = board.can_create.then(|| {
             small_button("add-task")
-                .icon(glyph("add"))
+                .icon(glyph("check_circle"))
                 .worded(cx.text("chat.tasks.new"))
                 .on_click(cx.listener(|this, _, window, cx| this.edit(None, window, cx)))
                 .named("add-task")
@@ -474,12 +474,13 @@ impl Render for Tasks {
         let count = i64::try_from(pending.len()).unwrap_or(0);
         let proposed = (count > 0).then(|| {
             let words = cx.text_with("chat.tasks.pendingCount", &[("count", count.into())]);
+            let private = marks::note(cx.text("chat.tasks.onlyYou"), cx);
             row()
                 .px(px(12.))
                 .pt(px(8.))
                 .gap(px(6.))
                 .child(words)
-                .child(marks::note(cx.text("chat.tasks.onlyYou"), cx))
+                .child(signed(private, "lock"))
         });
         let nothing = open_ones
             .is_empty()

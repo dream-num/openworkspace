@@ -17,7 +17,7 @@ use ows_client::{Api, api::Answer};
 use ows_ui::{
     Named, Paints, Route, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
-    cards::{block, lines},
+    cards::{block, block_with, lines},
     open,
     parts::{column, quiet, row, switch, symbol},
     pick::small_choice_button,
@@ -305,7 +305,8 @@ fn answers(
     }
     let none =
         (!every && flows.is_empty()).then(|| quiet(cx.text("copilot.work.approvalsNone"), cx));
-    block(
+    block_with(
+        "fact_check",
         cx.text("copilot.work.approvals"),
         Some(cx.text("copilot.work.approvalsLead")),
         vec![],

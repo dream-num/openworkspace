@@ -28,6 +28,7 @@ use ows_ui::{
         switch, symbol, toast_problem, waiting,
     },
     people::{self, Face},
+    pieces::star,
 };
 use questions::Questions;
 use serde_json::{Value, json};
@@ -143,6 +144,7 @@ pub fn open_agent(room: &Room, window: &mut Window, cx: &mut App) {
         } else {
             "chat.spaceAgent.title"
         });
+        let title = row().gap(px(8.)).child(star(22.)).child(title);
         ows_ui::parts::framed(dialog, title, 640.).child(view.clone())
     });
 }
@@ -470,21 +472,24 @@ impl SpaceAgent {
         let mut choices = vec![];
         if let Some(space) = &offers.space {
             let label = cx.text("chat.spaceAgent.dedicated");
-            choices.push((space.id.clone(), label, "chat.spaceAgent.sharedHint"));
+            let hint = "chat.spaceAgent.sharedHint";
+            choices.push((space.id.clone(), "group", label, hint));
         }
         if let Some(own) = &offers.own {
             let label = named("chat.spaceAgent.own", &own.name, cx);
-            choices.push((String::new(), label, "chat.spaceAgent.personalHint"));
+            let hint = "chat.spaceAgent.personalHint";
+            choices.push((String::new(), "contacts", label, hint));
         }
         for one in &offers.organization {
             let label = named("chat.spaceAgent.ofOrganization", &one.name, cx);
-            choices.push((one.id.clone(), label, "chat.spaceAgent.organizationHint"));
+            let hint = "chat.spaceAgent.organizationHint";
+            choices.push((one.id.clone(), "corporate_fare", label, hint));
         }
         if choices.is_empty() {
             return quiet(cx.text("chat.spaceAgent.noOwn"), cx).into_any_element();
         }
         let choices = choices.into_iter().enumerate().map(|(at, choice)| {
-            let (id, label, hint) = choice;
+            let (id, icon, label, hint) = choice;
             let on = draft.who == id;
             let radio = Radio::new(("who", at))
                 .label(label)
@@ -492,14 +497,15 @@ impl SpaceAgent {
                 .on_click(cx.listener(move |this, _: &bool, _, cx| {
                     this.change(cx, |draft| draft.who = id.clone());
                 }));
-            column()
-                .child(
-                    div()
-                        .relative()
-                        .child(radio)
-                        .named(format!("agent-choice {at}")),
-                )
-                .child(quiet(cx.text(hint), cx).pl(px(24.)))
+            let radio = div().relative().child(radio);
+            let choice = column()
+                .child(radio.named(format!("agent-choice {at}")))
+                .child(quiet(cx.text(hint), cx).pl(px(24.)));
+            row()
+                .items_start()
+                .gap(px(8.))
+                .child(symbol(icon).size(px(20.)).flex_none())
+                .child(choice.flex_1().min_w_0())
         });
         let choices: Vec<_> = choices.collect();
         let choices = column().gap(px(10.)).children(choices);
@@ -543,7 +549,12 @@ impl SpaceAgent {
             None if may => body
                 .child(self.offers(draft, cx))
                 .child(self.duties(draft, may, cx))
-                .child(quiet(cx.text("chat.spaceAgent.startMode"), cx)),
+                .child(
+                    row()
+                        .gap(px(6.))
+                        .child(symbol("chat").size(px(16.)).flex_none())
+                        .child(quiet(cx.text("chat.spaceAgent.startMode"), cx)),
+                ),
             None => body.child(cx.text("chat.spaceAgent.none")),
         };
         // Only an agent that belongs to this space takes its name here; any other is named by who it belongs to.
@@ -573,7 +584,7 @@ impl SpaceAgent {
                     ))
                     .child(self.fold(
                         "agent-rules",
-                        "rule",
+                        "chat",
                         "chat.spaceAgent.rules",
                         |cx| draft.draw_rules(may, cx),
                         cx,

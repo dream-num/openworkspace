@@ -4,12 +4,11 @@ use gpui::{
     AnyElement, App, Div, Entity, FontWeight, IntoElement, ParentElement, SharedString, Styled,
     Window, div, prelude::*, px,
 };
-use gpui_component::{Sizable, button::ButtonVariants};
+use gpui_component::{Icon, Sizable, button::ButtonVariants};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
     Named, Paints, Route, Words, open,
-    parts::{Pressed, Worded, chip, column, empty, glyph, icon_button, row, small_button},
-    pieces::app_tile,
+    parts::{Pressed, Worded, chip, column, empty, glyph, icon_button, row, small_button, symbol},
 };
 use serde_json::json;
 
@@ -30,9 +29,22 @@ pub fn assistant(words: impl Into<String>) -> Route {
         .with("prompt", words)
 }
 
-/// The mark of a project, in the color of the app. One of its own for each would say nothing, as nobody chose it.
-pub fn project_tile(size: f32, cx: &App) -> Div {
-    app_tile("projects", size, cx)
+/// The sign of a project, the page's folder. One of its own for each would say nothing, as nobody chose it.
+pub fn project_sign(size: f32, cx: &App) -> Icon {
+    symbol("folder_special")
+        .size(px(size))
+        .text_color(cx.paint().primary)
+}
+
+/// The same on a ground, at the head of a project.
+pub fn project_tile(cx: &App) -> Div {
+    row()
+        .flex_none()
+        .size(px(33.))
+        .justify_center()
+        .rounded(px(12.))
+        .bg(cx.paint().primary_container)
+        .child(project_sign(20., cx))
 }
 
 /// The title of a part with what leads on from it.
@@ -89,7 +101,7 @@ pub fn event_ties(goal: &Project, event: &Item, cx: &App) -> Option<AnyElement> 
     let to = place(&goal.id, "graph").with("focus", focus);
     let button = icon_button(
         SharedString::from(format!("ties {}", event.id)),
-        "hub",
+        "radar",
         cx.text("projects.plan.relations"),
     );
     Some(

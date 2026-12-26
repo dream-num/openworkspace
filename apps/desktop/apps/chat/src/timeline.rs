@@ -684,7 +684,7 @@ impl Render for Timeline {
                 } else {
                     (cx.text("chat.noMessagesYet"), None)
                 };
-                empty("chat", title, lead, cx).into_any_element()
+                empty("comment", title, lead, cx).into_any_element()
             }
             Loaded::Ready(()) => list(self.list.clone(), cx.processor(Self::line))
                 .size_full()

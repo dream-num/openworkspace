@@ -287,7 +287,7 @@ impl Agent {
         } else {
             self.button(
                 "hold-agent",
-                "pause",
+                "pause_circle",
                 "meet.hosting.hold",
                 false,
                 cx,

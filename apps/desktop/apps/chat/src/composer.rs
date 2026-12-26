@@ -9,6 +9,7 @@ use crate::{
     format::{self, Bold, Bullets, Dictate, Italic, Line, Link, Screenshot, Strike, Underline},
     mention::Offers,
     picker::{Picked, Picker},
+    resource,
     text::{self, LIMIT, units},
     wire::{Post, Room, again},
 };
@@ -27,7 +28,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
-    parts::{column, icon_button, menu_item, quiet, row, symbol},
+    parts::{column, icon_button, menu_item, quiet, row, signed, symbol},
 };
 use std::{cell::Cell, collections::HashMap, rc::Rc, time::Duration};
 
@@ -429,7 +430,7 @@ impl Composer {
             (Some(_), _) => ("edit", cx.text("chat.editingMessage"), "chat.cancel"),
             (None, Some(quote)) => {
                 let words = format!("{}: {}", quote.name, quote.words);
-                ("format_quote", words.into(), "chat.quote.cancel")
+                ("reply", words.into(), "chat.quote.cancel")
             }
             _ => return None,
         };
@@ -459,10 +460,13 @@ impl Composer {
         let cards = self.cards.values().filter_map(|card| {
             let url = card.url.clone().filter(|url| there(url))?;
             let name = card.name.clone().unwrap_or_else(|| url.clone());
-            Some((url, "link", name))
+            Some((url, resource::icon(card, 16., cx), name))
         });
         let preview = self.preview.iter().filter(|preview| there(&preview.url));
-        let preview = preview.map(|one| (one.url.clone(), "open_in_new", one.title.clone()));
+        let preview = preview.map(|one| {
+            let sign = symbol("language").size(px(16.)).into_any_element();
+            (one.url.clone(), sign, one.title.clone())
+        });
         let all: Vec<_> = cards.chain(preview).collect();
         let shown = all.into_iter().map(|(url, icon, name)| {
             let away = icon_button(
@@ -483,7 +487,7 @@ impl Composer {
                 .border_1()
                 .border_color(paint.outline_variant)
                 .rounded(px(6.))
-                .child(symbol(icon).size(px(16.)))
+                .child(icon)
                 .child(
                     div()
                         .min_w_0()
@@ -538,8 +542,20 @@ impl Composer {
                     menu
                 };
                 let extras = [
-                    (tasks, "add-task", "task_alt", "chat.tasks.new", Extra::Task),
-                    (makes, "add-poll", "ballot", "chat.poll.create", Extra::Poll),
+                    (
+                        tasks,
+                        "add-task",
+                        "check_circle",
+                        "chat.tasks.new",
+                        Extra::Task,
+                    ),
+                    (
+                        makes,
+                        "add-poll",
+                        "checklist",
+                        "chat.poll.create",
+                        Extra::Poll,
+                    ),
                     (
                         makes,
                         "add-survey",
@@ -550,7 +566,7 @@ impl Composer {
                     (
                         arranges,
                         "add-times",
-                        "event",
+                        "calendar_month",
                         "chat.meeting.arrange",
                         Extra::Meeting,
                     ),
@@ -577,7 +593,7 @@ impl Composer {
         }
         let plain = self.room.kind() == "ephemeral";
         let editing = self.editing.is_some();
-        let format = icon_button("format", "text_format", cx.text("chat.formatting"))
+        let format = icon_button("format", "text_fields", cx.text("chat.formatting"))
             .selected(self.formats)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.formats = !this.formats;
@@ -588,10 +604,11 @@ impl Composer {
                 this.open_emoji(event.position(), window, cx);
             },
         ));
-        let (icon, label) = if editing {
-            ("check", "chat.saveEdit")
-        } else {
-            ("send", "chat.send")
+        let can_send = self.can_send(cx);
+        let (icon, label) = match (editing, can_send) {
+            (true, _) => ("check", "chat.saveEdit"),
+            (_, true) => ("send-fill", "chat.send"),
+            _ => ("send", "chat.send"),
         };
         let left = LIMIT as i64 - units(&self.field.read(cx).value()) as i64;
         let paint = cx.paint();
@@ -600,7 +617,6 @@ impl Composer {
             count.when(left < 0, |count| count.text_color(paint.error))
         });
         // It takes its color only once there is something to send.
-        let can_send = self.can_send(cx);
         let send = icon_button("send", icon, cx.text(label))
             .when(can_send, |send| send.primary())
             .disabled(!can_send)
@@ -745,7 +761,7 @@ impl Render for Composer {
             .child(boxed)
             .children(emoji)
             .children(self.meeting.then(|| {
-                let words = cx.text("chat.meeting");
+                let words = crate::marks::state(cx.text("chat.meeting"), cx);
                 let leave = icon_button("no-meeting", "close", cx.text("chat.removeMeeting"));
                 let leave = leave.small().on_click(cx.listener(|this, _, _, cx| {
                     this.meeting = false;
@@ -755,7 +771,7 @@ impl Render for Composer {
                 row()
                     .gap(px(4.))
                     .pt(px(6.))
-                    .child(crate::marks::state(words, cx))
+                    .child(signed(words, "video_call"))
                     .child(leave.named("no-meeting"))
             }))
     }

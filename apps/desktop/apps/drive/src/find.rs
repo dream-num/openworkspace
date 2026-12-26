@@ -231,7 +231,7 @@ impl Finder {
         let names = typed.names();
         if names.is_empty() {
             let again =
-                |line: &String| Choice::Search(Query::parse(line), line.clone().into(), "history");
+                |line: &String| Choice::Search(Query::parse(line), line.clone().into(), "search");
             return self.recent.iter().map(again).collect();
         }
         let clock = &Workspace::of(cx).clock;
@@ -272,7 +272,7 @@ impl Finder {
                     ..without(word)
                 };
                 let text = cx.text_with("drive.days.year", &[("year", word.as_str().into())]);
-                choices.push(Choice::Search(query, text, "schedule"));
+                choices.push(Choice::Search(query, text, "calendar_month"));
             }
             let person = files
                 .owners()
@@ -286,7 +286,7 @@ impl Finder {
                 };
                 let name = owner.name.as_str();
                 let text = cx.text_with("drive.search.ownedBy", &[("name", name.into())]);
-                choices.push(Choice::Search(query, text, "person"));
+                choices.push(Choice::Search(query, text, "group"));
             }
         }
         choices
@@ -354,7 +354,7 @@ impl Finder {
                 None,
             ),
             Choice::Search(query, text, icon) => {
-                let remembered = (*icon == "history").then(|| query.to_string());
+                let remembered = (*icon == "search").then(|| query.to_string());
                 (
                     format!("search {text}"),
                     // A file has the color of its kind, and a search is quiet.

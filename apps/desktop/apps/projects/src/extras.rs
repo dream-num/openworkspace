@@ -329,7 +329,7 @@ impl Extras {
             let day = day.map_or_else(|_| mark.date.clone(), |day| cx.clock().date_of(day));
             small_button(SharedString::from(format!("mark {}", mark.id)))
                 .selected(on)
-                .icon(glyph(if on { "check" } else { "flag" }).size(px(14.)))
+                .icon(glyph(if on { "check" } else { "add" }).size(px(14.)))
                 .worded(format!("{} \u{b7} {day}", mark.title))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if on {

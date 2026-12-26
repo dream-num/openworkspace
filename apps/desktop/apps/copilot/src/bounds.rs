@@ -7,18 +7,27 @@ use crate::{
     sources::{self, Source},
 };
 use gpui::{
-    AnyElement, Context, Entity, IntoElement, ParentElement, Role, SharedString, Styled, Window,
-    div, prelude::*, px,
+    AnyElement, App, Context, Entity, IntoElement, ParentElement, Role, SharedString, Styled,
+    Window, div, prelude::*, px,
 };
 use gpui_component::button::ButtonVariants;
 use ows_ui::{
     Answer, Calls, Named, Paints, Words, Workspace,
     beside::Now,
     parts::{column, quiet, row, symbol, tiny_button, tiny_icon_button, toast_note, toast_problem},
+    pieces::app_mark,
 };
 
+/// The icon of what a question can be limited to. An app of the workspace has its own mark, in its color.
+pub fn sign(icon: &str, size: f32, cx: &App) -> AnyElement {
+    match icon.strip_prefix("app-") {
+        Some(app) => app_mark(app, size, cx),
+        None => symbol(icon).size(px(size)).flex_none().into_any_element(),
+    }
+}
+
 /// Something a question is limited to, or can be: one line, however long its name is.
-fn limit(icon: &str, name: SharedString) -> gpui::Div {
+fn limit(icon: &str, name: SharedString, cx: &App) -> gpui::Div {
     row()
         .relative()
         .h(px(26.))
@@ -27,7 +36,7 @@ fn limit(icon: &str, name: SharedString) -> gpui::Div {
         .pl(px(8.))
         .rounded(px(6.))
         .text_size(px(13.))
-        .child(symbol(icon).size(px(16.)).flex_none())
+        .child(sign(icon, 16., cx))
         .child(
             div()
                 .min_w_0()
@@ -189,7 +198,7 @@ impl Composer {
                     cx.notify();
                 }))
                 .named("leave-out-page");
-            limit(about.icon, name)
+            limit("keep", name, cx)
                 .bg(paint.primary_container)
                 .text_color(paint.on_primary_container)
                 .child(away)
@@ -208,7 +217,7 @@ impl Composer {
             let name = name(&seen, cx);
             let words = [("name", (&*name).into())];
             let words = cx.text_with("copilot.screen.ask", &words);
-            limit("add", words)
+            limit("keep", words, cx)
                 .id("ask-about")
                 .role(Role::Button)
                 .tab_index(0)
@@ -284,7 +293,7 @@ impl Composer {
                 cx.notify();
             }))
             .named(format!("leave-out {}", source.name));
-            limit(source.icon, title.into())
+            limit(source.icon, title.into(), cx)
                 .bg(paint.primary_container)
                 .text_color(paint.on_primary_container)
                 .child(away)

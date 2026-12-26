@@ -13,10 +13,10 @@ use ows_api::drive::{
     publish_list::Submission,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Route, Words,
+    Calls, Loaded, Named, Paints, Route, Words,
     fields::{Offer, hint, panel, problem, select},
     open,
-    parts::{button, column, field, quiet, row, waiting},
+    parts::{button, column, field, quiet, row, symbol, waiting},
 };
 
 struct Publishing {
@@ -134,13 +134,23 @@ impl Publishing {
         let drive = sent.target_drive_name.as_str();
         column()
             .gap(px(12.))
-            .child(div().child(cx.text_with(
-                "drive.publish.submittedSummary",
-                &[
-                    ("approved", sent.approved_count.into()),
-                    ("required", sent.required_approvals.into()),
-                ],
-            )))
+            .child(
+                row()
+                    .gap(px(8.))
+                    .child(
+                        symbol("check_circle")
+                            .size(px(20.))
+                            .flex_none()
+                            .text_color(cx.paint().success),
+                    )
+                    .child(div().min_w_0().child(cx.text_with(
+                        "drive.publish.submittedSummary",
+                        &[
+                            ("approved", sent.approved_count.into()),
+                            ("required", sent.required_approvals.into()),
+                        ],
+                    ))),
+            )
             .child(quiet(
                 cx.text_with("drive.publish.submittedTarget", &[("drive", drive.into())]),
                 cx,
@@ -233,18 +243,20 @@ impl Render for Publishing {
         let mut hints = vec![];
         if let Some(rules) = rules {
             if !rules.enabled {
-                hints.push(cx.text("drive.publish.notEnabledHint"));
+                hints.push(("", cx.text("drive.publish.notEnabledHint")));
             }
             let count = rules.required_approvals;
-            hints.push(cx.text_with(
+            let approvals = cx.text_with(
                 "drive.publish.requiredApprovals",
                 &[("count", count.into())],
-            ));
-            hints.push(cx.text(if rules.lock_on_publish {
+            );
+            hints.push(("admin_panel_settings", approvals));
+            let lock = cx.text(if rules.lock_on_publish {
                 "drive.publish.autoLockOn"
             } else {
                 "drive.publish.autoLockOff"
-            }));
+            });
+            hints.push(("lock", lock));
         }
         let text = cx.text(if self.busy {
             "drive.publish.submitting"
@@ -260,7 +272,15 @@ impl Render for Publishing {
                     row().child(target),
                     cx,
                 )
-                .children(hints.into_iter().map(|text| hint(text, cx))),
+                .children(hints.into_iter().map(|(icon, text)| {
+                    let ink = cx.paint().on_surface_variant;
+                    let icon = (!icon.is_empty())
+                        .then(|| symbol(icon).size(px(16.)).flex_none().text_color(ink));
+                    row()
+                        .gap(px(6.))
+                        .children(icon)
+                        .child(hint(text, cx).min_w_0())
+                })),
             )
             .when(!self.labels.is_empty(), |form| {
                 form.child(field(

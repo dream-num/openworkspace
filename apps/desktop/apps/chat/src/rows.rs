@@ -144,7 +144,7 @@ impl Chat {
         } else {
             root.line(cx)
         };
-        let icon = if followed { "star" } else { "chat_bubble" };
+        let icon = if followed { "star-fill" } else { "comment" };
         // Its icon stands under the middle of the conversation's face, and its words under the name.
         side_row(SharedString::from(format!("thread {}", root.id)), here, cx)
             .pl(px(NAMES - 24.))
@@ -250,7 +250,7 @@ impl Chat {
             } else {
                 "chat.ephemeral.badge"
             };
-            small("timer", why)
+            small("schedule", why)
         });
         let new = marks::named(&room.id, waiting, room.mentions, cx);
         let new = new.or_else(|| {
@@ -336,7 +336,7 @@ impl Chat {
             .children(
                 room.pinned_at
                     .is_some()
-                    .then(|| small("keep", "chat.pinned")),
+                    .then(|| small("keep-fill", "chat.pinned")),
             )
             .children(ends)
             .children(
@@ -345,7 +345,7 @@ impl Chat {
             )
             .children(
                 (room.paused_until(cx).is_some() && !room.muted())
-                    .then(|| small("notifications_paused", "chat.pauseNotifications")),
+                    .then(|| small("notifications_off", "chat.pauseNotifications")),
             )
             .children(new);
         side_row(id.clone(), is_open, cx)

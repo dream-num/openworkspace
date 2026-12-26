@@ -105,23 +105,23 @@ impl Source {
 /// How a kind of thing is called, its icon, and its place in the list. What only a project's own list offers has none.
 fn known(kind: &str) -> Option<(&'static str, &'static str, usize)> {
     Some(match kind {
-        "drive.file" => ("copilot.source.files", "folder", 0),
-        "calendar.event" => ("copilot.source.calendar", "calendar_month", 1),
-        "mail.message" => ("copilot.source.mail", "mail", 2),
-        "chat.message" => ("copilot.source.chat", "forum", 3),
-        "todos.item" => ("copilot.source.tasks", "task_alt", 4),
-        "contacts.contact" => ("copilot.source.contacts", "contacts", 5),
+        "drive.file" => ("copilot.source.files", "app-drive", 0),
+        "calendar.event" => ("copilot.source.calendar", "app-calendar", 1),
+        "mail.message" => ("copilot.source.mail", "app-mail", 2),
+        "chat.message" => ("copilot.source.chat", "app-chat", 3),
+        "todos.item" => ("copilot.source.tasks", "app-tasks", 4),
+        "contacts.contact" => ("copilot.source.contacts", "app-contacts", 5),
         "projects.policy" => ("copilot.source.policies", "menu_book", 6),
-        "minutes.summary" => ("copilot.source.minutes", "list_alt", 7),
-        "transcription.transcript" => ("copilot.source.transcripts", "record_voice_over", 8),
-        "sites.site" => ("copilot.source.sites", "web", 9),
+        "minutes.summary" => ("copilot.source.minutes", "assignment", 7),
+        "transcription.transcript" => ("copilot.source.transcripts", "audio_file", 8),
+        "sites.site" => ("copilot.source.sites", "app-sites", 9),
         "automation.externalRef" => ("copilot.source.externalRecords", "open_in_new", 10),
         _ => return None,
     })
 }
 /// The name of a kind of thing, for what an answer cites.
 pub fn name_of(kind: &str, language: Language) -> (String, &'static str) {
-    let (id, icon, _) = known(kind).unwrap_or(("copilot.source.unnamed", "draft", 0));
+    let (id, icon, _) = known(kind).unwrap_or(("copilot.source.unnamed", "flip_to_front", 0));
     (language.text(id).to_string(), icon)
 }
 
@@ -245,7 +245,7 @@ pub fn kept(run: &Turn) -> Option<Kept> {
             },
             name: name.unwrap_or_default(),
             detail: String::new(),
-            icon: "assignment",
+            icon: "folder_special",
         })
     });
     let projects: Vec<_> = projects.collect();
@@ -267,7 +267,7 @@ pub fn projects(api: &Api, query: &str) -> Answer<Vec<Source>> {
         },
         name: project.title,
         detail: project.owner.unwrap_or_default(),
-        icon: "assignment",
+        icon: "folder_special",
     });
     Ok(projects.collect())
 }
@@ -283,7 +283,7 @@ pub fn project(api: &Api, id: &str) -> Answer<Source> {
         },
         name,
         detail: String::new(),
-        icon: "assignment",
+        icon: "folder_special",
     })
 }
 
@@ -300,7 +300,7 @@ mod tests {
             },
             name: "Line 4".into(),
             detail: String::new(),
-            icon: "assignment",
+            icon: "folder_special",
         };
         let selection = source.selection("\u{1f600} How is @Line 4?");
         let mentions = selection.mentions.unwrap();

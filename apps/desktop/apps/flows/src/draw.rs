@@ -37,7 +37,7 @@ pub fn unread(
     if error.code() != "not_found" {
         return failed(error, again, cx);
     }
-    empty("link_off", cx.text(gone), None, cx).child(
+    empty("error", cx.text(gone), None, cx).child(
         small_button("retry")
             .icon(glyph("refresh"))
             .worded(cx.text("ui.retry"))
@@ -155,6 +155,7 @@ pub fn color_of(icon: &str, cx: &App) -> Hsla {
         "app-tables" => kind::look("base", cx).1,
         "app-slides" => kind::look("slide", cx).1,
         "app-whiteboard" => kind::look("board", cx).1,
+        "app-smartdoc" => kind::look("smartdoc", cx).1,
         "description-fill" => kind::look("doc", cx).1,
         _ => app_color(icon.strip_prefix("app-").unwrap_or("flows")),
     }

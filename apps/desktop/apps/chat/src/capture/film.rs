@@ -69,7 +69,7 @@ impl Shown {
             .rounded_full()
             .bg(paint.primary)
             .text_color(paint.on_primary)
-            .child(glyph("hourglass").size(px(24.)));
+            .child(glyph("progress_activity").size(px(24.)));
         let bar = div()
             .absolute()
             .left_0()

@@ -213,7 +213,7 @@ impl Render for Materials {
         let held = goal.keeps() == Some(true);
         let add = goal.editable().then(|| {
             small_button("add-file")
-                .icon(glyph("add").size(px(16.)))
+                .icon(glyph("note_add").size(px(18.)))
                 .worded(cx.text("projects.add"))
                 .on_click(cx.listener(|this, _, window, cx| this.add(window, cx)))
                 .named("add-file")

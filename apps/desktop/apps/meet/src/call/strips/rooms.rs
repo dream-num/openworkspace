@@ -89,10 +89,7 @@ impl CallView {
         if let Some(said) = said {
             let label = cx.text("meet.interaction.broadcastLabel");
             let text = format!("{label}: {said}").into();
-            strips.push(
-                self.strip("campaign", text, vec![], cx)
-                    .named("said-to-rooms"),
-            );
+            strips.push(self.strip("send", text, vec![], cx).named("said-to-rooms"));
         }
         if let Some((text, call)) = help {
             let go = call.map(|call| {

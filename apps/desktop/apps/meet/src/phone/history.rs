@@ -77,7 +77,7 @@ pub fn draw(
         .py(px(10.))
         .rounded(px(8.))
         .hover(|row| row.bg(paint.surface_container))
-        .child(symbol("dialpad").size(px(18.)).text_color(if missed {
+        .child(symbol("call").size(px(18.)).text_color(if missed {
             paint.error
         } else {
             paint.on_surface_variant

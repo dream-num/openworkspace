@@ -284,7 +284,12 @@ impl Active {
         let plain =
             |id, icon, name: &str, cx: &App| round(id, icon, cx.text(name), Tone::Plain, size, cx);
 
-        let audio = plain("phone-audio", "volume_up", "meet.phone.audioDevice", cx);
+        let audio = plain(
+            "phone-audio",
+            "volume_up-fill",
+            "meet.phone.audioDevice",
+            cx,
+        );
         let audio = audio.on_click(cx.listener(|this, _, window, cx| {
             let view = cx.new(|cx| Sound::new(this.phone.clone(), cx));
             panel(
@@ -301,9 +306,9 @@ impl Active {
             panel(|cx| cx.text("meet.phone.details"), 420., view, window, cx);
         }));
         let (icon, name, tone) = if muted {
-            ("mic_off-fill", "meet.phone.unmute", Tone::Off)
+            ("mic_off", "meet.phone.unmute", Tone::Off)
         } else {
-            ("mic-fill", "meet.phone.mute", Tone::Plain)
+            ("mic", "meet.phone.mute", Tone::Plain)
         };
         let mute = round("phone-mute", icon, cx.text(name), tone, size, cx);
         let mute = mute.on_click(cx.listener(|this, _, _, cx| {
@@ -311,7 +316,7 @@ impl Active {
         }));
         let small = plain(
             "phone-minimize",
-            "close_fullscreen",
+            "fullscreen_exit",
             "meet.phone.minimize",
             cx,
         );

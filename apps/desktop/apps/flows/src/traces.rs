@@ -20,7 +20,9 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words,
     cards::block,
     open,
-    parts::{Worded, card, chip, column, failed, quiet, row, small_button, symbol, waiting_rows},
+    parts::{
+        Worded, card, chip, column, failed, quiet, row, signed, small_button, symbol, waiting_rows,
+    },
     pieces::{ground, page},
     texts::grouped,
 };
@@ -308,6 +310,7 @@ impl Traces {
                             .child(record.display_label.clone()),
                     )
                     .child(quiet(record.status_as_of_text.clone(), cx))
+                    .child(symbol("open_in_new").size(px(14.)))
                     .named(format!("record {}", record.record_id))
             })
             .collect();
@@ -321,7 +324,10 @@ impl Traces {
                 .flex_wrap()
                 .gap(px(6.))
                 .child(plain(cx.text_with("flows.trace.hopCount", &hops)))
-                .child(plain(long(whole.summary.total_duration_ms, cx)))
+                .child(signed(
+                    plain(long(whole.summary.total_duration_ms, cx)),
+                    "schedule",
+                ))
                 .children(whole.correlation_ids.iter().map(|id| {
                     plain(cx.text_with("flows.trace.correlationChip", &[("id", id.into())]))
                 }))

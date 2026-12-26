@@ -131,7 +131,7 @@ impl Render for OwnModel {
             (_, Some((_, Chat::Text(chat)))) => chat.clone().into_any_element(),
             (Loaded::Ready(_), None) => {
                 let none = cx.text("copilot.ownModel.none");
-                empty("tune", none, None, cx).into_any_element()
+                empty("smart_toy", none, None, cx).into_any_element()
             }
         };
         let key = self.key.ready();

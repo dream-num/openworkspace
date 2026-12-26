@@ -181,7 +181,7 @@ impl Render for Requests {
         let center = small_button("approval-center")
             .ghost()
             .worded(cx.text("projects.approval.center"))
-            .child(glyph("chevron_right"))
+            .child(glyph("open_in_new").size(px(16.)))
             .on_click(|_, window, cx| open(Route::of(["approvals"]), window, cx))
             .named("approval-center");
         let refresh = icon_button(
@@ -202,7 +202,7 @@ impl Render for Requests {
                 } else {
                     "projects.approval.none"
                 };
-                nothing("approval", cx.text(words), cx)
+                nothing("assignment", cx.text(words), cx)
                     .h(px(320.))
                     .into_any_element()
             }

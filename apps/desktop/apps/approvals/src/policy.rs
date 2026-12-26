@@ -264,7 +264,7 @@ impl Designer {
         let table = self.line("/reportingBaseTableId", Kind::Text, "", window, cx);
         let sync = self.id.as_ref().filter(|_| !id.is_empty()).map(|_| {
             button("sync-report")
-                .icon(glyph("sync"))
+                .icon(glyph("refresh"))
                 .label(cx.text("approvals.designer.syncNow"))
                 .disabled(self.busy)
                 .on_click(cx.listener(|this, _, window, cx| this.sync_report(window, cx)))

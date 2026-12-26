@@ -73,11 +73,14 @@ pub fn entry() -> Entry {
 
 const VIEWS: [(&str, &str); 5] = [
     ("awaiting_me", "schedule"),
-    ("sent", "outbox"),
+    ("sent", "send"),
     ("decided_by_me", "task_alt"),
-    ("copied_to_me", "folder_copy"),
-    ("all", "checklist"),
+    ("copied_to_me", "content_copy"),
+    ("all", "check"),
 ];
+
+/// Those of the icons on the left that are filled while their place is open.
+const FILLED: [&str; 3] = ["schedule", "send", "settings"];
 
 /// What stands beside the list on the left.
 #[derive(Clone, Debug, PartialEq)]
@@ -327,8 +330,13 @@ impl Approvals {
                     badge: usize,
                     cx: &mut Context<Self>| {
             let open_now = self.place == place;
+            let icon = if open_now && FILLED.contains(&icon) {
+                symbol(&format!("{icon}-fill"))
+            } else {
+                symbol(icon)
+            };
             side_row(id, open_now, cx)
-                .child(symbol(icon).size(px(18.)))
+                .child(icon.size(px(18.)))
                 .child(
                     div()
                         .flex_1()
@@ -352,7 +360,7 @@ impl Approvals {
         });
         let away = line(
             "delegations",
-            "event_busy",
+            "settings",
             "approvals.nav.delegations",
             Place::Delegations,
             0,
@@ -360,7 +368,7 @@ impl Approvals {
         );
         let templates = line(
             "templates",
-            "edit_document",
+            "space_dashboard",
             "approvals.nav.templates",
             Place::Templates,
             0,
@@ -379,7 +387,7 @@ impl Approvals {
         let records = (manages || analyze).then(|| {
             line(
                 "records",
-                "inventory_2",
+                "assignment",
                 "approvals.records",
                 Place::Records,
                 0,
@@ -389,7 +397,7 @@ impl Approvals {
         let analytics = analyze.then(|| {
             line(
                 "analytics",
-                "bar_chart",
+                "insert_chart",
                 "approvals.analytics",
                 Place::Analytics,
                 0,
@@ -398,7 +406,7 @@ impl Approvals {
         });
         let new = side_button(
             "new-request",
-            "add",
+            "note_add",
             cx.text("approvals.nav.newRequest"),
             cx,
         )

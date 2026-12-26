@@ -184,7 +184,7 @@ impl Form {
                         cx.notify();
                     }));
                 line(
-                    "sync",
+                    "language",
                     div().relative().child(check).named("write-outside"),
                     cx,
                 )
@@ -360,7 +360,7 @@ impl Form {
             .gap(px(6.))
             .child(row().ml(px(-OUT)).child(menu))
             .children(booked);
-        Some(self.line("apartment", body, cx))
+        Some(self.line("computer", body, cx))
     }
 
     /// The day beside the form: who is busy when, and where the event stands in it.

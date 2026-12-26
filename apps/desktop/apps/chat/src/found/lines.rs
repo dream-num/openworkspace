@@ -132,7 +132,7 @@ impl Found {
             let (room, message) = (post.conversation.clone(), post.id.clone());
             icon_button(
                 SharedString::from(format!("unstar {message}")),
-                "star",
+                "star-fill",
                 cx.text("chat.message.unstar"),
             )
             .on_click(cx.listener(move |_, _, window, cx| {

@@ -17,11 +17,11 @@ use ows_ui::{
         Pressed, Worded, button, column, empty, failed, glyph, heading, main_head, quiet,
         small_button, waiting_rows,
     },
-    pieces::{finder, list_row},
+    pieces::{finder, list_row, star},
 };
 
 use crate::{
-    bits::{assistant, project_tile},
+    bits::{assistant, project_sign},
     sources::ms,
 };
 
@@ -178,7 +178,7 @@ impl List {
             .pressed(paint.focus_ring)
             .when(on, |line| line.bg(paint.state_hover))
             .on_click(cx.listener(move |_, _, _, cx| cx.emit(Said::Open(id.clone()))))
-            .child(project_tile(40., cx))
+            .child(project_sign(24., cx))
             .child(
                 column()
                     .flex_1()
@@ -225,7 +225,7 @@ impl Render for List {
         let helped = begin.is_some() && Workspace::of(cx).has("copilot");
         let helped = helped.then(|| {
             small_button("secretary")
-                .icon(glyph("wand_stars").size(px(16.)))
+                .child(star(16.))
                 .worded(cx.text("projects.secretary.start"))
                 .on_click(|_, window, cx| {
                     let words = cx.text("projects.secretary.prompt");

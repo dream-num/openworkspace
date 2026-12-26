@@ -22,8 +22,15 @@ impl Contacts {
         let entry =
             |id: &'static str, icon: &str, text: &str, place: Place, cx: &mut Context<Self>| {
                 let open = self.place == place;
+                // The page fills these two where they are open, and draws the others as they are.
+                let filled = open && matches!(id, "mine" | "directory");
+                let icon = if filled {
+                    format!("{icon}-fill")
+                } else {
+                    icon.to_owned()
+                };
                 side_row(id, open, cx)
-                    .child(symbol(icon).size(px(18.)))
+                    .child(symbol(&icon).size(px(18.)))
                     .child(div().flex_1().truncate().child(cut(cx.text(text))))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.show(place.clone(), window, cx);
@@ -51,12 +58,12 @@ impl Contacts {
             ),
             entry(
                 "external",
-                "language",
+                "corporate_fare",
                 "contacts.shared",
                 Place::External,
                 cx,
             ),
-            entry("fix", "merge", "contacts.fix", Place::Fix, cx).children(count(pairs, cx)),
+            entry("fix", "cell_merge", "contacts.fix", Place::Fix, cx).children(count(pairs, cx)),
             entry("trash", "delete", "contacts.trash", Place::Trash, cx),
         ];
         let tool = |id: &'static str, icon: &str, text: &str, cx: &App| {
@@ -66,11 +73,11 @@ impl Contacts {
                 .named(id)
         };
         let tools = [
-            tool("import", "upload_file", "contacts.import", cx)
+            tool("import", "cloud_upload", "contacts.import", cx)
                 .on_click(cx.listener(|this, _, window, cx| this.ask_import(window, cx))),
             tool("export", "download", "contacts.export", cx)
                 .on_click(cx.listener(|this, _, window, cx| this.ask_export(window, cx))),
-            tool("sync", "sync", "contacts.sync", cx)
+            tool("sync", "mobile", "contacts.sync", cx)
                 .on_click(cx.listener(|this, _, window, cx| this.ask_sync(window, cx))),
         ];
         let labels: Vec<_> = self
@@ -79,28 +86,29 @@ impl Contacts {
             .map(|label| self.draw_label(label, cx))
             .collect();
         let this = cx.entity();
-        let create =
-            div().relative().named("create").child(
-                side_main("create", cx)
-                    .icon(glyph("add").size(px(18.)))
-                    .label(cx.text("contacts.new"))
-                    .accessibility_label(cx.text("contacts.create"))
-                    .dropdown_menu(move |menu, _, cx| {
-                        let (one, many) = (this.clone(), this.clone());
-                        menu.item(
-                            menu_item("create-one", "person_add", cx.text("contacts.create"))
-                                .on_click(move |_, window, cx| {
-                                    one.update(cx, |this, cx| this.edit(None, window, cx));
-                                }),
-                        )
-                        .item(
-                            menu_item("create-many", "group", cx.text("contacts.createMany"))
-                                .on_click(move |_, window, cx| {
-                                    many.update(cx, |this, cx| this.ask_many(window, cx));
-                                }),
-                        )
-                    }),
-            );
+        let create = div().relative().named("create").child(
+            side_main("create", cx)
+                .icon(glyph("add").size(px(18.)))
+                .label(cx.text("contacts.new"))
+                .accessibility_label(cx.text("contacts.create"))
+                .dropdown_caret(true)
+                .dropdown_menu(move |menu, _, cx| {
+                    let (one, many) = (this.clone(), this.clone());
+                    menu.item(
+                        menu_item("create-one", "add", cx.text("contacts.create")).on_click(
+                            move |_, window, cx| {
+                                one.update(cx, |this, cx| this.edit(None, window, cx));
+                            },
+                        ),
+                    )
+                    .item(
+                        menu_item("create-many", "person_add", cx.text("contacts.createMany"))
+                            .on_click(move |_, window, cx| {
+                                many.update(cx, |this, cx| this.ask_many(window, cx));
+                            }),
+                    )
+                }),
+        );
         let new_label = side_button("new-label", "add", cx.text("contacts.createLabel"), cx)
             .on_click(cx.listener(|this, _, window, cx| this.ask_label(None, window, cx)))
             .named("new-label");
@@ -222,7 +230,7 @@ impl Contacts {
             );
         side_row(SharedString::from(label.id.clone()), open, cx)
             .group("label")
-            .child(symbol("label").size(px(18.)))
+            .child(symbol(if open { "label-fill" } else { "label" }).size(px(18.)))
             .child(div().flex_1().truncate().child(cut(label.name.clone())))
             // The count stands in one column with the others, and gives its place to the menu under the pointer.
             .child(

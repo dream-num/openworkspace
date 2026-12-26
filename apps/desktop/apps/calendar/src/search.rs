@@ -428,12 +428,16 @@ impl Render for Search {
                     .named("find-words"),
             )
             .child(
-                icon_button("find-more", "tune", cx.text("calendar.find.options"))
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.options = !this.options;
-                        cx.notify();
-                    }))
-                    .named("find-more"),
+                icon_button(
+                    "find-more",
+                    "keyboard_arrow_down",
+                    cx.text("calendar.find.options"),
+                )
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.options = !this.options;
+                    cx.notify();
+                }))
+                .named("find-more"),
             )
             .child(
                 small_button("find-go")

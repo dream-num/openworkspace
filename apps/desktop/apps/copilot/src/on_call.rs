@@ -644,7 +644,7 @@ impl Render for Live {
             .named("call-mute");
         let interrupt = speaks.then(|| {
             small_button("call-interrupt")
-                .icon(glyph("stop"))
+                .icon(glyph("stop-fill"))
                 .worded(cx.text("copilot.call.interrupt"))
                 .on_click(cx.listener(|this, _, _, cx| this.interrupt(cx)))
                 .named("call-interrupt")

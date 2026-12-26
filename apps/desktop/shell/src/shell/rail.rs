@@ -283,11 +283,14 @@ impl Shell {
         };
         let (puts, resets, opens) = (shell.clone(), shell.clone(), shell.clone());
         menu.item(
-            menu_item("rail-apart", "pip", cx.text("shell.rail.apart")).on_click(
-                move |_, window, cx| {
-                    opens.update(cx, |shell, cx| shell.open_apart(app, window, cx));
-                },
-            ),
+            menu_item(
+                "rail-apart",
+                "picture_in_picture_alt",
+                cx.text("shell.rail.apart"),
+            )
+            .on_click(move |_, window, cx| {
+                opens.update(cx, |shell, cx| shell.open_apart(app, window, cx));
+            }),
         )
         .separator()
         .item(

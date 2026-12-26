@@ -81,7 +81,7 @@ pub fn name_of(
         sign.child(symbol(icon).size(px(18.))).into_any_element()
     };
     if kind == "members" {
-        return (sign("domain"), organization(cx));
+        return (sign("corporate_fare"), organization(cx));
     }
     match id.and_then(|id| names.0.get(id)) {
         Some(one) => (one.face(FACE, cx), one.name.clone().into()),
@@ -484,8 +484,8 @@ impl Access {
             Part::Published => &["restricted", "members"],
         };
         let icon = match at {
-            "public" => "public",
-            "members" => "domain",
+            "public" => "language",
+            "members" => "corporate_fare",
             _ => "lock",
         };
         let say = move |whom: &str, cx: &App| match whom {

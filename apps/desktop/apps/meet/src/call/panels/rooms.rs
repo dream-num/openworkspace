@@ -234,6 +234,7 @@ impl Rooms {
                 Self::tell,
             )
             .primary()
+            .icon(glyph("send").size(px(16.)))
             .disabled(empty || self.doing.busy)
             .named("tell-rooms");
         let soon = |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {

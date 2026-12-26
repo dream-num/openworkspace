@@ -32,10 +32,10 @@ impl Act {
         match self {
             Self::Archive => ("archive", "archive", "mail.web.archive"),
             Self::Inbox => ("to-inbox", "move_to_inbox", "mail.web.moveToInbox"),
-            Self::Spam => ("spam", "report", "mail.web.reportSpam"),
+            Self::Spam => ("spam", "warning", "mail.web.reportSpam"),
             Self::Trash => ("trash", "delete", "mail.web.delete"),
-            Self::Read => ("read", "mark_email_read", "mail.files.markRead"),
-            Self::Unread => ("unread", "mark_email_unread", "mail.web.markUnread"),
+            Self::Read => ("read", "drafts", "mail.files.markRead"),
+            Self::Unread => ("unread", "mail", "mail.web.markUnread"),
         }
     }
     /// The folder it moves to.

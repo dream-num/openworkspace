@@ -120,7 +120,7 @@ impl Reading {
                     row()
                         .items_start()
                         .gap(px(12.))
-                        .child(soft_tile("event", paint.primary, 40., cx))
+                        .child(soft_tile("calendar_month", paint.primary, 40., cx))
                         .child(
                             column()
                                 .flex_1()

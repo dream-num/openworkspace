@@ -41,7 +41,7 @@ const TOPICS: [(&str, &[&str]); 18] = [
 #[derive(Clone)]
 pub(super) struct Template {
     pub id: String,
-    category: String,
+    pub category: String,
     pub name: SharedString,
     pub lead: SharedString,
     pub steps: Vec<SharedString>,
@@ -99,12 +99,12 @@ impl Template {
 fn topic_icon(topic: &str) -> &'static str {
     match topic {
         "files" => "folder",
-        "ai" => "wand_stars",
+        "ai" => "app-agent-color",
         "reports" => "description",
         "team" => "chat",
         "meetings" => "videocam",
-        "tasks" => "task_alt",
-        "sync" => "database",
+        "tasks" => "checklist",
+        "sync" => "dataset",
         "mail" => "mail",
         _ => "schedule",
     }
