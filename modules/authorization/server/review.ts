@@ -31,6 +31,7 @@ import type { ModuleManifest } from "@open-workspace/server-core/module";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
 import { appRolesForCoreRole, normalizeResourceRoleMappings } from "@open-workspace/server-core/resource-roles";
 import type { Authorization } from "@open-workspace/server-core/authorization";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import { isRemovalMarker, type ReviewDecisions, type ReviewReads } from "./service.ts";
 import { sameSubject, type AccessRepository, type GrantRow } from "./repository.ts";
 
@@ -155,7 +156,7 @@ export function createAccessReview(options: AccessReviewOptions) {
       const scope = await privs.scopeForPrivileges(context, ["authorization.review.read", "audit.read"]);
       if (scope?.mode === "organization") return;
     }
-    throw new WorkspaceError("forbidden", "Access Review requires the authorization.review.read or organization-wide audit.read privilege.");
+    throw await privilegeRefusal(context, ["authorization.review.read", "audit.read"]);
   }
 
   /** Sets on what is a part which part it is and what it is inside: the id of a part says nothing to who reads a review. */
