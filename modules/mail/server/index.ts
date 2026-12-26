@@ -232,6 +232,7 @@ export const mail = {
       }, ...external];
     });
     const accounts = createAccounts({
+      departmentChain: memberships?.departmentChain?.bind(memberships),
       settings, repository, secrets: services.find(SECRETS), events, audit, origin, regions,
       checkImap: (server, secret) => imap!.check(server, secret),
       probeShared: (workspace, access) => microsoft!.probe(workspace, access),

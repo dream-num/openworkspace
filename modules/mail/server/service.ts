@@ -47,7 +47,7 @@ import { imapReasons } from "./providers/imap.ts";
 import { microsoftReasons } from "./providers/microsoft.ts";
 import { smtpGatewayCheck, smtpGatewaySend } from "./providers/smtp-client.ts";
 import { evaluateOrgRules, evaluateSpam, matchesBlockedSender, scanForMalware } from "./security.ts";
-import { isLoopback, mailServerPreset, type MailSettings } from "./settings.ts";
+import { isLoopback, mailServerPreset, readDirectory, type MailSettings } from "./settings.ts";
 import type { AddressBookDirectoryPort, AddressBookPort } from "@open-workspace/server-core/address-book";
 import type { AuditMailOperation, AuditRuleExecutionOperation } from "@open-workspace/core/audit-families";
 import { auditActorAttribution, outboundAgentHeaders } from "@open-workspace/server-core/agents";
@@ -364,7 +364,7 @@ export function createMail(deps: {
       : { ability, available: false, reason: on ? "The mail server does not offer it." : "The organization's mail server is not set up or does not answer." });
   }
 
-  async function status(context: ExecutionContext): Promise<MailStatus> {
+  async function status(context: ExecutionContext, admin = false): Promise<MailStatus> {
     const selfHosted = await settings.selfHosted(context.workspace);
     const mode = await settings.mode(context.workspace);
     const security = await settings.securityPolicy(context.workspace);
@@ -376,7 +376,7 @@ export function createMail(deps: {
       gatewayEnabled: Boolean(gateway.enabled && gateway.host),
     };
     const connect = deps.accounts ? {
-      connect: await deps.accounts.options(context.workspace, context),
+      connect: await deps.accounts.options(context.workspace, context, admin),
       externalAccountsAllowed: await settings.externalAccountsAllowed(context.workspace),
     } : {};
     if (mode === "off") {
@@ -471,7 +471,18 @@ export function createMail(deps: {
   /** The mailboxes the caller may use (MAIL-022): their own first, then the shared ones they may read. */
   async function mailboxes(context: ExecutionContext): Promise<Mailbox[]> {
     if (context.actor.kind === "service") return [];
-    const own = await personal(context);
+    const available = await personal(context);
+    const directory = await settings.directory(context.workspace);
+    const own: Mailbox[] = [];
+    const bindings = directory.services.length || !directory.additional ? await repository.bindings(context.workspace, context.actor.id) : [];
+    for (const mailbox of available) {
+      if (bindings.length && !isSelfHostedProvider(mailbox.provider)) {
+        const binding = bindings.find(row => row.address === mailbox.address);
+        const login = binding?.via ? bindings.find(row => row.address === binding.via) : binding;
+        if (!login || !await deps.accounts?.serviceAllowed(context.workspace, context.actor.id, login.provider, login.address, login.server, directory)) continue;
+      }
+      own.push(mailbox);
+    }
     const shared: Mailbox[] = [];
     const selfHostedKind = await kindOf(context.workspace);
     for (const member of await repository.memberships(context.workspace, context.actor.id)) {
@@ -481,6 +492,14 @@ export function createMail(deps: {
       if (await settings.mode(context.workspace) === "off") continue;
       shared.push({ address: record.address, name: record.name, provider: record.provider, kind: "shared", rights: { read: member.read, sendAs: member.sendAs, manage: member.manage }, conditions: conditions(selfHostedKind), abilities: abilitiesOf(selfHostedKind), ...await regionalFor(context, selfHostedKind) });
     }
+    const chosen = directory.primary.find(item => item.user === context.actor.id)?.address;
+    const candidates = own.filter(item => item.kind === "personal" && item.state !== "reconnect");
+    const primary = candidates.find(item => item.address === chosen)
+      ?? candidates.find(item => isSelfHostedProvider(item.provider))
+      ?? candidates.find(item => directory.services.some(service =>
+        service.enabled && service.provider === item.provider && item.address.endsWith("@" + service.domain)))
+      ?? candidates[0];
+    if (primary) primary.primary = true;
     return [...own, ...shared];
   }
 
@@ -521,7 +540,11 @@ export function createMail(deps: {
       throw reconnectError(wanted, binding?.reason);
     }
     if (mine && !isSelfHostedProvider(mine.provider)) {
-      const binding = (await repository.bindings(context.workspace, context.actor.id)).find((entry) => entry.address === wanted);
+      const rows = await repository.bindings(context.workspace, context.actor.id);
+      const binding = rows.find(entry => entry.address === wanted);
+      const login = binding?.via ? rows.find(entry => entry.address === binding.via) : binding;
+      if (!login) throw new WorkspaceError("forbidden", "The mailbox connection is unavailable.");
+      await deps.accounts?.checkService(context.workspace, context.actor.id, login.provider, login.address, login.server);
       return { mailbox: mine, access: { address: wanted, owner: context.actor.id, ...(binding?.via ? { via: binding.via } : {}) } };
     }
     if (mine?.kind === "delegated") {
@@ -1711,16 +1734,26 @@ export function createMail(deps: {
       return { text, notices: [...notices], ...(proofread && { changes: proofreadingChanges(content, text, context.localization?.uiLocale) }) };
     },
 
-    async overview(context: ExecutionContext, options: { view?: string; query?: string; limit?: number; offset?: number } = {}): Promise<MailOverview> {
-      const current = await status(context);
+    async overview(context: ExecutionContext, options: { view?: string; department?: string; provider?: string; state?: string; query?: string; limit?: number; offset?: number } = {}): Promise<MailOverview> {
+      const current = await status(context, true);
       const address = current.mode === "off" ? undefined : await settings.address(context.workspace);
       const overview: MailOverview = { ...current, ...(address ? { address } : {}), domains: [], accounts: 0, testMailboxes: [], testCommand: MAIL_TEST_COMMAND };
       const { view, offset = 0, limit } = options;
-      const wantsConnected = !view || view === "external" || view === "migration";
+      const wantsConnected = view !== "summary";
+      if (wantsConnected && deps.configuration) {
+        const stored = await deps.configuration.stored("mail.connect.services", "organization", { organization: context.workspace });
+        overview.directory = { ...readDirectory(stored.value as string | undefined), version: stored.version, workspace: context.workspace };
+        overview.departments = (await deps.memberships?.listDepartments?.(context.workspace) ?? []).map(({ id, displayPath }) => ({ id, displayPath }));
+      }
+      const members = options.department ? await deps.memberships?.listMembersForReview?.(context.workspace) : undefined;
+      const departmentUsers = options.department && new Set(members?.filter(row => row.primaryDepartmentId === options.department ||
+        row.secondaryDepartmentIds?.includes(options.department!)).map(row => row.userId));
       const wantsBindings = !view || view === "mailboxes" || view === "migration";
       const term = options.query?.trim().toLowerCase();
-      function page<T extends { name: string; address: string }>(items: T[]) {
-        const rows = term ? items.filter(row => row.name.toLowerCase().includes(term) || row.address.toLowerCase().includes(term)) : items;
+      function page<T extends { name: string; address: string; user?: string; provider?: string; state?: string }>(items: T[]) {
+        const rows = items.filter(row => (!term || row.name.toLowerCase().includes(term) || row.address.toLowerCase().includes(term))
+          && (!departmentUsers || departmentUsers.has(row.user ?? "")) && (!options.provider || row.provider === options.provider)
+          && (!options.state || (row.state ?? "active") === options.state));
         if (limit && offset + limit < rows.length) overview.moreAccounts = true;
         return rows.slice(offset, limit ? offset + limit : undefined);
       }
@@ -1738,6 +1771,8 @@ export function createMail(deps: {
           inboxTotal: entry.inboxTotal, inboxUnread: entry.inboxUnread, folderCount: entry.folderCount,
           ...(entry.cursor ? { cursor: entry.cursor } : {}), ...(entry.lastError ? { lastError: entry.lastError } : {}), updatedAt: entry.updatedAt,
         } satisfies MailExternalSync]));
+        overview.totals = { connected: connected.length, reconnect: connected.filter(row => row.state === "reconnect").length,
+          shared: current.ready ? (await repository.sharedMailboxes(context.workspace)).length : 0 };
         overview.connected = {
           allowed: externalAllowed,
           allowedProviders,
@@ -1750,7 +1785,7 @@ export function createMail(deps: {
             const sync = syncMap.get(`${binding.user}\u0000${binding.address}`);
             return {
               user: binding.user, name: named.get(binding.user) ?? binding.user, address: binding.address,
-              provider: binding.provider as "gmail" | "microsoft" | "imap", state: binding.state,
+              provider: binding.provider as "gmail" | "microsoft" | "imap", state: binding.state, ...(binding.via && { shared: true }),
               ...(sync ? { sync } : {}),
             };
           })),
@@ -2722,6 +2757,54 @@ export function createMail(deps: {
     /** BP40: updates organization-level external mail accounts policy and provider allowlist. For administrators. */
     async externalPolicySet(context: ExecutionContext, input: MailExternalPolicyUpdate): Promise<MailExternalPolicy> {
       administrator(context, "manage external mail accounts policy");
+      if (input.directory) {
+        if (!deps.configuration) throw new WorkspaceError("not_configured", "Mail settings are unavailable.");
+        if (Object.keys(input).length !== 1) throw new WorkspaceError("invalid_input", "Save domain changes separately.");
+        if (input.directory.workspace !== undefined && input.directory.workspace !== context.workspace) {
+          throw new WorkspaceError("conflict", "The active organization changed. Reload mail services before saving.");
+        }
+        const next = readDirectory(JSON.stringify(input.directory));
+        const stored = await deps.configuration.stored("mail.connect.services", "organization", { organization: context.workspace });
+        const previous = readDirectory(stored.value as string | undefined);
+        const allowed = await settings.imapServers(context.workspace);
+        const bindings = await repository.bindings(context.workspace);
+        const services = new Map(next.services.map(item => [item.domain, item]));
+        const oldServices = new Map(previous.services.map(item => [item.domain, item]));
+        const departments = new Set((await deps.memberships?.listDepartments?.(context.workspace) ?? []).map(item => item.id));
+        const users = new Set(next.services.flatMap(service => service.members));
+        const known = users.size ? await namesOf(context.workspace, [...users]) : new Map();
+        for (const service of next.services) {
+          if ((service.preset && service.enabled && !mailServerPreset(service.preset, allowed)) ||
+              service.departments.some(id => !departments.has(id)) || service.members.some(id => !known.has(id))) {
+            throw new WorkspaceError("invalid_input", "Check allowed hosts and the selected people and departments.", { detail: { field: "directory" } });
+          }
+        }
+        for (const binding of bindings) {
+          const domain = binding.address.split("@").pop()!;
+          if (isSelfHostedProvider(binding.provider) || binding.via) continue;
+          const before = oldServices.get(domain);
+          const after = services.get(domain);
+          if ((before && !after) || (after && before?.provider !== after.provider && after.provider !== binding.provider)) {
+            throw new WorkspaceError("conflict", "Disconnect affected mailboxes before removing or changing providers.", { detail: { field: "bindings" } });
+          }
+        }
+        for (const selected of next.primary) {
+          if (previous.primary.some(row => row.address === selected.address && row.user === selected.user)) continue;
+          if (!bindings.some(row => row.user === selected.user && row.address === selected.address &&
+              (!row.kind || row.kind === "personal") && !row.via && row.state === "active"))
+            throw new WorkspaceError("invalid_input", "Select an active personal mailbox.", { detail: { field: "primary" } });
+        }
+        await deps.configuration.change("mail.connect.services", "organization", { organization: context.workspace }, {
+          value: JSON.stringify(next), expectedVersion: input.directory.version, actor: context.actor.id,
+          afterWrite: async ({ version }) => {
+            await deps.events?.publish(context, "mail.external.policy.changed", {
+              allowed: await settings.externalAccountsAllowed(context.workspace), providers: await settings.providers(context.workspace),
+              directoryVersion: version,
+            });
+          },
+        }, context);
+        return this.externalPolicyGet(context);
+      }
       if (input.preset) {
         const preset = mailServerPreset(input.preset, await settings.imapServers(context.workspace));
         if (!preset || input.clearPreset) throw new WorkspaceError("invalid_input", "Choose allowed IMAP and SMTP hosts with TLS or STARTTLS.", { detail: { field: "preset" } });
@@ -3004,7 +3087,11 @@ export function createMail(deps: {
       const changes = [];
       const fields = {
         enabled: input.enabled, relayDomains, host: input.host?.trim(), port: input.port, security: input.security,
-        user: input.user?.trim(), secret: input.secret, from: nextFrom, fromName: input.fromName?.replace(/[\r\n\u0000]/g, " ").trim(),
+        user: input.user?.trim(),
+        // A saved password belongs to its original endpoint and login.
+        secret: input.secret ?? (current.secret && (nextHost !== current.host || (input.port ?? current.port) !== current.port ||
+          (input.user?.trim() ?? current.user) !== current.user) ? "" : undefined),
+        from: nextFrom, fromName: input.fromName?.replace(/[\r\n\u0000]/g, " ").trim(),
       };
       for (const [name, value] of Object.entries(fields)) {
         if (value === undefined) continue;
