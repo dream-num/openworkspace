@@ -48,6 +48,9 @@ test("MAIL-010: Mail setup explains incoming routes, preserves saved settings an
   const [admin] = accounts;
   const domain = `setup-${Date.now()}.example.test`;
   try {
+    // Provider tests can share this organization. Start with no published OAuth application.
+    await setting(admin, "mail.google.clientId", undefined);
+    await setting(admin, "mail.microsoft.clientId", undefined);
     await visit(admin, "#/admin/p/mail.settings/overview");
     await admin.getByRole("link", { name: "Start setup" }).click();
     await admin.getByRole("radio", { name: /Host mailboxes in OWS/ }).check();
@@ -126,6 +129,9 @@ test("MAIL-007: resume a service draft, edit the saved domain and suggest it onl
   const [admin, member] = accounts;
   try {
     await setting(admin, "mail.imap.servers", ["*.example.test"]);
+    // Provider tests can share this organization. Start with no published OAuth application.
+    await setting(admin, "mail.google.clientId", undefined);
+    await setting(admin, "mail.microsoft.clientId", undefined);
     await visit(admin, "#/admin/p/mail.settings/overview");
     await admin.getByRole("link", { name: "Start setup" }).click();
     await expect(admin.getByRole("radio")).toHaveCount(2);

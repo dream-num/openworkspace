@@ -1236,6 +1236,10 @@ test("MAT-06, MAT-07, MAT-08: a person adds an IMAP mailbox, Gmail and Microsoft
     await ada.setViewportSize({ width: 1440, height: 900 });
   } finally {
     // Ada's connections end, and the organization's settings and the server's addresses are as other tests expect.
+    for (const prefix of ["mail.google", "mail.microsoft"]) {
+      await setting(hedy, `${prefix}.clientId`, undefined).catch(() => undefined);
+      await setting(hedy, `${prefix}.clientSecret`, undefined).catch(() => undefined);
+    }
     const adaId = await sessionUserId(ada).catch(() => undefined);
     if (adaId) await call(hedy, "mail.admin.account.end", { user: adaId }).catch(() => undefined);
     await setting(hedy, "mail.imap.servers", []).catch(() => undefined);
