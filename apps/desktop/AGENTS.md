@@ -47,6 +47,7 @@ pub fn entry() -> Entry {
 - **Medium text** is `.font_weight(ows_ui::MEDIUM)`. `FontWeight::MEDIUM` is drawn in the weight of the text on macOS.
 - **A widget for the Workbench's desk** is a view with `ows_ui::desk::Tile`, said in `entry` with `desk::offer(&[…])` under the server's id. It is built from `ows_ui::desk` alone, with every measure in `u(…)` and none in `px(…)`, a face as `person(…).on_card(scale)`, and a mix of colors as `desk::mixed`, and follows its page's side for each size. Where `Frame::sample` is set it shows the page's made-up content, reads nothing and does nothing. The app's `tests/desk.rs` draws each size.
 - **A page of cards** is `Board`, or `pieces::ground(cx)` with `pieces::page(width)`, whose content begins under the title in the head; `pieces::middle(width)` is for a place without such a title. `pieces::group` with `pieces::choice` for lines of settings, `cards::listed` for a list of things, `pieces::tab` for tabs, `pieces::segment` for two to four choices, `pieces::app_tile` for an app, `pieces::tile` and `soft_tile` for another icon on a ground of its color. Look there before drawing one.
+- **The page and the client change together**, as the [frontend standards](../../docs/ui/frontend-standards.md#the-page-and-the-desktop-client) say.
 - **Look at the page before drawing a function**: what no button, link or menu of the newest page leads to is not carried over.
 - **Over the list on the left** the one filled button is `side_main(id, cx)`, which stands out on every palette's color. A row's own menu is `on_row(id, group, …)`: it is seen under the pointer and with the keyboard's focus. A search in the head of the content is `pieces::finder`.
 - **A button of no variant is the outlined one**, `.primary()` the one action of a place, `.danger()` what destroys. Never `.outline()`: the components mix its colors too dark. A field that cannot be written in is `field.off(…, cx)`, not `.disabled(…)`.
@@ -83,11 +84,17 @@ OWS_TOUR=http://127.0.0.1:3010 OWS_TOUR_COOKIE=<a file with the session cookie> 
   cargo test -p ows-todos --test tour -- --include-ignored
 ```
 
+On a busy computer `OWS_TOUR_PATIENCE=60` lets a walk wait that many seconds for what must appear, instead of 20. Whether a text is there is asked with `Language::has`: `text_if` takes the text, and one that needs values then counts as shown without them.
+
 A function is done when the tour has done it, the server has it, and someone has looked at its picture: in a light and in a dark palette, in English and in Chinese.
 
 ## Icons
 
-Names of Google Material Symbols: those every app uses in `ui/icons/names.txt`, an app's own in `apps/<name>/icons.txt`. `node scripts/desktop-icons.mjs` copies them. A symbol that the page draws has the page's form, which is the one for small sizes with a firmer line; every other has the form of the package, which is thinner at 20.
+**A place has the icon that the page has in the same place.** The page's names are those of `scripts/icons.mjs`, and the comment over each file in `platform/client-core/src/ui/icons` says the symbol. Where the page has no icon the client takes the one that the page uses for the same thing elsewhere. A symbol that the page never draws is for what the client alone has, such as being offline or windows. `pnpm check` cannot see this: compare the two pictures.
+
+Names of Google Material Symbols: those every app uses in `ui/icons/names.txt`, an app's own in `apps/<name>/icons.txt`. `node scripts/desktop-icons.mjs` copies them. A symbol that the page draws has the page's form, which is the one for small sizes with a firmer line; every other has the form of the package, which is thinner at 20. A name that ends in `-mirrored` or `-upright` is a symbol that the page's style sheet turns: what is forwarded is `reply-mirrored`, a screenshot `content_cut-upright`. A filled form that code puts together, as `format!("{icon}-fill")`, stands in the list like any other.
+
+`cards::block_with` draws a card's heading with its icon, `parts::signed` a chip, a tab or a pill with a sign before its words, and `Ask::icon` puts one on the button of a dialog.
 
 **An app and a kind of file have the page's own artwork**, never a symbol: the same script cuts it out of the page's sources into `ui/icons/app-*.svg` and `file-*.svg`. `pieces::app_mark` draws it in its colors, `app_tile` on a ground, `app_shape` names its one-color form for the rail and the lists on the left, and `kind::mark` is a file's. The four-pointed star, `pieces::star`, is the agents' and stands for nothing else.
 
