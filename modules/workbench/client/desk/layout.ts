@@ -63,28 +63,27 @@ export const resized = (widgets: readonly DeskWidget[], id: string, size: Widget
   widgets.map(entry => entry.widget === id ? { ...entry, size } : entry);
 
 /**
- * On a phone two small cards can share a row even when they are far apart in the saved list.
- * Moving either across a full-width card can just refill the same gap. Move the wide card
- * across the pair instead, provided the two rows exchange places and everything else stays put.
+ * On phones a small card moved across a wide one can refill an earlier gap and skip the target
+ * row. Move the wide card across the small card and any neighbor sharing its row, provided
+ * the two rows exchange places and everything else stays put.
  */
 function acrossWideRow(widgets: readonly DeskWidget[], columns: Columns, places: Map<string, Place>, from: Place, y: number) {
-  const pair = widgets.filter(({ widget }) => {
+  const small = widgets.filter(({ widget }) => {
     const spot = places.get(widget)!;
     return spot.y === from.y && spot.w === from.w && spot.h === from.h;
   });
-  if (pair.length !== 2) return;
   const wide = widgets.find(({ widget }) => {
     const spot = places.get(widget)!;
     return spot.w === columns && spot.h === from.h && Math.abs(spot.y - from.y) === from.h && Math.abs(spot.y - y) < from.h / 2;
   });
   if (!wide) return;
   const row = places.get(wide.widget)!.y;
-  const order = moved(widgets, wide.widget, widgets.indexOf(pair[0]));
+  const order = moved(widgets, wide.widget, widgets.indexOf(small[0]));
   const next = place(order, columns).places;
   for (const entry of widgets) {
     const before = places.get(entry.widget)!;
     const after = next.get(entry.widget)!;
-    const expected = entry === wide ? from.y : pair.includes(entry) ? row : before.y;
+    const expected = entry === wide ? from.y : small.includes(entry) ? row : before.y;
     if (after.x !== before.x || after.y !== expected) return;
   }
   return { order, row };

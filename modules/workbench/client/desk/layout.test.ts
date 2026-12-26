@@ -89,6 +89,13 @@ test("a card can cross a full row on a phone without disturbing the rows around 
   }
 });
 
+test("the last small card moves up one row even when an earlier gap was filled late", () => {
+  const widgets = desk(["a", "small"], ["b", "medium"], ["c", "small"], ["d", "small"]);
+  const next = orderAt(widgets, "app.d", 0, 2, 4);
+  assert.deepEqual(at(next, 4), { a: [0, 0], c: [2, 0], d: [0, 2], b: [0, 4] });
+  assert.deepEqual(at(orderAt(next, "app.d", 0, 4, 4), 4), at(widgets, 4));
+});
+
 test("moving and resizing leave the other widgets as they are", () => {
   const widgets = desk(["a", "small"], ["b", "medium"], ["c", "icon"]);
   assert.equal(ids(moved(widgets, "app.a", 99)), "bca");
