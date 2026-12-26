@@ -176,7 +176,7 @@ export function fileMenu<S extends EditorSession>({
         },
       ] },
       { id: "file.open", label: "Open", shortcut: "Mod+O", run: ({ app }) => app.openFiles() },
-      ...(includeImport ? [{ id: "file.import", label: "Import", run: ({ app }: Context<S>) => app.importFile(),
+      ...(includeImport ? [{ id: "file.import", label: "Import", phone: true, run: ({ app }: Context<S>) => app.importFile(),
         blocked: ({ session, server }: Context<S>) => !(session.exchange?.importFile || session.exchange?.importToFile) ? "unsupported" as const : server ? false as const : "offline" as const }] : []),
       { id: "file.copy", label: "Make a copy", run: ({ app }) => app.makeCopy() },
       "separator",

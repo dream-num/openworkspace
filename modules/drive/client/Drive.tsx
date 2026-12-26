@@ -10,7 +10,7 @@ import {
   StarFilled,
   ArrowRight, Link, Lock, UserPlus, Users,
 } from "@open-workspace/client-core/ui/icons";
-import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type DragEvent as ReactDragEvent, type FormEvent as ReactFormEvent, type KeyboardEvent as ReactKeyboardEvent,
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type DragEvent as ReactDragEvent, type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { Overview, useSearchSources } from "./SearchSources";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
@@ -42,11 +42,11 @@ import { activityCalendar, ancestry, can, displayStorageBytes, formatWhen, isCon
 import { serverStatus } from "@open-workspace/client-core/server";
 import { byName, nameFilter } from "@open-workspace/client-core/names";
 import { arrangeNavigation, NAVIGATION_SEPARATOR, navigationGroups, type NavigationEntry } from "@open-workspace/client-core/navigation";
-import { composing, limited, limitedInput, NAME_LENGTH, UserText } from "@open-workspace/client-core/text";
+import { composing, UserText } from "@open-workspace/client-core/text";
 import { appPath, download, errorText, FileDialog, filePath, ProductIcon, ShareDialog, type Action, NewMark } from "@open-workspace/client-core/shell";
 import { createFile, deleteFile, duplicateFile, filesChanged, filesPlace, markFreshFile, sharingHere, updateFile } from "@open-workspace/client-core/storage";
 import { convertsOnUpload, editorsFor, uploadIcon, uploadTone, viewerFor } from "@open-workspace/client-core/uploads";
-import { editUpload } from "./edit-upload";
+import { EditCopyDialog } from "./EditCopyDialog";
 import { RESUMABLE_ABOVE } from "@open-workspace/drive-contracts/uploads";
 import type { MenuEntry, MenuItem, OpenMenu } from "./menus";
 import { FileLabelsEditor } from "./FileLabelsEditor";
@@ -253,9 +253,7 @@ export function Drive({ app, route, files }: AppPageProps) {
   const [selectedDrive, setManagedDrive] = useState<WorkspaceFile>();
   const [dialog, setDialog] = useState<"settings" | "help">();
   const [notice, setNotice] = useState<{ text: string; undo?: () => Promise<unknown>; actions?: { label: string; testId?: string; run: () => void }[] }>();
-  const [copyTarget, setCopyTarget] = useState<{ file: WorkspaceFile; kind: Kind; name: string } | null>(null);
-  const [copyBusy, setCopyBusy] = useState(false);
-  const [copyError, setCopyError] = useState("");
+  const [copyTarget, setCopyTarget] = useState<{ file: WorkspaceFile; kind: Kind } | null>(null);
   const [error, setError] = useState("");
   const [navOpen, setNavOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -621,26 +619,7 @@ export function Drive({ app, route, files }: AppPageProps) {
     });
   }
   function requestCopy(file: WorkspaceFile, kind: Kind) {
-    setCopyError("");
-    setCopyTarget({ file, kind, name: file.name.replace(/\.[^.]+$/, "") || file.name });
-  }
-  async function submitCopy(event: ReactFormEvent) {
-    event.preventDefault();
-    if (!copyTarget || copyBusy) return;
-    const copyName = limited(copyTarget.name.trim(), NAME_LENGTH);
-    if (!copyName) return;
-    setCopyBusy(true);
-    setCopyError("");
-    try {
-      if (!(await serverStatus(true))?.ok) throw new Error(t("drive.startTheWorkspaceServerPnpmServe"));
-      const copy = await editUpload(copyTarget.file, copyTarget.kind, copyName);
-      setCopyTarget(null);
-      open(copy);
-    } catch (err) {
-      setCopyError(errorText(err));
-    } finally {
-      setCopyBusy(false);
-    }
+    setCopyTarget({ file, kind });
   }
   function save(file: WorkspaceFile) {
     return perform(async () => {
@@ -1414,54 +1393,7 @@ export function Drive({ app, route, files }: AppPageProps) {
       </div>}
       {notice.undo && <button type="button" onClick={() => { const undo = notice.undo!; setNotice(undefined); void perform(undo); }}>{t("drive.undo")}</button>}
       <button type="button" aria-label={t("drive.close")} onClick={() => setNotice(undefined)}><X size={18}/></button></div>}
-    {copyTarget && (() => {
-      const targetEditors = editorsFor(copyTarget.file);
-      return <Dialog title={t("drive.copyDialog.title")} className="dv-copy-dialog" onClose={() => { if (!copyBusy) setCopyTarget(null); }}>
-        <form className="dv-copy-form" data-testid="drive-edit-copy-dialog" onSubmit={(event) => void submitCopy(event)}>
-          <p className="dv-copy-body">{t("drive.copyDialog.body", { name: copyTarget.file.name, app: t(productName(copyTarget.kind)) })}</p>
-          <label className="dv-copy-field">
-            <span>{t("drive.copyDialog.nameLabel")}</span>
-            <input
-              type="text"
-              value={copyTarget.name}
-              dir="auto"
-              disabled={copyBusy}
-              required
-              onChange={(event) => setCopyTarget((current) => current ? { ...current, name: limitedInput(event, NAME_LENGTH) } : current)}
-              onKeyDown={(event) => { if (event.key === "Enter" && composing(event)) event.preventDefault(); }}
-            />
-          </label>
-          {targetEditors.length > 1 && <div className="dv-copy-apps" role="radiogroup" aria-label={t("drive.copyDialog.appLabel")}>
-            <span className="dv-copy-apps-label">{t("drive.copyDialog.appLabel")}</span>
-            <div className="dv-copy-app-pills">
-              {targetEditors.map((kind) => (
-                <button
-                  key={kind}
-                  type="button"
-                  role="radio"
-                  aria-checked={copyTarget.kind === kind}
-                  className={`dv-copy-app-pill ${copyTarget.kind === kind ? "active" : ""}`}
-                  disabled={copyBusy}
-                  onClick={() => setCopyTarget((current) => current ? { ...current, kind } : current)}
-                >
-                  <ProductIcon kind={kind} size={18}/>
-                  <span>{t(productName(kind))}</span>
-                </button>
-              ))}
-            </div>
-          </div>}
-          {copyError && <p className="error" role="alert">{copyError}</p>}
-          <div className="dialog-actions">
-            <button type="button" className="secondary" disabled={copyBusy} onClick={() => setCopyTarget(null)}>
-              {t("workspace.cancel")}
-            </button>
-            <button type="submit" className="primary" data-testid="drive-edit-copy-confirm" disabled={copyBusy || !copyTarget.name.trim()}>
-              {t(copyBusy ? "drive.copyDialog.creating" : "drive.copyDialog.confirm")}
-            </button>
-          </div>
-        </form>
-      </Dialog>;
-    })()}
+    {copyTarget && <EditCopyDialog file={copyTarget.file} initialKind={copyTarget.kind} onClose={() => setCopyTarget(null)}/>}
     {action && <FileDialog action={action} files={files} onSubmit={submit} onClose={() => setAction(undefined)}/>}
     {advanced && <Suspense fallback={<LoadingBar placement="dialog"/>}><AdvancedSearch initial={advanced} onClose={() => setAdvanced(undefined)}
       sources={sourceOptions()}

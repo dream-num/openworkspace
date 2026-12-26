@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 const { checkService, manageService } = await import(process.env.WORKSPACE_FIXTURE_SERVICE_MODULE ?? "./bin/service.mjs");
-const packageName = process.env.WORKSPACE_FIXTURE_SERVER_PACKAGE ?? "openworkspace.io";
+const packageName = "openworkspace.io";
 
 // Exercise the installed package under a temporary service manager. No host unit is touched.
 const execute = promisify(execFile);

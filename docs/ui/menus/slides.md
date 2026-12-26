@@ -8,7 +8,7 @@ Compared with Google Slides, whose menu structure was read from the live product
 | Menu | Google's entry | Verdict | How, or why not | Verified |
 | --- | --- | --- | --- | --- |
 | File | Print | Available | `slide.operation.print-open` | The command succeeds ⚠ The preview was not checked |
-| File | Import | Available (needs the workspace server) | `importSlideToSnapshotAsync`; takes pptx and ppt and opens the result as a new presentation | Pages and text are the same after a pptx round trip |
+| File | Import | Available (needs the workspace server) | `importSlideToSnapshotAsync` creates a new presentation from pptx or ppt | Pages and text are the same after a pptx round trip |
 | File | Download › Microsoft PowerPoint (.pptx) | Available (needs the workspace server) | `exportSlideBySnapshotAsync` | The download is a `.pptx` with a zip structure |
 | File | Download › PDF Document (.pdf) | Available | Opens the print dialog, and the browser saves as PDF | |
 | File | Download › Plain Text (.txt) | Available | The application's own: the text of each slide, with an empty line between slides | |

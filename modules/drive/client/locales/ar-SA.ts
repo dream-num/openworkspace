@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "معاينة الأصل (للقراءة فقط)",
   "drive.preview.editAsCopy": "التعديل في {app} (إنشاء نسخة)",
   "drive.copyDialog.title": "هل تريد إنشاء نسخة قابلة للتعديل؟",
-  "drive.copyDialog.body": "سيبقى الملف الأصلي «{name}» كما هو. ستُنشأ نسخة جديدة في {app} داخل هذا المجلد للتعديل والتعاون عبر الإنترنت.",
+  "drive.copyDialog.body": "سيبقى الملف الأصلي «{name}» كما هو. ستُفتح نسخة قابلة للتعديل في {app} في علامة تبويب جديدة.",
   "drive.copyDialog.nameLabel": "اسم النسخة",
   "drive.copyDialog.appLabel": "فتح باستخدام",
   "drive.copyDialog.confirm": "إنشاء نسخة وتعديلها",

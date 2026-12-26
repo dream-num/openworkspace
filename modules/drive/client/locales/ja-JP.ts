@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "元のファイルをプレビュー（読み取り専用）",
   "drive.preview.editAsCopy": "{app} で編集（コピーを作成）",
   "drive.copyDialog.title": "編集可能なコピーを作成しますか？",
-  "drive.copyDialog.body": "元のファイル「{name}」は変更されません。オンラインで共同編集できる {app} のコピーがこのフォルダに作成されます。",
+  "drive.copyDialog.body": "元のファイル「{name}」は変更されません。新しいタブで {app} が開き、コピーを編集できます。",
   "drive.copyDialog.nameLabel": "コピーの名前",
   "drive.copyDialog.appLabel": "アプリで開く",
   "drive.copyDialog.confirm": "コピーを作成して編集",

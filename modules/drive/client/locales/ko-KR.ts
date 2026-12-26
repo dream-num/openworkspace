@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "원본 미리보기(읽기 전용)",
   "drive.preview.editAsCopy": "{app}에서 수정(사본 만들기)",
   "drive.copyDialog.title": "수정 가능한 사본을 만들까요?",
-  "drive.copyDialog.body": "원본 파일 ‘{name}’은 그대로 유지됩니다. 이 폴더에 온라인 편집 및 공동작업용 {app} 사본이 생성됩니다.",
+  "drive.copyDialog.body": "원본 파일 ‘{name}’은 그대로 유지됩니다. 새 탭에서 {app} 앱으로 편집 가능한 사본이 열립니다.",
   "drive.copyDialog.nameLabel": "사본 이름",
   "drive.copyDialog.appLabel": "연결 앱",
   "drive.copyDialog.confirm": "사본 만들기 및 수정",

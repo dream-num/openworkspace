@@ -853,42 +853,53 @@ export function createInteractionService(options: InteractionServiceOptions) {
     };
   }
 
-  /** Cleanly ends every breakout room's RTC call and marks the session closed, returning everyone to the main call. */
+  /**
+   * Ends every breakout room's RTC call and then marks the session closed, returning everyone to the main call.
+   * In the other order a check of who may stay (a media lease, a changed membership) between the two would find the
+   * room closed and its call still running, and remove the people in it from a call that was only ending.
+   */
   async function finalizeBreakoutClose(
     context: ExecutionContext,
     workspace: string,
     callId: string,
     by: string,
   ): Promise<BreakoutSessionRecord | undefined> {
-    const result = await repository.atomically(async (store) => {
-      const existing = await store.breakout(workspace, callId);
-      if (!existing) return undefined;
-      const roomCalls = existing.rooms.map((r) => r.breakoutCallId).filter((id): id is string => Boolean(id));
-      const alreadyClosed = existing.state === "closed";
-      const { endsAt: _prevEndsAt, ...rest } = existing;
-      const closed: BreakoutSessionRecord = {
-        ...rest,
-        state: "closed",
-        rooms: existing.rooms.map((r) => ({
-          id: r.id,
-          name: r.name,
-          participants: r.participants,
-          ...(r.hostIds ? { hostIds: r.hostIds } : {}),
-        })),
-        closedAt: existing.closedAt ?? now(),
-        updatedAt: now(),
-      };
-      await store.putBreakout(closed);
-      return { closed, roomCalls, alreadyClosed };
-    });
-    if (!result) return undefined;
-    for (const breakoutCallId of result.roomCalls) {
-      await calls.closeCall?.(workspace, breakoutCallId, "ended").catch((error) => log(error, "Closing breakout RTC call failed"));
+    const ended = new Set<string>();
+    for (;;) {
+      const result = await repository.atomically(async (store) => {
+        const existing = await store.breakout(workspace, callId);
+        if (!existing) return undefined;
+        const running = existing.rooms.flatMap((r) => r.breakoutCallId && !ended.has(r.breakoutCallId) ? [r.breakoutCallId] : []);
+        if (running.length) return { running };
+        const alreadyClosed = existing.state === "closed";
+        const { endsAt: _prevEndsAt, ...rest } = existing;
+        const closed: BreakoutSessionRecord = {
+          ...rest,
+          state: "closed",
+          rooms: existing.rooms.map((r) => ({
+            id: r.id,
+            name: r.name,
+            participants: r.participants,
+            ...(r.hostIds ? { hostIds: r.hostIds } : {}),
+          })),
+          closedAt: existing.closedAt ?? now(),
+          updatedAt: now(),
+        };
+        await store.putBreakout(closed);
+        return { closed, alreadyClosed };
+      });
+      if (!result) return undefined;
+      if (result.closed) {
+        if (!result.alreadyClosed) {
+          await publish(context, "meet.breakout.closed", callId, { rooms: result.closed.rooms.length, by });
+        }
+        return result.closed;
+      }
+      for (const breakoutCallId of result.running) {
+        await calls.closeCall?.(workspace, breakoutCallId, "ended").catch((error) => log(error, "Closing breakout RTC call failed"));
+        ended.add(breakoutCallId);
+      }
     }
-    if (!result.alreadyClosed) {
-      await publish(context, "meet.breakout.closed", callId, { rooms: result.closed.rooms.length, by });
-    }
-    return result.closed;
   }
 
   /** Admission rules for breakout room RTC calls (`origin: { type: "meet.breakout", id: roomId }`). */

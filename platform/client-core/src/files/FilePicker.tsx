@@ -7,13 +7,13 @@ import { IconButton } from "../ui/IconButton";
 import { LoadingBar } from "../ui/LoadingBar";
 import { usePendingAction } from "../ui/usePendingAction";
 import { useLocale, useT } from "../i18n";
-import { formatWhen, isMine, type WorkspaceFile } from "../model";
+import { formatBytes, formatWhen, isMine, type WorkspaceFile } from "../model";
 import { nameFilter } from "../names";
 import { errorText, Modal, ProductIcon } from "../shell";
 import { createFile, listFiles } from "../storage";
 import { UserText } from "../text";
 import { ChevronRight, Folder, FolderKanban, LayoutGrid, List, Lock, RefreshCw, Upload as UploadIcon, X } from "../ui/icons";
-import { uploadIcon, uploadTone, viewerFor } from "../uploads";
+import { extension, uploadIcon, uploadTone, viewerFor } from "../uploads";
 import { gridTarget, PickerCard, PickerSearch, PickerTypes } from "./PickerControls";
 import { acceptsMedia, DRAWN, drawnFor, filterByType, found, moved, offered, PICKER_TABS, remaining, room, rowsOf, tabOf, toggle, trail, unchoosable, unreached, uploads, usable, type PickerTab } from "./picker-logic";
 import "./file-picker.css";
@@ -32,7 +32,7 @@ import "./file-picker.css";
  * focus follows into the folder and back to it. From the search, the down arrow goes to the list.
  */
 
-export interface FilePickerProps extends FilePickerOptions {
+interface PickerProps extends FilePickerOptions {
   /** The dialog's title, as the app names the act: "Insert files using Drive". */
   title?: string;
   /** An app can further restrict existing files, for example by the filename its importer accepts. */
@@ -48,24 +48,32 @@ export interface FilePickerProps extends FilePickerOptions {
   };
   /**
    * Where Upload puts files: the app's place in the uploader's Drive, given by the app's own capability, as Chat's
-   * upload preparation. Without it there is no Upload tab.
+   * upload preparation. A caller using confirmFile handles its own upload on confirmation.
    */
   uploadFolder?: () => Promise<string | null>;
   /** The tab it opens on. Recent by default. */
   initialTab?: PickerTab;
-  onPick(result: FilePickerResult<WorkspaceFile>): void;
   onClose(): void;
 }
+
+/** A single-file importer needs the original bytes only after confirmation. Cancelling leaves Drive untouched. */
+export type FilePickerProps = PickerProps & (
+  | { onPick(result: FilePickerResult<WorkspaceFile>): void; confirmFile?: never }
+  | { action: string; confirmFile: { extensions: readonly string[]; pending: string; run(file: File | WorkspaceFile): Promise<void> };
+      onPick?: never; primaryAction?: never; multiple?: false; uploadFolder?: never }
+);
 
 interface Uploading { key: string; name: string; file: File; state: "uploading" | "done" | "failed"; error?: string; id?: string }
 
 export function FilePicker(props: FilePickerProps) {
-  const { title, action, previews, primaryAction, acceptsFile, uploadFolder, initialTab = "recent", onPick, onClose, ...options } = props;
+  const { title, action, previews, primaryAction, confirmFile, acceptsFile, uploadFolder, initialTab = "recent", onPick, onClose, ...options } = props;
   const t = useT();
   const locale = useLocale();
   const titleId = useId();
   const search = useRef<HTMLInputElement>(null);
   const device = useRef<HTMLInputElement>(null);
+  const browse = useRef<HTMLButtonElement>(null);
+  const [local, setLocal] = useState<File>();
   const [files, setFiles] = useState<WorkspaceFile[]>();
   const [failed, setFailed] = useState("");
   const [tab, setTab] = useState<PickerTab>(initialTab);
@@ -84,12 +92,17 @@ export function FilePicker(props: FilePickerProps) {
   const [drawn, setDrawn] = useState({ view: "", count: DRAWN });
   const list = useRef<HTMLUListElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const tabList = useRef<HTMLDivElement>(null);
+  // The dialog can mount after the picker while its overlay loads.
+  const [tabList, setTabList] = useState<HTMLDivElement | null>(null);
   // Set when the keyboard opens or leaves a folder: the focus goes to that row, or to the first.
   const refocus = useRef<{ id?: string }>(undefined);
   // Closed, the dialog starts no further upload.
   const live = useRef(true);
-  const offersUpload = uploads(options, Boolean(uploadFolder));
+  const offersUpload = uploads(options, Boolean(uploadFolder || confirmFile));
+  const explicit = Boolean(primaryAction || confirmFile);
+  const extensions = confirmFile?.extensions;
+  const formats = extensions?.map(ext => ext.toUpperCase()).join(", ") ?? "";
+  const accept = extensions ? extensions.map(ext => `.${ext}`).join(",") : options.mediaTypes?.join(",");
   const tabs = PICKER_TABS.filter((each) => each !== "upload" || offersUpload);
 
   const reason = (error: unknown) => unreached(error) ? t("workspace.picker.unreached") : errorText(error);
@@ -110,9 +123,14 @@ export function FilePicker(props: FilePickerProps) {
 
   const byId = useMemo(() => new Map((files ?? []).map((file) => [file.id, file])), [files]);
   const searching = query.trim() !== "";
-  const catalog = useMemo(() => acceptsFile
-    ? files?.filter(file => file.kind === "folder" || file.kind === "project" || acceptsFile(file))
-    : files, [files, acceptsFile]);
+  const catalog = useMemo(() => {
+    if (!acceptsFile && !extensions) return files;
+    return files?.filter(file => {
+      if (file.kind === "folder" || file.kind === "project") return true;
+      if (extensions && !extensions.includes(extension(file.name))) return false;
+      return !acceptsFile || acceptsFile(file);
+    });
+  }, [files, acceptsFile, extensions]);
   const types = useMemo(() => {
     if (!previews || !catalog) return [];
     const available = new Set(catalog.filter(file => offered(file, options)).map(fileTypeOf));
@@ -146,9 +164,14 @@ export function FilePicker(props: FilePickerProps) {
   const shown = rows?.slice(0, count);
   const reached = shown?.some((file) => file.id === cursor) ? cursor : rows?.[0]?.id;
   const selection = chosen.flatMap(id => byId.get(id) ?? []);
+  const selected = local ? [local] : selection;
   const failedUpload = primaryAction && sent.some(entry => entry.state === "failed");
-  const canFinish = selection.length > 0 && selection.length === chosen.length && !failedUpload && !sent.some(entry => entry.state === "uploading");
-  useEffect(() => { setActionError(""); }, [chosen]);
+  const canFinish = selected.length > 0 && (!!local || selection.length === chosen.length) && !failedUpload && !sent.some(entry => entry.state === "uploading");
+  const countLabel = busy && confirmFile ? confirmFile.pending : [
+    selected.length ? t("workspace.picker.chosen", { count: selected.length }) : "",
+    left !== undefined ? t("workspace.picker.left", { count: left }) : "",
+  ].filter(Boolean).join(" · ");
+  useEffect(() => { setActionError(""); }, [chosen, local]);
 
   const focusRow = (id: string | undefined) => {
     const element = id === undefined ? undefined : [...list.current?.children ?? []].find((each) => (each as HTMLElement).dataset.file === id);
@@ -168,7 +191,7 @@ export function FilePicker(props: FilePickerProps) {
   };
 
   useEffect(() => {
-    const strip = tabList.current;
+    const strip = tabList;
     if (!strip) return;
     const reveal = () => strip.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
     const update = () => {
@@ -180,13 +203,17 @@ export function FilePicker(props: FilePickerProps) {
     observer.observe(strip);
     strip.addEventListener("scroll", update);
     return () => { observer.disconnect(); strip.removeEventListener("scroll", update); };
-  }, [tab, searching, offersUpload, locale]);
+  }, [tabList, tab, searching, offersUpload, locale]);
 
   const open = (next: PickerTab) => { setTab(next); setFolder(undefined); setQuery(""); };
-  const choose = (file: WorkspaceFile) => { if (!unchoosable(file, options, held)) setChosen((current) => toggle(current, file.id, options)); };
+  const choose = (file: WorkspaceFile) => {
+    if (unchoosable(file, options, held)) return;
+    if (confirmFile) { setLocal(undefined); setOver(""); }
+    setChosen((current) => toggle(current, file.id, options));
+  };
   const finish = (ids = chosen) => {
     const picked = ids.map((id) => byId.get(id)).filter((file): file is WorkspaceFile => Boolean(file));
-    if (picked.length) onPick({ files: picked, uploaded: sent.filter((entry) => entry.id && ids.includes(entry.id)).map((entry) => entry.id!) });
+    if (picked.length) onPick?.({ files: picked, uploaded: sent.filter((entry) => entry.id && ids.includes(entry.id)).map((entry) => entry.id!) });
   };
 
   const enter = (file: WorkspaceFile) => {
@@ -213,7 +240,7 @@ export function FilePicker(props: FilePickerProps) {
     else if (file && opens(file) && (event.key === "Enter" || event.key === into || event.key === " " && !(file.kind === "folder" && options.folders))) {
       refocus.current = {};
       enter(file);
-    } else if (file && (event.key === " " || (primaryAction && event.key === "Enter"))) choose(file);
+    } else if (file && (event.key === " " || (explicit && event.key === "Enter"))) choose(file);
     else if (file && event.key === "Enter" && (chosen.includes(file.id) || !unchoosable(file, options, held))) {
       if (!sent.some((entry) => entry.state === "uploading")) finish(chosen.includes(file.id) ? chosen : toggle(chosen, file.id, options));
     } else return;
@@ -226,12 +253,21 @@ export function FilePicker(props: FilePickerProps) {
     if (next === undefined) return;
     event.preventDefault();
     open(tabs[next]);
-    (tabList.current?.children[next] as HTMLElement | undefined)?.focus();
+    (event.currentTarget.children[next] as HTMLElement | undefined)?.focus();
   };
 
   /** Files from the device, into the app's folder, each chosen once it is there; those there is no room for stay out. */
   async function upload(brought: FileList | File[] | null) {
-    if (!brought?.length || !uploadFolder) return;
+    if (!brought?.length || busy) return;
+    if (confirmFile) {
+      const file = brought[0];
+      const valid = brought.length === 1 && confirmFile.extensions.includes(extension(file.name));
+      setChosen([]);
+      setLocal(valid ? file : undefined);
+      setOver(valid ? "" : t("workspace.picker.chooseOneFormat", { formats }));
+      return;
+    }
+    if (!uploadFolder) return;
     if (Array.from(brought).some((file) => !acceptsMedia(file.type, options.mediaTypes))) {
       setOver(t("workspace.picker.unsupportedMedia"));
       return;
@@ -301,8 +337,12 @@ export function FilePicker(props: FilePickerProps) {
       onClick={(event) => { event.stopPropagation(); enter(file); }}><ChevronRight size={18}/></button>;
     return <li key={file.id} role="option" aria-posinset={at + 1} aria-setsize={rows?.length} aria-selected={checked} aria-disabled={!container && !selectable} className={`${grid ? "fp-card" : "fp-row"}${checked ? " is-chosen" : ""}${!container && !selectable ? " is-disabled" : ""}`}
       title={label ?? file.name} data-file={file.id} tabIndex={file.id === reached ? 0 : -1} onFocus={() => setCursor(file.id)}
-      onClick={() => container ? (file.kind === "folder" && options.folders && selectable ? choose(file) : enter(file)) : choose(file)}
-      onDoubleClick={() => container ? enter(file) : !options.multiple && selectable && finish([file.id])}>
+      onClick={event => {
+        if (confirmFile && event.detail > 1) return;
+        if (container && !(file.kind === "folder" && options.folders && selectable)) enter(file);
+        else choose(file);
+      }}
+      onDoubleClick={() => container ? enter(file) : !confirmFile && !options.multiple && selectable && finish([file.id])}>
       {grid ? <PickerCard file={file} selected={checked} icon={mark(20)} fallback={mark(40)}>
         {container ? <>{t(file.kind === "project" ? "workspace.picker.drive" : "workspace.picker.path")}{openFolder}</>
           : label ?? <><span title={location}>{location}</span><span>{when}</span></>}
@@ -319,15 +359,16 @@ export function FilePicker(props: FilePickerProps) {
     </li>;
   };
 
-  const uploadTab = !searching && tab === "upload";
-  return <Modal labelledBy={titleId} className="fp-dialog" focus={search} onClose={() => { if (!busy) onClose(); }}>
+  const uploadTab = !searching && tab === "upload" && (!failed || !!confirmFile);
+  const DeviceIcon = local ? uploadIcon(local) : UploadIcon;
+  return <Modal labelledBy={titleId} className="fp-dialog" focus={confirmFile && uploadTab ? browse : search} onClose={() => { if (!busy) onClose(); }}>
     <header className="fp-head">
       <h2 id={titleId}>{title ?? t("workspace.picker.title")}</h2>
       <IconButton icon={X} disabled={busy} label={t("workspace.picker.close")} onClick={onClose}/>
     </header>
     <PickerSearch input={search} label={t("workspace.picker.search")} query={query} disabled={busy}
       onChange={setQuery} onDown={() => { if (rows?.length) focusRow(reached); }}/>
-    <div ref={tabList} inert={busy} className="fp-tabs" role="tablist" aria-label={t("workspace.picker.places")} onKeyDown={onTabKey}>
+    <div ref={setTabList} inert={busy} className="fp-tabs" role="tablist" aria-label={t("workspace.picker.places")} onKeyDown={onTabKey}>
       {tabs.map((each) => <button key={each} type="button" role="tab" id={`${titleId}-${each}`} aria-controls={`${titleId}-panel`} aria-selected={!searching && tab === each}
         tabIndex={tab === each ? 0 : -1} className="fp-tab" onClick={() => open(each)}>{t(`workspace.picker.${each}`)}</button>)}
     </div>
@@ -341,13 +382,14 @@ export function FilePicker(props: FilePickerProps) {
       {path.map((entry) => <span key={entry.id}><ChevronRight size={16} aria-hidden/><button type="button" onClick={() => setFolder(entry.id)} aria-current={entry.id === folder ? "location" : undefined}><UserText>{entry.name}</UserText></button></span>)}
     </nav>}
     <div ref={body} inert={busy} className="fp-body" onScroll={onScroll} role="tabpanel" id={`${titleId}-panel`} {...(searching ? { "aria-label": t("workspace.picker.results") } : { "aria-labelledby": `${titleId}-${tab}` })}>
-      {failed && <p role="alert" className="fp-status">{failed} <button type="button" className="fp-link" onClick={() => void load()}>{t("workspace.tryAgain")}</button></p>}
-      {!failed && uploadTab ? <div className={`fp-upload${dragging ? " is-dragging" : ""}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
+      {failed && !uploadTab && <p role="alert" className="fp-status">{failed} <button type="button" className="fp-link" onClick={() => void load()}>{t("workspace.tryAgain")}</button></p>}
+      {uploadTab ? <div className={`fp-upload${dragging ? " is-dragging" : ""}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)} onDrop={drop}>
-        <UploadIcon size={48} aria-hidden/>
-        <p>{t("workspace.picker.dropHere")}</p>
-        <button type="button" className="fp-primary" onClick={() => device.current?.click()}>{t("workspace.picker.browse")}</button>
-        <input ref={device} type="file" accept={options.mediaTypes?.join(",")} hidden multiple={Boolean(options.multiple)} aria-label={t("workspace.picker.browse")} onChange={(event) => { void upload(event.target.files); event.target.value = ""; }}/>
+        <DeviceIcon size={48} aria-hidden/>
+        <p>{local ? <UserText>{local.name}</UserText> : t("workspace.picker.dropHere")}</p>
+        {confirmFile && <p className="fp-formats">{local ? formatBytes(local.size) : t("workspace.picker.formats", { formats })}</p>}
+        <button ref={browse} type="button" className="fp-primary" onClick={() => device.current?.click()}>{t(local ? "workspace.picker.chooseAnother" : "workspace.picker.browse")}</button>
+        <input ref={device} type="file" accept={accept} hidden multiple={Boolean(options.multiple)} aria-label={t("workspace.picker.browse")} onChange={(event) => { void upload(event.target.files); event.target.value = ""; }}/>
         {over && <p className="fp-over" role="status">{over}</p>}
         {sent.length > 0 && <ul className="fp-sent" aria-label={t("workspace.picker.uploads")}>
           {sent.map((entry) => <li key={entry.key} data-state={entry.state}><UserText>{entry.name}</UserText>
@@ -373,21 +415,23 @@ export function FilePicker(props: FilePickerProps) {
       <button type="button" className="fp-link" onClick={() => open("upload")}>{t("workspace.picker.reviewUploads")}</button>
     </p>}
     {actionError && <p className="fp-error" role="alert">{actionError}</p>}
-    <footer className={primaryAction ? "fp-foot fp-choice" : "fp-foot"}>
-      <span className="fp-count" role="status">{[chosen.length ? t("workspace.picker.chosen", { count: chosen.length }) : "", left !== undefined ? t("workspace.picker.left", { count: left }) : ""].filter(Boolean).join(" · ")}</span>
-      {primaryAction && !!selection.length && <div className="fp-selected">
-        {selection.map(file => <button type="button" key={file.id} disabled={busy} title={file.name}
-          aria-label={t("workspace.picker.remove", { name: file.name })} onClick={() => choose(file)}>
+    <footer className={explicit ? "fp-foot fp-choice" : "fp-foot"}>
+      <span className="fp-count" role="status">{countLabel}</span>
+      {explicit && !!selected.length && <div className="fp-selected">
+        {selected.map(file => <button type="button" key={file instanceof File ? file.name : file.id} disabled={busy} title={file.name}
+          aria-label={t("workspace.picker.remove", { name: file.name })} onClick={() => file instanceof File ? setLocal(undefined) : choose(file)}>
           <UserText>{file.name}</UserText><X size={16} aria-hidden/>
         </button>)}
       </div>}
       <Button disabled={busy} onClick={onClose}>{t("workspace.cancel")}</Button>
-      <Button variant={primaryAction ? "outlined" : "filled"} disabled={!canFinish || busy} onClick={() => finish()}>{action ?? t("workspace.picker.select")}</Button>
-      {primaryAction && <Button variant="filled" {...primary.click("confirm", async () => {
+      {!confirmFile && <Button variant={primaryAction ? "outlined" : "filled"} disabled={!canFinish || busy} onClick={() => finish()}>{action ?? t("workspace.picker.select")}</Button>}
+      {explicit && <Button variant="filled" {...primary.click("confirm", async () => {
         setActionError("");
-        try { await primaryAction.run(selection); }
-        catch (error) { setActionError(reason(error)); }
-      }, !canFinish)}>{primaryAction.label(selection.length)}</Button>}
+        try {
+          if (confirmFile) await confirmFile.run(selected[0]);
+          else await primaryAction?.run(selection);
+        } catch (error) { setActionError(reason(error)); }
+      }, !canFinish)}>{primaryAction ? primaryAction.label(selection.length) : action}</Button>}
     </footer>
   </Modal>;
 }

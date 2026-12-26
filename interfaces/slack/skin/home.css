@@ -190,6 +190,7 @@
 .ph-recent-head { position: sticky; top: 49px; z-index: 10; background: var(--ow-color-surface); }
 .ph-recent-head > div { display: flex; align-items: center; height: var(--ow-control-height-52); }
 .ph-recent-head h2 { flex: 0 1 auto; min-width: 0; margin-inline-end: 20px; font: var(--ow-font-weight-bold) var(--ow-font-size-15)/var(--ow-font-line-22) var(--ow-font-family-display); color: var(--ow-color-on-surface); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ph-import { flex: none; margin-inline-end: 24px; }
 .ph-owner { flex: 1; display: flex; justify-content: flex-end; margin-inline-end: 36px; }
 .ph-sort-label { flex: 0 0 156px; font-weight: var(--ow-font-weight-medium); color: var(--ow-color-on-surface-variant); white-space: nowrap; }
 .ph-recent-tools { display: flex; align-items: center; flex: 0 0 auto; gap: 4px; }
@@ -300,6 +301,17 @@
   .ph-list-row > a { padding-inline-start: 4px; gap: 10px; }
   .ph-list-row > time { flex: none; margin-inline-start: 8px; font-size: var(--ow-font-size-12); }
   .ph-list-more { flex-basis: 44px; padding: 0; }
+}
+/* Keep Import beside the heading when the file controls need a row of their own. */
+@media (max-width: 1024px) {
+  .ph-recent-head .ph-width:has(.ph-import) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; padding-block: 4px;
+    h2 { grid-column: 1; margin: 0; }
+    .ph-import { justify-self: end; margin: 0; }
+    .ph-owner { justify-content: flex-start; margin: 0; }
+    .ph-sort-label { display: none; }
+    .ph-recent-tools { justify-self: end; padding: 0; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ph-drawer, .ph-icon-button { transition: none; }

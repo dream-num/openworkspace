@@ -265,3 +265,22 @@ test("hybrid search continues after an entirely overlapping top 500 without repe
   assert.deepEqual(found, rows.map(hit => hit.passage.id));
   assert.equal(rankings, 1);
 });
+
+test("a search keeps each passage once when the index changes between its batches", async t => {
+  const sources = ["brief", "private", "late"].map(id => file(id));
+  const { index, repository } = fixture(sources);
+  const rows = Array.from({ length: 101 }, (_, n) => ({ ...passage(sources[n < 2 ? 0 : n < 100 ? 1 : 2]), id: "p" + String(n).padStart(3, "0") }));
+  const batches: boolean[] = [];
+  // SQLite's rank depends on the whole index: a passage added meanwhile can lower every score below the cursor.
+  t.mock.method(repository, "search", async ({ after, limit }: IndexQuery) => {
+    batches.push(Boolean(after));
+    const drift = batches.length > 1 ? 0.1 : 0;
+    return rows.map((passage, n) => ({ passage, cursor: { id: passage.id, score: (n === 100 ? 0.5 : 0.9) - drift } }))
+      .filter(({ cursor }) => !after || cursor.score < after.score || (cursor.score === after.score && cursor.id > after.id)).slice(0, limit);
+  });
+  const page = await index.search({ query: "Revenue", ranking: "keyword", limit: 10 }, reader, {
+    resources: sources, async readable(ref: ResourceRef) { return ref.id !== "private"; },
+  } as never);
+  assert.deepEqual(batches, [false, true, true]);
+  assert.deepEqual(page.passages.map(hit => hit.id), ["p000", "p001", "p100"]);
+});

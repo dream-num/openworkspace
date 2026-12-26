@@ -7,6 +7,7 @@ import type { Kind, WorkspaceFile } from "../model";
 import { serverStatus } from "../server";
 import { errorText } from "../shell";
 import { officeImportName } from "../uploads";
+import { convertFile } from "./convert-file";
 import type { EditorSession } from "./session";
 
 type PreviewState = "loading" | "ready" | "error";
@@ -72,30 +73,7 @@ export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot:
 
         let snapshot: unknown;
         if (source instanceof Blob) {
-          // Convert the uploaded binary in a short-lived off-screen editor instance so the original file stays untouched.
-          const converterHost = document.createElement("div");
-          converterHost.className = "univer-mount dv-office-converter";
-          converterHost.style.position = "fixed";
-          converterHost.style.inset = "-9999px";
-          converterHost.style.width = "800px";
-          converterHost.style.height = "600px";
-          converterHost.style.pointerEvents = "none";
-          converterHost.style.opacity = "0";
-          converterHost.setAttribute("aria-hidden", "true");
-          document.body.appendChild(converterHost);
-
-          let converter: EditorSession | undefined;
-          try {
-            converter = await mod.mount(converterHost, previewFile, undefined, { locale, formFactor: form });
-            snapshot = await converter.exchange?.importFile?.(new File([source], officeImportName(file)));
-          } finally {
-            try {
-              converter?.dispose();
-            } catch {
-              // Best-effort cleanup of the temporary converter instance.
-            }
-            converterHost.remove();
-          }
+          snapshot = await convertFile(mod, previewFile, new File([source], officeImportName(file)));
           if (!alive) return;
           if (!snapshot) throw new Error(unavailable);
         } else {
