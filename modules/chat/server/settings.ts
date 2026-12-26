@@ -7,6 +7,7 @@ import {
 import type { ServerConfigDefinition as ConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { Role } from "@open-workspace/core/access";
+import { messageStyleSettings } from "./message-style.ts";
 import type { MatrixSettings } from "./providers/matrix.ts";
 
 /*
@@ -215,6 +216,7 @@ export const chatSettings: ConfigDefinition[] = [
   // CHAT-139: per-person most recently used emoji for quick reactions, synced across devices via user-scoped settings.
   setting({ key: "chat.quickReactions", scopes: ["user"], type: "list", default: [...DEFAULT_QUICK_REACTIONS], label: "Quick reactions",
     description: "The caller's three most recently used emoji shown on the message hover bar, filled with defaults until three have been used (CHAT-139)." }),
+  ...messageStyleSettings,
 ];
 
 /** How a module reads a setting for an organization, department or user. */

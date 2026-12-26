@@ -178,6 +178,8 @@ export default {
   "flows.event.chat.standup.compiled": "Standup compiled",
   "flows.event.chat.standup.configured": "Standup configured",
   "flows.event.chat.standup.started": "Standup started",
+  "flows.event.chat.style.changed": "Message style changed",
+  "flows.event.chat.style.policy.changed": "Message style policy changed",
   "flows.event.chat.survey.answered": "Survey answered",
   "flows.event.chat.survey.closed": "Survey closed",
   "flows.event.chat.survey.opened": "Survey opened",

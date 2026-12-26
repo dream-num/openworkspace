@@ -1018,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "Vytvorilo sa upozornenie z četu",
   "flows.event.chat.organizationgoal.addressed": "Agentovi organizácie sa odoslala správa",
   "flows.event.chat.policy.changed": "Zmenili sa pravidlá četu",
+  "flows.event.chat.style.changed": "Zmenil sa štýl správ",
+  "flows.event.chat.style.policy.changed": "Zmenili sa pravidlá štýlu správ",
   "flows.event.chat.poll.closed": "Hlasovanie sa skončilo",
   "flows.event.chat.poll.opened": "Hlasovanie sa začalo",
   "flows.event.chat.poll.voted": "V hlasovaní pribudol hlas",

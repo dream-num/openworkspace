@@ -1018,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "S’ha creat una notificació de xat",
   "flows.event.chat.organizationgoal.addressed": "S’ha enviat un missatge a l’agent de l’organització",
   "flows.event.chat.policy.changed": "S’ha modificat la política de xat",
+  "flows.event.chat.style.changed": "S’ha modificat l’estil dels missatges",
+  "flows.event.chat.style.policy.changed": "S’ha modificat la política d’estil dels missatges",
   "flows.event.chat.poll.closed": "S’ha tancat la votació",
   "flows.event.chat.poll.opened": "S’ha obert la votació",
   "flows.event.chat.poll.voted": "S’ha rebut un vot en una votació",

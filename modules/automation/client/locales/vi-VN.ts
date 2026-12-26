@@ -1018,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "Đã tạo thông báo trò chuyện",
   "flows.event.chat.organizationgoal.addressed": "Đã gửi tin nhắn cho tác nhân của tổ chức",
   "flows.event.chat.policy.changed": "Đã thay đổi chính sách trò chuyện",
+  "flows.event.chat.style.changed": "Đã thay đổi kiểu tin nhắn",
+  "flows.event.chat.style.policy.changed": "Đã thay đổi chính sách kiểu tin nhắn",
   "flows.event.chat.poll.closed": "Đã kết thúc cuộc bình chọn",
   "flows.event.chat.poll.opened": "Đã mở cuộc bình chọn",
   "flows.event.chat.poll.voted": "Đã nhận được phiếu bầu mới",

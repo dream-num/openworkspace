@@ -178,6 +178,8 @@ export default {
   "flows.event.chat.standup.compiled": "站会已编制",
   "flows.event.chat.standup.configured": "站会已配置",
   "flows.event.chat.standup.started": "站会已启动",
+  "flows.event.chat.style.changed": "消息样式已更改",
+  "flows.event.chat.style.policy.changed": "消息样式策略已更改",
   "flows.event.chat.survey.answered": "调查问卷已回答",
   "flows.event.chat.survey.closed": "调查问卷已关闭",
   "flows.event.chat.survey.opened": "调查问卷已打开",

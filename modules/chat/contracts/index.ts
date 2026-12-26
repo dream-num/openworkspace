@@ -13,6 +13,7 @@ import type { SpaceMeetingView } from "@open-workspace/core/space-meeting";
 import { CHAT_SPACE_ASYNC_USE, type ChatPollView, type ChatSurveyView } from "@open-workspace/core/space-async";
 import { answerKeptReasons, chatTaskStates, type AnswerKept, type ChatTaskState } from "@open-workspace/core/mention-task";
 import { forwardRuleChanged, forwardRuleMessage } from "./forward-rules.ts";
+import { MESSAGE_STYLE_CHANGED, MESSAGE_STYLE_POLICY_CHANGED, MESSAGE_STYLE_RESOURCE } from "./message-style.ts";
 import type { ChatPost } from "./post.ts";
 import { snippet, type Mention } from "./text.ts";
 
@@ -1440,6 +1441,11 @@ export const chatEvents: EventDefinition[] = [
     { invitation: id("The invitation id."), conversation, user: id("The invited user."), accepted: { type: "boolean", description: "True if accepted, false if declined." } }),
   conversationEvent("chat.policy.changed", "An organization administrator updated one or more Chat policy settings.",
     { keys: { type: "array", items: { type: "string" }, description: "The Chat policy setting keys that were changed." }, changedBy: id("The administrator who changed the policy.") }),
+  inboxEvent(MESSAGE_STYLE_CHANGED, "The person chose how messages look in Chat for themselves, or went back to their organization's style. Read it with chat.style.get.",
+    { user: id("Whose style changed.") }),
+  { type: MESSAGE_STYLE_POLICY_CHANGED, version: 1, resource: MESSAGE_STYLE_RESOURCE,
+    description: "An administrator changed how messages look in Chat, or whether people choose it, for the organization, a department or a group. Read what applies with chat.style.get.",
+    data: { type: "object", required: ["level"], additionalProperties: false, properties: { level: { type: "string", enum: ["deployment", "organization", "department", "group"], description: "The level that was changed." } } } },
   inboxEvent("chat.conversation.cleared", "The person cleared their own visible history in a conversation up to a server-side position across their devices.",
     { conversation, clearedBeforePosition: { type: "integer", minimum: 0, description: "Messages at or before this position stay hidden for this reader." } }),
   conversationEvent("chat.ephemeral.timer.changed", "The initiator of an ephemeral conversation updated the read or unread duration for future messages. Content-free.",

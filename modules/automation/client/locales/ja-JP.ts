@@ -1018,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "チャットの通知が作成された",
   "flows.event.chat.organizationgoal.addressed": "組織のエージェントにメッセージが送信された",
   "flows.event.chat.policy.changed": "チャットのポリシーが変更された",
+  "flows.event.chat.style.changed": "メッセージのスタイルが変更された",
+  "flows.event.chat.style.policy.changed": "メッセージスタイルのポリシーが変更された",
   "flows.event.chat.poll.closed": "投票が終了した",
   "flows.event.chat.poll.opened": "投票が開始された",
   "flows.event.chat.poll.voted": "新しい投票があった",

@@ -88,16 +88,21 @@ test("version 1 Chat events declare only change metadata and keep personal updat
     "chat.emoji.changed",
     "chat.message.forwarded", "chat.message.starred", "chat.read.changed", "chat.notification.created", "chat.preference.changed",
     "chat.section.changed", "chat.membership.changed", "chat.invitation.created", "chat.invitation.responded", "chat.conversation.cleared",
+    "chat.style.changed",
   ];
+  // The organization's message style belongs to no conversation: every member follows it (CHAT-175).
+  const shared = ["chat.style.policy.changed"];
   assert.equal(Object.keys(events).length, chatEvents.length);
   assert.deepEqual(chatEvents.filter(event => event.resource === INBOX).map(event => event.type).sort(), personal.sort());
   for (const event of chatEvents) {
     assert.equal(event.version, 1);
-    assert.equal(event.resource, personal.includes(event.type) ? INBOX : CONVERSATION);
+    assert.equal(event.resource, personal.includes(event.type) ? INBOX : shared.includes(event.type) ? "chat.style" : CONVERSATION);
     assert.equal(event.data.additionalProperties, false);
   }
   const fields = (type: string) => Object.keys(events[type].data.properties as object).sort();
   assert.deepEqual(fields("chat.emoji.changed"), ["emoji", "status"]);
+  assert.deepEqual(fields("chat.style.changed"), ["user"]);
+  assert.deepEqual(fields("chat.style.policy.changed"), ["level"]);
   assert.deepEqual(fields("chat.message.created"), ["conversation", "message", "sender", "thread"]);
   assert.deepEqual(fields("chat.message.edited"), ["conversation", "message", "thread"]);
   assert.deepEqual(fields("chat.message.removed"), ["by", "conversation", "kind", "message", "thread"]);

@@ -1,3 +1,5 @@
+import { messageStyleSettingKeys } from "./message-style.ts";
+
 /*
  * Setting keys for Chat policies and forwarding managed by Admin › Apps › Chat panels.
  * Kept in a standalone leaf file so the admin entry bundle imports only these string constants.
@@ -45,6 +47,7 @@ export const chatPersonalSettingKeys = {
 
 export const chatAdminManagedSettings: readonly string[] = [
   ...Object.values(chatPolicySettingKeys),
+  ...Object.values(messageStyleSettingKeys),
   "chat.forward.copyTargets",
   "chat.forward.maxCopyBytes",
   "chat.forward.outsideScope",

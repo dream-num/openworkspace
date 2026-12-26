@@ -1018,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "Notificação de chat criada",
   "flows.event.chat.organizationgoal.addressed": "Mensagem enviada ao agente da organização",
   "flows.event.chat.policy.changed": "Política de chat alterada",
+  "flows.event.chat.style.changed": "Estilo das mensagens alterado",
+  "flows.event.chat.style.policy.changed": "Política de estilo das mensagens alterada",
   "flows.event.chat.poll.closed": "Enquete encerrada",
   "flows.event.chat.poll.opened": "Enquete aberta",
   "flows.event.chat.poll.voted": "Voto recebido em uma enquete",

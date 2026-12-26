@@ -73,6 +73,13 @@ Configure distinct one-to-one disappearing plain-text conversations in Admin ›
 - `setting:chat.ephemeral.minUnreadSeconds`, `setting:chat.ephemeral.maxUnreadSeconds`, `setting:chat.ephemeral.defaultUnreadSeconds`: organization bounds and default for unread message lifetime in seconds (defaults `300` [5 minutes] / `604800` [7 days] / `86400` [24 hours]; `min <= default <= max`).
 - **Plain-text boundary, zero leakage and legal-hold precedence**: ephemeral sessions permit plain text only and exclude message bodies from notifications, search, Knowledge, AI summaries, translation, forwarding, flows and routine exports. Active legal holds and `keep` retention rules in `RETENTION_PORT` take precedence: conflicting holds block creating or sending ephemeral messages, and a hold imposed on existing messages preserves the underlying retention record for authorized legal-hold export while participant access still expires on schedule.
 
+### Message style
+
+How messages look is one style for the organization, a department or a group, and each person's own where you let people choose (CHAT-175). Set it in Admin › Apps › Chat › **Message style**, or with `capability:chat.style.policy.get` and `capability:chat.style.policy.update`, naming a `departmentId` or a `groupId` for one of those:
+
+- `setting:chat.messageStyle`: a preset or single choices. `google` puts your own messages in a light bubble at the end of the line with the menu above; `slack` has no bubbles, everyone at the start and the menu at the end of the row; `lark` has bubbles at the start, the menu right behind them and the time on hover. `others`, `own`, `side`, `menu` and `names` change one thing on top. A department's style wins over the organization's, a group's over the department's. Without one the style follows the interface pack: `slack` for Slack's, otherwise `google`. `reset` inherits again.
+- `setting:chat.messageStyle.personal`: boolean, default `true`: people choose their own in Chat's settings or their personal settings (`capability:chat.style.get`, `capability:chat.style.update`), and it follows them to every device. A department or a group may decide otherwise than the organization. Off, the style set here applies; what people chose is kept and applies again once they may choose.
+
 ### Link cards and outside link previews
 
 Configure workspace link cards and server-fetched outside `https` link previews in Admin › Apps › Chat, through `capability:chat.policy.get` and `capability:chat.policy.update`, or via `capability:admin.setting.list` and `capability:admin.setting.change`:

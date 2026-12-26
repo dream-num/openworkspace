@@ -1018,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "Notifikasi chat dibuat",
   "flows.event.chat.organizationgoal.addressed": "Pesan dikirim ke agen organisasi",
   "flows.event.chat.policy.changed": "Kebijakan chat diubah",
+  "flows.event.chat.style.changed": "Gaya pesan diubah",
+  "flows.event.chat.style.policy.changed": "Kebijakan gaya pesan diubah",
   "flows.event.chat.poll.closed": "Jajak pendapat ditutup",
   "flows.event.chat.poll.opened": "Jajak pendapat dibuka",
   "flows.event.chat.poll.voted": "Suara diterima dalam jajak pendapat",

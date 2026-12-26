@@ -1018,6 +1018,8 @@ export default {
   "flows.event.chat.notification.created": "اعلان گپ ایجاد شد",
   "flows.event.chat.organizationgoal.addressed": "پیام برای عامل سازمان فرستاده شد",
   "flows.event.chat.policy.changed": "خط‌مشی گپ تغییر کرد",
+  "flows.event.chat.style.changed": "سبک پیام تغییر کرد",
+  "flows.event.chat.style.policy.changed": "خط‌مشی سبک پیام تغییر کرد",
   "flows.event.chat.poll.closed": "نظرسنجی بسته شد",
   "flows.event.chat.poll.opened": "نظرسنجی باز شد",
   "flows.event.chat.poll.voted": "رأی جدیدی در نظرسنجی دریافت شد",
