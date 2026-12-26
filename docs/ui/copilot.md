@@ -403,7 +403,7 @@ The private secretary conversation uses the Chat source link and sender as the r
 
 Gmail's desktop assistant lets the reader ask about earlier messages and open the email supporting the answer. [Google's Gmail assistant guide](https://support.google.com/mail/answer/14355636)
 
-In Mail, **Ask about earlier mail** opens inside the existing Copilot panel. The label names the selected mailbox. **Find an answer** searches its All Mail and displays an excerpt with a link that opens the cited conversation. The ordinary composer remains available below it. At 1440×900 the desktop check uses the shared 360 px panel, 16 px side margins and 14 px source-control text. The Mail control uses the existing source disclosure and suggestion button.
+When [Mail AI](mail.md#assistant-in-mail) is enabled, **Ask about mail** opens the page’s question and CRM view in the panel. Otherwise, **Ask about earlier mail** opens inside the existing Copilot panel. The label names the selected mailbox. **Find an answer** searches its All Mail and displays an excerpt with a link that opens the cited conversation. The ordinary composer remains available below it. At 1440×900 the desktop check uses the shared 360 px panel, 16 px side margins and 14 px source-control text. The Mail control uses the existing source disclosure and suggestion button.
 
 ## Daily report delivery
 
