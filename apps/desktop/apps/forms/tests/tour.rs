@@ -1,8 +1,8 @@
 //! The forms, walked through as a person: `OWS_TOUR=… OWS_TOUR_COOKIE=… cargo test -p ows-forms --test tour -- --ignored`.
-//! What the page draws is in `pages.rs`, which needs a real window.
+//! What is built and answered is in `builder.rs`, `fill.rs` and `responses.rs`.
 
 use ows_client::Api;
-use ows_shell::testing::tour;
+use ows_shell::testing::{colleague, tour};
 use ows_ui::{Language, Workspace, tour::Tour};
 use serde_json::{Value, json};
 
@@ -19,10 +19,14 @@ fn form(tour: &mut Tour, title: &str) -> Option<Value> {
 fn trash(tour: &mut Tour, file: &str) {
     call(tour, "drive.file.trash", json!({ "id": file }));
 }
-/// Goes back to the forms from one that was opened.
+/// Goes to the forms, and closes the one that was opened at their right.
 fn home(tour: &mut Tour) {
     tour.update(|window, cx| ows_ui::open(ows_ui::Route::of(["forms"]), window, cx));
     tour.wait("view all");
+    if tour.sees("leave-place") {
+        tour.click("leave-place");
+        tour.wait_gone("leave-place");
+    }
 }
 
 fn walk(look: &str, language: Language, mark: &str) {
@@ -40,7 +44,7 @@ fn walk(look: &str, language: Language, mark: &str) {
     tour.wait("template travel-signup");
     tour.shot("gallery");
 
-    // A form out of a template opens in the page; its name is given here.
+    // A form out of a template opens at once, to be built; its name is given here.
     let known: Vec<_> = call(&mut tour, "forms.form.list", json!({}))["forms"]
         .as_array()
         .unwrap()
@@ -48,7 +52,7 @@ fn walk(look: &str, language: Language, mark: &str) {
         .map(|form| form["id"].clone())
         .collect();
     tour.click("template travel-signup");
-    tour.wait("form");
+    tour.wait("form-page");
     let made = call(&mut tour, "forms.form.list", json!({}))["forms"]
         .as_array()
         .unwrap()
@@ -73,6 +77,7 @@ fn walk(look: &str, language: Language, mark: &str) {
     tour.keys("enter");
     tour.wait(&format!("form {name}"));
     assert!(form(&mut tour, &name).is_some());
+    tour.take_out(&format!("form {name}"), "form-page");
 
     publish(&mut tour, &name);
     views(&mut tour, &name);
@@ -110,10 +115,11 @@ fn publish(tour: &mut Tour, name: &str) {
         tour.wait("nobody");
     }
     assert_eq!(state(tour), "draft", "nobody was chosen");
+    let other = colleague(tour);
     tour.click("people");
-    tour.write("el");
-    tour.wait("found Elena Vance \u{b7} Demo");
-    tour.click("found Elena Vance \u{b7} Demo");
+    tour.write(&other);
+    tour.wait(&format!("found {other}"));
+    tour.click(&format!("found {other}"));
     tour.wait_gone("nobody");
     tour.shot("publish-people");
     tour.click("confirm");
@@ -134,8 +140,19 @@ fn publish(tour: &mut Tour, name: &str) {
 
     open(tour);
     // Who was chosen is named, though the form keeps only an id.
-    tour.wait("chosen Elena Vance \u{b7} Demo");
+    tour.wait(&format!("chosen {other}"));
     tour.shot("published");
+    // A link that answers the first question already.
+    let first = read["form"]["questions"][0]["id"].as_str().unwrap();
+    tour.click("beforehand");
+    tour.click(&format!("beforehand {first}"));
+    tour.write("Ada & Grace");
+    tour.shot("beforehand");
+    tour.click("copy-beforehand");
+    let copied = tour.update(|_, cx| cx.read_from_clipboard().and_then(|copied| copied.text()));
+    let link = format!("#/forms/{at}/respond?q.{first}=Ada%20%26%20Grace");
+    assert!(copied.is_some_and(|copied| copied.ends_with(&link)));
+    tour.click("beforehand");
     tour.click("accepting");
     tour.until("no more answers", |cx| {
         let api = Workspace::of(cx).api.clone();
@@ -192,7 +209,7 @@ fn from_table(tour: &mut Tour, base: &str, name: &str) -> String {
     tour.write(name);
     tour.shot("fields");
     tour.click("confirm");
-    tour.wait("form");
+    tour.wait("form-page");
     let made = form(tour, name).expect("the second form");
     let read = call(tour, "forms.form.get", json!({ "id": made["id"] }));
     let questions = read["form"]["questions"].as_array().unwrap();
@@ -229,7 +246,7 @@ fn drafted(look: &str, language: Language) {
     tour.wait("drafted");
     tour.shot("drafted");
     tour.click("confirm");
-    tour.wait("form");
+    tour.wait("form-page");
     let forms = call(&mut tour, "forms.form.list", json!({}));
     let mut forms = forms["forms"].as_array().unwrap().clone();
     forms.sort_by_key(|form| std::cmp::Reverse(form["createdAt"].as_i64()));

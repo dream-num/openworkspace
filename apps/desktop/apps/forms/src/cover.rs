@@ -59,6 +59,11 @@ pub fn picture(name: &str) -> Option<Arc<Image>> {
     all.find(|one| one.0 == name).map(|one| one.1.clone())
 }
 
+/// The names of all of them.
+pub fn names() -> impl Iterator<Item = &'static str> {
+    PICTURES.iter().map(|one| one.0)
+}
+
 /// A question as far as it is seen on so small a sheet.
 pub struct Asked {
     title: SharedString,

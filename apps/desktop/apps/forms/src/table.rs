@@ -39,7 +39,7 @@ fn sign(cx: &App) -> gpui::Div {
 const TITLE: usize = 160;
 
 /// The question that writes into a field of this type, or `None` for one no question fits.
-fn question_type(field: &Field) -> Option<&'static str> {
+pub(crate) fn question_type(field: &Field) -> Option<&'static str> {
     let choices = field.options.as_ref().is_some_and(|all| !all.is_empty());
     Some(match field.r#type.as_deref()? {
         "text" => "short_answer",

@@ -21,6 +21,7 @@ use ows_api::forms::form_list::Form;
 use ows_ui::{
     Loaded, Named, Paints, Route, When, Words, Workspace,
     cards::{Tone, state},
+    lists,
     look::over,
     parts::{
         Worded, chip, column, count, empty, failed, heading, icon_button, lifted, main_head,
@@ -75,7 +76,7 @@ fn has_words(form: &Form, words: &str) -> bool {
 }
 
 impl Forms {
-    fn listed(&self, cx: &App) -> Vec<Form> {
+    pub(crate) fn listed(&self, cx: &App) -> Vec<Form> {
         let words = self.search.read(cx).value().trim().to_lowercase();
         let forms = self.forms.ready().into_iter().flatten();
         forms
@@ -108,26 +109,57 @@ impl Forms {
             cx,
         );
         let width = f32::from(self.width) - 2. * EDGE;
-        row()
+        column()
             .size_full()
-            .items_stretch()
-            .child(self.draw_side(cx))
+            .bg(cx.paint().content)
+            .child(head)
             .child(
-                column()
+                div()
+                    .relative()
                     .flex_1()
-                    .min_w_0()
-                    .bg(cx.paint().content)
-                    .child(head)
-                    .child(
-                        div()
-                            .relative()
-                            .flex_1()
-                            .min_h_0()
-                            .child(measured)
-                            .children((width > 0.).then(|| self.draw_page(width, cx))),
-                    ),
+                    .min_h_0()
+                    .child(measured)
+                    .children((width > 0.).then(|| self.draw_page(width, cx))),
             )
             .into_any_element()
+    }
+
+    /// The forms at the left of the one that is open.
+    pub(crate) fn draw_list(&self, cx: &mut Context<Self>) -> AnyElement {
+        let title = cx.text(&format!("forms.view.{}", self.view));
+        let make = icon_button("make", "add", cx.text("forms.create"))
+            .on_click(cx.listener(|this, _, window, cx| this.make_blank(window, cx)))
+            .named("make");
+        let head = self.lists.head(|this| &mut this.lists, title, make, cx);
+        let forms = self.listed(cx);
+        let list = if let Some(state) = self.state(&forms, cx) {
+            div().flex_1().min_h_0().child(state)
+        } else {
+            let line = move |this: &mut Self, at: usize, _: &mut Window, cx: &mut Context<Self>| {
+                this.draw_short(&forms[at], cx)
+            };
+            self.lists.lines(self.listed(cx).len(), line, cx)
+        };
+        column()
+            .size_full()
+            .bg(cx.paint().surface)
+            .child(head)
+            .child(lists::search(&self.search, cx))
+            .child(list)
+            .into_any_element()
+    }
+    fn draw_short(&self, form: &Form, cx: &mut Context<Self>) -> AnyElement {
+        let status = cx.text(&format!("forms.status.{}", form.status));
+        let lead = format!("{status} \u{b7} {}", self.about(form, cx));
+        let id = SharedString::from(form.id.clone());
+        let item = lists::item(id, self.is_open(form), cx)
+            .child(soft_tile("app-forms", accent_of(form, cx), 32., cx))
+            .child(lists::words(form.title.clone(), lead, cx));
+        self.active(item, form, cx)
+    }
+    pub(crate) fn is_open(&self, form: &Form) -> bool {
+        let open = self.open.as_deref();
+        open.is_some() && (open == Some(&form.id) || open == form.public_token.as_deref())
     }
 
     /// Whether forms stand as cards or in lines.
@@ -153,7 +185,7 @@ impl Forms {
         }))
     }
 
-    fn draw_side(&self, cx: &mut Context<Self>) -> Div {
+    pub(crate) fn draw_side(&self, cx: &mut Context<Self>) -> Div {
         side(cx)
             .child(side_head(cx.text("forms.name"), div()))
             .children(ROLES.map(|view| self.draw_view(view, cx)))
@@ -187,6 +219,7 @@ impl Forms {
             .children(count(waits, cx))
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.view = view;
+                this.lists.chose();
                 cx.notify();
             }))
             .named(format!("view {view}"))
@@ -200,28 +233,7 @@ impl Forms {
             return self.draw_gallery(width, cx);
         }
         let forms = self.listed(cx);
-        let state = match &self.forms {
-            Loaded::Waiting => Some(waiting_rows(6).into_any_element()),
-            Loaded::Failed(error) => {
-                let retry = cx.listener(|this, _, _, cx| {
-                    this.forms = Loaded::Waiting;
-                    this.read(cx);
-                    cx.notify();
-                });
-                Some(failed(error, retry, cx).into_any_element())
-            }
-            Loaded::Ready(_) if forms.is_empty() => {
-                let (title, lead) = if searches {
-                    ("forms.noneFound", "forms.noneFoundLead")
-                } else {
-                    ("forms.none", "forms.noneLead")
-                };
-                let empty = empty("app-forms", cx.text(title), Some(cx.text(lead)), cx);
-                Some(empty.named("empty").into_any_element())
-            }
-            Loaded::Ready(_) => None,
-        };
-        if let Some(state) = state {
+        if let Some(state) = self.state(&forms, cx) {
             let start = starts.then(|| self.draw_start(width, cx));
             return column()
                 .size_full()
@@ -295,6 +307,32 @@ impl Forms {
             })
             .vertical_scrollbar(&self.scroll)
             .into_any_element()
+    }
+
+    /// What stands in the place of the forms where there are none.
+    fn state(&self, forms: &[Form], cx: &mut Context<Self>) -> Option<AnyElement> {
+        let searches = !self.search.read(cx).value().trim().is_empty();
+        match &self.forms {
+            Loaded::Waiting => Some(waiting_rows(6).into_any_element()),
+            Loaded::Failed(error) => {
+                let retry = cx.listener(|this, _, _, cx| {
+                    this.forms = Loaded::Waiting;
+                    this.read(cx);
+                    cx.notify();
+                });
+                Some(failed(error, retry, cx).into_any_element())
+            }
+            Loaded::Ready(_) if forms.is_empty() => {
+                let (title, lead) = if searches {
+                    ("forms.noneFound", "forms.noneFoundLead")
+                } else {
+                    ("forms.none", "forms.noneLead")
+                };
+                let empty = empty("app-forms", cx.text(title), Some(cx.text(lead)), cx);
+                Some(empty.named("empty").into_any_element())
+            }
+            Loaded::Ready(_) => None,
+        }
     }
 
     fn rows(&self, forms: usize, starts: bool, many: usize) -> Vec<Row> {

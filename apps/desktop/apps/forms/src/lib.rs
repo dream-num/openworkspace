@@ -1,22 +1,31 @@
 //! Forms: the person's forms, starting a new one from nothing, a template, a table or a description, and publishing
-//! them. Building a form, filling it in and reading its answers are the page's own (decision 0139, item 3): the form
-//! somebody fills in is made for the web, and is edited where it is seen. The page's app is `modules/forms/client/`.
+//! them. One form stands at their right (`one`): it is built (`builder`), filled in (`fill`), and its answers are read
+//! (`responses`), all of it drawn here and on the page's own model (`model`). The page's app is `modules/forms/client/`.
 
+mod builder;
 mod cover;
 mod draft;
+mod engine;
+mod fill;
 mod home;
+mod model;
+mod one;
 mod publish;
+mod responses;
+mod said;
+mod settings;
 mod start;
 mod table;
 
 use gpui::{
-    AnyElement, App, AppContext, ClipboardItem, Context, Div, Entity, IntoElement, ParentElement,
-    Pixels, Render, SharedString, Styled, Subscription, Window, div, px,
+    App, AppContext, ClipboardItem, Context, Div, Entity, IntoElement, ParentElement, Pixels,
+    Render, Styled, Subscription, Window, div, px,
 };
 use gpui_component::{
     VirtualListScrollHandle,
     input::{InputEvent, InputState},
 };
+use one::One;
 use ows_api::{
     forms::{
         FormDelete, FormDeleteInput, FormList, FormListInput, FormUpdate, FormUpdateInput,
@@ -25,38 +34,47 @@ use ows_api::{
     office::{TemplateBuiltinGallery, TemplateBuiltinGalleryInput},
 };
 use ows_ui::{
-    Calls, Entry, Loaded, Named, Page, Paints, Route, Words, Workspace, page,
-    parts::{Ask, column, confirm, heading, icon_button, main_head, toast, toast_problem},
-    workspace::open_in_browser,
+    Calls, Entry, Loaded, Named, Page, Route, Words, Workspace,
+    apart::{self, Alone, Drawn, Kind},
+    edge::Limits,
+    lists::Lists,
+    page,
+    parts::{Ask, confirm, toast, toast_problem},
+    workspace::Neighbor,
 };
-use ows_web::WebPage;
 use start::Template;
-use std::time::Duration;
 
-/// How long the page's builder may hold what was typed before it is saved: it waits 1.2 seconds for a pause, and
-/// says nothing of it to whoever closes the page.
-const BUILDER_SAVES: Duration = Duration::from_millis(2200);
+/// What a form is built in before the groups have room beside it as well.
+const CONTENT: f32 = 660.;
 
 pub fn entry() -> Entry {
     ows_ui::texts::add(
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
+    // A form opens at the right of the forms, and in a window of its own by a double click.
+    for under in [&["forms"][..], &["public-forms"]] {
+        apart::alone(Alone {
+            under,
+            module: "forms",
+            kind: Kind::FILE,
+            page: page!(One),
+        });
+    }
+    // The same where its file is opened, as in Drive.
+    apart::draws(Drawn {
+        kind: "form",
+        under: "forms",
+        page: page!(One),
+    });
     Entry {
         id: "forms",
         name: "forms.name",
         module: "forms",
-        routes: &["forms", "public-forms"],
+        routes: &["forms"],
         pinned: true,
         page: page!(Forms),
     }
-}
-
-/// A form in the page: the builder, its answers, or the form as it is filled in.
-struct Shown {
-    page: Entity<WebPage>,
-    /// Whether it is the form as others see it, which has no way back of its own.
-    filling: bool,
 }
 
 pub struct Forms {
@@ -73,7 +91,9 @@ pub struct Forms {
     in_lines: bool,
     width: Pixels,
     scroll: VirtualListScrollHandle,
-    shown: Option<Shown>,
+    lists: Lists,
+    /// The form that is open at the right.
+    open: Option<String>,
     /// A form is being made: a second click makes no second one.
     making: bool,
     _subscriptions: Vec<Subscription>,
@@ -112,7 +132,8 @@ impl Forms {
                 .unwrap_or(false),
             width: px(0.),
             scroll: VirtualListScrollHandle::new(),
-            shown: None,
+            lists: Lists::kept("forms", CONTENT, cx),
+            open: None,
             making: false,
             _subscriptions: vec![typed, changed, offered],
         };
@@ -160,46 +181,6 @@ impl Forms {
                 cx.notify();
             },
         );
-    }
-
-    /// Shows a place in the page, once the one that is open has nothing left to save.
-    fn show(&mut self, route: Route, window: &mut Window, cx: &mut Context<Self>) {
-        self.leave(window, cx, move |this, window, cx| {
-            let filling = route.part(0) == Some("public-forms") || route.part(2) == Some("respond");
-            let page = match this.shown.take() {
-                Some(shown) => {
-                    let page = shown.page;
-                    page.update(cx, |page, cx| page.go(route, window, cx));
-                    page
-                }
-                None => cx.new(|cx| {
-                    let mut page = WebPage::new(&["forms/", "public-forms/"], route, window, cx);
-                    page.holds_for(BUILDER_SAVES);
-                    page
-                }),
-            };
-            page.update(cx, |page, cx| page.take_keyboard(window, cx));
-            this.shown = Some(Shown { page, filling });
-            cx.notify();
-        });
-    }
-
-    fn leave(
-        &mut self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-        then: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
-    ) {
-        let Some(shown) = &self.shown else {
-            return then(self, window, cx);
-        };
-        let leaves = shown.page.update(cx, |page, cx| page.leave(window, cx));
-        cx.spawn_in(window, async move |this, cx| {
-            if leaves.await {
-                let _ = this.update_in(cx, then);
-            }
-        })
-        .detach();
     }
 
     fn open(&mut self, form: &Form, window: &mut Window, cx: &mut Context<Self>) {
@@ -275,52 +256,6 @@ impl Forms {
         }
         self.read(cx);
     }
-
-    /// The form as others see it stands under a bar with a way back to the forms.
-    fn draw_shown(&self, shown: &Shown, cx: &mut Context<Self>) -> AnyElement {
-        let page = shown.page.clone();
-        let bar = shown.filling.then(|| {
-            main_head(cx)
-                .child(
-                    icon_button("forms", "chevron_left", cx.text("forms.back"))
-                        .on_click(|_, window, cx| {
-                            ows_ui::open(Route::of(["forms"]), window, cx);
-                        })
-                        .named("forms-back"),
-                )
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .child(heading(self.title_of(shown, cx))),
-                )
-                .child(
-                    icon_button("browser", "open_in_new", cx.text("forms.browser"))
-                        .on_click(move |_, _, cx| {
-                            open_in_browser(&page.read(cx).route().clone(), cx);
-                        })
-                        .named("browser"),
-                )
-        });
-        column()
-            .size_full()
-            .bg(cx.paint().surface)
-            .children(bar)
-            .child(div().flex_1().min_h_0().child(shown.page.clone()))
-            .named("form")
-            .into_any_element()
-    }
-
-    fn title_of(&self, shown: &Shown, cx: &App) -> SharedString {
-        let page = shown.page.read(cx);
-        let id = page.route().part(1).unwrap_or_default();
-        let known = self.forms.ready().into_iter().flatten();
-        known
-            .filter(|form| form.id == id || form.public_token.as_deref() == Some(id))
-            .map(|form| form.title.clone().into())
-            .next()
-            .unwrap_or_else(|| cx.text("forms.one"))
-    }
 }
 
 /// Where the form is opened: to be changed by those who may, and to be filled in by everyone else.
@@ -346,30 +281,60 @@ fn link_of(form: &Form, cx: &App) -> String {
     format!("{}/{route}", Workspace::of(cx).api.address())
 }
 
+/// The same for a form that was read as a whole.
+fn link_to(form: &model::Definition, cx: &App) -> String {
+    let public =
+        form.publishing.audience.kind == "public" && form.status == model::Status::Published;
+    let route = match form.public_token.as_ref().filter(|_| public) {
+        Some(token) => Route::of(["public-forms", token]),
+        None => filling(Route::of(["forms", &form.id])),
+    };
+    format!("{}/{route}", Workspace::of(cx).api.address())
+}
+
 impl Page for Forms {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
-        if route.part(1).is_some() {
-            return self.show(route.clone(), window, cx);
+        if let Some(base) = route.get("baseFileId") {
+            let table = route.get("tableId").map(str::to_owned);
+            self.ask_for_table(Some(base.to_owned()), table, window, cx);
         }
-        let table = route
-            .get("baseFileId")
-            .map(|base| (base.to_owned(), route.get("tableId").map(str::to_owned)));
-        self.leave(window, cx, move |this, window, cx| {
-            this.shown = None;
-            if let Some((base, table)) = table {
-                this.ask_for_table(Some(base), table, window, cx);
+        cx.notify();
+    }
+    fn beside(
+        &mut self,
+        other: Option<Neighbor>,
+        cx: &mut Context<Self>,
+    ) -> Option<(Pixels, Limits)> {
+        let was = self.lists.is_beside();
+        // Beside something else, such as the table a form led to, the forms have no place.
+        let own = |other: &Neighbor| matches!(other.place.part(0), Some("forms" | "public-forms"));
+        let other = other.filter(own);
+        let open = other.and_then(|other| other.place.part(1).map(str::to_owned));
+        let stands = self.lists.beside(other.as_ref(), cx);
+        if self.open != open || was != stands.is_some() {
+            self.open = open;
+            let forms = self.listed(cx);
+            if let Some(line) = forms.iter().position(|form| self.is_open(form)) {
+                self.lists.sees(line);
             }
             cx.notify();
-        });
+        }
+        stands
+    }
+    fn keeps(&self, route: &Route) -> bool {
+        route.path.len() == 1
     }
 }
 
 impl Render for Forms {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        match &self.shown {
-            Some(shown) => self.draw_shown(shown, cx),
-            None => self.draw_home(cx),
-        }
+        let content = if self.lists.is_beside() {
+            self.draw_list(cx)
+        } else {
+            self.draw_home(cx)
+        };
+        let side = |cx: &mut Context<Self>| self.draw_side(cx);
+        self.lists.draw(|this| &mut this.lists, side, content, cx)
     }
 }
 
@@ -389,10 +354,40 @@ mod tests {
             include_str!("../texts/zh-CN.json"),
             &[
                 include_str!("lib.rs"),
+                include_str!("builder/assistant.rs"),
+                include_str!("builder/body.rs"),
+                include_str!("builder/cards.rs"),
+                include_str!("builder/dialogs.rs"),
+                include_str!("builder/edit.rs"),
+                include_str!("builder/header.rs"),
+                include_str!("builder/media.rs"),
+                include_str!("builder/mod.rs"),
+                include_str!("builder/rail.rs"),
+                include_str!("builder/rules.rs"),
+                include_str!("builder/theme.rs"),
+                include_str!("builder/written.rs"),
                 include_str!("cover.rs"),
                 include_str!("draft.rs"),
+                include_str!("engine.rs"),
+                include_str!("fill/control.rs"),
+                include_str!("fill/draw.rs"),
+                include_str!("fill/kinds.rs"),
+                include_str!("fill/mod.rs"),
+                include_str!("fill/send.rs"),
                 include_str!("home.rs"),
+                include_str!("one.rs"),
                 include_str!("publish.rs"),
+                include_str!("responses/answer.rs"),
+                include_str!("responses/charts.rs"),
+                include_str!("responses/each.rs"),
+                include_str!("responses/grading.rs"),
+                include_str!("responses/head.rs"),
+                include_str!("responses/look.rs"),
+                include_str!("responses/mod.rs"),
+                include_str!("responses/summary.rs"),
+                include_str!("responses/value.rs"),
+                include_str!("said.rs"),
+                include_str!("settings.rs"),
                 include_str!("start.rs"),
                 include_str!("table.rs"),
             ],

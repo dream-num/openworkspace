@@ -1,0 +1,83 @@
+{
+ "title": "A small quiz",
+ "description": "Three questions.",
+ "theme": {
+  "accentColor": "#188038",
+  "backgroundColor": "#e6f4ea",
+  "fontStyle": "formal"
+ },
+ "sections": [
+  {
+   "id": "only",
+   "title": "",
+   "order": 0,
+   "nextAction": {
+    "kind": "submit"
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "city",
+   "sectionId": "only",
+   "order": 0,
+   "type": "short_answer",
+   "title": "The capital of France?",
+   "required": true,
+   "quiz": {
+    "points": 2,
+    "correctAnswers": [
+     "Paris"
+    ],
+    "correctFeedback": "Quite so.",
+    "incorrectFeedback": "It is Paris."
+   }
+  },
+  {
+   "id": "sum",
+   "sectionId": "only",
+   "order": 1,
+   "type": "multiple_choice",
+   "title": "Two and two?",
+   "required": true,
+   "options": [
+    {
+     "id": "3",
+     "label": "Three"
+    },
+    {
+     "id": "4",
+     "label": "Four"
+    }
+   ],
+   "quiz": {
+    "points": 1,
+    "correctAnswers": [
+     "Four"
+    ],
+    "incorrectFeedback": "Count again."
+   }
+  }
+ ],
+ "quizConfig": {
+  "enabled": true,
+  "releaseMode": "immediately",
+  "showMissedQuestions": true,
+  "showCorrectAnswers": true,
+  "showPointValues": true,
+  "lockRecordsOnGrade": false
+ },
+ "publishing": {
+  "audience": {
+   "kind": "public"
+  },
+  "collectIdentity": "do_not_collect",
+  "allowEditAfterSubmit": false,
+  "limitOneResponse": false,
+  "acceptingResponses": true
+ },
+ "postSubmit": {
+  "confirmationMessage": "That was it.",
+  "showSubmitAnother": true
+ }
+}
