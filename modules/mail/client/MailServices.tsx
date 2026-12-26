@@ -127,43 +127,75 @@ export function ServiceForm({ overview, reload, initial, editing, onSaved, onDra
 }
 function ignoreDirty() {}
 
-export function MailServices({ overview, reload, summary = false, add }: Props & { summary?: boolean; add?: ReactNode }) {
+function ServiceIdentity({ item, ready }: { item: Pick<MailService, "name" | "domain" | "provider" | "enabled">; ready: boolean }) {
   const t = useT();
-  const directory = overview.directory;
-  const [editing, setEditing] = useState<MailService>();
-  const [removing, setRemoving] = useState<string>();
-  const [query, setQuery] = useState(() => summary ? "" : new URLSearchParams(location.hash.split("?")[1]).get("domain") ?? "");
-  const [state, setState] = useState("");
-  const [provider, setProvider] = useState("");
-  const { busy, save, error } = useDirectorySave(reload);
+  return <>
+    <div className="ml-service-identity"><strong>{item.name}</strong><p>{item.domain} · {t(`mail.provider.${item.provider}`)}</p></div>
+    <span className={`ad-status${!item.enabled || !ready ? " not_loaded" : ""}`}>{t(!item.enabled ? "mail.services.disabled" : ready ? "mail.services.enabled" : "mail.services.pending")}</span>
+  </>;
+}
+
+export function MailServiceSummary({ overview }: { overview: MailOverview }) {
+  const t = useT();
+  const services = overview.serviceSummary ?? [];
+  const totals = overview.totals;
   const [rules, setRules] = useState<{ inbound: string; outbound: boolean }>();
   const [failure, setFailure] = useState("");
   useEffect(() => {
-    if (!summary || !overview.ready) return;
+    if (!overview.ready) return;
     let current = true;
     void mailApi.externalRules({ scope: "organization" }).then(result => {
       if (current) setRules(result.effective);
     }, cause => { if (current) setFailure(errorText(cause)); });
     return () => { current = false; };
-  }, [summary, overview.ready]);
+  }, [overview.ready]);
+  return <section className="ml-setup-stack ml-services" aria-label={t("mail.admin.tabs.external")}>
+    {totals && <p className="ad-hint">{t("mail.services.totals", {
+      services: services.length + Number(overview.configured), connected: totals.connected, native: overview.accounts,
+      shared: totals.shared, reconnect: totals.reconnect,
+    })}</p>}
+    {services.map(item => <div key={item.domain} className="ml-service">
+      <div className="ad-actions">
+        <ServiceIdentity item={item} ready={item.ready}/>
+        <Button href={`#/admin/p/mail.settings/external?domain=${encodeURIComponent(item.domain)}`}>{t("mail.services.manage")}</Button>
+      </div>
+    </div>)}
+    {overview.configured && <div className="ml-service ad-actions">
+      <div className="ml-service-identity"><strong>{t("mail.setup.hosted")}</strong>
+        <p>{overview.domains.join(", ")}</p>
+        {rules && <p>{t("mail.setup.step.send")} · {t(!rules.outbound ? "mail.routing.deny" : overview.gatewayEnabled ? "mail.setup.relay" : "mail.setup.directSend")}</p>}
+        {rules && <p>{t("mail.setup.step.receive")} · {t(rules.inbound === "internal" ? "mail.setup.internal" : "mail.services.checkMx")}</p>}
+      </div>
+      <Button href="#/admin/p/mail.settings/external?provider=native">{t("mail.admin.tabs.server")}</Button>
+      <Button href="#/admin/p/mail.settings/rules">{t("mail.admin.tabs.rules")}</Button>
+      <Button href="#/admin/p/mail.settings/delivery">{t("mail.admin.tabs.delivery")}</Button>
+    </div>}
+    {failure && <p role="alert" className="ad-error">{failure}</p>}
+  </section>;
+}
+
+export function MailServices({ overview, reload, add }: Props & { add?: ReactNode }) {
+  const t = useT();
+  const directory = overview.directory;
+  const [editing, setEditing] = useState<MailService>();
+  const [removing, setRemoving] = useState<string>();
+  const [query, setQuery] = useState(() => new URLSearchParams(location.hash.split("?")[1]).get("domain") ?? "");
+  const [state, setState] = useState("");
+  const [provider, setProvider] = useState("");
+  const { busy, save, error } = useDirectorySave(reload);
   if (!directory) return null;
   const term = query.trim().toLowerCase();
   const services = directory.services.filter(item => (!state || item.enabled === (state === "enabled"))
     && (!provider || provider === item.provider) && [item.domain, item.name].some(value => value.toLowerCase().includes(term)));
-  const totals = overview.totals;
   const locked = busy || !!editing;
   return <section className="ml-setup-stack ml-services" aria-label={t("mail.admin.tabs.external")}>
-    {summary && totals && <p className="ad-hint">{t("mail.services.totals", {
-      services: directory.services.length + Number(overview.configured), connected: totals.connected, native: overview.accounts,
-      shared: totals.shared, reconnect: totals.reconnect,
-    })}</p>}
-    {!summary && <div className="ad-actions">
+    <div className="ad-actions">
       {add}
       <Button href="#/admin/p/mail.settings/setup?suggestion=1">{t("mail.setup.defaults")}</Button>
       <label className="ad-switch"><input type="checkbox" role="switch" checked={directory.additional} disabled={locked}
         onChange={event => void save({ ...directory, additional: event.target.checked })}/>{t("mail.services.additional")}</label>
-    </div>}
-    {!summary && directory.services.length > 0 && <div className="ad-actions">
+    </div>
+    {directory.services.length > 0 && <div className="ad-actions">
       <TextField className="ad-input" type="search" aria-label={t("mail.services.find")} placeholder={t("mail.services.find")}
         value={query} onChange={event => setQuery(event.target.value)}/>
       <ProviderFilter value={provider} onChange={setProvider}/>
@@ -179,15 +211,12 @@ export function MailServices({ overview, reload, summary = false, add }: Props &
         hostAllowed(endpoint.host, overview.connected?.imapServers ?? [])));
       return <div key={item.domain} className="ml-service">
         <div className="ad-actions">
-          <div className="ml-service-identity"><strong>{item.name}</strong><p>{item.domain} · {t(`mail.provider.${item.provider}`)}</p></div>
-          <span className={`ad-status${!item.enabled || !ready ? " not_loaded" : ""}`}>{t(!item.enabled ? "mail.services.disabled" : ready ? "mail.services.enabled" : "mail.services.pending")}</span>
-          {summary ? <Button href={`#/admin/p/mail.settings/external?domain=${encodeURIComponent(item.domain)}`}>{t("mail.services.manage")}</Button> : <>
-            <Button disabled={busy || !!editing && editing.domain !== item.domain} onClick={() => { setRemoving(undefined); setEditing(editing ? undefined : item); }}>
-              {t(editing?.domain === item.domain ? "mail.services.cancel" : "mail.services.edit")}</Button>
-            <Button disabled={locked} onClick={() => void save({ ...directory, services: directory.services.map(row =>
-              row.domain === item.domain ? { ...row, enabled: !row.enabled } : row) })}>{t(item.enabled ? "mail.services.disable" : "mail.services.enable")}</Button>
-            <Button disabled={locked || removing === item.domain} onClick={() => setRemoving(item.domain)}>{t("mail.services.remove")}</Button>
-          </>}
+          <ServiceIdentity item={item} ready={!!ready}/>
+          <Button disabled={busy || !!editing && editing.domain !== item.domain} onClick={() => { setRemoving(undefined); setEditing(editing ? undefined : item); }}>
+            {t(editing?.domain === item.domain ? "mail.services.cancel" : "mail.services.edit")}</Button>
+          <Button disabled={locked} onClick={() => void save({ ...directory, services: directory.services.map(row =>
+            row.domain === item.domain ? { ...row, enabled: !row.enabled } : row) })}>{t(item.enabled ? "mail.services.disable" : "mail.services.enable")}</Button>
+          <Button disabled={locked || removing === item.domain} onClick={() => setRemoving(item.domain)}>{t("mail.services.remove")}</Button>
         </div>
         {editing?.domain === item.domain && <ServiceForm editing initial={editing} overview={overview} reload={reload} onSaved={() => setEditing(undefined)}/>}
         {removing === item.domain && <div className="ad-actions">
@@ -198,17 +227,7 @@ export function MailServices({ overview, reload, summary = false, add }: Props &
         </div>}
       </div>;
     })}
-    {overview.configured && summary && <div className="ml-service ad-actions">
-      <div className="ml-service-identity"><strong>{t("mail.setup.hosted")}</strong>
-        <p>{overview.domains.join(", ")}</p>
-        {rules && <p>{t("mail.setup.step.send")} · {t(!rules.outbound ? "mail.routing.deny" : overview.gatewayEnabled ? "mail.setup.relay" : "mail.setup.directSend")}</p>}
-        {rules && <p>{t("mail.setup.step.receive")} · {t(rules.inbound === "internal" ? "mail.setup.internal" : "mail.services.checkMx")}</p>}
-      </div>
-      <Button href="#/admin/p/mail.settings/external?provider=native">{t("mail.admin.tabs.server")}</Button>
-      <Button href="#/admin/p/mail.settings/rules">{t("mail.admin.tabs.rules")}</Button>
-      <Button href="#/admin/p/mail.settings/delivery">{t("mail.admin.tabs.delivery")}</Button>
-    </div>}
-    {(error || failure) && <p role="alert" className="ad-error">{error || failure}</p>}
+    {error && <p role="alert" className="ad-error">{error}</p>}
   </section>;
 }
 

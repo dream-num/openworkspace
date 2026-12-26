@@ -30,6 +30,8 @@ In Admin › Apps › Mail, start from the overview. **Start setup** becomes **A
 
 Use **Mail services** to search, edit, disable or remove a domain connection and manage the server and provider settings. To keep using the original organization-wide suggestion, open **Recommend a mailbox to employees**. **Mailboxes** shows hosted and connected accounts. Administrators can choose a personal mailbox as primary. Composing from All inboxes uses that address when available. A specific inbox or reply keeps its own sender. Shared mailboxes and aliases retain their existing rights.
 
+For programs, request `mail.admin.overview.get` with `view: "summary"` for service status (`serviceSummary`) and mailbox counts. This view omits the editable directory, department list, individual connections and bindings. Use `view: "external"` for service settings and `view: "mailboxes"` for member assignments.
+
 Use the separate **Open Workspace mail** link on the overview for system notifications and their delivery test. Notification settings do not create employee mailboxes.
 
 For Amazon SES, enter the region to fill the SMTP relay host, port 587 and STARTTLS. Use the SMTP credentials for that region. The preset does not provision an AWS account. To receive through SES Mail Manager, forward from its ingress endpoint to a separate OWS host. In **Migration**, check the expected MX against live DNS and confirm external delivery in a pilot inbox before retiring the old service. Keep the original MX records for rollback.
