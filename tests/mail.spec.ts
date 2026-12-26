@@ -141,7 +141,7 @@ test("MAT-01: an administrator sees Mail not configured in Admin, and a member c
     await expect(hedy.getByRole("heading", { name: "Mail", level: 1 })).toBeVisible();
     const status = hedy.getByRole("region", { name: "Status" });
     await expect(status).toContainText("Not configured");
-    await hedy.getByRole("tab", { name: "Mail server", exact: true }).click();
+    await hedy.getByRole("tab", { name: "Mail services", exact: true }).click();
     await hedy.getByText("Connection guide and local testing").click();
     const local = hedy.getByRole("region", { name: "Start a local test" });
     await expect(local.getByText("ows add mail --test", { exact: true })).toBeVisible();

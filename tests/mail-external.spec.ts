@@ -95,12 +95,16 @@ test("MAIL-010: Mail setup explains incoming routes, preserves saved settings an
     await admin.getByRole("radio", { name: "Use an SMTP relay" }).check();
     await expect(admin.getByText(/Advanced settings ·/)).toBeVisible();
     await expect(admin.getByRole("spinbutton", { name: "Port" })).toBeHidden();
-    await admin.getByRole("textbox", { name: "SMTP host" }).fill("relay.example.test");
+    await admin.getByText("Amazon SES", { exact: true }).click();
+    await admin.getByLabel("Amazon SES region").fill("us-east-1");
+    await admin.getByRole("button", { name: "Use SES SMTP endpoint" }).click();
+    await expect(admin.getByRole("textbox", { name: "SMTP host" })).toHaveValue("email-smtp.us-east-1.amazonaws.com");
     await expect(admin.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
     await admin.getByRole("button", { name: "Discard changes" }).click();
-    await guide.getByRole("button", { name: /Purpose/ }).click();
-    await admin.getByRole("radio", { name: /Send system notifications only/ }).check();
-    await admin.getByRole("button", { name: "Next", exact: true }).click();
+    await admin.getByRole("link", { name: "Finish later" }).click();
+    await expect(admin.getByRole("link", { name: "Resume setup" })).toBeVisible();
+    await admin.getByRole("button", { name: "Discard draft" }).click();
+    await expect(admin.getByRole("link", { name: "Start setup" })).toBeVisible();
     await expect(admin.getByRole("link", { name: "Open Workspace mail" })).toHaveAttribute("href", "#/admin/p/outbound.settings");
     await admin.setViewportSize({ width: 390, height: 844 });
     await setAccountLanguage(admin, "zh-CN");
@@ -117,14 +121,61 @@ test("MAIL-010: Mail setup explains incoming routes, preserves saved settings an
   }
 });
 
+test("MAIL-007: resume a service draft, edit the saved domain and suggest it only while enabled", async ({ browser }) => {
+  const accounts = await prepareAccounts(browser, "Ada Lovelace");
+  const [admin, member] = accounts;
+  try {
+    await setting(admin, "mail.imap.servers", ["*.example.test"]);
+    await visit(admin, "#/admin/p/mail.settings/overview");
+    await admin.getByRole("link", { name: "Start setup" }).click();
+    await expect(admin.getByRole("radio")).toHaveCount(2);
+    await admin.getByRole("button", { name: "Next", exact: true }).click();
+    await admin.getByRole("radio", { name: "Other provider" }).check();
+    await admin.getByLabel("Service name").fill("Research");
+    await admin.getByLabel("Email domain").fill("example.com");
+    await admin.getByRole("textbox", { name: "Incoming mail (IMAP)", exact: true }).fill("imap.example.test");
+    await admin.getByRole("link", { name: "Finish later" }).click();
+    await expect(admin.getByRole("link", { name: "Resume setup" })).toBeVisible();
+    await admin.getByRole("link", { name: "Resume setup" }).click();
+    await expect(admin.getByLabel("Service name")).toHaveValue("Research");
+    await expect(admin.getByRole("textbox", { name: "Incoming mail (IMAP)", exact: true })).toHaveValue("imap.example.test");
+    await admin.getByRole("textbox", { name: "Outgoing mail (SMTP)", exact: true }).fill("smtp.example.test");
+    await admin.getByRole("button", { name: "Save service" }).click();
+    await admin.getByRole("link", { name: "Back to overview" }).click();
+    await expect(admin.getByRole("link", { name: "Add mail service" })).toBeVisible();
+    await expect(admin.getByRole("link", { name: "Resume setup" })).toHaveCount(0);
+    await admin.getByRole("link", { name: "Manage", exact: true }).click();
+    const services = admin.getByRole("region", { name: "Mail services", exact: true });
+    await services.getByRole("button", { name: "Edit", exact: true }).click();
+    await services.getByLabel("Service name").fill("Science");
+    await services.getByRole("button", { name: "Save service" }).click();
+    await expect(services.getByText("Science", { exact: true })).toBeVisible();
+    await services.getByRole("searchbox").fill("other");
+    await expect(services.getByText("Science", { exact: true })).toHaveCount(0);
+    await services.getByRole("searchbox").fill("example.com");
+    await visit(member, "#/mail?setup=1");
+    const dialog = member.getByRole("dialog", { name: "Add a mailbox" });
+    await expect(dialog.getByText("Science", { exact: true })).toBeVisible();
+    await expect(dialog.getByLabel("Email address")).toHaveValue("ada@example.com");
+    await services.getByRole("button", { name: "Disable", exact: true }).click();
+    await expect(services.getByRole("button", { name: "Enable", exact: true })).toBeVisible();
+    await visit(member, "#/mail?setup=1");
+    await expect(dialog.getByRole("button", { name: "Other mail (IMAP)" })).toBeVisible();
+    await expect(dialog.getByText("Science", { exact: true })).toHaveCount(0);
+  } finally {
+    const { directory } = await call<{ directory: { version: number } }>(admin, "mail.admin.overview.get");
+    await call(admin, "mail.external.policy.set", { directory: { version: directory.version, additional: true, services: [], primary: [] } });
+    await setting(admin, "mail.imap.servers", undefined);
+    await closeAccounts(accounts);
+  }
+});
+
 test("MAIL-007: an administrator suggests approved servers and an employee can still choose manual setup", async ({ browser }) => {
   const accounts = await prepareAccounts(browser, "Ada Lovelace");
   const [admin, member] = accounts;
   try {
     await setting(admin, "mail.imap.servers", ["legacy.example.test"]);
-    await visit(admin, "#/admin/p/mail.settings/setup");
-    await admin.getByRole("radio", { name: /Connect existing mailboxes/ }).check();
-    await admin.getByRole("button", { name: "Next", exact: true }).click();
+    await visit(admin, "#/admin/p/mail.settings/setup?suggestion=1");
     await admin.getByRole("radio", { name: "Gmail" }).check();
     await expect(admin.getByText(/workspace-api\/mail\/oauth\/callback/)).toBeVisible();
     await expect(admin.getByRole("link", { name: "Configure sign-in" })).toHaveAttribute("href", /provider=google$/);
@@ -182,9 +233,7 @@ test("MAIL-007: a business provider can be previewed, approved and recommended w
     await setting(admin, "mail.imap.servers", []);
     await admin.setViewportSize({ width: 1440, height: 900 });
     await setAccountLanguage(admin, "zh-CN");
-    await visit(admin, "#/admin/p/mail.settings/setup");
-    await admin.getByRole("radio", { name: /连接已有企业邮箱/ }).check();
-    await admin.getByRole("button", { name: "下一步", exact: true }).click();
+    await visit(admin, "#/admin/p/mail.settings/setup?suggestion=1");
     const tencent = admin.getByRole("radio", { name: "腾讯企业邮箱" });
     await tencent.hover();
     await tencent.focus();
@@ -411,6 +460,12 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await expect(ada).toHaveURL(/#\/mail\/ada%40contoso\.test\/inbox$/);
     await expect(ada.getByRole("list", { name: "Messages" })).toContainText("M365 Budget Sheet");
 
+    await visit(hedy, "#/admin/p/mail.settings/mailboxes");
+    const microsoft = hedy.getByRole("row").filter({ hasText: "ada@contoso.test" });
+    await microsoft.getByRole("button", { name: "Set as primary" }).click();
+    await expect(microsoft.getByText("Primary", { exact: true })).toBeVisible();
+    await ada.reload();
+
     // 5. Switch to Unified ("All inboxes") view and verify messages from both accounts appear with account pills.
     await ada.getByRole("button", { name: "Mailbox: ada@contoso.test" }).click();
     await ada.getByRole("menu", { name: "Mailboxes" }).getByRole("menuitemradio", { name: /All inboxes/ }).click();
@@ -420,6 +475,11 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await expect(unifiedList).toContainText("M365 Budget Sheet");
     await expect(unifiedList).toContainText("ada@gmail.test");
     await expect(unifiedList).toContainText("ada@contoso.test");
+
+    await ada.getByRole("button", { name: "Compose", exact: true }).click();
+    const composer = ada.locator(".ml-composer");
+    await expect(composer.getByLabel("From", { exact: true })).toContainText("ada@contoso.test");
+    await composer.getByRole("button", { name: "Discard draft" }).click();
 
     // Open a message from unified inbox -> routes to its owning account.
     await unifiedList.getByRole("link", { name: /Gmail Launch Brief/ }).click();
@@ -436,7 +496,7 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await ada.setViewportSize({ width: 1440, height: 900 });
 
     // Admin sees connected accounts with Last synced column and zero overflow at 390x844.
-    await visit(hedy, "#/admin/p/mail.settings/external");
+    await visit(hedy, "#/admin/p/mail.settings/mailboxes");
     const table = hedy.getByRole("table", { name: "Connected mailboxes" });
     await expect(table).toContainText("ada@gmail.test");
     await expect(table).toContainText("ada@contoso.test");
