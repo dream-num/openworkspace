@@ -38,9 +38,15 @@
 .wk[data-compact] .ag-ribbon i { inset-block: 5px; border-radius: var(--ow-radius-4); }
 .wk[data-compact] .ag-ribbon i[data-next] { inset-block: 0; border-radius: var(--ow-radius-8); }
 .ag-answer { display: inline-flex; gap: 8px; }
-/* On a phone the two answers share the tile's width, and stand one above the other where a language needs more. */
+/* On a phone the two answers share the tile's width, and stand one above the other where a language needs more. What is
+   told above them takes the room they leave: a title of three lines or fewer, and last the time, which "in 30 min." also says. */
 .ag-next[data-compact] .ag-answer { flex: 1; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .ag-next[data-compact] .ag-answer > .ow-ui-btn[data-size="sm"] { flex: 1 1 auto; max-width: 100%; padding-inline: 10px; }
+.ag-next[data-compact] > .wk-do:has(.ag-answer) { padding-block-start: 4px; }
+.ag-next[data-compact] > .ag-top:has(+ .wk-do .ag-answer) { container: ag-told / size; }
+@container ag-told (height < 118px) { .ag-next[data-compact] .wk-title { --wk-lines: 2; } }
+@container ag-told (height < 96px) { .ag-next[data-compact] .wk-title { --wk-lines: 1; } }
+@container ag-told (height < 74px) { .ag-next[data-compact] .ag-line { display: none; } }
 
 /* Today stands on the app's color, and the days ahead follow it. */
 .ag-days { display: grid; grid-template-columns: 1.75fr repeat(4, minmax(0, 1fr)); gap: 18px; margin: -9px -10px; }

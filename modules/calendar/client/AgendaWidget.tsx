@@ -160,7 +160,7 @@ function Next({ events, days, zone, now, compact, actions }: Shared & { events: 
     <div className="ag-top">
       <div>
         <p className="wk-kicker"><span>{next ? until(next, now, zone) : displayDate(days[0].start, locale, { weekday: "long" })}</span></p>
-        {next ? <a className="wk-title" data-lines={compact ? asked ? 2 : 3 : 1} href={next.href}><UserText>{next.title}</UserText></a> : <p className="wk-title">{t("calendar.desk.none")}</p>}
+        {next ? <a className="wk-title" data-lines={compact ? 3 : 1} href={next.href}><UserText>{next.title}</UserText></a> : <p className="wk-title">{t("calendar.desk.none")}</p>}
         {next && <p className="wk-note ag-line"><Time event={next} actions={actions}/>{!compact && (next.location ? <bdi>{next.location}</bdi> : left > 0 && <span>{t("calendar.desk.leftToday", { count: left })}</span>)}</p>}
       </div>
       {!compact && <a className="ag-date" href={dayHref(day.date)} aria-label={displayDate(day.start, locale, { weekday: "long", month: "long", day: "numeric" })}>

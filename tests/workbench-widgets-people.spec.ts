@@ -129,19 +129,22 @@ for (const [language, yes, no] of [["en-US", "Going", "Not going"], ["zh-CN", "\
     });
     try {
       await setAccountLanguage(ada, language);
-      await ada.setViewportSize({ width: 390, height: 844 });
-      await arrange(ada, ["calendar.agenda", "small"]);
       const agenda = tile(ada, "calendar.agenda");
-      for (const name of [yes, no]) await expect(agenda.getByRole("button", { name, exact: true })).toBeVisible();
-      // The card with its padding, and everything a person reads or presses in it.
-      expect(await agenda.evaluate((node) => {
-        const card = node.querySelector(".wk")!.getBoundingClientRect();
-        return [...node.querySelectorAll<HTMLElement>(".wk-kicker, .wk-title, .ag-time, .ow-ui-btn")].filter((part) => {
-          const { left, right, top, bottom } = part.getBoundingClientRect();
-          return left < card.left - 10 || right > card.right + 10 || top < card.top - 1 || bottom > card.bottom + 1
-            || part.matches(".ow-ui-btn") && (left < card.left - 1 || right > card.right + 1 || part.scrollWidth > part.clientWidth);
-        }).map(({ textContent }) => textContent);
-      })).toEqual([]);
+      await arrange(ada, ["calendar.agenda", "small"]);
+      for (const width of [390, 320]) {
+        await ada.setViewportSize({ width, height: 844 });
+        await visit(ada, "#/workbench?view=desk");
+        for (const name of [yes, no]) await expect(agenda.getByRole("button", { name, exact: true })).toBeVisible();
+        await expect(agenda.locator(".wk-title")).toBeVisible();
+        // Everything a person reads stands inside the card and above the answers, and no answer is cut.
+        await expect.poll(() => agenda.evaluate((node) => {
+          const card = node.querySelector(".wk")!.getBoundingClientRect(), answers = node.querySelector(".ag-answer")!.getBoundingClientRect();
+          return [...node.querySelectorAll<HTMLElement>(".wk-kicker, .wk-title, .ag-time, .ow-ui-btn")].filter((part) => part.offsetParent).filter((part) => {
+            const { left, right, top, bottom } = part.getBoundingClientRect(), answer = part.matches(".ow-ui-btn");
+            return left < card.left - 1 || right > card.right + 1 || top < card.top - 1 || bottom > (answer ? card.bottom : answers.top) + 1 || answer && part.scrollWidth > part.clientWidth;
+          }).map(({ textContent }) => textContent);
+        }), `${width} px`).toEqual([]);
+      }
     } finally {
       await call(grace, "calendar.event.delete", { event }).catch(() => {});
       await everyones(ada).catch(() => {});
