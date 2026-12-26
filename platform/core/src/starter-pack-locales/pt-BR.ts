@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Aqui estão o funil, as notas de lançamento e os slides da demonstração. Para quais equipes ligamos primeiro?",
   "small-team.team.workflow": "Confira as ativações na lista de lançamento",
   "small-team.team.meeting.0": "Demonstração de convites",
-  "small-team.team.meeting.1": "Contagem de ativações de sexta-feira",
+  "small-team.team.meeting.1": "Contagem de ativações",
   "small-team.team.task.0": "Identifique convites parados",
   "small-team.team.task.1": "Realize duas sessões de integração",
   "small-team.team.task.2": "Verifique o segundo editor de cada equipe",

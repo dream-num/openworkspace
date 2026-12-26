@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Здесь воронка, заметки о запуске и слайды демонстрации. Каким командам позвонить в первую очередь?",
   "small-team.team.workflow": "Сверить активацию со списком запуска",
   "small-team.team.meeting.0": "Разбор приглашений",
-  "small-team.team.meeting.1": "Подсчёт активаций в пятницу",
+  "small-team.team.meeting.1": "Подсчёт активаций",
   "small-team.team.task.0": "Найти зависшие приглашения",
   "small-team.team.task.1": "Провести две вводные сессии",
   "small-team.team.task.2": "Проверить вторых редакторов",

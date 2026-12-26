@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Ecco l’imbuto di conversione, le note di lancio e le slide della demo. Quali team chiamiamo per primi?",
   "small-team.team.workflow": "Verifica le attivazioni sull’elenco di lancio",
   "small-team.team.meeting.0": "Guida agli inviti",
-  "small-team.team.meeting.1": "Conteggio attivazioni di venerdì",
+  "small-team.team.meeting.1": "Conteggio delle attivazioni",
   "small-team.team.task.0": "Individua gli inviti bloccati",
   "small-team.team.task.1": "Tieni due sessioni introduttive",
   "small-team.team.task.2": "Verifica i secondi editor",

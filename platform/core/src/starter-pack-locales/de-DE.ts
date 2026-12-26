@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Hier sind der Trichter, die Startnotizen und die Demofolien. Welche Teams rufen wir zuerst an?",
   "small-team.team.workflow": "Aktivierung mit der Startliste abgleichen",
   "small-team.team.meeting.0": "Einführung in Einladungen",
-  "small-team.team.meeting.1": "Aktivierungszählung am Freitag",
+  "small-team.team.meeting.1": "Aktivierungszählung",
   "small-team.team.task.0": "Stecken gebliebene Einladungen finden",
   "small-team.team.task.1": "Zwei Einführungstermine abhalten",
   "small-team.team.task.2": "Zweite bearbeitende Personen prüfen",

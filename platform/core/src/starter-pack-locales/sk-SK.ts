@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Tu je lievik, poznámky k spusteniu a snímky ukážky. Ktorým tímom zavoláme najskôr?",
   "small-team.team.workflow": "Porovnať aktivácie so zoznamom spustenia",
   "small-team.team.meeting.0": "Ukážka pozývania",
-  "small-team.team.meeting.1": "Piatkový počet aktivácií",
+  "small-team.team.meeting.1": "Počet aktivácií",
   "small-team.team.task.0": "Nájsť uviaznuté pozvánky",
   "small-team.team.task.1": "Usporiadať dve úvodné školenia",
   "small-team.team.task.2": "Overiť druhých editorov",

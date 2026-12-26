@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "漏斗表、推出記錄及示範簡報都在這裏。應先聯絡哪些團隊？",
   "small-team.team.workflow": "對照推出名單核對啟用情況",
   "small-team.team.meeting.0": "邀請流程示範",
-  "small-team.team.meeting.1": "星期五啟用團隊數目核對",
+  "small-team.team.meeting.1": "啟用團隊數目核對",
   "small-team.team.task.0": "找出停滯的邀請",
   "small-team.team.task.1": "舉辦兩場入門工作坊",
   "small-team.team.task.2": "核實第二位編輯者",

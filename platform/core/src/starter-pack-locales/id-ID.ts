@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Berikut corong, catatan peluncuran, dan slide demo. Tim mana yang kita hubungi dulu?",
   "small-team.team.workflow": "Cocokkan aktivasi dengan daftar peluncuran",
   "small-team.team.meeting.0": "Panduan undangan",
-  "small-team.team.meeting.1": "Hitungan aktivasi Jumat",
+  "small-team.team.meeting.1": "Hitungan aktivasi",
   "small-team.team.task.0": "Temukan undangan yang terhenti",
   "small-team.team.task.1": "Adakan dua sesi orientasi",
   "small-team.team.task.2": "Verifikasi editor kedua",

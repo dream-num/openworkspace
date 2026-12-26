@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Đây là phễu chuyển đổi, ghi chú ra mắt và trang chiếu minh họa. Ta nên gọi nhóm nào trước?",
   "small-team.team.workflow": "Đối chiếu kích hoạt với danh sách ra mắt",
   "small-team.team.meeting.0": "Hướng dẫn gửi lời mời",
-  "small-team.team.meeting.1": "Đếm lượt kích hoạt thứ Sáu",
+  "small-team.team.meeting.1": "Đếm lượt kích hoạt",
   "small-team.team.task.0": "Tìm lời mời bị đình trệ",
   "small-team.team.task.1": "Tổ chức hai buổi hướng dẫn",
   "small-team.team.task.2": "Xác minh người chỉnh sửa thứ hai",

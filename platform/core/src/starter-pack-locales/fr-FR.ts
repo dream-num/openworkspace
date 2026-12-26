@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Voici l’entonnoir, les notes de lancement et les diapositives de démo. Quelles équipes appeler en premier ?",
   "small-team.team.workflow": "Vérifier les activations dans la liste de lancement",
   "small-team.team.meeting.0": "Démonstration de l’invitation",
-  "small-team.team.meeting.1": "Décompte des activations vendredi",
+  "small-team.team.meeting.1": "Décompte des activations",
   "small-team.team.task.0": "Repérer les invitations bloquées",
   "small-team.team.task.1": "Animer deux séances d’intégration",
   "small-team.team.task.2": "Vérifier les deuxièmes éditeurs",

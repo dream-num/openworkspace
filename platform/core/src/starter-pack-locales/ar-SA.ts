@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "إليكم مسار التحويل وملاحظات الإطلاق وشرائح العرض التجريبي. بأي الفرق نتصل أولًا؟",
   "small-team.team.workflow": "طابق التفعيل مع قائمة الإطلاق",
   "small-team.team.meeting.0": "شرح خطوات الدعوة",
-  "small-team.team.meeting.1": "إحصاء التفعيل يوم الجمعة",
+  "small-team.team.meeting.1": "إحصاء التفعيل",
   "small-team.team.task.0": "ابحث عن الدعوات المتعثرة",
   "small-team.team.task.1": "نظّم جلستَي تهيئة",
   "small-team.team.task.2": "تحقق من وجود محرر ثانٍ",

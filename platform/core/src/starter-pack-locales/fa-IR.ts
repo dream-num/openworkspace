@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "قیف تبدیل، یادداشت‌های عرضه و اسلایدهای نمایش اینجاست. اول با کدام تیم‌ها تماس بگیریم؟",
   "small-team.team.workflow": "تطبیق فعال‌سازی با فهرست عرضه",
   "small-team.team.meeting.0": "آموزش دعوت",
-  "small-team.team.meeting.1": "شمارش فعال‌سازی‌های جمعه",
+  "small-team.team.meeting.1": "شمارش فعال‌سازی‌ها",
   "small-team.team.task.0": "یافتن دعوت‌های متوقف‌شده",
   "small-team.team.task.1": "برگزاری دو جلسهٔ آشنایی",
   "small-team.team.task.2": "بررسی ویرایشگر دوم",

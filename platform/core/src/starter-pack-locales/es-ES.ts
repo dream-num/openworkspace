@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Aquí están el embudo, las notas de lanzamiento y las diapositivas de la demo. ¿A qué equipos llamamos primero?",
   "small-team.team.workflow": "Cotejar las activaciones con la lista de lanzamiento",
   "small-team.team.meeting.0": "Guía de invitación",
-  "small-team.team.meeting.1": "Recuento de activaciones del viernes",
+  "small-team.team.meeting.1": "Recuento de activaciones",
   "small-team.team.task.0": "Localizar invitaciones atascadas",
   "small-team.team.task.1": "Impartir dos sesiones de incorporación",
   "small-team.team.task.2": "Verificar los segundos editores",

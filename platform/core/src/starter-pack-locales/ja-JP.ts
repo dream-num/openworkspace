@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "ファネル、導入メモ、デモ資料はこちらです。どのチームから連絡しましょうか？",
   "small-team.team.workflow": "導入リストと利用状況を照合",
   "small-team.team.meeting.0": "招待手順の説明",
-  "small-team.team.meeting.1": "金曜日の利用開始数集計",
+  "small-team.team.meeting.1": "利用開始数の集計",
   "small-team.team.task.0": "進んでいない招待を特定",
   "small-team.team.task.1": "導入説明会を 2 回開催",
   "small-team.team.task.2": "2 人目の編集者を確認",

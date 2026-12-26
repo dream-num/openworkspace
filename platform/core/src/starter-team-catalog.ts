@@ -107,7 +107,7 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     colleagues: [],
     brief: text("Help six teams invite a second editor before Friday.", "帮六个团队在周五前邀请第二位协作者。"),
     share: text("The funnel, launch notes and demo slides are here. Which teams should we call first?", "漏斗表、启动记录和演示稿都在这里。先联系哪几支团队？"),
-    meetings: [text("Invitation walkthrough", "邀请流程走查"), text("Friday activation count", "周五激活团队数核对")],
+    meetings: [text("Invitation walkthrough", "邀请流程走查"), text("Activation count", "激活团队数核对")],
     tasks: [text("Find stalled invitations", "找出停滞的邀请"), text("Host two onboarding sessions", "举办两场上手指导"), text("Verify second editors", "核实第二位协作者")],
     workflow: text("Check activation against the launch list", "对照上线名单核查激活情况"),
   },

@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Aquí teniu l’embut, les notes de llançament i les diapositives de la demo. A quins equips truquem primer?",
   "small-team.team.workflow": "Contrastar les activacions amb la llista de llançament",
   "small-team.team.meeting.0": "Guia d’invitació",
-  "small-team.team.meeting.1": "Recompte d’activacions de divendres",
+  "small-team.team.meeting.1": "Recompte d’activacions",
   "small-team.team.task.0": "Localitzar invitacions encallades",
   "small-team.team.task.1": "Impartir dues sessions d’acollida",
   "small-team.team.task.2": "Verificar els segons editors",

@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "Tu są lejek, notatki z premiery i slajdy demonstracyjne. Do których zespołów zadzwonimy najpierw?",
   "small-team.team.workflow": "Porównaj aktywacje z listą startową",
   "small-team.team.meeting.0": "Omówienie zaproszeń",
-  "small-team.team.meeting.1": "Piątkowe liczenie aktywacji",
+  "small-team.team.meeting.1": "Liczenie aktywacji",
   "small-team.team.task.0": "Znajdź zablokowane zaproszenia",
   "small-team.team.task.1": "Przeprowadź dwie sesje wdrożeniowe",
   "small-team.team.task.2": "Sprawdź drugich edytorów",

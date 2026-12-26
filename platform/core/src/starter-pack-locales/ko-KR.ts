@@ -834,7 +834,7 @@ export default {
   "small-team.team.share": "퍼널, 출시 메모와 데모 슬라이드를 올렸습니다. 어느 팀부터 연락할까요?",
   "small-team.team.workflow": "출시 목록과 활성화 현황 대조",
   "small-team.team.meeting.0": "초대 절차 안내",
-  "small-team.team.meeting.1": "금요일 활성 팀 집계",
+  "small-team.team.meeting.1": "활성 팀 집계",
   "small-team.team.task.0": "중단된 초대 찾기",
   "small-team.team.task.1": "온보딩 두 차례 진행",
   "small-team.team.task.2": "두 번째 편집자 확인",
