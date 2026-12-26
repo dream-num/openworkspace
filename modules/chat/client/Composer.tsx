@@ -46,7 +46,7 @@ import { Formatting, InsertLink } from "./FormattingToolbar";
 import { breakLine, formatLines, lineFormat, type LineFormat } from "./rich-lines";
 import { formatSelection } from "./formatting";
 import { RichEditor, placeRange, readRange, type EditorRange } from "./RichEditor";
-import { changeRich, readRich, styled, toggleMark, withMark, writeRich, type RichDraft } from "./rich-draft";
+import { changeRich, readRich, styleAt, styled, toggleMark, withMark, writeRich, type RichDraft } from "./rich-draft";
 import { pastedRich } from "./rich-clipboard";
 import type { ChatStorage, VoiceMode } from "./local";
 import { createInputHistory, editMessage, readDraft, replaceText, spokenInto, type ComposerDraft, type TextSelection } from "./mentions";
@@ -402,15 +402,8 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     completion.close();
   }
 
-  function styleAt(start: number, end: number) {
-    if (start < end || start === 0 || model.text[start - 1] === "\n") {
-      return model.styles[start] ?? (model.styles[start - 1] === "pre" ? "pre" : "");
-    }
-    return model.styles[start - 1] ?? "";
-  }
-
   function editedRange(start: number, end: number, value: string, styles?: string[]) {
-    const style = pending ?? styleAt(start, end);
+    const style = pending ?? styleAt(model, start, end);
     return changeRich(model, start, end, value, styles ?? Array<string>(value.length).fill(style));
   }
 
@@ -427,7 +420,7 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   function wrap(mark: InlineMark) {
     const { start, end, direction } = selection();
     if (start === end) {
-      const style = pending ?? styleAt(start, end);
+      const style = pending ?? styleAt(model, start, end);
       if (style === "pre") return;
       nextSelection.current = { start, end, direction };
       setPending(withMark(style, mark, style.includes(mark)));
@@ -1162,7 +1155,7 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     }
   }
 
-  const currentStyle = pending ?? (rich ? styleAt(cursor.start, cursor.end) : "");
+  const currentStyle = pending ?? (rich ? styleAt(model, cursor.start, cursor.end) : "");
   const currentLine = pending === "pre" ? "pre" : rich ? lineFormat(model, cursor.start) : undefined;
   const action = editing ? t("chat.saveEdit") : t("chat.send");
   const controls = completion.selected ? completion.id : active >= 0 ? pickerId : undefined;

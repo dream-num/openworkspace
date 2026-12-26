@@ -4,7 +4,7 @@ import {
   chatEvents, chatPlace, chatRoute, CONVERSATION, defaultEphemeralPolicy, effectiveMessageExpiry, hasLinks, INBOX,
   validateEphemeralTimers,
 } from "./index.ts";
-import { blocks, mentionsFit, mentionsIn } from "./text.ts";
+import { blocks, mentionsFit, mentionsIn, snippet } from "./text.ts";
 
 test("a Chat link reopens the same conversation, thread and message, including reserved characters", () => {
   const conversation = "space/项目", thread = "$root:matrix.test", message = "answer?x=#1%";
@@ -21,6 +21,12 @@ test("a Chat link reopens the same conversation, thread and message, including r
   assert.deepEqual(chatPlace("/chat/search?type=invalid"), {
     view: "search", query: "", conversation: undefined, sender: undefined, after: undefined, before: undefined,
   });
+});
+
+test("the last message of a conversation reads without its marks, and a link by its name", () => {
+  assert.equal(snippet("*Ask* [b]them[/b] about\n[The plan](https://example.com/plan)"), "Ask them about The plan");
+  assert.equal(snippet("See [The plan](https://example.com/plan)"), "See The plan");
+  assert.equal(snippet("`[a](https://example.com)` is a[0](x)"), "[a](https://example.com) is a[0](x)");
 });
 
 test("hasLinks classifies links using the canonical blocks parser and ignores code", () => {

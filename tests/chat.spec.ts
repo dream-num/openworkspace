@@ -2517,6 +2517,12 @@ test("CHAT-010: quotes, colored underlines, links and code blocks reach the read
   await ada.keyboard.insertText("- literal");
   await box.press("Enter");
   await ada.keyboard.insertText("*literal*");
+  // A line in the middle of the block, which is empty before it is written, stays code.
+  await box.press("ArrowUp");
+  await box.press("End");
+  await box.press("Enter");
+  await ada.keyboard.insertText("between");
+  await expect(box).not.toContainText("```");
   await box.press("ControlOrMeta+Enter");
   await openConversation(grace, room.id);
   const sent = message(timeline(grace), "Review");
@@ -2524,7 +2530,7 @@ test("CHAT-010: quotes, colored underlines, links and code blocks reach the read
   await expect(colored).toHaveText("Review");
   await expect(colored).toHaveCSS("color", "rgb(33, 150, 243)");
   await expect(sent.getByRole("link", { name: "Guide", exact: true })).toHaveAttribute("href", "https://example.com/guide");
-  await expect(sent.locator("pre code")).toHaveText("- literal\n*literal*");
+  await expect(sent.locator("pre code")).toHaveText("- literal\nbetween\n*literal*");
 });
 
 test("CHAT-010: keyboard formatting styles the selected words inline, edits a message and carries into a thread reply", async () => {
