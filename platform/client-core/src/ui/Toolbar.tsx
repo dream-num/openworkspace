@@ -4,7 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { Select } from "@base-ui/react/select";
 import { text } from "@open-workspace/intl/text";
 import type { IconComponent } from "./symbol";
-import { Check, ChevronDown, ChevronUp, Eye, MessageSquareDiff, Minus, Pencil, Plus, Search } from "./icons";
+import { Baseline, Check, ChevronDown, ChevronUp, Eye, Highlighter, MessageSquareDiff, Minus, PaintBucket, Pencil, Plus, Search } from "./icons";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { translate, translateText, useLocale, type Locale } from "../i18n";
 import { consumeEditorFocusClaim, useEditorFocus } from "./focus";
@@ -454,14 +454,16 @@ function Color<C>({ entry, context, run, t, tl, back, locale }: Shared<C> & { en
   const disabled = Boolean(blocked);
   const current = entry.value?.(context);
   const normalized = current?.toLowerCase();
+  // These 20px symbols include a 4px bar. Hide just that strip when the toolbar draws the selection color.
+  const hasBar = entry.icon === Baseline || entry.icon === PaintBucket || entry.icon === Highlighter;
   const [open, setOpen] = useState(false);
   const choose = (action: () => unknown) => { setOpen(false); run(action); };
   return <Popover.Root open={!disabled && open} onOpenChange={(next) => { if (!disabled) setOpen(next); }}>
     <Popover.Trigger className={current ? "ow-tool ow-color-button" : "ow-tool"} aria-label={name} disabled={disabled}
       data-tooltip={disabled ? undefined : name}
       title={blocked ? `${name}: ${reasonFor(blocked, locale)}` : undefined}>
-      <entry.icon size={20}/>
-      {current && <span className="ow-color-bar" style={{ background: current }} aria-hidden="true"/>}
+      <entry.icon size={20} clipPath={current && hasBar ? "inset(0 0 4px)" : undefined}/>
+      {current && <span className="ow-color-bar" style={{ backgroundColor: current }} aria-hidden="true"/>}
     </Popover.Trigger>
     <Popover.Portal>
       <Popover.Positioner className="ow-layer" side="bottom" align="start" sideOffset={4}>
