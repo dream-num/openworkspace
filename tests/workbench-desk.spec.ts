@@ -40,6 +40,124 @@ async function open(page: Page, pack = "google") {
   await expect(tile(page, "calendar.agenda").or(tile(page, "workbench.rhythm")).first()).toBeVisible();
 }
 
+test("editing keeps the same cards, locks their actions and moves only visible widgets", async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await arrange(request, [pair[0], { widget: "projects.progress", size: "medium" }, { widget: "todos.tasks", size: "medium" }]);
+  await emptyCalendar(page);
+  await page.route("**/capabilities/projects.project.list", route => route.fulfill({ json: { goals: [] } }));
+  await open(page);
+  const agenda = tile(page, "calendar.agenda");
+  const tasks = tile(page, "todos.tasks");
+  const card = agenda.locator(".wd-body");
+  const add = tasks.getByRole("button", { name: "Add a task under Today" });
+  await expect(add).toBeVisible();
+  await expect(tile(page, "projects.progress")).toHaveAttribute("hidden", "");
+  await agenda.hover();
+  await expect(page.locator(".wd-more")).toHaveCount(0);
+  await expect(card).toHaveCSS("outline-style", "none");
+  const before = [await box(agenda), await box(tasks)];
+  const action = await box(add);
+  const { version } = await desk(request);
+  await page.getByRole("button", { name: "Edit layout", exact: true }).click();
+  await expect(page.locator(".wd-board > .wd-tile:visible")).toHaveCount(2);
+  await expect(page.locator(".wd-board .wd-body[inert]:visible")).toHaveCount(2);
+  await expect(card).toHaveCSS("outline-style", "solid");
+  await expect(card).not.toHaveCSS("animation-name", "none");
+  await expect(card).toHaveCSS("animation-iteration-count", "1");
+  expect([await box(agenda), await box(tasks)]).toEqual(before);
+  await page.mouse.click(action.x + action.width / 2, action.y + action.height / 2);
+  await expect(tasks.locator(".tw-add")).toHaveCount(0);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(card).toHaveCSS("outline-style", "none");
+  expect((await desk(request)).version).toBe(version);
+  await add.click();
+  await expect(tasks.getByRole("textbox", { name: "Add a task" })).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Edit layout", exact: true }).click();
+  await expect(card).toHaveCSS("outline-style", "solid");
+  await expect(card).toHaveCSS("animation-name", "none");
+  const resting = await card.evaluate(element => getComputedStyle(element).outlineColor);
+  await agenda.hover();
+  await expect(card).not.toHaveCSS("outline-color", resting);
+  await page.getByRole("button", { name: "Options for Calendar" }).click();
+  await expect(page.getByRole("menuitem", { name: "Move earlier" })).toHaveAttribute("data-disabled", "");
+  await page.getByRole("menuitem", { name: "Move later" }).click();
+  await expect.poll(() => order(request)).toEqual(["todos.tasks:medium", "projects.progress:medium", "calendar.agenda:small"]);
+  await expect(tile(page, "projects.progress")).toBeHidden();
+});
+
+test("menu moves skip invisible steps and undo restores the exact order and focus", async ({ page, request }) => {
+  const row: DeskWidget[] = [pair[1], pair[0], { widget: "todos.tasks", size: "medium" }];
+  await arrange(request, row);
+  await open(page);
+  await page.getByRole("button", { name: "Edit layout", exact: true }).click();
+  const agenda = tile(page, "calendar.agenda");
+  await agenda.hover();
+  await agenda.locator(".wd-more").click();
+  await expect(page.getByRole("menuitem", { name: "Move later" })).toHaveAttribute("data-disabled", "");
+  await page.keyboard.press("Escape");
+  const tasks = tile(page, "todos.tasks");
+  const before = await box(tasks);
+  await tasks.hover();
+  await tasks.locator(".wd-more").click();
+  await page.getByRole("menuitem", { name: "Move earlier" }).click();
+  await expect.poll(async () => (await desk(request)).widgets).toEqual([row[2], row[0], row[1]]);
+  expect((await box(tasks)).y).toBeLessThan(before.y);
+  await expect(page.locator(".wd-saved")).toHaveText("Saved");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(tasks).toBeFocused();
+  await expect.poll(async () => (await desk(request)).widgets).toEqual(row);
+  expect(await box(tasks)).toEqual(before);
+});
+
+test("a size preview can be dismissed, applied and undone", async ({ page, request }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Edit layout", exact: true }).click();
+  const agenda = tile(page, "calendar.agenda");
+  const preview = async () => {
+    await agenda.hover();
+    await agenda.locator(".wd-more").click();
+    await expect(page.getByRole("menuitemcheckbox", { name: "Small" })).toContainText("2 × 2");
+    await page.getByRole("menuitem", { name: "Preview sizes" }).click();
+    const dialog = page.getByRole("dialog", { name: /Preview sizes.*Calendar/ });
+    await expect(dialog.getByRole("radio", { name: "Small" })).toBeChecked();
+    await dialog.getByRole("radio", { name: "Medium" }).check();
+    await expect(dialog.getByRole("img", { name: /Calendar, Medium/ })).toBeVisible();
+    return dialog;
+  };
+  await preview();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await order(request)).toEqual(standard);
+  const dialog = await preview();
+  await dialog.getByRole("button", { name: "Use this size" }).click();
+  await expect.poll(() => order(request)).toEqual(["calendar.agenda:medium", standard[1]]);
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect.poll(() => order(request)).toEqual(standard);
+});
+
+test("an empty widget explains when it will appear and can be removed from the gallery", async ({ page, request }) => {
+  await page.route("**/capabilities/projects.project.list", route => route.fulfill({ json: { goals: [] } }));
+  await open(page);
+  await page.getByRole("button", { name: "Edit layout", exact: true }).click();
+  const gallery = async () => {
+    await page.getByRole("button", { name: "Add widget", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Add widget" });
+    await dialog.getByRole("radio", { name: "Projects", exact: true }).check();
+    return dialog;
+  };
+  await (await gallery()).getByRole("button", { name: "Add", exact: true }).click();
+  const notice = "Projects added. It will appear when it has content.";
+  await expect(page.locator(".wd-note")).toContainText(notice);
+  await expect(tile(page, "projects.progress")).toHaveAttribute("hidden", "");
+  const dialog = await gallery();
+  await expect(dialog.getByRole("status")).toHaveText(notice);
+  await dialog.getByRole("button", { name: "Remove from desk" }).click();
+  await expect.poll(() => order(request)).toEqual(standard);
+  await expect(tile(page, "projects.progress")).toHaveCount(0);
+});
+
 test("a person arranges the desk with the mouse, and it is the same after a reload and for programs", async ({ page, request }) => {
   await emptyCalendar(page);
   await page.goto("/#/workbench");
@@ -57,10 +175,15 @@ test("a person arranges the desk with the mouse, and it is the same after a relo
   await page.mouse.down();
   await page.mouse.move(first.x + 60, first.y + 60, { steps: 8 });
   await expect(rhythm).toHaveAttribute("data-held", "move");
+  const landing = page.locator(".wd-landing");
+  await expect(landing).toBeVisible();
+  const target = await box(landing);
   // The others make room while it is held.
   await expect.poll(async () => (await box(agenda)).x).toBeGreaterThan(first.x + first.width);
   await page.mouse.up();
   await expect.poll(() => order(request)).toEqual(["workbench.rhythm:medium", "calendar.agenda:small"]);
+  await expect(landing).toHaveCount(0);
+  expect(await box(rhythm)).toEqual(target);
   expect((await box(rhythm)).x).toBe(first.x);
 
   // Held, moved and put back with Escape: nothing is saved.
@@ -71,30 +194,42 @@ test("a person arranges the desk with the mouse, and it is the same after a relo
   await page.mouse.move(first.x + 20, first.y + 60, { steps: 8 });
   await page.keyboard.press("Escape");
   await page.mouse.up();
+  await expect(landing).toHaveCount(0);
   expect(await box(agenda)).toEqual(held);
   expect((await desk(request)).version).toBe(version);
   await expect(page.getByRole("button", { name: "Done", exact: true })).toBeVisible();
 
-  // The corner snaps from size to size.
-  await page.mouse.move(held.x + held.width - 4, held.y + held.height - 4);
+  // Dragging from the former resize corner also moves the whole widget.
+  await page.mouse.move(held.x + held.width - 12, held.y + held.height - 12);
   await page.mouse.down();
   await page.mouse.move(held.x + 90, held.y + 60, { steps: 8 });
-  await expect(agenda.locator(".wd-badge")).toHaveText("Icon");
+  await expect(agenda).toHaveAttribute("data-held", "move");
+  await expect(agenda).toHaveAttribute("data-size", "small");
+  await page.keyboard.press("Escape");
   await page.mouse.up();
+  const options = page.getByRole("button", { name: "Options for Calendar" });
+  await agenda.hover();
+  await options.click();
+  await expect(page.getByRole("menuitemcheckbox", { name: "Small" })).toBeChecked();
+  await page.getByRole("menuitemcheckbox", { name: "Mini" }).click();
   await expect.poll(() => order(request)).toEqual(["workbench.rhythm:medium", "calendar.agenda:icon"]);
   expect((await box(agenda)).height).toBeLessThan(held.height / 1.8);
 
-  await page.getByRole("button", { name: "Remove Calendar", exact: true }).click();
+  await agenda.hover();
+  await options.click();
+  await page.getByRole("menuitem", { name: "Remove" }).click();
   await expect(agenda).toHaveCount(0);
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(agenda).toBeVisible();
-  await page.getByRole("button", { name: "Done", exact: true }).click();
   await agenda.hover();
-  await page.getByRole("button", { name: "Options for Calendar" }).click();
-  await expect(page.getByRole("menuitemcheckbox", { name: "Icon" })).toBeChecked();
+  await options.click();
+  await expect(page.getByRole("menuitemcheckbox", { name: "Mini" })).toBeChecked();
   await page.getByRole("menuitemcheckbox", { name: "Medium" }).click();
   const wanted = ["workbench.rhythm:medium", "calendar.agenda:medium"];
   await expect.poll(() => order(request)).toEqual(wanted);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await agenda.hover();
+  await expect(options).toHaveCount(0);
 
   await page.reload();
   await expect(agenda).toHaveAttribute("data-size", "medium");
@@ -129,6 +264,7 @@ test("a person takes a template and a background after seeing both, and takes th
   }
   const people = templates.find(({ id }) => id === "people")!;
   await dialog.getByRole("radio", { name: new RegExp("^" + people.label) }).check();
+  await expect(dialog.locator(".wd-notice")).toContainText("You can undo it");
   await dialog.getByRole("radio", { name: "Still lake" }).check();
   expect((await desk(request)).isDefault, "nothing is saved while one looks").toBe(true);
   await dialog.getByRole("button", { name: "Use this" }).click();
@@ -273,14 +409,35 @@ test("the desk is arranged from the keyboard, with each step announced", async (
   await expect(agenda).toHaveAccessibleDescription(/Arrow keys move/);
   await agenda.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".wd [role=status].sr-only")).toHaveText("Calendar moved to position 2 of 2");
+  await expect(page.locator(".wd-note[role=status] .ow-ui-snackbar-text")).toHaveText("Calendar moved to position 2 of 2");
   await expect(agenda).toBeFocused();
   await expect.poll(() => order(request)).toEqual(["workbench.rhythm:medium", "calendar.agenda:small"]);
   await page.keyboard.press("+");
-  await expect(page.locator(".wd [role=status].sr-only")).toHaveText("Calendar: Medium");
+  await page.keyboard.press("Delete");
+  await expect(agenda).toHaveAttribute("data-size", "small");
+  await page.keyboard.press("Tab");
+  const options = page.getByRole("button", { name: "Options for Calendar" });
+  const firstSize = page.getByRole("menuitemcheckbox", { name: "Mini" });
+  await expect(options).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(firstSize).toBeFocused();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitemcheckbox", { name: "Medium" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".wd-note[role=status] .ow-ui-snackbar-text")).toHaveText("Calendar: Medium");
+  await expect(options).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("ArrowUp");
   await expect.poll(() => order(request)).toEqual(["calendar.agenda:medium", "workbench.rhythm:medium"]);
-  await page.keyboard.press("Delete");
+  await page.keyboard.press("Tab");
+  await expect(options).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(firstSize).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("menuitem", { name: "Remove" })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(agenda).toHaveCount(0);
   await expect(tile(page, "workbench.rhythm")).toBeFocused();
   await expect.poll(() => order(request)).toEqual(["workbench.rhythm:medium"]);
@@ -301,7 +458,7 @@ test("a removed widget is put back from the dialog, and an empty desk says how t
   for (const { label, sizes } of available) {
     await dialog.getByRole("radio", { name: label, exact: true }).check();
     for (const size of sizes) {
-      const word = size === "xlarge" ? "Extra large" : size[0].toUpperCase() + size.slice(1);
+      const word = size === "icon" ? "Mini" : size === "xlarge" ? "Extra large" : size[0].toUpperCase() + size.slice(1);
       await dialog.getByRole("radio", { name: word, exact: true }).check();
       const model = dialog.getByRole("img", { name: `${label}, ${word}, with sample content` });
       await expect(model.locator(".wd-body")).toBeVisible();
@@ -312,7 +469,7 @@ test("a removed widget is put back from the dialog, and an empty desk says how t
     }
   }
   await dialog.getByRole("radio", { name: "Calendar", exact: true }).check();
-  await dialog.getByRole("radio", { name: "Icon", exact: true }).check();
+  await dialog.getByRole("radio", { name: "Mini", exact: true }).check();
   await dialog.getByRole("button", { name: "Add", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(tile(page, "calendar.agenda")).toHaveAttribute("data-size", "icon");
@@ -335,10 +492,12 @@ test("an open desk follows a program, and a change made on an old one is refused
     await arrange(request, [{ widget: "calendar.agenda", size: "medium" }]);
     await route.continue();
   }, { times: 1 });
+  await page.getByRole("button", { name: "Edit layout", exact: true }).click();
   await tile(page, "workbench.rhythm").hover();
   await page.getByRole("button", { name: "Options for Work rhythm" }).click();
   await page.getByRole("menuitemcheckbox", { name: "Medium" }).click();
   await expect(page.getByText(/changed in another window or by your agent/)).toBeVisible();
+  await expect(page.locator(".wd-saved")).toHaveCount(0);
   await expect(tile(page, "workbench.rhythm")).toHaveCount(0);
   await expect(tile(page, "calendar.agenda")).toHaveAttribute("data-size", "medium");
   expect(await order(request)).toEqual(["calendar.agenda:medium"]);
@@ -349,6 +508,7 @@ test("an open desk follows a program, and a change made on an old one is refused
   await page.getByRole("button", { name: "Options for Calendar" }).click();
   await page.getByRole("menuitemcheckbox", { name: "Small" }).click();
   await expect(page.getByText("The change to your layout could not be saved.")).toBeVisible();
+  await expect(page.locator(".wd-saved")).toHaveCount(0);
   await expect(tile(page, "calendar.agenda")).toHaveAttribute("data-size", "medium");
 });
 
@@ -363,6 +523,7 @@ test("a widget of an app that is turned off leaves the desk and returns to its p
     const { available, templates } = await desk(request);
     expect(available.map(({ id }) => id)).toContain("workbench.rhythm");
     for (const id of [...available.map(({ id }) => id), ...templates.flatMap(({ widgets }) => widgets.map(({ widget }) => widget))]) expect(id).not.toMatch(/^calendar\./);
+    await page.getByRole("button", { name: "Edit layout", exact: true }).click();
     await tile(page, "workbench.rhythm").hover();
     await page.getByRole("button", { name: "Options for Work rhythm" }).click();
     await page.getByRole("menuitemcheckbox", { name: "Small" }).click();
@@ -408,9 +569,18 @@ test("a widget leaves with the suite its app belongs to, and returns to its plac
   } finally {
     await suite(true);
   }
-  await page.reload();
-  await page.getByRole("button", { name: "Edit layout", exact: true }).click();
-  await expect(tile(page, "projects.progress")).toBeVisible();
+  const title = "Desk project " + Date.now();
+  const project = await (await capability(request, "projects.project.create", { title })).json();
+  try {
+    await page.reload();
+    const progress = tile(page, "projects.progress");
+    await expect(progress).toContainText(title);
+    await page.getByRole("button", { name: "Edit layout", exact: true }).click();
+    await expect(progress).toBeVisible();
+    await expect(progress).toHaveAttribute("data-size", "small");
+  } finally {
+    await capability(request, "projects.project.archive", { projectId: project.id });
+  }
 });
 
 test("a slow answer does not put back an older desk, and an offer to undo goes when the desk changes elsewhere", async ({ page, request }) => {
@@ -436,6 +606,7 @@ test("a slow answer does not put back an older desk, and an offer to undo goes w
 
   await arrange(request, pair);
   await expect(page.locator(".wd-tile")).toHaveCount(2);
+  await page.getByRole("button", { name: "Edit layout", exact: true }).click();
   await tile(page, "workbench.rhythm").hover();
   await page.getByRole("button", { name: "Options for Work rhythm" }).click();
   await page.getByRole("menuitem", { name: "Remove" }).click();
@@ -534,6 +705,67 @@ test("the calendar widget shows the next event and joins a meeting that is about
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });
 
+  test("longer translated layout controls keep the first row in place", async ({ page, request }) => {
+    await setLanguage(request, "de-DE");
+    await open(page);
+    const agenda = tile(page, "calendar.agenda");
+    const before = await box(agenda);
+    await page.getByRole("button", { name: "Anordnung bearbeiten" }).tap();
+    await expect(agenda.locator(".wd-more")).toBeVisible();
+    expect(await box(agenda)).toEqual(before);
+    await page.getByRole("button", { name: "Fertig", exact: true }).tap();
+    expect(await box(agenda)).toEqual(before);
+  });
+
+  test("size and template choices scroll above the actions on a short phone", async ({ page }) => {
+    await open(page);
+    await page.getByRole("button", { name: "Edit layout", exact: true }).tap();
+    await expect(page.getByText("Hold and drag to move")).toBeVisible();
+    const dialog = page.getByRole("dialog");
+    const aboveActions = async (choice: Locator) => {
+      await choice.scrollIntoViewIfNeeded();
+      const item = await box(choice);
+      const footer = await box(dialog.locator(".ow-ui-dialog-actions"));
+      expect(item.y + item.height).toBeLessThanOrEqual(footer.y);
+      expect(footer.y + footer.height).toBeLessThanOrEqual(700);
+    };
+    await page.getByRole("button", { name: "Add widget", exact: true }).tap();
+    await dialog.getByRole("radio", { name: "Calendar", exact: true }).tap();
+    const medium = dialog.getByRole("radio", { name: "Medium", exact: true });
+    await medium.tap();
+    await aboveActions(medium);
+    await dialog.getByRole("button", { name: "Use this size" }).tap();
+    await expect(tile(page, "calendar.agenda")).toHaveAttribute("data-size", "medium");
+    await expect(page.locator(".wd-saved")).toHaveText("Saved");
+    await page.getByRole("button", { name: "Templates and background", exact: true }).tap();
+    await dialog.getByRole("radio", { name: /^Everyday/ }).tap();
+    await expect(dialog.locator(".wd-notice")).toBeVisible();
+    await aboveActions(dialog.locator(".wd-frost"));
+  });
+
+  test("the right card of a pair can move straight up across a full row and back", async ({ page, request }) => {
+    const widgets: DeskWidget[] = [pair[1], pair[0], { widget: "calendar.focus", size: "small" }];
+    await arrange(request, widgets);
+    await emptyCalendar(page);
+    await open(page);
+    await page.getByRole("button", { name: "Edit layout", exact: true }).tap();
+    const focus = tile(page, "calendar.focus");
+    const before = await box(focus);
+    const top = await box(tile(page, "workbench.rhythm"));
+    const touch = await page.context().newCDPSession(page);
+    const point = (y: number) => ({ x: before.x + before.width / 2, y: y + before.height / 2 });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point(before.y)] });
+    await expect(focus).toHaveAttribute("data-held", "move");
+    await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point(top.y)] });
+    await expect.poll(() => box(page.locator(".wd-landing"))).toEqual({ ...before, y: top.y });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(() => order(request)).toEqual([...standard, "calendar.focus:small"]);
+    expect(await box(focus)).toEqual({ ...before, y: top.y });
+    await page.getByRole("button", { name: "Undo", exact: true }).tap();
+    await expect.poll(async () => (await desk(request)).widgets).toEqual(widgets);
+    expect(await box(focus)).toEqual(before);
+  });
+
   test("a held widget moves, a swipe scrolls, and the order is the one of the wide desk", async ({ page, request }) => {
     await open(page);
     const agenda = tile(page, "calendar.agenda");
@@ -562,11 +794,17 @@ test.describe("on a phone", () => {
     await expect.poll(() => order(request)).toEqual(["workbench.rhythm:medium", "calendar.agenda:small"]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     // Each control is large enough for a finger, and no widget's buttons lie over another's.
-    for (const control of await page.locator(".wd-remove, .wd-more").all()) {
+    await expect(page.locator(".wd-more")).toHaveCount(2);
+    for (const control of await page.locator(".wd-more").all()) {
       const { width, height } = (await control.boundingBox())!;
       // A place between two pixels makes it a hair less.
       expect(Math.round(Math.min(width, height))).toBeGreaterThanOrEqual(40);
     }
+    await page.getByRole("button", { name: "Options for Calendar" }).tap();
+    await page.getByRole("menuitemcheckbox", { name: "Medium" }).tap();
+    await expect(agenda).toHaveAttribute("data-size", "medium");
+    await page.getByRole("button", { name: "Add widget", exact: true }).tap();
+    await expect(page.getByRole("dialog", { name: "Add widget" })).toBeVisible();
   });
 });
 
@@ -591,10 +829,12 @@ for (const pack of ["google", "slack"]) {
       }
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.getByRole("button", { name: edit, exact: true }).click();
-      await expectContrast(page.locator(".wd-plus"));
+      await tile(page, "calendar.agenda").hover();
+      await page.locator(".wd-more").first().hover();
+      await expectContrast(page.locator(".wd-more > i").first(), 3);
       const { ink, fill } = await colors(page.locator(".wd-more > i").first());
       expect([ink.alpha, fill.alpha]).toEqual([1, 1]);
-      await page.locator(".wd-plus").click();
+      await page.getByRole("button", { name: add, exact: true }).click();
       const dialog = page.getByRole("dialog", { name: add });
       for (const text of await dialog.locator("legend, .wd-choice, .wd-about").all()) await expectContrast(text);
       expect(await dialog.innerText()).not.toMatch(/workbench\.|calendar\./);
