@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "Cari rekan kerja",
   "mail.welcome.phone": "Buka ruang kerja di ponsel",
   "mail.welcome.subject": "Selamat datang di Open Workspace Anda",
-  "mail.welcome.work": "Setelah administrator menghubungkan model, buka Agen untuk membaca file yang Anda unggah, menyusun agenda minggu ini, atau menulis draf undangan untuk tim."
+  "mail.welcome.work": "Setelah administrator menghubungkan model, buka Agen untuk membaca file yang Anda unggah, menyusun agenda minggu ini, atau menulis draf undangan untuk tim.",
+  "mail.refusal.notConnected": "Anda belum menghubungkan kotak surat {address}.",
+  "mail.refusal.gmailShared": "Gmail tidak menampilkan daftar kotak surat yang dibagikan kepada Anda. Masukkan alamat kotak suratnya.",
+  "mail.refusal.mailbox": "Anda tidak memiliki akses ke kotak surat {address}.",
+  "mail.refusal.draft": "Pesan ini bukan draf.",
+  "mail.refusal.shared": "Tidak ada kotak surat bersama {address}.",
+  "mail.refusal.noMailbox": "Orang ini belum memiliki kotak surat di server email organisasi. Berikan kotak surat terlebih dahulu.",
 };

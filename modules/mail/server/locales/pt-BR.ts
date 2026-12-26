@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "Encontrar colegas",
   "mail.welcome.phone": "Abrir o espaço de trabalho no celular",
   "mail.welcome.subject": "Boas-vindas ao seu Open Workspace",
-  "mail.welcome.work": "Quando o administrador conectar um modelo, abra Agente para ler um arquivo enviado, planejar a agenda da semana ou preparar um convite para a equipe."
+  "mail.welcome.work": "Quando o administrador conectar um modelo, abra Agente para ler um arquivo enviado, planejar a agenda da semana ou preparar um convite para a equipe.",
+  "mail.refusal.notConnected": "Você não conectou a caixa de correio {address}.",
+  "mail.refusal.gmailShared": "O Gmail não lista as caixas de correio compartilhadas com você. Digite o endereço da caixa.",
+  "mail.refusal.mailbox": "Você não tem acesso à caixa de correio {address}.",
+  "mail.refusal.draft": "Esta mensagem não é um rascunho.",
+  "mail.refusal.shared": "Não há nenhuma caixa de correio compartilhada {address}.",
+  "mail.refusal.noMailbox": "Esta pessoa ainda não tem caixa de correio no servidor de e-mail da organização. Atribua uma primeiro.",
 };

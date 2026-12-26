@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "Retrouver vos collègues",
   "mail.welcome.phone": "Ouvrir votre espace de travail sur votre téléphone",
   "mail.welcome.subject": "Bienvenue dans votre Open Workspace",
-  "mail.welcome.work": "Une fois le modèle connecté par votre administrateur, ouvrez Agent pour lire un fichier que vous importez, organiser votre semaine ou rédiger une invitation pour votre équipe."
+  "mail.welcome.work": "Une fois le modèle connecté par votre administrateur, ouvrez Agent pour lire un fichier que vous importez, organiser votre semaine ou rédiger une invitation pour votre équipe.",
+  "mail.refusal.notConnected": "Vous n’avez pas connecté la boîte aux lettres {address}.",
+  "mail.refusal.gmailShared": "Gmail ne répertorie pas les boîtes aux lettres partagées avec vous. Saisissez plutôt l’adresse de la boîte.",
+  "mail.refusal.mailbox": "Vous n’avez pas accès à la boîte aux lettres {address}.",
+  "mail.refusal.draft": "Ce message n’est pas un brouillon.",
+  "mail.refusal.shared": "Il n’existe pas de boîte aux lettres partagée {address}.",
+  "mail.refusal.noMailbox": "Cette personne n’a pas encore de boîte aux lettres sur le serveur de messagerie de l’organisation. Attribuez-lui-en une d’abord.",
 };

@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "Cerca els companys",
   "mail.welcome.phone": "Obre l’espai de treball al mòbil",
   "mail.welcome.subject": "Et donem la benvinguda a Open Workspace",
-  "mail.welcome.work": "Quan l’administrador connecti un model, obre Agent per llegir un fitxer que pengis, organitzar la setmana o redactar una invitació per a l’equip."
+  "mail.welcome.work": "Quan l’administrador connecti un model, obre Agent per llegir un fitxer que pengis, organitzar la setmana o redactar una invitació per a l’equip.",
+  "mail.refusal.notConnected": "No has connectat la bústia {address}.",
+  "mail.refusal.gmailShared": "El Gmail no mostra les bústies compartides amb tu. Escriu l’adreça de la bústia.",
+  "mail.refusal.mailbox": "No tens accés a la bústia {address}.",
+  "mail.refusal.draft": "Aquest missatge no és un esborrany.",
+  "mail.refusal.shared": "No hi ha cap bústia compartida {address}.",
+  "mail.refusal.noMailbox": "Aquesta persona encara no té bústia al servidor de correu de l’organització. Assigna-n’hi una primer.",
 };

@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "Nájsť kolegov",
   "mail.welcome.phone": "Otvoriť pracovný priestor v telefóne",
   "mail.welcome.subject": "Vitajte v Open Workspace",
-  "mail.welcome.work": "Keď správca pripojí model, otvorte časť Agent. Môžem prečítať nahraný súbor, naplánovať týždeň alebo pripraviť pozvánku pre tím."
+  "mail.welcome.work": "Keď správca pripojí model, otvorte časť Agent. Môžem prečítať nahraný súbor, naplánovať týždeň alebo pripraviť pozvánku pre tím.",
+  "mail.refusal.notConnected": "Schránku {address} ste nepripojili.",
+  "mail.refusal.gmailShared": "Gmail nezobrazuje zoznam schránok, ktoré sú vám sprístupnené. Zadajte adresu schránky.",
+  "mail.refusal.mailbox": "Nemáte prístup k schránke {address}.",
+  "mail.refusal.draft": "Táto správa nie je koncept.",
+  "mail.refusal.shared": "Zdieľaná schránka {address} neexistuje.",
+  "mail.refusal.noMailbox": "Táto osoba ešte nemá schránku na poštovom serveri organizácie. Najprv jej ju prideľte.",
 };

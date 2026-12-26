@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "Tìm đồng nghiệp",
   "mail.welcome.phone": "Mở không gian làm việc trên điện thoại",
   "mail.welcome.subject": "Chào mừng bạn đến với Open Workspace",
-  "mail.welcome.work": "Khi quản trị viên kết nối mô hình, hãy mở Tác nhân để đọc tệp bạn tải lên, sắp xếp lịch tuần này hoặc soạn lời mời nhóm."
+  "mail.welcome.work": "Khi quản trị viên kết nối mô hình, hãy mở Tác nhân để đọc tệp bạn tải lên, sắp xếp lịch tuần này hoặc soạn lời mời nhóm.",
+  "mail.refusal.notConnected": "Bạn chưa kết nối hộp thư {address}.",
+  "mail.refusal.gmailShared": "Gmail không liệt kê các hộp thư được chia sẻ với bạn. Hãy nhập địa chỉ hộp thư.",
+  "mail.refusal.mailbox": "Bạn không có quyền truy cập hộp thư {address}.",
+  "mail.refusal.draft": "Thư này không phải là bản nháp.",
+  "mail.refusal.shared": "Không có hộp thư dùng chung {address}.",
+  "mail.refusal.noMailbox": "Người này chưa có hộp thư trên máy chủ thư của tổ chức. Hãy cấp hộp thư trước.",
 };

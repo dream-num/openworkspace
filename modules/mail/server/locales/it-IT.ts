@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "Trova i colleghi",
   "mail.welcome.phone": "Apri l’area di lavoro sul telefono",
   "mail.welcome.subject": "Ti diamo il benvenuto in Open Workspace",
-  "mail.welcome.work": "Quando l’amministratore avrà collegato un modello, apri Agente per leggere un file caricato, organizzare la settimana o preparare un invito per il team."
+  "mail.welcome.work": "Quando l’amministratore avrà collegato un modello, apri Agente per leggere un file caricato, organizzare la settimana o preparare un invito per il team.",
+  "mail.refusal.notConnected": "Non hai collegato la casella {address}.",
+  "mail.refusal.gmailShared": "Gmail non elenca le caselle condivise con te. Inserisci l’indirizzo della casella.",
+  "mail.refusal.mailbox": "Non hai accesso alla casella {address}.",
+  "mail.refusal.draft": "Questo messaggio non è una bozza.",
+  "mail.refusal.shared": "Non esiste nessuna casella condivisa {address}.",
+  "mail.refusal.noMailbox": "Questa persona non ha ancora una casella sul server di posta dell’organizzazione. Assegnagliene prima una.",
 };

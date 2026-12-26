@@ -35,4 +35,10 @@ export default {
   "mail.accounts.imap": "你的组织尚未允许任何 IMAP 服务器。管理员可以在“管理控制台 › 应用 › 邮件”中设置。",
   "mail.import.notify.started": "{actor} 已开始复制您的邮箱。",
   "mail.import.notify.ended": "{actor} 已结束您的邮箱迁移。",
+  "mail.refusal.notConnected": "你尚未连接邮箱 {address}。",
+  "mail.refusal.gmailShared": "Gmail 不会列出与你共享的邮箱。请直接输入该邮箱的地址。",
+  "mail.refusal.mailbox": "你无权使用邮箱 {address}。",
+  "mail.refusal.draft": "此邮件不是草稿。",
+  "mail.refusal.shared": "没有共享邮箱 {address}。",
+  "mail.refusal.noMailbox": "此人在组织的邮件服务器上还没有邮箱。请先为其分配一个邮箱。",
 };

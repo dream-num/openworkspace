@@ -35,4 +35,10 @@ export default {
   "mail.accounts.imap": "The organization allows no IMAP server yet. An administrator names them in Admin › Apps › Mail.",
   "mail.import.notify.started": "{actor} started copying your mailbox.",
   "mail.import.notify.ended": "{actor} ended your mailbox migration.",
+  "mail.refusal.notConnected": "You have not connected the mailbox {address}.",
+  "mail.refusal.gmailShared": "Gmail does not list the mailboxes shared with you. Enter the mailbox’s address instead.",
+  "mail.refusal.mailbox": "You do not have access to the mailbox {address}.",
+  "mail.refusal.draft": "This message is not a draft.",
+  "mail.refusal.shared": "There is no shared mailbox {address}.",
+  "mail.refusal.noMailbox": "This person has no mailbox on the organization’s mail server yet. Give them one first.",
 };
