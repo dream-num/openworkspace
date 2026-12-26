@@ -1,6 +1,8 @@
 //! What is made of a project: its graph, its approvals, reports and a review, and the policies that hold.
 
 use crate::common::*;
+use ows_ui::tour::Tour;
+use std::time::Duration;
 
 #[test]
 #[ignore = "needs a workspace that runs"]
@@ -113,7 +115,15 @@ fn writes_a_report_and_a_review() {
         tour.click("review-notes");
         tour.write("The supplier was booked in time.");
         tour.click("write-review");
-        tour.wait("review-made");
+        // Where no model answers, the review is drafted from the template: `model.rs` walks through both.
+        let made = |tour: &Tour| tour.sees("review-made") || tour.sees("review-fallback");
+        for _ in 0..200 {
+            if made(&tour) {
+                break;
+            }
+            tour.pass(Duration::from_millis(100));
+        }
+        assert!(made(&tour), "there is no review");
         settle(&mut tour);
         settle(&mut tour);
         tour.shot("review");

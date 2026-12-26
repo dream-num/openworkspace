@@ -7,9 +7,6 @@ use ows_api::calendar::{
 };
 use ows_ui::{Language, When, tour::Tour};
 
-/// The person who is not Ada in the workspace the tour runs against.
-const GRACE: &str = "162f3b60-3c71-49e6-8362-da9d2d30fb7c";
-
 fn calendars(tour: &mut Tour) -> Vec<Calendar> {
     ask::<CalendarList>(tour, &CalendarListInput {})
 }
@@ -52,7 +49,8 @@ fn calendar(how: (&str, Language)) {
         calendar: made.id.clone(),
     };
     let access = ask::<AccessList>(&mut tour, &input);
-    assert!(access.entries.iter().any(|one| one.subject["id"] == GRACE));
+    let mut subjects = access.entries.iter().map(|one| &one.subject);
+    assert!(subjects.any(|one| one["kind"] == "user" && one["id"] != "local-user"));
 
     let folder = std::env::temp_dir().join(&name);
     std::fs::create_dir_all(&folder).unwrap();

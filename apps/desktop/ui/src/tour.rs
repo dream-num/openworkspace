@@ -16,12 +16,16 @@ use std::{
     cell::RefCell,
     collections::{HashMap, VecDeque},
     path::PathBuf,
-    sync::Arc,
+    sync::{Arc, LazyLock},
     time::{Duration, Instant},
 };
 
-/// How long a stop waits for what it needs, such as an answer of the server.
-const PATIENCE: Duration = Duration::from_secs(20);
+/// How long a stop waits for what it needs, such as an answer of the server. A computer that is busy with other work asks
+/// for more with `OWS_TOUR_PATIENCE`, in seconds.
+static PATIENCE: LazyLock<Duration> = LazyLock::new(|| {
+    let seconds = std::env::var("OWS_TOUR_PATIENCE").ok();
+    Duration::from_secs(seconds.and_then(|given| given.parse().ok()).unwrap_or(20))
+});
 
 thread_local! {
     /// Where each named element stood when the window was last drawn, and in which drawing.
@@ -242,7 +246,7 @@ impl Tour {
 
     /// Works on until `done` answers something.
     pub fn until<T>(&mut self, what: &str, mut done: impl FnMut(&mut App) -> Option<T>) -> T {
-        let until = Instant::now() + PATIENCE;
+        let until = Instant::now() + *PATIENCE;
         loop {
             let answer = self.cx.update(&mut done);
             self.settle();
@@ -281,7 +285,7 @@ impl Tour {
 
     /// Waits until something is on the screen.
     pub fn wait(&mut self, name: &str) -> Bounds<Pixels> {
-        let until = Instant::now() + PATIENCE;
+        let until = Instant::now() + *PATIENCE;
         loop {
             if let Some(place) = self.place(name) {
                 return place;
@@ -294,7 +298,7 @@ impl Tour {
         }
     }
     pub fn wait_gone(&mut self, name: &str) {
-        let until = Instant::now() + PATIENCE;
+        let until = Instant::now() + *PATIENCE;
         while self.sees(name) {
             if Instant::now() > until {
                 self.picture("lost");
@@ -346,7 +350,7 @@ impl Tour {
         let Some((field, _)) = name.split_once(' ') else {
             return;
         };
-        let (field, until) = (format!("open {field}"), Instant::now() + PATIENCE);
+        let (field, until) = (format!("open {field}"), Instant::now() + *PATIENCE);
         while !self.sees(name) && Instant::now() < until {
             if let Some(place) = self.place(&field) {
                 self.press(place.center(), MouseButton::Left);

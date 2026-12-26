@@ -25,6 +25,9 @@ fn walk(look: (&str, Language)) {
     tour.wait("app projects");
     tour.shot("apps");
     tour.click("app projects");
+    // The projects of other walks may stand before it and put it out of sight.
+    tour.click("duty-search");
+    tour.write("Globex");
     tour.wait("duty Globex renewal · Demo");
     tour.shot("projects");
     tour.click("duty Globex renewal · Demo");
