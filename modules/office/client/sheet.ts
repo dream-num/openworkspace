@@ -366,6 +366,7 @@ export const mount: MountEditor<SheetSession> = async (container, file, data, op
           bold: Boolean(style?.bl), italic: Boolean(style?.it),
           underline: Boolean(style?.ul?.s), strikethrough: Boolean(style?.st?.s),
           font: style?.ff ?? undefined, size: style?.fs ?? undefined,
+          textColor: style?.cl?.rgb ?? undefined, fillColor: style?.bg?.rgb ?? undefined,
           align: style?.ht === HorizontalAlign.CENTER ? "center" : style?.ht === HorizontalAlign.RIGHT ? "right"
             : style?.ht === HorizontalAlign.LEFT ? "left" : undefined,
           valign: style?.vt === VerticalAlign.TOP ? "top" : style?.vt === VerticalAlign.MIDDLE ? "middle"
