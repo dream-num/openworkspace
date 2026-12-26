@@ -999,10 +999,10 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       <span className="editor-float-divider" aria-hidden/>
       {nameField}
       {aiDisclosure}
-      {projectControl}
       {accessBadge}
       {saveBadge}
       <span className="editor-float-divider" aria-hidden/>
+      {projectControl}
       {peoplePopover}
       {sharePopover}
       {fileFrameOwnsWorkspacePlaces ? <><span className="editor-float-divider" aria-hidden/>{panelNodes}{accountNode}</> : panelNodes}
@@ -1026,7 +1026,6 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
         title={can(file, "canMove") ? undefined : t("workspace.askForAccess")} aria-label={t("workspace.move")}
         disabled={!can(file, "canMove")} onClick={() => app.move()}><FolderInput size={18}/></button>
       {aiDisclosure}
-      {projectControl}
     </>}
     access={accessBadge}
     back={backLink}
@@ -1038,6 +1037,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     menus={chrome === "full" && context && view && <MenuBar groups={view.menus} context={context} run={run} label={t("workspace.menuBar")} messages={messages}
       onActive={holdEditorFocus}/>}
     actions={<>
+      {projectControl}
       {peoplePopover}
       {context && phoneActions.length > 0 && <Popover label={t("workspace.editorActions")} icon={<EllipsisVertical size={20}/>}>
         {phoneActions.map(entry => <button key={entry.id} type="button" disabled={!isAvailable(entry, context)}
@@ -1057,12 +1057,13 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       {context && view?.actions.map((action) => {
         if (action === "separator") return null;
         if (action.type === "button") {
+          const label = translateText(`${messages}.menu.${action.id}`, action.label, locale);
           const blocked = action.blocked?.(context);
           const disabled = !action.run || Boolean(blocked);
           const reason = (action.run && blocked) || action.reason;
           return <button key={action.id} type="button" className="secondary" disabled={disabled}
             title={disabled && reason ? reasonFor(reason, locale) : undefined} onClick={() => !disabled && run(() => action.run!(context))}>
-            <action.icon size={18}/> {translateText(`${messages}.menu.${action.id}`, action.label, locale)}
+            <action.icon size={18}/> {phoneFrame ? <span className="sr-only">{label}</span> : label}
           </button>;
         }
         if (action.type === "menu") {
