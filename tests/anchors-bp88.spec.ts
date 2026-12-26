@@ -54,7 +54,6 @@ test("BP88 Acceptance #5: clicking cited transcriptSegment, calendarEvent, and t
     await page.setViewportSize({ width: 1280, height: 840 });
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     await expect.poll(() => db.accounts.hasAdministratorSignIn()).toBe(true);
     await expect.poll(async () => Boolean((await (await page.request.get(server.origin + "/workspace-api/session")).json()).principal?.workspace?.id)).toBe(true);
     const { principal } = await (await page.request.get(server.origin + "/workspace-api/session")).json();

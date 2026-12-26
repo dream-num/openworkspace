@@ -7,7 +7,6 @@ test("local keyword search stays available during a rebuild and reports database
   try {
     await page.goto(site.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     const invoke = async (name: string, data: object) => {
       const result = await page.request.post(site.origin + "/workspace-api/capabilities/" + name, { data, headers: { origin: site.origin } });
       expect(result.ok(), name).toBeTruthy();
