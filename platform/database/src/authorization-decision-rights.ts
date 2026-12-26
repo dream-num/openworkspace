@@ -522,7 +522,7 @@ export function sqliteDecisionRights(database: SqliteDatabase): DecisionRightsRe
     },
     revokeDelegation: (workspaceId, id, revokedBy, revokedAt) =>
       revokeDelegation.run(revokedBy, revokedAt, revokedAt, workspaceId, id).changes > 0,
-  });
+  }, { joinMethods: ["getRule", "putRule"] });
 }
 
 export function postgresDecisionRights(database: PostgresDatabase): DecisionRightsRepository {
@@ -714,5 +714,5 @@ export function postgresDecisionRights(database: PostgresDatabase): DecisionRigh
       );
       return (res.rowCount ?? 0) > 0;
     },
-  }, { lock: "decision_rights" });
+  }, { lock: "decision_rights", joinMethods: ["getRule", "putRule"] });
 }
