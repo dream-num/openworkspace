@@ -21,7 +21,9 @@ export const uploadRoutes = {
    * HEAD: the offset kept, in `Upload-Offset`, with `Upload-Length` and `Upload-Expires`. GET: the `UploadSession`.
    * PATCH: the bytes from `Upload-Offset`, answered 204 with the new `Upload-Offset`, or, once the last byte arrived
    * and the whole was verified, 200 with the file. For new files Upload-Defer-Completion: true holds even the
-   * last part at 204 until an empty PATCH at the final offset without that header. DELETE abandons staged bytes.
+   * last part at 204 until an empty PATCH at the final offset without that header. For a file's new bytes
+   * Upload-If-Revision names the revision they replace, and Upload-Reuse a range of it that is the part, without a
+   * body. DELETE abandons staged bytes.
    */
   upload: (id: string) => `${API}/uploads/${id}`,
 } as const;
@@ -30,6 +32,18 @@ export const uploadRoutes = {
 export const UPLOAD_OFFSET = "Upload-Offset";
 /** With "true", keep a new file's last part private until an empty PATCH at the final offset. */
 export const UPLOAD_DEFER = "Upload-Defer-Completion";
+/**
+ * With a part of an upload that replaces a file's bytes: the revision of the file (`contentRevision`) that the caller
+ * knows. When the file has another one by the time the bytes would become its own, the upload is refused with 412 and
+ * the reason `revision`, and nothing is replaced: a synced folder never writes over a version nobody there has seen.
+ */
+export const UPLOAD_IF_REVISION = "Upload-If-Revision";
+/**
+ * Instead of bytes, `<first>-<last>` as in HTTP's Range: the part is these bytes of the file as it is now, which the
+ * server copies in its own store. Only for an upload that replaces a file, with Upload-If-Revision, and never for the
+ * last part. A program that knows what changed in a large file sends that alone.
+ */
+export const UPLOAD_REUSE = "Upload-Reuse";
 export const UPLOAD_LENGTH = "Upload-Length";
 export const UPLOAD_EXPIRES = "Upload-Expires";
 /** What a part is sent as, as tus 1.0 names it. `application/octet-stream` is taken too. */

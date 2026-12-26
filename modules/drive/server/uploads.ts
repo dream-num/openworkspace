@@ -11,11 +11,11 @@ import type { ProgramRoute } from "@open-workspace/server-core/module";
 import { callerOf, type Caller } from "@open-workspace/server-core/documents";
 import type { BlobStorage, PendingBlob, PendingState } from "@open-workspace/server-core/storage";
 import {
-  PART_TYPE, UPLOAD_DEFER, UPLOAD_EXPIRES, UPLOAD_LENGTH, UPLOAD_OFFSET, uploadRoutes, type UploadSession, type UploadStart,
+  PART_TYPE, UPLOAD_DEFER, UPLOAD_EXPIRES, UPLOAD_IF_REVISION, UPLOAD_LENGTH, UPLOAD_OFFSET, UPLOAD_REUSE, uploadRoutes, type UploadSession, type UploadStart,
 } from "@open-workspace/drive-contracts/uploads";
 import type { FilesAccess } from "./access.ts";
 import type { FileApprovalService } from "./approvals.ts";
-import { newBlobKey, UPLOAD_LIFETIME } from "./blobs.ts";
+import { blobOf, newBlobKey, UPLOAD_LIFETIME } from "./blobs.ts";
 import type { Announce } from "./documents.ts";
 import { assertSharedDrivePlacementLimits, type SharedDriveLimits } from "./limits.ts";
 import type { PutNewFile } from "./projects.ts";
@@ -35,6 +35,9 @@ import type { FilesRepository, StoredUpload, UploadEntry } from "./repository.ts
  *   transaction that marks the session finished: once. A finished session answers the same file again.
  * - The largest upload is asked when the session starts and again before its bytes become the file's, as are the
  *   caller's rights on the folder or the file.
+ * - An upload that replaces a file may name the revision it replaces. It is compared in the transaction that would
+ *   replace it, so of two programs that both changed a file the later one hears of it. Parts that such a file has
+ *   already are copied from it inside the store; the SHA-256 of the whole is verified as for any other upload.
  * - A session that is not finished expires a week after it starts, as Google Drive's resumable session does; the
  *   hourly sweep gives up what it kept, and the store's own sweep takes any pending object older than that. Neither
  *   touches bytes a row names.
@@ -54,6 +57,9 @@ const elsewhere = (offset: number) => new WorkspaceError("conflict", `The upload
   { detail: { reason: "offset", offset }, retryable: true });
 const busy = () => new WorkspaceError("conflict", "Another request is writing to this upload. Ask for its offset and go on from there.",
   { detail: { reason: "locked" }, retryable: true, retryAfter: 1 });
+/** The file is no longer the one an upload says it replaces. */
+const replaced = (revision: number) => new WorkspaceError("precondition_failed",
+  "The file was saved again since the revision this upload replaces. Read it again first.", { detail: { reason: "revision", revision } });
 const tooLarge = (limit: number) => new WorkspaceError("invalid_input",
   `The file is larger than ${Math.floor(limit / 1024 / 1024)} MB, the largest this workspace takes.`, { detail: { reason: "too_large", limit } });
 
@@ -200,7 +206,7 @@ export function uploadsOf(options: UploadOptions) {
   }
 
   /** Makes the verified bytes the file's, in the transaction that finishes the session. */
-  async function finish(caller: Caller, upload: StoredUpload, pending: PendingBlob, writer: string) {
+  async function finish(caller: Caller, upload: StoredUpload, pending: PendingBlob, writer: string, revision?: number) {
     const { workspace, user } = caller;
     const { id, fileId, entry } = upload;
     const key = upload.pending.key;
@@ -263,6 +269,7 @@ export function uploadsOf(options: UploadOptions) {
         await options.approvals?.assertUnlocked(workspace, fileId, store);
         const current = catalog.find((file) => file.id === fileId);
         if (!current) throw new WorkspaceError("not_found", "The file is gone.");
+        if (revision !== undefined && contentRevision(current) !== revision) throw replaced(contentRevision(current));
         const savedAt = Math.max(now(), contentRevision(current) + 1);
         const changed = current.kind === "upload" ? { ...current, size: facts.size, modifiedAt: savedAt, savedAt } : current;
         await store.put(workspace, user, changed);
@@ -292,9 +299,9 @@ export function uploadsOf(options: UploadOptions) {
 
   /**
    * Writes the part of `length` bytes that `body` carries at `offset`. Answers the session afterwards, and the file
-   * once the last byte arrived and the whole was verified.
+   * once the last byte arrived and the whole was verified. `revision` is the one of the file that it may replace.
    */
-  async function append(caller: Caller, id: string, offset: number, length: number, body: AsyncIterable<Uint8Array>, defer = false):
+  async function append(caller: Caller, id: string, offset: number, length: number, body: AsyncIterable<Uint8Array>, defer = false, revision?: number):
     Promise<{ session: UploadSession; file?: FileView }> {
     const { workspace } = caller;
     const upload = await mine(caller, id);
@@ -309,6 +316,7 @@ export function uploadsOf(options: UploadOptions) {
     if (offset + length > upload.size) throw invalid(`The part goes past the end of the file, which is ${upload.size} bytes.`);
     const final = offset + length === upload.size;
     if (defer && !upload.entry) throw invalid("Only a new file can be held for later completion.");
+    if (revision !== undefined && upload.entry) throw invalid("A new file replaces no revision.");
     if (!final && (length === 0 || length % blobs.granularity !== 0)) {
       throw invalid(`A part that is not the last is a multiple of ${blobs.granularity} bytes.`);
     }
@@ -351,7 +359,7 @@ export function uploadsOf(options: UploadOptions) {
         return { session: sessionOf({ ...upload, pending: state }, received) };
       }
       held = false;
-      const done = await finish(caller, { ...upload, pending: state }, pending, writer);
+      const done = await finish(caller, { ...upload, pending: state }, pending, writer, revision);
       return { session: done.session, ...(done.file ? { file: done.file } : {}) };
     } finally {
       // What was kept is recorded, whatever stopped the write: the next request goes on from there.
@@ -359,7 +367,41 @@ export function uploadsOf(options: UploadOptions) {
     }
   }
 
-  return { start, status, append, cancel };
+  /**
+   * Writes the part at `offset` from the bytes the file has already, `first` to `last` of its revision `revision`.
+   * The caller may change the file, and what comes of it stays in it: nothing becomes readable by this.
+   */
+  async function reuse(caller: Caller, id: string, offset: number, first: number, last: number, revision: number) {
+    const { workspace } = caller;
+    const upload = await mine(caller, id);
+    if (upload.entry) throw invalid("A new file has no bytes to take.");
+    if (upload.finishedAt !== undefined) throw elsewhere(upload.size);
+    const { fileId } = upload;
+    await access.check(caller, fileId, "edit");
+    const file = (await repository.catalog(workspace, [fileId])).find((candidate) => candidate.id === fileId);
+    if (!file) throw new WorkspaceError("not_found", "The file is gone.");
+    if (contentRevision(file) !== revision) throw replaced(contentRevision(file));
+    const key = blobOf(fileId, await repository.content(workspace, fileId));
+    const stored = key ? await blobs.stat(key) : undefined;
+    if (!key || !stored || last >= stored.size) throw invalid("The file has no such bytes.");
+    const length = last - first + 1;
+    if (offset + length >= upload.size) throw invalid("The last part of an upload is sent, not taken from the file.");
+    const bytes = async function* (): AsyncGenerator<Uint8Array> {
+      let source: AsyncIterable<Uint8Array>;
+      try {
+        source = await blobs.read(key, { start: first, end: last });
+      } catch (error) {
+        // Another version came in between, and these bytes went with the one before.
+        const now = (await repository.catalog(workspace, [fileId])).find((candidate) => candidate.id === fileId);
+        if (now && contentRevision(now) !== revision) throw replaced(contentRevision(now));
+        throw error;
+      }
+      yield* source;
+    };
+    return append(caller, id, offset, length, bytes());
+  }
+
+  return { start, status, append, reuse, cancel };
 }
 
 /**
@@ -522,7 +564,7 @@ export function uploadRoutesOf(scope: FastifyInstance, uploads: Uploads, allow: 
     preHandler: allow("write", { capability: "drive.upload.start" }),
     schema: {
       summary: "Send a part of an upload", tags, params,
-      description: `The bytes from the offset in ${UPLOAD_OFFSET}, as ${PART_TYPE} with their Content-Length. Answers 204 with the offset kept, or 200 with the file once the last byte arrived and the whole was verified. A part from another offset is refused with 409 and the offset kept; one sent while another request writes, with 423.`,
+      description: `The bytes from the offset in ${UPLOAD_OFFSET}, as ${PART_TYPE} with their Content-Length. Answers 204 with the offset kept, or 200 with the file once the last byte arrived and the whole was verified. A part from another offset is refused with 409 and the offset kept; one sent while another request writes, with 423. For a file's new bytes, ${UPLOAD_IF_REVISION} names the revision they replace: when the file has another one by then, the upload is refused with 412. With it, ${UPLOAD_REUSE}: <first>-<last> and no body takes the part from the bytes the file has now.`,
     },
   }, async (request, reply) => {
     const given = request.headers[UPLOAD_OFFSET.toLowerCase()];
@@ -532,6 +574,17 @@ export function uploadRoutesOf(scope: FastifyInstance, uploads: Uploads, allow: 
       if (typeof length !== "string" || !/^\d{1,15}$/.test(length)) {
         return reply.code(411).send({ code: "invalid_input", message: "A part says its length in Content-Length." });
       }
+      const known = request.headers[UPLOAD_IF_REVISION.toLowerCase()];
+      if (known !== undefined && (typeof known !== "string" || !/^\d{1,15}$/.test(known))) throw invalid(`${UPLOAD_IF_REVISION} is the revision of the file as a whole number.`);
+      const revision = known === undefined ? undefined : Number(known);
+      const range = request.headers[UPLOAD_REUSE.toLowerCase()];
+      if (range !== undefined) {
+        const bounds = typeof range === "string" ? /^(\d{1,15})-(\d{1,15})$/.exec(range) : null;
+        if (!bounds || Number(bounds[2]) < Number(bounds[1])) throw invalid(`${UPLOAD_REUSE} is a range of the file's bytes, as <first>-<last>.`);
+        if (length !== "0" || revision === undefined) throw invalid(`A part with ${UPLOAD_REUSE} has no body and names the revision in ${UPLOAD_IF_REVISION}.`);
+        const { session } = await uploads.reuse(me(request), request.params.id, Number(given), Number(bounds[1]), Number(bounds[2]), revision);
+        return headersOf(reply, session).code(204).send();
+      }
       const type = request.headers["content-type"]?.split(";")[0].trim().toLowerCase();
       if (length !== "0" && type !== PART_TYPE && type !== "application/octet-stream") {
         await drain(request.body);
@@ -539,7 +592,7 @@ export function uploadRoutesOf(scope: FastifyInstance, uploads: Uploads, allow: 
       }
       const body: AsyncIterable<Uint8Array> = request.body ?? (async function* () { /* no bytes */ })();
       const defer = request.headers[UPLOAD_DEFER.toLowerCase()] === "true";
-      const { session, file } = await uploads.append(me(request), request.params.id, Number(given), Number(length), body, defer);
+      const { session, file } = await uploads.append(me(request), request.params.id, Number(given), Number(length), body, defer, revision);
       headersOf(reply, session);
       return file ? reply.code(200).send(file) : reply.code(204).send();
     } catch (error) {

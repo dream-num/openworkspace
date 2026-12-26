@@ -183,6 +183,58 @@ for (const [store, granularity] of [["the data directory", 1], ["an object store
   });
 }
 
+for (const [store, granularity] of [["the data directory", 1], ["an object store", 4096]] as const) {
+  test(`DT6 on ${store}: a changed file sends what is new, and never replaces a version its program has not seen`, async () => {
+    const { uploads, bytesOf, keys } = setup(granularity);
+    const part = 4096;
+    const body = (bytes: Buffer) => [bytes] as unknown as AsyncIterable<Uint8Array>;
+    const before = randomBytes(part * 6 + 100);
+    const made = await uploads.start(ada, { name: "Site plan.bin", size: before.length, sha256: sha256(before) });
+    const first = (await uploads.append(ada, made.id, 0, before.length, body(before))).file!;
+    const revision = first.savedAt!;
+    // One part in the middle is another one, and something was added at the end.
+    const now = Buffer.concat([before.subarray(0, part * 3), randomBytes(part), before.subarray(part * 4), randomBytes(500)]);
+    const session = await uploads.start(ada, { file: made.fileId, size: now.length, sha256: sha256(now) });
+    const last = Math.floor((now.length - 1) / part) * part;
+    assert.equal((await uploads.reuse(ada, session.id, 0, 0, part * 3 - 1, revision)).session.offset, part * 3);
+    await uploads.append(ada, session.id, part * 3, part, body(now.subarray(part * 3, part * 4)));
+    assert.equal((await uploads.reuse(ada, session.id, part * 4, part * 4, last - 1, revision)).session.offset, last);
+    assert.equal((await uploads.status(ada, session.id)).offset, last);
+
+    // Refused: another offset, another revision, bytes the file does not have, the last part, and someone else.
+    assert.equal((await refused(uploads.reuse(ada, session.id, 0, 0, part - 1, revision))).detail?.offset, last);
+    const elder = await refused(uploads.reuse(ada, session.id, last, 0, part - 1, revision - 1));
+    assert.deepEqual([elder.code, elder.detail?.reason, elder.detail?.revision], ["precondition_failed", "revision", revision]);
+    assert.equal((await refused(uploads.reuse(ada, session.id, last, before.length - 1, before.length, revision))).code, "invalid_input");
+    assert.equal((await refused(uploads.reuse(ada, session.id, last, 0, now.length - last - 1, revision))).code, "invalid_input");
+    assert.equal((await refused(uploads.reuse(grace, session.id, last, 0, part - 1, revision))).code, "not_found");
+
+    const done = await uploads.append(ada, session.id, last, now.length - last, body(now.subarray(last)), false, revision);
+    assert.deepEqual(await bytesOf(made.fileId), now);
+    assert.ok(done.file!.savedAt! > revision);
+    // The last part again is answered as before, though the revision is no longer that one.
+    assert.equal((await uploads.append(ada, session.id, last, now.length - last, body(now.subarray(last)), false, revision)).file?.id, made.fileId);
+
+    // Somebody saved in between: the file keeps their bytes, and nothing of the upload is left.
+    const late = await uploads.start(ada, { file: made.fileId, size: before.length, sha256: sha256(before) });
+    const refusal = await refused(uploads.append(ada, late.id, 0, before.length, body(before), false, revision));
+    assert.deepEqual([refusal.code, refusal.detail?.reason, refusal.detail?.revision], ["precondition_failed", "revision", done.file!.savedAt]);
+    assert.deepEqual(await bytesOf(made.fileId), now);
+    assert.equal((await refused(uploads.status(ada, late.id))).code, "not_found");
+    assert.equal((await keys()).length, 1);
+    // What is taken from the file is verified with the rest, so a wrong part never becomes one.
+    const wrong = await uploads.start(ada, { file: made.fileId, size: now.length, sha256: sha256(now) });
+    await uploads.reuse(ada, wrong.id, 0, part, last - 1, done.file!.savedAt!);
+    const rest = now.subarray(last - part);
+    assert.equal((await refused(uploads.append(ada, wrong.id, last - part, rest.length, body(rest)))).code, "invalid_input");
+    assert.deepEqual(await bytesOf(made.fileId), now);
+    // A new file has nothing to take and nothing to replace.
+    const fresh = await uploads.start(ada, { name: "New.bin", size: part * 2, sha256: sha256(before.subarray(0, part * 2)) });
+    assert.equal((await refused(uploads.reuse(ada, fresh.id, 0, 0, part - 1, revision))).code, "invalid_input");
+    assert.equal((await refused(uploads.append(ada, fresh.id, 0, part * 2, body(before.subarray(0, part * 2)), false, revision))).code, "invalid_input");
+  });
+}
+
 test("K4: only the caller who started an upload finds it, adds to it or gives it up", async () => {
   const { uploads } = setup();
   const bytes = randomBytes(100);

@@ -232,6 +232,37 @@ for (const engine of ["sqlite", "postgres"] as const) {
   }
 }
 
+for (const engine of ["sqlite", "postgres"] as const) for (const store of ["local", "s3"] as const) {
+  test(`DT6 on ${engine} and ${store}: a changed file sends what is new, and never replaces a version nobody saw`, async (context) => {
+    const { person, start, part, send } = await on(context, engine, store);
+    const ada = await person("ada", "member");
+    const before = randomBytes(2 * PART + 1000);
+    const made = (await start(ada, { name: "Site plan.bin", size: before.length, sha256: sha256(before) })).body;
+    const revision = ((await part(made.url, ada, 0, before)).body as FileView).savedAt!;
+    const now = Buffer.concat([before.subarray(0, PART), randomBytes(PART), before.subarray(2 * PART)]);
+    const session = (await start(ada, { file: made.fileId, size: now.length, sha256: sha256(now) })).body;
+    const known = { "upload-if-revision": String(revision) };
+    const reuse = (offset: number, range: string, more: Headers = known) =>
+      send("PATCH", session.url, ada, { "upload-offset": String(offset), "upload-reuse": range, ...more, "content-length": "0" });
+    assert.equal((await reuse(0, `0-${PART - 1}`, {})).status, 400);
+    assert.equal((await reuse(0, "9-1")).status, 400);
+    assert.equal((await reuse(0, `0-${PART - 1}`, { "upload-if-revision": String(revision - 1) })).status, 412);
+    const taken = await reuse(0, `0-${PART - 1}`);
+    assert.equal(taken.status, 204, JSON.stringify(taken.body));
+    assert.equal(taken.headers["upload-offset"], String(PART));
+    const bytes = { "content-type": "application/offset+octet-stream", "upload-offset": String(PART), ...known };
+    const done = await send("PATCH", session.url, ada, bytes, now.subarray(PART));
+    assert.equal(done.status, 200, JSON.stringify(done.body));
+    assert.equal(sha256((await send("GET", routes.fileContent(made.fileId), ada)).raw), sha256(now));
+
+    const late = (await start(ada, { file: made.fileId, size: before.length, sha256: sha256(before) })).body;
+    const refused = await send("PATCH", late.url, ada, { ...bytes, "upload-offset": "0" }, before);
+    assert.equal(refused.status, 412, JSON.stringify(refused.body));
+    assert.equal((refused.body as { detail: { reason: string } }).detail.reason, "revision");
+    assert.equal(sha256((await send("GET", routes.fileContent(made.fileId), ada)).raw), sha256(now));
+  });
+}
+
 test("K4: an upload's address asks who is calling, and is gone once given up", async (context) => {
   const { person, start, send } = await on(context, "sqlite", "local");
   const ada = await person("ada", "member");
