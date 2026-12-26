@@ -144,7 +144,7 @@
   "drive.column.size": "文件大小",
   "drive.column.trashed": "删除日期",
   "drive.copyDialog.appLabel": "编辑应用",
-  "drive.copyDialog.body": "原文件“{name}”将保持不变。系统会在当前文件夹中创建一个新的 {app} 副本，用于在线编辑与协作。",
+  "drive.copyDialog.body": "原文件“{name}”将保持不变。创建后，将用{app}打开可编辑的副本。",
   "drive.copyDialog.confirm": "创建副本并编辑",
   "drive.copyDialog.creating": "正在创建副本…",
   "drive.copyDialog.nameLabel": "副本名称",
