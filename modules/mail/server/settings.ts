@@ -5,7 +5,7 @@ import type { ConfigValue } from "@open-workspace/core/configuration";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   MAIL_INBOUND_ATTACHMENT_LIMIT, MAIL_OUTBOUND_ATTACHMENT_LIMIT, hostAllowed, mailCacheDays, mailConnectKinds, mailImapServersKey, mailSpamActions,
-  type MailConnectKind, type MailMode, type MailServerAddress, type MailServerPreset, type MailSpamAction,
+  type MailConnectKind, type MailMode, type MailServerAddress, type MailServerPreset, type MailServiceDirectory, type MailSpamAction,
 } from "@open-workspace/mail-contracts";
 import { undoPreferenceSetting } from "./undo-preferences.ts";
 
@@ -61,6 +61,9 @@ export const mailSettings: ConfigDefinition[] = [
     description: "Whether members may connect and sync personal external mailboxes (Gmail, Microsoft 365, and IMAP/SMTP). Turned off, new external connections and external mailbox reads, syncs, and sends are refused organization-wide." }),
   setting({ key: "mail.connect.providers", type: "list", default: [...mailConnectKinds], narrows: true, label: "Mailboxes people may connect",
     description: "Where people may connect a mailbox of their own: gmail, microsoft (Microsoft 365) and imap (any server by IMAP and SMTP). Gmail and Microsoft 365 also need the organization's application, set below." }),
+  setting({ key: "mail.connect.services", type: "string", retainResetVersion: true, label: "Organization mail services",
+    description: "Domain assignments, member and department scope, and primary mailboxes managed under Mail services.",
+    normalize: value => JSON.stringify(readDirectory(String(value))) }),
   setting({ key: "mail.imap.preset", type: "string", label: "Suggested mail servers",
     description: "The IMAP and SMTP hosts, ports and encryption offered to members by Mail setup. Both servers must also be allowed." }),
   setting({ key: mailImapServersKey, type: "list", default: [], label: "IMAP and SMTP servers allowed",
@@ -248,6 +251,44 @@ export function addressProblem(mode: MailMode, url: string): string | undefined 
 
 export { hostAllowed };
 
+/** Keep only public routing fields, even when a setting was written outside Admin Mail. */
+export function readDirectory(value?: string): MailServiceDirectory {
+  if (!value) return { version: 0, services: [], primary: [], additional: true };
+  function invalid(): never {
+    throw new WorkspaceError("invalid_input", "Check mail service domains, audiences and primary addresses.", { detail: { field: "directory" } });
+  }
+  function ids(list: string[]) {
+    if (!Array.isArray(list) || list.length > 250 || list.some(id => typeof id !== "string" || !id.trim() || id.length > 128)) invalid();
+    return [...new Set(list)];
+  }
+  let data: MailServiceDirectory;
+  try { data = JSON.parse(value); } catch { return invalid(); }
+  if (!data || !Array.isArray(data.services) || data.services.length > 100 || !Array.isArray(data.primary) || typeof data.additional !== "boolean") invalid();
+  const domains = new Set<string>();
+  const services = data.services.map(entry => {
+    if (!entry || typeof entry.domain !== "string" || typeof entry.name !== "string" || !mailConnectKinds.includes(entry.provider)
+      || typeof entry.enabled !== "boolean") invalid();
+    const domain = entry.domain.trim().toLowerCase();
+    const name = entry.name.trim();
+    if (domains.has(domain) || domain.length > 253 || !domain.includes(".") ||
+      !domain.split(".").every(part => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part)) ||
+      !name || name.length > 100 || /[\p{Cc}\p{Bidi_Control}]/u.test(name)) invalid();
+    domains.add(domain);
+    const preset = entry.preset && mailServerPreset(entry.preset, [entry.preset.imap?.host, entry.preset.smtp?.host].filter(host => typeof host === "string"));
+    if (entry.provider === "imap" ? !preset : entry.preset !== undefined) invalid();
+    return { domain, name, provider: entry.provider, enabled: entry.enabled, departments: ids(entry.departments), members: ids(entry.members),
+      ...(preset && { preset }) };
+  });
+  const users = new Set<string>();
+  const primary = data.primary.map(item => {
+    if (!item || typeof item.user !== "string" || !item.user || users.has(item.user) || typeof item.address !== "string" ||
+      !/^[^\s@]+@[^\s@]+$/.test(item.address)) invalid();
+    users.add(item.user);
+    return { user: item.user, address: item.address.toLowerCase() };
+  });
+  return { services, primary, additional: data.additional, version: 0 };
+}
+
 /** Read only public connection fields. Never turn a preset into an implicit permission to contact a host. */
 export function mailServerPreset(input: unknown, allowed: string[]): MailServerPreset | undefined {
   function endpoint(value: unknown): MailServerAddress | undefined {
@@ -354,6 +395,9 @@ export function mailSettingsOf(reader: SettingsReader, options: MailSettingsOpti
     providers: async (workspace: string): Promise<MailConnectKind[]> =>
       ((await value<string[]>(workspace, "mail.connect.providers")) ?? []).filter((entry): entry is MailConnectKind => (mailConnectKinds as readonly string[]).includes(entry)),
     imapServers: async (workspace: string): Promise<string[]> => (await value<string[]>(workspace, mailImapServersKey)) ?? [],
+    async directory(workspace: string) {
+      return readDirectory(await value<string>(workspace, "mail.connect.services"));
+    },
     async imapPreset(workspace: string, allowed: string[]) {
       const stored = await value<string>(workspace, "mail.imap.preset");
       if (!stored) return;

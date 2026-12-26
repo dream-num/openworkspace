@@ -145,6 +145,32 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("mail.external.policy.set", { clearPreset: true }, hedy);
     await setting("mail.imap.servers", ["*.example.test"]);
     assert.equal(await suggestion(grace), undefined);
+
+    // Scope applies to discovery and direct calls, even if a member knows the allowed hosts.
+    const service = { domain: "example.test", name: "Research", provider: "imap", preset, members: ["grace"], departments: [], enabled: true };
+    const directory = { version: 0, services: [service, { ...service, domain: "studio.test", members: ["ada"] }], primary: [], additional: false };
+    assert.equal((await capability("mail.external.policy.set", { directory }, grace)).status, 403);
+    await setting("workspace.mcpAdministration", true);
+    const configured = await tool("mail_external_policy_set", { directory }, hedy);
+    assert.ok(!configured.isError, configured.content[0]?.text);
+    await setting("workspace.mcpAdministration", false);
+    const directoryView = async (actor: Headers) => (await ok<{ directory: typeof directory }>("mail.admin.overview.get", { view: "external" }, actor)).directory;
+    const saved = await directoryView(hedy);
+    assert.equal(saved.version, 1);
+    assert.deepEqual(saved.services, directory.services);
+    assert.equal((await directoryView(bob)).services.length, 0);
+    assert.equal((await capability("mail.external.policy.set", { directory }, hedy)).status, 409);
+    assert.equal((await capability("mail.external.policy.set", { directory: { ...saved, workspace: "other" } }, hedy)).status, 409);
+    const offered = await ok<{ connect: { provider: string; services?: { domain: string }[] }[] }>("mail.status.get", {}, grace);
+    assert.deepEqual(offered.connect.find(row => row.provider === "imap")?.services?.map(row => row.domain), ["example.test"]);
+    assert.equal(JSON.stringify(offered).includes("studio.test"), false);
+    const credentials = { address: "member@studio.test", password: "unused", imap: preset.imap, smtp: preset.smtp };
+    assert.equal((await capability("mail.account.imap.add", credentials, grace)).status, 403);
+    assert.equal((await capability("mail.account.imap.add", { ...credentials, address: "member@example.test",
+      smtp: { ...preset.smtp, host: "other.example.test" } }, grace)).status, 403);
+    assert.equal((await capability("mail.external.policy.set", { directory: { ...saved, services: [service, service] } }, hedy)).status, 400);
+    assert.equal((await capability("mail.external.policy.set", { directory: { ...saved, primary: [{ user: "ada", address: "other@example.test" }] } }, hedy)).status, 400);
+    await ok("mail.external.policy.set", { directory: { ...saved, services: [], additional: true } }, hedy);
     await setting("mail.imap.servers", []);
 
     // Configure Google & Microsoft OAuth apps on default org (and Google on other-org for isolation test).
@@ -197,6 +223,24 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const m365Finish = await call("GET", `${m365Callback.pathname}${m365Callback.search}`, undefined, { cookie: grace.cookie });
     assert.equal(m365Finish.status, 303);
     assert.equal(m365Finish.headers.location, "/#/mail/grace%40contoso.test/inbox");
+
+    // A primary is an active, personal binding. Stopping a service keeps the binding for recovery.
+    const gmailService = { domain: "gmail.test", name: "Team", provider: "gmail", members: [], departments: [], enabled: true };
+    const primary = [{ user: "grace", address: "grace@contoso.test" }];
+    await ok("mail.external.policy.set", { directory: { ...await directoryView(hedy), services: [gmailService], primary } }, hedy);
+    const personal = await ok<{ mailboxes: { primary?: boolean; address: string }[] }>("mail.mailbox.list", {}, grace);
+    assert.deepEqual(personal.mailboxes.filter(row => row.primary).map(row => row.address), ["grace@contoso.test"]);
+    const filtered = await ok<{ connected: { accounts: { address: string }[] } }>("mail.admin.overview.get", {
+      view: "mailboxes", query: "contoso.test", provider: "microsoft", state: "active", limit: 1,
+    }, hedy);
+    assert.deepEqual(filtered.connected.accounts.map(row => row.address), ["grace@contoso.test"]);
+    const linked = await directoryView(hedy);
+    assert.equal((await capability("mail.external.policy.set", { directory: { ...linked, services: [] } }, hedy)).status, 409);
+    await ok("mail.external.policy.set", { directory: { ...linked, services: [{ ...gmailService, enabled: false }] } }, hedy);
+    assert.equal((await capability("mail.external.sync", { mailbox: "grace@gmail.test" }, grace)).status, 403);
+    const remaining = await ok<{ mailboxes: { address: string }[] }>("mail.mailbox.list", {}, grace);
+    assert.deepEqual(remaining.mailboxes.map(item => item.address), ["grace@contoso.test"]);
+    await ok("mail.external.policy.set", { directory: { ...linked, version: (await directoryView(hedy)).version } }, hedy);
 
     // 4. Verify sealed credentials in DB and zero token leakage in API/DB/audit.
     const bindings = await database.mail.bindings("default", "grace");

@@ -6,7 +6,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { importImapProviders, type ImportImapProvider, type PrivateImportGrant } from "@open-workspace/core/mail-import";
 import { administers } from "@open-workspace/core/organization";
 import {
-  isSelfHostedProvider, mailConnectKinds, type MailAccount, type MailboxAccess, type MailConnectKind, type MailConnectOption, type MailExternalSync, type MailServerAddress, type MailSharedCandidate,
+  isSelfHostedProvider, mailConnectKinds, type MailAccount, type MailboxAccess, type MailConnectKind, type MailConnectOption, type MailExternalSync, type MailServerAddress, type MailSharedCandidate, type MailService, type MailServiceDirectory, type MailServerPreset,
 } from "@open-workspace/mail-contracts";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
@@ -14,7 +14,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { ImapSecret } from "./providers/imap-client.ts";
 import type { ImapFeatures, MailBindingRecord, MailExternalSyncRecord, MailRepository } from "./repository.ts";
 import type { MailRegions } from "./residency.ts";
-import { hostAllowed, isLoopback, type MailApplication, type MailSettings, type ServiceAccountKey } from "./settings.ts";
+import { hostAllowed, isLoopback, mailServerPreset, type MailApplication, type MailSettings, type ServiceAccountKey } from "./settings.ts";
 
 /*
  * The mailboxes people connect themselves (E3; MAIL-007, MAIL-025, MAT-06 to MAT-08): at Gmail and Microsoft 365 by
@@ -85,6 +85,7 @@ export const reconnectError = (address: string, reason?: string) => new Workspac
 
 export interface AccountsDeps {
   settings: MailSettings;
+  departmentChain?: (workspace: string, target: { user: string }) => Promise<string[]>;
   repository: MailRepository;
   secrets?: SecretStore;
   events?: Events;
@@ -146,11 +147,41 @@ export function createAccounts(deps: AccountsDeps) {
     }).catch(() => undefined);
   }
 
+  function applies(service: MailService, user: string, chain: string[]) {
+    return service.enabled && ((!service.departments.length && !service.members.length) ||
+      service.members.includes(user) || service.departments.some(id => chain.includes(id)));
+  }
+
+  // Apply the same scope before contacting IMAP, at OAuth completion and when reusing a stored connection.
+  async function serviceAllowed(workspace: string, user: string, provider: string, address: string, server: MailServerPreset | undefined, directory: MailServiceDirectory) {
+    const service = directory.services.find(entry => entry.domain === address.toLowerCase().split("@").pop());
+    if (!service && directory.additional) return true;
+    if (service && service.provider === provider) {
+      const chain = service.departments.length ? await deps.departmentChain?.(workspace, { user }) ?? [] : [];
+      if (applies(service, user, chain)) {
+        if (provider !== "imap") return true;
+        const preset = mailServerPreset(service.preset, await settings.imapServers(workspace));
+        if (server && preset && (["imap", "smtp"] as const).every(key =>
+          preset[key].host === server[key].host && preset[key].port === server[key].port && preset[key].security === server[key].security)) return true;
+      }
+    }
+    return false;
+  }
+
+  async function checkService(workspace: string, user: string, provider: string, address: string, server?: MailServerPreset) {
+    if (await serviceAllowed(workspace, user, provider, address, server, await settings.directory(workspace))) return;
+    throw new WorkspaceError("forbidden", "This mail service is unavailable for the account.", { detail: { reason: "MAIL_SERVICE_UNAVAILABLE" } });
+  }
+
   /** Where a person may connect a mailbox now, each with why not (MAIL-007, MAIL-EXT-003). */
-  async function options(workspace: string, context: Pick<ExecutionContext, "localization"> = {}): Promise<MailConnectOption[]> {
+  async function options(workspace: string, context: Pick<ExecutionContext, "localization"> & Partial<Pick<ExecutionContext, "actor">> = {}, admin = false): Promise<MailConnectOption[]> {
     const orgAllowed = await settings.externalAccountsAllowed(workspace);
     const allowedProviders = await settings.providers(workspace);
     const servers = await settings.imapServers(workspace);
+    const directory = await settings.directory(workspace);
+    const user = context.actor?.id;
+    const chain = user && !admin && directory.services.some(item => item.departments.length)
+      ? await deps.departmentChain?.(workspace, { user }) ?? [] : [];
     const t = await texts(context);
     return Promise.all(mailConnectKinds.map(async (provider): Promise<MailConnectOption> => {
       const option = await offered(workspace, provider, orgAllowed, allowedProviders, servers, t);
@@ -160,7 +191,15 @@ export function createAccounts(deps: AccountsDeps) {
         if (region) option.region = region;
         if (option.available && residency && !residency.allowed) return { ...option, available: false, reason: residency.reason };
       }
-      if (provider === "imap" && option.available) {
+      if (!admin && option.available && user && (directory.services.length || !directory.additional)) {
+        option.services = directory.services.filter(item => item.provider === provider && applies(item, user, chain)
+          && (!item.preset || mailServerPreset(item.preset, servers))).map(({ name, domain, preset }) => ({ name, domain, ...(preset && { preset }) }));
+        if (!directory.additional) {
+          option.managedOnly = true;
+          if (!option.services.length) return { provider, available: false, managedOnly: true, reason: t("mail.accounts.providerDisabled") };
+        }
+      }
+      if (provider === "imap" && option.available && !option.managedOnly) {
         const preset = await settings.imapPreset(workspace, servers);
         if (preset) option.preset = preset;
       }
@@ -298,6 +337,10 @@ export function createAccounts(deps: AccountsDeps) {
   async function credential(workspace: string, access: MailboxAccess): Promise<MailBindingRecord> {
     if (!access.owner) throw new WorkspaceError("forbidden", `Nobody's connection reaches ${access.address}.`);
     const mine = await repository.bindings(workspace, access.owner);
+    const owner = mine.find(row => row.address === access.address.trim().toLowerCase());
+    const personal = owner?.via ?? access.via ?? access.address;
+    const source = mine.find(row => row.address === personal.trim().toLowerCase());
+    if (source) await checkService(workspace, access.owner, source.provider, source.address, source.server);
     // A mailbox delegated in Gmail is reached by the service account, not by the delegate's own grant: its binding is its own.
     const delegated = mine.find((entry) => entry.address === access.address.trim().toLowerCase() && entry.kind === "delegated");
     if (delegated) {
@@ -397,6 +440,7 @@ export function createAccounts(deps: AccountsDeps) {
     let before: MailBindingRecord | undefined;
     let syncRecord: MailExternalSyncRecord | undefined;
     try {
+      if (!binding.via) await checkService(context.workspace, binding.user, binding.provider, binding.address, binding.server);
       await repository.atomically(async store => {
         const rows = await store.bindings(context.workspace);
         if (rows.some(row => row.kind === "organization-sender" && (row.address === binding.address || row.address === binding.via)))
@@ -538,6 +582,7 @@ export function createAccounts(deps: AccountsDeps) {
       imap: { host: input.imap.host.trim().toLowerCase(), port: input.imap.port, security: input.imap.security },
       smtp: { host: input.smtp.host.trim().toLowerCase(), port: input.smtp.port, security: input.smtp.security }, user: input.user?.trim() || address,
     };
+    await checkService(context.workspace, context.actor.id, "imap", address, server);
     return { address, server };
   }
 
@@ -597,6 +642,7 @@ export function createAccounts(deps: AccountsDeps) {
     pruneRecent: cache.prune,
     importOAuth,
     allowed,
+    checkService, serviceAllowed,
     options,
     redirectUri,
 

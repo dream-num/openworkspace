@@ -60,6 +60,28 @@ const presetSchema: JsonSchema = {
     imap: serverSchema("The IMAP server."), smtp: serverSchema("The SMTP server."),
   },
 };
+const serviceFields: Record<string, JsonSchema> = {
+  domain: { type: "string", minLength: 1, maxLength: 253 },
+  name: { type: "string", minLength: 1, maxLength: 100 },
+  preset: presetSchema,
+};
+const audience: JsonSchema = { type: "array", maxItems: 250, items: { type: "string", minLength: 1, maxLength: 128 } };
+const directorySchema: JsonSchema = {
+  type: "object", additionalProperties: false, required: ["version", "additional", "services", "primary"],
+  description: "Replace the versioned mail service directory from mail.admin.overview.get. Each exact domain has one service. Keep unrelated entries.",
+  properties: {
+    workspace: { type: "string", description: "Keep the workspace from the overview to reject stale edits after switching organizations." },
+    version: { type: "integer", minimum: 0 },
+    additional: { type: "boolean", description: "Allow connections outside managed domains, subject to provider and host restrictions." },
+    services: { type: "array", maxItems: 100, items: {
+      type: "object", additionalProperties: false, required: ["domain", "name", "provider", "enabled", "departments", "members"],
+      properties: { ...serviceFields, provider: { type: "string", enum: [...mailConnectKinds] },
+        enabled: { type: "boolean" }, departments: audience, members: audience },
+    } },
+    primary: { type: "array", items: { type: "object", additionalProperties: false, required: ["user", "address"],
+      properties: { user: { type: "string", minLength: 1, maxLength: 128 }, address: { type: "string", maxLength: 320 } } } },
+  },
+};
 const statusProperties: Record<string, JsonSchema> = {
   writing: { type: "object", required: ["state"], properties: { state: { type: "string" }, reason: { type: "string" } } },
   assistant: { type: "object", required: ["state"], properties: { state: { type: "string" }, reason: { type: "string" } } },
@@ -71,7 +93,8 @@ const statusProperties: Record<string, JsonSchema> = {
   connect: {
     type: "array", description: "Where the caller may connect a mailbox of their own (Gmail, Microsoft 365, IMAP with SMTP), each with why not where they cannot.",
     items: { type: "object", required: ["provider", "available"], properties: { provider: { type: "string", enum: [...mailConnectKinds] }, available: { type: "boolean" }, reason: { type: "string" }, region: { type: "string", description: "The region the organization declared this provider keeps its mail in. Not available, with why, where its residency policy does not allow it." },
-      preset: presetSchema,
+      preset: presetSchema, managedOnly: { type: "boolean" },
+      services: { type: "array", items: { type: "object", properties: serviceFields } },
       oauth: { type: "boolean", description: "For imap: true where the organization set an OAuth application for its IMAP servers, so that mail.account.imap.connect signs in there instead of a password." } } },
   },
   externalAccountsAllowed: { type: "boolean", description: "Whether the organization allows members to connect and sync external mail accounts." },
@@ -97,6 +120,7 @@ const mailbox: JsonSchema = {
   properties: {
     address: { type: "string" }, name: { type: "string" }, provider: { type: "string", enum: [...mailProviderKinds] },
     kind: { type: "string", enum: ["personal", "shared", "delegated"] },
+    primary: { type: "boolean" },
     personalSettings: { type: "boolean", description: "The caller owns a bound personal organization mailbox and can open its signature and vacation settings." },
     rights: { type: "object", properties: { read: { type: "boolean" }, sendAs: { type: "boolean" }, manage: { type: "boolean" } } },
     conditions: {
@@ -1003,10 +1027,12 @@ export function mailCapabilities(mail: Mail, accounts?: MailAccounts, imports?: 
     administrative({
       id: "mail.admin.overview.get", kind: "query", effect: "none", idempotent: true, audited: true,
       acts: [{ act: "read", resource: "workspace.module", reaches: ["outside"] }],
-      description: "For the organization's administrators: how its mail stands, as Admin › Apps › Mail shows it: the mode, whether the instance answers, its address (never its credentials), its domains and how many accounts it holds, the local test's mailboxes, and the command that sets the local test up.",
+      description: "For the organization's administrators: how its mail stands, as Admin › Apps › Mail shows it: the mode, whether the instance answers, its address (never its credentials), its domains and how many accounts it holds, the local test's mailboxes, and the command that sets the local test up. Use view external for the versioned service directory or mailboxes to filter accounts by name, address, department, provider and state.",
       input: {
         type: "object", additionalProperties: false,
         properties: {
+          department: { type: "string", maxLength: 128 }, provider: { type: "string", enum: [...mailConnectKinds] },
+          state: { type: "string", enum: ["active", "reconnect"] },
           view: { type: "string", enum: ["summary", "mailboxes", "external", "migration"] },
           query: { type: "string", maxLength: 200 }, offset: { type: "integer", minimum: 0 }, limit: { type: "integer", minimum: 1, maximum: 100 },
         },
@@ -1014,6 +1040,9 @@ export function mailCapabilities(mail: Mail, accounts?: MailAccounts, imports?: 
       output: {
         type: "object", required: ["selfHosted", "mode", "configured", "ready", "abilities", "domains", "accounts", "testMailboxes", "testCommand"],
         properties: {
+          directory: directorySchema,
+          departments: { type: "array", items: { type: "object", properties: { id: { type: "string" }, displayPath: { type: "string" } } } },
+          totals: { type: "object", properties: { connected: { type: "integer" }, reconnect: { type: "integer" }, shared: { type: "integer" } } },
           ...statusProperties, moreAccounts: { type: "boolean" }, address: { type: "string", description: "Where the workspace's server reaches the instance." },
           domains: { type: "array", items: { type: "string" } }, accounts: { type: "integer", description: "How many people's accounts the instance holds." },
           testMailboxes: { type: "array", items: { type: "object", required: ["address", "name"], properties: { address: { type: "string" }, name: { type: "string" } } } },
@@ -1977,10 +2006,11 @@ export function mailCapabilities(mail: Mail, accounts?: MailAccounts, imports?: 
       administrative({
         id: "mail.external.policy.set", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
         acts: [{ act: "set_policy", resource: "mail.server" }],
-        description: "For organization administrators: enables or disables external mail accounts organization-wide (mail.externalAccounts.allowed) and updates the allowed external provider list (mail.connect.providers), publishing mail.external.policy.changed.",
+        description: "For organization administrators: enables or disables external mail accounts organization-wide (mail.externalAccounts.allowed) and updates the allowed external provider list (mail.connect.providers), publishing mail.external.policy.changed. To manage domains, audiences and primary addresses, send only the directory from mail.admin.overview.get with the desired edits.",
         input: {
           type: "object", additionalProperties: false,
           properties: {
+            directory: directorySchema,
             preset: presetSchema,
             clearPreset: { type: "boolean", description: "Remove the suggested servers without changing the allowlist or existing accounts." },
             allowed: { type: "boolean", description: "Whether members may connect and sync external mail accounts." },
