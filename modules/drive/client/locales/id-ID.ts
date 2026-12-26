@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "Pratinjau file asli (hanya baca)",
   "drive.preview.editAsCopy": "Edit di {app} (buat salinan)",
   "drive.copyDialog.title": "Buat salinan yang dapat diedit?",
-  "drive.copyDialog.body": "File asli “{name}” tidak berubah. Salinan {app} baru akan dibuat di folder ini untuk pengeditan dan kolaborasi online.",
+  "drive.copyDialog.body": "File asli “{name}” tidak berubah. Salinan yang dapat diedit akan dibuka di {app} pada tab baru.",
   "drive.copyDialog.nameLabel": "Nama salinan",
   "drive.copyDialog.appLabel": "Buka dengan",
   "drive.copyDialog.confirm": "Buat salinan dan edit",

@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "Originalvorschau (schreibgeschützt)",
   "drive.preview.editAsCopy": "In {app} bearbeiten (Kopie erstellen)",
   "drive.copyDialog.title": "Bearbeitbare Kopie erstellen?",
-  "drive.copyDialog.body": "Die Originaldatei „{name}“ bleibt unverändert. In diesem Ordner wird eine neue {app}-Kopie zur gemeinsamen Onlinebearbeitung erstellt.",
+  "drive.copyDialog.body": "Die Originaldatei „{name}“ bleibt unverändert. Eine bearbeitbare Kopie wird in einem neuen Tab mit {app} geöffnet.",
   "drive.copyDialog.nameLabel": "Name der Kopie",
   "drive.copyDialog.appLabel": "Öffnen mit",
   "drive.copyDialog.confirm": "Kopie erstellen und bearbeiten",

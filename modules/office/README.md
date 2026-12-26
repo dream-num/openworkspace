@@ -4,6 +4,8 @@ The editors built on Univer, the headless Univer on the server, collaboration, a
 
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 
+**Import** on a product home or in an editor (**More actions** on phones) opens the [Drive picker](../../docs/ui/drive.md) on Upload. Sheets, Smart Tables, Docs, Smart Docs, Slides and PDF each offer their supported formats. Confirming creates a new file and keeps the current view open. Whiteboards have no importer.
+
 ## Agent authoring
 
 The agent reads [pinned Univer CLI skills](cli-guides/README.md) through `office.skill.read`. Select `unit` and optionally a linked `resource`. Search with a literal `query`, then send the same parameters with `offset` set to `next` until there is no next page. The initial excerpts only select the applicable unit and reference.

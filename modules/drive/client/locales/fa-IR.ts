@@ -629,7 +629,7 @@ export default {
   "drive.preview.openOriginal": "پیش‌نمایش نسخه اصلی (فقط‌خواندنی)",
   "drive.preview.editAsCopy": "ویرایش در {app} (ایجاد کپی)",
   "drive.copyDialog.title": "کپی قابل‌ویرایش ایجاد شود؟",
-  "drive.copyDialog.body": "فایل اصلی «{name}» بدون تغییر می‌ماند. یک کپی جدید از نوع {app} برای ویرایش و همکاری آنلاین در این پوشه ایجاد می‌شود.",
+  "drive.copyDialog.body": "فایل اصلی «{name}» بدون تغییر می‌ماند. یک کپی قابل ویرایش در {app} در برگه‌ای جدید باز می‌شود.",
   "drive.copyDialog.nameLabel": "نام کپی",
   "drive.copyDialog.appLabel": "باز کردن با",
   "drive.copyDialog.confirm": "ایجاد و ویرایش کپی",

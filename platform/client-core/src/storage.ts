@@ -2,7 +2,7 @@ import type { FilePart } from "@open-workspace/core/file-parts";
 import { draftOperations, type DraftReason, type FileDraft } from "@open-workspace/core/files";
 import { describe, kindById } from "./apps";
 import { clearFileOffline } from "./home/offline";
-import { callCapability } from "./capabilities";
+import { callCapability, CapabilityRefusal } from "./capabilities";
 import type { FilePatch, Kind, WorkspaceFile } from "./model";
 import { routes, serverStatus } from "./server";
 import { copyCover, dropCovers, local } from "./storage/local";
@@ -83,7 +83,7 @@ export async function openForCollaboration(id: string, initial?: unknown): Promi
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(initial === undefined ? {} : { initial }),
   });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof body.message === "string" ? body.message : `The workspace server answered ${response.status}.`);
+  if (!response.ok) throw new CapabilityRefusal(body.code ?? "internal", typeof body.message === "string" ? body.message : `The workspace server answered ${response.status}.`, body);
   return body;
 }
 
@@ -201,27 +201,6 @@ export async function duplicateFile(id: string, name: string) {
   await copyCover(id, copy);
   notify();
   return copy;
-}
-
-/**
- * One-shot in-memory snapshot handoff from Drive's read-only Office preview to the full editor when a person
- * chooses "Create copy & edit": avoids converting the exact same original Office binary a second time.
- */
-const stashedSnapshots = new Map<string, unknown>();
-
-export function stashPreviewSnapshot(fileId: string, snapshot: unknown) {
-  if (snapshot === undefined) return;
-  if (stashedSnapshots.size >= 8) {
-    const oldest = stashedSnapshots.keys().next().value;
-    if (oldest !== undefined) stashedSnapshots.delete(oldest);
-  }
-  stashedSnapshots.set(fileId, snapshot);
-}
-
-export function takePreviewSnapshot(fileId: string): unknown | undefined {
-  const snapshot = stashedSnapshots.get(fileId);
-  if (snapshot !== undefined) stashedSnapshots.delete(fileId);
-  return snapshot;
 }
 
 /**

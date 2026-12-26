@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
 import type { KnowledgePassage, KnowledgeSearchPage } from "../platform/core/src/knowledge";
-import { menu, offerCapabilities, openProduct, saved, SERVER, startEmpty } from "./support/workspace";
+import { importAndOpen, menu, offerCapabilities, openProduct, saved, SERVER, startEmpty } from "./support/workspace";
 
 /*
  * BP86 Acceptance #4 (DEC-AT-104) and E.9 navigation click-landing verification:
@@ -366,19 +366,14 @@ test("E.9 click-landing verification: chart, baseRecord, boardElement, and PDF p
   await openProduct(page, "PDF");
   await page.getByRole("button", { name: /Blank PDF/ }).click();
   await saved(page, 40_000);
-  const blankPdfId = new URL(page.url()).hash.replace(/^#\/file\//, "").split("?")[0];
-  const [chooser] = await Promise.all([
-    page.waitForEvent("filechooser"),
-    menu(page, "File", "Import"),
-  ]);
-  await chooser.setFiles({
+  const imported = await importAndOpen(page, {
     name: `Contract-${stamp}.pdf`,
     mimeType: "application/pdf",
     buffer: Buffer.from(knowledgePdf()),
   });
-  await expect(page).not.toHaveURL(new RegExp(`#/file/${blankPdfId}`), { timeout: 30_000 });
-  await saved(page, 40_000);
-  const pdfId = new URL(page.url()).hash.replace(/^#\/file\//, "").split("?")[0];
+  await saved(imported, 40_000);
+  const pdfId = new URL(imported.url()).hash.replace(/^#\/file\//, "").split("?")[0];
+  await imported.close();
   const pdfPassage = await waitForPassage(
     request,
     pdfId,

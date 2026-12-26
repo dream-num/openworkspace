@@ -1,6 +1,6 @@
 import { crc32, deflateSync } from "node:zlib";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { actions, cell, menu, menuItem, saved, SERVER, startEmpty, openDriveDocument } from "./support/workspace";
+import { actions, cell, menu, menuItem, saved, SERVER, startEmpty, openDriveDocument, confirmEditCopy } from "./support/workspace";
 
 /*
  * The image editor (modules/media, P1.1; decision 0092), from Drive's viewer to a download:
@@ -47,24 +47,24 @@ const partBytes = async (request: APIRequestContext, id: string, name: string) =
 /** The shell has mounted the editor: its menus are there once the editor has finished opening. */
 const opened = (page: Page) => expect(page.getByRole("menubar").getByRole("menuitem", { name: "Image", exact: true })).toBeVisible({ timeout: 30_000 });
 
-test("a picture in Drive is opened for editing as an image file, its frame is set, and the result is downloaded", async ({ page, request }) => {
+test("a picture in Drive is opened for editing as an image file, its frame is set, and the result is downloaded", async ({ page: preview, request }) => {
   test.setTimeout(120_000);
   const original = picture(160, 100);
   const files = async () => await (await request.get(`${SERVER}/workspace-api/files`)).json() as Listed[];
 
   // 1. Drive's viewer offers Edit on the picture, and asks before it adds a file.
-  await page.goto("/#/files");
-  await page.getByLabel("Apps", { exact: true }).click();
-  const launcher = page.locator(".apps-card");
+  await preview.goto("/#/files");
+  await preview.getByLabel("Apps", { exact: true }).click();
+  const launcher = preview.locator(".apps-card");
   await expect(launcher.getByRole("link", { name: "Drive", exact: true })).toBeVisible();
   await expect(launcher.locator('a[href="#/media"]')).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await page.getByLabel("File upload").setInputFiles({ name: "picture.png", mimeType: "image/png", buffer: original });
-  await expect(cell(page, "picture.png")).toBeVisible();
-  await cell(page, "picture.png").dblclick();
-  await page.getByTestId("drive-preview-edit-btn").click();
-  await expect(page.getByTestId("drive-edit-copy-dialog")).toBeVisible();
-  await page.getByTestId("drive-edit-copy-confirm").click();
+  await preview.keyboard.press("Escape");
+  await preview.getByLabel("File upload").setInputFiles({ name: "picture.png", mimeType: "image/png", buffer: original });
+  await expect(cell(preview, "picture.png")).toBeVisible();
+  await cell(preview, "picture.png").dblclick();
+  await preview.getByTestId("drive-preview-edit-btn").click();
+  await expect(preview.getByTestId("drive-edit-copy-dialog")).toBeVisible();
+  const page = await confirmEditCopy(preview);
 
   const canvas = page.getByTestId("image-canvas");
   await expect(page.getByTestId("image-editor")).toBeVisible({ timeout: 30_000 });
