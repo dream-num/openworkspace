@@ -82,6 +82,30 @@ test("writeMessage writes multipart/alternative for formatted HTML with and with
   assert.equal(parsedMixed.attachments[0].name, "brief.txt");
 });
 
+test("writeMessage rejects CR/LF/NUL in every interpolated header value", () => {
+  const attack = "attacker@example.com\r\nBcc: injected@example.com";
+  const drafts: Parameters<typeof writeMessage>[0][] = [
+    { ...message, from: attack },
+    { ...message, to: [attack] },
+    { ...message, cc: [attack] },
+    { ...message, bcc: [attack] },
+    { ...message, messageId: attack },
+    { ...message, inReplyTo: attack },
+    { ...message, references: [attack] },
+    { ...message, visibleRecipients: { to: [attack], cc: ["grace@example.org"] } },
+    { ...message, visibleRecipients: { to: ["grace@example.org"], cc: [attack] } },
+  ];
+  for (const draft of drafts) {
+    assert.throws(() => writeMessage(draft, [], { bcc: true }), /CR, LF, and NUL are not allowed/);
+  }
+  assert.throws(() => writeMessage(message, [], { sender: attack }), /CR, LF, and NUL are not allowed/);
+  assert.throws(() => writeMessage({ ...message, from: "ada@example.com\u0000Bcc: injected@example.com" }, []), /CR, LF, and NUL are not allowed/);
+});
+
+test("formatAddress rejects control characters in the address itself", () => {
+  assert.throws(() => formatAddress("ada@example.com\r\nBcc: injected@example.com", "Ada"), /CR, LF, and NUL are not allowed/);
+});
+
 test("formatAddress formats ASCII, special-character and UTF-8 sender display names", () => {
   assert.equal(formatAddress("no-reply@univer.ai"), "no-reply@univer.ai");
   assert.equal(formatAddress("no-reply@univer.ai", "Univer Workspace"), "Univer Workspace <no-reply@univer.ai>");

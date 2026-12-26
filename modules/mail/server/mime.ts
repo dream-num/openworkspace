@@ -10,6 +10,14 @@ import { textOfHtml } from "./text.ts";
 
 const CRLF = "\r\n";
 
+/** Reject control characters that could turn one header value into another header. */
+function headerValue(value: string, field: string): string {
+  if (value.includes("\r") || value.includes("\n") || value.includes("\u0000")) {
+    throw new Error(`Invalid ${field} header: CR, LF, and NUL are not allowed`);
+  }
+  return value;
+}
+
 /** A header value in ASCII: as it is when it is, as an RFC 2047 encoded word in UTF-8 when it is not. */
 export function encodeWord(value: string): string {
   // eslint-disable-next-line no-control-regex
@@ -19,6 +27,7 @@ export function encodeWord(value: string): string {
 
 /** Formats a mailbox address with an optional RFC 5322 display name for From/Reply-To headers. */
 export function formatAddress(address: string, name?: string): string {
+  headerValue(address, "address");
   const cleanName = name?.replace(/[\r\n\u0000]/g, " ").trim();
   if (!cleanName) return address;
   // eslint-disable-next-line no-control-regex
@@ -48,6 +57,14 @@ const RESERVED_MIME_HEADERS = new Set([
  */
 export function writeMessage(message: OutgoingDraft, files: { name: string; type: string; bytes: Uint8Array }[], options: { bcc?: boolean; date?: Date; sender?: string } = {}): Buffer {
   const visible = message.visibleRecipients ?? message;
+  const from = headerValue(message.from, "From");
+  const sender = options.sender === undefined ? undefined : headerValue(options.sender, "Sender");
+  const to = visible.to.map((address) => headerValue(address, "To"));
+  const cc = (visible.cc ?? []).map((address) => headerValue(address, "Cc"));
+  const bcc = (message.bcc ?? []).map((address) => headerValue(address, "Bcc"));
+  const messageId = headerValue(message.messageId, "Message-ID");
+  const inReplyTo = message.inReplyTo === undefined ? undefined : headerValue(message.inReplyTo, "In-Reply-To");
+  const references = message.references?.map((entry) => headerValue(entry, "References"));
   const extraHeaders: string[] = [];
   if (message.headers) {
     for (const [name, value] of Object.entries(message.headers)) {
@@ -59,17 +76,17 @@ export function writeMessage(message: OutgoingDraft, files: { name: string; type
     }
   }
   const headers = [
-    `From: ${message.from}`,
+    `From: ${from}`,
     // Who really sent it, where it is not the From's owner: a delegate in Gmail (RFC 5322, 3.6.2).
-    ...(options.sender && options.sender !== message.from ? [`Sender: ${options.sender}`] : []),
-    ...(visible.to.length ? [`To: ${visible.to.join(", ")}`] : []),
-    ...(visible.cc?.length ? [`Cc: ${visible.cc.join(", ")}`] : []),
-    ...(options.bcc && message.bcc?.length ? [`Bcc: ${message.bcc.join(", ")}`] : []),
+    ...(sender && sender !== from ? [`Sender: ${sender}`] : []),
+    ...(to.length ? [`To: ${to.join(", ")}`] : []),
+    ...(cc.length ? [`Cc: ${cc.join(", ")}`] : []),
+    ...(options.bcc && bcc.length ? [`Bcc: ${bcc.join(", ")}`] : []),
     `Subject: ${encodeWord(message.subject)}`,
     `Date: ${(options.date ?? new Date()).toUTCString().replace("GMT", "+0000")}`,
-    `Message-ID: <${message.messageId.replace(/^<|>$/g, "")}>`,
-    ...(message.inReplyTo ? [`In-Reply-To: <${message.inReplyTo.replace(/^<|>$/g, "")}>`] : []),
-    ...(message.references?.length ? [`References: ${message.references.map((entry) => `<${entry.replace(/^<|>$/g, "")}>`).join(" ")}`] : []),
+    `Message-ID: <${messageId.replace(/^<|>$/g, "")}>`,
+    ...(inReplyTo ? [`In-Reply-To: <${inReplyTo.replace(/^<|>$/g, "")}>`] : []),
+    ...(references?.length ? [`References: ${references.map((entry) => `<${entry.replace(/^<|>$/g, "")}>`).join(" ")}`] : []),
     ...(message.aiGenerated ? ["X-Open-Workspace-AI-Generated: true"] : []),
     ...extraHeaders,
     "MIME-Version: 1.0",
