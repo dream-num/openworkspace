@@ -157,7 +157,7 @@ test("a logo is checked, kept for its organization alone, referred to by its set
   assert.equal((await keys()).length, 1);
 
   // A reference is to an image the organization itself has: another organization cannot take it by naming it.
-  await assert.rejects(run("admin.setting.change", { key: brandKeys.logo, value: reference, expectedVersion: 0 }, as("admin", "elsewhere")), refused("invalid_input", /keeps no such image for this organization/));
+  await assert.rejects(run("admin.setting.change", { key: brandKeys.logo, value: reference, expectedVersion: 0 }, as("admin", "elsewhere")), refused("invalid_input", /no longer available/));
   assert.equal((await run<Brand>("admin.brand.get", {}, as("member", "elsewhere"))).logo, null);
   assert.equal(await configuration.value(brandKeys.logo, { organization: "elsewhere" }), undefined);
 

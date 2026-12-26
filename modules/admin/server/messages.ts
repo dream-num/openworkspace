@@ -356,4 +356,6 @@ export default {
   "admin.notify.emergencyStop.lifted": "Organization Emergency Stop lifted",
   "admin.notify.emergencyStop.liftNote": " ({note})",
   "admin.notify.emergencyStop.liftedBody": "Lifted by {actor}{note}. Proactive Workspace Agent wakes and AIOps patrols may resume.",
+  "admin.refusal.step": "This step is not part of the plan for this incident. Run the diagnosis again.",
+  "admin.refusal.image": "This image is no longer available. Upload it again.",
 };

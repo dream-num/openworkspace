@@ -24,6 +24,7 @@ import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 
 /*
  * Administrator privilege catalog, prebuilt/custom admin roles, and scoped role assignments
@@ -537,11 +538,11 @@ export function adminRoleServiceCapabilities(options: {
         if (!unrestricted) {
           const scope = await service.scopeForPrivileges(context, ["admin.roles.manage", "admin.access.read", "audit.read"]);
           if (!scope) {
-            throw new WorkspaceError("forbidden", "Looking up who holds an administrative privilege requires admin.roles.manage, admin.access.read, or audit.read.");
+            throw await privilegeRefusal(context, ["admin.roles.manage", "admin.access.read", "audit.read"]);
           }
           if (scope.mode === "department") {
             if (!departmentId) {
-              throw new WorkspaceError("forbidden", "Department-scoped administrators must specify a departmentId within their assigned scope when calling admin.whoCan.");
+              throw new WorkspaceError("forbidden", "An administrator of a department names one of their departments in departmentId.");
             }
             const allowedDept = await service.canActOnDepartment(
               context.workspace,

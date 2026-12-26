@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "不明",
   "admin.verify.upgrade": "サーバーのバージョン：{version}。準備完了：{ready}。ワーカー：{worker}。",
   "admin.verify.via": "{capability} で確認済みの修復手順「{title}」を実行しました{note}。",
-  "admin.verify.yes": "はい"
+  "admin.verify.yes": "はい",
+  "admin.refusal.step": "この手順は、このインシデントの対応計画に含まれていません。診断をもう一度実行してください。",
+  "admin.refusal.image": "この画像はもう利用できません。もう一度アップロードしてください。",
 };

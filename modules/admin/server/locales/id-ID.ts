@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "Tidak diketahui",
   "admin.verify.upgrade": "Versi server: {version}. Siap: {ready}. Proses pekerja: {worker}.",
   "admin.verify.via": "Langkah perbaikan yang dikonfirmasi “{title}” dijalankan melalui {capability}{note}.",
-  "admin.verify.yes": "Ya"
+  "admin.verify.yes": "Ya",
+  "admin.refusal.step": "Langkah ini bukan bagian dari rencana untuk insiden ini. Jalankan diagnosis lagi.",
+  "admin.refusal.image": "Gambar ini sudah tidak tersedia. Unggah lagi.",
 };

@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "Sconosciuto",
   "admin.verify.upgrade": "Versione del server: {version}. Pronto: {ready}. Worker: {worker}.",
   "admin.verify.via": "Eseguito il passaggio correttivo confermato «{title}» tramite {capability}{note}.",
-  "admin.verify.yes": "Sì"
+  "admin.verify.yes": "Sì",
+  "admin.refusal.step": "Questo passaggio non fa parte del piano per questo incidente. Esegui di nuovo la diagnosi.",
+  "admin.refusal.image": "Questa immagine non è più disponibile. Caricala di nuovo.",
 };

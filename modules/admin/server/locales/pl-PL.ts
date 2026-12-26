@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "Nieznane",
   "admin.verify.upgrade": "Wersja serwera: {version}. Gotowość: {ready}. Proces roboczy: {worker}.",
   "admin.verify.via": "Wykonano potwierdzony krok naprawczy „{title}” za pomocą {capability}{note}.",
-  "admin.verify.yes": "Tak"
+  "admin.verify.yes": "Tak",
+  "admin.refusal.step": "Ten krok nie należy do planu dla tego incydentu. Uruchom diagnostykę ponownie.",
+  "admin.refusal.image": "Ten obraz nie jest już dostępny. Prześlij go ponownie.",
 };

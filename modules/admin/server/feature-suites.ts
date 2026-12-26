@@ -179,7 +179,7 @@ export function featureSuitesCapabilities(options: {
           throw new WorkspaceError("invalid_input", `Unknown feature suite: ${String(suiteId)}.`);
         }
         if (context.channel === "mcp" && !input.expectedRevision) {
-          throw new WorkspaceError("conflict", "Review admin.featureSuites.list and supply its revision before changing suites.");
+          throw new WorkspaceError("conflict", "Read the feature suites first and give their revision in expectedRevision.", { hint: "`admin.featureSuites.list` gives the revision.", hintCapabilities: ["admin.featureSuites.list"] });
         }
         const updated = await service.set(context.workspace, suiteId as FeatureSuiteId, enabled, context.actor.id, { expectedRevision: input.expectedRevision as string | undefined });
         await events?.publish(
