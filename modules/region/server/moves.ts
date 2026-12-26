@@ -348,7 +348,7 @@ export function createMoves(options: {
       const target = input.target.trim().toLowerCase();
       // Forbidden by the policy, the plan is not made at all, and the refusal is recorded.
       await residency.check(context, "store", { service: "region.migration", region: target });
-      if (!await options.describe(target)) throw new WorkspaceError("not_found", `No region ${target} is registered. region.region.list names the regions.`, { hintCapabilities: ["region.region.list"] });
+      if (!await options.describe(target)) throw new WorkspaceError("not_found", (await regionMessages(context))("region.refusal.region", { region: target }), { hint: "`region.region.list` names the regions.", hintCapabilities: ["region.region.list"] });
       if (await residency.regionOf(context.workspace) === target) throw new WorkspaceError("conflict", `The organization already belongs to region ${target}.`);
       // Asked before the target is looked at, and again where the plan is kept: two plans at once leave one.
       const busy = (other: MigrationRecord | undefined) => {
@@ -375,7 +375,7 @@ export function createMoves(options: {
       const by = person(context);
       const started = await repository.atomically(async (store) => {
         const move = await store.migration(context.workspace, input.id);
-        if (!move) throw new WorkspaceError("not_found", "There is no such move in this organization. region.migration.list names them.", { hintCapabilities: ["region.migration.list"] });
+        if (!move) throw new WorkspaceError("not_found", (await regionMessages(context))("region.refusal.move"), { hint: "`region.migration.list` names them.", hintCapabilities: ["region.migration.list"] });
         if (move.state !== "planned") throw new WorkspaceError("conflict", `This move is ${move.state}; only a planned one is started.`);
         if (move.version !== input.expectedVersion) throw new WorkspaceError("conflict", `The plan changed since it was read (version ${move.version}, read at ${input.expectedVersion}). Read it again before starting it.`);
         const stops = blocking(move.findings);
@@ -396,7 +396,7 @@ export function createMoves(options: {
       const by = person(context);
       const cancelled = await repository.atomically(async (store) => {
         const move = await store.migration(context.workspace, input.id);
-        if (!move) throw new WorkspaceError("not_found", "There is no such move in this organization. region.migration.list names them.", { hintCapabilities: ["region.migration.list"] });
+        if (!move) throw new WorkspaceError("not_found", (await regionMessages(context))("region.refusal.move"), { hint: "`region.migration.list` names them.", hintCapabilities: ["region.migration.list"] });
         if (migrationEnded(move.state)) throw new WorkspaceError("conflict", `This move has ended: it is ${move.state}.`);
         if (migrationFreezes(move.state)) throw new WorkspaceError("conflict", "The switch is under way. It ends by itself within moments, completed or taken back; it cannot be stopped in between.");
         const next = stamped(move, { endedAt: now() }, { state: "cancelled", by });
@@ -410,7 +410,7 @@ export function createMoves(options: {
     },
     async get(workspace, id) {
       const move = await repository.migration(workspace, id);
-      if (!move) throw new WorkspaceError("not_found", "There is no such move in this organization. region.migration.list names them.", { hintCapabilities: ["region.migration.list"] });
+      if (!move) throw new WorkspaceError("not_found", "There is no such move in this organization.", { hint: "`region.migration.list` names them.", hintCapabilities: ["region.migration.list"] });
       return moves.settle(move);
     },
     async list(workspace, limit) {

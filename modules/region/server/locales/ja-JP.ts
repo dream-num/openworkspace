@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "組織のデータを {kind, select, region {リージョン {target}} other {{target}}} に送信できません。ポリシーで許可された外部送信先：{outside, select, yes {{permitted}} other {なし}}。",
   "region.policy.unavailable": "データの{action, select, store {保存} process {処理} other {送信}}が許可される場所を確認できないため、操作を停止しました。{reason}",
   "region.policy.unknown": "組織の所属リージョン {region} はこの環境に登録されていません。運用担当者が登録するまで、組織のデータは操作されません。",
-  "region.policy.unspecified": "組織のデータ所在地ポリシーで送信先が制限されていますが、送信先が指定されていません。"
+  "region.policy.unspecified": "組織のデータ所在地ポリシーで送信先が制限されていますが、送信先が指定されていません。",
+  "region.refusal.region": "リージョン {region} はありません。",
+  "region.refusal.move": "この組織にそのような移行はありません。",
 };

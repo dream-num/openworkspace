@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "Data organisasi tidak boleh dikirim ke {kind, select, region {region {target}} other {{target}}}. Tujuan eksternal yang diizinkan kebijakan: {outside, select, yes {{permitted}} other {tidak ada}}.",
   "region.policy.unavailable": "Lokasi yang diizinkan untuk {action, select, store {penyimpanan} process {pemrosesan} other {pengiriman}} data tidak dapat diperiksa. Operasi dihentikan. {reason}",
   "region.policy.unknown": "Deployment ini tidak mengenali region {region} milik organisasi. Data tidak akan digunakan sampai operator mendaftarkan region tersebut.",
-  "region.policy.unspecified": "Kebijakan residensi data membatasi tujuan pengiriman, tetapi tujuan belum ditentukan."
+  "region.policy.unspecified": "Kebijakan residensi data membatasi tujuan pengiriman, tetapi tujuan belum ditentukan.",
+  "region.refusal.region": "Tidak ada wilayah {region}.",
+  "region.refusal.move": "Tidak ada pemindahan seperti itu di organisasi ini.",
 };

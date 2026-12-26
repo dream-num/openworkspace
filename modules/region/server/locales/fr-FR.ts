@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "Envoi des données de l’organisation interdit vers {kind, select, region {la région {target}} other {{target}}}. Destinations externes autorisées par la règle : {outside, select, yes {{permitted}} other {aucune}}.",
   "region.policy.unavailable": "Impossible de vérifier les lieux autorisés pour cette opération de {action, select, store {stockage} process {traitement} other {envoi}} des données. Opération arrêtée. {reason}",
   "region.policy.unknown": "La région {region} de cette organisation est inconnue ici. Aucune opération sur ses données ne sera effectuée avant son enregistrement par un opérateur.",
-  "region.policy.unspecified": "La règle de résidence des données de l’organisation limite les destinations, mais aucune n’est indiquée."
+  "region.policy.unspecified": "La règle de résidence des données de l’organisation limite les destinations, mais aucune n’est indiquée.",
+  "region.refusal.region": "Il n’existe pas de région {region}.",
+  "region.refusal.move": "Ce transfert n’existe pas dans cette organisation.",
 };

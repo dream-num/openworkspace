@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "No es poden enviar les dades de l’organització a {kind, select, region {la regió {target}} other {{target}}}. Destinacions externes permeses per la política: {outside, select, yes {{permitted}} other {cap}}.",
   "region.policy.unavailable": "No s’ha pogut comprovar on es permet {action, select, store {emmagatzemar} process {processar} other {enviar}} les dades. S’ha aturat l’operació. {reason}",
   "region.policy.unknown": "Aquest desplegament no reconeix la regió {region} de l’organització. No es farà cap operació amb les dades fins que un operador registri la regió.",
-  "region.policy.unspecified": "La política de residència de dades limita les destinacions i no se n’ha indicat cap."
+  "region.policy.unspecified": "La política de residència de dades limita les destinacions i no se n’ha indicat cap.",
+  "region.refusal.region": "No hi ha cap regió {region}.",
+  "region.refusal.move": "Aquest trasllat no existeix en aquesta organització.",
 };

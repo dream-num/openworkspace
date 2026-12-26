@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "조직 데이터를 {kind, select, region {{target} 리전} other {{target}}}에 전송할 수 없습니다. 정책상 허용된 외부 대상: {outside, select, yes {{permitted}} other {없음}}.",
   "region.policy.unavailable": "조직 데이터의 {action, select, store {저장} process {처리} other {전송}} 허용 위치를 확인할 수 없어 작업을 중단했습니다. {reason}",
   "region.policy.unknown": "조직의 리전 {region}이 이 배포 환경에 등록되지 않았습니다. 운영자가 등록할 때까지 조직 데이터를 다루는 작업이 중단됩니다.",
-  "region.policy.unspecified": "조직의 데이터 상주 정책에서 전송 대상을 제한하지만 대상이 지정되지 않았습니다."
+  "region.policy.unspecified": "조직의 데이터 상주 정책에서 전송 대상을 제한하지만 대상이 지정되지 않았습니다.",
+  "region.refusal.region": "{region} 리전이 없습니다.",
+  "region.refusal.move": "이 조직에 해당 이동 작업이 없습니다.",
 };

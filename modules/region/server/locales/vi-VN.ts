@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "Không được gửi dữ liệu của tổ chức đến {kind, select, region {khu vực {target}} other {{target}}}. Đích bên ngoài được chính sách cho phép: {outside, select, yes {{permitted}} other {không có}}.",
   "region.policy.unavailable": "Không thể kiểm tra vị trí được phép {action, select, store {lưu} process {xử lý} other {gửi}} dữ liệu. Đã dừng thao tác. {reason}",
   "region.policy.unknown": "Bản triển khai này không nhận ra khu vực {region} của tổ chức. Không thao tác với dữ liệu cho đến khi người vận hành đăng ký khu vực.",
-  "region.policy.unspecified": "Chính sách lưu trú dữ liệu giới hạn nơi gửi đến nhưng chưa có đích nào được chỉ định."
+  "region.policy.unspecified": "Chính sách lưu trú dữ liệu giới hạn nơi gửi đến nhưng chưa có đích nào được chỉ định.",
+  "region.refusal.region": "Không có khu vực {region}.",
+  "region.refusal.move": "Không có lần di chuyển này trong tổ chức.",
 };

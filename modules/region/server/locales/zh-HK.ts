@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "不得將機構資料傳送至{kind, select, region {區域 {target}} other {{target}}}。駐留政策允許的外部目的地：{outside, select, yes {{permitted}} other {無}}。",
   "region.policy.unavailable": "無法確認允許{action, select, store {儲存} process {處理} other {傳送}}機構資料的位置，操作已停止。{reason}",
   "region.policy.unknown": "機構所屬的區域 {region} 尚未在此部署環境註冊。營運人員註冊前不會對機構資料執行任何操作。",
-  "region.policy.unspecified": "機構的資料駐留政策限制傳送目的地，但此操作未指定目的地。"
+  "region.policy.unspecified": "機構的資料駐留政策限制傳送目的地，但此操作未指定目的地。",
+  "region.refusal.region": "沒有區域「{region}」。",
+  "region.refusal.move": "此機構中沒有這項遷移。",
 };
