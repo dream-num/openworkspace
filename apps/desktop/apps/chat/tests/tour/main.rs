@@ -11,6 +11,7 @@ mod bare;
 mod calls;
 mod capture;
 mod cards;
+mod columns;
 mod departed;
 mod direct;
 mod emoji;
@@ -34,6 +35,7 @@ mod more;
 mod replies;
 mod secretary;
 mod steps;
+mod styled;
 mod talk;
 mod threads;
 mod translated;
@@ -63,6 +65,13 @@ struct Sample {
     grace: String,
     room: String,
     name: String,
+}
+
+/// Leaves the conversation that is open. Another list alone keeps it.
+fn leave(tour: &mut Tour) {
+    let chat = ows_ui::Route::of(["chat"]);
+    tour.update(|window, cx| ows_ui::open(chat, window, cx));
+    tour.wait_gone("room-title");
 }
 
 impl Sample {
@@ -101,6 +110,15 @@ impl Sample {
         })
     }
 
+    /// A third person with their name: Bob, or one of those a sample workspace comes with.
+    fn third(&self) -> Option<(String, String)> {
+        ["Bob", "Priya", "Arjun"].into_iter().find_map(|name| {
+            let named = json!({ "query": name, "kinds": ["member"] });
+            let found = ask(&self.me, "chat.recipient.search", named);
+            let text = |key: &str| found["results"][0][key].as_str().map(str::to_owned);
+            Some((text("id")?, text("name")?))
+        })
+    }
     fn say(&self, who: &Api, text: &str) -> Value {
         let input = json!({ "conversation": self.room, "text": text });
         ask(who, "chat.message.send", input)

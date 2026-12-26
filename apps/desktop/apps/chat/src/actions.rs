@@ -5,22 +5,40 @@ use crate::{
     marks::FORWARD,
     picker::{Picked, Picker},
     place::RoomPlace,
+    pointing::Part,
     stickers,
+    style::Menu,
     timeline::Timeline,
     wire::{Post, React, Room, Unreact},
 };
 use gpui::{
-    AnyElement, AnyView, AppContext, ClipboardItem, Context, DismissEvent, Entity, Focusable,
-    IntoElement, ParentElement, Pixels, Point, SharedString, Styled, Subscription, Window,
-    anchored, deferred, div, prelude::*, px,
+    AnyElement, AnyView, App, AppContext, ClipboardItem, Context, DismissEvent, Div, Entity,
+    Focusable, IntoElement, ParentElement, Pixels, Point, SharedString, Styled, Subscription,
+    Window, anchored, deferred, div, prelude::*, px,
 };
 use gpui_component::{Disableable, menu::PopupMenu};
 use ows_api::chat;
 use ows_ui::{
     Answer, Calls, Named, Paints, When, Words, Workspace, open,
-    parts::{icon_button, menu_item, row, toast, toast_problem},
+    parts::{icon_button, lifted, menu_item, row, toast, toast_problem},
 };
 use std::time::Duration;
+
+const ROUND: Pixels = px(14.);
+/// One group of the buttons of a message.
+pub fn pill(cx: &App) -> Div {
+    let paint = cx.paint();
+    row()
+        .flex_none()
+        .px(px(4.))
+        .py(px(2.))
+        .gap(px(2.))
+        .bg(paint.surface)
+        .border_1()
+        .border_color(paint.outline_variant)
+        .rounded(px(20.))
+        .shadow(lifted())
+}
 
 /// Something that is open over a message, and keeps its buttons there meanwhile.
 pub struct Held {
@@ -251,15 +269,16 @@ impl Timeline {
         vec![answer, keep, removal]
     }
 
-    /// The buttons over the message the mouse is on.
+    /// The buttons of the message the pointer is on: the quick reactions, and what else one does with it. They stand
+    /// above its bubble, at the end of its row, or right behind its bubble.
     pub fn toolbar(
         &self,
         post: &Post,
+        menu: Menu,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        let held = self.held.as_ref().is_some_and(|held| held.post == post.id);
-        if !post.is_whole() || !(held || self.hovered.as_deref() == Some(&post.id)) {
+        if !post.is_whole() || !self.is_at_hand(&post.id) {
             return None;
         }
         let paint = cx.paint();
@@ -272,6 +291,10 @@ impl Timeline {
             .map(|emoji| {
                 let label = cx.text_with("chat.quickReaction", &[("emoji", (&emoji).into())]);
                 let (id, name) = (id.clone(), format!("quick {emoji}"));
+                // One the person has given already is taken back by it.
+                let mut given = post.reactions.iter();
+                let mine = given
+                    .any(|given| given.emoji.as_ref() == Some(&emoji) && given.mine == Some(true));
                 div()
                     .id(SharedString::from(name.clone()))
                     .relative()
@@ -279,10 +302,12 @@ impl Timeline {
                     .items_center()
                     .justify_center()
                     .size(px(28.))
-                    .rounded(px(6.))
+                    .rounded_full()
                     .cursor_pointer()
                     .hover(|button| button.bg(paint.surface_hover))
+                    .when(mine, |button| button.bg(paint.primary_container))
                     .role(gpui::Role::Button)
+                    .aria_toggled(mine.into())
                     .aria_label(label.clone())
                     .tooltip(move |window, cx| {
                         gpui_component::tooltip::Tooltip::new(label.clone()).build(window, cx)
@@ -298,6 +323,7 @@ impl Timeline {
         let pick = reacts.then(|| {
             let id = id.clone();
             icon_button("add-reaction", "add_reaction", cx.text("chat.addReaction"))
+                .rounded(ROUND)
                 .on_click(
                     cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {
                         this.open_picker(&id, event.position(), window, cx);
@@ -313,6 +339,7 @@ impl Timeline {
             // One that cannot be used now says why in place of its name.
             let off = offer.why.is_some();
             icon_button(offer.name, offer.icon, offer.why.unwrap_or(offer.label))
+                .rounded(ROUND)
                 .disabled(off)
                 .on_click(cx.listener(move |this, _, window, cx| this.act(act, &id, window, cx)))
                 .named(format!("button {}", offer.name))
@@ -321,6 +348,7 @@ impl Timeline {
         let more = {
             let id = id.clone();
             icon_button("more", "more_vert", cx.text("chat.moreMessageActions"))
+                .rounded(ROUND)
                 .on_click(
                     cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {
                         this.open_menu(&id, event.position(), window, cx);
@@ -328,30 +356,29 @@ impl Timeline {
                 )
                 .named("more")
         };
-        // At a message of one's own it stands beside the mark that says who read it.
-        let aside = if post.is_mine(&Workspace::of(cx).me.user.id) {
-            46.
-        } else {
-            20.
-        };
+        let quick = (!quick.is_empty()).then(|| pill(cx).children(quick));
+        let tools = pill(cx).children(pick).children(direct).child(more);
+        let mine = post.is_mine(&Workspace::of(cx).me.user.id);
+        let layout = self.layout();
+        let id = id.clone();
         let bar = row()
+            .id("tools")
             .absolute()
-            .top(px(-6.))
-            .right(px(aside))
-            .p(px(2.))
-            .gap(px(2.))
-            // It must not hide the row from the mouse: the row would no longer be hovered, and take the buttons away
-            // from under the mouse, again and again.
+            .gap(px(6.))
+            // What lies under them is not pointed at: the message before would take them away.
+            .block_mouse_except_scroll()
+            .on_hover(cx.listener(move |this, over: &bool, _, cx| {
+                this.point(&id, Part::Tools, *over, cx);
+            }))
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .bg(paint.surface)
-            .border_1()
-            .border_color(paint.outline_variant)
-            .rounded(px(8.))
-            .shadow_sm()
+            .map(|bar| match menu {
+                Menu::Beside => bar.bottom_0().left(px(6.)),
+                Menu::Row => bar.top(px(-24.)).right(px(12.)),
+                Menu::Above if layout.at_end(mine) => bar.top(px(-24.)).right(px(12.)),
+                Menu::Above => bar.top(px(-24.)).left(self.words_at()),
+            })
             .children(quick)
-            .children(pick)
-            .children(direct)
-            .child(more);
+            .child(tools);
         Some(bar.into_any_element())
     }
 

@@ -1,11 +1,6 @@
 //! What can be done with a conversation or a section of the list, as menus.
 
-use crate::{
-    Chat,
-    place::Place,
-    side::{ALL, Shown},
-    wire::Room,
-};
+use crate::{Chat, place::Place, side::Shown, wire::Room};
 use gpui::{
     AnyElement, App, Context, DismissEvent, Entity, Focusable, IntoElement, ParentElement, Pixels,
     Point, SharedString, Subscription, Window, anchored, deferred, px,
@@ -127,13 +122,7 @@ impl Chat {
                 |_, window, cx| open(Place::Browse.route(), window, cx),
             ),
         ];
-        let sections = vec![item(
-            "new section",
-            "add",
-            cx.text("chat.sections.create"),
-            |this, window, cx| this.name_section(None, None, window, cx),
-        )];
-        self.pop(at, vec![chats, spaces, sections], window, cx);
+        self.pop(at, vec![chats, spaces], window, cx);
     }
 
     /// What a person can do with a conversation of the list.
@@ -167,9 +156,7 @@ impl Chat {
                 cx.text("chat.markAsUnread"),
                 move |this, window, cx| {
                     // An open conversation would be read again at once.
-                    if matches!(&this.place, Place::Room(place) if place.room == own) {
-                        open(Place::Home.route(), window, cx);
-                    }
+                    this.leave_place(&own, window, cx);
                     this.book
                         .update(cx, |book, cx| book.mark_unread(&own, window, cx));
                 },
@@ -346,9 +333,9 @@ impl Chat {
     }
 
     /// Goes Home where this conversation is the one that is open.
-    pub fn leave_place(&self, room: &str, window: &mut Window, cx: &mut App) {
+    pub fn leave_place(&mut self, room: &str, window: &mut Window, cx: &mut App) {
         if matches!(&self.place, Place::Room(place) if place.room == room) {
-            open(Place::Home.route(), window, cx);
+            self.leave(window, cx);
         }
     }
     /// Takes a direct conversation out of one's own history.
@@ -505,43 +492,16 @@ impl Chat {
         } else {
             "chat.sections.alpha"
         };
-        let (order, waiting) = (id.to_owned(), id.to_owned());
-        let display = vec![
-            item("sort", "sort_by_alpha", cx.text(label), move |_, _, cx| {
+        let order = id.to_owned();
+        let display = vec![item(
+            "sort",
+            "sort_by_alpha",
+            cx.text(label),
+            move |this, _, cx| {
                 Shown::change(&order, cx, |shown| shown.alpha = !shown.alpha);
-            }),
-            item(
-                "only unread",
-                if shown.unread {
-                    "check"
-                } else {
-                    "mark_chat_unread"
-                },
-                cx.text("chat.unreadOnly"),
-                move |_, _, cx| Shown::change(&waiting, cx, |shown| shown.unread = !shown.unread),
-            ),
-        ];
-        let (whole, usual) = (id.to_owned(), id.to_owned());
-        let height = vec![
-            item(
-                "all rows",
-                "unfold_more",
-                cx.text("chat.sections.all"),
-                move |this, _, cx| {
-                    this.whole.remove(&whole);
-                    Shown::change(&whole, cx, |shown| shown.rows = Some(ALL));
-                },
-            ),
-            item(
-                "usual rows",
-                "unfold_less",
-                cx.text("chat.sections.reset"),
-                move |this, _, cx| {
-                    this.whole.remove(&usual);
-                    Shown::change(&usual, cx, |shown| shown.rows = None);
-                },
-            ),
-        ];
+                this.home.update(cx, |home, cx| home.arrange(cx));
+            },
+        )];
         let sections = &self.book.read(cx).sections;
         let mut own = vec![];
         if let Some(at) = sections.iter().position(|section| section.id == id) {
@@ -589,6 +549,6 @@ impl Chat {
                 },
             ));
         }
-        self.pop(at, vec![display, height, own], window, cx);
+        self.pop(at, vec![display, own], window, cx);
     }
 }

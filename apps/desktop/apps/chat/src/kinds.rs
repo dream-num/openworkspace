@@ -7,6 +7,7 @@ use crate::{
     frame::{self, inline_action},
     marks,
     place::RoomPlace,
+    style::Layout,
     timeline::Timeline,
     wire::{Approval, Notice, Post},
 };
@@ -123,7 +124,7 @@ fn state_of(notice: &Notice, own: bool) -> &'static str {
 }
 
 /// A call or a huddle that was started here. Whoever sees it while it runs may join.
-pub fn call(post: &Post, notice: &Notice, cx: &App) -> AnyElement {
+pub fn call(post: &Post, notice: &Notice, layout: &Layout, cx: &App) -> AnyElement {
     let paint = cx.paint();
     let me = &Workspace::of(cx).me.user.id;
     let own = notice.by.as_ref() == Some(me);
@@ -220,8 +221,8 @@ pub fn call(post: &Post, notice: &Notice, cx: &App) -> AnyElement {
         .w_full()
         .items_start()
         .gap(px(4.))
-        .pl(px(66.))
-        .pr(px(20.))
+        .pl(px(layout.words()))
+        .pr(px(layout.edge))
         .py(px(8.))
         .child(head)
         .child(body.named(format!("call {state}")))
@@ -261,7 +262,10 @@ pub fn origin(post: &Post, cx: &App) -> Option<Div> {
         .items_start()
         .gap(px(6.))
         .child(sign.flex_none().mt(px(2.)))
-        .child(said.child(quiet(words, cx)).children(there));
+        .child(
+            said.child(quiet(words, cx).min_w_0().max_w_full())
+                .children(there),
+        );
     Some(div().child(line.named("forwarded")))
 }
 

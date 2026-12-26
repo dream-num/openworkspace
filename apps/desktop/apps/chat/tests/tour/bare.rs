@@ -11,8 +11,9 @@ fn bare(look: &str, language: Language, _: &str) {
     }
     let mut tour = open("chat-bare", look, language).unwrap();
     tour.wait("not-set-up");
-    tour.wait("feed tasks");
     tour.shot("empty");
+    tour.click("go apps");
+    tour.wait("feed tasks");
     tour.click("feed tasks");
     tour.wait("feed-all");
     tour.shot("feed");

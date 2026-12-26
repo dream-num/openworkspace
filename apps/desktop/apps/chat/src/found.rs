@@ -22,9 +22,7 @@ use ows_api::{
     chat,
     notifications::{NotificationList, NotificationListInput, notification_list::Notification},
 };
-use ows_ui::parts::{
-    column, empty, failed, heading, input, main_head, small_input, symbol, waiting,
-};
+use ows_ui::parts::{column, empty, failed, input, small_input, symbol, waiting};
 use ows_ui::{CallError, Calls, Loaded, Named, Paints, When, Words, open};
 use std::collections::HashSet;
 
@@ -511,16 +509,8 @@ fn posts_of(posts: Vec<Post>) -> Vec<Line> {
 
 impl Render for Found {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let title = match &self.of {
-            Of::Mentions => "chat.mentions",
-            Of::Starred => "chat.starred",
-            Of::Browse => "chat.browseSpaces",
-            Of::Threads(_) => "chat.threads",
-            Of::Search(_) => "chat.search",
-        };
-        // The threads of one conversation stand in a pane that has its own head.
+        // The threads of one conversation stand in a pane that has its own head, and so does the list of a group.
         let in_pane = matches!(self.of, Of::Threads(_));
-        let head = (!in_pane).then(|| main_head(cx).child(heading(cx.text(title))));
         let writes = matches!(self.of, Of::Search(_) | Of::Threads(_) | Of::Browse);
         let field = writes.then(|| {
             let field = if in_pane {
@@ -565,7 +555,6 @@ impl Render for Found {
         column()
             .relative()
             .size_full()
-            .children(head)
             .children(field)
             .children(narrows)
             .child(div().flex_1().min_h_0().child(body))

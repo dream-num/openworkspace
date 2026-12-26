@@ -52,8 +52,7 @@ fn feeds(look: &str, language: Language, mark: &str) {
     let chairs = give("Count the chairs");
 
     let mut tour = open("chat-feeds", look, language).unwrap();
-    // The streams stand beneath the rooms, which may be many.
-    tour.resize(1280., 1400.);
+    tour.click("go apps");
     tour.wait("feed tasks");
     tour.shot("list");
     tour.click("feed tasks");

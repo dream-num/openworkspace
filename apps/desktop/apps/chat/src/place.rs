@@ -14,6 +14,44 @@ pub enum Place {
     Room(RoomPlace),
 }
 
+/// What the list in the middle is of. The person's own sections are named by their ids, and the two the chat has itself
+/// are `direct` and `spaces`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum Group {
+    #[default]
+    Home,
+    Mentions,
+    Starred,
+    Section(String),
+    Apps,
+    /// Spaces to join, and what is looked for: nobody stays there, so they are no lines among the groups.
+    Browse,
+    Search,
+}
+impl Group {
+    /// The list a place is, where it is one.
+    pub fn of(place: &Place) -> Option<Self> {
+        Some(match place {
+            Place::Home | Place::Threads => Self::Home,
+            Place::Mentions => Self::Mentions,
+            Place::Starred => Self::Starred,
+            Place::Browse => Self::Browse,
+            Place::Search(_) => Self::Search,
+            Place::App(_) | Place::Room(_) => return None,
+        })
+    }
+    /// The list a group shows what was found in.
+    pub fn place(&self) -> Option<Place> {
+        Some(match self {
+            Self::Mentions => Place::Mentions,
+            Self::Starred => Place::Starred,
+            Self::Browse => Place::Browse,
+            Self::Search => Place::Search(Terms::default()),
+            Self::Home | Self::Section(_) | Self::Apps => return None,
+        })
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RoomPlace {
     pub room: String,
@@ -23,8 +61,6 @@ pub struct RoomPlace {
     pub ask: Option<String>,
     /// What an agent was asked here, shown in the place of the conversation.
     pub task: Option<String>,
-    /// Shown beside the list of Home instead of alone.
-    pub beside_home: bool,
 }
 
 /// What is looked for. Days are written `2026-12-23`.
@@ -73,13 +109,11 @@ impl Place {
                     message: after("m"),
                     ask: given("ask"),
                     task: None,
-                    beside_home: route.get("pane") == Some("home"),
                 })
             }
             (Some(room), Some("task")) if route.part(3).is_some() => Self::Room(RoomPlace {
                 room: room.to_owned(),
                 task: route.part(3).map(str::to_owned),
-                beside_home: route.get("pane") == Some("home"),
                 ..RoomPlace::default()
             }),
             _ => Self::Home,
@@ -167,9 +201,6 @@ impl RoomPlace {
         if let Some(ask) = &self.ask {
             route = route.with("ask", ask);
         }
-        if self.beside_home {
-            route = route.with("pane", "home");
-        }
         route
     }
 }
@@ -186,9 +217,8 @@ mod tests {
             "#/chat/apps/drive",
             "#/chat/c/room",
             "#/chat/c/room/t/root/m/reply",
-            "#/chat/c/room/m/message?pane=home",
+            "#/chat/c/room/m/message",
             "#/chat/room/task/one",
-            "#/chat/room/task/one?pane=home",
             "#/chat/search?q=plan&sender=ada&after=2026-12-01",
         ] {
             let route = Route::parse(link, "").unwrap();
@@ -196,6 +226,9 @@ mod tests {
         }
         let unknown = Route::parse("#/chat/nowhere", "").unwrap();
         assert_eq!(Place::read(&unknown), Place::Home);
+        // The page says where a conversation stands beside its list. Here it always does.
+        let beside = Route::parse("#/chat/c/room?pane=home", "").unwrap();
+        assert_eq!(Place::read(&beside), Place::Room(RoomPlace::of("room")));
     }
 
     #[test]

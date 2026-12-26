@@ -87,7 +87,8 @@ fn kept(look: &str, language: Language, mark: &str) {
 
     // Something to do, from the field, once the word that a message was starred no longer lies over it.
     tour.pass(Duration::from_secs(5));
-    tour.click(&room);
+    tour.click("go home");
+    tour.wait(&room);
     tour.wait("composer");
     tour.click("add");
     tour.wait("add-task");

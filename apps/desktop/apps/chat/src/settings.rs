@@ -1,46 +1,44 @@
 //! The person's own settings of the chat. Each one holds as soon as it is changed.
 
-use crate::{Chat, book::Book};
+use crate::{Chat, book::Book, style_panel::StylePanel};
 use gpui::{
-    AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Render, SharedString,
-    Styled, Subscription, Window, div, prelude::*,
+    AnyElement, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, SharedString,
+    Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, WindowExt};
 use ows_api::{chat, translation};
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
-    parts::{column, switch, toast_problem},
+    Calls, Named, Paints, Words,
+    parts::{column, quiet, row, switch, symbol, toast_problem},
     pieces,
 };
 
-/// Whether conversations open beside the list of Home.
-pub const SPLIT: &str = "chat.split";
-
 impl Chat {
     pub fn settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let (view, book) = (cx.entity(), self.book.clone());
-        let split = self.split;
-        let settings = cx.new(|cx| Settings::new(view, book, split, cx));
+        let book = self.book.clone();
+        let settings = cx.new(|cx| Settings::new(book, cx));
         let title = cx.text("chat.settings.title");
         window.open_dialog(cx, move |dialog, _, _| {
-            ows_ui::parts::framed(dialog, title.clone(), 560.).child(settings.clone())
+            ows_ui::parts::framed(dialog, title.clone(), 800.).child(settings.clone())
         });
     }
 }
 
 struct Settings {
-    chat: Entity<Chat>,
     book: Entity<Book>,
-    split: bool,
+    /// What of them is shown: how messages look, or the rest.
+    style: bool,
+    panel: Entity<StylePanel>,
     _follows: Subscription,
 }
 impl Settings {
-    fn new(chat: Entity<Chat>, book: Entity<Book>, split: bool, cx: &mut Context<Self>) -> Self {
+    fn new(book: Entity<Book>, cx: &mut Context<Self>) -> Self {
         let follows = cx.observe(&book, |_, _, cx| cx.notify());
+        let panel = cx.new(|cx| StylePanel::new(book.clone(), cx));
         Self {
-            chat,
             book,
-            split,
+            style: false,
+            panel,
             _follows: follows,
         }
     }
@@ -69,23 +67,10 @@ impl Settings {
             .update(cx, |book, cx| book.prefer(change, window, cx));
     }
 }
-impl Render for Settings {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+impl Settings {
+    /// What the page has under "Message & Media".
+    fn media(&self, cx: &mut Context<Self>) -> Div {
         let own = self.book.read(cx).settings.clone();
-        let split = self.line(
-            "setting-split",
-            cx.text("chat.splitPane"),
-            cx.text("chat.splitPane.hint"),
-            self.split,
-            false,
-            |this, on, _, cx| {
-                this.split = on;
-                Workspace::of(cx).store.choose(SPLIT, &on);
-                this.chat.update(cx, |chat, cx| chat.set_split(on, cx));
-                cx.notify();
-            },
-            cx,
-        );
         let policy = own.receipt_policy.as_deref().unwrap_or("personal");
         let receipts = self.line(
             "setting-receipts",
@@ -123,15 +108,13 @@ impl Render for Settings {
                     _ => "chat.settings.fromDefault",
                 }),
             };
-            let lead = format!(
-                "{} {note}",
-                cx.text("chat.settings.automaticTranslationHint")
-            );
+            let lead = cx.text("chat.settings.automaticTranslationHint");
+            let lead = one_after_other(&lead, &note);
             let version = automatic.version;
             self.line(
                 "setting-translation",
                 cx.text("chat.settings.automaticTranslation"),
-                lead.into(),
+                lead,
                 automatic.value,
                 automatic.locked.is_some(),
                 move |_, value, window, cx| {
@@ -166,12 +149,70 @@ impl Render for Settings {
             },
             cx,
         );
-        let lines = [split, receipts].into_iter().chain(automatic);
+        let lines = [receipts].into_iter().chain(automatic);
         let lines = lines.chain([outside]).enumerate().map(|(at, line)| {
             let edge = cx.paint().divider_soft;
             let between = move |line: gpui::Div| line.border_t_1().border_color(edge);
             div().when(at > 0, between).child(line)
         });
         column().children(lines.collect::<Vec<_>>())
+    }
+}
+/// Two sentences as one text. A full-width stop brings its own room.
+pub fn one_after_other(first: &str, then: &str) -> SharedString {
+    let apart = if first.ends_with('\u{3002}') { "" } else { " " };
+    format!("{first}{apart}{then}").into()
+}
+
+impl Render for Settings {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let parts = [
+            (false, "image", "chat.settings.messageAndMedia"),
+            (true, "chat", "chat.style.title"),
+        ];
+        let side = parts.map(|(style, icon, label)| {
+            pieces::part(icon, self.style == style, cx)
+                .child(symbol(icon).size(px(20.)))
+                .child(cx.text(label))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.style = style;
+                    cx.notify();
+                }))
+                .named(format!("settings-{icon}"))
+        });
+        let title = if self.style {
+            "chat.style.title"
+        } else {
+            "chat.settings.messageAndMedia"
+        };
+        let help = self.style.then(|| quiet(cx.text("chat.style.help"), cx));
+        let body = if self.style {
+            self.panel.clone().into_any_element()
+        } else {
+            self.media(cx).into_any_element()
+        };
+        let shown = column()
+            .flex_1()
+            .min_w_0()
+            .gap(px(8.))
+            .child(
+                column()
+                    .child(
+                        div()
+                            .text_size(px(16.))
+                            .line_height(px(24.))
+                            .font_weight(ows_ui::MEDIUM)
+                            .child(cx.text(title)),
+                    )
+                    .children(help),
+            )
+            .child(body);
+        row()
+            .items_start()
+            .gap(px(24.))
+            // It stays as high as the longer of the two, so that the dialog does not jump between them.
+            .min_h(px(480.))
+            .child(column().flex_none().w(px(190.)).gap(px(4.)).children(side))
+            .child(shown)
     }
 }

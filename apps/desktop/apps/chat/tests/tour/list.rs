@@ -20,26 +20,6 @@ fn choose(tour: &mut Tour, room: &str, entry: &str) {
     tour.wait_gone(entry);
 }
 
-/// Draws a section smaller until one of its two conversations is folded away, and shows it again.
-fn height(tour: &mut Tour, section: &str, name: &str) {
-    let edge = format!("height {section}");
-    tour.take_up(&edge);
-    tour.carry_by(0., -32.);
-    tour.let_go();
-    let more = format!("more-rows {section}");
-    tour.wait(&more);
-    tour.shot("fewer");
-    tour.click(&more);
-    tour.wait_gone(&edge);
-    tour.click(&more);
-    tour.wait(&edge);
-    tour.hover(&format!("section {name}"));
-    tour.click(&format!("section-menu {name}"));
-    tour.wait("usual rows");
-    tour.click("usual rows");
-    tour.wait_gone(&more);
-}
-
 fn list(look: &str, language: Language, mark: &str) {
     let Some(sample) = Sample::new(mark) else {
         return;
@@ -83,7 +63,9 @@ fn list(look: &str, language: Language, mark: &str) {
         "{room_two}"
     );
 
-    // Pinned, muted, given another level, and unread again.
+    // Pinned, muted, given another level, and unread again. Home leaves out what is muted; its group does not.
+    tour.click("go spaces");
+    tour.wait(&room);
     choose(&mut tour, &room, "pin");
     tour.until("the pin on the server", |_| {
         (!now("pinnedAt").is_null()).then_some(())
@@ -117,10 +99,8 @@ fn list(look: &str, language: Language, mark: &str) {
     choose(&mut tour, &room, "unread");
     tour.until("it to be unread", |_| (now("unread") != 0).then_some(()));
 
-    // A section of its own, with the conversation in it.
-    tour.click("new-chat");
-    tour.wait("new section");
-    tour.click("new section");
+    // A group of its own, with the conversation in it.
+    tour.click("create-section");
     tour.wait("section-name");
     let section = format!("Section {}", sample.name);
     tour.write(&section);
@@ -132,7 +112,7 @@ fn list(look: &str, language: Language, mark: &str) {
     let into = format!("into {section}");
     tour.wait(&into);
     tour.click(&into);
-    let kept = tour.until("the section on the server", |_| {
+    let kept = tour.until("the group on the server", |_| {
         let sections = ask(&sample.me, "chat.section.list", json!({}));
         let kept = sections
             .as_array()?
@@ -142,49 +122,45 @@ fn list(look: &str, language: Language, mark: &str) {
         let rooms = kept["conversations"].as_array()?;
         rooms.contains(&json!(sample.room)).then_some(kept)
     });
-    tour.shot("sections");
+    // Its list has that conversation alone, and the spaces have only the other one.
+    tour.click(&head);
+    tour.wait_gone(&second);
+    tour.wait(&room);
+    tour.shot("section");
+    tour.click("go spaces");
+    tour.wait_gone(&room);
+    tour.wait(&second);
     tour.hover(&head);
     tour.click(&format!("section-menu {section}"));
     tour.wait("sort");
     tour.shot("section-menu");
     tour.keys("escape");
-    tour.click(&head);
-    tour.wait_gone(&room);
+    tour.pass(std::time::Duration::from_millis(400));
+
+    // Dropped on a group a conversation moves there, and beside them it makes one of its own.
+    tour.take_up(&second);
+    tour.carry_to(&head);
+    tour.shot("dragged");
+    tour.let_go();
+    tour.until("both in the group", |_| {
+        let sections = ask(&sample.me, "chat.section.list", json!({}));
+        let kept = sections
+            .as_array()?
+            .iter()
+            .find(|one| one["id"] == kept["id"])?;
+        (kept["conversations"].as_array()?.len() == 2).then_some(())
+    });
     tour.click(&head);
     tour.wait(&room);
-    choose(&mut tour, &second, "move");
-    tour.wait(&into);
-    tour.click(&into);
-    tour.pass(std::time::Duration::from_millis(800));
-    // The pinned conversation always stays in sight, and so does the open one.
-    tour.click("go home");
-    tour.wait_gone("composer");
-    height(&mut tour, kept["id"].as_str().unwrap(), &section);
-
-    // A section is dragged to where another one stands.
-    let direct = format!("section {}", language.text("chat.directMessages"));
-    let above = |tour: &mut Tour| tour.wait(&head).top() < tour.wait(&direct).top();
-    assert!(!above(&mut tour), "it begins below the chat's own");
-    tour.take_up(&head);
-    tour.carry_to(&direct);
-    tour.shot("section-dragged");
-    tour.let_go();
-    tour.pass(std::time::Duration::from_millis(400));
-    assert!(above(&mut tour), "it stands above them now");
-    tour.take_up(&head);
-    tour.carry_to(&format!("section {}", language.text("chat.spaces")));
-    tour.let_go();
-    tour.pass(std::time::Duration::from_millis(400));
-
-    // Dragged out of the list, a conversation makes a section of its own.
+    tour.wait(&second);
     tour.take_up(&second);
     tour.carry_to("new-section");
-    tour.shot("dragged");
     tour.let_go();
     tour.wait("section-name");
     tour.keys("escape");
     tour.wait_gone("section-name");
     tour.pass(std::time::Duration::from_millis(400));
+    tour.click("go home");
     ask(
         &sample.me,
         "chat.section.delete",

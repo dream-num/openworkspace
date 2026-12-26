@@ -1,45 +1,28 @@
-//! The list on the left: shortcuts, agents, invitations, direct messages, spaces, and the sections a person made
-//! themselves.
+//! The groups on the left: Home, mentions, stars, direct messages, spaces, apps, and the sections a person made
+//! themselves. Each is one line, and the list beside them shows what is in the one that is chosen.
 
-use crate::{
-    Chat, marks,
-    place::{Place, RoomPlace, Terms},
-    rows::{Dragged, FACES, LINE, NAMES},
-    wire::Room,
-};
+use crate::{Chat, marks, place::Group};
 use gpui::{
-    AnyElement, App, Context, Div, FontWeight, IntoElement, MouseButton, MouseDownEvent,
-    MouseMoveEvent, ParentElement, Pixels, SharedString, Styled, Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, IntoElement, MouseButton, MouseDownEvent, ParentElement, Render,
+    SharedString, Stateful, Styled, Window, div, prelude::*, px,
 };
-use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
-use ows_api::chat;
+use gpui_component::scroll::ScrollableElement;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, Workspace, open,
-    parts::{
-        Parts, Worded, count, failed, row, side, side_button, side_head, side_row,
-        side_waiting_rows, small_button, symbol,
-    },
-    people::agent,
+    Named, Paints, Words, Workspace,
+    parts::{count, row, side, side_button, side_head, side_row, side_row_button, symbol},
 };
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::HashMap;
 
-/// How one section of the list is shown on this computer.
+/// How high a group is.
+const LINE: f32 = 32.;
+
+/// How the list of a group is shown on this computer.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Shown {
-    /// Only for the sections the chat has itself: the person's own keep it in the workspace.
-    pub closed: bool,
-    pub unread: bool,
     pub alpha: bool,
-    /// How many of its conversations are in sight. None is as many as the chat finds right.
-    pub rows: Option<usize>,
 }
-/// Everything is shown.
-pub const ALL: usize = usize::MAX;
-/// How many direct messages are shown where nobody said how many.
-const FEW: usize = 5;
-
 impl Shown {
     fn name(section: &str) -> String {
         format!("chat.section/{section}")
@@ -48,91 +31,142 @@ impl Shown {
         let store = &Workspace::of(cx).store;
         store.choice(&Self::name(section)).unwrap_or_default()
     }
-    pub fn change(section: &str, cx: &mut Context<Chat>, change: impl FnOnce(&mut Self)) {
+    pub fn change(section: &str, cx: &App, change: impl FnOnce(&mut Self)) {
         let mut shown = Self::of(section, cx);
         change(&mut shown);
         Workspace::of(cx).store.choose(&Self::name(section), &shown);
-        cx.notify();
     }
 }
 
+/// A conversation that is dragged to a section, or a section that is dragged to another place.
+#[derive(Clone)]
+pub struct Dragged {
+    pub id: String,
+    pub name: SharedString,
+}
+impl Render for Dragged {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let paint = cx.paint();
+        div()
+            .px(px(10.))
+            .py(px(4.))
+            .rounded(px(6.))
+            .bg(paint.side_selected)
+            .text_color(paint.on_side_selected)
+            .child(self.name.clone())
+    }
+}
 /// A section that is dragged to another place in the list.
 struct DraggedSection(Dragged);
 
-/// The lower edge of a section while it is drawn up or down.
-pub struct Drawn {
-    section: String,
-    from: Pixels,
-    rows: usize,
-    all: usize,
-}
-
 impl Chat {
-    pub fn side(&self, cx: &mut Context<Self>) -> Div {
-        let mentions = self.book.read(cx).mentions() + self.counts.read(cx).mentions(cx);
-        let search = Place::Search(Terms::default());
-        let is_search = matches!(self.place, Place::Search(_));
-        let shortcuts = [
-            (Place::Home, "home", "chat.home", 0),
-            (
-                Place::Mentions,
-                "alternate_email",
-                "chat.mentions",
-                mentions,
-            ),
-            (Place::Starred, "star", "chat.starred", 0),
-            (search, "search", "chat.search", 0),
-        ];
-        let shortcuts = shortcuts.map(|(place, icon, label, waiting)| {
-            let home = place == Place::Home && self.place == Place::Threads;
-            let open_now = self.place == place || home || (is_search && icon == "search");
-            let route = place.route();
-            // The page fills these two while their list is open.
-            let sign = match icon {
-                "home" if open_now => "home-fill",
-                "star" if open_now => "star-fill",
-                _ => icon,
-            };
-            side_row(label, open_now, cx)
-                .child(symbol(sign).size(px(20.)))
-                .child(div().flex_1().child(cx.text(label)))
-                .children(count(waiting, cx))
-                .on_click(move |_, window, cx| open(route.clone(), window, cx))
-                .named(format!("go {icon}"))
-                .into_any_element()
-        });
-        let rooms: Parts = match &self.book.read(cx).rooms {
-            _ if self.book.read(cx).absent => self.apps(cx),
-            Loaded::Waiting => vec![side_waiting_rows(8, cx).into_any_element()],
-            Loaded::Failed(error) => {
-                let again = cx.listener(|this, _, _, cx| {
-                    this.book.update(cx, |book, cx| book.read(cx));
-                });
-                vec![failed(error, again, cx).into_any_element()]
-            }
-            Loaded::Ready(_) => {
-                let mut parts = self.invitations(cx);
-                parts.extend(self.agents(cx));
-                parts.extend(self.sections(cx));
-                parts.extend(self.apps(cx));
-                parts
-            }
+    /// Shows another list. What is open beside it stays.
+    pub fn turn_to(&mut self, group: Group, window: &mut Window, cx: &mut Context<Self>) {
+        // One goes back from a passing list to the one before, and not to another passing one.
+        if !matches!(self.group, Group::Browse | Group::Search) {
+            self.from = self.group.clone();
+        }
+        self.over = false;
+        self.group = group;
+        let of = match &self.group {
+            Group::Home => Some(None),
+            Group::Section(id) => Some(Some(id.clone())),
+            _ => None,
         };
-        let settings = side_button(
-            "chat-settings",
-            "settings",
-            cx.text("chat.settings.title"),
-            cx,
-        )
-        .on_click(cx.listener(|this, _, window, cx| this.settings(window, cx)))
-        .named("chat-settings");
-        let plus = side_button("new-chat", "add_comment", cx.text("chat.newChat"), cx)
-            .on_click(cx.listener(|this, event: &gpui::ClickEvent, window, cx| {
-                this.new_menu(event.position(), window, cx);
-            }))
-            .named("new-chat");
+        if let Some(of) = of {
+            self.home.update(cx, |home, cx| home.turn(of, cx));
+        }
+        if let Some(place) = self.group.place() {
+            self.find(&place, window, cx);
+        }
+        cx.notify();
+    }
+
+    /// The groups, each with what is new in it.
+    pub fn side(&self, cx: &mut Context<Self>) -> Div {
+        let book = self.book.read(cx);
+        let absent = book.absent;
+        let mentions = book.mentions() + self.counts.read(cx).mentions(cx);
+        let asked = book.invitations.len();
+        let told = self.counts.read(cx).all(cx);
+        let own: Vec<_> = book
+            .sections
+            .iter()
+            .map(|section| (section.id.clone(), SharedString::from(section.name.clone())))
+            .collect();
+        let new = self.new_in(cx);
+        let new = |id: &str, cx: &App| {
+            let (unread, named) = new.get(id).copied().unwrap_or_default();
+            let named = marks::named(&format!("group {id}"), unread, named, cx);
+            let here = self.group == Group::Section(id.to_owned());
+            named.or_else(|| {
+                let new = marks::new_in_side(unread, here, cx);
+                new.map(IntoElement::into_any_element)
+            })
+        };
+        let red = |waiting: usize, cx: &App| count(waiting, cx).map(IntoElement::into_any_element);
+        let mut lines = vec![];
+        if !absent {
+            lines.push(
+                self.group(Group::Home, "home", red(asked, cx), cx)
+                    .named("go home"),
+            );
+            let line = self.group(Group::Mentions, "alternate_email", red(mentions, cx), cx);
+            lines.push(line.named("go alternate_email"));
+            lines.push(
+                self.group(Group::Starred, "star", None, cx)
+                    .named("go star"),
+            );
+            for (id, icon) in [("direct", "person"), ("spaces", "group")] {
+                let line = self.section(id, icon, new(id, cx), cx);
+                lines.push(line.named(format!("go {id}")));
+            }
+        }
+        let here = self.group == Group::Apps;
+        let told = marks::new_in_side(told, here, cx).map(IntoElement::into_any_element);
+        lines.push(
+            self.group(Group::Apps, "grid_view", told, cx)
+                .named("go apps"),
+        );
+        let first_own = lines.len();
+        for (id, name) in own {
+            let held = DraggedSection(Dragged {
+                id: id.clone(),
+                name: name.clone(),
+            });
+            let (view, onto) = (cx.entity().downgrade(), id.clone());
+            let line = self.section(&id, "label", new(&id, cx), cx);
+            let line = line
+                .on_drag(held, move |held, _, _, cx| {
+                    let _ = view.update(cx, |this, _| this.holds_room = false);
+                    let held = held.0.clone();
+                    cx.new(|_| held)
+                })
+                .drag_over::<DraggedSection>(|line, _, _, cx| {
+                    line.border_t_2().border_color(cx.paint().on_chrome)
+                })
+                .on_drop(cx.listener(move |this, held: &DraggedSection, window, cx| {
+                    let section = held.0.id.clone();
+                    this.book.update(cx, |book, cx| {
+                        book.move_section(&section, &onto, window, cx);
+                    });
+                }));
+            lines.push(line.named(format!("section {name}")));
+        }
+        let own = lines.split_off(first_own);
+        let create = (!absent).then(|| {
+            side_row("new section", false, cx)
+                .min_h(px(LINE))
+                .opacity(0.8)
+                .child(symbol("add").size(px(20.)).flex_none())
+                .child(self.words(cx.text("chat.sections.create")))
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.name_section(None, None, window, cx);
+                }))
+                .named("create-section")
+        });
         // While a conversation is dragged there is a place to make a section of it.
-        let new_section = (cx.has_active_drag() && !self.moves_section).then(|| {
+        let onto = (cx.has_active_drag() && self.holds_room).then(|| {
             row()
                 .id("new-section")
                 .relative()
@@ -151,460 +185,130 @@ impl Chat {
                 .child(div().flex_1().child(cx.text("chat.sections.drop")))
                 .named("new-section")
         });
+        let label = cx.text("chat.settings.title");
+        let settings = side_button("chat-settings", "settings", label, cx)
+            .on_click(cx.listener(|this, _, window, cx| this.settings(window, cx)))
+            .named("chat-settings");
         side(cx)
             .relative()
-            .on_mouse_move(cx.listener(|this, event, _, cx| this.draw_height(event, cx)))
-            .child(side_head(
-                cx.text("chat.name"),
-                ows_ui::parts::row().child(settings).child(plus),
-            ))
+            .child(side_head(cx.text("chat.name"), settings))
             .child(
                 div().flex_1().min_h_0().child(
                     div()
                         .size_full()
                         .pb(px(12.))
-                        .children(shortcuts)
-                        .children(new_section)
-                        .children(rooms)
+                        .children(lines)
+                        .child(div().h(px(12.)))
+                        .children(own)
+                        .children(create)
+                        .children(onto)
                         .overflow_y_scrollbar(),
                 ),
             )
             .named("side")
     }
 
-    /// The conversations someone asked the person into.
-    fn invitations(&self, cx: &mut Context<Self>) -> Parts {
-        let invitations = self.book.read(cx).invitations.clone();
-        if invitations.is_empty() {
-            return vec![];
-        }
-        let mut out = vec![self.section_head("invitations", cx.text("chat.invitations.title"), cx)];
-        for invitation in invitations {
-            let name = invitation.conversation_name.clone();
-            let from = &invitation.invited_by.name;
-            let from = cx.text_with("chat.invitations.from", &[("name", from.into())]);
-            let answer = |accept: bool, label: &str, cx: &mut Context<Self>| {
-                let (id, room) = (invitation.id.clone(), invitation.conversation.clone());
-                let word = if accept { "accept" } else { "decline" };
-                let button = small_button(SharedString::from(format!("{word} {id}")));
-                let button = button.worded(cx.text(label));
-                let button = if accept { button.primary() } else { button };
-                button
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.answer_invitation(&id, &room, accept, window, cx);
-                    }))
-                    .named(format!("{word} {name}"))
-            };
-            let buttons = ows_ui::parts::row()
-                .gap(px(8.))
-                .child(answer(true, "chat.invitations.accept", cx))
-                .child(answer(false, "chat.invitations.decline", cx));
-            let line = ows_ui::parts::column()
-                .pl(px(FACES + 8.))
-                .pr(px(16.))
-                .py(px(8.))
-                .gap(px(4.))
-                .child(
-                    div()
-                        .font_weight(FontWeight::BOLD)
-                        .truncate()
-                        .child(ows_ui::cut::cut(name.clone())),
-                )
-                .child(div().text_size(px(12.)).opacity(0.8).child(from))
-                .child(buttons);
-            out.push(line.into_any_element());
-        }
-        out
-    }
-    fn answer_invitation(
-        &mut self,
-        id: &str,
-        room: &str,
-        accept: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let input = chat::InvitationRespondInput {
-            invitation: id.to_owned(),
-            accept,
-        };
-        let room = room.to_owned();
-        cx.call_in::<chat::InvitationRespond>(window, input, move |this, answer, window, cx| {
-            this.book.update(cx, |book, cx| book.read_invitations(cx));
-            match answer {
-                Ok(_) if accept => {
-                    this.book.update(cx, |book, cx| book.again(&room, cx));
-                    crate::new::open_room(&room, window, cx);
-                }
-                Ok(_) => {}
-                Err(error) => ows_ui::parts::toast_problem(&error, window, cx),
-            }
-        });
-    }
-
-    /// The person's own agent, and the organization's, each in the space it can be asked in.
-    fn agents(&self, cx: &mut Context<Self>) -> Parts {
+    /// How much is new in each section, and how often the person is named in it.
+    fn new_in(&self, cx: &App) -> HashMap<String, (i64, i64)> {
         let book = self.book.read(cx);
-        let (own, agents) = (book.own.clone(), book.agents.clone());
-        if own.is_none() && agents.is_empty() {
-            return vec![];
+        let mut new: HashMap<String, (i64, i64)> = HashMap::new();
+        for room in book.all() {
+            let unread = if room.muted() { 0 } else { room.unread };
+            if unread > 0 || room.mentions > 0 {
+                let of = new.entry(book.place_of(&room.id)).or_default();
+                *of = (of.0 + unread, of.1 + room.mentions);
+            }
         }
-        let mut out = vec![self.section_head("agents", cx.text("chat.agents"), cx)];
-        if Shown::of("agents", cx).closed {
-            return out;
-        }
-        if let Some(own) = own {
-            let face = ows_ui::people::Face {
-                shape: own.face.shape,
-                color: own.face.color,
-                eyes: own.face.eyes,
-            };
-            // Here the conversation with it is an app of its own, which the page's address leads to.
-            let row = side_row("own-agent", false, cx)
-                .min_h(px(LINE))
-                .pl(px(FACES))
-                .child(agent(&own.id, own.name.clone(), Some(face), "idle", 24.))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .truncate()
-                        .child(ows_ui::cut::cut(own.name)),
-                )
-                .on_click(|_, window, cx| open(Route::of(["agent", "talk"]), window, cx))
-                .named("own-agent");
-            out.push(row.into_any_element());
-        }
-        for one in agents {
-            let place = RoomPlace {
-                ask: Some(one.address.clone()),
-                ..RoomPlace::of(&one.conversation)
-            };
-            let here = matches!(&self.place, Place::Room(now) if now.room == place.room && now.ask == place.ask);
-            let face = crate::mention::face(&one.face);
-            let route = place.route();
-            let id = SharedString::from(format!("{} {}", one.address, one.conversation));
-            let row = side_row(id, here, cx)
-                .min_h(px(LINE))
-                .pl(px(FACES))
-                .child(agent(
-                    &one.address,
-                    one.name.clone(),
-                    Some(face),
-                    "idle",
-                    24.,
-                ))
-                .child(
-                    ows_ui::parts::row()
-                        .flex_1()
-                        .min_w_0()
-                        .gap(px(6.))
-                        .child(div().flex_none().child(one.name.clone()))
-                        .child(
-                            div()
-                                .truncate()
-                                .opacity(0.7)
-                                .text_size(px(12.))
-                                .child(ows_ui::cut::cut(one.space.clone())),
-                        ),
-                )
-                .on_click(move |_, window, cx| open(route.clone(), window, cx))
-                .named(format!("agent {}", one.name));
-            out.push(row.into_any_element());
-        }
-        out
+        new
     }
 
-    fn sections(&self, cx: &mut Context<Self>) -> Parts {
-        let book = self.book.read(cx);
-        let mut rooms: Vec<Room> = book.all().to_vec();
-        // One's own conversation first, then the pinned ones, then by what happened last. Ignored ones keep to the end.
-        rooms.sort_by_key(|room| {
-            let last = (room.pinned_at.is_some(), !room.muted(), room.last_at());
-            (room.kind() != "self", std::cmp::Reverse(last))
-        });
-        let mut groups: Vec<(String, SharedString, Vec<Room>, &str)> = vec![];
-        for id in book.order() {
-            let (name, nothing) = match id.as_str() {
-                "direct" => (cx.text("chat.directMessages"), "chat.noDirectMessages"),
-                "spaces" => (cx.text("chat.spaces"), "chat.noSpaces"),
-                _ => {
-                    let own = book.sections.iter().find(|section| section.id == id);
-                    let name = own.map(|own| own.name.clone()).unwrap_or_default();
-                    (name.into(), "chat.sections.empty")
-                }
-            };
-            groups.push((id, name, vec![], nothing));
-        }
-        for room in rooms {
-            let place = book.place_of(&room.id);
-            if let Some(group) = groups.iter_mut().find(|group| group.0 == place) {
-                group.2.push(room);
-            }
-        }
-        let closed: Vec<String> = book
-            .sections
-            .iter()
-            .filter(|one| one.collapsed)
-            .map(|one| one.id.clone())
-            .collect();
-        let mut out = vec![];
-        for (id, title, mut rooms, nothing) in groups {
-            let shown = Shown::of(&id, cx);
-            out.push(self.section_head(&id, title, cx));
-            if shown.unread {
-                rooms.retain(|room| room.mentions > 0 || (!room.muted() && room.is_unread()));
-            }
-            if shown.alpha {
-                rooms.sort_by_key(|room| room.name(cx).to_lowercase());
-            }
-            if closed.contains(&id) || shown.closed {
-                let open_one = rooms.iter().find(|room| self.is_open(&room.id));
-                out.extend(
-                    open_one
-                        .into_iter()
-                        .flat_map(|room| self.room_rows(room, cx)),
-                );
-                continue;
-            }
-            if rooms.is_empty() {
-                let nothing = if shown.unread {
-                    "chat.sections.noUnread"
-                } else {
-                    nothing
-                };
-                let words = div()
-                    .pl(px(FACES + 8.))
-                    .pr(px(16.))
-                    .py(px(4.))
-                    .text_size(px(12.))
-                    .line_height(px(18.))
-                    .opacity(0.8);
-                out.push(words.child(cx.text(nothing)).into_any_element());
-            }
-            let whole = self.whole.contains(&id);
-            let few = if id == "direct" { FEW } else { ALL };
-            let limit = shown.rows.unwrap_or(few);
-            let folded = self.folded(&rooms, limit);
-            let in_sight = rooms
-                .iter()
-                .filter(|room| whole || !folded.contains(&room.id));
-            let lines: Vec<_> = in_sight
-                .clone()
-                .flat_map(|room| self.room_rows(room, cx))
-                .collect();
-            let count = in_sight.count();
-            out.extend(lines);
-            if !folded.is_empty() {
-                out.push(self.more_rows(&id, &rooms, &folded, cx));
-            }
-            if !whole && !rooms.is_empty() {
-                out.push(self.height(&id, count, rooms.len(), cx));
-            }
-        }
-        out
+    fn words(&self, words: SharedString) -> Div {
+        let words = div().child(ows_ui::cut::cut(words));
+        words.flex_1().min_w_0().truncate()
     }
 
-    /// The conversations a section leaves out. One's own, the pinned ones and the open one always stay.
-    fn folded(&self, rooms: &[Room], limit: usize) -> HashSet<String> {
-        let stays = |room: &&Room| {
-            room.kind() == "self" || room.pinned_at.is_some() || self.is_open(&room.id)
-        };
-        let kept = rooms.iter().filter(stays).count();
-        let others = rooms.iter().filter(|room| !stays(room));
-        let folded = others.skip(limit.saturating_sub(kept));
-        folded.map(|room| room.id.clone()).collect()
-    }
-    fn more_rows(
+    /// One group. The page fills some of these signs while their list is open.
+    fn group(
         &self,
-        id: &str,
-        rooms: &[Room],
-        folded: &HashSet<String>,
+        group: Group,
+        icon: &'static str,
+        new: Option<AnyElement>,
         cx: &mut Context<Self>,
-    ) -> AnyElement {
-        let whole = self.whole.contains(id);
-        let left = i64::try_from(folded.len()).unwrap_or(i64::MAX);
-        let words = if whole {
-            cx.text("chat.directLess")
-        } else {
-            cx.text_with("chat.directMore", &[("count", left.into())])
+    ) -> Stateful<Div> {
+        let here = self.group == group;
+        let sign = match icon {
+            "home" if here => "home-fill",
+            "star" if here => "star-fill",
+            _ => icon,
         };
-        let hidden = rooms.iter().filter(|room| folded.contains(&room.id));
-        let unread: i64 = hidden
-            .filter(|room| !room.muted())
-            .map(|room| room.unread)
-            .sum();
-        let section = id.to_owned();
-        side_row(SharedString::from(format!("more rows {id}")), false, cx)
-            .pl(px(NAMES))
-            .text_size(px(12.))
-            .child(div().flex_1().opacity(0.85).child(words))
-            .children(
-                (!whole)
-                    .then(|| marks::new_in_side(unread, false, cx))
-                    .flatten(),
-            )
-            .on_click(cx.listener(move |this, _, _, cx| {
-                if !this.whole.remove(&section) {
-                    this.whole.insert(section.clone());
-                }
-                cx.notify();
+        let name = self.group_name(&group, cx);
+        let id = match &group {
+            Group::Section(id) => id.clone(),
+            _ => icon.to_owned(),
+        };
+        side_row(SharedString::from(format!("group {id}")), here, cx)
+            .min_h(px(LINE))
+            .child(symbol(sign).size(px(20.)).flex_none())
+            .child(self.words(name))
+            .children(new)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.turn_to(group.clone(), window, cx);
             }))
-            .named(format!("more-rows {id}"))
-            .into_any_element()
-    }
-    /// The edge under a section, which is drawn to make it higher or lower.
-    fn height(&self, id: &str, now: usize, all: usize, cx: &mut Context<Self>) -> AnyElement {
-        let section = id.to_owned();
-        div()
-            .id(SharedString::from(format!("height {id}")))
-            .relative()
-            .h(px(4.))
-            .mx(px(16.))
-            .rounded_full()
-            .cursor_row_resize()
-            .hover(|edge| edge.bg(cx.paint().chrome_hover))
-            .on_mouse_down(
-                MouseButton::Left,
-                cx.listener(move |this, event: &MouseDownEvent, _, cx| {
-                    cx.stop_propagation();
-                    this.drawn = Some(Drawn {
-                        section: section.clone(),
-                        from: event.position.y,
-                        rows: now,
-                        all,
-                    });
-                }),
-            )
-            .named(format!("height {id}"))
-            .into_any_element()
-    }
-    fn draw_height(&mut self, event: &MouseMoveEvent, cx: &mut Context<Self>) {
-        let Some(drawn) = &self.drawn else { return };
-        if event.pressed_button != Some(MouseButton::Left) {
-            self.drawn = None;
-            return;
-        }
-        let lines = ((event.position.y - drawn.from) / px(LINE)).round() as isize;
-        let rows = drawn.rows.saturating_add_signed(lines).clamp(1, drawn.all);
-        let section = drawn.section.clone();
-        if Shown::of(&section, cx).rows != Some(rows) {
-            Shown::change(&section, cx, |shown| shown.rows = Some(rows));
-        }
     }
 
-    pub fn is_open(&self, room: &str) -> bool {
-        matches!(&self.place, Place::Room(place) if place.room == room && place.ask.is_none())
-    }
-
-    /// The name of a section, which opens and closes it, and takes conversations that are dropped on it.
-    pub fn section_head(
+    /// A group that takes conversations that are dropped on it, and has a menu.
+    fn section(
         &self,
         id: &str,
-        title: SharedString,
+        icon: &'static str,
+        new: Option<AnyElement>,
         cx: &mut Context<Self>,
-    ) -> AnyElement {
-        let paint = cx.paint();
-        let own = self
-            .book
-            .read(cx)
-            .sections
-            .iter()
-            .find(|section| section.id == id)
-            .cloned();
-        let closed = own
-            .as_ref()
-            .map_or(Shown::of(id, cx).closed, |section| section.collapsed);
-        let has_menu = !matches!(id, "agents" | "invitations" | "apps");
-        let icon = if closed {
-            "chevron_right"
-        } else {
-            "keyboard_arrow_down"
-        };
-        let (toggled, dropped, menu) = (id.to_owned(), id.to_owned(), id.to_owned());
-        let held = Dragged {
-            id: id.to_owned(),
-            name: title.clone(),
-        };
-        let (view, onto) = (cx.entity().downgrade(), id.to_owned());
-        let name = title.to_string();
-        let more = has_menu.then(|| {
-            let label = cx.text_with("chat.sections.options", &[("name", (&name).into())]);
-            side_button(
-                SharedString::from(format!("section-menu {id}")),
-                "more_vert",
-                label,
-                cx,
-            )
+    ) -> Stateful<Div> {
+        let group = Group::Section(id.to_owned());
+        let (here, name) = (self.group == group, self.group_name(&group, cx));
+        let (dropped, menu, pressed) = (id.to_owned(), id.to_owned(), id.to_owned());
+        let label = cx.text_with("chat.sections.options", &[("name", (&*name).into())]);
+        let button = SharedString::from(format!("section-menu {id}"));
+        let button = side_row_button(button, "more_vert", label, here, cx)
             .on_click(
                 cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {
                     cx.stop_propagation();
                     this.section_menu(&menu, event.position(), window, cx);
                 }),
             )
-            .named(format!("section-menu {name}"))
+            .named(format!("section-menu {name}"));
+        // The menu takes the place of what is new while the mouse is on the line.
+        let more = div()
+            .absolute()
+            .right(px(2.))
+            .top(px((LINE - 28.) / 2.))
+            .invisible()
+            .group_hover("group", |more| more.visible())
+            .child(button);
+        let new = new.map(|new| {
+            let new = div().flex_none().child(new);
+            let new = new.group_hover("group", |new| new.invisible());
+            new.into_any_element()
         });
-        ows_ui::parts::row()
-            .id(SharedString::from(format!("section {id}")))
-            .group("section")
-            .relative()
-            .mx(px(8.))
-            .pl(px(8.))
-            .pr(px(2.))
-            .mt(px(12.))
-            .h(px(28.))
-            .gap(px(4.))
-            .rounded(px(6.))
-            .text_size(px(12.))
-            .font_weight(ows_ui::MEDIUM)
-            .cursor_pointer()
-            .hover(|line| line.bg(paint.chrome_hover))
-            .drag_over::<Dragged>(|line, _, _, cx| line.bg(cx.paint().side_selected))
+        self.group(group, icon, new, cx)
+            .group("group")
+            .drag_over::<Dragged>(|line, _, _, cx| {
+                let paint = cx.paint();
+                line.bg(paint.side_selected)
+                    .text_color(paint.on_side_selected)
+            })
             .on_drop(cx.listener(move |this, dragged: &Dragged, window, cx| {
                 let (room, section) = (dragged.id.clone(), dropped.clone());
                 this.book
                     .update(cx, |book, cx| book.put(&room, &section, window, cx));
             }))
-            .when(has_menu, |line| {
-                let line = line.on_drag(DraggedSection(held), move |held, _, _, cx| {
-                    let _ = view.update(cx, |this, _| this.moves_section = true);
-                    let held = held.0.clone();
-                    cx.new(|_| held)
-                });
-                line.drag_over::<DraggedSection>(|line, _, _, cx| {
-                    line.border_t_2().border_color(cx.paint().on_chrome)
-                })
-                .on_drop(cx.listener(
-                    move |this, held: &DraggedSection, window, cx| {
-                        let section = held.0.id.clone();
-                        this.book.update(cx, |book, cx| {
-                            book.move_section(&section, &onto, window, cx);
-                        });
-                    },
-                ))
-            })
-            .child(symbol(icon).size(px(16.)))
-            .child(
-                div()
-                    .flex_1()
-                    .truncate()
-                    .opacity(0.86)
-                    .child(ows_ui::cut::cut(title)),
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(move |this, event: &MouseDownEvent, window, cx| {
+                    cx.stop_propagation();
+                    this.section_menu(&pressed, event.position, window, cx);
+                }),
             )
-            .children(more.map(|more| {
-                // Quiet until the mouse or the keyboard is on the section.
-                let more = div().opacity(0.).child(more);
-                more.group_hover("section", |more| more.opacity(1.))
-            }))
-            .on_click(cx.listener(move |this, _, window, cx| {
-                let Some(section) = own.clone() else {
-                    return Shown::change(&toggled, cx, |shown| shown.closed = !shown.closed);
-                };
-                this.book.update(cx, |book, cx| {
-                    book.fold(&section.id, !section.collapsed, window, cx)
-                });
-            }))
-            .named(format!("section {name}"))
-            .into_any_element()
+            .child(more)
     }
 }

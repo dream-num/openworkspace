@@ -10,10 +10,13 @@ use crate::{
     catchup::CatchUp,
     composer::{Composer, Extra, Spoken},
     draft::{Draft, Quoted},
-    frame, message, poll,
+    frame, message,
+    pointing::Pointed,
+    poll,
     proposal::Minutes,
     receipts::Receipts,
     sending::Unsent,
+    style::{Layout, MOST, Style},
     survey,
     tasks::{Wanted, ask_task},
     translate::Read,
@@ -22,7 +25,8 @@ use crate::{
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FollowMode, InteractiveElement, IntoElement,
     ListAlignment, ListOffset, ListState, ParentElement, Pixels, Point, Render, SharedString,
-    Styled, Subscription, Window, canvas, div, linear_color_stop, linear_gradient, list, px,
+    Styled, Subscription, Window, canvas, div, linear_color_stop, linear_gradient, list,
+    prelude::FluentBuilder, px,
 };
 use gpui_component::button::{Button, ButtonVariants};
 use ows_api::chat;
@@ -82,9 +86,13 @@ pub struct Timeline {
     pub composer: Entity<Composer>,
     /// What the person recalled just now, to be written again as long as the workspace allows it.
     pub recalled: HashMap<String, Draft>,
-    pub hovered: Option<String>,
+    /// Which message the pointer is on, and which one the keyboard came to.
+    pub pointed: Pointed,
+    pub focused: Option<String>,
     /// Where the menu opens of the message that Tab came to.
     pub focused_at: Rc<Cell<Point<Pixels>>>,
+    /// How messages look to the person.
+    pub style: Style,
     /// How wide the list is. It cannot be asked while it lays its rows out.
     wide: Rc<Cell<Pixels>>,
     pub held: Option<Held>,
@@ -173,6 +181,7 @@ impl Timeline {
             });
         });
         let came_at = room.read_position;
+        let style = book.read(cx).style.style;
         let mut this = Self {
             book,
             room,
@@ -193,7 +202,9 @@ impl Timeline {
             unsent: vec![],
             composer,
             recalled: HashMap::new(),
-            hovered: None,
+            pointed: Pointed::default(),
+            focused: None,
+            style,
             focused_at: Rc::default(),
             wide: Rc::default(),
             held: None,
@@ -214,7 +225,10 @@ impl Timeline {
             catchup: None,
             _subscriptions: vec![written, extra, spoken, live, back],
         };
-        let drafts = cx.observe(&this.book, |this, _, cx| this.drafts_changed(cx));
+        let drafts = cx.observe(&this.book, |this, _, cx| {
+            this.restyle(cx);
+            this.drafts_changed(cx);
+        });
         this._subscriptions.push(drafts);
         // One that was under way when the client ended may have arrived: sending it again under its id is safe.
         let unsent: Option<Vec<Unsent>> = Workspace::of(cx).store.choice(&this.unsent_place());
@@ -307,13 +321,29 @@ impl Timeline {
         }
         cx.notify();
     }
+    /// How the messages are laid out in the room there is.
+    pub fn layout(&self) -> Layout {
+        Layout::new(self.style, self.wide.get())
+    }
+    /// Where the buttons over the words of others begin: at the words, and further out where there is little room.
+    pub fn words_at(&self) -> Pixels {
+        let layout = self.layout();
+        let wide = self.wide.get() - layout.margin * 2.;
+        px(layout.words()).min(wide * 0.12)
+    }
     /// How wide a line of cards may be: what is left beside the faces, as far as the eye follows a line.
     pub fn room_for_cards(&self) -> Pixels {
-        const BESIDE: f32 = 87.;
         let most = px(crate::resource::LINE);
-        match self.wide.get() {
-            wide if wide > px(BESIDE) => (wide - px(BESIDE)).min(most),
+        match self.layout().room(self.wide.get()) {
+            room if room > px(0.) => room.min(most),
             _ => most,
+        }
+    }
+    /// Draws the messages another way, where the person's choice changed.
+    pub fn restyle(&mut self, cx: &App) {
+        let style = self.book.read(cx).style.style;
+        if std::mem::replace(&mut self.style, style) != style {
+            self.list.remeasure();
         }
     }
     /// Brings a row into sight. The list would stay at its end otherwise, as it does while messages arrive.
@@ -583,11 +613,14 @@ impl Timeline {
 
     fn line(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let row = self.row(at, window, cx);
-        if at > 0 || self.thread.is_none() {
-            return row;
-        }
         // A thread has more room above its first message, which goes away with it.
-        div().w_full().pt(px(16.)).child(row).into_any_element()
+        let begins = at == 0 && self.thread.is_some();
+        div()
+            .w_full()
+            .px(self.layout().margin)
+            .when(begins, |line| line.pt(px(16.)))
+            .child(row)
+            .into_any_element()
     }
     fn row(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
@@ -596,7 +629,7 @@ impl Timeline {
             Some(Row::Day(day)) => row()
                 .w_full()
                 .gap(px(12.))
-                .px(px(20.))
+                .px(px(24.))
                 .pt(px(16.))
                 .pb(px(8.))
                 .text_size(px(12.))
@@ -633,7 +666,7 @@ impl Timeline {
                     .w_full()
                     .relative()
                     .gap(px(12.))
-                    .px(px(20.))
+                    .px(px(24.))
                     .pt(px(12.))
                     .pb(px(4.))
                     .text_size(px(12.))
@@ -644,7 +677,14 @@ impl Timeline {
                     .child(cx.text("chat.unread"))
                     .child(line(paint.primary))
                     .named("new-line");
-                let catchup = self.catchup.as_ref().map(|(catchup, _)| catchup.clone());
+                // It stands over the words of the messages, not over their pictures.
+                let layout = self.layout();
+                let catchup = self.catchup.as_ref().map(|(catchup, _)| {
+                    div()
+                        .pl(px(layout.words()))
+                        .pr(px(layout.edge))
+                        .child(catchup.clone())
+                });
                 column()
                     .w_full()
                     .child(line)
@@ -656,7 +696,7 @@ impl Timeline {
                 None => div().into_any_element(),
             },
             Some(Row::Unsent(id)) => match self.unsent.iter().find(|unsent| unsent.id == *id) {
-                Some(unsent) => message::draw_unsent(unsent, self.room.people(), window, cx),
+                Some(unsent) => message::draw_unsent(self, unsent, window, cx),
                 None => div().into_any_element(),
             },
             None => div().into_any_element(),
@@ -764,7 +804,17 @@ impl Render for Timeline {
                     .children(back)
                     .named("timeline"),
             )
-            .child(self.composer.clone())
+            .child(
+                // The field stands in the messages' column.
+                row().w_full().flex_none().justify_center().child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .max_w(MOST)
+                        .px(px(if self.thread.is_some() { 16. } else { 24. }))
+                        .child(self.composer.clone()),
+                ),
+            )
             .children(self.held_view())
     }
 }

@@ -314,13 +314,14 @@ fn film(
 }
 
 /// What the message knows of a file beside what the file says.
-#[derive(Default)]
 pub struct Beside {
     /// How long a video is that was recorded for the message.
     pub clip: Option<f64>,
     pub access: Option<AnyElement>,
     /// It is one of several, which stand side by side.
     pub among: bool,
+    /// How wide it may be.
+    pub room: f32,
     /// What plays it, if it is a recording.
     pub player: Option<Entity<Player>>,
 }
@@ -366,6 +367,7 @@ pub fn draw(file: &Attachment, more: Beside, window: &mut Window, cx: &mut App) 
         clip,
         access,
         among,
+        room,
         player,
     } = more;
     let paint = cx.paint();
@@ -375,7 +377,7 @@ pub fn draw(file: &Attachment, more: Beside, window: &mut Window, cx: &mut App) 
         return film(file, clip, access, among, window, cx);
     }
     if let Some(path) = picture_of(file) {
-        let shown = fitted(&path, (400., 240.), window, cx);
+        let shown = fitted(&path, (room.min(400.), 240.), window, cx);
         let shown = match shown {
             Some(picture) => div().child(picture.rounded(px(12.))),
             None => div()

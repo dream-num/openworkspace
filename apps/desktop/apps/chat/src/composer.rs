@@ -658,7 +658,6 @@ impl Render for Composer {
         let frame = column()
             .relative()
             .flex_none()
-            .px(px(20.))
             .pb(px(16.))
             .pt(px(4.))
             .child(measure.absolute().top_0().left_0().size_full());

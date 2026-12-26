@@ -67,7 +67,6 @@ impl Task {
 pub struct Run {
     room: String,
     id: String,
-    beside_home: bool,
     task: Loaded<Task>,
     line: Entity<TextareaState>,
     /// The person asked it to stop.
@@ -180,7 +179,6 @@ impl Run {
         let mut this = Self {
             room: place.room.clone(),
             id,
-            beside_home: place.beside_home,
             task: Loaded::Waiting,
             line,
             stops: false,
@@ -382,8 +380,7 @@ impl Render for Run {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let task = self.task.ready().cloned();
         let thread = task.as_ref().and_then(|task| task.thread.as_deref());
-        let mut back = RoomPlace::of(&self.room).thread(thread);
-        back.beside_home = self.beside_home;
+        let back = RoomPlace::of(&self.room).thread(thread);
         let back = icon_button("leave-task", "arrow_back", cx.text("chat.task.back"))
             .on_click(move |_, window, cx| open(back.route(), window, cx))
             .named("leave-task");

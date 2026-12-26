@@ -1,6 +1,6 @@
 //! Reading and writing while someone else does too.
 
-use crate::{Sample, ask, open, tours};
+use crate::{Sample, ask, leave, open, tours};
 use ows_ui::Language;
 use serde_json::json;
 
@@ -56,7 +56,7 @@ fn talk(look: &str, language: Language, mark: &str) {
     let input = json!({
         "conversation": sample.room, "thread": asked["id"], "text": "They are with me",
     });
-    tour.click("go home");
+    leave(&mut tour);
     tour.wait_gone("field");
     let reply = ask(&sample.other, "chat.message.send", input);
     let end = format!("/m/{}", reply["id"].as_str().unwrap());

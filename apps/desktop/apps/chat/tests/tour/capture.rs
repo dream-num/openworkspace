@@ -2,7 +2,7 @@
 //! message. The computer is one that is made up (`ows_capture::pretended`): nobody's screen, camera or microphone is
 //! ever opened by a walk. What arrived is fetched from the server again and looked into.
 
-use crate::{Sample, ask, open, tours};
+use crate::{Sample, ask, leave, open, tours};
 use gpui::{Bounds, Pixels, Point, point};
 use ows_capture::{
     mp4::Contents,
@@ -273,11 +273,16 @@ mod recording {
         tour.click("capture-pause");
         tour.turn_to(0);
 
-        // Elsewhere in the client it follows the person.
+        // Another list beside the conversation leaves the recording where it is.
         tour.update(|window, cx| {
-            let elsewhere = ows_ui::Route::of(["chat", "mentions"]);
-            ows_ui::open(elsewhere, window, cx);
+            let mentions = ows_ui::Route::of(["chat", "mentions"]);
+            ows_ui::open(mentions, window, cx);
         });
+        tour.pass(ms(500));
+        assert!(!tour.sees("recording-dock"), "the panel is there still");
+        tour.wait("recording-stop");
+        // Elsewhere in the client it follows the person.
+        leave(&mut tour);
         tour.wait("recording-dock");
         tour.shot("elsewhere");
         // In another conversation the buttons of its field are not covered.

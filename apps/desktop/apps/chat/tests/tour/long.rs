@@ -1,6 +1,6 @@
 //! A long conversation: older messages come while one scrolls, a link leads far back, and a button to the latest.
 
-use crate::{Sample, open, tours};
+use crate::{Sample, leave, open, tours};
 use ows_ui::{Language, Route};
 use std::time::{Duration, Instant};
 
@@ -57,7 +57,7 @@ fn long(look: &str, language: Language, mark: &str) {
     tour.wait_gone("latest");
 
     // A link leads to a message far back.
-    tour.click("go home");
+    leave(&mut tour);
     tour.wait_gone("composer");
     let route = Route::of(["chat", "c", &sample.room, "m", &first]);
     tour.update(|window, cx| ows_ui::open(route, window, cx));

@@ -99,6 +99,8 @@ chat.spacegroup.list
 chat.spacegroup.preview
 chat.starred.list
 chat.status.get
+chat.style.get
+chat.style.update
 chat.survey.answer
 chat.survey.close
 chat.survey.create

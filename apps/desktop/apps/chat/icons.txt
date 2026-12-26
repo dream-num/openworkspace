@@ -1,6 +1,7 @@
 # The chat's own icons.
 add_reaction
 block
+chat
 check_box-fill
 check_box_outline_blank
 code
@@ -15,8 +16,11 @@ fullscreen_exit
 grid_view
 headphones
 home-fill
+image
 keep-fill
 keyboard_arrow_up
+left_panel_close
+left_panel_open
 mark_chat_read
 mark_chat_unread
 move_to_inbox

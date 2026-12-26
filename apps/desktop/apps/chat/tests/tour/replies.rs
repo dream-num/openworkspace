@@ -11,6 +11,7 @@ tours!(replies);
 /// Opens the stream of an app, and finds what it tells of something. Answers the title of that notice.
 fn stream(tour: &mut Tour, app: &str, about: &str) -> String {
     let feed = format!("feed {app}");
+    tour.click("go apps");
     tour.wait(&feed);
     tour.click(&feed);
     let line = told(tour, about);
@@ -25,7 +26,6 @@ fn replies(look: &str, language: Language, mark: &str) {
         return;
     };
     let mut tour = open("chat-replies", look, language).unwrap();
-    // The streams stand beneath the rooms, which may be many.
     tour.resize(1280., 1400.);
 
     // An invitation.

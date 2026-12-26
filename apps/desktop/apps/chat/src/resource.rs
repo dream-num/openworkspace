@@ -114,7 +114,8 @@ pub fn side_by_side(cards: Parts, room: Pixels, columns: Option<usize>) -> Div {
         .into_iter()
         .map(|card| div().flex_none().w(wide).child(card));
     row()
-        .w(room)
+        // One alone is as wide as itself, so that it stands at the end of the line under one's own words.
+        .w(if columns == 1 { wide } else { room })
         .max_w_full()
         .flex_wrap()
         .items_start()

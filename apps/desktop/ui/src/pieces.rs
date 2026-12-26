@@ -67,6 +67,34 @@ pub fn tab(
         .child(label.into())
 }
 
+/// One of the parts of a dialog that has several, in the list at its start.
+pub fn part(id: impl Into<ElementId>, open: bool, cx: &App) -> Stateful<Div> {
+    let paint = cx.paint();
+    row()
+        .id(id)
+        .role(Role::Tab)
+        .aria_selected(open)
+        .relative()
+        .tab_index(0)
+        .min_h(px(40.))
+        .px(px(12.))
+        .gap(px(12.))
+        .rounded(px(8.))
+        .cursor_pointer()
+        .border_1()
+        .border_color(gpui::transparent_black())
+        .focus_visible(|part| part.border_color(paint.focus_ring))
+        .map(|part| {
+            if open {
+                part.bg(paint.side_selected)
+                    .text_color(paint.on_side_selected)
+                    .font_weight(crate::MEDIUM)
+            } else {
+                part.hover(|part| part.bg(paint.state_hover))
+            }
+        })
+}
+
 /// The faces of one list, such as today, this week and this month: [`segment`]s in one track.
 pub fn segments(cx: &App) -> Div {
     row()
@@ -84,6 +112,10 @@ pub fn segment(
     shown: bool,
     cx: &App,
 ) -> Stateful<Div> {
+    segment_of(id, shown, cx).child(label.into())
+}
+/// The same for more than a word, such as a color and its name.
+pub fn segment_of(id: impl Into<ElementId>, shown: bool, cx: &App) -> Stateful<Div> {
     let paint = cx.paint();
     row()
         .id(id)
@@ -114,7 +146,6 @@ pub fn segment(
                     .hover(|segment| segment.text_color(paint.on_surface))
             }
         })
-        .child(label.into())
 }
 /// On a dark track the shown one is lighter than the track, as it is on a light one.
 fn shown_ground(cx: &App) -> Hsla {
@@ -198,7 +229,8 @@ pub fn tint_of(color: Hsla, cx: &App) -> Hsla {
         cx.paint().surface,
     )
 }
-fn is_dark(cx: &App) -> bool {
+/// Whether the colors in use are the dark ones.
+pub fn is_dark(cx: &App) -> bool {
     cx.global::<Look>().dark
 }
 

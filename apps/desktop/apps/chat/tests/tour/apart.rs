@@ -1,6 +1,6 @@
 //! A conversation in a window of its own, a panel that takes the whole width, and what is asked of Copilot.
 
-use crate::{Sample, ask, open, tours};
+use crate::{Sample, ask, leave, open, tours};
 use ows_ui::Language;
 use serde_json::json;
 use std::time::Duration;
@@ -15,7 +15,7 @@ fn apart(look: &str, language: Language, mark: &str) {
     let mut tour = open("chat-apart", look, language).unwrap();
 
     // Copilot is asked about what is unread, from the list of what happened last.
-    let line = format!("home {}", sample.name);
+    let line = format!("room {}", sample.name);
     tour.wait(&line);
     tour.hover(&line);
     tour.pass(Duration::from_millis(400));
@@ -81,7 +81,7 @@ fn apart(look: &str, language: Language, mark: &str) {
     tour.shot("back");
 
     // A double click in a list takes a conversation out at once, and the client shows again what it showed before.
-    tour.click("go home");
+    leave(&mut tour);
     tour.wait(&line);
     tour.double_click(&line);
     tour.wait(&line);

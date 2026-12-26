@@ -7,7 +7,7 @@
 use crate::{
     Sample, ask,
     kinds::made::{Maker, id_of},
-    open, script, tours,
+    leave, open, script, tours,
 };
 use ows_ui::{Language, tour::Tour};
 use serde_json::json;
@@ -93,7 +93,7 @@ fn secretary(look: &str, language: Language, mark: &str) {
     tour.wait("message Another thing, number 14");
     tour.wait("draft-waits");
     tour.shot("waits");
-    tour.click("go home");
+    leave(&mut tour);
     tour.wait(&format!("draft-in {}", sample.name));
     tour.shot("marked");
     tour.click(&format!("draft-in {}", sample.name));

@@ -15,6 +15,7 @@ mod calls;
 mod capture;
 mod card;
 mod catchup;
+mod columns;
 mod composer;
 mod dated;
 mod desk;
@@ -47,6 +48,7 @@ mod notice;
 mod panel;
 mod picker;
 mod place;
+mod pointing;
 mod poll;
 mod presentation;
 mod profile;
@@ -61,8 +63,9 @@ mod sections;
 mod sending;
 mod settings;
 mod side;
-mod split;
 mod stickers;
+mod style;
+mod style_panel;
 mod survey;
 mod task_card;
 mod tasks;
@@ -75,28 +78,28 @@ mod viewer;
 mod wire;
 
 use book::Book;
+use columns::{Columns, LEAST, Taken};
 use feeds::{Counts, Feed};
 use forwarding::Rules;
 use found::{Found, Of};
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Pixels, Render, SharedString, Styled, Subscription, Window, div, px,
+    Pixels, Render, SharedString, Styled, Subscription, Window, canvas, div, px,
 };
 use home::Home;
 use menus::Popped;
 use ows_api::chat;
 use ows_ui::{
-    Calls, Entry, Loaded, Named, Page, Paints, Route, Words, Workspace,
+    Calls, Entry, Loaded, Named, Page, Paints, Route, SettingsPart, Words,
     apart::{Kind, Pressed, open_apart},
     open, page,
     parts::{column, empty, failed, heading, icon_button, main_head, quiet, row, waiting},
     workspace::Opened,
 };
 use panel::{Panel, Tool};
-use place::{Place, RoomPlace};
-use rows::Branches;
+use place::{Group, Place, RoomPlace};
 use run::Run;
-use std::collections::HashSet;
+use std::{cell::Cell, rc::Rc};
 use timeline::Timeline;
 use wire::{GetRoom, Room};
 
@@ -125,12 +128,22 @@ pub fn entry() -> Entry {
     }
 }
 
+/// The page of the client's settings that is about messages.
+pub fn settings() -> SettingsPart {
+    style_panel::part()
+}
+
 pub struct Chat {
     apart: bool,
     /// A file is open at the right of the conversation, which has so much room then and stands without the lists.
     with: Option<Pixels>,
     book: Entity<Book>,
+    /// What is open: a conversation, what an app told, or nothing.
     place: Place,
+    /// What the list beside it is of, and where one goes back to from a list that is only passed through.
+    group: Group,
+    from: Group,
+    /// The conversations of the group.
     home: Entity<Home>,
     /// The last list of what was found. It is kept, so that coming back to it finds it as it was.
     found: Option<Entity<Found>>,
@@ -150,19 +163,18 @@ pub struct Chat {
     menu: Option<Popped>,
     /// The conversation that a press in a list has just opened, and where the person was before.
     pressed: Option<Pressed<String, Place>>,
-    /// What is dragged is a section, and no conversation.
-    moves_section: bool,
+    /// What is dragged is a conversation.
+    holds_room: bool,
+    /// The next way Home only leaves the conversation: the list stays.
+    leaves: bool,
     /// A call is being started.
     calling: bool,
-    /// The sections of the list that show everything for now, and the one whose height is drawn.
-    whole: HashSet<String>,
-    drawn: Option<side::Drawn>,
-    /// The threads that are unfolded below their conversations in the list.
-    branches: Entity<Branches>,
-    /// Conversations open beside the list of Home.
-    split: bool,
-    /// The part of the room the list has there, once the person drew it.
-    home_share: Option<f32>,
+    /// How the columns stand, what they take of the room now, and how much room there is.
+    columns: Columns,
+    taken: Taken,
+    room_for: Rc<Cell<Pixels>>,
+    /// The groups lie over the list, where there is no room for them.
+    over: bool,
     _follows: Vec<Subscription>,
     /// What a link led to that is not there any more, in words.
     gone: Option<SharedString>,
@@ -180,29 +192,27 @@ impl Chat {
     fn make(apart: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
         format::keys(cx);
         let book = Book::shared(cx);
-        let split = Workspace::of(cx).store.choice(settings::SPLIT);
-        let split = !apart && split.unwrap_or(false);
         let home = cx.new(|cx| Home::new(book.clone(), !apart, cx));
-        let follows = cx.observe(&book, |_, _, cx| cx.notify());
+        let follows = cx.observe(&book, Self::keep_group);
         let counts = cx.new(Counts::new);
-        let branches = cx.new(Branches::new);
-        let unfolded = cx.observe(&branches, |_, _, cx| cx.notify());
         let counted = cx.observe(&counts, |_, _, cx| cx.notify());
-        let asked = cx.subscribe_in(&home, window, |this, _, asked: &home::Asked, window, cx| {
-            this.room_menu(&asked.room, asked.at, window, cx);
+        let did = cx.subscribe_in(&home, window, |this, _, did: &home::Did, window, cx| {
+            use home::Did;
+            match did {
+                Did::Asked { room, at } => this.room_menu(room, *at, window, cx),
+                Did::Chosen { room, route } => this.press_room(room, route.clone(), window, cx),
+                Did::Threads(room) => this.browse_threads(room, window, cx),
+                Did::Held => this.holds_room = true,
+            }
         });
-        let went = cx.subscribe_in(
-            &home,
-            window,
-            |this, _, chosen: &home::Chosen, window, cx| {
-                this.press_room(&chosen.room, chosen.route.clone(), window, cx);
-            },
-        );
-        let mut this = Self {
+        let columns = Columns::kept(cx);
+        Self {
             apart,
             with: None,
             book,
             place: Place::Home,
+            group: Group::Home,
+            from: Group::Home,
             home,
             found: None,
             feed: None,
@@ -215,20 +225,63 @@ impl Chat {
             wide: false,
             menu: None,
             pressed: None,
-            moves_section: false,
+            holds_room: false,
+            leaves: false,
             calling: false,
-            whole: HashSet::new(),
-            drawn: None,
-            branches,
-            split: false,
-            home_share: split::kept(cx),
-            _follows: vec![follows, asked, went, counted, unfolded],
+            columns,
+            taken: columns.take(px(0.), LEAST),
+            room_for: Rc::default(),
+            over: false,
+            _follows: vec![follows, did, counted],
             gone: None,
             rules: None,
             _kept_up: None,
-        };
-        this.set_split(split, cx);
-        this
+        }
+    }
+    /// A section that was taken away has no list any more.
+    fn keep_group(&mut self, book: Entity<Book>, cx: &mut Context<Self>) {
+        if let Group::Section(id) = &self.group
+            && !matches!(id.as_str(), "direct" | "spaces")
+            && !book.read(cx).sections.iter().any(|own| own.id == *id)
+        {
+            self.group = Group::Home;
+            self.home.update(cx, |home, cx| home.turn(None, cx));
+        }
+        cx.notify();
+    }
+    /// Closes the conversation and stays in the list.
+    fn leave(&mut self, window: &mut Window, cx: &mut App) {
+        self.leaves = true;
+        open(Place::Home.route(), window, cx);
+    }
+
+    /// Shows the list an address is of.
+    fn show_list(
+        &mut self,
+        group: Group,
+        place: &Place,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.group != group {
+            self.turn_to(group, window, cx);
+        }
+        if matches!(place, Place::Home | Place::Threads) {
+            let threads = *place == Place::Threads;
+            self.home
+                .update(cx, |home, cx| home.show_threads(threads, cx));
+        }
+        self.find(place, window, cx);
+    }
+    /// Reads what a list shows that is no list of conversations. The one that is there already stays as it is.
+    fn find(&mut self, place: &Place, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(of) = Of::place(place) else { return };
+        let kept = self.found.as_ref();
+        if !kept.is_some_and(|found| found.read(cx).of == of) {
+            let book = self.book.clone();
+            self.found = Some(cx.new(|cx| Found::new(book, of, window, cx)));
+        }
+        cx.notify();
     }
 
     /// Opens a conversation in a window of its own. The client goes on with the others.
@@ -245,23 +298,16 @@ impl Chat {
         open_apart(place, name.unwrap_or_default(), kind, page, window, cx);
         let of = |place: &Place| matches!(place, Place::Room(one) if one.room == room);
         if of(&self.place) {
-            let then = if of(&then) { Place::Home } else { then };
-            open(then.route(), window, cx);
+            match then {
+                Place::Room(_) | Place::App(_) if !of(&then) => open(then.route(), window, cx),
+                _ => self.leave(window, cx),
+            }
         }
     }
     /// A conversation was pressed in a list. It opens here, and a second press takes it into its own window.
     fn press_room(&mut self, room: &str, to: Route, window: &mut Window, cx: &mut Context<Self>) {
         self.pressed = Some(Pressed::now(room.to_owned(), self.place.clone()));
         open(to, window, cx);
-    }
-
-    fn set_split(&mut self, split: bool, cx: &mut Context<Self>) {
-        self.split = split;
-        self.home.update(cx, |home, cx| {
-            home.beside = split;
-            cx.notify();
-        });
-        cx.notify();
     }
 
     /// Goes on in a place that is known better now than its address says.
@@ -417,34 +463,34 @@ impl Chat {
     }
 
     /// How the width of the window is shared now.
-    fn shares(&self, window: &Window, cx: &App) -> Shares {
-        let whole = ows_ui::frame::inner(window).size.width;
-        let free = match self.with {
-            Some(room) => room,
-            None if self.apart => whole,
-            None => whole - APPS - LISTS,
+    fn shares(&mut self, window: &Window, cx: &App) -> Shares {
+        let whole = match self.room_for.get() {
+            Pixels::ZERO => ows_ui::frame::inner(window).size.width,
+            measured => measured,
         };
         let talks = matches!(&self.place, Place::Room(place) if place.task.is_none());
         let beside = talks && (self.thread.is_some() || self.panel.is_some());
-        let pane = (free * 0.43).clamp(px(320.), px(400.));
-        let left = if beside { free - pane } else { free };
-        let home = !self.apart && self.with.is_none() && left >= HOME + LEAST;
-        let list = split::width(self.home_share, left);
-        let room = if self.split && home {
-            left - list
-        } else {
-            left
+        let lists = !self.apart && self.with.is_none();
+        // What stands beside the conversation has its room, too, before the lists have theirs.
+        let rest = if beside { LEAST + PANE } else { LEAST };
+        self.taken = self.columns.take(whole, rest);
+        let free = match self.with {
+            Some(room) => room,
+            None if lists => whole - self.taken.groups.unwrap_or_default() - self.taken.list,
+            None => whole,
         };
+        let pane = (free * 0.43).clamp(PANE, px(400.));
+        let left = if beside { free - pane } else { free };
+        // Exactly enough is enough, however the parts of a pixel add up.
+        let little = left < LEAST - px(1.);
         // The name of the space's agent stands beside the buttons, too.
         let open = self.room.ready();
         let agent = open.is_some_and(|open| open.read(cx).room.agent.is_some());
         Shares {
             pane,
-            covers: beside && (left < LEAST || (self.wide && self.thread.is_none())),
-            little: left < LEAST,
-            home,
-            list,
-            narrow: room < px(if agent { 660. } else { 520. }),
+            covers: beside && (little || (self.wide && self.thread.is_none())),
+            little,
+            narrow: left < px(if agent { 660. } else { 520. }),
         }
     }
 
@@ -468,10 +514,7 @@ impl Chat {
         };
         let body = |view: AnyElement| div().flex_1().min_h_0().child(view);
         if let Some((_, timeline)) = &self.thread {
-            let back = RoomPlace {
-                beside_home: place.beside_home,
-                ..RoomPlace::of(&place.room)
-            };
+            let back = RoomPlace::of(&place.room);
             let close = icon_button("close-thread", "close", cx.text("chat.closeThread"))
                 .on_click(move |_, window, cx| open(back.route(), window, cx))
                 .named("close-thread");
@@ -532,22 +575,10 @@ impl Chat {
                 let feed = self.feed.clone().map(|feed| feed.into_any_element());
                 return feed.unwrap_or_else(|| Self::nothing_open(cx));
             }
-            _ if self.book.read(cx).absent => {
-                let (title, lead) = ("chat.notSetUp", "chat.notSetUpHint");
-                let words = empty("comment", cx.text(title), Some(cx.text(lead)), cx);
-                return words.named("not-set-up").into_any_element();
-            }
-            Place::Home | Place::Threads if self.split && shares.home => {
-                return self.beside_home(Self::nothing_open(cx), shares.list, cx);
-            }
-            Place::Home | Place::Threads => return self.home.clone().into_any_element(),
             Place::Room(place) => place,
-            _ => {
-                let found = self.found.clone().map(|found| found.into_any_element());
-                return found.unwrap_or_else(|| Self::nothing_open(cx));
-            }
+            _ => return Self::nothing_open(cx),
         };
-        let conversation = match &self.room {
+        match &self.room {
             _ if place.task.is_some() => {
                 let run = self.run.clone().map(|run| run.into_any_element());
                 run.unwrap_or_else(|| Self::nothing_open(cx))
@@ -575,21 +606,12 @@ impl Chat {
                     .child(div().flex_1().min_h_0().child(timeline.clone()))
                     .into_any_element()
             }
-        };
-        if place.beside_home && self.split && shares.home {
-            self.beside_home(conversation, shares.list, cx)
-        } else {
-            conversation
         }
     }
 }
 
-/// What the bar of apps, the list of conversations and the list of Home take of the window's width, and the least a
-/// conversation can be read in.
-const APPS: Pixels = px(72.);
-const LISTS: Pixels = px(272.);
-const HOME: Pixels = px(360.);
-const LEAST: Pixels = px(360.);
+/// The least a thread or a tool of the conversation is read in.
+const PANE: Pixels = px(320.);
 
 /// How the width of the window is shared.
 struct Shares {
@@ -598,9 +620,6 @@ struct Shares {
     /// or the conversation's place, where there is no room for both.
     covers: bool,
     little: bool,
-    /// The list of Home has room beside a conversation, and is this wide there.
-    home: bool,
-    list: Pixels,
     /// The conversation has too little room for all of its buttons.
     narrow: bool,
 }
@@ -623,6 +642,20 @@ impl Page for Chat {
         if members {
             self.tool = Some(Tool::Members);
         }
+        let leaves = std::mem::take(&mut self.leaves);
+        if let Some(group) = Group::of(&place) {
+            if !(leaves && place == Place::Home) {
+                self.show_list(group, &place, window, cx);
+            }
+            // Any other list than Home is looked through beside what is open, and the address stays with that: whoever
+            // asks where the person is gets the conversation they still see.
+            if place != Place::Home {
+                if let Place::Room(still) = &self.place {
+                    open(still.route(), window, cx);
+                }
+                return;
+            }
+        }
         if place == self.place {
             return;
         }
@@ -633,21 +666,8 @@ impl Page for Chat {
         };
         self.home.update(cx, |home, cx| {
             home.open = open_now;
-            if matches!(place, Place::Home | Place::Threads) {
-                home.show_threads(place == Place::Threads, cx);
-            }
             cx.notify();
         });
-        if let Some(of) = Of::place(&place) {
-            let kept = self
-                .found
-                .as_ref()
-                .is_some_and(|found| found.read(cx).of == of);
-            if !kept {
-                let book = self.book.clone();
-                self.found = Some(cx.new(|cx| Found::new(book, of, window, cx)));
-            }
-        }
         if let Place::App(app) = &place {
             let app = app.clone();
             self.feed = Some(cx.new(|cx| Feed::new(app, cx)));
@@ -716,7 +736,33 @@ impl Render for Chat {
             let main = self.main(&shares, cx);
             div().flex_1().min_w_0().h_full().child(main)
         });
+        let open = row()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .items_start()
+            .children(main)
+            .children(self.pane(&shares, cx));
+        let open = if self.apart || self.with.is_some() {
+            open.into_any_element()
+        } else {
+            self.beside_lists(open, self.taken, cx)
+        };
+        // How the room is shared depends on how much the shell leaves, which is known once it was drawn.
+        let (known, view) = (self.room_for.clone(), cx.entity().downgrade());
+        let measure = canvas(
+            move |place, _, cx| {
+                if known.replace(place.size.width) != place.size.width {
+                    let view = view.clone();
+                    cx.defer(move |cx| {
+                        let _ = view.update(cx, |_, cx| cx.notify());
+                    });
+                }
+            },
+            |_, _, _, _| {},
+        );
         row()
+            .relative()
             .capture_any_mouse_down(cx.listener(|this, press, window, cx| {
                 if let Some((room, before)) = Pressed::again(&mut this.pressed, press) {
                     cx.stop_propagation();
@@ -725,9 +771,8 @@ impl Render for Chat {
             }))
             .items_start()
             .size_full()
-            .children((!self.apart && self.with.is_none()).then(|| self.side(cx)))
-            .children(main)
-            .children(self.pane(&shares, cx))
+            .child(measure.absolute().size_full())
+            .child(open)
             .children(self.menu.as_ref().map(Popped::draw))
     }
 }
@@ -736,19 +781,17 @@ impl Render for Chat {
 mod tests {
     /// What begins like the id of a text and is none, apart from the capabilities the client calls: names the server
     /// gives, and names under which something is kept.
-    const NO_TEXTS: [&str; 14] = [
+    const NO_TEXTS: [&str; 12] = [
         "chat.agent.decision",
         "chat.agent.welcome",
+        "chat.columns",
         "chat.externalMessaging",
         "chat.externalSpaces",
         "chat.groups",
-        "chat.homeShare",
         "chat.join.admit",
         "chat.message",
         "chat.messages",
         "chat.secretary.prepare",
-        "chat.section.places",
-        "chat.split",
         "chat.voice",
         "chat.voiceMode",
     ];

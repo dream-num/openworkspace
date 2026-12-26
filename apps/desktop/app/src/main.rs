@@ -86,6 +86,7 @@ fn begin(cx: &mut App) {
     ows_sync_folder::begin(cx);
     ows_copilot::begin(cx);
     ows_notices::settings().add(cx);
+    ows_chat::settings().add(cx);
 }
 
 fn device() -> String {

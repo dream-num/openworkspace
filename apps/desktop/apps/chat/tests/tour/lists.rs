@@ -1,7 +1,7 @@
 //! Everything that happened, the mentions, the stars, the threads and the search.
 
 use crate::{Sample, ask, calls::led, open, tours};
-use ows_ui::{Language, tour::Tour};
+use ows_ui::Language;
 use serde_json::{Value, json};
 
 tours!(lists);
@@ -29,7 +29,7 @@ fn lists(look: &str, language: Language, mark: &str) {
 
     let mut tour = open("chat-lists", look, language).unwrap();
     tour.wait("go home");
-    tour.wait(&format!("home {}", sample.name));
+    tour.wait(&format!("room {}", sample.name));
     // One's own agent stands first among the agents, as on the page, and leads to the conversation with it.
     tour.wait("own-agent");
     tour.shot("home");
@@ -43,12 +43,12 @@ fn lists(look: &str, language: Language, mark: &str) {
     tour.pass(std::time::Duration::from_secs(8));
     tour.click("only-threads");
     tour.wait(&format!("home-thread {}", sample.name));
-    tour.wait_gone(&format!("home {}", sample.name));
+    tour.wait_gone(&format!("room {}", sample.name));
     tour.shot("threads");
     tour.click("only-threads");
-    tour.wait(&format!("home {}", sample.name));
+    tour.wait(&format!("room {}", sample.name));
     tour.click("only-unread");
-    tour.wait(&format!("home {}", sample.name));
+    tour.wait(&format!("room {}", sample.name));
     tour.click("go star");
     tour.wait("found The violet folder is on your desk");
     tour.shot("starred");
@@ -74,20 +74,9 @@ fn lists(look: &str, language: Language, mark: &str) {
     tour.click("mentions-all");
     tour.wait("found @Ada Lovelace please read it");
 
-    // The threads that are open unfold below their conversation.
-    let unfold = format!("unfold {}", sample.name);
-    tour.click(&unfold);
-    tour.wait("branch The violet folder is on your desk");
-    tour.pass(std::time::Duration::from_millis(400));
-    tour.shot("branches");
-    tour.click("branch The violet folder is on your desk");
-    tour.wait("thread");
-    tour.click(&unfold);
-    tour.wait_gone("branch The violet folder is on your desk");
-
-    // The settings, and conversations beside the list of Home.
+    // The settings.
     tour.click("chat-settings");
-    tour.wait("setting-split");
+    tour.wait("setting-receipts");
     tour.pass(std::time::Duration::from_millis(400));
     tour.shot("settings");
     let receipts = || ask(&sample.me, "chat.preference.update", json!({}))["readReceipts"].clone();
@@ -100,27 +89,6 @@ fn lists(look: &str, language: Language, mark: &str) {
         });
     }
     assert_eq!(receipts(), before);
-    tour.click("setting-split");
     tour.keys("escape");
-    tour.wait_gone("setting-split");
-    tour.click("go home");
-    tour.click("only-unread");
-    tour.click(&format!("home {}", sample.name));
-    tour.wait("home-list");
-    tour.wait("timeline");
-    tour.pass(std::time::Duration::from_millis(500));
-    tour.shot("split");
-    // The line between the two is drawn, and stands where it was after two clicks.
-    let line = |tour: &mut Tour| f32::from(tour.wait("home-grip").center().x);
-    let stood = line(&mut tour);
-    tour.take_up("home-grip");
-    tour.carry_by(90., 0.);
-    tour.let_go();
-    tour.pass(std::time::Duration::from_millis(400));
-    let stands = line(&mut tour);
-    assert!((60. ..120.).contains(&(stands - stood)), "{stood} {stands}");
-    tour.shot("wider");
-    tour.double_click("home-grip");
-    tour.pass(std::time::Duration::from_millis(400));
-    assert_eq!(line(&mut tour), stood);
+    tour.wait_gone("setting-receipts");
 }

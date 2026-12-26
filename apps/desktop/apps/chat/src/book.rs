@@ -3,7 +3,8 @@
 
 use crate::{
     secretary::{self, Prepared},
-    sections::{GROUPS, PLACES, Places},
+    sections::GROUPS,
+    style,
     wire::{ListRooms, Room},
 };
 use gpui::{
@@ -26,6 +27,8 @@ pub struct Book {
     /// The workspace has no message server, so nobody writes to anybody here.
     pub absent: bool,
     pub settings: chat::PreferenceUpdateOutput,
+    /// How messages look to the person.
+    pub style: style::View,
     pub sections: Vec<chat::section_list::Section>,
     pub invitations: Vec<chat::invitation_list::Invitation>,
     /// The person's own agent, which stands first among the agents.
@@ -44,8 +47,6 @@ pub struct Book {
     pub collects: bool,
     /// Conversations the person keeps under the other one of the two sections the chat has itself, on this computer.
     pub groups: HashMap<String, String>,
-    /// Where those two sections stand among the person's own, on this computer.
-    pub places: Places,
     /// Conversations something happened in since they were read.
     changed: HashSet<String>,
     whole: bool,
@@ -82,6 +83,7 @@ impl Book {
             status: chat::StatusGetOutput::default(),
             absent: false,
             settings: chat::PreferenceUpdateOutput::default(),
+            style: style::View::default(),
             sections: vec![],
             invitations: vec![],
             own: None,
@@ -93,7 +95,6 @@ impl Book {
             collects: false,
             guest_spaces: false,
             groups: Workspace::of(cx).store.choice(GROUPS).unwrap_or_default(),
-            places: Workspace::of(cx).store.choice(PLACES).unwrap_or_default(),
             changed: HashSet::new(),
             whole: false,
             reading: None,
@@ -118,6 +119,7 @@ impl Book {
             }
         });
         self.read_settings(cx);
+        self.read_style(cx);
         self.read_sections(cx);
         self.read_invitations(cx);
         self.read_emoji(cx);
@@ -242,6 +244,8 @@ impl Book {
             self.read_invitations(cx);
         } else if kind.starts_with("emoji.") {
             self.read_emoji(cx);
+        } else if kind.starts_with("style.") {
+            return self.read_style(cx);
         } else if kind == "preference.changed" || kind == "policy.changed" {
             self.read_settings(cx);
         }

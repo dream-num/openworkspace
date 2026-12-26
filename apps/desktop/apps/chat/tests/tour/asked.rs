@@ -32,6 +32,7 @@ fn asked(look: &str, language: Language, mark: &str) {
     };
     let mut tour = open("chat-asked", look, language).unwrap();
     let agent = format!("agent {}", home["name"].as_str().unwrap());
+    tour.click("go apps");
     tour.wait(&agent);
     tour.click(&agent);
     tour.wait("agent-question");

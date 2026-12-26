@@ -15,10 +15,11 @@ fn groups(look: &str, language: Language, mark: &str) {
     let Some(sample) = Sample::new(mark) else {
         return;
     };
-    let found = json!({ "query": "Bob", "kinds": ["member"] });
-    let bob = ask(&sample.me, "chat.recipient.search", found)["results"][0]["id"].clone();
+    let Some((third, _)) = sample.third() else {
+        return;
+    };
     let name = format!("{} trio", sample.name);
-    let made = json!({ "kind": "group", "name": name, "people": [sample.grace, bob] });
+    let made = json!({ "kind": "group", "name": name, "people": [sample.grace, third] });
     let made = ask(&sample.me, "chat.conversation.create", made);
     let now = || {
         let input = json!({ "conversation": made["id"] });

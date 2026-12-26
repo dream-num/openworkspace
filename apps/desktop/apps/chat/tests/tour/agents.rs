@@ -2,7 +2,7 @@
 //! without agents for spaces has nothing to walk through here. The summary comes from a model; the walk tells the
 //! stand-in at `OWS_TOUR_MODEL` what to answer.
 
-use crate::{Sample, ask, open, script, tours};
+use crate::{Sample, ask, leave, open, script, tours};
 use ows_ui::Language;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -142,7 +142,7 @@ fn agents(look: &str, language: Language, mark: &str) {
     tour.wait_gone("panel");
 
     // What came while one was away, summed up where it begins.
-    tour.click("go home");
+    leave(&mut tour);
     tour.wait_gone("room-title");
     let points = json!({ "points": [{ "text": "The van comes at nine.", "messages": [1, 2] }] });
     // As the summary asks it, so that the space's own agent, which reads the message too, does not take the answer.

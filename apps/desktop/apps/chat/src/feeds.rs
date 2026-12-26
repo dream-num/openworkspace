@@ -6,16 +6,15 @@ use crate::{
     answers::{self, Answers},
     found::sieve_button,
     marks,
-    place::Place,
-    rows::FACES,
-    side::Shown,
+    place::{Place, RoomPlace},
+    rows::{FACE, Row, over, placed},
 };
 use gpui::{
     AnyElement, App, Context, Entity, FontWeight, IntoElement, ListAlignment, ListState,
     ParentElement, Render, SharedString, Styled, Subscription, Task, Window, div, list, prelude::*,
     px,
 };
-use gpui_component::button::ButtonVariants;
+use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::notifications::{
     NotificationCount, NotificationCountInput, NotificationList, NotificationListInput,
     NotificationRead, NotificationReadInput,
@@ -25,9 +24,10 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
         Parts, button, column, empty, failed, heading, icon_button, main_head, quiet, row,
-        side_row, symbol, toast_problem, waiting,
+        toast_problem, waiting,
     },
-    pieces::{app_shape, app_tile},
+    people::agent,
+    pieces::app_tile,
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -36,6 +36,8 @@ use std::{
 };
 
 const PAGE: i64 = 30;
+/// How many notices are looked at for the latest of each app.
+const LATEST: i64 = 60;
 /// How long something is in sight until it counts as read.
 const GLANCE: Duration = Duration::from_millis(600);
 
@@ -118,9 +120,10 @@ pub fn mention_sources(cx: &App) -> Vec<Source> {
     source.collect()
 }
 
-/// How much each app told that is still unread, for the list.
+/// How much each app told that is still unread, and what it told last, for the list.
 pub struct Counts {
     unread: Vec<(String, String, i64)>,
+    last: Vec<Notification>,
     _follows: Subscription,
 }
 impl Counts {
@@ -128,12 +131,14 @@ impl Counts {
         let follows = cx.follow(&["notifications."], Self::read);
         let mut this = Self {
             unread: vec![],
+            last: vec![],
             _follows: follows,
         };
         this.read(cx);
         this
     }
     fn read(&mut self, cx: &mut Context<Self>) {
+        self.read_last(cx);
         let input = NotificationCountInput {
             by_source: Some(true),
         };
@@ -143,6 +148,39 @@ impl Counts {
             let counts = sources.map(|one| (one.app, one.category, one.unread));
             this.unread = counts.collect();
         });
+    }
+    /// The latest of each app is among the latest of all, or it was so long ago that its line does without.
+    fn read_last(&mut self, cx: &mut Context<Self>) {
+        let sources = tellers(cx).flat_map(|teller| teller.sources);
+        let sources: Vec<_> = sources
+            .map(|source| Source {
+                app: source.0.into(),
+                category: source.1.map(str::to_owned),
+            })
+            .collect();
+        if sources.is_empty() {
+            return;
+        }
+        let input = NotificationListInput {
+            sources: Some(sources),
+            limit: Some(LATEST),
+            ..Default::default()
+        };
+        cx.call::<NotificationList>(input, |this, answer, cx| {
+            if let Ok(page) = answer {
+                this.last = page.notifications;
+                cx.notify();
+            }
+        });
+    }
+    /// What an app told last.
+    fn last(&self, teller: &Teller) -> Option<&Notification> {
+        let of = |told: &&Notification| teller.told(&told.app, &told.category);
+        self.last.iter().find(of)
+    }
+    /// How much all of them told that is still unread.
+    pub fn all(&self, cx: &App) -> i64 {
+        tellers(cx).map(|teller| self.of(teller)).sum()
     }
     /// How often the other apps say the person was mentioned.
     pub fn mentions(&self, cx: &App) -> usize {
@@ -160,40 +198,78 @@ impl Counts {
 }
 
 impl Chat {
-    /// The apps that tell the person things, below the conversations.
-    pub fn apps(&self, cx: &mut Context<Self>) -> Parts {
+    /// The organization's agents, each in the space it can be asked in, and the apps that tell the person things.
+    pub fn apps(&self, cx: &mut Context<Self>) -> AnyElement {
+        let agents = self.book.read(cx).agents.clone();
         let mut out: Parts = vec![];
-        if tellers(cx).next().is_some() {
-            out.push(self.section_head("apps", cx.text("chat.apps"), cx));
+        if !agents.is_empty() {
+            out.push(over(cx.text("chat.agents"), cx));
         }
-        if Shown::of("apps", cx).closed {
-            return out;
+        for one in agents {
+            let place = RoomPlace {
+                ask: Some(one.address.clone()),
+                ..RoomPlace::of(&one.conversation)
+            };
+            let here = matches!(&self.place, Place::Room(now) if now.room == place.room && now.ask == place.ask);
+            let face = crate::mention::face(&one.face);
+            let face = agent(&one.address, one.name.clone(), Some(face), "idle", FACE);
+            let route = place.route();
+            let line = Row {
+                id: SharedString::from(format!("{} {}", one.address, one.conversation)).into(),
+                open: here,
+                face: face.into_any_element(),
+                head: row().child(div().truncate().child(ows_ui::cut::cut(one.name.clone()))),
+                words: vec![quiet(one.space.clone(), cx).truncate()],
+                at: None,
+                new: None,
+                tools: vec![],
+            };
+            let line = line.draw(cx);
+            let line = line.on_click(move |_, window, cx| open(route.clone(), window, cx));
+            out.push(placed(line.named(format!("agent {}", one.name))));
         }
-        for teller in tellers(cx) {
+        let mut told: Vec<_> = tellers(cx)
+            .map(|teller| (teller, self.counts.read(cx).last(teller).cloned()))
+            .collect();
+        if !out.is_empty() && !told.is_empty() {
+            out.push(over(cx.text("chat.apps"), cx));
+        }
+        told.sort_by_key(|(_, last)| std::cmp::Reverse(last.as_ref().map(|last| last.at)));
+        for (teller, last) in told {
             let route = Place::App(teller.id.into()).route();
             let here = matches!(&self.place, Place::App(app) if app == teller.id);
             let waiting = self.counts.read(cx).of(teller);
-            let icon = row()
-                .flex_none()
-                .size(px(24.))
-                .justify_center()
-                .child(symbol(app_shape(teller.id)).size(px(18.)));
-            let line = side_row(teller.name, here, cx)
-                .pl(px(FACES))
-                .child(icon)
-                .child(
-                    div()
-                        .flex_1()
-                        .truncate()
-                        .when(waiting > 0, |name| name.font_weight(FontWeight::BOLD))
-                        .child(ows_ui::cut::cut(cx.text(teller.name))),
-                )
-                .children(marks::new_in_side(waiting, here, cx))
-                .on_click(move |_, window, cx| open(route.clone(), window, cx))
-                .named(format!("feed {}", teller.id));
-            out.push(line.into_any_element());
+            let name = div()
+                .truncate()
+                .when(waiting > 0, |name| name.font_weight(FontWeight::BOLD))
+                .child(ows_ui::cut::cut(cx.text(teller.name)));
+            let ink = cx.paint().on_surface;
+            let words = last.as_ref().map(|last| {
+                quiet(last.title.clone(), cx)
+                    .truncate()
+                    .when(waiting > 0, |words| words.text_color(ink))
+            });
+            let line = Row {
+                id: teller.name.into(),
+                open: here,
+                face: app_tile(teller.id, FACE, cx).into_any_element(),
+                head: row().child(name),
+                words: words.into_iter().collect(),
+                at: last.map(|last| cx.clock().short(last.at).into()),
+                new: marks::new(waiting, cx).map(IntoElement::into_any_element),
+                tools: vec![],
+            };
+            let line = line.draw(cx);
+            let line = line.on_click(move |_, window, cx| open(route.clone(), window, cx));
+            out.push(placed(line.named(format!("feed {}", teller.id))));
         }
-        out
+        column()
+            .size_full()
+            .pt(px(6.))
+            .pb(px(12.))
+            .children(out)
+            .overflow_y_scrollbar()
+            .into_any_element()
     }
 }
 

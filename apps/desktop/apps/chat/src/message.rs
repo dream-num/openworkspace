@@ -1,26 +1,36 @@
 //! One message as it stands in a timeline: who wrote it and when, what it says and carries, and what people did with it.
 
 use crate::{
-    actions::who, agent::agent_mark, card, frame::inline_action, kinds, links, place::RoomPlace,
-    profile::open_person, rich, sending::Unsent, stickers, timeline::Timeline, wire::Post,
+    actions::who,
+    agent::agent_mark,
+    card,
+    frame::inline_action,
+    kinds, links,
+    place::RoomPlace,
+    pointing::Part,
+    profile::open_person,
+    rich,
+    sending::Unsent,
+    stickers,
+    style::{Fill, Layout, Menu, Names, TOOLS},
+    timeline::Timeline,
+    wire::Post,
 };
 use gpui::{
-    AnyElement, App, BoxShadow, Context, Div, FontWeight, IntoElement, ParentElement, SharedString,
-    Styled, Window, canvas, div, point, prelude::*, px,
+    AnyElement, App, BoxShadow, Context, Div, FontWeight, Hsla, IntoElement, ParentElement,
+    SharedString, Styled, Window, canvas, div, point, prelude::*, px,
 };
 use ows_api::chat;
 use ows_ui::{
     Named, Paints, When, Words, Workspace, kind, open,
-    parts::{column, quiet, row, symbol},
+    parts::{Avatar, column, quiet, row, symbol},
     people::{Face, agent, person},
 };
 
-pub fn sender_face(sender: &chat::message_get::Sender, size: f32, cx: &App) -> AnyElement {
+pub fn sender_face(sender: &chat::message_get::Sender, size: f32, cx: &App) -> Avatar {
     if sender.kind == "person" {
         let picture = sender.picture.clone();
-        return person(&sender.id, sender.name.clone(), picture, size, cx)
-            .square()
-            .into_any_element();
+        return person(&sender.id, sender.name.clone(), picture, size, cx);
     }
     let face = sender.face.clone().map(|face| Face {
         shape: face.shape,
@@ -28,8 +38,6 @@ pub fn sender_face(sender: &chat::message_get::Sender, size: f32, cx: &App) -> A
         eyes: face.eyes,
     });
     agent(&sender.id, sender.name.clone(), face, "idle", size)
-        .square()
-        .into_any_element()
 }
 
 fn name_of(sender: &chat::message_get::Sender, cx: &App) -> SharedString {
@@ -42,7 +50,11 @@ fn name_of(sender: &chat::message_get::Sender, cx: &App) -> SharedString {
 /// The name of whoever wrote a message, which opens the card of a person.
 fn sender_name(sender: &chat::message_get::Sender, cx: &App) -> AnyElement {
     let name = name_of(sender, cx);
-    let shown = div().font_weight(FontWeight::BOLD).child(name.clone());
+    let shown = div()
+        .min_w_0()
+        .truncate()
+        .font_weight(ows_ui::MEDIUM)
+        .child(name.clone());
     let known = sender.kind == "person"
         && sender.platform.is_none()
         && sender.state.as_deref() != Some("erased");
@@ -88,22 +100,52 @@ fn marks(sender: &chat::message_get::Sender, cx: &App) -> Vec<AnyElement> {
     }
 }
 
-/// The frame of a message: the picture's place on the left, the content beside it. One that begins with a picture
-/// stands a little apart from what was said before.
-fn frame(headed: bool, gutter: impl IntoElement) -> Div {
+/// The frame of a message: the picture's place at the start, the content beside it. One's own at the end of the line
+/// have no picture. Those that follow one another stand close, save where nothing but the text is drawn.
+pub fn frame(layout: &Layout, headed: bool, mine: bool, face: impl IntoElement) -> Div {
+    let apart = headed || layout.style.fill(mine) == Fill::None;
+    let face = div()
+        .flex_none()
+        .w(px(layout.gutter))
+        .flex()
+        .justify_center()
+        .child(face);
     row()
-        .group(MESSAGE)
         .w_full()
         .items_start()
         .relative()
-        .gap(px(10.))
-        .px(px(20.))
-        .pt(px(if headed { 8. } else { 6. }))
+        .gap(px(layout.gap))
+        .px(px(layout.edge))
+        .when(apart, |row| row.pt(px(6.)))
         .pb(px(6.))
-        .child(div().w(px(36.)).flex_none().child(gutter))
+        .when(!layout.at_end(mine), |row| row.child(face))
 }
-/// What of a message is seen only while the pointer is on it listens to this.
-const MESSAGE: &str = "message";
+/// The picture beside the first of someone's messages, level with the name or, where names are brief, with the bubble.
+pub fn face(layout: &Layout, avatar: Avatar) -> Div {
+    let flat = layout.style.flat();
+    div()
+        .when(!flat, |face| face.pt(px(2.)))
+        .when(layout.style.names == Names::Compact, |face| {
+            face.mt(px(HEAD))
+        })
+        .child(if flat { avatar.square() } else { avatar })
+}
+/// How high the line of the name is, with and without a name.
+const HEAD: f32 = 20.;
+
+/// What a message says, on the ground that whoever reads it chose. The corner at the writer's side is small.
+pub fn bubble(ground: Option<Hsla>, at_end: bool) -> Div {
+    let body = column().min_w_0().max_w_full();
+    let Some(ground) = ground else {
+        return body;
+    };
+    let body = body.px(px(12.)).py(px(8.)).bg(ground).rounded(px(20.));
+    if at_end {
+        body.rounded_br(px(4.))
+    } else {
+        body.rounded_bl(px(4.))
+    }
+}
 
 pub fn draw(
     timeline: &Timeline,
@@ -114,114 +156,175 @@ pub fn draw(
 ) -> AnyElement {
     let paint = cx.paint();
     if let Some(notice) = post.notice.as_ref().filter(|notice| notice.kind == "call") {
-        return kinds::call(post, notice, cx);
+        return kinds::call(post, notice, &timeline.layout(), cx);
     }
     if timeline.room.blocks(&post.sender.id) && !timeline.revealed.contains(&post.id) {
-        return hidden(post, cx);
+        return hidden(timeline, post, cx);
     }
     if let Some(notice) = &post.notice {
         let words = crate::notice::said(notice, timeline, cx);
         return quiet(words, cx)
             .relative()
             .w_full()
-            .px(px(20.))
+            .px(px(24.))
             .py(px(6.))
             .text_center()
             .named(format!("told {}", notice.kind))
             .into_any_element();
     }
+    let id = post.id.clone();
+    let layout = timeline.layout();
+    let mine = post.is_mine(&Workspace::of(cx).me.user.id);
+    let end = layout.at_end(mine);
+    let brief = layout.style.names == Names::Compact;
+    let time = cx.clock().time(post.sent_at);
+
     // One that follows another of the same person says its time only when it is looked at.
     let gutter = if headed {
-        sender_face(&post.sender, 36., cx)
-    } else {
+        face(&layout, sender_face(&post.sender, layout.face, cx)).into_any_element()
+    } else if !brief && timeline.looks_at(&id) {
         // `10:32 AM` is wider than a face. On a second line it would push the next message away.
-        let time = quiet(cx.clock().time(post.sent_at), cx)
+        let time = quiet(time.clone(), cx)
             .absolute()
             .left(px(-8.))
             .right(px(-8.))
             .text_size(px(11.))
             .line_height(px(20.))
             .whitespace_nowrap()
-            .text_center()
-            .opacity(0.)
-            .group_hover(MESSAGE, |time| time.opacity(1.));
-        div().relative().h(px(20.)).child(time).into_any_element()
-    };
-    // How far it came stands beside its time, and behind its words where the time is not told again.
-    let mut state: Vec<_> = timeline.receipt(post, cx).into_iter().collect();
-    state.extend(timeline.fades(post, cx).map(IntoElement::into_any_element));
-    let beside = if headed {
-        std::mem::take(&mut state)
+            .text_center();
+        let level = if layout.style.fill(mine) == Fill::None {
+            0.
+        } else {
+            8.
+        };
+        let place = div().relative().w_full().mt(px(level)).h(px(20.));
+        place.child(time).into_any_element()
     } else {
-        vec![]
+        div().into_any_element()
     };
+    let mut fades = timeline.fades(post, cx);
     let head = headed.then(|| {
+        let told = if brief {
+            timeline.time_over(&id, cx)
+        } else {
+            Some(time.into())
+        };
+        let mut told = told.map(|time| quiet(time, cx).flex_none().relative().named("time"));
+        let app = post.sender.kind != "person";
+        let named = !brief || app || matches!(timeline.room.kind(), "group" | "space");
         row()
+            .h(px(HEAD))
+            .max_w_full()
             .gap(px(8.))
-            .child(sender_name(&post.sender, cx))
-            .children(marks(&post.sender, cx))
-            .when(post.sender.external == Some(true), |head| {
-                head.child(crate::marks::outside(cx.text("chat.external"), cx))
+            .when(end && brief, |head| head.children(told.take()))
+            .when(named, |head| {
+                head.child(sender_name(&post.sender, cx))
+                    .children(marks(&post.sender, cx))
+                    .when(post.sender.external == Some(true), |head| {
+                        head.child(crate::marks::outside(cx.text("chat.external"), cx))
+                    })
             })
-            .child(quiet(cx.clock().time(post.sent_at), cx))
-            .children(beside)
+            .children(told)
+            .children(fades.take())
             .when(post.starred == Some(true) && post.is_whole(), |head| {
                 let star = symbol("star-fill").size(px(14.));
                 let star = div().relative().child(star.text_color(paint.primary));
                 head.child(star.named("starred"))
             })
     });
-    let voice = timeline.voice(post, cx);
-    let words = if !post.is_whole() {
-        Some(gone(timeline, post, cx).into_any_element())
-    } else if let Some(shown) = post.presented() {
-        let cards = post.links.as_deref().unwrap_or_default();
-        let room = timeline.room_for_cards();
-        Some(shown.draw(&post.id, cards, room, links::follow, window, cx))
-    } else if voice.is_some() || post.text.is_empty() || timeline.task_of(post).is_some() {
-        None
-    } else {
-        let blocks = crate::text::without_addresses(timeline.shown_blocks(post), &carded(post));
-        let large = (stickers::is_one(&post.text) || is_one_emoji(&post.text))
-            && post.quote.is_none()
-            && post.forwarded.is_none();
-        let words = rich::blocks(&post.id, &blocks, timeline.room.people(), window, cx);
-        Some(
-            words
-                .when(large, |words| words.text_size(px(36.)).line_height(px(48.)))
-                .into_any_element(),
-        )
+
+    let said = said(timeline, post, &layout, window, cx);
+    let hung = column()
+        .min_w_0()
+        .max_w_full()
+        .when(end, Styled::items_end)
+        .when(!end, Styled::items_start)
+        .children(files(timeline, post, window, cx))
+        .children(timeline.cards(post, window, cx));
+    // Behind the words, or behind what was attached where nothing was said.
+    let carries = !post.files.is_empty() || post.links.as_ref().is_some_and(|it| !it.is_empty());
+    let menu = match layout.menu {
+        Menu::Beside if said.is_none() && !carries => Menu::Above,
+        menu => menu,
     };
-    let behind = (!state.is_empty()).then(|| row().flex_none().gap(px(6.)).children(state));
-    let (words, below) = match (words, behind) {
-        (Some(words), Some(behind)) => {
-            let words = div().min_w_0().max_w_full().child(words);
-            let line = row().items_end().gap(px(6.)).child(words).child(behind);
-            (Some(line.into_any_element()), None)
-        }
-        (words, below) => (words, below),
+    let mut receipt = timeline.receipt(post, cx);
+    let tools = timeline.toolbar(post, menu, window, cx);
+    let (tools, mut behind) = match menu {
+        Menu::Beside => (None, tools),
+        _ => (tools, None),
     };
-    let id = post.id.clone();
+    let mut line = |body: AnyElement| {
+        let place = behind.take();
+        let place = place.map(|tools| div().relative().flex_none().size_0().child(tools));
+        let (before, after) = match receipt.take() {
+            receipt if end => (receipt, None),
+            receipt => (None, receipt),
+        };
+        row()
+            .min_w_0()
+            .max_w_full()
+            .items_end()
+            .gap(px(2.))
+            .children(before)
+            .child(body)
+            .children(after)
+            .children(place)
+    };
+    let (said, hung) = match said {
+        Some(said) => (Some(line(said)), hung),
+        None if carries => (
+            None,
+            column().max_w_full().child(line(hung.into_any_element())),
+        ),
+        None => (None, hung),
+    };
+
     let lit = timeline.target.as_deref() == Some(&post.id);
-    let name = format!("message {}", post.line(cx));
-    let bar = lit.then(|| {
+    let pointed = layout.menu == Menu::Row && timeline.is_at_hand(&id);
+    let ground = (lit || pointed).then(|| {
+        let flat = layout.style.flat();
+        let ground = if lit {
+            paint.surface_container
+        } else {
+            paint.state_hover
+        };
         div()
             .absolute()
-            .left_0()
-            .top_0()
-            .bottom_0()
-            .w(px(3.))
-            .bg(paint.primary)
+            .left(px(8.))
+            .right(px(8.))
+            .top(px(if headed || flat { 0. } else { -3. }))
+            .bottom(px(if flat { 0. } else { 3. }))
+            .rounded(px(12.))
+            .bg(ground)
+            .when(lit, |ground| {
+                ground.border_l_2().border_color(paint.primary)
+            })
     });
     // Tab reaches a message, and Enter opens there what the right button does. A click leaves the field its focus.
     let focus = SharedString::from(format!("focus {id}"));
     let focus = window.use_keyed_state(focus, cx, |_, cx| cx.focus_handle().tab_stop(true));
     let focus = focus.read(cx).clone();
+    let focused = focus.is_focused(window);
+    if focused != (timeline.focused.as_deref() == Some(&id)) {
+        let (view, id) = (cx.weak_entity(), id.clone());
+        cx.defer(move |cx| {
+            view.update(cx, |this, cx| this.focus_on(&id, focused, cx))
+                .ok();
+        });
+    }
     let at = timeline.focused_at.clone();
-    let place = focus.is_focused(window).then(|| {
+    let place = focused.then(|| {
         let told = at.clone();
+        let from = px(layout.words());
         canvas(
-            move |place, _, _| told.set(place.origin + point(px(66.), px(28.))),
+            move |place, _, _| {
+                let below = if end {
+                    point(place.size.width - px(240.), px(28.))
+                } else {
+                    point(from, px(28.))
+                };
+                told.set(place.origin + below);
+            },
             |_, _, _, _| {},
         )
         .absolute()
@@ -229,76 +332,139 @@ pub fn draw(
     });
     let ring = BoxShadow::new(px(0.), px(0.), paint.focus_ring);
     let ring = ring.spread_radius(px(2.)).inset();
-    frame(headed, gutter)
-        .id(SharedString::from(format!("row {id}")))
-        .track_focus(&focus)
-        .focus_visible(|row| row.shadow(vec![ring]))
-        .capture_any_mouse_down(|_, window, _| window.prevent_default())
-        .on_key_down(cx.listener({
-            let id = id.clone();
-            move |this, event: &gpui::KeyDownEvent, window, cx| {
-                let key = &event.keystroke;
-                let asks = matches!(key.key.as_str(), "enter" | "space" | "menu")
-                    || key.key == "f10" && key.modifiers.shift;
-                if asks && focus.is_focused(window) {
-                    cx.stop_propagation();
-                    this.open_menu(&id, at.get(), window, cx);
-                }
-            }
-        }))
-        .children(place)
-        .map(|row| {
-            let lit = lit.then_some(paint.surface_container);
-            let hover = lit.unwrap_or(paint.state_hover);
-            row.when_some(lit, |row, lit| row.bg(lit))
-                .hover(move |row| row.bg(hover))
+    let point_at = |id: &str| {
+        let id = id.to_owned();
+        cx.listener(move |this: &mut Timeline, over: &bool, _, cx| {
+            this.point(&id, Part::Message, *over, cx);
         })
-        .children(bar)
-        .on_hover(cx.listener({
-            let id = id.clone();
-            move |this, over: &bool, _, cx| {
-                if *over {
-                    this.hovered = Some(id.clone());
-                } else if this.hovered.as_ref() == Some(&id) {
-                    this.hovered = None;
-                }
-                cx.notify();
-            }
-        }))
-        .on_mouse_down(
-            gpui::MouseButton::Right,
-            cx.listener({
-                let id = id.clone();
-                move |this, event: &gpui::MouseDownEvent, window, cx| {
-                    this.open_menu(&id, event.position, window, cx);
-                }
-            }),
-        )
+    };
+    let (over_row, over_words) = match layout.menu {
+        Menu::Row => (Some(point_at(&id)), None),
+        _ => (None, Some(point_at(&id))),
+    };
+    let body = column()
+        .id(SharedString::from(format!("body {id}")))
+        .relative()
+        .min_w_0()
+        .max_w_full()
+        .when(end, Styled::items_end)
+        .when(!end, Styled::items_start)
+        .when_some(over_words, |body, over| body.on_hover(over))
+        .children(head)
+        .children(fades)
+        .children(said)
+        .children(timeline.translation_line(post, cx))
+        .children(timeline.run(post, window, cx))
+        .when(post.edited.is_some() && post.is_whole(), |body| {
+            body.child(quiet(cx.text("chat.edited"), cx))
+        })
+        .child(hung)
+        .children(reactions(timeline, post, window, cx))
+        .children(receipt)
+        .children(timeline.review(post, window, cx))
+        .children(replies(timeline, post, cx))
+        .named(format!("message {}", post.line(cx)));
+    div()
+        .relative()
+        .w_full()
+        .children(ground)
         .child(
-            column()
-                .flex_1()
-                .min_w_0()
-                .gap(px(2.))
-                .children(head)
-                .children(kinds::origin(post, cx))
-                .children(quote(timeline, post, cx))
-                .children(voice)
-                .children(words)
-                .children(timeline.translation_line(post, cx))
-                .children(timeline.run(post, window, cx))
-                .when(post.edited.is_some() && post.is_whole(), |body| {
-                    body.child(quiet(cx.text("chat.edited"), cx))
-                })
-                .children(files(timeline, post, window, cx))
-                .children(timeline.cards(post, window, cx))
-                .children(reactions(timeline, post, window, cx))
-                .children(below)
-                .children(timeline.review(post, window, cx))
-                .children(replies(timeline, post, cx)),
+            frame(&layout, headed, mine, gutter)
+                .id(SharedString::from(format!("row {id}")))
+                .rounded(px(12.))
+                .track_focus(&focus)
+                .focus_visible(|row| row.shadow(vec![ring]))
+                .capture_any_mouse_down(|_, window, _| window.prevent_default())
+                .on_key_down(cx.listener({
+                    let id = id.clone();
+                    move |this, event: &gpui::KeyDownEvent, window, cx| {
+                        let key = &event.keystroke;
+                        let asks = matches!(key.key.as_str(), "enter" | "space" | "menu")
+                            || key.key == "f10" && key.modifiers.shift;
+                        if asks && focus.is_focused(window) {
+                            cx.stop_propagation();
+                            this.open_menu(&id, at.get(), window, cx);
+                        }
+                    }
+                }))
+                .children(place)
+                .when_some(over_row, |row, over| row.on_hover(over))
+                .on_mouse_down(
+                    gpui::MouseButton::Right,
+                    cx.listener({
+                        let id = id.clone();
+                        move |this, event: &gpui::MouseDownEvent, window, cx| {
+                            this.open_menu(&id, event.position, window, cx);
+                        }
+                    }),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_1()
+                        .min_w_0()
+                        .when(end, Styled::justify_end)
+                        // The room behind a bubble that its menu takes.
+                        .when(menu == Menu::Beside, |beside| beside.pr(px(TOOLS + 8.)))
+                        .child(body),
+                )
+                .children(tools),
         )
-        .children(timeline.toolbar(post, window, cx))
-        .named(name)
         .into_any_element()
+}
+
+/// What a message says: its words and what it answers, in its bubble. An app that is nobody's agent has none, and
+/// neither has a voice, a picture that stands alone, or what is left of a message that was taken back.
+fn said(
+    timeline: &Timeline,
+    post: &Post,
+    layout: &Layout,
+    window: &mut Window,
+    cx: &mut Context<Timeline>,
+) -> Option<AnyElement> {
+    if !post.is_whole() {
+        return Some(gone(timeline, post, cx).into_any_element());
+    }
+    if let Some(shown) = post.presented() {
+        let cards = post.links.as_deref().unwrap_or_default();
+        let room = timeline.room_for_cards();
+        return Some(shown.draw(&post.id, cards, room, links::follow, window, cx));
+    }
+    let origin = kinds::origin(post, cx);
+    let mine = post.is_mine(&Workspace::of(cx).me.user.id);
+    let voice = timeline.voice(post, cx);
+    let agents = [
+        post.sender.personal_agent,
+        post.sender.organization_agent,
+        post.sender.space_agent,
+    ];
+    let speaks = post.sender.kind == "person" || agents.contains(&Some(true));
+    let ground = layout.style.fill(mine).ground(cx);
+    let ground = ground.filter(|_| speaks && voice.is_none());
+    let quote = quote(timeline, post, ground.is_some(), cx);
+    let words = !post.text.is_empty() && voice.is_none() && timeline.task_of(post).is_none();
+    let words = words.then(|| {
+        let blocks = crate::text::without_addresses(timeline.shown_blocks(post), &carded(post));
+        let large = (stickers::is_one(&post.text) || is_one_emoji(&post.text))
+            && quote.is_none()
+            && origin.is_none();
+        let words = rich::blocks(&post.id, &blocks, timeline.room.people(), window, cx);
+        let words = words.when(large, |words| words.text_size(px(36.)).line_height(px(48.)));
+        (words, large, blocks.is_empty())
+    });
+    // An address that stands as a card below leaves nothing to be said.
+    let words = words.filter(|(.., empty)| !empty);
+    if origin.is_none() && quote.is_none() && voice.is_none() && words.is_none() {
+        return None;
+    }
+    let large = words.as_ref().is_some_and(|(_, large, _)| *large);
+    let ground = ground.filter(|_| !large);
+    let body = bubble(ground, layout.at_end(mine))
+        .children(quote)
+        .children(origin)
+        .children(voice)
+        .children(words.map(|(words, ..)| words));
+    Some(body.into_any_element())
 }
 
 /// What the cards below a message stand for, by the ids their addresses end with.
@@ -326,6 +492,7 @@ fn files(
     let shown: Vec<_> = post.files.iter().filter(told).collect();
     (post.is_whole() && !shown.is_empty()).then(|| {
         let among = crate::resource::are_among(post);
+        let room = timeline.room_for_cards();
         let files = shown.into_iter().map(|file| {
             let access = file
                 .card
@@ -336,6 +503,7 @@ fn files(
                 clip,
                 access,
                 among,
+                room: room.into(),
                 player: player.map(|(player, _)| player.clone()),
             };
             card::draw(file, more, window, cx)
@@ -345,16 +513,19 @@ fn files(
         match among {
             true => {
                 let columns = (files.len() == 4).then_some(2);
-                crate::resource::side_by_side(files, timeline.room_for_cards(), columns)
+                crate::resource::side_by_side(files, room, columns)
             }
-            false => row().flex_wrap().items_start().gap(px(8.)).children(files),
+            false => {
+                let files = row().flex_wrap().items_start().gap(px(8.)).children(files);
+                files.max_w(room)
+            }
         }
         .pt(px(4.))
     })
 }
 
 /// A message of someone one has blocked: it stays hidden until it is asked for.
-fn hidden(post: &Post, cx: &mut Context<Timeline>) -> AnyElement {
+fn hidden(timeline: &Timeline, post: &Post, cx: &mut Context<Timeline>) -> AnyElement {
     let id = post.id.clone();
     let show = inline_action(format!("show {id}"), cx.text("chat.dm.showPost"), cx)
         .on_click(cx.listener(move |this, _, _, cx| {
@@ -362,7 +533,7 @@ fn hidden(post: &Post, cx: &mut Context<Timeline>) -> AnyElement {
             this.measure(&id, cx);
         }))
         .named("show-blocked");
-    frame(false, div())
+    frame(&timeline.layout(), true, false, div())
         .child(
             row()
                 .gap(px(6.))
@@ -409,7 +580,7 @@ fn gone(timeline: &Timeline, post: &Post, cx: &mut Context<Timeline>) -> Div {
 }
 
 /// The message this one answers.
-fn quote(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
+fn quote(timeline: &Timeline, post: &Post, in_bubble: bool, cx: &App) -> Option<Div> {
     let quote = post.quote.as_ref().filter(|_| post.is_whole())?;
     let sender = quote.sender.as_ref();
     if sender.is_some_and(|sender| timeline.room.blocks(&sender.id)) {
@@ -447,15 +618,23 @@ fn quote(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
     let body = column()
         .id(SharedString::from(format!("quote {}", post.id)))
         .relative()
-        .my(px(2.))
         .pl(px(30.))
         .pr(px(10.))
-        .py(px(4.))
+        .py(px(10.))
+        .line_height(px(20.))
+        .map(|quote| match in_bubble {
+            true => quote
+                .m(px(2.))
+                .rounded_t(px(18.))
+                .rounded_b(px(8.))
+                .bg(paint.surface),
+            false => quote.mb(px(4.)).rounded(px(8.)).bg(paint.surface_tonal),
+        })
         .child(
             div()
                 .absolute()
                 .left(px(10.))
-                .top(px(4.))
+                .top(px(8.))
                 .text_size(px(22.))
                 .line_height(px(28.))
                 .text_color(paint.primary)
@@ -465,9 +644,8 @@ fn quote(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
         .child(div().line_clamp(3).text_ellipsis().child(words))
         .when_some(place, |quote, place| {
             quote
-                .rounded(px(8.))
                 .cursor_pointer()
-                .hover(|quote| quote.bg(paint.state_hover))
+                .hover(|quote| quote.bg(paint.surface_hover))
                 .on_click(move |_, window, cx| open(place.clone(), window, cx))
         });
     Some(div().child(body.named(name)))
@@ -584,8 +762,8 @@ fn replies(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
 
 /// A message that has not arrived yet, or could not.
 pub fn draw_unsent(
+    timeline: &Timeline,
     unsent: &Unsent,
-    people: &[crate::wire::Person],
     window: &mut Window,
     cx: &mut Context<Timeline>,
 ) -> AnyElement {
@@ -637,14 +815,30 @@ pub fn draw_unsent(
         row().gap(px(6.)).child(icon).child(file.name.clone())
     });
     let files: Vec<_> = files.collect();
-    frame(false, div())
+    let layout = timeline.layout();
+    let end = layout.at_end(true);
+    let people = timeline.room.people();
+    let words = rich::blocks(&unsent.id, &blocks, people, window, cx);
+    let said = (!blocks.is_empty()).then(|| {
+        let bubble = bubble(layout.style.own.ground(cx), end);
+        bubble.child(words).opacity(0.6)
+    });
+    let body = column()
+        .min_w_0()
+        .max_w_full()
+        .when(end, Styled::items_end)
+        .when(!end, Styled::items_start)
+        .children(said)
+        .children(files)
+        .child(state);
+    frame(&layout, false, true, div())
         .child(
-            column()
+            div()
+                .flex()
                 .flex_1()
                 .min_w_0()
-                .child(rich::blocks(&unsent.id, &blocks, people, window, cx).opacity(0.6))
-                .children(files)
-                .child(state),
+                .when(end, Styled::justify_end)
+                .child(body),
         )
         .into_any_element()
 }

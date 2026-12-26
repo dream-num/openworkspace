@@ -225,13 +225,7 @@ impl Render for CatchUp {
             }
             _ => self.offer(cx),
         };
-        // It stands over the words of the messages, not over their pictures.
-        div()
-            .w_full()
-            .pl(px(66.))
-            .pr(px(20.))
-            .py(px(6.))
-            .child(body)
+        div().w_full().py(px(6.)).child(body)
     }
 }
 

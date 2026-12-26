@@ -78,11 +78,12 @@ fn moving(look: &str, language: Language, mark: &str) {
     // What is copied has the emoji, not the room it is drawn over.
     let message = tour.first("message All of them").unwrap();
     let place = tour.wait(&message);
-    let from = point(place.left() + gpui::px(60.), place.bottom() - gpui::px(10.));
-    let to = point(
-        place.right() - gpui::px(20.),
-        place.bottom() - gpui::px(10.),
-    );
+    // The words begin within the bubble, on its one line. The bar of the message below lies over them until the mouse
+    // has left it.
+    tour.hover("composer");
+    tour.pass(Duration::from_millis(300));
+    let from = point(place.left() + gpui::px(13.), place.center().y);
+    let to = point(place.right() - gpui::px(4.), place.center().y);
     tour.drag_between(from, to, |_| {});
     tour.picture("moving-chosen");
     tour.keys("secondary-c");

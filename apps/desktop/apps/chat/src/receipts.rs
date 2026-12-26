@@ -4,6 +4,7 @@
 use crate::{
     frame::quiet_action,
     new::reach,
+    style::Fill,
     timeline::{Row, Timeline},
     wire::Post,
 };
@@ -103,30 +104,43 @@ impl Timeline {
         }
         let count = self.receipts.counts.get(&post.id).copied();
         let direct = self.room.kind() == "direct";
-        let others = if direct {
-            1
+        let read = count.is_some_and(|count| count > 0);
+        let color = if read {
+            paint.success
         } else {
-            self.room
-                .member_count
-                .map_or(i64::MAX, |all| (all - 1).max(1))
+            paint.on_surface_variant
         };
-        let read = count.is_some_and(|count| count >= others);
-        let some = count.filter(|count| *count > 0 && !read);
-        let ring = if read {
-            "check_circle"
+        // A ring, in which stands how many have read it or, between two people, that the other one has.
+        let ring = row()
+            .flex_none()
+            .justify_center()
+            .rounded_full()
+            .border(px(1.5))
+            .border_color(color);
+        let ring = if direct {
+            let check = read.then(|| symbol("check").size(px(12.)));
+            ring.size(px(16.)).children(check)
         } else {
-            "radio_button_unchecked"
+            let count = count.map_or_else(|| "\u{2026}".to_owned(), |count| count.to_string());
+            ring.min_w(px(20.))
+                .h(px(20.))
+                .px(px(2.))
+                .text_size(px(11.))
+                .line_height(px(11.))
+                .font_weight(gpui::FontWeight::MEDIUM)
+                .child(count)
         };
+        // It is as high as a line of words with its bubble. Beside words alone it stands in their line.
+        let bare = self.layout().style.own == Fill::None && !post.text.is_empty();
         let mark = row()
             .id(SharedString::from(format!("receipt {}", post.id)))
             .relative()
             .flex_none()
-            .h(px(20.))
-            .gap(px(2.))
-            .text_color(paint.on_surface_variant)
-            .text_size(px(11.))
-            .child(symbol(ring).size(px(14.)))
-            .children(some.map(|count| count.to_string()));
+            .justify_center()
+            .size(px(if direct { 28. } else { 32. }))
+            .when(bare, |mark| mark.my(px(-6.)))
+            .text_color(color)
+            .child(ring);
         if direct {
             let label = cx.text(if read {
                 "chat.receipts.read"
@@ -146,10 +160,9 @@ impl Timeline {
         };
         let id = post.id.clone();
         let mark = mark
-            .px(px(3.))
-            .rounded(px(4.))
+            .rounded_full()
             .cursor_pointer()
-            .hover(|mark| mark.bg(paint.surface_container_high))
+            .hover(|mark| mark.bg(paint.state_hover))
             .tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
             .on_click(
                 cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {

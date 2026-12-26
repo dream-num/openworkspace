@@ -29,7 +29,8 @@ fn manage(look: &str, language: Language, mark: &str) {
     tour.click(&name);
     tour.wait("message The address is Pier 4");
 
-    // Everything that opens beside the conversation.
+    // Everything that opens beside the conversation, in a window where its buttons have room beside the panel.
+    tour.resize(1600., 900.);
     tour.click("tool-board");
     tour.wait("pin The address is Pier 4");
     tour.shot("board");
@@ -70,7 +71,7 @@ fn manage(look: &str, language: Language, mark: &str) {
     tour.shot("room-tools");
     tour.click("tool-board");
     tour.wait("pin The address is Pier 4");
-    tour.resize(1280., 800.);
+    tour.resize(1600., 900.);
     tour.wait("room-title");
     tour.click("tool-members");
     tour.wait("member-menu Grace Hopper");
@@ -94,21 +95,23 @@ fn manage(look: &str, language: Language, mark: &str) {
     tour.until("the role on the server", |_| {
         (role(&sample.grace)? == "manager").then_some(())
     });
+    let (_, third) = sample.third().expect("the workspace has a third person");
+    let (found, menu) = (format!("found {third}"), format!("member-menu {third}"));
     tour.click("panel-add-people");
     tour.wait("people");
     // A dialog slides into its place.
     tour.pass(std::time::Duration::from_millis(400));
     tour.click("people");
-    tour.write("Priya");
-    tour.wait("found Priya Nair \u{b7} Demo");
-    tour.click("found Priya Nair \u{b7} Demo");
+    tour.write(&third);
+    tour.wait(&found);
+    tour.click(&found);
     tour.shot("add-people");
     tour.click("confirm");
-    tour.wait("member-menu Priya Nair \u{b7} Demo");
-    tour.click("member-menu Priya Nair \u{b7} Demo");
+    tour.wait(&menu);
+    tour.click(&menu);
     tour.wait("member remove");
     tour.click("member remove");
-    tour.wait_gone("member-menu Priya Nair \u{b7} Demo");
+    tour.wait_gone(&menu);
     tour.click("close-panel");
     tour.wait_gone("panel");
 

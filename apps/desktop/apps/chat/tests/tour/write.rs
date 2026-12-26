@@ -1,6 +1,6 @@
 //! The field.
 
-use crate::{Sample, ask, files, open, tours};
+use crate::{Sample, ask, files, leave, open, tours};
 use ows_ui::Language;
 use serde_json::json;
 
@@ -133,7 +133,7 @@ fn write(look: &str, language: Language, mark: &str) {
     // What is half written waits for its writer.
     tour.write("Half a thou");
     tour.pass(std::time::Duration::from_millis(600));
-    tour.click("go home");
+    leave(&mut tour);
     tour.wait_gone("composer");
     tour.click(&room);
     tour.wait("composer");

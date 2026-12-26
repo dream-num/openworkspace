@@ -100,6 +100,14 @@ One arrangement (decision 0139, item 6): a bar over the whole window with back, 
 - **The glass is prepared, not painted.** The client cannot blur what lies behind a view, and the page does not either. One picture is blurred once, and each card shows its part of it. A person's own picture is read once from Drive and measured for its brightness by the page's formula (`desk/scene.rs`).
 - **Everything a pointer does has keys**: arrows move, plus and minus change the size, Delete removes, Escape puts a held widget back. Each change shows at once, is saved behind it and offers to be undone.
 
+## The columns and the messages of Chat
+
+- **Three columns** where the page has two (`columns.rs`): the groups, the list of the one that is open, and the conversation. The page folds its groups into a tree in one narrow column. A window of the client is wide and stays open all day, so there a group is a plain line and its conversations stand beside it as Home shows them, with the last message, its time and what is new.
+- **The groups** (`side.rs`) are Home, Mentions, Starred, Direct messages, Spaces and Apps, in this order, then the person's own. Agents and the apps that tell something stand together under Apps. The groups of a person are the sections that the page has (`chat.section.*`): a conversation is moved with its menu or dropped on one. Looking through another group leaves the open conversation as it is, and the address with it.
+- **The widths** are kept for each computer: 160 to 300 for the groups and 280 to 520 for the list, and the conversation keeps at least 360. The button at the head of the list hides the groups. Where a window is too narrow for all three, the list gives way first and then the groups, which lie over the list while that button asks for them.
+- **The message style** (`style.rs`) is the page's, from the same capability, and `message.rs` draws it by the measures in [docs/ui/chat.md](../../docs/ui/chat.md#message-style). Every open conversation follows a change of it, wherever it was made. The panel that sets it (`style_panel.rs`) is one view in Chat's settings and in the client's own.
+- **What is looked at** (`pointing.rs`) decides which message shows its buttons and its time. The pointer may go from a bubble to its buttons over the gap between them, and the message under the buttons does not answer meanwhile.
+
 ## The cards of Chat and of the agent
 
 What a message or an answer carries is drawn here from the same answers of the workspace as on the page, with the page's words, measures, states and buttons. No card is a web page.
