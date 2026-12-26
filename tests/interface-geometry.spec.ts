@@ -1,4 +1,4 @@
-import { offerCapabilities, offerMailbox } from "./support/workspace";
+import { offerCapabilities, offerMailbox, saved, tool } from "./support/workspace";
 import { expect, test, type Locator } from "@playwright/test";
 
 async function box(control: Locator) {
@@ -118,6 +118,35 @@ test("resizing keeps the person card on screen and dismisses Drive menus anchore
 });
 
 for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
+  test(`${pack} keeps the star, move and save icons beside the editor title as it changes`, async ({ page, request }) => {
+    const { id } = await tool(request, "office_document_create", { kind: "doc", name: "Meeting notes", text: "Agenda" });
+    await page.goto(`/?pack=${pack}#/file/${id}`);
+    await saved(page, 20_000);
+    await page.evaluate(() => document.fonts.ready);
+    const name = page.getByRole("textbox", { name: "File name", exact: true });
+    const star = page.getByRole("button", { name: "Add star", exact: true });
+    const move = page.getByRole("button", { name: "Move", exact: true });
+    const status = page.getByRole("status").filter({ hasText: "Saved to Drive" });
+    const initial = await box(star);
+    await name.fill("Plan");
+    const [field, starBox, moveBox, cloud] = await Promise.all([name, star, move, status].map(box));
+    expect(starBox.x).toBeLessThan(initial.x);
+    expect(starBox.x - field.x - field.width).toBeCloseTo(8);
+    expect(moveBox.x - starBox.x - starBox.width).toBeCloseTo(4);
+    expect(cloud.x - moveBox.x - moveBox.width).toBeCloseTo(4);
+    for (const icon of [starBox, moveBox, cloud]) {
+      expect(icon.y + icon.height / 2).toBeCloseTo(field.y + field.height / 2);
+    }
+
+    await name.fill("i");
+    expect((await box(name)).width).toBe(24);
+    await page.setViewportSize({ width: 768, height: 900 });
+    await name.fill("Meeting notes ".repeat(12));
+    await expectCenteredIcon(star, 18);
+    await expectCenteredIcon(move, 18);
+    await expect(status).toBeInViewport({ ratio: 1 });
+  });
+
   test(`${pack} shared dialog padding stays inside the phone viewport`, async ({ page }) => {
     await page.goto(`/?pack=${pack}#/admin/p/console.interface`);
     await page.getByTestId(/^interface-pack-card-/).and(page.getByRole("radio", { checked: false })).first().click();
