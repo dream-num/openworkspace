@@ -83,6 +83,57 @@ test("edits and restores a spreadsheet with a live formula and custom formatting
   expect(restored.data.sheets[restored.data.sheetOrder[0]].cellData[1][1].v).toBe("Revised sales");
 });
 
+for (const product of ["Docs", "Smart Docs", "Sheets", "Slides"]) {
+  test(`${product} shows one color bar per toolbar button for the current selection`, async ({ page }) => {
+    await openProduct(page, product);
+    await page.getByRole("button", { name: /^Blank / }).click();
+    await saved(page, 30_000);
+    const toolbar = page.getByRole("toolbar", { name: "Editing toolbar" });
+    const button = (name: string) => toolbar.getByRole("button", { name, exact: true });
+
+    async function choose(name: string, color: string, expected: string) {
+      const trigger = button(name);
+      await trigger.click();
+      const swatch = page.getByRole("button", { name: color, exact: true });
+      await swatch.click();
+      await expect(trigger.locator(".ow-color-bar")).toHaveCSS("background-color", expected);
+      // The symbol's own dark bar must not show above the selected color.
+      await expect(trigger.locator("svg")).toHaveCSS("clip-path", "inset(0px 0px 4px)");
+      await trigger.click();
+      await expect(swatch).toHaveAttribute("aria-pressed", "true");
+      await page.keyboard.press("Escape");
+    }
+
+    const grid = page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]');
+    if (product === "Sheets") {
+      await grid.click({ position: { x: 76, y: 35 } });
+    } else if (product === "Slides") {
+      await button("Text box").click();
+      await page.keyboard.press("ControlOrMeta+a");
+    } else {
+      await page.locator(".univer-host canvas:visible").last().click({ position: { x: 320, y: 100 } });
+      await page.keyboard.type("Ink");
+      for (const _ of "Ink") await page.keyboard.press("Shift+ArrowLeft");
+    }
+
+    await choose("Text color", "#e69138", "rgb(230, 145, 56)");
+    if (product === "Slides") return;
+    await choose(product === "Sheets" ? "Fill color" : "Highlight color", "#6aa84f", "rgb(106, 168, 79)");
+    if (product !== "Sheets") return;
+
+    // Moving to an unformatted cell restores the default symbols. Resetting fill leaves text color intact.
+    await grid.click({ position: { x: 76, y: 58 } });
+    await expect(toolbar.locator(".ow-color-bar")).toHaveCount(0);
+    await expect(button("Fill color").locator("svg")).toHaveCSS("clip-path", "none");
+    await grid.click({ position: { x: 76, y: 35 } });
+    await expect(toolbar.locator(".ow-color-bar")).toHaveCount(2);
+    await button("Fill color").click();
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(button("Fill color").locator(".ow-color-bar")).toHaveCount(0);
+    await expect(button("Text color").locator(".ow-color-bar")).toHaveCSS("background-color", "rgb(230, 145, 56)");
+  });
+}
+
 test("edits a document with the custom toolbar and saves on navigation", async ({ page }) => {
   await openProduct(page, "Docs");
   await page.getByRole("button", { name: /Blank document/ }).click();

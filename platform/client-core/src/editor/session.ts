@@ -29,6 +29,7 @@ export interface SelectionFormat {
   size?: number;
   textColor?: string;
   highlightColor?: string;
+  fillColor?: string;
   /** The named style of the paragraph at the cursor of a document, as the SDK numbers them. */
   paragraphStyle?: number;
   align?: "left" | "center" | "right" | "justify";
