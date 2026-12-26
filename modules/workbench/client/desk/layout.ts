@@ -80,7 +80,7 @@ function acrossWideRow(widgets: readonly DeskWidget[], columns: Columns, places:
   if (!wide) return;
   const neighbor = places.get(wide.widget)!;
   const row = upward ? neighbor.y : from.y + neighbor.h;
-  if (Math.abs(row - y) >= from.h / 2) return;
+  if (Math.abs(row - y) >= neighbor.h / 2) return;
   const wideRow = upward ? neighbor.y + from.h : from.y;
   const order = moved(widgets, wide.widget, widgets.indexOf(small[0]));
   const next = place(order, columns).places;
