@@ -560,7 +560,7 @@ The free license supports real-time collaboration on a single server. Multiple c
 | [docs/architecture.md](docs/architecture.md) | Target architecture, current state, and module boundaries |
 | [docs/roadmap.md](docs/roadmap.md) | Work packages, status, and Phase 1 / Phase 2 boundary |
 | [docs/standards.md](docs/standards.md) | Aligned and exchanged open standards and mappings |
-| [docs/glossary.md](docs/glossary.md) | Canonical terms for decisions, evidence, policies, and cross-system work |
+| [docs/glossary.md](docs/glossary.md) | Canonical terms for policies and cross-system work |
 | [docs/guides](docs/guides) | Installation, accounts, MCP, external automation, across-systems workflows, operations, trial & demo, extending |
 | [docs/ui](docs/ui) | Default client specification, menus, covers, and WCAG 2.2 AA accessibility |
 | [docs/decisions](docs/decisions) | Architecture decision records (ADRs) |

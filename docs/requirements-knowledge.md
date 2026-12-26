@@ -7,7 +7,7 @@ For: product, the knowledge module, every module whose content is indexed, model
 
 Everything people write in the workspace, messages included, becomes the organization's knowledge, indexed and linked in a knowledge graph on an ontology settled beforehand, so that agents, the workspace's own and outside ones over MCP, can explore it, find what matters across the organization and act on it, each seeing only what the person it acts for may see. The index covers everything, documents, conversations, direct messages, mail and meetings, and every search is cut to the caller's access; direct messages and mail are found only by those in them, and administrators can turn sources off. The choices are in [decision 0031](decisions/0031-knowledge.md).
 
-Version 1.1, of 2026-12-11, adds section 2.5, outside types (KNO-040 to KNO-046, KAT-11 to KAT-15): the records of the business systems the workspace is connected to take their place in the ontology by a mapping, not by copies, so that an agent sees one customer whether the organization's documents, its decisions or its CRM speak of it. It serves the decision stage `prepare` ([decision 0084](decisions/0084-phase-1-boundary.md)) and is work package KG5.
+Version 1.1, of 2026-12-11, adds section 2.5, outside types (KNO-040 to KNO-046, KAT-11 to KAT-15): the records of the business systems the workspace is connected to take their place in the ontology by a mapping, not by copies, so that an agent sees one customer whether the organization's documents, its decisions or its CRM speak of it. It is work package KG5.
 
 What follows are requirements to implement and accept, not a description of code. Ids, names and protocols are proposals and may change as long as their meaning is kept.
 

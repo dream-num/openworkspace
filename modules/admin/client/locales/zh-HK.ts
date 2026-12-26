@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "建立法律保留",
   "admin.retention.csvPlaceholder": "可選，以半形逗號分隔多個 ID",
   "admin.retention.daysValue": "{days, number} 天",
-  "admin.retention.decisionsDiscoveryNotice": "訴訟取證提示：決策、已記錄的理由、證據項目及引用資料的固定版本均可在法律程序中被要求披露。只要仍受生效中的法律保留涵蓋，期限屆滿後亦會繼續保留。",
+  "admin.retention.discoveryNotice": "在此保留的記錄可能會在法律程序中被要求披露。受法律保留涵蓋的內容，只要仍有保留生效，期限屆滿後亦會繼續保留。",
   "admin.retention.delete": "刪除",
   "admin.retention.deleteRuleLead": "要刪除保留規則「{name}」嗎？現行法律保留不受影響。",
   "admin.retention.deleteRuleTitle": "刪除保留規則？",

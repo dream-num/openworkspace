@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "법적 보존 조치 만들기",
   "admin.retention.csvPlaceholder": "쉼표로 구분한 ID(선택사항)",
   "admin.retention.daysValue": "{days, number}일",
-  "admin.retention.decisionsDiscoveryNotice": "소송 증거 개시 안내. 결정, 기록된 근거, 증거 항목, 인용 자료의 고정 버전은 법적 절차에서 공개 대상이 됩니다. 적용되는 법적 보존 조치가 하나라도 유효하면 만료 후에도 보관됩니다.",
+  "admin.retention.discoveryNotice": "여기에 보관된 기록은 법적 절차에서 제출을 요구받을 수 있습니다. 법적 보존 조치가 적용되는 항목은 유효한 조치가 하나라도 있는 동안 만료 후에도 보관됩니다.",
   "admin.retention.delete": "삭제",
   "admin.retention.deleteRuleLead": "보관 규칙 ‘{name}’을 삭제할까요? 활성 법적 보존 조치에는 영향이 없습니다.",
   "admin.retention.deleteRuleTitle": "보관 규칙을 삭제할까요?",

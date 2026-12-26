@@ -1,6 +1,6 @@
 # 0086 Agents deciding within delegation, reviewed by default
 
-Date: 2026-12-08. Status: accepted (BP71, Plan 2026-12-08 Part Z.3a). Extends [decision 0069](0069-agent-delegation-and-confirmations.md) and [decision 0077](0077-learning-data-never-evaluates-individuals.md).
+Date: 2026-12-08. Status: superseded by [decision 0147](0147-whose-work-gets-easier.md) (BP71, Plan 2026-12-08 Part Z.3a). Extends [decision 0069](0069-agent-delegation-and-confirmations.md) and [decision 0077](0077-learning-data-never-evaluates-individuals.md).
 
 ## Context
 

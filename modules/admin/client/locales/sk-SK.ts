@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "Vytvoriť právne blokovanie",
   "admin.retention.csvPlaceholder": "ID oddelené čiarkami (nepovinné)",
   "admin.retention.daysValue": "{days, plural, one {# deň} few {# dni} other {# dní}}",
-  "admin.retention.decisionsDiscoveryNotice": "Upozornenie na sprístupnenie dôkazov. Rozhodnutia, zaznamenané dôvody, dôkazy a pripnuté verzie citovaných materiálov môžu byť vyžiadané v súdnom konaní. Zostanú uchované aj po lehote, kým sa na ne vzťahuje aktívne právne blokovanie.",
+  "admin.retention.discoveryNotice": "Záznamy uchovávané tu môžu byť vyžiadané v súdnom konaní. To, na čo sa vzťahuje právne blokovanie, zostane uchované aj po lehote, kým je aktívne aspoň jedno blokovanie.",
   "admin.retention.delete": "Odstrániť",
   "admin.retention.deleteRuleLead": "Odstrániť pravidlo uchovávania „{name}“? Aktívne právne blokovania zostanú nezmenené.",
   "admin.retention.deleteRuleTitle": "Odstrániť pravidlo uchovávania?",

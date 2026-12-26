@@ -2580,7 +2580,7 @@ export default {
   "workspace.brand.pillar.context": "Gemeinsamer KI-Kontext",
   "workspace.brand.pillar.record": "Entscheidungen und Prüfprotokoll",
   "workspace.brand.pillar.sovereign": "Selbst gehostet und ganz in Ihrer Hand",
-  "workspace.brand.positioning": "Ein System zur Dokumentation von Entscheidungen und KI-Kontexten auf Basis eines umfassenden Arbeitsbereichs, das Sie selbst hosten können.",
+  "workspace.brand.positioning": "Ein gemeinsamer Ort für Ihr Team und KI-Agenten, auf Ihrer eigenen Infrastruktur.",
   "workspace.brand.showcaseLabel": "Über {product}",
   "workspace.signIn": "Anmelden",
   "workspace.signInError.denied": "Anmeldung abgebrochen.",

@@ -2580,7 +2580,7 @@ export default {
   "workspace.brand.pillar.context": "Wspólny kontekst AI",
   "workspace.brand.pillar.record": "Decyzje i dziennik audytu",
   "workspace.brand.pillar.sovereign": "Na własnym serwerze i pod Twoją kontrolą",
-  "workspace.brand.positioning": "System rejestrowania decyzji i kontekstu AI oparty na kompletnym obszarze roboczym, do uruchomienia na własnym serwerze.",
+  "workspace.brand.positioning": "Jedno miejsce, w którym Twój zespół i agenci AI pracują razem, na Twojej własnej infrastrukturze.",
   "workspace.brand.showcaseLabel": "Informacje o {product}",
   "workspace.signIn": "Zaloguj się",
   "workspace.signInError.denied": "Anulowano logowanie.",

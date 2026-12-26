@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "Tạo lệnh bảo toàn dữ liệu pháp lý",
   "admin.retention.csvPlaceholder": "Các ID cách nhau bằng dấu phẩy (không bắt buộc)",
   "admin.retention.daysValue": "{days, number} ngày",
-  "admin.retention.decisionsDiscoveryNotice": "Thông báo về cung cấp chứng cứ. Quyết định, lý do đã ghi, chứng cứ và phiên bản tài liệu trích dẫn đã ghim có thể được yêu cầu trong tố tụng. Các mục này vẫn được lưu sau khi hết hạn nếu còn lệnh bảo toàn pháp lý áp dụng.",
+  "admin.retention.discoveryNotice": "Các bản ghi được lưu ở đây có thể được yêu cầu trong tố tụng. Mục thuộc lệnh bảo toàn pháp lý vẫn được lưu sau khi hết hạn chừng nào còn lệnh đang có hiệu lực.",
   "admin.retention.delete": "Xóa",
   "admin.retention.deleteRuleLead": "Xóa quy tắc lưu giữ “{name}”? Các lệnh bảo toàn pháp lý đang hiệu lực không bị ảnh hưởng.",
   "admin.retention.deleteRuleTitle": "Xóa quy tắc lưu giữ?",

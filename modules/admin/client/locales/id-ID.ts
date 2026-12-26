@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "Buat penangguhan hukum",
   "admin.retention.csvPlaceholder": "ID dipisahkan koma (opsional)",
   "admin.retention.daysValue": "{days, number} hari",
-  "admin.retention.decisionsDiscoveryNotice": "Pemberitahuan pengungkapan bukti. Keputusan, alasan tercatat, bukti, dan versi materi kutipan yang disematkan dapat diminta dalam proses hukum. Semuanya tetap disimpan setelah kedaluwarsa selama ada penangguhan hukum aktif yang mencakupnya.",
+  "admin.retention.discoveryNotice": "Catatan yang disimpan di sini dapat diminta dalam proses hukum. Apa pun yang dicakup penangguhan hukum tetap disimpan setelah kedaluwarsa selama masih ada penangguhan yang aktif.",
   "admin.retention.delete": "Hapus",
   "admin.retention.deleteRuleLead": "Hapus aturan retensi “{name}”? Penangguhan hukum aktif tidak terpengaruh.",
   "admin.retention.deleteRuleTitle": "Hapus aturan retensi?",

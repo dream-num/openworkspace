@@ -97,7 +97,7 @@ The tools share 16px content gutters. Below 540px, reply counts move under the t
 
 The 2560px-wide Google Chat reference shows approximately 848px of centered messages and composer content, even with the task panel open. The workspace caps the column at 896px including 24px gutters on each side. The header still spans the conversation. The management dialog is at most 900 × 660px. Its pages cover the avatar, settings, agent, apps and integrations, and chat history as applicable.
 
-The Add to project action waits for project identity and requires an active collector role. Start an approval from the project. Existing linked messages retain stance controls (DEC-AT-109, DEC-AT-111).
+The Add to project action waits for project identity and requires an active collector role. Start an approval from the project.
 
 Board lists conversation pins (CHAT-014). A pinned message with a link or file also appears in Pinned resources. Pinned files come from the message as resolved for the reader, even after it leaves the recent files page. Suggestions come from the reader's visible files and link search results. Adding a new link or Drive file shares a message before pinning it. If the pin fails, retry targets that message. Drive access follows the existing confirmation flow (CHAT-041). Pinning the conversation in the drawer is a separate personal preference.
 

@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "Utwórz blokadę prawną",
   "admin.retention.csvPlaceholder": "ID oddzielone przecinkami (opcjonalnie)",
   "admin.retention.daysValue": "{days, plural, one {# dzień} other {# dni}}",
-  "admin.retention.decisionsDiscoveryNotice": "Ujawnianie dowodów. W postępowaniu sądowym mogą być wymagane decyzje, zapisane uzasadnienia, dowody i przypięte wersje cytowanych materiałów. Pozostają zachowane po terminie, dopóki obejmuje je choć jedna aktywna blokada prawna.",
+  "admin.retention.discoveryNotice": "Przechowywane tu dane mogą być wymagane w postępowaniu sądowym. To, co obejmuje blokada prawna, pozostaje zachowane po terminie, dopóki aktywna jest choć jedna blokada.",
   "admin.retention.delete": "Usuń",
   "admin.retention.deleteRuleLead": "Usunąć regułę przechowywania „{name}”? Aktywne blokady prawne pozostaną bez zmian.",
   "admin.retention.deleteRuleTitle": "Usunąć regułę przechowywania?",

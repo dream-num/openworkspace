@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "ایجاد دستور حفظ قانونی",
   "admin.retention.csvPlaceholder": "شناسه‌ها با ویرگول انگلیسی (,)، اختیاری",
   "admin.retention.daysValue": "{days, number} روز",
-  "admin.retention.decisionsDiscoveryNotice": "اطلاعیه ارائه مدارک در دعاوی. ممکن است در دادرسی تصمیم‌ها، دلایل ثبت‌شده، شواهد و نسخه‌های سنجاق‌شده منابع استنادی درخواست شوند. تا وقتی دست‌کم یک دستور فعال حفظ قانونی شامل آن‌ها باشد، پس از انقضا نیز نگهداری می‌شوند.",
+  "admin.retention.discoveryNotice": "ممکن است سوابقی که اینجا نگهداری می‌شوند در دادرسی درخواست شوند. آنچه مشمول دستور حفظ قانونی است، تا وقتی دست‌کم یک دستور فعال باشد، پس از انقضا نیز نگهداری می‌شود.",
   "admin.retention.delete": "حذف",
   "admin.retention.deleteRuleLead": "قاعده نگهداری «{name}» حذف شود؟ دستورهای فعال حفظ قانونی تغییری نمی‌کنند.",
   "admin.retention.deleteRuleTitle": "قاعده نگهداری حذف شود؟",

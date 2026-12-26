@@ -1073,7 +1073,9 @@ Extends AP7's rule ("the workspace works with no model configured") and [decisio
 
 ## Decisions as first-class objects (`BP71`, `BP73`–`BP76`, `BP83`, `BP84`, Part Z)
 
-Establishes Open Workspace as a self-hostable system of record for decisions and an AI context platform built on a complete workspace ([decision 0083](decisions/0083-positioning-system-of-record-for-decisions.md), [decision 0084](decisions/0084-phase-1-boundary.md), [decision 0086](decisions/0086-agents-decide-within-delegation.md), [decision 0087](decisions/0087-policies-in-force.md), [decision 0088](decisions/0088-time-in-decisions.md)). Builds on the ontology's `Decision` type and `decidedIn`, meeting minutes, approvals (`BP55`), organization roles (`BP57`), pending changes (`BP60`), attention pacing (`BP62`), bitemporal knowledge (`BP68`), feedback (`BP69`), process operations (`BP59`), learning data (`BP54`, [decision 0077](decisions/0077-learning-data-never-evaluates-individuals.md)), retention rules (`BP21`), and quick-start templates (`BP58`).
+**Retired.** The register of decisions was replaced by approval requests ([decision 0128](decisions/0128-project-approvals.md)) and is no longer the direction of the product ([decision 0147](decisions/0147-whose-work-gets-easier.md)). Only [policies in force](#policies-in-force-bp84-z16) still apply, without their links to decisions. The ids stay so that older references resolve. New work does not implement them.
+
+Established Open Workspace as a self-hostable system of record for decisions and an AI context platform built on a complete workspace ([decision 0083](decisions/0083-positioning-system-of-record-for-decisions.md), [decision 0084](decisions/0084-phase-1-boundary.md), [decision 0086](decisions/0086-agents-decide-within-delegation.md), [decision 0087](decisions/0087-policies-in-force.md), [decision 0088](decisions/0088-time-in-decisions.md)). Builds on the ontology's `Decision` type and `decidedIn`, meeting minutes, approvals (`BP55`), organization roles (`BP57`), pending changes (`BP60`), attention pacing (`BP62`), bitemporal knowledge (`BP68`), feedback (`BP69`), process operations (`BP59`), learning data (`BP54`, [decision 0077](decisions/0077-learning-data-never-evaluates-individuals.md)), retention rules (`BP21`), and quick-start templates (`BP58`).
 
 ### Decision object, sources, and three paths of accumulation (`BP73`, `Z.1`, `Z.2`, `Z.12`–`Z.14`)
 
@@ -1175,6 +1177,8 @@ Establishes Open Workspace as a self-hostable system of record for decisions and
 
 
 ## Decision evidence, anchors, provenance, and stances (`BP85`–`BP92`, Supplementary Requirement Z.17)
+
+**Retired.** Evidence records, option versions, stances, outcome steps and extraction ended with the register of decisions ([decision 0128](decisions/0128-project-approvals.md), [decision 0147](decisions/0147-whose-work-gets-easier.md)). Passage anchors and their checks (DEC-BP-108 to DEC-BP-110) still apply: search, citations and projects use them. The ids stay so that older references resolve. New work does not implement them.
 
 Completes `PassageAnchor` to 19 kinds with quote re-anchoring, aligns locations to W3C Web Annotation and provenance to W3C PROV-O, introduces versioned options, assertion levels (`stated`/`inferred`/`confirmed`), lineage with independent-origin counting, scope and one-off exceptions, outcome ladders, one-click non-voting stances on proposals, universal `"Use as evidence"` menus, and forward-only evidence extraction ([decision 0089](decisions/0089-decision-evidence-anchors-provenance-stances.md), [docs/standards.md](standards.md)).
 

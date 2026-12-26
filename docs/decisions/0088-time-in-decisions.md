@@ -1,6 +1,6 @@
 # 0088 Time in decisions: six times, availability, and no project-management module in Phase 1
 
-Date: 2026-12-08. Status: accepted (BP71, Plan 2026-12-08 Part Z.15). Extends [decision 0029](0029-calendar-and-todos.md), [decision 0081](0081-bitemporal-knowledge-access.md), and [decision 0084](0084-phase-1-boundary.md).
+Date: 2026-12-08. Status: superseded by [decision 0147](0147-whose-work-gets-easier.md) (BP71, Plan 2026-12-08 Part Z.15). Extends [decision 0029](0029-calendar-and-todos.md), [decision 0081](0081-bitemporal-knowledge-access.md), and [decision 0084](0084-phase-1-boundary.md).
 
 ## Context
 

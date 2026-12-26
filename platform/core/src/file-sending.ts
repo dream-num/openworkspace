@@ -4,9 +4,6 @@
  * Drive through the documents port, and says before sending who cannot open what it sends through one dialog. Drive
  * records on each file the apps and places it was sent in. Chat, Mail and Copilot meet Drive in these types, and so
  * will every app of OD4, which is why they are the platform's and not one module's.
- *
- * It serves the `prepare` and `discuss` stages of a decision, where material is gathered and put in front of people;
- * where a file was sent serves `review`, the trace of what was shown to whom (decision 0084, section 5).
  */
 import type { Role } from "./access.ts";
 import type { EventDefinition } from "./event.ts";

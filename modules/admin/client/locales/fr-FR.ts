@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "Créer une obligation de conservation",
   "admin.retention.csvPlaceholder": "ID séparés par des virgules (facultatif)",
   "admin.retention.daysValue": "{days, plural, one {# jour} other {# jours}}",
-  "admin.retention.decisionsDiscoveryNotice": "Communication de pièces en justice. Les décisions, motifs consignés, éléments de preuve et versions épinglées des documents cités peuvent être demandés en justice. Ils sont conservés après expiration tant qu’une obligation de conservation les couvre.",
+  "admin.retention.discoveryNotice": "Les données conservées ici peuvent être demandées en justice. Ce qui est couvert par une obligation de conservation est gardé après expiration tant qu’une telle obligation est active.",
   "admin.retention.delete": "Supprimer",
   "admin.retention.deleteRuleLead": "Supprimer la règle de conservation « {name} » ? Les obligations de conservation actives restent en vigueur.",
   "admin.retention.deleteRuleTitle": "Supprimer la règle de conservation ?",

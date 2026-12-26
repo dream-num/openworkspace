@@ -2580,7 +2580,7 @@ export default {
   "workspace.brand.pillar.context": "Konteks AI bersama",
   "workspace.brand.pillar.record": "Keputusan dan jejak audit",
   "workspace.brand.pillar.sovereign": "Dihosting dan dikelola sendiri",
-  "workspace.brand.positioning": "Sistem pencatatan keputusan dan konteks AI berbasis ruang kerja lengkap yang dapat Anda hosting sendiri.",
+  "workspace.brand.positioning": "Satu tempat bagi tim Anda dan agen AI untuk bekerja bersama, di infrastruktur Anda sendiri.",
   "workspace.brand.showcaseLabel": "Tentang {product}",
   "workspace.signIn": "Login",
   "workspace.signInError.denied": "Login dibatalkan.",
