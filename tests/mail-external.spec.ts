@@ -168,7 +168,29 @@ test("MAIL-007: resume a service draft, edit the saved domain and suggest it onl
     await visit(member, "#/mail?setup=1");
     await expect(dialog.getByRole("button", { name: "Other mail (IMAP)" })).toBeVisible();
     await expect(dialog.getByText("Science", { exact: true })).toHaveCount(0);
+
+    // An archived department remains visible until removed. Another sign-in option keeps the picker open.
+    const legacy = await call<{ id: string }>(admin, "organization.department.create", { name: "Legacy mail" });
+    const { directory } = await call<{ directory: { version: number; services: object[] } }>(admin, "mail.admin.overview.get");
+    const service = { ...directory.services[0], domain: "other.test", enabled: true, departments: [legacy.id] };
+    await call(admin, "mail.external.policy.set", { directory: { ...directory, services: [service], additional: true } });
+    await call(admin, "organization.department.archive", { id: legacy.id });
+    await setting(admin, "mail.google.clientId", "org-app");
+    await setting(admin, "mail.google.clientSecret", "org-app-secret");
+    await visit(admin, "#/admin/p/mail.settings/external");
+    await services.getByRole("button", { name: "Edit", exact: true }).click();
+    const audience = services.locator("details").filter({ hasText: "Unavailable department" });
+    await expect(audience).toContainText(legacy.id);
+    await audience.getByRole("button", { name: "Remove", exact: true }).click();
+    await services.getByRole("button", { name: "Save service" }).click();
+    await expect(services.getByRole("button", { name: "Edit", exact: true })).toBeEnabled();
+    await visit(member, "#/mail?setup=1");
+    await expect(dialog.getByRole("button", { name: "Gmail", exact: true })).toBeEnabled();
+    await dialog.getByRole("button", { name: /Science.*other\.test/ }).click();
+    await expect(dialog.getByLabel("Email address")).toHaveValue("");
   } finally {
+    await setting(admin, "mail.google.clientId", undefined);
+    await setting(admin, "mail.google.clientSecret", undefined);
     const { directory } = await call<{ directory: { version: number } }>(admin, "mail.admin.overview.get");
     await call(admin, "mail.external.policy.set", { directory: { version: directory.version, additional: true, services: [], primary: [] } });
     await setting(admin, "mail.imap.servers", undefined);

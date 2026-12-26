@@ -960,6 +960,7 @@ export default {
   "mail.services.resume": "Einrichtung fortsetzen",
   "mail.services.save": "Dienst speichern",
   "mail.services.scope": "Zugriff auf diesen Dienst",
+  "mail.services.missingDepartment": "Nicht verfügbare Abteilung ({id})",
   "mail.services.scopeHint": "Standardmäßig alle. Wählen Sie Abteilungen samt Unterabteilungen oder einzelne Mitglieder aus, um den Zugriff einzuschränken.",
   "mail.services.scopeSend": "Ändert die Organisationsvorgabe. Ausnahmen für Abteilungen und Mitglieder bleiben bestehen.",
   "mail.services.sesApply": "SES-SMTP-Endpunkt verwenden",

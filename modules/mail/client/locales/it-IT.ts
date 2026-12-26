@@ -960,6 +960,7 @@ export default {
   "mail.services.resume": "Riprendi configurazione",
   "mail.services.save": "Salva servizio",
   "mail.services.scope": "Accesso al servizio",
+  "mail.services.missingDepartment": "Reparto non disponibile ({id})",
   "mail.services.scopeHint": "Tutti per impostazione predefinita. Seleziona reparti con sottoreparti o singoli membri per limitare l’accesso.",
   "mail.services.scopeSend": "Modifica il valore predefinito dell’organizzazione. Le eccezioni di reparti e membri restano valide.",
   "mail.services.sesApply": "Usa endpoint SMTP di SES",

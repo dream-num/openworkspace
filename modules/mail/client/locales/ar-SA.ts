@@ -960,6 +960,7 @@ export default {
   "mail.services.resume": "متابعة الإعداد",
   "mail.services.save": "حفظ الخدمة",
   "mail.services.scope": "من يمكنه استخدام الخدمة",
+  "mail.services.missingDepartment": "قسم غير متاح ({id})",
   "mail.services.scopeHint": "الجميع افتراضيًا. اختر أقسامًا مع فروعها أو أعضاء لتقييد الوصول.",
   "mail.services.scopeSend": "يغيّر الإعداد الافتراضي للمؤسسة وتبقى استثناءات الأقسام والأعضاء سارية.",
   "mail.services.sesApply": "استخدام نقطة SMTP في SES",

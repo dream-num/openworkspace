@@ -960,6 +960,7 @@ export default {
   "mail.services.resume": "Lanjutkan penyiapan",
   "mail.services.save": "Simpan layanan",
   "mail.services.scope": "Akses layanan",
+  "mail.services.missingDepartment": "Departemen tidak tersedia ({id})",
   "mail.services.scopeHint": "Semua orang secara default. Pilih departemen beserta subdepartemen atau anggota untuk membatasi akses.",
   "mail.services.scopeSend": "Mengubah pengaturan default organisasi. Pengecualian departemen dan anggota tetap berlaku.",
   "mail.services.sesApply": "Gunakan titik akhir SMTP SES",

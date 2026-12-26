@@ -960,6 +960,7 @@ export default {
   "mail.services.resume": "設定を再開",
   "mail.services.save": "サービスを保存",
   "mail.services.scope": "利用対象",
+  "mail.services.missingDepartment": "利用できない部署（{id}）",
   "mail.services.scopeHint": "初期設定では全員が利用できます。部署（下位部署を含む）やメンバーを選択すると制限できます。",
   "mail.services.scopeSend": "組織の既定値が変わります。部署とメンバーの例外は引き続き有効です。",
   "mail.services.sesApply": "SES SMTP エンドポイントを使用",

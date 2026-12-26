@@ -97,6 +97,11 @@ export function ServiceForm({ overview, reload, initial, editing, onSaved, onDra
       <summary>{t("mail.services.scope")}</summary>
       <p className="ad-hint">{t("mail.services.scopeHint")}</p>
       <div className="ad-actions">
+        {item.departments.filter(id => !overview.departments?.some(department => department.id === id)).map(id =>
+          <div className="ad-actions" key={id}>
+            <span>{t("mail.services.missingDepartment", { id })}</span>
+            <Button size="sm" disabled={locked} onClick={() => change({ departments: item.departments.filter(entry => entry !== id) })}>{t("mail.services.remove")}</Button>
+          </div>)}
         {overview.departments?.map(department => <label key={department.id}>
           <input type="checkbox" checked={item.departments.includes(department.id)} disabled={locked}
             onChange={event => change({ departments: event.target.checked ? [...item.departments, department.id]

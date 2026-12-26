@@ -9,6 +9,7 @@ export default {
   "mail.services.domain": "邮箱域名",
   "mail.services.name": "服务名称",
   "mail.services.scope": "适用范围",
+  "mail.services.missingDepartment": "部门已不可用（{id}）",
   "mail.services.scopeHint": "默认所有成员可用。选择部门（含下级部门）或指定成员后，仅所选范围可用。",
   "mail.services.invalid": "请检查名称、域名是否重复、服务器许可和成员范围。",
   "mail.services.bound": "请先断开关联邮箱，再删除服务或更换服务商。",

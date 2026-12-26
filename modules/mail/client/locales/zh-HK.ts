@@ -960,6 +960,7 @@ export default {
   "mail.services.resume": "繼續設定",
   "mail.services.save": "儲存服務",
   "mail.services.scope": "適用範圍",
+  "mail.services.missingDepartment": "部門已無法使用（{id}）",
   "mail.services.scopeHint": "預設所有人可用。選取部門（含子部門）或成員即可限制存取。",
   "mail.services.scopeSend": "只變更組織預設值，部門與成員的例外規則仍適用。",
   "mail.services.sesApply": "使用 SES SMTP 端點",

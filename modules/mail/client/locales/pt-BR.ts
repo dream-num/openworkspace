@@ -960,6 +960,7 @@ export default {
   "mail.services.resume": "Retomar configuração",
   "mail.services.save": "Salvar serviço",
   "mail.services.scope": "Acesso ao serviço",
+  "mail.services.missingDepartment": "Departamento indisponível ({id})",
   "mail.services.scopeHint": "Todos por padrão. Selecione departamentos com suas subdivisões ou membros para restringir o acesso.",
   "mail.services.scopeSend": "Altera o padrão da organização. As exceções para departamentos e membros continuam válidas.",
   "mail.services.sesApply": "Usar endpoint SMTP do SES",

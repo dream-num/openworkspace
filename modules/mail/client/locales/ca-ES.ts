@@ -960,6 +960,7 @@ export default {
   "mail.services.resume": "Continua la configuració",
   "mail.services.save": "Desa el servei",
   "mail.services.scope": "Accés al servei",
+  "mail.services.missingDepartment": "Departament no disponible ({id})",
   "mail.services.scopeHint": "Tothom per defecte. Tria departaments amb subdepartaments o membres per limitar-hi l’accés.",
   "mail.services.scopeSend": "Canvia el valor de l’organització. Es mantenen les excepcions per departament i membre.",
   "mail.services.sesApply": "Utilitza el punt SMTP de SES",

@@ -47,7 +47,7 @@ import { imapReasons } from "./providers/imap.ts";
 import { microsoftReasons } from "./providers/microsoft.ts";
 import { smtpGatewayCheck, smtpGatewaySend } from "./providers/smtp-client.ts";
 import { evaluateOrgRules, evaluateSpam, matchesBlockedSender, scanForMalware } from "./security.ts";
-import { isLoopback, mailServerPreset, readDirectory, type MailSettings } from "./settings.ts";
+import { isLoopback, mailServerPreset, mailWriteContext, readDirectory, type MailSettings } from "./settings.ts";
 import type { AddressBookDirectoryPort, AddressBookPort } from "@open-workspace/server-core/address-book";
 import type { AuditMailOperation, AuditRuleExecutionOperation } from "@open-workspace/core/audit-families";
 import { auditActorAttribution, outboundAgentHeaders } from "@open-workspace/server-core/agents";
@@ -474,12 +474,18 @@ export function createMail(deps: {
     const available = await personal(context);
     const directory = await settings.directory(context.workspace);
     const own: Mailbox[] = [];
+    const external = available.some(item => !isSelfHostedProvider(item.provider));
+    const allowed = external && await settings.externalAccountsAllowed(context.workspace) ? await settings.providers(context.workspace) : [];
     const bindings = directory.services.length || !directory.additional ? await repository.bindings(context.workspace, context.actor.id) : [];
     for (const mailbox of available) {
       if (bindings.length && !isSelfHostedProvider(mailbox.provider)) {
         const binding = bindings.find(row => row.address === mailbox.address);
         const login = binding?.via ? bindings.find(row => row.address === binding.via) : binding;
         if (!login || !await deps.accounts?.serviceAllowed(context.workspace, context.actor.id, login.provider, login.address, login.server, directory)) continue;
+      }
+      // Keep disabled accounts available for disconnect, without offering them as senders.
+      if (!isSelfHostedProvider(mailbox.provider) && !allowed.includes(mailbox.provider)) {
+        mailbox.rights = { read: false, sendAs: false, manage: false };
       }
       own.push(mailbox);
     }
@@ -493,7 +499,7 @@ export function createMail(deps: {
       shared.push({ address: record.address, name: record.name, provider: record.provider, kind: "shared", rights: { read: member.read, sendAs: member.sendAs, manage: member.manage }, conditions: conditions(selfHostedKind), abilities: abilitiesOf(selfHostedKind), ...await regionalFor(context, selfHostedKind) });
     }
     const chosen = directory.primary.find(item => item.user === context.actor.id)?.address;
-    const candidates = own.filter(item => item.kind === "personal" && item.state !== "reconnect");
+    const candidates = own.filter(item => item.kind === "personal" && item.rights.sendAs && item.state !== "reconnect");
     const primary = candidates.find(item => item.address === chosen)
       ?? candidates.find(item => isSelfHostedProvider(item.provider))
       ?? candidates.find(item => directory.services.some(service =>
@@ -2774,8 +2780,11 @@ export function createMail(deps: {
         const users = new Set(next.services.flatMap(service => service.members));
         const known = users.size ? await namesOf(context.workspace, [...users]) : new Map();
         for (const service of next.services) {
+          // Archived departments and former members stay scoped until explicitly removed.
+          const before = oldServices.get(service.domain);
           if ((service.preset && service.enabled && !mailServerPreset(service.preset, allowed)) ||
-              service.departments.some(id => !departments.has(id)) || service.members.some(id => !known.has(id))) {
+              service.departments.some(id => !departments.has(id) && !before?.departments.includes(id)) ||
+              service.members.some(id => !known.has(id) && !before?.members.includes(id))) {
             throw new WorkspaceError("invalid_input", "Check allowed hosts and the selected people and departments.", { detail: { field: "directory" } });
           }
         }
@@ -2802,7 +2811,7 @@ export function createMail(deps: {
               directoryVersion: version,
             });
           },
-        }, context);
+        }, mailWriteContext(context));
         return this.externalPolicyGet(context);
       }
       if (input.preset) {
@@ -3089,7 +3098,7 @@ export function createMail(deps: {
         enabled: input.enabled, relayDomains, host: input.host?.trim(), port: input.port, security: input.security,
         user: input.user?.trim(),
         // A saved password belongs to its original endpoint and login.
-        secret: input.secret ?? (current.secret && (nextHost !== current.host || (input.port ?? current.port) !== current.port ||
+        secret: input.secret ?? (current.secret && (nextHost !== current.host || nextSecurity !== current.security || (input.port ?? current.port) !== current.port ||
           (input.user?.trim() ?? current.user) !== current.user) ? "" : undefined),
         from: nextFrom, fromName: input.fromName?.replace(/[\r\n\u0000]/g, " ").trim(),
       };
@@ -3099,7 +3108,7 @@ export function createMail(deps: {
         const { version } = await configuration.stored(key, "organization", at);
         changes.push({ key, value: value === "" ? undefined : value, expectedVersion: version, actor: context.actor.id });
       }
-      await configuration.changeMany("organization", at, changes, context);
+      await configuration.changeMany("organization", at, changes, mailWriteContext(context));
       const next = await this.gatewayGet(context);
       await deps.events?.publish(context, "mail.gateway.changed", { enabled: next.enabled, relayDomains: next.relayDomains, ...(next.host ? { host: next.host } : {}), port: next.port });
       return next;

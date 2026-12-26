@@ -960,6 +960,7 @@ export default {
   "mail.services.resume": "Продолжить настройку",
   "mail.services.save": "Сохранить службу",
   "mail.services.scope": "Доступ к службе",
+  "mail.services.missingDepartment": "Отдел недоступен ({id})",
   "mail.services.scopeHint": "По умолчанию все. Чтобы ограничить доступ, выберите отделы с подразделениями или отдельных участников.",
   "mail.services.scopeSend": "Меняет настройку организации по умолчанию. Исключения для отделов и участников сохраняются.",
   "mail.services.sesApply": "Использовать SMTP-сервер SES",

@@ -1,10 +1,12 @@
 import english from "./messages.ts";
 import type { Text } from "./texts.ts";
 import type { ServerConfigDefinition as ConfigDefinition } from "@open-workspace/server-core/config/values";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
-  MAIL_INBOUND_ATTACHMENT_LIMIT, MAIL_OUTBOUND_ATTACHMENT_LIMIT, hostAllowed, mailCacheDays, mailConnectKinds, mailImapServersKey, mailSpamActions,
+  MAIL_INBOUND_ATTACHMENT_LIMIT, MAIL_OUTBOUND_ATTACHMENT_LIMIT, hostAllowed, mailCacheDays, mailConnectKinds, mailGatewayEndpointKeys, mailImapServersKey, mailSpamActions,
   type MailConnectKind, type MailMode, type MailServerAddress, type MailServerPreset, type MailServiceDirectory, type MailSpamAction,
 } from "@open-workspace/mail-contracts";
 import { undoPreferenceSetting } from "./undo-preferences.ts";
@@ -19,6 +21,23 @@ import { undoPreferenceSetting } from "./undo-preferences.ts";
 
 const setting = (definition: Omit<ConfigDefinition, "version" | "scopes" | "effect"> & Partial<Pick<ConfigDefinition, "scopes" | "effect">>): ConfigDefinition =>
   ({ version: 1, scopes: ["organization"], effect: "live", ...definition });
+
+// These values must pass the Mail command's binding and credential checks, including on reset.
+// Only the server can mark a write. The configuration listener runs inside the same transaction.
+const managedWrite = Symbol("mail.managedWrite");
+export function mailWriteContext(context: ExecutionContext) {
+  return { ...context, [managedWrite]: true };
+}
+
+export function guardMailSettings(configuration: ConfigurationService) {
+  configuration.onChange("mail", async (_scope, _place, changes, _reader, context) => {
+    if (context && managedWrite in context) return;
+    for (const { key } of changes) {
+      if (key === "mail.connect.services") throw new WorkspaceError("forbidden", "Manage domain services through mail.external.policy.set.");
+      if (mailGatewayEndpointKeys.includes(key)) throw new WorkspaceError("forbidden", "Manage SMTP credentials and endpoints through mail.gateway.set.");
+    }
+  });
+}
 
 export const mailSettings: ConfigDefinition[] = [
   undoPreferenceSetting,

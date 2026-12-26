@@ -10,6 +10,8 @@ An organization can run hosted mail, keep existing mail at another provider and 
 
 Keep the deployment's hosted engine, incoming route, outgoing gateway and notification sender separate. Represent each managed external domain once in an organization setting. Administrators update the directory with a version check. Eligibility is the union of named members and selected department subtrees. Empty lists include everyone. An explicit policy controls additional domains. Saved bindings still belong to individuals and keep their sealed credentials. Administrators select a primary address from active personal bindings.
 
+Use `mail.external.policy.set` for directory changes and `mail.gateway.set` for SMTP endpoint and credential changes. Generic setting writes and resets for those values are rejected. A change of host, port, transport security or login clears the saved password unless the request supplies a new one. An archived department remains in the saved audience until an administrator removes it. If the chosen primary is no longer allowed, Mail uses an eligible personal mailbox and retains the original preference for recovery.
+
 The setup guide keeps only public progress in the administrator's browser tab. Actions that publish configuration take effect immediately. Finishing the guide or discarding its draft cannot roll back an explicit save.
 
 ## Consequences

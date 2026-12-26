@@ -960,6 +960,7 @@ export default {
   "mail.services.resume": "Tiếp tục thiết lập",
   "mail.services.save": "Lưu dịch vụ",
   "mail.services.scope": "Quyền dùng dịch vụ",
+  "mail.services.missingDepartment": "Phòng ban không khả dụng ({id})",
   "mail.services.scopeHint": "Mặc định là mọi người. Chọn phòng ban (gồm cả cấp dưới) hoặc thành viên để giới hạn quyền.",
   "mail.services.scopeSend": "Thay đổi mặc định của tổ chức. Ngoại lệ của phòng ban và thành viên vẫn áp dụng.",
   "mail.services.sesApply": "Dùng điểm cuối SMTP của SES",

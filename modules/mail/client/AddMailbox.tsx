@@ -55,9 +55,9 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
   const suggestion = workMailProvider(preset);
   const name = preset?.displayName || t(suggestion?.labelKey ?? "mail.setup.work");
   // Only skip the picker for a first mailbox with a single recommended route. Back still offers manual setup.
-  const onlySuggestion = !services.length && !options.some(entry => entry.available && entry.provider !== "imap");
+  const onlySuggestion = services.length <= 1 && !options.some(entry => entry.available && entry.provider !== "imap");
   const initial = reconnect ? (reconnect.provider === "imap" && match ? preset : undefined)
-    : !mailboxes.length && (selected?.preset || onlySuggestion) ? preset : undefined;
+    : !mailboxes.length && onlySuggestion ? preset : undefined;
   const [guided, setGuided] = useState(Boolean(initial));
   const [kind, setKind] = useState<"choose" | "imap" | "shared" | "delegated">(initial || reconnect?.provider === "imap" ? "imap" : "choose");
   const [problem, setProblem] = useState("");
@@ -65,8 +65,8 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
   const [form, setForm] = useState({ address: reconnect?.address ?? (initial && (!selected || match) ? email ?? "" : ""), name: "", user: "", password: "" });
   const [imap, setImap] = useState<Server>(initial ? serverFieldsFor(initial.imap) : { host: "", port: "993", security: "tls" });
   const [smtp, setSmtp] = useState<Server>(initial ? serverFieldsFor(initial.smtp) : { host: "", port: "465", security: "tls" });
-  const microsoft = mailboxes.filter((mailbox) => mailbox.provider === "microsoft" && mailbox.kind === "personal" && mailbox.state !== "reconnect");
-  const gmail = mailboxes.filter((mailbox) => mailbox.provider === "gmail" && mailbox.kind === "personal" && mailbox.state !== "reconnect");
+  const microsoft = mailboxes.filter((mailbox) => mailbox.provider === "microsoft" && mailbox.kind === "personal" && mailbox.rights.read && mailbox.state !== "reconnect");
+  const gmail = mailboxes.filter((mailbox) => mailbox.provider === "gmail" && mailbox.kind === "personal" && mailbox.rights.read && mailbox.state !== "reconnect");
   const [via, setVia] = useState(microsoft[0]?.address ?? "");
   const [shared, setShared] = useState("");
   const [method, setMethod] = useState<"password" | "oauth">(initial && oauth ? "oauth" : "password");
@@ -190,7 +190,7 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
       <button type="button" className="ml-round" aria-label={t("mail.add.close")} title={t("mail.add.close")} onClick={onClose}><X size={20}/></button></header>
     {reconnect && <p className="ml-why">{t("mail.add.reconnectHint", { address: reconnect.address })}</p>}
     {kind === "choose" && <div className="ml-providers">
-      {!reconnect && services.map(item => <div key={item.domain}>
+      {!reconnect && (match ? [match, ...services.filter(item => item !== match)] : services).map(item => <div key={item.domain}>
         <Button variant={item === match ? "tonal" : "outlined"} disabled={busy} className="ml-work-provider"
           onClick={() => item.provider === "imap" ? chooseOrganizationServers(item) : void signIn(item.provider)}>
           <Mail size={20}/><span>{item.name} · {item.domain}</span>
