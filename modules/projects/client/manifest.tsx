@@ -5,6 +5,7 @@ import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { registerProjectCommunicationPicker } from "@open-workspace/client-core/project-communication";
 import { registerEditorGoalSlot, type EditorGoalSlotProps } from "@open-workspace/client-core/project-identity";
 import { registerMessages } from "@open-workspace/client-core/i18n";
+import { Flag } from "@open-workspace/client-core/ui/icons";
 import { loadDialog } from "@open-workspace/client-core/ui/LoadingBar";
 import { artworkIcon } from "@open-workspace/client-core/ui/symbol";
 import sprite from "./product-mark.svg?no-inline";
@@ -42,5 +43,5 @@ export const projects: AppManifest = {
   requiresSuite: FEATURE_SUITES.projectsCore,
   description: "Organize work, collaborate, submit approvals and review results in one project.",
   Page: lazy(() => import("./Projects")),
-  widgets: { "projects.progress": { View: lazy(() => import("./ProgressWidget")) } },
+  widgets: { "projects.progress": { View: lazy(() => import("./ProgressWidget")), icon: Flag } },
 };
