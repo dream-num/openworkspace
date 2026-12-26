@@ -21,6 +21,7 @@
     "./approvals": "./src/approvals.ts",
     "./handovers": "./src/handovers.ts",
     "./agents": "./src/agents.ts",
+    "./refusals": "./src/refusals.ts",
     "./requests": "./src/requests/service.ts",
     "./requests/capabilities": "./src/requests/capabilities.ts",
     "./requests/repository": "./src/requests/repository.ts",

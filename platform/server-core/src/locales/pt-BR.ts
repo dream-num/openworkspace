@@ -7,5 +7,12 @@ export default {
   "workspace.retention.minimum": "A regra “{name}” impede a exclusão. A retenção mínima é de {days, plural, one {# dia} other {# dias}}.",
   "workspace.retention.unknownExpiry": "A regra “{name}” impede a exclusão. Não é possível confirmar se o recurso atingiu o prazo de expiração de {days, plural, one {# dia} other {# dias}}.",
   "workspace.retention.unknownKeep": "A regra “{name}” impede a exclusão. Não é possível confirmar se o recurso atingiu o mínimo de {days, plural, one {# dia} other {# dias}}.",
-  "workspace.retention.young": "A regra “{name}” impede a exclusão porque o período de retenção de {days, plural, one {# dia} other {# dias}} ainda não terminou."
+  "workspace.retention.young": "A regra “{name}” impede a exclusão porque o período de retenção de {days, plural, one {# dia} other {# dias}} ainda não terminou.",
+  "workspace.refusal.privilege": "Somente um administrador com a permissão adequada pode fazer isso.",
+  "workspace.refusal.privilegeDepartment": "Somente um administrador da organização, ou deste departamento com a permissão adequada, pode fazer isso.",
+  "workspace.refusal.privilegeMember": "Somente um administrador da organização, ou do departamento desta pessoa com a permissão adequada, pode fazer isso.",
+  "workspace.refusal.changed": "Isto mudou desde que você abriu. Carregue novamente e repita a alteração.",
+  "workspace.refusal.policy": "Sua organização não permite isso. Um administrador pode alterar essa configuração.",
+  "workspace.refusal.joinToken": "Este token de ingresso não existe mais.",
+  "workspace.refusal.machine": "Esta máquina não faz mais parte do cluster.",
 };

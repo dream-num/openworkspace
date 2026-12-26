@@ -7,5 +7,12 @@ export default {
   "workspace.retention.minimum": "規則「{name}」 要求至少保留 {days, number} 天，無法刪除。",
   "workspace.retention.unknownExpiry": "規則「{name}」 禁止刪除，無法確認資源是否已達 {days, number} 天 的到期期限。",
   "workspace.retention.unknownKeep": "規則「{name}」 禁止刪除，無法確認資源是否已達 {days, number} 天 的最短保留期。",
-  "workspace.retention.young": "規則「{name}」 規定的 {days, number} 天 保留期尚未結束，無法刪除。"
+  "workspace.retention.young": "規則「{name}」 規定的 {days, number} 天 保留期尚未結束，無法刪除。",
+  "workspace.refusal.privilege": "只有具備相應權限的管理員才能執行這項操作。",
+  "workspace.refusal.privilegeDepartment": "只有組織管理員，或具備相應權限的該部門管理員，才能執行這項操作。",
+  "workspace.refusal.privilegeMember": "只有組織管理員，或具備相應權限的此人所屬部門管理員，才能執行這項操作。",
+  "workspace.refusal.changed": "開啟後內容已有變更。請重新載入，然後再次進行變更。",
+  "workspace.refusal.policy": "你的組織不允許這項操作。管理員可以變更這項設定。",
+  "workspace.refusal.joinToken": "此加入權杖已不存在。",
+  "workspace.refusal.machine": "此機器已不在叢集中。",
 };
