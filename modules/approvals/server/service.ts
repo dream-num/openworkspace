@@ -11,6 +11,7 @@ import { createTextService } from "@open-workspace/intl/text";
 import { moduleMessages, productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
 import { approvalManagement } from "./management.ts";
 import { classificationOf, categoryMatches } from "./classification.ts";
+import { requestsWithSteps, requestWithSteps, sameVersion } from "./reading.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
@@ -74,6 +75,7 @@ import type {
   ApprovalCardActionsPort,
   ApprovalChatCardView,
   ApprovalChatCardsPort,
+  AdvanceApprovalRunInput,
   ApprovalFlowPort,
   ApprovalTodosPort,
   BaseReportingPort,
@@ -317,24 +319,10 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     authorization.register(templateResourceResolver);
   }
 
-  const sameVersion = (a: StoredApprovalRequest, b: StoredApprovalRequest) =>
-    a.status === b.status && a.currentStepIndex === b.currentStepIndex &&
-    a.resubmissionCount === b.resubmissionCount && a.updatedAt === b.updatedAt;
-
-  // The request and its steps are two reads, and a decision may commit between them. The request then still says
-  // pending while no step is active, and the approver would be refused as somebody without a right instead of being
-  // told that it is decided. Read that pair again, unless the request really is pending without an active step.
   async function readRequest(context: ExecutionContext, requestId: string) {
-    for (;;) {
-      const request = await repository.getRequest(context.workspace, requestId);
-      if (!request) {
-        throw new WorkspaceError("not_found", await message(context, "approvals.error.requestMissing"));
-      }
-      const steps = await repository.listSteps(context.workspace, request.id);
-      if (request.status !== "pending" || steps.some(s => s.status === "active")) return { request, steps };
-      const latest = await repository.getRequest(context.workspace, requestId);
-      if (latest && sameVersion(latest, request)) return { request, steps };
-    }
+    const found = await requestWithSteps(repository, context.workspace, requestId);
+    if (!found) throw new WorkspaceError("not_found", await message(context, "approvals.error.requestMissing"));
+    return found;
   }
 
   async function assertCanReadRequest(
@@ -635,7 +623,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     context: ExecutionContext,
     request: StoredApprovalRequest,
     stepId: string,
-    outcome: "approved" | "declined" | "returned" | "withdrawn" | "expired" | "auto_passed",
+    outcome: AdvanceApprovalRunInput["outcome"],
     decidedBy?: { id: string; name: string },
     comment?: string,
   ): Promise<void> {
@@ -650,6 +638,46 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       ...(decidedBy ? { decidedBy } : {}),
       ...(comment ? { comment } : {}),
     }).catch(() => undefined);
+  }
+
+  async function insertBackingFlowStep(context: ExecutionContext, request: StoredApprovalRequest, afterStepId: string | null, step: StoredApprovalStep) {
+    const flowPort = options.flowApprovals?.();
+    const flowRunId = typeof request.resolvedChain.flowRunId === "string" ? request.resolvedChain.flowRunId : undefined;
+    if (!flowPort?.insertApprovalStep || !flowRunId) return;
+    await flowPort.insertApprovalStep(context, {
+      flowRunId, afterStepId,
+      step: { stepId: step.id, label: step.label, assignedUserIds: step.assignedUserIds, dueAt: step.dueAt },
+    }).catch(() => undefined);
+  }
+
+  // The run starts once the request is committed, so people can act before its id is stored. The id is added to the
+  // request as it is by then, and the run is told of the steps that were added or finished without it. Telling it
+  // again does nothing.
+  async function attachFlowRun(
+    context: ExecutionContext, request: StoredApprovalRequest, sent: StoredApprovalStep[],
+    started: { flowId: string; flowRunId: string; revision: number },
+  ) {
+    const ids = { flowId: started.flowId, flowRunId: started.flowRunId, flowRevision: started.revision };
+    // Returned and sent again meanwhile: that has a run of its own.
+    await noteOnRequest(context.workspace, request.id, row => row.resubmissionCount === request.resubmissionCount ? ids : {});
+    const current = await requestWithSteps(repository, context.workspace, request.id);
+    if (!current) return;
+    const known = new Map(sent.map(step => [step.id, step.status]));
+    const first = current.steps.findIndex(step => known.has(step.id));
+    const returned = current.steps.findIndex((step, index) => index >= first && step.status === "returned");
+    const steps = first < 0 ? [] : current.steps.slice(first, returned < 0 ? undefined : returned + 1);
+    const run = { ...request, resolvedChain: { ...request.resolvedChain, ...ids } };
+    for (const [index, step] of steps.entries()) {
+      if (!known.has(step.id)) await insertBackingFlowStep(context, run, steps[index - 1].id, step);
+    }
+    for (const step of steps) {
+      const { status } = step;
+      if (status === "waiting" || status === "active" || status === "reassigned" || status === known.get(step.id)) continue;
+      const { status: ended } = current.request;
+      const last = status === "auto_passed" ? undefined : step.decisions.at(-1);
+      await advanceBackingFlowStep(context, run, step.id, status === "skipped" && (ended === "withdrawn" || ended === "expired") ? ended : status,
+        last && { id: last.userId, name: last.userName ?? last.userId }, last?.comment ?? undefined);
+    }
   }
 
   function reviewedChannel(context: ExecutionContext) {
@@ -2142,15 +2170,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       amount: preview.amount,
       currency: preview.currency,
     });
-    if (startedFlowRun) {
-      request.resolvedChain = {
-        ...request.resolvedChain,
-        flowId: startedFlowRun.flowId,
-        flowRunId: startedFlowRun.flowRunId,
-        flowRevision: startedFlowRun.revision,
-      };
-      await repository.putRequest(request);
-    }
+    if (startedFlowRun) await attachFlowRun(context, request, steps, startedFlowRun);
 
     await notifyStepAssigned(context, request, activeStep, rules.templateName, template.slug);
     if (copyToUserIds.length && notifications) {
@@ -2172,8 +2192,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       resourceRevision: lockedVersion,
     });
 
-    const freshSteps = await repository.listSteps(context.workspace, request.id);
-    return buildRequestDetail(context, request, freshSteps, template);
+    const latest = await readRequest(context, request.id);
+    return buildRequestDetail(context, latest.request, latest.steps, template);
   }
 
   /** Verifies the hard AX1 security invariant for agent calls to `approvals.request.decide`. */
@@ -2286,6 +2306,23 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
   async function sameRequest(store: ApprovalsRepository, request: StoredApprovalRequest) {
     const row = await store.getRequest(request.workspaceId, request.id, "update");
     return Boolean(row && sameVersion(row, request));
+  }
+
+  // The flow run and the reporting sync store their ids without making a new version of the request. Keep the stored
+  // ones, since `next` may be made from an earlier read, and hand them to the caller, who goes on with that run.
+  async function saveRequest(store: ApprovalsRepository, next: StoredApprovalRequest) {
+    const chain = (await store.getRequest(next.workspaceId, next.id, "update"))?.resolvedChain ?? {};
+    const ids = ["flowId", "flowRunId", "flowRevision", "reportingSync"].filter(key => key in chain).map(key => [key, chain[key]]);
+    next.resolvedChain = { ...next.resolvedChain, ...Object.fromEntries(ids) };
+    await store.putRequest(next);
+  }
+
+  // Changes these entries only. The request may have been decided since the caller read it.
+  async function noteOnRequest(workspace: string, id: string, note: (row: StoredApprovalRequest) => Record<string, unknown>) {
+    await repository.atomically(async store => {
+      const row = await store.getRequest(workspace, id, "update");
+      if (row) await store.putRequest({ ...row, resolvedChain: { ...row.resolvedChain, ...note(row) } });
+    });
   }
 
   async function sameAssignment(store: ApprovalsRepository, request: StoredApprovalRequest, step: StoredApprovalStep) {
@@ -2521,7 +2558,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           leaveRequestId: request.id, active: true, updatedAt: at,
         });
       }
-      await store.putRequest(updatedRequest);
+      await saveRequest(store, updatedRequest);
       for (const s of stepsToSave) await store.putStep(s);
       await events.publish(context, approvalsEvents.requestDecided.type, {
         requestId: updatedRequest.id,
@@ -2601,9 +2638,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       }).catch(() => undefined);
     }
 
-    const freshSteps = await repository.listSteps(context.workspace, request.id);
+    const latest = await readRequest(context, request.id);
     if (updatedRequest.status === "approved" || updatedRequest.status === "declined") {
-      await recordLearningTrajectory(context, updatedRequest, updatedRequest.status, freshSteps);
+      await recordLearningTrajectory(context, updatedRequest, updatedRequest.status, latest.steps);
     }
 
     noteAudit(context, {
@@ -2611,7 +2648,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       ...(meta?.onBehalfOfUserId ? { onBehalfOf: meta.onBehalfOfUserId } : {}),
     });
 
-    return buildRequestDetail(context, updatedRequest, freshSteps, template);
+    return buildRequestDetail(context, latest.request, latest.steps, template);
   }
 
   async function returnRequest(
@@ -2682,7 +2719,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       if (!await sameAssignment(store, request, activeStep)) {
         throw new WorkspaceError("conflict", await message(context, "approvals.error.assignmentChanged"));
       }
-      await store.putRequest(updatedRequest);
+      await saveRequest(store, updatedRequest);
       await store.putStep(updatedStep);
       await store.addComment(returnComment);
       await events.publish(context, approvalsEvents.requestReturned.type, {
@@ -2721,9 +2758,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       }).catch(() => undefined);
     }
 
-    const freshSteps = await repository.listSteps(context.workspace, request.id);
-    await recordLearningTrajectory(context, updatedRequest, "edited", freshSteps);
-    return buildRequestDetail(context, updatedRequest, freshSteps, template);
+    const latest = await readRequest(context, request.id);
+    await recordLearningTrajectory(context, updatedRequest, "edited", latest.steps);
+    return buildRequestDetail(context, latest.request, latest.steps, template);
   }
 
   async function resubmitRequest(
@@ -2887,7 +2924,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       await store.deleteStepsForRequest(context.workspace, request.id);
       for (const h of historicalSteps) await store.putStep(h);
       for (const n of newSteps) await store.putStep(n);
-      await store.putRequest(updatedRequest);
+      await saveRequest(store, updatedRequest);
       await store.addComment(resubmitComment);
 
       await events.publish(context, approvalsEvents.requestAssigned.type, {
@@ -2916,21 +2953,13 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       amount: preview.amount,
       currency: preview.currency,
     });
-    if (restartedFlowRun) {
-      updatedRequest.resolvedChain = {
-        ...updatedRequest.resolvedChain,
-        flowId: restartedFlowRun.flowId,
-        flowRunId: restartedFlowRun.flowRunId,
-        flowRevision: restartedFlowRun.revision,
-      };
-      await repository.putRequest(updatedRequest);
-    }
+    if (restartedFlowRun) await attachFlowRun(context, updatedRequest, newSteps, restartedFlowRun);
 
     void staleWaitingIds;
     await notifyStepAssigned(context, updatedRequest, activatedStep, rules.templateName, template.slug);
 
-    const freshSteps = await repository.listSteps(context.workspace, request.id);
-    return buildRequestDetail(context, updatedRequest, freshSteps, template);
+    const latest = await readRequest(context, request.id);
+    return buildRequestDetail(context, latest.request, latest.steps, template);
   }
 
   async function withdrawRequest(
@@ -2962,7 +2991,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         await store.putStep({ ...step, status: "skipped", ap3RequestId: null,
           assignedMeta: step.assignedMeta.map(({ ap3RequestId, ...member }) => member) });
       }
-      await store.putRequest(updated);
+      await saveRequest(store, updated);
       if (input.reason?.trim()) {
         await store.addComment({
           id: randomUUID(),
@@ -2994,7 +3023,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       await settleForUsers(context.workspace, request.id, s.assignedUserIds);
     }
 
-    return buildRequestDetail(context, updated, steps, template);
+    const latest = await readRequest(context, request.id);
+    return buildRequestDetail(context, latest.request, latest.steps, template);
   }
 
   async function addApprover(
@@ -3058,6 +3088,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     let stepToNotify: StoredApprovalStep | undefined;
     let insertedAfterStep: StoredApprovalStep | undefined;
     let notifyOnlyUsers: string[] | undefined;
+    const updated = { ...request, updatedAt: Math.max(at, request.updatedAt + 1) };
 
     await repository.atomically(async (store) => {
       if (!(activeStep ? await sameAssignment(store, request, activeStep) : await sameRequest(store, request))) {
@@ -3106,7 +3137,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         if (!activeStep) stepToNotify = inserted;
         await store.putStep(inserted);
       }
-      await store.putRequest({ ...request, updatedAt: Math.max(at, request.updatedAt + 1) });
+      await saveRequest(store, updated);
       await store.addComment({
         id: randomUUID(),
         workspaceId: context.workspace,
@@ -3128,30 +3159,14 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       }
     });
 
-    if (insertedAfterStep) {
-      const flowPort = options.flowApprovals?.();
-      const flowRunId = typeof request.resolvedChain.flowRunId === "string" ? request.resolvedChain.flowRunId : undefined;
-      if (flowPort?.insertApprovalStep && flowRunId) {
-        await flowPort.insertApprovalStep(context, {
-          flowRunId,
-          afterStepId: activeStep?.id ?? null,
-          step: {
-            stepId: insertedAfterStep.id,
-            label: insertedAfterStep.label,
-            assignedUserIds: insertedAfterStep.assignedUserIds,
-            dueAt: insertedAfterStep.dueAt,
-          },
-        }).catch(() => undefined);
-      }
-    }
+    if (insertedAfterStep) await insertBackingFlowStep(context, updated, activeStep?.id ?? null, insertedAfterStep);
 
     if (stepToNotify) {
       await notifyStepAssigned(context, request, stepToNotify, template && await submittedName(context, request, template), template?.slug, notifyOnlyUsers);
     }
 
-    const freshSteps = await repository.listSteps(context.workspace, request.id);
-    const freshReq = (await repository.getRequest(context.workspace, request.id))!;
-    return buildRequestDetail(context, freshReq, freshSteps, template);
+    const latest = await readRequest(context, request.id);
+    return buildRequestDetail(context, latest.request, latest.steps, template);
   }
 
   async function commentRequest(
@@ -3371,28 +3386,22 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           after,
           limit: filter.picker || classified ? pageSize : byCompletion && view === "sent" && !filter.personId ? limit + 1 : 500,
         });
-        const reqIds = rawRequests.map((r) => r.id);
-        const allSteps = await repository.listStepsByRequests(context.workspace, reqIds);
-        const stepsByReq = new Map<string, StoredApprovalStep[]>();
-        for (const s of allSteps) {
-          const list = stepsByReq.get(s.requestId) ?? [];
-          list.push(s);
-          stepsByReq.set(s.requestId, list);
-        }
         const requesterIds = rawRequests.map((r) => r.requesterId);
         const people = await peopleMap(context.workspace, requesterIds);
 
-        for (const req of rawRequests) {
+        for (let { request: req, steps } of await requestsWithSteps(repository, context.workspace, rawRequests)) {
           if (!matches(classificationOf(req), req.requesterDepartmentId)) continue;
-          let steps = stepsByReq.get(req.id) ?? [];
           const tmpl = req.templateId ? tmplById.get(req.templateId) : undefined;
           // A cover can expire between sweeps. Do not search the original request on a stale assignment.
           const covered = steps.find(step => step.status === "active" &&
             step.assignedMeta.some(member => member.onBehalfOfUserId && member.userId === actorId));
           if (covered && req.status === "pending") {
             await refreshCover(context, req, steps, covered, now());
-            steps = await repository.listSteps(context.workspace, req.id);
+            const latest = await requestWithSteps(repository, context.workspace, req.id);
+            if (!latest) continue;
+            ({ request: req, steps } = latest);
           }
+          if (filter.state && req.status !== filter.state) continue;
           // STRICT B.4 VISIBILITY CHECK:
           const audience = readAudienceOf(actorId, req, steps, tmpl);
           if (!audience) {
@@ -3647,14 +3656,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       throw new WorkspaceError("not_configured", await message(context, "approvals.error.office"));
     }
 
-    const reqs = await repository.listRequests(context.workspace, { templateId: template.id, limit: 500 });
-    const stepsByReq = new Map<string, StoredApprovalStep[]>();
-    for (const s of await repository.listStepsByRequests(context.workspace, reqs.map((r) => r.id))) {
-      const list = stepsByReq.get(s.requestId) ?? [];
-      list.push(s);
-      stepsByReq.set(s.requestId, list);
-    }
-    const people = await peopleMap(context.workspace, reqs.map((r) => r.requesterId));
+    const reqs = await requestsWithSteps(repository, context.workspace,
+      await repository.listRequests(context.workspace, { templateId: template.id, limit: 500 }));
+    const people = await peopleMap(context.workspace, reqs.map(({ request }) => request.requesterId));
 
     const fields: { name: string; type: "text" | "number" | "currency" | "date" | "singleSelect" }[] = [
       { name: "Approval ID", type: "text" },
@@ -3670,8 +3674,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       { name: "Decision Summary", type: "text" },
     ];
 
-    const records = reqs.map((r) => {
-      const steps = stepsByReq.get(r.id) ?? [];
+    const records = reqs.map(({ request: r, steps }) => {
       const summary = steps
         .map((s) => {
           const dec = s.decisions.map((d) => `${d.decision} by ${d.userName ?? d.userId}${d.onBehalfOfName ? ` (on behalf of ${d.onBehalfOfName})` : ""}`).join("; ");
@@ -3708,32 +3711,23 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     });
 
     if (template.reportingBaseFileId !== result.fileId || template.reportingBaseTableId !== result.tableId) {
-      await repository.putTemplate({
-        ...template,
-        reportingBaseFileId: result.fileId,
-        reportingBaseTableId: result.tableId,
-        updatedAt: now(),
+      // The table took a while to write. Keep what was changed in the template meanwhile.
+      await repository.atomically(async store => {
+        const current = await store.getTemplate(context.workspace, template.id, true);
+        if (current) await store.putTemplate({ ...current, reportingBaseFileId: result.fileId, reportingBaseTableId: result.tableId, updatedAt: now() });
       });
     }
 
     // Persist locked Base record IDs on each synced approval request so live WebSocket collaboration locks survive restarts!
     if (result.readOnlyLocked && result.recordIdByExternalKey) {
-      for (const req of reqs) {
-        const recId = result.recordIdByExternalKey[req.id];
-        if (!recId) continue;
-        const prevSync = (req.resolvedChain.reportingSync as Record<string, { tableId: string; recordId: string }> | undefined) ?? {};
-        const existingEntry = prevSync[result.fileId];
-        if (existingEntry?.tableId === result.tableId && existingEntry?.recordId === recId) continue;
-        await repository.putRequest({
-          ...req,
-          resolvedChain: {
-            ...req.resolvedChain,
-            reportingSync: {
-              ...prevSync,
-              [result.fileId]: { tableId: result.tableId, recordId: recId },
-            },
-          },
-        });
+      for (const { request } of reqs) {
+        const recordId = result.recordIdByExternalKey[request.id];
+        if (!recordId) continue;
+        const entry = { tableId: result.tableId, recordId };
+        const syncOf = (row: StoredApprovalRequest) => row.resolvedChain.reportingSync as Record<string, typeof entry> | undefined;
+        const existing = syncOf(request)?.[result.fileId];
+        if (existing?.tableId === entry.tableId && existing.recordId === recordId) continue;
+        await noteOnRequest(context.workspace, request.id, row => ({ reportingSync: { ...syncOf(row), [result.fileId]: entry } }));
       }
     }
 
@@ -4131,9 +4125,10 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
             delete copy.ap3RequestId;
             return copy;
           });
+          const updated: StoredApprovalRequest = { ...req, status: "expired", updatedAt: atMs, completedAt: atMs };
           const changed = await repository.atomically(async (store) => {
             if (!await sameAssignment(store, req, active)) return false;
-            await store.putRequest({ ...req, status: "expired", updatedAt: atMs, completedAt: atMs });
+            await saveRequest(store, updated);
             await store.putStep({ ...active, status: "skipped", assignedMeta: clearedMeta, ap3RequestId: null, escalatedAt: atMs });
             await events.publish(sysContext, approvalsEvents.requestCompleted.type, {
               requestId: req.id,
@@ -4145,7 +4140,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
             return true;
           });
           if (!changed) continue;
-          await advanceBackingFlowStep(sysContext, req, active.id, "expired", undefined, "SLA timeout expired");
+          await advanceBackingFlowStep(sysContext, updated, active.id, "expired", undefined, "SLA timeout expired");
           await withdrawStepAp3Requests(workspaceId, active, "Approval request expired after SLA timeout.");
           await settleForUsers(workspaceId, req.id, active.assignedUserIds);
           expired++;
@@ -4255,9 +4250,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       const card = await repository.getChatCard(context.workspace, input.messageId);
       if (!card || card.requestId !== input.requestId) return undefined;
       if (input.conversationId && card.conversationId !== input.conversationId) return undefined;
-      const req = await repository.getRequest(context.workspace, card.requestId);
-      if (!req) return undefined;
-      const steps = await repository.listSteps(context.workspace, req.id);
+      const found = await requestWithSteps(repository, context.workspace, card.requestId);
+      if (!found) return undefined;
+      const { request: req, steps } = found;
       const tmpl = req.templateId ? await repository.getTemplate(context.workspace, req.templateId) : undefined;
       if (!readAudienceOf(context.actor.id, req, steps, tmpl)) return undefined;
       const templateName = tmpl && await submittedName(context, req, tmpl);
