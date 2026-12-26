@@ -209,6 +209,7 @@ A record number identifies a decision. Its context describes the system at that 
 | [0145](decisions/0145-windows-of-their-own.md) | In the desktop client a file, a conversation, a mail and an app open in the client's window without tabs, and get one of their own when the person asks |
 | [0146](decisions/0146-web-views-in-the-desktop-client.md) | The desktop client's web views: the system's own, beneath the client on macOS and beside it on Windows and Linux, locked to the workspace |
 | [0147](decisions/0147-whose-work-gets-easier.md) | A new feature says whose work it makes easier and what knowledge, memory, skills or flows it leaves behind. The product is an agentic workspace, no longer a record of decisions |
+| [0148](decisions/0148-mail-services.md) | Domain services, primary mailboxes and independent delivery settings |
 
 ## Rules
 

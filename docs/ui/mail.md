@@ -6,11 +6,15 @@ Read from Gmail on 2026-11-20 in a window 2560×1313 CSS pixels, light theme, de
 
 ## Mail setup
 
-The existing mailbox review step and the External mailboxes tab share a collapsed Advanced sync settings disclosure. The server reads the saved values when it opens. The two selects and notification switch wrap with 12 px row and 24 px column gaps. On demand disables both dependent controls without clearing the saved choices. Members see no sync controls.
+The existing mailbox review step and the Mail services tab share a collapsed Advanced sync settings disclosure. The server reads the saved values when it opens. The two selects and notification switch wrap with 12 px row and 24 px column gaps. On demand disables both dependent controls without clearing the saved choices. Members see no sync controls.
 
-MAIL-010 and MAIL-007, carry out and review. The [Admin comparison](admin.md#navigation-and-search-2026-12-12) supplies the navigation and settings measurements. The mail flow and the handoff between an administrator and a member are specific to Open Workspace. The existing status and individual settings stay accessible from their original tabs.
+MAIL-010 and MAIL-007, carry out and review. The [Admin comparison](admin.md#navigation-and-search-2026-12-12) supplies the navigation and settings measurements. The mail flow and the handoff between an administrator and a member are specific to Open Workspace. The six tabs cover setup overview, mail services, mailboxes, routing and security, migration, and delivery. The setup guide opens from the overview or service list. Each service has a 16 px inset, a 1 px outline and a 12 px radius. Search, filters and actions wrap with 8 px gaps. On small screens the name and domain share the guide's stacked field layout.
+
+The guide offers existing mail and hosted mail. The overview links independently to the system sender. The service editor separates server permission from saving a domain. Its audience defaults to everyone. A saved service has its own management actions. The employee picker shows the suggested service, and the primary marker appears only with multiple mailboxes. In the migration panel changing the expected MX clears the previous check.
 
 In Chrome at 1440 × 900 the guide has 1086 CSS px inside its border in the Google pack and 1024 px in Slack. Its 204 px step column contains the member instructions. The content uses 28 px side padding, 24 px purpose icons and 18 px help icons in 32 px buttons. The step column stacks above the form below 731 px of available width. At 390 × 844 both packs give the guide 356 px inside the border, 16 px content padding and a vertical mail flow. The security gateway and scanner explanations work on hover, keyboard focus and activation. The four choices use two columns, dropping to one at 520 px. A pinned explanation sits below the entire group. Hover, focus and tap keep the radio buttons in place.
+
+Chrome checks for the six tabs use the Google and Slack packs in light and dark at 1440 × 900 and 390 × 844. At phone width, the service list takes 358 px and the guide takes 356 px inside its border. The service actions and search fields wrap within the page. The tab strip retains its own horizontal scrolling. The new controls use the existing Admin measurements above. No new Google Admin reference capture was made.
 
 The guide keeps deployment and DNS instructions separate from saved settings. A settings link opens a second tab, so the administrator can return to the same step. The hosted path shows outgoing delivery before incoming mail. The relay form shows the sender alongside the connection fields and keeps port and encryption in a closed disclosure. Save and test checks the connection and any configured sign-in. Sending a diagnostic message requires a separate action. Internal receiving leaves outgoing delivery available. The review reads back the organization defaults.
 
@@ -53,9 +57,15 @@ Add another mailbox (MAIL-007, MAIL-025) uses the same native modal as personal 
 | Unread and read | Unread: white, sender and subject 700, date `#202124`. Read: `#f2f6fc`, everything 400, snippet and date `#5f6368` |
 | Side panel | 56px wide at the right edge on the page color, with 56×56 cells for Calendar, Keep, Tasks, Contacts and add-ons |
 
-The Mail AI button and thread actions appear when the mailbox reports the Mail assistant ready. Help me write follows the separate writing feature. CRM setup opens **Settings → Connections**.
+## Assistant in Mail
 
-In Open Workspace, the Mail AI button uses a 20px star and a 6px gap to its label to distinguish it from the workspace assistant. The selected button uses the primary container color. At 720px and below, the workspace assistant leaves the bar and the 40px Mail AI button shows just the star.
+Open the workspace assistant and choose **Ask about mail**. The inbox searches the selected mailbox. A thread starts with **This conversation** and can switch to **This mailbox**. The thread shortcut opens the same view directly. It shows citations and CRM context. **Back** returns to the assistant conversation. The selected mailbox and message determine which questions and results stay visible.
+
+A mailbox with only Mail AI enabled keeps its own entry. With only Copilot enabled, [Ask about earlier mail](copilot.md#asking-about-earlier-mail) remains available. Thread summaries, suggested replies and meeting times stay in the thread. **Help me write** still follows the separate writing feature.
+
+Before the first question, Mail offers editable questions about recent mail, replies and deadlines. In a thread the action items question starts with that conversation selected. Choose **Ask** to submit the question. Search offers filters on the current results because a mailbox question searches All Mail. In Compose, writing shortcuts open the existing preview and leave the draft unchanged until the author accepts an edit.
+
+In Chrome at 1440 × 900 the shared panel measured 360 CSS px wide below the 64 px Google bar or the 40 px Slack bar. The 600 × 620 CSS px compose window ended 24 px before the Google panel and 20 px before the Slack panel. At 390 × 844 the assistant occupied the viewport in both packs. The [Mail browser test](../../tests/mail-ai.spec.ts) covers the tool, shortcuts and Mail-only entry.
 
 ## A conversation
 

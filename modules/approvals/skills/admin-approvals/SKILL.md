@@ -32,6 +32,12 @@ With `approvals.analytics.read`, use `capability:approvals.report.get` for aggre
 
 ## Author or revise an approval workflow
 
+For a new amount-based step, bind the amount or computed total in `formSchema.amountFieldId`. Use `target.kind = manager_chain` and a stop rule with `kind = until_approval_limit`, `source = manager_chain` and `requireCoverage = true`. Choose `role_holders` for approval by increasing role limits. Use the existing template ID to simulate a change. Check equality and an amount just above the limit. Explain the returned `effectiveLimits`, their sources and each step's `limitCovered` value. Leave policy edits to organization role managers.
+
+An exhausted manager chain blocks submission by default. Set `fallbackRoleId` only for a designated role that may approve the outstanding amount. Review the holders, currency warnings and upper bound for each checked step. When the operator also manages organization roles, pass proposed `limitChanges` alongside the editable design. Use the same requester and amounts to compare `previousPreviews` with `previews`. Save the proposals with the draft. They take effect on publication. Omit them on subsequent edits to retain them, or send an empty list to withdraw them.
+
+When a step has `requiresAuthority`, check that the approver still holds authority for the submitted amount. If another opinion is needed, add the reviewer after this step. The deadline can trigger a reminder or expiration. It cannot authorize a substitute.
+
 1. Use `capability:approvals.template.describe` for the available rules and schema. For an edit read the stored template first. Keep its ID and use its updatedAt as expectedRevision. Preserve untouched fields, branch IDs and policy settings. A new workflow starts without an ID.
 2. Use `capability:approvals.template.plan` with ordered edits, or `capability:approvals.template.generate` with a goal when the organization has enabled the model feature. Disclose that the goal, field labels and routing rules go to the configured model. Treat replies as proposals. Ask the author to resolve ambiguous departments by full path. Never invent a person, department or role ID.
 3. Run `capability:approvals.template.validate` with the returned design and `capability:approvals.template.simulate` with representative samples on both sides of each condition. Show the first matching branch, reviewers, exceptions and blockers to the author. These operations do not submit requests.

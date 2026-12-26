@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
+import { displayMoney } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
-import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import { SampleRequester, SimulationRoute } from "./Simulation";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { Check, Play, Sparkles } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { approvalFormFieldsOf, normalizeSpecialCases, type ApprovalConditionExpr, type ApprovalChainNode, type ApprovalDesignInput, type ApprovalDesignReview, type ApprovalDesign } from "@open-workspace/core/approvals";
+import { approvalAmountRule, approvalFormFieldsOf, normalizeSpecialCases, type ApprovalConditionExpr, type ApprovalChainNode, type ApprovalDesignInput, type ApprovalDesignReview, type ApprovalDesign } from "@open-workspace/core/approvals";
 import { approvalsApi, type DepartmentOption, type OrgRoleOption } from "./api";
 import { FormFieldsInput } from "./FormFieldsInput";
 
@@ -19,6 +20,7 @@ interface Props {
   close: () => void;
   apply: (design: ApprovalDesign) => void;
   publish: (review: ApprovalDesignReview) => void;
+  undoLimit?: (changes: NonNullable<ApprovalDesignReview["limitChanges"]>) => void;
   stored?: boolean;
   directory: Directory;
 }
@@ -56,16 +58,22 @@ function Summary({ design, directory }: { design: ApprovalDesign; directory: Dir
       </li>;
       const target = node.target;
       const stop = target.kind === "manager_chain" && target.stopRule;
+      const amountRule = approvalAmountRule(target);
       return <li key={node.id}>
         <strong>{node.label}</strong>
-        <small>{t(`approvals.target.${target.kind}`)} · {t(`approvals.mode.${node.mode}`)}</small>
+        <small>{t(amountRule ? "approvals.target.amount" : `approvals.target.${target.kind}`)} · {t(`approvals.mode.${node.mode}`)}</small>
         {target.kind === "users" && <div className="ap-row">{target.userIds?.map(id => <PersonChip key={id} id={id}/>)}</div>}
         {target.kind === "department_heads" && target.departmentIds?.map(department).join(" · ")}
         {target.kind === "department_head" && (target.departmentId ? department(target.departmentId) : t("approvals.author.requesterDept"))}
         {target.kind === "role" && directory.roles.find(r => r.id === target.roleId)?.name}
         {target.kind === "group" && directory.groups.find(g => g.id === target.groupId)?.name}
         {target.kind === "manager" && t("approvals.author.level", { level: target.level || 1 })}
-        {stop && <small>{t(`approvals.author.${stop.kind}`)} {stop.kind === "levels" ? stop.maxLevels : stop.kind === "until_department_level" ? stop.targetDepth :
+        {amountRule?.source === "manager_chain" && <small>{t("approvals.limits.fallback")} · {amountRule.fallbackRoleId
+          ? directory.roles.find(role => role.id === amountRule.fallbackRoleId)?.name
+          : t(amountRule.requireCoverage ? "approvals.limits.stop" : "approvals.limits.legacy")}</small>}
+        {amountRule ? <small>{t(amountRule.source === "role_holders" ? "approvals.limits.byRole" : "approvals.target.manager")} · {" "}
+          {fields.find(field => field.id === design.formSchema.amountFieldId)?.label ?? design.formSchema.amountFieldId}</small> :
+          stop && <small>{t(`approvals.author.${stop.kind}`)} {stop.kind === "levels" ? stop.maxLevels : stop.kind === "until_department_level" ? stop.targetDepth :
           stop.kind === "until_title_or_role" ? stop.title ?? directory.roles.find(r => r.id === stop.roleId)?.name : stop.currency}</small>}
       </li>;
     })}</ol>;
@@ -87,7 +95,7 @@ function Summary({ design, directory }: { design: ApprovalDesign; directory: Dir
   </>;
 }
 
-export function DesignTools({ tool, input, slug, close, apply, publish, stored, directory }: Props) {
+export function DesignTools({ tool, input, slug, close, apply, publish, stored, directory, undoLimit }: Props) {
   const t = useT();
   const [result, setResult] = useState<ApprovalDesignReview>();
   const [goal, setGoal] = useState("");
@@ -158,13 +166,7 @@ export function DesignTools({ tool, input, slug, close, apply, publish, stored, 
     </section>}
     {simulate && result && <>
       <p className="ap-help">{t("approvals.author.testHelp")}</p>
-      <div className="ap-field">
-        <span>{t("approvals.author.as")}</span>
-        {requesterId ? <div className="ap-row"><PersonChip id={requesterId}/>
-          <Button disabled={busy} variant="text" onClick={() => { setRequester(undefined); setTested(false); }}>{t("approvals.author.me")}</Button></div>
-          : <PeoplePicker disabled={busy} kinds={["person"]} label={t("approvals.author.as")} placeholder={t("approvals.author.me")}
-            onPick={entry => { setRequester(entry.id); setTested(false); }}/>}
-      </div>
+      <SampleRequester id={requesterId} disabled={busy} onChange={id => { setRequester(id); setTested(false); }}/>
       {result.samples.length > 0 && <div className="ap-samples"><small>{t("approvals.author.examples")}</small>{result.samples.map((entry, i) => {
         const [id, value] = Object.entries(entry)[0];
         return <Button key={i} size="sm" variant="outlined" active={values[id] === value} aria-pressed={values[id] === value} disabled={busy} onClick={() => sample({ ...values, ...entry })}>
@@ -173,34 +175,28 @@ export function DesignTools({ tool, input, slug, close, apply, publish, stored, 
       })}</div>}
       <FormFieldsInput schema={input.design.formSchema} templateSlug={slug} values={values} onChange={sample}
         fieldErrors={preview?.fieldErrors} submitted={!!preview} disabled={busy}/>
-      {preview && <section className="ap-simulation" aria-live="polite" ref={el => { if (el) el.scrollIntoView({ block: "nearest" }); }}>
-        <strong>{t(preview.blockingErrors.length ? "approvals.author.needs" : "approvals.author.route")}</strong>
-        {preview.appliedOverrideDepartmentId && <small>{t("approvals.author.overrideApplied", {
-          name: directory.departments.find(d => d.id === preview.appliedOverrideDepartmentId)?.displayPath ?? t("workspace.departments.unavailable"),
-        })}</small>}
-        {preview.blockingErrors.map((text, i) => <p key={i} className="ap-error">{text}</p>)}
-        {preview.warnings.map((text, i) => <p key={i} className="ap-help">{text}</p>)}
-        <ol className="ap-route-summary">{preview.steps.map((step, i) => <li key={i}>
-          <div className="ap-row">
-            <span className="ap-pill">{t("approvals.routing.count", { index: i + 1 })}</span>
-            <strong>{step.label}</strong>
-            <small>{t(step.skippedReason ? "approvals.stepStatus.skipped" : `approvals.mode.${step.mode}`)}</small>
-          </div>
-          {step.skippedReason && <small>{step.skippedReason}</small>}
-          {step.autoPassCandidate && <small>{t("approvals.preview.autoPassHint")}</small>}
-          <div className="ap-row">{step.approvers.map(person => <span key={person.userId}>
-            <PersonChip id={person.userId} name={person.name}/>{person.delegatedFromName && <small>← {person.delegatedFromName}</small>}
-          </span>)}</div>
-          {step.notes?.map((note, n) => <small key={n}>{note}</small>)}
-        </li>)}</ol>
-        {!!preview.copyTo.length && <div className="ap-row">
-          <strong>{t("approvals.preview.copyToList")}</strong>
-          {preview.copyTo.map(person => <PersonChip key={person.userId} id={person.userId} name={person.name}/>)}
-        </div>}
-      </section>}
+      {preview && result.previousPreviews?.[0] && <>
+        <strong>{t("approvals.limits.before")}</strong>
+        <SimulationRoute preview={result.previousPreviews[0]} departments={directory.departments}/>
+        <strong>{t("approvals.limits.after")}</strong>
+      </>}
+      {preview && <SimulationRoute preview={preview} departments={directory.departments}/>}
     </>}
     {!simulate && result && !result.questions?.length && <>
       <h3>{result.design.name}</h3>
+      {!!result.limitChanges?.length && <section>
+        <strong>{t("approvals.limits.after")}</strong>
+        {result.limitChanges.map(item => <div key={item.roleId} className="ap-row">{directory.roles.find(r => r.id === item.roleId)?.name ?? item.roleId} · {item.approvalLimit
+          ? displayMoney(item.approvalLimit.amount, item.approvalLimit.currency) : t("approvals.limits.generalLimit")}
+          {tool === "review" && undoLimit && <Button variant="text" size="sm" onClick={() => {
+            undoLimit(result.limitChanges!.filter(other => other !== item));
+            close();
+          }}>{t("approvals.author.undo")}</Button>}
+        </div>)}
+      </section>}
+      {result.limitChecks?.map(({ nodeId, label, maximum }) => <p key={nodeId}>
+        <strong>{label} · </strong>{t("approvals.limits.ceiling", { amount: displayMoney(maximum.amount, maximum.currency) })}
+      </p>)}
       {result.changes.length > 0 ? <div className="ap-row"><strong>{t("approvals.author.changed")}</strong>
         {result.changes.map(key => <span className="ap-pill" key={key}>{t(`approvals.author.section.${key}`)}</span>)}</div>
         : assistant && <p>{t("approvals.author.empty")}</p>}

@@ -105,6 +105,8 @@ export default {
   "workspace.capability.approvals.delegate.get": "View approval delegate",
   "workspace.capability.approvals.delegate.set": "Set approval delegate",
   "workspace.capability.approvals.hub.list": "List my approvals",
+  "workspace.capability.approvals.limit.change": "Change template approval limit",
+  "workspace.capability.approvals.limit.list": "List approval limits",
   "workspace.capability.approvals.reporting.sync": "Sync approval report",
   "workspace.capability.approvals.request.comment": "Comment on approval request",
   "workspace.capability.approvals.request.create": "Create approval request",

@@ -1,6 +1,7 @@
 import { validationMessages } from "./form-validation.ts";
 import { FALLBACK_CURRENCY } from "./localization.ts";
 import type { EventDefinition } from "./event.ts";
+import type { ApprovalLimit } from "./org-roles.ts";
 import {
   evaluateFormPath,
   formQuestionTypes,
@@ -179,6 +180,10 @@ export type ApprovalChainStopRule =
   | {
       kind: "until_approval_limit";
       source: "manager_chain" | "role_holders";
+      /** Block missing amounts and insufficient authority even on routes using only general limits. */
+      requireCoverage?: boolean;
+      /** After the last manager, only this role may cover the outstanding amount. */
+      fallbackRoleId?: string;
       roleId?: string;
       /** Optional ordered chain of organization roles to escalate through until approval limit covers the amount. */
       roleIds?: string[];
@@ -198,6 +203,15 @@ export type ApprovalTargetSpec =
   | { kind: "department_head"; departmentId?: string; walkToDepth?: number }
   | { kind: "role"; roleId: string; roleName?: string; walkUntilLimit?: boolean; stopRule?: ApprovalChainStopRule }
   | { kind: "template_admins" };
+
+/** Older role steps used walkUntilLimit instead of an explicit stop rule. */
+export function approvalAmountRule(target: ApprovalTargetSpec): LimitStop | undefined {
+  if (target.kind !== "manager_chain" && target.kind !== "role") return;
+  if (target.stopRule?.kind === "until_approval_limit") return target.stopRule;
+  if (target.kind === "role" && target.walkUntilLimit) {
+    return { kind: "until_approval_limit", source: "role_holders", roleId: target.roleId };
+  }
+}
 
 export type ApprovalConditionOp = "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "contains";
 
@@ -292,6 +306,40 @@ export interface ApprovalStepDecision {
   ap3RequestId?: string;
 }
 
+export interface TemplateApprovalLimit {
+  templateId: string;
+  roleId: string;
+  version: number;
+  approvalLimit: ApprovalLimit;
+}
+
+export interface ApprovalLimitChange {
+  templateId: string;
+  roleId: string;
+  expectedVersion: number;
+  expectedRoleVersion: number;
+  approvalLimit: ApprovalLimit | null;
+}
+
+export type ApprovalLimitProposal = Omit<ApprovalLimitChange, "templateId">;
+
+export interface ApprovalLimitSample {
+  templateId: string;
+  roleId: string;
+  general: boolean;
+  approvalLimit: ApprovalLimit | null;
+  amount: number;
+  requesterId?: string;
+}
+
+export interface ApprovalLimitCatalog {
+  /** An omitted role list means any role can contribute to this route. */
+  templates: { id: string; name: string; roleIds?: string[] }[];
+  overrides: TemplateApprovalLimit[];
+  canChooseRequester?: boolean;
+  impact?: { before: ApprovalRoutePreview; after: ApprovalRoutePreview };
+}
+
 export interface ApprovalResolvedStepPreview {
   stepOrder: number;
   stepSpecId: string;
@@ -307,10 +355,16 @@ export interface ApprovalResolvedStepPreview {
     roleId?: string;
     roleName?: string;
     approvalLimit?: { amount: number; currency: string };
+    limitSource?: "template" | "general";
     delegatedFromUserId?: string;
     delegatedFromName?: string;
   }[];
   autoPassCandidate?: boolean;
+  /** Result of the server's currency-aware comparison for this level. */
+  limitCovered?: boolean;
+  /** A monetary sign-off that cannot be replaced by a generic reviewer. */
+  requiresAuthority?: boolean;
+  fallback?: boolean;
   skippedReason?: string;
   notes?: string[];
 }
@@ -326,6 +380,8 @@ export interface ApprovalDesign {
 }
 
 export interface ApprovalDesignInput {
+  /** Outside the editable design. Omit to retain the stored proposals, send [] to discard. */
+  limitChanges?: ApprovalLimitProposal[];
   id?: string;
   expectedRevision?: number;
   scopeDepartmentId?: string | null;
@@ -347,6 +403,12 @@ export interface ApprovalDesignReview {
   samples: Record<string, unknown>[];
   changes: string[];
   previews?: ApprovalRoutePreview[];
+  previousPreviews?: ApprovalRoutePreview[];
+  limitChanges?: ApprovalLimitProposal[];
+  limitChecks?: { nodeId: string; label: string; maximum: ApprovalLimit }[];
+  /** Only the effective amounts for this simulation, without administrative policy records. */
+  effectiveLimits?: { roleId: string; roleName: string; approvalLimit: ApprovalLimit; source: "template" | "general"; holders: string[]; version?: number }[];
+  canManageLimits?: boolean;
   questions?: string[];
   reviewKey?: string;
 }
@@ -369,6 +431,8 @@ export interface ApprovalRoutePreview {
 
 export interface ApprovalTemplateView {
   publishedCategory?: string;
+  /** Submission fields for editors who also see a newer working draft. */
+  publishedForm?: Pick<ApprovalTemplateView, "name" | "description" | "formSchema">;
   /** Only present on list results for a caller allowed to change this template. */
   canEdit?: true;
   id: string;
@@ -499,6 +563,7 @@ export interface ApprovalTemplateVersionView {
 
 export interface ApprovalStepView {
   id: string;
+  requiresAuthority?: boolean;
   requestId: string;
   stepOrder: number;
   label: string;
@@ -835,6 +900,18 @@ export function toSharedFormDefinition(
   };
 }
 
+/** A line-item table and its computed total represent one choice, even with no separate total question. */
+export function approvalAmountFields(fields: ApprovalFormField[], current?: string): ApprovalFormField[] {
+  const choices: ApprovalFormField[] = [];
+  for (const field of fields) {
+    if (field.type === "number" || field.type === "currency") choices.push(field);
+    if (field.type !== "line_items") continue;
+    if (!field.totalFieldId || current === field.id) choices.push(field);
+    else if (!fields.some(other => other.id === field.totalFieldId)) choices.push({ ...field, id: field.totalFieldId });
+  }
+  return choices;
+}
+
 /** Validates an approval form schema's structure (sections, branch targets, safe regex patterns, duplicate IDs, URLs). */
 export function validateApprovalFormStructure(schema: ApprovalFormSchema, explain?: Parameters<typeof validateFormStructure>[1]): ValidationIssue[] {
   const shared = toSharedFormDefinition(schema);
@@ -911,9 +988,31 @@ export function startCurrency(schema: ApprovalFormSchema, currency: string, rout
 
 type LimitStop = Extract<ApprovalChainStopRule, { kind: "until_approval_limit" }>;
 function limitStops(nodes: ApprovalChainNode[]): LimitStop[] {
-  return nodes.flatMap((node) => node.kind === "branch"
-    ? [...node.branches.flatMap(({ steps }) => limitStops(steps)), ...limitStops(node.defaultSteps ?? [])]
-    : "stopRule" in node.target && node.target.stopRule?.kind === "until_approval_limit" ? [node.target.stopRule] : []);
+  return nodes.flatMap((node) => {
+    if (node.kind === "branch") return [...node.branches.flatMap(({ steps }) => limitStops(steps)), ...limitStops(node.defaultSteps ?? [])];
+    const rule = approvalAmountRule(node.target);
+    return rule ? [rule] : [];
+  });
+}
+
+// Supply one sample item. The server still computes the total and evaluates the real route.
+export function approvalAmountSample(schema: ApprovalFormSchema, amount: number, currency: string) {
+  const id = schema.amountFieldId!;
+  const values: Record<string, unknown> = {};
+  if (currency && schema.currencyFieldId) values[schema.currencyFieldId] = currency;
+  const items = approvalFormFieldsOf(schema).find(field => field.type === "line_items" && (field.totalFieldId === id || field.id === id));
+  if (items) {
+    const row: Record<string, string | number> = {
+      [items.lineItemAmountColumn ?? items.sumColumnId ?? "amount"]: amount,
+      [items.lineItemQuantityColumn ?? "quantity"]: 1,
+      [items.lineItemUnitPriceColumn ?? "unitPrice"]: amount,
+    };
+    for (const column of items.lineItemColumns ?? items.columns ?? []) {
+      if (column.required && column.type === "text") row[column.id] = column.label;
+    }
+    values[items.id] = { rows: [row] };
+  } else values[id] = amount;
+  return values;
 }
 
 /**
@@ -1513,8 +1612,16 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
   },
 ];
 
-/** All 7 declared outbox events for `modules/approvals` (C.5). */
+/** Declared outbox events for `modules/approvals` (C.5). */
 export const approvalsEvents = {
+  limitChanged: {
+    type: "approvals.limit.changed", version: 1, resource: APPROVAL_TEMPLATE_RESOURCE,
+    description: "An administrator set or removed a role's approval limit for one template.",
+    data: {
+      type: "object" as const, additionalProperties: false, required: ["templateId", "roleId", "version", "removed"],
+      properties: { templateId: { type: "string" }, roleId: { type: "string" }, version: { type: "integer" }, removed: { type: "boolean" } },
+    },
+  },
   categoryChanged: {
     type: "approvals.category.changed", version: 1, resource: APPROVAL_TEMPLATE_RESOURCE,
     description: "An administrator changed the organization approval category catalog.",

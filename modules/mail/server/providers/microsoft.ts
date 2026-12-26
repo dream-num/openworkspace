@@ -35,7 +35,7 @@ export const SEND_PROPERTY = "String {00020329-0000-0000-C000-000000000046} Name
 /** Graph takes a file of at most 3 MB in one request; a larger one needs an upload session (learn.microsoft.com, "attach large files"). */
 const ATTACHMENT_LIMIT = 3 * 1024 * 1024;
 const FOLDER: Record<Exclude<MailFolder, "all">, string> = { inbox: "inbox", sent: "sentitems", drafts: "drafts", spam: "junkemail", trash: "deleteditems" };
-const SELECT = "id,changeKey,conversationId,internetMessageId,from,toRecipients,subject,receivedDateTime,sentDateTime,bodyPreview,isRead,flag,hasAttachments";
+const SELECT = "id,changeKey,conversationId,internetMessageId,from,toRecipients,subject,receivedDateTime,sentDateTime,bodyPreview,isRead,isDraft,flag,hasAttachments";
 
 type Fetch = typeof fetch;
 interface Recipient { emailAddress?: { address?: string; name?: string } }
@@ -125,6 +125,7 @@ export function microsoftProvider(credentials: MailCredentials, options: { fetch
     from: addressOf(message.from), to: addressesOf(message.toRecipients), subject: message.subject ?? "", receivedAt: Date.parse(message.receivedDateTime ?? "") || 0,
     // Graph gives the sent date in UTC only: the sender's offset is not kept, as its regional abilities say (G7).
     ...(Date.parse(message.sentDateTime ?? "") ? { sent: { at: Date.parse(message.sentDateTime!) } } : {}),
+    ...(message.isDraft && { draft: true }),
     preview: previewOf(message.bodyPreview ?? ""), unread: message.isRead === false, starred: message.flag?.flagStatus === "flagged", hasAttachment: Boolean(message.hasAttachments),
   });
 
@@ -222,7 +223,7 @@ export function microsoftProvider(credentials: MailCredentials, options: { fetch
         throw error;
       }
       const recent = await credentials.recent?.(workspace, access);
-      const select = `${SELECT},ccRecipients,bccRecipients,replyTo,isDraft,parentFolderId,body,internetMessageHeaders`;
+      const select = `${SELECT},ccRecipients,bccRecipients,replyTo,parentFolderId,body,internetMessageHeaders`;
       const filter = first.conversationId ? `$filter=${encodeURIComponent(`conversationId eq '${first.conversationId.replace(/'/g, "''")}'`)}&` : "";
       const hit = first.changeKey ? recent?.body(first.id, first.changeKey) : undefined;
       if (hit && recent && first.conversationId) {

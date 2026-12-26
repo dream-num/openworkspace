@@ -5,6 +5,36 @@ import type { ResolvedContext, SheetAction } from "@open-workspace/copilot-contr
 
 const column = (letters: string) => [...letters.toUpperCase()].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
 
+/** An explicit destination and instruction, even when preceded by a read and followed by verification. */
+export const writeSheetRow = /(?:^|[，。；]|请|然后|再)(?:调用表格写入工具)?在\s*[a-z]{1,3}[1-9]\d*\s*(?:开始)?写(?:入)?一行/iu;
+
+/** Derive the only safe append address from a complete active worksheet read.
+ * A page, partial range, renamed worksheet or truncated snapshot cannot establish the end. */
+export function totalRowTarget(text: string, sheet: unknown) {
+  let data: { sheet?: unknown; revision?: unknown; note?: unknown; range?: unknown; values?: unknown };
+  try { data = JSON.parse(text); } catch { return; }
+  if (typeof sheet !== "string" || !sheet || data?.sheet !== sheet || data.note || typeof data.range !== "string") return;
+  if (typeof data.revision !== "number" || !Number.isSafeInteger(data.revision) || data.revision < 0) return;
+  const match = /^A1:([A-Z]+)([1-9]\d*)$/.exec(data.range);
+  if (!match || !Array.isArray(data.values) || !data.values.length || data.values.length !== Number(match[2])) return;
+  const width = column(match[1]);
+  if (data.values.some(row => !Array.isArray(row) || row.length !== width)) return;
+  return { cell: "A" + (data.values.length + 1), width, revision: data.revision };
+}
+
+/** Only attest to writes on the active sheet when Office returned a save receipt. */
+export function sheetEditRequest(prompt: string, page?: ResolvedContext) {
+  if (page?.providerId !== "office.sheet" || page.resources.length !== 1 || page.refused.length) return;
+  const file = page.resources[0];
+  if (file.ref.type !== "drive.file" || !file.may.read || file.kind !== "sheet") return;
+  if (!writeSheetRow.test(prompt) && !/\b(?:add|append|insert) (?:a )?total row\b|\bwrite\b.*\b(?:row|cell|[a-z]{1,3}\d+)\b|(?:添加|插入|写入)合计行|写入.*(?:单元格|[a-z]{1,3}\d+)/iu.test(prompt)) return;
+  return file.ref.id;
+}
+
+export function claimsSheetSave(answer: string) {
+  return /\b(?:I(?:'ve| have)? |successfully )(?:added|appended|inserted|saved|updated|wrote|written)\b|\b(?:saved|added|written|updated) successfully\b|(?:已(?:经)?|成功)(?:成功)?(?:在.{0,24})?(?:写入|添加|保存|更新|插入)|(?:写入|添加|保存|更新|插入)成功/iu.test(answer);
+}
+
 // A coordinate is not a target. Only bind the active sheet if the remaining
 // words describe a direct read. Unknown names and qualifiers need normal selection.
 function activeReference(text: string) {

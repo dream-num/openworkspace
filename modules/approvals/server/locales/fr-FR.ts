@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "Cette étape nécessite un approbateur habilité. Ajoutez le réviseur après cette étape.",
+  "approvals.design.limitChanged": "Ce plafond ne correspond plus au rôle ou au circuit. Annulez la modification et vérifiez le plafond actuel.",
+  "approvals.route.fallbackRole": "{role} (approbation de secours)",
+  "approvals.design.limitManager": "Un administrateur des rôles doit vérifier et publier les plafonds en attente.",
+  "approvals.design.fallback": "Attribuez un titulaire actif et un plafond comparable au rôle de secours {role}.",
+  "approvals.design.coverage": "Aucun approbateur ne dispose d’un plafond utilisable. Vérifiez la hiérarchie, les rôles et les plafonds.",
+  "approvals.design.partial": "Certains demandeurs n’ont aucun approbateur. Testez leurs circuits avant publication.",
+  "approvals.route.amountRequired": "Saisissez un montant pour déterminer qui peut approuver {step}.",
+  "approvals.route.templateLimit": "Plafond du modèle",
   "approvals.hub.definition": "Mettre à jour la définition métier · {name}",
   "approvals.structure.image": "L’URL de l’image d’en-tête du thème doit commencer par http:// ou https://.",
   "approvals.structure.sections": "Le formulaire doit comporter au moins une section.",

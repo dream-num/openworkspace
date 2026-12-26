@@ -27,7 +27,7 @@ Open Workspace {{version}}. Use this when an administrator creates or maintains 
 
 ## Steps
 
-1. **Create or update an organization role:** call `capability:organization.role.create` with a unique `name`, optional `description`, optional `approvalLimit` (`{ amount, currency }`) and optional `attributes`; update later with `capability:organization.role.update` passing `expectedVersion`. Write a new limit in the organization's own currency (`setting:localization.defaultCurrency`) unless the administrator names another: a route cannot compare a request with a limit in a different currency.
+1. Create a role with `capability:organization.role.create` using a unique `name` and optional `description`. For a Directory edit, send only the intended fields with `id` and `expectedVersion` to `capability:organization.role.update`. Omit `approvalLimit` to preserve it. Manage spending authority in Admin → Apps → Approvals → Approval limits. To change it, send only `id`, `expectedVersion` and `approvalLimit` (`{ amount, currency }` or `null` to remove). Start a new limit in the organization's currency (`setting:localization.defaultCurrency`) unless the administrator chooses another. For an exception, call `capability:approvals.limit.list` and choose the published template ID. Send `templateId`, `roleId`, `approvalLimit`, `expectedRoleVersion` and `expectedVersion` (zero for a new exception) to `capability:approvals.limit.change`. Show the general amount before removing an exception with `null`.
 2. **Delete an organization role:** confirm impact with the administrator, then call `capability:organization.role.delete` with `id`.
 3. **Assign or remove department holders:** call `capability:organization.role.holder.assign` with `roleId`, `userId`, `departmentId` (`null` for organization root default), and `scope` (`department_only` or `department_and_below`); remove an assignment with `capability:organization.role.holder.remove`. Active non-guest members only; multiple people may share a role in one department.
 4. **Manage Separation of Duties (SoD) rules:** call `capability:organization.role.conflict.add` with `roleAId`, `roleBId` and optional `reason` to prohibit any single person from holding both roles effectively in the same department (or root). Remove a conflict rule with `capability:organization.role.conflict.remove`.
@@ -55,6 +55,6 @@ Nothing. Organization roles, holders, inheritance resolution and Separation of D
 
 ## Undo
 
-- **Role update:** call `capability:organization.role.update` with the previous name, description, approval limit and attributes.
+- To undo an edit, read the current version and call `capability:organization.role.update` with `expectedVersion` and only the fields to restore. To undo adding a limit, send `approvalLimit: null`.
 - **Holder assignment:** call `capability:organization.role.holder.remove` with the returned assignment `id`.
 - **Conflict rule added:** call `capability:organization.role.conflict.remove` with the returned conflict `id`.

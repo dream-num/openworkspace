@@ -11,8 +11,8 @@ const input = { mailbox: "orders@example.test", question: "When is the Cedar del
 const message = { id: "provider-only-identifier", text: "Delivery is on 3 June.", subject: "Cedar" };
 const viewer = Object.fromEntries(Object.keys(capabilityOf).map(key => [key, key === "canRead"])) as unknown as FileCapabilities;
 
-function fixture(beforeSend: (leg: number, state: { readable: boolean; included: boolean }) => void, excerpt = "on 3 June") {
-  const state = { readable: true, included: true };
+function fixture(beforeSend: (leg: number, state: { readable: boolean; included: boolean; draftHit: boolean; draftBody: boolean }) => void, excerpt = "on 3 June") {
+  const state = { readable: true, included: true, draftHit: false, draftBody: false };
   const sent: number[] = [];
   let calls = 0;
   const service = mailHistory({
@@ -28,11 +28,11 @@ function fixture(beforeSend: (leg: number, state: { readable: boolean; included:
         assert.deepEqual(caller, context);
         if (id === "mail.message.search") {
           assert.deepEqual(args, { mailbox: input.mailbox, folder: "all", text: "Cedar", limit: 5 });
-          return { mailbox: input.mailbox, messages: state.included ? [{ id: message.id }] : [] };
+          return { mailbox: input.mailbox, messages: state.included ? [{ id: message.id, draft: state.draftHit }] : [] };
         }
         assert.equal(id, "mail.thread.get");
         assert.deepEqual(args, { mailbox: input.mailbox, message: message.id });
-        return { mailbox: input.mailbox, messages: [message] };
+        return { mailbox: input.mailbox, messages: [{ ...message, folders: state.draftBody ? ["drafts"] : ["inbox"] }] };
       },
     },
     models: {
@@ -63,6 +63,17 @@ test("mail that leaves All Mail in the provider queue is excluded even if its th
   const { ask, sent } = fixture((leg, state) => { if (leg === 2) state.included = false; });
   await assert.rejects(async () => ask(), { code: "conflict" });
   assert.deepEqual(sent, [1]);
+});
+
+test("a draft in search or in a thread cannot supply an answer, including after reauthorization", async () => {
+  for (const field of ["draftHit", "draftBody"] as const) {
+    for (const changed of [1, 2]) {
+      const { ask, sent } = fixture((leg, state) => { if (leg === changed) state[field] = true; });
+      if (changed === 1) assert.deepEqual(await ask(), { found: false });
+      else await assert.rejects(async () => ask(), { code: "conflict" });
+      assert.deepEqual(sent, [1]);
+    }
+  }
 });
 
 test("a purported excerpt that the cited email does not contain cannot become an answer", async () => {

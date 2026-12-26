@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "تتطلب هذه الخطوة موافقًا مخولًا. أضف المراجع بعد هذه الخطوة.",
+  "approvals.design.limitChanged": "لم يعد حد المسودة يطابق الدور أو المسار. تراجع عنه وراجع الحد الحالي.",
+  "approvals.route.fallbackRole": "{role} (موافقة احتياطية)",
+  "approvals.design.limitManager": "يجب أن يراجع مسؤول الأدوار الحدود المعلقة وينشرها.",
+  "approvals.design.fallback": "عيّن شخصًا نشطًا وحدًا قابلًا للمقارنة للدور الاحتياطي {role}.",
+  "approvals.design.coverage": "لا يوجد معتمد مؤهل بحد مناسب. تحقق من المديرين والأدوار والحدود.",
+  "approvals.design.partial": "بعض مقدمي الطلبات بلا معتمد مؤهل. اختبر مساراتهم قبل النشر.",
+  "approvals.route.amountRequired": "أدخل مبلغًا لتحديد من يمكنه الموافقة على {step}.",
+  "approvals.route.templateLimit": "حد النموذج",
   "approvals.hub.definition": "تحديث تعريف الأعمال · {name}",
   "approvals.structure.image": "يجب أن يبدأ عنوان صورة رأس المظهر بـ http:// أو https://.",
   "approvals.structure.sections": "يجب أن يحتوي النموذج على قسم واحد على الأقل.",

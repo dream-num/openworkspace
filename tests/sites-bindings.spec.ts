@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
+import { offerCapabilities } from "./support/workspace";
 import { api, call, closeAccounts, PAGE, prepareAccounts, remove } from "./support/accounts";
 
 /*
@@ -171,6 +172,22 @@ test("a visitor sees bound data by their own access to the sheet, and it leaves 
   } finally {
     if (made.length) await remove(ada, ...made).catch(() => undefined);
     await closeAccounts(pages);
+  }
+});
+
+test("Sites shows a single assistant toggle in each file layout", async ({ page, request }) => {
+  await offerCapabilities(page, "copilot.run.start");
+  const { id } = await capability<{ id: string }>(request, "sites.project.create", { name: "Overview", files: [{ path: "index.html", content: "<h1>Overview</h1>" }] });
+  for (const pack of ["google", "slack"]) {
+    await page.goto(`/?pack=${pack}#/file/${id}`);
+    const toggle = page.locator('button[data-panel="copilot"]:visible, .ss-bar button[aria-label="Copilot"]:visible');
+    const panel = page.locator('aside[data-panel="copilot"]');
+    await expect(panel).toBeVisible();
+    await expect(toggle).toHaveCount(1);
+    await toggle.click();
+    await expect(panel).toBeHidden();
+    await toggle.click();
+    await expect(panel).toBeVisible();
   }
 });
 

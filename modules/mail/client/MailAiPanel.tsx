@@ -3,8 +3,7 @@ import { appById, turnedOff } from "@open-workspace/client-core/apps";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayMoney } from "@open-workspace/client-core/localization";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import type { Availability } from "@open-workspace/core/capability";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { MAIL_AI_QUESTION_LIMIT, type MailAiAskResult, type MailAiCrmContextResult } from "@open-workspace/mail-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
@@ -16,31 +15,44 @@ import { mailApi } from "./api";
  * Mail AI Side Panel (BP24; MAI-002, MAI-005):
  * - Thread & mailbox Q&A with grounded citations linked directly to readable emails
  * - Live CRM contact, account, opportunity & activity context via unified X6/X8 OUTSIDE_CONNECTIONS_PORT
- * - Clear disabled-with-reason banner when Mail AI assistant is disabled/unconfigured and clear guidance when no CRM connector exists
  */
 
-export function MailAiPanel({
+/** A mailbox may have its own model even when the workspace assistant is off. */
+export function MailAiPanel({ children, onClose }: { children: ReactNode; onClose(): void }) {
+  const t = useT();
+  return <aside className="ml-ai-panel" aria-label={t("mail.ai.panel.title")}>
+    <header className="ml-ai-panel-head">
+      <div className="ml-ai-panel-title">
+        <AgentEntryMark size={18}/>
+        <h2>{t("mail.ai.panel.title")}</h2>
+      </div>
+      <button type="button" className="ml-round small" aria-label={t("mail.read.close")} title={t("mail.read.close")} onClick={onClose}>
+        <X size={16}/>
+      </button>
+    </header>
+    {children}
+  </aside>;
+}
+
+export function MailAiContent({
   mailbox,
   messageId,
   subject,
-  assistant,
-  onClose,
+  initialQuestion,
 }: {
   mailbox: string;
   messageId?: string;
   subject?: string;
-  assistant?: Availability;
-  onClose: () => void;
+  initialQuestion?: string;
 }) {
   const t = useT();
   const session = useSession();
   const connections = appById("connections");
-  const canConnect = connections?.account?.(session?.principal?.workspace) && !turnedOff(connections, session?.servicesOff);
-  const ready = assistant?.state === "ready";
-  const assistantReason = ready ? undefined : assistant?.reason || t("mail.ai.unavailable");
+  const connectionsEnabled = connections && !turnedOff(connections, session?.servicesOff);
+  const canConnect = connectionsEnabled && connections.account?.(session?.principal?.workspace);
 
   const [scope, setScope] = useState<"thread" | "mailbox">(messageId ? "thread" : "mailbox");
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useState(initialQuestion ?? "");
   const [asking, setAsking] = useState(false);
   const [qa, setQa] = useState<MailAiAskResult>();
   const [qaProblem, setQaProblem] = useState("");
@@ -50,12 +62,14 @@ export function MailAiPanel({
   const [crmProblem, setCrmProblem] = useState("");
   const [crmSearch, setCrmSearch] = useState("");
   const crmRequest = useRef(0);
+  const questionLabel = t(scope === "thread" && messageId ? "mail.ai.ask.placeholderThread" : "mail.ai.ask.placeholder");
 
-  useEffect(() => {
-    setScope(messageId ? "thread" : "mailbox");
+  function changeScope(next: "thread" | "mailbox") {
+    if (scope === next) return;
+    setScope(next);
     setQa(undefined);
     setQaProblem("");
-  }, [mailbox, messageId]);
+  }
 
   const loadCrm = useCallback((extraQuery?: string) => {
     const request = ++crmRequest.current;
@@ -78,7 +92,7 @@ export function MailAiPanel({
 
   async function submitQuestion(event: FormEvent) {
     event.preventDefault();
-    if (asking || assistantReason || !question.trim()) return;
+    if (asking || !question.trim()) return;
     setAsking(true);
     setQaProblem("");
     try {
@@ -104,36 +118,24 @@ export function MailAiPanel({
   const hasCrmRecords = Boolean(crm?.results.some((item) =>
     item.contacts.length || item.accounts.length || item.opportunities.length || item.activities.length));
 
-  return <aside className="ml-ai-panel" aria-label={t("mail.ai.panel.title")}>
-    <header className="ml-ai-panel-head">
-      <div className="ml-ai-panel-title">
-        <AgentEntryMark size={18}/>
-        <h2>{t("mail.ai.panel.title")}</h2>
-      </div>
-      <button type="button" className="ml-round small" aria-label={t("mail.read.close")} title={t("mail.read.close")} onClick={onClose}>
-        <X size={16}/>
-      </button>
-    </header>
-
+  return (
     <div className="ml-ai-panel-body">
       <section className="ml-ai-section" aria-label={t("mail.ai.ask.title")}>
-        <h3>{t("mail.ai.ask.title")}</h3>
         {messageId && <div className="ml-ai-scope" role="group" aria-label={t("mail.ai.ask.scope")}>
-          <button type="button" className={`ml-ai-chip ${scope === "thread" ? "active" : ""}`} aria-pressed={scope === "thread"} onClick={() => setScope("thread")}>
+          <button type="button" className={`ml-ai-chip ${scope === "thread" ? "active" : ""}`} aria-pressed={scope === "thread"} disabled={asking} onClick={() => changeScope("thread")}>
             {t("mail.ai.ask.scopeThread")}
           </button>
-          <button type="button" className={`ml-ai-chip ${scope === "mailbox" ? "active" : ""}`} aria-pressed={scope === "mailbox"} onClick={() => setScope("mailbox")}>
+          <button type="button" className={`ml-ai-chip ${scope === "mailbox" ? "active" : ""}`} aria-pressed={scope === "mailbox"} disabled={asking} onClick={() => changeScope("mailbox")}>
             {t("mail.ai.ask.scopeMailbox")}
           </button>
         </div>}
         {scope === "thread" && subject && <p className="ml-muted ml-ai-context-label">{t("mail.ai.ask.openThread", { subject })}</p>}
-        {assistantReason && <p className="ml-ai-disabled-note" role="status">{assistantReason}</p>}
         <form className="ml-ai-ask-form" onSubmit={(event) => void submitQuestion(event)}>
-          <label className="ml-visually-hidden" htmlFor="ml-ai-question">{t("mail.ai.ask.placeholder")}</label>
-          <textarea id="ml-ai-question" rows={2} maxLength={MAIL_AI_QUESTION_LIMIT} disabled={Boolean(assistantReason) || asking}
-            placeholder={t(scope === "thread" && messageId ? "mail.ai.ask.placeholderThread" : "mail.ai.ask.placeholder")}
+          <label className="ml-visually-hidden" htmlFor="ml-ai-question">{questionLabel}</label>
+          <textarea id="ml-ai-question" rows={2} maxLength={MAIL_AI_QUESTION_LIMIT} disabled={asking}
+            placeholder={questionLabel}
             value={question} onChange={(event) => setQuestion(event.target.value)}/>
-          <button type="submit" className="ml-filled" {...pendingButton(asking, Boolean(assistantReason) || !question.trim(), t("mail.ai.ask.working"))}>
+          <button type="submit" className="ml-filled" {...pendingButton(asking, !question.trim(), t("mail.ai.ask.working"))}>
             {t("mail.ai.ask.submit")}
           </button>
         </form>
@@ -166,7 +168,7 @@ export function MailAiPanel({
         {crmLoading && <LoadingBar label={t("mail.ai.crm.loading")}/>}
         {crmProblem && <p className="ml-problem" role="alert">{crmProblem}</p>}
         {crm && !crm.configured && <div className="ml-ai-crm-empty">
-          <p className="ml-muted">{crm.reason || t("mail.ai.crm.unconfigured")}</p>
+          <p className="ml-muted">{t(connectionsEnabled ? "mail.ai.crm.unconfigured" : "mail.ai.crm.unavailable")}</p>
           {canConnect && <a className="ml-text-button" href="#/connections">{t("mail.ai.crm.openConnectors")}</a>}
         </div>}
         {crm && crm.configured && <>
@@ -227,5 +229,5 @@ export function MailAiPanel({
         </>}
       </section>
     </div>
-  </aside>;
+  );
 }

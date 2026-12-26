@@ -1,19 +1,22 @@
 import { DepartmentPicker } from "@open-workspace/client-core/people/DepartmentPicker";
 import { DesignTools, type Tool } from "./DesignTools";
-import { RouteCanvas } from "./RouteCanvas";
+import { RouteCanvas, type ReviewerKind } from "./RouteCanvas";
+import { AmountReview } from "./AmountReview";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { FALLBACK_CURRENCY } from "@open-workspace/core/localization";
-import { defaultCurrency, displayMoney } from "@open-workspace/client-core/localization";
+import { defaultCurrency } from "@open-workspace/client-core/localization";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowUp, ArrowDown, Archive, Check, Play, GitBranch, Sparkles, Layers, Plus, RefreshCw, Trash2 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
+  approvalAmountFields,
+  approvalAmountRule,
   approvalFormFieldsOf,
   asksForMoney,
   defaultSpecialCases,
@@ -25,6 +28,7 @@ import {
   type ApprovalSubmitterAudience,
   type ApprovalFieldType,
   type ApprovalDesignReview,
+  type ApprovalLimitProposal,
   type ApprovalFormField,
   type ApprovalFormSchema,
   type ApprovalSpecialCasesConfig,
@@ -141,6 +145,7 @@ function createEmptyDraft(t: ReturnType<typeof useT>) {
   return {
     id: "" as string,
     revision: undefined as number | undefined,
+    limitChanges: undefined as ApprovalLimitProposal[] | undefined,
     name: "",
     slug: "",
     category: "general",
@@ -183,6 +188,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
   const [tool, setTool] = useState<Tool>();
   const [beforePlan, setBeforePlan] = useState<typeof draft>();
   const input = useMemo(() => ({
+    limitChanges: draft.limitChanges,
     id: draft.id || undefined, scopeDepartmentId: draft.scopeDepartmentId || null, expectedRevision: draft.revision,
     design: {
       name: draft.name, formSchema: draft.formSchema, chainSpec: { ...draft.chain, nodes: draft.nodes }, specialCases: draft.specialCases,
@@ -244,7 +250,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
 
   useEffect(() => {
     void approvalsApi.listGroups().then(items => setGroups(items.filter(item => !item.policyOnly)));
-    void Promise.all([approvalsApi.listDepartments(), approvalsApi.listOrgRoles()]).then(([d, r]) => {
+    void Promise.all([approvalsApi.listDepartments(), approvalsApi.listOrgRoles().catch(() => ({ roles: [] }))]).then(([d, r]) => {
       setDepartments(d.departments ?? []);
       setRoles(r.roles ?? []);
     });
@@ -263,6 +269,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     setNotice("");
     begin({
       id: "", revision: undefined,
+      limitChanges: undefined,
       name: starter.name,
       slug: templates.some(item => item.slug === starter.slug) ? "" : starter.slug,
       category: activeCategory(starter.category),
@@ -293,6 +300,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     setNotice("");
     begin({
       id: copy ? "" : template.id, revision: copy ? undefined : template.updatedAt,
+      limitChanges: undefined,
       chain: structuredClone(template.chainSpec),
       name: copy ? t("approvals.routing.duplicate", { name: template.name }) : template.name,
       slug: copy ? "" : template.slug,
@@ -355,9 +363,13 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     }));
   }
 
+  const routeFields = approvalFormFieldsOf(starterSchema(draft.slug, draft.formSchema, locale));
+  const amountField = draft.formSchema.amountFieldId;
+  const amountFields = approvalAmountFields(routeFields, amountField);
+  const hasAmount = amountFields.some(field => field.id === amountField);
   const needsApprovers = draft.departmentOverrides.some(item => item.chainSpec &&
-    (!item.chainSpec.nodes.length || incompleteRoute(item.chainSpec.nodes, approvalFormFieldsOf(draft.formSchema)))) ||
-    !draft.nodes.length || incompleteRoute(draft.nodes, approvalFormFieldsOf(draft.formSchema)) ||
+    (!item.chainSpec.nodes.length || incompleteRoute(item.chainSpec.nodes, routeFields, hasAmount))) ||
+    !draft.nodes.length || incompleteRoute(draft.nodes, routeFields, hasAmount) ||
     (draft.submitterAudience.kind !== "everyone" && !draft.submitterAudience.ids?.length);
   async function saveTemplate(publish: boolean) {
     setBusy(true);
@@ -365,6 +377,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     setNotice("");
     try {
       const payload = {
+        limitChanges: draft.limitChanges,
         name: draft.name.trim(),
         description: draft.description.trim(),
         category: draft.category.trim() || "general",
@@ -381,7 +394,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
       let next = draft;
       if (draft.id) {
         const updated = await approvalsApi.updateTemplate({ id: draft.id, expectedRevision: draft.revision, ...payload });
-        next = { ...draft, revision: updated.updatedAt };
+        next = { ...draft, revision: updated.updatedAt, limitChanges: undefined };
         setDraft(next);
         const full = await approvalsApi.getTemplate(updated.id);
         setVersions(full.versions);
@@ -391,7 +404,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
           ...(draft.slug.trim() ? { slug: draft.slug.trim() } : {}),
           scopeDepartmentId: draft.scopeDepartmentId || null,
         });
-        next = { ...draft, id: created.id, slug: created.slug, revision: created.updatedAt };
+        next = { ...draft, id: created.id, slug: created.slug, revision: created.updatedAt, limitChanges: undefined };
         setDraft(next);
         const full = await approvalsApi.getTemplate(created.id);
         setVersions(full.versions);
@@ -586,22 +599,19 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
 
   const [selectNew, setSelectNew] = useState(0);
 
-  const amountFields = draft.formSchema.fields.filter(field => field.type === "currency" || field.type === "number" ||
-    field.type === "line_items" || field.id === draft.formSchema.amountFieldId);
-  const amountField = draft.formSchema.amountFieldId;
-
-  function managerChain(): ApprovalTargetSpec {
-    return {
-      kind: "manager_chain",
-      stopRule: amountField
-        ? { kind: "until_approval_limit", source: "manager_chain", currency: draft.formSchema.defaultCurrency || "USD" }
-        : { kind: "levels", maxLevels: 2 },
-    };
+  function setAmountField(amountFieldId?: string) {
+    setDraft(prev => ({ ...prev, formSchema: { ...prev.formSchema, amountFieldId } }));
   }
 
-  function makeNode(kind: ApprovalTargetSpec["kind"] | "branch"): ApprovalChainNode {
+  function amountTarget(): ApprovalTargetSpec {
+    if (!hasAmount && amountFields.length === 1) setAmountField(amountFields[0].id);
+    return { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain", requireCoverage: true } };
+  }
+
+  function makeNode(kind: ReviewerKind | "branch"): ApprovalChainNode {
     if (kind !== "branch") {
-      const target: ApprovalTargetSpec = kind === "manager_chain" ? managerChain() :
+      const target: ApprovalTargetSpec = kind === "amount" ? amountTarget() :
+        kind === "manager_chain" ? { kind, stopRule: { kind: "levels", maxLevels: 2 } } :
         kind === "department_heads" ? { kind, departmentIds: [] } : kind === "users" ? { kind, userIds: [] } :
         kind === "role" ? { kind, roleId: "" } : kind === "group" ? { kind, groupId: "" } : { kind };
       return { ...newStep(), label: t(`approvals.target.${kind}`), target, mode: kind === "department_heads" ? "all" : "any_one" };
@@ -623,7 +633,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
               kind: "step",
               label: t("approvals.draft.escalated"),
               mode: "any_one",
-              target: amountField ? managerChain() : { kind: "manager", level: 2 },
+              target: amountField ? amountTarget() : { kind: "manager", level: 2 },
             },
           ],
         },
@@ -632,7 +642,6 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     };
   }
 
-  const routeFields = approvalFormFieldsOf(starterSchema(draft.slug, draft.formSchema, locale));
   const audience = draft.submitterAudience;
   const members = audience.kind === "groups" ? groups : audience.kind === "roles" ? roles : departments;
   function setAudience(submitterAudience: ApprovalSubmitterAudience) {
@@ -640,26 +649,27 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
   }
   const first = draft.nodes[0];
   const second = draft.nodes[1];
-  const single = first?.kind === "step" && draft.nodes.length === 1 ? first.target.kind : undefined;
+  const single = first?.kind === "step" && draft.nodes.length === 1
+    ? approvalAmountRule(first.target) ? "amount" : first.target.kind : undefined;
   const preset = draft.nodes.length === 2 && first?.kind === "step" && first.target.kind === "manager" &&
     second?.kind === "step" && second.target.kind === "department_head" ? "sequence" :
-    single && ["manager", "department_head", "users", "department_heads"].includes(single) ? single : "custom";
+    single && ["manager", "department_head", "users", "department_heads", "amount"].includes(single) ? single : "custom";
   const routes = useRef(new Map<string, ApprovalChainNode[]>());
   function chooseRoute(key: string) {
     routes.current.set(preset, draft.nodes);
     const saved = routes.current.get(key);
     if (saved) return setDraft({ ...draft, nodes: saved });
-    const target: ApprovalTargetSpec = key === "users" ? { kind: "users", userIds: [] } :
+    const target: ApprovalTargetSpec = key === "amount" ? amountTarget() : key === "users" ? { kind: "users", userIds: [] } :
       key === "department_heads" ? { kind: "department_heads", departmentIds: [] } :
       key === "department_head" ? { kind: "department_head" } : { kind: "manager", level: 1 };
     const nodes: ApprovalChainNode[] = [{
       id: crypto.randomUUID(), kind: "step", mode: target.kind === "department_heads" ? "all" : "any_one",
-      label: t(`approvals.target.${target.kind}`), target,
+      label: t(key === "amount" ? "approvals.target.amount" : `approvals.target.${target.kind}`), target,
     }];
     if (key === "sequence") nodes.push({
       id: crypto.randomUUID(), kind: "step", mode: "any_one", label: t("approvals.target.department_head"), target: { kind: "department_head" },
     });
-    setDraft({ ...draft, nodes });
+    setDraft(prev => ({ ...prev, nodes }));
   }
 
   function localized(nodes: ApprovalChainNode[]): ApprovalChainNode[] {
@@ -724,7 +734,8 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
         </div>;
       }
       const selected = node.target;
-      const multi = ["users", "department_heads", "group", "role"].includes(selected.kind);
+      const limitRule = approvalAmountRule(selected);
+      const multi = limitRule ? limitRule.source === "role_holders" : ["users", "department_heads", "group", "role"].includes(selected.kind);
       return <div className="ap-step ap-route-step" key={node.id}>
         {!advanced && <div className="ap-step-head"><strong>{label}</strong></div>}
         <div className="ap-route-settings">
@@ -737,11 +748,12 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
             <label className="ap-field" style={{ flex: 1.2 }}>
               <span>{t("approvals.designer.targetKind")}</span>
               <SelectControl
-                value={node.target.kind}
+                value={limitRule ? "amount" : selected.kind}
                 onChange={(e) => {
-                  const kind = e.target.value as ApprovalTargetSpec["kind"];
+                  const kind = e.target.value as ReviewerKind;
                   if (kind === "manager") updateTarget(idx, { kind: "manager", level: 1 });
-                  else if (kind === "manager_chain") updateTarget(idx, managerChain());
+                  else if (kind === "manager_chain") updateTarget(idx, { kind, stopRule: { kind: "levels", maxLevels: 2 } });
+                  else if (kind === "amount") updateTarget(idx, amountTarget());
                   else if (kind === "group") updateTarget(idx, { kind: "group", groupId: "" });
                   else if (kind === "organization_head") updateTarget(idx, { kind: "organization_head" });
                   else if (kind === "department_heads") updateTarget(idx, { kind, departmentIds: [] });
@@ -757,6 +769,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                 {advanced && <>
                 <option value="department_heads">{t("approvals.target.department_heads")}</option>
                 <option value="manager_chain">{t("approvals.target.manager_chain")}</option>
+                {(amountFields.length > 0 || limitRule) && <option value="amount">{t("approvals.target.amount")}</option>}
                 {(departments.length > 0 || node.target.kind === "department_head") && <option value="department_head">{t("approvals.target.department_head")}</option>}
                 <option value="group">{t("approvals.target.group")}</option>
                 {(roles.length > 0 || node.target.kind === "role") && <option value="role">{t("approvals.target.role")}</option>}
@@ -778,7 +791,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                 onChange={event => updateTarget(idx, { ...selected, level: Math.max(1, Math.min(10, Number(event.target.value))) })}/>
             </label>}
           </div>
-          {advanced && <p className="ap-help">{t(`approvals.author.help.${selected.kind}`)}</p>}
+          {advanced && <p className="ap-help">{t(limitRule ? "approvals.author.until_approval_limit" : `approvals.author.help.${selected.kind}`)}</p>}
           {multi && <p className="ap-help">{t(`approvals.author.${node.mode}`)}</p>}
           {selected.kind === "department_heads" && <div className="ap-department-list">
             <DepartmentPicker items={departments} ids={selected.departmentIds} label={t("approvals.target.department_heads")}
@@ -795,7 +808,11 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
               onPick={entry => updateTarget(idx, { kind: "group", groupId: entry.id })}/>
             {node.target.groupId && <span>{groups.find(group => node.target.kind === "group" && group.id === node.target.groupId)?.name ?? node.target.groupId}</span>}
           </div>}
-          {node.target.kind === "manager_chain" && (
+          {limitRule && <AmountReview input={input} nodeId={node.id} rule={limitRule} fields={amountFields}
+            departments={departments} roles={roles} setAmountField={setAmountField}
+            setChanges={limitChanges => setDraft(prev => ({ ...prev, limitChanges }))}
+            setRule={stopRule => updateTarget(idx, { kind: "manager_chain", stopRule })}/>}
+          {node.target.kind === "manager_chain" && !limitRule && (
             <div className="ap-row">
               <label className="ap-field" style={{ flex: 1 }}>
                 <span>{t("approvals.designer.stopRule")}</span>
@@ -808,19 +825,11 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                       updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "until_title_or_role", title: "" } });
                     else if (kind === "until_department_level")
                       updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "until_department_level", targetDepth: 1 } });
-                    else
-                      updateTarget(idx, {
-                        kind: "manager_chain",
-                        stopRule: { kind: "until_approval_limit", source: "manager_chain", currency: draft.formSchema.defaultCurrency || "USD" },
-                      });
                   }}
                 >
                   <option value="levels">{t("approvals.stopRule.levels")}</option>
                   <option value="until_title_or_role">{t("approvals.stopRule.until_title_or_role")}</option>
                   {(departments.length > 0 || node.target.stopRule.kind === "until_department_level") && <option value="until_department_level">{t("approvals.stopRule.until_department_level")}</option>}
-                  {(amountField || node.target.stopRule.kind === "until_approval_limit") && (
-                    <option value="until_approval_limit">{t("approvals.stopRule.until_approval_limit")}</option>
-                  )}
                 </SelectControl>
               </label>
               <p className="ap-help">{t(`approvals.author.${node.target.stopRule.kind}`)}</p>
@@ -846,9 +855,6 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                 <input type="number" min={0} value={selected.stopRule.targetDepth}
                   onChange={e => updateTarget(idx, { ...selected, stopRule: { kind: "until_department_level", targetDepth: Math.max(0, Number(e.target.value)) } })}/>
               </label>}
-              {selected.kind === "manager_chain" && selected.stopRule.kind === "until_approval_limit" &&
-                <p>{t("approvals.author.basis", { field: routeFields.find(field => field.id === amountField)?.label ?? t("approvals.routing.fieldMissing"),
-                  currency: selected.stopRule.currency ?? draft.formSchema.defaultCurrency ?? "USD" })}</p>}
               {node.target.stopRule.kind === "levels" && (
                 <label className="ap-field" style={{ width: 120 }}>
                   <span>{t("approvals.designer.maxLevels")}</span>
@@ -869,7 +875,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
             </div>
           )}
 
-          {node.target.kind === "role" && (
+          {node.target.kind === "role" && !limitRule && (
             <label className="ap-field">
               <span>{t("approvals.designer.orgRole")}</span>
               <SelectControl
@@ -878,14 +884,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
               >
                 {!node.target.roleId && <option value="">{t("approvals.author.noRole")}</option>}
                 {roles.length === 0 && node.target.roleId && <option value={node.target.roleId}>{node.target.roleId}</option>}
-                {roles.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                    {amountField && r.attributes?.approvalLimit
-                      ? ` (${displayMoney(r.attributes.approvalLimit.amount, r.attributes.approvalLimit.currency)})`
-                      : ""}
-                  </option>
-                ))}
+                {roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
               </SelectControl>
             </label>
           )}
@@ -925,6 +924,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
       {editing ? (
         <DesignerWorkspace simple={!advanced} hasVersions={versions.length > 0}>
           {tool && <DesignTools directory={{ departments, groups, roles }} tool={tool} input={input} slug={draft.slug} close={() => setTool(undefined)}
+            undoLimit={limitChanges => setDraft(prev => ({ ...prev, limitChanges }))}
             publish={() => { setTool(undefined); void saveTemplate(true); }}
             apply={design => {
               setBeforePlan(draft);
@@ -1063,12 +1063,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                     <span>{t("approvals.designer.amountField")}</span>
                     <SelectControl
                       value={draft.formSchema.amountFieldId ?? ""}
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          formSchema: { ...draft.formSchema, amountFieldId: e.target.value || undefined },
-                        })
-                      }
+                      onChange={event => setAmountField(event.target.value || undefined)}
                     >
                       <option value="">{t("approvals.designer.none")}</option>
                       {amountFields.map((f) => (
@@ -1368,6 +1363,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                 {(preset === "custom" || routes.current.has("custom")) && <option value="custom">{t("approvals.routing.custom")}</option>}
                 <option value="manager">{t("approvals.target.manager")}</option>
                 <option value="sequence">{t("approvals.routing.sequence")}</option>
+                {(amountFields.length > 0 || preset === "amount") && <option value="amount">{t("approvals.target.amount")}</option>}
                 <option value="department_head">{t("approvals.target.department_head")}</option>
                 <option value="users">{t("approvals.target.users")}</option>
                 <option value="department_heads">{t("approvals.target.department_heads")}</option>
@@ -1384,14 +1380,14 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                 <ol>{draft.nodes.map(node => <li key={node.id}>{node.label || t("approvals.designer.branchTitle")}</li>)}</ol>
                 <button type="button" onClick={() => setAdvanced(true)}>{t("approvals.author.openRoute")}</button>
               </div>
-              : renderRoute(draft.nodes, nodes => setDraft({ ...draft, nodes }))}
+              : renderRoute(draft.nodes, nodes => setDraft(prev => ({ ...prev, nodes })))}
             {advanced && <details className="ap-copy-to">
               <summary>{t("approvals.author.cc")}</summary>
               <p className="ap-muted">{t("approvals.author.ccHelp")}</p>
               <ApproverPicker ids={draft.chain.copyToUserIds ?? []} submitters
                 onChange={copyToUserIds => setDraft({ ...draft, chain: { ...draft.chain, copyToUserIds } })}/>
             </details>}
-            {advanced && <RouteTest nodes={localized(draft.nodes)} fields={routeFields}/>}
+            {advanced && preset !== "amount" && <RouteTest nodes={localized(draft.nodes)} fields={routeFields}/>}
             {advanced && <details className="ap-copy-to">
               <summary>{t("approvals.author.section.departmentOverrides")}</summary>
               <p className="ap-muted">{t("approvals.author.overrideHelp")}</p>

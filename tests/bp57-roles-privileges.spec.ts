@@ -5,7 +5,7 @@ import { api, call, closeAccounts, PAGE, prepareAccounts, setAccountLanguage, vi
 /*
  * BP57 Steps A & B E2E — Admin › Account › Admin roles (8 prebuilt roles, custom role creation with
  * module-grouped privilege picker, scoped department assignment, scoped console access, revocation)
- * and Admin › Directory › Organization roles (functional role with DoA approval limit, department
+ * and Admin › Directory › Organization roles (functional role with a limit set in Approvals, department
  * holder with inheritance, interactive resolution test, Separation of Duties conflict enforcement),
  * desktop (1440x900) & mobile (390x844) layout checks, and zh-CN labels (ROL-BP-AT-01 to ROL-BP-AT-04).
  */
@@ -128,13 +128,14 @@ test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assign
     await visit(hedy, "#/admin/p/organization.orgRoles");
     await expect(hedy.getByRole("heading", { name: "Organization roles", level: 1 })).toBeVisible();
 
-    // Create `Finance partner` with $50,000 USD approval limit
+    // Directory creates the role without asking about spending authority.
     await hedy.getByRole("button", { name: "Create organization role" }).click();
     const orgRoleDialog = hedy.getByRole("dialog", { name: "Create organization role" });
     await orgRoleDialog.getByRole("textbox", { name: "Name", exact: true }).fill("Finance partner");
     await orgRoleDialog.getByRole("textbox", { name: "Description", exact: true }).fill("Regional finance reviewer");
-    await orgRoleDialog.getByRole("spinbutton", { name: "Approval limit amount (optional)", exact: true }).fill("50000");
-    await orgRoleDialog.getByRole("textbox", { name: "Currency (ISO 4217)", exact: true }).fill("USD");
+    await expect(orgRoleDialog.getByRole("textbox")).toHaveCount(2);
+    await expect(orgRoleDialog.getByRole("spinbutton")).toHaveCount(0);
+    await expect(orgRoleDialog).not.toContainText(/approval limit|currency/i);
     await orgRoleDialog.getByRole("button", { name: "Save" }).click();
     await expect(orgRoleDialog).toBeHidden();
 
@@ -148,8 +149,23 @@ test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assign
 
     const defsTable = hedy.getByRole("table", { name: "Role definitions" });
     await expect(defsTable).toContainText("Finance partner");
-    await expect(defsTable).toContainText("$50,000.00");
+    await expect(defsTable).not.toContainText("Approval limit");
     await expect(defsTable).toContainText("Budget owner");
+
+    await visit(hedy, "#/admin/p/approvals.management");
+    await hedy.getByRole("link", { name: "Approval limits" }).click();
+    const limits = hedy.getByRole("region", { name: "Approval limits" });
+    await limits.getByRole("button", { name: "Add limit" }).click();
+    const add = hedy.getByRole("dialog", { name: "Add limit" });
+    await add.getByLabel("Organization role").selectOption({ label: "Finance partner" });
+    await add.getByLabel("Maximum amount").fill("50000");
+    await add.getByLabel("Currency").fill("usd");
+    await add.getByRole("button", { name: "Save" }).click();
+    await expect(limits).toContainText("$50,000.00");
+    await expect(limits).not.toContainText("Budget owner");
+    await visit(hedy, "#/admin/p/organization.orgRoles");
+    await expect(defsTable).toContainText("Finance partner");
+    await expect(defsTable).not.toContainText("$50,000.00");
 
     // Assign Alice as Finance partner at /Sales (Department and below)
     const holdersSection = hedy.getByRole("region", { name: "Department holders" });
@@ -170,7 +186,7 @@ test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assign
     await resolveSection.getByRole("button", { name: "Resolve" }).click();
     await expect(resolveSection).toContainText("Inherited from ancestor");
     await expect(resolveSection).toContainText("Alice Finance");
-    await expect(resolveSection).toContainText("$50,000.00");
+    await expect(resolveSection).not.toContainText("$50,000.00");
 
     // Add SoD conflict rule between Finance partner and Budget owner
     const sodSection = hedy.getByRole("region", { name: "Separation of duties (SoD)" });

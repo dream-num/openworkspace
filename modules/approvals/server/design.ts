@@ -1,6 +1,6 @@
 import { Ajv } from "ajv";
 import {
-  approvalFieldTypes, approvalFormFieldsOf, MAX_APPROVAL_CHAIN_DEPTH, normalizeSpecialCases, validateApprovalFormStructure,
+  approvalAmountFields, approvalAmountRule, approvalFieldTypes, approvalFormFieldsOf, MAX_APPROVAL_CHAIN_DEPTH, normalizeSpecialCases, validateApprovalFormStructure,
   type ApprovalChainNode, type ApprovalConditionExpr, type ApprovalDesign, type ApprovalDesignIssue, type ApprovalDesignReview,
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -27,6 +27,7 @@ export const designRules = {
   branches: "Try branches in order. Only the first match runs. Otherwise run defaultSteps, then continue with the next node.",
   manager: "A single approval by the requester's Nth supervisor. Level 1 is the direct manager. Use level 2 for one additional approval after level 1. A department head is a different role.",
   manager_chain: "Walk every supervisor from the requester up to the stop rule. Do not repeat a preceding manager step.",
+  until_approval_limit: "Set formSchema.amountFieldId and use {kind: 'until_approval_limit', source: 'manager_chain', requireCoverage: true} for approval up to the first sufficient limit. An exhausted manager chain blocks submission unless fallbackRoleId names a role with sufficient authority. Use role_holders for increasing role limits. Template limits take precedence over general limits.",
   department_heads: "At least two department IDs and two distinct eligible reviewers. Selecting a parent never adds its children.",
   revision: "Read updatedAt as expectedRevision. Draft changes are private to template managers until explicitly published.",
 };
@@ -65,6 +66,10 @@ const schema = {
         stopRule: { type: "object", required: ["kind"], properties: {
           kind: { enum: designRules.stops }, title: { type: "string" }, roleId: text, roleIds: names, maxLevels: positive,
           targetDepth: { type: "integer", minimum: 0 }, source: { enum: ["manager_chain", "role_holders"] },
+          requireCoverage: { type: "boolean" },
+          fallbackRoleId: { type: "string", description: "Optional last role after managers. Requires requireCoverage and a sufficient limit. Omit to block uncovered requests." },
+          currency: { type: "string", pattern: "^[A-Za-z]{3}$" },
+          exchangeRates: { type: "object", additionalProperties: { type: "number", exclusiveMinimum: 0 } },
         } },
       }, allOf: [
         { if: { properties: { kind: { const: "users" } } }, then: { required: ["userIds"] } },
@@ -109,6 +114,8 @@ export async function inspectDesign(context: ExecutionContext, design: ApprovalD
   }
   if (!validDesign(design)) throw new WorkspaceError("invalid_input", t("approvals.design.structure"));
   const fields = approvalFormFieldsOf(design.formSchema);
+  const amountId = design.formSchema.amountFieldId;
+  const hasAmount = !!amountId && approvalAmountFields(fields, amountId).some(field => field.id === amountId);
   const fieldIds = new Set(fields.map(field => field.id));
   if (design.formSchema.amountFieldId) fieldIds.add(design.formSchema.amountFieldId);
   const contextFields = ["amount", "currency", "$requesterId", "$requester.userId", "$requester.title", "$requester.costCenter", "$requester.departmentId", "$requester.departmentPath"];
@@ -168,6 +175,13 @@ export async function inspectDesign(context: ExecutionContext, design: ApprovalD
         continue;
       }
       const target = node.target;
+      const amountRule = approvalAmountRule(target);
+      if (amountRule && (target.kind === "manager_chain" || amountRule.requireCoverage)) {
+        const validAmount = amountRule.requireCoverage ? hasAmount : !!amountId;
+        if (!["manager_chain", "role_holders"].includes(amountRule.source) || !validAmount ||
+          (amountRule.fallbackRoleId !== undefined && (target.kind !== "manager_chain" || amountRule.source !== "manager_chain" || !amountRule.requireCoverage ||
+            typeof amountRule.fallbackRoleId !== "string" || !amountRule.fallbackRoleId.trim()))) add("stop", node.id);
+      }
       if (!node.label.trim() || (target.kind === "users" && !target.userIds?.length) ||
         (target.kind === "group" && !target.groupId) || (target.kind === "role" && !target.roleId)) add("reviewer", node.id);
       if (target.kind === "department_heads" && !(target.departmentIds?.length >= 2)) add("departments", node.id);
@@ -175,8 +189,7 @@ export async function inspectDesign(context: ExecutionContext, design: ApprovalD
         const stop = target.stopRule;
         if (!stop || (stop.kind === "levels" && !stop.maxLevels) ||
           (stop.kind === "until_title_or_role" && !stop.roleId && !stop.title?.trim() && !stop.untilDepartmentHead) ||
-          (stop.kind === "until_department_level" && stop.targetDepth === undefined) ||
-          (stop.kind === "until_approval_limit" && (!stop.source || !design.formSchema.amountFieldId))) add("stop", node.id);
+          (stop.kind === "until_department_level" && stop.targetDepth === undefined)) add("stop", node.id);
       }
       const key = JSON.stringify(target);
       if (previous === key) add("repeat", node.id, true);

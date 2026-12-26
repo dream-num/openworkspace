@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "Tento krok vyžaduje oprávneného schvaľovateľa. Pridajte kontrolóra po tomto kroku.",
+  "approvals.design.limitChanged": "Limit návrhu už nezodpovedá role alebo postupu. Vráťte zmenu a skontrolujte aktuálny limit.",
+  "approvals.route.fallbackRole": "{role} (náhradné schválenie)",
+  "approvals.design.limitManager": "Správca rolí musí skontrolovať a zverejniť čakajúce limity.",
+  "approvals.design.fallback": "Priraďte náhradnej role {role} aktívnu osobu a porovnateľný limit.",
+  "approvals.design.coverage": "Nikto nemá použiteľný limit. Skontrolujte nadriadených, roly a limity.",
+  "approvals.design.partial": "Niektorí žiadatelia nemajú schvaľovateľa. Pred zverejnením otestujte ich trasy.",
+  "approvals.route.amountRequired": "Zadajte sumu na určenie toho, kto môže schváliť krok {step}.",
+  "approvals.route.templateLimit": "Limit šablóny",
   "approvals.hub.definition": "Aktualizovať obchodnú definíciu · {name}",
   "approvals.structure.image": "URL obrázka hlavičky motívu musí používať http:// alebo https://.",
   "approvals.structure.sections": "Formulár musí obsahovať aspoň jednu sekciu.",

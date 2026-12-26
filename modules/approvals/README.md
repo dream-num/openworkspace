@@ -19,7 +19,7 @@ Small teams can publish a general request, time off, reimbursement or purchase w
 
 Both Drive and business requests accept formatted text, files and links to earlier requests. A future reviewer can see stage counts when the template opts in. Record access still starts when the request reaches their stage unless another read grant applies.
 
-For **prepare** and **decide** (BP55), a requester can search, favorite and reuse templates. Unfinished requests and template changes are scoped to the current tab, account and workspace. The route simulator evaluates sample values without submitting or resolving people. The server resolves the actual route. The inbox can approve selected eligible requests after checking each displayed step. A failed decision stays visible for review.
+For **prepare** and **decide** (BP55), a requester can search, favorite and reuse templates. Unfinished requests and template changes are scoped to the current tab, account and workspace. The branch test evaluates conditions locally. Simulation resolves actual reviewers on the server without submitting a request. The inbox can approve selected eligible requests after checking each displayed step. A failed decision stays visible for review.
 
 A form that lets people choose a currency starts with the template's own if it is not US dollars, else with the organization's, which administrators set or leave to follow the format region in Admin › Account › Language and region. Where approval limits are only in another currency, it starts in that one, so that the route can be compared. If the form does not offer it, the first option is selected. A new template's amounts and a new limit for a personal agent start in it too, for programs as for people. What somebody picked, and every saved draft, template and request, keeps its currency.
 
@@ -42,6 +42,26 @@ For assistant or program edits, use `addField` for new fields and `updateField` 
 Use the organization picker to search by department path or head, narrow to siblings, or choose multiple departments. A parent selection covers that department alone. Each selected department needs an active head and joint review needs distinct people. A department added later enters the picker on refresh. Existing reviewer rules retain their IDs.
 
 The assistant can propose a new route or revise an existing draft when an administrator enables **Draft approval workflows** in AI models. The goal, template name, field labels and routing rules go to the configured chat model. Check the proposal, apply it locally, simulate with representative values and review the release before confirming. An administrator can perform the same work without a model through the rule editor or structured plan edits.
+
+### Approval limits
+
+In **Who reviews this request?**, choose **Approve by amount**. Advanced setup offers the same choice on a review step. If only one field can supply the amount, the designer selects it. The amount field belongs to the whole template. Each manager reviews in turn, starting with the direct manager. To go through role holders instead, choose **Roles by increasing limit**.
+
+New manager routes block submission when the last manager lacks sufficient authority. Under **If managers lack authority**, choose a role to allow one final review. This role still needs a sufficient limit and an eligible holder for the requester's department. The requester cannot approve their own request. Older automatic searches are labeled in the editor and keep their behavior until an administrator changes the rule.
+
+An open request keeps the limits in force when it was submitted. The reviewer who covers the amount must still hold the relevant authority when the step opens and when approving. An active delegate can act on their behalf. Extra reviewers can follow this step. If it goes overdue, a reminder goes to the assigned reviewer unless the request expires under the template policy.
+
+Check **Effective limits** and enter a **Sample amount** or try the exact limit and one unit above it. Change the sample requester to test a different reporting line or department. The preview shows which role and limit apply at each level. The quick test leaves the other answers blank. Use **Simulate** for branches that depend on those answers. Neither test saves changes or sends tasks.
+
+Editors who also manage organization roles can set a template limit while drafting. Select a role and amount, then **Apply to draft**. Compare the same request before and after the change. Saving the draft leaves live approvals unchanged. Publication checks the amount field, available reviewers, currency conversion and fallback. Review any warnings for partially covered routes and check the maximum for each step. Publishing pending limits requires both privileges.
+
+In **Admin → Apps → Approvals → Approval limits**, an organization role manager can set the maximum amount a role can approve in workflows that escalate by amount (ROL-BP-005–007, APR-BP-005–007). A manager with only this privilege lands directly on the list. Template editing or analytics access alone does not grant this privilege.
+
+Choose **Add limit**. Leave **Applies to** on **General** to set a role's default, or pick a published template to set one exception. The template amount wins even when it is lower. A new entry starts in the workspace currency. Selecting an existing entry loads its saved amount and currency.
+
+For example, a manager with a CNY 3,000 general limit, a CNY 5,000 expense limit and a CNY 10,000 purchase limit needs a director for an expense of CNY 8,000 but can approve a purchase of the same amount. New amount steps require an amount and a reviewer with sufficient authority. Existing routes with a template limit block insufficient authority. Older routes using only general limits keep their warnings.
+
+Before changing a general limit, review the visible published workflows that may use it. Workflows with their own limit for that role are omitted. Removing an exception shows the general amount that will apply, or explains that no amount is configured. Roles and assignments stay in place. A request in progress keeps its limits. Resubmitting a returned request uses the current limits with its original template version.
 
 ### Business categories and reports
 

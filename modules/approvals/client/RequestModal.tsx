@@ -74,12 +74,17 @@ interface FormDraft {
   copyTo: { id: string; name: string }[];
 }
 
+function publishedTemplates(templates: ApprovalTemplateView[]) {
+  return templates.filter(item => item.status === "published")
+    .map(item => item.publishedForm ? { ...item, ...item.publishedForm } : item);
+}
+
 export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
   const scope = useApprovalScope();
   const direct = "onSubmit" in props;
   const [selection, select] = useState(direct ? undefined : props.initialTemplateId);
   const [reset, setReset] = useState(0);
-  const published = props.templates.filter(item => item.status === "published");
+  const published = publishedTemplates(props.templates);
   const definitions = useDefinitions(!direct && !props.initialTemplateId, scope);
   const [editing, edit] = useState(false);
   const owned = definitions.data?.types.length ? definitions.data : undefined;
@@ -107,7 +112,7 @@ function RequestForm({ props, template, scope, draftKey, select, reset, definiti
   const fields = useRef<HTMLDivElement>(null);
   const routePreview = useRef<HTMLElement>(null);
   const onBehalfTemplate = t("approvals.onBehalfOf", { name: "\u0000" });
-  const published = templates.filter((item) => item.status === "published");
+  const published = publishedTemplates(templates);
   const [saved] = useState(() => readDraft<FormDraft>(draftKey));
   const [discard, setDiscard] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -383,6 +388,7 @@ function RequestForm({ props, template, scope, draftKey, select, reset, definiti
                               {person.approvalLimit
                                 ? ` · ${displayMoney(person.approvalLimit.amount, person.approvalLimit.currency)}`
                                 : ""}
+                              {person.limitSource === "template" && ` · ${t("approvals.limits.template")}`}
                               {person.delegatedFromName ? (
                                 <span className="ap-proxy"><OnBehalfOf userId={person.delegatedFromUserId} name={person.delegatedFromName} template={onBehalfTemplate} /></span>
                               ) : null}

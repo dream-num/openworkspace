@@ -46,7 +46,9 @@
 }
 .ap-catalog-more { border-top: 1px solid var(--ow-color-outline-variant); }
 .ap-catalog-more p { margin-block: 12px; }
-.ap-management button.ow-ui-btn[data-variant="filled"], .ap-edit-category button.ow-ui-btn[data-variant="filled"] {
+.ap-limit-impact summary { color: var(--ow-color-primary); cursor: pointer; }
+.ap-limit-impact .ap-form { margin-block-start: 12px; overflow-wrap: anywhere; }
+:is(.ap-management, .ap-edit-category, .ap-limit-dialog) button.ow-ui-btn[data-variant="filled"] {
   background: var(--ow-color-primary); color: var(--ow-color-on-primary);
 }
 .ap-management button.ow-ui-btn[data-variant="outlined"] { border: 1px solid var(--ow-color-outline); }

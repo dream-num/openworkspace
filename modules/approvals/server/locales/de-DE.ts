@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "Dieser Schritt erfordert eine befugte Person. Fügen Sie die weitere Prüfung nach diesem Schritt hinzu.",
+  "approvals.design.limitChanged": "Das Entwurfslimit passt nicht mehr zur Rolle oder zum Ablauf. Machen Sie es rückgängig und prüfen Sie das aktuelle Limit.",
+  "approvals.route.fallbackRole": "{role} (Ersatzfreigabe)",
+  "approvals.design.limitManager": "Ein Rollenadministrator muss die ausstehenden Limits prüfen und veröffentlichen.",
+  "approvals.design.fallback": "Weisen Sie der Ersatzrolle {role} eine aktive Person und ein vergleichbares Limit zu.",
+  "approvals.design.coverage": "Keine berechtigte Person hat ein nutzbares Limit. Prüfen Sie Vorgesetzte, Rollen und Limits.",
+  "approvals.design.partial": "Für manche Antragsteller fehlt die Freigabe. Testen Sie ihre Abläufe vor der Veröffentlichung.",
+  "approvals.route.amountRequired": "Geben Sie einen Betrag ein, um zu ermitteln, wer {step} genehmigen kann.",
+  "approvals.route.templateLimit": "Vorlagenlimit",
   "approvals.hub.definition": "Fachliche Definition aktualisieren · {name}",
   "approvals.structure.image": "Die URL des Kopfzeilenbilds muss mit http:// oder https:// beginnen.",
   "approvals.structure.sections": "Ein Formular muss mindestens einen Abschnitt enthalten.",

@@ -1417,6 +1417,7 @@ export const organization: ServerModule = {
         description: "Creates and manages functional organization roles, approval limits, department holders, CSV imports, and Separation of Duties conflict rules.",
         acts: ["read", "create", "edit", "delete", "change_role", "revoke"],
         resourceKinds: ["organization.role"],
+        capabilities: ["approvals.limit.list", "approvals.limit.change"],
         departmentScopable: false,
       },
     ],

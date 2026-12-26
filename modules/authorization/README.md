@@ -22,6 +22,8 @@ Membership duty providers can read and withdraw direct assignments of their own 
 
 ## Offers to others
 
+- `APPROVAL_LIMITS` resolves [template-specific approval limits](server/approval-limits.ts) for each organization role (DEC-BP-020, APR-BP-006). Approvals owns template visibility and the chain. Organization retains the general amount.
+
 - For keyword search (SRC-004 to SRC-006), `indexTokensFor` projects a resource's possible audience and labels. `callerTokensFor` reads current memberships and blocked labels on every search. These tokens discard unlikely candidates. Each source still decides access to its current revision before disclosure.
 - `Authorization` under the token `AUTHORIZATION` (`@open-workspace/server-core/authorization`): `check`, `reach` for many at once, `explain`, `access`, `grant`, `revoke`, `setSetting`, `sharedWith`, `forget`, and `register` for a module's resource type; stage 6 of the execution pipeline
 - Parts of a resource on the same port (PP1, [design](DESIGN.md#parts-of-a-resource-pp1)): `registerParts`, `createPart`, `changePart`, `partsOf`, `decideParts`, `checkPart`, `explainPart`, `partGrants`, `grantPart`, `revokePart`, `unpassedParts`, `boundParts`, `adoptParts`; the vocabulary in `@open-workspace/core/parts`

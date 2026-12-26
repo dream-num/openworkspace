@@ -10,6 +10,14 @@ The header, Chat drawer, Workbench, Sites, project actions, editor menus and con
 
 Forms checks drafting, suggestions and response summaries separately. Drive offers the AI Overview source control only with an answer model. Ordinary workspace search remains available with indexed sources.
 
+## Before the first question
+
+Workbench and the full assistant offer help across the workspace. Projects offers planning on the list and questions about the open project on its dashboard. Admin suggests settings to review. Other apps use their translated names and can supply actions for the current page. A selected document, message or passage keeps its own shortcuts.
+
+Teaching suggestions only explain the task. Tasks, Calendar and Approvals can also list open tasks, today's events and requests awaiting the reader. The recent files list uses modification time, newest first, and excludes folders. Workbench links each result to its source. A source that could not be read is shown separately from a successful empty result. A file summary covers the whole file even when the separate active-slide action is also visible.
+
+The [browser scenarios](../../tests/copilot.spec.ts) switch pages with the panel open and a question still in the composer. Changing the suggestions leaves that text alone. A pinned conversation or an explicit source selection takes precedence over the page. The app name alone never grants access to what is on screen.
+
 ## Private meeting previews
 
 In the agent's meeting preparation settings, the employee can choose a short Chat preview. Each point links to its source. A single action creates the editable Smart Doc for this meeting. Reopening the card reads current permissions and the current calendar occurrence.
@@ -403,7 +411,7 @@ The private secretary conversation uses the Chat source link and sender as the r
 
 Gmail's desktop assistant lets the reader ask about earlier messages and open the email supporting the answer. [Google's Gmail assistant guide](https://support.google.com/mail/answer/14355636)
 
-In Mail, **Ask about earlier mail** opens inside the existing Copilot panel. The label names the selected mailbox. **Find an answer** searches its All Mail and displays an excerpt with a link that opens the cited conversation. The ordinary composer remains available below it. At 1440×900 the desktop check uses the shared 360 px panel, 16 px side margins and 14 px source-control text. The Mail control uses the existing source disclosure and suggestion button.
+When [Mail AI](mail.md#assistant-in-mail) is enabled, **Ask about mail** opens the page’s question and CRM view in the panel. Otherwise, **Ask about earlier mail** opens inside the existing Copilot panel. The label names the selected mailbox. **Find an answer** searches its All Mail and displays an excerpt with a link that opens the cited conversation. The ordinary composer remains available below it. At 1440×900 the desktop check uses the shared 360 px panel, 16 px side margins and 14 px source-control text. The Mail control uses the existing source disclosure and suggestion button.
 
 ## Daily report delivery
 

@@ -18,7 +18,7 @@ Header panels and contextual actions that watch availability events also recheck
 
 - App manifests, file kinds, routing, the launcher, the account menu, dialogs
 - The editor shell: title bar, menus, toolbar, save state
-- Contribution points: navigation, file menu, resource type, opener, context provider, side panel
+- Contribution points: navigation, file menu, resource type, opener, context provider, side panel and the active page’s optional `PageSurface.assistantTool` and `PageSurface.assistantStarters` inside that panel
 - The shared people picker with its @ for any text input, the person card, and the notice after a mention, which every app uses instead of its own
 - The storage facade and the API client
 - The live channel in the page: `connectLive`, `liveChannel` and `useLiveEvents`

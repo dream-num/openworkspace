@@ -392,6 +392,141 @@ test("stop rule 4 (until_approval_limit DoA matrix) with manager chain, role hol
   assert.deepEqual(rDoaRoles.steps.map((s) => s.approvers.map((a) => a.userId)), [["u-mgr"], ["u-dir"]]);
 });
 
+test("manager and holder chains use the same role limits at zero, equality and the next level", async () => {
+  const { deps } = makeFixture([
+    { id: "requester", name: "Requester", managerId: "manager" },
+    { id: "manager", name: "Manager", managerId: "director" },
+    { id: "director", name: "Director" },
+  ], { roleHolders: {
+    missing: { roleName: "Engineering", userIds: ["manager"] },
+    zero: { roleName: "Team lead", limit: { amount: 0, currency: "CNY" }, userIds: ["manager"] },
+    high: { roleName: "Director", limit: { amount: 8000, currency: "CNY" }, userIds: ["director"] },
+  } });
+  for (const source of ["manager_chain", "role_holders"] as const) {
+    const rules = makeRules({ nodes: [{
+      kind: "step", id: "review", label: "Review", mode: "any_one",
+      target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source } },
+    }] });
+    const route = (totalAmount: number) => resolveApprovalChain(deps, WORKSPACE, "requester", rules,
+      { title: "Purchase", currency: "CNY", totalAmount });
+    const zero = await route(0);
+    assert.deepEqual(zero.steps.map(step => step.approvers[0].roleId), ["zero"]);
+    const equal = await route(8000);
+    assert.deepEqual(equal.steps.map(step => step.approvers[0].roleId), ["zero", "high"]);
+    assert.deepEqual(equal.steps.map(step => step.limitCovered), [false, true]);
+    assert.deepEqual(equal.blockingErrors, []);
+    assert.deepEqual(equal.warnings, []);
+    const legacy = await route(8001);
+    assert.deepEqual(legacy.blockingErrors, []);
+    assert.equal(legacy.warnings.length, 1);
+    const first = rules.chainSpec.nodes[0];
+    assert.ok(first.kind === "step" && first.target.kind === "manager_chain" && first.target.stopRule.kind === "until_approval_limit");
+    first.target.stopRule.requireCoverage = true;
+    assert.deepEqual((await route(0)).blockingErrors, []);
+    assert.deepEqual((await route(8000)).blockingErrors, []);
+    assert.equal((await route(8001)).blockingErrors.length, 1);
+    const blank = await resolveApprovalChain(deps, WORKSPACE, "requester", rules, { title: "Purchase", currency: "CNY" });
+    assert.match(blank.blockingErrors[0], /enter an amount/i);
+    assert.equal(blank.steps.length, 0);
+  }
+});
+
+test("a manager compares each effective role after conversion without borrowing its higher general limit", async () => {
+  const { deps } = makeFixture([
+    { id: "requester", name: "Requester", managerId: "manager" },
+    { id: "manager", name: "Manager" },
+  ], { roleHolders: {
+    a: { roleName: "Buyer", limit: { amount: 10000, currency: "CNY" }, userIds: ["manager"] },
+    b: { roleName: "Lead", limit: { amount: 4000, currency: "CNY" }, userIds: ["manager"] },
+  } });
+  const rules = makeRules({ nodes: [{
+    kind: "step", id: "review", label: "Review", mode: "any_one",
+    target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain" } },
+  }] });
+  rules.limits = [
+    { roleId: "a", templateId: rules.templateId, version: 1, approvalLimit: { amount: 1000, currency: "USD" } },
+    { roleId: "b", version: 1, approvalLimit: { amount: 4000, currency: "CNY" } },
+  ];
+  const route = (totalAmount: number) => resolveApprovalChain(deps, WORKSPACE, "requester", rules,
+    { title: "Purchase", currency: "CNY", totalAmount });
+  assert.equal((await route(4000)).steps[0].approvers[0].roleId, "b");
+  const missing = await route(7000);
+  assert.ok(missing.blockingErrors.some(error => error.includes("USD")));
+  const node = rules.chainSpec.nodes[0];
+  assert.ok(node.kind === "step" && node.target.kind === "manager_chain" && node.target.stopRule?.kind === "until_approval_limit");
+  node.target.stopRule.exchangeRates = { CNY: 1, USD: 7 };
+  const converted = await route(7000);
+  assert.deepEqual(converted.blockingErrors, []);
+  assert.equal(converted.steps[0].approvers[0].roleId, "a");
+  assert.equal(converted.steps[0].approvers[0].limitSource, "template");
+  assert.ok((await route(7001)).blockingErrors.length);
+});
+
+test("a template amount must be covered by somebody other than the requester", async () => {
+  const { deps } = makeFixture([
+    { id: "requester", name: "Requester" },
+    { id: "director", name: "Director" },
+  ], { roleHolders: {
+    own: { roleName: "Manager", userIds: ["requester"] },
+    next: { roleName: "Director", userIds: ["director"] },
+  } });
+  for (const source of ["manager_chain", "role_holders"] as const) {
+    const rules = makeRules({ nodes: [{
+      kind: "step", id: "review", label: "Review", mode: "any_one",
+      target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source } },
+    }] });
+    rules.limits = [{ roleId: "own", templateId: rules.templateId, version: 1, approvalLimit: { amount: 6000, currency: "USD" } }];
+    const route = () => resolveApprovalChain(deps, WORKSPACE, "requester", rules, { title: "Travel", totalAmount: 5000 });
+    assert.ok((await route()).blockingErrors.length);
+    rules.limits.push({ roleId: "next", version: 1, approvalLimit: { amount: 10000, currency: "USD" } });
+    const escalated = await route();
+    assert.deepEqual(escalated.blockingErrors, []);
+    assert.deepEqual(escalated.steps.flatMap(step => step.approvers.map(person => person.userId)), ["director"]);
+  }
+});
+
+test("a strict manager route only accepts the designated fallback, including when there is no manager", async () => {
+  const { deps } = makeFixture([
+    { id: "requester", name: "Requester" },
+    { id: "director", name: "Director" },
+    { id: "other", name: "Other" },
+  ], { roleHolders: {
+    self: { roleName: "Self", userIds: ["requester"], limit: { amount: 50000, currency: "USD" } },
+    finance: { roleName: "Finance", userIds: ["director"], limit: { amount: 5000, currency: "USD" } },
+    unrelated: { roleName: "Legal", userIds: ["other"], limit: { amount: 50000, currency: "USD" } },
+  } });
+  const route = (totalAmount: number, fallbackRoleId?: string) => resolveApprovalChain(deps, WORKSPACE, "requester", makeRules({ nodes: [{
+    kind: "step", id: "review", label: "Review", mode: "any_one",
+    target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain", requireCoverage: true, fallbackRoleId } },
+  }] }, { specialCases: { noApproverFound: "route_to_template_admins" } }), { title: "Travel", totalAmount });
+  const exact = await route(5000, "finance");
+  assert.deepEqual(exact.blockingErrors, []);
+  assert.equal(exact.steps[0].fallback, true);
+  assert.deepEqual(exact.steps[0].approvers.map(person => person.userId), ["director"]);
+  for (const fallback of [undefined, "finance", "self", "missing"]) {
+    const blocked = await route(5001, fallback);
+    assert.ok(blocked.blockingErrors.length);
+    assert.deepEqual(blocked.steps, []);
+  }
+});
+
+test("self escalation cannot add an unauthorized manager alongside the covering holder", async () => {
+  const { deps } = makeFixture([
+    { id: "requester", name: "Requester", managerId: "manager" },
+    { id: "manager", name: "Manager" },
+    { id: "director", name: "Director" },
+  ], { roleHolders: {
+    finance: { roleName: "Finance", userIds: ["requester", "director"], limit: { amount: 5000, currency: "USD" } },
+  } });
+  const rules = makeRules({ nodes: [{
+    kind: "step", id: "review", label: "Review", mode: "any_one",
+    target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "role_holders", requireCoverage: true } },
+  }] }, { specialCases: { approverIsSubmitter: "escalate_next_level" } });
+  const preview = await resolveApprovalChain(deps, WORKSPACE, "requester", rules, { title: "Travel", totalAmount: 5000 });
+  assert.deepEqual(preview.blockingErrors, []);
+  assert.deepEqual(preview.steps[0].approvers.map(person => person.userId), ["director"]);
+});
+
 test("nested conditional branching with default branch", async () => {
   const { deps } = makeFixture([
     { id: "u-emp", name: "Alice", managerId: "u-mgr" },

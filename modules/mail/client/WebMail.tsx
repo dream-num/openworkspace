@@ -6,6 +6,7 @@ import { activityCalendar } from "@open-workspace/client-core/model";
 import { UndoSend, pendingSends, type PendingSend } from "./UndoSend";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
+import type { PageAssistantStarters } from "@open-workspace/client-core/frames/places";
 import { currentPack, useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { useSession } from "@open-workspace/client-core/account";
 import { appById, appName, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
@@ -17,6 +18,7 @@ import {
 } from "@open-workspace/client-core/project-communication";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
+import { closePanel, ensurePanelOpen, useAssistantAvailable, useOpenPanel } from "@open-workspace/client-core/panels";
 import { deviceTimeZone, useFormatLocale, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
@@ -40,7 +42,7 @@ import { canAddMailbox, mailApi, blobOf, PAGE_SIZE, type MailPageAnswer, type Th
 import { takeFileDraft } from "@open-workspace/client-core/files/draft";
 import { Composer, driveCard, type ComposerHandle } from "./Composer";
 import { parseMailPartAnchorQuery, resolveMailPartTarget } from "./knowledge-navigation";
-import { MailAiPanel } from "./MailAiPanel";
+import { MailAiContent, MailAiPanel } from "./MailAiPanel";
 import { ThreadAiTools } from "./MailAiWidgets";
 import { CalendarInviteCard, Delivery, FileCard, MailAttachmentName, MessageBody, MessagePreview, Original, type MailAnchorHighlight } from "./Reading";
 import { buildMailParagraphEvidenceTarget } from "./evidence-anchor";
@@ -231,6 +233,7 @@ function MailboxMenu({ mailboxes, current, unified, onChoose, onChooseUnified, o
                 : mailbox.kind === "shared" && isSelfHostedProvider(mailbox.provider) ? <em>{t(mailbox.rights.sendAs ? "mail.web.sharedSend" : "mail.web.sharedRead")}</em>
                 : !isSelfHostedProvider(mailbox.provider) ? <em>{t(`mail.provider.${mailbox.provider}`)}{mailbox.kind === "shared" ? ` · ${t("mail.web.sharedByProvider")}` : ""}</em> : null}</span>
           {unread[mailbox.address] ? <span className="ml-count" aria-label={t("mail.web.unreadCount", { count: unread[mailbox.address] })}>{unread[mailbox.address]}</span> : null}
+          {mailbox.primary && mailboxes.length > 1 && <span className="ml-count">{t("mail.services.primary")}</span>}
           {!unified && mailbox.address === current?.address && <Check size={18} aria-hidden="true"/>}
         </button>;
       })}
@@ -698,7 +701,9 @@ export default function WebMail({ app, route }: AppPageProps) {
   function closePhoneDrawer() {
     if (window.matchMedia(PHONE_DRAWER).matches) setDrawer(false);
   }
-  const [aiPanel, setAiPanel] = useState(false);
+  const workspaceAssistant = useAssistantAvailable();
+  const openedPanel = useOpenPanel();
+  const [aiHost, setAiHost] = useState<{ host: "mail" | "copilot"; target: string; question?: string }>();
   const [draft, setDraft] = useState<Draft>();
   const [pending, setPending] = useState<PendingSend[]>([]);
   const [undoId, setUndoId] = useState<string>();
@@ -735,7 +740,10 @@ export default function WebMail({ app, route }: AppPageProps) {
   // use is still asked for, so that the server's refusal is what they see (MAT-02).
   const remembered = typeof localStorage === "undefined" ? undefined : localStorage.getItem(`${LAST_MAILBOX}.${me}`) ?? undefined;
   const unified = place.mailbox === ALL_INBOXES;
-  const address = place.mailbox || (mailboxes?.some((mailbox) => mailbox.address === remembered) ? remembered : mailboxes?.[0]?.address);
+  const primary = mailboxes?.find(item => item.primary && item.state !== "reconnect" && item.rights.sendAs)
+    ?? mailboxes?.find(item => item.kind === "personal" && item.state !== "reconnect" && item.rights.sendAs);
+  const address = place.mailbox || (mailboxes?.some(item => item.address === remembered && item.rights.read && item.state !== "reconnect")
+    ? remembered : primary?.address ?? mailboxes?.find(item => item.rights.read)?.address ?? mailboxes?.[0]?.address);
   const current = unified ? undefined : mailboxes?.find((mailbox) => mailbox.address === address);
   const returnedImport = ["ready", "denied", "failed"].includes(new URLSearchParams(splitRouteQuery(route)[1]).get("import") ?? "");
   useEffect(() => {
@@ -949,17 +957,47 @@ export default function WebMail({ app, route }: AppPageProps) {
   const selectedMessage = visibleThread && !draft ? place.message : undefined;
   const canDraftReply = current?.rights.sendAs === true && current.abilities?.some(ability => ability.ability === "drafts" && ability.available) === true;
   const readableMailbox = current?.rights.read && !listProblem && !draft;
+  // A routing hint for Mail searches only. General page context omits view state from model prompts.
+  const personalInbox = readableMailbox && current?.kind === "personal" && place.view === "inbox";
+  const canAsk = current?.rights.read && !listProblem && status?.assistant?.state === "ready";
+  const target = JSON.stringify([organization, me, address, selectedMessage]);
+  const aiPanel = workspaceAssistant ? aiHost?.host === "copilot" && openedPanel === "copilot" : aiHost?.host === "mail";
+  useEffect(() => {
+    if (!canAsk || !aiPanel) setAiHost(undefined);
+  }, [canAsk, aiPanel]);
+  const setMailTool = useCallback((active: boolean, question?: string) => {
+    if (!active) {
+      setAiHost(undefined);
+      return;
+    }
+    if (workspaceAssistant) ensurePanelOpen("copilot");
+    setAiHost({ host: workspaceAssistant ? "copilot" : "mail", target, question });
+  }, [workspaceAssistant, target]);
+  // Remount on a new target so late answers, drafts and CRM results stay with their original message.
+  const mailTool = useMemo(() => {
+    if (!canAsk || !address) return undefined;
+    return {
+      label: t("mail.ai.ask.title"),
+      active: aiPanel,
+      setActive: setMailTool,
+      content: <MailAiContent key={target} initialQuestion={aiHost?.target === target ? aiHost.question : undefined}
+        mailbox={address} messageId={selectedMessage} subject={visibleThread?.subject}/>,
+    };
+  }, [canAsk, address, target, selectedMessage, visibleThread?.subject, aiHost, aiPanel, setMailTool, t]);
   useEffect(() => {
     if (!address || !selectedMessage) {
       // The general shell otherwise includes the whole route, including the user's mailbox or search terms.
-      return provideSurface(() => ({ moduleId: "mail", surfaceId: readableMailbox ? "mail:mailbox" : "mail", providerId: GENERAL_CONTEXT, resources: [] }), "editor");
+      return provideSurface(() => ({
+        moduleId: "mail", surfaceId: personalInbox ? "mail:inbox" : readableMailbox ? "mail:mailbox" : "mail",
+        providerId: GENERAL_CONTEXT, resources: [], ...(personalInbox && { viewState: { mailbox: address } }),
+      }), "editor");
     }
     const resource = { workspace: organization, type: MAILBOX_RESOURCE, id: address };
     return provideSurface(() => ({
       moduleId: "mail", surfaceId: "mail:conversation", providerId: providerId("mail", "thread"), resources: [resource], viewState: { canDraftReply },
       contentRefs: [{ resource, ...capability("mail.thread.get", { mailbox: address, message: selectedMessage }, "the open email conversation") }],
     }), "editor");
-  }, [organization, address, selectedMessage, canDraftReply, readableMailbox]);
+  }, [organization, address, selectedMessage, canDraftReply, readableMailbox, personalInbox]);
 
   /** Switching mailboxes keeps what was being written as that mailbox's draft, and opens the other's inbox. */
   const added = (address: string) => { setAdding(undefined); loadMailboxes(); go({ mailbox: address, view: "inbox", query: "" }); };
@@ -1008,10 +1046,12 @@ export default function WebMail({ app, route }: AppPageProps) {
     setSettingsDialog(undefined);
     go({ mailbox: mailbox.address, view: "inbox", query: "" });
   };
+  const composingMailbox = unified ? primary : current;
   const compose = async (next?: Partial<Draft>) => {
-    if (!current) return;
+    const sender = composingMailbox;
+    if (!sender) return;
     const request = ++openingDraft.current;
-    const kept = next || draft?.from === current.address ? undefined : drafts.get(current.address);
+    const kept = next || draft?.from === sender.address ? undefined : drafts.get(sender.address);
     if (composer.current && !await composer.current.saveAndClose()) return;
     if (request !== openingDraft.current) return;
     if (kept) {
@@ -1030,10 +1070,10 @@ export default function WebMail({ app, route }: AppPageProps) {
         drafts.remove(kept.from);
       }
     }
-    const fresh: Draft = { send: newSend(), mode: "new", from: current.address, to: "", cc: "", bcc: "", subject: "", text: "", attachments: [], ...next };
-    if (current.personalSettings) {
+    const fresh: Draft = { send: newSend(), mode: "new", from: sender.address, to: "", cc: "", bcc: "", subject: "", text: "", attachments: [], ...next };
+    if (sender.personalSettings) {
       try {
-        const signature = await mailApi.signature(current.address);
+        const signature = await mailApi.signature(sender.address);
         if (signature.text) fresh.text = fresh.text ? `${fresh.text}\n\n${signature.text}` : "\n\n" + signature.text;
       } catch (failure) {
         if (request === openingDraft.current) setNotice(t("mail.signature.missing", { reason: errorText(failure) }));
@@ -1080,13 +1120,47 @@ export default function WebMail({ app, route }: AppPageProps) {
     if (!address) return;
     void mailApi.original(address, message.id).then((file) => download(blobOf(file.content, file.type), file.name), (failure) => setNotice(errorText(failure)));
   };
-  const search = (next: SearchQuery) => {
+  const search = useCallback((next: SearchQuery) => {
     setOptions(false);
     if (!address) return;
     const text = searchText(next, readerZone);
     setTyped(text);
     go(asksSomething(next) ? { mailbox: address, view: "search", query: text } : { mailbox: address, view: next.folder ?? "inbox", query: "" });
-  };
+  }, [address, readerZone]);
+  const writing = draft?.from === address && draftMailbox?.rights.sendAs && status?.writing?.state === "ready";
+  const hasBody = Boolean(draft?.text.trim());
+  const canFilterAttachments = !current?.conditions?.some(entry => entry.condition === "hasAttachment" && !entry.available);
+  const assistantStarters = useMemo<PageAssistantStarters | undefined>(() => {
+    if (!workspaceAssistant) return;
+    if (writing) {
+      const actions = hasBody ? (["polish", "formalize", "shorten"] as const) : (["write"] as const);
+      return {
+        intro: t(hasBody ? "mail.starters.compose" : "mail.writing.prompt"),
+        actions: actions.map(action => ({
+          label: t(action === "write" ? "mail.writing.title" : `mail.ai.refine.${action}`),
+          run() { closePanel(); composer.current?.openWriting(action); },
+        })),
+      };
+    }
+    if (!readableMailbox || !address) return;
+    // Mailbox Q&A searches All Mail. Only the native filters can narrow the current search.
+    if (place.view === "search" && !place.message) {
+      const actions = [{ label: t("mail.web.searchOptions"), run() { closePanel(); setOptions(true); } }];
+      if (canFilterAttachments && query.hasAttachment === undefined) actions.push({
+        label: t("mail.starters.attachments"), run() { closePanel(); search({ ...query, hasAttachment: true }); },
+      });
+      return { intro: t("mail.starters.search"), actions };
+    }
+    if (!canAsk || (place.message && !selectedMessage)) return;
+    const questions = selectedMessage ? ["actions"] : ["recent", "replies", "deadlines"];
+    return {
+      intro: t(selectedMessage ? "mail.starters.thread" : "mail.starters.inbox"),
+      actions: questions.map(key => {
+        const label = t(`mail.starters.${key}`);
+        return { label, run: () => setMailTool(true, label) };
+      }),
+    };
+  }, [workspaceAssistant, writing, hasBody, readableMailbox, address, place, canFilterAttachments, query, search, canAsk, selectedMessage, setMailTool, t]);
   const downloadFile = (message: MailMessage, file: MailMessage["attachments"][number]) => {
     if (!address) return;
     void mailApi.attachment(address, message.id, file).then((answer) => download(blobOf(answer.content, answer.type), answer.name), (failure) => setNotice(errorText(failure)));
@@ -1190,8 +1264,8 @@ export default function WebMail({ app, route }: AppPageProps) {
       {options && current && <SearchOptions key={typed} mailbox={current} query={parseSearch(typed, readerZone)} onSearch={search} onClose={closeOptions}/>}
     </div>,
     barActions: <>
-      {current && status?.assistant?.state === "ready" && <button type="button" className="ml-round ml-ai-toggle" aria-label={t("mail.ai.panel.open")} title={t("mail.ai.panel.open")}
-        aria-pressed={aiPanel} onClick={() => setAiPanel((open) => !open)}>
+      {mailTool && !workspaceAssistant && <button type="button" className="ml-round ml-ai-toggle" aria-label={t("mail.ai.panel.open")} title={t("mail.ai.panel.open")}
+        aria-pressed={aiPanel} onClick={() => setMailTool(!aiPanel)}>
         <AgentEntryMark size={20}/><span>{t("mail.ai.panel.title")}</span>
       </button>}
       {current && <Popover className="ml-settings" icon={<Settings size={24}/>} label={t("mail.web.settings")}>
@@ -1315,21 +1389,23 @@ export default function WebMail({ app, route }: AppPageProps) {
     {...mailSurface}
     className={pageClass}
     chrome={chrome}
-    aside={aiPanel && address && status?.assistant?.state === "ready" ? <MailAiPanel mailbox={address} messageId={selectedMessage} subject={visibleThread?.subject} assistant={status?.assistant} onClose={() => setAiPanel(false)}/> : undefined}
+    assistantTool={workspaceAssistant ? mailTool : undefined}
+    assistantStarters={assistantStarters}
+    aside={!workspaceAssistant && mailTool?.active ? <MailAiPanel onClose={() => setMailTool(false)}>{mailTool.content}</MailAiPanel> : undefined}
     sidebarAction={headerAction ? (
       <IconButton
         icon={Pencil}
         size="sm"
         label={t("mail.web.compose")}
-        title={current?.rights.sendAs ? t("mail.web.compose") : t("mail.web.readOnly")}
-        disabled={!current?.rights.sendAs}
+        title={composingMailbox?.rights.sendAs ? t("mail.web.compose") : t("mail.web.readOnly")}
+        disabled={!composingMailbox?.rights.sendAs}
         onClick={() => compose()}
       />
     ) : undefined}
     sidebar={<MailSidebar {...sidebar} unread={count("inbox")?.unread} inbox={routeOf({ mailbox: address, view: "inbox", query: "" })}>
       <SurfaceSidebar className="ml-nav" aria-label={t("mail.web.folders")}
         action={!headerAction && (
-          <button type="button" className="ml-compose" disabled={!current?.rights.sendAs} title={current?.rights.sendAs ? undefined : t("mail.web.readOnly")} onClick={() => compose()}><Pencil size={24}/><span>{t("mail.web.compose")}</span></button>
+          <button type="button" className="ml-compose" disabled={!composingMailbox?.rights.sendAs} title={composingMailbox?.rights.sendAs ? undefined : t("mail.web.readOnly")} onClick={() => compose()}><Pencil size={24}/><span>{t("mail.web.compose")}</span></button>
         )}>
         {NAVIGATION.map((folder) => {
           const chosen = place.view === folder;
@@ -1427,7 +1503,7 @@ export default function WebMail({ app, route }: AppPageProps) {
             setFolderVersion(value => value + 1);
           }}/>;
       })}
-      {draft && draftMailbox?.rights.sendAs && <Composer key={draft.send} ref={composer} draft={draft} mailbox={draftMailbox} visible={draft.from === address} writing={status?.writing}
+      {draft && draftMailbox?.rights.sendAs && <Composer key={draft.send} ref={composer} draft={draft} mailbox={draftMailbox} visible={draft.from === composingMailbox?.address} writing={status?.writing}
         outboundLimit={status?.limits?.outboundAttachmentBytes} legalSignature={status?.legalSignature}
         localOnlyTest={Boolean(status?.mode === "test" && !status?.gatewayEnabled && isSelfHostedProvider(draftMailbox.provider) && isTestAddress(draftMailbox.address))}
         onChange={next => setDraft(current => current?.send === next.send ? next : current)}
@@ -1479,7 +1555,7 @@ export default function WebMail({ app, route }: AppPageProps) {
         {listProblem && !(anchorBanner && !visibleThread) && !anchorPending && <p className="ml-problem" role="alert">{listProblem}</p>}
         {!listProblem && !(anchorBanner && !visibleThread) && place.message && !visibleThread && <LoadingBar label={t("mail.web.loading")}/>}
         {visibleThread && current && <Conversation thread={visibleThread} mailbox={current} locale={formatLocale} assistant={status?.assistant} timeZone={readerZone}
-          aiPanelOpen={aiPanel} onToggleAiPanel={() => setAiPanel((open) => !open)} changeStar={changeStar} back={back}
+          aiPanelOpen={aiPanel} onToggleAiPanel={() => setMailTool(!aiPanel)} changeStar={changeStar} back={back}
           targetMessage={mailPath.startsWith("/mail/message/") && !place.anchor ? place.message : undefined}
           anchorHighlight={anchorHighlight} anchorBanner={anchorBanner}
           onReply={reply} onReplyWithText={(message, text) => reply(message, false, text)}

@@ -1,6 +1,6 @@
 import { findParameters, pageBudget, readParameters, readPage, READ_CONTEXT, toolLimit, type ContextPage, type ToolSearch } from "@open-workspace/server-core/agent-access";
 import { answerBody } from "@open-workspace/copilot-contracts";
-import { namedCell, namedCellResult } from "../sheet-selection.ts";
+import { claimsSheetSave, namedCell, namedCellResult, totalRowTarget } from "../sheet-selection.ts";
 import { skillLookup, verifiedLink } from "../search-evidence.ts";
 import { copilotMessages } from "../run-messages.ts";
 import { fitConversation, pageResults } from "../context-pages.ts";
@@ -91,6 +91,19 @@ function sheetTool(tool: ToolDefinition): ToolDefinition {
     input: { type: "object", required: ["cell"], properties: { cell: properties.cell }, additionalProperties: false },
   };
   return tool;
+}
+
+// A total is one row in the active worksheet. Keep file identifiers out of the model's
+// arguments and restore them before the normal validation, permission and approval checks.
+function totalRowTool(tool: ToolDefinition): ToolDefinition {
+  if (tool.name !== "office_sheet_write") return tool;
+  return {
+    ...tool, description: "Append one totals row to the worksheet just read. The file and worksheet are already bound.",
+    input: { type: "object", additionalProperties: false, required: ["cell", "values"], properties: {
+      cell: { type: "string", description: "First cell of the empty row immediately below the data, in A1 notation." },
+      values: { type: "array", items: { type: ["string", "null"] }, description: "One flat row of cells, with a label, SUM formulas and null for unused cells." },
+    } },
+  };
 }
 
 function textParagraphs(value: unknown): value is string[][] {
@@ -210,8 +223,12 @@ export function modelMessages(transcript: PiMessage[], linkedFlow?: AgentTask["l
  * The stream function pi calls for every model request: one `ModelService.generate` with the run's use, its text
  * streamed to pi as it arrives and its tool calls handed over at the end. A failure is told in the stream, as pi asks.
  */
-export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" | "answerReview" | "projectJudgment">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>, inspectDocuments = false): StreamFn {
+export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "totalRow" | "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" | "starter" | "answerReview" | "projectJudgment">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>, inspectDocuments = false): StreamFn {
   let refresh: (AgentTask["initialRead"] & { draft?: boolean }) | undefined = task.initialRead;
+  const worksheet = !task.lookup && task.initialRead?.name === "office_sheet_read" ? task.initialRead : undefined;
+  const totalRow = worksheet && task.totalRow;
+  let sheetChecked = false;
+  let totalAttempted = false;
   let requestedSource = false;
   let requestedAttachments = false;
   let requestedDraft = false;
@@ -264,6 +281,17 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
       try {
         let messages = modelMessages(transcript.messages, task.linkedFlow);
         const last = transcript.messages.at(-1);
+        // Re-read only the authorized worksheet, once, after its own confirmed main-file save.
+        if (worksheet && !sheetChecked && last?.role === "toolResult" && !last.isError && last.toolName === "office_sheet_write"
+          && task.maxTurns - modelCalls - documentReads > 1) {
+          let receipt: { saved?: { file?: string; worktree?: string } } | undefined;
+          try { receipt = JSON.parse(textOf(last.content)); } catch { /* No receipt. */ }
+          if (receipt?.saved?.file && receipt.saved.file === worksheet.input.id && !receipt.saved.worktree) {
+            sheetChecked = true;
+            refresh = worksheet;
+            documentReads++;
+          }
+        }
         // Keep this a normal read-only tool call so the same permissions,
         // source checks, paging and audit apply. Trust only this run's receipt.
         if (inspectDocuments && last?.role === "toolResult" && !last.isError && task.officeFiles && !task.sourceRead && !task.linkedFlow) {
@@ -354,6 +382,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         const draft = source?.replyDraft;
         if (requestedDraft) throw new Error("The reply draft could not be saved.");
         const compose = draft && !needsSource;
+        if (compose) messages.push({ role: "user", content: "I have not agreed to anything. Draft only a noncommittal acknowledgment in the sender's language, with one clarifying question. Do not confirm prices, propose times, make promises or accept invitations. Include the complete reply body in text." });
         const requestedProposal = source?.reviewSlideText ? "slideText" : source?.proofreading ? "docProofreading" : source?.proposal;
         const proposal = reads.length ? requestedProposal : undefined;
         const conversationSummary = source?.summarizeConversation && reads.length > 0 && !needsAttachments;
@@ -362,7 +391,13 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         const follow = !unread ? lookup?.take() : undefined;
         const directory = lookup?.plan && !lookup.complete() ? lookup.plan : undefined;
         const offered = lookup?.complete() ? [] : lookup?.providers.length ? tools.filter(tool => lookup.untried(tool.name)) : directory ? [directory] : plan ? [plan] : needsSource ? tools.filter(tool => tool.name === source.name) : documents ? [] :
-          task.linkedFlow ? tools.map(linkedTool) : task.selectedSheet ? tools.map(sheetTool) : tools;
+          task.linkedFlow ? tools.map(linkedTool) : task.selectedSheet ? tools.map(sheetTool) :
+          totalRow ? tools.filter(tool => tool.name === "office_sheet_write" && !totalAttempted).map(totalRowTool) : tools;
+        if (totalRow && last?.role === "toolResult" && !last.isError && last.toolName === worksheet.name) {
+          messages.push({ role: "system", content: sheetChecked
+            ? "This is the readback. Report the saved formula and value only if present. Do not write again."
+            : "The request is to append a total row in the worksheet just read. The file and sheet are already bound. If there is a clear amount column and a free row below the entire table, call office_sheet_write now. Use cell for the first column of that row and values for a flat array containing the label and SUM formulas. Do not ask for the file id or other data already read. If the data is ambiguous or already has a total, explain without writing." });
+        }
         if (proposal === "chatReply") messages.push({ role: "user", content: "In the text field write only my reply to the last message. Respond to the sender in my own words using details of what they said." });
         if (proposal === "inlineSummary") {
           const read = transcript.messages.find(entry => entry.role === "toolResult" && entry.toolCallId === reads.at(-1));
@@ -375,7 +410,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           // After the approved read, the wording pass needs only the person's instructions and that title.
           messages = messages.filter(message => message.role === "system" || message.role === "user");
           messages.push({ role: "user", content: "Original slide title (quoted data): " + textOf(read.content) +
-            "\nWrite a shorter headline of about six words. Include the event, place and day if stated. Use an active verb and the source language. Return only the new wording in the title field." });
+            "\nMake the title clearer without adding any facts. Do not infer a date, location, event or outcome. Keep a short title as written if there is nothing to clarify. Use an active verb and the source language. Return only the new wording in the title field." });
         }
         let originalSlide: string[][] | undefined;
         if (proposal === "slideText") {
@@ -431,7 +466,17 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         let answer: GenerateResult;
         const selectedRead = refresh;
         refresh = undefined;
-        if (follow?.length && !unread && budget > 0) {
+        const starterReads = task.starter?.nextReads();
+        if (starterReads?.length) {
+          answer = { text: "", toolCalls: starterReads.map(read => ({ ...read, id: randomUUID() })), finish: "tool-calls", usage: {} };
+        } else if (task.starter?.ranking) {
+          const { schema, question, render } = task.starter.ranking;
+          const result = await models.generate({ ...request, output: schema, messages: [
+            ...messages.filter(message => message.role === "system"), { role: "user", content: question() },
+          ] }, task.context);
+          if (result.source) task.onModelSource?.(result.source);
+          answer = { ...result, text: render(result.output), toolCalls: [], finish: "stop" };
+        } else if (follow?.length && !unread && budget > 0) {
           // A directory selection can include reading its matches. Pi gates every expanded call as usual.
           answer = { text: "", toolCalls: follow.map(call => ({ ...call, id: randomUUID() })), finish: "tool-calls", usage: {} };
         } else if (selectedRead && !source && (tools.some(tool => tool.name === selectedRead.name) || lookup?.has(selectedRead.name))) {
@@ -460,12 +505,23 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           answer = unread ? { text: "", toolCalls: [{ id: randomUUID(), name: READ_CONTEXT, input: { source: unread[0], offset: unread[1] } }], finish: "tool-calls", usage: {} }
             : material ? await writeConversationSummary(models, { ...request, output: replyBody }, task.context, material, source?.conversationSource) : await models.generate({
             ...request,
-            ...(offered.length && !proposal && !conversationSummary && !summarizeDraft && { tools: offered }),
+            ...(!task.starter && offered.length && !proposal && !conversationSummary && !summarizeDraft && { tools: offered }),
             ...(task.siteDraft && !summarizeDraft && offered.some(tool => tool.name === "sites_project_create" || tool.name === "sites_draft_update") &&
               { maxOutputTokens: Math.min(model.maxTokens, Math.max(4096, 16_384 - requestCost({ messages, tools: offered }))) }),
             ...(proposal && { output: proposal === "slideTitle" ? slideTitle : proposal === "slideText" ? slideText : replyBody }),
             ...(!judgment && !summarizeDraft && !lookup && !review && !office && !needsSource && !compose && !proposal && !conversationSummary && !documents && { onText: forward }),
           }, task.context);
+          // Only the initial read has happened. Give the model one chance to correct a fictitious
+          // save before publishing text. Never retry an attempted write or add a tool to the catalog.
+          if (worksheet && modelCalls === 1 && budget > 2 && last?.role === "toolResult" && !last.isError &&
+            last.toolName === worksheet.name && answer.finish === "stop" && !answer.toolCalls.length && claimsSheetSave(answer.text) &&
+            offered.some(tool => tool.name === "office_sheet_write")) {
+            modelCalls++;
+            answer = await models.generate({ ...request, tools: offered, messages: [...messages, {
+              role: "system", content: "Only a read has occurred. No cells were saved. Recheck the original request. If an edit is clearly requested and safe, use the authorized tool. Otherwise ask for clarification.",
+            }] }, task.context);
+            if (text) block().text = answerBody(answer.text);
+          }
           // Some compatible providers emit another call even on a tool-free
           // final turn. Never execute it or report its requested changes as saved.
           if (summarizeDraft && answer.toolCalls.length) {
@@ -625,6 +681,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           await source.authorize(checkedReads);
           add(answer.text);
         } else if (!needsSource && !compose && !text && answer.text) add(answerBody(answer.text));
+        if (task.starter && !starterReads?.length && answer.toolCalls.length) throw new Error("A page recommendation cannot issue model-selected operations.");
         let calls = answer.toolCalls;
         if (task.linkedFlow?.dispatch) {
           const dispatches = calls.filter(call => call.name === "automation_flow_run");
@@ -652,17 +709,21 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         if (compose) {
           const proposed = calls.length === 1 && calls[0].name === draft.name ? calls[0] : undefined;
           let body = proposed?.input;
-          if (!proposed) {
+          if (body && typeof body === "object" && (("mailbox" in body && body.mailbox !== draft.input.mailbox) || ("reply" in body && body.reply !== draft.input.reply))) {
+            throw new Error("The proposed reply belongs to a different conversation.");
+          }
+          // Some providers propose a save with only its required destination. Ask for the body once, without tools.
+          if (!body || typeof body !== "object" || !("text" in body) || typeof body.text !== "string" || !body.text.trim()) {
             if (modelCalls >= task.maxTurns) throw new Error("The model call limit was reached before the reply could be prepared.");
             const result = await models.generate({ ...request,
-              messages: [...messages, { role: "user", content: "Write the actual email reply to the sender in the text field. Return only the proposed email body in that field." }],
+              messages: [...messages, { role: "user", content: "Write a short acknowledgment to the sender in the language of the message. Thank the sender and ask a clarifying question. Do not agree to terms, confirm an amount or meeting, or make a promise. Return only the proposed email body in the text field." }],
               output: replyBody,
             }, task.context);
             if (result.source) task.onModelSource?.(result.source);
+            if (result.finish !== "stop" || result.toolCalls.length) throw new Error("The model did not complete the reply draft.");
             body = result.output;
           }
           requireReplyBody(body);
-          if (proposed && (("mailbox" in body && body.mailbox !== draft.input.mailbox) || ("reply" in body && body.reply !== draft.input.reply))) throw new Error("The proposed reply belongs to a different conversation.");
           requestedDraft = true;
           calls = [{ id: proposed?.id ?? randomUUID(), name: draft.name, input: { ...draft.input, text: body.text } }];
         } else if (!documents && !attached && needsSource && (!calls.length || calls.some(call => tools.some(tool => tool.name === call.name && tool.name !== source.name)))) {
@@ -682,6 +743,21 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           let args = toolArguments(call.name, call.input);
           if (lookup && !lookup.allow(call.name, args)) throw new Error((await copilotMessages(task.context))("copilot.lookup.sources"));
           if (task.prepareSearch) args = task.prepareSearch(call.name, args) as JsonObject;
+          if (totalRow && !selectedRead) {
+            const { id, sheet } = worksheet.input;
+            if (typeof id !== "string" || call.name !== "office_sheet_write" || totalAttempted || calls.length !== 1 || last?.role !== "toolResult"
+              || last.isError || last.toolName !== worksheet.name || !offered.some(tool => tool.name === call.name)
+              || Object.keys(args).some(key => key !== "cell" && key !== "values") || typeof args.cell !== "string"
+              || !Array.isArray(args.values) || !args.values.length || !args.values.every(value => value === null || typeof value === "string")) {
+              throw new Error((await copilotMessages(task.context))("copilot.lookup.cells"));
+            }
+            const target = totalRowTarget(textOf(last.content), sheet);
+            if (!target || args.cell !== target.cell || args.values.length > target.width) {
+              throw new Error((await copilotMessages(task.context))("copilot.lookup.cells"));
+            }
+            totalAttempted = true;
+            args = { id, ...(typeof sheet === "string" && { sheet }), cell: target.cell, rows: [args.values], expectedRevision: target.revision };
+          }
           const selected = task.selectedSheet;
           if (selected && (call.name === "office_sheet_read" || call.name === "office_sheet_cell_get")) {
             const { id, sheet, sheetId } = selected;
@@ -914,7 +990,7 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
             return { action: "end" };
           }
           // The explicit batch of document reads requests no model turn.
-          if ((task.sourceRead?.documents || task.sourceRead?.attachedDocuments) && message.stopReason === "toolUse") return undefined;
+          if ((task.starter || task.sourceRead?.documents || task.sourceRead?.attachedDocuments) && message.stopReason === "toolUse") return undefined;
           turns += 1;
           if (message.stopReason !== "toolUse" || turns < task.maxTurns) return undefined;
           limited = true;

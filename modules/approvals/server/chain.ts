@@ -4,6 +4,7 @@ import { starterChain, starterSchema } from "@open-workspace/core/approval-start
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import {
+  approvalAmountRule,
   convertCurrencyAmount,
   flattenChainNodes,
   normalizeSpecialCases,
@@ -17,8 +18,9 @@ import {
   type ApprovalTargetSpec,
   type DepartmentRouteOverride,
 } from "@open-workspace/core/approvals";
-import type { CalendarOooPort } from "@open-workspace/server-core/approvals";
+import type { CalendarOooPort, ResolvedApprovalLimit } from "@open-workspace/server-core/approvals";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import type { OrganizationRole } from "@open-workspace/core/org-roles";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
 import type { ApprovalsRepository, StoredApprovalAwayDelegate, StoredApprovalTemplate, StoredApprovalTemplateVersion } from "./repository.ts";
 
@@ -63,6 +65,9 @@ export interface EffectiveTemplateRules {
   specialCases: ApprovalSpecialCasesConfig;
   appliedOverrideDepartmentId?: string;
   templateAdminIds: string[];
+  /** Only the effective amounts and revisions persist. Current holder assignments stay live. */
+  directory?: OrganizationRole[];
+  limits?: ResolvedApprovalLimit[];
 }
 
 export function resolveEffectiveTemplateConfig(
@@ -134,6 +139,10 @@ interface RawExpandedStep {
   mode: ApprovalStepSpec["mode"];
   target: ApprovalTargetSpec;
   candidates: CandidateApprover[];
+  limitSource?: "general" | "template";
+  limitCovered?: boolean;
+  fallback?: boolean;
+  requiresAuthority?: boolean;
   notes: string[];
 }
 
@@ -253,7 +262,14 @@ export async function resolveApprovalChain(
   };
 
   // Preload all org roles once when available for DoA & SoD checks.
-  const allOrgRoles = orgRoles ? await orgRoles.listRoles(workspaceId).catch(() => []) : [];
+  const directory = rules.directory ?? (orgRoles ? await orgRoles.listRoles(workspaceId) : []);
+  const policy = new Map(rules.limits?.map(limit => [limit.roleId, limit]));
+  const sourceOf = (roleId: string) => policy.get(roleId)?.templateId ? "template" : "general";
+  const allOrgRoles = rules.limits
+    ? directory.map(role => ({ ...role, approvalLimit: policy.get(role.id)?.approvalLimit }))
+    : directory;
+  const usesOverrides = (roleIds?: string[]) => rules.limits?.some(entry =>
+    entry.templateId === rules.templateId && (!roleIds?.length || roleIds.includes(entry.roleId)));
   const roleById = new Map(allOrgRoles.map((r) => [r.id, r]));
 
   /** Finds the highest effective approval limit (converted to target currency) held by `userId` in `primaryDeptId`. */
@@ -289,6 +305,12 @@ export async function resolveApprovalChain(
 
   for (const spec of activeSpecs) {
     const target = spec.target;
+    const amountRule = approvalAmountRule(target);
+    if (amountRule && amount === undefined && (amountRule.requireCoverage ||
+        usesOverrides(amountRule.source === "role_holders" ? amountRule.roleIds : undefined))) {
+      blockingErrors.push(t("approvals.route.amountRequired", { step: spec.label }));
+      continue;
+    }
     if (target.kind === "users") {
       const valid = await activeNonGuest(target.userIds);
       rawSteps.push({
@@ -398,14 +420,8 @@ export async function resolveApprovalChain(
         notes: [],
       });
     } else if (target.kind === "role") {
-      const stopRule = target.stopRule;
-      if (stopRule?.kind === "until_approval_limit" || target.walkUntilLimit) {
-        await expandDoaRoleChain(
-          spec,
-          stopRule?.kind === "until_approval_limit"
-            ? stopRule
-            : { kind: "until_approval_limit", source: "role_holders", roleId: target.roleId },
-        );
+      if (amountRule) {
+        await expandDoaRoleChain(spec, amountRule);
       } else if (!orgRoles) {
         rawSteps.push({
           stepSpecId: spec.id,
@@ -539,7 +555,6 @@ export async function resolveApprovalChain(
           const evalCurrency = stop.currency ?? actualCurrency;
           if (amount !== undefined && amount < 0) {
             blockingErrors.push(t("approvals.route.negative", { step: spec.label }));
-            rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target, candidates: [], notes: [] });
             continue;
           }
           let reqAmount = 0;
@@ -549,12 +564,12 @@ export async function resolveApprovalChain(
               blockingErrors.push(
                 t("approvals.route.exchange", { step: spec.label, from: actualCurrency, to: evalCurrency }),
               );
-              rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target, candidates: [], notes: [] });
               continue;
             }
             reqAmount = converted;
           }
           const unconvertible = new Set<string>();
+          const strict = amount !== undefined && (stop.requireCoverage || usesOverrides());
           let cur = requesterId;
           const visited = new Set<string>([requesterId]);
           let added = 0;
@@ -580,6 +595,9 @@ export async function resolveApprovalChain(
                 userId: mgr,
                 ...(limitInfo ? { roleId: limitInfo.roleId, roleName: limitInfo.roleName, approvalLimit: limitInfo.approvalLimit } : {}),
               }],
+              limitSource: limitInfo && sourceOf(limitInfo.roleId),
+              limitCovered: amount === undefined ? undefined : covers,
+              requiresAuthority: strict && covers,
               notes: limitInfo
                 ? [t("approvals.route.limit", { amount: limitInfo.approvalLimit.amount, currency: limitInfo.approvalLimit.currency, covers: covers ? "yes" : "no", required: reqAmount, unit: evalCurrency })]
                 : [t("approvals.route.escalate", { required: reqAmount, unit: evalCurrency })],
@@ -590,20 +608,22 @@ export async function resolveApprovalChain(
             }
           }
 
-          // If manager chain ran out without reaching sufficient authority, check if any org role holder covers it!
-          if (!authorityMet && amount !== undefined && orgRoles) {
-            const orderedRoles = selectRolesByLimit(stop.roleIds, stop.roleId, evalCurrency, stop.exchangeRates, unconvertible);
-            const coveringRole = orderedRoles.find((r) => r.converted >= reqAmount);
-            if (coveringRole) {
+          // Only legacy chains may search for an implicit role after the last manager.
+          if (!authorityMet && amount !== undefined && orgRoles && (stop.fallbackRoleId || !stop.requireCoverage)) {
+            const eligible = stop.fallbackRoleId ? [stop.fallbackRoleId] : stop.roleIds;
+            const orderedRoles = selectRolesByLimit(eligible, stop.roleId, evalCurrency, stop.exchangeRates, unconvertible);
+            for (const coveringRole of orderedRoles) {
+              if (coveringRole.converted < reqAmount) continue;
               const resolved = await orgRoles.resolveHolders(workspaceId, coveringRole.role.id, primaryDeptId).catch(() => undefined);
               const holders = resolved ? await activeNonGuest(resolved.holders.map((h) => h.userId)) : [];
+              if (strict && !holders.some(id => id !== requesterId)) continue;
               if (holders.length > 0) {
                 added++;
                 authorityMet = true;
                 rawSteps.push({
                   stepSpecId: `${spec.id}:doa:role:${coveringRole.role.id}`,
                   baseStepSpecId: spec.id,
-                  label: t("approvals.route.authority", { role: coveringRole.role.name }),
+                  label: t(stop.fallbackRoleId ? "approvals.route.fallbackRole" : "approvals.route.authority", { role: coveringRole.role.name }),
                   mode: spec.mode,
                   target: { kind: "role", roleId: coveringRole.role.id, roleName: coveringRole.role.name },
                   candidates: holders.map((userId) => ({
@@ -612,9 +632,14 @@ export async function resolveApprovalChain(
                     roleName: coveringRole.role.name,
                     approvalLimit: coveringRole.role.approvalLimit!,
                   })),
+                  limitSource: sourceOf(coveringRole.role.id),
+                  limitCovered: true,
+                  fallback: !!stop.fallbackRoleId,
+                  requiresAuthority: strict,
                   notes: [t("approvals.route.roleCovers", { amount: coveringRole.role.approvalLimit!.amount, currency: coveringRole.role.approvalLimit!.currency, required: reqAmount, unit: evalCurrency })],
                 });
               }
+              break;
             }
           }
 
@@ -624,10 +649,13 @@ export async function resolveApprovalChain(
             );
           }
 
-          if (added === 0) {
+          if (added === 0 && !strict) {
             rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target, candidates: [], notes: [] });
-          } else if (!authorityMet && amount !== undefined) {
-            warnings.push(t("approvals.route.noLimit", { required: reqAmount, unit: evalCurrency }));
+          }
+          if (!authorityMet && amount !== undefined) {
+            const reason = t("approvals.route.noLimit", { required: reqAmount, unit: evalCurrency });
+            if (strict) blockingErrors.push(reason);
+            else if (added > 0) warnings.push(reason);
           }
         }
       }
@@ -671,7 +699,6 @@ export async function resolveApprovalChain(
     const evalCurrency = stop.currency ?? actualCurrency;
     if (amount !== undefined && amount < 0) {
       blockingErrors.push(t("approvals.route.negative", { step: spec.label }));
-      rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target: spec.target, candidates: [], notes: [] });
       return;
     }
     let reqAmount = 0;
@@ -681,22 +708,27 @@ export async function resolveApprovalChain(
         blockingErrors.push(
           t("approvals.route.exchange", { step: spec.label, from: actualCurrency, to: evalCurrency }),
         );
-        rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target: spec.target, candidates: [], notes: [] });
         return;
       }
       reqAmount = converted;
     }
     if (!orgRoles) {
+      if (stop.requireCoverage) {
+        blockingErrors.push(t("approvals.route.noHolder", { required: reqAmount, unit: evalCurrency }));
+        return;
+      }
       rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target: spec.target, candidates: [], notes: [] });
       return;
     }
     const unconvertible = new Set<string>();
+    const strict = amount !== undefined && (stop.requireCoverage || usesOverrides(stop.roleIds));
     const ordered = selectRolesByLimit(stop.roleIds, stop.roleId, evalCurrency, stop.exchangeRates, unconvertible);
     let added = 0;
     let authorityMet = false;
     for (const entry of ordered) {
       const resolved = await orgRoles.resolveHolders(workspaceId, entry.role.id, primaryDeptId).catch(() => undefined);
       const holders = resolved ? await activeNonGuest(resolved.holders.map((h) => h.userId)) : [];
+      if (strict && !holders.some(id => id !== requesterId)) continue;
       const covers = entry.converted >= reqAmount;
       if (holders.length > 0) {
         added++;
@@ -712,6 +744,9 @@ export async function resolveApprovalChain(
             roleName: entry.role.name,
             approvalLimit: entry.role.approvalLimit!,
           })),
+          limitSource: sourceOf(entry.role.id),
+          limitCovered: amount === undefined ? undefined : covers,
+          requiresAuthority: strict && covers,
           notes: [t("approvals.route.roleLimit", { amount: entry.role.approvalLimit!.amount, currency: entry.role.approvalLimit!.currency })],
         });
       }
@@ -725,10 +760,13 @@ export async function resolveApprovalChain(
         t("approvals.route.compare", { step: spec.label, amount, from: actualCurrency, currencies: [...unconvertible].join(", ") }),
       );
     }
-    if (added === 0) {
+    if (added === 0 && !strict) {
       rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target: spec.target, candidates: [], notes: [] });
-    } else if (!authorityMet && amount !== undefined) {
-      warnings.push(t("approvals.route.noHolder", { required: reqAmount, unit: evalCurrency }));
+    }
+    if (!authorityMet && amount !== undefined) {
+      const reason = t("approvals.route.noHolder", { required: reqAmount, unit: evalCurrency });
+      if (strict) blockingErrors.push(reason);
+      else if (added > 0) warnings.push(reason);
     }
   }
 
@@ -867,12 +905,13 @@ export async function resolveApprovalChain(
   let stepOrder = 0;
   for (const raw of rawSteps) {
     const notes = [...raw.notes];
+    if (raw.limitSource === "template") notes.push(t("approvals.route.templateLimit"));
     let candidates: CandidateApprover[] = [];
 
     // Special Case 1: Approver is submitter (NEVER allow requesterId to approve their own request!)
     for (const c of raw.candidates) {
       if (c.userId === requesterId) {
-        if (raw.target.kind !== "organization_head" && rules.specialCases.approverIsSubmitter === "escalate_next_level") {
+        if (!raw.requiresAuthority && raw.target.kind !== "organization_head" && rules.specialCases.approverIsSubmitter === "escalate_next_level") {
           const nextMgr = await managerOf(requesterId);
           if (nextMgr && nextMgr !== requesterId) {
             candidates.push({ userId: nextMgr });
@@ -922,13 +961,17 @@ export async function resolveApprovalChain(
       }
     }
     candidates = afterSod;
+    // A fallback reviewer cannot replace the required monetary authority after a conflict or self-exclusion.
+    if (raw.requiresAuthority && !candidates.some(candidate => candidate.approvalLimit)) {
+      blockingErrors.push(t("approvals.route.missing", { step: raw.label }));
+    }
     if (raw.target.kind === "department_heads" && raw.mode === "all" && candidates.length < raw.candidates.length) {
       blockingErrors.push(t("approvals.route.departments", { step: raw.label }));
     }
 
     // Special Case 3: No approver found
     let skippedReason: string | undefined;
-    if (candidates.length === 0) {
+    if (candidates.length === 0 && !raw.requiresAuthority) {
       // Missing business signatories must never silently route a request to technical administrators.
       if (raw.target.kind === "organization_head") {
         blockingErrors.push(t("approvals.route.missing", { step: raw.label }));
@@ -986,6 +1029,8 @@ export async function resolveApprovalChain(
       stepSpecId: raw.stepSpecId,
       baseStepSpecId: raw.baseStepSpecId,
       label: raw.label,
+      ...(raw.fallback && { fallback: true }),
+      ...(raw.requiresAuthority && { requiresAuthority: true }),
       mode: raw.mode,
       target: raw.target,
       approvers: candidates.map((c) => {
@@ -998,10 +1043,12 @@ export async function resolveApprovalChain(
           ...(c.roleId ? { roleId: c.roleId } : {}),
           ...(c.roleName ? { roleName: c.roleName } : {}),
           ...(c.approvalLimit ? { approvalLimit: c.approvalLimit } : {}),
+          ...(raw.limitSource && c.approvalLimit ? { limitSource: raw.limitSource } : {}),
           ...(c.delegatedFromUserId ? { delegatedFromUserId: c.delegatedFromUserId, delegatedFromName: origProf?.name ?? c.delegatedFromUserId } : {}),
         };
       }),
       ...(autoPassCandidate ? { autoPassCandidate: true } : {}),
+      ...(raw.limitCovered !== undefined && { limitCovered: raw.limitCovered && candidates.some(c => c.approvalLimit) }),
       ...(skippedReason ? { skippedReason } : {}),
       ...(notes.length ? { notes } : {}),
     });

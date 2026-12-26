@@ -150,7 +150,7 @@ export function ThreadAiTools({
         <AgentEntryMark size={16}/><span>{t("mail.ai.reply.action")}</span>
       </button>
       <button type="button" className={`ml-ai-pill ${panelOpen ? "active" : ""}`} aria-pressed={panelOpen} onClick={onTogglePanel}>
-        <AgentEntryMark size={16}/><span>{t("mail.ai.panel.open")}</span>
+        <AgentEntryMark size={16}/><span>{t("mail.ai.ask.title")}</span>
       </button>
     </div>
     {reason && <p className="ml-why ml-ai-reason">{reason}</p>}

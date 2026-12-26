@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "Esta etapa exige um aprovador autorizado. Adicione o revisor após esta etapa.",
+  "approvals.design.limitChanged": "O limite do rascunho não corresponde mais à função ou ao fluxo. Desfaça a alteração e verifique o limite atual.",
+  "approvals.route.fallbackRole": "{role} (aprovação alternativa)",
+  "approvals.design.limitManager": "Um administrador de funções deve revisar e publicar os limites pendentes.",
+  "approvals.design.fallback": "Atribua um titular ativo e um limite comparável à função alternativa {role}.",
+  "approvals.design.coverage": "Não há aprovador com limite válido. Verifique gestores, funções e limites.",
+  "approvals.design.partial": "Alguns solicitantes não têm aprovador. Teste seus fluxos antes de publicar.",
+  "approvals.route.amountRequired": "Informe um valor para determinar quem pode aprovar {step}.",
+  "approvals.route.templateLimit": "Limite do modelo",
   "approvals.hub.definition": "Atualizar definição de negócio · {name}",
   "approvals.structure.image": "O URL da imagem de cabeçalho do tema deve usar http:// ou https://.",
   "approvals.structure.sections": "O formulário precisa de pelo menos uma seção.",

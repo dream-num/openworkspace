@@ -141,7 +141,7 @@ test("MAT-01: an administrator sees Mail not configured in Admin, and a member c
     await expect(hedy.getByRole("heading", { name: "Mail", level: 1 })).toBeVisible();
     const status = hedy.getByRole("region", { name: "Status" });
     await expect(status).toContainText("Not configured");
-    await hedy.getByRole("tab", { name: "Mail server", exact: true }).click();
+    await hedy.getByRole("tab", { name: "Mail services", exact: true }).click();
     await hedy.getByText("Connection guide and local testing").click();
     const local = hedy.getByRole("region", { name: "Start a local test" });
     await expect(local.getByText("ows add mail --test", { exact: true })).toBeVisible();
@@ -1236,6 +1236,10 @@ test("MAT-06, MAT-07, MAT-08: a person adds an IMAP mailbox, Gmail and Microsoft
     await ada.setViewportSize({ width: 1440, height: 900 });
   } finally {
     // Ada's connections end, and the organization's settings and the server's addresses are as other tests expect.
+    for (const prefix of ["mail.google", "mail.microsoft"]) {
+      await setting(hedy, `${prefix}.clientId`, undefined).catch(() => undefined);
+      await setting(hedy, `${prefix}.clientSecret`, undefined).catch(() => undefined);
+    }
     const adaId = await sessionUserId(ada).catch(() => undefined);
     if (adaId) await call(hedy, "mail.admin.account.end", { user: adaId }).catch(() => undefined);
     await setting(hedy, "mail.imap.servers", []).catch(() => undefined);

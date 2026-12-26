@@ -11,7 +11,8 @@ import { mailApi } from "./api";
 import { workMailProvider, type workMailProviders } from "./provider-brands";
 
 /** The same public defaults go to everyone. Permission to use the servers remains a separate decision. */
-export function SetupServers({ option, template, allowed, reload, onDirty, busy, onBusy, children }: {
+export function SetupServers({ option, template, allowed, reload, onDirty, busy, onBusy, children, service }: {
+  service?: { preset?: MailServerPreset; save(pair: MailServerPreset): Promise<void>; onDraft?(pair?: MailServerPreset): void };
   allowed: string[]; template?: (typeof workMailProviders)[number]; children: ReactNode;
   busy: boolean; onBusy: (busy: boolean) => void;
   option?: MailConnectOption; reload: () => void; onDirty: (dirty: boolean) => void;
@@ -23,8 +24,8 @@ export function SetupServers({ option, template, allowed, reload, onDirty, busy,
   const [notice, setNotice] = useState("");
   // A policy change in another tab can remove this form before the administrator discards a draft.
   useEffect(() => () => onDirty(false), [onDirty]);
-  const current = option?.preset;
-  const selected = workMailProvider(current) === template ? current : undefined;
+  const current = service ? service.preset : option?.preset;
+  const selected = service || workMailProvider(current) === template ? current : undefined;
   const pair = draft ?? selected ?? template?.servers ?? {
     imap: { host: "", port: 993, security: "tls" },
     smtp: { host: "", port: 587, security: "starttls" },
@@ -33,6 +34,7 @@ export function SetupServers({ option, template, allowed, reload, onDirty, busy,
   const missing = [...new Set([pair.imap.host, pair.smtp.host].filter(host => host && !hostAllowed(host, allowed)))];
   function change(next?: MailServerPreset) {
     setDraft(next);
+    service?.onDraft?.(next);
     onDirty(Boolean(next));
     setNotice("");
     setError("");
@@ -61,6 +63,7 @@ export function SetupServers({ option, template, allowed, reload, onDirty, busy,
     if (busy) return;
     onBusy(true); setError(""); setNotice("");
     try {
+      if (service) return await service.save(pair);
       await mailApi.setExternalPolicy(clear ? { clearPreset: true } : { preset: pair });
       change();
       setNotice(t(clear ? "mail.setup.removed" : "mail.admin.saved"));
@@ -82,11 +85,11 @@ export function SetupServers({ option, template, allowed, reload, onDirty, busy,
     </div>}
     <details onInvalidCapture={event => { event.currentTarget.open = true; }}>
       <summary>{t("mail.setup.advanced")}</summary>
-      <label className="ad-field">{t("mail.setup.displayName")}
+      {!service && <label className="ad-field">{t("mail.setup.displayName")}
         <TextField className="ad-input" maxLength={200} value={pair.displayName ?? ""} disabled={busy}
           placeholder={t(template?.labelKey ?? "mail.setup.work")}
           onChange={event => change({ ...pair, displayName: event.target.value || undefined })}/>
-      </label>
+      </label>}
       {protocols.map(key => {
         const value = pair[key];
         const label = t(key === "imap" ? "mail.add.imapServer" : "mail.add.smtpServer");
@@ -113,11 +116,11 @@ export function SetupServers({ option, template, allowed, reload, onDirty, busy,
     {missing.length > 0 && <p>{template && missing.length === 2
       ? t("mail.setup.allowBoth") : t("mail.setup.allowHint", { hosts: missing.join(", ") })}</p>}
     <div className="ad-actions">
-      {(!selected || draft) && <Button variant="filled" type="submit" disabled={busy || !changed || (missing.length ? !workspace : !option?.available)}>
-        {t(missing.length ? "mail.setup.allowServers" : "mail.setup.publish")}
+      {(service || !selected || draft) && <Button variant="filled" type="submit" disabled={busy || (!service && !changed) || (missing.length ? !workspace : !option?.available)}>
+        {t(missing.length ? "mail.setup.allowServers" : service ? "mail.services.save" : "mail.setup.publish")}
       </Button>}
       {draft && <Button disabled={busy} onClick={() => change()}>{t("mail.setup.discard")}</Button>}
-      {!draft && selected && <Button disabled={busy} onClick={() => void save(true)}>{t("mail.setup.remove")}</Button>}
+      {!service && !draft && selected && <Button disabled={busy} onClick={() => void save(true)}>{t("mail.setup.remove")}</Button>}
     </div>
     {error && <p className="ad-error" role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}

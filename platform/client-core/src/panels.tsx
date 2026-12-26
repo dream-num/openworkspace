@@ -34,29 +34,39 @@ export function openPanel(id: string | undefined, beside = opened?.beside ?? "")
 
 interface PanelBoundaryProps {
   onClose: () => void;
-  errorLabel: string;
-  retryLabel: string;
-  closeLabel: string;
   children: ReactNode;
 }
 interface PanelBoundaryState {
-  failed: boolean;
+  recovery?: "reload" | "retry";
   attempt: number;
 }
+
+function PanelFailure({ onClose, retry }: { onClose(): void; retry?: () => void }) {
+  const t = useT();
+  return <div className="side-panel-error" role="alert">
+    <p>{retry ? t("workspace.panelLoadFailed") : t("workspace.panelReloadRequired")}</p>
+    <div>
+      {retry
+        ? <button type="button" className="secondary" onClick={retry}>{t("workspace.tryAgain")}</button>
+        : <button type="button" className="secondary" onClick={() => location.reload()}>{t("workspace.interface.reloadNow")}</button>}
+      <button type="button" className="text-button" onClick={onClose}>{t("workspace.close")}</button>
+    </div>
+  </div>;
+}
+
 /** Isolates lazy chunk or render failures inside a side panel so the main workspace never crashes. */
 class PanelErrorBoundary extends Component<PanelBoundaryProps, PanelBoundaryState> {
-  state: PanelBoundaryState = { failed: false, attempt: 0 };
-  static getDerivedStateFromError(): Partial<PanelBoundaryState> { return { failed: true }; }
+  state: PanelBoundaryState = { attempt: 0 };
+  static getDerivedStateFromError(error: unknown): Partial<PanelBoundaryState> {
+    // React.lazy caches a rejected import. Remounting the same panel only retries render failures.
+    const loadFailed = error instanceof Error && /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i.test(error.message);
+    return { recovery: loadFailed ? "reload" : "retry" };
+  }
   componentDidCatch(error: unknown) { console.error("Side panel error:", error); }
   render() {
-    if (this.state.failed) {
-      return <div className="side-panel-error" role="alert">
-        <p>{this.props.errorLabel}</p>
-        <div>
-          <button type="button" className="secondary" onClick={() => this.setState((prev) => ({ failed: false, attempt: prev.attempt + 1 }))}>{this.props.retryLabel}</button>
-          <button type="button" className="text-button" onClick={this.props.onClose}>{this.props.closeLabel}</button>
-        </div>
-      </div>;
+    if (this.state.recovery) {
+      const retry = () => this.setState(prev => ({ recovery: undefined, attempt: prev.attempt + 1 }));
+      return <PanelFailure onClose={this.props.onClose} retry={this.state.recovery === "retry" ? retry : undefined}/>;
     }
     return <span key={this.state.attempt} style={{ display: "contents" }}>{this.props.children}</span>;
   }
@@ -98,7 +108,7 @@ export function AppPanels({ current }: { current: string }) {
         <button type="button" className="ow-panel-close" aria-label={t("workspace.close")} data-tooltip={t("workspace.close")} onClick={() => openPanel(undefined)}><X size={20}/></button>
       </header>
       <div className="ow-panel-body">
-        <PanelErrorBoundary key={shown.id} onClose={() => openPanel(undefined)} errorLabel={t("workspace.panelLoadFailed")} retryLabel={t("workspace.tryAgain")} closeLabel={t("workspace.close")}>
+        <PanelErrorBoundary key={shown.id} onClose={() => openPanel(undefined)}>
           <Suspense fallback={<LoadingBar label={t("workspace.panelLoading")}/>}>
             <shown.panel current={current} onClose={() => openPanel(undefined)}/>
           </Suspense>
@@ -327,7 +337,7 @@ export function PanelHost() {
   return <Identity>{identity => <aside className="side-panel" aria-label={identity && namedLabel ? t(namedLabel, { name: identity.name }) : panelLabel(app)} data-panel={app.id} data-panel-expanded={expanded ? "true" : undefined}>
     {!expanded && <Splitter className="side-panel-resizer" label={t("workspace.panelResize")} width={width} onWidth={keepWidth}
       panel={edge => edge.parentElement} limits={panelLimits} draw={applyAsideWidth}/>}
-    <PanelErrorBoundary key={app.id} onClose={closePanel} errorLabel={t("workspace.panelLoadFailed")} retryLabel={t("workspace.tryAgain")} closeLabel={t("workspace.close")}>
+    <PanelErrorBoundary key={app.id} onClose={closePanel}>
       <Suspense fallback={<PanelLoading id={app.id}/>}>
         <Panel app={app} close={closePanel} expanded={expanded} toggleExpand={toggleExpand}/>
       </Suspense>

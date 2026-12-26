@@ -3,6 +3,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ModelService } from "@open-workspace/server-core/models";
+import { delivered } from "./mail-conversation.ts";
 
 const limit = 5;
 const textLimit = 3000;
@@ -16,7 +17,8 @@ const query: JsonSchema = { type: "object", additionalProperties: false, require
   term: { type: "string", minLength: 1, maxLength: 200 },
 } };
 type Input = { mailbox: string; question: string };
-type Read = { mailbox: string; messages: { id: string; subject: string; text: string }[] };
+type Hit = { id: string; draft?: boolean; folders?: string[] };
+type Read = { mailbox: string; messages: (Hit & Source)[] };
 type Source = { id: string; subject: string; text: string };
 const changed = () => new WorkspaceError("conflict", "The mail used for this answer changed. Ask again.");
 const incomplete = () => new WorkspaceError("unavailable", "The model did not return a supported answer. Try asking again.");
@@ -48,10 +50,11 @@ export function mailHistory({ registry, models, authorization, use }: {
         if (!authorization || admission.refusal) throw new WorkspaceError("forbidden", "Access to mailbox questions changed.");
         await authorization.check(context, { workspace: context.workspace, type: "mail.mailbox", id: address }, "read");
       };
-      const read = async (id: string): Promise<Source> => {
+      const read = async (id: string): Promise<Source | undefined> => {
         const thread = await registry.execute("mail.thread.get", { mailbox: address, message: id }, context, signal) as Read;
         const message = thread.mailbox === address && thread.messages.find(item => item.id === id);
         if (!message) throw changed();
+        if (!delivered(message)) return;
         return { id, subject: message.subject.slice(0, 300), text: message.text.slice(0, textLimit) };
       };
       await authorizeMailbox();
@@ -63,13 +66,16 @@ export function mailHistory({ registry, models, authorization, use }: {
       if (terms.finish !== "stop" || !term) throw incomplete();
       const matches = async () => {
         const hits = await registry.execute("mail.message.search", { mailbox: address, folder: "all", text: term, limit }, context, signal) as {
-          mailbox: string; messages: { id: string }[];
+          mailbox: string; messages: Hit[];
         };
         if (hits.mailbox !== address) throw changed();
-        return new Set(hits.messages.slice(0, limit).map(hit => hit.id));
+        return new Set(hits.messages.slice(0, limit).filter(delivered).map(hit => hit.id));
       };
       const sources: Source[] = [];
-      for (const id of await matches()) sources.push(await read(id));
+      for (const id of await matches()) {
+        const source = await read(id);
+        if (source) sources.push(source);
+      }
       const authorizeSources = async () => {
         await authorizeMailbox();
         // A thread remains readable in Trash. Only messages still matched by All Mail may support an answer.
@@ -77,7 +83,7 @@ export function mailHistory({ registry, models, authorization, use }: {
         for (const source of sources) {
           if (!currentMatches.has(source.id)) throw changed();
           const current = await read(source.id);
-          if (source.subject !== current.subject || source.text !== current.text) throw changed();
+          if (!current || source.subject !== current.subject || source.text !== current.text) throw changed();
         }
       };
       if (!sources.length) {

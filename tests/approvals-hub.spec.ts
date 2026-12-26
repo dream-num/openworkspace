@@ -9,6 +9,7 @@ import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support
 import { turnOnWithDefaults } from "./support/features";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 import { captureApproval, expectBeside, expectReview } from "./support/approval-layout";
+import { expectContrast } from "./support/contrast";
 
 async function postCap<T = unknown>(page: Page, origin: string, id: string, input: object = {}): Promise<T> {
   const res = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, {
@@ -1154,6 +1155,382 @@ test("Review layouts fit submitted material before revealing it and preserve nat
     const pinned = page.locator(".dr-review-expanded");
     await expectReview(pinned, 1);
     await captureApproval(page, "drive-upload-history", pinned);
+  } finally {
+    await member?.ctx.close();
+    await server.stop();
+  }
+});
+
+test("Approval designer simulates effective limits as the amount changes without publishing", async ({ browser, page }) => {
+  test.setTimeout(150_000);
+  const server = await freshServer(`${CORE},files,drive,office,automation,approvals`);
+  const { origin } = server;
+  const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
+  async function reviewer(name: string, roleName: string, amount: number) {
+    const invite = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
+      email: name.split(" ")[0].toLowerCase() + "@example.com", role: "member", link: true,
+    });
+    const member = await joinMember(browser, origin, invite.link, name);
+    contexts.push(member.ctx);
+    const role = await postCap<{ id: string; version: number }>(page, origin, "organization.role.create", {
+      name: roleName, approvalLimit: { amount, currency: "CNY" },
+    });
+    await postCap(page, origin, "organization.role.holder.assign", { roleId: role.id, userId: member.id, departmentId: null });
+    return { userId: member.id, role };
+  }
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await skipStarterPack(page);
+    await page.getByRole("button", { name: "Open the workspace" }).click();
+    const manager = await reviewer("Linus Chen", "Team lead", 10000);
+    const director = await reviewer("Robin Patel", "Director", 50000);
+    const account = await page.request.get(origin + "/workspace-api/session").then(res => res.json());
+    await postCap(page, origin, "organization.member.profile.update", { userId: account.principal.user.id, managerId: manager.userId });
+    await postCap(page, origin, "organization.member.profile.update", { userId: manager.userId, managerId: director.userId });
+    const fields = [{ id: "cost", label: "Cost", type: "currency", required: true },
+      { id: "reason", label: "Reason", type: "short_text", required: true }];
+    const step = { kind: "step", id: "review", label: "Purchase review", mode: "any_one" };
+    const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
+      name: "Purchase order", formSchema: { fields, amountFieldId: "cost", defaultCurrency: "CNY" }, publish: true,
+      chainSpec: { nodes: [{ ...step, target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain" } } }] },
+    });
+    await postCap(page, origin, "approvals.limit.change", {
+      roleId: manager.role.id, templateId: template.id, expectedRoleVersion: manager.role.version, expectedVersion: 0,
+      approvalLimit: { amount: 5000, currency: "CNY" },
+    });
+    const draft = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
+      name: "Itemized order", publish: false, formSchema: { defaultCurrency: "CNY", fields: [
+        { id: "items", label: "Items", type: "line_items", totalFieldId: "total", sumColumnId: "subtotal", columns: [
+          { id: "title", label: "Item", type: "text", required: true },
+          { id: "subtotal", label: "Subtotal", type: "currency", required: true },
+        ] },
+        { id: "total", label: "Order total", type: "currency", readOnly: true },
+      ] }, chainSpec: { nodes: [{ ...step, target: { kind: "manager" } }] },
+    });
+    const templates = origin + "/#/approvals/templates";
+    const designer = page.locator(".ap-designer");
+    const panel = designer.locator(".ap-amount-review");
+    const list = panel.locator(".ap-effective");
+    const steps = panel.locator(".ap-route-summary > li");
+    const sample = panel.getByLabel("Sample amount");
+    await page.goto(templates + "?starter=simple-expenses");
+    const method = designer.getByLabel("Who reviews this request?");
+    await expect(panel).toHaveCount(0);
+    await method.selectOption({ label: "Approve by amount" });
+    await expect(list).toContainText("10,000.00");
+    await expect(list).not.toContainText("Template limit");
+    await expect(panel.getByLabel("If managers lack authority")).toHaveValue("");
+    await panel.getByLabel("If managers lack authority").selectOption(director.role.id);
+    await expect(list).toContainText("Linus Chen");
+    await panel.locator(".ap-draft-limits summary").click();
+    await panel.getByLabel("Organization role").selectOption(manager.role.id);
+    await panel.getByLabel("Maximum amount").fill("5000");
+    await panel.getByRole("button", { name: "Apply to draft" }).click();
+    await panel.getByRole("button", { name: "5,001", exact: true }).click();
+    await expect(sample).toHaveValue("5001");
+    await expect(panel.locator(":scope > .ap-simulation .ap-route-summary > li")).toHaveCount(2);
+    await panel.locator(".ap-before summary").click();
+    await expect(panel.locator(".ap-before .ap-route-summary > li")).toHaveCount(1);
+    await panel.locator(".ap-before").evaluate(node => node.scrollIntoView({ block: "center" }));
+    await captureApproval(page, "draft-limit-comparison", panel);
+    await list.getByRole("button", { name: "Undo" }).click();
+    await sample.fill("8000");
+    await expect(steps).toHaveCount(1);
+    await expect(steps.first()).toContainText("Linus Chen");
+    await method.selectOption("manager");
+    await expect(panel).toHaveCount(0);
+    await designer.getByRole("button", { name: "Cancel", exact: true }).click();
+
+    await page.goto(templates + "?edit=" + draft.id);
+    await designer.locator(".ap-map .ap-node").first().click();
+    await designer.getByLabel("Approver rule").selectOption("amount");
+    await expect(panel).toContainText("Amount from Order total");
+    await panel.getByLabel("Start with").selectOption("role_holders");
+    await expect(designer.locator(".ap-inspect")).toContainText("Reviewers approve in sequence until one has a sufficient limit.");
+    await expect(designer.locator("details.ap-simulation")).toHaveCount(0);
+    await panel.locator(".ap-draft-limits summary").click();
+    await panel.getByLabel("Organization role").selectOption(manager.role.id);
+    await panel.getByLabel("Maximum amount").fill("6000");
+    await panel.getByRole("button", { name: "Apply to draft" }).click();
+    await expect(list).toContainText("6,000.00");
+    await sample.fill("12000");
+    await expect(panel.locator(":scope > .ap-simulation .ap-route-summary > li")).toHaveCount(2);
+    await expect(panel.locator(".ap-error")).toHaveCount(0);
+    const updated = page.waitForResponse(response => response.url().endsWith("/approvals.template.update"));
+    await designer.getByRole("button", { name: "Save draft" }).click();
+    expect(await (await updated).json()).toMatchObject({
+      formSchema: { amountFieldId: "total" }, chainSpec: { nodes: [{ target: {
+        kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "role_holders", requireCoverage: true },
+      } }] },
+    });
+    await expect(list).toContainText("6,000.00");
+    await designer.getByRole("button", { name: "Save and publish" }).click();
+    const review = page.locator(".ap-author-dialog");
+    await expect(review).toContainText("Requests above");
+    await expect(review).toContainText("6,000.00");
+    await expect(review).toContainText("50,000.00");
+    await captureApproval(page, "draft-limit-preflight", review);
+    await review.getByRole("button", { name: "Cancel" }).click();
+    await designer.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.goto(templates + "?edit=" + template.id);
+    await designer.locator(".ap-map .ap-node").first().click();
+    await expect(designer.getByLabel("Approver rule")).toHaveValue("amount");
+    await expect(list).toContainText("5,000.00");
+    await expect(list).not.toContainText("10,000.00");
+    const manage = list.getByRole("link", { name: "Manage limits" });
+    await expect(manage).toHaveAttribute("href", "#/admin/p/approvals.management/limits");
+    await panel.getByRole("button", { name: "5,000", exact: true }).click();
+    await expect(sample).toHaveValue("5000");
+    await expect(steps).toHaveCount(1);
+    await expect(steps.first()).toContainText("Within limit");
+    await sample.fill("8000");
+    await expect(steps).toHaveCount(2);
+    await expect(steps.first()).toContainText(/Insufficient limit.*Linus Chen.*Template limit/);
+    await expect(steps.last()).toContainText(/Within limit.*Robin Patel.*General limit/);
+    await expect(panel.locator(".ap-error")).toHaveCount(0);
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await panel.evaluate(node => node.scrollIntoView({ block: "center" }));
+      await manage.hover();
+      await expectContrast(manage);
+      await captureApproval(page, "amount-review-desktop-" + theme, panel);
+    }
+    const endpoint = "**/capabilities/approvals.template.simulate";
+    let release!: () => void;
+    const delayed = new Promise<void>(resolve => { release = resolve; });
+    await page.route(endpoint, async route => {
+      await delayed;
+      await route.continue().catch(() => undefined);
+    }, { times: 1 });
+    const pending = page.waitForRequest(request => request.url().endsWith("/approvals.template.simulate"));
+    await sample.fill("50001");
+    await pending;
+    await expect(panel.getByRole("progressbar")).toBeVisible();
+    await sample.fill("0");
+    await expect(steps).toHaveCount(1);
+    release();
+    await expect(steps.first()).toContainText("Within limit");
+    await sample.clear();
+    await expect(steps).toHaveCount(0);
+    await page.route(endpoint, route => route.abort(), { times: 1 });
+    await sample.fill("8000");
+    await panel.getByRole("button", { name: "Try again" }).click();
+    await expect(steps).toHaveCount(2);
+    await panel.locator("input[role=combobox]").fill("Linus");
+    await panel.getByRole("option", { name: /Linus Chen/ }).click();
+    await expect(steps).toHaveCount(1);
+    await expect(steps.first()).toContainText("Robin Patel");
+    await panel.getByRole("button", { name: "Use me as requester" }).click();
+    await expect(steps).toHaveCount(2);
+    await sample.fill("50001");
+    await expect(panel.locator(".ap-error")).toContainText("No approver");
+    const prefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(page, origin, "localization.preferences.get");
+    await postCap(page, origin, "localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } },
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await page.goto(templates + "?edit=" + template.id);
+    await designer.locator(".ap-map .ap-node").first().click();
+    await expect(list).toContainText("模板额度");
+    await panel.getByLabel("模拟金额").fill("8000");
+    await expect(steps.first()).toContainText("额度不足");
+    await expect(steps.last()).toContainText("额度足够");
+    await panel.getByRole("button", { name: "5,001", exact: true }).click();
+    await expect(panel.getByLabel("模拟金额")).toHaveValue("5001");
+    await expect(steps.last()).toContainText("额度足够");
+    await designer.getByRole("button", { name: "进入全屏" }).click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await panel.evaluate(node => node.scrollIntoView({ block: "center" }));
+    await captureApproval(page, "amount-review-zh-desktop", panel);
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await panel.evaluate(node => node.scrollIntoView({ block: "center" }));
+      await expect(steps.last()).toBeInViewport();
+      await captureApproval(page, "amount-review-phone-" + theme, panel);
+    }
+    await panel.getByLabel("模拟金额").fill("50001");
+    await expect(panel.locator(".ap-error")).toContainText("审批链中无人");
+    const stored = await postCap<{ templates: { id: string; activeVersion: number }[] }>(page, origin, "approvals.template.list");
+    expect(stored.templates.filter(item => item.activeVersion).map(item => [item.id, item.activeVersion])).toEqual([[template.id, 1]]);
+  } finally {
+    for (const context of contexts) await context.close();
+    await server.stop();
+  }
+});
+
+test("Approval limits follow role privileges, published workflows and versioned Directory edits", async ({ browser, page }) => {
+  test.setTimeout(150_000);
+  const server = await freshServer(`${CORE},files,drive,office,automation,approvals`);
+  const { origin } = server;
+  const admin = origin + "/#/admin/p/";
+  const limits = admin + "approvals.management/limits";
+  const dialog = page.getByRole("dialog");
+  let member: Awaited<ReturnType<typeof joinMember>> | undefined;
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await skipStarterPack(page);
+    await page.getByRole("button", { name: "Open the workspace" }).click();
+    const invitation = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
+      email: "rolemanager@example.com", role: "member", link: true,
+    });
+    member = await joinMember(browser, origin, invitation.link, "Alex Chen");
+    const role = await postCap<{ id: string }>(page, origin, "organization.role.create", {
+      name: "Engineering", approvalLimit: { amount: 3000, currency: "CNY" }, attributes: { code: "ENG" },
+    });
+    await postCap(page, origin, "organization.role.holder.assign", { roleId: role.id, userId: member.id, departmentId: null });
+    const step = { kind: "step", id: "review", label: "Review", mode: "any_one" };
+    const fixed = { nodes: [{ ...step, target: { kind: "manager" } }] };
+    const formSchema = { fields: [{ id: "cost", label: "Cost", type: "number" }], amountFieldId: "cost" };
+    const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
+      name: "Equipment purchase", formSchema, publish: true, chainSpec: { nodes: [{ ...step,
+        target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain" } },
+      }] },
+    });
+    await postCap(page, origin, "approvals.template.update", { id: template.id, name: "Pending changes", chainSpec: fixed, publish: false });
+    await postCap(page, origin, "approvals.template.create", { name: "Fixed review", formSchema, chainSpec: fixed, publish: true });
+    await page.goto(admin + "organization.orgRoles");
+    const row = page.getByRole("row").filter({ hasText: "Engineering" }).first();
+    await row.getByRole("button", { name: "Edit" }).click();
+    await expect(dialog).not.toContainText(/limit|currency/i);
+    await dialog.getByLabel("Name", { exact: true }).fill("Engineering lead");
+    const rename = page.waitForRequest(req => req.url().endsWith("/capabilities/organization.role.update"));
+    await dialog.getByRole("button", { name: "Save" }).click();
+    expect((await rename).postDataJSON()).not.toHaveProperty("approvalLimit");
+    await expect(dialog).toBeHidden();
+    await page.goto(limits);
+    const panel = page.getByRole("region", { name: "Approval limits" });
+    const entry = page.getByRole("group", { name: "Engineering lead" });
+    await expect(entry).toContainText("CNY");
+    const add = panel.getByRole("button", { name: "Add limit" });
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await add.hover();
+      await expectContrast(add);
+      await captureApproval(page, "limits-desktop-" + theme, panel);
+    }
+    await add.click();
+    await dialog.getByLabel("Organization role").selectOption(role.id);
+    await expect(dialog.getByRole("heading")).toHaveText("Edit limit");
+    await expect(dialog.getByLabel("Maximum amount")).toHaveValue("3000");
+    await expect(dialog).toContainText("Equipment purchase");
+    await expect(dialog).not.toContainText(/Fixed review|Pending changes/);
+    await captureApproval(page, "limit-edit-desktop", dialog);
+    const save = dialog.getByRole("button", { name: "Save" });
+    await dialog.getByLabel("Maximum amount").fill("-1");
+    await expect(save).toBeDisabled();
+    await dialog.getByLabel("Maximum amount").fill("0");
+    const changed = page.waitForRequest(req => req.url().endsWith("/capabilities/organization.role.update"));
+    await save.click();
+    const update = (await changed).postDataJSON();
+    expect(update).toEqual({ id: role.id, expectedVersion: expect.any(Number), approvalLimit: { amount: 0, currency: "CNY" } });
+    await expect(dialog).toBeHidden();
+    await page.reload();
+    await entry.getByRole("button", { name: "Edit" }).click();
+    await expect(dialog.getByLabel("Maximum amount")).toHaveValue("0");
+    await postCap(page, origin, "organization.role.update", { id: role.id, approvalLimit: { amount: 5000, currency: "USD" } });
+    await dialog.getByLabel("Maximum amount").fill("6000");
+    await save.click();
+    await expect(dialog.getByRole("alert")).toContainText("Reload");
+    await dialog.getByRole("button", { name: /Reload/ }).click();
+    await expect(entry).toContainText("$5,000.00");
+
+    await add.click();
+    const scope = dialog.getByLabel("Applies to");
+    await expect(scope).toHaveValue("");
+    await expect(scope.getByRole("option")).toHaveCount(2);
+    await scope.selectOption({ label: "Equipment purchase" });
+    await dialog.getByLabel("Organization role").selectOption(role.id);
+    await expect(dialog).toContainText("General limit · $5,000.00");
+    await dialog.getByLabel("Maximum amount").fill("2000");
+    await dialog.getByLabel("Currency").fill("USD");
+    await captureApproval(page, "template-limit-desktop", dialog);
+    await dialog.locator(".ap-limit-impact summary").click();
+    await dialog.getByLabel("Sample amount").fill("2500");
+    const impact = dialog.locator(".ap-limit-impact");
+    await expect(impact).toContainText("Before change");
+    await expect(impact).toContainText("Alex Chen");
+    await expect(impact).toContainText("After change");
+    await expect(impact.locator(".ap-error")).toContainText("No approver");
+    await captureApproval(page, "admin-limit-impact", dialog);
+    await save.click();
+    const scoped = panel.getByRole("group", { name: "Engineering lead · Equipment purchase" });
+    await expect(scoped).toContainText("$2,000.00");
+    await page.reload();
+    await add.click();
+    await dialog.getByLabel("Organization role").selectOption(role.id);
+    await expect(dialog.getByLabel("Maximum amount")).toHaveValue("5000");
+    await expect(dialog.locator(".ap-catalog-more")).not.toContainText("Equipment purchase");
+    await scope.selectOption(template.id);
+    await expect(dialog.getByLabel("Maximum amount")).toHaveValue("2000");
+    await dialog.getByLabel("Maximum amount").fill("2500");
+    await save.click();
+    await expect(scoped).toContainText("$2,500.00");
+    await captureApproval(page, "template-limits", panel);
+
+    const assign = async (name: string, privileges: string[]) => {
+      const custom = await postCap<{ id: string }>(page, origin, "admin.role.create", { name, privileges });
+      return postCap<{ id: string }>(page, origin, "admin.role.assignment.assign", {
+        roleId: custom.id, principalKind: "user", principalId: member!.id, scopeKind: "organization",
+      });
+    };
+    const reader = await assign("Reports only", ["approvals.analytics.read"]);
+    const other = member.page;
+    await other.goto(limits);
+    await expect(other.locator(".ap-admin").getByRole("link", { name: "Analytics" })).toBeVisible();
+    await expect(other.locator(".ap-admin")).not.toContainText("Approval limits");
+    await postCap(page, origin, "admin.role.assignment.revoke", { id: reader.id });
+    await assign("Directory roles", ["organization.roles.manage"]);
+    await other.goto(admin + "approvals.management");
+    await other.reload();
+    await expect(other.getByRole("region", { name: "Approval limits" })).toBeVisible();
+    await expect(other.locator(".ap-admin")).not.toContainText(/Analytics|Templates|Business categories/);
+    const prefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(other, origin, "localization.preferences.get");
+    await postCap(other, origin, "localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } },
+    });
+    await other.setViewportSize({ width: 390, height: 844 });
+    await other.reload();
+    const historyReads: string[] = [];
+    other.on("request", request => {
+      if (request.url().endsWith("/capabilities/approvals.template.get")) historyReads.push(request.url());
+    });
+    const mobile = other.getByRole("region", { name: "审批额度" });
+    await expect(mobile).toContainText("Engineering lead");
+    const exception = mobile.getByRole("group", { name: "Engineering lead · Equipment purchase" });
+    await exception.getByRole("button", { name: "移除" }).click();
+    const restore = other.getByRole("dialog", { name: "移除额度" });
+    await expect(restore).toContainText("Equipment purchase");
+    await expect(restore).toContainText("2,500.00");
+    await expect(restore).toContainText(/通用额度.*5,000.00/);
+    await captureApproval(other, "remove-template-limit-phone", restore);
+    await restore.getByRole("button", { name: "移除", exact: true }).click();
+    await expect(exception).toBeHidden();
+    await expect(mobile).toContainText("5,000.00");
+    const remove = mobile.getByRole("button", { name: "移除" });
+    for (const theme of ["light", "dark"]) {
+      await other.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await remove.hover();
+      await expectContrast(remove);
+      await captureApproval(other, "limits-phone-" + theme, mobile);
+    }
+    await remove.click();
+    const confirm = other.getByRole("dialog", { name: "移除额度" });
+    await expect(confirm).toContainText("Engineering lead");
+    await expect(confirm).toContainText("USD");
+    await expect(confirm).toContainText("Equipment purchase");
+    expect(historyReads).toHaveLength(0);
+    await captureApproval(other, "remove-limit-phone", confirm);
+    await confirm.getByRole("button", { name: "移除", exact: true }).click();
+    await expect(mobile).toContainText("尚未设置审批额度");
+    await other.reload();
+    await expect(mobile).toContainText("尚未设置审批额度");
+    const after = await postCap(page, origin, "organization.role.get", { id: role.id });
+    expect(after).toMatchObject({ name: "Engineering lead", attributes: { code: "ENG" }, holderCount: 1 });
+    expect(after).not.toHaveProperty("approvalLimit");
   } finally {
     await member?.ctx.close();
     await server.stop();

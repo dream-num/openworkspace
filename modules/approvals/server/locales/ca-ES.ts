@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "Aquest pas requereix un aprovador autoritzat. Afegeix el revisor després d’aquest pas.",
+  "approvals.design.limitChanged": "El límit de l’esborrany ja no coincideix amb el rol o el flux. Desfeu-lo i reviseu el límit actual.",
+  "approvals.route.fallbackRole": "{role} (aprovació alternativa)",
+  "approvals.design.limitManager": "Un administrador de rols ha de revisar i publicar els límits pendents.",
+  "approvals.design.fallback": "Assigneu un titular actiu i un límit comparable al rol alternatiu {role}.",
+  "approvals.design.coverage": "Cap aprovador té un límit aplicable. Reviseu responsables, rols i límits.",
+  "approvals.design.partial": "Alguns sol·licitants no tenen aprovador. Proveu les seves rutes abans de publicar.",
+  "approvals.route.amountRequired": "Introdueix un import per determinar qui pot aprovar {step}.",
+  "approvals.route.templateLimit": "Límit de la plantilla",
   "approvals.hub.definition": "Actualitza la definició de negoci · {name}",
   "approvals.structure.image": "L’URL de la imatge de capçalera del tema ha d’utilitzar http:// o https://.",
   "approvals.structure.sections": "El formulari ha de tenir almenys una secció.",

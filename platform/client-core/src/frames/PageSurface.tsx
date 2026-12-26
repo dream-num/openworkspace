@@ -93,6 +93,8 @@ export function PageSurface(props: PageSurfaceProps) {
     },
     {
       barSearch: props.barSearch,
+      assistantTool: props.assistantTool,
+      assistantStarters: props.assistantStarters,
       helpExtras: props.helpExtras,
       accountStatus: props.accountStatus,
       accountItems: props.accountItems,

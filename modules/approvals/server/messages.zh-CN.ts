@@ -1,4 +1,13 @@
 export default {
+  "approvals.error.authorityStep": "此步骤需要有相应额度的审批人，请在当前步骤后加签。",
+  "approvals.design.limitChanged": "草稿额度与当前角色或流程不匹配，请撤销这项变更并核对最新额度。",
+  "approvals.route.fallbackRole": "{role}（兜底审批）",
+  "approvals.design.limitManager": "草稿含额度变更，需由有角色管理权限的管理员复核并发布。",
+  "approvals.design.fallback": "请为兜底角色“{role}”配置有效任职人和可比较的额度。",
+  "approvals.design.coverage": "没有可用额度的审批人，请检查主管关系、角色任职和额度。",
+  "approvals.design.partial": "部分申请人找不到有额度的审批人，请在发布前模拟他们的流程。",
+  "approvals.route.amountRequired": "请填写申请金额，以确定谁能审批“{step}”。",
+  "approvals.route.templateLimit": "模板额度",
   "approvals.structure.image": "主题页眉图片网址必须使用 http:// 或 https://。",
   "approvals.structure.sections": "表单必须至少包含一个分区。",
   "approvals.structure.sectionId": "每个分区都必须有标识。",

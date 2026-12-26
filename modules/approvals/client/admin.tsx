@@ -9,7 +9,7 @@ registerMessages("approvals", { "en-US": () => import("./messages"), "zh-CN": ()
 export const approvalsPage: AdminPage = {
   id: "approvals.management", section: "apps", name: "Approvals", messages: "approvals", order: 44,
   privileges: {
-    organization: [ids.approvalsCategoriesManage, ids.approvalsAnalyticsRead, ids.approvalsTemplatesManage],
+    organization: [ids.approvalsCategoriesManage, ids.approvalsAnalyticsRead, ids.approvalsTemplatesManage, ids.organizationRolesManage],
     department: [ids.approvalsAnalyticsRead, ids.approvalsTemplatesManage],
   },
   Page: lazy(() => import("./AdminApprovals")),

@@ -148,6 +148,23 @@
   .ml-setup-flow > svg, .ml-setup-flow:dir(rtl) > svg { transform: rotate(90deg); }
 }
 
+.ml-services { margin-block: 16px; }
+.ml-service {
+  border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12);
+  padding: 16px; min-inline-size: 0; overflow-wrap: anywhere; background: var(--ow-color-surface);
+}
+.ml-service-identity { flex: 1 1 200px; min-inline-size: 0; }
+.ml-service p { color: var(--ow-color-on-surface-variant); margin-block: 4px; }
+.ml-service-editor { margin-block: 12px; container: mail-setup / inline-size; }
+.ml-service summary, .ml-service-editor summary { cursor: pointer; padding-block: 8px; color: var(--ow-color-primary); }
+.ml-services .ad-actions, .ml-service .ad-actions, .ml-service-editor .ad-actions, .ad-account-filter {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.ml-service :is(.ad-input, .ad-field), .ml-services .ad-input, .ml-service-editor .ad-input, .ad-account-filter .ad-input {
+  min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box;
+}
+.ml-service-editor .ml-setup-credentials { grid-template-columns: minmax(0, 1fr); }
+
 .ml-sync-settings { margin-block: 12px; min-inline-size: 0; }
 .ml-sync-settings summary { cursor: pointer; color: var(--ow-color-primary); padding-block: 6px; }
 .ml-sync-settings .ad-filters { flex-wrap: wrap; align-items: center; gap: 12px 24px; }

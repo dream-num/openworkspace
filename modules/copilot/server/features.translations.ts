@@ -29,7 +29,7 @@ export default {
     },
     "copilot.images": {
       name: "Copilot 圖片生成",
-      description: "使用組織的標準圖片模型在 Copilot 中產生及編輯圖片，會傳送圖片描述和風格指示。",
+      description: "使用組織的標準圖片模型在 Copilot 中產生及編輯圖片，會傳送圖片描述和風格指示。編輯時也會傳送提供的原圖。",
     },
   },
   "zh-HK": {
@@ -59,7 +59,7 @@ export default {
     },
     "copilot.images": {
       name: "Copilot 圖像生成",
-      description: "使用機構的標準圖像模型在 Copilot 中產生及編輯圖像，會傳送圖像描述及風格指示。",
+      description: "使用機構的標準圖像模型在 Copilot 中產生及編輯圖像，會傳送圖像描述及風格指示。編輯時亦會傳送所提供的原圖。",
     },
   },
   "ja-JP": {
@@ -89,7 +89,7 @@ export default {
     },
     "copilot.images": {
       name: "Copilot の画像生成",
-      description: "組織の標準画像モデルで Copilot 内の画像を生成・編集します。画像のプロンプトとスタイルの指示を送信します。",
+      description: "組織の標準画像モデルで Copilot 内の画像を生成・編集します。画像のプロンプトとスタイルの指示を送信します。編集時には、指定した元の画像も送信します。",
     },
   },
   "ko-KR": {
@@ -119,7 +119,7 @@ export default {
     },
     "copilot.images": {
       name: "Copilot 이미지 생성",
-      description: "조직의 표준 이미지 모델로 Copilot에서 이미지를 생성하고 편집합니다. 이미지 프롬프트와 스타일 지침을 전송합니다.",
+      description: "조직의 표준 이미지 모델로 Copilot에서 이미지를 생성하고 편집합니다. 이미지 프롬프트와 스타일 지침을 전송합니다. 편집할 때 제공한 원본 이미지도 전송합니다.",
     },
   },
   "fr-FR": {
@@ -149,7 +149,7 @@ export default {
     },
     "copilot.images": {
       name: "Génération d’images dans Copilot",
-      description: "Crée et modifie des images dans Copilot avec le modèle d’image standard de l’organisation. Envoie la description et les indications de style.",
+      description: "Crée et modifie des images dans Copilot avec le modèle d’image standard de l’organisation. Envoie la description et les indications de style. Pour les modifications, envoie également l’image d’origine fournie.",
     },
   },
   "de-DE": {
@@ -179,7 +179,7 @@ export default {
     },
     "copilot.images": {
       name: "Bilderstellung in Copilot",
-      description: "Erstellt und bearbeitet Bilder in Copilot mit dem Standardbildmodell der Organisation. Sendet Bildbeschreibung und Stilvorgaben.",
+      description: "Erstellt und bearbeitet Bilder in Copilot mit dem Standardbildmodell der Organisation. Sendet Bildbeschreibung und Stilvorgaben. Beim Bearbeiten wird auch das bereitgestellte Originalbild gesendet.",
     },
   },
   "es-ES": {
@@ -209,7 +209,7 @@ export default {
     },
     "copilot.images": {
       name: "Generación de imágenes en Copilot",
-      description: "Genera y edita imágenes en Copilot con el modelo de imagen estándar de la organización. Envía la descripción y las indicaciones de estilo.",
+      description: "Genera y edita imágenes en Copilot con el modelo de imagen estándar de la organización. Envía la descripción y las indicaciones de estilo. Al editar, también envía la imagen original proporcionada.",
     },
   },
   "ca-ES": {
@@ -239,7 +239,7 @@ export default {
     },
     "copilot.images": {
       name: "Generació d’imatges a Copilot",
-      description: "Genera i edita imatges a Copilot amb el model d’imatge estàndard de l’organització. Envia la descripció i les indicacions d’estil.",
+      description: "Genera i edita imatges a Copilot amb el model d’imatge estàndard de l’organització. Envia la descripció i les indicacions d’estil. En editar, també envia la imatge original proporcionada.",
     },
   },
   "it-IT": {
@@ -269,7 +269,7 @@ export default {
     },
     "copilot.images": {
       name: "Generazione di immagini in Copilot",
-      description: "Genera e modifica immagini in Copilot con il modello standard dell’organizzazione. Invia la descrizione e le indicazioni di stile.",
+      description: "Genera e modifica immagini in Copilot con il modello standard dell’organizzazione. Invia la descrizione e le indicazioni di stile. Per le modifiche invia anche l’immagine originale fornita.",
     },
   },
   "pt-BR": {
@@ -299,7 +299,7 @@ export default {
     },
     "copilot.images": {
       name: "Geração de imagens no Copilot",
-      description: "Gera e edita imagens no Copilot com o modelo de imagem padrão da organização. Envia o comando e as orientações de estilo.",
+      description: "Gera e edita imagens no Copilot com o modelo de imagem padrão da organização. Envia o comando e as orientações de estilo. Ao editar, também envia a imagem original fornecida.",
     },
   },
   "ru-RU": {
@@ -329,7 +329,7 @@ export default {
     },
     "copilot.images": {
       name: "Генерация изображений в Copilot",
-      description: "Создаёт и редактирует изображения в Copilot стандартной моделью организации. Отправляет описание изображения и указания по стилю.",
+      description: "Создаёт и редактирует изображения в Copilot стандартной моделью организации. Отправляет описание изображения и указания по стилю. При редактировании также отправляет предоставленное исходное изображение.",
     },
   },
   "pl-PL": {
@@ -359,7 +359,7 @@ export default {
     },
     "copilot.images": {
       name: "Generowanie obrazów w Copilot",
-      description: "Tworzy i edytuje obrazy w Copilot za pomocą standardowego modelu obrazów organizacji. Wysyła opis i wytyczne dotyczące stylu.",
+      description: "Tworzy i edytuje obrazy w Copilot za pomocą standardowego modelu obrazów organizacji. Wysyła opis i wytyczne dotyczące stylu. Podczas edycji wysyła również udostępniony obraz źródłowy.",
     },
   },
   "sk-SK": {
@@ -389,7 +389,7 @@ export default {
     },
     "copilot.images": {
       name: "Tvorba obrázkov v Copilot",
-      description: "Vytvára a upravuje obrázky v Copilot štandardným obrazovým modelom organizácie. Odosiela opis obrázka a pokyny k štýlu.",
+      description: "Vytvára a upravuje obrázky v Copilot štandardným obrazovým modelom organizácie. Odosiela opis obrázka a pokyny k štýlu. Pri úpravách odosiela aj poskytnutý pôvodný obrázok.",
     },
   },
   "id-ID": {
@@ -419,7 +419,7 @@ export default {
     },
     "copilot.images": {
       name: "Pembuatan gambar di Copilot",
-      description: "Membuat dan mengedit gambar di Copilot dengan model gambar standar organisasi. Mengirim perintah gambar dan petunjuk gaya.",
+      description: "Membuat dan mengedit gambar di Copilot dengan model gambar standar organisasi. Mengirim perintah gambar dan petunjuk gaya. Saat mengedit, gambar asli yang diberikan juga dikirim.",
     },
   },
   "vi-VN": {
@@ -449,7 +449,7 @@ export default {
     },
     "copilot.images": {
       name: "Tạo hình ảnh trong Copilot",
-      description: "Tạo và chỉnh sửa ảnh trong Copilot bằng mô hình hình ảnh tiêu chuẩn của tổ chức. Gửi câu lệnh hình ảnh và hướng dẫn về phong cách.",
+      description: "Tạo và chỉnh sửa ảnh trong Copilot bằng mô hình hình ảnh tiêu chuẩn của tổ chức. Gửi câu lệnh hình ảnh và hướng dẫn về phong cách. Khi chỉnh sửa, ảnh gốc được cung cấp cũng sẽ được gửi đi.",
     },
   },
   "ar-SA": {
@@ -479,7 +479,7 @@ export default {
     },
     "copilot.images": {
       name: "إنشاء الصور في Copilot",
-      description: "ينشئ الصور ويعدّلها في Copilot باستخدام نموذج الصور القياسي للمؤسسة. يرسل وصف الصورة وإرشادات النمط.",
+      description: "ينشئ الصور ويعدّلها في Copilot باستخدام نموذج الصور القياسي للمؤسسة. يرسل وصف الصورة وإرشادات النمط. عند التعديل، يرسل أيضًا الصورة الأصلية المقدَّمة.",
     },
   },
   "fa-IR": {
@@ -509,7 +509,7 @@ export default {
     },
     "copilot.images": {
       name: "تولید تصویر در Copilot",
-      description: "با مدل تصویری استاندارد سازمان در Copilot تصویر ایجاد و ویرایش می‌کند. شرح تصویر و راهنمای سبک را می‌فرستد.",
+      description: "با مدل تصویری استاندارد سازمان در Copilot تصویر ایجاد و ویرایش می‌کند. شرح تصویر و راهنمای سبک را می‌فرستد. هنگام ویرایش، تصویر اصلی ارائه‌شده را نیز می‌فرستد.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

@@ -29,8 +29,8 @@ export const copilotImageUseDeclaration: ModelUseDeclaration = {
   kind: "image",
   priority: "interactive",
   label: "Copilot image generation",
-  sends: ["typed"],
-  description: "Generates and edits images from prompts in Copilot using the organization's standard image model.",
+  sends: ["typed", "documents"],
+  description: "Generates images from prompts and edits supplied images using the organization's standard image model.",
 };
 
 export const copilotImageFeatureDeclaration: ModelFeatureDeclaration = {
@@ -39,7 +39,7 @@ export const copilotImageFeatureDeclaration: ModelFeatureDeclaration = {
   uses: [COPILOT_IMAGE_USE],
   runs: "asked",
   meter: "conversation",
-  description: "Generates and edits images in Copilot with the organization's standard image model, sending the image prompt and style guidance.",
+  description: "Generates and edits images in Copilot with the organization's standard image model, sending the prompt, style guidance and any source image supplied for editing.",
 };
 
 export const copilotImageEvents: EventDefinition[] = [
@@ -90,7 +90,7 @@ function parseImageDimensions(bytes: Uint8Array, mediaType: string): { width: nu
   throw new WorkspaceError("unavailable", `The image model returned unrecognized image bytes for ${mediaType}.`);
 }
 
-function validateSourceImageBase64(data: string | undefined): void {
+function sourceImageOf(data: string | undefined) {
   if (!data) return;
   if (data.length > MAX_BASE64_SOURCE) {
     throw new WorkspaceError("invalid_input", "Source image exceeds the maximum supported size.");
@@ -101,10 +101,11 @@ function validateSourceImageBase64(data: string | undefined): void {
   }
   const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
   const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
-  const isWebp = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+  const isWebp = bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
   if (!isPng && !isJpeg && !isWebp) {
     throw new WorkspaceError("invalid_input", "Source image must be a PNG, JPEG, or WebP image.");
   }
+  return { bytes, mediaType: isPng ? "image/png" : isJpeg ? "image/jpeg" : "image/webp" };
 }
 
 export function createCopilotImages(options: { models: ModelService; events?: Events; aiFeedback?: Pick<AiFeedbackPort, "registerOutput"> }): {
@@ -222,7 +223,7 @@ export function createCopilotImages(options: { models: ModelService; events?: Ev
     }, async (input, context) => {
         const instructions = clean(input.instructions, MAX_IMAGE_PROMPT_CHARS);
         if (!instructions) throw new WorkspaceError("invalid_input", "Describe how to edit the image.");
-        validateSourceImageBase64(input.sourceData);
+        const sourceImage = sourceImageOf(input.sourceData);
         const sourcePrompt = clean(input.sourcePrompt, MAX_IMAGE_PROMPT_CHARS);
         const style = clean(input.style, MAX_STYLE);
         const shape: ImageShape = input.shape && imageShapes.includes(input.shape) ? input.shape : "square";
@@ -236,6 +237,7 @@ export function createCopilotImages(options: { models: ModelService; events?: Ev
         const drawn = await models.draw({
           use: COPILOT_IMAGE_USE,
           prompt: composed,
+          sourceImage,
           shape,
           allowance: "imageGeneration",
         }, context);

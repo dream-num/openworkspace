@@ -16,7 +16,7 @@ const listed = (settings: Listed) => settings.find(({ key }) => key === setting)
 
 test("the command line reads and changes the organization's currency like any other setting", async () => {
   test.setTimeout(60_000);
-  const server = await freshServer(CORE, "off", { WORKSPACE_AUTH: "local" });
+  const server = await freshServer(`${CORE},files,drive,office,automation,approvals`, "off", { WORKSPACE_AUTH: "local" });
   const run = promisify(execFile);
   const ows = async (...args: string[]) => {
     const { stdout } = await run(process.execPath, ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", "apps/cli/src/main.ts", ...args],
@@ -29,6 +29,26 @@ test("the command line reads and changes the organization's currency like any ot
     await ows("call", "admin.setting.change", JSON.stringify({ key: setting, value: "CNY", expectedVersion: 0 }));
     expect(listed(await ows(...list)).effective.value).toBe("CNY");
     expect((await ows("localization", "preferences", "get")).context.defaultCurrency).toBe("CNY");
+    const role = await ows("call", "organization.role.create", JSON.stringify({ name: "Sales lead" }));
+    const approvalLimit = { amount: 3000, currency: "CNY" };
+    const updated = await ows("call", "organization.role.update", JSON.stringify({ id: role.id, expectedVersion: role.version, approvalLimit }));
+    expect((await ows("call", "organization.role.get", JSON.stringify({ id: role.id }))).approvalLimit).toEqual(approvalLimit);
+    const template = await ows("call", "approvals.template.create", JSON.stringify({
+      name: "Sales expenses", publish: false,
+      formSchema: { fields: [{ id: "total", label: "Total", type: "number" }], amountFieldId: "total" },
+      chainSpec: { nodes: [{ id: "review", kind: "step", label: "Review", mode: "any_one",
+        target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain" } } }] },
+    }));
+    const revision = { id: template.id, expectedRevision: template.updatedAt };
+    const review = await ows("call", "approvals.template.review", JSON.stringify(revision));
+    await ows("call", "approvals.template.publish", JSON.stringify({ ...revision, reviewKey: review.reviewKey }));
+    const scoped = { amount: 5000, currency: "CNY" };
+    await ows("call", "approvals.limit.change", JSON.stringify({
+      roleId: role.id, templateId: template.id, expectedVersion: 0, expectedRoleVersion: updated.version, approvalLimit: scoped,
+    }));
+    expect((await ows("call", "approvals.limit.list", "{}")).overrides).toEqual([
+      { roleId: role.id, templateId: template.id, approvalLimit: scoped, version: 1 },
+    ]);
   } finally {
     await server.stop();
   }
@@ -142,9 +162,15 @@ test("an organization that works in yuan files its expenses in yuan, and what wa
     const designer = admin.locator(".ap-designer");
     await designer.getByRole("button", { name: "Fields", exact: true }).click();
     await expect(designer.getByLabel("Currency", { exact: true }).first()).toHaveValue("CNY");
-    await go("#/admin/p/organization.orgRoles", admin);
-    await admin.getByRole("button", { name: "Create organization role" }).first().click();
-    await expect(admin.getByRole("dialog", { name: "Create organization role" }).getByLabel(/^Currency/)).toHaveValue("CNY");
+    await call("organization.starterpack.apply", { packId: "small-team", components: ["departments"] }, admin);
+    const role = await call<{ id: string }>("organization.role.create", { name: "Sales lead" }, admin);
+    await go("#/admin/p/approvals.management/limits", admin);
+    await expect(admin.getByRole("group", { name: "Team Lead", exact: true })).toContainText("2,000.00 · CNY");
+    await expect(admin.getByRole("group", { name: "Operations Owner", exact: true })).toContainText("15,000.00 · CNY");
+    await admin.getByRole("button", { name: "Add limit" }).click();
+    const limit = admin.getByRole("dialog", { name: "Add limit" });
+    await limit.getByLabel("Organization role").selectOption(role.id);
+    await expect(limit.getByLabel("Currency")).toHaveValue("CNY");
     const form = await call<{ id: string }>("forms.form.create", { title: "Trip costs" });
     await go(`#/forms/${form.id}`);
     await page.getByLabel("Question type").first().selectOption("currency");

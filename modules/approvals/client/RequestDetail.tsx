@@ -263,7 +263,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
       const updated = await approvalsApi.addApprover({
         id: detail.id,
         userId: addApproverPick.id,
-        position: addApproverPos,
+        position: activeStep?.requiresAuthority ? "after_current" : addApproverPos,
         ...(addApproverLabel.trim() ? { label: addApproverLabel.trim() } : {}),
       });
       setDetail(updated);
@@ -716,13 +716,13 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                 )}
               </div>
               <div className="ap-row">
-                <label className="ap-field" style={{ flex: 1 }}>
+                {activeStep?.requiresAuthority ? <span>{t("approvals.detail.positionAfter")}</span> : <label className="ap-field" style={{ flex: 1 }}>
                   <span>{t("approvals.detail.addPosition")}</span>
                   <SelectControl value={addApproverPos} onChange={(e) => setAddApproverPos(e.target.value as "current_step" | "after_current")}>
                     <option value="after_current">{t("approvals.detail.positionAfter")}</option>
                     <option value="current_step">{t("approvals.detail.positionCurrent")}</option>
                   </SelectControl>
-                </label>
+                </label>}
                 <label className="ap-field" style={{ flex: 1 }}>
                   <span>{t("approvals.detail.stepLabel")}</span>
                   <input type="text" value={addApproverLabel} onChange={(e) => setAddApproverLabel(e.target.value)} />

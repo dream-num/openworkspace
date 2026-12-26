@@ -6,6 +6,7 @@ import {
   approvalStarterTemplates,
   approvalsEvents,
   type ApprovalCatalog,
+  type ApprovalLimitCatalog,
   type ApprovalDesignReview,
   type ApprovalReport,
   type ApprovalHubItem,
@@ -14,6 +15,7 @@ import {
   type ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { orgRoleCapabilities, type OrganizationRole, type ResolvedRoleHolders } from "@open-workspace/core/org-roles";
 import { APPROVALS_REPOSITORY, type ApprovalsRepository } from "@open-workspace/approvals-server/repository";
 import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
 import {
@@ -195,6 +197,378 @@ async function setup(context: TestContext, engine: Engine) {
 }
 
 for (const engine of ["sqlite", "postgres"] as const) {
+  test(`${engine}: only organization role managers can change approval limits through HTTP and MCP`, async t => {
+    const { ok, capability, mcp, database, orgId, ada, grace, bob, linus, engDeptId, procRoleId } = await setup(t, engine);
+    await ok("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 }, ada);
+    const manager = await ok<{ id: string }>("admin.role.create", {
+      name: "Role manager", privileges: ["organization.roles.manage"],
+    }, ada);
+    await ok("admin.role.assignment.assign", {
+      roleId: manager.id, principalKind: "user", principalId: grace.id, scopeKind: "organization",
+    }, ada);
+    const editor = await ok<{ id: string }>("admin.role.create", {
+      name: "Local editor", privileges: ["approvals.templates.manage", "approvals.analytics.read"],
+    }, ada);
+    await ok("admin.role.assignment.assign", {
+      roleId: editor.id, principalKind: "user", principalId: bob.id, scopeKind: "department",
+      scopes: [{ departmentId: engDeptId, includeDescendants: true }],
+    }, ada);
+    const id = procRoleId;
+    const update = orgRoleCapabilities.update;
+    assert.deepEqual(update.channels, ["http", "cli"]);
+    const byTool = async (who: Headers, args: object) =>
+      (await mcp("tools/call", { name: "organization_role_update", arguments: args }, who)).body.result as
+        { isError?: boolean; content: { text: string }[] };
+    const before = await ok<OrganizationRole>("organization.role.get", { id }, ada);
+    const rename = await ok<OrganizationRole>(update.id, {
+      id, name: "Purchasing", attributes: { code: "P" }, expectedVersion: before.version,
+    }, grace.headers);
+    assert.deepEqual(rename.approvalLimit, before.approvalLimit);
+    const change = { id, approvalLimit: { amount: 0, currency: "CNY" }, expectedVersion: rename.version };
+    assert.equal((await capability(update.id, change, bob.headers)).status, 403);
+    assert.ok((await byTool(bob.headers, change)).isError);
+    const edited = await byTool(grace.headers, change);
+    assert.ok(!edited.isError, JSON.stringify(edited));
+    const saved = JSON.parse(edited.content[0].text) as OrganizationRole;
+    assert.deepEqual(saved.approvalLimit, change.approvalLimit);
+    assert.equal(saved.name, rename.name);
+    const clear = { id, approvalLimit: null, expectedVersion: rename.version };
+    assert.equal((await capability(update.id, clear, grace.headers)).status, 409);
+    assert.ok((await byTool(grace.headers, clear)).isError);
+    const cleared = await ok<OrganizationRole>(update.id, { ...clear, expectedVersion: saved.version }, grace.headers);
+    assert.equal(cleared.approvalLimit, undefined);
+    assert.deepEqual(cleared.attributes, { code: "P" });
+    assert.equal(cleared.description, before.description);
+    const resolution = await ok<ResolvedRoleHolders>("organization.role.resolve", { roleId: id, departmentId: engDeptId }, ada);
+    assert.deepEqual(resolution.holders.map(holder => holder.userId), [linus.id]);
+    assert.equal(resolution.approvalLimit, undefined);
+    const workflow = {
+      publish: true, formSchema: { fields: [{ id: "total", type: "number", label: "Total" }], amountFieldId: "total" },
+      chainSpec: { nodes: [{ kind: "step", id: "review", label: "Review", mode: "any_one",
+        target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "role_holders", roleIds: [id] } } }] },
+    };
+    const shared = await ok<ApprovalTemplateView>("approvals.template.create", { ...workflow, name: "Team expenses" }, ada);
+    const privateTemplate = await ok<ApprovalTemplateView>("approvals.template.create", {
+      ...workflow, name: "Private expenses", submitterAudience: { kind: "users", ids: [linus.id] },
+    }, ada);
+    const fixed = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: "Fixed reviewer", publish: true, formSchema: { fields: [{ id: "reason", label: "Reason", type: "short_text" }] },
+      chainSpec: { nodes: [{ kind: "step", id: "lead", label: "Lead", mode: "any_one", target: { kind: "manager" } }] },
+    }, ada);
+    const exceptions = "approvals.limit.list";
+    const edit = "approvals.limit.change";
+    const rule = { templateId: shared.id, roleId: id, expectedVersion: 0, expectedRoleVersion: cleared.version,
+      approvalLimit: { amount: 5000, currency: "USD" } };
+    assert.equal((await capability(exceptions, {}, bob.headers)).status, 403);
+    assert.equal((await capability(edit, rule, bob.headers)).status, 403);
+    assert.equal((await capability(edit, { ...rule, templateId: fixed.id }, grace.headers)).status, 412);
+    assert.equal((await capability(edit, { ...rule, templateId: privateTemplate.id }, grace.headers)).status, 404);
+    const allowed = await ok<ApprovalLimitCatalog>(exceptions, {}, grace.headers);
+    assert.deepEqual(allowed.templates.map(item => item.id), [shared.id]);
+    assert.deepEqual(allowed.templates[0].roleIds, [id]);
+    await ok(edit, rule, grace.headers);
+    const sample = { templateId: shared.id, amount: 4000, general: false, roleId: id, approvalLimit: { amount: 3000, currency: "USD" } };
+    const comparison = await ok<ApprovalLimitCatalog>(exceptions, { sample }, grace.headers);
+    assert.equal(comparison.canChooseRequester, false);
+    assert.equal(comparison.impact?.before.steps[0].limitCovered, true);
+    assert.ok(comparison.impact?.after.blockingErrors.length);
+    assert.equal((await capability(exceptions, { sample: { ...sample, requesterId: bob.id } }, grace.headers)).status, 403);
+    assert.equal((await capability(exceptions, { sample: { ...sample, templateId: privateTemplate.id } }, grace.headers)).status, 404);
+    const simulate = "approvals.template.simulate";
+    const restricted = await ok<ApprovalDesignReview>(simulate, { id: shared.id, samples: [{ total: 3000 }] }, ada);
+    assert.deepEqual(restricted.effectiveLimits?.map(limit => limit.roleId), [id]);
+    assert.equal((await capability(simulate, { id: shared.id }, bob.headers)).status, 403);
+    const local = await ok<ApprovalDesignReview>(simulate, {
+      scopeDepartmentId: engDeptId, design: { name: "Local expenses", formSchema: workflow.formSchema, chainSpec: workflow.chainSpec },
+      samples: [{ total: 3000 }],
+    }, bob.headers);
+    assert.equal(local.canManageLimits, false);
+    assert.deepEqual(local.effectiveLimits, []);
+    const { templateId: _template, ...proposal } = rule;
+    const scoped = { scopeDepartmentId: engDeptId, design: local.design, limitChanges: [proposal] };
+    assert.equal((await capability("approvals.template.draft.save", scoped, bob.headers)).status, 403);
+    assert.equal((await capability(simulate, scoped, bob.headers)).status, 403);
+    assert.equal((await ok<ApprovalDesignReview>(simulate, { id: fixed.id }, ada)).effectiveLimits, undefined);
+    const preview = await ok<ApprovalRoutePreview>("approvals.request.preview", {
+      templateId: shared.id, formValues: { total: 3000 },
+    }, grace.headers);
+    assert.deepEqual(preview.steps[0].approvers[0].approvalLimit, rule.approvalLimit);
+    assert.equal(preview.steps[0].approvers[0].limitSource, "template");
+    await ok("approvals.template.archive", { id: shared.id }, ada);
+    assert.deepEqual(await ok(exceptions, {}, grace.headers), { templates: [], overrides: [] });
+    assert.equal((await capability(edit, { ...rule, expectedVersion: 1 }, grace.headers)).status, 404);
+    const events = await database.work.outbox.list({ workspace: orgId, type: "organization.role.changed", limit: 20 });
+    const changes = events.filter(event => event.actorid === grace.id).map(event => event.data as Pick<OrganizationRole, "version" | "approvalLimit">);
+    assert.equal(changes.length, 3);
+    assert.deepEqual(changes.find(item => item.version === saved.version)?.approvalLimit, change.approvalLimit);
+    assert.ok(changes.some(item => item.version === cleared.version && !item.approvalLimit));
+    const audit = await database.work.audit.list({ workspace: orgId, capability: update.id, limit: 20 });
+    assert.ok(audit.some(entry => entry.actor.id === grace.id && entry.outcome === "done"));
+    assert.ok(audit.some(entry => entry.actor.id === bob.id && entry.outcome === "forbidden"));
+  });
+
+  test(`${engine}: draft limits follow publication, fail closed and compare the same requester before and after`, async t => {
+    const { ok, capability, mcp, ada, grace, linus, carol, procRoleId, finRoleId, outboxTypes, engDeptId } = await setup(t, engine);
+    const limit = { roleId: procRoleId, expectedVersion: 0, expectedRoleVersion: 1, approvalLimit: { amount: 5000, currency: "USD" } };
+    const chain = (fallbackRoleId?: string) => ({ nodes: [{ kind: "step", id: "manager", label: "Manager", mode: "any_one",
+      target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain", maxLevels: 1,
+        requireCoverage: true, fallbackRoleId } } }] });
+    const design = {
+      name: "Supplies", submitterAudience: { kind: "users", ids: [grace.id] },
+      formSchema: { fields: [{ id: "cost", type: "number", label: "Cost" }], amountFieldId: "cost", defaultCurrency: "USD" },
+      chainSpec: chain(finRoleId),
+    };
+    const invalid = { ...design, chainSpec: chain("unassigned") };
+    const review = (input: object) => ok<ApprovalDesignReview>("approvals.template.review", input, ada);
+    const broken = await review({ design: invalid });
+    assert.ok(broken.issues.some(item => item.code === "fallback" && item.severity === "error"));
+    const unconvertible = await review({ design: { ...design, formSchema: { ...design.formSchema, defaultCurrency: "EUR" } } });
+    assert.ok(unconvertible.issues.some(item => item.code === "exchange" && item.severity === "error"));
+    const override = await review({ design: { ...design, departmentOverrides: [{ departmentId: engDeptId,
+      chainSpec: { nodes: [{ kind: "branch", id: "branch", defaultSteps: [], branches: [{ id: "large", label: "High",
+        when: { kind: "leaf", field: "cost", op: "gt", value: 1000 }, steps: invalid.chainSpec.nodes }] }] } }] } });
+    assert.ok(override.issues.some(item => item.code === "fallback" && item.severity === "error"));
+    const departmentOverrides = [{ departmentId: engDeptId, chainSpec: chain() }];
+    const covered = await review({ design: { ...design, departmentOverrides } });
+    assert.deepEqual(covered.issues, []);
+    assert.deepEqual(covered.limitChecks?.map(item => item.maximum), [{ amount: 10000, currency: "USD" }]);
+    const unusedInvalid = await review({ design: { ...invalid, departmentOverrides } });
+    assert.ok(unusedInvalid.issues.some(item => item.code === "fallback" && item.severity === "error"));
+    const scopedTemplate = await ok<ApprovalTemplateView>("approvals.template.create", {
+      ...design, name: "Engineering supplies", departmentOverrides, publish: true,
+    }, ada);
+    assert.equal(scopedTemplate.activeVersion, 1);
+    assert.equal((await capability("approvals.template.create", { ...invalid, publish: true }, ada)).status, 400);
+    const simulate = (input: object) => ok<ApprovalDesignReview>("approvals.template.simulate", {
+      ...input, requesterId: grace.id, samples: [5000, 5001, 50001].map(cost => ({ cost })),
+    }, ada);
+    const blocked = await simulate({ design: { ...design, chainSpec: chain() }, limitChanges: [limit] });
+    assert.ok(blocked.previews![1].blockingErrors.length);
+    assert.equal(blocked.previews![1].steps.length, 1);
+    assert.deepEqual(blocked.effectiveLimits?.find(entry => entry.roleId === finRoleId)?.holders, []);
+    const save = (input: object) => ok<ApprovalTemplateView>("approvals.template.draft.save", { design, ...input }, ada);
+    const draft = await save({ limitChanges: [limit] });
+    const id = draft.id;
+    const list = () => ok<ApprovalLimitCatalog>("approvals.limit.list", {}, ada);
+    assert.deepEqual((await list()).overrides, []);
+    const saved = await simulate({ id });
+    assert.deepEqual(saved.limitChanges, [limit]);
+    await ok("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 }, ada);
+    const tool = (await mcp("tools/call", { name: "approvals_template_simulate", arguments: {
+      id, requesterId: grace.id, samples: [{ cost: 5001 }],
+    } }, ada)).body.result as { isError?: boolean; content: { text: string }[] };
+    assert.ok(!tool.isError, JSON.stringify(tool));
+    const simulated = JSON.parse(tool.content[0].text) as ApprovalDesignReview;
+    assert.deepEqual(simulated.previews?.[0].steps, saved.previews?.[1].steps);
+    assert.deepEqual(simulated.previousPreviews?.[0].steps, saved.previousPreviews?.[1].steps);
+    const people = (route: ApprovalRoutePreview) => route.steps.flatMap(s => s.approvers.map(p => p.userId));
+    assert.deepEqual(people(saved.previews![0]), [linus.id]);
+    assert.deepEqual(people(saved.previews![1]), [linus.id, carol.id]);
+    assert.deepEqual(people(saved.previousPreviews![1]), [linus.id]);
+    assert.ok(saved.previews![2].blockingErrors.length);
+    const checked = await review({ id, expectedRevision: draft.updatedAt });
+    assert.deepEqual(checked.limitChecks?.[0].maximum, { amount: 50000, currency: "USD" });
+    assert.ok(checked.reviewKey);
+    const published = await ok<ApprovalTemplateView>("approvals.template.publish", {
+      id, expectedRevision: draft.updatedAt, reviewKey: checked.reviewKey,
+    }, ada);
+    assert.deepEqual((await list()).overrides[0].approvalLimit, limit.approvalLimit);
+    const compare = (general: boolean) => ok<ApprovalLimitCatalog>("approvals.limit.list", { sample: {
+      templateId: id, amount: 5001, requesterId: grace.id, roleId: procRoleId, general,
+      approvalLimit: { amount: 6000, currency: "USD" },
+    } }, ada);
+    const general = await compare(true);
+    assert.deepEqual(people(general.impact!.after), [linus.id, carol.id]);
+    const exact = await compare(false);
+    assert.deepEqual(people(exact.impact!.before), [linus.id, carol.id]);
+    assert.deepEqual(people(exact.impact!.after), [linus.id]);
+    assert.equal((await simulate({ id })).limitChanges, undefined);
+    const removal = { ...limit, expectedVersion: 1, approvalLimit: null };
+    const edited = await save({ id, expectedRevision: published.updatedAt, limitChanges: [removal] });
+    const live = () => ok<ApprovalRoutePreview>("approvals.request.preview", { templateId: id, formValues: { cost: 5001 } }, grace.headers);
+    assert.deepEqual(people(await live()), [linus.id, carol.id]);
+    assert.deepEqual(people((await simulate({ id })).previews![1]), [linus.id]);
+    await ok("approvals.limit.change", { ...limit, templateId: id, expectedVersion: 1 }, ada);
+    const stale = await review({ id, expectedRevision: edited.updatedAt });
+    assert.ok(stale.issues.some(issue => issue.code === "limitChanged"));
+    assert.equal(stale.reviewKey, undefined);
+    assert.equal((await capability("approvals.template.publish", { id, expectedRevision: edited.updatedAt }, ada)).status, 409);
+    assert.equal((await live()).templateVersion, 1);
+    await ok("approvals.template.update", { id, expectedRevision: edited.updatedAt, publish: true,
+      limitChanges: [{ ...removal, expectedVersion: 2 }] }, ada);
+    assert.deepEqual(people(await live()), [linus.id]);
+    assert.deepEqual((await list()).overrides, []);
+    assert.equal((await outboxTypes()).filter(type => type === "approvals.limit.changed").length, 3);
+    const manager = await ok<{ id: string }>("admin.role.create", {
+      name: "Template and role administrator", privileges: ["organization.roles.manage", "approvals.templates.manage"],
+    }, ada);
+    await ok("admin.role.assignment.assign", {
+      roleId: manager.id, principalKind: "user", principalId: grace.id, scopeKind: "organization",
+    }, ada);
+    const direct = await ok<ApprovalTemplateView>("approvals.template.create", {
+      ...design, name: "Direct publication", publish: true, limitChanges: [limit],
+    }, grace.headers);
+    assert.equal((await list()).overrides[0].templateId, direct.id);
+    await ok("admin.setting.change", { key: "localization.defaultCurrency", value: "CNY", expectedVersion: 0 }, ada);
+    const minimal = { name: "Local purchase", formSchema: { fields: design.formSchema.fields, amountFieldId: "cost" }, chainSpec: chain() };
+    const local = await simulate({ design: minimal });
+    assert.equal(local.previews?.[0].currency, "CNY");
+    const scoped = await save({ design: { ...minimal, submitterAudience: design.submitterAudience,
+      departmentOverrides: [{ departmentId: engDeptId, chainSpec: chain(finRoleId) }] } });
+    const partial = await simulate({ id: scoped.id, design: minimal });
+    const stored = await simulate({ id: scoped.id });
+    assert.deepEqual(partial.design.submitterAudience, design.submitterAudience);
+    assert.deepEqual(partial.design.departmentOverrides, scoped.departmentOverrides);
+    assert.deepEqual(partial.previews, stored.previews);
+  });
+
+  test(`${engine}: approval template limits override the general role only for that workflow and submission round`, async t => {
+    const { ok, capability, mcp, database, orgId, ada, grace, linus, carol, bob, procRoleId, finRoleId } = await setup(t, engine);
+    await ok("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 }, ada);
+    const general = (id: string, amount: number) => ok<OrganizationRole>("organization.role.update", {
+      id, approvalLimit: { amount, currency: "CNY" },
+    }, ada);
+    const role = await general(procRoleId, 3000);
+    await general(finRoleId, 50000);
+    const publish = (name: string, source = "manager_chain") => ok<ApprovalTemplateView>("approvals.template.create", {
+      name, publish: true, formSchema: { fields: [{ id: "cost", type: "number", label: "Cost" }], amountFieldId: "cost", defaultCurrency: "CNY" },
+      chainSpec: { nodes: [{ kind: "step", id: "finance", label: "Review", mode: "any_one",
+        target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source } } }] },
+    }, ada);
+    const expense = await publish("Travel expense");
+    const purchase = await publish("Equipment purchase", "role_holders");
+    const other = await publish("Other expense");
+    const change = (templateId: string, amount: number | null, expectedVersion = 0, expectedRoleVersion = role.version) => ({
+      roleId: role.id, templateId, expectedRoleVersion, expectedVersion,
+      approvalLimit: amount === null ? null : { amount, currency: "CNY" },
+    });
+    const edit = "approvals.limit.change";
+    const list = "approvals.limit.list";
+    const initial = change(expense.id, 5000);
+    assert.equal((await capability(edit, initial, bob.headers)).status, 403);
+    assert.equal((await capability(list, {}, bob.headers)).status, 403);
+    const tool = async (who: Headers, args: object) => (await mcp("tools/call", {
+      name: "approvals_limit_change", arguments: args,
+    }, who)).body.result as { isError?: boolean; content: { text: string }[] };
+    assert.ok((await tool(bob.headers, initial)).isError);
+    const races = await Promise.all([capability(edit, initial, ada), capability(edit, initial, ada)]);
+    assert.deepEqual(races.map(row => row.status).sort(), [200, 409]);
+    const applied = await tool(ada, change(purchase.id, 10000));
+    assert.ok(!applied.isError, JSON.stringify(applied));
+    const catalog = await ok<ApprovalLimitCatalog>(list, {}, ada);
+    assert.equal(catalog.overrides.length, 2);
+    const preview = (templateId: string, cost = 8000) => ok<ApprovalRoutePreview>("approvals.request.preview", {
+      templateId, formValues: { cost },
+    }, grace.headers);
+    const users = (route: ApprovalRoutePreview) => route.steps.flatMap(step => step.approvers.map(person => person.userId));
+    const claim = await preview(expense.id);
+    assert.deepEqual(claim.blockingErrors, []);
+    assert.deepEqual(users(claim), [linus.id, carol.id]);
+    assert.equal(claim.steps[0].approvers[0].limitSource, "template");
+    assert.equal(claim.steps[0].approvers[0].approvalLimit?.amount, 5000);
+    assert.equal(claim.steps[1].approvers[0].limitSource, "general");
+    assert.deepEqual(users(await preview(expense.id, 5000)), [linus.id]);
+    assert.deepEqual(users(await preview(purchase.id)), [linus.id]);
+    const simulation = await ok<ApprovalDesignReview>("approvals.template.simulate", {
+      id: expense.id, requesterId: grace.id, samples: [{ cost: 5000 }, { cost: 8000 }],
+    }, ada);
+    assert.deepEqual(simulation.previews?.map(users), [[linus.id], [linus.id, carol.id]]);
+    assert.equal(simulation.canManageLimits, true);
+    const effective = simulation.effectiveLimits?.find(limit => limit.roleId === role.id);
+    assert.deepEqual(effective, { roleId: role.id, roleName: role.name, approvalLimit: initial.approvalLimit,
+      source: "template", version: 1, holders: ["Linus Torvalds"] });
+    assert.equal(simulation.effectiveLimits?.find(limit => limit.roleId === finRoleId)?.source, "general");
+    assert.deepEqual(simulation.previews?.map(route => route.steps.map(step => step.limitCovered)), [[true], [false, true]]);
+    const strict = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: "General limits only", publish: true,
+      formSchema: { ...other.formSchema, defaultCurrency: "USD", currencyFieldId: "currency", fields: [
+        ...other.formSchema.fields, { id: "currency", type: "single_select", label: "Currency", options: ["USD", "CNY"] },
+      ] },
+      chainSpec: { nodes: [{ kind: "step", id: "limit", label: "Review", mode: "any_one", target: {
+        kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain", requireCoverage: true },
+      } }] },
+    }, ada);
+    const dryRun = await ok<ApprovalDesignReview>("approvals.template.simulate", {
+      id: strict.id, requesterId: grace.id, samples: [{ cost: 3000 }, { cost: 60000 }, {}],
+    }, ada);
+    assert.equal(dryRun.previews?.[0].currency, "CNY");
+    assert.deepEqual(dryRun.previews?.map(item => item.blockingErrors.length > 0), [false, true, true]);
+    assert.deepEqual(users(dryRun.previews![0]), users(await preview(strict.id, 3000)));
+    for (const formValues of [{ cost: 60000 }, {}]) {
+      assert.equal((await capability("approvals.request.create", {
+        templateId: strict.id, title: "Insufficient authority", formValues,
+      }, grace.headers)).status, 412);
+    }
+    assert.deepEqual(users(await preview(other.id)), [linus.id, carol.id]);
+    assert.equal((await preview(other.id)).steps[0].approvers[0].approvalLimit?.amount, 3000);
+    assert.ok((await preview(expense.id, 60000)).blockingErrors.length);
+    assert.equal((await capability("approvals.request.create", {
+      templateId: expense.id, title: "Too high", formValues: { cost: 60000 },
+    }, grace.headers)).status, 412);
+    const submit = () => ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: expense.id, title: "Trip", formValues: { cost: 8000 },
+    }, grace.headers);
+    const pending = await submit();
+    const returned = await submit();
+    assert.equal((await capability("approvals.request.create", {
+      templateId: expense.id, title: "Missing amount", formValues: {},
+    }, grace.headers)).status, 412);
+    const manager = (managerId: string) => ok("organization.member.profile.update", { userId: linus.id, managerId }, ada);
+    const approve = { id: pending.id, decision: "approved" };
+    await manager(bob.id);
+    assert.equal((await capability("approvals.request.decide", approve, linus.headers)).status, 412);
+    await manager(carol.id);
+    await ok("approvals.request.return", { id: returned.id, comment: "Please update" }, linus.headers);
+    await ok("approvals.template.update", { id: expense.id, name: "Renamed expense", publish: true }, ada);
+    assert.equal((await capability("approvals.request.preview", {
+      templateId: expense.id, templateVersion: 1, formValues: { cost: 8000 },
+    }, grace.headers)).status, 403);
+    assert.equal((await capability("approvals.request.preview", {
+      templateId: expense.id, templateVersion: 99, formValues: { cost: 8000 },
+    }, ada)).status, 404);
+    const visible = await ok<{ versions: { versionNumber: number }[] }>("approvals.template.get", { id: expense.id }, grace.headers);
+    assert.deepEqual(visible.versions.map(version => version.versionNumber), [2]);
+    const higher = await general(role.id, 12000);
+    assert.deepEqual(users(await preview(expense.id)), [linus.id, carol.id]);
+    assert.deepEqual(users(await preview(other.id)), [linus.id]);
+    assert.equal((await capability(edit, change(expense.id, null, 1), ada)).status, 409);
+    await ok(edit, change(expense.id, null, 1, higher.version), ada);
+    assert.deepEqual(users(await preview(expense.id)), [linus.id]);
+    const handedOff = await ok<ApprovalRequestDetail>("approvals.request.decide", { id: pending.id, decision: "approved" }, linus.headers);
+    assert.equal(handedOff.steps[1].status, "active");
+    assert.equal(handedOff.steps[1].assignedUsers[0].userId, carol.id);
+    assert.equal(handedOff.steps[1].requiresAuthority, true);
+    assert.equal((await capability("approvals.approver.add", {
+      id: pending.id, userId: bob.id, position: "current_step",
+    }, carol.headers)).status, 412);
+    await ok("approvals.timeouts.sweep", { atMs: pending.createdAt + 7 * 86400000 }, ada);
+    const overdue = await ok<ApprovalRequestDetail>("approvals.request.get", { id: pending.id }, carol.headers);
+    assert.deepEqual(overdue.steps[1].assignedUsers.map(user => user.userId), [carol.id]);
+    await manager(bob.id);
+    assert.equal((await capability("approvals.request.decide", approve, carol.headers)).status, 412);
+    await manager(carol.id);
+    await ok("approvals.delegate.set", { delegateUserId: bob.id, transferPending: false }, carol.headers);
+    assert.equal((await ok<ApprovalRequestDetail>("approvals.request.decide", approve, carol.headers)).status, "approved");
+    await ok("approvals.delegate.set", { active: false }, carol.headers);
+    const again = await ok<ApprovalRequestDetail>("approvals.request.resubmit", {
+      id: returned.id, formValues: { cost: 8000 },
+    }, grace.headers);
+    assert.equal(again.templateVersion, 1);
+    assert.equal(again.steps.filter(step => step.status === "waiting").length, 0);
+    const restored = await ok<{ version: number }>(edit, change(expense.id, 0, 0, higher.version), ada);
+    assert.ok(restored.version > 1);
+    assert.equal((await capability(edit, change(expense.id, 10, 1, higher.version), ada)).status, 409);
+    assert.deepEqual(users(await preview(expense.id, 0)), [linus.id]);
+    assert.deepEqual(users(await preview(expense.id, 1)), [linus.id, carol.id]);
+    const audit = await database.work.audit.list({ workspace: orgId, capability: edit, limit: 25 });
+    assert.ok(audit.some(item => item.outcome === "forbidden"));
+    assert.ok(audit.some(item => item.outcome === "done" && item.operation?.resource?.id === role.id
+      && item.operation.parent?.id === expense.id && item.operation.resourceRevision === restored.version));
+    const events = await database.work.outbox.list({ workspace: orgId, type: approvalsEvents.limitChanged.type, limit: 20 });
+    assert.equal(events.length, 4);
+    assert.ok(events.some(event => (event.data as { removed: boolean }).removed));
+  });
+
   test(`${engine}: approval authoring keeps plans isolated, resolves preview users and gates MCP publishing`, async t => {
     const { ok, capability, mcp, ada, adaId, orgId, registry, grace, linus, carol, engDeptId, finDeptId } = await setup(t, engine);
     const lead = { id: "lead", kind: "step", mode: "all", label: "Lead", target: { kind: "manager" } };
@@ -802,6 +1176,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("approvals.report.save", { remove: saved.id, revision: latest.revision }, ada);
 
     // 14. Verify all declared approval events exist in the transactional outbox.
+    await ok("approvals.template.create", {
+      name: "Finance authority", publish: true,
+      formSchema: { fields: [{ id: "cost", type: "number", label: "Cost" }], amountFieldId: "cost", defaultCurrency: "USD" },
+      chainSpec: { nodes: [{ kind: "step", id: "review", label: "Finance", mode: "any_one", target: {
+        kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "role_holders", roleIds: [finRoleId], requireCoverage: true },
+      } }] },
+      limitChanges: [{ roleId: finRoleId, expectedRoleVersion: 1, expectedVersion: 0, approvalLimit: { amount: 5000, currency: "USD" } }],
+    }, ada);
     const publishedTypes = new Set(await outboxTypes());
     for (const def of Object.values(approvalsEvents)) {
       assert.ok(publishedTypes.has(def.type), `Expected outbox to contain event ${def.type}`);
@@ -1068,6 +1450,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     }, grace.headers);
     assert.equal(pinned.classification?.id, "general");
     assert.equal(graceReadTpl.template.formSchema.fields[0].id, "v1Field");
+    const catalog = await ok<{ templates: ApprovalTemplateView[] }>("approvals.template.list", {}, ada);
+    const editable = catalog.templates.find(item => item.id === immTpl.id)!;
+    assert.equal(editable.formSchema.fields[0].id, "draftField");
+    assert.equal(editable.publishedForm?.formSchema.fields[0].id, "v1Field");
 
     // Archive and re-publish -> MUST allocate v2, NEVER overwrite v1!
     await ok("approvals.template.archive", { id: immTpl.id }, ada);

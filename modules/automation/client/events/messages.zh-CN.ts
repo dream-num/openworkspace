@@ -35,6 +35,7 @@ export default {
   "flows.event.admin.storage.limit.changed": "存储上限已更改",
   "flows.event.admin.storage.threshold.reached": "存储预警阈值已达到",
   "flows.event.approvals.category.changed": "审批业务分类已更改",
+  "flows.event.approvals.limit.changed": "审批额度已变更",
   "flows.event.approvals.report.changed": "审批报表已更改",
   "flows.event.approvals.request.assigned": "审批申请已分配",
   "flows.event.approvals.request.completed": "审批申请已完成",

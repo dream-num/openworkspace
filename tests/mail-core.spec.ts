@@ -89,6 +89,7 @@ async function connectNativeMail(admin: Page) {
 }
 
 async function resetMailSettings(admin: Page) {
+  await call(admin, "mail.gateway.set", { enabled: false, relayDomains: [], host: "", port: 587, security: "starttls", user: "", secret: "", from: "", fromName: "" });
   for (const binding of (await call<{ bindings?: { user?: string; serviceAccount?: string; address: string }[] }>(admin, "mail.admin.overview.get").catch(() => ({ bindings: [] }))).bindings ?? []) {
     const target = binding.serviceAccount ? { serviceAccount: binding.serviceAccount } : binding.user ? { user: binding.user } : undefined;
     if (target) await call(admin, "mail.admin.binding.set", { ...target, address: binding.address, bound: false }).catch(() => undefined);
@@ -108,7 +109,6 @@ async function resetMailSettings(admin: Page) {
     "mail.security.spamFilterEnabled", "mail.security.spamThreshold", "mail.security.spamAction",
     "mail.security.virusScanEnabled", "mail.security.blockExecutableAttachments",
     "mail.attachments.maxOutboundBytes", "mail.attachments.maxInboundBytes",
-    "mail.gateway.enabled", "mail.gateway.relayDomains", "mail.gateway.host", "mail.gateway.port", "mail.gateway.security", "mail.gateway.user", "mail.gateway.secret", "mail.gateway.from", "mail.gateway.fromName",
   ]) {
     await setSetting(admin, key, undefined).catch(() => undefined);
   }
@@ -321,6 +321,15 @@ test("MAIL-010: a member sends to their own hosted address via the selected SMTP
     const table = admin.getByRole("table", { name: "Live DNS deliverability checks" });
     await expect(table).toBeVisible();
     await expect(table.locator("tbody strong")).toHaveText(["MX", "SPF", "DMARC", "MTA-STS", "TLS-RPT", "BIMI"]);
+    await visit(admin, "#/admin/p/mail.settings/migration");
+    const cutover = admin.getByRole("region", { name: "Check the receiving service" });
+    await cutover.getByLabel("Expected MX host").fill("mx.provider.example");
+    await cutover.getByRole("button", { name: "Check live MX" }).click();
+    await expect(cutover.getByRole("status")).toContainText("mx.provider.example");
+    await cutover.getByLabel("Expected MX host").fill("old.example.test");
+    await expect(cutover.getByRole("status")).toHaveCount(0);
+    await cutover.getByRole("button", { name: "Check live MX" }).click();
+    await expect(cutover.getByRole("status")).toContainText("Check MX targets");
     expect(smtp.received).toHaveLength(0);
 
     await admin.setViewportSize({ width: 390, height: 844 });
@@ -330,6 +339,8 @@ test("MAIL-010: a member sends to their own hosted address via the selected SMTP
     await expect(admin.getByRole("radio", { name: "转交 SMTP 中继" })).toBeChecked();
     const relayHelp = admin.getByRole("button", { name: /了解.*SMTP 凭据/ });
     await admin.getByRole("textbox", { name: "SMTP 主机" }).press("Shift+Tab");
+    await expect(admin.getByText("Amazon SES", { exact: true })).toBeFocused();
+    await admin.keyboard.press("Shift+Tab");
     await expect(relayHelp).toBeFocused();
     await expect(admin.getByRole("tooltip")).toContainText("由服务商代发");
     await admin.keyboard.press("Escape");
@@ -339,10 +350,10 @@ test("MAIL-010: a member sends to their own hosted address via the selected SMTP
     await admin.locator(".ml-domain-route").scrollIntoViewIfNeeded();
     expect(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await admin.locator(".ml-setup-guide").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-    await admin.locator(".ml-setup-guide details summary").click();
+    await admin.locator(".ml-setup-guide details summary").filter({ hasText: /高级设置/ }).click();
     await expect(admin.getByRole("spinbutton")).toBeVisible();
     expect(await admin.locator(".ml-setup-guide").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-    await admin.locator(".ml-setup-guide details summary").click();
+    await admin.locator(".ml-setup-guide details summary").filter({ hasText: /高级设置/ }).click();
     await visit(member, `#/mail/${encodeURIComponent(ALICE)}/inbox`);
     await member.getByRole("button", { name: "Compose" }).click();
     const composer = member.locator(".ml-composer");

@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { selectedSheetResult, sheetReadback } from "./sheet-selection.ts";
+import { selectedSheetResult, sheetReadback, totalRowTarget } from "./sheet-selection.ts";
+
+test("a total row requires a complete matching snapshot from A1 through the last row", () => {
+  const view = { sheet: "Sales", revision: 0, range: "A1:B2", values: [["Title", "Price"], ["Chair", 19]] };
+  assert.deepEqual(totalRowTarget(JSON.stringify(view), "Sales"), { cell: "A3", width: 2, revision: 0 });
+  for (const change of [{ revision: undefined }, { revision: -1 }, { sheet: "Other" }, { note: "partial" }, { range: "A2:B3" }, { range: "A1:B5" }, { values: [["Title"], ["Chair", 19]] }]) {
+    assert.equal(totalRowTarget(JSON.stringify({ ...view, ...change }), "Sales"), undefined);
+  }
+});
 
 test("a qualified reference cannot publish a value from the active sheet", () => {
   const read = { range: "A22", sheet: "Sales", values: [["active value"]] };

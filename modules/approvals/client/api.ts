@@ -1,9 +1,13 @@
 import type { DepartmentChoice } from "@open-workspace/client-core/people/DepartmentPicker";
 import type { ApprovalCover, ApprovalDesignInput, ApprovalDesignReview } from "@open-workspace/core/approvals";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { orgRoleCapabilities, type ApprovalLimit, type OrganizationRole } from "@open-workspace/core/org-roles";
 import type {
   ApprovalCatalog, ApprovalCategoryEdit, ApprovalReport, ApprovalReportFilter, ApprovalReportPreset,
   ApprovalAgentDelegationView,
+  ApprovalLimitCatalog,
+  ApprovalLimitSample,
+  ApprovalLimitChange,
   ApprovalAttachment,
   ApprovalChainSpec,
   ApprovalCommentView,
@@ -47,11 +51,7 @@ export interface ReportingSyncResult {
 
 export type DepartmentOption = DepartmentChoice;
 
-export interface OrgRoleOption {
-  id: string;
-  name: string;
-  attributes?: { approvalLimit?: { amount: number; currency: string } };
-}
+export type OrgRoleOption = Pick<OrganizationRole, "id" | "name" | "approvalLimit" | "version">;
 
 export const approvalsApi = {
   catalog: () => callCapability<ApprovalCatalog>("approvals.category.list", {}),
@@ -148,8 +148,8 @@ export const approvalsApi = {
   // Templates & Starters
   reviewDesign: (input: ApprovalDesignInput) => callCapability<ApprovalDesignReview>("approvals.template.review", input),
   planDesign: (input: ApprovalDesignInput & { goal: string }) => callCapability<ApprovalDesignReview>("approvals.template.generate", input),
-  simulateDesign: (input: ApprovalDesignInput & { samples: Record<string, unknown>[]; requesterId?: string }) =>
-    callCapability<ApprovalDesignReview>("approvals.template.simulate", input),
+  simulateDesign: (input: ApprovalDesignInput & { samples: Record<string, unknown>[]; requesterId?: string; limitNodeId?: string }, signal?: AbortSignal) =>
+    callCapability<ApprovalDesignReview>("approvals.template.simulate", input, { signal }),
   listStarters: () => callCapability<{ starters: ApprovalStarterTemplate[] }>("approvals.template.starters", {}),
 
   listTemplates: (input: { status?: ApprovalTemplateStatus; category?: string; includeAll?: boolean } = {}) =>
@@ -159,6 +159,7 @@ export const approvalsApi = {
     callCapability<{ template: ApprovalTemplateView; versions: ApprovalTemplateVersionView[] }>("approvals.template.get", { id }),
 
   createTemplate: (input: {
+    limitChanges?: ApprovalDesignInput["limitChanges"];
     slug?: string;
     name: string;
     description?: string;
@@ -177,6 +178,7 @@ export const approvalsApi = {
   }) => callCapability<ApprovalTemplateView>("approvals.template.create", input),
 
   updateTemplate: (input: {
+    limitChanges?: ApprovalDesignInput["limitChanges"];
     expectedRevision?: number;
     id: string;
     name?: string;
@@ -236,5 +238,15 @@ export const approvalsApi = {
     callCapability<{ departments: DepartmentOption[] }>("organization.department.list", {}).catch(() => ({ departments: [] })),
 
   listOrgRoles: () =>
-    callCapability<{ roles: OrgRoleOption[] }>("organization.role.list", {}).catch(() => ({ roles: [] })),
+    callCapability<{ roles: OrganizationRole[] }>(orgRoleCapabilities.list.id, {}),
+
+  listLimits: () => callCapability<ApprovalLimitCatalog>("approvals.limit.list", {}),
+  compareLimit: (sample: ApprovalLimitSample, signal: AbortSignal) =>
+    callCapability<ApprovalLimitCatalog>("approvals.limit.list", { sample }, { signal }),
+
+  changeTemplateLimit: (input: ApprovalLimitChange) =>
+    callCapability<{ version: number }>("approvals.limit.change", input),
+
+  updateLimit: (role: OrganizationRole, approvalLimit: ApprovalLimit | null) =>
+    callCapability<OrganizationRole>(orgRoleCapabilities.update.id, { id: role.id, expectedVersion: role.version, approvalLimit }),
 };

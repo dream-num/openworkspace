@@ -28,6 +28,6 @@ export default {
   },
   "copilot.images": {
     name: "Copilot 图像生成",
-    description: "使用组织的标准图像模型在 Copilot 中生成和编辑图像，会发送图像描述与风格要求。",
+    description: "使用组织的标准图像模型在 Copilot 中生成和编辑图像，会发送图像描述、风格要求，以及编辑时提供的原图。",
   },
 } satisfies Record<string, FeatureTranslation>;

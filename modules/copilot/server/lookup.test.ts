@@ -1,11 +1,74 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import { copilotMessages } from "./run-messages.ts";
 import type { AgentTool } from "./agent.ts";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
-import { approvalAuthoring, conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, proposedScalar, publicResult, readReference, shorterQuery } from "./lookup.ts";
+import { appRead, approvalAuthoring, conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, proposedScalar, publicResult, readReference, shorterQuery } from "./lookup.ts";
+import { frameOf, readTimes } from "./time.ts";
 import { supportedClaims, tableFacts } from "./lookup-claims.ts";
+
+test("teaching someone to create a file is read-only even when the prompt contains a write verb", () => {
+  for (const text of ["Teach me to create a spreadsheet", "How do I create a document?", "教我用文档创建简报", "如何创建智能表格？"]) {
+    assert.equal(lookupIntent(text).readOnly, true, text);
+  }
+  assert.equal(lookupIntent("Create a presentation").readOnly, false);
+  assert.equal(lookupIntent("How do I organize my spreadsheet?").tutorial, true);
+  assert.equal(lookupIntent("教我用文档起草一份会议记录。").tutorial, true);
+  assert.equal(lookupIntent("根据内部采购制度，应该如何修改审批流程？").tutorial, false);
+  assert.equal(lookupIntent("设计一个审批流程，只给出审批步骤和所需字段，不要保存或提交。").tutorial, true);
+});
+
+test("a write at a named cell can include a verification without turning a tutorial into a write", () => {
+  assert.equal(lookupIntent("请读取 A1:B3，在 A4 开始写一行合计，回读核对。").readOnly, false);
+  assert.equal(lookupIntent("请读取 A1:B3，调用表格写入工具在 A4 开始写一行，再核对。").readOnly, false);
+  assert.equal(lookupIntent("教我如何在 A4 开始写一行，再核对。").readOnly, true);
+  assert.equal(lookupIntent("只读，在 A4 开始写一行会怎样？不要写入。").readOnly, true);
+});
+
+test("a personal inbox triage question reads previews without guessing another mailbox", () => {
+  const inbox = { contextId: "test", moduleId: "mail", surfaceId: "mail:inbox", providerId: "workspace.general",
+    sight: "page" as const, resources: [], refused: [], contentRefs: [], note: "" };
+  for (const prompt of ["Which emails need my reply?", "请告诉我今天需要回复哪些邮件？"]) {
+    assert.deepEqual(appRead(prompt, lookupIntent(prompt), inbox), {
+      name: "mail_message_search", input: { mailbox: "me", folder: "inbox", limit: 20 },
+    });
+    assert.equal(appRead(prompt, lookupIntent(prompt), { ...inbox, surfaceId: "mail:mailbox" }), undefined);
+  }
+  for (const prompt of ["How do I find emails that need a reply?", "Which emails need a reply in support@example.org?", "Reply to this email."]) {
+    assert.equal(appRead(prompt, lookupIntent(prompt), inbox), undefined);
+  }
+  const prompt = "在全部邮件里搜索“星桥计划”，是否有已确认的报价？";
+  assert.deepEqual(appRead(prompt, lookupIntent(prompt), { ...inbox, moduleId: "workbench" })?.input,
+    { mailbox: "me", folder: "all", text: "星桥计划", limit: 20 });
+});
+
+test("a directory or a dated meeting question starts with the requested app, never an unrelated search", () => {
+  const page = { contextId: "test", moduleId: "groups", surfaceId: "#/groups", providerId: "workspace.general",
+    sight: "page" as const, resources: [], refused: [], contentRefs: [], note: "" };
+  const group = "请直接查询名称中有星桥的群组";
+  assert.equal(appRead(group, lookupIntent(group), page)?.name, "organization_group_list");
+  assert.equal(appRead(group, lookupIntent(group), { ...page, moduleId: "chat" }), undefined);
+  const time = createTimeService({ clock: fixedClock("2026-12-25T22:00:00Z") });
+  const context: ExecutionContext = { actor: { id: "ada", kind: "person", name: "Ada" }, workspace: "default", channel: "http", scopes: ["read"], requestId: "q" };
+  const frame = frameOf({ context, time });
+  const meeting = "查询 2026 年 12 月 29 日的会议，请给出北京时间";
+  const clock = { frame, mentions: readTimes(meeting, frame, time) };
+  const read = appRead(meeting, lookupIntent(meeting), { ...page, moduleId: "meet" }, clock, time);
+  const event = { start: "2026-12-29T06:00:00Z", end: "2026-12-29T06:45:00Z", time: { kind: "instant" } };
+  const evidence = JSON.stringify(eventTimes({ occurrences: [event] }, meeting, time));
+  assert.match(evidence, /Tuesday/);
+  assert.match(evidence, /2026-12-29T14:45/);
+  const agenda = JSON.stringify(eventTimes({ timeZone: "Asia/Shanghai", occurrences: [event] }, meeting, time));
+  assert.match(agenda, /2026-12-29T14:45/);
+  assert.doesNotMatch(agenda, /06:45/);
+  assert.match(JSON.stringify(eventTimes({ timeZone: "Asia/Shanghai", occurrences: [event] }, meeting + " and UTC", time)), /06:45/);
+  assert.equal(read?.name, "calendar_event_list");
+  assert.equal(read?.input.timeZone, "Asia/Shanghai");
+  assert.equal(Date.parse(String(read?.input.from)), Date.parse("2026-12-28T16:00:00Z"));
+  assert.equal(Date.parse(String(read?.input.to)), Date.parse("2026-12-29T16:00:00Z"));
+});
 
 test("approval design with a no-save constraint keeps planning tools and source-based questions require evidence", () => {
   const draft = lookupIntent("请为我设计采购审批模板，金额超过 5000 加签。请校验，先不要保存或发布。");

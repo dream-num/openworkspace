@@ -1,7 +1,6 @@
 import { DepartmentSelect } from "@open-workspace/client-core/people/DepartmentPicker";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { defaultCurrency, displayMoney } from "@open-workspace/client-core/localization";
 import { useEffect, useMemo, useState } from "react";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -15,7 +14,6 @@ import { departmentCapabilities, type Department } from "@open-workspace/core/de
 import {
   ORG_ROLE_REASON_MAX,
   orgRoleCapabilities,
-  type ApprovalLimit,
   type OrgRoleCsvImportResult,
   type OrganizationRole,
   type OrganizationRoleConflict,
@@ -28,7 +26,7 @@ import { capability, Failure, FormDialog, Heading, useAnswer, useReader, useRefu
 
 /**
  * Directory › Organization roles (BP57 Step B; ROL-BP-005 to ROL-BP-007):
- * Functional organization role definitions with optional DoA approval limits, department/root
+ * Functional organization role definitions, department/root
  * holders with Workday-style inheritance, interactive resolution preview, Separation of Duties
  * (SoD) conflict rules, and CSV dry-run/apply bulk import.
  */
@@ -86,8 +84,6 @@ export default function OrgRoles({ roleAssignments }: AdminPageProps) {
     conflicts.reload();
   };
 
-  const formatLimit = (limit?: ApprovalLimit) => limit ? displayMoney(limit.amount, limit.currency) : "—";
-
   const runResolve = async () => {
     const targetRoleId = resolveRoleId || roleList[0]?.id;
     if (!targetRoleId) return;
@@ -131,14 +127,12 @@ export default function OrgRoles({ roleAssignments }: AdminPageProps) {
             <thead><tr>
               <th>{t("organization.name")}</th>
               <th>{t("organization.description")}</th>
-              <th>{t("organization.orgRoles.approvalLimit")}</th>
               <th>{t("organization.orgRoles.holdersCount")}</th>
               {canManage && <th><span className="og-hidden">{t("organization.actions")}</span></th>}
             </tr></thead>
             <tbody>{roleList.map((role) => <tr key={role.id}>
               <td><strong>{role.name}</strong></td>
               <td>{role.description || "—"}</td>
-              <td>{formatLimit(role.approvalLimit)}</td>
               <td>{role.holderCount ?? 0}</td>
               {canManage && <td className="og-row-actions">
                 <button type="button" className="ad-button" onClick={() => { setActionError(""); setEditingRole(role); }}>
@@ -234,7 +228,6 @@ export default function OrgRoles({ roleAssignments }: AdminPageProps) {
               source: t(`organization.orgRoles.source.${resolved.source}`),
               path: resolved.matchedDepartmentPath ?? "/",
             })}
-            {resolved.approvalLimit && ` · ${t("organization.orgRoles.approvalLimit")}: ${formatLimit(resolved.approvalLimit)}`}
           </p>
           {resolved.holders.length === 0
             ? <p className="og-hint">{t("organization.orgRoles.resolveNone")}</p>
@@ -361,35 +354,17 @@ function OrgRoleDialog({ role, onClose, onSaved }: {
   const t = useT();
   const [name, setName] = useState(role?.name ?? "");
   const [description, setDescription] = useState(role?.description ?? "");
-  const [limitAmount, setLimitAmount] = useState(role?.approvalLimit ? String(role.approvalLimit.amount) : "");
-  const [limitCurrency, setLimitCurrency] = useState(role?.approvalLimit?.currency ?? defaultCurrency());
-
-  const parsedLimit = (): ApprovalLimit | null | undefined => {
-    const trimmed = limitAmount.trim();
-    if (!trimmed) return role?.approvalLimit ? null : undefined;
-    return { amount: Number(trimmed), currency: limitCurrency.trim().toUpperCase() };
-  };
 
   return <FormDialog
     title={role ? t("organization.orgRoles.editTitle", { name: role.name }) : t("organization.orgRoles.create")}
     action={t("organization.save")}
-    disabled={!name.trim() || (Boolean(limitAmount.trim()) && (!Number.isFinite(Number(limitAmount)) || Number(limitAmount) < 0 || !/^[A-Za-z]{3}$/.test(limitCurrency.trim())))}
+    disabled={!name.trim()}
     onClose={onClose}
     onSubmit={() => {
-      const approvalLimit = parsedLimit();
+      const fields = { name: name.trim(), description: description.trim() };
       return role
-        ? capability(orgRoleCapabilities.update.id, {
-            id: role.id,
-            name: name.trim(),
-            description: description.trim(),
-            ...(approvalLimit !== undefined ? { approvalLimit } : {}),
-            expectedVersion: role.version,
-          }).then(onSaved)
-        : capability(orgRoleCapabilities.create.id, {
-            name: name.trim(),
-            description: description.trim(),
-            ...(approvalLimit ? { approvalLimit } : {}),
-          }).then(onSaved);
+        ? capability(orgRoleCapabilities.update.id, { id: role.id, ...fields, expectedVersion: role.version }).then(onSaved)
+        : capability(orgRoleCapabilities.create.id, fields).then(onSaved);
     }}>
     <label className="og-field">
       {t("organization.name")}
@@ -399,17 +374,6 @@ function OrgRoleDialog({ role, onClose, onSaved }: {
       {t("organization.description")}
       <input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={400}/>
     </label>
-    <div className="og-attr-grid">
-      <label className="og-field">
-        {t("organization.orgRoles.limitAmount")}
-        <input type="number" min="0" step="any" value={limitAmount} onChange={(e) => setLimitAmount(e.target.value)} placeholder="50000"/>
-      </label>
-      <label className="og-field">
-        {t("organization.orgRoles.limitCurrency")}
-        <input value={limitCurrency} onChange={(e) => setLimitCurrency(e.target.value.toUpperCase())} maxLength={3} placeholder={t("organization.orgRoles.limitCurrencyPlaceholder")}/>
-      </label>
-    </div>
-    <p className="og-hint">{t("organization.orgRoles.limitHint")}</p>
   </FormDialog>;
 }
 
