@@ -4,7 +4,7 @@
 mod templates;
 
 use crate::{
-    draw::{color_of, head, pill, searched},
+    draw::{head, marks, pill, searched},
     flow::{self, Plain},
     import,
 };
@@ -26,7 +26,7 @@ use ows_ui::{
         Worded, column, glyph, icon_button, lifted, quiet, row, small_button, symbol,
         toast_problem, waiting_rows,
     },
-    pieces::{ground, middle, soft_tile, star, wash},
+    pieces::{ground, middle, star, wash},
 };
 use serde_json::{Value, json};
 use templates::{Approval, Template, topic_name};
@@ -244,7 +244,7 @@ impl Discover {
             let text = cx.text(&format!("flows.example.{example}"));
             let label = cx.text(&format!("flows.example.{example}Label"));
             pill(format!("example {example}"), label, false, cx)
-                .bg(paint.card)
+                .bg(paint.surface_tonal)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     let text = text.clone();
                     this.description.update(cx, |description, cx| {
@@ -283,64 +283,161 @@ impl Discover {
             .on_click(cx.listener(|this, _, window, cx| this.describe(window, cx)))
             .named("describe");
         let note = quiet(cx.text(refused.unwrap_or("flows.describe.note")), cx);
-        column()
+        let title = row()
+            .items_baseline()
             .gap(px(12.))
+            .px(px(8.))
             .child(
-                column()
-                    .p(px(12.))
-                    .gap(px(8.))
-                    .bg(paint.card)
-                    .border_1()
-                    .border_color(paint.card_outline)
-                    .rounded(px(12.))
-                    .shadow(lifted())
-                    .child(field)
-                    .children(self.problem.clone().map(|problem| {
-                        row()
-                            .items_start()
-                            .gap(px(8.))
-                            .px(px(8.))
-                            .text_color(paint.error)
-                            .child(symbol("error").size(px(18.)).flex_none())
-                            .child(div().min_w_0().child(problem))
-                    }))
-                    .child(
-                        row()
-                            .gap(px(12.))
-                            .pl(px(8.))
-                            .child(note.flex_1().min_w_0())
-                            .child(make),
-                    ),
+                div()
+                    .flex_none()
+                    .font_weight(ows_ui::MEDIUM)
+                    .child(cx.text("flows.describe.title")),
             )
-            .when(!words, |box_| {
-                let examples = row()
-                    .justify_center()
-                    .gap(px(8.))
-                    .flex_wrap()
-                    .children(examples);
-                box_.child(examples)
-            })
+            .child(note.flex_1().min_w_0());
+        let examples = row()
+            .flex_1()
+            .min_w_0()
+            .gap(px(8.))
+            .flex_wrap()
+            .when(!words, |row| row.children(examples));
+        column().child(
+            column()
+                .p(px(12.))
+                .gap(px(8.))
+                .bg(paint.card)
+                .border_1()
+                .border_color(paint.card_outline)
+                .rounded(px(12.))
+                .shadow(lifted())
+                .child(title)
+                .child(field)
+                .children(self.problem.clone().map(|problem| {
+                    row()
+                        .items_start()
+                        .gap(px(8.))
+                        .px(px(8.))
+                        .text_color(paint.error)
+                        .child(symbol("error").size(px(18.)).flex_none())
+                        .child(div().min_w_0().child(problem))
+                }))
+                .child(
+                    row()
+                        .items_end()
+                        .gap(px(12.))
+                        .pl(px(8.))
+                        .child(examples)
+                        .child(make),
+                ),
+        )
     }
 
-    /// The template that is offered first, and how many are offered so in turn.
-    fn first(&self) -> Option<(&Template, usize)> {
-        let ready: Vec<_> = self
-            .templates
-            .iter()
-            .filter(|one| one.definition.is_some())
-            .collect();
-        let all = if ready.is_empty() {
-            self.templates.iter().collect()
-        } else {
-            ready
-        };
-        let template = *all.get(self.featured % all.len().max(1))?;
-        Some((template, all.len()))
+    /// The templates that are offered in turn, from the first on.
+    fn offered(&self) -> Vec<&Template> {
+        let has = |one: &&Template| one.definition.is_some();
+        let mut all: Vec<_> = self.templates.iter().filter(has).collect();
+        if all.is_empty() {
+            all = self.templates.iter().collect();
+        }
+        let first = self.featured % all.len().max(1);
+        all.rotate_left(first);
+        all
     }
-    /// The same on a card: what it is for, what it joins, and one button.
-    fn star(&self, cx: &mut Context<Self>) -> Option<Div> {
+    fn turn(&mut self, by: usize, many: usize, cx: &mut Context<Self>) {
+        self.featured = (self.featured + by) % many;
+        cx.notify();
+    }
+    /// What is offered: one with all it does, and beside it what comes next.
+    fn offers(&self, across: u16, cx: &mut Context<Self>) -> Option<Div> {
         let paint = cx.paint();
-        let (template, many) = self.first()?;
+        let offered = self.offered();
+        let many = offered.len();
+        let first = self.star(offered.first()?, cx);
+        let arrows = [
+            (
+                "previous",
+                "chevron_left",
+                "flows.studio.previous",
+                many - 1,
+            ),
+            ("next", "chevron_right", "flows.studio.next", 1),
+        ];
+        let arrows = arrows.map(|(name, icon, label, by)| {
+            icon_button(name, icon, cx.text(label))
+                .on_click(cx.listener(move |this, _, _, cx| this.turn(by, many, cx)))
+                .named(name)
+        });
+        let title = row()
+            .justify_between()
+            .child(
+                div()
+                    .text_size(px(16.))
+                    .line_height(px(24.))
+                    .font_weight(ows_ui::MEDIUM)
+                    .child(cx.text("flows.studio.featured")),
+            )
+            .when(many > 1, |title| {
+                title.child(row().gap(px(4.)).children(arrows))
+            });
+        let next: Vec<_> = (1..usize::from(across).min(many))
+            .map(|by| {
+                let template = offered[by];
+                let ground = if by == 1 {
+                    paint.tertiary_container
+                } else {
+                    paint.primary_container
+                };
+                let line = paint.primary;
+                column()
+                    .id(("next", by))
+                    .role(Role::Button)
+                    .aria_label(template.name.clone())
+                    .tab_index(0)
+                    .relative()
+                    .w(gpui::relative(0.22))
+                    .flex_none()
+                    .p(px(20.))
+                    .gap(px(12.))
+                    .rounded(px(12.))
+                    .border_1()
+                    .border_color(gpui::transparent_black())
+                    .bg(wash(ground, paint.card))
+                    .cursor_pointer()
+                    .hover(move |card| card.border_color(line))
+                    .focus_visible(move |card| card.border_color(line))
+                    .children(
+                        (template.definition.as_ref())
+                            .map(|definition| marks(definition, 3, 24., cx)),
+                    )
+                    .child(
+                        div()
+                            .font_weight(ows_ui::MEDIUM)
+                            .line_height(px(20.))
+                            .child(template.name.clone()),
+                    )
+                    .child(div().flex_1())
+                    .child(
+                        row()
+                            .justify_end()
+                            .text_color(paint.primary)
+                            .child(symbol("chevron_right").size(px(20.))),
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| this.turn(by, many, cx)))
+                    .named(format!("next {by}"))
+            })
+            .collect();
+        Some(
+            column().gap(px(12.)).child(title).child(
+                row()
+                    .items_stretch()
+                    .gap(px(12.))
+                    .child(first)
+                    .children(next),
+            ),
+        )
+    }
+    /// A template on a card: what it is for, what it joins, and one button.
+    fn star(&self, template: &Template, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
         let id = template.id.clone();
         // The one that is offered because something waits for the person says why, and what it would look at.
         let is_for_you = template.id == "business-review";
@@ -380,23 +477,6 @@ impl Discover {
                 .child(line("check", cx.text("flows.studio.reviewTask")))
                 .child(line("pause_circle", cx.text("flows.studio.inactive")))
         });
-        let arrows = [
-            (
-                "previous",
-                "chevron_left",
-                "flows.studio.previous",
-                many - 1,
-            ),
-            ("next", "chevron_right", "flows.studio.next", 1),
-        ];
-        let arrows = arrows.map(|(name, icon, label, by)| {
-            icon_button(name, icon, cx.text(label))
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.featured = (this.featured + by) % many;
-                    cx.notify();
-                }))
-                .named(name)
-        });
         let kicker = row()
             .gap(px(6.))
             .text_size(px(12.))
@@ -406,16 +486,23 @@ impl Discover {
             .child(icon)
             .child(label);
         let make = small_button("use-featured")
+            .primary()
             .disabled(template.definition.is_none())
             .loading(self.making.as_ref() == Some(&id))
             .worded(cx.text("flows.templates.use"))
             .on_click(cx.listener(move |this, _, window, cx| this.start(&id, window, cx)))
             .named("use-featured");
-        let words = column()
+        let joins = template.definition.as_ref().filter(|_| !is_for_you);
+        let joins = joins.map(|definition| marks(definition, 5, 28., cx));
+        column()
             .flex_1()
-            .min_w(px(320.))
+            .min_w_0()
             .gap(px(6.))
             .p(px(20.))
+            .bg(paint.card)
+            .border_1()
+            .border_color(paint.card_outline)
+            .rounded(px(12.))
             .child(kicker)
             .child(
                 div()
@@ -432,32 +519,15 @@ impl Discover {
                     .is_none()
                     .then(|| self.lacks(template, cx)),
             )
-            .child(row().pt(px(10.)).child(make));
-        let turns = row()
-            .absolute()
-            .right(px(12.))
-            .bottom(px(12.))
-            .gap(px(4.))
-            .children(arrows);
-        let joins = template.definition.as_ref().map(|definition| {
-            row()
-                .justify_center()
-                .min_w(px(280.))
-                .px(px(32.))
-                .self_stretch()
-                .child(joined(definition, cx))
-        });
-        Some(
-            row()
-                .relative()
-                .bg(paint.card)
-                .border_1()
-                .border_color(paint.card_outline)
-                .rounded(px(12.))
-                .child(words)
-                .children(joins)
-                .when(many > 1, |card| card.child(turns)),
-        )
+            .child(div().flex_1())
+            .child(
+                row()
+                    .pt(px(10.))
+                    .gap(px(12.))
+                    .justify_between()
+                    .child(div().flex_1().min_w_0().children(joins))
+                    .child(make),
+            )
     }
 }
 
@@ -498,7 +568,7 @@ impl Render for Discover {
         let body = middle(1040.)
             .gap(px(24.))
             .children(failed)
-            .children(self.star(cx))
+            .children(self.offers(across, cx))
             .child(self.templates(across, cx))
             .when(waits, |page| page.child(waiting_rows(6)));
         let band = div()
@@ -518,21 +588,6 @@ impl Render for Discover {
             ),
         )
     }
-}
-
-/// What a flow joins, large and on one line: what starts it, and its first steps.
-fn joined(definition: &Value, cx: &gpui::App) -> Div {
-    let paint = cx.paint();
-    let marks = crate::words::marks(definition)
-        .into_iter()
-        .take(4)
-        .enumerate();
-    row().children(marks.map(|(at, icon)| {
-        let line = div().w(px(28.)).h(px(2.)).bg(paint.outline_variant);
-        row()
-            .when(at > 0, |shown| shown.child(line))
-            .child(soft_tile(icon, color_of(icon, cx), 56., cx))
-    }))
 }
 
 /// The other ways a flow begins: from a file, and from nothing.

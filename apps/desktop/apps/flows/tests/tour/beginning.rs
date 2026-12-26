@@ -10,6 +10,12 @@ fn templates(look: &str, language: Language) {
         return;
     };
     tour.wait("use-featured");
+    // What comes next stands beside what is offered, and takes its place when it is pressed or turned to.
+    tour.wait("next 1");
+    tour.shot("offers");
+    tour.click("next 1");
+    tour.shot("offers-next");
+    tour.click("previous");
     tour.click("search-templates");
     tour.write(if language == Language::Chinese {
         "议程"

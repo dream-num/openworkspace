@@ -326,10 +326,11 @@ impl Discover {
         // Those of one topic stand together, in the order the topics have above.
         let mut shown: Vec<(&'static str, &Template)> = vec![];
         // The one on the large card is not offered twice, unless something else is looked for.
-        let first = self.first().filter(|_| !filtered);
+        let offered = self.offered();
+        let first = offered.first().filter(|_| !filtered);
         for template in &self.templates {
             let topics = template.topics();
-            if first.is_some_and(|(first, _)| first.id == template.id)
+            if first.is_some_and(|first| first.id == template.id)
                 || self.topic.is_some_and(|topic| !topics.contains(&topic))
                 || !query.is_empty() && !template.has(&query, cx)
             {
