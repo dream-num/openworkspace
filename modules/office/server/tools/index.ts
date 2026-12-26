@@ -467,14 +467,19 @@ export const office: ServerModule = {
         acts: [{ act: "read", resource: "drive.file", target: "id" }],
         description: "Reads cells of a spreadsheet: the range asked for, or everything the sheet holds. Answers with the workbook's sheets, the range read, its values row by row with formulas already worked out, and the formulas themselves by cell. Set includeSheets to false to omit the workbook inventory.",
         input: { type: "object", required: ["id"], properties: { id, sheet, range: { type: "string", description: "The cells to read, such as A1:D20 or B2. Left out, it is all the sheet's content." }, sheetId: { type: "string", minLength: 1, description: "Stable native worksheet id. If a name is given, it must still belong to this id." }, includeSheets: { type: "boolean", description: "Include worksheet names and dimensions. Defaults to true." } } },
-        output: sheetView,
-      }, ({ id: given, sheet: name, range, sheetId, includeSheets }, context) => inWorkbook(context, given, undefined, async (_api, workbook) => {
-        const read = (names?: ReadonlyMap<string, string>) => readSheet(workbook, present(name), present(range), { sheetId, includeSheets, ...names ? { names } : {} });
-        const first = read();
-        // A mention's field reads with its person's name now (MN2, PAT-05).
-        const names = first.mentions ? await currentNames(context, Object.values(first.mentions).flat().map((mention) => mention.id)) : undefined;
-        return names?.size ? read(names) : first;
-      })),
+        output: { ...sheetView, properties: { ...sheetView.properties, revision: { type: "integer", description: "Native workbook revision for a full read by worksheet id." } } },
+      }, async ({ id: given, sheet: name, range, sheetId, includeSheets }, context) => {
+        const file = await fileOf(context, given, "sheet");
+        const { result } = await onUnit(context, file, workbooks, undefined, async (_api, workbook, revision) => {
+          const read = (names?: ReadonlyMap<string, string>) => readSheet(workbook, present(name), present(range), { sheetId, includeSheets, ...names ? { names } : {} });
+          const first = read();
+          // A mention's field reads with its person's name now (MN2, PAT-05).
+          const names = first.mentions ? await currentNames(context, Object.values(first.mentions).flat().map((mention) => mention.id)) : undefined;
+          const view = names?.size ? read(names) : first;
+          return sheetId && !range ? { ...view, revision } : view;
+        });
+        return result;
+      }),
       capability<{ id: string; sheet?: string; cell?: string; rows: unknown; expectedRevision?: number }>({
         ...command, id: "office.sheet.write", acts: [{ act: "edit", resource: "drive.file", target: "id" }], idempotent: true,
         description: "Writes rows of cells into a spreadsheet, starting at one cell and going right and down. A cell is text, a number, true or false, or null to empty it; text that starts with = is a formula. A sheet that is named and does not exist is added. Answers with the cells written, formulas worked out.",

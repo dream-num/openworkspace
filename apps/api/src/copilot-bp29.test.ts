@@ -541,6 +541,7 @@ onBothDatabases("BP29: workspace connectors (CRM + uploaded code + fake GitHub),
   assert.equal(createdDeck.body.slides.length, 2);
 
   // --- COP-BP-AT-07: Standard image generation & editing ---
+  const modelRequests = async () => (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as { path: string; tools?: string[]; image?: string }[];
   const genImg = await adaCap("copilot.image.generate", { prompt: "Minimal geometric workspace icon", shape: "square" });
   assert.equal(genImg.status, 200, JSON.stringify(genImg.body));
   assert.equal(genImg.body.mode, "generate");
@@ -559,6 +560,8 @@ onBothDatabases("BP29: workspace connectors (CRM + uploaded code + fake GitHub),
   assert.equal(editImg.body.mediaType, "image/png");
   assert.equal(editImg.body.width, 24);
   assert.equal(editImg.body.height, 16);
+  const imageEdit = (await modelRequests()).findLast(request => request.path === "/v1/images/edits");
+  assert.equal(imageEdit?.image, genImg.body.data);
 
   // --- COP-BP-AT-08: Connected workspace apps & Private Organizational AI isolation ---
   const appsStatus = await callMcp("copilot_apps_status", {}, adaMcp);
@@ -654,7 +657,6 @@ onBothDatabases("BP29: workspace connectors (CRM + uploaded code + fake GitHub),
     providerId: `${moduleId}.surface`,
   });
 
-  const modelRequests = async () => (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as { path: string; tools?: string[] }[];
   const beforeLookup = (await modelRequests()).length;
   // 1) From Docs (`office`): invokes unified X8 CRM operation (`acme_generic_crm__lookup`)
   await scriptModel([

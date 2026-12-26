@@ -1375,7 +1375,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           const cited = answerSources(live.record);
           if (entry.id === "mail.external.set" && live.mailReview) input = live.mailReview.check(input);
           if (created && entry.id === "office.document.create") finishCreation = reserveOfficeOutput(created, input, await copilotMessages(live.base));
-          const result = await confirmed(live, call, { capability: entry.id, effect: entry.effect, description: cited ? entry.id : as?.description ?? entry.description, ...(!cited && as?.title ? { title: as.title } : {}), ...(cited ? {} : { shown: input }) }, input, context, signal, async () => {
+          const response = await confirmed(live, call, { capability: entry.id, effect: entry.effect, description: cited ? entry.id : as?.description ?? entry.description, ...(!cited && as?.title ? { title: as.title } : {}), ...(cited ? {} : { shown: input }) }, input, context, signal, async () => {
             const refusal = await checkAction(live, { capability: entry.id, effect: entry.effect } as AgentTool, given);
             if (refusal && !refusal.allow) {
               live.gates.set(call, refusal);
@@ -1393,6 +1393,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             }
             return current;
           });
+          const result = entry.id === "mail.message.search" ? mailEvidence(response, (input as { folder?: string }).folder) : response;
           if (live.memberSources) {
             const projected = personalResult(entry.id, result);
             return { text: clip(JSON.stringify(projected), TOOL_TEXT), isError: false };
@@ -1404,7 +1405,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           const exportFormat = typeof (input as { format?: unknown } | undefined)?.format === "string" ? (input as { format?: string }).format : undefined;
           const output = entry.id === "office.document.export" && selected.some(item => item.entry.id === "workspace.task.get")
             ? await officeCopy(live, result, signal, exportFormat)
-            : entry.id === "mail.message.search" ? mailEvidence(result, (input as { folder?: string }).folder) : result;
+            : result;
           // A provider can report a failed tool in a successful transport envelope.
           // Reject it before recording a receipt, preview or citation.
           if ((entry.id === "automation.connection.read" || entry.id === "automation.datanode.read") &&
@@ -2247,7 +2248,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       // Keep legitimate questions about the target range. A claimed save needs a receipt.
       if (live.sheetEdit && result.state === "done") {
         const saved = live.officeSaves?.get(live.sheetEdit);
-        if (!saved && claimsSheetSave(result.answer)) {
+        const failedWrite = live.record.steps.some(step => step.capability === "office.sheet.write" && step.outcome === "failed");
+        if (!saved && (failedWrite || claimsSheetSave(result.answer))) {
           result = { state: "failed", answer: "", error: (await copilotMessages(live.base))("copilot.lookup.cells") };
         } else if (saved?.worktree) {
           result.answer = (await copilotMessages(live.base))("copilot.output.reviewDraft");
@@ -2560,7 +2562,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       if (totalRow) {
         // Bind the same native file, worksheet and read reference as the summary action.
         selectedSheet("summarizeSheet", resolved);
-        if (!resolved?.resources[0].may.edit || resolved.refused.length || resolved.resources[0].revision === undefined) {
+        if (!resolved?.resources[0].may.edit || resolved.refused.length) {
           throw new WorkspaceError("forbidden", (await copilotMessages(context))("copilot.lookup.editRequired"));
         }
       } else if (input.sheetAction) bounded = selectedSheet(input.sheetAction, resolved);
@@ -3217,7 +3219,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             flowQueued: (call: string) => live.queuedFlows?.has(call) === true,
           }),
           ...(directRead && { initialRead: directRead }),
-          ...(totalRow && { totalRowRevision: main!.revision }),
+          totalRow,
           ...(evidence?.prior && { initialRead: evidence.prior }),
           ...(calendarFollowUp && !intent?.publicSources && intent?.sources.includes("calendar") && dates.length === 0
             && evidence?.reuseCalendar && evidence.has("calendar_event_list") && { initialRead: { name: "calendar_event_list", input: priorRanges[0] } }),

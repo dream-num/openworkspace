@@ -1,5 +1,5 @@
 import { workspaceLink } from "@open-workspace/client-core/server";
-import { useAssistantAvailable } from "@open-workspace/client-core/panels";
+import { currentPack } from "@open-workspace/client-core/interface";
 import { attribute } from "./html";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CELL_ADDRESS, isPage, pageLanguage, siteEventTypes, type SiteNavigationItem } from "@open-workspace/sites-contracts";
@@ -17,7 +17,7 @@ import {
   Table, Trash2, UserPlus, EllipsisVertical, ArrowLeft, X, Video,
 } from "@open-workspace/client-core/ui/icons";
 import { appById, returnLabel } from "@open-workspace/client-core/apps";
-import { closePanel, ensurePanelOpen, useOpenPanel } from "@open-workspace/client-core/panels";
+import { closePanel, ensurePanelOpen, isPanelPinned, useOpenPanel, usePanelApps, usePinnedPanels } from "@open-workspace/client-core/panels";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { focusSecretaryComposer, capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
@@ -96,7 +96,10 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
   const session = useSession();
   const organization = session?.principal?.workspace?.id ?? DEFAULT_WORKSPACE;
   const openPanel = useOpenPanel();
-  const assistantReady = useAssistantAvailable();
+  const assistant = usePanelApps().find(app => app.id === "copilot");
+  usePinnedPanels();
+  const assistantReady = !!assistant;
+  const inHeader = currentPack()?.capabilities?.fileFrameOwnsWorkspacePlaces === false && assistant && isPanelPinned(assistant);
   const showingAssistant = assistantReady && openPanel === "copilot";
   const scope = sessionScope(session);
   const preference = scope ? `sites.copilot.closed:${scope}` : undefined;
@@ -290,7 +293,7 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
       <span className="ss-status" role="status">{status === "saved" && <CloudCheck size={18}/>}{statusText}</span>
       <span className="ss-bar-gap"/>
       {returnTo && <Button icon={ArrowLeft} href={`#${returnTo.route}`}>{t(returnLabel(returnTo))}</Button>}
-      {assistantReady && <button type="button" className="ss-icon" aria-label={t("sites.assistant")} title={t("sites.assistant")} aria-pressed={showingAssistant}
+      {assistantReady && !inHeader && <button type="button" className="ss-icon" aria-label={t("sites.assistant")} title={t("sites.assistant")} aria-pressed={showingAssistant}
         onClick={() => showingAssistant ? closePanel() : ensurePanelOpen("copilot")}><AgentEntryMark size={24}/></button>}
       <a className="ss-icon" href={`#/sites/preview/${site}/${project.version}`} aria-label={t("sites.preview")} title={t("sites.preview")}
         aria-disabled={project.version < 1}><Eye size={24}/></a>

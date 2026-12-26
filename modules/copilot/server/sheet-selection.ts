@@ -11,14 +11,15 @@ export const writeSheetRow = /(?:^|[，。；]|请|然后|再)(?:调用表格写
 /** Derive the only safe append address from a complete active worksheet read.
  * A page, partial range, renamed worksheet or truncated snapshot cannot establish the end. */
 export function totalRowTarget(text: string, sheet: unknown) {
-  let data: { sheet?: unknown; note?: unknown; range?: unknown; values?: unknown };
+  let data: { sheet?: unknown; revision?: unknown; note?: unknown; range?: unknown; values?: unknown };
   try { data = JSON.parse(text); } catch { return; }
   if (typeof sheet !== "string" || !sheet || data?.sheet !== sheet || data.note || typeof data.range !== "string") return;
+  if (typeof data.revision !== "number" || !Number.isSafeInteger(data.revision) || data.revision < 0) return;
   const match = /^A1:([A-Z]+)([1-9]\d*)$/.exec(data.range);
   if (!match || !Array.isArray(data.values) || !data.values.length || data.values.length !== Number(match[2])) return;
   const width = column(match[1]);
   if (data.values.some(row => !Array.isArray(row) || row.length !== width)) return;
-  return { cell: "A" + (data.values.length + 1), width };
+  return { cell: "A" + (data.values.length + 1), width, revision: data.revision };
 }
 
 /** Only attest to writes on the active sheet when Office returned a save receipt. */

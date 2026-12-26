@@ -223,10 +223,10 @@ export function modelMessages(transcript: PiMessage[], linkedFlow?: AgentTask["l
  * The stream function pi calls for every model request: one `ModelService.generate` with the run's use, its text
  * streamed to pi as it arrives and its tool calls handed over at the end. A failure is told in the stream, as pi asks.
  */
-export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "totalRowRevision" | "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" | "starter" | "answerReview" | "projectJudgment">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>, inspectDocuments = false): StreamFn {
+export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "totalRow" | "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" | "starter" | "answerReview" | "projectJudgment">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>, inspectDocuments = false): StreamFn {
   let refresh: (AgentTask["initialRead"] & { draft?: boolean }) | undefined = task.initialRead;
   const worksheet = !task.lookup && task.initialRead?.name === "office_sheet_read" ? task.initialRead : undefined;
-  const totalRow = worksheet && task.totalRowRevision !== undefined;
+  const totalRow = worksheet && task.totalRow;
   let sheetChecked = false;
   let totalAttempted = false;
   let requestedSource = false;
@@ -756,7 +756,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
               throw new Error((await copilotMessages(task.context))("copilot.lookup.cells"));
             }
             totalAttempted = true;
-            args = { id, ...(typeof sheet === "string" && { sheet }), cell: target.cell, rows: [args.values], expectedRevision: task.totalRowRevision! };
+            args = { id, ...(typeof sheet === "string" && { sheet }), cell: target.cell, rows: [args.values], expectedRevision: target.revision };
           }
           const selected = task.selectedSheet;
           if (selected && (call.name === "office_sheet_read" || call.name === "office_sheet_cell_get")) {

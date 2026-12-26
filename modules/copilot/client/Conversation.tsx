@@ -1628,13 +1628,13 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
         <p className="cp-prompt">{conversation.pending.prompt}</p>
         <p className="cp-thinking" role="status"><ProgressActivity size={18} className="cp-spin"/>{t("copilot.thinking")}</p>
       </article>}
-      {conversation.turns.length > 0 && !blocked && !going && !setupStore && inlineDocument(active.resolved) && active.resolved?.resources[0]?.may.edit && <div className="cp-suggestions">
+      {conversation.turns.length > 0 && !blocked && !going && !attachments.length && !setupStore && inlineDocument(active.resolved) && active.resolved?.resources[0]?.may.edit && <div className="cp-suggestions">
         <button type="button" className="cp-chip" onClick={() => {
           if (last?.run.id) void recordImplicitFeedbackSignal(last.run.id, "regenerated", "copilot_answer");
           send(t("copilot.suggest.inlineDocumentSummary"), "text", "inlineDocumentSummary");
         }}>{t("copilot.doc.refreshSummary")}</button>
       </div>}
-      {conversation.turns.length > 0 && !blocked && !going && !setupStore && chatShortcuts.length > 0 && <div className="cp-suggestions">
+      {conversation.turns.length > 0 && !blocked && !going && !attachments.length && !setupStore && chatShortcuts.length > 0 && <div className="cp-suggestions">
         {chatShortcuts.map(key => <button key={key} type="button" className="cp-chip" onClick={() => send(suggestion(key), "text", shortcut(key))}>{suggestion(key)}</button>)}
       </div>}
       <div ref={end}/>

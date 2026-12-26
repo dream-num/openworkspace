@@ -3,7 +3,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { selectedConversationSummary } from "./conversation-summary.ts";
 import type { MailAction, ResolvedContext } from "@open-workspace/copilot-contracts";
 
-function delivered(message: { draft?: boolean; folders?: string[] } | null) {
+export function delivered(message: { draft?: boolean; folders?: string[] } | null) {
   return !message?.draft && !message?.folders?.includes("drafts");
 }
 

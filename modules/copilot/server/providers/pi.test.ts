@@ -390,7 +390,7 @@ test("a cell read binds the native worksheet id without adding a display name", 
 
 const totalRead: AgentTool = {
   ...sheetRead, input: { type: "object", properties: { id: { type: "string" }, sheet: { type: "string" } } },
-  execute: async () => ({ text: JSON.stringify({ sheet: "Costs", range: "A1:B3", values: [["Name", "Cost"], ["Rent", 30], ["Travel", 40]] }), isError: false }),
+  execute: async () => ({ text: JSON.stringify({ sheet: "Costs", revision: 4, range: "A1:B3", values: [["Name", "Cost"], ["Rent", 30], ["Travel", 40]] }), isError: false }),
 };
 
 test("a premature worksheet save claim is reconsidered once, and a confirmed write is read back", async () => {
@@ -410,7 +410,7 @@ test("a premature worksheet save claim is reconsidered once, and a confirmed wri
   const { hooks, after } = recorder();
   const result = await piProvider(models).start({
     system: "S", history: [], prompt: "Add a total row below the data", use: "copilot.chat", maxTurns: 6, context,
-    totalRowRevision: 4, initialRead: { name: totalRead.name, input: { id: "book", sheet: "Costs" } }, officeFiles: new Map(),
+    totalRow: true, initialRead: { name: totalRead.name, input: { id: "book", sheet: "Costs" } }, officeFiles: new Map(),
   }, [totalRead, write], hooks).done;
   assert.equal(result.state, "done");
   assert.equal(asked.length, 3);
@@ -427,7 +427,7 @@ test("a total row cannot redirect the write or submit two rows", async () => {
     const { hooks, after } = recorder();
     const result = await piProvider(models).start({
       system: "S", history: [], prompt: "Ajouter une ligne de totaux", use: "copilot.chat", maxTurns: 5, context,
-      totalRowRevision: 4, initialRead: { name: totalRead.name, input: { id: "book", sheet: "Costs" } },
+      totalRow: true, initialRead: { name: totalRead.name, input: { id: "book", sheet: "Costs" } },
     }, [totalRead, write], hooks).done;
     assert.equal(result.state, "failed");
     assert.deepEqual(after, ["office.sheet.read:ok"]);
