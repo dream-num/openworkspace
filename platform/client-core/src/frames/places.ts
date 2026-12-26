@@ -27,6 +27,12 @@ export interface PageAssistantTool {
   setActive(active: boolean): void;
 }
 
+/** Local actions for an empty conversation. The app keeps its own selection and permission checks. */
+export interface PageAssistantStarters {
+  intro?: string;
+  actions: readonly { label: string; run(): void }[];
+}
+
 /** Optional status indicator rendered over the person's avatar in the account trigger (e.g. Chat quiet hours). */
 export interface PageAccountStatus {
   icon: ReactNode;
@@ -120,6 +126,8 @@ export interface PageSurfaceProps {
   barActions?: ReactNode;
   /** An optional tool for the workspace assistant on this page only. */
   assistantTool?: PageAssistantTool;
+  /** Suggestions that operate on the open page without sending its contents to the conversation. */
+  assistantStarters?: PageAssistantStarters;
   /** Extra bar control placed after the launcher in inline bars (e.g. Mail's MailboxMenu). */
   barAfterLauncher?: ReactNode;
   /** Extra contextual help entry beside the workspace Help Centre link. */

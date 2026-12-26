@@ -10,6 +10,12 @@ The header, Chat drawer, Workbench, Sites, project actions, editor menus and con
 
 Forms checks drafting, suggestions and response summaries separately. Drive offers the AI Overview source control only with an answer model. Ordinary workspace search remains available with indexed sources.
 
+## Before the first question
+
+Workbench and the full assistant offer help across the workspace. Projects offers planning on the list and questions about the open project on its dashboard. Admin suggests settings to review. Other apps use their translated names and can supply actions for the current page. A selected document, message or passage keeps its own shortcuts.
+
+The [browser scenarios](../../tests/copilot.spec.ts) switch pages with the panel open and a question still in the composer. Changing the suggestions leaves that text alone. A pinned conversation or an explicit source selection takes precedence over the page. The app name alone never grants access to what is on screen.
+
 ## Private meeting previews
 
 In the agent's meeting preparation settings, the employee can choose a short Chat preview. Each point links to its source. A single action creates the editable Smart Doc for this meeting. Reopening the card reads current permissions and the current calendar occurrence.

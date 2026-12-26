@@ -370,6 +370,7 @@ test("the composer follows pages silently and only shows a pinned project across
     await expect(side.locator(".cp-dock .cp-context, .cp-source-bar")).toHaveCount(0);
     await expect(side.getByRole("button", { name: "Pin context" })).toHaveCount(0);
     await expect(side.getByText("Summarize this project", { exact: true })).toBeVisible();
+    await expect(side.getByText("How can I help with this project?")).toBeVisible();
     const tools = side.getByRole("button", { name: "Tools", exact: true });
     await tools.click();
     await expect(source).toHaveAttribute("title", "Project · " + title);
@@ -702,6 +703,26 @@ test("@ can narrow a named project to its linked tasks without sending the curre
   }
 });
 
+test("an empty assistant follows Workbench, Projects, Admin and the active app without resetting a draft", async ({ page }) => {
+  await page.goto("/#/workbench");
+  const side = await openPanel(page);
+  await expect(side.getByText("What should I focus on today?")).toBeVisible();
+  await expect(side.getByText("List my most recent files")).toBeVisible();
+  await composer(page).fill("A question in progress");
+  await page.goto("/#/projects");
+  await expect(side.getByText("Help me plan a new project")).toBeVisible();
+  await expect(side.getByText("List my most recent files")).toHaveCount(0);
+  await expect(side.getByText("Summarize this project", { exact: true })).toHaveCount(0);
+  await page.goto("/#/admin");
+  await expect(side.getByText("Which settings would you like to review?")).toBeVisible();
+  await expect(side.getByText("Explain the settings on this page.")).toBeVisible();
+  await page.goto("/#/calendar");
+  await expect(side.getByText("How can I help in Calendar?")).toBeVisible();
+  await expect(side.getByText("Explain the settings on this page.")).toHaveCount(0);
+  await expect(side.getByText("Make a spreadsheet for a monthly budget")).toHaveCount(0);
+  await expect(composer(page)).toHaveValue("A question in progress");
+});
+
 test("from an app without a context provider the panel says Copilot does not see the app, and still answers (SAT-04)", async ({ page }) => {
   await page.goto("/#/contacts");
   const entry = page.locator('button[data-panel="copilot"]');
@@ -719,10 +740,10 @@ test("from an app without a context provider the panel says Copilot does not see
   await expect(page.locator('button[data-panel="copilot"]')).toHaveAttribute("aria-pressed", "true");
   await expectPageContext(side, "This app doesn't share what's on screen with Copilot");
   await expect(side.getByRole("heading", { name: /^Hello/ })).toBeVisible();
-  await script([{ text: "I can read and change your files, sheets and documents, as you could." }]);
-  await side.getByRole("listitem").filter({ hasText: "What can you do for me?" }).click();
-  await expect(side.locator(".cp-prompt")).toHaveText("What can you do for me?");
-  await expect(side.locator(".cp-text")).toHaveText("I can read and change your files, sheets and documents, as you could.");
+  await script([{ text: "I can help you plan how to organize contacts." }]);
+  await side.getByRole("listitem").filter({ hasText: "What can you help me do in Contacts?" }).click();
+  await expect(side.locator(".cp-prompt")).toHaveText("What can you help me do in Contacts?");
+  await expect(side.locator(".cp-text")).toHaveText("I can help you plan how to organize contacts.");
   await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
   await side.getByRole("button", { name: "Close" }).click();
   await expect(panel(page)).toHaveCount(0);

@@ -10,6 +10,7 @@ import { Card } from "@open-workspace/client-core/ui/Card";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { useMeetingScheduler } from "@open-workspace/client-core/meeting-scheduler";
 import { appById, appName } from "@open-workspace/client-core/apps";
+import { useShellContribution, useShellMeta } from "@open-workspace/client-core/frames/shell-store";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { ADMIN_REVIEW, adminReviewTarget, requestEvents, requestOperations, requestPage, type WorkspaceRequest } from "@open-workspace/core/request";
 import { configLayers } from "@open-workspace/core/configuration";
@@ -87,7 +88,7 @@ const VoiceInput = lazy(() => import("@open-workspace/client-core/voice"));
 /** What Copilot sees of the open app, checked by the server, and the selection as it is now. */
 function useActiveContext(enabled: boolean) {
   const generation = useSyncExternalStore(watchSurface, surfaceGeneration);
-  const provider = useMemo(() => enabled ? describeSurface().providerId : undefined, [generation, enabled]);
+  const surface = useMemo(() => enabled ? describeSurface() : undefined, [generation, enabled]);
   const [checked, setChecked] = useState<{ generation: number; resolved: ResolvedContext | null }>();
   useEffect(() => {
     let live = true;
@@ -96,7 +97,7 @@ function useActiveContext(enabled: boolean) {
       .then((answer) => { if (live) setChecked({ generation, resolved: answer }); }, () => { if (live) setChecked({ generation, resolved: null }); });
     return () => { live = false; };
   }, [generation, enabled]);
-  return { resolved: enabled && checked?.generation === generation ? checked.resolved : undefined, generation, provider };
+  return { resolved: enabled && checked?.generation === generation ? checked.resolved : undefined, generation, provider: surface?.providerId, moduleId: surface?.moduleId };
 }
 
 // Read the live selection only when inspecting the page in Tools. Sending still captures it independently.
@@ -634,8 +635,9 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
 }
 
 /** What to ask first, by what is open. */
-function suggestionsFor(resolved: ResolvedContext | null | undefined) {
-  if (resolved?.providerId === providerId("projects", "project") && resolved.sight === "content") return ["summarizeProject", "whatCanYouDo"];
+function suggestionsFor(resolved: ResolvedContext | null | undefined, fallback: string[] = []) {
+  if (resolved?.providerId === providerId("projects", "project") && resolved.sight === "content") return ["summarizeProject"];
+  if (resolved?.providerId === providerId("projects", "detail") && resolved.sight === "content") return ["summarizeDecision"];
   if (resolved?.providerId === providerId("drive", "documents")) return hasDriveDocuments(resolved) ? ["referenceDocuments"] : [];
   if (resolved?.providerId === providerId("drive", "document")) return driveDocument(resolved) ? ["summarizeDriveDocument"] : ["whatCanYouDo"];
   if (inlineDocument(resolved) && resolved?.resources[0]?.may.edit) return ["inlineDocumentSummary", "summarizeFile", "whatCanYouDo"];
@@ -656,10 +658,9 @@ function suggestionsFor(resolved: ResolvedContext | null | undefined) {
     return slideTitle(resolved) && resolved.resources[0]?.may.edit ? ["summarizeSlide", "suggestSlideTitle", "summarizeFile"] : ["summarizeSlide", "summarizeFile", "whatCanYouDo"];
   }
   if (resolved?.sight === "content" && resolved.providerId.endsWith(".sheet")) return ["summarizeSheet", "totalRow", "explainSelection"];
-  if (resolved?.moduleId === "projects") return ["whatCanYouDo"];
   const kind = resolved?.resources[0]?.kind;
-  if (kind && !isContainer(kind)) return ["summarizeFile", "whatCanYouDo"];
-  return ["whatCanYouDo", "recentFiles", "newSheet"];
+  if (kind && !isContainer(kind)) return ["summarizeFile"];
+  return fallback;
 }
 
 interface PrivateThread {
@@ -1338,15 +1339,40 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   };
   // Names likely to be said, for engines that take hints: what is open (VOI-009).
   const hints = conversation.binding ? [bindingName(conversation.binding).slice(0, VOICE_LIMITS.hintLength)].filter(Boolean) : (active.resolved?.resources ?? []).flatMap((entry) => entry.name ? [entry.name.slice(0, VOICE_LIMITS.hintLength)] : []).slice(0, VOICE_LIMITS.hints);
+  // Several apps share a service (e.g. Docs and Sheets). Name the app, never the route or a private selection.
+  const { appId } = useShellMeta();
+  const starters = useShellContribution("assistantStarters");
+  const app = appById(appId ?? page.moduleId ?? "");
+  const name = app && appName(app);
+  const followsPage = !privateThread && !setupStore && !store.personal && !explicit && !conversation.binding;
+  const workspace = app?.id === "workbench" || app?.id === "copilot";
+  const pageStarters = followsPage && !admin && !currentProject ? starters : undefined;
   const suggestion = (key: string) => key === "summarizeChat" && page.resolved?.surfaceId === "chat:thread"
-    ? t("copilot.suggest.summarizeThread") : t(`copilot.suggest.${key}`);
+    ? t("copilot.suggest.summarizeThread") : t(`copilot.suggest.${key}`, { app: name ?? "" });
+  function welcome() {
+    if (setupStore && !store.personal) return t("copilot.setup.help.intro");
+    if (!followsPage) return t("copilot.howCanIHelp");
+    if (admin) return t("copilot.help.settings");
+    if (projectId) return t("copilot.help.project");
+    if (pageStarters?.intro) return pageStarters.intro;
+    if (workspace) return t("copilot.help.workspace");
+    return name ? t("copilot.help.app", { app: name }) : t("copilot.howCanIHelp");
+  }
+  function appSuggestions() {
+    if (!followsPage || pageStarters?.actions.length) return [];
+    if (workspace) return ["priorities", "recentFiles", "whatCanYouDo"];
+    if (app?.id === "projects") return ["planProject", "appHelp"];
+    if (app?.id === "drive") return ["recentFiles", "appHelp"];
+    if (app?.id === "sheet") return ["newSheet", "appHelp"];
+    return name ? ["appHelp", "appWorkflow"] : ["whatCanYouDo"];
+  }
   // Summaries open their own history, while a reply draft writes to the current one.
   const chatShortcuts = page.resolved?.moduleId === "chat" ? suggestionsFor(page.resolved).filter(key =>
     surfaceAction(key)?.field === "chatAction" && (key !== "draftChatReply" || active.resolved)) : [];
   const suggestions = currentProject ? ["summarizeProject", "projectChanges", "projectRisks", "projectReview"]
     : setupStore ? ["setupSite", "setupGroups", "setupPolicy"]
     : admin && !explicit && !conversation.binding ? ["adminPage", "adminAi", "adminReview"]
-    : chatShortcuts.length ? chatShortcuts : suggestionsFor(active.resolved);
+    : chatShortcuts.length ? chatShortcuts : suggestionsFor(active.resolved, appSuggestions());
   const first = who?.principal?.user.name.split(" ")[0];
   const voiceSelection: RunSourceSelection[] = going ? [] : selection.map(item =>
     item.kind === "project" ? { kind: "project", projectId: item.projectId, linkedSince: item.linkedSince } : item);
@@ -1466,7 +1492,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
         {!setupStore && !privateThread && <AgentIntro/>}
         {!setupStore && privateThread && <div className="cp-agent-welcome-mark"><AgentMark store={store} size={56}/></div>}
         {!setupStore && <h2 className="cp-greeting">{first ? t("copilot.greeting", { name: first }) : t("copilot.greetingNoName")}</h2>}
-        <p className="cp-help">{t(setupStore && !store.personal ? "copilot.setup.help.intro" : "copilot.howCanIHelp")}</p>
+        <p className="cp-help">{welcome()}</p>
         {inSlides && (generation !== null || slideNarration !== null || slideImageOffered !== null) && <div className="cp-suggestions">
           {generation !== null && <>
             <button type="button" className="cp-chip" disabled={Boolean(generationReason) || !deck}
@@ -1545,9 +1571,12 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
             {driveOrganizeReason && driveOrganizeReason !== drivePdfAskReason && <p className="cp-plan-note">{driveOrganizeReason}</p>}
           </>}
         </div>}
-        {!blocked && !store.personal && (!showLimited || !!currentProject) && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
+        {!blocked && !store.personal && (!showLimited || !!currentProject) && suggestions.length > 0 && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
           {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", surfaceAction(key)?.action)}>
             {suggestion(key)}</button>)}
+        </div>}
+        {!blocked && !showLimited && !!pageStarters?.actions.length && <div className="cp-suggestions">
+          {pageStarters.actions.map(action => <button key={action.label} type="button" className="cp-chip" onClick={action.run}>{action.label}</button>)}
         </div>}
         {!blocked && !showLimited && !setupStore && starterSkills.length > 0 && <div className="cp-skill-starters" role="group" aria-label={t("copilot.skills.starterLabel")}>
           <span className="cp-skill-starters-label">{t("copilot.skills.starterLabel")}</span>
