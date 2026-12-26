@@ -166,10 +166,11 @@
 .fo-narrow .fo-now { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; }
 .fo-wide { flex-direction: row; gap: 28px; }
 .fo-wide > .fo-left { flex: 0 0 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.fo-wide > ol { flex: 1; min-width: 0; display: grid; padding-inline-start: 28px; border-inline-start: 1px solid var(--wk-line); }
-.fo-wide li { min-width: 0; display: flex; }
+/* One set of columns for all days: the last is as wide as the longest time, which a clock with AM and PM makes longer, and the lines still end together. */
+.fo-wide > ol { flex: 1; min-width: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(104px, max-content); column-gap: 12px; padding-inline-start: 28px; border-inline-start: 1px solid var(--wk-line); }
+.fo-wide li { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: subgrid; }
 .fo-wide li + li { border-block-start: 1px solid var(--wk-line); }
-.fo-day { flex: 1; min-width: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr) 104px; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--wk-on); cursor: pointer; font: var(--ow-font-weight-regular) var(--wk-small); text-align: start; }
+.fo-day { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: subgrid; align-items: center; padding: 0; border: 0; background: none; color: var(--wk-on); cursor: pointer; font: var(--ow-font-weight-regular) var(--wk-small); text-align: start; }
 .fo-day:hover:not(:disabled) { background: var(--wk-fill); }
 .fo-day:disabled { cursor: default; }
 .fo-day > small { font: inherit; color: var(--wk-soft); text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }

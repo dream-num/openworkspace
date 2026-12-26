@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import type { Desk } from "../platform/core/src/desk";
-import { resetPreferences } from "./support/localization";
+import { preferences, resetPreferences } from "./support/localization";
 import { SERVER, startEmpty, tool } from "./support/workspace";
 
 // What a person does inside the widgets of the Workbench desk, and that the app behind each of them has it.
@@ -161,6 +161,43 @@ test("focus time that repeats is given back for the shown day alone, and can be 
     for (const event of new Set([id, ...(await dates()).map(({ event }) => event)])) await capability(request, "calendar.event.delete", { event });
   }
 });
+
+for (const [language, region] of [["en-US", "en-US"], ["zh-CN", "en-US"], ["en-US", "en-GB"]] as const) {
+  test(`every kept time is whole in the focus tile, ${language} with the clock of ${region}`, async ({ page, request }) => {
+    const { preferences: { uiLocale, formatLocale } } = await preferences(request);
+    await capability(request, "localization.preferences.update", { changes: {
+      uiLocale: { value: language, expectedVersion: uiLocale.version }, formatLocale: { value: region, expectedVersion: formatLocale.version },
+    } });
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const events: string[] = [];
+    try {
+      // The longest a time gets: two digits for the hour, before and after noon.
+      for (let ahead = 0; ahead < 8; ahead++) events.push((await capability<{ id: string }>(request, "calendar.event.create", {
+        title: "Quiet hours", eventKind: "focusTime", busy: true, time: { kind: "zoned", start: plain(day(ahead)) + "T10:30:00", end: plain(day(ahead)) + "T12:30:00", timeZone },
+      })).id);
+      await open(page, request, ["calendar.focus", "medium"]);
+      const focus = tile(page, "calendar.focus"), rows = focus.locator(".fo-day");
+      await expect(rows.first()).toHaveAttribute("data-kept", "true");
+      await expect(rows.first()).toContainText(region === "en-US" ? "12:30" : "10:30");
+      const inside = await focus.evaluate(tile => {
+        const card = tile.querySelector(".wk")!, { left, right } = card.getBoundingClientRect(), style = getComputedStyle(card);
+        const [from, to] = [left + parseFloat(style.paddingLeft), right - parseFloat(style.paddingRight)];
+        return [...card.querySelectorAll<HTMLElement>(".fo-day > small, .fo-now *, .wk-do > *")].filter(node => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const text = range.getBoundingClientRect();
+          return text.width > 0 && (text.left < from - 1 || text.right > to + 1 || node.scrollWidth > node.clientWidth + 1 && node.clientWidth > 0);
+        }).map(node => node.textContent);
+      });
+      expect(inside).toEqual([]);
+      // The lines of the days still start and end together.
+      const lines = await rows.locator(".fo-bar").evaluateAll(bars => bars.map(bar => { const { left, width } = bar.getBoundingClientRect(); return [Math.round(left), Math.round(width)].join(); }));
+      expect(new Set(lines).size).toBe(1);
+    } finally {
+      for (const event of events) await capability(request, "calendar.event.delete", { event });
+    }
+  });
+}
 
 test("a decision keeps its place under the hand, and one press never decides two", async ({ page, request }) => {
   const stamp = Date.now();
