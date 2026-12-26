@@ -1994,5 +1994,6 @@ export default {
   "copilot.work.title": "バックグラウンド処理",
   "copilot.work.to": "宛先：{to}",
   "copilot.work.viewTask": "タスクを開く",
-  "copilot.workingOn": "{name} を引き続き処理中"
+  "copilot.workingOn": "{name} を引き続き処理中",
+  "copilot.rules.level.ownGroup": "所属グループ",
 };

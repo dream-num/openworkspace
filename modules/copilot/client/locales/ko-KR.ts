@@ -1994,5 +1994,6 @@ export default {
   "copilot.work.title": "백그라운드 작업",
   "copilot.work.to": "받는 사람: {to}",
   "copilot.work.viewTask": "작업 열기",
-  "copilot.workingOn": "{name} 작업 진행 중"
+  "copilot.workingOn": "{name} 작업 진행 중",
+  "copilot.rules.level.ownGroup": "내가 속한 그룹",
 };

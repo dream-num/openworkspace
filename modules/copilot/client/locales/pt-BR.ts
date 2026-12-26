@@ -1994,5 +1994,6 @@ export default {
   "copilot.work.title": "Trabalho em segundo plano",
   "copilot.work.to": "Para {to}",
   "copilot.work.viewTask": "Abrir tarefa",
-  "copilot.workingOn": "Ainda trabalhando em {name}"
+  "copilot.workingOn": "Ainda trabalhando em {name}",
+  "copilot.rules.level.ownGroup": "um dos seus grupos",
 };

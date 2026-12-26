@@ -1994,5 +1994,6 @@ export default {
   "copilot.work.title": "العمل في الخلفية",
   "copilot.work.to": "إلى {to}",
   "copilot.work.viewTask": "فتح المهمة",
-  "copilot.workingOn": "لا يزال العمل جاريًا على {name}"
+  "copilot.workingOn": "لا يزال العمل جاريًا على {name}",
+  "copilot.rules.level.ownGroup": "إحدى مجموعاتك",
 };
