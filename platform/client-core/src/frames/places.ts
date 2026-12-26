@@ -19,6 +19,14 @@ export interface PageHelpExtras {
   open(): void;
 }
 
+/** A page can offer a tool inside the assistant and open it from its own shortcuts. */
+export interface PageAssistantTool {
+  label: string;
+  content: ReactNode;
+  active: boolean;
+  setActive(active: boolean): void;
+}
+
 /** Optional status indicator rendered over the person's avatar in the account trigger (e.g. Chat quiet hours). */
 export interface PageAccountStatus {
   icon: ReactNode;
@@ -108,8 +116,10 @@ export interface PageSurfaceProps {
   barSearch?: ReactNode;
   /** Page navigation controls (e.g. Calendar date/view controls, Company nav links, Meet code form). */
   barNavigation?: ReactNode;
-  /** Page-specific bar actions (e.g. Drive/Chat/Mail settings, Mail AI toggle, Meet New Meeting). */
+  /** Page-specific bar actions (e.g. Drive/Chat/Mail settings, Meet New Meeting). */
   barActions?: ReactNode;
+  /** An optional tool for the workspace assistant on this page only. */
+  assistantTool?: PageAssistantTool;
   /** Extra bar control placed after the launcher in inline bars (e.g. Mail's MailboxMenu). */
   barAfterLauncher?: ReactNode;
   /** Extra contextual help entry beside the workspace Help Centre link. */
