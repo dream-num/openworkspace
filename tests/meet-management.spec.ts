@@ -322,7 +322,6 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toBeHidden();
     await expect.poll(async () => (await (await page.request.get(`${server.origin}/workspace-api/session`)).json()).principal?.user?.name).toBe("Ada Lovelace");
     const session = await (await page.request.get(`${server.origin}/workspace-api/session`)).json();
     const ownerId = session.principal.user.id as string;

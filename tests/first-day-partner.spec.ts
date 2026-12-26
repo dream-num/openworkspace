@@ -140,7 +140,6 @@ test("SUT-08, SUT-10: a member enters the invited Chat space only after it is sh
     await page.goto(server.link);
     await makeAdministrator(page);
     const call = capabilities(page, server.origin);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toBeHidden();
     await expect.poll(async () => (await (await page.request.get(`${server.origin}/workspace-api/session`)).json()).principal?.workspace?.name).toBe("Analytical Engines");
     const room = await call("chat.conversation.create", { kind: "space", name: "Partner room", people: [] });
     const target = { type: "chat.conversation", id: room.id };

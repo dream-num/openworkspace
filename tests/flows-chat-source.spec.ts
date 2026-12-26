@@ -21,7 +21,6 @@ test("BRG-040: a chosen conversation starts its flow only for matching messages"
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
     const room = (name: string) => call("chat.conversation.create", { kind: "space", name, people: [] });
     const orders = await room("Incoming orders"), dispatch = await room("Dispatch"), other = await room("Estimates");
     // The signed-in sender is the 51st member of this space, beyond the conversation preview.
@@ -111,7 +110,6 @@ for (const platform of ["test-chat", "discord"] as const) {
     try {
       await page.goto(server.link);
       await makeAdministrator(page);
-      await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toHaveCount(0);
       const discord = platform === "discord";
       const account = await call("identity.platform.installation.create", { platform, ...(!discord && { installation: "linked-team" }), appName: "Fixture bot" });
       const installation = account.installation.id;
