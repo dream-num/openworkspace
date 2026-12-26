@@ -388,6 +388,44 @@ test("a cell read binds the native worksheet id without adding a display name", 
   assert.equal(result.answer, "checked");
 });
 
+test("a premature worksheet save claim is reconsidered once, and a confirmed write is read back", async () => {
+  const write: AgentTool = { ...sheetRead, name: "office_sheet_write", capability: "office.sheet.write", effect: "write",
+    input: { type: "object", required: ["id", "cell", "rows"], properties: { id: { type: "string" }, cell: { type: "string" }, rows: { type: "array" } } },
+    execute: async (_call, input) => {
+      assert.deepEqual(input, { id: "book", cell: "A4", rows: [["Total", "=SUM(B2:B3)"]] });
+      return { text: JSON.stringify({ saved: { file: "book" } }), isError: false };
+    } };
+  const { models, asked } = scriptedModels([
+    { text: "I added the total row." },
+    { toolCalls: [{ id: "save", name: write.name, input: { cell: "A4", values: ["Total", "=SUM(B2:B3)"] } }] },
+    { text: "I added the total row." },
+  ]);
+  const { hooks, after } = recorder();
+  const result = await piProvider(models).start({
+    system: "S", history: [], prompt: "Add a total row below the data", use: "copilot.chat", maxTurns: 6, context,
+    initialRead: { name: sheetRead.name, input: { id: "book" } }, officeFiles: new Map(),
+  }, [sheetRead, write], hooks).done;
+  assert.equal(result.state, "done");
+  assert.equal(asked.length, 3);
+  assert.equal(asked[2].tools, undefined);
+  assert.deepEqual(after, ["office.sheet.read:ok", "office.sheet.write:ok", "office.sheet.read:ok"]);
+});
+
+test("a total row cannot redirect the write or submit two rows", async () => {
+  const write: AgentTool = { ...sheetRead, name: "office_sheet_write", capability: "office.sheet.write", effect: "write",
+    execute: async () => assert.fail("unexpected write") };
+  for (const input of [{ id: "other", cell: "A4", values: ["Total"] }, { cell: "A4", values: [["Total"], ["Other"]] }]) {
+    const { models } = scriptedModels([{ toolCalls: [{ id: "save", name: write.name, input }] }]);
+    const { hooks, after } = recorder();
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt: "在数据下方添加合计行", use: "copilot.chat", maxTurns: 5, context,
+      initialRead: { name: sheetRead.name, input: { id: "book" } },
+    }, [sheetRead, write], hooks).done;
+    assert.equal(result.state, "failed");
+    assert.deepEqual(after, ["office.sheet.read:ok"]);
+  }
+});
+
 test("a direct lookup without a successful read cannot publish a guessed answer, even while streaming", async () => {
   const { models } = scriptedModels([{ text: "Invented cell contents." }]);
   const { hooks, events } = recorder();

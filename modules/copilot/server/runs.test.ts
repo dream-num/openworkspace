@@ -522,6 +522,32 @@ test("a delegated tool uses its current grant role and scopes", async () => {
   assert.equal(observed?.delegation?.grant, via.grant);
 });
 
+test("an unverified worksheet edit cannot stream or persist a successful save", async t => {
+  const ref = { workspace: ada.workspace, type: "drive.file", id: "quote" };
+  const surface = { schemaVersion: 1 as const, workspaceId: ada.workspace, contextId: "book", moduleId: "office", surfaceId: "sheet:quote",
+    providerId: "office.sheet", resources: [ref], contentRefs: [], capturedAt: Date.now() };
+  const runs = createRuns({
+    registry: registry([catalogTool("office.sheet.read", "office"), catalogTool("office.sheet.write", "office", "command")]),
+    repository: memoryCopilot(), profiles, settings,
+    contexts: { resolve: async () => ({ ...surface, sight: "file", resources: [{ ref, kind: "sheet", revision: 1, may: { read: true, edit: true } }], refused: [], note: "" }), revisionOf: async () => 1 },
+    provider: { ...scripted(async hooks => {
+      hooks.event({ type: "text.delta", message: "m1", delta: "成功写入" });
+      return { state: "done", answer: "成功写入" };
+    }), toolDiscovery: true },
+  });
+  t.after(() => runs.close());
+  for (const prompt of ["Add a total row below the data", "在数据下方添加合计行", "请读取这份表格，在 A4 开始写一行合计。"]) {
+    const run = await runs.start({ prompt, context: surface }, ada);
+    for await (const event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) {
+      assert.notEqual(event.type, "text.delta");
+    }
+    const result = await runs.read(run.id, ada);
+    assert.equal(result.state, "failed");
+    assert.equal(result.answer, "");
+    assert.equal(result.error, english["copilot.lookup.cells"]);
+  }
+});
+
 test("a concrete spreadsheet proposal can only enter review on the authorized file", async t => {
   const ref = { workspace: ada.workspace, type: "drive.file", id: "allocation" };
   const surface = { schemaVersion: 1 as const, workspaceId: ada.workspace, contextId: "book", moduleId: "office", surfaceId: "sheet:allocation",

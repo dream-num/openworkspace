@@ -5,6 +5,7 @@ import { isInstant, type ITimeService } from "@open-workspace/intl/time";
 import type { Message, ToolDefinition } from "@open-workspace/server-core/models";
 import type { copilotMessages } from "./run-messages.ts";
 import type { AgentTool } from "./agent.ts";
+import { writeSheetRow } from "./sheet-selection.ts";
 import { requestsNewSite } from "./authoring.ts";
 import { bindings, joins, operations, recordDates, startDifference, type Source } from "./lookup-bindings.ts";
 import { historicalDifference, reviewCalculation, supportedClaims, tableFacts } from "./lookup-claims.ts";
@@ -114,6 +115,12 @@ export function eventTimes(result: unknown, prompt: string, time: ITimeService, 
         zone, start: time.toLocal(start, zone), end: time.toLocal(end, zone),
         weekday: new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: zone }).format(Date.parse(start)),
       }));
+      // A single requested local clock is sufficient for a day view. Avoid presenting
+      // the wire timestamps as a second set of meeting times.
+      if (!reference && clocks.length === 1 && clocks[0].zone === result.timeZone && !/\b(?:UTC|GMT)\b/iu.test(prompt)) {
+        const { time: _time, recurrenceId: _recurrenceId, ...details } = event;
+        return { ...details, ...clocks[0] };
+      }
       return { ...event, clocks };
     }
     const { start, end, timeZone } = event.time;
@@ -213,7 +220,7 @@ export function approvalAuthoring(prompt: string) {
 export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp = false, relatedSubject?: string, pendingDate = false) {
   const supplied = /\b(?:following|below|this|pasted)\b[^:\n]{0,35}[:\n]|(?:\u4ee5\u4e0b|\u5982\u4e0b|\u8fd9\u6bb5|\u8fd9\u5c01)[^\uff1a\n]{0,22}[\uff1a\n]/iu.test(prompt);
   const internal = /\b(?:private|our internal|confidential|my files?|our files?|in drive)\b|\u5185\u90e8|\u79c1\u5bc6|\u673a\u5bc6|\u79c1\u6709|\u7f51\u76d8/iu.test(prompt);
-  const change = mutation.test(prompt.replace(/\b(?:do not|don't|never|without)\s+(?:\w+ing|\w+)|\u4e0d\u8981(?:\u53d1\u9001|\u4fee\u6539|\u6539\u52a8|\u8f6c\u53d1)|\u5148\u522b\u53d1\u9001/giu, ""));
+  const change = (!constraint.test(prompt) && writeSheetRow.test(prompt)) || mutation.test(prompt.replace(/\b(?:do not|don't|never|without)\s+(?:\w+ing|\w+)|\u4e0d\u8981(?:\u53d1\u9001|\u4fee\u6539|\u6539\u52a8|\u8f6c\u53d1)|\u5148\u522b\u53d1\u9001/giu, ""));
   const publicSources = web.test(prompt) && !internal && !supplied && !(change && requestsNewSite(prompt));
   const sources = channels.filter(([, pattern]) => pattern.test(prompt)).map(([source]) => source);
   if (calendarFollowUp && !sources.length && /\b(?:time|zone|date|hour|minutes?)\b|\u65f6\u533a|\u65f6\u95f4|\u51e0\u70b9/iu.test(prompt)) sources.push("calendar");

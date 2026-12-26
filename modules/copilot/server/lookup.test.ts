@@ -20,6 +20,13 @@ test("teaching someone to create a file is read-only even when the prompt contai
   assert.equal(lookupIntent("设计一个审批流程，只给出审批步骤和所需字段，不要保存或提交。").tutorial, true);
 });
 
+test("a write at a named cell can include a verification without turning a tutorial into a write", () => {
+  assert.equal(lookupIntent("请读取 A1:B3，在 A4 开始写一行合计，回读核对。").readOnly, false);
+  assert.equal(lookupIntent("请读取 A1:B3，调用表格写入工具在 A4 开始写一行，再核对。").readOnly, false);
+  assert.equal(lookupIntent("教我如何在 A4 开始写一行，再核对。").readOnly, true);
+  assert.equal(lookupIntent("只读，在 A4 开始写一行会怎样？不要写入。").readOnly, true);
+});
+
 test("a directory or a dated meeting question starts with the requested app, never an unrelated search", () => {
   const page = { contextId: "test", moduleId: "groups", surfaceId: "#/groups", providerId: "workspace.general",
     sight: "page" as const, resources: [], refused: [], contentRefs: [], note: "" };
@@ -36,6 +43,10 @@ test("a directory or a dated meeting question starts with the requested app, nev
   const evidence = JSON.stringify(eventTimes({ occurrences: [event] }, meeting, time));
   assert.match(evidence, /Tuesday/);
   assert.match(evidence, /2026-12-29T14:45/);
+  const agenda = JSON.stringify(eventTimes({ timeZone: "Asia/Shanghai", occurrences: [event] }, meeting, time));
+  assert.match(agenda, /2026-12-29T14:45/);
+  assert.doesNotMatch(agenda, /06:45/);
+  assert.match(JSON.stringify(eventTimes({ timeZone: "Asia/Shanghai", occurrences: [event] }, meeting + " and UTC", time)), /06:45/);
   assert.equal(read?.name, "calendar_event_list");
   assert.equal(read?.input.timeZone, "Asia/Shanghai");
   assert.equal(Date.parse(String(read?.input.from)), Date.parse("2026-12-28T16:00:00Z"));
