@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { cell, menu, SERVER, startEmpty } from "./support/workspace";
+import { cell, menu, SERVER, startEmpty, confirmEditCopy } from "./support/workspace";
 
 /*
  * Image files on the server (modules/media, P1.3; decision 0103), beside the page:
@@ -131,14 +131,15 @@ test("a TIFF has no preview in Drive, and Edit makes an image file of it or says
   await expect(page.getByText("No preview available", { exact: true })).toBeVisible();
   await expect(page.locator(".dv-stage img")).toHaveCount(0);
   await page.getByTestId("drive-preview-edit-btn").click();
-  await page.getByTestId("drive-edit-copy-confirm").click();
   const images = async () => (await (await request.get(`${SERVER}/workspace-api/files`)).json() as { id: string; kind: string; name: string }[]).filter((file) => file.kind === "image");
   if (!ready) {
+    await page.getByTestId("drive-edit-copy-confirm").click();
     await expect(page.getByRole("alert")).toHaveText("Editing a TIFF needs the picture service, which this workspace does not run. An administrator can set it up.");
     expect(await images()).toEqual([]);
     return;
   }
-  const canvas = page.getByTestId("image-canvas");
+  const editor = await confirmEditCopy(page);
+  const canvas = editor.getByTestId("image-canvas");
   await expect(canvas).toHaveAttribute("data-width", "60", { timeout: 60_000 });
   await expect(canvas).toHaveAttribute("data-height", "30");
   const [image] = await images();
@@ -162,12 +163,13 @@ test("Edit makes an image file of a HEIC where the service has a reader for it, 
   await cell(page, "Beach.heic").dblclick();
   await expect(page.getByText("No preview available", { exact: true })).toBeVisible();
   await page.getByTestId("drive-preview-edit-btn").click();
-  await page.getByTestId("drive-edit-copy-confirm").click();
   if (!read) {
+    await page.getByTestId("drive-edit-copy-confirm").click();
     await expect(page.getByRole("alert")).toHaveText("This workspace has no reader for HEIC pictures. An administrator can add one, or you can save the picture as JPEG or PNG and upload that.");
     return;
   }
-  await expect(page.getByTestId("image-canvas")).toHaveAttribute("data-width", "60", { timeout: 60_000 });
+  const editor = await confirmEditCopy(page);
+  await expect(editor.getByTestId("image-canvas")).toHaveAttribute("data-width", "60", { timeout: 60_000 });
   await page.goto("/#/files");
   await expect(cell(page, "Beach").locator('img[src^="data:image/webp"]')).toBeVisible();
 });
