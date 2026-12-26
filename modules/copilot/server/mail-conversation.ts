@@ -8,9 +8,9 @@ function delivered(message: { draft?: boolean; folders?: string[] } | null) {
 }
 
 /** A free-form question can inspect delivery metadata. A draft is never evidence of a response. */
-export function mailEvidence(result: unknown) {
+export function mailEvidence(result: unknown, folder?: string) {
   if (!result || typeof result !== "object" || !("messages" in result) || !Array.isArray(result.messages)) return result;
-  const messages = result.messages.filter(delivered);
+  const messages = folder === "drafts" ? [] : result.messages.filter(delivered);
   return { ...result, messages, unsentDraftsExcluded: result.messages.length - messages.length };
 }
 

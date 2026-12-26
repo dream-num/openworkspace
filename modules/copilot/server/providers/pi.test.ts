@@ -388,11 +388,18 @@ test("a cell read binds the native worksheet id without adding a display name", 
   assert.equal(result.answer, "checked");
 });
 
+const totalRead: AgentTool = {
+  ...sheetRead, input: { type: "object", properties: { id: { type: "string" }, sheet: { type: "string" } } },
+  execute: async () => ({ text: JSON.stringify({ sheet: "Costs", range: "A1:B3", values: [["Name", "Cost"], ["Rent", 30], ["Travel", 40]] }), isError: false }),
+};
+
 test("a premature worksheet save claim is reconsidered once, and a confirmed write is read back", async () => {
   const write: AgentTool = { ...sheetRead, name: "office_sheet_write", capability: "office.sheet.write", effect: "write",
-    input: { type: "object", required: ["id", "cell", "rows"], properties: { id: { type: "string" }, cell: { type: "string" }, rows: { type: "array" } } },
+    input: { type: "object", required: ["id", "cell", "rows"], properties: {
+      id: { type: "string" }, sheet: { type: "string" }, cell: { type: "string" }, rows: { type: "array" }, expectedRevision: { type: "integer" },
+    } },
     execute: async (_call, input) => {
-      assert.deepEqual(input, { id: "book", cell: "A4", rows: [["Total", "=SUM(B2:B3)"]] });
+      assert.deepEqual(input, { id: "book", sheet: "Costs", expectedRevision: 4, cell: "A4", rows: [["Total", "=SUM(B2:B3)"]] });
       return { text: JSON.stringify({ saved: { file: "book" } }), isError: false };
     } };
   const { models, asked } = scriptedModels([
@@ -403,8 +410,8 @@ test("a premature worksheet save claim is reconsidered once, and a confirmed wri
   const { hooks, after } = recorder();
   const result = await piProvider(models).start({
     system: "S", history: [], prompt: "Add a total row below the data", use: "copilot.chat", maxTurns: 6, context,
-    initialRead: { name: sheetRead.name, input: { id: "book" } }, officeFiles: new Map(),
-  }, [sheetRead, write], hooks).done;
+    totalRowRevision: 4, initialRead: { name: totalRead.name, input: { id: "book", sheet: "Costs" } }, officeFiles: new Map(),
+  }, [totalRead, write], hooks).done;
   assert.equal(result.state, "done");
   assert.equal(asked.length, 3);
   assert.equal(asked[2].tools, undefined);
@@ -414,13 +421,14 @@ test("a premature worksheet save claim is reconsidered once, and a confirmed wri
 test("a total row cannot redirect the write or submit two rows", async () => {
   const write: AgentTool = { ...sheetRead, name: "office_sheet_write", capability: "office.sheet.write", effect: "write",
     execute: async () => assert.fail("unexpected write") };
-  for (const input of [{ id: "other", cell: "A4", values: ["Total"] }, { cell: "A4", values: [["Total"], ["Other"]] }]) {
+  for (const input of [{ id: "other", cell: "A4", values: ["Total"] }, { cell: "A4", values: [["Total"], ["Other"]] },
+    { cell: "A1", values: ["Total", null] }, { cell: "A4", values: ["Total", null, "Extra"] }]) {
     const { models } = scriptedModels([{ toolCalls: [{ id: "save", name: write.name, input }] }]);
     const { hooks, after } = recorder();
     const result = await piProvider(models).start({
-      system: "S", history: [], prompt: "在数据下方添加合计行", use: "copilot.chat", maxTurns: 5, context,
-      initialRead: { name: sheetRead.name, input: { id: "book" } },
-    }, [sheetRead, write], hooks).done;
+      system: "S", history: [], prompt: "Ajouter une ligne de totaux", use: "copilot.chat", maxTurns: 5, context,
+      totalRowRevision: 4, initialRead: { name: totalRead.name, input: { id: "book", sheet: "Costs" } },
+    }, [totalRead, write], hooks).done;
     assert.equal(result.state, "failed");
     assert.deepEqual(after, ["office.sheet.read:ok"]);
   }

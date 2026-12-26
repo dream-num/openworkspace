@@ -258,7 +258,7 @@ export function pinnedContext(context: ResolvedContext, action?: ChatAction) {
 export const slideActions = ["summarizeSlide", "suggestSlideTitle", "reviseSlideText", "bulletSlideText"] as const;
 export type SlideAction = typeof slideActions[number];
 
-export const sheetActions = ["summarizeSheet", "explainSelection"] as const;
+export const sheetActions = ["summarizeSheet", "explainSelection", "totalRow"] as const;
 export type SheetAction = typeof sheetActions[number];
 
 /** A finished proofreadPassage returns the replacement, or an empty answer when the selected text needs no change. */

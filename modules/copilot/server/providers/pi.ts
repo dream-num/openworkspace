@@ -1,6 +1,6 @@
 import { findParameters, pageBudget, readParameters, readPage, READ_CONTEXT, toolLimit, type ContextPage, type ToolSearch } from "@open-workspace/server-core/agent-access";
 import { answerBody } from "@open-workspace/copilot-contracts";
-import { claimsSheetSave, namedCell, namedCellResult } from "../sheet-selection.ts";
+import { claimsSheetSave, namedCell, namedCellResult, totalRowTarget } from "../sheet-selection.ts";
 import { skillLookup, verifiedLink } from "../search-evidence.ts";
 import { copilotMessages } from "../run-messages.ts";
 import { fitConversation, pageResults } from "../context-pages.ts";
@@ -223,10 +223,10 @@ export function modelMessages(transcript: PiMessage[], linkedFlow?: AgentTask["l
  * The stream function pi calls for every model request: one `ModelService.generate` with the run's use, its text
  * streamed to pi as it arrives and its tool calls handed over at the end. A failure is told in the stream, as pi asks.
  */
-export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "prompt" | "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" | "starter" | "answerReview" | "projectJudgment">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>, inspectDocuments = false): StreamFn {
+export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "totalRowRevision" | "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" | "starter" | "answerReview" | "projectJudgment">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>, inspectDocuments = false): StreamFn {
   let refresh: (AgentTask["initialRead"] & { draft?: boolean }) | undefined = task.initialRead;
   const worksheet = !task.lookup && task.initialRead?.name === "office_sheet_read" ? task.initialRead : undefined;
-  const totalRow = worksheet && /^(?:add a total row below the data|在数据下方添加合计行)$/iu.test(task.prompt.trim());
+  const totalRow = worksheet && task.totalRowRevision !== undefined;
   let sheetChecked = false;
   let totalAttempted = false;
   let requestedSource = false;
@@ -751,8 +751,12 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
               || !Array.isArray(args.values) || !args.values.length || !args.values.every(value => value === null || typeof value === "string")) {
               throw new Error((await copilotMessages(task.context))("copilot.lookup.cells"));
             }
+            const target = totalRowTarget(textOf(last.content), sheet);
+            if (!target || args.cell !== target.cell || args.values.length > target.width) {
+              throw new Error((await copilotMessages(task.context))("copilot.lookup.cells"));
+            }
             totalAttempted = true;
-            args = { id, ...(typeof sheet === "string" && { sheet }), cell: args.cell, rows: [args.values] };
+            args = { id, ...(typeof sheet === "string" && { sheet }), cell: target.cell, rows: [args.values], expectedRevision: task.totalRowRevision! };
           }
           const selected = task.selectedSheet;
           if (selected && (call.name === "office_sheet_read" || call.name === "office_sheet_cell_get")) {

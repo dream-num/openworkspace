@@ -663,7 +663,9 @@ function suggestionsFor(resolved: ResolvedContext | null | undefined, fallback: 
     if (slideTextBox(resolved) && resolved.resources[0]?.may.edit) return ["reviseSlideText", "bulletSlideText", "summarizeSlide", "summarizeFile"];
     return slideTitle(resolved) && resolved.resources[0]?.may.edit ? ["summarizeSlide", "suggestSlideTitle", "summarizeFile"] : ["summarizeSlide", "summarizeFile", "whatCanYouDo"];
   }
-  if (resolved?.sight === "content" && resolved.providerId.endsWith(".sheet")) return ["summarizeSheet", "totalRow", "explainSelection"];
+  if (resolved?.sight === "content" && resolved.providerId.endsWith(".sheet")) {
+    return resolved.resources[0]?.may.edit ? ["summarizeSheet", "totalRow", "explainSelection"] : ["summarizeSheet", "explainSelection"];
+  }
   const kind = resolved?.resources[0]?.kind;
   if (kind && !isContainer(kind)) return ["summarizeFile"];
   return fallback;
@@ -1589,7 +1591,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
             {driveOrganizeReason && driveOrganizeReason !== drivePdfAskReason && <p className="cp-plan-note">{driveOrganizeReason}</p>}
           </>}
         </div>}
-        {!blocked && !store.personal && (!showLimited || !!currentProject) && suggestions.length > 0 && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
+        {!blocked && !attachments.length && !store.personal && (!showLimited || !!currentProject) && suggestions.length > 0 && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
           {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", shortcut(key))}>
             {suggestion(key)}</button>)}
         </div>}

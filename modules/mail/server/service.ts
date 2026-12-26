@@ -1823,6 +1823,16 @@ export function createMail(deps: {
           }
         }
       }
+      // Older native servers omit draft flags from All Mail. Resolve membership before
+      // exposing previews to an agent. A partial draft list cannot prove delivery.
+      if (context.actor.agent && isSelfHostedProvider(mailbox.provider) && page.messages.length &&
+          (effectiveFolder === "all" || query.label) && page.messages.some(message => message.draft === undefined)) {
+        const drafts = await provider.search(context.workspace, access, { folder: "drafts", limit: 100 });
+        const ids = new Set(drafts.messages.map(message => message.id));
+        const partial = drafts.total > drafts.messages.length;
+        page.messages = page.messages.filter(message => !partial || message.draft !== undefined || ids.has(message.id))
+          .map(message => ids.has(message.id) ? { ...message, draft: true } : message);
+      }
       // Drafts queued in the Undo Send window leave Drafts immediately until cancelled or refused.
       if (effectiveFolder === "drafts" && page.messages.length) {
         const visible = [];

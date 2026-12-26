@@ -475,7 +475,7 @@ export const office: ServerModule = {
         const names = first.mentions ? await currentNames(context, Object.values(first.mentions).flat().map((mention) => mention.id)) : undefined;
         return names?.size ? read(names) : first;
       })),
-      capability<{ id: string; sheet?: string; cell?: string; rows: unknown }>({
+      capability<{ id: string; sheet?: string; cell?: string; rows: unknown; expectedRevision?: number }>({
         ...command, id: "office.sheet.write", acts: [{ act: "edit", resource: "drive.file", target: "id" }], idempotent: true,
         description: "Writes rows of cells into a spreadsheet, starting at one cell and going right and down. A cell is text, a number, true or false, or null to empty it; text that starts with = is a formula. A sheet that is named and does not exist is added. Answers with the cells written, formulas worked out.",
         input: {
@@ -483,12 +483,16 @@ export const office: ServerModule = {
           properties: {
             id, sheet: { type: "string", description: "The sheet's name. Left out, it is the first sheet. A name no sheet has adds a sheet." },
             cell: { type: "string", description: "The top left cell of the rows, such as B2. Left out, it is A1." },
+            expectedRevision: { type: "integer", minimum: 0, description: "Write only if the saved workbook is still at the given revision." },
             rows: { ...rowsOfCells, description: "The rows, top to bottom, each a list of cells from left to right." },
           },
         },
         output: sheetView,
-      }, ({ id: given, sheet: name, cell, rows }, context) => inWorkbook(context, given, "office.sheet.write",
-        (api, workbook) => writeRows(api, workbook, present(name), present(cell) ?? "A1", rows))),
+      }, async ({ id: given, sheet: name, cell, rows, expectedRevision }, context) => {
+        const file = await fileOf(context, given, "sheet");
+        return kit.change(context, "office.sheet.write", file, workbooks,
+          (api, workbook) => writeRows(api, workbook, present(name), present(cell) ?? "A1", rows), expectedRevision);
+      }),
       capability<{ id: string; sheetId: string; cell: string }>({
         ...query, id: "office.sheet.cell.get", acts: [{ act: "read", resource: "drive.file", target: "id" }],
         description: "Read one cell by stable worksheet id. Returns its computed scalar and whether it holds ordinary input rather than a formula or rich text.",

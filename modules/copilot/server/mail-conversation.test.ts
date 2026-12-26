@@ -26,6 +26,17 @@ test("only delivered messages count towards a summary or a proposed reply", () =
   assert.throws(() => threadSource({ ...thread, messages: [draft] }), /no delivered messages/);
 });
 
+test("mixed and draft-only search pages never expose an unsent preview as evidence", () => {
+  const sent = { id: "received", preview: "Please confirm" };
+  const draft = { id: "unsent", preview: "Confirmed", draft: true };
+  for (const messages of [[sent, draft], [draft]]) {
+    const result = mailEvidence({ messages }, "all");
+    assert.doesNotMatch(JSON.stringify(result), /Confirmed|unsent"/);
+    assert.deepEqual(result, { messages: messages.filter(row => row === sent), unsentDraftsExcluded: 1 });
+  }
+  assert.deepEqual(mailEvidence({ messages: [sent] }, "drafts"), { messages: [], unsentDraftsExcluded: 1 });
+});
+
 test("a long body keeps its identity, exact characters and final update across complete bounded parts", () => {
   const text = ('A\n"😀"' + "\u0001").repeat(80) + "The final date is Friday.";
   const input = { subject: "Receipts", messages: [{ from: "one", text }, { from: "two", text: "Received." }] };

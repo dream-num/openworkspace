@@ -8,6 +8,19 @@ const column = (letters: string) => [...letters.toUpperCase()].reduce((n, c) => 
 /** An explicit destination and instruction, even when preceded by a read and followed by verification. */
 export const writeSheetRow = /(?:^|[，。；]|请|然后|再)(?:调用表格写入工具)?在\s*[a-z]{1,3}[1-9]\d*\s*(?:开始)?写(?:入)?一行/iu;
 
+/** Derive the only safe append address from a complete active worksheet read.
+ * A page, partial range, renamed worksheet or truncated snapshot cannot establish the end. */
+export function totalRowTarget(text: string, sheet: unknown) {
+  let data: { sheet?: unknown; note?: unknown; range?: unknown; values?: unknown };
+  try { data = JSON.parse(text); } catch { return; }
+  if (typeof sheet !== "string" || !sheet || data?.sheet !== sheet || data.note || typeof data.range !== "string") return;
+  const match = /^A1:([A-Z]+)([1-9]\d*)$/.exec(data.range);
+  if (!match || !Array.isArray(data.values) || !data.values.length || data.values.length !== Number(match[2])) return;
+  const width = column(match[1]);
+  if (data.values.some(row => !Array.isArray(row) || row.length !== width)) return;
+  return { cell: "A" + (data.values.length + 1), width };
+}
+
 /** Only attest to writes on the active sheet when Office returned a save receipt. */
 export function sheetEditRequest(prompt: string, page?: ResolvedContext) {
   if (page?.providerId !== "office.sheet" || page.resources.length !== 1 || page.refused.length) return;

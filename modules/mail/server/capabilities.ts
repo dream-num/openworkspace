@@ -194,6 +194,7 @@ const summarySchema: JsonSchema = {
       properties: { at: { type: "integer", description: "The instant, in milliseconds since 1970." }, offset: { type: "string", pattern: "^[+-]\\d{2}:\\d{2}$", description: "The offset of the sender's clock, such as +08:00, where the provider keeps it." } },
     },
     preview: { type: "string", description: "The start of its text." },
+    draft: { type: "boolean", description: "The provider identified an unsent draft." },
     unread: { type: "boolean" }, starred: { type: "boolean" }, hasAttachment: { type: "boolean" },
     attachments: { type: "array", items: attachmentSchema, description: "Attachment metadata available from the provider, without the file contents." },
     cards: { type: "array", items: cardSchema, description: "Workspace files the current reader can open from this row." },

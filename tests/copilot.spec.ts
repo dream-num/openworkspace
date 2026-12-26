@@ -995,16 +995,31 @@ test("in a sheet Copilot sees the file and the selection, and its reads and writ
   const side = await openPanel(page);
   await expectPageContext(side, /^Range A1(:A1)? · Budget$/);
   await script([
-    { toolCalls: [{ name: "office_sheet_read", arguments: { id, range: "A1:B3" } }] },
     { toolCalls: [{ name: "office_sheet_write", arguments: { id, cell: "A4", rows: [["Total", "=SUM(B2:B3)"]] } }] },
     { text: "I added a **total** row: 1300." },
   ]);
   await composer(page).fill("Add a total row below the costs.");
   await composer(page).press("Enter");
-  await expect(step(page, "office.sheet.read")).toContainText("Done");
+  await expect(step(page, "office.sheet.read")).toHaveCount(2);
+  await expect(step(page, "office.sheet.read")).toContainText(["Done", "Done"]);
   await expect(step(page, "office.sheet.write")).toContainText("Done");
   await expect(side.locator(".cp-text strong")).toHaveText("total");
   await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
+  expect((await tool(request, "office_sheet_read", { id, range: "A4:B4" })).values).toEqual([["Total", 1300]]);
+});
+
+test("the total row shortcut reads, appends and checks the active sheet (COP-03, COP-09)", async ({ page, request }) => {
+  const id = await budget(request, page);
+  const side = await openPanel(page);
+  await expectPageContext(side, /^Range A1(:A1)? · Budget$/);
+  await script([
+    { toolCalls: [{ name: "office_sheet_write", arguments: { cell: "A4", values: ["Total", "=SUM(B2:B3)"] } }] },
+    { text: "The total is 1300." },
+  ]);
+  await side.getByText("Add a total row below the data", { exact: true }).click();
+  await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done", { timeout: 20000 });
+  await expect(step(page, "office.sheet.read")).toHaveCount(2);
+  await expect(step(page, "office.sheet.write")).toHaveCount(1);
   expect((await tool(request, "office_sheet_read", { id, range: "A4:B4" })).values).toEqual([["Total", 1300]]);
 });
 
@@ -2017,6 +2032,8 @@ test("Drive-backed attachments: local PNG upload into Copilot/<conversation>, Dr
   await page.goto("/");
   const side = await openPanel(page);
 
+  const starters = side.locator(".cp-empty .cp-suggestions[role=list]");
+  await expect(starters).toBeVisible();
   // Composer "+" menu offers local upload, Drive picker, and Skills.
   const addButton = side.getByRole("button", { name: "Add to prompt", exact: true });
   await addButton.click();
@@ -2053,6 +2070,7 @@ test("Drive-backed attachments: local PNG upload into Copilot/<conversation>, Dr
   const thumb = tray.locator(".cp-att-thumb");
   await expect(thumb).toBeVisible();
   await expect(thumb).toHaveAttribute("data-state", "ready");
+  await expect(starters).toBeHidden();
   await expect(thumb).toHaveCSS("width", "56px");
   await expect(thumb).toHaveCSS("height", "56px");
   await expect(thumb.locator('img[alt="diagram.png"]')).toBeVisible();

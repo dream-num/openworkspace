@@ -84,6 +84,8 @@ export interface AgentTask {
   stoppedEdit?: () => string | undefined;
   /** Refresh an explicitly named, previously reviewed target through the normal tool gates. */
   initialRead?: { name: string; input: Record<string, unknown> };
+  /** The total row is bound to the active worksheet at this saved revision. */
+  totalRowRevision?: number;
   contextSources?: ContextSources;
   /** Populated only by a successful Studio read. Never parse the skill prompt wrapper for data. */
   readSkill?(source: string): ReadSkill | undefined;

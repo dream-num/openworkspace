@@ -623,6 +623,8 @@ export interface MailPreview {
 /** A message as a list shows it: who, what and when, never its body. */
 export interface MailSummary {
   id: string;
+  /** Whether the provider identified this result as an unsent draft. */
+  draft?: boolean;
   messageId?: string;
   from: string;
   to: string[];

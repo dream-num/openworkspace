@@ -118,6 +118,7 @@ export function gmailProvider(credentials: MailCredentials, options: { fetch?: F
       id: message.id, threadId: message.threadId, ...(messageId ? { messageId } : {}), from: addressesOf(header("From"))[0] ?? "", to: addressesOf(header("To")),
       subject: header("Subject") ?? "", receivedAt: Number(message.internalDate ?? 0), ...(sentDateOf(header("Date")) ? { sent: sentDateOf(header("Date")) } : {}),
       ...(attachments.length ? { hasAttachment: true, attachments } : {}),
+      ...(message.labelIds?.includes("DRAFT") && { draft: true }),
       preview: message.snippet ?? "", unread: (message.labelIds ?? []).includes("UNREAD"), starred: (message.labelIds ?? []).includes("STARRED"), labels: (message.labelIds ?? []).filter(isUserLabel),
     };
   };

@@ -1403,7 +1403,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           }
           const exportFormat = typeof (input as { format?: unknown } | undefined)?.format === "string" ? (input as { format?: string }).format : undefined;
           const output = entry.id === "office.document.export" && selected.some(item => item.entry.id === "workspace.task.get")
-            ? await officeCopy(live, result, signal, exportFormat) : result;
+            ? await officeCopy(live, result, signal, exportFormat)
+            : entry.id === "mail.message.search" ? mailEvidence(result, (input as { folder?: string }).folder) : result;
           // A provider can report a failed tool in a successful transport envelope.
           // Reject it before recording a receipt, preview or citation.
           if ((entry.id === "automation.connection.read" || entry.id === "automation.datanode.read") &&
@@ -2555,7 +2556,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       }
       let bounded: Live["bounded"] = fileSummary ?? starter;
       if (input.slideAction) bounded = selectedSlide(input.slideAction, resolved);
-      if (input.sheetAction) bounded = selectedSheet(input.sheetAction, resolved);
+      const totalRow = input.sheetAction === "totalRow";
+      if (totalRow) {
+        // Bind the same native file, worksheet and read reference as the summary action.
+        selectedSheet("summarizeSheet", resolved);
+        if (!resolved?.resources[0].may.edit || resolved.refused.length || resolved.resources[0].revision === undefined) {
+          throw new WorkspaceError("forbidden", (await copilotMessages(context))("copilot.lookup.editRequired"));
+        }
+      } else if (input.sheetAction) bounded = selectedSheet(input.sheetAction, resolved);
       if (input.docAction === "referenceDocuments") bounded = referencedDocuments(resolved);
       else if (input.docAction === "inlineDocumentSummary") bounded = selectedInlineDocument(resolved);
       else if (input.docAction) bounded = input.docAction === "summarizeDriveDocument" ? selectedDriveDocument(resolved) : selectedDocument(resolved, input.docAction === "proofreadPassage");
@@ -3008,12 +3016,19 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         const reference = resolved?.contentRefs.map(ref => readReference(toolName(ref.capability), ref.input)).find(Boolean);
         const current = reference && currentItem(prompt, resolved?.resources.find(resource => resource.ref.id === reference.input.id)?.name);
         const repeat = intent?.refresh || intent?.related && !!last && last === previous.at(-1);
-        if (ordinary && !bounded && !intent?.tutorial && !live.proposal) live.sheetEdit = sheetEditRequest(prompt, resolved);
+        if (totalRow) {
+          live.sheetEdit = main!.ref.id;
+          tools = tools.filter(tool => tool.capability === "office.sheet.read" || tool.capability === "office.sheet.write");
+          initialTools = tools.map(tool => tool.name);
+        } else if (ordinary && !bounded && !intent?.tutorial && !live.proposal) live.sheetEdit = sheetEditRequest(prompt, resolved);
         const activeSheet = live.sheetEdit && !live.readOnly && resolved?.contentRefs.find(ref =>
           ref.capability === "office.sheet.read" && ref.input.id === live.sheetEdit && !ref.input.range);
         const candidate = activeSheet ? { name: toolName(activeSheet.capability), input: activeSheet.input }
           : intent && appRead(prompt, intent, resolved, timing.time, options.time);
         const directRead = candidate && tools.some(tool => tool.name === candidate.name) ? candidate : undefined;
+        if (totalRow && (!activeSheet || !directRead || !tools.some(tool => tool.capability === "office.sheet.write"))) {
+          throw new WorkspaceError("forbidden", (await copilotMessages(context))("copilot.lookup.editRequired"));
+        }
         if (directRead && initialTools) initialTools = [directRead.name, ...initialTools.filter(name => name !== directRead.name)];
         const evidence = !directRead && intent?.specific && !intent.tutorial && discover && !sheetTarget && !recap && !runbook && !live.linkEvidence &&
           (!resolved || resolved.moduleId === "office") && !filenamePrefix(prompt) && !filenameQuery(prompt)
@@ -3057,7 +3072,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           interactive && purpose === "general" && !sources && workspaceResearch(prompt) && tools.some(tool => tool.capability === sourceSearch) ? researchGuide : "",
           interactive && purpose === "general" && !sources && asksOwnWork(prompt) && tools.some(tool => tool.capability === "workbench.activity.summary") ? ownWorkGuide : "",
           guide,
-          live.sheetEdit && !live.readOnly ? "Read the active worksheet first. For a requested total row below the data, use office_sheet_write with the same file id and sheet name, cell at the first empty row and rows as a nested array. Sum only the data rows in unambiguous numeric amount columns using formulas. Never overwrite data or existing totals. Ask if unclear. Only report a save after a successful write. Distinguish values in the write receipt from a separate read. If verification is requested, read back the saved range before claiming a readback." : "",
+          live.sheetEdit && !live.readOnly && !totalRow ? "Read the active worksheet first. For a requested total row below the data, use office_sheet_write with the same file id and sheet name, cell at the first empty row and rows as a nested array. Sum only the data rows in unambiguous numeric amount columns using formulas. Never overwrite data or existing totals. Ask if unclear. Only report a save after a successful write. Distinguish values in the write receipt from a separate read. If verification is requested, read back the saved range before claiming a readback." : "",
           directRead?.name === "calendar_event_list" ? "Give the meeting title and requested local times. Omit location, response status and edit permissions unless explicitly requested and present in the record." : "",
           editableDocument
             ? "For an explicit request to edit a selected passage, read that passage and then call office_doc_write with mode selection, the exact same id and range including revision, and the complete revised passage. Never guess positions from visible text. If a local edit needs a missing range, ask the person to select the passage. A read or a suggested rewrite cannot save anything. Only report a save after a successful write. If saved.worktree exists, tell the person the draft awaits review and the original is unchanged."
@@ -3202,6 +3217,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             flowQueued: (call: string) => live.queuedFlows?.has(call) === true,
           }),
           ...(directRead && { initialRead: directRead }),
+          ...(totalRow && { totalRowRevision: main!.revision }),
           ...(evidence?.prior && { initialRead: evidence.prior }),
           ...(calendarFollowUp && !intent?.publicSources && intent?.sources.includes("calendar") && dates.length === 0
             && evidence?.reuseCalendar && evidence.has("calendar_event_list") && { initialRead: { name: "calendar_event_list", input: priorRanges[0] } }),
