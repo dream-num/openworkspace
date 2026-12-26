@@ -450,8 +450,11 @@ function catalog(database: PostgresDatabase, reads: string[], bounded = false): 
     async fileLabels(on, workspace, fileId) {
       return (await on.query<FileLabelRow>("SELECT * FROM drive_file_labels WHERE workspace_id = $1 AND file_id = $2 ORDER BY label_id", [workspace, fileId])).rows.map(fileLabelFromRow);
     },
-    async allFileLabels(on, workspace) {
-      return (await on.query<FileLabelRow>("SELECT * FROM drive_file_labels WHERE workspace_id = $1 ORDER BY file_id, label_id", [workspace])).rows.map(fileLabelFromRow);
+    async allFileLabels(on, workspace, fileIds) {
+      return (await on.query<FileLabelRow>(
+        `SELECT * FROM drive_file_labels WHERE workspace_id = $1 ${fileIds ? "AND file_id = ANY($2::text[]) " : ""}ORDER BY file_id, label_id`,
+        fileIds ? [workspace, fileIds] : [workspace],
+      )).rows.map(fileLabelFromRow);
     },
     async fileLabelRules(on, workspace, fileIds) {
       const query = fileLabelRulesQuery("$1", fileIds && "SELECT unnest($2::text[])");
@@ -579,10 +582,10 @@ function catalog(database: PostgresDatabase, reads: string[], bounded = false): 
       )).rows;
       return row && fileLockFromRow(row);
     },
-    async allLockedFiles(on, workspace) {
+    async allLockedFiles(on, workspace, fileIds) {
       return (await on.query<FileLockRow>(
-        `SELECT * FROM drive_file_locks WHERE workspace_id = $1 AND locked = 1 ORDER BY file_id COLLATE "C"`,
-        [workspace],
+        `SELECT * FROM drive_file_locks WHERE workspace_id = $1 AND locked = 1 ${fileIds ? "AND file_id = ANY($2::text[]) " : ""}ORDER BY file_id COLLATE "C"`,
+        fileIds ? [workspace, fileIds] : [workspace],
       )).rows.map(fileLockFromRow);
     },
     async putFileLock(on, workspace, lock) {

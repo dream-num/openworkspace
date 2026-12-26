@@ -521,22 +521,25 @@ export function filesAccess(repository: FilesRepository, authorization: Authoriz
       }
       return { files };
     },
-    /** The catalog as the caller may see it. */
-    async visible(caller: Caller, purpose?: "listing") {
+    /**
+     * The catalog as the caller may see it. With `ids`, only those files and the folders above them, which decide who
+     * reaches a file and whether it is in Trash: a few files cost the same in an organization of any size.
+     */
+    async visible(caller: Caller, purpose?: "listing", ids?: string[]) {
       const context = caller.context;
       // A grant only selects candidates. Resolve placements, current grants,
       // ancestor restrictions and personal marks again on the resulting set.
       // Both calls receive the acting person's original agent restrictions.
-      const shared = purpose === "listing" && repository.catalogForReader && authorization && context
+      const shared = !ids && purpose === "listing" && repository.catalogForReader && authorization && context
         && context.actor.kind === "person" && context.actor.id === caller.user
         ? await (authorization.grantCandidates?.(context, FILE) ?? authorization.sharedWith(context, FILE)) : undefined;
       const catalog = shared && repository.catalogForReader
         ? await repository.catalogForReader(caller.workspace, caller.user, shared)
-        : await repository.catalog(caller.workspace);
+        : await repository.catalog(caller.workspace, ids);
       // Personal stars and first-day markers do not participate in access decisions.
       const [situated, listingMarks] = shared
         ? await Promise.all([placements(caller, catalog), personalMarks(caller, catalog)])
-        : [await placements(caller, catalog, repository, true)];
+        : [await placements(caller, catalog, repository, !ids)];
       const reached = await reach(caller, catalog, situated);
       const marks = listingMarks ?? await personalMarks(caller, catalog);
       const byId = new Map(catalog.map((file) => [file.id, file]));

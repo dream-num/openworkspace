@@ -88,7 +88,7 @@ import { driveSources, isMounted, mountRefusal } from "./sources.ts";
 import { teamDriveCapabilities } from "./team-drives.ts";
 import { fileSearchDefinition, filtersOf, searchFiles, type FileSearchInput } from "./search.ts";
 import { enrichViewsWithLabels, fileLabelSummarySchema, fileLabelsPort, labelCapabilities, labelFieldFilterSchema, matchesLabelFilter, type LabelFieldFilter } from "./labels.ts";
-import { FILES_REPOSITORY, type FilesRepository, type OwnedFile, type StoredContent } from "./repository.ts";
+import { FILES_REPOSITORY, NAMED_FILES, type FilesRepository, type OwnedFile, type StoredContent } from "./repository.ts";
 import { directUpload, sweepUploads, uploadCapabilities, uploadRoutesOf, uploadsOf } from "./uploads.ts";
 import { moveVerification } from "./verify.ts";
 import { partCapabilities, partOf, partRoutesOf, partsOf, stageParts, type StagedParts } from "./parts.ts";
@@ -1281,14 +1281,15 @@ export const files: ServerModule = {
     const capabilities: Capability[] = [
       { ...withdrawSamples(repository, access, (store, caller, id) => changeEntry(store, caller, id, { trashedAt: Date.now() }, [])),
         availability: () => repository.readOnly ? readOnly : { state: "ready" } },
-      capability<{ folder?: string; labelId?: string; labelField?: LabelFieldFilter }>({
+      capability<{ ids?: string[]; folder?: string; labelId?: string; labelField?: LabelFieldFilter }>({
         ...query, id: "drive.file.list",
         acts: [{ act: "reach", resource: "drive.file" }],
-        description: "Lists the files the caller has: their own and those shared with them, documents, spreadsheets, presentations, uploads and the folders they are in. Optionally filters by folder id (folder) or by an organization classification label (labelId) and field value (labelField). Each has an id, a name, a kind, the id of its folder (null at the top, and for a file shared on its own), when it last changed, whether it is the caller's own, their role on it, and attached labels when present. Files in Trash are left out.",
+        description: "Lists the files the caller has: their own and those shared with them, documents, spreadsheets, presentations, uploads and the folders they are in. Optionally keeps only named files (ids), the files of a folder (folder) or those with an organization classification label (labelId) and field value (labelField). Each has an id, a name, a kind, the id of its folder (null at the top, and for a file shared on its own), when it last changed, whether it is the caller's own, their role on it, and attached labels when present. Files in Trash are left out.",
         input: {
           type: "object",
           additionalProperties: false,
           properties: {
+            ids: { type: "array", items: { type: "string", minLength: 1 }, maxItems: NAMED_FILES, description: "Read only these files, leaving out any the caller cannot see or that are in Trash." },
             folder: { type: "string", minLength: 1, description: "Filter to files directly inside this folder id." },
             labelId: { type: "string", minLength: 1, description: "Filter to files carrying this classification label id." },
             labelField: labelFieldFilterSchema,
@@ -1312,19 +1313,20 @@ export const files: ServerModule = {
           throw new WorkspaceError("invalid_input", "Filtering by labelField requires labelId.");
         }
         const caller = callerOf(context);
-        const labeled = await enrichViewsWithLabels(repository, caller.workspace, (await access.visible(caller, "listing")).views);
-        const withApprovals = await approvals.enrichViews(caller.workspace, labeled);
-        const views = await enrichViewsWithDisclosure(caller.workspace, withApprovals);
-        const trashed = trashedIds(views);
-        return views
-          .filter((file) => !trashed.has(file.id) && (!input?.folder || file.parentId === input.folder) && matchesLabelFilter(file.labels, input?.labelId, input?.labelField))
-          .map(({ id, name, kind, parentId, driveId, modifiedAt, owner, role, source, firstDaySample, labels, lock, aiDisclosure }) => ({
-            id, name, kind, parentId, ...(driveId ? { driveId } : {}), modifiedAt, mine: owner.me, role,
-            ...(source ? { source } : {}), ...(firstDaySample && { firstDaySample }),
-            ...(labels?.length ? { labels } : {}),
-            ...(lock?.locked ? { lock } : {}),
-            ...(aiDisclosure?.containsAiGenerated ? { aiDisclosure } : {}),
-          }));
+        const reached = (await access.visible(caller, "listing", input?.ids)).views;
+        // A file is in Trash with the folder it is in, so this is asked before anything is left out.
+        const trashed = trashedIds(reached);
+        const named = input?.ids && new Set(input.ids);
+        const kept = reached.filter((file) => !trashed.has(file.id) && (!named || named.has(file.id)) && (!input?.folder || file.parentId === input.folder));
+        const labeled = (await enrichViewsWithLabels(repository, caller.workspace, kept)).filter((file) => matchesLabelFilter(file.labels, input?.labelId, input?.labelField));
+        const views = await enrichViewsWithDisclosure(caller.workspace, await approvals.enrichViews(caller.workspace, labeled));
+        return views.map(({ id, name, kind, parentId, driveId, modifiedAt, owner, role, source, firstDaySample, labels, lock, aiDisclosure }) => ({
+          id, name, kind, parentId, ...(driveId ? { driveId } : {}), modifiedAt, mine: owner.me, role,
+          ...(source ? { source } : {}), ...(firstDaySample && { firstDaySample }),
+          ...(labels?.length ? { labels } : {}),
+          ...(lock?.locked ? { lock } : {}),
+          ...(aiDisclosure?.containsAiGenerated ? { aiDisclosure } : {}),
+        }));
       }),
       capability<{ query: string; type?: string; cursor?: string; limit?: number }>({
         ...query, id: "drive.file.lookup",
