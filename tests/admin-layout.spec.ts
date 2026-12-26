@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
-import { expectContrast } from "./support/contrast";
+import { call, closeAccounts, prepareAccounts, setAccountLanguage, visit, workIn } from "./support/accounts";
+import { openSettingChoices } from "./support/admin";
+import { colors, expectContrast, expectReadableHover } from "./support/contrast";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { startEmpty } from "./support/workspace";
 
@@ -90,17 +91,181 @@ test("organization service choices show names, keep essential services on and ca
   const row = page.locator('[data-setting-key="workspace.servicesOff"]');
   await expect(row).toContainText("turn off for everyone");
   await row.getByRole("button", { name: "Change" }).click();
-  const calendar = row.getByRole("checkbox", { name: /Calendar/ });
+  const panel = await openSettingChoices(row);
+  const calendar = panel.getByRole("checkbox", { name: /Calendar/ });
   await expect(calendar).toBeVisible();
-  await expect(row.getByRole("checkbox", { name: /Identity/ })).toHaveCount(0);
+  await expect(panel.getByRole("checkbox", { name: /Identity/ })).toHaveCount(0);
   await calendar.check();
-  await row.getByRole("searchbox").fill("chat");
+  await panel.getByRole("searchbox").fill("chat");
   await expect(calendar).toBeHidden();
-  await row.getByRole("searchbox").clear();
+  await panel.getByRole("searchbox").clear();
   await expect(calendar).toBeChecked();
+  await panel.getByRole("button", { name: "Done" }).click();
   await row.getByRole("button", { name: "Cancel" }).click();
   await row.getByRole("button", { name: "Change" }).click();
+  await openSettingChoices(row);
   await expect(calendar).not.toBeChecked();
+});
+
+test("the flow module picker fits both packs and keeps keyboard selections readable", async ({ page, request }) => {
+  await startEmpty({ request });
+  for (const pack of ["google", "slack"]) {
+    await page.goto(`/?pack=${pack}#/admin/automation`);
+    const row = page.locator('[data-setting-key="automation.blockedModules"]');
+    const change = row.getByRole("button", { name: "Change" });
+    await change.click();
+    const trigger = row.locator(".ad-choice-trigger");
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    const panel = await openSettingChoices(row);
+    const search = panel.getByRole("searchbox");
+    await expect(search).toBeFocused();
+    await expect(trigger).toHaveCSS("box-shadow", "none");
+    const review = panel.getByRole("button", { name: "Show selected only" });
+    await expect(review).toBeDisabled();
+    await search.fill("chat");
+    const chat = panel.getByRole("checkbox", { name: "Chat", exact: true });
+    await chat.press("Space");
+    await expect(chat).toBeChecked();
+    await expect(review).toBeEnabled();
+    const label = panel.locator("label").filter({ has: page.getByRole("checkbox", { name: "Chat", exact: true }) });
+    const heading = panel.getByRole("group", { name: "Communication" }).locator(".ad-choice-heading");
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expectToFit(row);
+      await expectToFit(panel);
+      await expect(panel).toBeInViewport({ ratio: 0.99 });
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+        await search.hover();
+        const selected = await colors(label, true);
+        expect(selected.fill).not.toEqual((await colors(heading, true)).fill);
+        await expectContrast(label);
+        await expectContrast(heading.locator("span").last());
+        await label.hover();
+        expect((await colors(label, true)).ink).toEqual(selected.ink);
+        await expectContrast(label);
+        await expectContrast(search, 4.5, "::placeholder");
+        await expectReadableHover(panel.getByRole("button", { name: "Done" }));
+      }
+    }
+    await chat.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveText("Chat");
+    await trigger.press("Escape");
+    await expect(change).toBeFocused();
+    await change.click();
+    await openSettingChoices(row);
+    await expect(chat).not.toBeChecked();
+  }
+});
+
+test("flow restrictions use module names, preserve unavailable choices and keep ids across languages", async ({ browser }) => {
+  const pages = await prepareAccounts(browser);
+  const [admin] = pages;
+  const key = "automation.blockedModules";
+  try {
+    const org = await call<{ id: string }>(admin, "organization.organization.create", { name: "Flow choices" });
+    await workIn(admin, org.id);
+    await call(admin, "admin.setting.change", { key, value: ["retired, legacy"], expectedVersion: 0 });
+    await visit(admin, "#/admin/automation");
+    const row = admin.locator(`[data-setting-key="${key}"]`);
+    await expect(row).toContainText("retired, legacy (unavailable)");
+    await row.getByRole("button", { name: "Change" }).click();
+    const panel = await openSettingChoices(row);
+    const search = panel.getByRole("searchbox", { name: "Search modules" });
+    await search.fill("drive");
+    // Both the files event prefix and the Drive capabilities can be blocked, even though Drive is essential.
+    const files = panel.getByRole("group", { name: "Files & creation" });
+    await expect(files.getByRole("checkbox", { name: "Drive · File events" })).toBeVisible();
+    await expect(files.getByRole("checkbox", { name: "Drive · Actions and other events" })).toBeVisible();
+    await search.fill("Mail");
+    await search.press("Enter");
+    await panel.getByRole("checkbox", { name: "Communication" }).check();
+    await expect(panel.getByRole("checkbox", { name: "Mail", exact: true })).toBeChecked();
+    await search.fill("no-such-module");
+    await expect(panel.getByRole("status")).toHaveText("No matches. Try a different search.");
+    await panel.getByRole("button", { name: "Show selected only" }).click();
+    await expect(panel.getByRole("checkbox", { checked: true })).toHaveCount(2);
+    await panel.getByRole("button", { name: "Done" }).click();
+    await row.getByRole("button", { name: "Save" }).click();
+    await expect(row.locator(".ad-value")).toContainText("Mail");
+    await setAccountLanguage(admin, "zh-CN");
+    await admin.setViewportSize({ width: 390, height: 844 });
+    await visit(admin, "#/admin/automation");
+    await expect(row.locator(".ad-value")).toContainText("邮件");
+    await expect(row).not.toContainText("按 ID 填写");
+    await row.getByRole("button", { name: "更改" }).click();
+    await openSettingChoices(row);
+    const retired = panel.getByRole("checkbox", { name: /retired, legacy/ });
+    await retired.click();
+    await expect(retired).toHaveCount(0);
+    const communication = panel.getByRole("checkbox", { name: "沟通与日程" });
+    await expect(communication).toBeChecked({ indeterminate: true });
+    await expect(panel.getByRole("group", { name: "云盘与文档" })).toBeVisible();
+    const workflows = panel.getByRole("group", { name: "工作流" });
+    await expect(workflows.getByRole("checkbox", { name: "自动化流程" })).toBeVisible();
+    await communication.click();
+    await expect(communication).toBeChecked();
+    await expect(panel.getByRole("checkbox", { name: "聊天", exact: true })).toBeChecked();
+    await communication.uncheck();
+    await expect(panel.getByRole("checkbox", { name: "邮件", exact: true })).not.toBeChecked();
+    await panel.getByRole("checkbox", { name: "邮件", exact: true }).check();
+    await panel.getByRole("searchbox", { name: "搜索模块" }).fill("聊天");
+    await panel.getByRole("checkbox", { name: "聊天", exact: true }).check();
+    await panel.getByRole("button", { name: "完成" }).click();
+    await expectToFit(row);
+    await row.getByRole("button", { name: "保存" }).click();
+    await expect(row.locator(".ad-value")).toContainText("聊天");
+    const settings = await call<{ key: string; own?: { value: string[] } }[]>(admin, "admin.setting.list", { scope: "organization" });
+    expect(settings.find(item => item.key === key)?.own?.value).toEqual(["mail", "chat"]);
+  } finally {
+    await closeAccounts(pages);
+  }
+});
+
+test("personal data connections select departments by path and groups by name with retry", async ({ browser }) => {
+  const pages = await prepareAccounts(browser);
+  const [admin] = pages;
+  try {
+    const org = await call<{ id: string }>(admin, "organization.organization.create", { name: "Connection choices" });
+    await workIn(admin, org.id);
+    const sales = await call<{ id: string }>(admin, "organization.department.create", { name: "Sales" });
+    const team = await call<{ id: string }>(admin, "organization.department.create", { name: "North", parentId: sales.id });
+    const group = await call<{ id: string }>(admin, "organization.group.save", { name: "Data, analytics" });
+    await visit(admin, "#/admin/automation");
+    const departments = "automation.personalConnections.departmentIds";
+    const groups = "automation.personalConnections.groupIds";
+    const row = admin.locator(`[data-setting-key="${departments}"]`);
+    await row.getByRole("button", { name: "Change" }).click();
+    const panel = await openSettingChoices(row);
+    await panel.getByRole("searchbox").fill("north");
+    await panel.getByRole("checkbox", { name: "/Sales/North" }).check();
+    await panel.getByRole("button", { name: "Done" }).click();
+    await row.getByRole("button", { name: "Preview" }).click();
+    await expect(row.getByRole("status").last()).toContainText("/Sales/North");
+    await row.getByRole("button", { name: "Save" }).click();
+    await expect(row.locator(".ad-value")).toHaveText("/Sales/North");
+
+    const list = admin.locator(`[data-setting-key="${groups}"]`);
+    await admin.route("**/capabilities/organization.group.list", route => route.abort(), { times: 1 });
+    await list.getByRole("button", { name: "Change" }).click();
+    await expect(list.getByRole("alert")).toContainText("Could not load");
+    await expect(list.getByRole("button", { name: "Save" })).toBeDisabled();
+    await list.getByRole("button", { name: "Reload" }).click();
+    await openSettingChoices(list);
+    await panel.getByRole("searchbox").fill("analytics");
+    await panel.getByRole("checkbox", { name: "Data, analytics" }).check();
+    await panel.getByRole("button", { name: "Done" }).click();
+    await list.getByRole("button", { name: "Save" }).click();
+    await expect(list.locator(".ad-value")).toHaveText("Data, analytics");
+    const settings = await call<{ key: string; own?: { value: string[] } }[]>(admin, "admin.setting.list", { scope: "organization" });
+    expect(settings.find(item => item.key === departments)?.own?.value).toEqual([team.id]);
+    expect(settings.find(item => item.key === groups)?.own?.value).toEqual([group.id]);
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
 test("Admin forms and tables fit beside the open navigation", async ({ page, request }) => {
