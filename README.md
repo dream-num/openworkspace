@@ -506,8 +506,21 @@ Use these [single-machine sizing estimates](docs/guides/performance.md) as a sta
 
 ## Development & verification
 
+Oxlint uses [@amamo/oxlint-config](oxlint.config.ts) for TypeScript, React and Node.js. [Oxfmt](.oxfmtrc.json) formats the same code and supported project files. Tailwind CSS linting and class sorting use [compare.css](modules/office/client/comparison/compare.css) and apply only to the [Office comparison viewer](modules/office/client/comparison/viewer/).
+
+Both tools check **whole changed files**, including untracked files. Locally the comparison starts at the common ancestor of `HEAD` and `origin/main`, or at `HEAD` when the remote branch is unavailable. CI uses the pull request base or the previous push revision.
+
 ```sh
-pnpm check       # Type-check client & server, package boundaries, migrations, schemas, capabilities, links, licenses, messages, tokens
+pnpm lint          # Report lint findings
+pnpm lint:fix      # Apply automatic lint fixes
+pnpm format        # Write formatted files
+pnpm format:check  # Check formatting without writing
+```
+
+Pass paths to target specific files, for example `pnpm format scripts/check.ts`. Use `pnpm lint .` and `pnpm format:check .` to inspect the entire repository, including existing issues outside your change.
+
+```sh
+pnpm check       # Lint and formatting, client & server types, package boundaries, migrations, schemas, capabilities, links, licenses, messages, tokens
 pnpm test:unit   # Run server and script unit tests with Node's built-in test runner
 pnpm build       # Production build + 100 KB gzip initial bundle budget check + third-party license notices
 pnpm test:e2e    # End-to-end Playwright suite against the production build

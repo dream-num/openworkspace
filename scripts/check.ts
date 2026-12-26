@@ -9,6 +9,8 @@ runNode("scripts/modules.mjs");
 runNode(compiler, "--noEmit");
 if (process.argv[2] === "--web") process.exit(0);
 
+runNode("scripts/oxc.ts", "oxlint");
+runNode("scripts/oxc.ts", "oxfmt", "--check");
 runNode(compiler, "-p", "tsconfig.server.json");
 runNode("scripts/boundaries.mjs");
 runNode(...typescript, "scripts/migrations.mjs", "--check");

@@ -194,6 +194,7 @@ jobs:
       - run: &install-dependencies pnpm install --frozen-lockfile --prefer-offline
       - run: pnpm check
         env:
+          OXC_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           WORKSPACE_TEST_DATABASE_URL: ${{ needs.changes.outputs.full == 'true' && 'postgres://workspace:workspace@127.0.0.1:5432/postgres' || '' }}
       - name: Schema snapshot and destructive-change migration label gate (BP45)
         if: github.event_name == 'pull_request'
