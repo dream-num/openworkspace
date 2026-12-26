@@ -58,7 +58,8 @@ const refusals: Record<AppointRefusal, string> = {
   another_agent: "Another agent hosts this call.",
 };
 const code: Partial<Record<AppointRefusal, "forbidden" | "not_configured" | "conflict" | "invalid_input">> = { no_media: "not_configured", not_installed: "not_configured", no_agent: "conflict", agent_paused: "conflict", another_agent: "conflict", not_meeting: "invalid_input" };
-const refused = (reason: AppointRefusal, message?: string) => new WorkspaceError(code[reason] ?? "forbidden", message ?? refusals[reason]);
+const refused = (reason: AppointRefusal, message?: string, rule?: { key: string; level: string }) => new WorkspaceError(code[reason] ?? "forbidden", message ?? refusals[reason],
+  rule && { detail: { resolution: "forbidden_by_policy", rule: rule.key, level: rule.level } });
 const none = () => new WorkspaceError("not_found", "No agent is appointed to this call.");
 const hearingForbidden = "Your organization does not let agents hear meetings. An administrator changes that in Admin › Apps › Meet.";
 
@@ -861,7 +862,7 @@ export function meetAgent(options: MeetAgentOptions) {
     const agents = needs(options.agents()), delegations = needs(options.delegations());
     if (source === "consent") {
       const allowedByPolicy = await delegations.mayAppoint?.(context, "attendee");
-      if (allowedByPolicy && !allowedByPolicy.allowed) throw refused("organization", allowedByPolicy.because);
+      if (allowedByPolicy && !allowedByPolicy.allowed) throw refused("organization", allowedByPolicy.because, allowedByPolicy.rule);
     }
     const ready = await agents.ready(context.workspace);
     if (!ready.ready) throw refused("no_media", ready.reason);
@@ -965,7 +966,7 @@ export function meetAgent(options: MeetAgentOptions) {
     if (meeting.allowAttendingAgents === false) throw new WorkspaceError("forbidden", attendingForbiddenHost);
     const delegations = options.delegations();
     const allowedByPolicy = await delegations?.mayAppoint?.(context, "attendee");
-    if (allowedByPolicy && !allowedByPolicy.allowed) throw refused("organization", allowedByPolicy.because);
+    if (allowedByPolicy && !allowedByPolicy.allowed) throw refused("organization", allowedByPolicy.because, allowedByPolicy.rule);
     const account = await ownAgent(context.workspace, person);
     if (typeof account === "string") throw refused(account);
 
@@ -1092,7 +1093,7 @@ export function meetAgent(options: MeetAgentOptions) {
     const agents = needs(options.agents());
     const delegations = needs(options.delegations());
     const allowedByPolicy = await delegations.mayAppoint?.(context, "attendee");
-    if (allowedByPolicy && !allowedByPolicy.allowed) throw refused("organization", allowedByPolicy.because);
+    if (allowedByPolicy && !allowedByPolicy.allowed) throw refused("organization", allowedByPolicy.because, allowedByPolicy.rule);
     const ready = await agents.ready(context.workspace);
     if (!ready.ready) throw refused("no_media", ready.reason);
     const account = await ownAgent(context.workspace, person);
@@ -1250,7 +1251,7 @@ export function meetAgent(options: MeetAgentOptions) {
     if (input.call) throw new WorkspaceError("conflict", "This call has ended.");
     // Before the call: checked now as far as it can be, so that the host learns here what would stop the agent then.
     const allowed = await mayAppoint(context, meeting, undefined);
-    if (!allowed.allowed) throw refused(allowed.reason!, allowed.message);
+    if (!allowed.allowed) throw refused(allowed.reason!, allowed.message, allowed.rule);
     await repository.putAgentAppointment({ workspace: context.workspace, meeting: meeting.id, host: meeting.host, state: "waiting", series, settings, revision: (existing?.revision ?? 0) + 1, updatedAt: now() });
     const saved = await repository.agentAppointment(context.workspace, meeting.id);
     return { settings: settingsOf(saved), skill: await resolvedSkillRef(context.workspace, saved?.settings.skill), waiting: true };
