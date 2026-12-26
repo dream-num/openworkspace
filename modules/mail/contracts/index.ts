@@ -415,6 +415,7 @@ export const mailPolicyFields = ["inbound", "domains", "outbound"] as const;
 export const mailImapServersKey = "mail.imap.servers";
 export const mailSyncKeys = ["mail.sync.mode", "mail.sync.days", "mail.sync.background"] as const;
 export const mailCacheDays = ["7", "30", "90"] as const;
+export const mailGatewayEndpointKeys: readonly string[] = ["mail.gateway.host", "mail.gateway.port", "mail.gateway.security", "mail.gateway.user", "mail.gateway.secret"];
 export const mailExternalPolicySettingKeys = ["mail.connect.services", "mail.externalAccounts.allowed", "mail.connect.providers", "mail.imap.preset", ...mailSyncKeys] as const;
 export const mailPolicySettingKeys = mailPolicyFields.map(field => "mail.external." + field);
 export const externalMailModes = ["internal", "replies", "domains", "all"] as const;

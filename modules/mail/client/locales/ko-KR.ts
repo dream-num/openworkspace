@@ -970,6 +970,7 @@ export default {
   "mail.services.resume": "설정 계속",
   "mail.services.save": "서비스 저장",
   "mail.services.scope": "사용 대상",
+  "mail.services.missingDepartment": "사용할 수 없는 부서({id})",
   "mail.services.scopeHint": "기본적으로 모두 사용할 수 있습니다. 부서(하위 부서 포함) 또는 구성원을 선택하면 액세스가 제한됩니다.",
   "mail.services.scopeSend": "조직 기본값을 변경합니다. 부서 및 구성원 예외는 계속 적용됩니다.",
   "mail.services.sesApply": "SES SMTP 엔드포인트 사용",

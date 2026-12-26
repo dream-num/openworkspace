@@ -89,6 +89,7 @@ async function connectNativeMail(admin: Page) {
 }
 
 async function resetMailSettings(admin: Page) {
+  await call(admin, "mail.gateway.set", { enabled: false, relayDomains: [], host: "", port: 587, security: "starttls", user: "", secret: "", from: "", fromName: "" });
   for (const binding of (await call<{ bindings?: { user?: string; serviceAccount?: string; address: string }[] }>(admin, "mail.admin.overview.get").catch(() => ({ bindings: [] }))).bindings ?? []) {
     const target = binding.serviceAccount ? { serviceAccount: binding.serviceAccount } : binding.user ? { user: binding.user } : undefined;
     if (target) await call(admin, "mail.admin.binding.set", { ...target, address: binding.address, bound: false }).catch(() => undefined);
@@ -108,7 +109,6 @@ async function resetMailSettings(admin: Page) {
     "mail.security.spamFilterEnabled", "mail.security.spamThreshold", "mail.security.spamAction",
     "mail.security.virusScanEnabled", "mail.security.blockExecutableAttachments",
     "mail.attachments.maxOutboundBytes", "mail.attachments.maxInboundBytes",
-    "mail.gateway.enabled", "mail.gateway.relayDomains", "mail.gateway.host", "mail.gateway.port", "mail.gateway.security", "mail.gateway.user", "mail.gateway.secret", "mail.gateway.from", "mail.gateway.fromName",
   ]) {
     await setSetting(admin, key, undefined).catch(() => undefined);
   }

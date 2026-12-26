@@ -411,7 +411,7 @@ export function GatewayAdmin({ domains, guide }: { domains: string[]; guide?: {
   const domain = domains.includes(selectedDomain) ? selectedDomain : domains[0];
   const relayDomains = config.relayDomains ?? [];
   const relayed = relayDomains.includes(domain);
-  const endpointChanged = saved?.host !== config.host || saved?.port !== config.port || saved?.user !== config.user;
+  const endpointChanged = saved?.host !== config.host || saved?.port !== config.port || saved?.security !== config.security || saved?.user !== config.user;
   const gatewayBrand = detectMailBrand({ host: config.host, address: config.from });
   const ses = gatewayBrand === "aws-ses" && config.enabled;
   const needsPassword = (ses || !!config.user?.trim()) && (endpointChanged && config.hasSecret || (!!guide || ses) && !config.hasSecret);

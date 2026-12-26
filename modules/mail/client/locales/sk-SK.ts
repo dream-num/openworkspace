@@ -970,6 +970,7 @@ export default {
   "mail.services.resume": "Pokračovať v nastavení",
   "mail.services.save": "Uložiť službu",
   "mail.services.scope": "Prístup k službe",
+  "mail.services.missingDepartment": "Nedostupné oddelenie ({id})",
   "mail.services.scopeHint": "Predvolene všetci. Prístup obmedzíte výberom oddelení vrátane pododdelení alebo členov.",
   "mail.services.scopeSend": "Mení predvoľbu organizácie. Výnimky oddelení a členov zostávajú platné.",
   "mail.services.sesApply": "Použiť koncový bod SMTP služby SES",

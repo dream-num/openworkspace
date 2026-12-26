@@ -970,6 +970,7 @@ export default {
   "mail.services.resume": "Continuar configuración",
   "mail.services.save": "Guardar servicio",
   "mail.services.scope": "Acceso al servicio",
+  "mail.services.missingDepartment": "Departamento no disponible ({id})",
   "mail.services.scopeHint": "Todos por defecto. Selecciona departamentos (incluidos los subdepartamentos) o miembros para limitar el acceso.",
   "mail.services.scopeSend": "Cambia el valor de la organización. Se mantienen las excepciones de departamentos y miembros.",
   "mail.services.sesApply": "Usar punto de conexión SMTP de SES",

@@ -970,6 +970,7 @@ export default {
   "mail.services.resume": "Reprendre la configuration",
   "mail.services.save": "Enregistrer le service",
   "mail.services.scope": "Accès au service",
+  "mail.services.missingDepartment": "Service indisponible ({id})",
   "mail.services.scopeHint": "Tous par défaut. Pour limiter l’accès, sélectionnez des services avec leurs sous-services ou des membres.",
   "mail.services.scopeSend": "Change le réglage par défaut de l’organisation. Les exceptions par service et par membre restent en vigueur.",
   "mail.services.sesApply": "Utiliser le point de terminaison SMTP de SES",

@@ -742,7 +742,8 @@ export default function WebMail({ app, route }: AppPageProps) {
   const unified = place.mailbox === ALL_INBOXES;
   const primary = mailboxes?.find(item => item.primary && item.state !== "reconnect" && item.rights.sendAs)
     ?? mailboxes?.find(item => item.kind === "personal" && item.state !== "reconnect" && item.rights.sendAs);
-  const address = place.mailbox || (mailboxes?.some((mailbox) => mailbox.address === remembered) ? remembered : primary?.address ?? mailboxes?.[0]?.address);
+  const address = place.mailbox || (mailboxes?.some(item => item.address === remembered && item.rights.read && item.state !== "reconnect")
+    ? remembered : primary?.address ?? mailboxes?.find(item => item.rights.read)?.address ?? mailboxes?.[0]?.address);
   const current = unified ? undefined : mailboxes?.find((mailbox) => mailbox.address === address);
   const returnedImport = ["ready", "denied", "failed"].includes(new URLSearchParams(splitRouteQuery(route)[1]).get("import") ?? "");
   useEffect(() => {

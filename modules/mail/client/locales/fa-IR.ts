@@ -970,6 +970,7 @@ export default {
   "mail.services.resume": "ادامه راه‌اندازی",
   "mail.services.save": "ذخیره سرویس",
   "mail.services.scope": "دسترسی به سرویس",
+  "mail.services.missingDepartment": "بخش در دسترس نیست ({id})",
   "mail.services.scopeHint": "پیش‌فرض همه هستند. برای محدود کردن دسترسی، بخش‌ها با زیربخش‌ها یا اعضا را انتخاب کنید.",
   "mail.services.scopeSend": "پیش‌فرض سازمان تغییر می‌کند. استثناهای بخش‌ها و اعضا همچنان برقرارند.",
   "mail.services.sesApply": "استفاده از نقطه پایانی SMTP در SES",

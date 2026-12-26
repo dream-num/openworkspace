@@ -57,7 +57,7 @@ import type { SelfHostedMailBackend } from "./providers/backend.ts";
 import { MAIL_REPOSITORY } from "./repository.ts";
 import { mailRegions } from "./residency.ts";
 import { activeOrganizationSender, createMail } from "./service.ts";
-import { mailSettings, mailSettingsOf } from "./settings.ts";
+import { guardMailSettings, mailSettings, mailSettingsOf } from "./settings.ts";
 export { mailMessageRevision, resolveMailPartAnchor, type MailAnchorReader } from "./anchors.ts";
 export { registerMailInternalGateway, type MailInternalGatewayOptions } from "./internal-gateway.ts";
 export { dynamicSelfHostedOutbound, nativeOutbound } from "./outbound.ts";
@@ -156,7 +156,9 @@ export const mail = {
   async start(context, services, checkProviderLogin?: Parameters<typeof importWorker>[4]) {
     // Its skills for agents, beside its code (AGF-018, X9): the registry is the server's, absent in a test that binds none.
     services.find(SERVER_SKILLS)?.add("mail", new URL("../skills/", import.meta.url));
-    const settings = mailSettingsOf(services.get(CONFIGURATION), {
+    const configuration = services.get(CONFIGURATION);
+    guardMailSettings(configuration);
+    const settings = mailSettingsOf(configuration, {
       testing: context.config.testing,
       native: context.config.nativeMail,
     });
@@ -262,7 +264,7 @@ export const mail = {
       ...(tasks && { undo: { tasks, cipher: sealer(() => secretKey(context.config.secretKey, join(context.config.data, "secret.key"))) } }),
       directory: () => services.find(ADDRESS_BOOK_DIRECTORY),
       memberships, adminPrivileges: services.find(ADMIN_PRIVILEGES), addressBook: () => services.find(ADDRESS_BOOK), trustedDomains: services.find(TRUSTED_DOMAINS), serviceAccounts: services.find(SERVICE_ACCOUNTS), reviewers: () => services.find(FLOW_TASK_REVIEWERS),
-      settings, configuration: services.get(CONFIGURATION), provider, repository, events, audit, accounts, origin, registry, models: services.find(MODELS), documents: services.find(DOCUMENTS), regions, storageQuota,
+      settings, configuration, provider, repository, events, audit, accounts, origin, registry, models: services.find(MODELS), documents: services.find(DOCUMENTS), regions, storageQuota,
       get aiDisclosure() { return services.find(AI_DISCLOSURE_PORT); },
       providers,
       ...(memberships ? {

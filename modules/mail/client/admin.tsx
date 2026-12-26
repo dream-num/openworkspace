@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { mailExternalPolicySettingKeys, mailPolicySettingKeys } from "@open-workspace/mail-contracts";
+import { mailExternalPolicySettingKeys, mailGatewayEndpointKeys, mailPolicySettingKeys } from "@open-workspace/mail-contracts";
 import type { AdminPage } from "@open-workspace/client-core/admin";
 import { adminPrivilegeIds as ids } from "@open-workspace/core/admin-privileges";
 import { registerMessages } from "@open-workspace/client-core/i18n";
@@ -38,5 +38,5 @@ export const mailPages: AdminPage[] = [
         return "rules";
       },
     },
-    managedSettings: [...mailPolicySettingKeys, ...mailExternalPolicySettingKeys], Page: lazy(() => import("./AdminMail")) },
+    managedSettings: [...mailPolicySettingKeys, ...mailExternalPolicySettingKeys, ...mailGatewayEndpointKeys], Page: lazy(() => import("./AdminMail")) },
 ];

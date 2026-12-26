@@ -970,6 +970,7 @@ export default {
   "mail.services.resume": "Wznów konfigurację",
   "mail.services.save": "Zapisz usługę",
   "mail.services.scope": "Dostęp do usługi",
+  "mail.services.missingDepartment": "Niedostępny dział ({id})",
   "mail.services.scopeHint": "Domyślnie wszyscy. Wybierz działy wraz z poddziałami lub osoby, aby ograniczyć dostęp.",
   "mail.services.scopeSend": "Zmienia ustawienie domyślne organizacji. Wyjątki działów i osób nadal obowiązują.",
   "mail.services.sesApply": "Użyj punktu SMTP SES",

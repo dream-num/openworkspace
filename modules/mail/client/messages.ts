@@ -9,6 +9,7 @@ export default {
   "mail.services.domain": "Email domain",
   "mail.services.name": "Service name",
   "mail.services.scope": "Who can use this service",
+  "mail.services.missingDepartment": "Unavailable department ({id})",
   "mail.services.scopeHint": "Everyone by default. Select departments (including subdepartments) or individual members to limit access.",
   "mail.services.invalid": "Check the name, unique domain, allowed servers and selected members.",
   "mail.services.bound": "Disconnect the associated accounts before deleting this service or switching providers.",
