@@ -304,7 +304,9 @@ function requestOnce(outgoing: Outgoing, method: string, keepBody: boolean, uplo
       ended({ error: error.code && error.code !== "EREFUSEDADDRESS" ? `${error.code}: ${error.message}` : error.message });
     });
     if (upload) {
-      written = pipeline(createReadStream(upload.path), made);
+      // Naming the last byte ends the request with it. Looking for the end of the file takes one more read, and an
+      // answer that arrives before that read would make a delivered file look interrupted.
+      written = pipeline(createReadStream(upload.path, { end: Math.max(0, upload.size - 1) }), made);
       void written.catch(() => made.destroy(new Error("The file could not be sent as approved.")));
     } else made.end(outgoing.body);
   });
