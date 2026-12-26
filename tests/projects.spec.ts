@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
 import { officeKinds } from "../modules/office/client/kinds";
+import { documentRoute, withReturn } from "../platform/core/src/navigation";
 import { expectReadableHover } from "./support/contrast";
 import { clickOnceWhilePending } from "./support/pending-action";
 import { instant } from "../platform/intl/src/time";
@@ -10,6 +11,25 @@ test.beforeEach(startEmpty);
 
 function editorProjects(page: Page) {
   return page.locator(".editor-header-actions, .editor-float").getByRole("button", { name: "Projects", exact: true });
+}
+
+async function checkBoardTools(page: Page) {
+  const bar = page.locator(".editor-float");
+  const tools = page.locator('[data-board-top-right-menu="true"]');
+  await expect(tools).toBeVisible();
+  const right = (await tools.boundingBox())!;
+  const left = (await bar.boundingBox())!;
+  expect(left.x + left.width).toBeLessThan(right.x);
+  await page.locator('.univer-host button[aria-label="Shape"]:visible, .univer-host button[title="Shape"]:visible').first().click();
+  await page.getByText("More shapes", { exact: false }).first().click();
+  // Dismiss the shape flyout while leaving its docked panel open.
+  const shapes = page.locator("[data-board-shape-panel]").first();
+  await shapes.getByRole("textbox", { name: "Search shapes" }).click();
+  await expect.poll(async () => (await bar.boundingBox())!.y).toBeGreaterThan(right.y + right.height);
+  await bar.getByRole("button", { name: "Share", exact: true }).click({ trial: true });
+  await editorProjects(page).click();
+  await expect(page.getByTestId("editor-goal-link")).toBeVisible();
+  await expect(shapes).toBeVisible();
 }
 
 test("adding a message asks only when needed and keeps the user's confirmation", async ({ page, request }) => {
@@ -120,9 +140,11 @@ for (const kind of officeKinds) {
       await tool(request, "projects_project_bind", {
         projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id }, bindingRole: "primary_artifact",
       });
+      const fromChat = kind === "slide" || kind === "base";
+      const route = fromChat ? withReturn(documentRoute(id), { route: "/chat/c/release", label: "conversation" }) : documentRoute(id);
       for (const pack of ["google", "slack"]) {
-        await page.setViewportSize({ width: 768, height: 900 });
-        await page.goto(`/?pack=${pack}#/file/${id}`);
+        await page.setViewportSize({ width: kind === "slide" ? 1152 : 768, height: 900 });
+        await page.goto(`/?pack=${pack}#${route}`);
         await saved(page, 30_000);
         const trigger = editorProjects(page);
         await expect(trigger).toBeInViewport({ ratio: 1 });
@@ -131,24 +153,29 @@ for (const kind of officeKinds) {
         const button = (await trigger.boundingBox())!;
         const sharing = (await share.boundingBox())!;
         expect(Math.abs(button.y + button.height / 2 - (sharing.y + sharing.height / 2))).toBeLessThanOrEqual(1);
-        if (kind === "board") {
-          const tools = page.locator('[data-board-top-right-menu="true"]');
-          await expect(tools).toBeVisible();
-          const bar = (await page.locator(".editor-float").boundingBox())!;
-          expect(bar.x + bar.width).toBeLessThan((await tools.boundingBox())!.x);
+        if (kind === "slide") {
+          const menu = page.getByRole("menubar");
+          expect((await menu.getByText("File", { exact: true }).boundingBox())!.y)
+            .toBe((await menu.getByText("Help", { exact: true }).boundingBox())!.y);
         }
         const canvas = page.locator(".univer-host");
         const before = await canvas.boundingBox();
         await trigger.click();
         await expect(page.getByTestId("editor-goal-link")).toHaveAttribute("href", "#/projects/p/" + project.id);
         expect(await canvas.boundingBox()).toEqual(before);
-        if (kind === "base") {
-          await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+        if (kind === "board") {
+          await checkBoardTools(page);
+          expect(await canvas.boundingBox()).toEqual(before);
+        }
+        if (fromChat) {
           await page.setViewportSize({ width: 390, height: 844 });
           await expect(page.locator(".editor-mobile")).toBeVisible();
           await saved(page, 30_000);
+          await expect(page.getByRole("link", { name: "Back to conversation" })).toHaveAttribute("href", "#/chat/c/release");
           await expect(trigger).toBeInViewport({ ratio: 1 });
-          await expect(page.getByRole("button", { name: "Create form", exact: true })).toBeInViewport({ ratio: 1 });
+          await expect(share).toBeInViewport({ ratio: 1 });
+          if (kind === "base") await expect(page.getByRole("button", { name: "Create form", exact: true })).toBeInViewport({ ratio: 1 });
           const title = page.getByRole("textbox", { name: "File name", exact: true });
           await expect.poll(async () => (await title.boundingBox())?.width).toBeGreaterThan(40);
         }
