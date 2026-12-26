@@ -328,6 +328,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
       chainSpec: { nodes: [{ kind: "branch", id: "branch", defaultSteps: [], branches: [{ id: "large", label: "High",
         when: { kind: "leaf", field: "cost", op: "gt", value: 1000 }, steps: invalid.chainSpec.nodes }] }] } }] } });
     assert.ok(override.issues.some(item => item.code === "fallback" && item.severity === "error"));
+    const departmentOverrides = [{ departmentId: engDeptId, chainSpec: chain() }];
+    const covered = await review({ design: { ...design, departmentOverrides } });
+    assert.deepEqual(covered.issues, []);
+    assert.deepEqual(covered.limitChecks?.map(item => item.maximum), [{ amount: 10000, currency: "USD" }]);
+    const unusedInvalid = await review({ design: { ...invalid, departmentOverrides } });
+    assert.ok(unusedInvalid.issues.some(item => item.code === "fallback" && item.severity === "error"));
+    const scopedTemplate = await ok<ApprovalTemplateView>("approvals.template.create", {
+      ...design, name: "Engineering supplies", departmentOverrides, publish: true,
+    }, ada);
+    assert.equal(scopedTemplate.activeVersion, 1);
     assert.equal((await capability("approvals.template.create", { ...invalid, publish: true }, ada)).status, 400);
     const simulate = (input: object) => ok<ApprovalDesignReview>("approvals.template.simulate", {
       ...input, requesterId: grace.id, samples: [5000, 5001, 50001].map(cost => ({ cost })),

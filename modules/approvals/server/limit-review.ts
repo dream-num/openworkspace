@@ -125,7 +125,8 @@ export async function checkLimitCoverage(
         blocking && (!usable || !comparable.length));
       let maximum = -1;
       let partial = false;
-      let fallbackAvailable = false;
+      // Department overrides may cover the entire audience. An unused route has no requester to resolve holders for.
+      let fallbackAvailable = !groups?.size && usable && comparable.some(entry => entry.roleId === stop.fallbackRoleId);
       for (const [dept, users] of groups ?? []) {
         for (const user of users) {
           const chain = managers ? managerChain(user, stop.maxLevels, lookup?.managerOf ?? (id => profiles?.get(id)?.managerId)) : undefined;
@@ -144,8 +145,11 @@ export async function checkLimitCoverage(
         const role = rules.directory?.find(r => r.id === stop.fallbackRoleId);
         report("fallback", t("approvals.design.fallback", { role: role?.name ?? step.label }), true);
       }
-      if (maximum < 0 && (!invalid.size || comparable.length)) report("coverage", t("approvals.design.coverage"), blocking);
-      else if (partial && maximum >= 0 && stop.requireCoverage) report("partial", t("approvals.design.partial"));
+      if (maximum < 0 && (groups?.size || !eligible.length) && (!invalid.size || comparable.length)) {
+        report("coverage", t("approvals.design.coverage"), blocking);
+      } else if (partial && maximum >= 0 && stop.requireCoverage) {
+        report("partial", t("approvals.design.partial"));
+      }
       if (maximum >= 0 && usable && stop.requireCoverage) checks.push({ nodeId: step.id, label: step.label, maximum: { amount: maximum, currency: unit } });
     }
   }
