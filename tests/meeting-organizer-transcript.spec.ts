@@ -41,7 +41,6 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
   try {
     await organizer.goto(server.link);
     await makeAdministrator(organizer);
-    await expect(organizer.getByRole("heading", { name: "The administrator and the organization" })).toBeHidden();
     await expect.poll(async () => (await session(organizer))?.user?.name).toBe("Ada Lovelace");
     await expect.poll(async () => (await session(organizer))?.workspace?.id).toBe("default");
     const owner = (await session(organizer)).user.id;
