@@ -326,9 +326,9 @@ test("formats follow the interface language until an administrator keeps one reg
   await page.reload();
   const setting = page.locator('[data-setting-key="localization.formatLocale"]');
   await expect(setting.locator(".ad-value")).toHaveText("Follows each person’s interface language");
-  // The list opens on the region the setting falls back to, so saving it without another choice has to keep it.
+  // The field opens on the region the setting falls back to, so saving it unchanged has to keep it.
   await setting.getByRole("button", { name: "Change", exact: true }).click();
-  await expect(setting.locator("select")).toHaveValue("en-US");
+  await expect(setting.getByRole("combobox")).toHaveValue("en-US");
   await setting.getByRole("button", { name: "Save", exact: true }).click();
   await expect(setting.locator(".ad-value")).toHaveText("United States");
   await setLanguage(request, "de-DE");
