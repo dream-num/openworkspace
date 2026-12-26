@@ -1054,7 +1054,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       void leave(() => home).catch(handleError);
     }}><ProductIcon kind={kind} size={chrome === "compact" ? 28 : 36}/></a>}
     name={nameField}
-    fileActions={outside ? projectControl : <>
+    fileActions={outside ? undefined : <>
       <button className={`editor-tool ${file.starred ? "starred" : ""}`} type="button" data-tooltip={t(file.starred ? "workspace.removeStar" : "workspace.addStar")}
         aria-label={t(file.starred ? "workspace.removeStar" : "workspace.addStar")} aria-pressed={Boolean(file.starred)}
         onClick={() => { keepFreshFile(file.id); run(() => updateFile(file.id, { starred: !file.starred })); }}>{file.starred ? <StarFilled size={18}/> : <Star size={18}/>}</button>

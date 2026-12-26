@@ -226,9 +226,8 @@ function PagePanel({ x, menu, marks, close, children }: {
 }
 
 /** What the page draws then: the document, what is wrong with it, and what stands over it. */
-export function OutsideEditorFrame({ root, kind, chrome = "full", printRestricted, fileActions, error, status, canvas, overlays }: EditorFrameProps) {
+export function OutsideEditorFrame({ root, kind, chrome = "full", printRestricted, error, status, canvas, overlays }: EditorFrameProps) {
   return <main ref={root} className={`editor-shell editor-${kind} editor-desktop editor-outside`} data-chrome={chrome} data-print-restricted={printRestricted || undefined}>
-    {fileActions}
     {error}
     {status}
     {canvas}
