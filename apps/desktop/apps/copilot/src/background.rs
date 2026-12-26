@@ -199,7 +199,7 @@ fn change(
     cx: &mut Context<Board<Background>>,
 ) {
     let form = Form::new(window, cx, |form| {
-        let range = [("min", least.into())];
+        let range = [("min", least.into()), ("max", LONGEST.into())];
         let range = form.app().text_with("copilot.work.cadenceRange", &range);
         form.number(
             "minutes",
