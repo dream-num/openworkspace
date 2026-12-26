@@ -72,7 +72,7 @@ export function pictureCapabilities({ files, documents, renderer, tasks, events,
     }
     const caller = callerOf(context), upload = await documents.find(caller, id!);
     if (!upload) throw new WorkspaceError("not_found", "There is no such file, or it is not shared with you.");
-    if (upload.kind === IMAGE_KIND) throw new WorkspaceError("invalid_input", `${upload.name} is an image file already. drive.file.copy makes another one of it.`);
+    if (upload.kind === IMAGE_KIND) throw new WorkspaceError("invalid_input", `${upload.name} is an image file already.`, { hint: "`drive.file.copy` makes another one of it.", hintCapabilities: ["drive.file.copy"] });
     if (upload.kind !== "upload") throw new WorkspaceError("invalid_input", `${upload.name} is not an uploaded picture.`);
     await documents.protect?.(caller, id!, "export");
     const stored = await documents.bytes?.(caller, id!);

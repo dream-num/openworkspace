@@ -12,6 +12,7 @@ import { animated, MAX_PIXELS, MAX_SIDE, pictureHeader, sniffed, type PictureRef
 import { callerOf, type Caller, type Documents } from "@open-workspace/server-core/documents";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import { texts } from "./texts.ts";
 import { MAX_SENT_BYTES, pictureRefused, type PictureRenderer } from "./renderer.ts";
 
 /*
@@ -91,7 +92,7 @@ export function imageFiles({ documents, blobs, tasks, renderer, log }: ImageFile
     const caller = callerOf(context);
     const entry = await documents.allowed(caller, id, "read") ? await documents.entry(context.workspace, id) : undefined;
     if (!entry || entry.inTrash) throw new WorkspaceError("not_found", "There is no such file, or it is not shared with you.");
-    if (entry.kind !== IMAGE_KIND) throw new WorkspaceError("invalid_input", "This file is not an image file. media.image.create makes one from an uploaded picture, and drive.file.list shows its kind as image.");
+    if (entry.kind !== IMAGE_KIND) throw new WorkspaceError("invalid_input", "This file is not an image file.", { hint: "`media.image.create` makes one from an uploaded picture. `drive.file.list` shows its kind as image.", hintCapabilities: ["media.image.create", "drive.file.list"] });
     if (change && !(await documents.allowed(caller, id, "edit"))) throw new WorkspaceError("forbidden", "You may view this image file and not change it.");
     let snapshot: unknown, revision: number;
     try {
@@ -107,7 +108,7 @@ export function imageFiles({ documents, blobs, tasks, renderer, log }: ImageFile
       return { caller, entry, revision: waiting.revision, source: header, transform: identity(header), blob: waiting.blobKey };
     }
     const content = imageDocument(snapshot);
-    if (!content) throw new WorkspaceError("precondition_failed", "This image file holds no picture yet. Make one from a picture with media.image.create.");
+    if (!content) throw new WorkspaceError("precondition_failed", (await texts(context))("media.refusal.empty"), { hint: "Make one from a picture with `media.image.create`.", hintCapabilities: ["media.image.create"] });
     const { type, width, height } = content.source;
     return { caller, entry, revision, source: { type, width, height }, transform: content.transform, content };
   }
