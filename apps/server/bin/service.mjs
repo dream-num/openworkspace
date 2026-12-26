@@ -2,13 +2,13 @@ import { execFile as exec } from "node:child_process";
 import { chmod, cp, mkdir, mkdtemp, readFile, readlink, realpath, rename, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { networkInterfaces, userInfo } from "node:os";
-import { dirname, extname, join, win32 } from "node:path";
+import { dirname, extname, join, resolve, win32 } from "node:path";
 import { promisify } from "node:util";
 import { setTimeout as wait } from "node:timers/promises";
-import { primaryPackage, serverPackage } from "./distribution.mjs";
 
 const execFile = promisify(exec);
 const name = "org.open-workspace.server";
+const packageName = "openworkspace.io";
 const text = value => {
   if (!value || /[\u0000-\u001f\u007f]/u.test(value)) throw new Error("A service setting contains an empty value or control character.");
   return value;
@@ -138,6 +138,16 @@ export async function accountHome(user, host) {
   throw new Error("Could not resolve the service account's home. Supply --data with its data directory.");
 }
 
+function checkServerPackage(value) {
+  if (value !== packageName) throw new Error("Unknown Open Workspace server package.");
+}
+
+// The service owns <release>/node_modules/openworkspace.io, reached through the current symlink.
+export function serviceRelease(root, installedPackage) {
+  checkServerPackage(installedPackage);
+  return resolve(root, "../..");
+}
+
 // Stage the distribution before switching the service. Its path survives cleanup of the npx cache.
 export async function manageService(action, options, host = hostService()) {
   const { directory } = host;
@@ -162,9 +172,9 @@ export async function manageService(action, options, host = hostService()) {
     catch (error) { if (error.code !== "ENOENT") throw error; }
     if (!old && priorDefinition) throw new Error("An existing service definition already owns " + host.definition);
     if (action === "upgrade" && (!old || !priorDefinition || !saved?.data)) throw new Error("Install the service before upgrading it.");
-    // Upgrades follow the installed service, even if a different global ows launched the command.
-    // Earlier service records predate the scoped distribution.
-    const packageName = serverPackage((action === "install" ? options.packageName : saved.packageName) ?? primaryPackage);
+    // Older services recorded only their data directory.
+    const installedPackage = action === "install" ? options.packageName : saved.packageName;
+    if (installedPackage !== undefined) checkServerPackage(installedPackage);
     // Compare the same physical path that the service announces, including on macOS under /var.
     release = await mkdtemp(join(await realpath(directory), "release-"));
     if (options.bundle) {
