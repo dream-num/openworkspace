@@ -28,7 +28,7 @@ export async function importedMailSearch(options: {
     await expect(results).not.toContainText(options.privateSubject);
     await options.revoke();
     await page.reload();
-    await expect(page.getByRole("alert")).toContainText("You may not use the mailbox " + options.shared);
+    await expect(page.getByRole("alert")).toContainText("You do not have access to the mailbox " + options.shared);
     await expect(results).toHaveCount(0);
     await page.goto(options.origin + "/#/mail/" + encodeURIComponent(options.mailbox) + "/inbox");
     const personal = page.getByRole("button", { name: "Mailbox: " + options.mailbox });
