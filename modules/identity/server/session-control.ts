@@ -11,6 +11,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import { chosen, type Memberships } from "@open-workspace/server-core/memberships";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { AppsRepository, TokenHolder } from "./apps-repository.ts";
 import type { AccountsRepository, StoredSession } from "./repository.ts";
 
@@ -196,10 +197,10 @@ export function sessionControl(options: SessionControlOptions): Capability[] {
    * An organization's administrator, never its service account: who signs people out answers for it in person, as
    * for the organization's sign-in apps. An administrator's app or own agent is the administrator, asked first.
    */
-  function administering(context: ExecutionContext) {
+  async function administering(context: ExecutionContext) {
     const deptGranted = grantedAdminPrivilege(context)?.mode === "department";
     if (!administers(context.role) && !context.scopes.includes("admin") && !deptGranted) {
-      throw new WorkspaceError("forbidden", "Only the organization's administrators or department administrators with identity.sessions.manage see where its members are signed in and sign them out.");
+      throw await privilegeRefusal(context, ["identity.sessions.manage"], "department");
     }
     if (context.actor.kind === "service") throw new WorkspaceError("forbidden", "A service account signs nobody out. An administrator does that.");
   }
@@ -278,7 +279,7 @@ export function sessionControl(options: SessionControlOptions): Capability[] {
 
   return [
     capability<{ user: string }>(sessionCapabilities.list, async (input, context) => {
-      administering(context);
+      await administering(context);
       const organizations = await memberOf(context, input.user);
       const now = clock();
       const longest = await lifetimes.webLongest(context.workspace);
@@ -292,7 +293,7 @@ export function sessionControl(options: SessionControlOptions): Capability[] {
       return { user: input.user, sessions, apps: (await connected(context, input.user)).length };
     }),
     capability<{ user: string; session?: string; all?: boolean }>(sessionCapabilities.end, async (input, context) => {
-      administering(context);
+      await administering(context);
       if ((input.session === undefined) === (input.all !== true)) throw new WorkspaceError("invalid_input", "Give either session, to end one, or all: true, to end every session and app token of the member in this organization.");
       const organizations = await memberOf(context, input.user);
       const now = clock();

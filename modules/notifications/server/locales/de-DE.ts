@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {# informativer oder eingeklappter Eintrag gesammelt} other {# informative oder eingeklappte Einträge gesammelt}}.",
   "notifications.notice.delivery.upgrade": "Zustellung nach dem Update gestoppt. Die ursprüngliche Empfängerliste lässt sich nicht prüfen. Vor erneutem Versand bisherige Empfänger prüfen.",
   "notifications.notice.delivery.audience": "Der Empfängerkreis hat sich geändert. Mitteilung erneut prüfen.",
   "notifications.notice.delivery.author": "Der Absender darf keine Mitteilungen mehr senden.",
@@ -43,5 +44,10 @@ export default {
   "notifications.test.body": "Gesendet um {time}. Wenn Sie diese Nachricht sehen, ist das Gerät eingerichtet.",
   "notifications.test.title": "Testbenachrichtigung",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Die Benachrichtigungsdetails sind nicht verfügbar."
+  "notifications.unavailable": "Die Benachrichtigungsdetails sind nicht verfügbar.",
+  "notifications.attention.reason.delegated": "Sie vertreten eine abwesende Person.",
+  "notifications.attention.reason.delegatedWith": "Sie vertreten eine abwesende Person. {reason}",
+  "notifications.attention.reason.handedOver": "Übergeben von {person}.",
+  "notifications.attention.reason.handedOverNote": "Übergeben von {person}: {note}",
+  "notifications.attention.reason.escalated": "Niemand hat sich innerhalb von {minutes, plural, one {# Minute} other {# Minuten}} darum gekümmert.",
 };

@@ -11,6 +11,8 @@ import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-worksp
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
+import { texts } from "./texts.ts";
 import type { OrganizationRepository } from "./repository.ts";
 
 /*
@@ -151,11 +153,11 @@ export async function assertCanModifyRoleAssignedGroup(
   const scopedPrivs = adminPrivileges?.withStore(store);
   if (isUnrestrictedOrgAdmin(context) || (await scopedPrivs?.isUnrestrictedAdmin(context))) return;
   if (!scopedPrivs) {
-    throw new WorkspaceError("forbidden", "This group holds administrator role assignments; only an organization owner or Super administrator can change its membership.");
+    throw new WorkspaceError("forbidden", (await texts(context))("organization.refusal.lockedGroup"), { detail: { resolution: "ask_admin" } });
   }
   const manageScope = await scopedPrivs.scopeForPrivileges(context, ["admin.roles.manage"]);
   if (!manageScope) {
-    throw new WorkspaceError("forbidden", "This group holds administrator role assignments; changing its membership requires admin.roles.manage and every privilege granted to the group.");
+    throw new WorkspaceError("forbidden", (await texts(context))("organization.refusal.lockedGroup"), { detail: { resolution: "ask_admin", privileges: ["admin.roles.manage"] } });
   }
   for (const assignment of locked) {
     await scopedPrivs.assertCanGrant(context, ["admin.roles.manage"], assignment.scopeKind, assignment.scopes);
@@ -407,12 +409,10 @@ export async function requireOrgOrDepartmentAdmin(
   context: ExecutionContext,
   departmentId: string | null,
   privilege: DelegatableAdminPrivilege,
-  deniedMessage: string,
 ): Promise<MatchedAdminScope | undefined> {
   if (isOrgAdmin(context)) return undefined;
-  if (!departmentId) throw new WorkspaceError("forbidden", deniedMessage);
-  const matched = await matchDepartmentAdmin(store, context.workspace, context.actor.id, departmentId, privilege);
-  if (!matched) throw new WorkspaceError("forbidden", deniedMessage);
+  const matched = departmentId ? await matchDepartmentAdmin(store, context.workspace, context.actor.id, departmentId, privilege) : undefined;
+  if (!matched) throw await privilegeRefusal(context, [privilege], "department");
   noteAudit(context, { adminScope: matched });
   return matched;
 }
@@ -426,11 +426,10 @@ export async function requireOrgOrMemberAdmin(
   context: ExecutionContext,
   targetUserId: string,
   privilege: DelegatableAdminPrivilege,
-  deniedMessage: string,
 ): Promise<MatchedAdminScope | undefined> {
   if (isOrgAdmin(context)) return undefined;
   const matched = await matchMemberAdmin(store, context.workspace, context.actor.id, targetUserId, privilege);
-  if (!matched) throw new WorkspaceError("forbidden", deniedMessage);
+  if (!matched) throw await privilegeRefusal(context, [privilege], "member");
   noteAudit(context, { adminScope: matched });
   return matched;
 }

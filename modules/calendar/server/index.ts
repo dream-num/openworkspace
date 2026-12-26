@@ -278,7 +278,7 @@ export function calendarCapabilities(repository: CalendarRepository, events: Eve
     const zone = given ?? context.localization?.timeZone;
     // No zone is ever taken from the server itself (GLB-060).
     if (!zone) throw new WorkspaceError("invalid_input", "Name the time zone: the caller has none of their own here.");
-    if (!time.isZone(zone)) throw new WorkspaceError("invalid_input", `"${zone}" is not a time zone this server knows. calendar.timezone.list names them.`, { hintCapabilities: ["calendar.timezone.list"] });
+    if (!time.isZone(zone)) throw new WorkspaceError("invalid_input", `"${zone}" is not a time zone this server knows.`, { hint: "`calendar.timezone.list` names them.", hintCapabilities: ["calendar.timezone.list"] });
     return zone;
   };
   const shown = (record: BusinessCalendarRecord, version: BusinessCalendarVersion): BusinessCalendar => ({
@@ -289,7 +289,7 @@ export function calendarCapabilities(repository: CalendarRepository, events: Eve
   const visible = (record: BusinessCalendarRecord, context: ExecutionContext) => record.owner.kind !== "person" || record.owner.id === context.actor.id;
   async function read(context: ExecutionContext, calendar: string, version?: number) {
     const record = await repository.businessCalendar(context.workspace, calendar);
-    if (!record || !visible(record, context)) throw new WorkspaceError("not_found", `There is no business calendar ${calendar}. calendar.businesscalendar.list names them.`, { hintCapabilities: ["calendar.businesscalendar.list"] });
+    if (!record || !visible(record, context)) throw new WorkspaceError("not_found", `There is no business calendar ${calendar}.`, { hint: "`calendar.businesscalendar.list` names them.", hintCapabilities: ["calendar.businesscalendar.list"] });
     const kept = await repository.businessCalendarVersion(context.workspace, calendar, version ?? record.version);
     if (!kept) throw new WorkspaceError("not_found", `${record.name} has no version ${version}. Its newest is ${record.version}.`);
     return { record, version: kept };
@@ -379,7 +379,7 @@ export function calendarCapabilities(repository: CalendarRepository, events: Eve
     }),
     capability<{ id: string; name?: string; owner?: CalendarOwner; rules: BusinessCalendarRules; expectedVersion: number; note?: string }>(ops.saveBusinessCalendar, async (input, context) => {
       if (!administers(context.role) && !context.scopes.includes("admin")) throw new WorkspaceError("forbidden", "Only an organization administrator changes its business calendars.");
-      if (input.owner?.kind === "person" || input.id.startsWith("person:")) throw new WorkspaceError("invalid_input", "A person's working hours are theirs to save, with calendar.workinghours.save.", { hintCapabilities: ["calendar.workinghours.save"] });
+      if (input.owner?.kind === "person" || input.id.startsWith("person:")) throw new WorkspaceError("invalid_input", "A person's working hours are theirs to save.", { hint: "They save them with `calendar.workinghours.save`.", hintCapabilities: ["calendar.workinghours.save"] });
       if (input.owner?.kind === "resource" && !input.owner.id) throw new WorkspaceError("invalid_input", "Name the resource the calendar is for.");
       const { owner: given, ...rest } = input;
       return save(context, { ...rest, ...(given ? { owner: given.kind === "resource" ? { kind: "resource", id: given.id } : { kind: "organization" } } : {}) });

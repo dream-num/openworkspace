@@ -2,7 +2,7 @@ import type { WidgetDeclaration, WidgetSize } from "@open-workspace/core/desk";
 import { Component, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { apps, messagesOf } from "./apps";
 import { CapabilityRefusal } from "./capabilities";
-import { translateText, useT, type Locale } from "./i18n";
+import { translateText, useLocale, useT, type Locale } from "./i18n";
 import { useLiveEvents } from "./live";
 import { Button } from "./ui/Button";
 import { LoadingBar } from "./ui/LoadingBar";
@@ -105,11 +105,13 @@ async function inTurn<T>(work: () => Promise<T>, signal: AbortSignal): Promise<T
 /**
  * What a widget shows, read again when `load` changes, when one of the events comes, and when the person returns to a
  * page left for two minutes. The last answer stays while a newer one is on its way, and when it does not come.
+ * It is read again in another language too: an answer can hold words the server wrote for its reader.
  * With `sample`, as in the dialog for adding, nothing is asked.
  */
 export function useWidgetData<T>(load: (signal: AbortSignal) => Promise<T>, { events = none, sample }: { events?: readonly string[]; sample?: T } = {}) {
   const [state, setState] = useState<{ data?: T; failed?: boolean }>({});
   const [turn, setTurn] = useState(0);
+  const locale = useLocale();
   const read = useRef(0);
   const known = useRef(false);
   const again = useCallback(() => setTurn(value => value + 1), []);
@@ -128,7 +130,7 @@ export function useWidgetData<T>(load: (signal: AbortSignal) => Promise<T>, { ev
       if (!controller.signal.aborted) setState(current => ({ ...current, failed: true }));
     });
     return () => controller.abort();
-  }, [load, turn, still]);
+  }, [load, turn, still, locale]);
   const soon = useRef<number>(undefined);
   useLiveEvents(still ? none : events, () => {
     window.clearTimeout(soon.current);

@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "Destinazione vietata per i dati dell’organizzazione: {kind, select, region {l’area {target}} other {{target}}}. Destinazioni esterne consentite dal criterio: {outside, select, yes {{permitted}} other {nessuna}}.",
   "region.policy.unavailable": "Impossibile verificare dove è consentito {action, select, store {archiviare} process {elaborare} other {inviare}} i dati. Operazione interrotta. {reason}",
   "region.policy.unknown": "La distribuzione non riconosce l’area {region} dell’organizzazione. I dati non saranno utilizzati finché un operatore non registrerà l’area.",
-  "region.policy.unspecified": "Il criterio di residenza dei dati limita le destinazioni, ma non ne è stata indicata alcuna."
+  "region.policy.unspecified": "Il criterio di residenza dei dati limita le destinazioni, ma non ne è stata indicata alcuna.",
+  "region.refusal.region": "Non esiste nessuna regione {region}.",
+  "region.refusal.move": "Questo trasferimento non esiste in questa organizzazione.",
 };

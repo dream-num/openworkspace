@@ -36,4 +36,6 @@ export default {
   "region.operations.moves": "可将组织迁往其他区域。",
   "region.operations.noMoves": "此部署仅运行一个区域。可以制定迁移计划，但无法启动迁移。",
   "region.operations.unknown": "未知",
+  "region.refusal.region": "没有区域“{region}”。",
+  "region.refusal.move": "此组织中没有这项迁移。",
 };

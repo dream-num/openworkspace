@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "Buscar a tus compañeros",
   "mail.welcome.phone": "Abrir tu espacio de trabajo en el móvil",
   "mail.welcome.subject": "Te damos la bienvenida a Open Workspace",
-  "mail.welcome.work": "Cuando el administrador conecte un modelo, abre Agente para leer un archivo que subas, organizar la semana o redactar una invitación para tu equipo."
+  "mail.welcome.work": "Cuando el administrador conecte un modelo, abre Agente para leer un archivo que subas, organizar la semana o redactar una invitación para tu equipo.",
+  "mail.refusal.notConnected": "No has conectado el buzón {address}.",
+  "mail.refusal.gmailShared": "Gmail no muestra los buzones compartidos contigo. Escribe la dirección del buzón.",
+  "mail.refusal.mailbox": "No tienes acceso al buzón {address}.",
+  "mail.refusal.draft": "Este mensaje no es un borrador.",
+  "mail.refusal.shared": "No hay ningún buzón compartido {address}.",
+  "mail.refusal.noMailbox": "Esta persona aún no tiene buzón en el servidor de correo de la organización. Asígnale uno primero.",
 };

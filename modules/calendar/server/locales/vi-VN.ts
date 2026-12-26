@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "Đã tạm dừng đồng bộ hóa · {named, select, yes {{title}} other {Cuộc họp chưa có tiêu đề}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {Lần diễn ra: {occurrence}. } other {}}OWS không thể nhập quy tắc lặp lại này. Hãy kiểm tra chuỗi sự kiện trong Lịch Google.",
   "calendar.syncConflict.roster": "{dated, select, yes {Lần diễn ra: {occurrence}. } other {}}Google chỉ trả về một phần danh sách khách mời. Hãy cập nhật danh sách trong Lịch Google.",
-  "calendar.syncConflict.title": "Xung đột khi đồng bộ hóa lịch · {named, select, yes {{title}} other {Cuộc họp chưa có tiêu đề}}"
+  "calendar.syncConflict.title": "Xung đột khi đồng bộ hóa lịch · {named, select, yes {{title}} other {Cuộc họp chưa có tiêu đề}}",
+  "calendar.refusal.calendar": "Không có lịch này, hoặc lịch chưa được chia sẻ với bạn.",
+  "calendar.refusal.event": "Không có sự kiện này, hoặc bạn không xem được.",
+  "calendar.refusal.resource": "Không thể đặt phòng hoặc tài nguyên này nữa. Hãy chọn mục khác.",
+  "calendar.refusal.external": "Bạn chưa kết nối lịch bên ngoài nào.",
 };

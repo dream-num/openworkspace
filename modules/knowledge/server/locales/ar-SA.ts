@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "عدد المصادر التي أبلغ عنها المستخدمون بسبب «{reason}»: {count, number}. حالات التقادم أو التعارض: {conflicts, number}. تحقّق من المصادر في الإدارة › التطبيقات › المعرفة قبل ضبط النماذج.",
   "knowledge.notify.sourceReview.missingSources": "مصادر مفقودة",
   "knowledge.notify.sourceReview.outOfDate": "معلومات قديمة",
-  "knowledge.notify.sourceReview.title": "طُلبت مراجعة مصدر المعرفة ({reason})"
+  "knowledge.notify.sourceReview.title": "طُلبت مراجعة مصدر المعرفة ({reason})",
+  "knowledge.notify.conflict.accept": "قبول الخيار {number}",
+  "knowledge.notify.open": "فتح تعارضات المعرفة",
 };

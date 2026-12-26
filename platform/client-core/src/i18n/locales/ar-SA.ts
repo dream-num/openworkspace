@@ -3418,5 +3418,8 @@ export default {
   "workspace.capability.workspace.address.configure": "ضبط عنوان مساحة العمل",
   "workspace.capability.workspace.address.get": "عرض عنوان مساحة العمل",
   "workspace.resourceCard.copyNamedLink": "نسخ رابط «{name}»",
-  "workspace.resourceCard.copyFailed": "تعذّر نسخ الرابط."
+  "workspace.resourceCard.copyFailed": "تعذّر نسخ الرابط.",
+  "workspace.attention.defaultText.accept": "قبول",
+  "workspace.attention.defaultText.openApp": "الفتح في التطبيق",
+  "workspace.attention.defaultText.undo": "التراجع عن التغيير",
 };

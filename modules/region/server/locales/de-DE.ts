@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "Die Daten der Organisation dürfen nicht an {kind, select, region {die Region {target}} other {{target}}} gesendet werden. Erlaubte externe Ziele laut Richtlinie: {outside, select, yes {{permitted}} other {keine}}.",
   "region.policy.unavailable": "Es konnte nicht geprüft werden, wo die Daten {action, select, store {gespeichert} process {verarbeitet} other {gesendet}} werden dürfen. Vorgang angehalten. {reason}",
   "region.policy.unknown": "Die Region {region} der Organisation ist hier unbekannt. Bis der Betreiber sie registriert, finden keine Vorgänge mit diesen Daten statt.",
-  "region.policy.unspecified": "Die Richtlinie zur Datenresidenz schränkt die Ziele ein, aber es wurde kein Ziel angegeben."
+  "region.policy.unspecified": "Die Richtlinie zur Datenresidenz schränkt die Ziele ein, aber es wurde kein Ziel angegeben.",
+  "region.refusal.region": "Es gibt keine Region {region}.",
+  "region.refusal.move": "In dieser Organisation gibt es keinen solchen Umzug.",
 };

@@ -13,6 +13,7 @@ import type { AuditFilter, AuditRecord, AuditRepository } from "@open-workspace/
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { applyComplementarySuppression, getMinimumGroupSize, smallGroupMessage, suppressSmallGroup, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 
 /*
  * Organization reporting capabilities (BP16):
@@ -208,7 +209,7 @@ export function reportCapabilities(options: {
       }
     }
     const scoped = await memberships?.scopedMemberIds?.(context.workspace, context.actor.id, "reports.read");
-    if (!scoped) throw new WorkspaceError("forbidden", "Only the organization's administrators or department administrators with reports.read see reports.");
+    if (!scoped) throw await privilegeRefusal(context, ["reports.read"], "department");
     return { allowedActors: new Set(scoped), allowedDepartmentIds: new Set() };
   };
 

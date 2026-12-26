@@ -8,6 +8,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import { dataKinds } from "@open-workspace/server-core/data-policy";
 import type { Events } from "@open-workspace/server-core/events";
+import { refusalMessages } from "./refusals.ts";
 import type { Calls, DeclaredUse } from "./calls.ts";
 import { serves } from "./catalog.ts";
 import { budgetOf, monthStart, memberProviders, organizationPolicyKeys, policyKeys, refKey, refOfKey, type ModelPolicy } from "./policy.ts";
@@ -252,7 +253,7 @@ export function policyCapabilitiesOf(options: PolicyOptions): Capability[] {
           throw new WorkspaceError("forbidden", "Your organization does not let people choose their own model. Its administrators choose the model of each use.");
         }
         if (!(await choices(context)).some((entry) => entry.connection === model.connection && entry.model === model.model)) {
-          throw new WorkspaceError("invalid_input", `${model.model} is not among the models you may choose: your organization does not allow it, it is turned off, or it cannot serve a use that lets people choose. models.personal.get lists them.`);
+          throw new WorkspaceError("invalid_input", (await refusalMessages(context))("models.refusal.choice", { model: model.model }), { hint: "`models.personal.get` lists the ones you may choose. A model is left out when the organization does not allow it, when it is turned off, or when it cannot serve a use that lets people choose.", hintCapabilities: ["models.personal.get"] });
         }
       }
       const version = expectedVersion ?? (await configuration.stored(policyKeys.personalModel, "user", at)).version;

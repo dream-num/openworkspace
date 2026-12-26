@@ -29,6 +29,7 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { CrossSystemOutcomesRepository } from "@open-workspace/server-core/outcomes-stages";
 import type { ProcessContextPort, ProcessStandardsRepository } from "@open-workspace/server-core/process-standards";
 import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { ProcessOpsRepository } from "./process-ops-repository.ts";
 import {
   bpmn2ModelToProcessSteps,
@@ -224,17 +225,17 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
   } = options;
   const now = options.now ?? Date.now;
 
-  async function requirePrivilege(context: ExecutionContext, privileges: readonly string[], message: string): Promise<void> {
+  async function requirePrivilege(context: ExecutionContext, privileges: readonly string[]): Promise<void> {
     if (context.role === "guest") {
-      throw new WorkspaceError("forbidden", message);
+      throw await privilegeRefusal(context, privileges);
     }
     if (adminPrivileges) {
       const scope = await adminPrivileges.scopeForPrivileges(context, privileges).catch(() => undefined);
       if (scope?.mode === "organization") return;
-      throw new WorkspaceError("forbidden", message);
+      throw await privilegeRefusal(context, privileges);
     }
     if (!isUnrestrictedOrgAdmin(context)) {
-      throw new WorkspaceError("forbidden", message);
+      throw await privilegeRefusal(context, privileges);
     }
   }
 
@@ -920,7 +921,6 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
     await requirePrivilege(
       context,
       ["models.process.manage", "models.learning.manage"],
-      "Requires models.process.manage privilege to export process standards files.",
     );
 
     const generatedAt = new Date(now()).toISOString();
@@ -1077,7 +1077,6 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
     await requirePrivilege(
       context,
       ["models.process.manage"],
-      "Requires models.process.manage privilege to import process logs or BPMN diagrams.",
     );
 
     const sourceName = input.sourceName.trim();
@@ -1262,7 +1261,6 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
     await requirePrivilege(
       context,
       ["models.process.manage", "models.learning.manage"],
-      "Requires models.process.manage privilege to list process imports.",
     );
     const imports = await repository.listImports(context.workspace, {
       ...(input.format ? { format: input.format } : {}),

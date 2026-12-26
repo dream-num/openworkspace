@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Role } from "@open-workspace/core/access";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import type { WorkspaceError } from "@open-workspace/core/errors";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { Placement } from "@open-workspace/server-core/authorization";
 import { memoryAccess } from "./memory.ts";
@@ -106,7 +107,10 @@ test("live checks share grants and settings, with an independent current decisio
 });
 
 const refused = async (work: Promise<unknown>) => {
-  try { await work; } catch (error) { return { code: (error as { code: string }).code, message: (error as Error).message }; }
+  try { await work; } catch (error) {
+    const { code, message, detail } = (error as WorkspaceError).toBody(), rule = (detail as { rule?: string } | undefined)?.rule;
+    return { code, message, ...(rule && { rule }) };
+  }
   assert.fail("it was allowed");
 };
 
@@ -612,7 +616,9 @@ test("a person's agent holds its person's access at most, cut to its rules, and 
   assert.equal((await authorization.check(agentOf("bob"), file("budget"), "read")).capabilities.canEdit, false);
   const writing = await refused(authorization.check(agentOf("bob"), file("budget"), "edit"));
   assert.equal(writing.code, "forbidden");
-  assert.match(writing.message, /may only read here, by copilot\.agentAppDrive, set by the organization/);
+  // People read who set the rule. Its id is for programs.
+  assert.equal(writing.message, "Changing it is not for this agent: it may only read here. That rule was set by the organization.");
+  assert.equal(writing.rule, "copilot.agentAppDrive");
   assert.equal((await refused(authorization.grant(agentOf("ada"), file("budget"), { kind: "user", id: "grace" }, "viewer"))).code, "forbidden");
   assert.equal((await refused(authorization.revoke(agentOf("bob"), file("budget"), { kind: "group", id: "finance" }))).code, "forbidden");
   const explained = await authorization.explain(agentOf("bob"), file("budget"));

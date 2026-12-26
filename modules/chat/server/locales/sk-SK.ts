@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "Po termíne: {title}",
   "chat.welcome.greeting": "Vitajte v priestore „{space}“, {names}!",
   "chat.welcome.rules": "Pravidlá priestoru:",
-  "chat.welcome.start": "Kde začať:"
+  "chat.welcome.start": "Kde začať:",
+  "chat.refusal.joinDirectly": "Do tohto priestoru sa môžete pripojiť aj bez žiadosti.",
+  "chat.refusal.standup": "Najprv nastavte stand-up pre tento priestor.",
 };

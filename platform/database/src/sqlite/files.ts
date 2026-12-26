@@ -428,9 +428,9 @@ export function sqliteFiles(database: SqliteDatabase): FilesRepository {
       return (database.prepare("SELECT * FROM drive_file_labels WHERE workspace_id = ? AND file_id = ? ORDER BY label_id")
         .all(workspace, fileId) as FileLabelRow[]).map(fileLabelFromRow);
     },
-    allFileLabels(workspace) {
-      return (database.prepare("SELECT * FROM drive_file_labels WHERE workspace_id = ? ORDER BY file_id, label_id")
-        .all(workspace) as FileLabelRow[]).map(fileLabelFromRow);
+    allFileLabels(workspace, fileIds) {
+      const query = database.prepare(`SELECT * FROM drive_file_labels WHERE workspace_id = ? ${fileIds ? "AND file_id IN (SELECT value FROM json_each(?)) " : ""}ORDER BY file_id, label_id`);
+      return ((fileIds ? query.all(workspace, JSON.stringify(fileIds)) : query.all(workspace)) as FileLabelRow[]).map(fileLabelFromRow);
     },
     fileLabelRules(workspace, fileIds) {
       const query = database.prepare(fileLabelRulesQuery("?", fileIds && "SELECT value FROM json_each(?)"));
@@ -534,9 +534,9 @@ export function sqliteFiles(database: SqliteDatabase): FilesRepository {
         .get(workspace, fileId) as FileLockRow | undefined;
       return row && fileLockFromRow(row);
     },
-    allLockedFiles(workspace) {
-      return (database.prepare("SELECT * FROM drive_file_locks WHERE workspace_id = ? AND locked = 1 ORDER BY file_id")
-        .all(workspace) as FileLockRow[]).map(fileLockFromRow);
+    allLockedFiles(workspace, fileIds) {
+      const query = database.prepare(`SELECT * FROM drive_file_locks WHERE workspace_id = ? AND locked = 1 ${fileIds ? "AND file_id IN (SELECT value FROM json_each(?)) " : ""}ORDER BY file_id`);
+      return ((fileIds ? query.all(workspace, JSON.stringify(fileIds)) : query.all(workspace)) as FileLockRow[]).map(fileLockFromRow);
     },
     putFileLock(workspace, lock) {
       database.prepare(`

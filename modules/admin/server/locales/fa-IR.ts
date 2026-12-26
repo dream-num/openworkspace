@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "نامشخص",
   "admin.verify.upgrade": "نسخهٔ سرور: {version}. آماده: {ready}. پردازشگر: {worker}.",
   "admin.verify.via": "مرحلهٔ اصلاحی تأییدشدهٔ «{title}» از طریق {capability} اجرا شد{note}.",
-  "admin.verify.yes": "بله"
+  "admin.verify.yes": "بله",
+  "admin.refusal.step": "این مرحله در برنامهٔ این رخداد نیست. عیب‌یابی را دوباره اجرا کنید.",
+  "admin.refusal.image": "این تصویر دیگر در دسترس نیست. دوباره آن را بارگذاری کنید.",
 };

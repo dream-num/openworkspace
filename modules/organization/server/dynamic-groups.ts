@@ -26,6 +26,7 @@ import type { ConfigurationService } from "@open-workspace/server-core/config/se
 import type { Events } from "@open-workspace/server-core/events";
 import { isOrgAdmin, requireOrgOrMemberAdmin } from "./admin-scopes.ts";
 import type { OrganizationRepository } from "./repository.ts";
+import { texts } from "./texts.ts";
 
 /*
  * Dynamic groups engine & capabilities (BP57 Step C; Part A.3.3; ROL-BP-AT-05):
@@ -592,9 +593,10 @@ export function createDynamicGroups(options: {
 
   async function assertRuleAttributesNotSelfEditable(
     store: OrganizationRepository,
-    workspace: string,
+    context: ExecutionContext,
     rule: DynamicGroupRule,
   ): Promise<void> {
+    const { workspace } = context;
     const refs = extractRuleReferences(rule);
     const rawEditable = await configuration?.value<string[]>(directorySettingKeys.editableFields, { organization: workspace }).catch(() => undefined);
     const editableSet = new Set<string>(Array.isArray(rawEditable) ? rawEditable : DEFAULT_DIRECTORY_EDITABLE_FIELDS);
@@ -602,7 +604,8 @@ export function createDynamicGroups(options: {
       if (refs.attributes.has(protectedAttr) && editableSet.has(protectedAttr)) {
         throw new WorkspaceError(
           "conflict",
-          `Attribute "${protectedAttr}" is currently self-editable by members and cannot be used in a dynamic group rule. Remove "${protectedAttr}" from organization.directoryEditableFields first.`,
+          (await texts(context))("organization.refusal.selfEditable", { attribute: protectedAttr }),
+          { detail: { attribute: protectedAttr, setting: directorySettingKeys.editableFields } },
         );
       }
     }
@@ -762,7 +765,7 @@ export function createDynamicGroups(options: {
             const taken = await store.groupByEmail(context.workspace, normalizedEmail);
             if (taken) throw new WorkspaceError("conflict", "Another group in this organization already uses that email address.");
           }
-          await assertRuleAttributesNotSelfEditable(store, context.workspace, rule);
+          await assertRuleAttributesNotSelfEditable(store, context, rule);
           await assertNoMemberOfCycles(store, context.workspace, rule, groupId);
           await store.putGroup({
             id: groupId,
@@ -872,7 +875,7 @@ export function createDynamicGroups(options: {
             : { rule: existingRule.rule, expression: existingRule.expression };
 
           if (hasRuleUpdate) {
-            await assertRuleAttributesNotSelfEditable(store, context.workspace, resolved.rule);
+            await assertRuleAttributesNotSelfEditable(store, context, resolved.rule);
             await assertNoMemberOfCycles(store, context.workspace, resolved.rule, existing.id);
           }
 
@@ -925,7 +928,7 @@ export function createDynamicGroups(options: {
         requireAdmin(context);
         const input = rawInput as { rule?: DynamicGroupRule; expression?: string; excludeGroupId?: string };
         const { rule, expression } = resolveRuleInput(input);
-        await assertRuleAttributesNotSelfEditable(repository, context.workspace, rule);
+        await assertRuleAttributesNotSelfEditable(repository, context, rule);
         await assertNoMemberOfCycles(repository, context.workspace, rule, input.excludeGroupId);
         const members = await evaluateCandidateRule(repository, context.workspace, rule, input.excludeGroupId);
         return {
@@ -995,7 +998,6 @@ export function createDynamicGroups(options: {
           if (!member) throw new WorkspaceError("not_found", "That person is not a member of this organization.");
           await requireOrgOrMemberAdmin(
             store, context, input.userId, "people.manage",
-            "Only organization administrators or department administrators with people.manage over this member's primary department can manage custom attributes.",
           );
           for (const [rawKey, rawVal] of entries) {
             const key = rawKey.trim().toLowerCase();

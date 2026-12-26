@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {Raccolto # elemento informativo o compresso} other {Raccolti # elementi informativi o compressi}}.",
   "notifications.notice.delivery.upgrade": "Invio interrotto dopo l’aggiornamento. Impossibile verificare l’elenco originale. Prima di riprovare, controlla chi ha già ricevuto l’avviso.",
   "notifications.notice.delivery.audience": "I destinatari sono cambiati. Ricontrolla l’avviso.",
   "notifications.notice.delivery.author": "L’autore non può più inviare avvisi.",
@@ -43,5 +44,10 @@ export default {
   "notifications.test.body": "Inviata alle {time}. Se vedi questa notifica, il dispositivo è configurato.",
   "notifications.test.title": "Notifica di prova",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "I dettagli della notifica non sono disponibili."
+  "notifications.unavailable": "I dettagli della notifica non sono disponibili.",
+  "notifications.attention.reason.delegated": "Stai sostituendo un collega assente.",
+  "notifications.attention.reason.delegatedWith": "Stai sostituendo un collega assente. {reason}",
+  "notifications.attention.reason.handedOver": "Trasferito da {person}.",
+  "notifications.attention.reason.handedOverNote": "Trasferito da {person}: {note}",
+  "notifications.attention.reason.escalated": "Nessuno se ne è occupato entro {minutes, plural, one {# minuto} other {# minuti}}.",
 };

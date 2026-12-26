@@ -7,5 +7,12 @@ export default {
   "workspace.retention.minimum": "Quy tắc “{name}” chặn việc xóa. Phải lưu giữ ít nhất {days, number} ngày.",
   "workspace.retention.unknownExpiry": "Quy tắc “{name}” chặn việc xóa vì không thể xác minh tuổi tài nguyên so với thời hạn hết hiệu lực {days, number} ngày.",
   "workspace.retention.unknownKeep": "Quy tắc “{name}” chặn việc xóa vì không thể xác minh tuổi tài nguyên so với thời hạn lưu giữ tối thiểu {days, number} ngày.",
-  "workspace.retention.young": "Quy tắc “{name}” chặn việc xóa vì chưa hết thời hạn lưu giữ {days, number} ngày."
+  "workspace.retention.young": "Quy tắc “{name}” chặn việc xóa vì chưa hết thời hạn lưu giữ {days, number} ngày.",
+  "workspace.refusal.privilege": "Chỉ quản trị viên có quyền phù hợp mới làm được việc này.",
+  "workspace.refusal.privilegeDepartment": "Chỉ quản trị viên của tổ chức, hoặc quản trị viên của phòng ban này có quyền phù hợp, mới làm được việc này.",
+  "workspace.refusal.privilegeMember": "Chỉ quản trị viên của tổ chức, hoặc quản trị viên phòng ban của người này có quyền phù hợp, mới làm được việc này.",
+  "workspace.refusal.changed": "Nội dung đã thay đổi kể từ khi bạn mở. Hãy tải lại rồi thực hiện lại thay đổi.",
+  "workspace.refusal.policy": "Tổ chức của bạn không cho phép việc này. Quản trị viên có thể thay đổi điều đó.",
+  "workspace.refusal.joinToken": "Mã tham gia này không còn tồn tại.",
+  "workspace.refusal.machine": "Máy này không còn thuộc cụm nữa.",
 };

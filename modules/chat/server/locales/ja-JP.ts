@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "期限超過：{title}",
   "chat.welcome.greeting": "{names} さん、「{space}」へようこそ！",
   "chat.welcome.rules": "スペースのルール：",
-  "chat.welcome.start": "はじめに："
+  "chat.welcome.start": "はじめに：",
+  "chat.refusal.joinDirectly": "このスペースには、リクエストなしで参加できます。",
+  "chat.refusal.standup": "先に、このスペースのスタンドアップを設定してください。",
 };

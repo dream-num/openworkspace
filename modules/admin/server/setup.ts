@@ -48,7 +48,7 @@ export function setupService(options: {
   const ids = new Set(declared.map(({ declaration }) => declaration.id));
   const known = (step: string, context?: ExecutionContext) => {
     const found = declared.find(({ declaration }) => declaration.id === step && (!declaration.deployment || !context || context.scopes.includes("admin")));
-    if (!found) throw new WorkspaceError("not_found", `There is no set-up step ${step} here. admin.setup.get lists the steps of the installed modules.`);
+    if (!found) throw new WorkspaceError("not_found", `There is no set-up step ${step} here.`, { hint: "`admin.setup.get` lists the steps of the installed modules.", hintCapabilities: ["admin.setup.get"] });
     return found;
   };
   async function isDone(step: string, workspace: string, strict = false) {

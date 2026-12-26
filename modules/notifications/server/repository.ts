@@ -200,6 +200,8 @@ export interface StoredAttentionItem {
   evidenceJson?: string;
   effectJson?: string;
   secondLevelLinksJson?: string;
+  /** The messages the words of the item were written from (`KeptWords`), for whoever takes it over. */
+  wordsJson?: string;
   canUndo: boolean;
   provenanceJson?: string;
   escalatedCount: number;

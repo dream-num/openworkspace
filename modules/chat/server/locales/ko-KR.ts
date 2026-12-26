@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "기한 초과: {title}",
   "chat.welcome.greeting": "{names} 님, ‘{space}’에 오신 것을 환영합니다!",
   "chat.welcome.rules": "스페이스 규칙:",
-  "chat.welcome.start": "시작하기:"
+  "chat.welcome.start": "시작하기:",
+  "chat.refusal.joinDirectly": "요청하지 않고 이 스페이스에 바로 참여할 수 있습니다.",
+  "chat.refusal.standup": "먼저 이 스페이스의 스탠드업을 설정하세요.",
 };

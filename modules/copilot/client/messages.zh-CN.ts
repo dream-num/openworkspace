@@ -1998,4 +1998,5 @@ export default {
   "copilot.desk.sample.replyAsked": "找出我还没回复的消息",
   "copilot.desk.sample.notes": "站会纪要已放进项目",
   "copilot.desk.sample.notesAsked": "保存今早站会的纪要",
+  "copilot.rules.level.ownGroup": "你所在的群组",
 } satisfies Record<string, string>;

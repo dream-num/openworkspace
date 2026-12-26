@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "تعارض في فصل المهام: يتداخل نطاق دور «{first}» لهذا الشخص في {parent} مع دور «{second}» في {place}{suffix}.",
   "organization.sod.root": "جذر المؤسسة (/)",
   "organization.sod.same": "تعارض في فصل المهام: لا يمكن لهذا الشخص الجمع بين «{first}» و«{second}» في {place}{suffix}.",
-  "organization.sod.wide": "تعارض في فصل المهام: يتداخل نطاق دور «{first}» لهذا الشخص على مستوى المؤسسة مع دور «{second}» في {place}{suffix}."
+  "organization.sod.wide": "تعارض في فصل المهام: يتداخل نطاق دور «{first}» لهذا الشخص على مستوى المؤسسة مع دور «{second}» في {place}{suffix}.",
+  "organization.refusal.lockedGroup": "تحمل هذه المجموعة أدوار مسؤول. لا يمكن تغيير أعضائها إلا لمسؤول لديه أذونات تلك الأدوار.",
+  "organization.refusal.selfEditable": "يمكن للأشخاص تعديل {attribute, select, title {مسماهم الوظيفي} other {موقعهم}} بأنفسهم، لذلك لا يمكن استخدامه لتحديد أعضاء مجموعة. أوقف هذا التعديل أولًا.",
+  "organization.refusal.groupCreation": "في مؤسستك، يمكن للمسؤولين فقط إنشاء المجموعات.",
+  "organization.refusal.alreadyMember": "هذا الشخص موجود في المجموعة بالفعل. غيّر دوره في قائمة الأعضاء.",
+  "organization.refusal.departed": "غادر هذا الشخص المؤسسة. أعده إليها قبل إجراء أي تغيير.",
 };

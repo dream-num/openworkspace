@@ -759,7 +759,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
       if (!orgAdmin) {
         const policy = await configuration?.value<GroupMemberCreationPolicy>(groupBusinessSettingKeys.memberCreation, placesOf(context.workspace)) ?? "members";
         if (policy !== "members") {
-          throw new WorkspaceError("forbidden", "Your organization restricts group creation to administrators (organization.groups.memberCreation).");
+          throw new WorkspaceError("forbidden", (await texts(context))("organization.refusal.groupCreation"), { detail: { resolution: "forbidden_by_policy", rule: "organization.groups.memberCreation", level: "organization" } });
         }
       }
       if (input.avatarPng !== undefined) checkGroupAvatar(input.avatarPng);
@@ -1017,7 +1017,7 @@ export function createGroupsBusiness(options: GroupsBusinessOptions) {
           const existingRole = await store.groupMemberRole(context.workspace, id, member);
           if (existingRole !== undefined) {
             if (role === undefined || role === existingRole) return store.groupMembers(context.workspace, id);
-            throw new WorkspaceError("forbidden", "This person is already a member of this group. Use organization.group.member.role.set to change their role.");
+            throw new WorkspaceError("forbidden", (await texts(context))("organization.refusal.alreadyMember"), { hint: "`organization.group.member.role.set` changes their role.", hintCapabilities: ["organization.group.member.role.set"] });
           }
         } else {
           await requireGroup(store, context, member, "directory");

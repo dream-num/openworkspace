@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "لا يمكن إرسال بيانات المؤسسة إلى {kind, select, region {المنطقة {target}} other {{target}}}. الوجهات الخارجية التي تسمح بها السياسة: {outside, select, yes {{permitted}} other {لا توجد}}.",
   "region.policy.unavailable": "تعذّر التحقّق من الأماكن المسموح فيها بعملية {action, select, store {تخزين} process {معالجة} other {إرسال}} البيانات، فتوقفت العملية. {reason}",
   "region.policy.unknown": "منطقة المؤسسة {region} غير معروفة لهذا النشر. لن تُجرى أي عمليات على بياناتها حتى يسجّل المشغّل المنطقة.",
-  "region.policy.unspecified": "تقيّد سياسة إقامة البيانات وجهات الإرسال، ولم تُحدّد أي وجهة."
+  "region.policy.unspecified": "تقيّد سياسة إقامة البيانات وجهات الإرسال، ولم تُحدّد أي وجهة.",
+  "region.refusal.region": "لا توجد منطقة باسم {region}.",
+  "region.refusal.move": "لا توجد عملية نقل كهذه في هذه المؤسسة.",
 };

@@ -1994,5 +1994,6 @@ export default {
   "copilot.work.title": "Feina en segon pla",
   "copilot.work.to": "A {to}",
   "copilot.work.viewTask": "Obre la tasca",
-  "copilot.workingOn": "Continuo treballant en {name}"
+  "copilot.workingOn": "Continuo treballant en {name}",
+  "copilot.rules.level.ownGroup": "un dels teus grups",
 };

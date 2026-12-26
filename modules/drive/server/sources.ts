@@ -212,7 +212,7 @@ export function driveSources(): Sources {
           await repository.atomically(async (store) => {
             const file = (await store.catalog(context.workspace, [id])).find((entry) => entry.id === id);
             if (!file) throw new WorkspaceError("not_found", "There is no such file, or it has not been shared with you.");
-            if (!isMounted(file) || file.owner !== caller.user) throw new WorkspaceError("invalid_input", `${file.name} is not a mounted file. Files of the workspace's own go to Trash with drive.file.trash.`);
+            if (!isMounted(file) || file.owner !== caller.user) throw new WorkspaceError("invalid_input", `${file.name} is not a mounted file.`, { hint: "The workspace's own files go to Trash with `drive.file.trash`.", hintCapabilities: ["drive.file.trash"] });
             await store.remove(context.workspace, [id]);
             await announce(caller, "files.file.deleted", { ids: [id] }, id);
           });

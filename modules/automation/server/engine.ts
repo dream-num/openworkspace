@@ -123,7 +123,7 @@ export function startEngine(options: { repository: AutomationRepository; events:
   function checked(flow: Flow) {
     if (specializedStarter(flow.starter.event)) throw new WorkspaceError("invalid_input", "Choose this resource's scoped starter in a document Flow.");
     if (!events.definitions().some((definition) => definition.type === flow.starter.event)) {
-      throw new WorkspaceError("invalid_input", `${flow.starter.event} is not an event of this workspace. workspace.module.list names the events each module publishes.`);
+      throw new WorkspaceError("invalid_input", `${flow.starter.event} is not an event of this workspace.`, { hint: "`workspace.module.list` names the events each module publishes.", hintCapabilities: ["workspace.module.list"] });
     }
     if (!flow.steps.length) throw new WorkspaceError("invalid_input", "A flow needs a step.");
     for (const step of flow.steps) {

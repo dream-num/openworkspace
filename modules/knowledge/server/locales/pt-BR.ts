@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "Fontes sinalizadas pelos usuários por “{reason}”: {count, number}. Dados desatualizados ou conflitantes: {conflicts, number}. Confira as fontes em Administração › Apps › Conhecimento antes de ajustar os modelos.",
   "knowledge.notify.sourceReview.missingSources": "faltam fontes",
   "knowledge.notify.sourceReview.outOfDate": "informações desatualizadas",
-  "knowledge.notify.sourceReview.title": "Revisão de fonte de conhecimento solicitada ({reason})"
+  "knowledge.notify.sourceReview.title": "Revisão de fonte de conhecimento solicitada ({reason})",
+  "knowledge.notify.conflict.accept": "Aceitar a opção {number}",
+  "knowledge.notify.open": "Abrir conflitos de conhecimento",
 };

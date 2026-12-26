@@ -8,4 +8,11 @@ export default {
   "workspace.retention.young": "Rule \"{name}\" blocks deletion because the {days, number}-day retention period has not ended.",
   "workspace.retention.expired": "Rule \"{name}\" permits deletion after the {days, number}-day retention period.",
   "workspace.retention.clear": "No active legal hold or retention rule blocks policy deletion.",
+  "workspace.refusal.privilege": "Only an administrator with the right permission can do this.",
+  "workspace.refusal.privilegeDepartment": "Only an administrator of the organization, or of this department with the right permission, can do this.",
+  "workspace.refusal.privilegeMember": "Only an administrator of the organization, or of this person’s department with the right permission, can do this.",
+  "workspace.refusal.changed": "This has changed since you opened it. Load it again, then repeat your change.",
+  "workspace.refusal.policy": "Your organization does not allow this. An administrator can change that.",
+  "workspace.refusal.joinToken": "This join token no longer exists.",
+  "workspace.refusal.machine": "This machine is no longer part of the cluster.",
 };

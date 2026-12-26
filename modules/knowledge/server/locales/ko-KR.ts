@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "사용자 의견에서 지식 출처 {count, number}개를 ‘{reason}’ 사유로 표시했습니다. 오래되거나 충돌하는 항목은 {conflicts, number}개입니다. 모델 조정 전에 관리 콘솔 › 앱 › 지식에서 출처를 확인하세요.",
   "knowledge.notify.sourceReview.missingSources": "출처 누락",
   "knowledge.notify.sourceReview.outOfDate": "오래된 정보",
-  "knowledge.notify.sourceReview.title": "지식 출처 검토 요청({reason})"
+  "knowledge.notify.sourceReview.title": "지식 출처 검토 요청({reason})",
+  "knowledge.notify.conflict.accept": "옵션 {number} 채택",
+  "knowledge.notify.open": "지식 충돌 열기",
 };

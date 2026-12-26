@@ -139,6 +139,13 @@ export const attentionMigrations: Migration[] = [
   { id: 657, name: "notifications: personal attention preferences and reaction tuning (BP62 Part K)", sqlite: migration657("INTEGER"), postgres: migration657("BIGINT") },
   { id: 658, name: "notifications: aggregate attention metrics events (BP62 Part K.9)", sqlite: migration658("INTEGER"), postgres: migration658("BIGINT") },
   { id: 659, name: "notifications: P0 daily cap tuning alerts for administrators (BP62 Part K.3)", sqlite: migration659("INTEGER"), postgres: migration659("BIGINT") },
+  // The words beside a notice are kept as its reader read them. Whoever takes the item over may read another language, so
+  // the messages they were written from stay with it. An item from before has none and keeps its text.
+  {
+    id: 885, name: "notifications: the messages an attention item was written from",
+    sqlite: "ALTER TABLE notifications_attention_items ADD COLUMN words_json TEXT;",
+    postgres: "ALTER TABLE notifications_attention_items ADD COLUMN words_json TEXT;",
+  },
 ];
 
 export const attentionTables = [
@@ -158,7 +165,7 @@ export const attentionItemColumns = [
   "can_undo", "provenance_json", "escalated_count", "last_escalated_at",
   "delegate_user_id", "on_behalf_of_user_id", "decided_via", "decided_action", "decided_at",
   "opened_at", "presented_at", "collapsed_at", "digested_at", "popup_suppressed",
-  "created_at", "updated_at",
+  "created_at", "updated_at", "words_json",
 ] as const;
 
 export interface AttentionItemRow {
@@ -197,6 +204,7 @@ export interface AttentionItemRow {
   popup_suppressed: number | string | boolean;
   created_at: number | string;
   updated_at: number | string;
+  words_json: string | null;
 }
 
 export const attentionItemValues = (r: StoredAttentionItem): unknown[] => [
@@ -206,7 +214,7 @@ export const attentionItemValues = (r: StoredAttentionItem): unknown[] => [
   r.canUndo ? 1 : 0, r.provenanceJson ?? null, r.escalatedCount, r.lastEscalatedAt ?? null,
   r.delegateUserId ?? null, r.onBehalfOfUserId ?? null, r.decidedVia ?? null, r.decidedAction ?? null, r.decidedAt ?? null,
   r.openedAt ?? null, r.presentedAt ?? null, r.collapsedAt ?? null, r.digestedAt ?? null, r.popupSuppressed ? 1 : 0,
-  r.createdAt, r.updatedAt,
+  r.createdAt, r.updatedAt, r.wordsJson ?? null,
 ];
 
 export const attentionItemFromRow = (row: AttentionItemRow): StoredAttentionItem => ({
@@ -245,6 +253,7 @@ export const attentionItemFromRow = (row: AttentionItemRow): StoredAttentionItem
   popupSuppressed: Number(row.popup_suppressed) === 1 || row.popup_suppressed === true,
   createdAt: Number(row.created_at),
   updatedAt: Number(row.updated_at),
+  ...(row.words_json !== null ? { wordsJson: row.words_json } : {}),
 });
 
 export const attentionHistoryColumns = [

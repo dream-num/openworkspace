@@ -1,3 +1,4 @@
+import { chatMessages } from "./summary-messages.ts";
 import { agentReader } from "./space-reader.ts";
 import { randomUUID } from "node:crypto";
 import { CHAT_SPACE_ASYNC_USE, CONVERSATION } from "@open-workspace/chat-contracts";
@@ -474,7 +475,7 @@ export function spaceStandups(deps: StandupsDeps) {
     }
 
     const config = await repository.standupConfig(context.workspace, conversationId);
-    if (!config) throw new WorkspaceError("precondition_failed", "Configure the space's stand-up first with chat.standup.set.");
+    if (!config) throw new WorkspaceError("precondition_failed", (await chatMessages(context))("chat.refusal.standup"), { hint: "Its managers set it up with `chat.standup.set`.", hintCapabilities: ["chat.standup.set"] });
 
     const reader = await readerContextFor(context.workspace, conversationId, context);
     const { rules, timeZone } = await businessRulesFor(context.workspace, config, reader);

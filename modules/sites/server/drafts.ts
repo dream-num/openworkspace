@@ -11,6 +11,7 @@ import {
 import type { Events } from "@open-workspace/server-core/events";
 import { agentCall } from "@open-workspace/server-core/agents";
 import { inspectAiProvenance, type AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
+import { changedRefusal } from "@open-workspace/server-core/refusals";
 import { canonicalize } from "@open-workspace/intl/negotiate";
 import type { SiteSettings, SitesRepository, StoredProject, StoredRelease, StoredVersion } from "./repository.ts";
 
@@ -235,7 +236,7 @@ export function drafts({ repository, events, assets, aiDisclosure, beforeWrite, 
       const current = await store.project(context.workspace, id);
       if (!current) throw new WorkspaceError("not_found", "There is no such Site.");
       if (current.version !== base) {
-        throw new WorkspaceError("conflict", `The draft changed since version ${base}: it is at version ${current.version} now. Read it again with sites.project.get and send the change based on version ${current.version}.`);
+        throw await changedRefusal(context, "sites.project.get", current.version);
       }
       if (options.decide) await options.decide(store);
       const before = (await version(context.workspace, id, current.version, store))!;
@@ -459,7 +460,7 @@ export function drafts({ repository, events, assets, aiDisclosure, beforeWrite, 
       let restoredFrom: StoredRelease | undefined;
       if ("restore" in what) {
         restoredFrom = await store.release(context.workspace, what.restore);
-        if (!restoredFrom || restoredFrom.site !== id) throw new WorkspaceError("not_found", "That Site has no such release. sites.release.list gives its releases.");
+        if (!restoredFrom || restoredFrom.site !== id) throw new WorkspaceError("not_found", "That Site has no such release.", { hint: "`sites.release.list` gives its releases.", hintCapabilities: ["sites.release.list"] });
         versionNumber = restoredFrom.version;
       } else {
         versionNumber = what.version;

@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "利用者のフィードバックで {count, number} 件の情報源が「{reason}」として報告されました。古い情報や矛盾は {conflicts, number} 件です。モデルの調整前に［管理コンソール › アプリ › ナレッジ］で情報源の有効性を確認してください。",
   "knowledge.notify.sourceReview.missingSources": "出典がない",
   "knowledge.notify.sourceReview.outOfDate": "情報が古い",
-  "knowledge.notify.sourceReview.title": "ナレッジの情報源の確認依頼（{reason}）"
+  "knowledge.notify.sourceReview.title": "ナレッジの情報源の確認依頼（{reason}）",
+  "knowledge.notify.conflict.accept": "選択肢 {number} を採用",
+  "knowledge.notify.open": "ナレッジの不一致を開く",
 };

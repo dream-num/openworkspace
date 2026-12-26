@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "오늘 마감인 작업",
+  "todos.attention.dueTodayAccount": "‘{title}’ 작업이 오늘 마감입니다({date}).",
+  "todos.attention.open": "할 일에서 열기",
+  "todos.attention.overdueAccount": "‘{title}’ 작업의 기한이 지났습니다(마감일: {date}).",
+  "todos.attention.overdueSince": "{date}부터 기한을 넘긴 작업",
+  "todos.attention.process": "오늘 마감이거나 기한을 넘긴 프로세스 작업",
+  "todos.attention.processReminder": "마감이 있는 프로세스 작업 알림",
+  "todos.attention.reminder": "작업 마감 알림",
+  "todos.attention.reminderAccount": "‘{title}’ 작업의 마감이 다가옵니다.",
+  "todos.error.listNotFound": "이 목록이 없거나 나와 공유되지 않았습니다.",
+  "todos.error.notFound": "이 할 일이 없거나 볼 수 있는 권한이 없습니다.",
   "todos.notify.assigned": "{actor}님이 내게 할당한 작업: {title}",
   "todos.notify.dates": "{actor}님이 ‘{title}’의 마감 시간을 변경했습니다",
   "todos.notify.done": "{actor}님이 ‘{title}’ 작업을 완료했습니다",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "회의 실행 항목을 확인해 주세요",
   "todos.notify.reminder": "‘{title}’의 마감 시간은 {at}입니다",
   "todos.notify.reopened": "{actor}님이 ‘{title}’ 작업을 다시 열었습니다",
-  "todos.notify.spaceProposed": "할 일 확인: {title}"
+  "todos.notify.spaceProposed": "할 일 확인: {title}",
+  "todos.error.members": "이 조직의 구성원만 할 일에 추가할 수 있습니다.",
+  "todos.error.move": "할 일은 소유자의 목록 사이에서만 이동할 수 있습니다. 다른 사람에게 넘기려면 그 사람에게 할당하세요.",
 };

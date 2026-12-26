@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "Lewat tenggat: {title}",
   "chat.welcome.greeting": "Selamat datang di {space}, {names}!",
   "chat.welcome.rules": "Aturan ruang:",
-  "chat.welcome.start": "Mulai dari sini:"
+  "chat.welcome.start": "Mulai dari sini:",
+  "chat.refusal.joinDirectly": "Anda dapat bergabung dengan ruang ini tanpa meminta dahulu.",
+  "chat.refusal.standup": "Siapkan stand-up untuk ruang ini terlebih dahulu.",
 };

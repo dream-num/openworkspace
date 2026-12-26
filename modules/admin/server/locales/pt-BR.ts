@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "Desconhecido",
   "admin.verify.upgrade": "Versão do servidor: {version}. Pronto: {ready}. Worker: {worker}.",
   "admin.verify.via": "Etapa de correção confirmada “{title}” executada via {capability}{note}.",
-  "admin.verify.yes": "Sim"
+  "admin.verify.yes": "Sim",
+  "admin.refusal.step": "Esta etapa não faz parte do plano para este incidente. Execute o diagnóstico novamente.",
+  "admin.refusal.image": "Esta imagem não está mais disponível. Envie-a novamente.",
 };

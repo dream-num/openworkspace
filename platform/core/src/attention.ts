@@ -1,6 +1,7 @@
 import type { AgentFace, AgentOwnerBadge } from "./agent-face.ts";
 import type { JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
+import type { NotificationText } from "./notification.ts";
 import {
   capPriorityForProvenance,
   pendingChangeComputedFactsSchema,
@@ -192,21 +193,26 @@ export interface AttentionHistoryEntry {
   detail?: Record<string, unknown>;
 }
 
-/** Optional structured attention metadata a module passes into `NotificationRequest.attention`. */
-export interface NotificationAttentionInput {
+/** Words beside a notice: the text itself, or a message of the sender's notification catalog, written in each recipient's language. */
+export type AttentionWords = string | NotificationText;
+
+type Worded<T, K extends keyof T, Words> = Omit<T, K> & { [P in K]: T[P] extends string[] ? Words[] : Words };
+
+/** Optional structured attention metadata a module passes into `NotificationRequest.attention`. `Words` is `string` once written for a recipient. */
+export interface NotificationAttentionInput<Words = AttentionWords> {
   /** Keep a personal review in its recipient’s inbox, without pop-ups, device pushes or absence forwarding. */
   inboxOnly?: boolean;
   kind: string;
   level?: AttentionLevel;
-  levelReason?: string;
+  levelReason?: Words;
   decision?: boolean;
-  actions?: AttentionAction[];
+  actions?: Worded<AttentionAction, "label", Words>[];
   requiresDetailReview?: boolean;
-  account?: string;
-  facts?: PendingChangeComputedFacts;
+  account?: Words;
+  facts?: Worded<PendingChangeComputedFacts, "summaryLines", Words>;
   evidence?: AttentionEvidence[];
-  effect?: AttentionEffect;
-  secondLevelLinks?: AttentionSecondLevelLink[];
+  effect?: Omit<AttentionEffect, "summary"> & { summary?: Words };
+  secondLevelLinks?: Worded<AttentionSecondLevelLink, "label", Words>[];
   canUndo?: boolean;
   provenance?: PendingChangeProvenance;
   deadlineAt?: number;

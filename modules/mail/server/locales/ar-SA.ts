@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "العثور على زملائك",
   "mail.welcome.phone": "فتح مساحة العمل على الهاتف",
   "mail.welcome.subject": "مرحبًا بك في Open Workspace",
-  "mail.welcome.work": "بعد أن يربط المسؤول نموذجًا، افتح «الوكيل» لقراءة ملف ترفعه أو تنظيم جدول هذا الأسبوع أو صياغة دعوة لفريقك."
+  "mail.welcome.work": "بعد أن يربط المسؤول نموذجًا، افتح «الوكيل» لقراءة ملف ترفعه أو تنظيم جدول هذا الأسبوع أو صياغة دعوة لفريقك.",
+  "mail.refusal.notConnected": "لم تربط صندوق البريد {address}.",
+  "mail.refusal.gmailShared": "لا يعرض Gmail قائمة صناديق البريد المشتركة معك. أدخل عنوان صندوق البريد بدلًا من ذلك.",
+  "mail.refusal.mailbox": "ليس لديك حق الوصول إلى صندوق البريد {address}.",
+  "mail.refusal.draft": "هذه الرسالة ليست مسودة.",
+  "mail.refusal.shared": "لا يوجد صندوق بريد مشترك بالعنوان {address}.",
+  "mail.refusal.noMailbox": "ليس لدى هذا الشخص صندوق بريد على خادم بريد المؤسسة بعد. خصّص له واحدًا أولًا.",
 };

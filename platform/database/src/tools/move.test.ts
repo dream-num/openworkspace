@@ -1425,6 +1425,7 @@ async function seeded() {
     evidenceJson: JSON.stringify([{ label: "Budget sheet", link: "/d/f1", status: "ok" }]),
     effectJson: JSON.stringify({ canUndo: true, summary: "Marks comment handled" }),
     secondLevelLinksJson: JSON.stringify([{ kind: "document", label: "Open the document", href: "/d/f1" }]),
+    wordsJson: JSON.stringify({ actions: { confirm: { id: "notifications.attention.option.open" } } }),
     canUndo: true, provenanceJson: JSON.stringify({ triggerKind: "person", outsideOrg: false, suggestedByContent: false }),
     escalatedCount: 0, presentedAt: now + 5, popupSuppressed: false, createdAt: now, updatedAt: now + 5,
   });

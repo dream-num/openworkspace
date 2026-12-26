@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "ID de la définition du libellé de classification actif.",
   "flows.actionInput.drive.file.label.set.values.hint": "Saisissez les valeurs en utilisant comme clés les ID de champ déclarés.",
   "flows.actionInput.drive.file.list.folder.hint": "Répertoriez uniquement les fichiers directement dans ce dossier.",
+  "flows.actionInput.drive.file.list.ids.hint": "Lisez uniquement ces fichiers, sans ceux qui ne vous sont pas visibles ou qui sont dans la corbeille.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID du champ déclaré dans le libellé.",
   "flows.actionInput.drive.file.list.labelField.hint": "Associez ce filtre à l’ID du libellé pour rechercher la valeur exacte d’un champ.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "Le type et la valeur du champ doivent correspondre exactement.",

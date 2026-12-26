@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "Идентификатор определения активной метки классификации.",
   "flows.actionInput.drive.file.label.set.values.hint": "Введите значения, используя объявленные идентификаторы полей как ключи.",
   "flows.actionInput.drive.file.list.folder.hint": "Показать только файлы непосредственно в этой папке.",
+  "flows.actionInput.drive.file.list.ids.hint": "Прочитать только эти файлы, кроме недоступных вам и находящихся в корзине.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "Идентификатор поля, объявленного в метке.",
   "flows.actionInput.drive.file.list.labelField.hint": "Вместе с идентификатором метки позволяет фильтровать по точному значению поля.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "Тип и значение поля должны совпадать точно.",

@@ -197,6 +197,7 @@ export const notifications: ServerModule = {
       actionSigningKey: () => cachedActionSigningKey ??= secretKey(config.secretKey, join(config.data, "secret.key")),
       assertCanHandOver: service.assertCanHandOver,
       renderNotifications: (workspace, stored, user) => service.renderNotifications!(workspace, stored, user),
+      wordAttention: (workspace, users, attention) => service.wordAttention!(workspace, users, attention),
       notifySystem: async (ctx, request, opts) => {
         const ids: string[] = [];
         const res = await service.notify(ctx, request, {

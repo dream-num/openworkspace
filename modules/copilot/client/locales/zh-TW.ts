@@ -1994,5 +1994,6 @@ export default {
   "copilot.work.title": "背景工作",
   "copilot.work.to": "收件者：{to}",
   "copilot.work.viewTask": "開啟工作",
-  "copilot.workingOn": "仍在處理 {name}"
+  "copilot.workingOn": "仍在處理 {name}",
+  "copilot.rules.level.ownGroup": "你所屬的群組",
 };

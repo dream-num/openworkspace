@@ -650,6 +650,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       http: { method: "POST", path: "/orders", bodyTemplate: { item: "Widget", qty: 5 } },
     }, 403, eastUser);
     assert.equal(blockedWrite.detail?.resolution, "approve_yourself");
+    assert.match(blockedWrite.message ?? "", /^Sending data out of the workspace through “.+” needs your approval each time\.$/);
     const reqInfo = blockedWrite.detail?.request as { id: string; state: string };
     assert.equal(reqInfo.state, "waiting");
     assert.equal(mockApi.posts.length, 0, "outbound POST must NOT have fired before explicit approval");
@@ -1229,10 +1230,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Restore policy to "everyone", test `outboundWrite = "forbidden"` blocks personal outbound writes!
     await world.setOrgSetting("automation.personalConnections.policy", "everyone");
     await world.setOrgSetting("automation.personalConnections.outboundWrite", "forbidden");
-    await fail("automation.datanode.write", {
+    const forbiddenWrite = await fail("automation.datanode.write", {
       connectionId: personalForCopilot.id,
       http: { method: "POST", path: "/items", bodyTemplate: { x: 1 } },
     }, 403, eastUser);
+    assert.match(forbiddenWrite.message ?? "", /^Your organization does not let personal connections write outside the workspace\./);
+    assert.deepEqual(forbiddenWrite.detail, { resolution: "forbidden_by_policy", rule: "automation.personalConnections.outboundWrite", level: "organization" });
     await world.setOrgSetting("automation.personalConnections.outboundWrite", "ask_first");
 
     for (const node of previouslyEnabled) {

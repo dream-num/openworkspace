@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "Tugas jatuh tempo hari ini",
+  "todos.attention.dueTodayAccount": "Tugas “{title}” jatuh tempo hari ini ({date}).",
+  "todos.attention.open": "Buka di Tugas",
+  "todos.attention.overdueAccount": "Tugas “{title}” lewat tenggat (tenggat: {date}).",
+  "todos.attention.overdueSince": "Tugas lewat tenggat sejak {date}",
+  "todos.attention.process": "Tugas proses yang jatuh tempo hari ini atau lewat tenggat",
+  "todos.attention.processReminder": "Pengingat tugas proses yang bertenggat",
+  "todos.attention.reminder": "Pengingat jatuh tempo tugas",
+  "todos.attention.reminderAccount": "Tugas “{title}” segera jatuh tempo.",
+  "todos.error.listNotFound": "Daftar ini tidak ada atau tidak dibagikan kepada Anda.",
+  "todos.error.notFound": "Tugas ini tidak ada atau Anda tidak dapat melihatnya.",
   "todos.notify.assigned": "{actor} memberi Anda tugas: {title}",
   "todos.notify.dates": "{actor} mengubah tenggat “{title}”",
   "todos.notify.done": "{actor} menyelesaikan “{title}”",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "Tindak lanjut rapat menunggu konfirmasi Anda",
   "todos.notify.reminder": "“{title}” jatuh tempo pukul {at}",
   "todos.notify.reopened": "{actor} membuka kembali “{title}”",
-  "todos.notify.spaceProposed": "Konfirmasi tugas: {title}"
+  "todos.notify.spaceProposed": "Konfirmasi tugas: {title}",
+  "todos.error.members": "Hanya anggota organisasi ini yang dapat ditambahkan ke tugas.",
+  "todos.error.move": "Tugas hanya dapat dipindahkan antardaftar milik pemiliknya. Tetapkan ke seseorang untuk menyerahkannya.",
 };

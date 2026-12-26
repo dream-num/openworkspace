@@ -14,4 +14,12 @@ export default {
   "office.review.staleReminderBody": "某项智能体工作树草稿已等待超过 {days} 天，系统已将其与最新主文档重新同步检查。",
   "office.review.staleDiscardedTitle": "陈旧的智能体草稿已自动丢弃",
   "office.review.staleDiscardedBody": "某项未确认的智能体工作树草稿已超过 {days} 天并被自动丢弃，审计与留存记录已保留。",
+  "office.refusal.file": "找不到此文件，或未与你共享。",
+  "office.refusal.worktree": "此工作树已不存在，或你无权查看。",
+  "office.refusal.worktreeHidden": "只有可以编辑此文档的人及其审阅者才能打开智能体的工作树。其中包含尚未合并的更改。",
+  "office.review.staleWaiting": "{agent}的草稿已等待确认 {days, plural, other {# 天}}。",
+  "office.review.staleConflict": "{agent}的草稿与文档不再匹配：其他人修改了同一处内容。",
+  "office.review.staleDiscardRule": "如果无人确认，它将在 {days, plural, other {# 天}}后被丢弃。",
+  "office.review.staleDiscarded": "{agent}的草稿在 {days, plural, other {# 天}}内无人确认，已被丢弃。文档没有变化。",
+  "office.review.openDraft": "查看草稿",
 };

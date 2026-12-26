@@ -11,6 +11,7 @@ import {
   type AgentFace, type AgentNote, type AgentPersona, type AgentRule,
 } from "@open-workspace/copilot-contracts";
 import { changeAgent, useAgent } from "./agent-store";
+import { useRuleLevel } from "./rule-level";
 import { ReviewReferences } from "./ReviewReferences";
 import { KnowledgeContributions } from "./KnowledgeContributions";
 import { PlaceMemoryPanel } from "./PlaceMemoryPanel";
@@ -81,23 +82,18 @@ export function AgentPermissions() {
   return <AgentPolicy section="permissions"/>;
 }
 
+const NO_RULES: readonly AgentRule[] = [];
+
 export function AgentPolicy({ section }: { section: "permissions" | "background" | "memory" }) {
   const t = useT();
   const { agent } = useAgent();
   const [filter, setFilter] = useState("");
   const [rules, setRules] = useState<AgentRule[]>();
-  const [groups, setGroups] = useState<Map<string, string>>(new Map());
   const [error, setError] = useState("");
   const fail = (failure: unknown) => setError(failure instanceof Error ? failure.message : String(failure));
   const loadRules = () => callCapability<AgentRule[]>("copilot.policy.get").then(setRules, fail);
-  useEffect(() => {
-    void loadRules();
-    // A group's rule names the group: its name, where the person may see the organization's groups.
-    void callCapability<{ id: string; name: string }[]>("organization.group.list").then((found) => setGroups(new Map(found.map((group) => [group.id, group.name]))), () => undefined);
-  }, []);
-  const level = (rule: AgentRule) => rule.level === "group"
-    ? t("copilot.rules.level.group", { groups: (rule.groups ?? []).map((id) => groups.get(id) ?? id).join(", ") })
-    : t(`copilot.rules.level.${rule.level}`);
+  useEffect(() => { void loadRules(); }, []);
+  const level = useRuleLevel(rules ?? NO_RULES);
   const valueName = (value: string | boolean) => {
     if (value === "never" || value === "free") return t(`copilot.adminControls.ruling.${value}`);
     return t(`copilot.rules.value.${String(value)}`);

@@ -636,10 +636,11 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
         .sort((a, b) => a.labelId.localeCompare(b.labelId))
         .map(({ workspace: _workspace, ...record }) => structuredClone(record));
     },
-    async allFileLabels(workspace) {
+    async allFileLabels(workspace, fileIds) {
       await pause();
+      const requested = fileIds && new Set(fileIds);
       return [...fileLabelMap.values()]
-        .filter((entry) => entry.workspace === workspace)
+        .filter((entry) => entry.workspace === workspace && (!requested || requested.has(entry.fileId)))
         .sort((a, b) => a.fileId.localeCompare(b.fileId) || a.labelId.localeCompare(b.labelId))
         .map(({ workspace: _workspace, ...record }) => structuredClone(record));
     },
@@ -722,10 +723,11 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
       const { workspace: _w, ...lock } = structuredClone(found);
       return lock;
     },
-    async allLockedFiles(workspace) {
+    async allLockedFiles(workspace, fileIds) {
       await pause();
+      const requested = fileIds && new Set(fileIds);
       return [...fileLocksMap.values()]
-        .filter((entry) => entry.workspace === workspace && entry.locked)
+        .filter((entry) => entry.workspace === workspace && entry.locked && (!requested || requested.has(entry.fileId)))
         .sort((a, b) => (a.fileId < b.fileId ? -1 : a.fileId > b.fileId ? 1 : 0))
         .map(({ workspace: _w, ...lock }) => structuredClone(lock));
     },

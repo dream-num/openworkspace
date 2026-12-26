@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "職責分離衝突：此人在 {parent} 的「{first}」角色與在 {place} 的「{second}」角色適用範圍重疊{suffix}。",
   "organization.sod.root": "機構根目錄 (/)",
   "organization.sod.same": "職責分離衝突：此人不可在 {place} 同時擔任「{first}」及「{second}」{suffix}。",
-  "organization.sod.wide": "職責分離衝突：此人的機構層級角色「{first}」與「{second}」在 {place} 的適用範圍重疊{suffix}。"
+  "organization.sod.wide": "職責分離衝突：此人的機構層級角色「{first}」與「{second}」在 {place} 的適用範圍重疊{suffix}。",
+  "organization.refusal.lockedGroup": "此群組擁有管理員角色。只有同時具備這些角色權限的管理員才能變更其成員。",
+  "organization.refusal.selfEditable": "成員可以自行編輯{attribute, select, title {職稱} other {地點}}，因此不能用它決定群組成員。請先關閉成員自行編輯。",
+  "organization.refusal.groupCreation": "在你的機構中，只有管理員可以建立群組。",
+  "organization.refusal.alreadyMember": "此人已在群組中。請在成員清單中更改其角色。",
+  "organization.refusal.departed": "此人已離開機構。請先讓其重新加入，再進行更改。",
 };

@@ -420,7 +420,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
       name: "Forbidden drive action", prompt: "List drive", cron: "0 9 * * *", timeZone: NEW_YORK, tools: ["drive.file.list"], enabled: true,
     }, at.ada);
     assert.equal(policyRefused.status, 403);
-    assert.match(String(policyRefused.body.message), /Agent policy forbids drive\.file\.list/i);
+    assert.match(String(policyRefused.body.message), /^Your agent may not use one of these tools\. /);
+    assert.equal((policyRefused.body.detail as { tool?: string }).tool, "drive.file.list");
     await at.setOrgSetting("copilot.agentAppDrive", "change");
 
     await at.setOrgSetting("copilot.agentProactive", false);
@@ -428,7 +429,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
       name: "Proactive off action", prompt: "Summary", cron: "0 9 * * *", timeZone: NEW_YORK, enabled: true,
     }, at.ada);
     assert.equal(proactiveRefused.body.code, "not_enabled", JSON.stringify(proactiveRefused.body));
-    assert.match(String(proactiveRefused.body.message), /copilot\.agentProactive/);
+    assert.match(String(proactiveRefused.body.message), /^Your agent is not allowed to work on its own\./);
+    assert.equal((proactiveRefused.body.detail as { rule?: string }).rule, "copilot.agentProactive");
 
     // Next scheduled firing of the existing active flow while proactive is off fails cleanly without calling the model.
     at.clock.set("2026-03-09T13:00:00.000Z");

@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "Unbekannt",
   "admin.verify.upgrade": "Serverversion: {version}. Bereit: {ready}. Worker: {worker}.",
   "admin.verify.via": "Bestätigter Korrekturschritt „{title}“ über {capability} ausgeführt{note}.",
-  "admin.verify.yes": "Ja"
+  "admin.verify.yes": "Ja",
+  "admin.refusal.step": "Dieser Schritt gehört nicht zum Plan für diesen Vorfall. Führen Sie die Diagnose erneut aus.",
+  "admin.refusal.image": "Dieses Bild ist nicht mehr verfügbar. Laden Sie es erneut hoch.",
 };

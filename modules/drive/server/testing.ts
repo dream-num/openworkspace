@@ -558,6 +558,8 @@ export function filesRepositoryContract(name: string, make: () => FilesRepositor
     assert.deepEqual(plain(await store.fileLabels(one, "labeled-1")), [{ fileId: "labeled-1", labelId: "lbl-1", values: { level: "secret" }, updatedAt: 30, updatedBy: "ada" }]);
     assert.equal((await store.allFileLabels(one)).length, 1);
     assert.equal((await store.allFileLabels(two)).length, 0);
+    assert.deepEqual(plain(await store.allFileLabels(one, ["missing", "labeled-1"])), plain(await store.allFileLabels(one)));
+    for (const ids of [["missing"], []]) assert.deepEqual(await store.allFileLabels(one, ids), []);
     const definition = await store.labelDefinition(one, "lbl-1");
     assert.ok(definition);
     const restricted = { ...definition, rules: { noDownload: true, noExternalSharing: true }, version: 3 };
@@ -607,6 +609,8 @@ export function filesRepositoryContract(name: string, make: () => FilesRepositor
     assert.equal((await store.fileLock(one, "ap-file-1"))?.locked, true);
     assert.equal(await store.fileLock(two, "ap-file-1"), undefined);
     assert.deepEqual((await store.allLockedFiles(one)).map((l) => l.fileId), ["ap-file-1"]);
+    assert.deepEqual((await store.allLockedFiles(one, ["missing", "ap-file-1"])).map((l) => l.fileId), ["ap-file-1"]);
+    for (const ids of [["missing"], []]) assert.deepEqual(await store.allLockedFiles(one, ids), []);
 
     await store.putFileApproval(one, {
       id: "ap-1", fileId: "ap-file-1", status: "pending", mode: "sequential",

@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { api, closeAccounts, PAGE, prepareAccounts, remove, visit, organizationName } from "./support/accounts";
+import { api, call, closeAccounts, PAGE, prepareAccounts, remove, sessionUserId, visit, organizationName } from "./support/accounts";
 import { cli, installCli, signInCli } from "./support/cli";
 import { openAccountSettings, SERVER, startEmpty } from "./support/workspace";
 
@@ -222,5 +222,29 @@ test.describe("a workspace with accounts", () => {
     await expect(connected).toHaveCount(0);
     expect((await grace.request.post(address!, { headers: { Accept: "application/json, text/event-stream", ...as }, data: { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} } })).status()).toBe(401);
     await remove(grace, createdId);
+  });
+
+  test("a rule a group's administrators set names the group, never its id", async ({ browser }) => {
+    const accounts = await prepareAccounts(browser, "Grace Hopper");
+    const [hedy, grace] = accounts;
+    const key = "copilot.agentAppDrive", name = `Night shift ${Date.now()}`;
+    const { id } = await call<{ id: string }>(hedy, "organization.group.create", { name });
+    try {
+      await call(hedy, "organization.group.member.add", { id, kind: "user", member: await sessionUserId(grace) });
+      await call(hedy, "admin.setting.change", { groupId: id, key, value: "read", expectedVersion: 0 });
+      await visit(grace, "#/files");
+      await openAccountSettings(grace, "Permissions & approvals");
+      const rule = grace.locator(`[data-rule="${key}"]`);
+      await expect(rule).toContainText(`In effect: Read only, set by the group ${name}`);
+      await expect(rule).not.toContainText(id);
+      // A group the person may not look up is still a group of theirs, without its id.
+      await grace.route("**/capabilities/organization.group.list", (route) => route.fulfill({ json: [] }));
+      await grace.reload();
+      await expect(rule).toContainText("In effect: Read only, set by one of your groups");
+    } finally {
+      await call(hedy, "admin.setting.change", { groupId: id, key, value: null, expectedVersion: 1 }).catch(() => {});
+      await call(hedy, "organization.group.delete", { id }).catch(() => {});
+      await closeAccounts(accounts);
+    }
   });
 });

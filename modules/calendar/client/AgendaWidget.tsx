@@ -78,12 +78,12 @@ const Join = ({ room }: { room: NonNullable<Room> }) => {
   return <a className="ow-ui-btn" data-variant="filled" data-size="sm" {...room}><Video size={18} aria-hidden/>{t("calendar.feed.join")}</a>;
 };
 
-/** Going or not, asked where the invitation stands. */
-function Answer({ event, actions }: { event: AgendaEvent; actions: AgendaActions }) {
+/** Going or not, asked where the invitation stands. Going is the stronger of the two, also when Join stands beside it as the filled button. */
+function Answer({ event, actions, joining }: { event: AgendaEvent; actions: AgendaActions; joining?: boolean }) {
   const t = useT();
   return <span className="ag-answer" role="group" aria-label={t("calendar.going")}>
-    <Button size="sm" disabled={!!actions.busy} onClick={() => void actions.answer(event, "accepted")}>{t("calendar.desk.go")}</Button>
-    <Button size="sm" variant="tonal" disabled={!!actions.busy} onClick={() => void actions.answer(event, "declined")}>{t("calendar.desk.skip")}</Button>
+    <Button size="sm" variant={joining ? "tonal" : "filled"} disabled={!!actions.busy} onClick={() => void actions.answer(event, "accepted")}>{t("calendar.desk.go")}</Button>
+    <Button size="sm" variant={joining ? "text" : "tonal"} disabled={!!actions.busy} onClick={() => void actions.answer(event, "declined")}>{t("calendar.desk.skip")}</Button>
   </span>;
 }
 
@@ -167,7 +167,7 @@ function Next({ events, days, zone, now, compact, actions }: Shared & { events: 
         <small>{displayDate(day.start, locale, { weekday: "short" })}</small><Figure>{dayNumber(day.date, format)}</Figure>
       </a>}
     </div>
-    {room || asked ? <div className="wk-do">{asked && next && <Answer event={next} actions={actions}/>}{room && <Join room={room}/>}</div> : <Ribbon day={day} now={now} next={next}/>}
+    {room || asked ? <div className="wk-do">{asked && next && <Answer event={next} actions={actions} joining={!!room}/>}{room && <Join room={room}/>}</div> : <Ribbon day={day} now={now} next={next}/>}
   </Widget>;
 }
 

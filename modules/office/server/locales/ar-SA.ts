@@ -13,5 +13,13 @@ export default {
   "office.review.staleDiscardedBody": "تم تجاهل شجرة عمل الوكيل غير المدمجة بعد انقضاء مهلة التأكيد المحددة بالأيام ({days, number}).",
   "office.review.staleDiscardedTitle": "تم تجاهل مسودة الوكيل القديمة",
   "office.review.staleReminderBody": "تجاوز انتظار شجرة عمل الوكيل المهلة المحددة بالأيام ({days, number}). تمت مقارنتها مجددًا بأحدث نسخة من المستند.",
-  "office.review.staleReminderTitle": "مسودة وكيل لم تُدمج بعد بانتظار المراجعة"
+  "office.review.staleReminderTitle": "مسودة وكيل لم تُدمج بعد بانتظار المراجعة",
+  "office.refusal.file": "لا يوجد هذا الملف، أو لم تتم مشاركته معك.",
+  "office.refusal.worktree": "شجرة العمل هذه لم تعد موجودة، أو لا يمكنك رؤيتها.",
+  "office.refusal.worktreeHidden": "لا يمكن فتح شجرة عمل الوكيل إلا لمن يحق لهم تعديل هذا المستند ولمراجعيه. فهي تحتوي على تغييرات لم يدمجها أحد بعد.",
+  "office.review.staleWaiting": "تنتظر مسودة {agent} التأكيد منذ {days, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.",
+  "office.review.staleConflict": "لم تعد مسودة {agent} تتوافق مع المستند. غيّر شخص آخر الجزء نفسه.",
+  "office.review.staleDiscardRule": "يتم تجاهلها بعد {days, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} إذا لم يؤكدها أحد.",
+  "office.review.staleDiscarded": "تم تجاهل مسودة {agent} لأن أحدًا لم يؤكدها خلال {days, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. لم يتغير المستند.",
+  "office.review.openDraft": "مراجعة المسودة",
 };

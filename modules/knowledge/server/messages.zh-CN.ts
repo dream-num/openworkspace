@@ -13,4 +13,6 @@ export default {
   "knowledge.notify.sourceReview.body": "用户反馈指出 {count} 个知识来源可能存在问题（{reason}，检测到 {conflicts} 处过期或冲突）。请先在“管理 › 应用 › 知识”核查来源有效性，再考虑调整模型。",
   "knowledge.notify.sourceReview.outOfDate": "内容已过时",
   "knowledge.notify.sourceReview.missingSources": "缺少来源",
+  "knowledge.notify.conflict.accept": "采用选项 {number}",
+  "knowledge.notify.open": "打开知识冲突",
 };

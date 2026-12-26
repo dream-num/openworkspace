@@ -104,7 +104,7 @@ scenario("V5-01: tidying is off until an administrator names the voice use; the 
   assert.deepEqual([state.state, state.tidy], ["ready", undefined]);
   const off = await offered("models.voice.tidy");
   assert.equal(off.state, "not_enabled");
-  assert.match(off.reason!, /not turned on for any voice input.*models\.voice\.tidy/);
+  assert.match(off.reason!, /does not tidy up dictated text for any voice input/);
   assert.ok(!(await tools()).includes("models_voice_tidy"));
   const refused = await capability("models.voice.tidy", { use: VOICE, text: "um send it" });
   assert.deepEqual([refused.status, refused.body.code], [403, "not_enabled"]);

@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "Desconegut",
   "admin.verify.upgrade": "Versió del servidor: {version}. A punt: {ready}. Procés de treball: {worker}.",
   "admin.verify.via": "S’ha executat el pas de correcció confirmat «{title}» mitjançant {capability}{note}.",
-  "admin.verify.yes": "Sí"
+  "admin.verify.yes": "Sí",
+  "admin.refusal.step": "Aquest pas no forma part del pla per a aquest incident. Torna a executar el diagnòstic.",
+  "admin.refusal.image": "Aquesta imatge ja no està disponible. Torna-la a pujar.",
 };

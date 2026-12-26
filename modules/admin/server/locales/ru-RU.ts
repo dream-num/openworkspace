@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "Неизвестно",
   "admin.verify.upgrade": "Версия сервера: {version}. Готовность: {ready}. Обработчик: {worker}.",
   "admin.verify.via": "Выполнен подтверждённый шаг исправления «{title}» с помощью {capability}{note}.",
-  "admin.verify.yes": "Да"
+  "admin.verify.yes": "Да",
+  "admin.refusal.step": "Этот шаг не входит в план для этого инцидента. Запустите диагностику ещё раз.",
+  "admin.refusal.image": "Это изображение больше недоступно. Загрузите его ещё раз.",
 };

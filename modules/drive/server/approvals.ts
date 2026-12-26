@@ -34,6 +34,7 @@ import type {
   FilesRepository, OwnedFile, StoredContent, StoredFileApproval, StoredFileApprovalHistory,
   StoredFileApprovalStep, StoredFileLock, StoredFileVersion,
 } from "./repository.ts";
+import { namedFiles } from "./repository.ts";
 import { isMounted } from "./sources.ts";
 
 /*
@@ -231,7 +232,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
       const lock = await lockSummary(workspace, views[0].id);
       return lock ? [{ ...views[0], lock }] : views;
     }
-    const locked = await repository.allLockedFiles(workspace);
+    const locked = await repository.allLockedFiles(workspace, namedFiles(views));
     if (!locked.length) return views;
     const byFile = new Map(locked.map((entry) => [entry.fileId, entry]));
     const lockedByIds = locked.map((entry) => entry.lockedBy).filter((id): id is string => Boolean(id));

@@ -44,7 +44,7 @@ function normalizeAccentColor(raw: unknown): string {
   const text = typeof raw === "string" ? raw.trim() : "";
   if (text === "inherit") return "inherit";
   if (!HEX_COLOR_PATTERN.test(text)) {
-    throw new WorkspaceError("invalid_input", 'office.branding.accentColor must be "inherit" or a #rrggbb hex color.');
+    throw new WorkspaceError("invalid_input", 'The accent color is "inherit" or a hex color such as #1a73e8.');
   }
   return text.toLowerCase();
 }
@@ -56,10 +56,10 @@ function sanitizeHeaderText(raw: string): string {
 }
 
 function normalizeHeaderText(raw: unknown): string {
-  if (typeof raw !== "string") throw new WorkspaceError("invalid_input", "office.branding.headerText must be text.");
+  if (typeof raw !== "string") throw new WorkspaceError("invalid_input", "The header text must be text.");
   const sanitized = sanitizeHeaderText(raw);
   if (!sanitized) return "none";
-  if (sanitized.length > 120) throw new WorkspaceError("invalid_input", "office.branding.headerText is at most 120 characters.");
+  if (sanitized.length > 120) throw new WorkspaceError("invalid_input", "The header text is at most 120 characters.");
   return sanitized;
 }
 

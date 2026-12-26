@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "Konflik pemisahan tugas: cakupan “{first}” orang ini di {parent} tumpang tindih dengan “{second}” di {place}{suffix}.",
   "organization.sod.root": "akar organisasi (/)",
   "organization.sod.same": "Konflik pemisahan tugas: orang ini tidak boleh merangkap “{first}” dan “{second}” di {place}{suffix}.",
-  "organization.sod.wide": "Konflik pemisahan tugas: cakupan “{first}” orang ini di seluruh organisasi tumpang tindih dengan “{second}” di {place}{suffix}."
+  "organization.sod.wide": "Konflik pemisahan tugas: cakupan “{first}” orang ini di seluruh organisasi tumpang tindih dengan “{second}” di {place}{suffix}.",
+  "organization.refusal.lockedGroup": "Grup ini memiliki peran administrator. Hanya administrator dengan izin peran tersebut yang dapat mengubah anggotanya.",
+  "organization.refusal.selfEditable": "Orang dapat mengedit {attribute, select, title {jabatannya} other {lokasinya}} sendiri, jadi kolom ini tidak dapat menentukan anggota grup. Matikan pengeditan mandiri terlebih dahulu.",
+  "organization.refusal.groupCreation": "Di organisasi Anda, hanya administrator yang dapat membuat grup.",
+  "organization.refusal.alreadyMember": "Orang ini sudah ada di grup. Ubah perannya di daftar anggota.",
+  "organization.refusal.departed": "Orang ini telah meninggalkan organisasi. Kembalikan dahulu sebelum mengubah apa pun.",
 };

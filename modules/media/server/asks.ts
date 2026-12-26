@@ -15,6 +15,7 @@ import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import { changedRefusal } from "@open-workspace/server-core/refusals";
 import { mediaEvents } from "./events.ts";
 import { headerOf, stateOf, type ImageFiles, type OpenedImage, type State } from "./files.ts";
 import type { PictureRenderer } from "./renderer.ts";
@@ -182,7 +183,7 @@ export function imageAsks({ files, documents, renderer, models, events, tasks, d
     }
 
     const file = await allowed(context, ask.id);
-    if (ask.base !== undefined && ask.base !== file.revision) throw new WorkspaceError("conflict", "The image file was saved since you read it. Read its state again with media.image.get; nothing was sent to a model.");
+    if (ask.base !== undefined && ask.base !== file.revision) throw await changedRefusal(context, "media.image.get");
     const result = { width: file.transform.frame.width, height: file.transform.frame.height }, checked = ask.area === undefined ? undefined : checkedArea(result, ask.area);
     if (checked && "reason" in checked) throw new WorkspaceError("invalid_input", checked.reason);
     // Whatever refuses the file's parts does it before a model is paid for.

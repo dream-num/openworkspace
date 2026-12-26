@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "Việc đến hạn hôm nay",
+  "todos.attention.dueTodayAccount": "Việc “{title}” đến hạn hôm nay ({date}).",
+  "todos.attention.open": "Mở trong Việc cần làm",
+  "todos.attention.overdueAccount": "Việc “{title}” đã quá hạn (hạn {date}).",
+  "todos.attention.overdueSince": "Việc quá hạn từ {date}",
+  "todos.attention.process": "Việc của quy trình đến hạn hôm nay hoặc quá hạn",
+  "todos.attention.processReminder": "Lời nhắc về việc của quy trình có thời hạn",
+  "todos.attention.reminder": "Lời nhắc việc sắp đến hạn",
+  "todos.attention.reminderAccount": "Việc “{title}” sắp đến hạn.",
+  "todos.error.listNotFound": "Danh sách này không tồn tại hoặc chưa được chia sẻ với bạn.",
+  "todos.error.notFound": "Việc này không tồn tại hoặc bạn không thể xem.",
   "todos.notify.assigned": "{actor} đã giao cho bạn một việc: {title}",
   "todos.notify.dates": "{actor} đã đổi hạn của “{title}”",
   "todos.notify.done": "{actor} đã hoàn thành “{title}”",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "Một việc sau cuộc họp đang chờ bạn xác nhận",
   "todos.notify.reminder": "“{title}” đến hạn lúc {at}",
   "todos.notify.reopened": "{actor} đã mở lại “{title}”",
-  "todos.notify.spaceProposed": "Xác nhận việc cần làm: {title}"
+  "todos.notify.spaceProposed": "Xác nhận việc cần làm: {title}",
+  "todos.error.members": "Chỉ có thể thêm thành viên của tổ chức này vào việc cần làm.",
+  "todos.error.move": "Việc cần làm chỉ có thể chuyển giữa các danh sách của chủ sở hữu. Hãy giao cho người khác để chuyển việc cho họ.",
 };

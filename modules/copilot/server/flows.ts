@@ -288,8 +288,8 @@ export function createFlowAgents(options: FlowAgentsOptions) {
     for (const toolId of input.tools) {
       const explained = await policy.explain(acting, toolId);
       if (explained.decision === "forbidden") {
-        throw new WorkspaceError("forbidden", `Agent policy forbids ${toolId}: ${explained.because}`, {
-          detail: { fields: ["tools"], rule: explained.rule },
+        throw new WorkspaceError("forbidden", (await reviewMessages(context))("copilot.refusal.tool", { reason: explained.because }), {
+          detail: { fields: ["tools"], tool: toolId, rule: explained.rule },
         });
       }
     }

@@ -35,6 +35,7 @@ import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { OrganizationRepository } from "./repository.ts";
 import { normalizeDepartmentPathInput } from "./scim-directory.ts";
 
@@ -49,9 +50,9 @@ function requireDirectoryMember(context: ExecutionContext, allowAutomationServic
   if (context.role === "guest") throw new WorkspaceError("forbidden", "Guests do not see the organization's directory.");
 }
 
-function requireAdmin(context: ExecutionContext) {
+async function requireAdmin(context: ExecutionContext) {
   if (!administers(context.role) && !context.scopes.includes("admin")) {
-    throw new WorkspaceError("forbidden", "Only the organization's administrators or members holding organization.roles.manage may manage organization roles.");
+    throw await privilegeRefusal(context, ["organization.roles.manage"]);
   }
 }
 
@@ -459,7 +460,7 @@ export function createOrganizationRoles(options: {
     make<{ name: string; description?: string; approvalLimit?: ApprovalLimit | null; attributes?: OrganizationRoleAttributes }>(
       orgRoleCapabilities.create,
       async (input, context) => {
-        requireAdmin(context);
+        await requireAdmin(context);
         const name = input.name.trim();
         if (!name || name.length > ORG_ROLE_NAME_MAX) {
           throw new WorkspaceError("invalid_input", `Role name must be between 1 and ${ORG_ROLE_NAME_MAX} characters.`);
@@ -514,7 +515,7 @@ export function createOrganizationRoles(options: {
       attributes?: OrganizationRoleAttributes;
       expectedVersion?: number;
     }>(orgRoleCapabilities.update, async (input, context) => {
-      requireAdmin(context);
+      await requireAdmin(context);
       return repository.atomically(async (store) => {
         const existing = await store.orgRole(context.workspace, input.id);
         if (!existing) throw new WorkspaceError("not_found", "There is no such organization role in this organization.");
@@ -573,7 +574,7 @@ export function createOrganizationRoles(options: {
     }),
 
     make<{ id: string }>(orgRoleCapabilities.delete, async ({ id }, context) => {
-      requireAdmin(context);
+      await requireAdmin(context);
       return repository.atomically(async (store) => {
         const existing = await store.orgRole(context.workspace, id);
         if (!existing) throw new WorkspaceError("not_found", "There is no such organization role in this organization.");
@@ -595,7 +596,7 @@ export function createOrganizationRoles(options: {
     make<{ roleId?: string; departmentId?: string | null; userId?: string }>(
       orgRoleCapabilities.holderList,
       async (input, context) => {
-        requireAdmin(context);
+        await requireAdmin(context);
         const holders = await repository.orgRoleHolders(context.workspace, {
           ...(input.roleId !== undefined ? { roleId: input.roleId } : {}),
           ...(input.departmentId !== undefined ? { departmentId: input.departmentId } : {}),
@@ -615,7 +616,7 @@ export function createOrganizationRoles(options: {
     make<{ roleId: string; userId: string; departmentId?: string | null; scope?: OrganizationRoleScope }>(
       orgRoleCapabilities.holderAssign,
       async (input, context) => {
-        requireAdmin(context);
+        await requireAdmin(context);
         const departmentId = input.departmentId ?? null;
         const scope: OrganizationRoleScope = departmentId === null
           ? "department_and_below"
@@ -692,7 +693,7 @@ export function createOrganizationRoles(options: {
     ),
 
     make<{ id: string }>(orgRoleCapabilities.holderRemove, async ({ id }, context) => {
-      requireAdmin(context);
+      await requireAdmin(context);
       return repository.atomically(async (store) => {
         const existing = await store.orgRoleHolder(context.workspace, id);
         if (!existing) throw new WorkspaceError("not_found", "There is no such organization role holder assignment.");
@@ -714,14 +715,14 @@ export function createOrganizationRoles(options: {
     }),
 
     make<Record<string, never>>(orgRoleCapabilities.conflictList, async (_input, context) => {
-      requireAdmin(context);
+      await requireAdmin(context);
       return { conflicts: await repository.orgRoleConflicts(context.workspace) };
     }),
 
     make<{ roleAId: string; roleBId: string; reason?: string }>(
       orgRoleCapabilities.conflictAdd,
       async (input, context) => {
-        requireAdmin(context);
+        await requireAdmin(context);
         if (input.roleAId === input.roleBId) {
           throw new WorkspaceError("invalid_input", "A separation of duties conflict requires two distinct organization roles.");
         }
@@ -788,7 +789,7 @@ export function createOrganizationRoles(options: {
     ),
 
     make<{ id: string }>(orgRoleCapabilities.conflictRemove, async ({ id }, context) => {
-      requireAdmin(context);
+      await requireAdmin(context);
       return repository.atomically(async (store) => {
         const existing = await store.orgRoleConflict(context.workspace, id);
         if (!existing) throw new WorkspaceError("not_found", "There is no such separation of duties conflict rule.");
@@ -809,7 +810,7 @@ export function createOrganizationRoles(options: {
 
     make<{ csv: string; dryRun?: boolean }>(orgRoleCapabilities.importCsv, async (input, context): Promise<OrgRoleCsvImportResult> => {
       const t = await texts(context);
-      requireAdmin(context);
+      await requireAdmin(context);
       const csvBytes = Buffer.byteLength(input.csv ?? "", "utf8");
       if (csvBytes === 0) throw new WorkspaceError("invalid_input", t("organization.roleCsv.empty"));
       if (csvBytes > CSV_IMPORT_MAX_BYTES) {

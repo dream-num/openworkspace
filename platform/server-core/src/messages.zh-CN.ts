@@ -8,4 +8,11 @@ export default {
   "workspace.retention.young": "规则“{name}”规定的 {days, number} 天保留期尚未结束，无法删除。",
   "workspace.retention.expired": "规则“{name}”规定的 {days, number} 天保留期已结束，允许删除。",
   "workspace.retention.clear": "没有生效中的法律保全或保留规则阻止按策略删除。",
+  "workspace.refusal.privilege": "只有拥有相应权限的管理员才能执行此操作。",
+  "workspace.refusal.privilegeDepartment": "只有组织管理员，或拥有相应权限的该部门管理员，才能执行此操作。",
+  "workspace.refusal.privilegeMember": "只有组织管理员，或拥有相应权限的此人所在部门的管理员，才能执行此操作。",
+  "workspace.refusal.changed": "打开后内容已被更改。请重新加载，然后再次进行更改。",
+  "workspace.refusal.policy": "你的组织不允许此操作。管理员可以更改此设置。",
+  "workspace.refusal.joinToken": "此加入令牌已不存在。",
+  "workspace.refusal.machine": "此机器已不在集群中。",
 };

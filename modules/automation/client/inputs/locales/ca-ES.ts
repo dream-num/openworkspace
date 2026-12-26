@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "ID de la definició de l’etiqueta de classificació activa.",
   "flows.actionInput.drive.file.label.set.values.hint": "Introduïu els valors fent servir com a claus els ID de camp declarats.",
   "flows.actionInput.drive.file.list.folder.hint": "Mostreu només els fitxers directament dins d’aquesta carpeta.",
+  "flows.actionInput.drive.file.list.ids.hint": "Llegeix només aquests fitxers, sense incloure els que no pots veure o són a la paperera.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID del camp declarat a l’etiqueta.",
   "flows.actionInput.drive.file.list.labelField.hint": "Combineu el filtre amb l’ID de l’etiqueta per cercar un valor de camp exacte.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "El tipus i el valor del camp han de coincidir exactament.",

@@ -36,4 +36,6 @@ export default {
   "region.operations.moves": "Organizations can be moved to another region.",
   "region.operations.noMoves": "This deployment runs one region. A move can be planned but cannot be started.",
   "region.operations.unknown": "unknown",
+  "region.refusal.region": "There is no region {region}.",
+  "region.refusal.move": "There is no such move in this organization.",
 };

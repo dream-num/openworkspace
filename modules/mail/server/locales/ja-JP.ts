@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "同僚を探す",
   "mail.welcome.phone": "スマートフォンでワークスペースを開く",
   "mail.welcome.subject": "Open Workspace へようこそ",
-  "mail.welcome.work": "管理者がモデルを接続したら、「エージェント」を開いてください。アップロードしたファイルの読み取りや今週の予定の整理、チームへの招待文の作成をお手伝いします。"
+  "mail.welcome.work": "管理者がモデルを接続したら、「エージェント」を開いてください。アップロードしたファイルの読み取りや今週の予定の整理、チームへの招待文の作成をお手伝いします。",
+  "mail.refusal.notConnected": "メールボックス {address} は接続されていません。",
+  "mail.refusal.gmailShared": "Gmail では、共有されているメールボックスの一覧を取得できません。メールボックスのアドレスを入力してください。",
+  "mail.refusal.mailbox": "メールボックス {address} を使う権限がありません。",
+  "mail.refusal.draft": "このメールは下書きではありません。",
+  "mail.refusal.shared": "共有メールボックス {address} はありません。",
+  "mail.refusal.noMailbox": "このユーザーは、組織のメールサーバーにまだメールボックスを持っていません。先に割り当ててください。",
 };

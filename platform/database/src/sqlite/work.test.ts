@@ -60,6 +60,23 @@ requestRepositoryContract("sqlite", () => sqliteRequests(database()));
 outboxContract("sqlite", () => sqliteOutbox(database()));
 auditContract("sqlite", () => sqliteAudit(database()));
 idempotencyContract("sqlite", () => sqliteIdempotency(database()));
+
+test("sqlite: the events and audit records of one person are sought by person, not read among everyone's", async (context) => {
+  const opened = database();
+  const prepare = context.mock.method(opened, "prepare");
+  const period = { workspace: "default", limit: 500 };
+  const planOf = (values: unknown[]) => {
+    const sql = String(prepare.mock.calls.at(-1)!.arguments[0]);
+    return (opened.prepare("EXPLAIN QUERY PLAN " + sql).all(...values) as { detail: string }[]).map((row) => row.detail).join("\n");
+  };
+  await sqliteOutbox(opened).list({ ...period, actorId: "ada", since: 1, until: 9, reader: { id: "ada", kind: "person" } });
+  assert.match(planOf(["default", 1, 9, "ada", "ada", 500]), /SEARCH outbox USING INDEX outbox_actor \(workspace_id=\? AND <expr>=\?\)/);
+  await sqliteAudit(opened).list({ ...period, actor: "ada", outcome: "done", from: 1, to: 9 });
+  assert.match(planOf(["default", "ada", "done", 1, 9, 500]), /SEARCH audit_log USING INDEX audit_log_actor \(workspace_id=\? AND actor_id=\?\)/);
+  // A period without a person is still found by time.
+  await sqliteAudit(opened).list({ ...period, from: 1, to: 9 });
+  assert.match(planOf(["default", 1, 9, 500]), /audit_log_at/);
+});
 automationRepositoryContract("sqlite", () => sqliteAutomation(database()));
 calendarRepositoryContract("sqlite", () => sqliteCalendar(database()));
 regionRepositoryContract("sqlite", () => sqliteRegions(database()));

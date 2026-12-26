@@ -1130,7 +1130,7 @@ for (const engine of engines) {
 
       const postRollbackAtt = await ok<{ items: { kind: string; level: string; body?: string }[] }>("notifications.attention.list", { limit: 100 }, ada);
       assert.ok(
-        postRollbackAtt.items.some((it) => it.level === "P0" && JSON.stringify(it).includes("bad feedback rate")),
+        postRollbackAtt.items.some((it) => it.level === "P0" && /Bad feedback rate: [\d.]+% \(limit [\d.]+%\)/.test(JSON.stringify(it))),
         "Guardrail rollback must raise a P0 alert citing bad feedback rate",
       );
 

@@ -38,7 +38,7 @@ test("an administrator exports the records a period, a person, a file and a kind
   assert.equal(lines[1], "2026-11-04T00:00:00.000Z,ada,Ada,person,,http,drive.admin.file.transfer,done,drive.file,file-2,r-a4,,,,,,");
 
   // A member sees no report of the organization.
-  await assert.rejects(Promise.resolve().then(() => run("admin.audit.export", { format: "csv" }, "member")), /administrators/);
+  await assert.rejects(Promise.resolve().then(() => run("admin.audit.export", { format: "csv" }, "member")), /Only an administrator/);
 });
 
 test("a name a spreadsheet would take for a formula is written as text, and quotes are kept", () => {

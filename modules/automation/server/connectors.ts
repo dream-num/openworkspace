@@ -23,7 +23,9 @@ import { noteAudit, Unrecorded, type AuditRepository } from "@open-workspace/ser
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
-import { privateDataRefuses } from "@open-workspace/server-core/data-policy";
+import { PRIVATE_DATA_SETTING, privateDataRefuses } from "@open-workspace/server-core/data-policy";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import { formatters } from "@open-workspace/intl/format";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
@@ -895,11 +897,15 @@ export function startConnectors(options: ConnectorsOptions) {
       throw new WorkspaceError("forbidden", `${connector.name} may not receive ${refused.join(", ")} data, which this call would send.`, { detail: { kinds: refused, allowed: connector.data.kinds }, hint: ADMIN_HINT });
     }
     if (!connector.data.private && await settings.privateOnly(context.workspace)) {
-      throw new WorkspaceError("forbidden", `Your organization keeps its flows and agents to services that run on its own machines (the setting automation.connectionsPrivateOnly), and ${connector.name} is not marked as one.`, { hint: ADMIN_HINT });
+      throw new WorkspaceError("forbidden", (await texts(context))("automation.refusal.privateOnly", { name: connector.name }), { detail: { resolution: "forbidden_by_policy", rule: "automation.connectionsPrivateOnly", level: "organization" }, hint: ADMIN_HINT });
     }
     if (Object.keys(args).length) {
-      const refusal = privateDataRefuses(undefined, await settings.privateKinds(context.workspace), { name: connector.name, private: connector.data.private });
-      if (refusal) throw new WorkspaceError("forbidden", `Nothing is sent to ${connector.name}: ${refusal} (the setting models.policy.privateData)`, { hint: ADMIN_HINT });
+      const kept = await settings.privateKinds(context.workspace) ?? [];
+      if (privateDataRefuses(undefined, kept, { name: connector.name, private: connector.data.private })) {
+        const t = await texts(context);
+        const kinds = formatters(context.localization ?? productLocalization).list(kept.map((kind) => t("automation.data.kind", { kind })));
+        throw new WorkspaceError("forbidden", t("automation.refusal.privateData", { name: connector.name, kinds }), { detail: { resolution: "forbidden_by_policy", rule: PRIVATE_DATA_SETTING, level: "organization", kinds: [...kept] }, hint: ADMIN_HINT });
+      }
     }
     if (options.region) {
       try {
@@ -907,7 +913,7 @@ export function startConnectors(options: ConnectorsOptions) {
         await options.region.check(context, "send", { service: `automation.connector:${connector.id}`, ...(connector.data.region ? { region: connector.data.region } : { destination: new URL(connector.address).hostname }) });
       } catch (error) {
         if (isWorkspaceError(error) && error.code === "forbidden") {
-          throw new WorkspaceError("forbidden", `Nothing is sent to ${connector.name}: ${error.message} The rule is the organization's residency policy, region.sendDestinations.`, { hint: "An administrator of the organization changes where its data may be sent, or the connector's region, in Admin." });
+          throw new WorkspaceError("forbidden", (await texts(context))("automation.refusal.region", { name: connector.name, reason: error.message }), { detail: { resolution: "forbidden_by_policy", rule: "region.sendDestinations", level: "organization" }, hint: "An administrator of the organization changes where its data may be sent, or the connector's region, in Admin." });
         }
         throw error;
       }
@@ -996,7 +1002,7 @@ export function startConnectors(options: ConnectorsOptions) {
       // HTTP and local code connectors route reads through the unified outside connections engine.
       if (connector.kind === "http" || connector.kind === "code") {
         if (kind !== "read") {
-          throw new WorkspaceError("invalid_input", `${connector.name} only supports read operations through automation.connection.read.`);
+          throw new WorkspaceError("invalid_input", `${connector.name} only supports read operations.`, { hint: "Call it with `automation.connection.read`.", hintCapabilities: ["automation.connection.read"] });
         }
         const readRes = await outsideConnectionsPort.read(context, {
           ...(dlp ?? {}),
@@ -1061,7 +1067,7 @@ export function startConnectors(options: ConnectorsOptions) {
       }
       if (operation.state !== "allowed") throw new WorkspaceError("forbidden", `${connector.name}'s tool ${operation.name} is not allowed.`, { hint: ADMIN_HINT });
       if (operation.reads !== (kind === "read")) {
-        throw new WorkspaceError("invalid_input", operation.reads ? `${operation.name} only reads: call it with automation.connection.read.` : `${operation.name} writes: call it with automation.connection.write, which asks first where the rules say so.`, { hintCapabilities: [operation.reads ? connectorCalls.read.id : connectorCalls.write.id] });
+        throw new WorkspaceError("invalid_input", operation.reads ? `${operation.name} only reads.` : `${operation.name} writes.`, { hint: operation.reads ? "Call it with `automation.connection.read`." : "Call it with `automation.connection.write`, which asks first where the rules say so.", hintCapabilities: [operation.reads ? connectorCalls.read.id : connectorCalls.write.id] });
       }
       const args = input.arguments ?? {};
       sentArguments = await enforceOutboundDlp({
@@ -2190,7 +2196,7 @@ export function startConnectors(options: ConnectorsOptions) {
       const connector = await found(context.workspace, input.connector);
       if (!input.name.trim()) throw new WorkspaceError("invalid_input", "An organization's connection needs a name.");
       if (connector.kind === "agent") throw new WorkspaceError("invalid_input", "An agent connector takes no integration account.");
-      if (input.key && connector.signIn.kind !== "key") throw new WorkspaceError("invalid_input", `${connector.name} is not signed in to with a key${connector.signIn.kind === "oauth" ? ": sign the integration account in with automation.connector.connect" : ""}.`);
+      if (input.key && connector.signIn.kind !== "key") throw new WorkspaceError("invalid_input", `${connector.name} is not signed in to with a key.`, connector.signIn.kind === "oauth" ? { hint: "Sign the integration account in with `automation.connector.connect`.", hintCapabilities: ["automation.connector.connect"] } : {});
       const checkedKey = checkedSecretValue(input.key, "Key");
       const secretRef = checkedKey ? await secrets.write(JSON.stringify({ key: checkedKey })) : undefined;
       const at = now();
@@ -2333,7 +2339,7 @@ export function startConnectors(options: ConnectorsOptions) {
     }, async (input, context) => {
       const isLocalCode = input.kind === "code" || input.code?.sourceType === "upload";
       if (!isLocalCode && !await settings.peopleAdd(context.workspace)) {
-        throw new WorkspaceError("forbidden", "Your organization does not let people add MCP servers of their own (the setting automation.peopleAddServers).", { hint: ADMIN_HINT });
+        throw new WorkspaceError("forbidden", (await texts(context))("automation.refusal.ownServers"), { detail: { resolution: "forbidden_by_policy", rule: "automation.peopleAddServers", level: "organization" }, hint: ADMIN_HINT });
       }
       return connectorView(await add(input, context, true));
     }),
@@ -2393,7 +2399,7 @@ export function startConnectors(options: ConnectorsOptions) {
       acts: [{ act: "edit", resource: "automation.connector", target: "id" }],
       description: "Changes an MCP server the caller added for themselves, against the version read: its name, address, sign-in, and which of its tools are allowed. A server an administrator turned off stays off.",
     }, async (input, context) => {
-      if (!await settings.peopleAdd(context.workspace)) throw new WorkspaceError("forbidden", "Your organization no longer lets people add or change MCP servers of their own (automation.peopleAddServers).", { hint: ADMIN_HINT });
+      if (!await settings.peopleAdd(context.workspace)) throw new WorkspaceError("forbidden", (await texts(context))("automation.refusal.ownServers"), { detail: { resolution: "forbidden_by_policy", rule: "automation.peopleAddServers", level: "organization" }, hint: ADMIN_HINT });
       const current = await found(context.workspace, input.id);
       if (input.enabled === true && !current.enabled) throw new WorkspaceError("forbidden", "This server is off; only an administrator turns it on again.", { hint: ADMIN_HINT });
       return connectorView(await change(input, context, true));

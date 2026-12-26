@@ -1725,4 +1725,7 @@ export default {
   "workspace.widget.failed": "挂件加载失败。",
   "workspace.widget.save": "保存",
   "workspace.widget.undone": "没有成功，请重试。",
+  "workspace.attention.defaultText.accept": "接受",
+  "workspace.attention.defaultText.openApp": "在应用中打开",
+  "workspace.attention.defaultText.undo": "撤销更改",
 } satisfies Record<string, string>;

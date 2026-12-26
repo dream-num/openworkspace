@@ -2327,8 +2327,8 @@ export function createChat(deps: ChatDeps) {
       const { workspace } = context;
       const role = await callerRole(context);
       if (!conversationKinds.includes(input.kind)) throw new WorkspaceError("invalid_input", "A conversation is direct, group or space.");
-      if (input.kind === "self") throw new WorkspaceError("invalid_input", "Your conversation with yourself is opened with chat.conversation.self, not made.");
-      if (input.kind === "ephemeral") throw new WorkspaceError("invalid_input", "An ephemeral conversation is created with chat.ephemeral.create, not chat.conversation.create.");
+      if (input.kind === "self") throw new WorkspaceError("invalid_input", "Your conversation with yourself is there already: open it.", { hint: "Open it with `chat.conversation.self`.", hintCapabilities: ["chat.conversation.self"] });
+      if (input.kind === "ephemeral") throw new WorkspaceError("invalid_input", "An ephemeral conversation is not made this way.", { hint: "Create it with `chat.ephemeral.create`.", hintCapabilities: ["chat.ephemeral.create"] });
       const others = [...new Set(input.people.filter((user) => user !== context.actor.id))];
       const roles = await rolesOf(workspace, others);
       const missing = others.filter((user) => !roles.has(user));

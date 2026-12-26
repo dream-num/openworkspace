@@ -100,9 +100,9 @@ test("reports aggregate trends, app adoption, member/admin activity with injecta
   ].map((cap) => [cap.definition.id, cap]));
 
   // Non-admin is refused.
-  await assert.rejects(async () => caps.get("admin.report.trends")!.run({ days: 7 } as never, memberCtx()), /Only the organization's administrators/);
-  await assert.rejects(async () => caps.get("admin.report.apps")!.run({ days: 7 } as never, memberCtx()), /Only the organization's administrators/);
-  await assert.rejects(async () => caps.get("admin.report.activity")!.run({ days: 7 } as never, memberCtx()), /Only the organization's administrators/);
+  await assert.rejects(async () => caps.get("admin.report.trends")!.run({ days: 7 } as never, memberCtx()), /^WorkspaceError: Only an administrator/);
+  await assert.rejects(async () => caps.get("admin.report.apps")!.run({ days: 7 } as never, memberCtx()), /^WorkspaceError: Only an administrator/);
+  await assert.rejects(async () => caps.get("admin.report.activity")!.run({ days: 7 } as never, memberCtx()), /^WorkspaceError: Only an administrator/);
 
   // Invalid date ranges rejected.
   await assert.rejects(async () => caps.get("admin.report.trends")!.run({ from: BASE_NOW, to: BASE_NOW - 1000 } as never, adminCtx()), /from < to/);

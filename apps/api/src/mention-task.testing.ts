@@ -604,7 +604,8 @@ test(engine + ": Chat mentions become A2A tasks without a configured model", asy
         const before = sends().length;
         await entry.approve();
         const failed = await state(entry.task, "failed");
-        assert.match(failed.reason, /copilot\.agentExternalActions/);
+        assert.deepEqual(failed.rule, { id: "copilot.agentExternalActions", level: "organization" });
+        assert.doesNotMatch(failed.reason, /agentExternalActions/);
         assert.deepEqual(await detail(entry.task, bob), { id: entry.task, conversation, thread: entry.id, state: "failed" });
         assert.equal(sends().length, before);
       } finally {
@@ -618,7 +619,9 @@ test(engine + ": Chat mentions become A2A tasks without a configured model", asy
       try {
         const before = sends().length;
         await entry.approve();
-        assert.match((await state(entry.task, "failed")).reason, /models\.policy\.privateData/);
+        const failed = await state(entry.task, "failed");
+        assert.deepEqual(failed.rule, { id: "models.policy.privateData", level: "organization" });
+        assert.match(failed.reason, /keeps this data on its own servers: files\.$/);
         assert.equal(sends().length, before);
       } finally {
         await setup("admin.setting.change", { key: "models.policy.privateData", value: [], expectedVersion: version + 1 });

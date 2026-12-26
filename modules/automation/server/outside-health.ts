@@ -30,6 +30,7 @@ import {
   memoryOutsideHealthTelemetry,
   type OutsideHealthTelemetryRepository,
 } from "@open-workspace/server-core/outside-health-telemetry";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { AutomationRepository } from "./repository.ts";
 import type { EngineWait } from "./runner.ts";
 
@@ -592,10 +593,7 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
     const canViewOps = await canViewOpsIncidents(context);
     const steward = await isStewardOf(context, existing);
     if (!canManage && !canViewOps && !steward) {
-      throw new WorkspaceError(
-        "forbidden",
-        "Reading outside connection health requires automation.connections.manage, ops incident view privilege, or steward assignment on this connection.",
-      );
+      throw await privilegeRefusal(context, ["automation.connections.manage"]);
     }
 
     const record = existing ?? defaultOutsideConnectionHealth(context.workspace, connectionId, now());
@@ -638,10 +636,7 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
         if (await isStewardOf(context, h)) mine.push(h);
       }
       if (mine.length === 0) {
-        throw new WorkspaceError(
-          "forbidden",
-          "Listing outside connection health requires automation.connections.manage, ops incident view privilege, or steward assignment.",
-        );
+        throw await privilegeRefusal(context, ["automation.connections.manage"]);
       }
       records = mine.slice(0, limit);
     }
@@ -660,10 +655,7 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
   ): Promise<OutsideConnectionHealthView> {
     assertNonGuest(context);
     if (!(await canManageConnections(context))) {
-      throw new WorkspaceError(
-        "forbidden",
-        "Configuring connection stewards and circuit-breaker thresholds requires automation.connections.manage privilege.",
-      );
+      throw await privilegeRefusal(context, ["automation.connections.manage"]);
     }
     const connectionId = input.connectionId?.trim();
     if (!connectionId) throw new WorkspaceError("invalid_input", "connectionId is required.");
@@ -705,10 +697,7 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
   }> {
     assertNonGuest(context);
     if (!(await canManageConnections(context))) {
-      throw new WorkspaceError(
-        "forbidden",
-        "Recording outside connection health observations requires automation.connections.manage privilege.",
-      );
+      throw await privilegeRefusal(context, ["automation.connections.manage"]);
     }
     const connectionId = input.connectionId?.trim();
     if (!connectionId) throw new WorkspaceError("invalid_input", "connectionId is required.");
@@ -751,10 +740,7 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
     const canManage = await canManageConnections(context);
     const steward = await isStewardOf(context, existing);
     if (!canManage && !steward) {
-      throw new WorkspaceError(
-        "forbidden",
-        "Probing an outside connection requires automation.connections.manage privilege or steward assignment on this connection.",
-      );
+      throw await privilegeRefusal(context, ["automation.connections.manage"]);
     }
 
     const useSimulated = Boolean(testing && input.simulatedOutcome);
@@ -887,10 +873,7 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
   }> {
     assertNonGuest(context);
     if (!(await canManageConnections(context))) {
-      throw new WorkspaceError(
-        "forbidden",
-        "Resetting a connection circuit breaker requires automation.connections.manage privilege.",
-      );
+      throw await privilegeRefusal(context, ["automation.connections.manage"]);
     }
     const connectionId = input.connectionId?.trim();
     if (!connectionId) throw new WorkspaceError("invalid_input", "connectionId is required.");

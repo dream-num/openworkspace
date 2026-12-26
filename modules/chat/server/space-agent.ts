@@ -28,6 +28,7 @@ import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import type { Skills } from "@open-workspace/server-core/skills";
 import { spaceAgentId, type SpaceAgentRuns, type SpaceAgentWake } from "@open-workspace/server-core/space-agents";
+import { changedRefusal } from "@open-workspace/server-core/refusals";
 import { systemContext } from "./projection.ts";
 import type { ChatRepository, StoredConversation, StoredMember, StoredSpaceAgent } from "./repository.ts";
 import { appointPermission } from "./rules.ts";
@@ -925,7 +926,7 @@ export function spaceAgents(deps: SpaceAgentDeps) {
     const { workspace } = context;
     const { record: before, delegation: found } = await reconciled(workspace, conversation.id);
     if (!appointed(before)) throw noAgent();
-    if (before.revision !== input.revision) throw new WorkspaceError("conflict", "The space's agent changed since you read it. Read it again with chat.agent.get.", { hintCapabilities: ["chat.agent.get"] });
+    if (before.revision !== input.revision) throw await changedRefusal(context, "chat.agent.get");
     const identity = await withIdentity(context, before.agent, input);
     const sources = input.sources === undefined ? before.sources : await chosenSources(context, input.sources, before.sources);
     const contacts = input.contacts === undefined ? before.contacts ?? [] : await chosenContacts(workspace, conversation.id, input.contacts);
@@ -955,7 +956,7 @@ export function spaceAgents(deps: SpaceAgentDeps) {
     const renewed = delegation;
     const record = await repository.atomically(workspace, async (store) => {
       const current = await store.spaceAgent(workspace, conversation.id);
-      if (!appointed(current) || current.delegation !== renewed.id || current.revision !== input.revision) throw new WorkspaceError("conflict", "The space's agent changed since you read it. Read it again with chat.agent.get.");
+      if (!appointed(current) || current.delegation !== renewed.id || current.revision !== input.revision) throw await changedRefusal(context, "chat.agent.get");
       const { tone: _tone, skill: _skill, instructions: _instructions, expiresAt: _expiresAt, contacts: _contacts, rules: _rules, welcome: _welcome, relatedSpaces: _related, admitGroups: _admit, ...rest } = current;
       const tone = toneOf(input.tone, current.tone);
       const skill = chosenSkill === undefined ? current.skill : chosenSkill || undefined;

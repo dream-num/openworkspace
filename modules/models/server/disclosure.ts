@@ -41,6 +41,7 @@ import { callerOf, type Documents } from "@open-workspace/server-core/documents"
 import type { Events } from "@open-workspace/server-core/events";
 import type { RegionPolicyService } from "@open-workspace/server-core/region";
 import type { BlobStores } from "@open-workspace/server-core/storage";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { AiDisclosureRepository } from "./disclosure-repository.ts";
 
 /*
@@ -242,7 +243,7 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
 
   async function requireDisclosureAdmin(context: ExecutionContext) {
     if (context.role === "guest" || (context.actor.kind === "service" && !context.scopes.includes("admin"))) {
-      throw new WorkspaceError("forbidden", "Managing AI-generated content disclosure policies requires organization administrator privileges (models.disclosure.manage).");
+      throw await privilegeRefusal(context, [DISCLOSURE_PRIVILEGE_ID]);
     }
     if (isUnrestrictedOrgAdmin(context)) return;
     if (adminPrivileges) {
@@ -250,7 +251,7 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       const scope = await adminPrivileges.scopeForPrivileges(context, [DISCLOSURE_PRIVILEGE_ID]);
       if (scope?.mode === "organization") return;
     }
-    throw new WorkspaceError("forbidden", "Managing AI-generated content disclosure policies requires organization administrator privileges (models.disclosure.manage).");
+    throw await privilegeRefusal(context, [DISCLOSURE_PRIVILEGE_ID]);
   }
 
   async function resolveRegion(workspace: string): Promise<{ id: string; place?: string }> {

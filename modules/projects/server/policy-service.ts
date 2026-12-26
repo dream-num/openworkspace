@@ -791,21 +791,21 @@ export function createPoliciesService(options: PolicyServiceOptions) {
       const filtered = [...new Set(recipientIds)].filter((id) => id && id !== context.actor.id);
       if (!filtered.length) return;
 
-      const effectiveDate = formatIsoDateOnly(policy.effectiveFrom);
+      const body = { id: "projects.notify.policyUpdatedBody", params: { effectiveFrom: formatIsoDateOnly(policy.effectiveFrom), summary: policy.summary } };
       await notifications.notify(context, {
         recipients: filtered,
         app: "projects",
         category: "policy",
         key: `projects.policy.updated:${policy.id}`,
         title: { id: "projects.notify.policyUpdated", params: { title: policy.title, version: policy.versionNumber } },
-        body: { id: "projects.notify.policyUpdatedBody", params: { effectiveFrom: effectiveDate, summary: policy.summary } },
+        body,
         link: "/#/projects/policies",
         resource: { type: POLICY_RESOURCE, id: policy.id },
         actor: context.actor.id,
         attention: {
           kind: POLICY_UPDATED_ATTENTION_KIND,
           level: "P2",
-          levelReason: `Policy ${policy.title} v${policy.versionNumber} took effect on ${effectiveDate}.`,
+          levelReason: body,
           decision: false,
         },
       });

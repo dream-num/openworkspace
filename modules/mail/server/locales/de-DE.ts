@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "Kollegen finden",
   "mail.welcome.phone": "Arbeitsbereich auf dem Smartphone öffnen",
   "mail.welcome.subject": "Willkommen in Ihrem Open Workspace",
-  "mail.welcome.work": "Sobald die Administration ein Modell verbunden hat, öffnen Sie „Agent“. Ich kann eine hochgeladene Datei lesen, Ihre Woche planen oder eine Einladung ans Team entwerfen."
+  "mail.welcome.work": "Sobald die Administration ein Modell verbunden hat, öffnen Sie „Agent“. Ich kann eine hochgeladene Datei lesen, Ihre Woche planen oder eine Einladung ans Team entwerfen.",
+  "mail.refusal.notConnected": "Sie haben das Postfach {address} nicht verbunden.",
+  "mail.refusal.gmailShared": "Gmail listet die für Sie freigegebenen Postfächer nicht auf. Geben Sie stattdessen die Adresse des Postfachs ein.",
+  "mail.refusal.mailbox": "Sie haben keinen Zugriff auf das Postfach {address}.",
+  "mail.refusal.draft": "Diese Nachricht ist kein Entwurf.",
+  "mail.refusal.shared": "Es gibt kein freigegebenes Postfach {address}.",
+  "mail.refusal.noMailbox": "Diese Person hat noch kein Postfach auf dem Mailserver der Organisation. Weisen Sie ihr zuerst eines zu.",
 };

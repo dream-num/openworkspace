@@ -1615,10 +1615,7 @@ export function aiopsService(options: AiopsServiceOptions): {
         const stepIndex = proposedPlan.findIndex((p) => p.stepId === input.stepId);
         const step = stepIndex >= 0 ? proposedPlan[stepIndex] : undefined;
         if (!step) {
-          throw new WorkspaceError(
-            "invalid_input",
-            `Unknown remediation step "${input.stepId}" for runbook ${existing.runbookSkill}. Run admin.incident.diagnose first to inspect valid stepIds.`,
-          );
+          throw new WorkspaceError("invalid_input", t("admin.refusal.step"), { hint: "`admin.incident.diagnose` lists the steps.", hintCapabilities: ["admin.incident.diagnose"] });
         }
 
         const at = now();

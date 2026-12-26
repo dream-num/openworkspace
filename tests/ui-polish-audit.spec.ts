@@ -493,7 +493,8 @@ test.describe("UI polish, layout & interactive health audit", () => {
       // 6. Admin Knowledge / Ontology / Conflicts: verify Test OCR button is NOT stretched full-width, Conflicts queue renders, and dark mode holds
       await hedy.goto(`${ACCOUNTS_PAGE}/#/admin/knowledge`);
       await expect(hedy.getByRole("heading", { name: "Knowledge", exact: true })).toBeVisible();
-      await expect(hedy.getByRole("heading", { name: "Conflicts", exact: true })).toBeVisible();
+      // The number of open conflicts follows the title once they are read.
+      await expect(hedy.getByRole("heading", { name: /^Conflicts( · \d+\+?)?$/ })).toBeVisible();
       await assertNoOverflowOrRawKeys(hedy, "Admin Knowledge");
       await hedy.getByRole("button", { name: /Advanced settings · OCR/ }).click();
       const ocrBtn = hedy.getByRole("button", { name: /Test OCR/i });

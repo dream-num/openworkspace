@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "未知",
   "admin.verify.upgrade": "伺服器版本：{version}。已就緒：{ready}。背景工作程序：{worker}。",
   "admin.verify.via": "已透過 {capability} 執行確認的修復步驟「{title}」{note}。",
-  "admin.verify.yes": "是"
+  "admin.verify.yes": "是",
+  "admin.refusal.step": "此步驟不在該事件的處理計畫中。請重新執行診斷。",
+  "admin.refusal.image": "此圖片已無法使用。請重新上傳。",
 };

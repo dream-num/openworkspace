@@ -10,6 +10,7 @@ import type { CapabilityRegistry } from "@open-workspace/server-core/capabilitie
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import { changedRefusal } from "@open-workspace/server-core/refusals";
 import type { SiteAccessService } from "./access.ts";
 import type { Drafts, Limits } from "./drafts.ts";
 import type { SitesRepository, StoredVersion } from "./repository.ts";
@@ -332,14 +333,14 @@ export function bindings(options: BindingsOptions) {
 
   /** A binding as given, checked in itself and against the workbook, as the person who makes the change. */
   async function checked(context: ExecutionContext, given: BindingInput, others: DataBinding[], id: string): Promise<DataBinding> {
-    const invalid = (message: string) => new WorkspaceError("invalid_input", message);
+    const invalid = (message: string, guidance?: ConstructorParameters<typeof WorkspaceError>[2]) => new WorkspaceError("invalid_input", message, guidance);
     // Older saved proposals may predate the input schema. Check their shape again on acceptance.
     const object = (value: unknown) => value === undefined || (typeof value === "object" && value !== null && !Array.isArray(value));
     if (!object(given) || typeof (given.name ?? "") !== "string" || typeof (given.source ?? "") !== "string" || typeof (given.sheet ?? "") !== "string" || !object(given.target) || !object(given.allow)
       || (given.fields !== undefined && (!Array.isArray(given.fields) || given.fields.some((field) => !object(field) || field === undefined)))
       || (given.operations !== undefined && !Array.isArray(given.operations))
       || Object.values(given.target ?? {}).some((part) => typeof part !== "string")) {
-      throw invalid("A binding names a spreadsheet in source, a target, and its fields and operations as lists, as sites.binding.create describes them.");
+      throw invalid("A binding names a spreadsheet in source, a target, and its fields and operations as lists.", { hint: "`sites.binding.create` describes them.", hintCapabilities: ["sites.binding.create"] });
     }
     const name = given.name?.trim() ?? "";
     if (!BINDING_NAME.test(name)) throw invalid("A binding's name is what the page declares it by, such as equipment: lower-case letters, digits and hyphens, starting with a letter, at most 40 characters.");
@@ -385,10 +386,10 @@ export function bindings(options: BindingsOptions) {
       const block = await office<{ values: BoundValue[][] }>(context, "office.sheet.read", { id: given.source, range: picked.range, ...(picked.sheet ? { sheet: picked.sheet } : {}) });
       headers = (block.values[0] ?? []).map((cell) => String(cell ?? "").trim()).filter(Boolean);
     } else {
-      if (!sheet) throw invalid("Name the worksheet in sheet, by its id: office.range.list gives the ids of a spreadsheet's worksheets, named ranges and tables.");
+      if (!sheet) throw invalid("Name the worksheet in sheet, by its id.", { hint: "`office.range.list` gives the ids of a spreadsheet's worksheets, named ranges and tables.", hintCapabilities: ["office.range.list"] });
       target = picked.table !== undefined ? { table: { id: picked.table } } : { name: { id: picked.name! } };
       const found = await office<RangeFound | RangeMissing>(context, READ, { id: given.source, sheet, ...targetInput(target) });
-      if (found.state === "missing") throw invalid(`The spreadsheet has no such ${found.missing === "sheet" ? "worksheet" : found.missing === "table" ? "table in that worksheet" : "named range in that worksheet"}. office.range.list gives the ones it has.`);
+      if (found.state === "missing") throw invalid(`The spreadsheet has no such ${found.missing === "sheet" ? "worksheet" : found.missing === "table" ? "table in that worksheet" : "named range in that worksheet"}.`, { hint: "`office.range.list` gives the ones it has.", hintCapabilities: ["office.range.list"] });
       headers = found.headers.filter(Boolean);
     }
     if (!headers.length) throw invalid("The first row of the target is its headers, and it is empty. Give the columns headers first.");
@@ -445,7 +446,7 @@ export function bindings(options: BindingsOptions) {
     await access.edit(context, site);
     const project = await drafts.project(context, site);
     if (project.version !== baseVersion) {
-      throw new WorkspaceError("conflict", `The draft changed since version ${baseVersion}: it is at version ${project.version} now. Read it again with sites.project.get and send the change based on version ${project.version}.`);
+      throw await changedRefusal(context, "sites.project.get", project.version);
     }
     return (await drafts.version(context.workspace, site, baseVersion))!;
   }

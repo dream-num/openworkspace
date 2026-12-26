@@ -9,6 +9,7 @@ import type { EffectiveSetting } from "@open-workspace/core/configuration";
 import { administers } from "@open-workspace/core/organization";
 import { PERSONAL_SKILLS_SETTING, skillCapabilities as skills, type SkillTemplate, type SkillView } from "@open-workspace/core/skills";
 import { PROACTIVE_RULE, type AgentRule } from "@open-workspace/copilot-contracts";
+import { useRuleLevel } from "./rule-level";
 import { SkillIcon } from "./SkillChip";
 import { loadSkills } from "./skill-store";
 
@@ -100,9 +101,8 @@ export function SetupPreferences({ agentId }: { agentId: string }) {
   const offChoice = rule?.choices.find((entry) => entry.value === false);
   const onChoice = rule?.choices.find((entry) => entry.value === true);
   const effectiveOn = rule?.value === true;
-  const levelText = rule
-    ? t(`copilot.rules.level.${rule.level}`, { groups: rule.groups?.join(", ") ?? "" })
-    : "";
+  const level = useRuleLevel(rule ? [rule] : []);
+  const levelText = rule ? level(rule) : "";
 
   return <section className="cp-pref-section" aria-label={t("copilot.setup.preferences.title")}>
     <div className="cp-pref-header">

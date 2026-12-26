@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "Não é possível enviar dados da organização para {kind, select, region {a região {target}} other {{target}}}. Destinos externos permitidos pela política: {outside, select, yes {{permitted}} other {nenhum}}.",
   "region.policy.unavailable": "Não foi possível verificar onde é permitido {action, select, store {armazenar} process {processar} other {enviar}} os dados. Operação interrompida. {reason}",
   "region.policy.unknown": "Esta implantação não reconhece a região {region} da organização. Nenhuma operação será feita com os dados até que um operador registre a região.",
-  "region.policy.unspecified": "A política de residência de dados limita os destinos, mas nenhum foi informado."
+  "region.policy.unspecified": "A política de residência de dados limita os destinos, mas nenhum foi informado.",
+  "region.refusal.region": "Não há nenhuma região {region}.",
+  "region.refusal.move": "Não existe essa transferência nesta organização.",
 };

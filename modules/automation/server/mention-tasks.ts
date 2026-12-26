@@ -132,7 +132,7 @@ export function startMentionTasks(deps: Dependencies) {
         }
       } catch (error) {
         if (!(error instanceof WorkspaceError)) throw error;
-        const failed: StoredMentionTask = { ...task, sequence: task.sequence + 1, state: "failed", reason: refusalReason(error) };
+        const failed: StoredMentionTask = { ...task, sequence: task.sequence + 1, state: "failed", ...refusalOf(error) };
         await repository.atomically(async store => {
           if (await store.updateMentionTask(failed, task.sequence)) await announce(failed, taskContext);
         });
@@ -388,9 +388,9 @@ export function startMentionTasks(deps: Dependencies) {
       const queued = await tasks.get(task.id);
       if (queued?.state === "cancelled" || queued?.cancelRequested) throw error;
       if (error instanceof WorkspaceError && error.code === "unavailable" && task.deadline && await timeLeft(task) > 0) throw retry(error.message, await timeLeft(task));
-      const reason = refusalReason(error);
-      await save(task, { state: "failed", reason, ...(error instanceof WorkspaceError && error.code === "forbidden" && { refused: true }) }, context);
-      throw new WorkspaceError("precondition_failed", reason);
+      const refusal = refusalOf(error);
+      await save(task, { state: "failed", ...refusal, ...(error instanceof WorkspaceError && error.code === "forbidden" && { refused: true }) }, context);
+      throw new WorkspaceError("precondition_failed", refusal.reason!);
     }
   }
 
@@ -417,8 +417,8 @@ export function startMentionTasks(deps: Dependencies) {
         // The event carries a summary. A queue admission refusal keeps the deciding rule in the stored error.
         const failure = !cancelled && (await tasks.get(id))?.error;
         const cancelPending = cancelled && Boolean(task.remoteId || task.remoteContext);
-        const reason = cancelPending ? unconfirmedCancellation : failure ? reasonWithRule(failure) : error?.message;
-        task = await save(task, { state: cancelled ? "cancelled" : "failed", reason, ...(failure && failure.code === "forbidden" && { refused: true }),
+        const refusal = cancelPending ? { reason: unconfirmedCancellation } : failure ? refusalIn(failure) : { reason: error?.message };
+        task = await save(task, { state: cancelled ? "cancelled" : "failed", ...refusal, ...(failure && failure.code === "forbidden" && { refused: true }),
           cancelPending }, context);
       }
       if (!task.reads) task = await save(task, { reads: await taskReads(task, deps.audit) }, context);
@@ -452,10 +452,12 @@ export function startMentionTasks(deps: Dependencies) {
   }, deps.requests ? async (askId, context) => { await deps.requests!.get(context, askId).catch(() => undefined); } : undefined) };
 }
 
-function refusalReason(error: unknown) {
-  return error instanceof WorkspaceError ? reasonWithRule(error.toBody()) : "The mention task could not be completed.";
+/** Why a task was refused: the sentence its author reads, and beside it the rule a program looks up. */
+function refusalOf(error: unknown): Pick<StoredMentionTask, "reason" | "rule"> {
+  return error instanceof WorkspaceError ? refusalIn(error.toBody()) : { reason: "The mention task could not be completed." };
 }
 
-function reasonWithRule({ message, detail }: Pick<ReturnType<WorkspaceError["toBody"]>, "message" | "detail">) {
-  return detail && typeof detail === "object" && detail.rule ? message + " (" + detail.rule + ", " + detail.level + ")" : message;
+function refusalIn({ message, detail }: Pick<ReturnType<WorkspaceError["toBody"]>, "message" | "detail">): Pick<StoredMentionTask, "reason" | "rule"> {
+  const { rule, level } = typeof detail === "object" ? detail : {};
+  return { reason: message, ...(typeof rule === "string" && typeof level === "string" && { rule: { id: rule, level } }) };
 }

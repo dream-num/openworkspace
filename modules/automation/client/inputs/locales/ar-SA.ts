@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "معرّف تعريف تصنيف الفئة النشط.",
   "flows.actionInput.drive.file.label.set.values.hint": "أدخل القيم باستخدام معرّفات الحقول المعلنة كمفاتيح.",
   "flows.actionInput.drive.file.list.folder.hint": "اعرض الملفات الموجودة مباشرة في هذا المجلد فقط.",
+  "flows.actionInput.drive.file.list.ids.hint": "اقرأ هذه الملفات فقط، باستثناء ما لا يمكنك رؤيته أو ما هو في سلة المهملات.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "معرّف الحقل المعلن في التصنيف.",
   "flows.actionInput.drive.file.list.labelField.hint": "استخدمه مع معرّف التصنيف للتصفية حسب قيمة الحقل المطابقة تمامًا.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "يجب أن يتطابق نوع الحقل وقيمته تمامًا.",

@@ -13,5 +13,13 @@ export default {
   "office.review.staleDiscardedBody": "S’ha descartat un arbre de treball sense fusionar de l’agent després de {days, number} dies sense confirmació.",
   "office.review.staleDiscardedTitle": "S’ha descartat l’esborrany obsolet de l’agent",
   "office.review.staleReminderBody": "Un arbre de treball de l’agent fa més de {days, number} dies que espera. S’ha tornat a comparar amb el document més recent.",
-  "office.review.staleReminderTitle": "Esborrany de l’agent sense fusionar pendent de revisió"
+  "office.review.staleReminderTitle": "Esborrany de l’agent sense fusionar pendent de revisió",
+  "office.refusal.file": "Aquest fitxer no existeix o no s’ha compartit amb tu.",
+  "office.refusal.worktree": "Aquest arbre de treball ja no existeix o no el pots veure.",
+  "office.refusal.worktreeHidden": "Només qui pot editar aquest document i els seus revisors poden obrir l’arbre de treball d’un agent. Conté canvis que encara ningú no ha fusionat.",
+  "office.review.staleWaiting": "L’esborrany de {agent} fa {days, plural, one {# dia} other {# dies}} que espera confirmació.",
+  "office.review.staleConflict": "L’esborrany de {agent} ja no encaixa amb el document. Algú altre ha canviat la mateixa part.",
+  "office.review.staleDiscardRule": "Es descarta al cap de {days, plural, one {# dia} other {# dies}} si ningú no el confirma.",
+  "office.review.staleDiscarded": "L’esborrany de {agent} s’ha descartat perquè ningú no l’ha confirmat en {days, plural, one {# dia} other {# dies}}. El document no ha canviat.",
+  "office.review.openDraft": "Revisa l’esborrany",
 };

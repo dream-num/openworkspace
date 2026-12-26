@@ -9,6 +9,7 @@ import { expandSeries, type EventSeries } from "@open-workspace/intl/recurrence"
 import { epochMilliseconds, instant, type ITimeService } from "@open-workspace/intl/time";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
+import { texts } from "./texts.ts";
 import { atLeast, type CalendarAccess } from "./access.ts";
 import type { BuildingRecord, CalendarRepository, EventRecord, EventResourceBooking, ResourceKind, ResourceRecord } from "./repository.ts";
 
@@ -368,9 +369,10 @@ function intervalsOverlap(a: [number, number][], b: [number, number][]): boolean
  * Free resources are auto-accepted; conflicting resources are auto-declined.
  */
 export async function resolveResourceBookings(
-  store: CalendarRepository, time: ITimeService, workspace: string, resourceIds: string[], series: EventSeries,
+  store: CalendarRepository, time: ITimeService, context: Pick<ExecutionContext, "workspace" | "localization">, resourceIds: string[], series: EventSeries,
   firstAt: number, lastAt: number | null, excludeEventId?: string,
 ): Promise<EventResourceBooking[]> {
+  const { workspace } = context;
   const unique = [...new Set(resourceIds.map((id) => id.trim()).filter(Boolean))];
   if (unique.length === 0) return [];
   const allResources = await store.resources(workspace);
@@ -378,7 +380,7 @@ export async function resolveResourceBookings(
   for (const id of unique) {
     const found = byId.get(id);
     if (!found || !found.active) {
-      throw new WorkspaceError("not_found", `Resource ${id} does not exist or is inactive in this organization. calendar.resource.list names bookable resources.`, { hintCapabilities: ["calendar.resource.list"] });
+      throw new WorkspaceError("not_found", (await texts(context))("calendar.refusal.resource"), { detail: { resource: id }, hint: "`calendar.resource.list` names the ones that can be booked.", hintCapabilities: ["calendar.resource.list"] });
     }
   }
   const nowMs = epochMilliseconds(time.now());

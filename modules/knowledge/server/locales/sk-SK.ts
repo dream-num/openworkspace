@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "Zdroje označené používateľmi z dôvodu „{reason}“: {count, number}. Neaktuálne alebo rozporné údaje: {conflicts, number}. Pred ladením modelov skontrolujte zdroje v časti Správa › Aplikácie › Znalosti.",
   "knowledge.notify.sourceReview.missingSources": "chýbajúce zdroje",
   "knowledge.notify.sourceReview.outOfDate": "neaktuálne informácie",
-  "knowledge.notify.sourceReview.title": "Žiadosť o kontrolu zdroja znalostí ({reason})"
+  "knowledge.notify.sourceReview.title": "Žiadosť o kontrolu zdroja znalostí ({reason})",
+  "knowledge.notify.conflict.accept": "Prijať možnosť {number}",
+  "knowledge.notify.open": "Otvoriť konflikty znalostí",
 };

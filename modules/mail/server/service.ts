@@ -539,7 +539,7 @@ export function createMail(deps: {
     const member = (await repository.memberships(context.workspace, context.actor.id)).find((entry) => entry.address === wanted);
     const record = member && await repository.sharedMailbox(context.workspace, wanted);
     if (!member || !record || !(member.read || member.sendAs)) {
-      throw new WorkspaceError("forbidden", `You may not use the mailbox ${wanted}. mail.mailbox.list names the ones you may.`, { hintCapabilities: ["mail.mailbox.list"] });
+      throw new WorkspaceError("forbidden", (await texts(context))("mail.refusal.mailbox", { address: wanted }), { hint: "`mail.mailbox.list` names the ones you may use.", hintCapabilities: ["mail.mailbox.list"] });
     }
     if (need !== "sendAs" && !member.read) throw new WorkspaceError("forbidden", `You may send as ${wanted} but not read its mail.`);
     if (need === "sendAs" && !member.sendAs) throw new WorkspaceError("forbidden", `You may read ${wanted} but not send as it. Someone who manages it can let you.`);
@@ -1169,7 +1169,7 @@ export function createMail(deps: {
   /** A draft of the mailbox, read with the caller's right to it; a message that is not a draft is not one. */
   async function draftOf(context: ExecutionContext, mailbox: Mailbox, access: MailboxAccess, id: string): Promise<MailDraft> {
     const message = await original(context, mailbox, access, id);
-    if (!message.draft) throw new WorkspaceError("not_found", `The message ${id} is not a draft. mail.message.search with folder drafts lists the drafts.`);
+    if (!message.draft) throw new WorkspaceError("not_found", (await texts(context))("mail.refusal.draft"), { hint: "`mail.message.search` with the folder drafts lists the drafts.", hintCapabilities: ["mail.message.search"] });
     const html = message.html && message.html.length <= HTML_LIMIT ? cleanHtml(message.html).html.trim() || undefined : undefined;
     const groupAddress = isSelfHostedProvider(mailbox.provider) && message.from && message.from.toLowerCase() !== mailbox.address.toLowerCase()
       ? message.from.toLowerCase() : undefined;
@@ -1579,7 +1579,7 @@ export function createMail(deps: {
     const member = (await repository.memberships(context.workspace, context.actor.id)).find((entry) => entry.address === wanted);
     // Who manages none of it is told so, whether it exists or not.
     if (!isAdministrator(context) && !member?.manage) throw new WorkspaceError("forbidden", `You do not manage ${wanted}.`);
-    if (!record) throw new WorkspaceError("not_found", `There is no shared mailbox ${wanted}. mail.shared.list names them.`, { hintCapabilities: ["mail.shared.list"] });
+    if (!record) throw new WorkspaceError("not_found", (await texts(context))("mail.refusal.shared", { address: wanted }), { hint: "`mail.shared.list` names them.", hintCapabilities: ["mail.shared.list"] });
     return record;
   }
   async function shown(context: ExecutionContext, address: string, offset = 0, limit?: number): Promise<SharedMailbox> {
@@ -2371,7 +2371,7 @@ export function createMail(deps: {
       if (!gone && !before && !await isMember(context.workspace, input.user)) throw new WorkspaceError("invalid_input", `${input.user} is not a member of the organization.`);
       const via = await viaOf(context.workspace, input.user);
       const reaches = input.read || input.sendAs;
-      if (reaches && !via) throw new WorkspaceError("precondition_failed", `${input.user} has no mailbox of their own on the organization's mail server, through which a shared one is reached. An administrator gives them one first (mail.admin.binding.set).`, { hintCapabilities: ["mail.admin.binding.set"] });
+      if (reaches && !via) throw new WorkspaceError("precondition_failed", (await texts(context))("mail.refusal.noMailbox"), { detail: { user: input.user }, hint: "An administrator gives them one with `mail.admin.binding.set`.", hintCapabilities: ["mail.admin.binding.set"] });
       if (via) {
         // Another member reaching it through the same mailbox keeps the provider's membership.
         const others = await Promise.all(members.filter((member) => member.user !== input.user && (member.read || member.sendAs)).map((member) => viaOf(context.workspace, member.user)));

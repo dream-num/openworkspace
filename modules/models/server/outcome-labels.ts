@@ -24,6 +24,7 @@ import {
   type CrossSystemOutcomesRepository,
   type OutcomeLabelsPort,
 } from "@open-workspace/server-core/outcomes-stages";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import { hasConfiguredModel } from "./calls.ts";
 import type { LearningRepository } from "./learning-repository.ts";
 import type { ProcessOpsRepository } from "./process-ops-repository.ts";
@@ -108,10 +109,7 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
 
   async function requireLearningAdmin(context: ExecutionContext): Promise<void> {
     if (!(await hasLearningAdmin(context))) {
-      throw new WorkspaceError(
-        "forbidden",
-        "Only the organization's administrators or delegated models.learning.manage holders manage learning outcome labels.",
-      );
+      throw await privilegeRefusal(context, ["models.learning.manage"]);
     }
   }
 

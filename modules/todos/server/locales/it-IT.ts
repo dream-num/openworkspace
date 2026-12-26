@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "Attività in scadenza oggi",
+  "todos.attention.dueTodayAccount": "L’attività «{title}» scade oggi ({date}).",
+  "todos.attention.open": "Apri in Attività",
+  "todos.attention.overdueAccount": "L’attività «{title}» è scaduta (scadenza: {date}).",
+  "todos.attention.overdueSince": "Attività scaduta dal {date}",
+  "todos.attention.process": "Attività di un processo in scadenza oggi o scaduta",
+  "todos.attention.processReminder": "Promemoria di un’attività di processo con scadenza",
+  "todos.attention.reminder": "Promemoria di scadenza dell’attività",
+  "todos.attention.reminderAccount": "L’attività «{title}» scade a breve.",
+  "todos.error.listNotFound": "Questo elenco non esiste o non è condiviso con te.",
+  "todos.error.notFound": "Questa attività non esiste o non puoi vederla.",
   "todos.notify.assigned": "{actor} ti ha assegnato un’attività: {title}",
   "todos.notify.dates": "{actor} ha modificato la scadenza di «{title}»",
   "todos.notify.done": "{actor} ha completato «{title}»",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "Un’attività della riunione attende la tua conferma",
   "todos.notify.reminder": "«{title}» scade alle {at}",
   "todos.notify.reopened": "{actor} ha riaperto «{title}»",
-  "todos.notify.spaceProposed": "Conferma attività: {title}"
+  "todos.notify.spaceProposed": "Conferma attività: {title}",
+  "todos.error.members": "Solo i membri di questa organizzazione possono essere aggiunti a un’attività.",
+  "todos.error.move": "Un’attività può essere spostata solo tra gli elenchi del suo proprietario. Assegnala a qualcuno per affidargliela.",
 };

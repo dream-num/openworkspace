@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "تعداد منابعی که کاربران به دلیل «{reason}» علامت زده‌اند: {count, number}. موارد قدیمی یا متناقض: {conflicts, number}. پیش از تنظیم مدل‌ها، اعتبار منابع را در «مدیریت › برنامه‌ها › دانش» بررسی کنید.",
   "knowledge.notify.sourceReview.missingSources": "منابع ناقص",
   "knowledge.notify.sourceReview.outOfDate": "اطلاعات قدیمی",
-  "knowledge.notify.sourceReview.title": "درخواست بازبینی منبع دانش ({reason})"
+  "knowledge.notify.sourceReview.title": "درخواست بازبینی منبع دانش ({reason})",
+  "knowledge.notify.conflict.accept": "پذیرش گزینهٔ {number}",
+  "knowledge.notify.open": "باز کردن تعارض‌های دانش",
 };

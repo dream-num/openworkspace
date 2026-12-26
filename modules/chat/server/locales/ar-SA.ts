@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "تجاوز الموعد: {title}",
   "chat.welcome.greeting": "مرحبًا بكم في «{space}»، {names}!",
   "chat.welcome.rules": "قواعد المساحة:",
-  "chat.welcome.start": "من أين تبدأ:"
+  "chat.welcome.start": "من أين تبدأ:",
+  "chat.refusal.joinDirectly": "يمكنك الانضمام إلى هذه المساحة دون طلب مسبق.",
+  "chat.refusal.standup": "أعدّ اجتماعًا سريعًا لهذه المساحة أولًا.",
 };

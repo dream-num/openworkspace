@@ -1994,5 +1994,6 @@ export default {
   "copilot.work.title": "کار در پس‌زمینه",
   "copilot.work.to": "به {to}",
   "copilot.work.viewTask": "باز کردن کار",
-  "copilot.workingOn": "هنوز در حال کار روی {name}"
+  "copilot.workingOn": "هنوز در حال کار روی {name}",
+  "copilot.rules.level.ownGroup": "یکی از گروه‌های شما",
 };

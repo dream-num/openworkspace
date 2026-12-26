@@ -1994,5 +1994,6 @@ export default {
   "copilot.work.title": "Pekerjaan latar belakang",
   "copilot.work.to": "Kepada {to}",
   "copilot.work.viewTask": "Buka tugas",
-  "copilot.workingOn": "Masih mengerjakan {name}"
+  "copilot.workingOn": "Masih mengerjakan {name}",
+  "copilot.rules.level.ownGroup": "salah satu grup Anda",
 };

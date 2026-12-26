@@ -7,5 +7,12 @@ export default {
   "workspace.retention.minimum": "규칙 ‘{name}’에 따라 최소 {days, number}일간 보관해야 하므로 삭제할 수 없습니다.",
   "workspace.retention.unknownExpiry": "규칙 ‘{name}’에 따라 삭제할 수 없습니다. {days, number}일의 만료 기간이 지났는지 확인할 수 없습니다.",
   "workspace.retention.unknownKeep": "규칙 ‘{name}’에 따라 삭제할 수 없습니다. {days, number}일의 최소 보관 기간이 지났는지 확인할 수 없습니다.",
-  "workspace.retention.young": "규칙 ‘{name}’의 보관 기간({days, number}일)이 끝나지 않아 삭제할 수 없습니다."
+  "workspace.retention.young": "규칙 ‘{name}’의 보관 기간({days, number}일)이 끝나지 않아 삭제할 수 없습니다.",
+  "workspace.refusal.privilege": "필요한 권한이 있는 관리자만 이 작업을 할 수 있습니다.",
+  "workspace.refusal.privilegeDepartment": "조직 관리자 또는 필요한 권한이 있는 이 부서의 관리자만 이 작업을 할 수 있습니다.",
+  "workspace.refusal.privilegeMember": "조직 관리자 또는 필요한 권한이 있는 이 사용자의 부서 관리자만 이 작업을 할 수 있습니다.",
+  "workspace.refusal.changed": "연 뒤에 내용이 변경되었습니다. 다시 불러온 다음 변경을 다시 해 주세요.",
+  "workspace.refusal.policy": "조직에서 이 작업을 허용하지 않습니다. 관리자가 설정을 변경할 수 있습니다.",
+  "workspace.refusal.joinToken": "이 참여 토큰은 더 이상 존재하지 않습니다.",
+  "workspace.refusal.machine": "이 머신은 더 이상 클러스터에 속하지 않습니다.",
 };

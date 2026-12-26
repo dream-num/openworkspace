@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "使用者回饋將 {count, number} 個知識來源標記為「{reason}」，有 {conflicts, number} 處過時或衝突。調整模型前，請至「管理控制台 › 應用程式 › 知識庫」確認來源是否有效。",
   "knowledge.notify.sourceReview.missingSources": "缺少來源",
   "knowledge.notify.sourceReview.outOfDate": "內容已過時",
-  "knowledge.notify.sourceReview.title": "請審核知識來源（{reason}）"
+  "knowledge.notify.sourceReview.title": "請審核知識來源（{reason}）",
+  "knowledge.notify.conflict.accept": "採用選項 {number}",
+  "knowledge.notify.open": "開啟知識衝突",
 };

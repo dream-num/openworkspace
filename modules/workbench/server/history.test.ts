@@ -25,15 +25,23 @@ const zoned = (timeZone: string): ExecutionContext => ({ ...person, localization
 function fixture(now = at, days: EventStorageDays = 90, chat = false) {
   const audit = memoryAudit();
   const events = memoryOutbox();
+  const asked: { id: string; ids: string[] }[] = [];
   const [history, summary] = personalHistory({
     audit, events, now: () => now, retention: async workspace => { assert.equal(workspace, person.workspace); return days; },
     registry: {
       async execute(id, input, context) {
         assert.equal(context.actor, person.actor);
         const long = (prefix: string) => Array.from({ length: 40 }, (_, i) => ({ id: prefix + i, name: i + "\u5ba1".repeat(100) }));
-        if (id === "todos.item.list") return { items: [...long("long"), { id: "one", title: "Sign the lease", state: "done" }, { id: "again", title: "Read the contract", state: "open" }] };
-        if (id === "drive.file.list") return [...long("long"), ...long("longer"), { id: "doc", name: "Budget" }, { id: "sample", firstDaySample: true }, ...Array.from({ length: 90 }, (_, i) => ({ id: "file" + i, name: i < 60 ? "Scan " + i : "Untitled" }))];
-        if (id === "chat.conversation.list" && chat) return [...long("long"), { id: "direct", name: "", people: [{ id: "ada", name: "Ada" }, { id: "grace", name: "Grace" }] }];
+        // A list answers for the ids it is asked about and for nothing else.
+        const only = <T extends { id: string }>(rows: T[]) => {
+          const { ids, ...others } = input as { ids: string[] };
+          assert.deepEqual(others, {});
+          asked.push({ id, ids });
+          return rows.filter(row => ids.includes(row.id));
+        };
+        if (id === "todos.item.list") return { items: only([...long("long"), { id: "one", title: "Sign the lease", state: "done" }, { id: "again", title: "Read the contract", state: "open" }, { id: "given up", title: "Paint the fence", state: "dismissed" }]) };
+        if (id === "drive.file.list") return only([...long("long"), ...long("longer"), { id: "doc", name: "Budget" }, { id: "sample", firstDaySample: true }, ...Array.from({ length: 1200 }, (_, i) => ({ id: "file" + i, name: i < 60 ? "Scan " + i : "Untitled" }))]);
+        if (id === "chat.conversation.list" && chat) return only([...long("long"), ...Array.from({ length: 150 }, (_, i) => ({ id: "room" + i, name: "Room " + i })), { id: "direct", name: "", people: [{ id: "ada", name: "Ada" }, { id: "grace", name: "Grace" }] }]);
         if (id === "approvals.request.get") {
           if ((input as { id: string }).id === "private") throw new WorkspaceError("forbidden", "Access revoked");
           return { title: (input as { id: string }).id.startsWith("long") ? (input as { id: string }).id + "\u5ba1".repeat(100) : "Renewal" };
@@ -51,7 +59,7 @@ function fixture(now = at, days: EventStorageDays = 90, chat = false) {
     }, at);
   }
   return {
-    audit, publish, list: (sources: string[]) => history.run({ ...range, sources }, person),
+    asked, audit, publish, list: (sources: string[]) => history.run({ ...range, sources }, person),
     summarize: (start: string, end: string, timeZone = "UTC", sources?: string[]) =>
       summary.run({ start, end, ...sources && { sources } }, zoned(timeZone)) as Promise<Summary>,
   };
@@ -103,6 +111,23 @@ test("a full page of unrelated events cannot hide earlier work in the same milli
   assert.deepEqual(await list(["tasks"]), {
     retentionDays: 90, facts: [{ source: "tasks", id: "one", action: "completed", at }], partial: [],
   });
+});
+
+test("only what the person worked on is asked for, in calls each source accepts", async () => {
+  const { asked, publish, list } = fixture(at, 90, true);
+  await publish("done", "todos.item.completed", { item: "one" });
+  await publish("later dismissed", "todos.item.completed", { item: "given up" });
+  for (let i = 0; i < 1100; i++) await publish("saved" + i, "files.file.saved", { id: "file" + i });
+  await publish("saved again", "files.file.saved", { id: "file0" });
+  for (let i = 0; i < 150; i++) await publish("said" + i, "chat.message.created", { sender: "ada", conversation: "room" + i });
+  const { facts, partial } = await list(["drive", "tasks", "chat", "approvals"]) as { facts: { source: string }[]; partial: string[] };
+  assert.deepEqual(partial, []);
+  const count = (source: string) => facts.filter(fact => fact.source === source).length;
+  assert.deepEqual([count("drive"), count("tasks"), count("chat")], [1101, 1, 150]);
+  assert.deepEqual(asked.map(({ id, ids }) => [id, ids.length]), [
+    ["drive.file.list", 1000], ["drive.file.list", 100], ["todos.item.list", 2],
+    ["chat.conversation.list", 100], ["chat.conversation.list", 50],
+  ]);
 });
 
 test("changing the effective window limits even a retained event or a successful audit entry", async () => {

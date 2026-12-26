@@ -97,7 +97,8 @@ test(`${database}: SAT-13 an administrator designates, configures and a publishe
   assert.deepEqual([branded.name, branded.logo, branded.theme, branded.version], ["Acme", `data:image/png;base64,${PIXEL}`, { primary: "#0b8043", surface: "#f8f9fa" }, 2]);
   const stale = await capability("sites.home.navigation.set", { items: [], expectedVersion: 1 }, hedy);
   assert.equal(stale.status, 409);
-  assert.match(stale.body.message, /version 2/);
+  assert.match(stale.body.message, /^This has changed since you opened it\./);
+  assert.equal(stale.body.detail.version, 2);
   const items = [
     { label: "News", target: { page: "news.html" } },
     { label: "Handbook", target: { resource: { type: "drive.file", id: handbook } } },

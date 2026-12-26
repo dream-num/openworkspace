@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "알 수 없음",
   "admin.verify.upgrade": "서버 버전: {version}. 준비 완료: {ready}. 워커: {worker}.",
   "admin.verify.via": "{capability} 기능으로 확인된 복구 단계 ‘{title}’을(를) 실행했습니다{note}.",
-  "admin.verify.yes": "예"
+  "admin.verify.yes": "예",
+  "admin.refusal.step": "이 단계는 이 인시던트의 조치 계획에 없습니다. 진단을 다시 실행하세요.",
+  "admin.refusal.image": "이 이미지를 더 이상 사용할 수 없습니다. 다시 업로드하세요.",
 };

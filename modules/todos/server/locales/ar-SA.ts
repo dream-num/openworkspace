@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "المهمة مستحقة اليوم",
+  "todos.attention.dueTodayAccount": "المهمة «{title}» مستحقة اليوم ({date}).",
+  "todos.attention.open": "فتح في المهام",
+  "todos.attention.overdueAccount": "المهمة «{title}» متأخرة (الاستحقاق {date}).",
+  "todos.attention.overdueSince": "المهمة متأخرة منذ {date}",
+  "todos.attention.process": "مهمة من سير عمل مستحقة اليوم أو متأخرة",
+  "todos.attention.processReminder": "تذكير بمهمة من سير عمل لها موعد نهائي",
+  "todos.attention.reminder": "تذكير بموعد استحقاق المهمة",
+  "todos.attention.reminderAccount": "يحين موعد استحقاق المهمة «{title}» قريبًا.",
+  "todos.error.listNotFound": "هذه القائمة غير موجودة أو لم تتم مشاركتها معك.",
+  "todos.error.notFound": "هذه المهمة غير موجودة أو لا يمكنك رؤيتها.",
   "todos.notify.assigned": "أسند إليك {actor} مهمة: {title}",
   "todos.notify.dates": "غيّر {actor} موعد استحقاق «{title}»",
   "todos.notify.done": "أنجز {actor} «{title}»",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "مهمة من الاجتماع بانتظار تأكيدك",
   "todos.notify.reminder": "يحين موعد «{title}» في {at}",
   "todos.notify.reopened": "أعاد {actor} فتح «{title}»",
-  "todos.notify.spaceProposed": "تأكيد المهمة: {title}"
+  "todos.notify.spaceProposed": "تأكيد المهمة: {title}",
+  "todos.error.members": "لا يمكن إضافة سوى أعضاء هذه المؤسسة إلى مهمة.",
+  "todos.error.move": "لا يمكن نقل المهمة إلا بين قوائم مالكها. عيّنها لشخص ما لتسليمها إليه.",
 };

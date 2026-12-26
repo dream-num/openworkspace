@@ -13,5 +13,13 @@ export default {
   "office.review.staleDiscardedBody": "Nezlúčený pracovný strom agenta bol zahodený, pretože uplynula lehota na potvrdenie. Počet dní čakania: {days, number}.",
   "office.review.staleDiscardedTitle": "Zastaraný koncept agenta bol zahodený",
   "office.review.staleReminderBody": "Pracovný strom agenta čaká dlhšie než stanovený počet dní ({days, number}). Znova sa porovnal s najnovším dokumentom.",
-  "office.review.staleReminderTitle": "Nezlúčený koncept agenta čaká na kontrolu"
+  "office.review.staleReminderTitle": "Nezlúčený koncept agenta čaká na kontrolu",
+  "office.refusal.file": "Taký súbor neexistuje alebo vám nie je sprístupnený.",
+  "office.refusal.worktree": "Tento pracovný strom už neexistuje alebo ho nemôžete vidieť.",
+  "office.refusal.worktreeHidden": "Pracovný strom agenta môžu otvoriť iba ľudia, ktorí smú upravovať tento dokument, a jeho posudzovatelia. Obsahuje zmeny, ktoré ešte nikto nezlúčil.",
+  "office.review.staleWaiting": "Koncept ({agent}) čaká na potvrdenie {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}.",
+  "office.review.staleConflict": "Koncept ({agent}) už nezodpovedá dokumentu. Niekto iný zmenil tú istú časť.",
+  "office.review.staleDiscardRule": "Ak ho nikto nepotvrdí, zahodí sa po {days, plural, one {# dni} few {# dňoch} many {# dňa} other {# dňoch}}.",
+  "office.review.staleDiscarded": "Koncept ({agent}) bol zahodený, pretože ho nikto nepotvrdil do {days, plural, one {# dňa} few {# dní} many {# dňa} other {# dní}}. Dokument sa nezmenil.",
+  "office.review.openDraft": "Skontrolovať koncept",
 };

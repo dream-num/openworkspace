@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "همگام‌سازی موقتاً متوقف شد · {named, select, yes {{title}} other {جلسهٔ بدون عنوان}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {نوبت: {occurrence}. } other {}}OWS نمی‌تواند این قاعدهٔ تکرار را وارد کند. مجموعه رویدادها را در «تقویم Google» بررسی کنید.",
   "calendar.syncConflict.roster": "{dated, select, yes {نوبت: {occurrence}. } other {}}Google فقط بخشی از فهرست مهمانان را برگرداند. فهرست را در «تقویم Google» به‌روز کنید.",
-  "calendar.syncConflict.title": "تداخل در همگام‌سازی تقویم · {named, select, yes {{title}} other {جلسهٔ بدون عنوان}}"
+  "calendar.syncConflict.title": "تداخل در همگام‌سازی تقویم · {named, select, yes {{title}} other {جلسهٔ بدون عنوان}}",
+  "calendar.refusal.calendar": "چنین تقویمی وجود ندارد یا با شما به اشتراک گذاشته نشده است.",
+  "calendar.refusal.event": "چنین رویدادی وجود ندارد یا نمی‌توانید آن را ببینید.",
+  "calendar.refusal.resource": "این اتاق یا منبع دیگر قابل رزرو نیست. مورد دیگری انتخاب کنید.",
+  "calendar.refusal.external": "هنوز تقویم خارجی‌ای وصل نکرده‌اید.",
 };
