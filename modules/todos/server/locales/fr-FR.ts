@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "Tâche à terminer aujourd’hui",
+  "todos.attention.dueTodayAccount": "La tâche « {title} » est à terminer aujourd’hui ({date}).",
+  "todos.attention.open": "Ouvrir dans Tâches",
+  "todos.attention.overdueAccount": "La tâche « {title} » est en retard (échéance le {date}).",
+  "todos.attention.overdueSince": "Tâche en retard depuis le {date}",
+  "todos.attention.process": "Tâche d’un processus à terminer aujourd’hui ou en retard",
+  "todos.error.listNotFound": "Cette liste n’existe pas ou n’est pas partagée avec vous.",
+  "todos.error.notFound": "Cette tâche n’existe pas ou vous ne pouvez pas la voir.",
   "todos.notify.assigned": "{actor} vous a attribué une tâche : {title}",
   "todos.notify.dates": "{actor} a modifié l’échéance de « {title} »",
   "todos.notify.done": "{actor} a terminé « {title} »",

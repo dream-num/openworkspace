@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "المهمة مستحقة اليوم",
+  "todos.attention.dueTodayAccount": "المهمة «{title}» مستحقة اليوم ({date}).",
+  "todos.attention.open": "فتح في المهام",
+  "todos.attention.overdueAccount": "المهمة «{title}» متأخرة (الاستحقاق {date}).",
+  "todos.attention.overdueSince": "المهمة متأخرة منذ {date}",
+  "todos.attention.process": "مهمة من سير عمل مستحقة اليوم أو متأخرة",
+  "todos.error.listNotFound": "هذه القائمة غير موجودة أو لم تتم مشاركتها معك.",
+  "todos.error.notFound": "هذه المهمة غير موجودة أو لا يمكنك رؤيتها.",
   "todos.notify.assigned": "أسند إليك {actor} مهمة: {title}",
   "todos.notify.dates": "غيّر {actor} موعد استحقاق «{title}»",
   "todos.notify.done": "أنجز {actor} «{title}»",

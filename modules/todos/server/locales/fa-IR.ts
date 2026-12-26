@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "سررسید کار امروز است",
+  "todos.attention.dueTodayAccount": "سررسید کار «{title}» امروز است ({date}).",
+  "todos.attention.open": "باز کردن در کارها",
+  "todos.attention.overdueAccount": "کار «{title}» عقب افتاده است (مهلت: {date}).",
+  "todos.attention.overdueSince": "کار از {date} عقب افتاده است",
+  "todos.attention.process": "کار یک فرایند با سررسید امروز یا گذشته",
+  "todos.error.listNotFound": "این فهرست وجود ندارد یا با شما هم‌رسانی نشده است.",
+  "todos.error.notFound": "این کار وجود ندارد یا شما نمی‌توانید آن را ببینید.",
   "todos.notify.assigned": "{actor} کاری به شما سپرد: {title}",
   "todos.notify.dates": "{actor} مهلت «{title}» را تغییر داد",
   "todos.notify.done": "{actor} «{title}» را تکمیل کرد",

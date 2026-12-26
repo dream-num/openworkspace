@@ -9,4 +9,12 @@ export default {
   "todos.notify.reminder": "{title} is due at {at}",
   "todos.notify.dueToday": "Task due today: {title}",
   "todos.notify.overdue": "Task overdue: {title} (due {date})",
+  "todos.attention.process": "Process deadline task due today or overdue",
+  "todos.attention.overdueSince": "Task overdue since {date}",
+  "todos.attention.dueToday": "Task due today",
+  "todos.attention.overdueAccount": "Task \"{title}\" is overdue ({date}).",
+  "todos.attention.dueTodayAccount": "Task \"{title}\" is due today ({date}).",
+  "todos.attention.open": "Open in Tasks",
+  "todos.error.notFound": "There is no such to-do, or you cannot see it.",
+  "todos.error.listNotFound": "There is no such list, or it is not shared with you.",
 };

@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "Attività in scadenza oggi",
+  "todos.attention.dueTodayAccount": "L’attività «{title}» scade oggi ({date}).",
+  "todos.attention.open": "Apri in Attività",
+  "todos.attention.overdueAccount": "L’attività «{title}» è scaduta (scadenza: {date}).",
+  "todos.attention.overdueSince": "Attività scaduta dal {date}",
+  "todos.attention.process": "Attività di un processo in scadenza oggi o scaduta",
+  "todos.error.listNotFound": "Questo elenco non esiste o non è condiviso con te.",
+  "todos.error.notFound": "Questa attività non esiste o non puoi vederla.",
   "todos.notify.assigned": "{actor} ti ha assegnato un’attività: {title}",
   "todos.notify.dates": "{actor} ha modificato la scadenza di «{title}»",
   "todos.notify.done": "{actor} ha completato «{title}»",

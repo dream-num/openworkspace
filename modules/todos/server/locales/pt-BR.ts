@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "Tarefa que vence hoje",
+  "todos.attention.dueTodayAccount": "A tarefa “{title}” vence hoje ({date}).",
+  "todos.attention.open": "Abrir em Tarefas",
+  "todos.attention.overdueAccount": "A tarefa “{title}” está em atraso (prazo: {date}).",
+  "todos.attention.overdueSince": "Tarefa em atraso desde {date}",
+  "todos.attention.process": "Tarefa de um processo que vence hoje ou está em atraso",
+  "todos.error.listNotFound": "Esta lista não existe ou não foi compartilhada com você.",
+  "todos.error.notFound": "Esta tarefa não existe ou você não pode vê-la.",
   "todos.notify.assigned": "{actor} atribuiu uma tarefa a você: {title}",
   "todos.notify.dates": "{actor} alterou o prazo de “{title}”",
   "todos.notify.done": "{actor} concluiu “{title}”",

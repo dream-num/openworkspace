@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "今日が期限のタスク",
+  "todos.attention.dueTodayAccount": "タスク「{title}」は今日が期限です（{date}）。",
+  "todos.attention.open": "タスクで開く",
+  "todos.attention.overdueAccount": "タスク「{title}」は期限を過ぎています（期限：{date}）。",
+  "todos.attention.overdueSince": "{date} から期限を過ぎています",
+  "todos.attention.process": "今日が期限、または期限を過ぎたプロセスのタスク",
+  "todos.error.listNotFound": "このリストは存在しないか、共有されていません。",
+  "todos.error.notFound": "このタスクは存在しないか、表示する権限がありません。",
   "todos.notify.assigned": "{actor} さんからタスクが割り当てられました：{title}",
   "todos.notify.dates": "{actor} さんが「{title}」の期限を変更しました",
   "todos.notify.done": "{actor} さんが「{title}」を完了しました",

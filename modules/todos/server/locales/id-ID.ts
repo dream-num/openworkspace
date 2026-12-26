@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "Tugas jatuh tempo hari ini",
+  "todos.attention.dueTodayAccount": "Tugas “{title}” jatuh tempo hari ini ({date}).",
+  "todos.attention.open": "Buka di Tugas",
+  "todos.attention.overdueAccount": "Tugas “{title}” lewat tenggat (tenggat: {date}).",
+  "todos.attention.overdueSince": "Tugas lewat tenggat sejak {date}",
+  "todos.attention.process": "Tugas proses yang jatuh tempo hari ini atau lewat tenggat",
+  "todos.error.listNotFound": "Daftar ini tidak ada atau tidak dibagikan kepada Anda.",
+  "todos.error.notFound": "Tugas ini tidak ada atau Anda tidak dapat melihatnya.",
   "todos.notify.assigned": "{actor} memberi Anda tugas: {title}",
   "todos.notify.dates": "{actor} mengubah tenggat “{title}”",
   "todos.notify.done": "{actor} menyelesaikan “{title}”",

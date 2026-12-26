@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "工作今日到期",
+  "todos.attention.dueTodayAccount": "工作「{title}」今日到期（{date}）。",
+  "todos.attention.open": "在工作中開啟",
+  "todos.attention.overdueAccount": "工作「{title}」已逾期（期限為 {date}）。",
+  "todos.attention.overdueSince": "工作自 {date} 起逾期",
+  "todos.attention.process": "流程工作今日到期或已逾期",
+  "todos.error.listNotFound": "此清單不存在，或未與你共用。",
+  "todos.error.notFound": "此工作不存在，或你無法查看。",
   "todos.notify.assigned": "{actor} 指派了一項工作給你：{title}",
   "todos.notify.dates": "{actor} 已更改「{title}」的期限",
   "todos.notify.done": "{actor} 已完成「{title}」",

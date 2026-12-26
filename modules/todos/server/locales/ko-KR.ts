@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "오늘 마감인 작업",
+  "todos.attention.dueTodayAccount": "‘{title}’ 작업이 오늘 마감입니다({date}).",
+  "todos.attention.open": "할 일에서 열기",
+  "todos.attention.overdueAccount": "‘{title}’ 작업의 기한이 지났습니다(마감일: {date}).",
+  "todos.attention.overdueSince": "{date}부터 기한을 넘긴 작업",
+  "todos.attention.process": "오늘 마감이거나 기한을 넘긴 프로세스 작업",
+  "todos.error.listNotFound": "이 목록이 없거나 나와 공유되지 않았습니다.",
+  "todos.error.notFound": "이 할 일이 없거나 볼 수 있는 권한이 없습니다.",
   "todos.notify.assigned": "{actor}님이 내게 할당한 작업: {title}",
   "todos.notify.dates": "{actor}님이 ‘{title}’의 마감 시간을 변경했습니다",
   "todos.notify.done": "{actor}님이 ‘{title}’ 작업을 완료했습니다",

@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "Срок задачи — сегодня",
+  "todos.attention.dueTodayAccount": "Срок задачи «{title}» — сегодня ({date}).",
+  "todos.attention.open": "Открыть в задачах",
+  "todos.attention.overdueAccount": "Задача «{title}» просрочена (срок — {date}).",
+  "todos.attention.overdueSince": "Задача просрочена с {date}",
+  "todos.attention.process": "Задача процесса со сроком сегодня или просроченная",
+  "todos.error.listNotFound": "Такого списка нет, или вам не открыли к нему доступ.",
+  "todos.error.notFound": "Такой задачи нет, или у вас нет доступа к ней.",
   "todos.notify.assigned": "Вам назначена задача от {actor}: {title}",
   "todos.notify.dates": "Срок задачи «{title}» изменён пользователем {actor}",
   "todos.notify.done": "Задача «{title}» выполнена. Исполнитель: {actor}",

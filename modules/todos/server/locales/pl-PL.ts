@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "Zadanie na dziś",
+  "todos.attention.dueTodayAccount": "Zadanie „{title}” ma termin dzisiaj ({date}).",
+  "todos.attention.open": "Otwórz w Zadaniach",
+  "todos.attention.overdueAccount": "Zadanie „{title}” jest po terminie (termin: {date}).",
+  "todos.attention.overdueSince": "Zadanie po terminie od {date}",
+  "todos.attention.process": "Zadanie procesu z terminem dzisiaj lub po terminie",
+  "todos.error.listNotFound": "Ta lista nie istnieje lub nie jest Ci udostępniona.",
+  "todos.error.notFound": "To zadanie nie istnieje lub nie możesz go zobaczyć.",
   "todos.notify.assigned": "Masz nowe zadanie od {actor}: {title}",
   "todos.notify.dates": "Zmieniono termin „{title}”. Autor zmiany: {actor}",
   "todos.notify.done": "Ukończono „{title}”. Wykonawca: {actor}",

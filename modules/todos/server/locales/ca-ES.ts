@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "La tasca venç avui",
+  "todos.attention.dueTodayAccount": "La tasca «{title}» venç avui ({date}).",
+  "todos.attention.open": "Obre a Tasques",
+  "todos.attention.overdueAccount": "La tasca «{title}» ha vençut ({date}).",
+  "todos.attention.overdueSince": "Tasca vençuda des del {date}",
+  "todos.attention.process": "Tasca d’un procés que venç avui o ja ha vençut",
+  "todos.error.listNotFound": "Aquesta llista no existeix o no s’ha compartit amb tu.",
+  "todos.error.notFound": "Aquesta tasca no existeix o no la pots veure.",
   "todos.notify.assigned": "{actor} t’ha assignat una tasca: {title}",
   "todos.notify.dates": "{actor} ha canviat el venciment de «{title}»",
   "todos.notify.done": "{actor} ha completat «{title}»",

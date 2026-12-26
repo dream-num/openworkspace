@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "Aufgabe heute fällig",
+  "todos.attention.dueTodayAccount": "Die Aufgabe „{title}“ ist heute fällig ({date}).",
+  "todos.attention.open": "In Aufgaben öffnen",
+  "todos.attention.overdueAccount": "Die Aufgabe „{title}“ ist überfällig (fällig am {date}).",
+  "todos.attention.overdueSince": "Aufgabe überfällig seit {date}",
+  "todos.attention.process": "Prozessaufgabe, heute fällig oder überfällig",
+  "todos.error.listNotFound": "Diese Liste gibt es nicht oder sie ist nicht für dich freigegeben.",
+  "todos.error.notFound": "Diese Aufgabe gibt es nicht oder du kannst sie nicht sehen.",
   "todos.notify.assigned": "{actor} hat Ihnen eine Aufgabe zugewiesen: {title}",
   "todos.notify.dates": "{actor} hat die Fälligkeit von „{title}“ geändert",
   "todos.notify.done": "{actor} hat „{title}“ abgeschlossen",

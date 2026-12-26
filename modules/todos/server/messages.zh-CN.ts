@@ -9,4 +9,12 @@ export default {
   "todos.notify.reminder": "{title} 将于 {at} 到期",
   "todos.notify.dueToday": "今日到期任务：{title}",
   "todos.notify.overdue": "已逾期任务：{title}（截止 {date}）",
+  "todos.attention.process": "流程任务今日到期或已逾期",
+  "todos.attention.overdueSince": "任务自 {date} 起逾期",
+  "todos.attention.dueToday": "任务今日到期",
+  "todos.attention.overdueAccount": "任务「{title}」已逾期（截止 {date}）。",
+  "todos.attention.dueTodayAccount": "任务「{title}」今日到期（{date}）。",
+  "todos.attention.open": "在任务中打开",
+  "todos.error.notFound": "这项待办不存在，或者你无权查看。",
+  "todos.error.listNotFound": "这个列表不存在，或者没有与你共享。",
 };

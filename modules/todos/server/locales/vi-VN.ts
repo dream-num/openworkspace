@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "Việc đến hạn hôm nay",
+  "todos.attention.dueTodayAccount": "Việc “{title}” đến hạn hôm nay ({date}).",
+  "todos.attention.open": "Mở trong Việc cần làm",
+  "todos.attention.overdueAccount": "Việc “{title}” đã quá hạn (hạn {date}).",
+  "todos.attention.overdueSince": "Việc quá hạn từ {date}",
+  "todos.attention.process": "Việc của quy trình đến hạn hôm nay hoặc quá hạn",
+  "todos.error.listNotFound": "Danh sách này không tồn tại hoặc chưa được chia sẻ với bạn.",
+  "todos.error.notFound": "Việc này không tồn tại hoặc bạn không thể xem.",
   "todos.notify.assigned": "{actor} đã giao cho bạn một việc: {title}",
   "todos.notify.dates": "{actor} đã đổi hạn của “{title}”",
   "todos.notify.done": "{actor} đã hoàn thành “{title}”",

@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "Úloha na dnes",
+  "todos.attention.dueTodayAccount": "Úloha „{title}“ má termín dnes ({date}).",
+  "todos.attention.open": "Otvoriť v Úlohách",
+  "todos.attention.overdueAccount": "Úloha „{title}“ je po termíne (termín: {date}).",
+  "todos.attention.overdueSince": "Úloha po termíne od {date}",
+  "todos.attention.process": "Úloha procesu s termínom dnes alebo po termíne",
+  "todos.error.listNotFound": "Tento zoznam neexistuje alebo nie je s vami zdieľaný.",
+  "todos.error.notFound": "Táto úloha neexistuje alebo ju nemôžete zobraziť.",
   "todos.notify.assigned": "Máte novú úlohu od {actor}: {title}",
   "todos.notify.dates": "Používateľ {actor} zmenil termín úlohy „{title}“",
   "todos.notify.done": "Úloha „{title}“ je hotová. Dokončil ju používateľ {actor}",

@@ -20,12 +20,14 @@ import type { BusySource, BusyTime } from "@open-workspace/server-core/busy";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SharedPlaces } from "@open-workspace/server-core/directory";
 import type { Events } from "@open-workspace/server-core/events";
-import type { LocalizationService } from "@open-workspace/server-core/localization";
+import { moduleMessages, productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
 import type { LearningCapturePort } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { ResourceLinkResolveItem } from "@open-workspace/server-core/resource-links";
 import type { CreateTaskFromSourceInput, SpaceTodoItem, SpaceTodoProposal, SpaceTodos } from "@open-workspace/server-core/space-todos";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import { LIST, TODO, todoEvents, todoOperations, type ListAccess, type PersonView, type TodoAccess, type TodoListView, type TodoView } from "./definitions.ts";
 import { meetingTodos } from "./meeting-todos.ts";
 import { requireAccepted, type DelegateInput, type ReviewInput, type todoAgentWork } from "./agent-work.ts";
@@ -70,8 +72,12 @@ interface ItemInput {
 function invalid(message: string, guidance?: ConstructorParameters<typeof WorkspaceError>[2]): never {
   throw new WorkspaceError("invalid_input", message, guidance);
 }
-const notFound = () => new WorkspaceError("not_found", "There is no such to-do, or you cannot see it. todos.item.list lists the ones you can.", { hintCapabilities: ["todos.item.list"] });
-const listNotFound = () => new WorkspaceError("not_found", "There is no such list, or it is not shared with you. todos.list.list names yours.", { hintCapabilities: ["todos.list.list"] });
+const messages = moduleMessages(english, { "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
+/** What a person reads is a sentence of theirs. Which capability helps is the hint, for programs. */
+const notFound = async (context: Pick<ExecutionContext, "localization">) => new WorkspaceError("not_found", (await messages(context))("todos.error.notFound"),
+  { hint: "`todos.item.list` lists the to-dos you can see.", hintCapabilities: ["todos.item.list"] });
+const listNotFound = async (context: Pick<ExecutionContext, "localization">) => new WorkspaceError("not_found", (await messages(context))("todos.error.listNotFound"),
+  { hint: "`todos.list.list` names your lists.", hintCapabilities: ["todos.list.list"] });
 
 const primaryOwner = (id: string) => id.startsWith("primary:") ? id.slice("primary:".length) : undefined;
 
@@ -241,7 +247,7 @@ export function todoService(options: {
   async function requireList(context: ExecutionContext, id: string, needed: ListAccess) {
     const list = await listRecord(context.workspace, id, context);
     const level = list && await listLevel(context, list);
-    if (!list || !level) throw listNotFound();
+    if (!list || !level) throw await listNotFound(context);
     if (needed !== "read" && level === "read") throw new WorkspaceError("forbidden", "This list is shared with you to read: you cannot add or change its to-dos. Ask its owner.");
     if (needed === "manage" && level !== "manage") throw new WorkspaceError("forbidden", "Only the list's owner changes it and whom it is shared with.");
     return { list, level };
@@ -312,9 +318,9 @@ export function todoService(options: {
   /** The to-do and what the caller may do with it; not found when they may not see it. A person's agent is held to its own rules too. */
   async function reach(context: ExecutionContext, id: string, needed: TodoAccess = "read") {
     const record = await repository.todo(context.workspace, id);
-    if (!record || !visibleState(context, record)) throw notFound();
+    if (!record || !visibleState(context, record)) throw await notFound(context);
     const level = await levelOf(context, record);
-    if (!level) throw notFound();
+    if (!level) throw await notFound(context);
     if (context.actor.agent && authorization) await authorization.check(context, ref(context.workspace, TODO, id), needed === "read" ? "read" : "edit");
     if (rank[level] < rank[needed]) {
       throw new WorkspaceError("forbidden", needed === "manage" ? "Only the to-do's owner does that." : "You may see this to-do and not change it: its owner has not let related members change it.");
@@ -542,9 +548,10 @@ export function todoService(options: {
   /** Surfaces tasks due today or overdue into the Part K Attention inbox (P1 by default; P0 for process deadlines). */
   async function notifyDueAttention(context: ExecutionContext, before: TodoRecord | undefined, after: TodoRecord): Promise<boolean> {
     if (!notifications || after.state !== "open" || !after.due) return false;
-    const zone = context.localization?.timeZone
-      ?? (await options.localization?.resolve({ workspace: after.workspace, user: after.owner }).catch(() => undefined))?.timeZone
-      ?? "UTC";
+    // The reminder is the owner's, whoever set the date: its sentences are in the owner's language.
+    const owner = await options.localization?.resolve({ workspace: after.workspace, user: after.owner }).catch(() => undefined)
+      ?? context.localization ?? productLocalization;
+    const zone = context.localization?.timeZone ?? owner.timeZone;
     const today = time.today(zone);
     const isOverdue = overdue(after, zone);
     const isDueToday = after.due.date === today;
@@ -554,6 +561,8 @@ export function todoService(options: {
     const deadlineAt = dueAt(after.due) ?? Date.parse(`${after.due.date}T23:59:59.000Z`);
     const keyDate = isOverdue ? today : after.due.date;
     const fingerprint = createHash("sha256").update(`todos.item.complete:${after.id}:${after.version}`).digest("hex").slice(0, 16);
+    const t = await messages({ localization: owner });
+    const about = { title: after.title, date: after.due.date };
     const delivered = await notifications.notify(context, {
       recipients: [after.owner],
       includeActor: true,
@@ -563,17 +572,14 @@ export function todoService(options: {
       link: `/#/calendar/tasks/item/${after.id}`,
       resource: { type: TODO, id: after.id },
       title: isOverdue
-        ? { id: "todos.notify.overdue", params: { title: after.title, date: after.due.date } }
+        ? { id: "todos.notify.overdue", params: about }
         : { id: "todos.notify.dueToday", params: { title: after.title } },
       urgency: isProcessDeadline ? "high" : "normal",
       attention: {
         kind: "todos.task.due",
         level: isProcessDeadline ? "P0" : "P1",
-        levelReason: isProcessDeadline
-          ? "Process deadline task due today or overdue"
-          : isOverdue
-            ? `Task overdue since ${after.due.date}`
-            : "Task due today",
+        levelReason: isProcessDeadline ? t("todos.attention.process")
+          : isOverdue ? t("todos.attention.overdueSince", about) : t("todos.attention.dueToday"),
         decision: true,
         deadlineAt,
         actions: [
@@ -586,8 +592,8 @@ export function todoService(options: {
             primary: true,
           },
         ],
-        account: after.notes ?? `Task "${after.title}" is ${isOverdue ? "overdue" : "due today"} (${after.due.date}).`,
-        secondLevelLinks: [{ kind: "task", label: "Open in Tasks", href: `/#/calendar/tasks/item/${after.id}` }],
+        account: after.notes ?? t(isOverdue ? "todos.attention.overdueAccount" : "todos.attention.dueTodayAccount", about),
+        secondLevelLinks: [{ kind: "task", label: t("todos.attention.open"), href: `/#/calendar/tasks/item/${after.id}` }],
         canUndo: true,
       },
     }).catch(() => ({ told: [] as string[] }));
@@ -911,7 +917,7 @@ export function todoService(options: {
     if (!message || record.source) return undefined;
     const conversation = spaceIdOfTodoList(record.list);
     const card = conversation && await options.taskCard?.(context, conversation, message, record.id);
-    if (!card) throw notFound();
+    if (!card) throw await notFound(context);
     return card;
   }
 
@@ -919,12 +925,12 @@ export function todoService(options: {
     const record = await repository.todo(context.workspace, input.item);
     if (!record || record.state !== "pending") {
       if (record && (await levelOf(context, record))) throw new WorkspaceError("conflict", "This to-do is not pending: it was confirmed or declined already.");
-      throw notFound();
+      throw await notFound(context);
     }
     const mine = record.assignedTo ? record.assignedTo === context.actor.id : record.owner === context.actor.id;
     if (!mine) {
       if (await levelOf(context, record)) throw new WorkspaceError("forbidden", record.assignedTo ? "Only the person it is assigned to confirms it." : "Only its owner confirms it.");
-      throw notFound();
+      throw await notFound(context);
     }
     checkVersion(record, input.expectedVersion);
     if (context.actor.agent && authorization) await authorization.check(context, ref(context.workspace, TODO, record.id), "edit");
@@ -979,7 +985,7 @@ export function todoService(options: {
 
   async function dismiss(context: ExecutionContext, input: { item: string }) {
     const record = await repository.todo(context.workspace, input.item);
-    if (!record) throw notFound();
+    if (!record) throw await notFound(context);
     const canWithdrawProposal = Boolean(record.spaceProposal && context.actor.kind === "person" && !context.actor.agent && !context.delegation && (
       record.createdBy.for === context.actor.id || record.createdBy.id === context.actor.id || administers(context.role)
     ));
@@ -987,7 +993,7 @@ export function todoService(options: {
     const mine = record.state === "pending" && ((record.assignedTo ? record.assignedTo === context.actor.id : record.owner === context.actor.id) || canWithdrawProposal);
     if (!mine) {
       if (await levelOf(context, record)) throw new WorkspaceError("conflict", "Only a pending to-do is declined, by whoever it waits for.");
-      throw notFound();
+      throw await notFound(context);
     }
     if (context.actor.agent && authorization) await authorization.check(context, ref(context.workspace, TODO, record.id), "edit");
     const stamp = now();
@@ -1047,7 +1053,7 @@ export function todoService(options: {
     const saved = await repository.atomically(async store => {
       const current = await store.todo(context.workspace, record.id);
       if (!current || current.list !== record.list || current.parent || current.owner !== record.owner ||
-        (current.state !== "open" && current.state !== "done")) throw notFound();
+        (current.state !== "open" && current.state !== "done")) throw await notFound(context);
       const followers = current.followers ?? [];
       if (followers.some(entry => entry.person === me) === input.following) return current;
       // This is the reader's preference. Leave the task's version and modification time alone.
@@ -1232,7 +1238,7 @@ export function todoService(options: {
     capability<{ list: string; subject: TodoListSubject }>(ops.unshareList, async (input, context) => {
       const own = input.subject.kind === "user" && input.subject.id === context.actor.id;
       const list = own ? await listRecord(context.workspace, input.list) : (await requireList(context, input.list, "manage")).list;
-      if (!list || !authorization) throw listNotFound();
+      if (!list || !authorization) throw await listNotFound(context);
       await authorization.revoke(context, ref(context.workspace, LIST, list.id), input.subject).catch((problem: unknown) => { if (!own) throw problem; });
       await events.publish(context, todoEvents.listShared.type, { list: list.id, subject: input.subject }, { subject: list.id });
       return own ? { list: list.id, entries: [] } : accessList(context, list);

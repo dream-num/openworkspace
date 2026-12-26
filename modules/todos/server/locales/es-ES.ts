@@ -1,4 +1,12 @@
 export default {
+  "todos.attention.dueToday": "La tarea vence hoy",
+  "todos.attention.dueTodayAccount": "La tarea «{title}» vence hoy ({date}).",
+  "todos.attention.open": "Abrir en Tareas",
+  "todos.attention.overdueAccount": "La tarea «{title}» ha vencido ({date}).",
+  "todos.attention.overdueSince": "Tarea vencida desde el {date}",
+  "todos.attention.process": "Tarea de un proceso que vence hoy o ya ha vencido",
+  "todos.error.listNotFound": "Esta lista no existe o no se ha compartido contigo.",
+  "todos.error.notFound": "Esta tarea no existe o no puedes verla.",
   "todos.notify.assigned": "{actor} te ha asignado una tarea: {title}",
   "todos.notify.dates": "{actor} ha cambiado la fecha límite de «{title}»",
   "todos.notify.done": "{actor} ha completado «{title}»",
