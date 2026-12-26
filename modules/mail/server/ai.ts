@@ -776,7 +776,7 @@ export function createMailAi(deps: MailAiDeps) {
       messages: [
         {
           role: "system",
-          content: 'Answer the user\'s question using ONLY the supplied readable mail sources and optional CRM context. Return valid JSON: {"answer":"concise grounded answer","citedSources":[1,2]}. Never invent mail details. Distinguish delivery dates from deadlines for replying. A request, proposed meeting or amount awaiting confirmation is not an agreement. If the sender will deliver material on a date and asks for review afterwards, explicitly say the reply date was not specified. Attribute deadlines only to the corresponding action and party.',
+          content: 'Answer the user\'s question using ONLY the supplied readable mail sources and optional CRM context. Return valid JSON: {"answer":"concise grounded answer","citedSources":[1,2]}. Never invent mail details. A request, proposed meeting or amount awaiting confirmation is not an agreement. For each deadline, quote the exact phrase that sets it and identify whose action is due. When a date describes delivery, keep it separate from reply deadlines. For example, "I will send the report on Friday, please respond after review" means the report arrives Friday and the reply has no stated deadline.',
         },
         { role: "user", content: userContent },
       ],

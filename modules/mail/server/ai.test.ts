@@ -50,7 +50,7 @@ test("mail questions never cite or send a saved draft to the model, including dr
   const mailbox = "ada@example.test";
   const request: MailMessage = {
     id: "incoming", threadId: "quote", to: [mailbox], cc: [], bcc: [], replyTo: [], subject: "Quote",
-    text: "Please confirm the quote", from: "buyer@example.test", receivedAt: 1, preview: "", unread: false,
+    text: "Pricing arrives Tuesday. Please confirm the quote after reviewing it.", from: "buyer@example.test", receivedAt: 1, preview: "", unread: false,
     attachments: [], inReplyTo: [], references: [], draft: false, folders: ["inbox"],
   };
   const draft = { ...request, id: "unsent", from: mailbox, draft: true, text: "I agree to the price" };
@@ -64,6 +64,7 @@ test("mail questions never cite or send a saved draft to the model, including dr
     models: {
       async available() { return { state: "ready" }; },
       async generate(input) {
+        assert.match(JSON.stringify(input.messages[0]), /keep it separate from reply deadlines/);
         assert.match(JSON.stringify(input.messages), /Please confirm the quote/);
         assert.doesNotMatch(JSON.stringify(input.messages), /I agree to the price/);
         return { text: "Confirmation requested", finish: "stop", usage: {}, toolCalls: [] };

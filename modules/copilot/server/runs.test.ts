@@ -1484,10 +1484,14 @@ test("personal inbox searches follow the open mailbox and recheck it without exp
     ] };
     assert.equal(id, "mail.message.search");
     searched.push((input as { mailbox: string }).mailbox);
-    return { messages: [{ subject: "Quote", preview: "Please review" }] };
+    return { messages: [
+      { subject: "Welcome", preview: "Your account is ready.", unread: true },
+      { subject: "Quote", preview: "Please review and reply.", unread: false },
+    ] };
   };
+  const sent: string[] = [];
   const provider = piProvider({ async generate(input) {
-    assert.doesNotMatch(JSON.stringify(input.messages), /@example\.test/);
+    sent.push(JSON.stringify(input.messages));
     return { text: "Review the quote.", finish: "stop", toolCalls: [], usage: {} };
   } });
   const runs = createRuns({ repository: memoryCopilot(), registry: catalog, profiles, settings, provider,
@@ -1504,6 +1508,11 @@ test("personal inbox searches follow the open mailbox and recheck it without exp
     assert.equal(result.steps[0]?.outcome, mailbox === "second@example.test" ? "done" : "failed");
   }
   assert.deepEqual(searched, ["second@example.test"]);
+  assert.doesNotMatch(sent.join(""), /@example\.test/);
+  const inbox = sent.find(messages => messages.includes("Your account is ready."));
+  assert.ok(inbox);
+  assert.match(inbox, /Please review and reply/);
+  assert.match(inbox, /Unread status alone does not require a reply/);
 });
 
 test("a mail request keeps the employee's mailbox, composition and delivery tools within the model limit", async () => {
