@@ -3418,5 +3418,8 @@ export default {
   "workspace.capability.workspace.address.configure": "Konfigurasikan alamat ruang kerja",
   "workspace.capability.workspace.address.get": "Lihat alamat ruang kerja",
   "workspace.resourceCard.copyNamedLink": "Salin link “{name}”",
-  "workspace.resourceCard.copyFailed": "Gagal menyalin link."
+  "workspace.resourceCard.copyFailed": "Gagal menyalin link.",
+  "workspace.attention.defaultText.accept": "Terima",
+  "workspace.attention.defaultText.openApp": "Buka di aplikasi",
+  "workspace.attention.defaultText.undo": "Urungkan perubahan",
 };

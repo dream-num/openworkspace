@@ -3418,5 +3418,8 @@ export default {
   "workspace.capability.workspace.address.configure": "Configura l’adreça de l’espai de treball",
   "workspace.capability.workspace.address.get": "Mostra l’adreça de l’espai de treball",
   "workspace.resourceCard.copyNamedLink": "Copia l’enllaç de «{name}»",
-  "workspace.resourceCard.copyFailed": "No s’ha pogut copiar l’enllaç."
+  "workspace.resourceCard.copyFailed": "No s’ha pogut copiar l’enllaç.",
+  "workspace.attention.defaultText.accept": "Accepta",
+  "workspace.attention.defaultText.openApp": "Obre a l’aplicació",
+  "workspace.attention.defaultText.undo": "Desfés el canvi",
 };

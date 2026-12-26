@@ -3418,5 +3418,8 @@ export default {
   "workspace.capability.workspace.address.configure": "ワークスペースのアクセス先を設定",
   "workspace.capability.workspace.address.get": "ワークスペースのアクセス先を表示",
   "workspace.resourceCard.copyNamedLink": "「{name}」のリンクをコピー",
-  "workspace.resourceCard.copyFailed": "リンクをコピーできませんでした。"
+  "workspace.resourceCard.copyFailed": "リンクをコピーできませんでした。",
+  "workspace.attention.defaultText.accept": "承諾",
+  "workspace.attention.defaultText.openApp": "アプリで開く",
+  "workspace.attention.defaultText.undo": "変更を元に戻す",
 };

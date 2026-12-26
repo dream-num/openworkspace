@@ -3418,5 +3418,8 @@ export default {
   "workspace.capability.workspace.address.configure": "Настроить адрес рабочего пространства",
   "workspace.capability.workspace.address.get": "Просмотреть адрес рабочего пространства",
   "workspace.resourceCard.copyNamedLink": "Копировать ссылку на «{name}»",
-  "workspace.resourceCard.copyFailed": "Не удалось скопировать ссылку."
+  "workspace.resourceCard.copyFailed": "Не удалось скопировать ссылку.",
+  "workspace.attention.defaultText.accept": "Принять",
+  "workspace.attention.defaultText.openApp": "Открыть в приложении",
+  "workspace.attention.defaultText.undo": "Отменить изменение",
 };

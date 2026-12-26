@@ -3418,5 +3418,8 @@ export default {
   "workspace.capability.workspace.address.configure": "پیکربندی نشانی فضای کاری",
   "workspace.capability.workspace.address.get": "مشاهدهٔ نشانی فضای کاری",
   "workspace.resourceCard.copyNamedLink": "کپی پیوند «{name}»",
-  "workspace.resourceCard.copyFailed": "پیوند کپی نشد."
+  "workspace.resourceCard.copyFailed": "پیوند کپی نشد.",
+  "workspace.attention.defaultText.accept": "پذیرفتن",
+  "workspace.attention.defaultText.openApp": "باز کردن در برنامه",
+  "workspace.attention.defaultText.undo": "واگرد تغییر",
 };

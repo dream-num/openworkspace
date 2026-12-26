@@ -3418,5 +3418,8 @@ export default {
   "workspace.capability.workspace.address.configure": "워크스페이스 접속 주소 설정",
   "workspace.capability.workspace.address.get": "워크스페이스 접속 주소 보기",
   "workspace.resourceCard.copyNamedLink": "{name} 링크 복사",
-  "workspace.resourceCard.copyFailed": "링크를 복사할 수 없습니다."
+  "workspace.resourceCard.copyFailed": "링크를 복사할 수 없습니다.",
+  "workspace.attention.defaultText.accept": "수락",
+  "workspace.attention.defaultText.openApp": "앱에서 열기",
+  "workspace.attention.defaultText.undo": "변경 실행취소",
 };
