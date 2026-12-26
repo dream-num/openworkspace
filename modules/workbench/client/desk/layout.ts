@@ -43,44 +43,79 @@ export function moved(widgets: readonly DeskWidget[], id: string, index: number)
   return rest;
 }
 
+/** A smaller widget can fill the same gap before or after a larger one. Skip those invisible steps. */
+export function moveTargets(widgets: readonly DeskWidget[], columns: Columns) {
+  const { places } = place(widgets, columns);
+  function next(id: string, index: number, by: number) {
+    const from = places.get(id)!;
+    for (let at = index + by; at >= 0 && at < widgets.length; at += by) {
+      const to = place(moved(widgets, id, at), columns).places.get(id)!;
+      if (from.y !== to.y || from.x !== to.x) return { index: at, horizontal: from.y === to.y };
+    }
+  }
+  return new Map(widgets.map(({ widget }, index) => [widget, {
+    earlier: next(widget, index, -1),
+    later: next(widget, index, 1),
+  }]));
+}
+
 export const resized = (widgets: readonly DeskWidget[], id: string, size: WidgetSize): DeskWidget[] =>
   widgets.map(entry => entry.widget === id ? { ...entry, size } : entry);
+
+/**
+ * On a phone two small cards can share a row even when they are far apart in the saved list.
+ * Moving either across a full-width card can just refill the same gap. Move the wide card
+ * across the pair instead, provided the two rows exchange places and everything else stays put.
+ */
+function acrossWideRow(widgets: readonly DeskWidget[], columns: Columns, places: Map<string, Place>, from: Place, y: number) {
+  const pair = widgets.filter(({ widget }) => {
+    const spot = places.get(widget)!;
+    return spot.y === from.y && spot.w === from.w && spot.h === from.h;
+  });
+  if (pair.length !== 2) return;
+  const wide = widgets.find(({ widget }) => {
+    const spot = places.get(widget)!;
+    return spot.w === columns && spot.h === from.h && Math.abs(spot.y - from.y) === from.h && Math.abs(spot.y - y) < from.h / 2;
+  });
+  if (!wide) return;
+  const row = places.get(wide.widget)!.y;
+  const order = moved(widgets, wide.widget, widgets.indexOf(pair[0]));
+  const next = place(order, columns).places;
+  for (const entry of widgets) {
+    const before = places.get(entry.widget)!;
+    const after = next.get(entry.widget)!;
+    const expected = entry === wide ? from.y : pair.includes(entry) ? row : before.y;
+    if (after.x !== before.x || after.y !== expected) return;
+  }
+  return { order, row };
+}
 
 /**
  * The order in which a widget held at this place, in cells, would stand closest to it. The order it has already wins
  * over one that is only a little closer, so that the desk does not flicker between two while the pointer rests.
  */
 export function orderAt(widgets: readonly DeskWidget[], id: string, x: number, y: number, columns: Columns): DeskWidget[] {
-  const distance = (order: readonly DeskWidget[]) => {
-    const at = place(order, columns).places.get(id);
-    return at ? Math.hypot(at.x - x, at.y - y) : Infinity;
-  };
+  const { places } = place(widgets, columns);
+  const from = places.get(id);
+  if (!from) return [...widgets];
+  const distance = (at: Place) => Math.hypot(at.x - x, at.y - y);
   let best = [...widgets];
-  let least = distance(widgets) - 0.25;
+  let least = distance(from) - 0.25;
   for (let index = 0; index < widgets.length; index++) {
     const order = moved(widgets, id, index);
-    const far = distance(order);
+    const far = distance(place(order, columns).places.get(id)!);
     if (far < least) { best = order; least = far; }
+  }
+  if (from.w * 2 === columns && Math.abs(y - from.y) > from.h / 2) {
+    const swapped = acrossWideRow(widgets, columns, places, from, y);
+    if (swapped && Math.hypot(from.x - x, swapped.row - y) < least) return swapped.order;
   }
   return best;
 }
 
-/** The offered size closest to a width and height in cells. */
-export function sizeAt(sizes: readonly WidgetSize[], w: number, h: number, columns: Columns): WidgetSize {
-  const far = (size: WidgetSize) => {
-    const [columnsWide, rowsHigh] = spanOf(size, columns);
-    return Math.abs(columnsWide - w) + Math.abs(rowsHigh - h);
-  };
-  return sizes.reduce((best, size) => far(size) < far(best) ? size : best);
-}
-
-/** The whole arrangement after the shown widgets changed: those of an app that is off keep their places among them. */
-export function withHidden(all: readonly DeskWidget[], shown: readonly DeskWidget[], isShown: (id: string) => boolean): DeskWidget[] {
-  const next = [...shown];
-  const merged: DeskWidget[] = [];
-  for (const entry of all) {
-    if (!isShown(entry.widget)) merged.push(entry);
-    else if (next.length) merged.push(next.shift()!);
-  }
-  return [...merged, ...next];
+/** Only the widgets on the grid trade places. Empty widgets and unavailable apps keep their saved slots. */
+export function reordered(all: readonly DeskWidget[], order: readonly DeskWidget[]): DeskWidget[] {
+  const visible = new Set(order.map(({ widget }) => widget));
+  let index = 0;
+  return all.map(entry => visible.has(entry.widget) ? order[index++] : entry);
 }

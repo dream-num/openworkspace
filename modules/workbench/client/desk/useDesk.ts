@@ -17,6 +17,7 @@ export type DeskNews = "changed" | "failed" | "followed";
 export function useDesk(report: (news: DeskNews) => void) {
   const [desk, setDesk] = useState<Desk | null>();
   const [holding, setHolding] = useState(false);
+  const [saveState, setSaveState] = useState<"saving" | "saved">();
   const now = useRef<{ saved?: Desk; want?: DeskLook | "default"; saving: boolean; held: boolean; seen: number; gone: boolean }>(
     { saving: false, held: false, seen: 0, gone: false });
   const tell = useRef(report);
@@ -30,7 +31,10 @@ export function useDesk(report: (news: DeskNews) => void) {
       if (at.gone || at.saving || at.held) return;
       // Nor may an answer that was long on its way put back what has changed since.
       if (at.saved && saved.version < at.saved.version) return;
-      if (at.saved && saved.version > at.saved.version) tell.current("followed");
+      if (at.saved && saved.version > at.saved.version) {
+        setSaveState(undefined);
+        tell.current("followed");
+      }
       at.saved = saved;
       setDesk(saved);
     } catch {
@@ -42,6 +46,7 @@ export function useDesk(report: (news: DeskNews) => void) {
     const at = now.current;
     if (at.saving) return;
     at.saving = true;
+    setSaveState("saving");
     let problem: DeskNews | undefined;
     while (at.want && at.saved) {
       const want = at.want;
@@ -58,6 +63,7 @@ export function useDesk(report: (news: DeskNews) => void) {
     }
     at.saving = false;
     if (at.gone) return;
+    setSaveState(problem ? undefined : "saved");
     if (problem) {
       // A desk that could not be read again goes back to the last one that was saved.
       if (at.saved) setDesk(at.saved);
@@ -81,7 +87,7 @@ export function useDesk(report: (news: DeskNews) => void) {
   }, () => void read());
 
   return useMemo(() => ({
-    desk, holding, retry: () => { setDesk(undefined); void read(); },
+    desk, holding, saveState, retry: () => { setDesk(undefined); void read(); },
     set({ widgets, backdrop, picture, pictureVersion, glass }: DeskLook) {
       now.current.want = { widgets, backdrop, picture, glass };
       setDesk(current => current && { ...current, widgets, backdrop, picture, pictureVersion, glass, isDefault: false });
@@ -98,5 +104,5 @@ export function useDesk(report: (news: DeskNews) => void) {
       setHolding(held);
       if (!held && !at.saving && !at.want && at.seen > (at.saved?.version ?? 0)) void read();
     },
-  }), [desk, holding, read, save]);
+  }), [desk, holding, saveState, read, save]);
 }

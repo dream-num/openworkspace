@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { widgetSizes, type DeskWidget, type WidgetSize } from "@open-workspace/core/desk";
-import { moved, orderAt, place, resized, sizeAt, spanOf, withHidden, type Columns } from "./layout.ts";
+import { moved, moveTargets, orderAt, place, reordered, resized, spanOf, type Columns } from "./layout.ts";
 
 const desk = (...entries: [string, WidgetSize][]): DeskWidget[] => entries.map(([widget, size]) => ({ widget: "app." + widget, size }));
 const at = (widgets: DeskWidget[], columns: Columns) => Object.fromEntries([...place(widgets, columns).places].map(([id, { x, y }]) => [id.slice(4), [x, y]]));
@@ -38,6 +38,35 @@ test("the largest size turns upright on four columns", () => {
   assert.deepEqual([spanOf("xlarge", 6), spanOf("xlarge", 4)], [[6, 4], [4, 6]]);
 });
 
+test("moves skip a gap that the same widget would fill again and stop at the last visible position", () => {
+  const widgets = desk(["a", "medium"], ["b", "small"], ["c", "medium"]);
+  const wide = moveTargets(widgets, 6);
+  assert.deepEqual(wide.get("app.c")?.earlier, { index: 0, horizontal: false });
+  assert.deepEqual(wide.get("app.b")?.earlier, { index: 0, horizontal: true });
+  assert.equal(wide.get("app.b")?.later, undefined);
+  const narrow = moveTargets(widgets, 4);
+  assert.deepEqual(narrow.get("app.c")?.earlier, { index: 1, horizontal: false });
+  assert.deepEqual(narrow.get("app.b")?.later, { index: 2, horizontal: false });
+});
+
+test("each enabled move goes in the direction its arrow indicates, across mixed sizes", () => {
+  for (const columns of [4, 6] as const) {
+    for (const first of widgetSizes) for (const second of widgetSizes) for (const third of widgetSizes) {
+      const widgets = desk(["a", first], ["b", second], ["c", third]);
+      const { places } = place(widgets, columns);
+      for (const [id, targets] of moveTargets(widgets, columns)) {
+        const from = places.get(id)!;
+        for (const [direction, target] of [[-1, targets.earlier], [1, targets.later]] as const) {
+          if (!target) continue;
+          const to = place(moved(widgets, id, target.index), columns).places.get(id)!;
+          assert.equal(target.horizontal, from.y === to.y);
+          assert.equal(Math.sign(target.horizontal ? to.x - from.x : to.y - from.y), direction);
+        }
+      }
+    }
+  }
+});
+
 test("a held widget goes where it stands closest, and stays while the pointer rests", () => {
   const widgets = desk(["a", "small"], ["b", "small"], ["c", "small"]);
   assert.equal(ids(orderAt(widgets, "app.a", 4, 0, 6)), "bca");
@@ -47,11 +76,17 @@ test("a held widget goes where it stands closest, and stays while the pointer re
   assert.equal(ids(orderAt([], "app.a", 0, 0, 6)), "");
 });
 
-test("a corner snaps to the closest offered size", () => {
-  assert.equal(sizeAt(["small", "medium"], 5.6, 4, 6), "medium");
-  assert.equal(sizeAt(["icon", "small", "medium"], 1.2, 1.1, 6), "icon");
-  assert.equal(sizeAt(["large", "xlarge"], 4, 5.6, 4), "xlarge");
-  assert.equal(sizeAt(["small"], 6, 6, 6), "small");
+test("a card can cross a full row on a phone without disturbing the rows around it", () => {
+  const widgets = desk(["a", "medium"], ["b", "small"], ["c", "medium"], ["d", "medium"], ["e", "small"], ["f", "small"], ["g", "small"]);
+  const start = at(widgets, 4);
+  const upward = orderAt(widgets, "app.e", 2, 0, 4);
+  assert.deepEqual(at(upward, 4), { ...start, a: [0, 2], b: [0, 0], e: [2, 0] });
+  assert.deepEqual(orderAt(upward, "app.e", 2, 2, 4), widgets);
+  for (const [id, x] of [["app.f", 0], ["app.g", 2]] as const) {
+    const next = orderAt(widgets, id, x, 6, 4);
+    assert.deepEqual(at(next, 4), { ...start, d: [0, 8], f: [0, 6], g: [2, 6] });
+    assert.deepEqual(orderAt(next, id, x, 6, 4), next);
+  }
 });
 
 test("moving and resizing leave the other widgets as they are", () => {
@@ -62,11 +97,8 @@ test("moving and resizing leave the other widgets as they are", () => {
   assert.deepEqual(resized(widgets, "app.b", "small").map(({ size }) => size), ["small", "small", "icon"]);
 });
 
-test("widgets of an app that is off keep their places when the others change", () => {
-  const all = desk(["a", "small"], ["x", "small"], ["b", "small"], ["y", "small"]);
-  const isShown = (id: string) => !["app.x", "app.y"].includes(id);
-  const shown = all.filter(({ widget }) => isShown(widget));
-  assert.equal(ids(withHidden(all, [shown[1], shown[0]], isShown)), "bxay");
-  assert.equal(ids(withHidden(all, [shown[1]], isShown)), "bxy");
-  assert.equal(ids(withHidden(all, [...shown, ...desk(["c", "icon"])], isShown)), "axbyc");
+test("moving visible widgets leaves empty and unavailable widgets at their saved sizes and positions", () => {
+  const all = desk(["a", "small"], ["x", "large"], ["b", "medium"], ["y", "icon"]);
+  assert.deepEqual(reordered(all, [all[2], all[0]]), [all[2], all[1], all[0], all[3]]);
+  assert.deepEqual(reordered(all, []), all);
 });

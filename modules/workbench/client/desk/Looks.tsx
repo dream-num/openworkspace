@@ -83,7 +83,10 @@ export function Looks({ now, templates, known, grid, close, choose }: {
     <i style={each === "calm" ? undefined : { backgroundImage: `url("${each === "own" ? own.scene?.url ?? "" : thumbnail(each)}")` }}/>
   </label>;
   return <Dialog open onOpenChange={open => { if (!open) close(); }} className="wd-looks" title={t("workbench.desk.looks")} closeLabel={t("workspace.close")}
-    actions={<Button variant="filled" disabled={unchanged || mine && !scene} onClick={() => choose({ template: other, backdrop, ...picked, glass })}>{t(unchanged ? "workbench.desk.inUse" : "workbench.desk.use")}</Button>}>
+    actions={<>
+      {other && <span className="wd-notice" role="status">{t("workbench.desk.replace")}</span>}
+      <Button variant="filled" disabled={unchanged || mine && !scene} onClick={() => choose({ template: other, backdrop, ...picked, glass })}>{t(unchanged ? "workbench.desk.inUse" : "workbench.desk.use")}</Button>
+    </>}>
     <fieldset className="wd-templates">
       <legend>{t("workbench.desk.templates")}</legend>
       {!present && <label className="wd-template">
