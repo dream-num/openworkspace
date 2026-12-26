@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "Ngày làm việc của tôi trên Lịch",
   "copilot.skill.cannotEnable": "Không thể bật kỹ năng này vì tổ chức đã tắt kỹ năng cá nhân.",
   "copilot.skill.disabled": "Tổ chức đã tắt kỹ năng cá nhân. Bạn chỉ có thể sử dụng khi quản trị viên bật lại.",
-  "copilot.skill.shared": "{owner} đã chia sẻ kỹ năng này với bạn. Hãy tạo bản sao riêng để bật."
+  "copilot.skill.shared": "{owner} đã chia sẻ kỹ năng này với bạn. Hãy tạo bản sao riêng để bật.",
+  "copilot.refusal.proactive": "Tác nhân của bạn chưa được phép tự làm việc. Hãy bật chế độ này trước khi bật hành động theo lịch.",
+  "copilot.refusal.tool": "Tác nhân của bạn không được dùng một trong các công cụ này. {reason}",
+  "copilot.refusal.memory": "Bộ nhớ của tác nhân đã tắt nên tác nhân không lưu ghi chú.",
+  "copilot.notify.feedback.open": "Mở phản hồi về AI",
+  "copilot.notify.feedback.output": "Mở kết quả {id}",
+  "copilot.notify.feedback.resolved.reason": "Chỉ hiện một lần vì bạn đã báo cáo vấn đề với câu trả lời của AI.",
 };

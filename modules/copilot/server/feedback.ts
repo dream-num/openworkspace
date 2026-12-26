@@ -90,6 +90,7 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import { modelSetupReason, isModelConfigured as checkModelConfigured, type ModelService } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { getMinimumGroupSize, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { AiFeedbackRepository } from "./feedback-repository.ts";
 import type { CopilotRepository } from "./repository.ts";
 import { CHAT_USE } from "./runs.ts";
@@ -319,9 +320,9 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
     return scope?.mode === "organization";
   }
 
-  async function requireFeedbackAdmin(context: ExecutionContext, message: string): Promise<void> {
+  async function requireFeedbackAdmin(context: ExecutionContext): Promise<void> {
     if (!(await hasFeedbackAdmin(context))) {
-      throw new WorkspaceError("forbidden", message);
+      throw await privilegeRefusal(context, FEEDBACK_ADMIN_PRIVILEGES);
     }
   }
 
@@ -652,9 +653,6 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
       const topReasons = [...reasonCounts.entries()]
         .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
         .slice(0, 3);
-      const diagnosticReasons = topReasons
-        .map(([reason, count]) => `${reason} (${count})`)
-        .join(", ") || "unspecified";
 
       // Attach example output IDs STRICTLY gated by BP54 content capture (`outputSnapshot !== undefined`)!
       const capturedExamples = recentRows
@@ -667,6 +665,16 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
         .digest("hex")
         .slice(0, 20);
 
+      const body = {
+        id: "copilot.notify.feedback.spike.body",
+        params: {
+          target: dim.key,
+          rate: { fraction: recentBadRate },
+          baseline: { fraction: baselineBadRate },
+          reasons: { counts: Object.fromEntries(topReasons) },
+          examples: capturedExamples.join(", ") || "—",
+        },
+      };
       await notifications.notify(context, {
         recipients: authorizedRecipients,
         includeActor: authorizedRecipients.includes(context.actor.id),
@@ -677,16 +685,7 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
           id: "copilot.notify.feedback.spike.title",
           params: { target: dim.key },
         },
-        body: {
-          id: "copilot.notify.feedback.spike.body",
-          params: {
-            target: dim.key,
-            rate: { fraction: recentBadRate },
-            baseline: { fraction: baselineBadRate },
-            reasons: { counts: Object.fromEntries(topReasons) },
-            examples: capturedExamples.join(", ") || "—",
-          },
-        },
+        body,
         link: "/#/admin/p/models.ai/feedback",
         resource: { type: FEEDBACK_RESOURCE, id: dedupHash },
         actor: "system",
@@ -694,13 +693,13 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
         attention: {
           kind: "copilot.feedback.spike",
           level: "P2",
-          levelReason: `Bad feedback rate on ${dim.label} doubled in the past 7 days (${Math.round(recentBadRate * 100)}% vs ${Math.round(baselineBadRate * 100)}% baseline). Top reasons: ${diagnosticReasons}.`,
+          levelReason: body,
           decision: false,
           secondLevelLinks: [
-            { kind: "other", label: "Review AI feedback in Admin", href: "/#/admin/p/models.ai/feedback" },
+            { kind: "other", label: { id: "copilot.notify.feedback.open" }, href: "/#/admin/p/models.ai/feedback" },
             ...capturedExamples.map((oid) => ({
               kind: "other" as const,
-              label: `Inspect captured output ${oid.slice(0, 12)}`,
+              label: { id: "copilot.notify.feedback.output", params: { id: oid.slice(0, 12) } },
               href: `/#/admin/p/models.ai/feedback?outputId=${encodeURIComponent(oid)}`,
             })),
           ],
@@ -1255,7 +1254,7 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
           attention: {
             kind: "copilot.feedback.resolved",
             level: "P3",
-            levelReason: "One-time aggregate notice that reported AI output quality issues were fixed in a promoted release.",
+            levelReason: { id: "copilot.notify.feedback.resolved.reason" },
             decision: false,
           },
         }).catch(() => ({ told: [] as string[] }));
@@ -1606,7 +1605,7 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
       },
       output: feedbackRequestSchema,
     }, async (input, context) => {
-      await requireFeedbackAdmin(context, "Requires models.learning.manage privilege to create AI feedback requests.");
+      await requireFeedbackAdmin(context);
       const timestamp = now();
       const askerLabel = cleanText(input.askerLabel, 120);
       const targetId = cleanText(input.targetId, 200);
@@ -1704,7 +1703,7 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
         },
       },
     }, async (input, context) => {
-      await requireFeedbackAdmin(context, "Requires models.learning.manage privilege to list AI feedback requests.");
+      await requireFeedbackAdmin(context);
       await expireStaleRequests(context.workspace, context);
       const requests = await repository.listRequests(context.workspace, {
         ...(input.status ? { status: input.status } : {}),
@@ -1735,7 +1734,7 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
       },
       output: feedbackRequestSchema,
     }, async (input, context) => {
-      await requireFeedbackAdmin(context, "Requires models.learning.manage privilege to read AI feedback requests.");
+      await requireFeedbackAdmin(context);
       await expireStaleRequests(context.workspace, context);
       const found = await repository.getRequest(context.workspace, input.id);
       if (!found) throw new WorkspaceError("not_found", "Feedback request not found.");
@@ -1763,7 +1762,7 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
       },
       output: feedbackRequestSchema,
     }, async (input, context) => {
-      await requireFeedbackAdmin(context, "Requires models.learning.manage privilege to stop AI feedback requests.");
+      await requireFeedbackAdmin(context);
       const existing = await repository.getRequest(context.workspace, input.id);
       if (!existing) throw new WorkspaceError("not_found", "Feedback request not found.");
       if (existing.status !== "active") return existing;
@@ -2107,7 +2106,7 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
         },
       },
     }, async (input, context): Promise<FeedbackStats> => {
-      await requireFeedbackAdmin(context, "Requires models.learning.manage privilege to view aggregate AI feedback statistics.");
+      await requireFeedbackAdmin(context);
       const workspace = context.workspace;
       const to = input.to ?? now();
       const from = input.from ?? (to - 30 * DAY_MS);
@@ -2341,7 +2340,7 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
         },
       },
     }, async (input, context) => {
-      await requireFeedbackAdmin(context, "Requires models.learning.manage privilege to review feedback evaluation candidates.");
+      await requireFeedbackAdmin(context);
       const rows = await repository.listFeedback(context.workspace, {
         evalCandidateState: input.state ?? "offered",
         ...(input.taskId ? { taskId: input.taskId } : {}),
@@ -2392,7 +2391,7 @@ export function createAiFeedbackService(options: AiFeedbackServiceOptions): AiFe
       },
       output: feedbackEvalCandidateSchema,
     }, async (input, context) => {
-      await requireFeedbackAdmin(context, "Requires models.learning.manage privilege to accept or dismiss feedback evaluation candidates.");
+      await requireFeedbackAdmin(context);
       const existing = await repository.getFeedback(context.workspace, input.feedbackId);
       if (!existing || existing.evalCandidateState === "none") {
         throw new WorkspaceError("not_found", "Feedback evaluation candidate not found.");

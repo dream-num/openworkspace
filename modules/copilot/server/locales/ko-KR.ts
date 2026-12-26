@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "내 캘린더의 근무일",
   "copilot.skill.cannotEnable": "조직에서 개인 스킬을 사용 중지하여 이 스킬을 켤 수 없습니다.",
   "copilot.skill.disabled": "조직에서 개인 스킬을 껐습니다. 관리자가 다시 켤 때까지 사용할 수 없습니다.",
-  "copilot.skill.shared": "{owner} 님이 이 스킬을 공유했습니다. 직접 사용하려면 사본을 만들어 켜세요."
+  "copilot.skill.shared": "{owner} 님이 이 스킬을 공유했습니다. 직접 사용하려면 사본을 만들어 켜세요.",
+  "copilot.refusal.proactive": "에이전트의 자율 작업이 꺼져 있습니다. 먼저 켠 다음 예약된 작업을 켜세요.",
+  "copilot.refusal.tool": "에이전트가 이 도구 중 하나를 사용할 수 없습니다. {reason}",
+  "copilot.refusal.memory": "에이전트의 메모리가 꺼져 있어 메모를 저장하지 않습니다.",
+  "copilot.notify.feedback.open": "AI 의견 열기",
+  "copilot.notify.feedback.output": "출력 {id} 열기",
+  "copilot.notify.feedback.resolved.reason": "AI 답변의 문제를 신고하셨기 때문에 한 번만 표시됩니다.",
 };

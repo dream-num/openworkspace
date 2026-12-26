@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "Mes jours ouvrés dans Agenda",
   "copilot.skill.cannotEnable": "L’organisation a désactivé les compétences personnelles. Vous ne pouvez pas activer celle-ci.",
   "copilot.skill.disabled": "L’organisation a désactivé les compétences personnelles. Un administrateur doit les réactiver pour que vous puissiez les utiliser.",
-  "copilot.skill.shared": "{owner} a partagé cette compétence avec vous. Faites-en une copie pour l’activer de votre côté."
+  "copilot.skill.shared": "{owner} a partagé cette compétence avec vous. Faites-en une copie pour l’activer de votre côté.",
+  "copilot.refusal.proactive": "Votre agent n’est pas autorisé à travailler seul. Activez le travail autonome avant d’activer une action planifiée.",
+  "copilot.refusal.tool": "Votre agent ne peut pas utiliser l’un de ces outils. {reason}",
+  "copilot.refusal.memory": "La mémoire de votre agent est désactivée : il ne conserve aucune note.",
+  "copilot.notify.feedback.open": "Ouvrir les commentaires sur l’IA",
+  "copilot.notify.feedback.output": "Ouvrir le résultat {id}",
+  "copilot.notify.feedback.resolved.reason": "Affiché une seule fois, car vous avez signalé un problème dans une réponse de l’IA.",
 };

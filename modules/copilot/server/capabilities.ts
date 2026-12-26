@@ -314,7 +314,7 @@ export function copilotCapabilities({ calls, media, runs, contexts, profiles, mo
     }, async (input, caller) => {
       requirePrivateChat(caller);
       // Only a human participant on their own connected device microphone may ask their private agent (AGH-026, AGH-027, HAT-13, HAT-14).
-      if (namesAgent(caller)) throw new WorkspaceError("forbidden", "Only a human participant on their own microphone may invoke copilot.meeting.ask.");
+      if (namesAgent(caller)) throw new WorkspaceError("forbidden", "Only a person speaking into their own microphone may ask their agent in a meeting.");
       if (!calls || !media) throw new WorkspaceError("not_enabled", "Meeting calls are not available.");
       const [call, person] = await Promise.all([calls.get(caller, input.call), calls.participant(caller, input.call)]);
       if (!call || !supportsPersonalAgent(call.origin) || call.state !== "active" || person?.admission !== "admitted" ||

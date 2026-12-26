@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "我的日曆工作日",
   "copilot.skill.cannotEnable": "機構已停用個人技能，無法開啟這項技能。",
   "copilot.skill.disabled": "機構已停用個人技能。管理員重新啟用後才能使用。",
-  "copilot.skill.shared": "{owner} 與你共用了這項技能。請建立自己的副本再開啟。"
+  "copilot.skill.shared": "{owner} 與你共用了這項技能。請建立自己的副本再開啟。",
+  "copilot.refusal.proactive": "你的代理程式目前不能自主工作。請先開啟自主工作，再開啟排程動作。",
+  "copilot.refusal.tool": "你的代理程式不能使用其中一個工具。{reason}",
+  "copilot.refusal.memory": "你的代理程式的記憶已關閉，因此不會保存筆記。",
+  "copilot.notify.feedback.open": "開啟 AI 意見回饋",
+  "copilot.notify.feedback.output": "開啟輸出內容 {id}",
+  "copilot.notify.feedback.resolved.reason": "因為你回報過 AI 回答的問題，所以顯示一次。",
 };

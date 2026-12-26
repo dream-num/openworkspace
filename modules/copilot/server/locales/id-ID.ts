@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "Hari kerja saya di Kalender",
   "copilot.skill.cannotEnable": "Keterampilan ini tidak dapat diaktifkan karena organisasi menonaktifkan keterampilan pribadi.",
   "copilot.skill.disabled": "Organisasi menonaktifkan keterampilan pribadi. Anda baru dapat menggunakannya setelah administrator mengaktifkannya lagi.",
-  "copilot.skill.shared": "{owner} membagikan keterampilan ini kepada Anda. Buat salinan sendiri untuk mengaktifkannya."
+  "copilot.skill.shared": "{owner} membagikan keterampilan ini kepada Anda. Buat salinan sendiri untuk mengaktifkannya.",
+  "copilot.refusal.proactive": "Agen Anda tidak diizinkan bekerja sendiri. Aktifkan kerja mandiri sebelum mengaktifkan tindakan terjadwal.",
+  "copilot.refusal.tool": "Agen Anda tidak boleh memakai salah satu alat ini. {reason}",
+  "copilot.refusal.memory": "Memori agen Anda dinonaktifkan, jadi agen tidak menyimpan catatan.",
+  "copilot.notify.feedback.open": "Buka masukan AI",
+  "copilot.notify.feedback.output": "Buka hasil {id}",
+  "copilot.notify.feedback.resolved.reason": "Ditampilkan sekali karena Anda melaporkan masalah pada jawaban AI.",
 };

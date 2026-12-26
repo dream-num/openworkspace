@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "Meus dias úteis na Agenda",
   "copilot.skill.cannotEnable": "Não é possível ativar esta habilidade porque a organização desativou as habilidades pessoais.",
   "copilot.skill.disabled": "A organização desativou as habilidades pessoais. Elas não podem ser usadas até que um administrador as reative.",
-  "copilot.skill.shared": "{owner} compartilhou esta habilidade com você. Faça uma cópia para ativá-la na sua conta."
+  "copilot.skill.shared": "{owner} compartilhou esta habilidade com você. Faça uma cópia para ativá-la na sua conta.",
+  "copilot.refusal.proactive": "Seu agente não pode trabalhar por conta própria. Ative isso antes de ativar uma ação agendada.",
+  "copilot.refusal.tool": "Seu agente não pode usar uma destas ferramentas. {reason}",
+  "copilot.refusal.memory": "A memória do seu agente está desativada, então ele não guarda notas.",
+  "copilot.notify.feedback.open": "Abrir feedback sobre a IA",
+  "copilot.notify.feedback.output": "Abrir o resultado {id}",
+  "copilot.notify.feedback.resolved.reason": "Exibido uma única vez, porque você relatou um problema em uma resposta da IA.",
 };

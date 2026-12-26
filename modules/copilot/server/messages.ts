@@ -296,4 +296,10 @@ export default {
   "copilot.meetingPrep.follow": "Check on {title}",
   "copilot.meetingPrep.milestone": "Next milestone {title}",
   "copilot.meetingPrep.due": "Review milestone {title}",
+  "copilot.refusal.proactive": "Your agent is not allowed to work on its own. Turn that on before you turn on a scheduled action.",
+  "copilot.refusal.tool": "Your agent may not use one of these tools. {reason}",
+  "copilot.refusal.memory": "Your agent’s memory is turned off, so it keeps no notes.",
+  "copilot.notify.feedback.open": "Open AI feedback",
+  "copilot.notify.feedback.output": "Open output {id}",
+  "copilot.notify.feedback.resolved.reason": "Shown once, because you reported a problem with an AI answer.",
 };

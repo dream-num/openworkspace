@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "Moje dni robocze w kalendarzu",
   "copilot.skill.cannotEnable": "Nie można włączyć tej umiejętności, ponieważ organizacja wyłączyła osobiste umiejętności.",
   "copilot.skill.disabled": "Organizacja wyłączyła osobiste umiejętności. Nie można ich używać, dopóki administrator nie włączy ich ponownie.",
-  "copilot.skill.shared": "Użytkownik {owner} udostępnił Ci tę umiejętność. Utwórz własną kopię, aby ją włączyć."
+  "copilot.skill.shared": "Użytkownik {owner} udostępnił Ci tę umiejętność. Utwórz własną kopię, aby ją włączyć.",
+  "copilot.refusal.proactive": "Twój agent nie może pracować samodzielnie. Włącz samodzielną pracę, zanim włączysz zaplanowane działanie.",
+  "copilot.refusal.tool": "Twój agent nie może używać jednego z tych narzędzi. {reason}",
+  "copilot.refusal.memory": "Pamięć Twojego agenta jest wyłączona, więc nie zapisuje on notatek.",
+  "copilot.notify.feedback.open": "Otwórz opinie o AI",
+  "copilot.notify.feedback.output": "Otwórz wynik {id}",
+  "copilot.notify.feedback.resolved.reason": "Wyświetlane jeden raz, ponieważ zgłoszono przez Ciebie problem z odpowiedzią AI.",
 };

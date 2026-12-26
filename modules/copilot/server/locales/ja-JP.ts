@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "自分のカレンダーの勤務日",
   "copilot.skill.cannotEnable": "組織で個人用スキルが無効なため、このスキルをオンにできません。",
   "copilot.skill.disabled": "組織が個人用スキルを無効にしました。管理者が再度有効にするまで使用できません。",
-  "copilot.skill.shared": "{owner} がこのスキルを共有しました。オンにするには自分用のコピーを作成してください。"
+  "copilot.skill.shared": "{owner} がこのスキルを共有しました。オンにするには自分用のコピーを作成してください。",
+  "copilot.refusal.proactive": "エージェントの自律動作がオフになっています。先にオンにしてから、スケジュールされた操作をオンにしてください。",
+  "copilot.refusal.tool": "エージェントは、これらのツールのうち 1 つを使えません。{reason}",
+  "copilot.refusal.memory": "エージェントのメモリがオフになっているため、メモは保存されません。",
+  "copilot.notify.feedback.open": "AI のフィードバックを開く",
+  "copilot.notify.feedback.output": "出力 {id} を開く",
+  "copilot.notify.feedback.resolved.reason": "AI の回答について問題を報告いただいたため、一度だけ表示しています。",
 };

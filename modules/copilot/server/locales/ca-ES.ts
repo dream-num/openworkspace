@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "Els meus dies laborables al Calendari",
   "copilot.skill.cannotEnable": "No es pot activar aquesta habilitat perquè l’organització ha desactivat les habilitats personals.",
   "copilot.skill.disabled": "L’organització ha desactivat les habilitats personals. No les podràs fer servir fins que un administrador les reactivi.",
-  "copilot.skill.shared": "{owner} ha compartit aquesta habilitat amb tu. Fes-ne una còpia per activar-la."
+  "copilot.skill.shared": "{owner} ha compartit aquesta habilitat amb tu. Fes-ne una còpia per activar-la.",
+  "copilot.refusal.proactive": "El teu agent no pot treballar pel seu compte. Activa-ho abans d’activar una acció programada.",
+  "copilot.refusal.tool": "El teu agent no pot fer servir una d’aquestes eines. {reason}",
+  "copilot.refusal.memory": "La memòria del teu agent està desactivada, de manera que no desa notes.",
+  "copilot.notify.feedback.open": "Obre els comentaris sobre la IA",
+  "copilot.notify.feedback.output": "Obre el resultat {id}",
+  "copilot.notify.feedback.resolved.reason": "Es mostra una sola vegada perquè vas informar d’un problema en una resposta de la IA.",
 };

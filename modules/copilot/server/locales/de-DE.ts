@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "Meine Arbeitstage im Kalender",
   "copilot.skill.cannotEnable": "Diese Fähigkeit lässt sich nicht aktivieren, weil die Organisation persönliche Fähigkeiten deaktiviert hat.",
   "copilot.skill.disabled": "Die Organisation hat persönliche Fähigkeiten deaktiviert. Sie können sie erst wieder verwenden, wenn ein Administrator sie aktiviert.",
-  "copilot.skill.shared": "{owner} hat diese Fähigkeit für Sie freigegeben. Erstellen Sie eine eigene Kopie, um sie zu aktivieren."
+  "copilot.skill.shared": "{owner} hat diese Fähigkeit für Sie freigegeben. Erstellen Sie eine eigene Kopie, um sie zu aktivieren.",
+  "copilot.refusal.proactive": "Ihr Agent darf nicht selbstständig arbeiten. Schalten Sie das ein, bevor Sie eine geplante Aktion einschalten.",
+  "copilot.refusal.tool": "Ihr Agent darf eines dieser Werkzeuge nicht verwenden. {reason}",
+  "copilot.refusal.memory": "Das Gedächtnis Ihres Agenten ist ausgeschaltet, daher behält er keine Notizen.",
+  "copilot.notify.feedback.open": "KI-Feedback öffnen",
+  "copilot.notify.feedback.output": "Ausgabe {id} öffnen",
+  "copilot.notify.feedback.resolved.reason": "Wird einmal angezeigt, weil Sie ein Problem mit einer KI-Antwort gemeldet haben.",
 };

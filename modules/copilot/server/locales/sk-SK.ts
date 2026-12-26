@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "Moje pracovné dni v kalendári",
   "copilot.skill.cannotEnable": "Túto zručnosť nemožno zapnúť, pretože organizácia vypla osobné zručnosti.",
   "copilot.skill.disabled": "Organizácia vypla osobné zručnosti. Môžete ich používať, keď ich správca znova zapne.",
-  "copilot.skill.shared": "Používateľ {owner} s vami zdieľa túto zručnosť. Ak ju chcete zapnúť, vytvorte si vlastnú kópiu."
+  "copilot.skill.shared": "Používateľ {owner} s vami zdieľa túto zručnosť. Ak ju chcete zapnúť, vytvorte si vlastnú kópiu.",
+  "copilot.refusal.proactive": "Váš agent nesmie pracovať samostatne. Zapnite samostatnú prácu skôr, než zapnete plánovanú akciu.",
+  "copilot.refusal.tool": "Váš agent nesmie používať jeden z týchto nástrojov. {reason}",
+  "copilot.refusal.memory": "Pamäť vášho agenta je vypnutá, preto si neukladá poznámky.",
+  "copilot.notify.feedback.open": "Otvoriť spätnú väzbu k AI",
+  "copilot.notify.feedback.output": "Otvoriť výstup {id}",
+  "copilot.notify.feedback.resolved.reason": "Zobrazuje sa raz, pretože ste nahlásili problém s odpoveďou AI.",
 };

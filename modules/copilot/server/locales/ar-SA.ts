@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "أيام عملي في التقويم",
   "copilot.skill.cannotEnable": "لا يمكن تفعيل هذه المهارة لأن المؤسسة أوقفت المهارات الشخصية.",
   "copilot.skill.disabled": "أوقفت المؤسسة المهارات الشخصية. لا يمكن استخدامها حتى يعيد المشرف تفعيلها.",
-  "copilot.skill.shared": "شارك {owner} هذه المهارة معك. أنشئ نسخة خاصة بك لتفعيلها."
+  "copilot.skill.shared": "شارك {owner} هذه المهارة معك. أنشئ نسخة خاصة بك لتفعيلها.",
+  "copilot.refusal.proactive": "لا يُسمح لوكيلك بالعمل من تلقاء نفسه. فعّل ذلك قبل تفعيل إجراء مجدول.",
+  "copilot.refusal.tool": "لا يجوز لوكيلك استخدام إحدى هذه الأدوات. {reason}",
+  "copilot.refusal.memory": "ذاكرة وكيلك متوقفة، لذلك لا يحتفظ بأي ملاحظات.",
+  "copilot.notify.feedback.open": "فتح ملاحظات الذكاء الاصطناعي",
+  "copilot.notify.feedback.output": "فتح الناتج {id}",
+  "copilot.notify.feedback.resolved.reason": "يظهر مرة واحدة لأنك أبلغت عن مشكلة في إجابة من الذكاء الاصطناعي.",
 };

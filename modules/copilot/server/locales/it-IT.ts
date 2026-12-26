@@ -294,5 +294,11 @@ export default {
   "copilot.secretary.workingDays": "I miei giorni lavorativi in Calendario",
   "copilot.skill.cannotEnable": "Non puoi attivare questa competenza perché l’organizzazione ha disattivato quelle personali.",
   "copilot.skill.disabled": "L’organizzazione ha disattivato le competenze personali. Non puoi usarle finché un amministratore non le riattiva.",
-  "copilot.skill.shared": "{owner} ha condiviso questa competenza con te. Crea una copia personale per attivarla."
+  "copilot.skill.shared": "{owner} ha condiviso questa competenza con te. Crea una copia personale per attivarla.",
+  "copilot.refusal.proactive": "Il tuo agente non può lavorare in autonomia. Attiva il lavoro autonomo prima di attivare un’azione pianificata.",
+  "copilot.refusal.tool": "Il tuo agente non può usare uno di questi strumenti. {reason}",
+  "copilot.refusal.memory": "La memoria del tuo agente è disattivata, quindi non conserva note.",
+  "copilot.notify.feedback.open": "Apri il feedback sull’IA",
+  "copilot.notify.feedback.output": "Apri il risultato {id}",
+  "copilot.notify.feedback.resolved.reason": "Mostrato una sola volta, perché hai segnalato un problema in una risposta dell’IA.",
 };

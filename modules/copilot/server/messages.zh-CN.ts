@@ -295,4 +295,10 @@ export default {
   "copilot.meetingPrep.follow": "跟进 {title}",
   "copilot.meetingPrep.milestone": "下个里程碑 {title}",
   "copilot.meetingPrep.due": "确认里程碑进展 {title}",
+  "copilot.refusal.proactive": "你的智能体目前不能自主工作。请先开启自主工作，再开启定时操作。",
+  "copilot.refusal.tool": "你的智能体不能使用其中一个工具。{reason}",
+  "copilot.refusal.memory": "你的智能体的记忆已关闭，因此不会保存笔记。",
+  "copilot.notify.feedback.open": "打开 AI 反馈",
+  "copilot.notify.feedback.output": "打开输出 {id}",
+  "copilot.notify.feedback.resolved.reason": "因为你报告过 AI 回答的问题，所以显示一次。",
 };
