@@ -133,12 +133,14 @@ pub struct Starters {
     pub intro: Option<SharedString>,
     pub actions: Vec<Starter>,
 }
+/// What a press on one of them does.
+pub type Start = Rc<dyn Fn(&mut Window, &mut App)>;
 #[derive(Clone)]
 pub struct Starter {
     /// What a tour calls it.
     pub name: &'static str,
     pub label: SharedString,
-    pub run: Rc<dyn Fn(&mut Window, &mut App)>,
+    pub run: Start,
 }
 
 /// The address of the assistant, which is where the offers show.

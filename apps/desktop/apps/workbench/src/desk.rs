@@ -401,7 +401,7 @@ impl Desk {
             self.done(said, before.clone(), None, window, cx);
             self.added = Some((id.to_owned(), before, Instant::now()));
         }
-        self.next = Some(Some(id.to_owned()).filter(|_| self.editing));
+        self.next = Some(self.editing.then(|| id.to_owned()));
         self.bring(id.to_owned(), cx);
     }
     /// Scrolls to a widget once it has its place.

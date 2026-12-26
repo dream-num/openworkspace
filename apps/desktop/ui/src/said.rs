@@ -424,7 +424,7 @@ mod tests {
             say(Said::new(kind, text), window, cx);
         }
         let opens = window.update(cx, |_, window, cx| {
-            window.defer(cx, |window, cx| done(window, cx));
+            window.defer(cx, done);
         });
         opens.expect("the window is there");
         cx.run_until_parked();
