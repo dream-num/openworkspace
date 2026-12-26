@@ -539,6 +539,13 @@ fn proposes(look: &str, language: Language) {
     tour.click("compare");
     tour.pass(SOON);
     tour.shot("question");
+    // What else the person has under way is left out, for the stand-in's answer holds for these two alone.
+    for other in tour.names() {
+        if other.starts_with("leave-out ") && !names.iter().any(|name| other.ends_with(name)) {
+            tour.click(&other);
+            tour.wait_gone(&other);
+        }
+    }
     // The conversation stays with the projects until the person leaves them.
     answers(
         &mark,
