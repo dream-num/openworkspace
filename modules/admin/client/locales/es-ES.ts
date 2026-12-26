@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "Crear retención legal",
   "admin.retention.csvPlaceholder": "IDs separados por comas (opcional)",
   "admin.retention.daysValue": "{days, plural, one {# día} other {# días}}",
-  "admin.retention.decisionsDiscoveryNotice": "Aviso sobre aportación de pruebas. Las decisiones, los motivos registrados, las pruebas y las versiones fijadas de los materiales citados pueden solicitarse en un proceso judicial. Se conservan tras su vencimiento mientras les afecte alguna retención legal vigente.",
+  "admin.retention.discoveryNotice": "Los registros que se conservan aquí pueden solicitarse en un proceso judicial. Lo que cubre una retención legal se conserva tras su vencimiento mientras haya alguna retención vigente.",
   "admin.retention.delete": "Eliminar",
   "admin.retention.deleteRuleLead": "¿Eliminar la regla de retención «{name}»? No afecta a las retenciones legales activas.",
   "admin.retention.deleteRuleTitle": "¿Eliminar regla de retención?",

@@ -2617,7 +2617,7 @@ export default {
   "workspace.brand.pillar.context": "Ngữ cảnh AI dùng chung",
   "workspace.brand.pillar.record": "Quyết định và nhật ký kiểm tra",
   "workspace.brand.pillar.sovereign": "Tự lưu trữ và làm chủ",
-  "workspace.brand.positioning": "Hệ thống ghi lại quyết định và ngữ cảnh AI dựa trên không gian làm việc đầy đủ, có thể tự lưu trữ.",
+  "workspace.brand.positioning": "Một nơi để nhóm của bạn và các tác nhân AI cùng làm việc, trên hạ tầng của riêng bạn.",
   "workspace.brand.showcaseLabel": "Giới thiệu về {product}",
   "workspace.signIn": "Đăng nhập",
   "workspace.signInError.denied": "Đã hủy đăng nhập.",

@@ -60,4 +60,4 @@ Set a step's state here when it is merged (`planned`, `in progress`, `done`), an
 - A push carries what the phone must show and where it leads, never a document's content.
 - A notification from the recipient's own agent includes its current name, face and state in the version-1 payload. On an HTTPS installation, FCM can show the static PNG. APNs carries the same artwork URL for the native notification service extension. Opening the drawing requires only its shape and colors. Human and organization senders keep their own attribution.
 - Nothing claims a push was delivered: a delivery records that the service took it.
-- The delay before a mention is told is kept here and nowhere else: no module and no page holds a timer for it. This serves the `notice` and `discuss` stages of a decision (decision 0094, point 8; proposed, pending confirmation).
+- The delay before a mention is told is kept here and nowhere else: no module and no page holds a timer for it.

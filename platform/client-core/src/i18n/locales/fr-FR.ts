@@ -2617,7 +2617,7 @@ export default {
   "workspace.brand.pillar.context": "Contexte IA partagé",
   "workspace.brand.pillar.record": "Décisions et piste d’audit",
   "workspace.brand.pillar.sovereign": "Auto-hébergé et à vous",
-  "workspace.brand.positioning": "Un système de référence pour les décisions et le contexte IA, basé sur un espace de travail complet et hébergeable chez vous.",
+  "workspace.brand.positioning": "Un seul endroit où votre équipe et les agents IA travaillent ensemble, sur votre propre infrastructure.",
   "workspace.brand.showcaseLabel": "À propos de {product}",
   "workspace.signIn": "Se connecter",
   "workspace.signInError.denied": "Connexion annulée.",

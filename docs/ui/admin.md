@@ -18,7 +18,7 @@ Stacked fields in Admin (`.ad-edit > .ad-field`) fill the available width and ta
 
 In Chrome at 768 × 768 with navigation open, the Admin pane measured 480 px wide with 440 px available for content. Classification labels, call relays, product feedback and region details use the width of this content area to choose their columns. Below 761 px of content width, the console's record layout keeps field names, values and actions together for classification labels, call checks, deployment regions and project governance. The SCIM guide wraps long endpoint names.
 
-On small phones the Feature suites notice wraps above its action, and custom role privileges wrap inside the checklist. At 390 × 844, adding a second decider in Decision rights leaves 306 px for each selector with Remove on its own line. [Admin layout tests](../../tests/admin-layout.spec.ts) cover these pages with the sidebar open and on phones.
+On small phones the Feature suites notice wraps above its action, and custom role privileges wrap inside the checklist. [Admin layout tests](../../tests/admin-layout.spec.ts) cover these pages with the sidebar open and on phones.
 
 Organization and department heads share a search dialog. In Chrome at 1320 × 865 with the Google interface it measured 520 px wide, with 24 px side padding, a 40 px search field and 32 px portraits. Selected people stay visible when the search changes. Save requires a change. The department Chat panel separates the owner from additional managers and labels the one-time option to appoint current heads. Its candidate search is independent of the directory filter. [Department browser tests](../../tests/departments-policy.spec.ts) check these appointments, scoped grants, mailing list activation and removal, and revocation.
 
@@ -38,7 +38,7 @@ In **Apps › Recording**, a deployment administrator sees **Allow recording for
 
 The navigation rail and phone drawer identify the active organization and administration scope. The switcher uses active memberships from the session. Deployment administrators can also open the organization directory. Switching reloads Admin Home so a link to a member, group or department stays in its original organization. The server checks membership again before changing the session.
 
-Apps → Automation & projects → Projects controls who can create a project. The decision rights and type editors are absent from navigation, Home and search, including when governance is enabled. Existing authorized bookmarks still reach those settings under the same suite and privilege checks. Projects retains approval and outcome records.
+Apps → Automation & projects → Projects controls who can create a project.
 
 Manage shared drives opens Drive’s New shared drive dialog. The link is consumed on arrival so a reload after cancellation shows the list. An effective restriction on creating shared drives appears in place of the shortcut.
 

@@ -2617,7 +2617,7 @@ export default {
   "workspace.brand.pillar.context": "Context d’IA compartit",
   "workspace.brand.pillar.record": "Decisions i registre d’auditoria",
   "workspace.brand.pillar.sovereign": "El teu espai, allotjat per tu",
-  "workspace.brand.positioning": "Un sistema per registrar decisions i context d’IA que pots allotjar al teu servidor, basat en un espai de treball complet.",
+  "workspace.brand.positioning": "Un sol lloc perquè el teu equip i els agents d’IA treballin junts, a la teva pròpia infraestructura.",
   "workspace.brand.showcaseLabel": "Quant a {product}",
   "workspace.signIn": "Inicia la sessió",
   "workspace.signInError.denied": "S’ha cancel·lat l’inici de sessió.",

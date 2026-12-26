@@ -122,9 +122,7 @@ The threads, their editor and their commands are the SDK's; their look is the wo
 | Actions | The thread header holds Previous and Next in panel order, a divider, Copy link and Resolve or Re-open. React, Reply and More appear in the author's row on hover or focus and remain visible on touch screens. These buttons are 28px round on desktop. More offers Edit and Delete by permission, and Translate when configured. |
 | Writing | One outlined field below the active discussion with attachment and emoji buttons. Reply sends to the thread unless someone selected an individual comment. Cancel and Reply are 36px high. |
 | Mentions | @ in the field opens the workspace's people list beside the text, as in the document's own text; the arrows move in it, Enter or Tab picks and Escape closes it, and none of them sends the comment. A mention is in the primary color. Once the comment is sent, the author sees who will be notified, with Undo. From Google's public documentation, not measured |
-| For decisions | "Use as evidence…" waits in the comment's More menu, as on a chat message; the card itself says nothing of decisions until one follows the comment, and then shows its stances at the foot |
-
-Most comments are people working together and concern no decision, so nothing asks about one on the card. Where an organization turns on Evidence Extraction, new comments are read for evidence by a model and proposed to the decision's owner in one batch, without anyone pressing anything ([decision 0089](../decisions/0089-decision-evidence-anchors-provenance-stances.md)).
+| For projects | "Add to project…" waits in the comment's More menu, as on a chat message |
 
 The texts are Google's in English and Chinese; other languages keep the SDK's until the step that finalizes them. The styles name the markup of the pinned SDK version, so a new version is compared with `comments.css` before it is taken.
 

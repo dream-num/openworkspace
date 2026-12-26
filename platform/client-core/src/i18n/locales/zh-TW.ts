@@ -2617,7 +2617,7 @@ export default {
   "workspace.brand.pillar.context": "共用 AI 脈絡",
   "workspace.brand.pillar.record": "決策與稽核軌跡",
   "workspace.brand.pillar.sovereign": "自行託管，完全掌握",
-  "workspace.brand.positioning": "以完整工作區為基礎，可自行託管的決策與 AI 脈絡記錄系統。",
+  "workspace.brand.positioning": "團隊與 AI 代理程式在同一個工作區協作，並在您自己的伺服器上執行。",
   "workspace.brand.showcaseLabel": "關於 {product}",
   "workspace.signIn": "登入",
   "workspace.signInError.denied": "已取消登入。",

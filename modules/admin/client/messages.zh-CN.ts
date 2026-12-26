@@ -1728,7 +1728,7 @@ export default {
   "admin.retention.app.forms": "表单",
   "admin.retention.app.projects": "项目",
   "admin.retention.app.all": "所有应用",
-  "admin.retention.decisionsDiscoveryNotice": "诉讼取证提示：决策记录、决策理由、证据项以及所引用材料的固定版本均属于潜在诉讼取证范围；只要存在生效中的法定保留，相关决策及固定版本材料都将越过保留期限持续保留直至解除。",
+  "admin.retention.discoveryNotice": "这里保留的记录可能会在诉讼中被要求提供。只要还有生效中的法律保全，所涉及的内容即使超过保留期限也会继续保留。",
   "admin.retention.action.expire": "过期删除",
   "admin.retention.action.keep": "保留",
   "admin.retention.indefinite": "永久保留",

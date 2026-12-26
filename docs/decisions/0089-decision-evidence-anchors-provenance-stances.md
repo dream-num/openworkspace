@@ -1,6 +1,6 @@
 # 0089 Decision evidence: one anchor format, locations aligned to Web Annotation, provenance aligned to PROV-O, stances as stated evidence
 
-Date: 2026-12-08. Status: accepted (BP71, Supplementary Requirement Z.17 `E.1`–`E.16`). Extends [decision 0031](0031-knowledge.md), [decision 0077](0077-learning-data-never-evaluates-individuals.md), [decision 0081](0081-bitemporal-knowledge-access.md), and [decision 0084](0084-phase-1-boundary.md).
+Date: 2026-12-08. Status: superseded by [decision 0147](0147-whose-work-gets-easier.md), except points 1 to 3 (BP71, Supplementary Requirement Z.17 `E.1`–`E.16`). Extends [decision 0031](0031-knowledge.md), [decision 0077](0077-learning-data-never-evaluates-individuals.md), [decision 0081](0081-bitemporal-knowledge-access.md), and [decision 0084](0084-phase-1-boundary.md).
 
 ## Context
 

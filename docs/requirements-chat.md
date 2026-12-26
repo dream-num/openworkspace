@@ -13,13 +13,13 @@ Version 1.2, of 2026-11-23, adds CHAT-016 with CAT-44 to CAT-46 after Google Cha
 
 Version 1.3, of 2026-12-08, adds CHAT-112 to CHAT-117 with CHAT-AT-112 to CHAT-AT-117 for organization-configured message recall: an organization chooses between Google Chat's unlimited removal (default) and time-limited recall with a notice, client-only re-edit, notification withdrawal, bridged-platform propagation, retention and legal-hold preservation, and content-free audit.
 
-Version 1.4, of 2026-12-09, extends CHAT-012, CHAT-040 to CHAT-045, CHAT-070 and CHAT-071, updates CHAT-043 for in-chat image zoom and inline bubble video playback, and adds CHAT-150 to CHAT-162 with CHAT-AT-150 to CHAT-AT-162 (work packages CL0–CL5; decision stages `discuss` and `decide`): unified message visibility and expiry, multi-file drag-and-drop composer uploads, classified search, personal conversation pinning and server-side personal history clear, independent administrator switches and age windows for editing and deleting own messages, history-off 24-hour send-based deadlines, and distinct one-to-one ephemeral plain-text conversations with read-triggered countdowns and legal-hold precedence.
+Version 1.4, of 2026-12-09, extends CHAT-012, CHAT-040 to CHAT-045, CHAT-070 and CHAT-071, updates CHAT-043 for in-chat image zoom and inline bubble video playback, and adds CHAT-150 to CHAT-162 with CHAT-AT-150 to CHAT-AT-162 (work packages CL0–CL5): unified message visibility and expiry, multi-file drag-and-drop composer uploads, classified search, personal conversation pinning and server-side personal history clear, independent administrator switches and age windows for editing and deleting own messages, history-off 24-hour send-based deadlines, and distinct one-to-one ephemeral plain-text conversations with read-triggered countdowns and legal-hold precedence.
 
 Version 1.5, of 2026-12-10, adds CAP-001, CAP-004 and CHAT-163 to CHAT-173 with CHAT-AT-163, CHAT-AT-168 and CHAT-AT-169 (work packages CP1 and VM1; [decision 0096](decisions/0096-chat-captures-beyond-google-chat.md)): one capture source shared with Meet, screenshots with an annotator, screen recordings and video messages from the composer, their settings, and what a capture leaves in the composer and on the clipboard.
 
 Version 1.6, of 2026-12-11, builds CHAT-166 (work package VM1) and adds CHAT-AT-166: the video message is recorded from its own button beside the microphone, whose menu already chooses between dictation and a voice message; the dialog, the clip, the two settings and the server's checks are as CHAT-166 says.
 
-Version 1.7 adds CHAT-174 for read receipt controls, direct check mark and group reader list at the `discuss` stage.
+Version 1.7 adds CHAT-174 for read receipt controls, direct check mark and group reader list.
 
 Version 1.8 updates CHAT-172. Upload from device and Add from Drive appear only in the Add menu.
 
@@ -295,8 +295,6 @@ Organization administrators configure the take-back mode, recall window (with un
 
 ### 3.13 Lifecycle, inline media, conversation controls and ephemeral conversations (CL0–CL5)
 
-Decision stages served: `discuss` and `decide` ([decision 0084](decisions/0084-phase-1-boundary.md)).
-
 **CHAT-150 P0 Unified message visibility and expiry decision**
 Chat evaluates whether a reader may see a message and when a message is due for removal through one shared lifecycle decision reusing membership, history grants, personal clear positions, retention/legal holds, provider redaction and removal events. Schema migrations assign no new deletion deadlines to existing messages and keep existing direct room keys valid. Ordinary send and read paths incur no extra database round trip and schedule no per-message worker job for ephemeral support.
 
@@ -379,7 +377,7 @@ Measured on the light tier, one machine, unless stated. Those that are limits, s
 
 ### 4.2 Captures from the composer: screenshots, screen recordings and video messages (CP1, VM1)
 
-One capture source serves Meet's screen sharing and Chat's captures, so that a desktop shell later replaces one folder ([decision 0096](decisions/0096-chat-captures-beyond-google-chat.md)). Google Chat has video messages and neither a screenshot tool nor a screen recorder; those two are extensions, marked so in [ui/chat.md](ui/chat.md#capture-screenshots-and-screen-recordings-cp1), and are drawn from Material Design 3's components with Material Symbols. The stage of a decision they serve is `discuss`: what is on a screen is shown to the people deciding, where they are talking.
+One capture source serves Meet's screen sharing and Chat's captures, so that a desktop shell later replaces one folder ([decision 0096](decisions/0096-chat-captures-beyond-google-chat.md)). Google Chat has video messages and neither a screenshot tool nor a screen recorder; those two are extensions, marked so in [ui/chat.md](ui/chat.md#capture-screenshots-and-screen-recordings-cp1), and are drawn from Material Design 3's components with Material Symbols. What is on a screen is shown to people where they are talking.
 
 | Id | Priority | Requirement |
 | --- | --- | --- |
@@ -503,7 +501,7 @@ GitHub and agent tasks need apps' identities and installation grants; agent task
 | CHAT-100 to CHAT-105 | AG-02, AG-04; tasks ([decision 0021](decisions/0021-tasks-events-and-audit.md)); models' policies ([design/models.md](design/models.md)) |
 | CHAT-110, CHAT-111 | COM-01, COM-08, SUP-01; [decision 0006](decisions/0006-chat-and-meet-built-here.md) |
 | CHAT-112 to CHAT-117 | CHAT-012, CHAT-071, CHAT-125, CHAT-127; bridged platforms ([requirements-chat-bridges.md](requirements-chat-bridges.md), BRG-052); program channels ([requirements-agent-friendly.md](requirements-agent-friendly.md)); retention holds (`RETENTION_PORT`), shared notifications (`modules/notifications`), Knowledge index and `identity.activity.undo` |
-| CHAT-150 to CHAT-162 | CHAT-012, CHAT-040 to CHAT-045, CHAT-070, CHAT-071, CHAT-120 to CHAT-128; Drive byte-range content route (`modules/drive`); retention holds (`RETENTION_PORT`); program channels ([requirements-agent-friendly.md](requirements-agent-friendly.md)); decision stages `discuss` and `decide` ([decision 0084](decisions/0084-phase-1-boundary.md)) |
+| CHAT-150 to CHAT-162 | CHAT-012, CHAT-040 to CHAT-045, CHAT-070, CHAT-071, CHAT-120 to CHAT-128; Drive byte-range content route (`modules/drive`); retention holds (`RETENTION_PORT`); program channels ([requirements-agent-friendly.md](requirements-agent-friendly.md)) |
 
 ## 7. Settled and open
 

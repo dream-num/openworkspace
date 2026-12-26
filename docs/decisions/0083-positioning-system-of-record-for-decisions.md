@@ -1,6 +1,6 @@
 # 0083 Open Workspace's positioning: a system of record for decisions
 
-Date: 2026-12-08. Status: accepted (BP71, Plan 2026-12-08 Part 0). Extends [decision 0031](0031-knowledge.md), [decision 0054](0054-ai-features-are-turned-on.md), [decision 0076](0076-roles-approvals-forms-learning-data.md), [decision 0080](0080-outside-services-through-connectors.md), and [decision 0081](0081-bitemporal-knowledge-access.md).
+Date: 2026-12-08. Status: superseded by [decision 0147](0147-whose-work-gets-easier.md), except the boundaries in point 3 (BP71, Plan 2026-12-08 Part 0). Extends [decision 0031](0031-knowledge.md), [decision 0054](0054-ai-features-are-turned-on.md), [decision 0076](0076-roles-approvals-forms-learning-data.md), [decision 0080](0080-outside-services-through-connectors.md), and [decision 0081](0081-bitemporal-knowledge-access.md).
 
 ## Context
 

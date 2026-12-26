@@ -1,6 +1,6 @@
 # Open Workspace supplementary requirements for OWS Phone
 
-Acceptance criteria for OWS Phone, 2026-12-23. Decision stage **discuss**, with a record of the call for **review**.
+Acceptance criteria for OWS Phone, 2026-12-23.
 
 For: product, Meet, Admin, identity, operations and testing
 

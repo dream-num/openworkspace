@@ -2617,7 +2617,7 @@ export default {
   "workspace.brand.pillar.context": "Zdieľaný kontext AI",
   "workspace.brand.pillar.record": "Rozhodnutia a záznam auditu",
   "workspace.brand.pillar.sovereign": "Vlastné hosťovanie a kontrola",
-  "workspace.brand.positioning": "Systém evidencie rozhodnutí a kontextu AI založený na úplnom pracovnom priestore, ktorý môžete hosťovať sami.",
+  "workspace.brand.positioning": "Jedno miesto, kde váš tím a agenti AI pracujú spolu, na vašej vlastnej infraštruktúre.",
   "workspace.brand.showcaseLabel": "O produkte {product}",
   "workspace.signIn": "Prihlásiť sa",
   "workspace.signInError.denied": "Prihlásenie bolo zrušené.",

@@ -440,6 +440,8 @@ AX1, AX2 and MA1 come first. What MA7 and CA7 build for people, polls, questions
 
 [Requirements and acceptance](requirements-business-plus.md) for measuring Business Plus coverage.
 
+The register of decisions was built in BP73 to BP76, BP83, BP89, BP90 and BP92 and then retired ([decision 0128](decisions/0128-project-approvals.md), [decision 0147](decisions/0147-whose-work-gets-easier.md)). Their rows record what was delivered at the time.
+
 | Id | Package | Area | Needs | Must pass | Status |
 | --- | --- | --- | --- | --- | --- |
 | BP0 | Inventory the included features, record the evidence and verify completed rows | `docs`, `scripts` | None | BPT-01 to BPT-03 | [Matrix](parity/business-plus.md) and BPT-01 to BPT-03 evidence checks in `scripts/__tests__/parity.spec.mjs` ([#525](https://github.com/dream-num/openworkspace/issues/525)). The matrix records the product gaps. |
@@ -547,7 +549,7 @@ AX1, AX2 and MA1 come first. What MA7 and CA7 build for people, polls, questions
 
 ## Drive search
 
-From [decision 0090](decisions/0090-drive-search-query.md) and the measured reference in [the Drive interface record](ui/drive.md#search). It serves the `prepare` stage of a decision: finding what is already there ([decision 0084](decisions/0084-phase-1-boundary.md)).
+From [decision 0090](decisions/0090-drive-search-query.md) and the measured reference in [the Drive interface record](ui/drive.md#search).
 
 | Id | Package | Area | Needs | Must pass | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -556,7 +558,7 @@ From [decision 0090](decisions/0090-drive-search-query.md) and the measured refe
 
 ## One Drive and one set of people
 
-From [decision 0093](decisions/0093-one-drive-file-parts-and-one-picker.md), [decision 0094](decisions/0094-mentions-held-then-told-and-in-the-editors.md) and [decision 0095](decisions/0095-protected-parts-in-the-authorization-service.md) (2026-12-10). In this design, every app takes content from one place and names people in one way. Three lines that do not depend on each other: storage (OD1, OD2, then the image editor's steps P1.3 and P1.4), the picker (OD3, OD4) and people (MN1 to MN4, then PP1). P1.3 and P1.4 are not rows here: they stay steps of the image editor in [modules/media](../modules/media/README.md#plan), on [#1273](https://github.com/dream-num/openworkspace/issues/1273), and follow OD2. The stages of a decision these serve are named in the records ([decision 0084](decisions/0084-phase-1-boundary.md)): parts, the picker and attachments `prepare` and `discuss`, where a file was sent `review`, mentions `notice` and `discuss`, protected parts `prepare`.
+From [decision 0093](decisions/0093-one-drive-file-parts-and-one-picker.md), [decision 0094](decisions/0094-mentions-held-then-told-and-in-the-editors.md) and [decision 0095](decisions/0095-protected-parts-in-the-authorization-service.md) (2026-12-10). In this design, every app takes content from one place and names people in one way. Three lines that do not depend on each other: storage (OD1, OD2, then the image editor's steps P1.3 and P1.4), the picker (OD3, OD4) and people (MN1 to MN4, then PP1). P1.3 and P1.4 are not rows here: they stay steps of the image editor in [modules/media](../modules/media/README.md#plan), on [#1273](https://github.com/dream-num/openworkspace/issues/1273), and follow OD2.
 
 | Id | Package | Area | Needs | Must pass | Status |
 | --- | --- | --- | --- | --- | --- |

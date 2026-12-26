@@ -144,7 +144,21 @@ A piece of work is done when all of these hold:
 - **Settings** are read in `platform/server-core/src/config.ts` and nowhere else, and start with `WORKSPACE_`.
 - **Secrets.** Keep client secrets and deployment licenses out of Git, logs, documentation and screenshots. Use `.env.local` for local secrets and follow the [Office installation guide](docs/guides/installation.md#configure-an-office-multi-node-license) for deployment credentials. Only the generated Univer development license in `platform/core/src/license.ts` and `platform/server-core/src/license.ts` is approved for distribution ([decision 0007](docs/decisions/0007-development-license.md)). Refresh it only with `pnpm license:sync`. Never print or copy its values.
 - **Public documentation.** Follow the [publication rules](docs/README.md#publishing-changes) for documents, commits, issues, pull requests and screenshots. Check staged documentation, source, tests, configuration and workflows with `node scripts/docs.mjs --staged` before committing. Review the diff before pushing, including deleted lines. Keep implementation status in the module README and use the [decision template](docs/decision-template.md) for new choices.
-- **Every new feature names the stage of a decision it serves** (`notice`, `prepare`, `discuss`, `decide`, `carry out`, or `review`; [decision 0084](docs/decisions/0084-phase-1-boundary.md)).
+- **Every new feature says whose work it makes easier.** The pull request says in one or two sentences who it is for, what they do today and what gets simpler. A feature nobody can say this about waits ([decision 0147](docs/decisions/0147-whose-work-gets-easier.md)).
+- **Every new feature says what it leaves behind.** With every use, agents should understand the business and the person better and do the work better. The pull request names which of these the feature adds to, and for whom: a person, a project or the organization ([decision 0147](docs/decisions/0147-whose-work-gets-easier.md)).
+  - **Knowledge** understands the business: facts, rules, objects and their relations, with their sources. The other three draw on it.
+  - **Memory** understands the person: preferences, habits and lasting context.
+  - **Skills** know how to do one thing well: methods, judgment and the use of tools.
+  - **Flows** carry work out reliably: triggers, steps, branches and approvals.
+
+  It also says how the feature joins the LLMOps loop the workspace has: capture, evaluate, improve, release, use again. A feature that leaves nothing behind says why.
+- **Agents learn from the work, and people stay in control.**
+  - Learn from edits, tool calls, approvals and rejections. Ask people as little as possible.
+  - Keep the scope. What one person's work teaches stays private until they share it, and a one-off choice never becomes a general rule by itself.
+  - What an agent learned becomes an important rule, organization knowledge or a change to the ontology only after an authorized person confirms it.
+  - Solve a case with business meaning, context and tools. Do not hard-code a scenario.
+  - Keep all four manageable, traceable and portable, tied to no model or vendor.
+  - Learning data never evaluates individuals ([decision 0077](docs/decisions/0077-learning-data-never-evaluates-individuals.md)).
 
 ## Required frontend checks
 

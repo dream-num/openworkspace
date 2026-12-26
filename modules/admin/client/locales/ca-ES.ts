@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "Crea una retenció legal",
   "admin.retention.csvPlaceholder": "ID separats per comes (opcional)",
   "admin.retention.daysValue": "{days, plural, one {# dia} other {# dies}}",
-  "admin.retention.decisionsDiscoveryNotice": "Avís sobre aportació de proves. Les decisions, els motius registrats, les proves i les versions fixades dels materials citats es poden requerir en un procés judicial. Es conserven després del venciment mentre hi hagi alguna retenció legal aplicable.",
+  "admin.retention.discoveryNotice": "Els registres que es conserven aquí es poden requerir en un procés judicial. El que cobreix una retenció legal es conserva després del venciment mentre hi hagi alguna retenció activa.",
   "admin.retention.delete": "Suprimeix",
   "admin.retention.deleteRuleLead": "Vols suprimir la regla de retenció «{name}»? Això no afecta les retencions legals actives.",
   "admin.retention.deleteRuleTitle": "Vols suprimir la regla de retenció?",

@@ -2020,7 +2020,7 @@ export default {
   "admin.retention.createHoldTitle": "إنشاء أمر حفظ قانوني",
   "admin.retention.csvPlaceholder": "معرّفات اختيارية مفصولة بفاصلة إنجليزية (,)",
   "admin.retention.daysValue": "{days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
-  "admin.retention.decisionsDiscoveryNotice": "تنبيه بشأن كشف الأدلة. قد تُطلب القرارات والأسباب المسجلة والأدلة والنسخ المثبّتة من المواد المستشهد بها في إجراءات قضائية. يستمر حفظها بعد انتهاء الصلاحية ما دام أي أمر حفظ قانوني يشملها ساريًا.",
+  "admin.retention.discoveryNotice": "قد تُطلب السجلات المحفوظة هنا في إجراءات قضائية. يستمر حفظ ما يشمله أمر حفظ قانوني بعد انتهاء مدة الاحتفاظ ما دام أي أمر يشمله ساريًا.",
   "admin.retention.delete": "حذف",
   "admin.retention.deleteRuleLead": "هل تريد حذف قاعدة الاحتفاظ «{name}»؟ لن تتأثر أوامر الحفظ القانوني السارية.",
   "admin.retention.deleteRuleTitle": "هل تريد حذف قاعدة الاحتفاظ؟",

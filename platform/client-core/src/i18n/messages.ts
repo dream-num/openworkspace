@@ -852,7 +852,7 @@ export default {
   "workspace.brand.pillar.context": "Shared AI context",
   "workspace.brand.pillar.record": "Decisions & audit trail",
   "workspace.brand.pillar.sovereign": "Self-hosted & yours",
-  "workspace.brand.positioning": "A self-hostable system of record for decisions and AI context, built on a complete workspace.",
+  "workspace.brand.positioning": "One place for your team and AI agents to work together, on your own infrastructure.",
   "workspace.brand.showcaseLabel": "About {product}",
   "workspace.signIn": "Sign in",
   "workspace.signInError.denied": "Signing in was cancelled.",
