@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "sortPackageJson": false,
+  "sortImports": {
+    "newlinesBetween": false
+  },
+  "overrides": [
+    {
+      "files": ["modules/office/client/comparison/viewer/**"],
+      "options": {
+        "sortTailwindcss": {
+          "stylesheet": "./modules/office/client/comparison/compare.css",
+          "functions": ["cn", "clsx", "twMerge"]
+        }
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "platform/client-core/src/ui/icons/**",
+    "platform/{core,server-core}/src/license.ts",
+    "interfaces/*/tokens.css",
+    "modules/chat/client/emoji-data.json",
+    "modules/knowledge/benchmarks/**/*.json",
+    "platform/database/schema-snapshot.*.json",
+    "platform/database/stability-baseline.json",
+    "scripts/contract-baseline.json",
+    "tests/interface-baseline.styles.json",
+    "**/crates.json",
+    "**/fixtures/**",
+    "**/pnpm-lock.yaml",
+    "charts/**/templates/**",
+    "**/*.md"
+  ]
+}
