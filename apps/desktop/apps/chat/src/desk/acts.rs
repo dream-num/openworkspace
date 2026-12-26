@@ -381,19 +381,26 @@ fn all_of(room: &str) -> chat::ReadMarkInput {
 /// Makes a conversation unread again, from the first message the person had not read. What the server tells there, such
 /// as who joined, cannot be marked.
 fn before(talk: &Talk) -> impl FnOnce(&ows_client::Api) -> Answer<()> + Send + use<> {
-    let first = chat::MessageListInput {
+    let mut next = chat::MessageListInput {
         conversation: talk.room.id.clone(),
         after: talk.room.read_position,
-        limit: Some(10),
+        limit: Some(20),
         ..Default::default()
     };
     let last = talk.last.clone();
     move |api| {
-        let mut posts = api.call::<ListPosts>(&first)?.messages.into_iter();
-        let first_of = posts.find(|post| post.is_whole());
+        let first = loop {
+            let page = api.call::<ListPosts>(&next)?;
+            let end = page.messages.last().map(|post| post.position);
+            let first = page.messages.into_iter().find(|post| post.is_whole());
+            if first.is_some() || !page.newer || end.is_none() {
+                break first;
+            }
+            next.after = end;
+        };
         let input = chat::UnreadMarkInput {
-            conversation: first.conversation,
-            message: first_of.map_or(last, |post| post.id.clone()),
+            conversation: next.conversation,
+            message: first.map_or(last, |post| post.id.clone()),
             ..Default::default()
         };
         api.call::<chat::UnreadMark>(&input).map(|_| ())

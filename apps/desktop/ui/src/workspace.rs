@@ -186,12 +186,15 @@ impl Workspace {
         });
     }
 
-    /// Changes the language everything is drawn in, and the server answers in.
+    /// Changes the language everything is drawn in, and the server answers in. What is shown is read again: notices and
+    /// reminders are written by the server, in the language of who reads them.
     pub fn speak(language: Language, cx: &mut App) {
         speak(language, cx);
         let workspace = cx.global_mut::<Self>();
         workspace.clock.language = language;
         workspace.api = workspace.api.speaking(language.tag());
+        let hub = workspace.hub.clone();
+        hub.update(cx, |_, cx| cx.emit(News::Reread));
         cx.refresh_windows();
     }
 

@@ -10,13 +10,13 @@ use crate::{
 };
 use gpui::{
     Animation, AnimationExt, AnyElement, App, BoxShadow, Canvas, ClickEvent, Context, Div,
-    ElementId, Entity, FocusHandle, Focusable, FontWeight, Hsla, Image, ImageFormat, ImageSource,
-    InteractiveElement, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString, Size,
-    Stateful, StatefulInteractiveElement, Styled, Window, div, ease_in_out, img, prelude::*, px,
-    relative,
+    ElementId, Entity, FocusHandle, Focusable, Font, FontWeight, Hsla, Image, ImageFormat,
+    ImageSource, InteractiveElement, IntoElement, ParentElement, Pixels, RenderOnce, Role,
+    SharedString, Size, Stateful, StatefulInteractiveElement, Styled, Window, div, ease_in_out,
+    img, prelude::*, px, relative,
 };
 use gpui_component::{
-    Disableable, Icon, Sizable, WindowExt,
+    ActiveTheme, Disableable, Icon, Sizable, WindowExt,
     button::{Button, ButtonCustomVariant, ButtonVariants},
     dialog::Dialog,
     input::{Input, InputState, Textarea, TextareaState},
@@ -27,11 +27,37 @@ use gpui_component::{
 };
 use ows_client::CallError;
 use std::{
+    cell::RefCell,
+    collections::HashMap,
     panic::Location,
     rc::Rc,
     sync::{Arc, LazyLock},
     time::Duration,
 };
+
+thread_local! {
+    /// How wide each letter is, by its size and its weight.
+    static LETTERS: RefCell<HashMap<(char, u32, u32), f32>> = RefCell::default();
+}
+/// How wide a text is drawn, to know how much has room.
+pub fn wide(text: &str, size: f32, weight: FontWeight, cx: &App) -> f32 {
+    let system = cx.text_system();
+    let font = Font {
+        weight,
+        ..gpui::font(cx.theme().font_family.clone())
+    };
+    let font = system.resolve_font(&font);
+    LETTERS.with_borrow_mut(|letters| {
+        text.chars()
+            .map(|letter| {
+                let key = (letter, size.to_bits(), weight.0.to_bits());
+                *letters
+                    .entry(key)
+                    .or_insert_with(|| f32::from(system.layout_width(font, px(size), letter)))
+            })
+            .sum()
+    })
+}
 
 /// An icon of `icons/`, by its name.
 pub fn symbol(name: &str) -> Icon {

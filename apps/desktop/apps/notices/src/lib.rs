@@ -318,7 +318,7 @@ mod tests {
         ),
         (
             "notices.detail.defaultText.",
-            "updateFile decideApproval approve decline confirm discard openRequest markCompleted compareChanges openDocument openDecision pendingChanges requestEffect undoConfirmed undoChange noUndo noUndoApproved noUndoConfirmed undoDocument",
+            "updateFile decideApproval approve decline confirm discard openRequest markCompleted accept openApp undo compareChanges openDocument openDecision pendingChanges requestEffect undoConfirmed undoChange noUndo noUndoApproved noUndoConfirmed undoDocument",
         ),
         (
             "notices.detail.document.",

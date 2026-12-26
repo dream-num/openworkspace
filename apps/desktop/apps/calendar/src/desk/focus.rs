@@ -21,7 +21,7 @@ use ows_ui::{
         u, waits,
     },
     open,
-    parts::{column, row},
+    parts::{column, row, wide as words_wide},
 };
 
 /// Today and the next five working days.
@@ -306,7 +306,30 @@ impl Focus {
         let busy = self.book.read(cx).busy;
         let ahead = days.iter().skip(1).filter(|day| !is_weekend(day.date));
         let ahead: Vec<_> = ahead.map(|day| (day, read(day, now))).collect();
-        let ahead = ahead.into_iter().enumerate().map(|(at, (day, one))| {
+        let ahead: Vec<_> = (ahead.into_iter())
+            .map(|(day, one)| {
+                let said = match one.kept.first() {
+                    Some(kept) => words::range(kept.start, kept.end, cx),
+                    None => cx.text_with(
+                        "calendar.focusDesk.short",
+                        &[("hours", words::hours(one.total).into())],
+                    ),
+                };
+                (day, one, said)
+            })
+            .collect();
+        // As wide as the longest of them needs, so that the lines of all days end together. Figures are all as wide as a
+        // nought here.
+        let longest = ahead.iter().map(|(.., said)| {
+            words_wide(
+                &said.replace(|it: char| it.is_ascii_digit(), "0"),
+                13.,
+                MEDIUM,
+                cx,
+            )
+        });
+        let times = longest.fold(104_f32, f32::max).ceil();
+        let ahead = ahead.into_iter().enumerate().map(|(at, (day, one, said))| {
             let kept = one.kept.first().copied().cloned();
             let (best, free) = (one.best, kept.is_none());
             let range = |start: i64, end: i64| words::range(start, end, cx);
@@ -328,17 +351,9 @@ impl Focus {
                 }
                 (None, None) => None,
             };
-            let said = match &kept {
-                Some(kept) => range(kept.start, kept.end),
-                None => cx.text_with(
-                    "calendar.focusDesk.short",
-                    &[("hours", words::hours(one.total).into())],
-                ),
-            };
-            let long = said.chars().count() > 13;
             let fill = tints.fill;
             let short = SharedString::from(words::short(day.date, cx));
-            let line = Self::draw_line(day, &one, None, wide - 36. - 104. - 24., tints);
+            let line = Self::draw_line(day, &one, None, wide - 36. - times - 24., tints);
             let day_row = row()
                 .id(("focus-day", at))
                 .role(Role::Button)
@@ -354,9 +369,8 @@ impl Focus {
                     div()
                         .flex()
                         .flex_none()
-                        // A time too long for its place goes on past its end, as on the page, and not over the bar.
-                        .when(!long, |said| said.justify_end())
-                        .w(u(104.))
+                        .justify_end()
+                        .w(u(times))
                         .whitespace_nowrap()
                         .tabular()
                         .map(|said| {

@@ -164,8 +164,8 @@ fn undo(tour: &mut Tour) {
 fn a_meeting_about_to_begin() {
     let Some(mine) = Own::new() else { return };
     let title = named("review");
-    let rooms = call(&mine.ada, "meet.meeting.list", &json!({}));
-    let room = &rooms["meetings"][0];
+    let made = call(&mine.ada, "meet.meeting.create", &json!({ "title": title }));
+    let room = &made["meeting"];
     let start = Timestamp::from_second((Timestamp::now().as_second() / 60 + 6) * 60);
     let start = start.expect("a time");
     let id = mine.make(
@@ -227,11 +227,35 @@ fn an_invitation_is_answered() {
     let title = named("invitation");
     let people = call(&mine.ada, "chat.conversation.self", &json!({}));
     let ada = people["people"][0]["id"].clone();
-    let start = Timestamp::from_second((Timestamp::now().as_second() / 60 + 20) * 60);
+    let start = Timestamp::from_second((Timestamp::now().as_second() / 60 + 4) * 60);
     mine.make(
         true,
         &json!({ "title": title, "time": hours(start.expect("a time"), 30), "attendees": [ada] }),
     );
+    // In the small tile of a narrow window the two share the width.
+    for (look, language) in [
+        ("clear:light", Language::Chinese),
+        ("clear:dark", Language::English),
+    ] {
+        for (name, width) in [("small", 366.), ("smallest", 300.)] {
+            let apps = vec![ows_calendar::entry()];
+            let shown = [(AGENDA, Size::Small)];
+            let name = format!("invited-{name}");
+            let Some(mut tour) = desk(&name, look, language, width, apps, &shown) else {
+                return;
+            };
+            let (yes, no) = (tour.wait("going"), tour.wait("not-going"));
+            if yes.top() == no.top() {
+                assert!(yes.right() < no.left(), "{yes:?} {no:?}");
+            } else {
+                assert!(yes.bottom() < no.top(), "{yes:?} {no:?}");
+                assert_eq!(yes.left(), no.left());
+            }
+            assert!(tour.wait("next").bottom() <= yes.top());
+            tour.pass(Duration::from_millis(500));
+            tour.shot("asked");
+        }
+    }
     let Some(mut tour) = one("invited", AGENDA, Size::Small) else {
         return;
     };
@@ -251,7 +275,7 @@ fn an_invitation_is_answered() {
 
     let other = named("second invitation");
     let start =
-        Timestamp::from_second((Timestamp::now().as_second() / 60 + 5) * 60).expect("a time");
+        Timestamp::from_second((Timestamp::now().as_second() / 60 + 1) * 60).expect("a time");
     let event = json!({ "title": other, "time": hours(start, 30), "attendees": [ada] });
     mine.make(true, &event);
     // The workspace tells of a new event only whoever reads its calendar. It is seen with the next change in one's own.
@@ -378,11 +402,16 @@ fn the_days_as_a_timetable() {
     let title = named("plans");
     let start = at(&mut tour, date, 10);
     mine.make(false, &json!({ "title": title, "time": hours(start, 60) }));
+    // How high an hour is depends on what else the days hold.
+    let below = named("after it");
+    let four = start + 4.hours();
+    mine.make(false, &json!({ "title": below, "time": hours(four, 60) }));
     let block = format!("event {title}");
+    let below = tour.wait(&format!("event {below}"));
     let place = tour.wait(&block);
     tour.pass(Duration::from_millis(600));
     tour.shot("days");
-    let hour = f32::from(place.size.height) + 2.;
+    let hour = f32::from(below.top() - place.top()) / 4.;
     let column = f32::from(tour.wait(&format!("column {date}")).size.width) + 8.;
 
     // An hour down and a day on, by hand; letting go of it does not open it.

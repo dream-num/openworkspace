@@ -131,7 +131,7 @@ impl Agenda {
             hours.clamp(0.5, 2.)
         };
         let end = if event.invited && event.response.is_none() && !self.frame.compact {
-            self.answer(event, true, cx).into_any_element()
+            self.answer(event, true, false, cx).into_any_element()
         } else if let Some(room) = scene.room_of(event).filter(|_| today) {
             self.join(room, true, cx).into_any_element()
         } else if event.all_day {

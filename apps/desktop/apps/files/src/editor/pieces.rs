@@ -3,11 +3,11 @@
 
 use super::Lies;
 use gpui::{
-    AnyElement, App, BoxShadow, Div, ElementId, Entity, Font, FontWeight, Hsla, InteractiveElement,
-    IntoElement, ParentElement, SharedString, Stateful, Styled, div, prelude::FluentBuilder, px,
+    AnyElement, App, BoxShadow, Div, ElementId, Entity, Hsla, InteractiveElement, IntoElement,
+    ParentElement, SharedString, Stateful, Styled, div, prelude::FluentBuilder, px,
 };
 use gpui_component::{
-    ActiveTheme, Icon,
+    Icon,
     button::{Button, ButtonCustomVariant, ButtonVariants},
     input::{Input, InputState},
 };
@@ -18,7 +18,7 @@ use ows_ui::{
     pieces::soft_tile,
 };
 use ows_web::frame::Frame;
-use std::{cell::RefCell, collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 /// The icons of what every frame has itself, by the page's names, with the client's own for each. The page gives them in
 /// the drawing for a small size; an older one does not, and the client's stand there.
@@ -264,28 +264,4 @@ pub(super) fn line(id: impl Into<ElementId>, chosen: bool, off: bool, cx: &App) 
         .min_h(px(30.))
         .text_color(inks(chosen, off, cx).name)
         .when(chosen && !off, |line| line.bg(cx.paint().primary))
-}
-
-thread_local! {
-    /// How wide each letter is, by its size and its weight.
-    static LETTERS: RefCell<HashMap<(char, u32, u32), f32>> = RefCell::default();
-}
-/// How wide a text of the frame is drawn, to know how much has room.
-pub(super) fn wide(text: &str, size: f32, weight: FontWeight, cx: &App) -> f32 {
-    let system = cx.text_system();
-    let font = Font {
-        weight,
-        ..gpui::font(cx.theme().font_family.clone())
-    };
-    let font = system.resolve_font(&font);
-    LETTERS.with_borrow_mut(|letters| {
-        text.chars()
-            .map(|letter| {
-                let key = (letter, size.to_bits(), weight.0.to_bits());
-                *letters
-                    .entry(key)
-                    .or_insert_with(|| f32::from(system.layout_width(font, px(size), letter)))
-            })
-            .sum()
-    })
 }

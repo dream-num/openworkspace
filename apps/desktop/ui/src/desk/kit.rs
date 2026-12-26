@@ -227,6 +227,7 @@ pub struct Actions {
     busy: bool,
     compact: bool,
     low: bool,
+    shares: bool,
     tints: Tints,
     pressed: Option<Pressed>,
 }
@@ -249,6 +250,7 @@ pub fn act(
         busy: false,
         compact: frame.compact,
         low: false,
+        shares: false,
         tints: *tints,
         pressed: None,
     }
@@ -270,6 +272,11 @@ impl Actions {
     /// 28 high, inside of something that is small itself.
     pub fn low(mut self) -> Self {
         self.low = true;
+        self
+    }
+    /// It takes its part of the width with those beside it.
+    pub fn shares(mut self, shares: bool) -> Self {
+        self.shares = shares;
         self
     }
     /// It cannot be pressed now.
@@ -308,6 +315,7 @@ impl RenderOnce for Actions {
         };
         let (high, side, size) = match (self.compact, self.kind) {
             _ if self.low => (28., 11., 13.),
+            _ if self.shares => (32., 10., 13.),
             (true, Act::Text) => (32., 10., 13.),
             (true, _) => (32., 13., 13.),
             (false, Act::Text) => (36., 10., 14.),
@@ -319,7 +327,13 @@ impl RenderOnce for Actions {
             .role(Role::Button)
             .aria_label(self.label.clone())
             .relative()
-            .flex_none()
+            .map(|button| {
+                if self.shares {
+                    button.flex_auto()
+                } else {
+                    button.flex_none()
+                }
+            })
             .max_w_full()
             .justify_center()
             .h(u(high))

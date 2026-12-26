@@ -3,9 +3,7 @@
 
 use super::{
     At, Editor, muted,
-    pieces::{
-        Face, own, popup, quiet_button, small_caret, square_button, tile, upright, wide, words,
-    },
+    pieces::{Face, own, popup, quiet_button, small_caret, square_button, tile, upright, words},
     tools::tipped,
 };
 use crate::outline::{breathing, pill};
@@ -21,7 +19,7 @@ use gpui_component::{
 use ows_ui::{
     MEDIUM, Named, Paints, Words, kind,
     look::over,
-    parts::{base_button, row},
+    parts::{base_button, row, wide},
     people::person,
 };
 use ows_web::frame::{Command, Head, Named as Person, Saving, Tool};

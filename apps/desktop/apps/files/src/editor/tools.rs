@@ -6,7 +6,7 @@ use super::{
     colors, keys,
     pieces::{
         Face, bare, caret, drawing, own, popup, quiet_button, small_caret, square_button, upright,
-        wide, words,
+        words,
     },
     written,
 };
@@ -21,7 +21,7 @@ use gpui_component::{
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
-    parts::{column, row},
+    parts::{column, row, wide},
 };
 use ows_web::frame::{Command, Frame, Kind, Stand, Tool, Value};
 

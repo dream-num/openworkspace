@@ -76,9 +76,14 @@ pub fn rule<S: Sheet>(rule: &Policy, groups: &Groups, cx: &mut Context<Board<S>>
     let value = said(&rule.value, cx);
     let level = if rule.level == "group" {
         let names = rule.groups.iter().flatten();
-        let names = names.map(|id| groups.get(id).unwrap_or(id).as_str());
-        let names = names.collect::<Vec<_>>().join(", ");
-        cx.text_with("copilot.rules.level.group", &[("groups", names.into())])
+        let names = names.filter_map(|id| groups.get(id));
+        let names = names.map(String::as_str).collect::<Vec<_>>().join(", ");
+        // Who may not see the organization's groups is told that it is one of their own, and never its id.
+        if names.is_empty() {
+            cx.text("copilot.rules.level.ownGroup")
+        } else {
+            cx.text_with("copilot.rules.level.group", &[("groups", names.into())])
+        }
     } else {
         cx.text(&format!("copilot.rules.level.{}", rule.level))
     };

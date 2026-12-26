@@ -10,7 +10,7 @@ use serde_json::Value;
 pub const PENDING_CHANGE: &str = "copilot.pending_change";
 
 /// Sentences the server and older records hold in English, and their texts.
-const SENTENCES: [(&str, &str); 22] = [
+const SENTENCES: [(&str, &str); 25] = [
     ("Action: drive.file.update", "updateFile"),
     ("Action: approvals.request.decide", "decideApproval"),
     ("Approve", "approve"),
@@ -19,6 +19,9 @@ const SENTENCES: [(&str, &str); 22] = [
     ("Discard", "discard"),
     ("Open request", "openRequest"),
     ("Mark completed", "markCompleted"),
+    ("Accept", "accept"),
+    ("Open in app", "openApp"),
+    ("Undo change", "undo"),
     ("Compare changes", "compareChanges"),
     ("Open document", "openDocument"),
     ("Open decision", "openDecision"),

@@ -113,7 +113,19 @@ impl Agenda {
             Some(next) => words::until(next, now, &scene.zone, cx),
             None => words::weekday(day.date, cx).into(),
         };
-        let lines = if frame.compact { 3 } else { 1 };
+        let asked = next.filter(|next| next.invited && next.response.is_none());
+        // Above the two answers the title has the lines that fit, and the time is left out before it would touch them:
+        // "in 30 min." says it too.
+        let told = match asked {
+            Some(_) if frame.compact => frame.room().1 - 4. - self.high_of_answers(cx),
+            _ => f32::INFINITY,
+        };
+        let lines = match told {
+            _ if !frame.compact => 1,
+            ..96. => 1,
+            ..118. => 2,
+            _ => 3,
+        };
         let words = column()
             .flex_1()
             .min_w_0()
@@ -126,7 +138,7 @@ impl Agenda {
                 ),
                 None => title(cx.text("calendar.desk.none"), 3, &frame).mt(u(3.)),
             })
-            .children(next.map(|next| {
+            .children(next.filter(|_| told >= 74.).map(|next| {
                 let more = match &next.location {
                     _ if frame.compact => None,
                     Some(place) => Some(place.clone()),
@@ -163,10 +175,10 @@ impl Agenda {
             .gap(u(16.))
             .child(words)
             .when(!frame.compact, |top| top.child(date));
-        let asked = next.filter(|next| next.invited && next.response.is_none());
         let below = if asked.is_some() || scene.room.is_some() {
             does(&frame)
-                .children(asked.map(|next| self.answer(next, false, cx)))
+                .when(asked.is_some() && frame.compact, |below| below.pt(u(4.)))
+                .children(asked.map(|next| self.answer(next, false, scene.room.is_some(), cx)))
                 .children(scene.room.as_ref().map(|room| self.join(room, false, cx)))
         } else {
             self.draw_ribbon(scene, day, cx)

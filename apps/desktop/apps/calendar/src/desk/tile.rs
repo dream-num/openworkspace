@@ -24,12 +24,12 @@ use gpui_component::{
 };
 use jiff::{civil::Date, tz::TimeZone};
 use ows_ui::{
-    Loaded, Named, Route, When, Words,
+    Loaded, MEDIUM, Named, Route, When, Words,
     desk::{
         Act, Actions, Frame, Size, Tile, Tints, Write, Wrote, act, body, problem, says, u, waits,
     },
     open, open_link,
-    parts::{base_button, row, symbol},
+    parts::{base_button, row, symbol, wide as words_wide},
 };
 use std::{cell::Cell, rc::Rc};
 
@@ -254,17 +254,24 @@ impl Agenda {
         div().relative().flex_none().child(menu).named(name)
     }
 
-    /// Going or not, asked where the invitation stands.
+    /// Going or not, asked where the invitation stands. Going is the stronger of the two, also beside a filled Join.
     pub(super) fn answer(
         &self,
         event: &AgendaEvent,
         low: bool,
+        joining: bool,
         cx: &Context<Self>,
     ) -> Stateful<gpui::Div> {
         let (tints, busy) = (self.frame.tints(cx), self.book.read(cx).busy);
+        let (strong, weak) = if joining {
+            (Act::Tonal, Act::Text)
+        } else {
+            (Act::Filled, Act::Tonal)
+        };
         let button = |id: &'static str, text: &str, kind: Act, going: bool| {
             let event = event.clone();
             small(act(id, cx.text(text), kind, &self.frame, &tints), low)
+                .shares(self.shares(low))
                 .off(busy)
                 .on_click(cx.listener(move |tile, _, window, cx| {
                     tile.book
@@ -275,10 +282,27 @@ impl Agenda {
             .id(SharedString::from(format!("answer {}", event.id)))
             .role(Role::Group)
             .aria_label(cx.text("calendar.going"))
-            .flex_none()
-            .gap(u(8.))
-            .child(button("going", "calendar.desk.go", Act::Text, true))
-            .child(button("not-going", "calendar.desk.skip", Act::Tonal, false))
+            .map(|both| {
+                if self.shares(low) {
+                    both.flex_1().min_w_0().flex_wrap().gap(u(6.))
+                } else {
+                    both.flex_none().gap(u(8.))
+                }
+            })
+            .child(button("going", "calendar.desk.go", strong, true))
+            .child(button("not-going", "calendar.desk.skip", weak, false))
+    }
+    /// Whether the two answers share the width of the tile, as in the small one of a narrow window.
+    fn shares(&self, low: bool) -> bool {
+        self.frame.compact && !low
+    }
+    /// How high the answers stand in the small tile of a narrow window: one above the other where a language needs more
+    /// room than the tile has.
+    pub(super) fn high_of_answers(&self, cx: &Context<Self>) -> f32 {
+        let wide = ["calendar.desk.go", "calendar.desk.skip"]
+            .map(|text| words_wide(&cx.text(text), 13., MEDIUM, cx) + 22.);
+        let one_row = wide[0] + wide[1] + 6. <= self.frame.room().0;
+        if one_row { 32. } else { 70. }
     }
     pub(super) fn enter(&self, room: &Room, window: &Window, cx: &mut Context<Self>) {
         match room {
