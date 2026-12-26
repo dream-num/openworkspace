@@ -597,7 +597,8 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
         mode: "live",
         state: "queued",
         at: now(),
-        event: `approval:${input.requestId}`,
+        // A returned request that is sent again has new steps and needs a run of its own.
+        event: ["approval", input.requestId, ...input.steps.slice(0, 1).map(step => step.stepId)].join(":"),
         correlationId: ctx.correlationId ?? ctx.requestId,
         actor: runActor,
         input: workflowInput,
