@@ -11,6 +11,7 @@ import type { DelegationRole, ListedRuling } from "@open-workspace/core/agent-de
 import type { AgentLimit, AgentPolicy } from "@open-workspace/server-core/agents";
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
+import { productLocalization, type LocalizationResolver } from "@open-workspace/server-core/localization";
 import { copilotMessages } from "./run-messages.ts";
 
 /*
@@ -100,8 +101,8 @@ export const policySettings: ServerConfigDefinition[] = [
 
 const levelOf = (layer: ConfigLayer): RuleLevel => layer === "default" ? "default" : layer === "file" || layer === "environment" ? "deployment"
   : layer === "group" ? "group" : layer === "user" ? "person" : "organization";
-const words: Record<RuleLevel, string> = { default: "the workspace's default", deployment: "the deployment", organization: "the organization", group: "a group", person: "its person" };
-export const levelWords = (level: RuleLevel, groups?: string[]) => level === "group" && groups?.length ? `the group ${groups.join(", ")}` : words[level];
+/** The values of the rules whose own names the catalog holds: settings give labels for the rest. */
+const valuesNamedHere = new Set(["suggest", "forMe", "forMeAndOthers", "ask", "read", "change", "off"]);
 const strictness = (value: ActDecision) => actDecisions.indexOf(value);
 
 export interface Policy extends AgentPolicy {
@@ -127,7 +128,14 @@ export interface Policy extends AgentPolicy {
   space(workspace: string, person: string): Promise<{ managedMode: boolean; organizationAgent: boolean; managedModeRule?: { key: string; level: RuleLevel }; managedBecause?: string; organizationAgentRule?: { key: string; level: RuleLevel }; organizationBecause?: string }>;
 }
 
-export function createPolicy(configuration: ConfigurationService, effectOf: (capability: string) => Effect | undefined): Policy {
+export interface PolicyWords {
+  /** The language of a person no request of theirs is at hand for, such as one whose agent works on its own. */
+  localize?: LocalizationResolver;
+  /** What people call a group: a sentence never names one by its id. */
+  groupNames?(workspace: string, groups: string[]): Promise<Map<string, string>>;
+}
+
+export function createPolicy(configuration: ConfigurationService, effectOf: (capability: string) => Effect | undefined, says: PolicyWords = {}): Policy {
   const at = (context: ExecutionContext) => placesOf(context.workspace, context.actor.id);
   const resolve = (context: ExecutionContext, key: string) => configuration.resolve(key, at(context));
   const lockOf = (effective: EffectiveSetting) => effective.locked && effective.locked.by !== "user" ? { level: levelOf(effective.locked.by), reason: effective.locked.reason } : undefined;
@@ -142,9 +150,33 @@ export function createPolicy(configuration: ConfigurationService, effectOf: (cap
   }
 
   type Translate = Awaited<ReturnType<typeof copilotMessages>>;
-  function sourceName(t: Translate, level: RuleLevel, groups?: string[]) {
+  async function sourceName(t: Translate, workspace: string, level: RuleLevel, groups: string[] = []) {
     if (level !== "group") return t(`copilot.policy.level.${level}`);
-    return groups?.length ? t("copilot.policy.level.group", { groups: groups.join(", ") }) : t("copilot.policy.group");
+    const names = groups.length ? await says.groupNames?.(workspace, groups).catch(() => undefined) : undefined;
+    const known = groups.map((id) => names?.get(id)).filter(Boolean).join(", ");
+    return known ? t("copilot.policy.level.group", { groups: known }) : t("copilot.policy.group");
+  }
+
+  /** A rule and its value as Admin and the agent's page name them; the key and the raw value are for programs, beside the sentence. */
+  function labels(t: Translate, locale: string, key: string, value: ConfigValue | undefined) {
+    const definition = configuration.definition(key);
+    const translation = definition?.translations?.[locale];
+    const raw = String(value);
+    return {
+      rule: translation?.label ?? definition?.label ?? key,
+      value: typeof value === "boolean" ? t(value ? "copilot.policy.value.on" : "copilot.policy.value.off")
+        : translation?.options?.[raw] ?? definition?.optionLabels?.[raw] ?? (valuesNamedHere.has(raw) ? t(`copilot.policy.value.${raw}` as "copilot.policy.value.ask") : raw),
+    };
+  }
+
+  type Held = { key: string; value: ConfigValue | undefined; level: RuleLevel; groups?: string[]; locked?: unknown };
+  /** Which rule decided and who set it, as one sentence in the person's language, and the catalog the sentence before it is from. */
+  async function basis(reader: Pick<ExecutionContext, "workspace" | "localization">, person: string, rule: Held) {
+    const { workspace } = reader;
+    const localization = reader.localization ?? await says.localize?.({ workspace, user: person }).catch(() => undefined) ?? productLocalization;
+    const t = await copilotMessages({ localization });
+    const level = await sourceName(t, workspace, rule.level, rule.groups);
+    return { t, basis: t("copilot.policy.basis", { ...labels(t, localization.uiLocale, rule.key, rule.value), level, locked: rule.locked ? "yes" : "no" }) };
   }
 
   async function rule(context: ExecutionContext, key: string, t: Translate): Promise<AgentRule> {
@@ -157,14 +189,16 @@ export function createPolicy(configuration: ConfigurationService, effectOf: (cap
     const options: (string | boolean)[] = definition.type === "boolean" ? [false, true] : definition.options ?? [];
     const upper = above.value;
     const index = (value: unknown) => definition.type === "boolean" ? (value ? 1 : 0) : options.indexOf(value as string);
+    const lockedBy = locked && await sourceName(t, context.workspace, locked.level);
+    const limitedBy = await sourceName(t, context.workspace, levelOf(above.source), above.sourceGroups);
     const choices = options.map((value) => {
       if (locked) {
         if (value === effective.value) return { value, available: true };
-        const level = sourceName(t, locked.level);
+        const level = lockedBy!;
         return { value, available: false, reason: t("copilot.policy.locked", { level, reason: locked.reason }) };
       }
       if (upper === undefined || index(value) <= index(upper)) return { value, available: true };
-      const level = sourceName(t, levelOf(above.source), above.sourceGroups);
+      const level = limitedBy;
       // These limits still allow a narrower action. The remaining minimum settings disable the action entirely.
       const reason = upper === "ask" || upper === "read" || upper === "forMe" || upper === "suggest"
         ? t("copilot.policy.limit", { level, value: t(`copilot.policy.value.${upper}`) })
@@ -217,13 +251,37 @@ export function createPolicy(configuration: ConfigurationService, effectOf: (cap
     return found;
   }
 
+  /** The rule that turned something off for this person: its key and level for programs, and the sentence for people. */
+  async function refusal(reader: Pick<ExecutionContext, "workspace" | "localization">, person: string, what: "appointing" | "hearing" | "guests" | "managed" | "organizationAgent", key: string, effective: EffectiveSetting) {
+    const level = levelOf(effective.source);
+    const said = await basis(reader, person, { key, value: effective.value, level, groups: effective.sourceGroups });
+    return { rule: { key, level }, because: said.t("copilot.policy.refuses", { what, basis: said.basis }) };
+  }
+
+  /** What the rules say of one capability, before anything is put into words. */
+  async function ruling(context: ExecutionContext, capability: string): Promise<Omit<PolicyExplanation, "because">> {
+    const module = capability.split(".")[0];
+    const declared = effectOf(capability);
+    const effect = declared ?? knownEffects[capability] ?? "write";
+    const rules = await applied(context, capability, module, effect);
+    const strictest = Math.min(...rules.map((entry) => strictness(entry.decision)));
+    const deciding = rules.filter((entry) => strictness(entry.decision) === strictest);
+    // Of rules equally strict, one a level set says more than a default does.
+    const chosen = deciding.find((entry) => entry.level !== "default") ?? deciding[0];
+    const decision = actDecisions[strictest];
+    return {
+      capability, module, effect, installed: declared !== undefined, decision,
+      rule: { key: chosen.key, value: chosen.value, level: chosen.level, ...(chosen.groups ? { groups: chosen.groups } : {}), ...(chosen.locked ? { locked: chosen.locked } : {}) },
+      rules: rules.map(({ key, value, level, decision: each }) => ({ key, value, level, decision: each })),
+    };
+  }
+
   const policy: Policy = {
     async decide(context, capability) {
-      const { decision, rule } = await policy.explain(context, capability.id);
-      const source = `${rule.key} is ${String(rule.value)}, set by ${levelWords(rule.level, rule.groups)}`;
-      const reason = capability.effect === "external" ? "It reaches outside the workspace. " : capability.effect === "destructive" ? "It cannot be undone. " : "";
-      const because = decision === "ask" ? `${reason}The agent asks first: ${source}.`
-        : decision === "forbidden" ? `The agent's rules forbid this call: ${source}. Do not try it again.` : source;
+      const { decision, rule } = await ruling(context, capability.id);
+      const said = await basis(context, context.actor.id, rule);
+      const because = decision === "ask" ? said.t("copilot.policy.asks", { effect: capability.effect, basis: said.basis })
+        : decision === "forbidden" ? said.t("copilot.policy.forbids", { basis: said.basis }) : said.basis;
       return { decision, rule: { key: rule.key, level: rule.level }, because };
     },
     async rules(context) {
@@ -237,28 +295,18 @@ export function createPolicy(configuration: ConfigurationService, effectOf: (cap
       if (value !== null) {
         const choice = before.choices.find((entry) => entry.value === value);
         if (!choice) throw new WorkspaceError("invalid_input", t("copilot.policy.invalid", { key, options: before.options.join(", ") }));
-        if (!choice.available) throw new WorkspaceError("forbidden", t("copilot.policy.refused", { key, value: String(value), reason: choice.reason ?? "" }));
+        if (!choice.available) {
+          const named = labels(t, (context.localization ?? productLocalization).uiLocale, key, value);
+          throw new WorkspaceError("forbidden", t("copilot.policy.refused", { key: named.rule, value: named.value, reason: choice.reason ?? "" }), { detail: { fields: ["value"], key, value } });
+        }
       }
       await configuration.change(key, "user", at(context), { ...(value === null ? {} : { value }), expectedVersion, actor: context.actor.id }, context);
       return rule(context, key, t);
     },
     async explain(context, capability) {
-      const module = capability.split(".")[0];
-      const declared = effectOf(capability);
-      const effect = declared ?? knownEffects[capability] ?? "write";
-      const rules = await applied(context, capability, module, effect);
-      const strictest = Math.min(...rules.map((entry) => strictness(entry.decision)));
-      const deciding = rules.filter((entry) => strictness(entry.decision) === strictest);
-      // Of rules equally strict, one a level set says more than a default does.
-      const chosen = deciding.find((entry) => entry.level !== "default") ?? deciding[0];
-      const decision = actDecisions[strictest];
-      const verb = decision === "allowed" ? "may call it" : decision === "ask" ? "asks its person first" : "may not call it";
-      return {
-        capability, module, effect, installed: declared !== undefined, decision,
-        rule: { key: chosen.key, value: chosen.value, level: chosen.level, ...(chosen.groups ? { groups: chosen.groups } : {}), ...(chosen.locked ? { locked: chosen.locked } : {}) },
-        because: `The agent ${verb}: ${chosen.key} is ${String(chosen.value)}, set by ${levelWords(chosen.level, chosen.groups)}${chosen.locked ? ", locked" : ""}.`,
-        rules: rules.map(({ key, value, level, decision: each }) => ({ key, value, level, decision: each })),
-      };
+      const decided = await ruling(context, capability);
+      const said = await basis(context, context.actor.id, decided.rule);
+      return { ...decided, because: said.t("copilot.policy.explains", { decision: decided.decision, basis: said.basis }) };
     },
     autonomy,
     async appLimit(context, module) {
@@ -273,9 +321,7 @@ export function createPolicy(configuration: ConfigurationService, effectOf: (cap
       const key = APPOINTMENT_RULES[role];
       const effective = await configuration.resolve(key, placesOf(workspace, person));
       if (effective.value !== false) return undefined;
-      const level = levelOf(effective.source);
-      const groups = effective.source === "group" ? effective.sourceGroups : undefined;
-      return { rule: { key, level }, because: `Agents may not be appointed to this role here: ${key} is off, set by ${levelWords(level, groups)}.` };
+      return refusal({ workspace }, person, "appointing", key, effective);
     },
     async delegationMost(workspace, person, role, capability) {
       const key = role === "host" ? HOST_ACT_RULES[capability] : role === "spaceAgent" ? SPACE_ACT_RULES[capability] : undefined;
@@ -292,15 +338,11 @@ export function createPolicy(configuration: ConfigurationService, effectOf: (cap
         configuration.resolve(MEETING_POLICY_RULES.hear, atPerson),
         configuration.resolve(MEETING_POLICY_RULES.hearWithGuests, atPerson),
       ]);
-      const hearLevel = levelOf(hear.source);
-      const hearGroups = hear.source === "group" ? hear.sourceGroups : undefined;
-      const guestsLevel = levelOf(guests.source);
-      const guestsGroups = guests.source === "group" ? guests.sourceGroups : undefined;
+      const refusedHearing = hear.value === false ? await refusal({ workspace }, person, "hearing", MEETING_POLICY_RULES.hear, hear) : undefined;
+      const refusedGuests = guests.value === false ? await refusal({ workspace }, person, "guests", MEETING_POLICY_RULES.hearWithGuests, guests) : undefined;
       return {
-        allowed: hear.value !== false,
-        withGuests: guests.value !== false,
-        ...(hear.value === false ? { rule: { key: MEETING_POLICY_RULES.hear, level: hearLevel }, because: `Agents may not hear meetings here: ${MEETING_POLICY_RULES.hear} is off, set by ${levelWords(hearLevel, hearGroups)}.` } : {}),
-        ...(guests.value === false ? { guestsRule: { key: MEETING_POLICY_RULES.hearWithGuests, level: guestsLevel }, guestsBecause: `Agents may not hear meetings while guests are present: ${MEETING_POLICY_RULES.hearWithGuests} is off, set by ${levelWords(guestsLevel, guestsGroups)}.` } : {}),
+        allowed: !refusedHearing, withGuests: !refusedGuests, ...refusedHearing,
+        ...(refusedGuests ? { guestsRule: refusedGuests.rule, guestsBecause: refusedGuests.because } : {}),
       };
     },
     async space(workspace, person) {
@@ -309,15 +351,12 @@ export function createPolicy(configuration: ConfigurationService, effectOf: (cap
         configuration.resolve(SPACE_POLICY_RULES.managedMode, atPerson),
         configuration.resolve(SPACE_POLICY_RULES.organizationAgent, atPerson),
       ]);
-      const managedLevel = levelOf(managed.source);
-      const managedGroups = managed.source === "group" ? managed.sourceGroups : undefined;
-      const orgLevel = levelOf(orgAgent.source);
-      const orgGroups = orgAgent.source === "group" ? orgAgent.sourceGroups : undefined;
+      const refusedMode = managed.value === false ? await refusal({ workspace }, person, "managed", SPACE_POLICY_RULES.managedMode, managed) : undefined;
+      const refusedAgent = orgAgent.value === false ? await refusal({ workspace }, person, "organizationAgent", SPACE_POLICY_RULES.organizationAgent, orgAgent) : undefined;
       return {
-        managedMode: managed.value !== false,
-        organizationAgent: orgAgent.value !== false,
-        ...(managed.value === false ? { managedModeRule: { key: SPACE_POLICY_RULES.managedMode, level: managedLevel }, managedBecause: `Space agents may not run in managed mode here: ${SPACE_POLICY_RULES.managedMode} is off, set by ${levelWords(managedLevel, managedGroups)}.` } : {}),
-        ...(orgAgent.value === false ? { organizationAgentRule: { key: SPACE_POLICY_RULES.organizationAgent, level: orgLevel }, organizationBecause: `Organization agents may not be appointed to spaces here: ${SPACE_POLICY_RULES.organizationAgent} is off, set by ${levelWords(orgLevel, orgGroups)}.` } : {}),
+        managedMode: !refusedMode, organizationAgent: !refusedAgent,
+        ...(refusedMode ? { managedModeRule: refusedMode.rule, managedBecause: refusedMode.because } : {}),
+        ...(refusedAgent ? { organizationAgentRule: refusedAgent.rule, organizationBecause: refusedAgent.because } : {}),
       };
     },
   };

@@ -275,6 +275,7 @@ const attentionDefaults: Record<string, string> = {
   "Action: approvals.request.decide": "decideApproval",
   Approve: "approve", Decline: "decline", Confirm: "confirm", Discard: "discard", "Open request": "openRequest",
   "Mark completed": "markCompleted",
+  Accept: "accept", "Open in app": "openApp", "Undo change": "undo",
   "Compare changes": "compareChanges",
   "Open document": "openDocument",
   "Open decision": "openDecision",

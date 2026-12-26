@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "Zadanie na dziś",
+  "todos.attention.dueTodayAccount": "Zadanie „{title}” ma termin dzisiaj ({date}).",
+  "todos.attention.open": "Otwórz w Zadaniach",
+  "todos.attention.overdueAccount": "Zadanie „{title}” jest po terminie (termin: {date}).",
+  "todos.attention.overdueSince": "Zadanie po terminie od {date}",
+  "todos.attention.process": "Zadanie procesu z terminem dzisiaj lub po terminie",
+  "todos.attention.processReminder": "Przypomnienie o zadaniu procesu z terminem",
+  "todos.attention.reminder": "Przypomnienie o terminie zadania",
+  "todos.attention.reminderAccount": "Zbliża się termin zadania „{title}”.",
+  "todos.error.listNotFound": "Ta lista nie istnieje lub nie jest Ci udostępniona.",
+  "todos.error.notFound": "To zadanie nie istnieje lub nie możesz go zobaczyć.",
   "todos.notify.assigned": "Masz nowe zadanie od {actor}: {title}",
   "todos.notify.dates": "Zmieniono termin „{title}”. Autor zmiany: {actor}",
   "todos.notify.done": "Ukończono „{title}”. Wykonawca: {actor}",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "Zadanie ze spotkania czeka na Twoje potwierdzenie",
   "todos.notify.reminder": "Termin zadania „{title}” to {at}",
   "todos.notify.reopened": "Ponownie otwarto „{title}”. Autor zmiany: {actor}",
-  "todos.notify.spaceProposed": "Potwierdź zadanie: {title}"
+  "todos.notify.spaceProposed": "Potwierdź zadanie: {title}",
+  "todos.error.members": "Do zadania można dodać tylko członków tej organizacji.",
+  "todos.error.move": "Zadanie można przenosić tylko między listami jego właściciela. Aby je komuś przekazać, przypisz je tej osobie.",
 };

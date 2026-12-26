@@ -356,4 +356,6 @@ export default {
   "admin.notify.emergencyStop.lifted": "组织级紧急停止已解除",
   "admin.notify.emergencyStop.liftNote": "（{note}）",
   "admin.notify.emergencyStop.liftedBody": "由 {actor} 解除{note}。主动工作区助手唤醒与每日巡检可恢复运行。",
+  "admin.refusal.step": "此步骤不在该事件的处理方案中。请重新运行诊断。",
+  "admin.refusal.image": "此图片已不可用。请重新上传。",
 };

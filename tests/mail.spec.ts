@@ -561,7 +561,7 @@ test("MAT-02, MAT-04, MAT-15: a shared mailbox opened from the avatar menu, repl
     await expect(grace.getByRole("menu", { name: "Mailboxes" }).getByRole("menuitemradio")).toHaveCount(1);
     await grace.keyboard.press("Escape");
     await visit(grace, `#/mail/${encodeURIComponent(SUPPORT)}/inbox`);
-    await expect(grace.getByRole("alert")).toContainText(`You may not use the mailbox ${SUPPORT}`);
+    await expect(grace.getByRole("alert")).toContainText(`You do not have access to the mailbox ${SUPPORT}`);
   } finally {
     // The organization's mail is left as other tests expect it: no shared mailbox, nobody's mailbox, no mail server.
     for (const shared of (await call<{ shared: { address: string }[] }>(hedy, "mail.shared.list").catch(() => ({ shared: [] }))).shared) await call(hedy, "mail.shared.remove", { mailbox: shared.address }).catch(() => undefined);

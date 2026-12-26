@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "Synchronizácia pozastavená · {named, select, yes {{title}} other {Stretnutie bez názvu}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {Výskyt: {occurrence}. } other {}}OWS nedokáže importovať toto pravidlo opakovania. Skontrolujte sériu v Kalendári Google.",
   "calendar.syncConflict.roster": "{dated, select, yes {Výskyt: {occurrence}. } other {}}Google vrátil neúplný zoznam hostí. Aktualizujte ho v Kalendári Google.",
-  "calendar.syncConflict.title": "Konflikt pri synchronizácii kalendára · {named, select, yes {{title}} other {Stretnutie bez názvu}}"
+  "calendar.syncConflict.title": "Konflikt pri synchronizácii kalendára · {named, select, yes {{title}} other {Stretnutie bez názvu}}",
+  "calendar.refusal.calendar": "Taký kalendár neexistuje alebo vám nie je sprístupnený.",
+  "calendar.refusal.event": "Taká udalosť neexistuje alebo ju nemôžete vidieť.",
+  "calendar.refusal.resource": "Túto miestnosť alebo zdroj už nemožno rezervovať. Vyberte iný.",
+  "calendar.refusal.external": "Zatiaľ ste nepripojili externý kalendár.",
 };

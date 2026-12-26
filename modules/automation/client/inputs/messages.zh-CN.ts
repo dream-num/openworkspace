@@ -1517,6 +1517,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "已启用的分类标签定义标识。",
   "flows.actionInput.drive.file.label.set.values.hint": "按已声明的字段标识填写值。",
   "flows.actionInput.drive.file.list.folder.hint": "仅列出该文件夹的直接子文件。",
+  "flows.actionInput.drive.file.list.ids.hint": "只读取这些文件，不包括你无权查看的或在回收站中的文件。",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "标签中声明的字段标识。",
   "flows.actionInput.drive.file.list.labelField.hint": "配合标签标识精确筛选字段值。",
   "flows.actionInput.drive.file.list.labelField.value.hint": "须与字段类型和值完全匹配。",

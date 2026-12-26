@@ -196,7 +196,7 @@ export function trustCapabilities(repository: AppsRepository, memberships: Membe
       const delegation = context.delegation;
       if (context.actor.kind !== "person" || context.actor.agent || delegation?.task) throw new WorkspaceError("forbidden", "Only a person, or the program they trusted, can stop trusting a terminal of theirs.", { detail: { resolution: "sign_in" } });
       const asked = typeof input.grant === "string" ? input.grant : delegation?.grant;
-      if (!asked) throw new WorkspaceError("invalid_input", "Give the grant of the app to stop trusting, as identity.agent.list shows it.");
+      if (!asked) throw new WorkspaceError("invalid_input", "Give the grant of the app to stop trusting.", { hint: "`identity.agent.list` shows it.", hintCapabilities: ["identity.agent.list"] });
       if (delegation && asked !== delegation.grant) throw new WorkspaceError("forbidden", "A program may stop trusting its own terminal only. Its person stops another in My agents.");
       return repository.atomically(async (store) => {
         const grant = await store.grant(asked);

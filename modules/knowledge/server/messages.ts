@@ -13,4 +13,6 @@ export default {
   "knowledge.notify.sourceReview.body": "User feedback flagged {count, plural, one {# knowledge source} other {# knowledge sources}} as {reason} ({conflicts, plural, one {# staleness or conflict finding} other {# staleness or conflict findings}}). Check source validity in Admin › Apps › Knowledge before tuning models.",
   "knowledge.notify.sourceReview.outOfDate": "out of date",
   "knowledge.notify.sourceReview.missingSources": "missing sources",
+  "knowledge.notify.conflict.accept": "Accept option {number}",
+  "knowledge.notify.open": "Open knowledge conflicts",
 };

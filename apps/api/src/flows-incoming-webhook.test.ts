@@ -646,7 +646,8 @@ for (const engine of engines) {
 
       // Disable for Engineering department ONLY: blocks Ada (creation + update + firing), while Cara (Sales) still works!
       await setSetting(INCOMING_WEBHOOKS_ENABLED_SETTING, false, "department", engDept.id);
-      await fail("automation.webhook.create", { flowId: adaFlow.id }, 403, ada);
+      const byDepartment = await fail("automation.webhook.create", { flowId: adaFlow.id }, 403, ada);
+      assert.deepEqual(byDepartment.detail, { resolution: "forbidden_by_policy", rule: INCOMING_WEBHOOKS_ENABLED_SETTING, level: "department" });
       // Finding #6: non-disabling update is blocked by policy (403), while emergency disable still works (200)!
       await fail("automation.webhook.update", { id: created.id, rateLimitPerMinute: 15 }, 403, ada);
       const adaDeptBlocked = await postWebhook(hookPath, validPayload, signStandard(rotated.secret, "msg_dept_blocked", nowSec, validPayload));
@@ -660,7 +661,8 @@ for (const engine of engines) {
       // Clear department override, then disable at organization scope: blocks BOTH Ada and Cara!
       await setSetting(INCOMING_WEBHOOKS_ENABLED_SETTING, undefined, "department", engDept.id);
       await setSetting(INCOMING_WEBHOOKS_ENABLED_SETTING, false, "organization");
-      await fail("automation.webhook.create", { flowId: adaFlow.id }, 403, ada);
+      const byOrganization = await fail("automation.webhook.create", { flowId: adaFlow.id }, 403, ada);
+      assert.deepEqual(byOrganization.detail, { resolution: "forbidden_by_policy", rule: INCOMING_WEBHOOKS_ENABLED_SETTING, level: "organization" });
       await fail("automation.webhook.create", { flowId: caraFlow.id }, 403, cara);
       await fail("automation.webhook.update", { id: caraHook.id, rateLimitPerMinute: 15 }, 403, cara);
       // Emergency shutdown (onlyDisabling) still succeeds when policy is off!

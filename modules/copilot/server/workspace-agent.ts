@@ -12,6 +12,7 @@ import { agentLabel, type AgentAccounts, type AgentLimit } from "@open-workspace
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import { copilotMessages } from "./run-messages.ts";
 import { checkedDefinition, stillSvg } from "./face.ts";
 import type { Policy } from "./policy.ts";
 import type { CopilotRepository, StoredAgent } from "./repository.ts";
@@ -253,7 +254,7 @@ export function createAgents(options: AgentsOptions) {
     },
     async saveNote(context: ExecutionContext, input: { id?: string; text: string }): Promise<AgentNote> {
       const agent = context.actor.agent ? await inConversation(context) : await ensure(context);
-      if (!await policy.memory(context)) throw new WorkspaceError("forbidden", "The agent keeps no memory here: copilot.agentMemory is off.");
+      if (!await policy.memory(context)) throw new WorkspaceError("forbidden", (await copilotMessages(context))("copilot.refusal.memory"), { detail: { rule: "copilot.agentMemory" } });
       const text = input.text.trim();
       if (!text || text.length > AGENT_NOTE_MAX) throw new WorkspaceError("invalid_input", `A note is 1 to ${AGENT_NOTE_MAX} characters.`);
       const at = now();

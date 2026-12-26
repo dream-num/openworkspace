@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "동료 찾기",
   "mail.welcome.phone": "휴대전화에서 작업공간 열기",
   "mail.welcome.subject": "Open Workspace에 오신 것을 환영합니다",
-  "mail.welcome.work": "관리자가 모델을 연결하면 에이전트를 여세요. 업로드한 파일을 읽고 이번 주 일정을 계획하거나 팀 초대 메시지 초안을 작성할 수 있습니다."
+  "mail.welcome.work": "관리자가 모델을 연결하면 에이전트를 여세요. 업로드한 파일을 읽고 이번 주 일정을 계획하거나 팀 초대 메시지 초안을 작성할 수 있습니다.",
+  "mail.refusal.notConnected": "{address} 메일함을 연결하지 않았습니다.",
+  "mail.refusal.gmailShared": "Gmail은 공유된 메일함 목록을 제공하지 않습니다. 메일함 주소를 직접 입력하세요.",
+  "mail.refusal.mailbox": "{address} 메일함을 사용할 권한이 없습니다.",
+  "mail.refusal.draft": "이 메일은 임시보관 메일이 아닙니다.",
+  "mail.refusal.shared": "공유 메일함 {address}이(가) 없습니다.",
+  "mail.refusal.noMailbox": "이 사용자는 아직 조직의 메일 서버에 메일함이 없습니다. 먼저 메일함을 할당하세요.",
 };

@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, other {참고용이거나 접힌 항목 #개를 모았습니다}}.",
   "notifications.notice.delivery.upgrade": "업그레이드 후 원래 수신자 목록을 확인할 수 없어 전송을 중지했습니다. 다시 보내기 전에 이미 공지를 받은 사람을 확인하세요.",
   "notifications.notice.delivery.audience": "수신자가 변경되었습니다. 공지를 다시 검토하세요.",
   "notifications.notice.delivery.author": "작성자에게 더 이상 공지를 보낼 권한이 없습니다.",
@@ -43,5 +44,10 @@ export default {
   "notifications.test.body": "{time}에 보냈습니다. 이 알림이 표시되면 기기 설정이 완료된 것입니다.",
   "notifications.test.title": "테스트 알림",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "알림 세부정보를 표시할 수 없습니다."
+  "notifications.unavailable": "알림 세부정보를 표시할 수 없습니다.",
+  "notifications.attention.reason.delegated": "부재중인 동료를 대신해 처리해 주세요.",
+  "notifications.attention.reason.delegatedWith": "부재중인 동료를 대신해 처리해 주세요. {reason}",
+  "notifications.attention.reason.handedOver": "{person} 님이 넘겼습니다.",
+  "notifications.attention.reason.handedOverNote": "{person} 님이 넘겼습니다: {note}",
+  "notifications.attention.reason.escalated": "{minutes, plural, other {#분}} 동안 아무도 처리하지 않았습니다.",
 };

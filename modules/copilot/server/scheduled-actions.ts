@@ -11,6 +11,7 @@ import type { Capability, CapabilityRegistry } from "@open-workspace/server-core
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
+import { copilotMessages } from "./run-messages.ts";
 import type { Policy } from "./policy.ts";
 import type { Agents } from "./workspace-agent.ts";
 
@@ -192,7 +193,7 @@ export function scheduledActionCapabilities(options: ScheduledActionsOptions): C
     if (enable) {
       const proactive = await configuration.value<boolean>(PROACTIVE_RULE, placesOf(context.workspace, context.actor.id));
       if (proactive === false) {
-        throw new WorkspaceError("not_enabled", "Proactive mode is off (copilot.agentProactive). Enable it before turning on scheduled assistant actions.");
+        throw new WorkspaceError("not_enabled", (await copilotMessages(context))("copilot.refusal.proactive"), { detail: { rule: PROACTIVE_RULE } });
       }
     }
     const tools = [...new Set((input.tools ?? []).map((entry) => entry.trim()).filter(Boolean))];
@@ -206,8 +207,8 @@ export function scheduledActionCapabilities(options: ScheduledActionsOptions): C
       for (const toolId of tools) {
         const explained = await policy.explain(acting, toolId);
         if (explained.decision === "forbidden") {
-          throw new WorkspaceError("forbidden", `Agent policy forbids ${toolId}: ${explained.because}`, {
-            detail: { fields: ["tools"], rule: explained.rule },
+          throw new WorkspaceError("forbidden", (await copilotMessages(context))("copilot.refusal.tool", { reason: explained.because }), {
+            detail: { fields: ["tools"], tool: toolId, rule: explained.rule },
           });
         }
       }

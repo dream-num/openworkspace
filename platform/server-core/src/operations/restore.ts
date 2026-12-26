@@ -77,7 +77,7 @@ export function createHold(options: { repository: RestoreRepository; events?: ()
     async release(id, context) {
       if (!deploymentAdministrator(context.scopes)) throw new WorkspaceError("forbidden", "Only the deployment's administrators release a restored server.");
       const current = await options.repository.latest();
-      if (!current || current.id !== id) throw new WorkspaceError("not_found", "There is no restore by that id: workspace.restore.get names the last one.");
+      if (!current || current.id !== id) throw new WorkspaceError("not_found", "There is no restore by that id.", { hint: "`workspace.restore.get` names the last one.", hintCapabilities: ["workspace.restore.get"] });
       if (current.state === "released") return last = current;
       const released = await options.repository.release(id, context.actor.id, now());
       if (!released) throw new WorkspaceError("not_found", "There is no restore by that id.");

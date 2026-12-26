@@ -90,7 +90,8 @@ for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: a company
   const reference = brand.logo!.url.split("/").at(-1)!;
   const taken = await capability("admin.setting.change", { key: "workspace.brand.logo", value: reference, expectedVersion: 0 }, noor);
   assert.equal(taken.status, 400);
-  assert.match(taken.body.message, /keeps no such image for this organization/);
+  assert.match(taken.body.message, /no longer available/);
+  assert.deepEqual(taken.body.hintCapabilities, ["admin.brand.image.set"]);
   // The other organization keeps the deployment's brand.
   assert.deepEqual((await capability("admin.brand.get", {}, noor)).body, plain);
 

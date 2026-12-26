@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "Conflito de segregação de funções: o escopo de “{first}” desta pessoa em {parent} se sobrepõe ao de “{second}” em {place}{suffix}.",
   "organization.sod.root": "raiz da organização (/)",
   "organization.sod.same": "Conflito de segregação de funções: esta pessoa não pode acumular “{first}” e “{second}” em {place}{suffix}.",
-  "organization.sod.wide": "Conflito de segregação de funções: o escopo de “{first}” desta pessoa em toda a organização se sobrepõe ao de “{second}” em {place}{suffix}."
+  "organization.sod.wide": "Conflito de segregação de funções: o escopo de “{first}” desta pessoa em toda a organização se sobrepõe ao de “{second}” em {place}{suffix}.",
+  "organization.refusal.lockedGroup": "Este grupo tem funções de administrador. Somente um administrador com as permissões dessas funções pode alterar os membros.",
+  "organization.refusal.selfEditable": "As pessoas podem editar {attribute, select, title {o próprio cargo} other {o próprio local}}, então esse campo não pode definir quem pertence a um grupo. Desative essa edição primeiro.",
+  "organization.refusal.groupCreation": "Na sua organização, somente administradores podem criar grupos.",
+  "organization.refusal.alreadyMember": "Esta pessoa já está no grupo. Altere a função dela na lista de membros.",
+  "organization.refusal.departed": "Esta pessoa saiu da organização. Reintegre-a antes de alterar algo.",
 };

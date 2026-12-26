@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {Zebrano # element informacyjny lub zwinięty} few {Zebrano # elementy informacyjne lub zwinięte} many {Zebrano # elementów informacyjnych lub zwiniętych} other {Zebrano # elementu informacyjnego lub zwiniętego}}.",
   "notifications.notice.delivery.upgrade": "Po aktualizacji wysyłka została zatrzymana. Nie można zweryfikować pierwotnej listy. Przed ponowną wysyłką sprawdź, kto już otrzymał ogłoszenie.",
   "notifications.notice.delivery.audience": "Lista odbiorców uległa zmianie. Sprawdź ogłoszenie ponownie.",
   "notifications.notice.delivery.author": "Autor nie może już wysyłać ogłoszeń.",
@@ -43,5 +44,10 @@ export default {
   "notifications.test.body": "Wysłano o {time}. Jeśli widzisz to powiadomienie, urządzenie jest skonfigurowane.",
   "notifications.test.title": "Powiadomienie testowe",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Szczegóły powiadomienia są niedostępne."
+  "notifications.unavailable": "Szczegóły powiadomienia są niedostępne.",
+  "notifications.attention.reason.delegated": "Zastępujesz nieobecną osobę.",
+  "notifications.attention.reason.delegatedWith": "Zastępujesz nieobecną osobę. {reason}",
+  "notifications.attention.reason.handedOver": "Przekazane przez: {person}.",
+  "notifications.attention.reason.handedOverNote": "Przekazane przez: {person}. {note}",
+  "notifications.attention.reason.escalated": "Nikt nie zajął się tym przez {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}}.",
 };

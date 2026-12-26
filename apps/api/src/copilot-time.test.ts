@@ -58,7 +58,7 @@ async function localServer(context: TestContext, database: Record<string, string
 
 interface Mention { text: string; state: string; value?: { kind: string; date?: string; instant?: string }; candidates?: { value: { date?: string } }[]; question?: string }
 interface Frame { timeZone: string; today: string; week: { firstDay: number }; sources: Record<string, string>; language: string; version: string; now: string }
-interface Run { id: string; session: string; state: string; ask?: { id: string }; steps: { capability: string; outcome: string; reason?: string }[]; time?: { frame: Frame; mentions: Mention[] } }
+interface Run { id: string; session: string; state: string; ask?: { id: string }; steps: { capability: string; outcome: string; reason?: string; rule?: { key: string; level: string } }[]; time?: { frame: Frame; mentions: Mention[] } }
 
 async function until(server: { capability(id: string, input?: object): Promise<{ status: number; body: { run: Run } }> }, run: string, done: (view: Run) => boolean) {
   for (let tries = 0; tries < 400; tries++) {
@@ -137,7 +137,8 @@ copilotScenario("Copilot reads next Saturday in the person's zone and week rule,
   const resumed = await until(server, second.id, ended);
   // The old context never stands in for current permissions: the step is refused by the rule as it is now.
   assert.equal(resumed.steps[0].outcome, "refused");
-  assert.match(resumed.steps[0].reason!, /copilot\.agentExternalActions/);
+  assert.match(resumed.steps[0].reason!, /“Agent actions outside the workspace” is “Forbidden”, set by the organization/);
+  assert.deepEqual(resumed.steps[0].rule, { key: "copilot.agentExternalActions", level: "organization" }, "a program reads which rule it was");
   // And the task still reads its own words as they were meant when it started.
   assert.deepEqual([resumed.time?.frame.timeZone, resumed.time?.mentions[0].value?.date], ["UTC", chosen]);
   const later = await server.capability("copilot.time.resolve", { text: "today" });

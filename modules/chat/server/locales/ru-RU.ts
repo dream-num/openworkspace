@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "Срок истёк: {title}",
   "chat.welcome.greeting": "Добро пожаловать в «{space}», {names}!",
   "chat.welcome.rules": "Правила пространства:",
-  "chat.welcome.start": "С чего начать:"
+  "chat.welcome.start": "С чего начать:",
+  "chat.refusal.joinDirectly": "Вы можете присоединиться к этому пространству без запроса.",
+  "chat.refusal.standup": "Сначала настройте стендап для этого пространства.",
 };

@@ -804,12 +804,11 @@ export function organizationCapabilities(repository: OrganizationRepository, opt
           }
           await requireOrgOrMemberAdmin(
             store, context, target, "people.manage",
-            "Only organization administrators or department administrators with people.manage over this member's primary department can update them.",
           );
         }
         const current = await check.change(store, context, target, { role: nextRole, state });
         if (current.state === "departed") {
-          throw new WorkspaceError("conflict", "This member is departed. Use organization.member.rehire to restore them.");
+          throw new WorkspaceError("conflict", (await texts(context))("organization.refusal.departed"), { hint: "`organization.member.rehire` brings them back.", hintCapabilities: ["organization.member.rehire"] });
         }
         const resolvedRole = nextRole ?? current.role;
         const resolvedState = state ?? current.state;
@@ -864,7 +863,6 @@ export function organizationCapabilities(repository: OrganizationRepository, opt
         if (!isOrgAdmin(context)) {
           await requireOrgOrMemberAdmin(
             store, context, target, "people.manage",
-            "Only organization administrators or department administrators with people.manage over this member's primary department can remove them.",
           );
         }
         // A member may have activated their account after cleanup read the original roster.

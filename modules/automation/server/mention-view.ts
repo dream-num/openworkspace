@@ -176,13 +176,13 @@ export function mentionViews(repository: AutomationRepository, registry: Capabil
         // An answer kept back because someone here is outside whom the app may reply to is its author's alone (CHAT-103).
         if (task.kept === "audience" && !own) return view;
         if (!await canReadAnswer(registry, task, reads, context)) {
-          return own && task.refused ? { ...view, reason: task.reason } : view;
+          return own && task.refused ? { ...view, reason: task.reason, ...(task.rule && { rule: task.rule }) } : view;
         }
         if (own && task.waitReason === "input" && task.question && task.askId) {
           await onViewAsk?.(task.askId, context);
         }
         return { ...view, author: task.author, canCancel: own && !endedMention(task), ...((!reads.incomplete || reads.resources.length > 0) && { read: reads.resources }),
-          ...(own && task.reason && { reason: task.reason }),
+          ...(own && task.reason && { reason: task.reason, ...(task.rule && { rule: task.rule }) }),
           ...(task.state === "completed" && { answer: task.answer }), ...(task.waitReason === "input" && task.question && { question: task.question,
             ...(own && task.askId && { ask: { id: task.askId, question: task.question } }) }),
           ...(own && task.waitReason && { waitReason: task.waitReason }),

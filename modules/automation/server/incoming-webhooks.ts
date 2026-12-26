@@ -16,6 +16,7 @@ import {
 import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { captureInboundTraceHeaders, createChildTraceparent, sanitizeCorrelationId } from "@open-workspace/core/trace-propagation";
+import { texts } from "./texts.ts";
 import { attachCloudEventsToFlowInput, parseCloudEventsIntake } from "./cloudevents-intake.ts";
 import { recordCrossSystemSpan, type CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import { WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
@@ -35,6 +36,9 @@ import type { ServiceAccounts } from "@open-workspace/server-core/service-accoun
 import { newSecret } from "@open-workspace/server-core/subscriptions/webhooks";
 import type { AutomationRepository, DocumentFlow, DocumentRun, RunActor, StoredIncomingWebhook } from "./repository.ts";
 import { inputValidators } from "./schema.ts";
+
+/** What a program is told when policy keeps incoming webhooks off; people read the sentence beside it. */
+const webhooksRule = (level = "organization") => ({ resolution: "forbidden_by_policy", rule: INCOMING_WEBHOOKS_ENABLED_SETTING, level });
 
 /*
  * BP52 Step C — Incoming-Webhook Flow Starter (2026-12-06 supplement section C.5, Issue #1201):
@@ -594,28 +598,27 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
 
   /** Resolves whether incoming webhooks are enabled by organization & department policy for `ownerUserId`. */
   async function policyFor(
-    workspace: string,
+    reader: Pick<ExecutionContext, "workspace" | "localization">,
     ownerUserId?: string,
     runAsKind?: IncomingWebhookRunAsKind,
-  ): Promise<{ allowed: boolean; reason?: string }> {
+  ): Promise<{ allowed: boolean; reason?: string; level?: string }> {
     if (!configuration) return { allowed: true };
+    const { workspace } = reader;
     const effective = await configuration.resolve(INCOMING_WEBHOOKS_ENABLED_SETTING, {
       organization: workspace,
       ...(ownerUserId ? { user: ownerUserId } : {}),
     });
     if (effective.value === false) {
-      const reason = effective.source === "department"
-        ? "Incoming webhooks are disabled for this department by policy (automation.incomingWebhooks.enabled)."
-        : "Incoming webhooks are disabled for this organization by policy (automation.incomingWebhooks.enabled).";
-      return { allowed: false, reason };
+      return {
+        allowed: false,
+        level: effective.source,
+        reason: (await texts(reader))(effective.source === "department" ? "automation.refusal.webhooksDepartment" : "automation.refusal.webhooksOrganization"),
+      };
     }
     if (runAsKind === "service_account") {
       const orgEffective = await configuration.resolve(INCOMING_WEBHOOKS_ENABLED_SETTING, { organization: workspace });
       if (orgEffective.value === false) {
-        return {
-          allowed: false,
-          reason: "Incoming webhooks are disabled for this organization by policy (automation.incomingWebhooks.enabled).",
-        };
+        return { allowed: false, level: orgEffective.source, reason: (await texts(reader))("automation.refusal.webhooksOrganization") };
       }
     }
     return { allowed: true };
@@ -820,13 +823,13 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
   async function verifyStarter(context: ExecutionContext, definition: FlowDocument, flowId?: string): Promise<FlowFinding[]> {
     if (!startsOnIncomingWebhook(definition)) return [];
     const findings: FlowFinding[] = [];
-    const policy = await policyFor(context.workspace, context.actor.kind === "person" ? context.actor.id : undefined);
+    const policy = await policyFor(context, context.actor.kind === "person" ? context.actor.id : undefined);
     if (!policy.allowed) {
       findings.push({
         severity: "error",
         code: "incoming_webhook_disabled",
         message: policy.reason ?? "Incoming webhooks are disabled by policy.",
-        fix: "Ask an administrator to enable automation.incomingWebhooks.enabled for your organization or department.",
+        fix: (await texts(context))("automation.refusal.webhooksFix"),
         pointer: `/document/metadata/${INCOMING_WEBHOOK_STARTER_KEY}`,
       });
     }
@@ -975,9 +978,9 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
     }
     const flow = await repository.documentFlow(webhook.workspace, webhook.flowId);
     const policyUserId = flow?.owner.id ?? (webhook.runAsKind === "owner" ? webhook.runAsId : webhook.createdBy);
-    const policy = await policyFor(webhook.workspace, policyUserId, webhook.runAsKind);
+    const policy = await policyFor({ workspace: webhook.workspace }, policyUserId, webhook.runAsKind);
     if (!policy.allowed) {
-      return reject(403, "forbidden", "policy_disabled", policy.reason ?? "Incoming webhooks are disabled by policy.");
+      return reject(403, "forbidden", "policy_disabled", policy.reason ?? "Incoming webhooks are disabled by policy.", { detail: webhooksRule(policy.level) });
     }
     if (!webhook.enabled) {
       return reject(403, "forbidden", "webhook_disabled", "This incoming webhook is disabled.");
@@ -1248,15 +1251,15 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
     }, async (input, context) => {
       const { flow } = await flows.editable(context, input.flowId);
       const runAsKind: IncomingWebhookRunAsKind = input.runAsKind ?? "owner";
-      const callerPolicy = await policyFor(context.workspace, context.actor.kind === "person" ? context.actor.id : undefined, runAsKind);
+      const callerPolicy = await policyFor(context, context.actor.kind === "person" ? context.actor.id : undefined, runAsKind);
       if (!callerPolicy.allowed) {
         await recordAudit(context, ops.create.id, "forbidden", { flowId: flow.id, ending: "policy_disabled" });
-        throw new WorkspaceError("forbidden", callerPolicy.reason ?? "Incoming webhooks are disabled by policy.");
+        throw new WorkspaceError("forbidden", callerPolicy.reason ?? "Incoming webhooks are disabled by policy.", { detail: webhooksRule(callerPolicy.level) });
       }
-      const ownerPolicy = await policyFor(context.workspace, flow.owner.id, runAsKind);
+      const ownerPolicy = await policyFor(context, flow.owner.id, runAsKind);
       if (!ownerPolicy.allowed) {
         await recordAudit(context, ops.create.id, "forbidden", { flowId: flow.id, ending: "policy_disabled" });
-        throw new WorkspaceError("forbidden", ownerPolicy.reason ?? "Incoming webhooks are disabled for this flow owner's department.");
+        throw new WorkspaceError("forbidden", ownerPolicy.reason ?? "Incoming webhooks are disabled for this flow owner's department.", { detail: webhooksRule(ownerPolicy.level) });
       }
       const runAs = await authorizeRunAs(context, flow, runAsKind, input.runAsId);
       const hmacMode: IncomingWebhookHmacMode = input.hmacMode ?? "standard_webhooks";
@@ -1335,7 +1338,7 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
         const flow = await repository.documentFlow(context.workspace, webhook.flowId);
         ownerId = flow?.owner.id ?? (webhook.runAsKind === "owner" ? webhook.runAsId : webhook.createdBy);
       }
-      const policy = await policyFor(context.workspace, ownerId, webhook.runAsKind);
+      const policy = await policyFor(context, ownerId, webhook.runAsKind);
       return toView(webhook, policy);
     }),
 
@@ -1347,7 +1350,7 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
       output: ops.list.output,
       acts: [{ act: "read", resource: "automation.webhook" }],
     }, async ({ flowId }, context): Promise<IncomingWebhookListView> => {
-      const callerPolicy = await policyFor(context.workspace, context.actor.kind === "person" ? context.actor.id : undefined);
+      const callerPolicy = await policyFor(context, context.actor.kind === "person" ? context.actor.id : undefined);
       const isAdmin = await canAdministerFlows(context);
       if (flowId) {
         let ownerId: string | undefined;
@@ -1360,11 +1363,11 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
           if (!flow) throw error;
           ownerId = flow.owner.id;
         }
-        const flowPolicy = await policyFor(context.workspace, ownerId);
+        const flowPolicy = await policyFor(context, ownerId);
         const rows = await repository.incomingWebhooks(context.workspace, { flowId });
         const effective = callerPolicy.allowed ? flowPolicy : callerPolicy;
         const webhooks = await Promise.all(rows.map(async (row) => {
-          const p = await policyFor(context.workspace, ownerId, row.runAsKind);
+          const p = await policyFor(context, ownerId, row.runAsKind);
           return toView(row, p);
         }));
         return { webhooks, policyAllowed: effective.allowed, ...(effective.reason ? { policyReason: effective.reason } : {}) };
@@ -1374,13 +1377,13 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
       for (const row of rows) {
         try {
           const { flow } = await flows.visible(context, row.flowId);
-          const p = await policyFor(context.workspace, flow.owner.id, row.runAsKind);
+          const p = await policyFor(context, flow.owner.id, row.runAsKind);
           visible.push(toView(row, p));
         } catch {
           if (isAdmin) {
             const flow = await repository.documentFlow(context.workspace, row.flowId);
             const ownerId = flow?.owner.id ?? (row.runAsKind === "owner" ? row.runAsId : row.createdBy);
-            const p = await policyFor(context.workspace, ownerId, row.runAsKind);
+            const p = await policyFor(context, ownerId, row.runAsKind);
             visible.push(toView(row, p));
           }
         }
@@ -1426,15 +1429,15 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
 
       const ownerPolicyUserId = flow?.owner.id ?? (nextRunAs.runAsKind === "owner" ? nextRunAs.runAsId : current.createdBy);
       if (!onlyDisabling) {
-        const callerPolicy = await policyFor(context.workspace, context.actor.kind === "person" ? context.actor.id : undefined, nextRunAs.runAsKind);
+        const callerPolicy = await policyFor(context, context.actor.kind === "person" ? context.actor.id : undefined, nextRunAs.runAsKind);
         if (!callerPolicy.allowed) {
           await recordAudit(context, ops.update.id, "forbidden", { webhookId: current.id, flowId: current.flowId, ending: "policy_disabled" });
-          throw new WorkspaceError("forbidden", callerPolicy.reason ?? "Incoming webhooks are disabled by policy.");
+          throw new WorkspaceError("forbidden", callerPolicy.reason ?? "Incoming webhooks are disabled by policy.", { detail: webhooksRule(callerPolicy.level) });
         }
-        const ownerPolicy = await policyFor(context.workspace, ownerPolicyUserId, nextRunAs.runAsKind);
+        const ownerPolicy = await policyFor(context, ownerPolicyUserId, nextRunAs.runAsKind);
         if (!ownerPolicy.allowed) {
           await recordAudit(context, ops.update.id, "forbidden", { webhookId: current.id, flowId: current.flowId, ending: "policy_disabled" });
-          throw new WorkspaceError("forbidden", ownerPolicy.reason ?? "Incoming webhooks are disabled for this flow owner's department.");
+          throw new WorkspaceError("forbidden", ownerPolicy.reason ?? "Incoming webhooks are disabled for this flow owner's department.", { detail: webhooksRule(ownerPolicy.level) });
         }
       }
 
@@ -1460,7 +1463,7 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
           fields: changedFields,
         }, { subject: updated.id });
       });
-      const policy = await policyFor(context.workspace, ownerPolicyUserId, updated.runAsKind);
+      const policy = await policyFor(context, ownerPolicyUserId, updated.runAsKind);
       return toView(updated, policy);
     }, writeAvailability),
 
@@ -1511,7 +1514,7 @@ export function startIncomingWebhooks(options: IncomingWebhooksOptions) {
         onBehalfOf: rotated.runAsId,
         ending: "rotated_immediate",
       });
-      const policy = await policyFor(context.workspace, flow.owner.id, rotated.runAsKind);
+      const policy = await policyFor(context, flow.owner.id, rotated.runAsKind);
       const result: IncomingWebhookWithSecret = { ...toView(rotated, policy), secret: newPlainSecret };
       return result;
     }, writeAvailability),

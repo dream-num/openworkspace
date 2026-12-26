@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, other {Đã gom # mục để biết hoặc đã thu gọn}}.",
   "notifications.notice.delivery.upgrade": "Đã dừng gửi sau khi nâng cấp vì không xác minh được danh sách ban đầu. Hãy kiểm tra ai đã nhận thông báo trước khi gửi lại.",
   "notifications.notice.delivery.audience": "Danh sách người nhận đã thay đổi. Hãy kiểm tra lại thông báo.",
   "notifications.notice.delivery.author": "Tác giả không còn quyền gửi thông báo.",
@@ -43,5 +44,10 @@ export default {
   "notifications.test.body": "Đã gửi lúc {time}. Nếu bạn thấy thông báo này thì thiết bị đã được thiết lập.",
   "notifications.test.title": "Thông báo thử nghiệm",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Không có thông tin chi tiết về thông báo."
+  "notifications.unavailable": "Không có thông tin chi tiết về thông báo.",
+  "notifications.attention.reason.delegated": "Bạn đang xử lý thay một đồng nghiệp vắng mặt.",
+  "notifications.attention.reason.delegatedWith": "Bạn đang xử lý thay một đồng nghiệp vắng mặt. {reason}",
+  "notifications.attention.reason.handedOver": "{person} đã bàn giao cho bạn.",
+  "notifications.attention.reason.handedOverNote": "{person} đã bàn giao cho bạn: {note}",
+  "notifications.attention.reason.escalated": "Không ai xử lý việc này trong {minutes, plural, other {# phút}}.",
 };

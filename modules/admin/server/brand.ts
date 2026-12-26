@@ -17,6 +17,7 @@ import type { ConfigReader, ConfigurationService } from "@open-workspace/server-
 import type { Events } from "@open-workspace/server-core/events";
 import type { ServerContext } from "@open-workspace/server-core/module";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
+import { texts } from "./texts.ts";
 import { brandPng } from "./brand-svg.ts";
 
 /*
@@ -336,7 +337,7 @@ export function brandService(options: BrandOptions) {
     for (const { key, state } of changes) {
       if (!brandImages.some(slot => key === brandKeys[slot])) continue;
       if (typeof state.value === "string" && !(blobs && await blobs.stat(keyOf(place.organization, state.value)))) {
-        throw new WorkspaceError("invalid_input", "The workspace keeps no such image for this organization. Send the image with admin.brand.image.set, which writes its reference.");
+        throw new WorkspaceError("invalid_input", (await texts(context ?? {}))("admin.refusal.image"), { hint: "Send the image with `admin.brand.image.set`, which writes its reference.", hintCapabilities: ["admin.brand.image.set"] });
       }
     }
     if (!context || !events) return;

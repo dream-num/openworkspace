@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "Conflicto de separación de funciones: el ámbito de «{first}» de esta persona en {parent} se solapa con el de «{second}» en {place}{suffix}.",
   "organization.sod.root": "raíz de la organización (/)",
   "organization.sod.same": "Conflicto de separación de funciones: esta persona no puede tener a la vez «{first}» y «{second}» en {place}{suffix}.",
-  "organization.sod.wide": "Conflicto de separación de funciones: el ámbito de «{first}» de esta persona en toda la organización se solapa con el de «{second}» en {place}{suffix}."
+  "organization.sod.wide": "Conflicto de separación de funciones: el ámbito de «{first}» de esta persona en toda la organización se solapa con el de «{second}» en {place}{suffix}.",
+  "organization.refusal.lockedGroup": "Este grupo tiene roles de administrador. Solo un administrador con los permisos de esos roles puede cambiar sus miembros.",
+  "organization.refusal.selfEditable": "Las personas pueden editar {attribute, select, title {su propio cargo} other {su propia ubicación}}, así que no puede decidir quién pertenece a un grupo. Desactiva primero esa edición.",
+  "organization.refusal.groupCreation": "En tu organización, solo los administradores pueden crear grupos.",
+  "organization.refusal.alreadyMember": "Esta persona ya está en el grupo. Cambia su rol en la lista de miembros.",
+  "organization.refusal.departed": "Esta persona ha dejado la organización. Reincorpórala antes de cambiar nada.",
 };

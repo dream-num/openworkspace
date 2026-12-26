@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "Konflikt rozdziału obowiązków: zakres roli „{first}” tej osoby w {parent} pokrywa się z zakresem roli „{second}” w {place}{suffix}.",
   "organization.sod.root": "katalog główny organizacji (/)",
   "organization.sod.same": "Konflikt rozdziału obowiązków: ta osoba nie może jednocześnie pełnić ról „{first}” i „{second}” w {place}{suffix}.",
-  "organization.sod.wide": "Konflikt rozdziału obowiązków: zakres roli „{first}” tej osoby w całej organizacji pokrywa się z zakresem roli „{second}” w {place}{suffix}."
+  "organization.sod.wide": "Konflikt rozdziału obowiązków: zakres roli „{first}” tej osoby w całej organizacji pokrywa się z zakresem roli „{second}” w {place}{suffix}.",
+  "organization.refusal.lockedGroup": "Ta grupa ma role administratora. Jej członków może zmienić tylko administrator z uprawnieniami tych ról.",
+  "organization.refusal.selfEditable": "Każdy może edytować {attribute, select, title {swoje stanowisko} other {swoją lokalizację}}, więc to pole nie może decydować o członkostwie w grupie. Najpierw wyłącz samodzielną edycję.",
+  "organization.refusal.groupCreation": "W Twojej organizacji grupy mogą tworzyć tylko administratorzy.",
+  "organization.refusal.alreadyMember": "Ta osoba jest już w grupie. Zmień jej rolę na liście członków.",
+  "organization.refusal.departed": "Ta osoba opuściła organizację. Przywróć ją, zanim cokolwiek zmienisz.",
 };

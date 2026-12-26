@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "Zakázaný cieľ odosielania údajov organizácie: {kind, select, region {región {target}} other {{target}}}. Povolené externé ciele: {outside, select, yes {{permitted}} other {žiadne}}.",
   "region.policy.unavailable": "Nepodarilo sa overiť, kde je povolené {action, select, store {ukladanie} process {spracovanie} other {odoslanie}} údajov. Operácia bola zastavená. {reason}",
   "region.policy.unknown": "Toto nasadenie nepozná región organizácie {region}. S údajmi sa nebude pracovať, kým prevádzkovateľ región nezaregistruje.",
-  "region.policy.unspecified": "Pravidlá umiestnenia údajov obmedzujú ciele odosielania, no cieľ nie je uvedený."
+  "region.policy.unspecified": "Pravidlá umiestnenia údajov obmedzujú ciele odosielania, no cieľ nie je uvedený.",
+  "region.refusal.region": "Región {region} neexistuje.",
+  "region.refusal.move": "Taký presun v tejto organizácii neexistuje.",
 };

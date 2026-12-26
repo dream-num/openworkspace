@@ -28,5 +28,15 @@ export default {
   "models.provider.degraded.body": "Poskytovatelia modelov pre {use} sú momentálne nedostupní. Bežné pravidlá naďalej fungujú bez modelov AI.",
   "models.provider.degraded.title": "Model AI nie je dostupný. Aktívne sú len pravidlá",
   "models.release.guardrail.breach.body": "Bol prekročený limit procesu alebo pozornosti. Nasadenie v oddelení sa vrátilo späť v jednom kroku. Podrobnosti nájdete v histórii vydaní AI.",
-  "models.release.guardrail.breach.title": "P0: Vydanie AI {release} bolo automaticky vrátené späť"
+  "models.release.guardrail.breach.title": "P0: Vydanie AI {release} bolo automaticky vrátené späť",
+  "models.refusal.choice": "Model {model} už nemožno vybrať. Vyberte iný model.",
+  "models.refusal.evaluateFirst": "Pred nasadením tento model vyhodnoťte.",
+  "models.refusal.tidy": "Vaša organizácia nemá zapnutú úpravu nadiktovaného textu pre žiadny hlasový vstup.",
+  "models.learning.proposal.open": "Otvoriť vaše tréningové údaje",
+  "models.learning.erasure.open": "Otvoriť tréningové údaje",
+  "models.release.open": "Otvoriť vydania AI",
+  "models.provider.open": "Otvoriť pripojenia AI",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Úspešnosť na prvý pokus} overdueShare {Podiel oneskorení} discardRate {Miera zahodení} cardConfirmRate {Miera potvrdení kariet} escalationRate {Miera eskalácie P0} detailOpenRate {Miera otvorenia podrobností} badFeedbackRate {Podiel hodnotení „Zlé“} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limit {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Čas cyklu v minútach} costPerCase {Náklady na prípad v USD} satisfaction {Skóre spokojnosti} throughput {Prípady na osobu za týždeň} p0Alerts {Upozornenia P0 na osobu denne} timeToDecision {Čas na rozhodnutie v minútach} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limit {limit, number})",
+  "models.refusal.replayBudget": "Toto prehratie by stálo približne {cost} a z rozpočtu prehratí na tento mesiac zostáva {left}. Správca môže rozpočet zvýšiť.",
 };

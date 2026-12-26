@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "尋找同事",
   "mail.welcome.phone": "在手機上開啟工作區",
   "mail.welcome.subject": "歡迎使用你的 Open Workspace",
-  "mail.welcome.work": "管理員連接模型後，開啟「代理程式」即可請我閱讀你上載的檔案、安排本週日程，或草擬邀請團隊的訊息。"
+  "mail.welcome.work": "管理員連接模型後，開啟「代理程式」即可請我閱讀你上載的檔案、安排本週日程，或草擬邀請團隊的訊息。",
+  "mail.refusal.notConnected": "你尚未連接信箱 {address}。",
+  "mail.refusal.gmailShared": "Gmail 不會列出與你共用的信箱。請直接輸入該信箱的地址。",
+  "mail.refusal.mailbox": "你無權使用信箱 {address}。",
+  "mail.refusal.draft": "此郵件不是草稿。",
+  "mail.refusal.shared": "沒有共用信箱 {address}。",
+  "mail.refusal.noMailbox": "此人在機構的郵件伺服器上還沒有信箱。請先為其指派一個信箱。",
 };

@@ -433,6 +433,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(m1.status, 200);
     const { id: meeting1Id, code: code1 } = (m1.body as { meeting: { id: string; code: string } }).meeting;
 
+    // Copilot's rule for attending agents refuses in words, and says beside them which rule it is.
+    assert.equal((await ws.http("ada")("admin.setting.change", { key: "copilot.agentAttends", value: false, expectedVersion: 0 })).status, 200);
+    const ruledOut = await ws.http("carol")("meet.attendee.agent.set", { meeting: meeting1Id, enabled: true });
+    assert.equal(ruledOut.status, 403, JSON.stringify(ruledOut.body));
+    assert.doesNotMatch(String(ruledOut.body.message), /copilot\./);
+    assert.deepEqual(ruledOut.body.detail, { resolution: "forbidden_by_policy", rule: "copilot.agentAttends", level: "organization" });
+    assert.equal((await ws.http("ada")("admin.setting.change", { key: "copilot.agentAttends", value: true, expectedVersion: 1 })).status, 200);
+
     const planned = await ws.mcp("carol")("meet.attendee.agent.set", {
       meeting: meeting1Id,
       enabled: true,

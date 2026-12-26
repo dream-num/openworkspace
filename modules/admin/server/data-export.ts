@@ -481,7 +481,7 @@ export function dataExportService(options: DataExportServiceOptions) {
           for (const appId of [...new Set(requestedApps)]) {
             const exporter = ready.exporters.get(appId);
             if (!exporter) {
-              throw new WorkspaceError("invalid_input", `Unknown export app "${appId}". Call admin.export.sources to see available apps.`);
+              throw new WorkspaceError("invalid_input", `The app "${appId}" has nothing to export here.`, { hint: "`admin.export.sources` lists the apps that do.", hintCapabilities: ["admin.export.sources"] });
             }
             if (!await moduleEnabled(context.workspace, exporter.moduleId ?? exporter.id)) {
               throw new WorkspaceError("not_enabled", `App "${appId}" is turned off for this organization.`);
@@ -687,7 +687,7 @@ export function dataExportService(options: DataExportServiceOptions) {
             }
             const exporter = ready.exporters.get(appId);
             if (!exporter) {
-              throw new WorkspaceError("invalid_input", `Unknown export app "${appId}". Call admin.export.personal.sources to see available apps.`);
+              throw new WorkspaceError("invalid_input", `The app "${appId}" has nothing to export here.`, { hint: "`admin.export.personal.sources` lists the apps that do.", hintCapabilities: ["admin.export.personal.sources"] });
             }
             if (!await moduleEnabled(context.workspace, exporter.moduleId ?? exporter.id)) {
               throw new WorkspaceError("not_enabled", `App "${appId}" is turned off for this organization.`);

@@ -28,5 +28,15 @@ export default {
   "models.provider.degraded.body": "I fornitori di modelli per {use} non sono al momento disponibili. Le regole abituali continuano a essere eseguite senza modelli IA.",
   "models.provider.degraded.title": "Modello IA non disponibile, sono attive solo le regole",
   "models.release.guardrail.breach.body": "È stato superato un limite di processo o di attenzione. Il deployment del reparto è stato annullato in un’unica operazione. Per i dettagli consulta la cronologia delle versioni IA.",
-  "models.release.guardrail.breach.title": "P0: ripristino automatico della versione precedente al rilascio IA {release}"
+  "models.release.guardrail.breach.title": "P0: ripristino automatico della versione precedente al rilascio IA {release}",
+  "models.refusal.choice": "Non puoi più scegliere {model}. Scegli un altro modello.",
+  "models.refusal.evaluateFirst": "Valuta questo modello prima di promuoverlo.",
+  "models.refusal.tidy": "La tua organizzazione non ha attivato la revisione del testo dettato per nessun input vocale.",
+  "models.learning.proposal.open": "Apri i tuoi dati di apprendimento",
+  "models.learning.erasure.open": "Apri i dati di apprendimento",
+  "models.release.open": "Apri i rilasci IA",
+  "models.provider.open": "Apri le connessioni IA",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Tasso di successo al primo tentativo} overdueShare {Quota di ritardi} discardRate {Tasso di scarto} cardConfirmRate {Tasso di conferma delle schede} escalationRate {Tasso di escalation P0} detailOpenRate {Tasso di apertura dei dettagli} badFeedbackRate {Percentuale di «Scarso»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limite {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Durata del ciclo in minuti} costPerCase {Costo per caso in USD} satisfaction {Punteggio di soddisfazione} throughput {Casi a persona per settimana} p0Alerts {Avvisi P0 a persona al giorno} timeToDecision {Tempo per decidere in minuti} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limite {limit, number})",
+  "models.refusal.replayBudget": "Questa riesecuzione costerebbe circa {cost} e del budget di riesecuzione di questo mese restano {left}. Un amministratore può aumentarlo.",
 };

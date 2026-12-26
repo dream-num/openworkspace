@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "今日が期限のタスク",
+  "todos.attention.dueTodayAccount": "タスク「{title}」は今日が期限です（{date}）。",
+  "todos.attention.open": "タスクで開く",
+  "todos.attention.overdueAccount": "タスク「{title}」は期限を過ぎています（期限：{date}）。",
+  "todos.attention.overdueSince": "{date} から期限を過ぎています",
+  "todos.attention.process": "今日が期限、または期限を過ぎたプロセスのタスク",
+  "todos.attention.processReminder": "期限のあるプロセスのタスクのリマインダー",
+  "todos.attention.reminder": "タスクの期限のリマインダー",
+  "todos.attention.reminderAccount": "タスク「{title}」の期限が近づいています。",
+  "todos.error.listNotFound": "このリストは存在しないか、共有されていません。",
+  "todos.error.notFound": "このタスクは存在しないか、表示する権限がありません。",
   "todos.notify.assigned": "{actor} さんからタスクが割り当てられました：{title}",
   "todos.notify.dates": "{actor} さんが「{title}」の期限を変更しました",
   "todos.notify.done": "{actor} さんが「{title}」を完了しました",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "会議のアクション項目が確認待ちです",
   "todos.notify.reminder": "「{title}」の期限は {at} です",
   "todos.notify.reopened": "{actor} さんが「{title}」を再開しました",
-  "todos.notify.spaceProposed": "ToDo を確認してください：{title}"
+  "todos.notify.spaceProposed": "ToDo を確認してください：{title}",
+  "todos.error.members": "To Do に追加できるのは、この組織のメンバーだけです。",
+  "todos.error.move": "To Do は、所有者のリストの間でのみ移動できます。ほかの人に渡すには、その人に割り当ててください。",
 };

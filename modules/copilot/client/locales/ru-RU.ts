@@ -1994,5 +1994,6 @@ export default {
   "copilot.work.title": "Фоновая работа",
   "copilot.work.to": "Кому: {to}",
   "copilot.work.viewTask": "Открыть задачу",
-  "copilot.workingOn": "Ещё работаю над {name}"
+  "copilot.workingOn": "Ещё работаю над {name}",
+  "copilot.rules.level.ownGroup": "одна из ваших групп",
 };

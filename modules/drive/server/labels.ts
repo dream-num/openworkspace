@@ -14,7 +14,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf, type Caller } from "@open-workspace/server-core/documents";
 import type { FilesAccess } from "./access.ts";
 import type { Announce } from "./documents.ts";
-import type { FilesRepository, StoredFileLabel } from "./repository.ts";
+import { namedFiles, type FilesRepository, type StoredFileLabel } from "./repository.ts";
 
 /*
  * Organization-defined classification labels and typed fields on Drive files (BP30; DOCM-002).
@@ -142,7 +142,7 @@ function summarize(record: StoredFileLabel, defs: Map<string, LabelDefinition>):
 /** Attaches organization classification label summaries to visible Drive file views in two bulk queries. */
 export async function enrichViewsWithLabels(repository: FilesRepository, workspace: string, views: FileView[]): Promise<FileView[]> {
   if (!views.length) return views;
-  const assignments = await repository.allFileLabels(workspace);
+  const assignments = await repository.allFileLabels(workspace, namedFiles(views));
   if (!assignments.length) return views;
   const definitions = await repository.labelDefinitions(workspace, true);
   const defs = new Map(definitions.map((def) => [def.id, def]));

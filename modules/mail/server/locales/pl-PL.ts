@@ -34,5 +34,11 @@ export default {
   "mail.welcome.people": "Znajdź współpracowników",
   "mail.welcome.phone": "Otwórz obszar roboczy na telefonie",
   "mail.welcome.subject": "Witamy w Open Workspace",
-  "mail.welcome.work": "Gdy administrator połączy model, otwórz sekcję „Agent”, aby przeczytać przesłany plik, zaplanować tydzień lub przygotować zaproszenie dla zespołu."
+  "mail.welcome.work": "Gdy administrator połączy model, otwórz sekcję „Agent”, aby przeczytać przesłany plik, zaplanować tydzień lub przygotować zaproszenie dla zespołu.",
+  "mail.refusal.notConnected": "Skrzynka {address} nie została przez Ciebie połączona.",
+  "mail.refusal.gmailShared": "Gmail nie pokazuje listy udostępnionych Ci skrzynek. Wpisz adres skrzynki.",
+  "mail.refusal.mailbox": "Nie masz dostępu do skrzynki {address}.",
+  "mail.refusal.draft": "Ta wiadomość nie jest wersją roboczą.",
+  "mail.refusal.shared": "Nie ma skrzynki udostępnionej {address}.",
+  "mail.refusal.noMailbox": "Ta osoba nie ma jeszcze skrzynki na serwerze pocztowym organizacji. Najpierw przydziel jej skrzynkę.",
 };

@@ -376,9 +376,9 @@ export interface FilesRepository {
   labelDefinition(workspace: string, id: string): Promise<LabelDefinition | undefined>;
   createLabelDefinition(workspace: string, definition: LabelDefinition): Promise<void>;
   updateLabelDefinition(workspace: string, definition: LabelDefinition, expectedVersion: number): Promise<boolean>;
-  /** Classification labels attached to one file or all files in the organization. */
+  /** Classification labels attached to one file, to the named files, or to all files in the organization. */
   fileLabels(workspace: string, fileId: string): Promise<StoredFileLabel[]>;
-  allFileLabels(workspace: string): Promise<StoredFileLabel[]>;
+  allFileLabels(workspace: string, fileIds?: readonly string[]): Promise<StoredFileLabel[]>;
   /** Active policy rules in label order, optionally scoped to part of the catalog. */
   fileLabelRules(workspace: string, fileIds?: readonly string[]): Promise<(Pick<LabelDefinition, "name" | "rules"> & { fileId: string })[]>;
   putFileLabel(workspace: string, record: StoredFileLabel): Promise<void>;
@@ -408,7 +408,8 @@ export interface FilesRepository {
   latestFileEditors(workspace: string, fileIds: readonly string[]): Promise<Map<string, string>>;
   putFileVersion(workspace: string, version: StoredFileVersion): Promise<void>;
   fileLock(workspace: string, fileId: string): Promise<StoredFileLock | undefined>;
-  allLockedFiles(workspace: string): Promise<StoredFileLock[]>;
+  /** The files locked now, optionally among the named ones only. */
+  allLockedFiles(workspace: string, fileIds?: readonly string[]): Promise<StoredFileLock[]>;
   putFileLock(workspace: string, lock: StoredFileLock): Promise<void>;
   fileApprovals(workspace: string, filter?: { fileId?: string; status?: FileApprovalStatus; limit?: number }): Promise<StoredFileApproval[]>;
   fileApproval(workspace: string, id: string): Promise<StoredFileApproval | undefined>;
@@ -433,6 +434,10 @@ export interface FilesRepository {
   checklistTransaction?<T>(change: (store: FilesRepository) => Promise<T>): Promise<T>;
   atomically<T>(change: (store: FilesRepository) => Promise<T>): Promise<T>;
 }
+
+/** The most files one question names by id. What is asked about more is read with the whole organization's. */
+export const NAMED_FILES = 1000;
+export const namedFiles = (files: readonly { id: string }[]) => files.length <= NAMED_FILES ? files.map((file) => file.id) : undefined;
 
 /** The file catalog's store. The server entry binds the database layer's answer to it. */
 export const FILES_REPOSITORY = token<FilesRepository>("drive.files-repository", "the store of the file catalog");

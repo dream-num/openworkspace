@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "ID da definição do marcador de classificação ativo.",
   "flows.actionInput.drive.file.label.set.values.hint": "Informe os valores usando os IDs de campo declarados como chaves.",
   "flows.actionInput.drive.file.list.folder.hint": "Liste apenas os arquivos diretamente nesta pasta.",
+  "flows.actionInput.drive.file.list.ids.hint": "Leia apenas estes arquivos, sem incluir os que você não pode ver ou que estão na lixeira.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID do campo declarado no marcador.",
   "flows.actionInput.drive.file.list.labelField.hint": "Combine com o ID do marcador para filtrar pelo valor exato do campo.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "O tipo e o valor do campo devem corresponder exatamente.",

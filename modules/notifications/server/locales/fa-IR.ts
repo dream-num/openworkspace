@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {# مورد اطلاعی یا جمع‌شده گردآوری شد} other {# مورد اطلاعی یا جمع‌شده گردآوری شد}}.",
   "notifications.notice.delivery.upgrade": "ارسال پس از ارتقا متوقف شد چون فهرست اصلی گیرندگان قابل تأیید نیست. پیش از ارسال مجدد بررسی کنید چه کسانی اطلاعیه را دریافت کرده‌اند.",
   "notifications.notice.delivery.audience": "فهرست گیرندگان تغییر کرد. اطلاعیه را دوباره بررسی کنید.",
   "notifications.notice.delivery.author": "نویسنده دیگر مجاز به ارسال اطلاعیه نیست.",
@@ -43,5 +44,10 @@ export default {
   "notifications.test.body": "در {time} ارسال شد. اگر این اعلان را می‌بینید، دستگاه تنظیم شده است.",
   "notifications.test.title": "اعلان آزمایشی",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "جزئیات اعلان در دسترس نیست."
+  "notifications.unavailable": "جزئیات اعلان در دسترس نیست.",
+  "notifications.attention.reason.delegated": "شما به‌جای همکاری که حضور ندارد رسیدگی می‌کنید.",
+  "notifications.attention.reason.delegatedWith": "شما به‌جای همکاری که حضور ندارد رسیدگی می‌کنید. {reason}",
+  "notifications.attention.reason.handedOver": "{person} این را به شما واگذار کرد.",
+  "notifications.attention.reason.handedOverNote": "{person} این را به شما واگذار کرد: {note}",
+  "notifications.attention.reason.escalated": "هیچ‌کس تا {minutes, plural, one {# دقیقه} other {# دقیقه}} به این مورد رسیدگی نکرد.",
 };

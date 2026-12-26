@@ -208,6 +208,20 @@ export const workMigrations: Migration[] = [{
   name: "pending event timestamps for outbox statistics",
   sqlite: "CREATE INDEX outbox_pending_age ON outbox (dispatched_at, created_at) WHERE dispatched_at IS NULL;",
   postgres: "CREATE INDEX outbox_pending_age ON outbox (created_at) WHERE dispatched_at IS NULL;",
+}, {
+  // A person's own work (workbench.activity.list) asks both records for one actor. Without these, each answer reads
+  // what everyone in the organization did in the period. An event keeps its actor in the envelope alone, so the index
+  // is on that field, written as the outbox's `list` compares it: another spelling would not use it.
+  id: 884,
+  name: "events and audit records of one person",
+  sqlite: `
+    CREATE INDEX outbox_actor ON outbox (workspace_id, json_extract(envelope, '$.actorid'), seq);
+    CREATE INDEX audit_log_actor ON audit_log (workspace_id, actor_id, seq);
+  `,
+  postgres: `
+    CREATE INDEX outbox_actor ON outbox (workspace_id, (envelope::json ->> 'actorid'), seq);
+    CREATE INDEX audit_log_actor ON audit_log (workspace_id, actor_id, seq);
+  `,
 }];
 
 function requests(big: string) {

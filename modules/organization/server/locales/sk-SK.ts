@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby v {parent} sa prekrýva s rolou „{second}“ v {place}{suffix}.",
   "organization.sod.root": "koreň organizácie (/)",
   "organization.sod.same": "Konflikt oddelenia povinností: táto osoba nemôže súčasne zastávať roly „{first}“ a „{second}“ v {place}{suffix}.",
-  "organization.sod.wide": "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby v celej organizácii sa prekrýva s rolou „{second}“ v {place}{suffix}."
+  "organization.sod.wide": "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby v celej organizácii sa prekrýva s rolou „{second}“ v {place}{suffix}.",
+  "organization.refusal.lockedGroup": "Táto skupina má roly správcu. Jej členov môže meniť iba správca s oprávneniami týchto rolí.",
+  "organization.refusal.selfEditable": "Ľudia si môžu sami upravovať {attribute, select, title {pracovnú pozíciu} other {miesto}}, preto toto pole nemôže rozhodovať o členstve v skupine. Najprv túto úpravu vypnite.",
+  "organization.refusal.groupCreation": "Vo vašej organizácii môžu skupiny vytvárať iba správcovia.",
+  "organization.refusal.alreadyMember": "Táto osoba už v skupine je. Zmeňte jej rolu v zozname členov.",
+  "organization.refusal.departed": "Táto osoba odišla z organizácie. Pred zmenami ju prijmite späť.",
 };

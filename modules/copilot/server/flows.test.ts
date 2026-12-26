@@ -222,7 +222,7 @@ test("WAT-14: a step the agent's rules forbid refuses the run with no model call
   await at.choose("copilot.agentAppChat", "read");
   const refused = await at.flows.judge(request(), ada);
   assert.equal(refused.decision, "refused");
-  assert.match(refused.reasons, /copilot\.agentAppChat/);
+  assert.match(refused.reasons, /“Agent use of Chat” is “Read only”/);
   assert.deepEqual(at.calls, [], "rules first: no model");
   await at.choose("copilot.agentProactive", false);
   await assert.rejects(at.flows.judge(request(), ada), (error: unknown) => error instanceof WorkspaceError && error.code === "not_enabled");

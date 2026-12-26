@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "تعارض تفکیک وظایف: محدودهٔ نقش «{first}» این فرد در {parent} با نقش «{second}» در {place} هم‌پوشانی دارد{suffix}.",
   "organization.sod.root": "ریشهٔ سازمان (/)",
   "organization.sod.same": "تعارض تفکیک وظایف: این فرد نمی‌تواند هم‌زمان هر دو نقش «{first}» و «{second}» را در {place} داشته باشد{suffix}.",
-  "organization.sod.wide": "تعارض تفکیک وظایف: محدودهٔ نقش «{first}» این فرد در کل سازمان با نقش «{second}» در {place} هم‌پوشانی دارد{suffix}."
+  "organization.sod.wide": "تعارض تفکیک وظایف: محدودهٔ نقش «{first}» این فرد در کل سازمان با نقش «{second}» در {place} هم‌پوشانی دارد{suffix}.",
+  "organization.refusal.lockedGroup": "این گروه نقش‌های مدیر دارد. فقط مدیری که مجوزهای آن نقش‌ها را دارد می‌تواند اعضای آن را تغییر دهد.",
+  "organization.refusal.selfEditable": "افراد می‌توانند {attribute, select, title {عنوان شغلی} other {محل}} خود را ویرایش کنند، پس این فیلد نمی‌تواند اعضای گروه را تعیین کند. ابتدا این ویرایش را خاموش کنید.",
+  "organization.refusal.groupCreation": "در سازمان شما فقط مدیران می‌توانند گروه بسازند.",
+  "organization.refusal.alreadyMember": "این فرد از قبل در گروه است. نقش او را در فهرست اعضا تغییر دهید.",
+  "organization.refusal.departed": "این فرد سازمان را ترک کرده است. پیش از هر تغییری او را بازگردانید.",
 };

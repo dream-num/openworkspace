@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { expect, test, type Page } from "@playwright/test";
 import type { Desk } from "../platform/core/src/desk";
-import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "./support/accounts";
+import { call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit } from "./support/accounts";
 
 // What other people send a person, answered in the widgets of the Workbench desk: messages and mail.
 async function arrange(page: Page, ...widgets: [string, string][]) {
@@ -59,6 +59,100 @@ test("a message is answered and marked as read in the chat tile, and both can be
     await closeAccounts(accounts);
   }
 });
+
+test("marking a space as read is undone when its unread part begins with a notice or a message taken back", async ({ browser }) => {
+  const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+  const [, ada, grace] = accounts;
+  const stamp = Date.now(), name = `Launch room ${stamp}`;
+  type Conversation = { id: string; unread: number };
+  try {
+    const { id: conversation } = await call<Conversation>(grace, "chat.conversation.create", { kind: "space", name: `Room ${stamp}`, people: [await sessionUserId(ada)] });
+    const unread = async () => (await call<Conversation[]>(ada, "chat.conversation.list", { ids: [conversation] }))[0].unread;
+    const said = async (text: string) => (await call<{ id: string }>(grace, "chat.message.send", { conversation, text })).id;
+    await call(ada, "chat.read.mark", { conversation, all: true });
+
+    // The new name is a line of its own. What follows is what Ada has not read.
+    await call(grace, "chat.conversation.update", { conversation, name });
+    await call(grace, "chat.message.remove", { message: await said(`Too early ${stamp}`) });
+    await said(`The date holds ${stamp}`);
+    await said(`Who tells the press? ${stamp}`);
+    expect(await unread()).toBe(2);
+
+    await arrange(ada, ["chat.messages", "medium"]);
+    await tile(ada, "chat.messages").getByRole("button", { name: `Mark ${name} as read` }).click();
+    await expect.poll(unread).toBe(0);
+    await undo(ada);
+    // All of it is unread again, and nothing is refused.
+    await expect.poll(unread).toBe(2);
+    await expect(ada.getByText("That message was removed.")).toHaveCount(0);
+  } finally {
+    await everyones(ada).catch(() => {});
+    await closeAccounts(accounts);
+  }
+});
+
+test("an invitation is accepted with the stronger of its two buttons", async ({ browser }) => {
+  const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+  const [, ada, grace] = accounts;
+  const title = "Board preview " + Date.now(), start = Date.now() + 30 * 60_000;
+  const at = (time: number) => new Date(time).toISOString();
+  const { id: event } = await call<{ id: string }>(grace, "calendar.event.create", {
+    title, time: { kind: "instant", start: at(start), end: at(start + 30 * 60_000) }, attendees: [await sessionUserId(ada)],
+  });
+  try {
+    const agenda = tile(ada, "calendar.agenda");
+    const yes = agenda.getByRole("button", { name: "Going", exact: true }), no = agenda.getByRole("button", { name: "Not going", exact: true });
+    // The next event of the small tile, and the day's plan in the large one.
+    for (const size of ["small", "large"]) {
+      await arrange(ada, ["calendar.agenda", size]);
+      await expect(agenda.getByRole("link", { name: title }).first()).toBeVisible();
+      await expect(yes, size).toHaveAttribute("data-variant", "filled");
+      await expect(no, size).toHaveAttribute("data-variant", "tonal");
+    }
+    await yes.click();
+    await expect(yes).toHaveCount(0);
+  } finally {
+    await call(grace, "calendar.event.delete", { event }).catch(() => {});
+    await everyones(ada).catch(() => {});
+    await closeAccounts(accounts);
+  }
+});
+
+for (const [language, yes, no] of [["en-US", "Going", "Not going"], ["zh-CN", "\u53c2\u52a0", "\u4e0d\u53c2\u52a0"], ["de-DE", "Ich komme", "Ich komme nicht"]] as const) {
+  test(`both answers to an invitation stay inside the small agenda tile on a phone, ${language}`, async ({ browser }) => {
+    const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+    const [, ada, grace] = accounts;
+    const start = Date.now() + 30 * 60_000, at = (time: number) => new Date(time).toISOString();
+    const { id: event } = await call<{ id: string }>(grace, "calendar.event.create", {
+      title: `Quarterly planning with the harbour and the customs office ${start}`,
+      time: { kind: "instant", start: at(start), end: at(start + 30 * 60_000) }, attendees: [await sessionUserId(ada)],
+    });
+    try {
+      await setAccountLanguage(ada, language);
+      const agenda = tile(ada, "calendar.agenda");
+      await arrange(ada, ["calendar.agenda", "small"]);
+      for (const width of [390, 320]) {
+        await ada.setViewportSize({ width, height: 844 });
+        await visit(ada, "#/workbench?view=desk");
+        for (const name of [yes, no]) await expect(agenda.getByRole("button", { name, exact: true })).toBeVisible();
+        await expect(agenda.locator(".wk-title")).toBeVisible();
+        // Everything a person reads stands inside the card and above the answers, and no answer is cut.
+        await expect.poll(() => agenda.evaluate((node) => {
+          const card = node.querySelector(".wk")!.getBoundingClientRect(), answers = node.querySelector(".ag-answer")!.getBoundingClientRect();
+          return [...node.querySelectorAll<HTMLElement>(".wk-kicker, .wk-title, .ag-time, .ow-ui-btn")].filter((part) => part.offsetParent).filter((part) => {
+            const { left, right, top, bottom } = part.getBoundingClientRect(), answer = part.matches(".ow-ui-btn");
+            return left < card.left - 1 || right > card.right + 1 || top < card.top - 1 || bottom > (answer ? card.bottom : answers.top) + 1 || answer && part.scrollWidth > part.clientWidth;
+          }).map(({ textContent }) => textContent);
+        }), `${width} px`).toEqual([]);
+      }
+    } finally {
+      await call(grace, "calendar.event.delete", { event }).catch(() => {});
+      await everyones(ada).catch(() => {});
+      await setAccountLanguage(ada, "en-US").catch(() => {});
+      await closeAccounts(accounts);
+    }
+  });
+}
 
 test("what a blocked person writes stays hidden in the chat tile, as in Chat", async ({ browser }) => {
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");

@@ -71,6 +71,7 @@ async function setup(authorization?: Authorization) {
   const availabilityByUser = new Map<string, CalendarAvailabilitySnapshot>();
   const delegateByUser = new Map<string, string>();
   const deptByUser = new Map<string, string>();
+  const languages = new Map<string, string>();
   const delegatedAttentionAdmins = new Set<string>();
   const whoCanByPrivilege = new Map<string, string[]>();
   let emergencyStopped = false;
@@ -143,7 +144,7 @@ async function setup(authorization?: Authorization) {
     events,
     memberships,
     localization: {
-      resolve: async () => deriveContext({ uiLocale: "en-US", formatLocale: "en-US", timeZone: "UTC" }).context,
+      resolve: async ({ user }) => deriveContext({ uiLocale: languages.get(user ?? "") ?? "en-US", formatLocale: "en-US", timeZone: "UTC" }).context,
       defaultLanguage: async () => ({ key: "localization.uiLocale", source: "default" }),
     },
     now,
@@ -175,6 +176,7 @@ async function setup(authorization?: Authorization) {
     adminPrivileges: () => adminPrivileges,
     assertCanHandOver: service.assertCanHandOver,
     renderNotifications: (w, stored, user) => service.renderNotifications!(w, stored, user),
+    wordAttention: (w, users, attention) => service.wordAttention!(w, users, attention),
     notifySystem: async (ctx, req, opts) => {
       const ids: string[] = [];
       const res = await service.notify(ctx, req, { stored: (id) => ids.push(id), ...(opts?.push === false ? { push: false } : {}) });
@@ -187,7 +189,7 @@ async function setup(authorization?: Authorization) {
 
   return {
     clock, engine, service, repository, taskRepo, tasks, configuration,
-    availabilityByUser, delegateByUser, deptByUser, delegatedAttentionAdmins, whoCanByPrivilege,
+    availabilityByUser, delegateByUser, deptByUser, delegatedAttentionAdmins, whoCanByPrivilege, languages,
     setEmergencyStop: (v: boolean) => { emergencyStopped = v; },
     setMinGroupSize: (n: number) => { minGroupSize = n; },
     setTimeZone: (zone: string) => { timeZone = zone; },
@@ -665,6 +667,17 @@ test("Reaction tuning (Stop suggesting this kind) lowers priority and Digest col
   const digest = await engine.buildDigest(ada);
   assert.ok(digest.digestId);
   assert.equal(digest.itemCount, 2);
+  assert.equal((await engine.get(ada, digest.digestId)).item.account, "Collected 2 informational or collapsed items.");
+});
+
+test("a digest says what it collected in its reader's language", async () => {
+  const { engine } = await setup();
+  const localization = deriveContext({ uiLocale: "zh-CN", formatLocale: "zh-CN", timeZone: "UTC" }).context;
+  const ada = { ...as("ada"), localization };
+  await engine.createItem(ada, { kind: "notifications.notice", title: "Room moved", level: "P3" });
+  const digest = await engine.buildDigest(ada);
+  assert.ok(digest.digestId);
+  assert.equal((await engine.get(ada, digest.digestId)).item.account, "已汇总 1 项仅供了解或已收起的内容。");
 });
 
 test("Security regressions (Findings 1–4, 6–8, 10): action HMAC verification, detail review gate on all surfaces, URL XSS, actor/delegation guards, delegate SoD & no ping-pong, terminal state machine & concurrency", async () => {
@@ -817,6 +830,53 @@ test("inbox-only decisions cannot be promoted to P0 or escalated by a kind overr
   assert.equal(sweep.repushed, 0);
   assert.equal(sweep.escalatedToDelegate, 0);
   assert.deepEqual((await engine.list(as("bob"), { status: "todo" })).items, []);
+});
+
+test("what stands beside a notice is written for each recipient, and again for whoever takes over", async () => {
+  const { engine, service, languages, availabilityByUser, delegateByUser } = await setup();
+  languages.set("grace", "zh-CN");
+  languages.set("bob", "zh-CN");
+  const text = (value: string) => ({ id: "notifications.attention.handover.title", params: { title: value } });
+  const notice = (key: string, recipients: string[], levelReason?: string | ReturnType<typeof text>) => service.notify(as("carol"), {
+    app: "notifications", category: "review", recipients, key, title: text(key),
+    attention: {
+      kind: "notifications.notice", level: "P1", decision: true, ...(levelReason && { levelReason }), account: text("draft"),
+      actions: [{ id: "accept", label: text("option"), capability: "notifications.attention.act", fingerprint: "pending" }],
+      facts: { kind: "document", summaryLines: [text("fact"), "As given"] },
+      effect: { summary: text("effect"), canUndo: false },
+      secondLevelLinks: [{ kind: "other", label: text("link"), href: "/#/admin" }],
+    },
+  });
+  const [ada, grace, bob] = [as("ada"), as("grace"), as("bob")];
+  const only = async (context: ReturnType<typeof as>, title: RegExp) => {
+    const found = (await engine.list(context, { status: "todo" })).items.filter((item) => title.test(item.title));
+    assert.equal(found.length, 1);
+    return found[0];
+  };
+  const words = ({ levelReason, account, actions, facts, effect, secondLevelLinks }: Awaited<ReturnType<typeof only>>) =>
+    [levelReason, account, actions[0].label, ...facts!.summaryLines, effect?.summary, secondLevelLinks[0].label];
+
+  await notice("both", ["ada", "grace"], text("reason"));
+  assert.deepEqual(words(await only(ada, /both/)),
+    ["Handed over: reason", "Handed over: draft", "Handed over: option", "Handed over: fact", "As given", "Handed over: effect", "Handed over: link"]);
+  assert.deepEqual(words(await only(grace, /both/)), ["已转交：reason", "已转交：draft", "已转交：option", "已转交：fact", "As given", "已转交：effect", "已转交：link"]);
+
+  // Handed over with a note: whoever takes it reads who gave it in their own language, by the name the directory has.
+  await engine.act(ada, { id: (await only(ada, /both/)).id, actionId: "hand_over", via: "panel", delegateUserId: "bob", note: "Friday" });
+  const taken = await only(bob, /both/);
+  assert.equal(taken.levelReason, "由ADA转交给你：Friday");
+  // What Ada read in English was a message: Bob reads all of it in Chinese, and what was given as text as it was given.
+  assert.deepEqual(words(taken).slice(1), ["已转交：draft", "已转交：option", "已转交：fact", "As given", "已转交：effect", "已转交：link"]);
+
+  // Out of office: the reason follows to the colleague who covers, in that colleague's language.
+  delegateByUser.set("ada", "bob");
+  availabilityByUser.set("ada", { free: false, inMeeting: false, inFocusTime: false, outOfOffice: true, withinWorkingHours: true, timeZone: "UTC" });
+  await notice("away", ["ada"], text("late"));
+  assert.deepEqual(words(await only(bob, /away/)), ["你正在代替一位不在办公室的同事处理。已转交：late", "已转交：draft", "已转交：option", "已转交：fact", "As given", "已转交：effect", "已转交：link"]);
+  await notice("quiet", ["ada"]);
+  assert.equal((await only(bob, /quiet/)).levelReason, "你正在代替一位不在办公室的同事处理。");
+
+  await assert.rejects(service.notify(ada, { app: "notifications", category: "review", recipients: ["grace"], key: "none", title: text("none"), attention: { kind: "notifications.notice", account: { id: "notifications.no.such" } } }), /is in no catalog/);
 });
 
 test("F1 regressions: (allowP0OutsideHours default false + opt-in true), P3 push suppression, scheduled digest sweep, delegated attention admin, whoCan incident escalation, and per-kind overrides", async () => {

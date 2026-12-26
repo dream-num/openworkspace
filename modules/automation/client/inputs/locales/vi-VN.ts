@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "Mã định nghĩa nhãn phân loại đang hoạt động.",
   "flows.actionInput.drive.file.label.set.values.hint": "Nhập giá trị với mã trường đã khai báo làm khóa.",
   "flows.actionInput.drive.file.list.folder.hint": "Chỉ liệt kê các tệp nằm ngay trong thư mục này.",
+  "flows.actionInput.drive.file.list.ids.hint": "Chỉ đọc các tệp này, bỏ qua những tệp bạn không xem được hoặc đang ở trong Thùng rác.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "Mã trường đã khai báo trong nhãn.",
   "flows.actionInput.drive.file.list.labelField.hint": "Kết hợp với mã nhãn để lọc theo giá trị trường khớp chính xác.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "Kiểu và giá trị trường phải khớp chính xác.",

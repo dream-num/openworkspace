@@ -1,7 +1,7 @@
 {
   "engine": "sqlite",
-  "lastMigrationId": 883,
-  "migrationCount": 381,
+  "lastMigrationId": 885,
+  "migrationCount": 383,
   "migrations": {
     "1": {
       "name": "files",
@@ -1526,9 +1526,17 @@
     "883": {
       "name": "whether a Workspace Agent follows a note as its person's rule",
       "sha256": "720b10e45755a47c603e5d436316ec325de4ea0924a1824974298ca70bb25f95"
+    },
+    "884": {
+      "name": "events and audit records of one person",
+      "sha256": "7440a3c2c1d6673982bf24054da49e8bb8445862cc03539cf9014d9c359bf881"
+    },
+    "885": {
+      "name": "notifications: the messages an attention item was written from",
+      "sha256": "d154ab6c401cd88171db5e99ef44017e63615e3ec48d5a9b863fe2b07f0d0a86"
     }
   },
-  "migrationsHash": "fc724a315117a6d8eea064e86e77cd0515090d68ad8b4cc39cfbdce3702b81a7",
+  "migrationsHash": "aedf77363b36589fb26a4428cf6e4a9ccf7edc624b6c36e57e53976b9e391b46",
   "schemaVersion": 1,
   "tables": {
     "account_links": {
@@ -5277,6 +5285,10 @@
         }
       ],
       "indexes": {
+        "audit_log_actor": {
+          "definition": "CREATE INDEX audit_log_actor ON audit_log (workspace_id, actor_id, seq)",
+          "unique": false
+        },
         "audit_log_agent": {
           "definition": "CREATE INDEX audit_log_agent ON audit_log (workspace_id, actor_id, seq) WHERE agent_id IS NOT NULL",
           "unique": false
@@ -40560,6 +40572,13 @@
           "primaryKey": 0,
           "type": "TEXT"
         },
+        "words_json": {
+          "default": null,
+          "generated": false,
+          "notNull": false,
+          "primaryKey": 0,
+          "type": "TEXT"
+        },
         "workspace_id": {
           "default": null,
           "generated": false,
@@ -43088,6 +43107,10 @@
         }
       ],
       "indexes": {
+        "outbox_actor": {
+          "definition": "CREATE INDEX outbox_actor ON outbox (workspace_id, json_extract(envelope, '$.actorid'), seq)",
+          "unique": false
+        },
         "outbox_pending_age": {
           "definition": "CREATE INDEX outbox_pending_age ON outbox (dispatched_at, created_at) WHERE dispatched_at IS NULL",
           "unique": false

@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "Úloha na dnes",
+  "todos.attention.dueTodayAccount": "Úloha „{title}“ má termín dnes ({date}).",
+  "todos.attention.open": "Otvoriť v Úlohách",
+  "todos.attention.overdueAccount": "Úloha „{title}“ je po termíne (termín: {date}).",
+  "todos.attention.overdueSince": "Úloha po termíne od {date}",
+  "todos.attention.process": "Úloha procesu s termínom dnes alebo po termíne",
+  "todos.attention.processReminder": "Pripomienka úlohy procesu s termínom",
+  "todos.attention.reminder": "Pripomienka termínu úlohy",
+  "todos.attention.reminderAccount": "Úloha „{title}“ má čoskoro termín.",
+  "todos.error.listNotFound": "Tento zoznam neexistuje alebo nie je s vami zdieľaný.",
+  "todos.error.notFound": "Táto úloha neexistuje alebo ju nemôžete zobraziť.",
   "todos.notify.assigned": "Máte novú úlohu od {actor}: {title}",
   "todos.notify.dates": "Používateľ {actor} zmenil termín úlohy „{title}“",
   "todos.notify.done": "Úloha „{title}“ je hotová. Dokončil ju používateľ {actor}",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "Úloha zo stretnutia čaká na vaše potvrdenie",
   "todos.notify.reminder": "Termín úlohy „{title}“ je {at}",
   "todos.notify.reopened": "Používateľ {actor} znovu otvoril úlohu „{title}“",
-  "todos.notify.spaceProposed": "Potvrďte úlohu: {title}"
+  "todos.notify.spaceProposed": "Potvrďte úlohu: {title}",
+  "todos.error.members": "Do úlohy možno pridať iba členov tejto organizácie.",
+  "todos.error.move": "Úlohu možno presúvať iba medzi zoznamami jej vlastníka. Ak ju chcete niekomu odovzdať, prideľte mu ju.",
 };

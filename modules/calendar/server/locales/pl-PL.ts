@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "Synchronizacja wstrzymana · {named, select, yes {{title}} other {Spotkanie bez tytułu}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {Wystąpienie: {occurrence}. } other {}}OWS nie może zaimportować tej reguły powtarzania. Sprawdź serię w Kalendarzu Google.",
   "calendar.syncConflict.roster": "{dated, select, yes {Wystąpienie: {occurrence}. } other {}}Google zwrócił niepełną listę gości. Zaktualizuj ją w Kalendarzu Google.",
-  "calendar.syncConflict.title": "Konflikt synchronizacji kalendarza · {named, select, yes {{title}} other {Spotkanie bez tytułu}}"
+  "calendar.syncConflict.title": "Konflikt synchronizacji kalendarza · {named, select, yes {{title}} other {Spotkanie bez tytułu}}",
+  "calendar.refusal.calendar": "Nie ma takiego kalendarza lub nie został Ci udostępniony.",
+  "calendar.refusal.event": "Nie ma takiego wydarzenia lub nie możesz go zobaczyć.",
+  "calendar.refusal.resource": "Tej sali lub zasobu nie można już zarezerwować. Wybierz coś innego.",
+  "calendar.refusal.external": "Nie połączono jeszcze zewnętrznego kalendarza.",
 };

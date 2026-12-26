@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "Neznáme",
   "admin.verify.upgrade": "Verzia servera: {version}. Pripravené: {ready}. Pracovný proces: {worker}.",
   "admin.verify.via": "Vykonal sa potvrdený krok nápravy „{title}“ pomocou {capability}{note}.",
-  "admin.verify.yes": "Áno"
+  "admin.verify.yes": "Áno",
+  "admin.refusal.step": "Tento krok nie je súčasťou plánu pre tento incident. Spustite diagnostiku znova.",
+  "admin.refusal.image": "Tento obrázok už nie je dostupný. Nahrajte ho znova.",
 };

@@ -14,4 +14,12 @@ export default {
   "office.review.staleReminderBody": "An agent worktree has been waiting for over {days} days. It was re-checked against the latest document.",
   "office.review.staleDiscardedTitle": "Stale agent draft discarded",
   "office.review.staleDiscardedBody": "An unmerged agent worktree was discarded after {days} days without confirmation.",
+  "office.refusal.file": "There is no such file, or it is not shared with you.",
+  "office.refusal.worktree": "This worktree no longer exists, or you cannot see it.",
+  "office.refusal.worktreeHidden": "Only people who may edit this document, and its reviewers, can open an agent’s worktree. It holds changes nobody has merged yet.",
+  "office.review.staleWaiting": "The draft by {agent} has waited {days, plural, one {# day} other {# days}} for confirmation.",
+  "office.review.staleConflict": "The draft by {agent} no longer fits the document. Someone else changed the same part.",
+  "office.review.staleDiscardRule": "It is discarded after {days, plural, one {# day} other {# days}} if nobody confirms it.",
+  "office.review.staleDiscarded": "The draft by {agent} was discarded because nobody confirmed it within {days, plural, one {# day} other {# days}}. The document has not changed.",
+  "office.review.openDraft": "Review draft",
 };

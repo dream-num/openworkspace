@@ -18,7 +18,8 @@
 .editor-name { display: inline-grid; align-items: center; min-width: 0; max-width: min(44vw, 560px); margin-inline-end: 4px; }
 .editor-name > span, .editor-name > input { grid-area: 1 / 1; min-width: 0; height: var(--ow-control-height-24); padding: 1px 6px; border: 1px solid transparent; border-radius: var(--ow-radius-xs); font: var(--ow-font-weight-bold) var(--ow-font-size-16)/var(--ow-font-line-20) var(--ow-font-family-display); }
 .editor-name > span { visibility: hidden; overflow: hidden; white-space: pre; }
-.editor-name > input { width: 100%; background: transparent; color: var(--ow-color-on-surface); text-overflow: ellipsis; }
+/* The input contributes a minimum target to the grid, then fills the width measured by the hidden name. */
+.editor-name > input { width: var(--ow-control-height-24); min-width: 100%; background: transparent; color: var(--ow-color-on-surface); text-overflow: ellipsis; }
 .editor-name > input:hover { border-color: var(--ow-color-outline-variant); }
 .editor-name > input:focus { border-color: var(--ow-color-focus-ring); background: var(--ow-color-surface); box-shadow: none; }
 .editor-tool { display: inline-grid; place-items: center; flex: 0 0 26px; width: 26px; height: var(--ow-control-height-26); padding: 0; border: 0; border-radius: var(--ow-radius-xs); background: transparent; color: var(--ow-color-on-surface-variant); }

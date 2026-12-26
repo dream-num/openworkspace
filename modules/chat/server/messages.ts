@@ -145,4 +145,6 @@ export default {
   "chat.standup.prompt.body": "Share your daily stand-up update for {date} before cut-off.",
   "chat.standup.remind.title": "Stand-up reminder",
   "chat.standup.remind.body": "Reminder: please share your daily stand-up update for {date} before cut-off.",
+  "chat.refusal.joinDirectly": "You can join this space without asking first.",
+  "chat.refusal.standup": "Set up a stand-up for this space first.",
 };

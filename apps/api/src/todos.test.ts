@@ -118,8 +118,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual([entry?.channels, entry?.input.properties.title.type, entry?.input.properties.due.type], [["http", "mcp", "cli", "automation"], "string", ["string", "null"]]);
     // Nobody else sees it.
     assert.equal((await app.capability("todos.item.get", { item: proposed.id }, hedy)).status, 404);
+    // The words are the person's, in the language they read; which capability helps is the hint, named as each way in names it.
     const refused = await tool("todos.item.get", { item: "nothing" });
-    assert.equal(refused.refused, true);
+    assert.deepEqual([refused.refused, refused.body.message, refused.body.hint], [true, "There is no such to-do, or you cannot see it.", "`todos_item_list` lists the to-dos you can see."]);
+    await http("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: 0 } } });
+    const missing = await app.capability("todos.item.get", { item: "nothing" }, grace);
+    assert.deepEqual([missing.status, missing.body.message, missing.body.hint], [404, "这项待办不存在，或者你无权查看。", "`todos.item.list` lists the to-dos you can see."]);
   });
 
   test(`${engine}: LAT-02 to LAT-05: confirmed without a date it is nowhere in the calendar; the block and the due date move apart, and the block goes and comes back`, async (t) => {

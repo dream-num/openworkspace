@@ -16,7 +16,7 @@ import { chatRoute, DEFAULT_QUICK_REACTIONS, type ChatAuthor, type ChatMessage, 
 import { snippet } from "@open-workspace/chat-contracts/text";
 import type { ResolvedCardOk } from "@open-workspace/core/resource-links";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { chatApi } from "./api";
+import { chatApi, type Page } from "./api";
 import { nameOf } from "./conversation-name";
 import { ConversationAvatar, type GroupAvatarSource } from "./GroupAvatar";
 import "./messages-widget.css";
@@ -250,7 +250,13 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
   const linger = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(leave, LINGER); };
   const settle = (talk: Talk, more?: Partial<ConversationView>) => change(views => views.map(view => view.id === talk.id ? { ...view, unread: 0, mentions: 0, markedUnread: false, ...more } : view));
   async function unread(talk: Talk) {
-    const { messages: [first] } = await chatApi.messages({ conversation: talk.id, after: talk.read, limit: 1 });
+    let first: ChatMessage | undefined;
+    for (let after: number | undefined = talk.read; after !== undefined && !first;) {
+      const page: Page = await chatApi.messages({ conversation: talk.id, after, limit: 20 });
+      // That someone joined, or that a message was taken back, was never unread: the first words that still stand were.
+      first = page.messages.find(({ notice, removed }) => !notice && !removed);
+      after = page.newer ? page.messages.at(-1)?.position : undefined;
+    }
     await chatApi.markUnread(talk.id, first?.id ?? talk.last);
     again();
   }

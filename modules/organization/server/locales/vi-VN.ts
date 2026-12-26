@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "Xung đột phân tách nhiệm vụ: phạm vi vai trò “{first}” của người này tại {parent} chồng lấn với “{second}” tại {place}{suffix}.",
   "organization.sod.root": "thư mục gốc của tổ chức (/)",
   "organization.sod.same": "Xung đột phân tách nhiệm vụ: người này không thể đồng thời giữ vai trò “{first}” và “{second}” tại {place}{suffix}.",
-  "organization.sod.wide": "Xung đột phân tách nhiệm vụ: phạm vi vai trò “{first}” trên toàn tổ chức của người này chồng lấn với “{second}” tại {place}{suffix}."
+  "organization.sod.wide": "Xung đột phân tách nhiệm vụ: phạm vi vai trò “{first}” trên toàn tổ chức của người này chồng lấn với “{second}” tại {place}{suffix}.",
+  "organization.refusal.lockedGroup": "Nhóm này có vai trò quản trị viên. Chỉ quản trị viên có quyền của các vai trò đó mới thay đổi được thành viên.",
+  "organization.refusal.selfEditable": "Mọi người có thể tự sửa {attribute, select, title {chức danh} other {địa điểm}} của mình, nên không thể dùng trường này để quyết định ai thuộc nhóm. Hãy tắt việc tự sửa trước.",
+  "organization.refusal.groupCreation": "Trong tổ chức của bạn, chỉ quản trị viên mới tạo được nhóm.",
+  "organization.refusal.alreadyMember": "Người này đã ở trong nhóm. Hãy đổi vai trò của họ trong danh sách thành viên.",
+  "organization.refusal.departed": "Người này đã rời tổ chức. Hãy đưa họ trở lại trước khi thay đổi.",
 };

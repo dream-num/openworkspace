@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "Không rõ",
   "admin.verify.upgrade": "Phiên bản máy chủ: {version}. Sẵn sàng: {ready}. Tiến trình xử lý: {worker}.",
   "admin.verify.via": "Đã thực hiện bước khắc phục đã xác nhận “{title}” qua {capability}{note}.",
-  "admin.verify.yes": "Có"
+  "admin.verify.yes": "Có",
+  "admin.refusal.step": "Bước này không nằm trong kế hoạch cho sự cố này. Hãy chạy lại chẩn đoán.",
+  "admin.refusal.image": "Hình ảnh này không còn nữa. Hãy tải lên lại.",
 };

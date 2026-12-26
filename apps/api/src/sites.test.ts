@@ -51,8 +51,8 @@ async function server(context: Parameters<typeof accountsServer>[0], database: "
   if (pg) context.after(() => pg.stop());
   const toolOf = async (name: string, input: object, headers: Headers) => {
     const answer = await made.mcp("tools/call", { name, arguments: input }, headers);
-    const result = answer.body.result as { isError?: boolean; content: { text: string }[] };
-    return { error: Boolean(result.isError), body: result.isError ? result.content[0].text : JSON.parse(result.content[0].text) };
+    const result = answer.body.result as { isError?: boolean; content: { text: string }[]; structuredContent?: { detail?: { version?: number } } };
+    return { error: Boolean(result.isError), body: result.isError ? result.content[0].text : JSON.parse(result.content[0].text), detail: result.structuredContent?.detail };
   };
   /** The page's frame for a Site, as the workspace's page asks for it. */
   const frame = (input: object, who: Headers) => made.call("POST", "/workspace-api/sites/frame", input, { ...who, origin: "http://127.0.0.1:4999" });
@@ -219,7 +219,8 @@ test(`${database}: a Site is made, changed from a version over HTTP and MCP, pre
   assert.match(changed.body.preview, /\/#\/sites\/preview\/.+\/2$/);
   const stale = await capability("sites.draft.update", { site, baseVersion: 1, put: [{ path: "index.html", content: "<h1>Old</h1>" }] }, ada);
   assert.equal(stale.status, 409);
-  assert.match(stale.body.message, /version 2/);
+  assert.match(stale.body.message, /^This has changed since you opened it\./);
+  assert.equal(stale.body.detail.version, 2);
   assert.equal((await capability("sites.draft.update", { site, baseVersion: 2, put: [{ path: "../secret", content: "x" }] }, ada)).status, 400);
   assert.equal((await capability("sites.draft.update", { site, baseVersion: 2, put: [{ path: "_workspace/bridge.js", content: "x" }] }, ada)).status, 400);
 
@@ -232,7 +233,8 @@ test(`${database}: a Site is made, changed from a version over HTTP and MCP, pre
   assert.deepEqual(versions.body.map((entry: { version: number; via?: string }) => [entry.version, entry.via ?? null]), [[3, "Claude"], [2, null], [1, null]]);
   const conflict = await tool("sites_draft_update", { site, baseVersion: 2, put: [{ path: "about.html", content: "<p>Late</p>" }] }, agent.headers);
   assert.equal(conflict.error, true);
-  assert.match(String(conflict.body), /version 3/);
+  assert.match(String(conflict.body), /^This has changed since you opened it\..*sites_project_get/s);
+  assert.equal(conflict.detail?.version, 3);
 
   // Another organization's caller does not find the Site at all.
   await organization("other", "Other");

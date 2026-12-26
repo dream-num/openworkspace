@@ -1,3 +1,4 @@
+import { chatMessages } from "./summary-messages.ts";
 import { chatTextsFor } from "./summary-messages.ts";
 import { fileCard } from "./capabilities.ts";
 import { readableFloor } from "./lifecycle.ts";
@@ -288,9 +289,7 @@ export function spaceManagement(deps: ManagementDeps) {
     const existing = await repository.member(context.workspace, space.id, context.actor.id);
     if (existing?.state === "active") throw new WorkspaceError("conflict", "You are already a member of this space.");
     if (!space.settings.joinApproval) {
-      throw new WorkspaceError("precondition_failed", "This space does not require approval to join. Join directly with chat.conversation.join.", {
-        hintCapabilities: ["chat.conversation.join"],
-      });
+      throw new WorkspaceError("precondition_failed", (await chatMessages(context))("chat.refusal.joinDirectly"), { hint: "Join with `chat.conversation.join`.", hintCapabilities: ["chat.conversation.join"] });
     }
     // AGH-221: The agent decides ONLY where the managers explicitly set an admission group rule AND moved
     // chat.join.admit to "free" in managed mode's rules. By default chat.join.admit is on "ask" so a manager decides.

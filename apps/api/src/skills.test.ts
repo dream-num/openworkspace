@@ -253,7 +253,7 @@ copilotScenario("Ada shares her skill with Bob, who takes a copy that is off; th
   assert.deepEqual(run!.skills?.map((entry) => entry.name), ["Tell everyone"]);
   const step = run!.steps.find((entry) => entry.capability === "modelsfixture.text.summarize")!;
   assert.equal(step.outcome, "refused");
-  assert.match(step.reason!, /copilot\.agentExternalActions is forbidden, set by the organization/);
+  assert.match(step.reason!, /“Agent actions outside the workspace” is “Forbidden”, set by the organization/);
   // What the rules say of outside mail is as without the skill.
   const explained = await ok<{ decision: string; rule: { key: string } }>("copilot.policy.explain", { capability: "mail.message.send" }, ada);
   assert.equal(explained.decision, "forbidden");

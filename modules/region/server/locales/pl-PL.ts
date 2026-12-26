@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "Niedozwolone miejsce docelowe dla danych organizacji: {kind, select, region {region {target}} other {{target}}}. Dozwolone cele zewnętrzne: {outside, select, yes {{permitted}} other {brak}}.",
   "region.policy.unavailable": "Nie można sprawdzić, gdzie dozwolone jest {action, select, store {przechowywanie} process {przetwarzanie} other {wysyłanie}} danych. Operacja wstrzymana. {reason}",
   "region.policy.unknown": "Wdrożenie nie zna regionu organizacji {region}. Operacje na danych są wstrzymane do czasu zarejestrowania regionu przez operatora.",
-  "region.policy.unspecified": "Zasady lokalizacji danych ograniczają miejsca docelowe, ale żadnego nie wskazano."
+  "region.policy.unspecified": "Zasady lokalizacji danych ograniczają miejsca docelowe, ale żadnego nie wskazano.",
+  "region.refusal.region": "Nie ma regionu {region}.",
+  "region.refusal.move": "W tej organizacji nie ma takiego przeniesienia.",
 };

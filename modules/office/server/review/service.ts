@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import type { NotificationText } from "@open-workspace/core/notification";
 import type { WorkspaceFile } from "@open-workspace/core/files";
 import { agentPage, type DocumentReviewSetting, type DocumentReviewUpdate, type DocumentWorktree, type ReviewLimit, type WorktreeParty, type WorktreePreview } from "@open-workspace/core/office-review";
 import {
@@ -23,6 +24,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import { token } from "@open-workspace/server-core/module";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { PendingChangesPort, PendingChangeWorktreePort } from "@open-workspace/server-core/pending-changes";
+import { texts } from "../texts.ts";
 import type { Collaboration } from "../collaboration.ts";
 import { officeEvents } from "../tools/events.ts";
 import type { HeadlessLicense } from "../tools/headless.ts";
@@ -201,7 +203,7 @@ export async function readsWorktree(documents: Documents, context: ExecutionCont
   if (await documents.allowed(callerOf(context), kept.file, "edit")) return true;
   return seesMerge(documents, context, kept, setting);
 }
-export const worktreeHidden = "Reading or joining an agent's worktree requires edit access to its document, or being one of its reviewers: it holds changes nobody has merged yet. Its state is shown by office.worktree.get.";
+export const worktreeHidden = "Reading or joining an agent's worktree requires edit access to its document, or being one of its reviewers: it holds changes nobody has merged yet.";
 
 export interface StaleSweepResult {
   checked: number;
@@ -221,7 +223,7 @@ export function documentReviews(options: ReviewOptions) {
 
   async function fileOf(context: ExecutionContext, id: string) {
     const file = await documents.find(callerOf(context), id);
-    if (!file) throw new WorkspaceError("not_found", "There is no file with that id. Use drive.file.list to see the ids.");
+    if (!file) throw new WorkspaceError("not_found", (await texts(context))("office.refusal.file"), { hint: "`drive.file.list` lists the files with their ids.", hintCapabilities: ["drive.file.list"] });
     if (!reviewKinds.includes(file.kind)) throw new WorkspaceError("invalid_input", `${file.name} is a ${file.kind} file. Only documents of the editors have this setting.`);
     return file;
   }
@@ -279,7 +281,7 @@ export function documentReviews(options: ReviewOptions) {
   async function found(context: ExecutionContext, id: string) {
     const kept = await repository.worktree(context.workspace, id);
     // A worktree of a document one cannot read is not found, as the document is not.
-    if (!kept || !await documents.find(callerOf(context), kept.file)) throw new WorkspaceError("not_found", "There is no worktree with that id. Use office.worktree.list to see a document's.");
+    if (!kept || !await documents.find(callerOf(context), kept.file)) throw new WorkspaceError("not_found", (await texts(context))("office.refusal.worktree"), { hint: "`office.worktree.list` lists a document's.", hintCapabilities: ["office.worktree.list"] });
     return kept;
   }
   function needEngine() {
@@ -750,6 +752,7 @@ export function documentReviews(options: ReviewOptions) {
           }).catch(() => undefined);
         }
         const actorLabel = wt.written.by.agent?.name ?? wt.written.by.app?.name ?? wt.written.by.name;
+        const gone = { id: "office.review.staleDiscardedBody", params: { days: discardDays } };
         await notifications?.notify(systemCtx, {
           recipients: [ownerId],
           includeActor: true,
@@ -757,7 +760,7 @@ export function documentReviews(options: ReviewOptions) {
           category: "review",
           key: `office.worktree.stale.discarded:${wt.id}`,
           title: { id: "office.review.staleDiscardedTitle" },
-          body: { id: "office.review.staleDiscardedBody", params: { days: discardDays } },
+          body: gone,
           link: `/#/file/${encodeURIComponent(wt.file)}`,
           resource: wt.pendingChangeId ? { type: "copilot.pending_change", id: wt.pendingChangeId } : { type: WORKTREE, id: wt.id },
           attention: {
@@ -765,11 +768,8 @@ export function documentReviews(options: ReviewOptions) {
             level: "P3",
             decision: false,
             requiresDetailReview: false,
-            account: `Unconfirmed agent draft by ${actorLabel} expired after ${discardDays} days and was discarded without changing the document.`,
-            facts: {
-              kind: "document",
-              summaryLines: [`Expired after ${discardDays} days without confirmation`, "Draft discarded cleanly; main document unchanged"],
-            },
+            account: { id: "office.review.staleDiscarded", params: { agent: actorLabel, days: discardDays } },
+            facts: { kind: "document", summaryLines: [gone] },
             provenance: {
               triggerKind: "routine",
               sourceKind: WORKTREE,
@@ -779,7 +779,7 @@ export function documentReviews(options: ReviewOptions) {
               suggestedByContent: false,
             },
             effect: {
-              summary: `Draft discarded after ${discardDays} days of inactivity.`,
+              summary: gone,
               canUndo: false,
               undoNote: "Expired drafts cannot be restored; ask the agent to generate a fresh draft if needed.",
             },
@@ -824,6 +824,10 @@ export function documentReviews(options: ReviewOptions) {
               { id: "discard", label: "Discard", capability: "copilot.pendingchange.discard", input: { id: wt.pendingChangeId }, fingerprint: "pending", destructive: true, style: "destructive" as const },
             ]
             : [];
+          const waiting: NotificationText = conflictMessage
+            ? { id: "office.review.staleConflict", params: { agent: actorLabel } }
+            : { id: "office.review.staleWaiting", params: { agent: actorLabel, days: resyncDays } };
+          const rule = { id: "office.review.staleDiscardRule", params: { days: discardDays } };
           await notifications?.notify(systemCtx, {
             recipients: [ownerId],
             includeActor: true,
@@ -840,16 +844,8 @@ export function documentReviews(options: ReviewOptions) {
               decision: true,
               requiresDetailReview: Boolean(conflictMessage),
               actions,
-              account: conflictMessage
-                ? `Agent draft by ${actorLabel} has waited ${resyncDays} days and now conflicts with main: ${conflictMessage}`
-                : `Agent draft by ${actorLabel} has waited ${resyncDays} days and was re-synced against main; it will expire after ${discardDays} days.`,
-              facts: {
-                kind: "document",
-                summaryLines: [
-                  conflictMessage ? `Merge conflict: ${conflictMessage}` : `Re-synced against main after ${resyncDays} days`,
-                  `Automatically discarded after ${discardDays} days if unconfirmed`,
-                ],
-              },
+              account: waiting,
+              facts: { kind: "document", summaryLines: [waiting, rule] },
               provenance: {
                 triggerKind: "routine",
                 sourceKind: WORKTREE,
@@ -859,12 +855,12 @@ export function documentReviews(options: ReviewOptions) {
                 suggestedByContent: false,
               },
               effect: {
-                summary: conflictMessage ?? `Pending agent draft expires after ${discardDays} days.`,
+                summary: conflictMessage ? waiting : rule,
                 ...(conflictMessage ? { conflicts: [conflictMessage] } : {}),
                 canUndo: true,
                 undoNote: "Confirmed document changes can be undone in one step.",
               },
-              secondLevelLinks: [{ kind: "diff", label: "Review draft", href: `/#/file/${encodeURIComponent(wt.file)}` }],
+              secondLevelLinks: [{ kind: "diff", label: { id: "office.review.openDraft" }, href: `/#/file/${encodeURIComponent(wt.file)}` }],
               canUndo: true,
             },
           }).catch(() => undefined);
@@ -952,7 +948,7 @@ export function documentReviews(options: ReviewOptions) {
     if (kept.file !== file) throw new WorkspaceError("not_found", "This worktree does not belong to the document.");
     await documents.protect?.(callerOf(context), file, "export");
     if (!await readsWorktree(documents, context, kept, await repository.review(context.workspace, file))) {
-      throw new WorkspaceError("forbidden", worktreeHidden);
+      throw new WorkspaceError("forbidden", (await texts(context))("office.refusal.worktreeHidden"), { hint: "`office.worktree.get` shows its state.", hintCapabilities: ["office.worktree.get"] });
     }
     return kept;
   }

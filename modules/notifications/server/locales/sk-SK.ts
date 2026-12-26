@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {Zhromaždená # informačná alebo zbalená položka} few {Zhromaždené # informačné alebo zbalené položky} many {Zhromaždených # informačnej alebo zbalenej položky} other {Zhromaždených # informačných alebo zbalených položiek}}.",
   "notifications.notice.delivery.upgrade": "Odosielanie sa po aktualizácii zastavilo. Pôvodný zoznam sa nedá overiť. Pred ďalším odoslaním skontrolujte, kto už oznam dostal.",
   "notifications.notice.delivery.audience": "Príjemcovia sa zmenili. Znova skontrolujte oznam.",
   "notifications.notice.delivery.author": "Autor už nemôže odosielať oznamy.",
@@ -43,5 +44,10 @@ export default {
   "notifications.test.body": "Odoslané o {time}. Ak vidíte toto upozornenie, zariadenie je nastavené.",
   "notifications.test.title": "Skúšobné upozornenie",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Podrobnosti upozornenia nie sú dostupné."
+  "notifications.unavailable": "Podrobnosti upozornenia nie sú dostupné.",
+  "notifications.attention.reason.delegated": "Zastupujete neprítomného kolegu.",
+  "notifications.attention.reason.delegatedWith": "Zastupujete neprítomného kolegu. {reason}",
+  "notifications.attention.reason.handedOver": "Odovzdal/a: {person}.",
+  "notifications.attention.reason.handedOverNote": "Odovzdal/a: {person}. {note}",
+  "notifications.attention.reason.escalated": "Nikto sa tomu nevenoval {minutes, plural, one {# minútu} few {# minúty} many {# minúty} other {# minút}}.",
 };

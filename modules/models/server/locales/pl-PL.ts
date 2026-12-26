@@ -28,5 +28,15 @@ export default {
   "models.provider.degraded.body": "Dostawcy modeli dla {use} są obecnie niedostępni. Standardowe reguły nadal działają bez modeli AI.",
   "models.provider.degraded.title": "Model AI jest niedostępny. Działają tylko reguły",
   "models.release.guardrail.breach.body": "Przekroczono limit procesu lub uwagi. Wdrożenie w dziale wycofano w jednym kroku. Szczegóły znajdziesz w historii wersji AI.",
-  "models.release.guardrail.breach.title": "P0: automatycznie wycofano wersję AI {release}"
+  "models.release.guardrail.breach.title": "P0: automatycznie wycofano wersję AI {release}",
+  "models.refusal.choice": "Nie można już wybrać modelu {model}. Wybierz inny model.",
+  "models.refusal.evaluateFirst": "Oceń ten model, zanim go wdrożysz.",
+  "models.refusal.tidy": "Twoja organizacja nie włączyła porządkowania dyktowanego tekstu dla żadnego wprowadzania głosowego.",
+  "models.learning.proposal.open": "Otwórz swoje dane treningowe",
+  "models.learning.erasure.open": "Otwórz dane treningowe",
+  "models.release.open": "Otwórz wersje AI",
+  "models.provider.open": "Otwórz połączenia AI",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Odsetek powodzeń za pierwszym razem} overdueShare {Udział opóźnień} discardRate {Wskaźnik odrzuceń} cardConfirmRate {Wskaźnik potwierdzeń kart} escalationRate {Wskaźnik eskalacji P0} detailOpenRate {Wskaźnik otwarć szczegółów} badFeedbackRate {Odsetek ocen „Źle”} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limit {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Czas cyklu w minutach} costPerCase {Koszt na przypadek w USD} satisfaction {Ocena zadowolenia} throughput {Przypadki na osobę tygodniowo} p0Alerts {Alerty P0 na osobę dziennie} timeToDecision {Czas podjęcia decyzji w minutach} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limit {limit, number})",
+  "models.refusal.replayBudget": "To odtworzenie kosztowałoby około {cost}, a z budżetu odtworzeń na ten miesiąc zostało {left}. Administrator może zwiększyć budżet.",
 };

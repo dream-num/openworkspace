@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "工作今天到期",
+  "todos.attention.dueTodayAccount": "工作「{title}」今天到期（{date}）。",
+  "todos.attention.open": "在工作中開啟",
+  "todos.attention.overdueAccount": "工作「{title}」已逾期（期限為 {date}）。",
+  "todos.attention.overdueSince": "工作自 {date} 起逾期",
+  "todos.attention.process": "流程工作今天到期或已逾期",
+  "todos.attention.processReminder": "流程工作期限提醒",
+  "todos.attention.reminder": "工作到期提醒",
+  "todos.attention.reminderAccount": "工作「{title}」即將到期。",
+  "todos.error.listNotFound": "這份清單不存在，或未與您共用。",
+  "todos.error.notFound": "這項工作不存在，或您無法查看。",
   "todos.notify.assigned": "{actor} 指派了一項工作給您：{title}",
   "todos.notify.dates": "{actor} 已變更「{title}」的期限",
   "todos.notify.done": "{actor} 已完成「{title}」",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "有一項會議待辦事項等您確認",
   "todos.notify.reminder": "「{title}」將於 {at} 到期",
   "todos.notify.reopened": "{actor} 已重新開啟「{title}」",
-  "todos.notify.spaceProposed": "請確認待辦事項：{title}"
+  "todos.notify.spaceProposed": "請確認待辦事項：{title}",
+  "todos.error.members": "只能將本組織的成員加入待辦事項。",
+  "todos.error.move": "待辦事項只能在其擁有者的清單之間移動。要交給其他人，請將其指派給對方。",
 };

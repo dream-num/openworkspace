@@ -526,10 +526,10 @@ export function createPendingChangesService(options: PendingChangesServiceOption
       attention: {
         kind: "copilot.pending_change",
         level: "P2",
-        levelReason: "Sampled card-only confirmation for quality verification (Part N.6)",
+        levelReason: { id: "copilot.notify.sampledReview.body" },
         decision: true,
         requiresDetailReview: false,
-        account: `Card-only confirmation sampled for verification: ${record.summary}`,
+        account: { id: "copilot.notify.sampledReview.title", params: { summary: record.summary } },
         facts,
         provenance,
         canUndo: record.canUndo,

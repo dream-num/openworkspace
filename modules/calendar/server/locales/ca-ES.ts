@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "Sincronització en pausa · {named, select, yes {{title}} other {Reunió sense títol}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {Repetició del {occurrence}. } other {}}OWS no pot importar aquesta regla de repetició. Revisa la sèrie a Google Calendar.",
   "calendar.syncConflict.roster": "{dated, select, yes {Repetició del {occurrence}. } other {}}Google només ha retornat una part de la llista de convidats. Actualitza-la a Google Calendar.",
-  "calendar.syncConflict.title": "Conflicte en sincronitzar el calendari · {named, select, yes {{title}} other {Reunió sense títol}}"
+  "calendar.syncConflict.title": "Conflicte en sincronitzar el calendari · {named, select, yes {{title}} other {Reunió sense títol}}",
+  "calendar.refusal.calendar": "Aquest calendari no existeix o no s’ha compartit amb tu.",
+  "calendar.refusal.event": "Aquest esdeveniment no existeix o no el pots veure.",
+  "calendar.refusal.resource": "Aquesta sala o recurs ja no es pot reservar. Tria-ne un altre.",
+  "calendar.refusal.external": "Encara no has connectat cap calendari extern.",
 };

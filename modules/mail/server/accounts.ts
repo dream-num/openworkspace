@@ -560,7 +560,7 @@ export function createAccounts(deps: AccountsDeps) {
   /** The caller's own connected mailbox through which another is reached: one that works. */
   async function ownMailbox(context: ExecutionContext, via: string) {
     const own = (await connectedOf(context.workspace, context.actor.id)).find((entry) => entry.address === via && (entry.kind ?? "personal") === "personal");
-    if (!own) throw new WorkspaceError("forbidden", `You have not connected ${via}. mail.account.list names the mailboxes you connected.`, { hintCapabilities: ["mail.account.list"] });
+    if (!own) throw new WorkspaceError("forbidden", (await texts(context))("mail.refusal.notConnected", { address: via }), { hint: "`mail.account.list` names the mailboxes you connected.", hintCapabilities: ["mail.account.list"] });
     if (own.provider === "imap") throw new WorkspaceError("unsupported", "A server reached by IMAP has no shared mailboxes the workspace can find.");
     if (own.state === "reconnect") throw reconnectError(own.address, own.reason);
     return own;
@@ -620,7 +620,7 @@ export function createAccounts(deps: AccountsDeps) {
      * to the workspace's callback, which finishes it as `finish`.
      */
     async connect(context: ExecutionContext, input: { provider: MailConnectKind; loginHint?: string }) {
-      if (input.provider === "imap") throw new WorkspaceError("invalid_input", "A mailbox on an IMAP server is added with its addresses and password (mail.account.imap.add), or by signing in at its servers' sign-in service (mail.account.imap.connect).", { hintCapabilities: ["mail.account.imap.add", "mail.account.imap.connect"] });
+      if (input.provider === "imap") throw new WorkspaceError("invalid_input", "A mailbox on an IMAP server is added with its addresses and password, or by signing in at its servers' sign-in service.", { hint: "Use `mail.account.imap.add` for a password and `mail.account.imap.connect` for a sign-in service.", hintCapabilities: ["mail.account.imap.add", "mail.account.imap.connect"] });
       await allowed(context, input.provider);
       const app = await application(context.workspace, input.provider);
       const endpoints = await settings.endpoints(context.workspace);
@@ -763,7 +763,7 @@ export function createAccounts(deps: AccountsDeps) {
       const own = await ownMailbox(context, via);
       await allowed(context, own.provider as MailConnectKind);
       if (own.provider !== "microsoft") {
-        throw new WorkspaceError("unsupported", "Gmail tells only the mailbox that delegates who its delegates are: a mailbox delegated to you is opened by its address (mail.account.shared.add).", { hintCapabilities: ["mail.account.shared.add"] });
+        throw new WorkspaceError("unsupported", (await texts(context))("mail.refusal.gmailShared"), { hint: "Open it by its address with `mail.account.shared.add`.", hintCapabilities: ["mail.account.shared.add"] });
       }
       if (!deps.probeShared) throw new WorkspaceError("not_configured", "This server cannot reach Microsoft 365.");
       const named = (await settings.microsoftShared(context.workspace)).filter((entry) => entry.address !== via);

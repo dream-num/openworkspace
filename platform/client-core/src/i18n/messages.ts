@@ -1755,4 +1755,7 @@ export default {
   "workspace.widget.failed": "This widget could not be loaded.",
   "workspace.widget.save": "Save",
   "workspace.widget.undone": "That did not work. Try again.",
+  "workspace.attention.defaultText.accept": "Accept",
+  "workspace.attention.defaultText.openApp": "Open in app",
+  "workspace.attention.defaultText.undo": "Undo change",
 } satisfies Record<string, string>;

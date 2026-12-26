@@ -108,7 +108,7 @@ export const voiceSettings: ServerConfigDefinition[] = [{
   default: [], scopes: ["organization"], effect: "live",
   normalize(value: ConfigValue) {
     const wrong = (value as string[]).find((entry) => !MODEL_USE_ID.test(entry));
-    if (wrong) throw new WorkspaceError("invalid_input", `${voiceKeys.tidy} lists uses by their ids, such as copilot.voice, not "${wrong}".`);
+    if (wrong) throw new WorkspaceError("invalid_input", `Uses are listed by their ids, such as copilot.voice, not "${wrong}".`, { detail: { setting: voiceKeys.tidy } });
     return value;
   },
 }, {

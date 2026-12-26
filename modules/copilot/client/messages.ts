@@ -1989,4 +1989,5 @@ export default {
   "copilot.desk.sample.replyAsked": "Find messages I have not answered",
   "copilot.desk.sample.notes": "Put the stand-up notes into the project",
   "copilot.desk.sample.notesAsked": "Keep the notes of this morning’s stand-up",
+  "copilot.rules.level.ownGroup": "one of your groups",
 } satisfies Record<string, string>;

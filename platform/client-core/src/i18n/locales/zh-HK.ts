@@ -3455,5 +3455,8 @@ export default {
   "workspace.capability.workspace.address.configure": "設定工作區存取網址",
   "workspace.capability.workspace.address.get": "查看工作區存取網址",
   "workspace.resourceCard.copyNamedLink": "複製「{name}」的連結",
-  "workspace.resourceCard.copyFailed": "無法複製連結。"
+  "workspace.resourceCard.copyFailed": "無法複製連結。",
+  "workspace.attention.defaultText.accept": "接受",
+  "workspace.attention.defaultText.openApp": "在應用程式中開啟",
+  "workspace.attention.defaultText.undo": "撤銷更改",
 };

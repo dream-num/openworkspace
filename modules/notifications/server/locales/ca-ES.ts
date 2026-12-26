@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {S’ha recollit # element informatiu o replegat} other {S’han recollit # elements informatius o replegats}}.",
   "notifications.notice.delivery.upgrade": "Enviament aturat després de l’actualització. No es pot verificar la llista original. Comprova qui ja ha rebut l’avís abans de reenviar-lo.",
   "notifications.notice.delivery.audience": "Els destinataris han canviat. Torna a revisar l’avís.",
   "notifications.notice.delivery.author": "L’autor ja no pot enviar avisos.",
@@ -43,5 +44,10 @@ export default {
   "notifications.test.body": "Enviada a les {time}. Si veus aquesta notificació, el dispositiu ja està configurat.",
   "notifications.test.title": "Notificació de prova",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Els detalls de la notificació no estan disponibles."
+  "notifications.unavailable": "Els detalls de la notificació no estan disponibles.",
+  "notifications.attention.reason.delegated": "Substitueixes una persona que és absent.",
+  "notifications.attention.reason.delegatedWith": "Substitueixes una persona que és absent. {reason}",
+  "notifications.attention.reason.handedOver": "Transferit per {person}.",
+  "notifications.attention.reason.handedOverNote": "Transferit per {person}: {note}",
+  "notifications.attention.reason.escalated": "Ningú no se n’ha ocupat en {minutes, plural, one {# minut} other {# minuts}}.",
 };

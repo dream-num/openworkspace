@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "已暫停同步 · {named, select, yes {{title}} other {無標題會議}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {原定時間為 {occurrence}。} other {}}OWS 無法匯入這項重複規則。請在 Google 日曆檢視這個會議系列。",
   "calendar.syncConflict.roster": "{dated, select, yes {原定時間為 {occurrence}。} other {}}Google 只傳回部分邀請對象。請在 Google 日曆更新名單。",
-  "calendar.syncConflict.title": "日曆同步衝突 · {named, select, yes {{title}} other {無標題會議}}"
+  "calendar.syncConflict.title": "日曆同步衝突 · {named, select, yes {{title}} other {無標題會議}}",
+  "calendar.refusal.calendar": "找不到此日曆，或未與你共用。",
+  "calendar.refusal.event": "找不到此活動，或你無權查看。",
+  "calendar.refusal.resource": "此會議室或資源已無法預訂。請選擇其他資源。",
+  "calendar.refusal.external": "你尚未連接外部日曆。",
 };

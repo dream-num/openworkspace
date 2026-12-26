@@ -5,6 +5,7 @@ import { TIDY_MAX_CHARACTERS, VOICE_TIDY, voiceTidiedSchema, type VoiceTidied } 
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ModelFeatureDeclaration, ModelService, ModelUseDeclaration } from "@open-workspace/server-core/models";
+import { refusalMessages } from "./refusals.ts";
 import type { DeclaredUse } from "./calls.ts";
 import { voiceChoices } from "./voice-settings.ts";
 
@@ -158,7 +159,7 @@ export function tidying({ models, uses, configuration }: TidyOptions) {
       const ready = await models.available(TIDY_USE, context);
       if (ready.state !== "ready") return ready;
       if ((await voiceChoices(configuration, context)).tidy.length) return ready;
-      return { state: "not_enabled", reason: "Tidying what is said is not turned on for any voice input in your organization. An administrator names the uses in Admin › Apps › Models (models.voice.tidy)." };
+      return { state: "not_enabled", reason: (await refusalMessages(context))("models.refusal.tidy") };
     },
     run: ((input: { use: string; text: string; language?: string }, context: ExecutionContext) => tidy(input, context)) as Capability["run"],
   };

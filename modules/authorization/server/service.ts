@@ -95,7 +95,7 @@ const levelWords: Record<string, string> = {
 };
 /** The refusal of an agent's call by one of its rules, saying which rule and who set it (WSA-065). */
 const agentRefusal = (verb: string, limit: AgentLimit) => new WorkspaceError("forbidden",
-  `${verb} is not for this agent: ${limit.access === "off" ? "it may not use this app" : "it may only read here"}, by ${limit.rule ?? "its rules"}, set by ${levelWords[limit.level ?? "default"] ?? limit.level}.`,
+  `${verb} is not for this agent: ${limit.access === "off" ? "it may not use this app" : "it may only read here"}. That rule was set by ${levelWords[limit.level ?? "default"] ?? limit.level}.`,
   { detail: { access: limit.access, ...(limit.rule && limit.level ? { resolution: "forbidden_by_policy", rule: limit.rule, level: limit.level } : {}) } });
 const article = (role: Role) => `${/^[aeiou]/.test(role) ? "an" : "a"} ${role}`;
 // Keep removals of default grants apart from the grants that confer a role.

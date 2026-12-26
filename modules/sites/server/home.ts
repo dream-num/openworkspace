@@ -11,6 +11,7 @@ import type { AccessList, Authorization } from "@open-workspace/server-core/auth
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
+import { changedRefusal } from "@open-workspace/server-core/refusals";
 import { siteRef, type SiteAccessService } from "./access.ts";
 import { checkedNavigation, personOf, releaseOf } from "./drafts.ts";
 import type { SitesRepository, StoredHome } from "./repository.ts";
@@ -199,10 +200,10 @@ export function homeCapabilities(options: HomeOptions): Capability[] {
       const current = await inside.home(context.workspace);
       if (!current) throw new WorkspaceError("not_found", NOT_DESIGNATED);
       if (expected !== undefined && expected !== current.version) {
-        throw new WorkspaceError("conflict", `The company home changed since version ${expected}: it is at version ${current.version} now. Read it again with sites.home.settings.get.`);
+        throw await changedRefusal(context, "sites.home.settings.get", current.version);
       }
       const changed: StoredHome = { ...current, ...await next(current), version: current.version + 1, updatedAt: now(), updatedBy: personOf(context) };
-      if (!await inside.putHome(changed, current.version)) throw new WorkspaceError("conflict", "Someone else changed the company home at the same moment. Read it again and send the change once more.");
+      if (!await inside.putHome(changed, current.version)) throw await changedRefusal(context, "sites.home.settings.get");
       await announce(context, "sites.home.updated", { site: changed.site, fields }, changed.site);
       return changed;
     });
@@ -233,7 +234,7 @@ export function homeCapabilities(options: HomeOptions): Capability[] {
     const run = <T,>(id: string, input: object) => registry.execute(id, input, inner) as Promise<T>;
     // A shared drive's root is a project of the catalog: a folder is not one.
     const usable = wanted && await documents.entry(context.workspace, wanted).then((entry) => entry && entry.kind === "project" && !entry.trashedAt && !entry.inTrash);
-    if (wanted && !usable && wanted !== (await repository.home(context.workspace))?.drive) throw new WorkspaceError("invalid_input", "That is not a shared drive of this organization. drive.drive.list gives the ones you are a member of.");
+    if (wanted && !usable && wanted !== (await repository.home(context.workspace))?.drive) throw new WorkspaceError("invalid_input", "That is not a shared drive of this organization.", { hint: "`drive.drive.list` gives the ones you are a member of.", hintCapabilities: ["drive.drive.list"] });
     const drive = usable ? wanted : (await run<{ id: string }>("drive.drive.create", { name: named })).id;
     if (owner !== context.actor.id) {
       await run("drive.admin.file.transfer", { id: site, to: context.actor.id });
@@ -325,7 +326,7 @@ export function homeCapabilities(options: HomeOptions): Capability[] {
         designatedAt: at, designatedBy: personOf(context), updatedAt: at, updatedBy: personOf(context),
       };
       await repository.atomically(async (inside) => {
-        if (!await inside.putHome(home, current?.version ?? 0)) throw new WorkspaceError("conflict", "Someone else changed the company home at the same moment. Read it again with sites.home.settings.get.");
+        if (!await inside.putHome(home, current?.version ?? 0)) throw await changedRefusal(context, "sites.home.settings.get");
         await announce(context, "sites.home.designated", { site, ...(current && current.site !== site ? { previous: current.site } : {}) }, site);
       });
       return settings(context, home);

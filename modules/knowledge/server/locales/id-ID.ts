@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "Sumber yang ditandai pengguna karena “{reason}”: {count, number}. Temuan kedaluwarsa atau konflik: {conflicts, number}. Periksa sumber di Admin › Aplikasi › Pengetahuan sebelum menyetel model.",
   "knowledge.notify.sourceReview.missingSources": "sumber tidak ada",
   "knowledge.notify.sourceReview.outOfDate": "informasi usang",
-  "knowledge.notify.sourceReview.title": "Peninjauan sumber pengetahuan diminta ({reason})"
+  "knowledge.notify.sourceReview.title": "Peninjauan sumber pengetahuan diminta ({reason})",
+  "knowledge.notify.conflict.accept": "Terima opsi {number}",
+  "knowledge.notify.open": "Buka konflik pengetahuan",
 };

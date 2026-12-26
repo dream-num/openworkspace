@@ -1973,6 +1973,8 @@ for (const engine of engines) {
 
       const refused = await capability("models.release.replay", { releaseId: rel.id }, ada);
       assert.equal(refused.status, 429, `Replay over models.budget.replay must be refused with 429, got ${refused.status}: ${JSON.stringify(refused.body)}`);
+      // The person reads what it would cost and what is left, with the small amounts a replay really costs.
+      assert.match(String(refused.body.message), /^This replay would cost about \$0\.\d+, and \$0\.001 of this month’s replay budget is left\./);
 
       // 2. Raise `models.budget.replay` to $10 -> preview clears and replay executes under meter="replay"
       //    while intercepting model-emitted side-effect tool calls (`mail_message_send`, `drive_file_delete`)!

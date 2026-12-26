@@ -3455,5 +3455,8 @@ export default {
   "workspace.capability.workspace.address.configure": "Nastaviť adresu pracovného priestoru",
   "workspace.capability.workspace.address.get": "Zobraziť adresu pracovného priestoru",
   "workspace.resourceCard.copyNamedLink": "Kopírovať odkaz na „{name}“",
-  "workspace.resourceCard.copyFailed": "Odkaz sa nepodarilo skopírovať."
+  "workspace.resourceCard.copyFailed": "Odkaz sa nepodarilo skopírovať.",
+  "workspace.attention.defaultText.accept": "Prijať",
+  "workspace.attention.defaultText.openApp": "Otvoriť v aplikácii",
+  "workspace.attention.defaultText.undo": "Vrátiť zmenu späť",
 };

@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "Sincronização pausada · {named, select, yes {{title}} other {Reunião sem título}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {Ocorrência de {occurrence}. } other {}}O OWS não pode importar essa regra de recorrência. Confira a série no Google Agenda.",
   "calendar.syncConflict.roster": "{dated, select, yes {Ocorrência de {occurrence}. } other {}}O Google retornou apenas parte da lista de convidados. Atualize a lista no Google Agenda.",
-  "calendar.syncConflict.title": "Conflito na sincronização da agenda · {named, select, yes {{title}} other {Reunião sem título}}"
+  "calendar.syncConflict.title": "Conflito na sincronização da agenda · {named, select, yes {{title}} other {Reunião sem título}}",
+  "calendar.refusal.calendar": "Esta agenda não existe ou não foi compartilhada com você.",
+  "calendar.refusal.event": "Este evento não existe ou você não pode vê-lo.",
+  "calendar.refusal.resource": "Esta sala ou recurso não pode mais ser reservado. Escolha outro.",
+  "calendar.refusal.external": "Você ainda não conectou uma agenda externa.",
 };

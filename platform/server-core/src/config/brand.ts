@@ -227,7 +227,7 @@ export const brandShapes = ["default", "soft", "square"] as const;
 
 const image = (value: ConfigValue) => {
   if (typeof value !== "string" || !BRAND_IMAGE.test(value)) {
-    throw new WorkspaceError("invalid_input", "A brand's mark is set by sending the image (admin.brand.image.set), which keeps it and writes its reference here. An address or a file name is not one.");
+    throw new WorkspaceError("invalid_input", "A brand's mark is an uploaded image. An address or a file name is not one.", { hint: "Send the image with `admin.brand.image.set`, which keeps it and writes its reference here.", hintCapabilities: ["admin.brand.image.set"] });
   }
   return value;
 };

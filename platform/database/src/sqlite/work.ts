@@ -196,8 +196,11 @@ export function sqliteAudit(database: SqliteDatabase): AuditRepository {
       // A prefix compared as text, so that `%` and `_` in it are themselves and not patterns.
       if (kind) { where.push("substr(capability, 1, length(?)) = ?"); values.push(kind, kind); }
       if (resource) { where.push("resource_id = ?"); values.push(resource); }
-      if (from !== undefined) { where.push("at >= ?"); values.push(from); }
-      if (to !== undefined) { where.push("at < ?"); values.push(to); }
+      // SQLite takes the index by time for a period and then reads everyone's records in it. The sign keeps it from
+      // that index when one person is asked about, whose own records (audit_log_actor) are the fewer.
+      const when = actor ? "+at" : "at";
+      if (from !== undefined) { where.push(`${when} >= ?`); values.push(from); }
+      if (to !== undefined) { where.push(`${when} < ?`); values.push(to); }
       if (task) { where.push("activity_task = ?"); values.push(task); }
       if (operation) { where.push("operation_id = ?"); values.push(operation); }
       if (grant) { where.push("grant_id = ?"); values.push(grant); }

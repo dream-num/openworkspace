@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "已逾期：{title}",
   "chat.welcome.greeting": "歡迎 {names} 加入「{space}」！",
   "chat.welcome.rules": "聊天室規則：",
-  "chat.welcome.start": "從這裡開始："
+  "chat.welcome.start": "從這裡開始：",
+  "chat.refusal.joinDirectly": "你可以直接加入此聊天室，不需要申請。",
+  "chat.refusal.standup": "請先為此聊天室設定站立會議。",
 };

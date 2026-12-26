@@ -518,7 +518,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("workspace.request.decide", { id: request, decision: "approve" }, ada);
     const refused = await tool("automation_connector_add", own, assistant.headers);
     assert.equal(refused.isError, true);
-    assert.match(refused.text, /automation\.peopleAddServers/);
+    assert.match(refused.text, /does not let people add or change MCP servers of their own/);
     // On: Ada adds hers, over MCP, connected with her key at once.
     await ok("admin.setting.change", { key: "automation.peopleAddServers", value: true, expectedVersion: 0 }, hedy);
     assert.equal((await w.offeredTo(ada)).mayAdd, true);
@@ -611,7 +611,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const send = await w.flow(ada, "archive", [{ task: write(archive.id, "create_task", { opportunity: "op-1", title: "Archive" }) }]);
     const run = await w.settledRun(await w.turnOnAndRun(ada, send), ada);
     assert.deepEqual([run.state, run.steps[0].error?.code], ["failed", "forbidden"]);
-    assert.match(run.steps[0].error?.message ?? "", /^Nothing is sent to US Archive: This organization's data may not be sent to region us-east\. .*The rule is the organization's residency policy, region\.sendDestinations\.$/);
+    assert.match(run.steps[0].error?.message ?? "", /^Nothing was sent to US Archive\. This organization's data may not be sent to region us-east\./);
     assert.equal((await stub<object[]>("/stub/tasks")).length, 0);
     // The same through the agent's way in: Copilot gets the refusal as the tool's answer, with the rule.
     assert.equal((await capability("automation.connection.write", { connector: archive.id, operation: "create_task" }, ada)).status, 404, "not served over HTTP");

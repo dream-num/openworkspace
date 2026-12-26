@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "Tarefa que vence hoje",
+  "todos.attention.dueTodayAccount": "A tarefa “{title}” vence hoje ({date}).",
+  "todos.attention.open": "Abrir em Tarefas",
+  "todos.attention.overdueAccount": "A tarefa “{title}” está em atraso (prazo: {date}).",
+  "todos.attention.overdueSince": "Tarefa em atraso desde {date}",
+  "todos.attention.process": "Tarefa de um processo que vence hoje ou está em atraso",
+  "todos.attention.processReminder": "Lembrete de uma tarefa de processo com prazo",
+  "todos.attention.reminder": "Lembrete de vencimento da tarefa",
+  "todos.attention.reminderAccount": "A tarefa “{title}” vence em breve.",
+  "todos.error.listNotFound": "Esta lista não existe ou não foi compartilhada com você.",
+  "todos.error.notFound": "Esta tarefa não existe ou você não pode vê-la.",
   "todos.notify.assigned": "{actor} atribuiu uma tarefa a você: {title}",
   "todos.notify.dates": "{actor} alterou o prazo de “{title}”",
   "todos.notify.done": "{actor} concluiu “{title}”",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "Uma ação da reunião aguarda sua confirmação",
   "todos.notify.reminder": "“{title}” vence às {at}",
   "todos.notify.reopened": "{actor} reabriu “{title}”",
-  "todos.notify.spaceProposed": "Confirme a tarefa: {title}"
+  "todos.notify.spaceProposed": "Confirme a tarefa: {title}",
+  "todos.error.members": "Somente membros desta organização podem ser adicionados a uma tarefa.",
+  "todos.error.move": "Uma tarefa só pode ser movida entre as listas do proprietário. Atribua a tarefa a alguém para repassá-la.",
 };

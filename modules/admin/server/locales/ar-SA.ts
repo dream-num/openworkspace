@@ -355,5 +355,7 @@ export default {
   "admin.verify.unknown": "غير معروف",
   "admin.verify.upgrade": "إصدار الخادم: {version}. جاهز: {ready}. عملية التنفيذ: {worker}.",
   "admin.verify.via": "نُفّذت خطوة المعالجة المؤكدة «{title}» عبر {capability}{note}.",
-  "admin.verify.yes": "نعم"
+  "admin.verify.yes": "نعم",
+  "admin.refusal.step": "هذه الخطوة ليست ضمن خطة هذه الحادثة. شغّل التشخيص مرة أخرى.",
+  "admin.refusal.image": "لم تعد هذه الصورة متاحة. حمّلها مرة أخرى.",
 };

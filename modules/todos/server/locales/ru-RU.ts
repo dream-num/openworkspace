@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "Срок задачи — сегодня",
+  "todos.attention.dueTodayAccount": "Срок задачи «{title}» — сегодня ({date}).",
+  "todos.attention.open": "Открыть в задачах",
+  "todos.attention.overdueAccount": "Задача «{title}» просрочена (срок — {date}).",
+  "todos.attention.overdueSince": "Задача просрочена с {date}",
+  "todos.attention.process": "Задача процесса со сроком сегодня или просроченная",
+  "todos.attention.processReminder": "Напоминание о задаче процесса со сроком",
+  "todos.attention.reminder": "Напоминание о сроке задачи",
+  "todos.attention.reminderAccount": "Скоро срок задачи «{title}».",
+  "todos.error.listNotFound": "Такого списка нет, или вам не открыли к нему доступ.",
+  "todos.error.notFound": "Такой задачи нет, или у вас нет доступа к ней.",
   "todos.notify.assigned": "Вам назначена задача от {actor}: {title}",
   "todos.notify.dates": "Срок задачи «{title}» изменён пользователем {actor}",
   "todos.notify.done": "Задача «{title}» выполнена. Исполнитель: {actor}",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "Задача со встречи ждёт вашего подтверждения",
   "todos.notify.reminder": "Срок задачи «{title}» — {at}",
   "todos.notify.reopened": "Задача «{title}» снова открыта пользователем {actor}",
-  "todos.notify.spaceProposed": "Подтвердите задачу: {title}"
+  "todos.notify.spaceProposed": "Подтвердите задачу: {title}",
+  "todos.error.members": "К задаче можно добавить только участников этой организации.",
+  "todos.error.move": "Задачу можно перемещать только между списками её владельца. Чтобы передать её другому, назначьте её этому человеку.",
 };

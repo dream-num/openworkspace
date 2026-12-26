@@ -273,7 +273,7 @@ test("GAT-31: a move is planned, authorized, copied, switched in one step and fo
 
   // Planning is the organization's, and moves nothing.
   await assert.rejects(call(ops.planMigration, { target: "eu-central" }, grace), refused("forbidden", /Only the organization's administrators plan/));
-  await assert.rejects(call(ops.planMigration, { target: "nowhere" }), refused("not_found", /No region nowhere is registered/));
+  await assert.rejects(call(ops.planMigration, { target: "nowhere" }), refused("not_found", /There is no region nowhere/));
   await assert.rejects(call(ops.planMigration, { target: "local-primary" }), refused("conflict", /already belongs/));
   const plan = await call<MigrationView>(ops.planMigration, { target: "eu-central", note: "Before the audit" });
   assert.deepEqual([plan.state, plan.source, plan.target, plan.ready, plan.version, plan.oldCopiesDays, plan.note, plan.requestedBy], ["planned", "local-primary", "eu-central", true, 1, 7, "Before the audit", { id: "hedy", name: "Hedy" }]);

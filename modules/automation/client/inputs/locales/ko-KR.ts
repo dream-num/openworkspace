@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "활성화된 분류 라벨의 정의 ID입니다.",
   "flows.actionInput.drive.file.label.set.values.hint": "선언된 필드 ID를 키로 사용해 값을 입력하세요.",
   "flows.actionInput.drive.file.list.folder.hint": "이 폴더 바로 아래의 파일만 나열합니다.",
+  "flows.actionInput.drive.file.list.ids.hint": "이 파일만 읽습니다. 볼 수 없거나 휴지통에 있는 파일은 제외됩니다.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "라벨에 선언된 필드의 ID입니다.",
   "flows.actionInput.drive.file.list.labelField.hint": "라벨 ID와 함께 사용하여 필드 값이 정확히 일치하는 항목을 찾습니다.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "필드 형식과 값이 정확히 일치해야 합니다.",

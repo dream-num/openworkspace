@@ -28,6 +28,8 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import { modelSetupReason } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { getMinimumGroupSize, smallGroupMessage, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
+import { refusalMessages } from "./refusals.ts";
 import { hasConfiguredModel } from "./calls.ts";
 import { resolveEffectiveMemberCaptureSwitches } from "./learning-policy.ts";
 import type { LearningRepository } from "./learning-repository.ts";
@@ -210,9 +212,9 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     return false;
   };
 
-  const requirePrivilege = async (context: ExecutionContext, privilegeIds: string[], reason: string) => {
+  const requirePrivilege = async (context: ExecutionContext, privilegeIds: string[]) => {
     if (!(await hasPrivilege(context, privilegeIds))) {
-      throw forbidden(reason);
+      throw await privilegeRefusal(context, privilegeIds);
     }
   };
 
@@ -391,7 +393,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     }, async (input, context) => {
       const scope: LearningProposalScope = input.targetScope ?? "personal";
       if (scope === "organization") {
-        await requirePrivilege(context, ["models.learning.manage"], "Scanning organization-wide skill proposals requires models.learning.manage.");
+        await requirePrivilege(context, ["models.learning.manage"]);
       } else {
         requirePerson(context);
       }
@@ -575,7 +577,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
                     style: "outlined",
                   },
                 ],
-                secondLevelLinks: [{ kind: "flow", label: "Review in Your learning data", href: "/#/my-learning" }],
+                secondLevelLinks: [{ kind: "flow", label: { id: "models.learning.proposal.open" }, href: "/#/my-learning" }],
               },
             }).catch(() => undefined);
           }
@@ -622,7 +624,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     }, async (input, context) => {
       const scope: LearningProposalScope = input.targetScope ?? "personal";
       if (scope === "organization") {
-        await requirePrivilege(context, ["models.learning.manage"], "Viewing organization-wide learning proposals requires models.learning.manage.");
+        await requirePrivilege(context, ["models.learning.manage"]);
         const proposals = await processOpsRepository.listProposals(context.workspace, {
           targetScope: "organization",
           ...(input.kind ? { kind: input.kind } : {}),
@@ -685,7 +687,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
           throw forbidden("Personal learning proposals can only be decided by the employee they belong to (Part L.6).");
         }
       } else {
-        await requirePrivilege(context, ["models.learning.manage"], "Deciding organization-wide learning proposals requires models.learning.manage.");
+        await requirePrivilege(context, ["models.learning.manage"]);
       }
 
       // Enforce one-time decision state machine (Finding #10).
@@ -898,7 +900,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         },
       },
     }, async (_input, context) => {
-      await requirePrivilege(context, ["models.learning.manage", "models.process.manage"], "Reading specialist training readiness cards requires models.learning.manage.");
+      await requirePrivilege(context, ["models.learning.manage", "models.process.manage"]);
       const since30d = now() - 30 * 86_400_000;
       const [tasks, captures, traces, replays, usage30d, minSize] = await Promise.all([
         processOpsRepository.listTasks(context.workspace),
@@ -1022,7 +1024,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         properties: { acknowledgments: { type: "array", items: { type: "object" } } },
       },
     }, async (_input, context) => {
-      await requirePrivilege(context, ["models.learning.manage"], "Reading regional duty acknowledgments requires models.learning.manage.");
+      await requirePrivilege(context, ["models.learning.manage"]);
       return { acknowledgments: await processOpsRepository.listConsentAcks(context.workspace) };
     }),
 
@@ -1047,7 +1049,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         properties: { assets: { type: "array", items: { type: "object" } } },
       },
     }, async (input, context) => {
-      await requirePrivilege(context, ["models.assets.manage", "models.learning.manage"], "Listing trained specialist model assets requires models.assets.manage.");
+      await requirePrivilege(context, ["models.assets.manage", "models.learning.manage"]);
       const assets = await processOpsRepository.listTrainedAssets(context.workspace, input.status);
       // Redact encryptedRef on list — disclosed only via audited models.asset.export (Finding #11).
       return { assets: assets.map(redactAsset) };
@@ -1090,7 +1092,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         },
       },
     }, async (input, context) => {
-      await requirePrivilege(context, ["models.assets.manage"], "Registering trained model assets requires the models.assets.manage privilege.");
+      await requirePrivilege(context, ["models.assets.manage"]);
       const name = input.name.trim();
       const baseModel = input.baseModel.trim();
       const baseLicense = input.baseLicense.trim();
@@ -1144,7 +1146,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
       },
       output: { type: "object", required: ["asset"], properties: { asset: { type: "object" } } },
     }, async (input, context) => {
-      await requirePrivilege(context, ["models.assets.manage"], "Evaluating trained model assets requires models.assets.manage.");
+      await requirePrivilege(context, ["models.assets.manage"]);
       const existing = await processOpsRepository.getTrainedAsset(context.workspace, input.id);
       if (!existing) throw notFound(`Trained model asset "${input.id}" was not found.`);
       if (existing.status === "retired") throw precondition("Cannot evaluate a retired trained model asset.");
@@ -1194,12 +1196,12 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
       },
       output: { type: "object", required: ["asset"], properties: { asset: { type: "object" } } },
     }, async ({ id }, context) => {
-      await requirePrivilege(context, ["models.assets.manage"], "Promoting trained model assets requires models.assets.manage.");
+      await requirePrivilege(context, ["models.assets.manage"]);
       const existing = await processOpsRepository.getTrainedAsset(context.workspace, id);
       if (!existing) throw notFound(`Trained model asset "${id}" was not found.`);
       if (existing.status === "retired") throw precondition("Cannot promote a retired trained model asset.");
       if (existing.status === "registered") {
-        throw precondition("Trained model asset must pass models.asset.evaluate before promotion (Part L.7).");
+        throw new WorkspaceError("precondition_failed", (await refusalMessages(context))("models.refusal.evaluateFirst"), { hint: "Evaluate it with `models.asset.evaluate`.", hintCapabilities: ["models.asset.evaluate"] });
       }
       const updated: TrainedAssetRecord = { ...existing, status: "promoted", promotedBy: context.actor.id };
       await writeAudit(context, "models.asset.promote", { resource: { workspace: context.workspace, type: "models.asset", id } }, true);
@@ -1239,7 +1241,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
         },
       },
     }, async ({ id }, context) => {
-      await requirePrivilege(context, ["models.assets.manage"], "Exporting trained specialist model assets requires the models.assets.manage privilege (Part L.7).");
+      await requirePrivilege(context, ["models.assets.manage"]);
       const existing = await processOpsRepository.getTrainedAsset(context.workspace, id);
       if (!existing) throw notFound(`Trained model asset "${id}" was not found.`);
       if (existing.status === "retired") throw precondition("Cannot export a retired trained model asset.");
@@ -1274,7 +1276,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
       },
       output: { type: "object", required: ["asset"], properties: { asset: { type: "object" } } },
     }, async ({ id }, context) => {
-      await requirePrivilege(context, ["models.assets.manage"], "Retiring trained model assets requires models.assets.manage.");
+      await requirePrivilege(context, ["models.assets.manage"]);
       const existing = await processOpsRepository.getTrainedAsset(context.workspace, id);
       if (!existing) throw notFound(`Trained model asset "${id}" was not found.`);
       const updated: TrainedAssetRecord = { ...existing, status: "retired", retiredBy: context.actor.id };

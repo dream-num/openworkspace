@@ -5,6 +5,7 @@ import {
 } from "@open-workspace/core/cluster";
 import { DEFAULT_WORKSPACE, SYSTEM_ACTOR, type Actor, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { texts } from "../texts.ts";
 import type { AuditRecord, AuditRepository } from "../audit.ts";
 import { noticeTopics, type Notices } from "../bus/notices.ts";
 import type { Sealer } from "../config/secrets.ts";
@@ -290,7 +291,7 @@ export function createClusterService(options: ClusterOptions) {
     async revokeToken(context: ExecutionContext, id: string) {
       return await repository.atomically(async (store) => {
         const before = await store.token(id);
-        if (!before) throw new WorkspaceError("not_found", `There is no join token ${id}. workspace.cluster.token.list names them.`, { hintCapabilities: ["workspace.cluster.token.list"] });
+        if (!before) throw new WorkspaceError("not_found", (await texts(context))("workspace.refusal.joinToken"), { hint: "`workspace.cluster.token.list` names them.", hintCapabilities: ["workspace.cluster.token.list"] });
         const after = (await store.revokeToken(id, await now()))!;
         if (before.revokedAt === undefined) await options.events?.publish(context, "workspace.cluster.token.revoked", { id, roles: after.roles }, { subject: id });
         return tokenView(after, await now());
@@ -443,7 +444,7 @@ export function createClusterService(options: ClusterOptions) {
       const at = await now();
       const removed = await repository.atomically(async (store) => {
         const node = await store.node(id);
-        if (!node) throw new WorkspaceError("not_found", `There is no machine ${id} in the cluster. workspace.cluster.get lists them.`, { hintCapabilities: ["workspace.cluster.get"] });
+        if (!node) throw new WorkspaceError("not_found", (await texts(context))("workspace.refusal.machine"), { hint: "`workspace.cluster.get` lists them.", hintCapabilities: ["workspace.cluster.get"] });
         if (node.state === "removed") return node;
         const after = (await store.setNodeState(id, "removed", at))!;
         await options.events?.publish(context, "workspace.cluster.node.removed", { id, name: node.name, roles: node.roles }, { subject: id });

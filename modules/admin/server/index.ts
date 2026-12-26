@@ -76,6 +76,7 @@ import { FEATURE_SUITES } from "@open-workspace/server-core/feature-suites";
 import { featureSuitesCapabilities } from "./feature-suites.ts";
 import { productFeedbackSubmittedEvent } from "@open-workspace/core/product-feedback";
 import { PRODUCT_FEEDBACK_REPOSITORY } from "@open-workspace/server-core/product-feedback";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import { productFeedbackCapabilities } from "./product-feedback.ts";
 import { startPageCapabilities, startPagePolicyChanged } from "./start-page.ts";
 import { aiopsService } from "./aiops.ts";
@@ -497,7 +498,7 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
         if (!isUnrestrictedOrgAdmin(context)) {
           const privScope = await adminPrivileges?.scopeForPrivileges(context, ["organization.privacy.manage"]);
           if (privScope?.mode !== "organization") {
-            throw new WorkspaceError("forbidden", "Changing the minimum group size requires the organization.privacy.manage privilege.");
+            throw await privilegeRefusal(context, ["organization.privacy.manage"]);
           }
         }
         if (input.value !== undefined) {
@@ -545,7 +546,7 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
         if (!isUnrestrictedOrgAdmin(context)) {
           const privScope = await adminPrivileges?.scopeForPrivileges(context, ["organization.privacy.manage"]);
           if (privScope?.mode !== "organization") {
-            throw new WorkspaceError("forbidden", "Changing the minimum group size requires the organization.privacy.manage privilege.");
+            throw await privilegeRefusal(context, ["organization.privacy.manage"]);
           }
         }
         if (input.value !== undefined) {
@@ -573,10 +574,10 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       }
       if (context.channel === "mcp" && scope === "organization") {
         if (input.key === "workspace.servicesOff") {
-          throw new WorkspaceError("forbidden", "Review workspace.module.list and use workspace.module.turn to change one service at a time.");
+          throw new WorkspaceError("forbidden", "Turn one service on or off at a time.", { hint: "`workspace.module.list` lists the services and `workspace.module.turn` changes one.", hintCapabilities: ["workspace.module.list", "workspace.module.turn"] });
         }
         if (input.key === trustedDomainSettingKeys.only && !input.expectedDomains) {
-          throw new WorkspaceError("conflict", "Review organization.trusteddomain.list and provide its revision in expectedDomains.");
+          throw new WorkspaceError("conflict", "Read the trusted domains first and give their revision in expectedDomains.", { hint: "`organization.trusteddomain.list` gives the revision.", hintCapabilities: ["organization.trusteddomain.list"] });
         }
       }
       if (input.key === trustedDomainSettingKeys.only && input.expectedDomains !== undefined) {

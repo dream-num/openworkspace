@@ -41,5 +41,9 @@ export default {
   "calendar.syncConflict.paused": "同期を一時停止しました · {named, select, yes {{title}} other {無題の会議}}",
   "calendar.syncConflict.recurrence": "{dated, select, yes {対象の予定：{occurrence}。} other {}}OWS はこの繰り返しルールをインポートできません。Google カレンダーで一連の予定を確認してください。",
   "calendar.syncConflict.roster": "{dated, select, yes {対象の予定：{occurrence}。} other {}}Google から取得したゲストリストが不完全です。Google カレンダーでゲストを更新してください。",
-  "calendar.syncConflict.title": "カレンダーの同期が競合しています · {named, select, yes {{title}} other {無題の会議}}"
+  "calendar.syncConflict.title": "カレンダーの同期が競合しています · {named, select, yes {{title}} other {無題の会議}}",
+  "calendar.refusal.calendar": "このカレンダーは存在しないか、あなたと共有されていません。",
+  "calendar.refusal.event": "この予定は存在しないか、表示する権限がありません。",
+  "calendar.refusal.resource": "この会議室またはリソースは予約できなくなりました。別のものを選んでください。",
+  "calendar.refusal.external": "外部カレンダーがまだ接続されていません。",
 };

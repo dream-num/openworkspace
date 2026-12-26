@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "ID definície aktívneho klasifikačného štítka.",
   "flows.actionInput.drive.file.label.set.values.hint": "Zadajte hodnoty s deklarovanými ID polí ako kľúčmi.",
   "flows.actionInput.drive.file.list.folder.hint": "Zobrazte iba súbory priamo v tomto priečinku.",
+  "flows.actionInput.drive.file.list.ids.hint": "Načítať iba tieto súbory okrem tých, ktoré nevidíte alebo sú v koši.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID poľa deklarovaného v štítku.",
   "flows.actionInput.drive.file.list.labelField.hint": "V kombinácii s ID štítka filtrujte podľa presnej hodnoty poľa.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "Typ aj hodnota poľa sa musia presne zhodovať.",

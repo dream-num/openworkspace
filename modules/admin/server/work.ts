@@ -11,6 +11,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { taskSchema } from "@open-workspace/server-core/tasks/capabilities";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 
 /*
  * Reporting in Admin (W7, W14; ADM-04): the organization's audit log, its events, its tasks with cancel and try
@@ -270,7 +271,7 @@ export function workCapabilities(options: { tasks?: Tasks; audit?: AuditReposito
       context.workspace, context.actor.id, ["audit.read", "reports.read"], departmentId,
     );
     const scoped = byPrivilege ?? await memberships?.scopedMemberIds?.(context.workspace, context.actor.id, "reports.read");
-    if (!scoped) throw new WorkspaceError("forbidden", "Only the organization's administrators or department administrators with audit.read or reports.read see audit logs.");
+    if (!scoped) throw await privilegeRefusal(context, ["audit.read", "reports.read"], "department");
     return new Set([...scoped, context.actor.id]);
   };
   const capability = <Input,>(definition: CapabilityDefinition, run: (input: Input, context: ExecutionContext) => unknown): Capability => ({ definition, run: run as Capability["run"] });

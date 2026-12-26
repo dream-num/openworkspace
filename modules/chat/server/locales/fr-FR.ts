@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "En retard : {title}",
   "chat.welcome.greeting": "Bienvenue dans {space}, {names} !",
   "chat.welcome.rules": "Règles de l’espace :",
-  "chat.welcome.start": "Pour commencer :"
+  "chat.welcome.start": "Pour commencer :",
+  "chat.refusal.joinDirectly": "Vous pouvez rejoindre cet espace sans demande préalable.",
+  "chat.refusal.standup": "Configurez d’abord un stand-up pour cet espace.",
 };

@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "Conflitto di separazione dei compiti: l’ambito di «{first}» di questa persona in {parent} si sovrappone a quello di «{second}» in {place}{suffix}.",
   "organization.sod.root": "radice dell’organizzazione (/)",
   "organization.sod.same": "Conflitto di separazione dei compiti: questa persona non può ricoprire sia «{first}» sia «{second}» in {place}{suffix}.",
-  "organization.sod.wide": "Conflitto di separazione dei compiti: l’ambito di «{first}» di questa persona a livello di organizzazione si sovrappone a quello di «{second}» in {place}{suffix}."
+  "organization.sod.wide": "Conflitto di separazione dei compiti: l’ambito di «{first}» di questa persona a livello di organizzazione si sovrappone a quello di «{second}» in {place}{suffix}.",
+  "organization.refusal.lockedGroup": "Questo gruppo ha ruoli di amministratore. Solo un amministratore con le autorizzazioni di quei ruoli può modificarne i membri.",
+  "organization.refusal.selfEditable": "Le persone possono modificare {attribute, select, title {la propria qualifica} other {la propria sede}}, quindi questo campo non può stabilire chi appartiene a un gruppo. Disattiva prima questa modifica.",
+  "organization.refusal.groupCreation": "Nella tua organizzazione solo gli amministratori possono creare gruppi.",
+  "organization.refusal.alreadyMember": "Questa persona è già nel gruppo. Modifica invece il suo ruolo nell’elenco dei membri.",
+  "organization.refusal.departed": "Questa persona ha lasciato l’organizzazione. Reintegrala prima di apportare modifiche.",
 };

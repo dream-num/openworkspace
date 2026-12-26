@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "Sources signalées par les utilisateurs pour « {reason} » : {count, number}. Problèmes d’obsolescence ou de conflit : {conflicts, number}. Vérifiez les sources dans Administration › Applications › Connaissances avant d’ajuster les modèles.",
   "knowledge.notify.sourceReview.missingSources": "sources manquantes",
   "knowledge.notify.sourceReview.outOfDate": "informations obsolètes",
-  "knowledge.notify.sourceReview.title": "Vérification d’une source de connaissances demandée ({reason})"
+  "knowledge.notify.sourceReview.title": "Vérification d’une source de connaissances demandée ({reason})",
+  "knowledge.notify.conflict.accept": "Accepter l’option {number}",
+  "knowledge.notify.open": "Ouvrir les conflits de connaissances",
 };

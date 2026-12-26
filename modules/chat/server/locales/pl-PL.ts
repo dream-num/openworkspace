@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "Po terminie: {title}",
   "chat.welcome.greeting": "Witamy w pokoju „{space}”, {names}!",
   "chat.welcome.rules": "Zasady pokoju:",
-  "chat.welcome.start": "Od czego zacząć:"
+  "chat.welcome.start": "Od czego zacząć:",
+  "chat.refusal.joinDirectly": "Możesz dołączyć do tego pokoju bez wysyłania prośby.",
+  "chat.refusal.standup": "Najpierw skonfiguruj stand-up dla tego pokoju.",
 };

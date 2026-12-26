@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "Definitions-ID des aktiven Klassifizierungslabels.",
   "flows.actionInput.drive.file.label.set.values.hint": "Werte mit den deklarierten Feld-IDs als Schlüssel angeben.",
   "flows.actionInput.drive.file.list.folder.hint": "Nur Dateien direkt in diesem Ordner auflisten.",
+  "flows.actionInput.drive.file.list.ids.hint": "Nur diese Dateien lesen. Dateien, die nicht sichtbar oder im Papierkorb sind, werden ausgelassen.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID des im Label deklarierten Felds.",
   "flows.actionInput.drive.file.list.labelField.hint": "Zusammen mit der Label-ID nach einem exakten Feldwert filtern.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "Feldtyp und Wert müssen genau übereinstimmen.",

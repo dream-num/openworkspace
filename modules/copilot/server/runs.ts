@@ -607,6 +607,8 @@ function allowedEffect(live: Live, effect: AgentTool["effect"], capability: stri
 
 /** A call that ended as its person's decision left it, or as a proposal: its text is what the model is told. */
 class Proposed extends Error {}
+/** What a rule of the agent forbids, refused as the capability pipeline refuses it. */
+const forbiddenByRule = ({ because, rule }: AgentDecision) => new WorkspaceError("forbidden", because, { detail: { resolution: "forbidden_by_policy", rule: rule.key, level: rule.level } });
 /** How often a run that waits for a decision looks again, should the event that tells it be missed. */
 const DECISION_POLL_MS = 2_000;
 /**
@@ -1383,7 +1385,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             // A rule may have changed while the person decided: one that forbids now refuses the step.
             const ruled = await registry.agentDecision(current, { id: entry.id, effect: entry.effect });
             if (ruled.decision === "forbidden") {
-              live.gates.set(call, { allow: false, outcome: "refused", reason: ruled.because });
+              live.gates.set(call, { allow: false, outcome: "refused", reason: ruled.because, rule: ruled.rule });
               throw new Proposed(ruled.because);
             }
             return current;
@@ -1812,7 +1814,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                   || (isInOwnConversation(now) && Boolean(options.adminPrivileges && (await options.adminPrivileges.myStanding(now)).hasAnyAdminAccess));
                 if (!stillAdmin) throw new WorkspaceError("forbidden", `${live.base.actor.name} no longer administers this organization, so the plan stops here.`);
                 const ruled = await registry.agentDecision(now, { id: act.capability, effect: act.effect });
-                if (ruled.decision === "forbidden") throw new WorkspaceError("forbidden", ruled.because);
+                if (ruled.decision === "forbidden") throw forbiddenByRule(ruled);
                 if (live.self) await options.agents?.prepare(now);
                 await requireKeptRun(live);
                 const output = await registry.execute(act.capability, act.input, now, signal);
@@ -2083,7 +2085,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               ...(live.background.roleSkill ? { skill: live.background.roleSkill } : {}),
             }).catch(() => undefined);
           }
-          return decide(id, { allow: false, outcome: "refused", reason: ruled.because });
+          return decide(id, { allow: false, outcome: "refused", reason: ruled.because, rule: ruled.rule });
         };
         const capability = { id: tool.capability, effect: tool.effect };
         const ruled = await registry.agentDecision(deciding, capability);
@@ -2155,7 +2157,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           const gate = live.gates.get(event.call);
           const outcome = gate && !gate.allow ? gate.outcome : event.isError ? "failed" : "done";
           const reason = sources && outcome !== "done" ? sourceUnavailable : gate && !gate.allow ? gate.reason : event.isError ? clip(event.text, 300) : undefined;
-          if (step) Object.assign(step, { outcome, endedAt: now(), ...(reason ? { reason } : {}) });
+          if (step) Object.assign(step, { outcome, endedAt: now(), ...(reason ? { reason } : {}), ...(gate && !gate.allow && gate.rule ? { rule: gate.rule } : {}) });
           emit(live, { type: "tool.ended", call: event.call, outcome, ...(reason ? { reason } : {}),
             ...(outcome === "done" && !sources && step?.outputFile && { outputFile: step.outputFile, ...(step.outputWorktree && { outputWorktree: step.outputWorktree }) }),
             ...(outcome === "done" && !sources && !live.shared && !live.bounded?.captureDocument && !live.bounded?.omitReadSummary ? { summary: clip(event.text, 300) } : {}) });
@@ -3114,7 +3116,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               }
             }
             const rule = await registry.agentDecision(actor, { id: selectedTool.capability, effect: selectedTool.effect });
-            if (rule.decision === "forbidden") throw new WorkspaceError("forbidden", rule.because);
+            if (rule.decision === "forbidden") throw forbiddenByRule(rule);
             for (const readCall of readCalls) {
               const started = live.events.find(event => event.type === "tool.started" && event.call === readCall);
               if (started?.type !== "tool.started") throw new WorkspaceError("forbidden", "The selected read could not be verified.");

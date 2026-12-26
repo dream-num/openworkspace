@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "La tarea vence hoy",
+  "todos.attention.dueTodayAccount": "La tarea «{title}» vence hoy ({date}).",
+  "todos.attention.open": "Abrir en Tareas",
+  "todos.attention.overdueAccount": "La tarea «{title}» ha vencido ({date}).",
+  "todos.attention.overdueSince": "Tarea vencida desde el {date}",
+  "todos.attention.process": "Tarea de un proceso que vence hoy o ya ha vencido",
+  "todos.attention.processReminder": "Recordatorio de una tarea de un proceso con plazo",
+  "todos.attention.reminder": "Recordatorio de vencimiento de la tarea",
+  "todos.attention.reminderAccount": "La tarea «{title}» vence pronto.",
+  "todos.error.listNotFound": "Esta lista no existe o no se ha compartido contigo.",
+  "todos.error.notFound": "Esta tarea no existe o no puedes verla.",
   "todos.notify.assigned": "{actor} te ha asignado una tarea: {title}",
   "todos.notify.dates": "{actor} ha cambiado la fecha límite de «{title}»",
   "todos.notify.done": "{actor} ha completado «{title}»",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "Una tarea de la reunión espera tu confirmación",
   "todos.notify.reminder": "«{title}» vence a las {at}",
   "todos.notify.reopened": "{actor} ha vuelto a abrir «{title}»",
-  "todos.notify.spaceProposed": "Confirma la tarea: {title}"
+  "todos.notify.spaceProposed": "Confirma la tarea: {title}",
+  "todos.error.members": "Solo se pueden añadir miembros de esta organización a una tarea.",
+  "todos.error.move": "Una tarea solo se puede mover entre las listas de su propietario. Asígnala a alguien para pasársela.",
 };

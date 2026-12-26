@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {Собран # информационный или свёрнутый элемент} few {Собрано # информационных или свёрнутых элемента} many {Собрано # информационных или свёрнутых элементов} other {Собрано # информационного или свёрнутого элемента}}.",
   "notifications.notice.delivery.upgrade": "После обновления отправка остановлена. Проверить исходный список невозможно. Перед повторной отправкой проверьте, кто уже получил объявление.",
   "notifications.notice.delivery.audience": "Список получателей изменился. Проверьте объявление еще раз.",
   "notifications.notice.delivery.author": "Автор больше не может отправлять объявления.",
@@ -43,5 +44,10 @@ export default {
   "notifications.test.body": "Отправлено в {time}. Если вы видите это уведомление, устройство настроено.",
   "notifications.test.title": "Тестовое уведомление",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.unavailable": "Подробности уведомления недоступны."
+  "notifications.unavailable": "Подробности уведомления недоступны.",
+  "notifications.attention.reason.delegated": "Вы замещаете отсутствующего коллегу.",
+  "notifications.attention.reason.delegatedWith": "Вы замещаете отсутствующего коллегу. {reason}",
+  "notifications.attention.reason.handedOver": "Передано вам. Кто передал: {person}.",
+  "notifications.attention.reason.handedOverNote": "Передано вам. Кто передал: {person}. {note}",
+  "notifications.attention.reason.escalated": "Никто не занялся этим в течение {minutes, plural, one {# минуты} few {# минут} many {# минут} other {# минуты}}.",
 };

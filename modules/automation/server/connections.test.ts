@@ -111,7 +111,10 @@ test("an organization that keeps its flows to its own services refuses any other
   const { create, step, refused, sent } = setup({ privateOnly: true });
   const outsideCompany = await create();
   const own = await create({ name: "Warehouse", data: { kinds: ["*"], private: true, region: "eu" } });
-  await assert.rejects(step("call", "ada", { connection: outsideCompany.id, operation: "orders.list" }), refused("forbidden", /automation\.connectionsPrivateOnly/));
+  await assert.rejects(step("call", "ada", { connection: outsideCompany.id, operation: "orders.list" }), (error: WorkspaceError) => {
+    assert.equal((error.toBody().detail as { rule?: string }).rule, "automation.connectionsPrivateOnly");
+    return refused("forbidden", /only services on its own machines, and ERP is not one of them/)(error);
+  });
   assert.ok("output" in await step("call", "ada", { connection: own.id, operation: "orders.list" }));
   assert.equal(sent.length, 1);
 });

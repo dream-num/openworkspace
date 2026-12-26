@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "Fonts assenyalades pels usuaris per «{reason}»: {count, number}. Dades obsoletes o contradictòries: {conflicts, number}. Verifica les fonts a Administració › Aplicacions › Coneixement abans d’ajustar els models.",
   "knowledge.notify.sourceReview.missingSources": "falten fonts",
   "knowledge.notify.sourceReview.outOfDate": "informació obsoleta",
-  "knowledge.notify.sourceReview.title": "S’ha demanat revisar una font de coneixement ({reason})"
+  "knowledge.notify.sourceReview.title": "S’ha demanat revisar una font de coneixement ({reason})",
+  "knowledge.notify.conflict.accept": "Accepta l’opció {number}",
+  "knowledge.notify.open": "Obre els conflictes de coneixement",
 };

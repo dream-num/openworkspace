@@ -1994,5 +1994,6 @@ export default {
   "copilot.work.title": "Công việc chạy nền",
   "copilot.work.to": "Đến {to}",
   "copilot.work.viewTask": "Mở nhiệm vụ",
-  "copilot.workingOn": "Vẫn đang xử lý {name}"
+  "copilot.workingOn": "Vẫn đang xử lý {name}",
+  "copilot.rules.level.ownGroup": "một nhóm của bạn",
 };

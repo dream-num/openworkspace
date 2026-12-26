@@ -41,6 +41,7 @@ import type { RetentionPort } from "@open-workspace/server-core/retention";
 import type { BlobStores } from "@open-workspace/server-core/storage";
 import { checkAddress, guardedLookup } from "@open-workspace/server-core/subscriptions/webhooks";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import { hasConfiguredModel, type DeclaredUse } from "./calls.ts";
 import { deidentifySamplePayload, deidentifyText, type DeidentificationContext } from "./learning-deidentify.ts";
 import { buildLearningExportPackage } from "./learning-export-format.ts";
@@ -559,7 +560,7 @@ export function createLearningService(options: LearningServiceOptions): Learning
 
   const requireLearningAdmin = async (context: ExecutionContext) => {
     if (!(await hasLearningAdmin(context))) {
-      throw forbidden("Only the organization's administrators or delegated models.learning.manage holders manage learning data.");
+      throw await privilegeRefusal(context, ["models.learning.manage"]);
     }
   };
 
@@ -1568,7 +1569,7 @@ export function createLearningService(options: LearningServiceOptions): Learning
               kind: "models.learning.erasure",
               level: "P1",
               decision: false,
-              secondLevelLinks: [{ kind: "other", label: "Open Admin Learning Data", href: "/#/admin/p/models.ai/learning" }],
+              secondLevelLinks: [{ kind: "other", label: { id: "models.learning.erasure.open" }, href: "/#/admin/p/models.ai/learning" }],
             },
           }).catch(() => undefined);
         }
@@ -3050,7 +3051,7 @@ export function createLearningService(options: LearningServiceOptions): Learning
       },
     }, async (input, context) => {
       if (!(await hasLearningAdmin(context))) {
-        throw forbidden("Only an organization administrator with models.learning.manage can read aggregate learning statistics.");
+        throw await privilegeRefusal(context, ["models.learning.manage"]);
       }
       const departmentId = input.departmentId?.trim() || undefined;
       const includeDescendants = departmentId ? (input.includeDescendants ?? true) : undefined;

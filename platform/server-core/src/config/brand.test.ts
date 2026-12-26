@@ -82,8 +82,8 @@ test("what a brand may not hold is refused when it is saved, each with its reaso
   await refuse(brandKeys.font, "comic", /one of default, system, serif/);
   await refuse(brandKeys.shape, "blob", /one of default, soft, square/);
   // A mark is never an address, and never a file of a kind that can run.
-  await refuse(brandKeys.logo, "https://elsewhere.example/logo.png", /admin\.brand\.image\.set/);
-  await refuse(brandKeys.logo, `${"a".repeat(64)}.svg`, /admin\.brand\.image\.set/);
+  await refuse(brandKeys.logo, "https://elsewhere.example/logo.png", /an uploaded image/);
+  await refuse(brandKeys.logo, `${"a".repeat(64)}.svg`, /an uploaded image/);
   await refuse(brandKeys.navigation, ["Wiki"], /label, a bar and its address/);
   await refuse(brandKeys.navigation, ["Wiki|javascript:alert(1)"], /https address/);
   await refuse(brandKeys.navigation, ["Wiki|http://wiki.example"], /https address/);

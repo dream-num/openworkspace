@@ -3455,5 +3455,8 @@ export default {
   "workspace.capability.workspace.address.configure": "Configurar endereço do espaço de trabalho",
   "workspace.capability.workspace.address.get": "Ver endereço do espaço de trabalho",
   "workspace.resourceCard.copyNamedLink": "Copiar link de “{name}”",
-  "workspace.resourceCard.copyFailed": "Não foi possível copiar o link."
+  "workspace.resourceCard.copyFailed": "Não foi possível copiar o link.",
+  "workspace.attention.defaultText.accept": "Aceitar",
+  "workspace.attention.defaultText.openApp": "Abrir no app",
+  "workspace.attention.defaultText.undo": "Desfazer alteração",
 };

@@ -6,6 +6,8 @@ The seven editors share one shell, [Editor.tsx](../../platform/client-core/src/e
 
 ## Title bar
 
+In Chrome at 1440×900 on 2026-12-26, the title field in both packs measured 24 px wide for “i” and about 48 px for “Plan”. The star starts 8 px after the field. The star, move and save icons share the title's vertical center, with 4 px between their containers. The [geometry tests](../../tests/interface-geometry.spec.ts) check the spacing during rename and the controls beside a long title at 768 px.
+
 Between 671 and 960 CSS pixels wide, the desktop editor keeps the file name and actions in a 48 px first row. The menu uses the width below both groups. Labels stay intact and the menu can grow by a full 24 px line when needed. At 768 px in the Chinese Slides editor, all nine menus fit in one line. The mobile SDK keeps its own controls.
 
 Files linked to active projects show **Linked projects** beside the file name. The 26 px button collapses to an icon on Whiteboard and at widths up to 960 px. The project list and version actions open in a popover so choosing a project leaves the canvas in place. Each project name wraps before the 18 px arrow, which sits 12 px from the end of the row. On phones, the **Slideshow** button shows its play icon and retains its accessible name to leave room for the file name. [Editor project tests](../../tests/projects.spec.ts) cover the title row, arrows and canvas position.

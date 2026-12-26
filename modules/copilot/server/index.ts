@@ -436,8 +436,11 @@ export const copilot: ServerModule = {
     });
     const profiles = createProfiles(configuration);
     // Each person's Workspace Agent and its rules (WA1). The authorization service holds the agent's calls to them.
-    const policy = createPolicy(configuration, (capability) => registry.definitions().find((entry) => entry.id === capability)?.effect);
     const memberships = services.find(MEMBERSHIPS);
+    const policy = createPolicy(configuration, (capability) => registry.definitions().find((entry) => entry.id === capability)?.effect, {
+      localize: services.find(LOCALIZATION)?.resolve,
+      ...(memberships?.groupNames ? { groupNames: (workspace, groups) => memberships.groupNames!(workspace, groups) } : {}),
+    });
     // The organization's rules for agents appointed to a place (AX1, AX6): whether a person's agent may be appointed
     // in a role, the most each act may do at four narrowing levels, and meeting hearing / space mode rules.
     services.provide(DELEGATION_POLICY, {

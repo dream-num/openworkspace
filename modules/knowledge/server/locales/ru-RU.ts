@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "Пользователи отметили источники по причине «{reason}»: {count, number}. Устаревших или противоречивых сведений: {conflicts, number}. Перед настройкой моделей проверьте источники в разделе «Управление › Приложения › Знания».",
   "knowledge.notify.sourceReview.missingSources": "отсутствуют источники",
   "knowledge.notify.sourceReview.outOfDate": "устаревшие сведения",
-  "knowledge.notify.sourceReview.title": "Запрошена проверка источника знаний ({reason})"
+  "knowledge.notify.sourceReview.title": "Запрошена проверка источника знаний ({reason})",
+  "knowledge.notify.conflict.accept": "Принять вариант {number}",
+  "knowledge.notify.open": "Открыть расхождения в знаниях",
 };

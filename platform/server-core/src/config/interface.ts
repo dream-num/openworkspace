@@ -101,10 +101,10 @@ export const interfaceSettings: ServerConfigDefinition[] = [
       try {
         parsed = JSON.parse(String(value).trim());
       } catch {
-        throw new WorkspaceError("invalid_input", "workspace.interface.layout must be valid JSON.");
+        throw new WorkspaceError("invalid_input", "The arrangement of the interface must be valid JSON.");
       }
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new WorkspaceError("invalid_input", "workspace.interface.layout must be a JSON object keyed by interface pack id.");
+        throw new WorkspaceError("invalid_input", "The arrangement of the interface must be a JSON object keyed by interface pack id.");
       }
       return JSON.stringify(sanitizeInterfaceLayoutPreferences(parsed));
     },

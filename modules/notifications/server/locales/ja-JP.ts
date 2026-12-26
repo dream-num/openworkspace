@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, other {参考情報または折りたたまれた項目 # 件をまとめました}}。",
   "notifications.notice.delivery.upgrade": "アップグレード後に元の宛先を確認できないため配信を停止しました。再送前に配信済みの宛先を確認してください。",
   "notifications.notice.delivery.audience": "宛先が変更されました。お知らせを再確認してください。",
   "notifications.notice.delivery.author": "作成者にお知らせの送信権限がありません。",
@@ -43,5 +44,10 @@ export default {
   "notifications.test.body": "送信時刻は {time} です。この通知が表示されればデバイスの設定は完了です。",
   "notifications.test.title": "テスト通知",
   "notifications.time.origin": "{time}（{origin}）",
-  "notifications.unavailable": "通知の詳細を表示できません。"
+  "notifications.unavailable": "通知の詳細を表示できません。",
+  "notifications.attention.reason.delegated": "不在の同僚に代わって対応をお願いしています。",
+  "notifications.attention.reason.delegatedWith": "不在の同僚に代わって対応をお願いしています。{reason}",
+  "notifications.attention.reason.handedOver": "{person} さんから引き継がれました。",
+  "notifications.attention.reason.handedOverNote": "{person} さんから引き継がれました：{note}",
+  "notifications.attention.reason.escalated": "{minutes, plural, other {# 分}}以内に誰も対応しませんでした。",
 };

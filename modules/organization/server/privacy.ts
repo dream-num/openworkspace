@@ -17,6 +17,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 
 /*
  * Part S.1 — Minimum group size (`organization.privacy.minimumGroupSize`).
@@ -62,7 +63,7 @@ export function createPrivacySettings(options: {
       const scope = await adminPrivileges.scopeForPrivileges(context, ["organization.privacy.manage"]);
       if (scope?.mode === "organization") return;
     }
-    throw new WorkspaceError("forbidden", "Only administrators holding the organization.privacy.manage privilege (such as Super administrator or Security) can change privacy thresholds.");
+    throw await privilegeRefusal(context, ["organization.privacy.manage"]);
   }
 
   async function assertCanReadPrivacy(context: ExecutionContext): Promise<void> {

@@ -28,5 +28,15 @@ export default {
   "models.provider.degraded.body": "Penyedia model untuk {use} saat ini tidak tersedia. Aturan rutin tetap berjalan tanpa model AI.",
   "models.provider.degraded.title": "Model AI tidak tersedia, hanya aturan yang aktif",
   "models.release.guardrail.breach.body": "Batas proses atau perhatian terlampaui dan peluncuran di departemen dibatalkan sekaligus. Lihat riwayat rilis AI untuk detailnya.",
-  "models.release.guardrail.breach.title": "P0: Rilis AI {release} dibatalkan secara otomatis"
+  "models.release.guardrail.breach.title": "P0: Rilis AI {release} dibatalkan secara otomatis",
+  "models.refusal.choice": "Anda tidak dapat lagi memilih {model}. Pilih model lain.",
+  "models.refusal.evaluateFirst": "Evaluasi model ini sebelum mempromosikannya.",
+  "models.refusal.tidy": "Organisasi Anda tidak mengaktifkan perapian teks dikte untuk input suara apa pun.",
+  "models.learning.proposal.open": "Buka data pembelajaran Anda",
+  "models.learning.erasure.open": "Buka data pembelajaran",
+  "models.release.open": "Buka rilis AI",
+  "models.provider.open": "Buka koneksi AI",
+  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Rasio keberhasilan pada upaya pertama} overdueShare {Proporsi keterlambatan} discardRate {Tingkat pembuangan} cardConfirmRate {Tingkat konfirmasi kartu} escalationRate {Tingkat eskalasi P0} detailOpenRate {Tingkat pembukaan detail} badFeedbackRate {Persentase penilaian “Buruk”} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (batas {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Waktu siklus dalam menit} costPerCase {Biaya per kasus dalam USD} satisfaction {Skor kepuasan} throughput {Kasus per orang per minggu} p0Alerts {Peringatan P0 per orang per hari} timeToDecision {Waktu hingga keputusan dalam menit} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (batas {limit, number})",
+  "models.refusal.replayBudget": "Pemutaran ulang ini akan memakan biaya sekitar {cost}, dan sisa anggaran pemutaran ulang bulan ini {left}. Administrator dapat menaikkan anggarannya.",
 };

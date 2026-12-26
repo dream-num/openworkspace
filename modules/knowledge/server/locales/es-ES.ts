@@ -12,5 +12,7 @@ export default {
   "knowledge.notify.sourceReview.body": "Fuentes señaladas por los usuarios por «{reason}»: {count, number}. Datos obsoletos o contradictorios: {conflicts, number}. Verifica las fuentes en Administración › Aplicaciones › Conocimiento antes de ajustar los modelos.",
   "knowledge.notify.sourceReview.missingSources": "faltan fuentes",
   "knowledge.notify.sourceReview.outOfDate": "información obsoleta",
-  "knowledge.notify.sourceReview.title": "Se solicita revisar una fuente de conocimiento ({reason})"
+  "knowledge.notify.sourceReview.title": "Se solicita revisar una fuente de conocimiento ({reason})",
+  "knowledge.notify.conflict.accept": "Aceptar la opción {number}",
+  "knowledge.notify.open": "Abrir conflictos de conocimiento",
 };

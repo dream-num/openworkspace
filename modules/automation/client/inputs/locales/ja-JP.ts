@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "有効な分類ラベルの定義 ID です。",
   "flows.actionInput.drive.file.label.set.values.hint": "宣言されたフィールド ID をキーに値を入力します。",
   "flows.actionInput.drive.file.list.folder.hint": "このフォルダ直下のファイルのみを一覧表示します。",
+  "flows.actionInput.drive.file.list.ids.hint": "これらのファイルのみを読み取ります。閲覧できないファイルやゴミ箱内のファイルは除かれます。",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ラベルで宣言されたフィールドの ID です。",
   "flows.actionInput.drive.file.list.labelField.hint": "ラベル ID と組み合わせ、フィールド値の完全一致で絞り込みます。",
   "flows.actionInput.drive.file.list.labelField.value.hint": "フィールドの型と値が完全に一致する必要があります。",

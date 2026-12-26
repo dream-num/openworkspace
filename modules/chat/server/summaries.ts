@@ -296,7 +296,7 @@ export function spaceSummaries(deps: SummaryDeps) {
     const period = String(input.period);
     const { under, record, space, reader } = await agentsOwn(context, id, "chat.agent.digest");
     const settings = record.digest;
-    if (!settings) throw new WorkspaceError("precondition_failed", "This space has no digest. Its managers set one with chat.digest.set.");
+    if (!settings) throw new WorkspaceError("precondition_failed", "This space has no digest.", { hint: "Its managers set one with `chat.digest.set`.", hintCapabilities: ["chat.digest.set"] });
     const weekly = settings.frequency === "weekly";
     const locale = context.localization?.uiLocale ?? (await localized(workspace)).uiLocale;
     const since = async (who: string) => (await repository.digests(workspace, id, who, 1))[0]?.through ?? settings.startsAfter;

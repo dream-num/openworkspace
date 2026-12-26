@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "Запрещено отправлять данные организации по адресу назначения «{kind, select, region {регион {target}} other {{target}}}». Разрешённые внешние адресаты: {outside, select, yes {{permitted}} other {нет}}.",
   "region.policy.unavailable": "Не удалось проверить, где разрешена операция «{action, select, store {хранение} process {обработка} other {отправка}} данных». Работа остановлена. {reason}",
   "region.policy.unknown": "Регион организации {region} неизвестен этому развёртыванию. Операции с данными приостановлены до регистрации региона оператором.",
-  "region.policy.unspecified": "Политика размещения данных ограничивает адресатов, но место назначения не указано."
+  "region.policy.unspecified": "Политика размещения данных ограничивает адресатов, но место назначения не указано.",
+  "region.refusal.region": "Региона {region} нет.",
+  "region.refusal.move": "В этой организации нет такого переноса.",
 };

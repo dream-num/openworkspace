@@ -144,5 +144,7 @@ export default {
   "chat.todoReminder.overdue": "سررسید گذشته: {title}",
   "chat.welcome.greeting": "{names}، به «{space}» خوش آمدید!",
   "chat.welcome.rules": "قواعد فضا:",
-  "chat.welcome.start": "از اینجا شروع کنید:"
+  "chat.welcome.start": "از اینجا شروع کنید:",
+  "chat.refusal.joinDirectly": "می‌توانید بدون درخواست قبلی به این فضا بپیوندید.",
+  "chat.refusal.standup": "ابتدا جلسهٔ کوتاه روزانهٔ این فضا را تنظیم کنید.",
 };

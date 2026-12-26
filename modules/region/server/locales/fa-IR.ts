@@ -35,5 +35,7 @@ export default {
   "region.policy.send": "ارسال داده‌های سازمان به {kind, select, region {منطقه {target}} other {{target}}} مجاز نیست. مقصدهای خارجی مجاز طبق خط‌مشی: {outside, select, yes {{permitted}} other {هیچ‌کدام}}.",
   "region.policy.unavailable": "بررسی مکان مجاز برای {action, select, store {ذخیره} process {پردازش} other {ارسال}} داده‌ها ممکن نبود. عملیات متوقف شد. {reason}",
   "region.policy.unknown": "منطقه {region} این سازمان در این استقرار شناخته نشده است. تا زمانی که متصدی منطقه را ثبت نکند، عملیاتی روی داده‌ها انجام نمی‌شود.",
-  "region.policy.unspecified": "خط‌مشی محل نگهداری داده مقصدهای ارسال را محدود می‌کند، اما مقصد مشخص نشده است."
+  "region.policy.unspecified": "خط‌مشی محل نگهداری داده مقصدهای ارسال را محدود می‌کند، اما مقصد مشخص نشده است.",
+  "region.refusal.region": "منطقه‌ای با نام {region} وجود ندارد.",
+  "region.refusal.move": "چنین انتقالی در این سازمان وجود ندارد.",
 };

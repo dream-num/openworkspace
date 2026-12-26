@@ -3455,5 +3455,8 @@ export default {
   "workspace.capability.workspace.address.configure": "Định cấu hình địa chỉ không gian làm việc",
   "workspace.capability.workspace.address.get": "Xem địa chỉ không gian làm việc",
   "workspace.resourceCard.copyNamedLink": "Sao chép đường liên kết đến “{name}”",
-  "workspace.resourceCard.copyFailed": "Không thể sao chép đường liên kết."
+  "workspace.resourceCard.copyFailed": "Không thể sao chép đường liên kết.",
+  "workspace.attention.defaultText.accept": "Chấp nhận",
+  "workspace.attention.defaultText.openApp": "Mở trong ứng dụng",
+  "workspace.attention.defaultText.undo": "Hoàn tác thay đổi",
 };

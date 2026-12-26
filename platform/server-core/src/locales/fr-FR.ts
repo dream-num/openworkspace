@@ -7,5 +7,12 @@ export default {
   "workspace.retention.minimum": "La règle « {name} » impose de conserver la ressource au moins {days, plural, one {# jour} other {# jours}} et bloque la suppression.",
   "workspace.retention.unknownExpiry": "La règle « {name} » bloque la suppression. Impossible de vérifier si la ressource a atteint le délai d’expiration de {days, plural, one {# jour} other {# jours}}.",
   "workspace.retention.unknownKeep": "La règle « {name} » bloque la suppression. Impossible de vérifier si la ressource a atteint la durée minimale de {days, plural, one {# jour} other {# jours}}.",
-  "workspace.retention.young": "La règle « {name} » bloque la suppression. La période de conservation de {days, plural, one {# jour} other {# jours}} n’est pas terminée."
+  "workspace.retention.young": "La règle « {name} » bloque la suppression. La période de conservation de {days, plural, one {# jour} other {# jours}} n’est pas terminée.",
+  "workspace.refusal.privilege": "Seul un administrateur disposant de l’autorisation requise peut effectuer cette action.",
+  "workspace.refusal.privilegeDepartment": "Seul un administrateur de l’organisation, ou de ce service avec l’autorisation requise, peut effectuer cette action.",
+  "workspace.refusal.privilegeMember": "Seul un administrateur de l’organisation, ou du service de cette personne avec l’autorisation requise, peut effectuer cette action.",
+  "workspace.refusal.changed": "Le contenu a changé depuis son ouverture. Rechargez-le, puis refaites votre modification.",
+  "workspace.refusal.policy": "Votre organisation ne l’autorise pas. Un administrateur peut modifier ce réglage.",
+  "workspace.refusal.joinToken": "Ce jeton d’adhésion n’existe plus.",
+  "workspace.refusal.machine": "Cette machine ne fait plus partie du cluster.",
 };

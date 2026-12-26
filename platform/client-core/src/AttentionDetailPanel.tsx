@@ -1,7 +1,7 @@
 import { pendingButton } from "./ui/usePendingAction";
 import { AgentEntryMark } from "./AgentEntryMark";
 import { displayDate } from "./model";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { ATTENTION_LIVE_EVENTS, safeAttentionHref, type AttentionAction, type AttentionHistoryEntry, type AttentionItemView } from "@open-workspace/core/attention";
 import { pendingChangeCapabilities } from "@open-workspace/core/pending-changes";
@@ -73,6 +73,14 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
     setShowSnoozeChoices(false);
     void load(true);
   }, [load]);
+
+  // The server writes the item in its reader's language. What the person has begun here stays as it is.
+  const written = useRef(locale);
+  useEffect(() => {
+    if (written.current === locale) return;
+    written.current = locale;
+    void load(false);
+  }, [load, locale]);
 
   useLiveEvents(LIVE_EVENTS, (event) => {
     const itemId = (event.data as { itemId?: string } | undefined)?.itemId;

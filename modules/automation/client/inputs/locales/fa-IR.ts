@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "شناسه تعریف برچسب طبقه‌بندی فعال.",
   "flows.actionInput.drive.file.label.set.values.hint": "مقادیر را با شناسه‌های فیلدهای تعریف‌شده به‌عنوان کلید وارد کنید.",
   "flows.actionInput.drive.file.list.folder.hint": "فقط فایل‌هایی را فهرست کنید که مستقیماً در این پوشه هستند.",
+  "flows.actionInput.drive.file.list.ids.hint": "فقط این فایل‌ها را بخوانید، به‌جز آن‌هایی که نمی‌توانید ببینید یا در سطل زباله هستند.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "شناسه فیلد تعریف‌شده در برچسب.",
   "flows.actionInput.drive.file.list.labelField.hint": "همراه شناسه برچسب برای فیلتر کردن بر اساس مقدار دقیق فیلد استفاده کنید.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "نوع و مقدار فیلد باید دقیقاً مطابقت داشته باشند.",

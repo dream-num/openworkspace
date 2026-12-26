@@ -1,4 +1,15 @@
 export default {
+  "todos.attention.dueToday": "Tâche à terminer aujourd’hui",
+  "todos.attention.dueTodayAccount": "La tâche « {title} » est à terminer aujourd’hui ({date}).",
+  "todos.attention.open": "Ouvrir dans Tâches",
+  "todos.attention.overdueAccount": "La tâche « {title} » est en retard (échéance le {date}).",
+  "todos.attention.overdueSince": "Tâche en retard depuis le {date}",
+  "todos.attention.process": "Tâche d’un processus à terminer aujourd’hui ou en retard",
+  "todos.attention.processReminder": "Rappel d’une tâche de processus avec échéance",
+  "todos.attention.reminder": "Rappel d’échéance de la tâche",
+  "todos.attention.reminderAccount": "La tâche « {title} » arrive bientôt à échéance.",
+  "todos.error.listNotFound": "Cette liste n’existe pas ou n’est pas partagée avec vous.",
+  "todos.error.notFound": "Cette tâche n’existe pas ou vous ne pouvez pas la voir.",
   "todos.notify.assigned": "{actor} vous a attribué une tâche : {title}",
   "todos.notify.dates": "{actor} a modifié l’échéance de « {title} »",
   "todos.notify.done": "{actor} a terminé « {title} »",
@@ -8,5 +19,7 @@ export default {
   "todos.notify.proposed": "Une action de réunion attend votre confirmation",
   "todos.notify.reminder": "« {title} » arrive à échéance à {at}",
   "todos.notify.reopened": "{actor} a rouvert « {title} »",
-  "todos.notify.spaceProposed": "Confirmez la tâche : {title}"
+  "todos.notify.spaceProposed": "Confirmez la tâche : {title}",
+  "todos.error.members": "Seuls les membres de cette organisation peuvent être ajoutés à une tâche.",
+  "todos.error.move": "Une tâche ne peut être déplacée qu’entre les listes de son propriétaire. Attribuez-la à quelqu’un pour la lui confier.",
 };

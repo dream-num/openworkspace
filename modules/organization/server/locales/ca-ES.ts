@@ -111,5 +111,10 @@ export default {
   "organization.sod.nested": "Conflicte de separació de funcions: l’àmbit de «{first}» d’aquesta persona a {parent} se superposa amb el de «{second}» a {place}{suffix}.",
   "organization.sod.root": "arrel de l’organització (/)",
   "organization.sod.same": "Conflicte de separació de funcions: aquesta persona no pot tenir alhora «{first}» i «{second}» a {place}{suffix}.",
-  "organization.sod.wide": "Conflicte de separació de funcions: l’àmbit de «{first}» d’aquesta persona a tota l’organització se superposa amb el de «{second}» a {place}{suffix}."
+  "organization.sod.wide": "Conflicte de separació de funcions: l’àmbit de «{first}» d’aquesta persona a tota l’organització se superposa amb el de «{second}» a {place}{suffix}.",
+  "organization.refusal.lockedGroup": "Aquest grup té rols d’administrador. Només un administrador amb els permisos d’aquests rols pot canviar-ne els membres.",
+  "organization.refusal.selfEditable": "Les persones poden editar {attribute, select, title {el seu càrrec} other {la seva ubicació}}, de manera que no pot decidir qui pertany a un grup. Desactiva primer aquesta edició.",
+  "organization.refusal.groupCreation": "A la teva organització, només els administradors poden crear grups.",
+  "organization.refusal.alreadyMember": "Aquesta persona ja és al grup. Canvia’n el rol a la llista de membres.",
+  "organization.refusal.departed": "Aquesta persona ha deixat l’organització. Reincorpora-la abans de canviar res.",
 };

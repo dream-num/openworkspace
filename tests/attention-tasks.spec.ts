@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import type { Desk } from "../platform/core/src/desk";
 import { expectContrast } from "./support/contrast";
 import { trackPosition } from "./support/track-position";
-import { call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
+import { call, closeAccounts, make, prepareAccounts, remove, setAccountLanguage, visit } from "./support/accounts";
 import { offerCapabilities, clearAttention } from "./support/workspace";
 
 /*
@@ -403,6 +404,53 @@ test("Tasks opens from the Communication launcher group without a right-side pan
     expect(remaining.items.some(item => item.title.includes(taskTitle))).toBe(false);
   } finally {
     await call(hedy, "notifications.attention.preferences.update", { allowP0OutsideHours: false }).catch(() => undefined);
+    await clearNotifications(hedy).catch(() => undefined);
+    await closeAccounts([hedy]);
+  }
+});
+
+test("a notification already on the page follows a language chosen in another tab, in its list, its details and the desk", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const [hedy] = await prepareAccounts(browser);
+  const name = `Renew the lease ${Date.now()}`;
+  const english = `Task due today: ${name}`, chinese = `\u4eca\u65e5\u5230\u671f\u4efb\u52a1\uff1a${name}`;
+  let task: { id: string } | undefined;
+  // Coming back to a page reads the language again. The page stays: nothing on it is opened a second time.
+  const comeBackIn = async (language: string) => {
+    await setAccountLanguage(hedy, language);
+    await hedy.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(hedy.locator("html")).toHaveAttribute("lang", language);
+  };
+  try {
+    await clearNotifications(hedy);
+    task = await call<{ id: string }>(hedy, "todos.item.create", { title: name, due: new Date().toISOString().slice(0, 10) });
+
+    await visit(hedy, "#/files");
+    await hedy.locator(".nt-bell > .popover-trigger").click();
+    const row = hedy.getByRole("list").getByRole("listitem").filter({ hasText: name });
+    await expect(row).toContainText(english);
+    await comeBackIn("zh-CN");
+    await expect(row).toContainText(chinese);
+    await row.getByRole("link").first().click();
+    const detail = hedy.getByTestId("attention-detail-panel");
+    await expect(detail).toContainText(chinese);
+    await comeBackIn("en-US");
+    await expect(detail).toContainText(english);
+    await expect(detail).not.toContainText(chinese);
+
+    // A widget's answer can hold words the server wrote for its reader, so each asks again in the new language.
+    const { version: expectedVersion } = await call<Desk>(hedy, "workbench.desk.get");
+    await call(hedy, "workbench.desk.update", { widgets: [{ widget: "todos.tasks", size: "medium" }], expectedVersion });
+    await visit(hedy, "#/workbench?view=desk");
+    await expect(hedy.locator('[data-widget="todos.tasks"]')).toContainText(name);
+    const again = hedy.waitForRequest(request => request.url().endsWith("/capabilities/todos.item.list"), { timeout: 10_000 });
+    await comeBackIn("zh-CN");
+    await again;
+  } finally {
+    await setAccountLanguage(hedy, "en-US").catch(() => undefined);
+    const { version, isDefault } = await call<Desk>(hedy, "workbench.desk.get");
+    if (!isDefault) await call(hedy, "workbench.desk.restore", { version: 0, expectedVersion: version }).catch(() => undefined);
+    if (task) await call(hedy, "todos.item.complete", { item: task.id }).catch(() => undefined);
     await clearNotifications(hedy).catch(() => undefined);
     await closeAccounts([hedy]);
   }

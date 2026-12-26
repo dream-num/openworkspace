@@ -1,5 +1,6 @@
 import { CALL_DEFAULTS } from "@open-workspace/core/call";
 import { scheduleProjectId } from "@open-workspace/core/projects";
+import { texts } from "./texts.ts";
 import { scheduleCalendar } from "./access.ts";
 import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
@@ -75,7 +76,7 @@ interface EventInput {
 function invalid(message: string, guidance?: ConstructorParameters<typeof WorkspaceError>[2]): never {
   throw new WorkspaceError("invalid_input", message, guidance);
 }
-const notFound = () => new WorkspaceError("not_found", "There is no such event, or you cannot see it. calendar.event.list lists the ones you can.", { hintCapabilities: ["calendar.event.list"] });
+const notFound = async (context: Pick<ExecutionContext, "localization">) => new WorkspaceError("not_found", (await texts(context))("calendar.refusal.event"), { hint: "`calendar.event.list` lists the ones you can see.", hintCapabilities: ["calendar.event.list"] });
 
 
 
@@ -179,7 +180,7 @@ export function eventCapabilities(options: {
   const zoneOf = (given: TimeZoneId | undefined, context: ExecutionContext): TimeZoneId => {
     const zone = given ?? context.localization?.timeZone;
     if (!zone) invalid("Name the time zone: the caller has none of their own here.");
-    if (!time.isZone(zone)) invalid(`"${zone}" is not a time zone this server knows. calendar.timezone.list names them.`, { hintCapabilities: ["calendar.timezone.list"] });
+    if (!time.isZone(zone)) invalid(`"${zone}" is not a time zone this server knows.`, { hint: "`calendar.timezone.list` names them.", hintCapabilities: ["calendar.timezone.list"] });
     return zone;
   };
   function range(input: { from: Instant; to: Instant }, maximum = LONGEST_RANGE) {
@@ -441,9 +442,9 @@ export function eventCapabilities(options: {
   /** The event and what the caller may do with it; refuses as not found when they may not see it. */
   async function reachEvent(context: ExecutionContext, id: string) {
     const record = await repository.event(context.workspace, id);
-    if (!record) throw notFound();
+    if (!record) throw await notFound(context);
     const reach = await access.event(context, record);
-    if (!reach.level) throw notFound();
+    if (!reach.level) throw await notFound(context);
     return { record, reach };
   }
   async function writable(context: ExecutionContext, id: string, changes?: EventInput & { scope?: string }) {
@@ -463,7 +464,7 @@ export function eventCapabilities(options: {
   }
   /** That `recurrenceId` names an occurrence the series' rule gives. */
   function occurrenceOf(series: EventSeries, recurrenceId: string | undefined): string {
-    if (!recurrenceId) invalid("Name the occurrence with recurrenceId: the start its rule gave it, as calendar.event.list shows it.");
+    if (!recurrenceId) invalid("Name the occurrence with recurrenceId: the start its rule gave it.", { hint: "`calendar.event.list` shows it.", hintCapabilities: ["calendar.event.list"] });
     const kind = series.time.kind;
     const id = kind === "allDay" ? (isPlainDate(recurrenceId) ? recurrenceId : undefined) : kind === "instant" ? (isInstant(recurrenceId) ? instant(epochMilliseconds(recurrenceId)) : undefined)
       : isLocalDateTime(recurrenceId) ? localDateTime(parseLocalDateTime(recurrenceId)) : undefined;
@@ -761,7 +762,7 @@ export function eventCapabilities(options: {
       if (guard && !await (memberships?.withTransactionReads ? memberships.withTransactionReads(() => guard(store)) : guard(store))) return false;
       await outside?.();
       if (input.resources?.length) {
-        record = { ...record, resources: await resolveResourceBookings(store, time, context.workspace, input.resources, series, bounds.firstAt, bounds.lastAt) };
+        record = { ...record, resources: await resolveResourceBookings(store, time, context, input.resources, series, bounds.firstAt, bounds.lastAt) };
       }
       record = await applyAutoDeclinesForAttendees(store, time, context.workspace, record);
       track(context, record, ["created"]);
@@ -1060,7 +1061,7 @@ export function eventCapabilities(options: {
     }),
     capability<{ event: string; minutes: number | null }>(ops.setReminder, async (input, context) => {
       const { record, reach } = await reachEvent(context, input.event);
-      if (hidesDetails(record, reach, context.actor.id)) throw notFound();
+      if (hidesDetails(record, reach, context.actor.id)) throw await notFound(context);
       await chooseReminder(context, record, input.minutes);
       return { minutes: input.minutes };
     }),
@@ -1174,7 +1175,7 @@ export function eventCapabilities(options: {
             const activeIds = new Set((await store.resources(context.workspace)).filter((r) => r.active).map((r) => r.id));
             const existingIds = next.resources.map((r) => r.resourceId).filter((id) => activeIds.has(id));
             if (existingIds.length > 0) {
-              next = { ...next, resources: await resolveResourceBookings(store, time, context.workspace, existingIds, next.series, next.firstAt, next.lastAt, next.id) };
+              next = { ...next, resources: await resolveResourceBookings(store, time, context, existingIds, next.series, next.firstAt, next.lastAt, next.id) };
             } else {
               const { resources: _r, ...withoutRes } = next;
               next = withoutRes;
@@ -1233,7 +1234,7 @@ export function eventCapabilities(options: {
               requestedIds = (later.resources ?? []).map((r) => r.resourceId).filter((rid) => activeIds.has(rid));
             }
             if (requestedIds.length > 0) {
-              later = { ...later, resources: await resolveResourceBookings(store, time, context.workspace, requestedIds, later.series, later.firstAt, later.lastAt, before.id) };
+              later = { ...later, resources: await resolveResourceBookings(store, time, context, requestedIds, later.series, later.firstAt, later.lastAt, before.id) };
             } else {
               const { resources: _r, ...withoutRes } = later;
               later = withoutRes;
@@ -1302,7 +1303,7 @@ export function eventCapabilities(options: {
             requestedIds = (after.resources ?? []).map((r) => r.resourceId).filter((rid) => activeIds.has(rid));
           }
           if (requestedIds.length > 0) {
-            after = { ...after, resources: await resolveResourceBookings(store, time, context.workspace, requestedIds, after.series, after.firstAt, after.lastAt, after.id) };
+            after = { ...after, resources: await resolveResourceBookings(store, time, context, requestedIds, after.series, after.firstAt, after.lastAt, after.id) };
           } else {
             const { resources: _r, ...withoutRes } = after;
             after = withoutRes;

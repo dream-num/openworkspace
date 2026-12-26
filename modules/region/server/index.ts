@@ -601,7 +601,7 @@ export function regionCapabilities(options: {
       const id = input.id.trim().toLowerCase();
       await repository.atomically(async (store) => {
         const current = await store.region(id);
-        if (!current) throw new WorkspaceError("not_found", `No region ${id} is registered. region.region.list names the regions.`, { hintCapabilities: ["region.region.list"] });
+        if (!current) throw new WorkspaceError("not_found", (await regionMessages(context))("region.refusal.region", { region: id }), { hint: "`region.region.list` names the regions.", hintCapabilities: ["region.region.list"] });
         if (current.version !== input.expectedVersion) throw new WorkspaceError("conflict", `Region ${id} is at version ${current.version}. Read it again before removing it.`);
         if (id === home) throw new WorkspaceError("conflict", `Region ${id} is the one this deployment runs in. It stays.`);
         const held = await store.assigned(id);
