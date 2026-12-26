@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "ID de la definición de la etiqueta de clasificación activa.",
   "flows.actionInput.drive.file.label.set.values.hint": "Introduce los valores usando como claves los ID de campo declarados.",
   "flows.actionInput.drive.file.list.folder.hint": "Muestra solo los archivos que están directamente en esta carpeta.",
+  "flows.actionInput.drive.file.list.ids.hint": "Lee solo estos archivos, sin incluir los que no puedes ver o están en la papelera.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID del campo declarado en la etiqueta.",
   "flows.actionInput.drive.file.list.labelField.hint": "Combina el filtro con el ID de la etiqueta para buscar un valor de campo exacto.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "El tipo y el valor del campo deben coincidir exactamente.",

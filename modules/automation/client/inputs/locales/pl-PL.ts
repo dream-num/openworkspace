@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "Identyfikator definicji aktywnej etykiety klasyfikacyjnej.",
   "flows.actionInput.drive.file.label.set.values.hint": "Podaj wartości, używając zadeklarowanych identyfikatorów pól jako kluczy.",
   "flows.actionInput.drive.file.list.folder.hint": "Wyświetl tylko pliki znajdujące się bezpośrednio w tym folderze.",
+  "flows.actionInput.drive.file.list.ids.hint": "Odczytaj tylko te pliki, z pominięciem tych, których nie widzisz lub które są w koszu.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "Identyfikator pola zadeklarowanego w etykiecie.",
   "flows.actionInput.drive.file.list.labelField.hint": "Użyj z identyfikatorem etykiety, aby filtrować według dokładnej wartości pola.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "Typ i wartość pola muszą być identyczne.",

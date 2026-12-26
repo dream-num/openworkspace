@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "已啟用的分類標籤定義 ID。",
   "flows.actionInput.drive.file.label.set.values.hint": "以已聲明的欄位 ID 為鍵填入值。",
   "flows.actionInput.drive.file.list.folder.hint": "只列出直接位於此資料夾內的檔案。",
+  "flows.actionInput.drive.file.list.ids.hint": "只讀取這些檔案，不包括你無權檢視或位於垃圾桶中的檔案。",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "標籤中聲明的欄位 ID。",
   "flows.actionInput.drive.file.list.labelField.hint": "配合標籤 ID 篩選完全相符的欄位值。",
   "flows.actionInput.drive.file.list.labelField.value.hint": "欄位類型和值必須完全相符。",

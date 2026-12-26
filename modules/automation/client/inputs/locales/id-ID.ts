@@ -1442,6 +1442,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "ID definisi label klasifikasi yang aktif.",
   "flows.actionInput.drive.file.label.set.values.hint": "Masukkan nilai dengan ID kolom yang dideklarasikan sebagai kunci.",
   "flows.actionInput.drive.file.list.folder.hint": "Tampilkan hanya file yang berada langsung di folder ini.",
+  "flows.actionInput.drive.file.list.ids.hint": "Baca hanya file ini, kecuali yang tidak dapat Anda lihat atau yang ada di Sampah.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID kolom yang dideklarasikan di label.",
   "flows.actionInput.drive.file.list.labelField.hint": "Gunakan bersama ID label untuk memfilter berdasarkan nilai kolom yang persis sama.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "Jenis dan nilai kolom harus sama persis.",
