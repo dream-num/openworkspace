@@ -141,7 +141,7 @@ impl About {
             .ready()
             .is_some_and(|catalog| catalog.can_analyze)
     }
-    /// The templates a request can be made from.
+    /// The templates a request can be made from, as they were published.
     pub fn published(&self) -> Vec<Template> {
         let all = self
             .templates
@@ -149,7 +149,7 @@ impl About {
             .into_iter()
             .flat_map(|all| &all.templates);
         all.filter(|template| template.status == "published")
-            .cloned()
+            .map(Template::as_published)
             .collect()
     }
     pub fn categories(&self) -> &[Category] {

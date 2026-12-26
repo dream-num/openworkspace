@@ -1,7 +1,8 @@
 //! A route in words: who decides at each step, and under which condition another way is taken.
 
 use crate::{
-    edit::{list, text},
+    amount,
+    edit::{is_on, list, text},
     tools::Names,
 };
 use gpui::{App, Div, SharedString, div, prelude::*, px};
@@ -60,14 +61,12 @@ pub fn condition_words(one: &Value, fields: &[Value], cx: &App) -> SharedString 
 }
 
 /// Who a step goes to.
-pub fn target_words(target: &Value, names: &Names, cx: &App) -> SharedString {
+pub fn target_words(target: &Value, form: &Value, names: &Names, cx: &App) -> SharedString {
+    if let Some(rule) = amount::rule(target) {
+        return amount_words(&rule, form, names, cx);
+    }
     let kind = text(target, "/kind");
     let what = cx.text(&format!("approvals.target.{kind}"));
-    let named = |all: &[crate::model::Named], id: &str| {
-        all.iter()
-            .find(|one| one.id == id)
-            .map(|one| one.name.clone())
-    };
     let department = |id: &str| {
         names
             .departments
@@ -99,8 +98,12 @@ pub fn target_words(target: &Value, names: &Names, cx: &App) -> SharedString {
             "" => cx.text("approvals.author.requesterDept").to_string(),
             id => department(id).unwrap_or_else(missing),
         }),
-        "role" => named(&names.roles, text(target, "/roleId")),
-        "group" => named(&names.groups, text(target, "/groupId")),
+        "role" => names.role(text(target, "/roleId")),
+        "group" => {
+            let id = text(target, "/groupId");
+            let group = names.groups.iter().find(|group| group.id == id);
+            group.map(|group| group.name.clone())
+        }
         "manager" => {
             let level = target["level"].as_i64().unwrap_or(1);
             Some(
@@ -116,19 +119,42 @@ pub fn target_words(target: &Value, names: &Names, cx: &App) -> SharedString {
         None => what,
     }
 }
+/// A step by amount: with whom it begins, which field it goes by, and who comes after the managers.
+fn amount_words(rule: &Value, form: &Value, names: &Names, cx: &App) -> SharedString {
+    let by_role = amount::by_role(rule);
+    let begins = cx.text(if by_role {
+        "approvals.limits.byRole"
+    } else {
+        "approvals.target.manager"
+    });
+    let field = amount::field(form).map_or_else(
+        || text(form, "/amountFieldId").to_owned(),
+        |field| text(&field, "/label").to_owned(),
+    );
+    let after = (!by_role).then(|| {
+        let who = match text(rule, "/fallbackRoleId") {
+            "" if is_on(rule, "/requireCoverage") => cx.text("approvals.limits.stop").to_string(),
+            "" => cx.text("approvals.limits.legacy").to_string(),
+            id => names.role(id).unwrap_or_default(),
+        };
+        format!("{} \u{b7} {who}", cx.text("approvals.limits.fallback"))
+    });
+    let words = [
+        cx.text("approvals.target.amount").to_string(),
+        begins.to_string(),
+        field,
+    ];
+    let words = words.into_iter().chain(after);
+    let words: Vec<_> = words.filter(|words| !words.is_empty()).collect();
+    words.join(" \u{b7} ").into()
+}
 fn stop_words(rule: &Value, names: &Names, cx: &App) -> String {
     let kind = text(rule, "/kind");
     let detail = match kind {
         "levels" => rule["maxLevels"].to_string(),
         "until_department_level" => rule["targetDepth"].to_string(),
-        "until_approval_limit" => text(rule, "/currency").to_owned(),
         _ => match text(rule, "/title") {
-            "" => names
-                .roles
-                .iter()
-                .find(|role| role.id == text(rule, "/roleId"))
-                .map(|role| role.name.clone())
-                .unwrap_or_default(),
+            "" => names.role(text(rule, "/roleId")).unwrap_or_default(),
             title => title.to_owned(),
         },
     };
@@ -141,8 +167,8 @@ fn stop_words(rule: &Value, names: &Names, cx: &App) -> String {
 }
 
 /// The whole route, set in where a condition leads another way.
-pub fn draw(nodes: &[Value], fields: &[Value], names: &Names, cx: &App) -> Div {
-    let paint = cx.paint();
+pub fn draw(nodes: &[Value], form: &Value, names: &Names, cx: &App) -> Div {
+    let (paint, fields) = (cx.paint(), list(form, "/fields"));
     let strong = |words: SharedString| div().font_weight(ows_ui::MEDIUM).child(words);
     let lane = || {
         column()
@@ -166,7 +192,7 @@ pub fn draw(nodes: &[Value], fields: &[Value], names: &Names, cx: &App) -> Div {
                         fields,
                         cx,
                     )))
-                    .child(draw(list(branch, "/steps"), fields, names, cx))
+                    .child(draw(list(branch, "/steps"), form, names, cx))
             });
             let rest = list(node, "/defaultSteps");
             let none = rest
@@ -175,17 +201,14 @@ pub fn draw(nodes: &[Value], fields: &[Value], names: &Names, cx: &App) -> Div {
             let rest = lane()
                 .child(strong(cx.text("approvals.routing.otherwise")))
                 .children(none)
-                .child(draw(rest, fields, names, cx));
+                .child(draw(rest, form, names, cx));
             return column()
                 .gap(px(6.))
                 .child(head)
                 .children(branches)
                 .child(rest);
         }
-        let several = matches!(
-            text(node, "/target/kind"),
-            "users" | "department_heads" | "group" | "role"
-        );
+        let several = amount::asks_several(&node["target"]);
         let mode = several.then(|| {
             cx.text(if text(node, "/mode") == "all" {
                 "approvals.mode.all"
@@ -193,7 +216,7 @@ pub fn draw(nodes: &[Value], fields: &[Value], names: &Names, cx: &App) -> Div {
                 "approvals.mode.any_one"
             })
         });
-        let words = target_words(&node["target"], names, cx);
+        let words = target_words(&node["target"], form, names, cx);
         let words = mode.map_or_else(
             || words.clone(),
             |mode| format!("{words} \u{b7} {mode}").into(),

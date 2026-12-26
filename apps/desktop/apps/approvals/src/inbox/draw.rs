@@ -11,8 +11,8 @@ use ows_ui::{
     money::money,
     open,
     parts::{
-        Pressed, Worded, button, column, empty, failed, glyph, heading, icon_button, main_head,
-        quiet, row, small_button, symbol, waiting_rows,
+        Pressed, Worded, button, column, failed, glyph, heading, icon_button, main_head, quiet,
+        row, small_button, symbol, waiting_rows,
     },
     people::person,
     pieces::{list_head, list_row},
@@ -488,6 +488,40 @@ impl Inbox {
     }
 }
 
+/// An empty list, on a ground of its own as on the page.
+fn draw_nothing(cx: &App) -> Div {
+    let paint = cx.paint();
+    let line = |size: f32, high: f32, words: SharedString| {
+        div()
+            .max_w_full()
+            .text_size(px(size))
+            .line_height(px(high))
+            .child(words)
+    };
+    div().p(px(16.)).child(
+        column()
+            .items_center()
+            .gap(px(8.))
+            .px(px(24.))
+            .py(px(48.))
+            .rounded(px(16.))
+            .bg(paint.surface_container)
+            .text_center()
+            .child(
+                symbol("task_alt")
+                    .size(px(48.))
+                    .mb(px(8.))
+                    .text_color(paint.primary),
+            )
+            .child(line(22., 28., cx.text("approvals.empty.title")).font_weight(ows_ui::MEDIUM))
+            .child(
+                line(16., 24., cx.text("approvals.empty.body"))
+                    .text_color(paint.on_surface_variant),
+            )
+            .relative()
+            .named("no-requests"),
+    )
+}
 impl Inbox {
     /// What stands in the place of the lines while there are none.
     fn instead(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -497,11 +531,7 @@ impl Inbox {
                 let again = cx.listener(|this, _, _, cx| this.renew(cx));
                 Some(failed(error, again, cx).into_any_element())
             }
-            Loaded::Ready(items) if items.is_empty() => {
-                let lead = cx.text("approvals.empty.body");
-                let none = empty("task_alt", cx.text("approvals.empty.title"), Some(lead), cx);
-                Some(none.into_any_element())
-            }
+            Loaded::Ready(items) if items.is_empty() => Some(draw_nothing(cx).into_any_element()),
             Loaded::Ready(_) => None,
         }
     }

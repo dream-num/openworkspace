@@ -7,21 +7,26 @@ use crate::{
     edit::{list, text},
     form::{self, Form},
     model::{
-        Named as Entry, Preview, Review, Schema, TemplateGenerate, TemplateReview, TemplateSimulate,
+        Named as Entry, Proposal, Review, Role, Schema, TemplateGenerate, TemplateReview,
+        TemplateSimulate,
     },
-    outline, preview,
+    outline,
+    preview::{self, strong},
+    route::change_words,
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render,
     SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, Selectable,
+    Disableable, Selectable, WindowExt,
+    button::ButtonVariants,
     input::{InputEvent, TextareaState},
 };
 use ows_api::Value;
 use ows_ui::{
     Answer, Calls, Named, Paints, Words,
+    money::money,
     parts::{Ask, Worded, button, chip, column, field, glyph, quiet, row, small_button, waiting},
     pick::{Chosen, People},
 };
@@ -33,16 +38,32 @@ use std::rc::Rc;
 pub struct Names {
     pub about: Entity<About>,
     pub departments: Vec<(String, SharedString)>,
-    pub roles: Vec<Entry>,
+    pub roles: Vec<Role>,
     pub groups: Vec<Entry>,
 }
+impl Names {
+    pub fn role(&self, id: &str) -> Option<String> {
+        let role = self.roles.iter().find(|role| role.id == id)?;
+        Some(role.name.clone())
+    }
+}
+/// Takes back a limit the draft would change: it is given those that stay.
+pub type Undo = Rc<dyn Fn(Value, &mut App)>;
 
 /// What the server found out about a design, or why it could not.
 fn draw_findings(review: &Review, cx: &App) -> Div {
     let paint = cx.paint();
     let asked = !review.questions.is_empty();
     let issues = review.issues.iter().filter(|_| !asked).map(|issue| {
-        let line = div().child(issue.message.clone());
+        let nodes = list(&review.design.chain_spec, "/nodes").iter();
+        let step = nodes
+            .filter(|node| Some(text(node, "/id")) == issue.node_id.as_deref())
+            .map(|node| text(node, "/label"))
+            .find(|label| !label.is_empty());
+        let line = div().child(match step {
+            Some(step) => format!("{step} \u{b7} {}", issue.message),
+            None => issue.message.clone(),
+        });
         if issue.severity == "error" {
             line.text_color(paint.error)
         } else {
@@ -62,9 +83,6 @@ fn draw_findings(review: &Review, cx: &App) -> Div {
         .children(head)
         .children(issues)
 }
-fn strong(words: impl Into<SharedString>) -> Div {
-    div().font_weight(ows_ui::MEDIUM).child(words.into())
-}
 /// Whether something has to be put right first. A trial may name another requester, so that one does not count there.
 fn is_blocked(review: &Review, trial: bool) -> bool {
     let stops = |issue: &crate::model::Issue| {
@@ -72,8 +90,54 @@ fn is_blocked(review: &Review, trial: bool) -> bool {
     };
     review.issues.iter().any(stops) || !review.questions.is_empty()
 }
+/// The limits that change with the template, and up to which amount a request has somebody to decide it.
+fn draw_limits(review: &Review, names: &Names, undo: Option<&Undo>, cx: &App) -> Option<Div> {
+    let changes = review.limit_changes.as_deref().unwrap_or_default();
+    if changes.is_empty() && review.limit_checks.is_empty() {
+        return None;
+    }
+    let lines = changes.iter().enumerate().map(|(at, change)| {
+        let name = names
+            .role(&change.role_id)
+            .unwrap_or_else(|| change.role_id.clone());
+        let undo = undo.cloned().map(|undo| {
+            let mut rest: Vec<Proposal> = changes.to_vec();
+            rest.remove(at);
+            small_button(("undo-limit", at))
+                .ghost()
+                .worded(cx.text("approvals.author.undo"))
+                .on_click(move |_, window, cx| {
+                    undo(json!(rest), cx);
+                    window.close_dialog(cx);
+                })
+                .named(format!("undo-limit {name}"))
+        });
+        row()
+            .gap(px(8.))
+            .child(div().child(change_words(change, &name, cx)))
+            .children(undo)
+    });
+    let title = (!changes.is_empty()).then(|| strong(cx.text("approvals.limits.after")));
+    let checks = review.limit_checks.iter().map(|check| {
+        let sum = money(check.maximum.amount, Some(&check.maximum.currency), cx);
+        let words = cx.text_with(
+            "approvals.limits.ceiling",
+            &[("amount", sum.as_ref().into())],
+        );
+        div().child(format!("{} \u{b7} {words}", check.label))
+    });
+    Some(
+        column()
+            .relative()
+            .gap(px(6.))
+            .children(title)
+            .children(lines)
+            .children(checks)
+            .named("limits"),
+    )
+}
 /// What the parts that changed are called, and the route as it will be.
-fn draw_design(review: &Review, names: &Names, cx: &App) -> Div {
+fn draw_design(review: &Review, names: &Names, undo: Option<&Undo>, cx: &App) -> Div {
     let paint = cx.paint();
     let parts = review.changes.iter().map(|part| {
         chip(
@@ -124,10 +188,11 @@ fn draw_design(review: &Review, names: &Names, cx: &App) -> Div {
                 .font_weight(FontWeight::BOLD)
                 .child(review.design.name.clone()),
         )
+        .children(draw_limits(review, names, undo, cx))
         .children(changed)
         .child(outline::draw(
             list(&review.design.chain_spec, "/nodes"),
-            list(&review.design.form_schema, "/fields"),
+            &review.design.form_schema,
             names,
             cx,
         ))
@@ -164,6 +229,7 @@ fn body(id: &'static str, view: impl IntoElement) -> AnyElement {
 /// A look at what publishing changes, before it does.
 struct Look {
     names: Names,
+    undo: Option<Undo>,
     review: Option<Review>,
     error: Option<SharedString>,
 }
@@ -177,7 +243,7 @@ impl Render for Look {
             let design = review
                 .questions
                 .is_empty()
-                .then(|| draw_design(review, &self.names, cx));
+                .then(|| draw_design(review, &self.names, self.undo.as_ref(), cx));
             column()
                 .gap(px(16.))
                 .child(draw_findings(review, cx))
@@ -197,6 +263,7 @@ impl Render for Look {
 pub fn review(
     input: Value,
     names: Names,
+    undo: Option<Undo>,
     window: &mut Window,
     cx: &mut App,
     then: impl Fn(&Review, &mut Window, &mut App) + 'static,
@@ -211,6 +278,7 @@ pub fn review(
         });
         Look {
             names,
+            undo,
             review: None,
             error: None,
         }
@@ -384,19 +452,6 @@ impl Trial {
         ))
     }
 }
-impl Trial {
-    /// Whose rules made the way, where a department has its own.
-    fn draw_rules(&self, found: &Preview, cx: &App) -> Option<Div> {
-        let id = found.applied_override_department_id.as_ref()?;
-        let known = self.names.departments.iter().find(|(one, _)| one == id);
-        let name = known.map_or_else(
-            || cx.text("approvals.author.goneDepartment"),
-            |(_, name)| name.clone(),
-        );
-        let words = cx.text_with("approvals.author.overrideApplied", &[("name", name.into())]);
-        Some(quiet(words, cx))
-    }
-}
 impl Render for Trial {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let review = self.checked.clone();
@@ -410,18 +465,21 @@ impl Render for Trial {
         let result = review
             .as_ref()
             .filter(|_| self.ran)
-            .and_then(|review| review.previews.first())
-            .map(|found| {
-                let title = if found.blocking_errors.is_empty() {
-                    "approvals.author.route"
-                } else {
-                    "approvals.author.needs"
-                };
+            .and_then(|review| Some((review.previews.first()?, review.previous_previews.as_ref())))
+            .map(|(found, before)| {
+                let draw = |found| preview::draw_trial(found, None, &self.names.departments, cx);
+                // Where the draft changes a limit, the way of today stands above.
+                let before = before.and_then(|all| all.first()).map(|before| {
+                    column()
+                        .gap(px(8.))
+                        .child(strong(cx.text("approvals.limits.before")))
+                        .child(draw(before))
+                        .child(strong(cx.text("approvals.limits.after")))
+                });
                 column()
-                    .gap(px(8.))
-                    .child(strong(cx.text(title)))
-                    .children(self.draw_rules(found, cx))
-                    .child(preview::draw(found, cx))
+                    .gap(px(12.))
+                    .children(before)
+                    .child(draw(found))
                     .relative()
                     .named("trial-result")
             });
@@ -516,7 +574,7 @@ impl Render for Assistant {
             let design = review
                 .questions
                 .is_empty()
-                .then(|| draw_design(review, &self.names, cx));
+                .then(|| draw_design(review, &self.names, None, cx));
             column()
                 .relative()
                 .gap(px(12.))

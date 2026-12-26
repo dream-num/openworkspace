@@ -2,6 +2,7 @@
 
 use super::blank_condition;
 use crate::{
+    amount,
     designer::{Designer, Kind, step},
     edit::{self, fresh, list, renew, text},
     outline::{condition_words, target_words},
@@ -37,13 +38,17 @@ impl Designer {
         let open = self.open.as_ref() == Some(&id);
         let words = if is_branch {
             cx.text("approvals.author.firstMatch")
+        } else if amount::rule(&node["target"]).is_some() {
+            cx.text("approvals.stopRule.until_approval_limit")
         } else {
-            target_words(&node["target"], &self.names(cx), cx)
+            target_words(
+                &node["target"],
+                &self.design["formSchema"],
+                &self.names(cx),
+                cx,
+            )
         };
-        let several = matches!(
-            text(&node, "/target/kind"),
-            "users" | "department_heads" | "group" | "role"
-        );
+        let several = !is_branch && amount::asks_several(&node["target"]);
         let mode = several.then(|| {
             let mode = if text(&node, "/mode") == "all" {
                 "approvals.mode.all"

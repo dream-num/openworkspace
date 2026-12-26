@@ -5,7 +5,7 @@ use crate::{
     edit::{self, ids, text},
     starters,
 };
-use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
+use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
     checkbox::Checkbox,
     input::{InputEvent, InputState},
@@ -209,7 +209,7 @@ impl Designer {
         );
         row().flex_wrap().gap(px(6.)).children(chips).child(more)
     }
-    pub fn departments(&self, cx: &Context<Self>) -> Vec<(String, SharedString)> {
+    pub fn departments(&self, cx: &App) -> Vec<(String, SharedString)> {
         let all = self.about.read(cx).departments.iter();
         all.map(|one| (one.id.clone(), one.path().to_owned().into()))
             .collect()

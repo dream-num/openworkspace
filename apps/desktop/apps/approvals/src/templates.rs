@@ -202,6 +202,7 @@ impl Templates {
         tools::review(
             tools::stored(&template.id, template.updated_at),
             names,
+            None,
             window,
             cx,
             then,

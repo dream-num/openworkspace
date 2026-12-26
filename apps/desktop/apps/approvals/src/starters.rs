@@ -52,6 +52,16 @@ fn translated_choice(slug: &str, field: &str, original: &str) -> String {
 }
 
 impl Template {
+    /// The template as requests are made from it, which a draft may say otherwise.
+    pub fn as_published(&self) -> Self {
+        let mut template = self.clone();
+        if let Some(form) = template.published_form.take() {
+            template.name = form.name;
+            template.description = form.description;
+            template.form_schema = form.form_schema;
+        }
+        template
+    }
     pub fn title(&self, cx: &App) -> String {
         say(&self.slug, "name", &self.name, cx)
     }

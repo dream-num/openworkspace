@@ -107,20 +107,21 @@ fn is_open_condition(condition: &Value, fields: &[Value]) -> bool {
         }
     }
 }
-/// Whether something in a route is still to be said: a condition, a step without a name or without its approvers.
-pub fn is_open(nodes: &[Value], fields: &[Value]) -> bool {
+/// Whether something in a route is still to be said: a condition, a step without a name or without its approvers, or
+/// the field a step goes by that decides by amount.
+pub fn is_open(nodes: &[Value], fields: &[Value], has_amount: bool) -> bool {
     nodes.iter().any(|node| {
         if text(node, "/kind") == "branch" {
             let branches = list(node, "/branches");
             let open = |branch: &Value| {
                 let steps = list(branch, "/steps");
                 steps.is_empty()
-                    || is_open(steps, fields)
+                    || is_open(steps, fields, has_amount)
                     || is_open_condition(&branch["when"], fields)
             };
             return branches.is_empty()
                 || branches.iter().any(open)
-                || is_open(list(node, "/defaultSteps"), fields);
+                || is_open(list(node, "/defaultSteps"), fields, has_amount);
         }
         let target = &node["target"];
         let nobody = match text(target, "/kind") {
@@ -129,7 +130,9 @@ pub fn is_open(nodes: &[Value], fields: &[Value]) -> bool {
             "department_heads" => list(target, "/departmentIds").len() < 2,
             _ => false,
         };
-        nobody || text(node, "/label").trim().is_empty()
+        let covers =
+            crate::amount::rule(target).is_some_and(|rule| is_on(&rule, "/requireCoverage"));
+        nobody || (covers && !has_amount) || text(node, "/label").trim().is_empty()
     })
 }
 
@@ -158,20 +161,31 @@ mod tests {
     fn a_route_is_open_until_everything_is_said() {
         let fields = [json!({ "id": "cost" })];
         let step = json!({ "kind": "step", "label": "Lead", "target": { "kind": "manager" } });
-        assert!(!is_open(std::slice::from_ref(&step), &fields));
+        assert!(!is_open(std::slice::from_ref(&step), &fields, false));
         assert!(is_open(
             &[
                 json!({ "kind": "step", "label": "Lead", "target": { "kind": "users", "userIds": [] } })
             ],
-            &fields
+            &fields,
+            false
         ));
         let branch = |value: Value| {
             json!({ "kind": "branch", "branches": [{ "when": { "kind": "leaf", "field": "cost", "op": "gt", "value": value },
                 "steps": [step.clone()] }], "defaultSteps": [] })
         };
-        assert!(is_open(&[branch("".into())], &fields));
-        assert!(!is_open(&[branch(0.into())], &fields), "nought is a value");
-        assert!(is_open(&[branch(10.into())], &[]), "the field is gone");
+        assert!(is_open(&[branch("".into())], &fields, false));
+        assert!(
+            !is_open(&[branch(0.into())], &fields, false),
+            "nought is a value"
+        );
+        assert!(
+            is_open(&[branch(10.into())], &[], false),
+            "the field is gone"
+        );
+        let by_amount =
+            json!({ "kind": "step", "label": "Review", "target": crate::amount::target() });
+        assert!(is_open(std::slice::from_ref(&by_amount), &fields, false));
+        assert!(!is_open(&[by_amount], &fields, true));
     }
 
     #[test]

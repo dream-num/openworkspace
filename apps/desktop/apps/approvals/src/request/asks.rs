@@ -120,7 +120,12 @@ impl RequestView {
     }
 
     pub(super) fn ask_approver(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let asker = cx.new(|cx| Approver::new(window, cx));
+        let steps = self.request.ready().map(|request| &request.steps);
+        let limited = steps
+            .into_iter()
+            .flatten()
+            .any(|step| step.status == "active" && step.requires_authority);
+        let asker = cx.new(|cx| Approver::new(limited, window, cx));
         let (shown, asked, view) = (asker.clone(), asker.clone(), cx.entity());
         Ask::new(
             cx.text("approvals.action.addApprover"),
@@ -257,14 +262,17 @@ struct Approver {
     label: Entity<InputState>,
     /// Whether they join the step that is open, instead of one after it.
     beside: bool,
+    /// Whether the step that is open goes to somebody whose limit covers the amount. Then nobody joins it.
+    limited: bool,
 }
 impl Approver {
-    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(limited: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let hint = cx.text("approvals.detail.pickApproverPlaceholder");
         Self {
             person: cx.new(|cx| People::new(hint, window, cx).one().patient()),
             label: cx.new(|cx| InputState::new(window, cx)),
             beside: false,
+            limited,
         }
     }
 }
@@ -297,11 +305,15 @@ impl Render for Approver {
         column()
             .gap(px(12.))
             .child(field(cx.text("approvals.detail.pickApprover"), person, cx))
-            .child(field(
-                cx.text("approvals.detail.addPosition"),
-                row().child(place),
-                cx,
-            ))
+            .child(if self.limited {
+                div().child(cx.text("approvals.detail.positionAfter"))
+            } else {
+                field(
+                    cx.text("approvals.detail.addPosition"),
+                    row().child(place),
+                    cx,
+                )
+            })
             .children(
                 (!self.beside).then(|| field(cx.text("approvals.detail.stepLabel"), label, cx)),
             )

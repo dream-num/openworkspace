@@ -28,7 +28,10 @@ fn says_that_nothing_answers() {
         again(&mut tour, &relay, "list", "requests");
         // What the app asks for as it opens comes by itself.
         tour.wait("analytics");
-        let request = tour.first("request ").expect("a request in the list");
+        // What waits in a flow opens there and not here.
+        let waiting = crate::beside::listed(&mut tour, "awaiting_me", "template");
+        let (title, _) = waiting.first().expect("a request that waits");
+        let request = format!("request {title}");
 
         cut(&mut tour, &relay);
         tour.click(&request);

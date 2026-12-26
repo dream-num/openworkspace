@@ -196,6 +196,8 @@ shapes! {
         due_at: Option<i64>,
         decisions: Vec<Decision>,
         notes: Vec<String>,
+        /// Whether it goes to somebody whose limit covers the amount. Nobody joins such a step.
+        requires_authority: bool,
     }
     Assigned {
         user_id: String,
@@ -244,18 +246,25 @@ shapes! {
     FieldError { field_id: String, message: String, }
     PreviewStep {
         step_order: i64,
+        /// The step of the template it comes from.
+        base_step_spec_id: String,
         label: String,
         mode: String,
         approvers: Vec<Approver>,
         auto_pass_candidate: bool,
         skipped_reason: Option<String>,
         notes: Vec<String>,
+        /// Whether the limits of a step by amount cover it, and whether it is the role that is asked last.
+        limit_covered: Option<bool>,
+        fallback: bool,
     }
     Approver {
         user_id: String,
         name: String,
         role_name: Option<String>,
         approval_limit: Option<Money>,
+        /// `template` where the limit is the template's own, `general` where it is the role's.
+        limit_source: Option<String>,
         delegated_from_name: Option<String>,
     }
     Money { amount: f64, currency: String, }
@@ -281,7 +290,10 @@ shapes! {
         reporting_base_file_id: Option<String>,
         reporting_base_table_id: Option<String>,
         updated_at: i64,
+        /// What requests are made from while a draft says something else.
+        published_form: Option<PublishedForm>,
     }
+    PublishedForm { name: String, description: String, form_schema: Value, }
     Starters { starters: Vec<Starter>, }
     Starter {
         slug: String,
@@ -305,9 +317,26 @@ shapes! {
         questions: Vec<String>,
         samples: Vec<Answers>,
         previews: Vec<Preview>,
+        /// The same samples under the limits as they are now, where the draft would change some.
+        previous_previews: Option<Vec<Preview>>,
+        limit_changes: Option<Vec<Proposal>>,
+        limit_checks: Vec<LimitCheck>,
+        effective_limits: Option<Vec<EffectiveLimit>>,
+        can_manage_limits: bool,
+    }
+    /// A limit of a role for one template, which counts from its publication. Without one the role's own counts.
+    Proposal { role_id: String, expected_version: i64, expected_role_version: i64, approval_limit: Option<Money>, }
+    LimitCheck { node_id: String, label: String, maximum: Money, }
+    EffectiveLimit {
+        role_id: String,
+        role_name: String,
+        approval_limit: Money,
+        source: String,
+        holders: Vec<String>,
+        version: Option<i64>,
     }
     Design { name: String, form_schema: Value, chain_spec: Value, special_cases: Value, submitter_audience: Value, }
-    Issue { severity: String, code: String, message: String, }
+    Issue { severity: String, code: String, message: String, node_id: Option<String>, }
 
     Catalog {
         revision: i64,
@@ -350,7 +379,8 @@ shapes! {
     Preset { id: String, name: String, filter: api::report_save::Filter, frequency: String, }
     Saved { id: String, }
     Synced { synced_count: i64, }
-    Roles { roles: Vec<Named>, }
+    Roles { roles: Vec<Role>, }
+    Role { id: String, name: String, version: i64, approval_limit: Option<Money>, }
 
     Away { delegate: Option<Delegate>, }
     Delegate {

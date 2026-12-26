@@ -1,14 +1,18 @@
 //! Who decides, step by step, with the conditions that lead another way. The page draws it as a chart; here it is a
 //! list that is set in, which says the same and is worked with the keyboard.
 
+mod limits;
 mod node;
 mod parts;
 
+pub use limits::{Limits, change_words, source_words};
+
 use crate::{
+    amount,
     designer::{Designer, step},
     edit::{self, fresh, is_on, list, renew, text},
 };
-use gpui::{Context, Div, Window, div, prelude::*, px};
+use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
 use ows_api::Value;
 use ows_ui::{
@@ -19,12 +23,13 @@ use serde_json::json;
 
 const NODES: &str = "/chainSpec/nodes";
 /// Who a step can go to.
-pub const TARGETS: [&str; 9] = [
+pub const TARGETS: [&str; 10] = [
     "manager",
     "users",
     "department_head",
     "department_heads",
     "manager_chain",
+    "amount",
     "organization_head",
     "group",
     "role",
@@ -42,14 +47,33 @@ fn blank_condition(field: &str) -> Value {
     json!({ "kind": "leaf", "field": field, "op": "eq", "value": "" })
 }
 
-impl Designer {
-    fn currency(&self) -> &str {
-        Some(text(&self.design, "/formSchema/defaultCurrency"))
-            .filter(|code| !code.is_empty())
-            .unwrap_or("USD")
+/// Where the way up the managers ends.
+fn stop(kind: &str) -> Value {
+    match kind {
+        "levels" => json!({ "kind": kind, "maxLevels": 2 }),
+        "until_department_level" => json!({ "kind": kind, "targetDepth": 1 }),
+        _ => json!({ "kind": kind, "title": "" }),
     }
+}
+
+impl Designer {
     fn amount(&self) -> Option<String> {
         Some(text(&self.design, "/formSchema/amountFieldId").to_owned()).filter(|id| !id.is_empty())
+    }
+    /// Whether the form asks for an amount that somebody could decide by.
+    fn counts(&self) -> bool {
+        !amount::fields(&self.design["formSchema"]).is_empty()
+    }
+    /// The kinds of people a step can go to, one of them by amount where there is one.
+    fn targets(&self, now: &str, cx: &Context<Self>) -> Vec<(String, SharedString)> {
+        let fits = |kind: &&&str| **kind != "amount" || now == "amount" || self.counts();
+        let named = |kind: &&str| {
+            (
+                kind.to_string(),
+                cx.text(&format!("approvals.target.{kind}")),
+            )
+        };
+        TARGETS.iter().filter(fits).map(named).collect()
     }
     /// What a kind of target begins with.
     fn target(&self, kind: &str) -> Value {
@@ -60,22 +84,10 @@ impl Designer {
             "role" => {
                 json!({ "kind": kind, "roleId": self.roles.first().map(|role| role.id.clone()).unwrap_or_default() })
             }
-            "manager_chain" => {
-                json!({ "kind": kind, "stopRule": self.stop(if self.amount().is_some() { "until_approval_limit" } else { "levels" }) })
-            }
+            "manager_chain" => json!({ "kind": kind, "stopRule": stop("levels") }),
+            "amount" => amount::target(),
             "manager" => json!({ "kind": kind, "level": 1 }),
             _ => json!({ "kind": kind }),
-        }
-    }
-    /// Where the way up the managers ends.
-    fn stop(&self, kind: &str) -> Value {
-        match kind {
-            "levels" => json!({ "kind": kind, "maxLevels": 2 }),
-            "until_department_level" => json!({ "kind": kind, "targetDepth": 1 }),
-            "until_approval_limit" => {
-                json!({ "kind": kind, "source": "manager_chain", "currency": self.currency() })
-            }
-            _ => json!({ "kind": kind, "title": "" }),
         }
     }
     fn new_node(&self, kind: &str, cx: &Context<Self>) -> Value {
@@ -102,7 +114,7 @@ impl Designer {
             None => blank_condition(&first),
         };
         let target = if sum.is_some() {
-            self.target("manager_chain")
+            self.target("amount")
         } else {
             json!({ "kind": "manager", "level": 2 })
         };
@@ -114,20 +126,33 @@ impl Designer {
     }
     fn insert(&mut self, path: &str, at: usize, node: Value, cx: &mut Context<Self>) {
         self.open = Some(text(&node, "/id").to_owned());
-        self.change(cx, |design| edit::list_mut(design, path).insert(at, node));
+        let steps = list(&node, "/branches/0/steps");
+        let by_amount = std::iter::once(&node)
+            .chain(steps)
+            .any(|step| amount::rule(&step["target"]).is_some());
+        self.change(cx, |design| {
+            if by_amount {
+                amount::choose(design);
+            }
+            edit::list_mut(design, path).insert(at, node);
+        });
     }
 
-    /// The five ways the quick setup offers. Any other route is a custom one.
+    /// The ways the quick setup offers. Any other route is a custom one.
     fn preset(&self) -> &'static str {
         fn kind(node: &Value) -> &str {
             if text(node, "/kind") == "branch" {
                 return "";
+            }
+            if amount::rule(&node["target"]).is_some() {
+                return "amount";
             }
             text(node, "/target/kind")
         }
         let kinds: Vec<_> = list(&self.design, NODES).iter().map(kind).collect();
         match kinds.as_slice() {
             ["manager"] => "manager",
+            ["amount"] => "amount",
             ["department_head"] => "department_head",
             ["users"] => "users",
             ["department_heads"] => "department_heads",
@@ -143,28 +168,26 @@ impl Designer {
             "custom" => &[],
             kind => &[kind],
         };
-        let nodes = match self.left.get(&chosen) {
-            Some(nodes) => nodes.clone(),
-            None => kinds
-                .iter()
-                .map(|kind| self.new_node(kind, cx))
-                .collect::<Vec<_>>()
-                .into(),
+        let (nodes, made) = match self.left.get(&chosen) {
+            Some(nodes) => (nodes.clone(), false),
+            None => {
+                let made = kinds.iter().map(|kind| self.new_node(kind, cx));
+                (made.collect::<Vec<_>>().into(), true)
+            }
         };
-        self.change(cx, |design| edit::put(design, NODES, Some(nodes)));
+        self.change(cx, |design| {
+            if made && chosen == "amount" {
+                amount::choose(design);
+            }
+            edit::put(design, NODES, Some(nodes));
+        });
     }
 
     /// The button between two steps that puts another there.
     fn draw_insert(&self, path: &str, at: usize, cx: &Context<Self>) -> Div {
-        let kinds = TARGETS.iter().map(|kind| {
-            (
-                kind.to_string(),
-                cx.text(&format!("approvals.target.{kind}")),
-            )
-        });
         let none = (String::new(), cx.text("approvals.designer.addStep"));
         let choices = std::iter::once(none)
-            .chain(kinds)
+            .chain(self.targets("", cx))
             .chain([("branch".into(), cx.text("approvals.designer.addBranch"))])
             .collect();
         let to = path.to_owned();
@@ -220,16 +243,19 @@ impl Designer {
         )
     }
     fn draw_simple_chain(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        const WAYS: [(&str, &str); 5] = [
+        const WAYS: [(&str, &str); 6] = [
             ("manager", "approvals.target.manager"),
             ("sequence", "approvals.routing.sequence"),
+            ("amount", "approvals.target.amount"),
             ("department_head", "approvals.target.department_head"),
             ("users", "approvals.target.users"),
             ("department_heads", "approvals.target.department_heads"),
         ];
         let preset = self.preset();
+        let counts = preset == "amount" || self.counts();
         let mut choices: Vec<_> = WAYS
             .iter()
+            .filter(|(way, _)| counts || *way != "amount")
             .map(|(way, word)| (way.to_string(), cx.text(word)))
             .collect();
         if preset == "custom" || self.left.contains_key("custom") {

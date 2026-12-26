@@ -273,17 +273,7 @@ impl Designer {
     /// Which field holds the sum that limits and conditions go by, and its currency.
     fn draw_amount(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<Div> {
         let chosen = text(&self.design, "/formSchema/amountFieldId").to_owned();
-        let sums = self.fields().iter().filter(|field| {
-            matches!(text(field, "/type"), "currency" | "number" | "line_items")
-                || text(field, "/id") == chosen
-        });
-        let sums = sums.map(|field| {
-            (
-                text(field, "/id").to_owned(),
-                SharedString::from(text(field, "/label").to_owned()),
-            )
-        });
-        let sums: Vec<_> = sums.collect();
+        let sums = self.amounts(cx);
         if sums.is_empty() {
             return None;
         }

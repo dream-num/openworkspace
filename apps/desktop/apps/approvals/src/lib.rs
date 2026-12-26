@@ -3,6 +3,7 @@
 //! page's app is `modules/approvals/client/Approvals.tsx`.
 
 mod about;
+mod amount;
 mod analytics;
 mod answers;
 mod categories;
@@ -559,6 +560,7 @@ mod tests {
                 include_str!("route.rs"),
                 include_str!("route/parts.rs"),
                 include_str!("route/node.rs"),
+                include_str!("route/limits.rs"),
                 include_str!("policy.rs"),
                 include_str!("one.rs"),
                 include_str!("outline.rs"),

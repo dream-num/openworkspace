@@ -25,13 +25,20 @@ fn lists() {
         tour.click("awaiting_me");
         settle(&mut tour);
         // Any request that waits for a decision will do: the list only knows the newest of a workspace.
-        let waits = first(&mut tour, "approve ").replacen("approve ", "request ", 1);
-        press(&mut tour, "requests", &waits);
+        // What waits in a flow opens there and not here.
+        let waiting = crate::beside::listed(&mut tour, "awaiting_me", "template");
+        let (title, _) = waiting.first().expect("a request that waits");
+        press(&mut tour, "requests", &format!("request {title}"));
         tour.wait("approve");
         settle(&mut tour);
         tour.shot("request");
         // The list stands beside it, and a new request begins at the groups.
         assert!(tour.sees("alone-grip") && !tour.sees("begin-request"));
+        // Another list beside it, where nothing may be.
+        tour.click("copied_to_me");
+        settle(&mut tour);
+        tour.shot("list-beside");
+        assert!(tour.sees("no-requests") || tour.first("request ").is_some());
     }
 }
 

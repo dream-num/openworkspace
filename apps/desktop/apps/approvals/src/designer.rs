@@ -8,10 +8,14 @@ mod draw;
 
 use crate::{
     about::About,
+    amount,
     edit::{self, fresh, is_open, list, text},
     model::{
-        GroupList, Named as Entry, RoleList, Template, TemplateCreate, TemplateGet, TemplateUpdate,
+        GroupList, Named as Entry, Role, RoleList, Template, TemplateCreate, TemplateGet,
+        TemplateUpdate,
     },
+    route::Limits,
+    starters,
     tone::cards,
     tools,
 };
@@ -117,7 +121,7 @@ struct Draft {
 
 pub struct Designer {
     pub about: Entity<About>,
-    pub roles: Vec<Entry>,
+    pub roles: Vec<Role>,
     pub groups: Vec<Entry>,
     pub design: Value,
     original: Value,
@@ -131,6 +135,9 @@ pub struct Designer {
     lines: HashMap<String, (Entity<InputState>, Subscription)>,
     /// The same for people, and whether the names of some were not known yet.
     people: HashMap<String, (Entity<People>, bool, Subscription)>,
+    /// What the open steps that decide by amount would do, and which of them were drawn the last time.
+    pub limits: HashMap<String, Entity<Limits>>,
+    pub drawn: HashSet<String>,
     pub versions: Vec<Value>,
     pub compared: usize,
     /// The step whose settings are open.
@@ -179,6 +186,8 @@ impl Designer {
             advanced,
             lines: HashMap::new(),
             people: HashMap::new(),
+            limits: HashMap::new(),
+            drawn: HashSet::new(),
             versions: vec![],
             compared: 0,
             open: None,
@@ -291,9 +300,10 @@ impl Designer {
 
     /// Whether it says enough to be saved.
     fn is_whole(&self) -> bool {
+        let has_amount = amount::field(&self.design["formSchema"]).is_some();
         let route = |at: &Value| {
             let nodes = list(at, "/nodes");
-            !nodes.is_empty() && !is_open(nodes, self.fields())
+            !nodes.is_empty() && !is_open(nodes, self.fields(), has_amount)
         };
         let others = list(&self.design, "/departmentOverrides");
         let audience = &self.design["submitterAudience"];
@@ -320,6 +330,10 @@ impl Designer {
         }
         if let Some(revision) = self.revision {
             input["expectedRevision"] = revision.into();
+        }
+        // Without them the server goes by those it keeps with the draft.
+        if let Some(changes) = self.design.get(CHANGES) {
+            input[CHANGES] = changes.clone();
         }
         input
     }
@@ -359,6 +373,11 @@ impl Designer {
             this.busy = false;
             match answer {
                 Ok(template) => {
+                    // The limits go with the draft once, and what is undone does not bring them back.
+                    let steps = this.before.iter_mut().chain(&mut this.after);
+                    for design in steps.chain([&mut this.design]) {
+                        edit::put(design, &format!("/{CHANGES}"), None);
+                    }
                     // The draft on this computer is of the template that was opened.
                     this.original = this.design.clone();
                     this.keep(cx);
@@ -400,6 +419,25 @@ impl Designer {
         }
     }
 
+    pub fn role_names(&self) -> Vec<(String, SharedString)> {
+        let named = |role: &Role| (role.id.clone(), SharedString::from(&role.name));
+        self.roles.iter().map(named).collect()
+    }
+    pub fn group_names(&self) -> Vec<(String, SharedString)> {
+        let named = |group: &Entry| (group.id.clone(), SharedString::from(&group.name));
+        self.groups.iter().map(named).collect()
+    }
+    /// The fields an amount can come from, by the names this person reads.
+    pub fn amounts(&self, cx: &gpui::App) -> Vec<(String, SharedString)> {
+        let named = |field: Value| {
+            let (id, label) = (text(&field, "/id"), text(&field, "/label"));
+            let label = starters::say(&self.slug, &format!("field.{id}"), label, cx);
+            (id.to_owned(), label.into())
+        };
+        let fields = amount::fields(&self.design["formSchema"]).into_iter();
+        fields.map(named).collect()
+    }
+
     /// The names of what a route may lead to.
     pub fn names(&self, cx: &Context<Self>) -> tools::Names {
         tools::Names {
@@ -411,6 +449,8 @@ impl Designer {
     }
 }
 
+/// Where the design keeps the limits that a draft would change.
+pub const CHANGES: &str = "limitChanges";
 fn key_of(of: &str) -> String {
     format!("approvals design {of}")
 }
@@ -422,6 +462,7 @@ pub fn step(label: SharedString, mode: &str, target: Value) -> Value {
 
 impl Render for Designer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.drawn.clear();
         let basics = self.draw_basics(window, cx);
         let fields = if self.advanced {
             self.draw_fields(window, cx)
@@ -434,6 +475,8 @@ impl Render for Designer {
         } else {
             vec![]
         };
+        let drawn = &self.drawn;
+        self.limits.retain(|step, _| drawn.contains(step));
         let page = page(908.)
             .child(basics)
             .child(fields)

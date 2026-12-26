@@ -132,7 +132,13 @@ fn draw_step(step: &Step, last: bool, cx: &App) -> Div {
                         .flex_wrap()
                         .gap_x(px(8.))
                         .min_h(px(24.))
-                        .child(div().font_weight(ows_ui::MEDIUM).child(step.label.clone()))
+                        .child(
+                            div()
+                                .min_w_0()
+                                .max_w_full()
+                                .font_weight(ows_ui::MEDIUM)
+                                .child(step.label.clone()),
+                        )
                         .child(quiet(
                             cx.text(&format!("approvals.stepStatus.{}", step.status)),
                             cx,

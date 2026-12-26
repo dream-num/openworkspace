@@ -39,7 +39,7 @@ fn draw(tour: &mut Tour, edge: &str, right: f32) {
     settle(tour);
 }
 /// The titles, the ids and the links of a kind of thing in one of the lists.
-fn listed(tour: &mut Tour, view: &str, kind: &str) -> Vec<(String, String)> {
+pub fn listed(tour: &mut Tour, view: &str, kind: &str) -> Vec<(String, String)> {
     let api = tour.update(|_, cx| Workspace::of(cx).api.clone());
     let all = api.call_value("approvals.hub.list", &json!({ "view": view, "limit": 50 }));
     let all = all.expect("the list")["items"].clone();

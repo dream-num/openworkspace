@@ -1,9 +1,8 @@
 //! What the designer shows: the name and who may ask, the short list of fields, the bars above and below.
 
-use super::{Designer, Kind, Said};
+use super::{CHANGES, Designer, Kind, Said};
 use crate::{
     edit::{is_on, list, text},
-    model::Named as Entry,
     starters, tools,
 };
 use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
@@ -17,6 +16,7 @@ use ows_ui::{
     },
 };
 use serde_json::json;
+use std::rc::Rc;
 
 impl Designer {
     pub(super) fn draw_basics(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
@@ -103,11 +103,6 @@ impl Designer {
             this.put("/submitterAudience", json!({ "kind": kind, "ids": [] }), cx);
         };
         let who = self.choice("at /submitterAudience/kind", &kind, choices, act, cx);
-        let named = |all: &[Entry]| {
-            all.iter()
-                .map(|one| (one.id.clone(), SharedString::from(&one.name)))
-                .collect::<Vec<_>>()
-        };
         let path = "/submitterAudience/ids";
         let members = match kind.as_str() {
             "users" => Some(self.people(path, cx.text("approvals.form.pickPerson"), window, cx)),
@@ -119,13 +114,13 @@ impl Designer {
             )),
             "groups" => Some(self.several(
                 path,
-                &named(&self.groups),
+                &self.group_names(),
                 cx.text("approvals.designer.pickGroup"),
                 cx,
             )),
             "roles" => Some(self.several(
                 path,
-                &named(&self.roles),
+                &self.role_names(),
                 cx.text("approvals.author.noRole"),
                 cx,
             )),
@@ -279,10 +274,14 @@ impl Designer {
                     .label(cx.text("approvals.action.savePublish"))
                     .disabled(!ready)
                     .on_click(cx.listener(|this, _, window, cx| {
-                        let view = cx.entity();
+                        let (view, undone) = (cx.entity(), cx.entity());
                         tools::review(
                             this.input(),
                             this.names(cx),
+                            Some(Rc::new(move |changes, cx| {
+                                let path = format!("/{CHANGES}");
+                                undone.update(cx, |this, cx| this.put(&path, changes, cx));
+                            })),
                             window,
                             cx,
                             move |_, window, cx| {

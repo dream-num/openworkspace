@@ -1,10 +1,10 @@
 //! What a step says: whom it asks, under which condition, and how long it waits.
 
-use super::{OPERATORS, TARGETS, blank_condition, is_numeric};
+use super::{OPERATORS, blank_condition, is_numeric, stop};
 use crate::{
+    amount,
     designer::{Designer, Kind},
     edit::{self, is_on, list, text},
-    model::Named as Entry,
 };
 use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::button::ButtonVariants;
@@ -262,26 +262,23 @@ impl Designer {
     ) -> Div {
         let path = format!("{place}/target");
         let target = self.design.pointer(&path).cloned().unwrap_or_default();
-        let kind = text(&target, "/kind").to_owned();
-        let several = matches!(
-            kind.as_str(),
-            "users" | "department_heads" | "group" | "role"
-        );
+        let by_amount = amount::rule(&target).is_some();
+        let kind = if by_amount {
+            "amount".to_owned()
+        } else {
+            text(&target, "/kind").to_owned()
+        };
+        let several = amount::asks_several(&target);
         let who = self.advanced.then(|| {
-            let kinds = TARGETS
-                .iter()
-                .map(|kind| {
-                    (
-                        kind.to_string(),
-                        cx.text(&format!("approvals.target.{kind}")),
-                    )
-                })
-                .collect();
+            let kinds = self.targets(&kind, cx);
             let to = place.to_owned();
             let act = move |this: &mut Self, kind: String, cx: &mut Context<Self>| {
                 let target = this.target(&kind);
                 this.change(cx, |design| {
                     edit::put(design, &format!("{to}/target"), Some(target));
+                    if kind == "amount" {
+                        amount::choose(design);
+                    }
                     if kind == "department_heads" {
                         edit::put(design, &format!("{to}/mode"), Some("all".into()));
                     }
@@ -306,9 +303,14 @@ impl Designer {
             let line = self.line(&format!("{path}/level"), Kind::Number, "1", window, cx);
             field(cx.text("approvals.routing.level"), line.w(px(80.)), cx)
         });
-        let help = self
-            .advanced
-            .then(|| quiet(cx.text(&format!("approvals.author.help.{kind}")), cx));
+        let help = self.advanced.then(|| {
+            let words = if by_amount {
+                "approvals.author.until_approval_limit".to_owned()
+            } else {
+                format!("approvals.author.help.{kind}")
+            };
+            quiet(cx.text(&words), cx)
+        });
         let rule = several.then(|| {
             let all = text(&self.design, &format!("{place}/mode")) == "all";
             quiet(
@@ -320,11 +322,6 @@ impl Designer {
                 cx,
             )
         });
-        let named = |all: &[Entry]| {
-            all.iter()
-                .map(|one| (one.id.clone(), SharedString::from(&one.name)))
-                .collect::<Vec<_>>()
-        };
         let one_of = |this: &Self,
                       name: &str,
                       none: &str,
@@ -375,17 +372,18 @@ impl Designer {
                 self,
                 "groupId",
                 "approvals.designer.pickGroup",
-                named(&self.groups),
+                self.group_names(),
                 cx,
             )),
             "role" => Some(one_of(
                 self,
                 "roleId",
                 "approvals.author.noRole",
-                named(&self.roles),
+                self.role_names(),
                 cx,
             )),
             "manager_chain" => Some(self.draw_stop(&format!("{path}/stopRule"), window, cx)),
+            "amount" => Some(self.draw_limits(place, window, cx)),
             _ => None,
         };
         column()
@@ -405,29 +403,18 @@ impl Designer {
     fn draw_stop(&mut self, path: &str, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let rule = self.design.pointer(path).cloned().unwrap_or_default();
         let kind = text(&rule, "/kind").to_owned();
-        let kinds = [
-            "levels",
-            "until_title_or_role",
-            "until_department_level",
-            "until_approval_limit",
-        ];
-        let kinds = kinds.iter().filter(|one| {
-            **one != "until_approval_limit" || **one == kind || self.amount().is_some()
+        let kinds = ["levels", "until_title_or_role", "until_department_level"];
+        let kinds = kinds.map(|kind| {
+            (
+                kind.to_string(),
+                cx.text(&format!("approvals.stopRule.{kind}")),
+            )
         });
-        let kinds = kinds
-            .map(|kind| {
-                (
-                    kind.to_string(),
-                    cx.text(&format!("approvals.stopRule.{kind}")),
-                )
-            })
-            .collect();
         let to = path.to_owned();
         let act = move |this: &mut Self, kind: String, cx: &mut Context<Self>| {
-            let stop = this.stop(&kind);
-            this.put(&to, stop, cx);
+            this.put(&to, stop(&kind), cx);
         };
-        let button = self.choice(format!("at {path}/kind"), &kind, kinds, act, cx);
+        let button = self.choice(format!("at {path}/kind"), &kind, kinds.into(), act, cx);
         let detail = match kind.as_str() {
             "levels" => {
                 let line = self
@@ -447,41 +434,12 @@ impl Designer {
                     .w(px(80.));
                 field(cx.text("approvals.author.depth"), line, cx)
             }
-            "until_approval_limit" => {
-                let sum = self.amount().and_then(|id| {
-                    self.fields()
-                        .iter()
-                        .find(|field| text(field, "/id") == id)
-                        .cloned()
-                });
-                let label = sum.map_or_else(
-                    || cx.text("approvals.routing.fieldMissing"),
-                    |field| text(&field, "/label").to_owned().into(),
-                );
-                let currency = Some(text(&rule, "/currency"))
-                    .filter(|code| !code.is_empty())
-                    .unwrap_or(self.currency());
-                quiet(
-                    cx.text_with(
-                        "approvals.author.basis",
-                        &[
-                            ("field", label.as_ref().into()),
-                            ("currency", currency.into()),
-                        ],
-                    ),
-                    cx,
-                )
-            }
             _ => {
                 let title = self
                     .line(&format!("{path}/title"), Kind::Text, "", window, cx)
                     .w(px(220.));
                 let role = text(&rule, "/roleId").to_owned();
                 let none = (String::new(), cx.text("approvals.author.noRole"));
-                let roles = self
-                    .roles
-                    .iter()
-                    .map(|role| (role.id.clone(), SharedString::from(&role.name)));
                 let to = format!("{path}/roleId");
                 let act = move |this: &mut Self, chosen: String, cx: &mut Context<Self>| {
                     this.change(cx, |design| {
@@ -491,7 +449,7 @@ impl Designer {
                 let role = self.choice(
                     format!("at {path}/roleId"),
                     &role,
-                    std::iter::once(none).chain(roles).collect(),
+                    std::iter::once(none).chain(self.role_names()).collect(),
                     act,
                     cx,
                 );

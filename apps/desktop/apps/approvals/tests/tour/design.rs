@@ -164,6 +164,36 @@ fn designs_a_template() {
         tour.write("Fair");
         settle(&mut tour);
         tour.shot("branch");
+        // The branch's step goes up by the amount. Nobody here has a limit, so there is nothing to try yet.
+        tour.click("simulate");
+        opens(&mut tour, "trial-requester");
+        settle(&mut tour);
+        tour.shot("nobody-decides");
+        tour.click("confirm");
+        settle(&mut tour);
+        tour.wait_gone("trial-result");
+        tour.keys("escape");
+        tour.wait_gone("trial-requester");
+        let escalated = "/chainSpec/nodes/1/branches/0/steps/0";
+        reach(
+            &mut tour,
+            DESIGN,
+            "at /chainSpec/nodes/1/branches/0/when/kind",
+        );
+        let edit = format!("edit {}", word("升级审批", "Escalated approval"));
+        press(&mut tour, DESIGN, &edit);
+        settle(&mut tour);
+        pick(
+            &mut tour,
+            DESIGN,
+            &format!("at {escalated}/target/kind"),
+            word("按主管层级审批", "Successive managers"),
+        );
+        settle(&mut tour);
+        tour.shot("managers");
+        let whole = format!("edit {}", word("条件规则", "Conditional rule"));
+        press(&mut tour, DESIGN, &whole);
+        settle(&mut tour);
         // A trial offers the values the route turns on.
         tour.click("simulate");
         opens(&mut tour, "trial-requester");
