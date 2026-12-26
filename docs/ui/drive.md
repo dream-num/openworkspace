@@ -218,6 +218,10 @@ The quick template gallery uses two columns above 760px and one below. At a pane
 
 The template picker keeps favorites and recent choices for this user and workspace. Drafts stay in the current tab. Quick setup offers common routes and keeps advanced settings when the user switches views. Advanced setup supports conditional branches, an illustrative route with sample values and a comparison with published versions. Actual assignees are resolved by the server. The inbox summarizes the displayed list and confirms selected decisions before sending them.
 
+**Approve by amount** (APR-BP-005–007) uses the same [review panel](../../modules/approvals/client/AmountReview.tsx) in both setups. The [workspace styles](../../modules/approvals/client/workflow.css) use a 10px gap, 12px inset and a 156px maximum height for the list of effective limits. The route updates 300ms after editing stops and keeps focus in the sample field. There is no measured Google counterpart for role limits in the designer.
+
+The fallback selector appears on manager routes. Template limits and the previous route use native disclosure controls. Sample buttons reuse the simulator's 8px gap and 36px minimum height (44px on phones). The 104px sample area scrolls when many thresholds apply.
+
 [Drive scenarios](../../tests/drive-approvals.spec.ts) and [Approval Center scenarios](../../tests/approvals-hub.spec.ts) capture desktop, 390 × 844 and 375 × 812 layouts as Playwright attachments.
 
 ## Shared drive approvers
