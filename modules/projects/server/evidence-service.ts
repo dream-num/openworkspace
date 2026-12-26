@@ -981,7 +981,8 @@ export function createDecisionEvidenceService(options: DecisionEvidenceServiceOp
     if (input.assertion === "confirmed" || input.assertion === "rejected") {
       throw new WorkspaceError(
         "invalid_input",
-        "New evidence items cannot be created directly as confirmed or rejected; use projects.evidence.confirm on inferred items.",
+        "New evidence is stated or inferred. Someone confirms or rejects it afterwards.",
+        { hint: "Use `projects.evidence.confirm` on an inferred item.", hintCapabilities: ["projects.evidence.confirm"] },
       );
     }
 

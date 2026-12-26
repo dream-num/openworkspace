@@ -41,7 +41,7 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
 
   async function requireMediaApi(context: ExecutionContext) {
     if (!await options.mediaApiAllowed(context.workspace)) {
-      throw new WorkspaceError("not_enabled", "Programmatic access to meeting media is turned off for your organization (meet.mediaApiAccess).");
+      throw new WorkspaceError("not_enabled", "Your organization does not let programs reach the media of its meetings.", { detail: { rule: "meet.mediaApiAccess" } });
     }
   }
 

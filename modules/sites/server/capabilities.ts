@@ -12,6 +12,7 @@ import type { Authorization } from "@open-workspace/server-core/authorization";
 import { confirmedActOf, holdToConfirmed, type Capability, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
+import { policyRefusal } from "@open-workspace/server-core/refusals";
 import { siteRef, type SiteAccessService } from "./access.ts";
 import { bindingStateSchema, newBindingInput } from "./binding.capabilities.ts";
 import { checkedBindingTarget, type BindingInput, type Bindings } from "./bindings.ts";
@@ -574,7 +575,7 @@ export function siteCapabilities(options: CapabilityOptions): Capability[] {
       if (publicAccess === true) {
         const allowed = await options.publicPublishingAllowed?.(context.workspace) ?? false;
         if (!allowed) {
-          throw new WorkspaceError("forbidden", "Your organization does not allow public anonymous Sites. Ask an administrator to enable sites.publicPublishing in Admin › Apps › Sites.");
+          throw await policyRefusal(context, "sites.publicPublishing");
         }
       }
       await drafts.settle(context, id, {

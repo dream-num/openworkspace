@@ -27,7 +27,7 @@ export const rtcSettings: ServerConfigDefinition[] = [
     // A region's id as the region module writes it, so that it is never a host name or a vendor's string taken as it is.
     normalize(value) {
       const region = String(value).trim().toLowerCase();
-      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(region)) throw new WorkspaceError("invalid_input", "rtc.mediaRegion is a region's id: lower-case letters, digits and hyphens.");
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(region)) throw new WorkspaceError("invalid_input", "The media service's region is a region's id: lower-case letters, digits and hyphens.");
       return region;
     } },
   { ...deployment, key: "rtc.meetingParticipants", type: "integer", default: CALL_DEFAULTS.participants, minimum: 2, maximum: 2000, label: "People per meeting",
@@ -63,7 +63,7 @@ export const rtcSettings: ServerConfigDefinition[] = [
     description: "Where the media service may send a call's microphones for the call voice service to hear: IP addresses and IPv4 networks. An address the call voice service asks for elsewhere is refused, and nothing is sent there.",
     normalize(value) {
       const entries = (Array.isArray(value) ? value : String(value).split(",")).map((entry) => String(entry).trim()).filter(Boolean);
-      if (!entries.every(exitAddressEntry)) throw new WorkspaceError("invalid_input", "rtc.callVoiceAddresses lists IP addresses and IPv4 networks such as 10.0.0.0/8.");
+      if (!entries.every(exitAddressEntry)) throw new WorkspaceError("invalid_input", "The call voice service's addresses are IP addresses and IPv4 networks such as 10.0.0.0/8.");
       return entries;
     } },
   { ...deployment, key: "rtc.grantKey", type: "secret", effect: "restart", label: "Join grant key",

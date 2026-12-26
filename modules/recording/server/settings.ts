@@ -33,7 +33,7 @@ export const recordingSettings: ServerConfigDefinition[] = [
     // A region's id as the region module writes it, as rtc.mediaRegion is.
     normalize(value) {
       const region = String(value).trim().toLowerCase();
-      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(region)) throw new WorkspaceError("invalid_input", "recording.recorderRegion is a region's id: lower-case letters, digits and hyphens.");
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(region)) throw new WorkspaceError("invalid_input", "The recorder's region is a region's id: lower-case letters, digits and hyphens.");
       return region;
     } },
   { ...deployment, key: "recording.recorderTimeoutSeconds", type: "integer", default: 10, minimum: 1, maximum: 120, label: "Recorder time limit",
@@ -42,7 +42,7 @@ export const recordingSettings: ServerConfigDefinition[] = [
     description: "The IP addresses and IPv4 networks, such as 10.0.4.0/24, a recorder may ask the media service to send tracks to. An address off the media service's host is sent with SRTP.",
     normalize(value) {
       const entries = (Array.isArray(value) ? value : String(value).split(",")).map((entry) => String(entry).trim()).filter(Boolean);
-      if (!entries.every(exitAddressEntry)) throw new WorkspaceError("invalid_input", "recording.exitAddresses lists IP addresses and IPv4 networks such as 10.0.0.0/8.");
+      if (!entries.every(exitAddressEntry)) throw new WorkspaceError("invalid_input", "The exit addresses are IP addresses and IPv4 networks such as 10.0.0.0/8.");
       return entries;
     } },
   { key: "recording.transcription", version: 1, type: "enum", options: [...transcriptionAfter], default: "off", effect: "live", scopes: ["organization"],
