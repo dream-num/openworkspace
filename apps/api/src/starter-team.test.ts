@@ -29,22 +29,22 @@ test("a sample workspace opens with work to do today, in the hours of the person
   assert.equal((await waiting()).length, 4, "colleagues' requests wait for the person");
   const requests = () => Promise.all(team.requestIds!.map(id => ok<ApprovalRequestDetail>("approvals.request.get", { id })));
   assert.deepEqual((await requests()).map(({ title, status, requesterId }) => [title, status, team.memberIds.includes(requesterId)]),
-    ["Translation of the new website", "Lunch for Thursday’s workshop", "Train tickets for the customer visit", "Two screens for the meeting room"].map(title => [title, "pending", true]),
+    ["Translation of the new website", "Lunch for the workshop", "Train tickets for the customer visit", "Two screens for the meeting room"].map(title => [title, "pending", true]),
     "the largest arrives last and is read first");
 
-  const hour = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", hourCycle: "h23" });
   assert.equal(team.eventIds.length, 18);
   const meetings = await Promise.all(team.eventIds.map(event => ok<{ title: string; time: { start: string; end: string; timeZone?: string }; recurrence?: string; color?: string }>("calendar.event.get", { event })));
   assert.ok(new Set(meetings.map(({ color }) => color)).size >= 5, "the kinds of work differ in color");
   const timed = meetings.filter(({ time }) => time.start.length > 10);
   assert.equal(timed.length, 17, "one of them, the visit, takes whole days");
   for (const { title, time } of timed) {
-    const at = time.timeZone ? Number(time.start.slice(11, 13)) : Number(hour.format(new Date(time.start)));
-    assert.ok(at >= 9 && at < 18, time.start);
+    assert.equal(time.timeZone, zone);
+    const at = Number(time.start.slice(11, 13));
+    assert.ok(at >= 9 && at < 19, time.start);
     assert.doesNotMatch(title, / · Demo|Globex/, "the title says what the meeting is about and nothing else");
   }
-  const once = timed.filter(({ time }) => !time.timeZone).sort((a, b) => a.time.start.localeCompare(b.time.start));
-  for (const [i, { title, time }] of once.entries()) if (i) assert.ok(Date.parse(once[i - 1].time.end) <= Date.parse(time.start), `${title} begins after the one before it has ended`);
+  const once = timed.filter(({ recurrence }) => !recurrence).sort((a, b) => a.time.start.localeCompare(b.time.start));
+  for (const [i, { title, time }] of once.entries()) if (i) assert.ok(once[i - 1].time.end <= time.start, `${title} begins after the one before it has ended`);
 
   const projects = await Promise.all([team.projectId, ...team.projectIds!].map(projectId => ok<ProjectRecord>("projects.project.get", { projectId })));
   assert.deepEqual(projects.map(({ plan }) => `${plan!.milestones.filter(({ done }) => done).length} of ${plan!.milestones.length}`), ["1 of 3", "3 of 4", "1 of 4", "2 of 4"], "the projects stand at different points");
@@ -89,6 +89,14 @@ test("a desk arranged after the sample was installed stays when the sample goes"
   assert.deepEqual(await ok<Desk>("workbench.desk.get", {}), mine);
 
   // Whoever has a desk of their own already keeps it through all of it.
-  await ok("organization.starterpack.apply", { packId: "simulated-company", withTeam: true, locale: "en-US" });
+  const { resources } = await ok<AppliedStarterPack>("organization.starterpack.apply", { packId: "simulated-company", withTeam: true, locale: "en-US" });
   assert.deepEqual(await ok<Desk>("workbench.desk.get", {}), mine);
+
+  // Neither a colleague removed by hand nor an app turned off since keeps the sample here.
+  const projects = () => ok<{ goals: ProjectRecord[] }>("projects.project.list", { state: "active" });
+  const leader = (await projects()).goals.find(({ id }) => id === resources.team!.projectIds![0])!.ownerId;
+  await ok("organization.member.remove", { userId: leader });
+  await ok("admin.setting.change", { key: "workspace.servicesOff", value: ["approvals"], expectedVersion: 0 });
+  await ok("organization.starterpack.remove", { packId: "simulated-company" });
+  assert.deepEqual((await projects()).goals, []);
 });

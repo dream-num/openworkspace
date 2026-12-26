@@ -14,6 +14,7 @@ import type { CapabilityRegistry } from "@open-workspace/server-core/capabilitie
 import type { AccountProvisioning } from "@open-workspace/server-core/scim";
 import type { OrganizationRepository } from "./repository.ts";
 import type { SeatManagement } from "./seats.ts";
+import { starterWeek } from "./starter-week.ts";
 
 interface TeamOptions {
   seats: SeatManagement;
@@ -25,7 +26,6 @@ interface TeamOptions {
 }
 
 const source = "starter-team";
-const HOUR = 60 * 60 * 1000;
 /** As many decisions as the Workbench shows side by side. */
 const ASKED = 4;
 
@@ -159,23 +159,23 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       return call<{ id: string }>("chat.message.send", { conversation: room, text, links }, speakers[index]);
     };
 
-    // The day of the person who opens the workspace: a sample at one in the morning looks like a mistake.
     const zone = timeZone ?? context.localization?.timeZone ?? "UTC";
-    const { today, start: startOf, day } = calendarDays(zone, now);
-    const soon = Math.ceil((now + 15 * 60 * 1000) / HOUR) * HOUR;
-    const atWork = soon >= startOf(today) + 9 * HOUR && soon < startOf(today) + 18 * HOUR;
-    const firstMeeting = atWork ? soon : startOf(soon < startOf(today) + 9 * HOUR ? today : addDays(today, 1)) + 10 * HOUR;
+    const { today } = calendarDays(zone, now);
+    const week = starterWeek(story, now, zone);
+    const visit = week.day(story.visit.day);
 
     /** Something for the administrator to decide, sent in as anyone would, on a form the pack has just brought. */
     const templates = new Map<string, ApprovalTemplateView>();
     const ask = async ({ speaker, title, kind = title, reason, amount, vendor, quantity }: StarterTeamRequest, form: StarterTeamRequest["forms"][number]) => {
       const { id, formSchema } = templates.get(form)!;
       const option = (field: string, index: number) => formSchema.fields.find(({ id }) => id === field)?.options?.[index];
-      const [from, to] = [addDays(today, 9), addDays(today, 10)];
+      // Wednesday and Thursday of next week.
+      const from = addDays(today, 10 - weekDayOf(today));
+      const to = addDays(from, 1);
       const formValues = {
         "expense-claim": { title, currency: "USD", items: [{ description: title, category: kind, date: today, amount }], notes: reason },
         "purchase-request": { vendor, category: option("category", 1), currency: "USD", items: [{ item: title, quantity, subtotal: amount }], justification: reason },
-        "business-trip": { destination: story.visit.title, startDate: addDays(today, 5), endDate: addDays(today, 5), currency: "USD", estimatedCost: amount, purpose: reason },
+        "business-trip": { destination: story.visit.title, startDate: visit, endDate: visit, currency: "USD", estimatedCost: amount, purpose: reason },
         "contract-review": { counterparty: vendor, contractType: option("contractType", 4), currency: "USD", contractValue: amount, effectiveDate: from, summary: reason },
         "leave-request": { leaveType: option("leaveType", 0), startDate: from, endDate: to, days: 2, reason },
       }[form];
@@ -219,23 +219,21 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
     }
 
     const hidden = { visibility: "private", busy: false, writeToExternal: false };
-    const meet = async (start: number, hours: number, event: { title: string; attendees: string[]; color?: string; description?: string; attachments?: object[] }) => {
-      const { id } = await call<{ id: string }>("calendar.event.create", {
-        ...hidden, ...event, time: { kind: "instant", start: new Date(start).toISOString(), end: new Date(start + hours * HOUR).toISOString() },
-      });
+    const meet = async (event: { title: string; attendees: string[]; time: object; recurrence?: string; color?: string; description?: string; attachments?: object[] }) => {
+      const { id } = await call<{ id: string }>("calendar.event.create", { ...hidden, ...event });
       team.eventIds.push(id);
       await save();
     };
     if (capabilities.has("calendar.event.create")) {
-      for (const [i, meeting] of story.meetings.entries()) {
-        await meet(firstMeeting + i * 24 * HOUR, 0.5, {
-          title: meeting.title, description: title + "\n" + meeting.description, attendees: team.memberIds,
+      for (const { title: name, description, time } of week.meetings) {
+        await meet({
+          title: name, description: title + "\n" + description, time, attendees: team.memberIds,
           attachments: resources.sampleFileIds.map(id => ({ type: "drive.file", id })),
         });
       }
     }
-    const plan = (milestones: { title: string; days: number; done?: boolean }[]) => ({
-      milestones: milestones.map(({ title, days, done = false }, i) => ({ id: "m" + (i + 1), title, date: addDays(today, days), done, taskIds: [] })),
+    const plan = (milestones: { title: string; days: number; done?: boolean }[], second?: string) => ({
+      milestones: milestones.map(({ title, days, done = false }, i) => ({ id: "m" + (i + 1), title, date: i === 1 && second || addDays(today, days), done, taskIds: [] })),
       dependencies: [],
     });
     // Keep the work on the project's own schedule so it archives with the project.
@@ -259,7 +257,8 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
           ...resources.sampleFileIds.map(id => ({ resource: { workspace, type: "drive.file", id }, bindingRole: "supporting" })),
           ...team.eventIds.map(id => ({ resource: { workspace, type: "calendar.event", id }, bindingRole: "meeting" })),
         ],
-        plan: plan(story.milestones),
+        // The second point of the case is its second meeting.
+        plan: plan(story.milestones, week.day(1)),
       });
       team.projectId = project.id;
       await save();
@@ -277,26 +276,14 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
     }
     // The other meetings of these days, around the two of the case and on no other's hour.
     if (capabilities.has("calendar.event.create")) {
-      const first = day(firstMeeting);
-      const workday = weekDayOf(first) > 5 ? addDays(first, 8 - weekDayOf(first)) : first;
-      const others = [{
-        title: story.standUp, attendees: [0, 1, 2, 3].map(i => people[i].id),
-        time: { kind: "zoned", start: workday + "T09:30:00", end: workday + "T09:45:00", timeZone: zone },
+      const attendees = (who: number[]) => who.map(i => people[i].id);
+      await meet({
+        title: story.standUp, attendees: attendees([0, 1, 2, 3]),
+        time: { kind: "zoned", start: week.standUpFrom + "T09:30:00", end: week.standUpFrom + "T09:45:00", timeZone: zone },
         recurrence: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;COUNT=20",
-      }, {
-        title: story.visit.title, attendees: story.visit.people.map(i => people[i].id),
-        time: { kind: "allDay", start: addDays(first, story.visit.day), end: addDays(first, story.visit.day + story.visit.days) },
-      }];
-      for (const event of others) {
-        team.eventIds.push((await call<{ id: string }>("calendar.event.create", { ...hidden, ...event })).id);
-        await save();
-      }
-      for (const { title, people: who, day: after, hour, hours, color } of story.events) {
-        let start = startOf(addDays(first, after)) + hour * HOUR;
-        const taken = firstMeeting + after * 24 * HOUR;
-        if (after < story.meetings.length && start < taken + HOUR / 2 && taken < start + hours * HOUR) start = taken + HOUR;
-        await meet(start, hours, { title, color, attendees: who.map(i => people[i].id) });
-      }
+      });
+      await meet({ title: story.visit.title, attendees: attendees(story.visit.people), time: { kind: "allDay", start: visit, end: addDays(visit, 1) } });
+      for (const { title, people: who, color, time } of week.events) await meet({ title, color, time, attendees: attendees(who) });
     }
     if (capabilities.has("automation.flow.create")) {
       const flow = await call<{ id: string }>("automation.flow.create", { definition: {
@@ -329,7 +316,8 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       try {
         return await api.execute(id, input, who);
       } catch (error) {
-        if (!isWorkspaceError(error) || error.code !== "not_found") throw error;
+        // What is gone needs no removing, and an app that has been turned off since must not keep the sample here.
+        if (!isWorkspaceError(error) || !["not_found", "not_enabled"].includes(error.code)) throw error;
       }
     };
     /** Someone of the sample still acts for themself. Whoever took an account over keeps what is theirs. */
@@ -341,7 +329,10 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       if (!projectId) continue;
       const input = { projectId };
       const project = await run("projects.project.get", input) as { state: string; ownerId: string } | undefined;
-      const owner = project?.state === "active" && (project.ownerId === context.actor.id ? context : await asSample(project.ownerId));
+      if (project?.state !== "active") continue;
+      // The administrator takes part in each and may put it away for a colleague who was removed before the sample.
+      const alone = project.ownerId === context.actor.id || !await repository.member(context.workspace, project.ownerId);
+      const owner = alone ? context : await asSample(project.ownerId);
       if (owner) await run("projects.project.archive", input, owner);
     }
     if (team.flowId) await run("automation.flow.delete", { id: team.flowId });
