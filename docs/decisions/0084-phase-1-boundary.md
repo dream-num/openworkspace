@@ -1,6 +1,6 @@
 # 0084 Phase 1: a complete workspace and its decision layer
 
-Date: 2026-12-08. Status: accepted (BP71, Plan 2026-12-08 Parts ST.2, ST.3, PB, and Z.17 E.16). Extends [decision 0065](0065-the-second-phase-has-one-list.md), [decision 0073](0073-business-plus-scope.md), [decision 0080](0080-outside-services-through-connectors.md), and [decision 0083](0083-positioning-system-of-record-for-decisions.md).
+Date: 2026-12-08. Status: accepted, amended by [decision 0147](0147-whose-work-gets-easier.md) (BP71, Plan 2026-12-08 Parts ST.2, ST.3, PB, and Z.17 E.16). Extends [decision 0065](0065-the-second-phase-has-one-list.md), [decision 0073](0073-business-plus-scope.md), [decision 0080](0080-outside-services-through-connectors.md), and [decision 0083](0083-positioning-system-of-record-for-decisions.md).
 
 ## Context
 

@@ -1,6 +1,6 @@
 # Working across systems
 
-People and agents routinely work across business systems — ERP, CRM, ticketing, HR, and external automation platforms — while preparing, taking, and carrying out decisions inside Open Workspace.
+People and agents routinely work across business systems — ERP, CRM, ticketing, HR, and external automation platforms — while they work in Open Workspace.
 
 > **What runs today vs. planned (`BP77`–`BP80`):** OAuth 2.1 app grants, MCP, outside HTTP/MCP/A2A connections (`X6`, `X8`, `BP66`), Standard Webhooks CloudEvents subscriptions (`X1`), and incoming-webhook flow starters (`BP52`) already run today; see [Working with external automation tools](external-automation.md) for authentication, webhook signature verification, and n8n, Microsoft Power Automate, and Zapier setup recipes. Cross-system `traceparent` propagation (`Y.1`), stage/failure classification (`Y.2`), graded outcomes (`Y.3`), record status references (`Y.4`), declared drivers (`Y.5`), per-connection circuit breakers and stewards (`Y.6`), outside-agent telemetry (`Y.7`), and `OCEL 2.0`/`XES`/`BPMN` exchange (`Y.8`) are specified in [requirements-business-plus.md](../requirements-business-plus.md) (`XSY-BP-001`–`XSY-BP-010`) and implemented in `BP77`–`BP80`.
 

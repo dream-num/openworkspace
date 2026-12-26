@@ -5,7 +5,7 @@
 <package id>. Part of #<issue>  <!-- or: Closes #<issue>, on the step that finishes the package -->
 
 **Done**
-<!-- The changes and their effect. -->
+<!-- The changes and their effect. For a new feature, begin with whose work it makes easier: who, what they do today, what gets simpler. -->
 
 **Verified by**
 <!-- Commands run and their results; what could not be run, and why. -->

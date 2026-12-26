@@ -143,7 +143,7 @@ A piece of work is done when all of these hold:
 - **Settings** are read in `platform/server-core/src/config.ts` and nowhere else, and start with `WORKSPACE_`.
 - **Secrets.** Keep client secrets and deployment licenses out of Git, logs, documentation and screenshots. Use `.env.local` for local secrets and follow the [Office installation guide](docs/guides/installation.md#configure-an-office-multi-node-license) for deployment credentials. Only the generated Univer development license in `platform/core/src/license.ts` and `platform/server-core/src/license.ts` is approved for distribution ([decision 0007](docs/decisions/0007-development-license.md)). Refresh it only with `pnpm license:sync`. Never print or copy its values.
 - **Public documentation.** Follow the [publication rules](docs/README.md#publishing-changes) for documents, commits, issues, pull requests and screenshots. Check staged documentation, source, tests, configuration and workflows with `node scripts/docs.mjs --staged` before committing. Review the diff before pushing, including deleted lines. Keep implementation status in the module README and use the [decision template](docs/decision-template.md) for new choices.
-- **Every new feature names the stage of a decision it serves** (`notice`, `prepare`, `discuss`, `decide`, `carry out`, or `review`; [decision 0084](docs/decisions/0084-phase-1-boundary.md)).
+- **Every new feature says whose work it makes easier.** The pull request says in one or two sentences who it is for, what they do today and what gets simpler. A feature nobody can say this about waits ([decision 0147](docs/decisions/0147-whose-work-gets-easier.md)).
 
 ## Required frontend checks
 

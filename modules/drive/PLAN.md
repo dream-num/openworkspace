@@ -92,7 +92,7 @@ Proves: an upload broken off at half goes on from there, in `server/uploads.test
 
 ## OD1: File parts
 
-Needs: W5, N1. Serves the `prepare` and `discuss` stages of a decision ([decision 0093](../../docs/decisions/0093-one-drive-file-parts-and-one-picker.md), point 10).
+Needs: W5, N1.
 
 1. The contracts in `platform/core/src/file-parts.ts`, alone first: `FilePart` with its schema, the rule for a name, the capability ids, the event, the two routes. Done
 2. The documents port's `parts`, `part` and `putPart` (`platform/server-core/src/documents.ts`). Done
@@ -130,7 +130,7 @@ Proves: `server/parts.test.ts` (adopted bytes, the entry, the registry); through
 
 ## OD2, step 4: Freeing a file's space
 
-Needs: OD2's third step. The decision of 2026-12-11 on [#1287](https://github.com/dream-num/openworkspace/issues/1287); the design is [Freeing a file's space](DESIGN.md#freeing-a-files-space-od2-step-4). Serves the `prepare` stage of a decision.
+Needs: OD2's third step. The decision of 2026-12-11 on [#1287](https://github.com/dream-num/openworkspace/issues/1287); the design is [Freeing a file's space](DESIGN.md#freeing-a-files-space-od2-step-4).
 
 - [x] The contract in `platform/core/src/file-parts.ts`: `fileSpaceOperations`, what they answer, `files.file.space.freed`; on the documents port `freedPart`, and which lately come parts the content has named in the answer of `PARTS_IN_USE`.
 - [x] The dropped removal taken out, migration 831 left as it is.

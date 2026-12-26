@@ -26,7 +26,6 @@ Semantic models whose field names, structures, or pure mapping functions Open Wo
 | Evidence and citation provenance | W3C PROV-O | W3C Recommendation 2013-04-30 | Aligned (internal semantics; JSON-LD exchange only when a consumer is named) | `platform/core`, `modules/projects` | Relational/JSON storage (no RDF store). Exact field mapping below. |
 | Passage and evidence locations | W3C Web Annotation Data Model | W3C Recommendation 2017-02-23 | Aligned (pure mapping functions in `platform/core`; JSON-LD exchange only when a consumer is named) | `platform/core`, `modules/knowledge`, `modules/projects` | `PassageAnchor` stays the single internal format; borrows RFC 8118, W3C Media Fragments 1.0, and RFC 7111 syntax (mapping below). |
 | Decision and stance action semantics | schema.org | Current vocabulary (`AgreeAction`, `DisagreeAction`, `ChooseAction`) | Aligned (ontology & future JSON-LD exchange) | `platform/core`, `modules/knowledge`, `modules/projects` | Core ontology aligns with `schema.org` ([decision 0031](decisions/0031-knowledge.md)); stances and decisions map to action types. |
-| Deliberation structure (issue, options, positions, arguments) | IBIS (Issue-Based Information System) | Kunz & Rittel 1970 | Aligned (conceptual model) | `modules/projects` | A decision's question, option versions, positions/stances, and arguments follow IBIS. |
 | Policy decision rules | OMG DMN (Decision Model and Notation) | DMN 1.5 (reference only) | Aligned (reference only) | `modules/projects` | Reference for policy condition/rule framing; policies remain labelled versioned Drive documents ([decision 0087](decisions/0087-policies-in-force.md)). |
 
 ### W3C PROV-O field mapping (`Z.17 E.11`)
@@ -55,8 +54,6 @@ Every `PassageAnchor` kind has a pure mapping function in `platform/core` (`E.9`
 | `comment`, `message`, `mailPart`, `baseRecord`, `slide`, `boardElement`, `chart`, `calendarEvent`, `task`, `outsideRecord`, `decision` | `SpecificResource` carrying the item's own stable identifier | Adds a `TextPositionSelector` / `TextQuoteSelector` only when referencing an offset inside text-bearing items (`comment`, `message`, `mailPart`). |
 | `file`, `source` | The target resource IRI itself | No sub-resource selector required. |
 
-> **Semantic JSON-LD exchange (`Z.17 E.13`):** Exporting a single decision with its evidence as JSON-LD combining the Web Annotation (`where`), PROV-O (`who` and `how`), and `schema.org` (`what`: `AgreeAction`, `DisagreeAction`, `ChooseAction`) contexts is deferred until a concrete consuming system (an organization's enterprise knowledge graph or data catalog) is named. Because `E.9` and `E.11` already maintain the pure mappings, enabling that export later adds only an entry point.
-
 ---
 
 ## Exchanged standards
@@ -70,7 +67,7 @@ Wire protocols, import formats, and export formats read and written at Open Work
 | Process logs (case-centric) | XES | IEEE 1849-2023 | Exchanged (Export & Import — implemented) | `modules/models` | Derived directly from OCEL 2.0 / correlation data via pure-TypeScript XXE-safe XML writer/parser (`BP80`, `Y.8`); never stored as a second internal model. |
 | Process definitions | BPMN | 2.0.2 | Exchanged (Import & stated-partial Export — implemented) | `modules/models`, `modules/automation` | Imports BPMN 2.0 `<process>` diagrams as declared `M.2` processes via XXE-safe parser; stated-partial export of Open Workflow DSL 1.0 flows and catalogued processes listing `omittedFeatures` (`BP80`, `Y.8`). Flows remain Open Workflow DSL 1.0 ([decision 0036](decisions/0036-flows-in-open-workflow.md)). |
 | Workflow definitions | Open Workflow DSL (CNCF) | 1.0 | Exchanged (Import & Export) | `modules/automation` | Native YAML/JSON flow definition format (exists, `F1`, `BP36`, [decision 0036](decisions/0036-flows-in-open-workflow.md)). |
-| Training datasets (supervised & preference) | Hugging Face TRL JSONL | Current TRL format (`messages`; `prompt`/`chosen`/`rejected`) | Exchanged (Export) | `modules/models` | Exists (`BP54`); extended with decision traces carrying `assertion` and `lineage` (`Z.17 E.13`; inferred-only evidence never used as targets). |
+| Training datasets (supervised & preference) | Hugging Face TRL JSONL | Current TRL format (`messages`; `prompt`/`chosen`/`rejected`) | Exchanged (Export) | `modules/models` | Exists (`BP54`). |
 | Preference training datasets | OpenAI DPO JSONL | Current DPO schema (`input`, `preferred_output`, `non_preferred_output`) | Exchanged (Export) | `modules/models` | Lossless preference-pair conversion from TRL (exists, `BP54`). |
 | ML dataset metadata | MLCommons Croissant with RAI | 1.0 (JSON-LD) | Exchanged (Export) | `modules/models` | Responsible-AI dataset metadata accompanying every `BP54` export (exists, `BP54`). |
 | Distributed trace propagation | W3C Trace Context | W3C Recommendation 2021-11-23 (`traceparent`) | Exchanged (Out & In) | `platform/server-core`, `modules/automation` | Outbound on HTTP connections, MCP connectors, A2A agents, and CloudEvents subscriptions; inbound on webhooks, callbacks, MCP, and HTTP (`BP78`, `Y.1`). |

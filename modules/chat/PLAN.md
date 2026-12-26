@@ -273,7 +273,7 @@ Needs: CA1, L2, L3, WA3. Proves HAT-84 to HAT-87 (AGH-230 to AGH-234).
 
 ## CL0–CL5: Lifecycle, inline media, conversation controls and ephemeral 1:1 text chat
 
-Needs: M1, BP33. Decision stages: `discuss` and `decide`.
+Needs: M1, BP33.
 
 - **CL0 (Requirements, design, roadmap & contracts):** Update `CHAT-043`, extend `CHAT-012`, `CHAT-040` to `CHAT-045`, `CHAT-070`, `CHAT-071`, add `CHAT-150` to `CHAT-162` and `CHAT-AT-150` to `CHAT-AT-162`, record timer defaults/references, destructive-action authorization and hold precedence in `DESIGN.md`, and add additive contracts in `modules/chat/contracts/`.
 - **CL1 (Unified visibility/expiry & migration `800`):** Implement `server/lifecycle.ts`, paired SQLite/PostgreSQL migration `800` (`pinned_at`, `cleared_before_position`, `history_enabled`, `expires_at`, `unread_expires_at`, `read_triggered_at`, `has_image`, `has_video`, `has_link`, `has_file`, `ephemeral_config`, `ephemeral_ended_at`, `ephemeral_ended_by`, plus `chat_messages_expires` due-time index), update schema snapshots, and prove upgrade drill & zero-overhead ordinary path (`CHAT-AT-150`).
@@ -288,8 +288,6 @@ Needs: M1, BP33. Decision stages: `discuss` and `decide`.
 - **VM1 (Video messages):** A button beside the microphone records the sender's camera (`client/VideoMessage.tsx`) with client-core's recorder: countdown, time against the limit, Pause, Stop, review with Re-record and Send; the upload and the question of who may open it as for any file. `clip` on the message (contracts, both providers, migration 834), two settings, and the server's checks on send. Done: `tests/chat-video-message.spec.ts`, `apps/api/src/chat-video-message.test.ts` on both databases.
 
 ## Group & Space collage avatars and custom covers
-
-Decision stage: `discuss`.
 
 - [x] Contracts (`CHAT_CONVERSATION_AVATARS`, `collageRowPattern`, `collageMaxForSize`, `avatarUrl`, `avatarPeople`, `may.changeAvatar`, avatar timeline notice) and paired SQLite/PostgreSQL migration `833` (`chat_conversations.avatar_key`) with updated snapshots and upgrade test (`platform/database/src/chat-avatar-migration.test.ts`).
 - [x] Server sanitization, blob storage (`chat-avatars`), authenticated cover serving route, recorded owner, manager and organization administrator permissions, `chat.conversation.avatar.set`/`.clear` over HTTP & MCP (`modules/chat/server/avatar.test.ts`).

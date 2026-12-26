@@ -1,6 +1,6 @@
 # Documentation
 
-**Open Workspace is a self-hostable system of record for decisions, built on a complete workspace** ([decision 0083](decisions/0083-positioning-system-of-record-for-decisions.md)): one place with one set of rights where people and their agents prepare, discuss, decide, carry out, and review their work, keeping the full decision context for both the organization and AI.
+**Open Workspace is an agentic workspace that an organization runs on its own infrastructure** ([decision 0147](decisions/0147-whose-work-gets-easier.md)): Office, files, communication, meetings and automation in one place, where people and AI agents work with the same context and the same permissions.
 
 Every document of the project, what it answers, and the rules for keeping them. Start here.
 
@@ -19,7 +19,7 @@ Every document of the project, what it answers, and the rules for keeping them. 
 | What license covers Open Workspace source code and notices | [LICENSE](../LICENSE) and [NOTICE](../NOTICE) | Apache-2.0 source license ([decision 0085](decisions/0085-apache-2-license.md)); Univer SDK packages are licensed separately ([decision 0007](decisions/0007-development-license.md)) |
 | What do we use from others, and under which license | [licenses.md](licenses.md) | The inventory, by [decision 0019](decisions/0019-licenses.md); `pnpm check` refuses a license the rule does not allow |
 | Which standards Open Workspace aligns with internally and exchanges at its edges | [standards.md](standards.md) | Aligned (W3C PROV-O, W3C Web Annotation, `schema.org`, IBIS, OMG DMN) and Exchanged (`CloudEvents 1.0`, `OCEL 2.0`, `XES`, `BPMN 2.0`, `TRL`, `Croissant`, `W3C Trace Context`, `OTel GenAI`, `MCP`, `A2A`, `C2PA`) standards and the three standards rules |
-| What each decision, evidence, policy, and cross-system term means | [glossary.md](glossary.md) | Canonical definitions shared across documents, capabilities, and UI texts |
+| What each policy and cross-system term means | [glossary.md](glossary.md) | Canonical definitions shared across documents, capabilities, and UI texts |
 | Why was it done this way | [decisions/](decisions/) | One record per choice that had alternatives. A record is not edited after the fact; a new one supersedes it |
 | How does a portal embed a file picker or an editor | [guides/embedding.md](guides/embedding.md) | Session grants, portal integration and saved changes |
 | How do I add an app, a server module or a tool | [guides/extending.md](guides/extending.md) | How the code works today |
@@ -143,13 +143,13 @@ A record number identifies a decision. Its context describes the system at that 
 | [0080](decisions/0080-outside-services-through-connectors.md) | Administrator-configured connectors for web search, reading and external services |
 | [0081](decisions/0081-bitemporal-knowledge-access.md) | Bitemporal knowledge: every historical query (`asOf`, `knownAt`, `knowledge.fact.history`) and conflict review checks the caller's current access to underlying sources at query time (extending 0031); point-in-time historical access is explicitly refused, and personal erasure physically removes every bitemporal version (BP68) |
 | [0082](decisions/0082-ai-output-feedback.md) | AI output feedback: 4-level non-interruptive explicit feedback taxonomy (Levels 0–3), extended implicit signals stored in the BP54/N.6 learning table with weights, knowledge-before-models Part U review routing, strict org-local privacy with S.1 minimum group size and cross-dataset deletion, and Decision 0054 no-model gating (BP69) |
-| [0083](decisions/0083-positioning-system-of-record-for-decisions.md) | A self-hostable system of record linking decisions to their sources and outcomes |
-| [0084](decisions/0084-phase-1-boundary.md) | Phase 1 covers a single-machine deployment for up to 300 people, decision workflows and release criteria |
+| [0083](decisions/0083-positioning-system-of-record-for-decisions.md) | A self-hostable system of record linking decisions to their sources and outcomes. Superseded by 0147 |
+| [0084](decisions/0084-phase-1-boundary.md) | Phase 1 covers a single-machine deployment for up to 300 people, decision workflows and release criteria. Amended by 0147 |
 | [0085](decisions/0085-apache-2-license.md) | Open Workspace source is licensed under [Apache-2.0](../LICENSE). See [NOTICE](../NOTICE) for separate third-party terms |
-| [0086](decisions/0086-agents-decide-within-delegation.md) | Agents deciding within delegation: per-type `agentDecision` (`not allowed` default, `with review` default-on mode via BP60 pending change, bounded audited `without review` opt-in), extending AX1 delegation with Part N.5 outside-content exclusion (BP71, BP74) |
+| [0086](decisions/0086-agents-decide-within-delegation.md) | Agents deciding within delegation: per-type `agentDecision` (`not allowed` default, `with review` default-on mode via BP60 pending change, bounded audited `without review` opt-in), extending AX1 delegation with Part N.5 outside-content exclusion (BP71, BP74). Superseded by 0147 |
 | [0087](decisions/0087-policies-in-force.md) | Policies in force: Drive documents labelled `"Policy"` whose BP55 approved/locked version is in force for `[effectiveFrom, effectiveUntil]`, `Policy` in the core ontology, compliance-only acknowledgement never evaluating individuals (0077), no separate policy module (BP71, BP84) |
-| [0088](decisions/0088-time-in-decisions.md) | Time in decisions: six times and one availability constraint modelled on `modules/projects`, execution plans reusing Univer Bases Gantt smart tables and `modules/todos`, no separate project-management module in Phase 1 (BP71, BP83) |
-| [0089](decisions/0089-decision-evidence-anchors-provenance-stances.md) | Decision evidence: completed 19-kind `PassageAnchor` with quotes, locations aligned to W3C Web Annotation, provenance aligned to W3C PROV-O without RDF, versioned options, stated/inferred/confirmed assertions, lineage by independent origin, non-voting stances on proposals, and no retroactive history mining in Phase 1 (BP71, BP85–BP92) |
+| [0088](decisions/0088-time-in-decisions.md) | Time in decisions: six times and one availability constraint modelled on `modules/projects`, execution plans reusing Univer Bases Gantt smart tables and `modules/todos`, no separate project-management module in Phase 1 (BP71, BP83). Superseded by 0147 |
+| [0089](decisions/0089-decision-evidence-anchors-provenance-stances.md) | Decision evidence: completed 19-kind `PassageAnchor` with quotes, locations aligned to W3C Web Annotation, provenance aligned to W3C PROV-O without RDF, versioned options, stated/inferred/confirmed assertions, lineage by independent origin, non-voting stances on proposals, and no retroactive history mining in Phase 1 (BP71, BP85–BP92). Superseded by 0147, except points 1 to 3 |
 | [0090](decisions/0090-drive-search-query.md) | Drive search: one query line read by the page, its address and `drive.file.search`; Enter opens a results page at `#/search?q=`; Drive's words found in names and inside Drive's files; content across the workspace beside the results (DS1) |
 | [0091](decisions/0091-persistent-file-covers.md) | Persistent file covers in `BLOB_STORAGE`, PDF (`pdfjs-dist`) and in-memory Office original rendering, scene-based edit debounce, and bare-metal `pnpm covers` companion (DS2) |
 | [0092](decisions/0092-image-editor-in-phase-1.md) | The image editor is built in Phase 1 after Google Pics, as a file of its own kind next to the upload that keeps the source and a frame over it; the video editor stays frozen. Amends 0084 |
@@ -202,6 +202,7 @@ A record number identifies a decision. Its context describes the system at that 
 | [0141](decisions/0141-workbench-desk.md) | Workbench becomes a desk of widgets that each app draws in up to five sizes, quiet by default and arranged by each person. A person can also say what to watch |
 | [0143](decisions/0143-organization-currency.md) | The organization's own currency follows its format region until somebody sets it |
 | [0144](decisions/0144-formats-follow-language.md) | Dates and numbers follow a person's interface language until somebody chooses a format region |
+| [0147](decisions/0147-whose-work-gets-easier.md) | A new feature says whose work it makes easier. The product is an agentic workspace, no longer a record of decisions |
 
 ## Rules
 
