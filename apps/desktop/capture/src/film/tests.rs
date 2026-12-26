@@ -50,45 +50,58 @@ fn film(mut writer: Box<dyn Write>, sound: bool) {
     writer.finish(Duration::from_secs(2)).unwrap();
 }
 
+/// Everything that is wrong is told at once: some systems are tried far away, and seldom.
+#[derive(Default)]
+struct Faults(Vec<String>);
+impl Faults {
+    fn unless(&mut self, right: bool, what: impl FnOnce() -> String) {
+        if !right {
+            self.0.push(what());
+        }
+    }
+}
+
 fn check(mut film: Box<dyn Read>, sound: bool) {
+    let mut faults = Faults::default();
     let about = film.about();
-    assert_eq!((about.size, about.sound), (SIZE, sound));
-    assert!(
-        about.length.abs_diff(Duration::from_secs(2)) < Duration::from_millis(60),
-        "{about:?}"
-    );
+    let long = about.length.abs_diff(Duration::from_secs(2)) < Duration::from_millis(60);
+    faults.unless((about.size, about.sound) == (SIZE, sound) && long, || {
+        format!("{about:?}")
+    });
     let mut seen = vec![];
     while let Some((at, picture)) = film.picture().unwrap() {
         assert_eq!((picture.width, picture.height), SIZE);
         seen.push((at, bar(&picture)));
     }
-    let right = |(at, bar): &(Duration, f32)| (bar - at.as_secs_f32() / 2.).abs() < 0.04;
-    assert!(seen.iter().all(right), "the bar is elsewhere: {seen:?}");
-    assert_eq!(seen.len(), 30, "{seen:?}");
-    assert!(seen.is_sorted_by_key(|(at, _)| *at));
+    // At the edges a half of the bar is seen. One picture too late is 0.033.
+    let right = |(at, bar): &(Duration, f32)| (bar - at.as_secs_f32() / 2.).abs() < 0.03;
+    faults.unless(seen.iter().all(right), || {
+        format!("the bar is elsewhere: {seen:?}")
+    });
+    faults.unless(
+        seen.len() == 30 && seen.is_sorted_by_key(|(at, _)| *at),
+        || format!("{} pictures: {seen:?}", seen.len()),
+    );
 
     let mut heard: Vec<i16> = vec![];
     while let Some((at, values)) = film.sound().unwrap() {
         let here = heard.len() as f32 / RATE as f32;
-        assert!(
-            (at.as_secs_f32() - here).abs() < 0.03,
-            "{at:?} is not {here}"
-        );
+        faults.unless((at.as_secs_f32() - here).abs() < 0.03, || {
+            format!("sound of {at:?} at {here}")
+        });
         heard.extend(values.iter().map(|both| both[0]));
     }
     if sound {
         // The tone is where it was, whatever the encoder put before it.
         let long = heard.len() as f32 / RATE as f32;
-        assert!((1.95..2.1).contains(&long), "{long}");
-        assert!(crosses(&heard[4800..52_800]).abs_diff(440) <= 2);
-        assert!(
-            heard[9600..]
-                .iter()
-                .take(4800)
-                .any(|value| value.abs() > 6000)
-        );
+        faults.unless((1.95..2.1).contains(&long), || format!("{long} s of sound"));
+        let part = |range| heard.get(range).unwrap_or_default();
+        let height = crosses(part(4800..52_800));
+        faults.unless(height.abs_diff(440) <= 2, || format!("a tone of {height}"));
+        let loud = part(9600..14_400).iter().any(|value| value.abs() > 6000);
+        faults.unless(loud, || "the tone is not loud".to_owned());
     } else {
-        assert!(heard.is_empty());
+        faults.unless(heard.is_empty(), || "there is sound".to_owned());
     }
 
     // Somewhere in the middle, and back.
@@ -96,20 +109,21 @@ fn check(mut film: Box<dyn Read>, sound: bool) {
         let to = Duration::from_millis(to);
         film.seek(to).unwrap();
         let (at, picture) = film.picture().unwrap().unwrap();
-        assert!(
-            at <= to && to - at < Duration::from_millis(68),
-            "{to:?}: {at:?}"
+        let bar = bar(&picture);
+        faults.unless(
+            at <= to && to - at < Duration::from_millis(68) && right(&(at, bar)),
+            || format!("at {to:?} a picture of {at:?} with the bar at {bar}"),
         );
-        assert!((bar(&picture) - at.as_secs_f32() / 2.).abs() < 0.04);
         if sound {
             let (at, values) = film.sound().unwrap().unwrap();
-            assert!(
-                at.abs_diff(to) < Duration::from_millis(50),
-                "{to:?}: {at:?}"
+            let loud = values.iter().map(|both| both[0].abs()).max();
+            faults.unless(
+                at.abs_diff(to) < Duration::from_millis(50) && loud > Some(4000),
+                || format!("at {to:?} sound of {at:?}, {loud:?} loud"),
             );
-            assert!(values.iter().any(|both| both[0].abs() > 4000));
         }
     }
+    assert!(faults.0.is_empty(), "{:#?}", faults.0);
 }
 /// How often a second the values go from below nothing to above.
 fn crosses(values: &[i16]) -> u32 {

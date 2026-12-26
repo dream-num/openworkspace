@@ -185,7 +185,9 @@ impl Writer {
                 &[
                     (MF_MT_AVG_BITRATE, plan.bits),
                     (MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive.0 as u32),
-                    (MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_Main.0 as u32),
+                    // The profile without pictures that are made from later ones. With those its file has every
+                    // picture one place too late, beside a sound that is not: it cannot write what takes that back.
+                    (MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_Base.0 as u32),
                     // A film is entered at a whole picture.
                     (MF_MT_MAX_KEYFRAME_SPACING, USUAL * 4),
                 ],
