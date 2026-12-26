@@ -682,7 +682,7 @@ export default {
   "projects.policies.versionEffectiveChip": "{title} · v{version} · Effective {date}",
   "projects.policies.openLockedFile": "Open locked file",
   "projects.policies.limitsHeading": "Policy limits",
-  "projects.editorBar.regionLabel": "Linked projects",
+  "projects.editorBar.regionLabel": "Projects",
   "projects.editorBar.pinVersion": "Pin current version to project",
   "projects.editorBar.pinnedVersion": "Pinned v{version} to project.",
   "projects.editorBar.pinnedCurrent": "Pinned current version to project.",
