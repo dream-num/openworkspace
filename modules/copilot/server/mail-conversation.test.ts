@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { threadSource } from "./mail-conversation.ts";
+import { mailEvidence, threadSource } from "./mail-conversation.ts";
 import { selectedConversationSummary } from "./conversation-summary.ts";
 
 test("the chronological summary omits delivery metadata and only elides an entire known quoted body", () => {
@@ -15,6 +15,15 @@ test("the chronological summary omits delivery metadata and only elides an entir
   const projected = JSON.parse(summary.parts(1).parts[0]);
   assert.deepEqual(projected, { subject: "Delivery", messages: [original, "Friday.", texts[2], texts[3]].map(text => ({ from: "ada@example.test", text })) });
   assert.throws(() => summary.capture({ subject: "Delivery", messages: [mail(original), { from: "ada@example.test" }] }, 16_000));
+});
+
+test("only delivered messages count towards a summary or a proposed reply", () => {
+  const request = { from: "buyer@example.test", text: "Can you confirm the quote?" };
+  const draft = { from: "seller@example.test", text: "Confirmed", draft: true };
+  const thread = { subject: "Quote", messages: [request, draft, { ...draft, draft: false, folders: ["drafts"] }] };
+  assert.deepEqual(mailEvidence(thread), { subject: "Quote", messages: [request], unsentDraftsExcluded: 2 });
+  assert.deepEqual(threadSource(thread), { subject: "Quote", messages: [request] });
+  assert.throws(() => threadSource({ ...thread, messages: [draft] }), /no delivered messages/);
 });
 
 test("a long body keeps its identity, exact characters and final update across complete bounded parts", () => {

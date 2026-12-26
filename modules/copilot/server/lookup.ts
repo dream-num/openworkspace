@@ -1,4 +1,7 @@
-import type { ITimeService } from "@open-workspace/intl/time";
+import type { ResolvedContext, RunTime } from "@open-workspace/copilot-contracts";
+import { toolName } from "@open-workspace/core/capability";
+import { FILE_RESOURCE } from "@open-workspace/core/surface";
+import { isInstant, type ITimeService } from "@open-workspace/intl/time";
 import type { Message, ToolDefinition } from "@open-workspace/server-core/models";
 import type { copilotMessages } from "./run-messages.ts";
 import type { AgentTool } from "./agent.ts";
@@ -92,6 +95,8 @@ export function messageTimes(result: unknown) {
   return { ...result, results };
 }
 
+const beijingTime = /\bBeijing time\b|\u5317\u4eac\u65f6\u95f4/iu;
+
 /** Resolve clock changes from the actual occurrence, including DST, with the workspace time service. */
 export function eventTimes(result: unknown, prompt: string, time: ITimeService, reference?: string) {
   if (!record(result) || !Array.isArray(result.occurrences)) return result;
@@ -100,8 +105,17 @@ export function eventTimes(result: unknown, prompt: string, time: ITimeService, 
     const city = zone.split("/").at(-1)!.replaceAll("_", " ").toLowerCase();
     return city.length >= 4 && words.includes(city);
   }).slice(0, 3);
+  if (beijingTime.test(prompt)) zones.unshift("Asia/Shanghai");
   const occurrences = result.occurrences.map(event => {
     if (!record(event) || !record(event.time)) return event;
+    if (event.time.kind === "instant" && zones.length && isInstant(event.start) && isInstant(event.end)) {
+      const { start, end } = event;
+      const clocks = [...new Set(zones)].map(zone => ({
+        zone, start: time.toLocal(start, zone), end: time.toLocal(end, zone),
+        weekday: new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: zone }).format(Date.parse(start)),
+      }));
+      return { ...event, clocks };
+    }
     const { start, end, timeZone } = event.time;
     if (typeof start !== "string" || typeof end !== "string" || typeof timeZone !== "string" || !time.isZone(timeZone)) return event;
     try {
@@ -210,11 +224,13 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   const draftingApproval = approvalAuthoring(prompt);
   const previewOnly = approvalSubject.test(prompt) && /\b(?:do not|don't|never|without)\s+sav(?:e|ing)\b|(?:\u4e0d\u8981|\u5148\u522b)\u4fdd\u5b58/iu.test(prompt);
   const proposal = proposalRequest.test(prompt.trim());
-  const advice = proposal || /\b(?:suggest|recommend|propose|brainstorm)\b|\u5efa\u8bae|\u63a8\u8350|\u51fa\u4e3b\u610f/iu.test(prompt);
+  const explainOnly = previewOnly && /\bonly (?:give|show|describe) (?:the )?(?:steps|fields)\b|\u53ea(?:\u7ed9\u51fa|\u5217\u51fa)(?:\u5ba1\u6279)?\u6b65\u9aa4/iu.test(prompt);
+  const tutorial = explainOnly || /^(?:please\s+)?(?:walk me through|teach me (?:how|to)|how (?:do|can) I)\b|^(?:\u8bf7)?(?:\u6559\u6211|\u5982\u4f55)|\u53ea\u89e3\u91ca(?:\u64cd\u4f5c)?\u6b65\u9aa4/iu.test(prompt);
+  const advice = tutorial || proposal || /\b(?:suggest|recommend|propose|brainstorm)\b|\u5efa\u8bae|\u63a8\u8350|\u51fa\u4e3b\u610f/iu.test(prompt);
   const constrained = constraint.test(prompt) || advice;
   const lookup = question.test(prompt) || publicSources || refresh || constrained || /\u63d0\u4f9b|\u62a5\u7ed9/iu.test(prompt);
   const guarded = /\bif\b[^.?!]{0,45}\bread[- ]only\b|(?:\u82e5|\u5982\u679c)[^\uff0c\u3002]{0,18}\u53ea\u8bfb/iu.test(prompt);
-  const readOnly = previewOnly || proposal || lookup && (!change || /^(?:read[- ]only|\u53ea\u8bfb)|\u4e0d\u8981(?:\u4fee\u6539|\u5199\u5165|\u53d1\u9001)|\b(?:leave [^.]{0,32} unchanged|no changes|(?:do not|don't|never) (?:edit|modify|change|write|update|delete) anything)\b/iu.test(prompt) || publicSources);
+  const readOnly = tutorial || previewOnly || proposal || lookup && (!change || /^(?:read[- ]only|\u53ea\u8bfb)|\u4e0d\u8981(?:\u4fee\u6539|\u5199\u5165|\u53d1\u9001)|\b(?:leave [^.]{0,32} unchanged|no changes|(?:do not|don't|never) (?:edit|modify|change|write|update|delete) anything)\b/iu.test(prompt) || publicSources);
   const stopIfReadOnly = guarded && change && !readOnly && /\b(?:stop|do nothing|leave .{1,40}(?:unchanged|alone|as is)|skip (?:it|the edit))\b|\u505c\u6b62|\u4e0d\u8981\u6539|\u4fdd\u6301\u539f\u6837|\u8df3\u8fc7/iu.test(prompt);
   const related = !!prior && sources.length > 0 && /\b(?:previous|same|that|earlier|its|their)\b|\u521a\u624d|\u524d\u9762|\u540c\u4e00|\u4e0a\u6b21|\u90a3\u4e2a/iu.test(prompt);
   // Locating an item and recalling the person's notes use the existing discovery and memory paths.
@@ -223,7 +239,11 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   // Advice about a broad topic need not cite a record. Concrete sources and
   // separate factual requests still require evidence, even in the same turn.
   const openAdvice = advice && !question.test(prompt.replace(/\breview\b|\u5206\u6790/giu, ""));
-  const namedSource = internal || referencesFile(prompt) || /\b(?:according to|based on|results?|data)\b|\u6839\u636e|\u6570\u636e|\u653f\u7b56|\u5236\u5ea6|\.(?:docx?|xlsx?|pptx?|pdf|csv|md|txt)\b/iu.test(prompt);
+  const concreteSource = internal || /\b(?:according to|based on|results?|data)\b|\u6839\u636e|\u6570\u636e|\u653f\u7b56|\u5236\u5ea6|\.(?:docx?|xlsx?|pptx?|pdf|csv|md|txt)\b/iu.test(prompt);
+  const namedSource = concreteSource || referencesFile(prompt);
+  // Naming an app in a tutorial does not request a search for a document by that name.
+  const guidance = tutorial && !concreteSource && !publicSources && !sources.length && !supplied &&
+    !/\b(?:this|current|selected|using the|refer to)\b|\u5f53\u524d|\u9009\u4e2d|\u8fd9\u4efd|\u53c2\u8003/iu.test(prompt);
   // Resolve ambiguous dates before inferring a record from a broad topic. An explicit source still needs evidence.
   const authoring = !namedSource && draftingApproval;
   const factual = namedRecord.test(prompt) || !authoring && (business.test(prompt) || advice && namedSource ||
@@ -232,7 +252,34 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   const service = readOnly && !supplied && !internal && !publicSources && !constrained && !refresh && !sources.length &&
     /\b(?:with|using|via|through)\s+(?:(?:a|the|our|my)\s+)?(?:[\w-]+\s+){0,3}(?:service|provider|integration)\b|(?:\u4f7f\u7528|\u901a\u8fc7|\u7528)[^\u3002\uff0c\n]{0,16}(?:\u670d\u52a1|\u96c6\u6210)/iu.test(prompt);
   const specific = !supplied && !service && (publicSources || refresh || !outside && (sources.length > 0 || !locate && !recall && factual));
-  return { readOnly, constrained, service, stopIfReadOnly, related, subject: related && !publicSources ? relatedSubject : undefined, guarded, publicSources, sources, refresh, specific: readOnly && specific };
+  return { readOnly, tutorial: guidance, constrained, service, stopIfReadOnly, related, subject: related && !publicSources ? relatedSubject : undefined, guarded, publicSources, sources, refresh, specific: readOnly && specific };
+}
+
+/** Prefer the current app's reader for an unambiguous request before discovering other tools. */
+export function appRead(prompt: string, intent: LookupIntent, page?: ResolvedContext, clock?: RunTime, time?: ITimeService): Call | undefined {
+  if (!intent.readOnly || intent.publicSources || intent.tutorial || page?.refused.length) return;
+  const asking = /\b(?:list|show|read|check|find)\b|\u5217\u51fa|\u67e5|\u8bfb\u53d6/iu.test(prompt);
+  if (page?.moduleId === "groups" && asking && intent.sources.every(source => source === "chat") &&
+      /\bgroups?\b|\u7fa4\u7ec4/iu.test(prompt) && !/\bmessages?\b|\u6d88\u606f|\u804a\u5929/iu.test(prompt)) {
+    return { name: toolName("organization.group.list"), input: {} };
+  }
+  if ((page?.moduleId === "calendar" || page?.moduleId === "meet") && asking && intent.sources.every(source => source === "calendar") &&
+      time && clock?.mentions.length === 1 && clock.mentions[0].value?.kind === "date" &&
+      /\b(?:meetings?|events?|calendar|appointments?)\b|\u4f1a\u8bae|\u65e5\u5386|\u65e5\u7a0b/iu.test(prompt)) {
+    const timeZone = beijingTime.test(prompt) ? "Asia/Shanghai" : clock.frame.timeZone;
+    const range = time.dayBounds(clock.mentions[0].value.date, timeZone);
+    return { name: toolName("calendar.event.list"), input: { from: range.start, to: range.end, timeZone } };
+  }
+  if (intent.sources.length) return;
+  if (asking && /\bmy (?:open )?(?:to-?dos?|tasks?)\b|\u5f85\u529e(?:\u4e8b\u9879|\u6e05\u5355|\u4e2d)/iu.test(prompt)) {
+    return { name: toolName("todos.item.list"), input: { view: "open" } };
+  }
+  const file = page?.resources[0];
+  if (page?.moduleId === "office" && page.resources.length === 1 && file?.may.read && file.ref.type === FILE_RESOURCE &&
+      (file.kind === "base" || file.kind === "board") &&
+      (currentItem(prompt) || /\boffice\.(?:board|base)\.read\b|\u5f53\u524d|\u672c(?:\u667a\u80fd\u8868\u683c|\u767d\u677f)/iu.test(prompt))) {
+    return { name: toolName("office." + file.kind + ".read"), input: { id: file.ref.id } };
+  }
 }
 
 /** Search ranking alone cannot establish which file a conditional edit concerns. */

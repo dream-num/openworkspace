@@ -1267,6 +1267,98 @@ test("a private answer can retry a bad total but cannot create a second file ove
   } finally { runs.close(); }
 });
 
+test("page guidance never exposes tools, and a model cannot add records or reorder recent files", async t => {
+  const catalog = registry([
+    catalogTool("drive.file.list", "drive"), catalogTool("office.document.create", "office", "command"),
+    catalogTool("todos.item.list", "todos"), catalogTool("mail.mailbox.list", "mail"), catalogTool("mail.message.search", "mail"),
+  ]);
+  const calls: string[] = [];
+  catalog.execute = async (id, input) => {
+    calls.push(id);
+    if (id === "drive.file.list") return [
+      { id: "old", kind: "doc", name: "Old", modifiedAt: 1000 },
+      { id: "folder", kind: "folder", name: "Skip", modifiedAt: 3000 },
+      { id: "new", kind: "sheet", name: "New", modifiedAt: 2000 },
+    ];
+    if (id === "todos.item.list") {
+      assert.deepEqual(input, { view: "open" });
+      return { items: [{ title: "Check quote", notes: "private notes" }] };
+    }
+    if (id === "mail.mailbox.list") return {
+      mailboxes: ["a", "b", "team"].map(address => ({ address, kind: address === "team" ? "shared" : "personal", rights: { read: true } })),
+    };
+    assert.equal(id, "mail.message.search");
+    const { mailbox } = input as { mailbox: string };
+    assert.ok(["a", "b"].includes(mailbox));
+    return { mailbox, messages: [{ id: "one", subject: "Review " + mailbox, unread: true, text: "private body" }] };
+  };
+  const provider = piProvider({ async generate(input) {
+    assert.equal(input.tools?.length ?? 0, 0);
+    assert.doesNotMatch(JSON.stringify(input.messages), /private notes|private body/);
+    return { text: input.output ? "Invented meeting" : "Here are the steps.", output: { order: [1, 1, -3, 15, "x"] },
+      finish: "stop", toolCalls: [], usage: {} };
+  } });
+  const runs = createRuns({ repository: memoryCopilot(), registry: catalog, contexts, profiles, settings, provider });
+  t.after(() => runs.close());
+  const ask = async (starterAction: "appWorkflow" | "recentFiles" | "priorities") => {
+    const run = await runs.start({ prompt: "Create a new document", starterAction }, ada);
+    for await (const event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) {
+      if (event.type === "text.delta") assert.doesNotMatch(event.delta, /Invented meeting/);
+    }
+    const result = await runs.read(run.id, ada);
+    assert.equal(result.state, "done", result.error);
+    return result.answer;
+  };
+  assert.equal(await ask("appWorkflow"), "Here are the steps.");
+  assert.deepEqual(calls, []);
+  const files = await ask("recentFiles");
+  assert.match(files, /New[\s\S]*Old/);
+  assert.doesNotMatch(files, /Skip|Invented/);
+  const today = await ask("priorities");
+  assert.match(today, /Check quote/);
+  assert.match(today, /Review a/);
+  assert.match(today, /Review b/);
+  assert.match(today, /Could not check/);
+  assert.doesNotMatch(today, /team|Invented/);
+  assert.equal(calls.filter(id => id === "mail.message.search").length, 2);
+  await assert.rejects(runs.start({ prompt: "Help", starterAction: "appWorkflow", mailAction: "draftReply" }, ada), /one assistant shortcut/);
+});
+
+test("Admin recommendations keep credentials and free text out of ranking and distinguish disabled features from missing models", async t => {
+  const catalog = registry([catalogTool("admin.setting.list", "admin"), catalogTool("models.feature.list", "models")]);
+  catalog.execute = async id => id === "admin.setting.list" ? [
+    { key: "files.limit", module: "files", label: "Size limit", type: "integer", scopes: ["organization"], effective: { source: "organization", value: 75 } },
+    { key: "mail.password", module: "mail", label: "Credential", type: "secret", scopes: ["organization"], effective: { source: "deployment", set: true } },
+    { key: "office.banner", module: "office", label: "Banner", type: "string", scopes: ["organization"], effective: { source: "default", value: "private copy" } },
+    ...Array.from({ length: 200 }, (_, i) => ({ key: "chat.limit" + i, label: "Chat retention ".repeat(10), type: "integer",
+      module: "chat", scopes: ["organization"], effective: { source: "organization", value: 10 } })),
+  ] : { features: [
+    { name: "Read aloud", enabled: false, uses: [{ kind: "speech", enabled: true }] },
+    { name: "Image", enabled: false, uses: [{ kind: "image", enabled: true, proposal: { connection: "internal id" } }] },
+    { name: "Assistant", enabled: true, uses: [{ kind: "chat", enabled: true, model: { connection: "internal id" } }] },
+  ] };
+  const provider = piProvider({ async generate(input) {
+    assert.doesNotMatch(JSON.stringify(input.messages), /private copy|internal id|chat\.limit199/);
+    return { text: "Everything configured", finish: "stop", toolCalls: [], output: { order: [] }, usage: {} };
+  } });
+  const runs = createRuns({ repository: memoryCopilot(), registry: catalog, contexts, profiles, settings, provider });
+  t.after(() => runs.close());
+  const person = { ...ada, role: "admin" as const };
+  for (const starterAction of ["adminReview", "adminAi"] as const) {
+    const started = await runs.start({ starterAction, prompt: "Review" }, person);
+    for await (const _event of runs.follow(started.id, 0, person, AbortSignal.timeout(5000))) { /* wait for the answer */ }
+    const { answer } = await runs.read(started.id, person);
+    assert.doesNotMatch(answer, /Everything configured|internal id|private copy/);
+    if (starterAction === "adminAi") {
+      assert.match(answer, /Read aloud.*speech.*Feature off/);
+      assert.doesNotMatch(answer, /Image|Assistant/);
+    } else {
+      assert.match(answer, /Size limit.*organization.*75/);
+      assert.match(answer, /Credential.*deployment.*Set/);
+    }
+  }
+});
+
 test("compact Drive lookup results allow links to the matches without granting invented IDs or producing a save card", async t => {
   const catalog = registry([catalogTool("drive.file.lookup", "drive"), catalogTool("office.document.create", "office", "command")]);
   catalog.execute = async capability => {

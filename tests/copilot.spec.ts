@@ -711,6 +711,7 @@ test("an empty assistant follows Workbench, Projects, Admin and the active app w
   await composer(page).fill("A question in progress");
   await page.goto("/#/projects");
   await expect(side.getByText("Help me plan a new project")).toBeVisible();
+  await expect(side.getByText("Show active projects and their deadlines")).toBeVisible();
   await expect(side.getByText("List my most recent files")).toHaveCount(0);
   await expect(side.getByText("Summarize this project", { exact: true })).toHaveCount(0);
   await page.goto("/#/admin");
@@ -718,6 +719,8 @@ test("an empty assistant follows Workbench, Projects, Admin and the active app w
   await expect(side.getByText("Explain the settings on this page.")).toBeVisible();
   await page.goto("/#/calendar");
   await expect(side.getByText("How can I help in Calendar?")).toBeVisible();
+  await expect(side.getByText("What is on my calendar today?")).toBeVisible();
+  await expect(side.getByText("How do I invite people to a recurring event?")).toBeVisible();
   await expect(side.getByText("Explain the settings on this page.")).toHaveCount(0);
   await expect(side.getByText("Make a spreadsheet for a monthly budget")).toHaveCount(0);
   await expect(composer(page)).toHaveValue("A question in progress");

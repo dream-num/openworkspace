@@ -14,6 +14,8 @@ Forms checks drafting, suggestions and response summaries separately. Drive offe
 
 Workbench and the full assistant offer help across the workspace. Projects offers planning on the list and questions about the open project on its dashboard. Admin suggests settings to review. Other apps use their translated names and can supply actions for the current page. A selected document, message or passage keeps its own shortcuts.
 
+Teaching suggestions only explain the task. Tasks, Calendar and Approvals can also list open tasks, today's events and requests awaiting the reader. The recent files list uses modification time, newest first, and excludes folders. Workbench links each result to its source. A source that could not be read is shown separately from a successful empty result. A file summary covers the whole file even when the separate active-slide action is also visible.
+
 The [browser scenarios](../../tests/copilot.spec.ts) switch pages with the panel open and a question still in the composer. Changing the suggestions leaves that text alone. A pinned conversation or an explicit source selection takes precedence over the page. The app name alone never grants access to what is on screen.
 
 ## Private meeting previews

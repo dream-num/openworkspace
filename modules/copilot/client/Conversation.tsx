@@ -635,6 +635,12 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
 }
 
 /** What to ask first, by what is open. */
+const workflowApps = new Set([
+  "calendar", "contacts", "company", "meet", "chat", "groups", "tasks", "doc", "smartdoc", "slide", "base", "board",
+  "pdf", "flows", "media", "approvals", "forms", "sites", "agent", "agents", "security", "settings", "my-learning",
+  "connect", "connections", "notifications", "requests", "drive", "sheet",
+]);
+
 function suggestionsFor(resolved: ResolvedContext | null | undefined, fallback: string[] = []) {
   if (resolved?.providerId === providerId("projects", "project") && resolved.sight === "content") return ["summarizeProject"];
   if (resolved?.providerId === providerId("projects", "detail") && resolved.sight === "content") return ["summarizeDecision"];
@@ -1342,12 +1348,15 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   // Several apps share a service (e.g. Docs and Sheets). Name the app, never the route or a private selection.
   const { appId } = useShellMeta();
   const starters = useShellContribution("assistantStarters");
-  const app = appById(appId ?? page.moduleId ?? "");
+  const route = location.hash.slice(2).split(/[/?]/)[0];
+  const app = (appId === "settings" && appById(route)) || appById(appId ?? page.moduleId ?? "");
   const name = app && appName(app);
   const followsPage = !privateThread && !setupStore && !store.personal && !explicit && !conversation.binding;
   const workspace = app?.id === "workbench" || app?.id === "copilot";
   const pageStarters = followsPage && !admin && !currentProject ? starters : undefined;
-  const suggestion = (key: string) => key === "summarizeChat" && page.resolved?.surfaceId === "chat:thread"
+  const suggestion = (key: string) => key === "appWorkflow" && app && workflowApps.has(app.id)
+    ? t(`copilot.workflow.${app.id}`)
+    : key === "summarizeChat" && page.resolved?.surfaceId === "chat:thread"
     ? t("copilot.suggest.summarizeThread") : t(`copilot.suggest.${key}`, { app: name ?? "" });
   function welcome() {
     if (setupStore && !store.personal) return t("copilot.setup.help.intro");
@@ -1361,9 +1370,12 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   function appSuggestions() {
     if (!followsPage || pageStarters?.actions.length) return [];
     if (workspace) return ["priorities", "recentFiles", "whatCanYouDo"];
-    if (app?.id === "projects") return ["planProject", "appHelp"];
-    if (app?.id === "drive") return ["recentFiles", "appHelp"];
-    if (app?.id === "sheet") return ["newSheet", "appHelp"];
+    if (app?.id === "projects") return ["planProject", "projectOverview", "appHelp"];
+    if (app?.id === "drive") return ["recentFiles", "appHelp", "appWorkflow"];
+    if (app?.id === "sheet") return ["newSheet", "appHelp", "appWorkflow"];
+    if (app?.id === "tasks") return ["openTasks", "appHelp", "appWorkflow"];
+    if (app?.id === "calendar") return ["todayEvents", "appHelp", "appWorkflow"];
+    if (app?.id === "approvals") return ["waitingApprovals", "appHelp", "appWorkflow"];
     return name ? ["appHelp", "appWorkflow"] : ["whatCanYouDo"];
   }
   // Summaries open their own history, while a reply draft writes to the current one.
@@ -1373,6 +1385,12 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
     : setupStore ? ["setupSite", "setupGroups", "setupPolicy"]
     : admin && !explicit && !conversation.binding ? ["adminPage", "adminAi", "adminReview"]
     : chatShortcuts.length ? chatShortcuts : suggestionsFor(active.resolved, appSuggestions());
+  function shortcut(key: string) {
+    const action = surfaceAction(key);
+    if (action?.field === "starterAction" && (limited || setupStore || store.personal || privateThread)) return;
+    if (key === "summarizeFile" && !["base", "board", "slide", "doc", "smartdoc", "sheet", "pdf"].includes(active.resolved?.resources[0]?.kind ?? "")) return;
+    return action?.action;
+  }
   const first = who?.principal?.user.name.split(" ")[0];
   const voiceSelection: RunSourceSelection[] = going ? [] : selection.map(item =>
     item.kind === "project" ? { kind: "project", projectId: item.projectId, linkedSince: item.linkedSince } : item);
@@ -1572,7 +1590,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
           </>}
         </div>}
         {!blocked && !store.personal && (!showLimited || !!currentProject) && suggestions.length > 0 && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
-          {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", surfaceAction(key)?.action)}>
+          {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", shortcut(key))}>
             {suggestion(key)}</button>)}
         </div>}
         {!blocked && !showLimited && !!pageStarters?.actions.length && <div className="cp-suggestions">
@@ -1615,7 +1633,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
         }}>{t("copilot.doc.refreshSummary")}</button>
       </div>}
       {conversation.turns.length > 0 && !blocked && !going && !setupStore && chatShortcuts.length > 0 && <div className="cp-suggestions">
-        {chatShortcuts.map(key => <button key={key} type="button" className="cp-chip" onClick={() => send(suggestion(key), "text", surfaceAction(key)?.action)}>{suggestion(key)}</button>)}
+        {chatShortcuts.map(key => <button key={key} type="button" className="cp-chip" onClick={() => send(suggestion(key), "text", shortcut(key))}>{suggestion(key)}</button>)}
       </div>}
       <div ref={end}/>
     </div>

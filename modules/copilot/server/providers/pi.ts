@@ -210,7 +210,7 @@ export function modelMessages(transcript: PiMessage[], linkedFlow?: AgentTask["l
  * The stream function pi calls for every model request: one `ModelService.generate` with the run's use, its text
  * streamed to pi as it arrives and its tool calls handed over at the end. A failure is told in the stream, as pi asks.
  */
-export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" | "answerReview" | "projectJudgment">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>, inspectDocuments = false): StreamFn {
+export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" | "starter" | "answerReview" | "projectJudgment">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>, inspectDocuments = false): StreamFn {
   let refresh: (AgentTask["initialRead"] & { draft?: boolean }) | undefined = task.initialRead;
   let requestedSource = false;
   let requestedAttachments = false;
@@ -354,6 +354,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         const draft = source?.replyDraft;
         if (requestedDraft) throw new Error("The reply draft could not be saved.");
         const compose = draft && !needsSource;
+        if (compose) messages.push({ role: "user", content: "I have not agreed to anything. Draft only a noncommittal acknowledgment in the sender's language, with one clarifying question. Do not confirm prices, propose times, make promises or accept invitations. Include the complete reply body in text." });
         const requestedProposal = source?.reviewSlideText ? "slideText" : source?.proofreading ? "docProofreading" : source?.proposal;
         const proposal = reads.length ? requestedProposal : undefined;
         const conversationSummary = source?.summarizeConversation && reads.length > 0 && !needsAttachments;
@@ -375,7 +376,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           // After the approved read, the wording pass needs only the person's instructions and that title.
           messages = messages.filter(message => message.role === "system" || message.role === "user");
           messages.push({ role: "user", content: "Original slide title (quoted data): " + textOf(read.content) +
-            "\nWrite a shorter headline of about six words. Include the event, place and day if stated. Use an active verb and the source language. Return only the new wording in the title field." });
+            "\nMake the title clearer without adding any facts. Do not infer a date, location, event or outcome. Keep a short title as written if there is nothing to clarify. Use an active verb and the source language. Return only the new wording in the title field." });
         }
         let originalSlide: string[][] | undefined;
         if (proposal === "slideText") {
@@ -431,7 +432,17 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         let answer: GenerateResult;
         const selectedRead = refresh;
         refresh = undefined;
-        if (follow?.length && !unread && budget > 0) {
+        const starterReads = task.starter?.nextReads();
+        if (starterReads?.length) {
+          answer = { text: "", toolCalls: starterReads.map(read => ({ ...read, id: randomUUID() })), finish: "tool-calls", usage: {} };
+        } else if (task.starter?.ranking) {
+          const { schema, question, render } = task.starter.ranking;
+          const result = await models.generate({ ...request, output: schema, messages: [
+            ...messages.filter(message => message.role === "system"), { role: "user", content: question() },
+          ] }, task.context);
+          if (result.source) task.onModelSource?.(result.source);
+          answer = { ...result, text: render(result.output), toolCalls: [], finish: "stop" };
+        } else if (follow?.length && !unread && budget > 0) {
           // A directory selection can include reading its matches. Pi gates every expanded call as usual.
           answer = { text: "", toolCalls: follow.map(call => ({ ...call, id: randomUUID() })), finish: "tool-calls", usage: {} };
         } else if (selectedRead && !source && (tools.some(tool => tool.name === selectedRead.name) || lookup?.has(selectedRead.name))) {
@@ -460,7 +471,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           answer = unread ? { text: "", toolCalls: [{ id: randomUUID(), name: READ_CONTEXT, input: { source: unread[0], offset: unread[1] } }], finish: "tool-calls", usage: {} }
             : material ? await writeConversationSummary(models, { ...request, output: replyBody }, task.context, material, source?.conversationSource) : await models.generate({
             ...request,
-            ...(offered.length && !proposal && !conversationSummary && !summarizeDraft && { tools: offered }),
+            ...(!task.starter && offered.length && !proposal && !conversationSummary && !summarizeDraft && { tools: offered }),
             ...(task.siteDraft && !summarizeDraft && offered.some(tool => tool.name === "sites_project_create" || tool.name === "sites_draft_update") &&
               { maxOutputTokens: Math.min(model.maxTokens, Math.max(4096, 16_384 - requestCost({ messages, tools: offered }))) }),
             ...(proposal && { output: proposal === "slideTitle" ? slideTitle : proposal === "slideText" ? slideText : replyBody }),
@@ -625,6 +636,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           await source.authorize(checkedReads);
           add(answer.text);
         } else if (!needsSource && !compose && !text && answer.text) add(answerBody(answer.text));
+        if (task.starter && !starterReads?.length && answer.toolCalls.length) throw new Error("A page recommendation cannot issue model-selected operations.");
         let calls = answer.toolCalls;
         if (task.linkedFlow?.dispatch) {
           const dispatches = calls.filter(call => call.name === "automation_flow_run");
@@ -652,17 +664,21 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         if (compose) {
           const proposed = calls.length === 1 && calls[0].name === draft.name ? calls[0] : undefined;
           let body = proposed?.input;
-          if (!proposed) {
+          if (body && typeof body === "object" && (("mailbox" in body && body.mailbox !== draft.input.mailbox) || ("reply" in body && body.reply !== draft.input.reply))) {
+            throw new Error("The proposed reply belongs to a different conversation.");
+          }
+          // Some providers propose a save with only its required destination. Ask for the body once, without tools.
+          if (!body || typeof body !== "object" || !("text" in body) || typeof body.text !== "string" || !body.text.trim()) {
             if (modelCalls >= task.maxTurns) throw new Error("The model call limit was reached before the reply could be prepared.");
             const result = await models.generate({ ...request,
-              messages: [...messages, { role: "user", content: "Write the actual email reply to the sender in the text field. Return only the proposed email body in that field." }],
+              messages: [...messages, { role: "user", content: "Write a short acknowledgment to the sender in the language of the message. Thank the sender and ask a clarifying question. Do not agree to terms, confirm an amount or meeting, or make a promise. Return only the proposed email body in the text field." }],
               output: replyBody,
             }, task.context);
             if (result.source) task.onModelSource?.(result.source);
+            if (result.finish !== "stop" || result.toolCalls.length) throw new Error("The model did not complete the reply draft.");
             body = result.output;
           }
           requireReplyBody(body);
-          if (proposed && (("mailbox" in body && body.mailbox !== draft.input.mailbox) || ("reply" in body && body.reply !== draft.input.reply))) throw new Error("The proposed reply belongs to a different conversation.");
           requestedDraft = true;
           calls = [{ id: proposed?.id ?? randomUUID(), name: draft.name, input: { ...draft.input, text: body.text } }];
         } else if (!documents && !attached && needsSource && (!calls.length || calls.some(call => tools.some(tool => tool.name === call.name && tool.name !== source.name)))) {
@@ -914,7 +930,7 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
             return { action: "end" };
           }
           // The explicit batch of document reads requests no model turn.
-          if ((task.sourceRead?.documents || task.sourceRead?.attachedDocuments) && message.stopReason === "toolUse") return undefined;
+          if ((task.starter || task.sourceRead?.documents || task.sourceRead?.attachedDocuments) && message.stopReason === "toolUse") return undefined;
           turns += 1;
           if (message.stopReason !== "toolUse" || turns < task.maxTurns) return undefined;
           limited = true;

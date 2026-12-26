@@ -3,6 +3,17 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { selectedConversationSummary } from "./conversation-summary.ts";
 import type { MailAction, ResolvedContext } from "@open-workspace/copilot-contracts";
 
+function delivered(message: { draft?: boolean; folders?: string[] } | null) {
+  return !message?.draft && !message?.folders?.includes("drafts");
+}
+
+/** A free-form question can inspect delivery metadata. A draft is never evidence of a response. */
+export function mailEvidence(result: unknown) {
+  if (!result || typeof result !== "object" || !("messages" in result) || !Array.isArray(result.messages)) return result;
+  const messages = result.messages.filter(delivered);
+  return { ...result, messages, unsentDraftsExcluded: result.messages.length - messages.length };
+}
+
 /** Keep only the selected thread's oldest-first message bodies and authors for its summary. */
 export function threadSource(result: unknown) {
   if (!result || typeof result !== "object" || !("subject" in result) || typeof result.subject !== "string" ||
@@ -10,7 +21,9 @@ export function threadSource(result: unknown) {
     throw new WorkspaceError("invalid_input", "The selected conversation has no readable messages.");
   }
   const earlier = new Set<string>();
-  const messages = result.messages.map((message: unknown) => {
+  const correspondence = result.messages.filter(delivered);
+  if (!correspondence.length) throw new WorkspaceError("invalid_input", "This conversation has no delivered messages.");
+  const messages = correspondence.map((message: unknown) => {
     if (!message || typeof message !== "object" || !("text" in message) || typeof message.text !== "string" ||
         !("from" in message) || typeof message.from !== "string") {
       throw new WorkspaceError("invalid_input", "The selected conversation contains an unreadable message.");
@@ -43,6 +56,7 @@ export function mailConversation(action: MailAction, context?: ResolvedContext) 
   const draft = action === "draftReply";
   return {
     ...(!draft && { summary: selectedConversationSummary(threadSource) }),
+    ...(draft && { material: threadSource }),
     allows(entry: CatalogEntry) { return entry.id === "mail.thread.get" || draft && entry.id === "mail.draft.save"; },
     check(id: string, input: Record<string, unknown>) {
       const sameThread = id === "mail.thread.get" ? input.message === message

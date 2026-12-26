@@ -62,6 +62,11 @@ export interface AgentTask {
   /** The conversation so far, as text. */
   history: { prompt: string; answer: string }[];
   prompt: string;
+  /** The runtime performs these fixed reads. Only the rows the tools actually returned can appear in the answer. */
+  starter?: {
+    nextReads(): { name: string; input: Record<string, unknown> }[];
+    ranking?: { schema: JsonSchema; question(): string; render(output: unknown): string };
+  };
   /** A single source sentence shared by the entire series of records. */
   historyTopic?: string;
   /** Private structured response. Resolve it before streaming any text. */

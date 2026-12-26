@@ -690,7 +690,7 @@ test("a model cannot save an unread conversation draft even when it returns the 
 });
 
 test("a Mail reply finishes only after saving one unsent draft through its write gate", async () => {
-  for (const outcome of ["saved", "tool proposal", "refused", "provider failure", "empty body", "budget exhausted"]) {
+  for (const outcome of ["saved", "tool proposal", "missing text", "refused", "provider failure", "empty body", "budget exhausted"]) {
     const written: unknown[] = [];
     const save: AgentTool = {
       name: "mail_draft_save", capability: "mail.draft.save", description: "Save the reply.", effect: "write",
@@ -701,7 +701,8 @@ test("a Mail reply finishes only after saving one unsent draft through its write
     const { models, asked } = scriptedModels([
       { text: "Saved without reading." },
       ...(outcome === "tool proposal" ? [{ toolCalls: [{ id: "proposed", name: save.name, input: { ...reply, text: "Friday works for me." } }] }] : [
-        { text: "Saved without writing." }, { output: { text: outcome === "empty body" ? " " : "Friday works for me." } },
+        outcome === "missing text" ? { toolCalls: [{ id: "missing", name: save.name, input: reply }] } : { text: "Saved without writing." },
+        { output: { text: outcome === "empty body" ? " " : "Friday works for me." } },
       ]),
       { text: "Ready in Drafts.", toolCalls: [{ id: "duplicate", name: save.name, input: {} }] },
     ]);
@@ -710,7 +711,7 @@ test("a Mail reply finishes only after saving one unsent draft through its write
       sourceRead: { name: sheetRead.name, input: { id: "opened" }, replyDraft: { name: save.name, input: reply }, authorize: async () => {} },
     }, [sheetRead, save], hooks);
     const result = await run.done;
-    const succeeded = outcome === "saved" || outcome === "tool proposal";
+    const succeeded = outcome === "saved" || outcome === "tool proposal" || outcome === "missing text";
     assert.equal(result.state, succeeded ? "done" : "failed");
     assert.equal(result.answer, succeeded ? "Friday works for me." : "");
     assert.deepEqual(written, succeeded || outcome === "provider failure" ? [{ ...reply, text: "Friday works for me." }] : []);

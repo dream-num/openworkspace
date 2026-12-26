@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { MailThread } from "@open-workspace/mail-contracts";
-import { formatThreadDigest, mergeBusy, repeatedThreadSentence } from "./ai.ts";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import type { MailMessage, MailThread } from "@open-workspace/mail-contracts";
+import { createMailAi, formatThreadDigest, mergeBusy, repeatedThreadSentence } from "./ai.ts";
 
 test("mergeBusy handles empty, zero-length, inverted, and overlapping intervals safely", () => {
   assert.deepEqual(mergeBusy([]), []);
@@ -41,4 +42,37 @@ test("verbatim summaries require a full thread of the same repeated body", () =>
   assert.equal(read({ subject: "Other" }), undefined);
   assert.equal(read({ text: first.text + "Approval is pending." }), undefined);
   assert.equal(read({ attachments: [{ name: "Report" }] }), undefined);
+});
+
+test("mail questions never cite or send a saved draft to the model, including draft-only search hits", async () => {
+  const actor: ExecutionContext = { actor: { kind: "person", id: "ada", name: "Ada" }, workspace: "default", role: "member",
+    scopes: ["read"], channel: "http", requestId: "ask" };
+  const mailbox = "ada@example.test";
+  const request: MailMessage = {
+    id: "incoming", threadId: "quote", to: [mailbox], cc: [], bcc: [], replyTo: [], subject: "Quote",
+    text: "Please confirm the quote", from: "buyer@example.test", receivedAt: 1, preview: "", unread: false,
+    attachments: [], inReplyTo: [], references: [], draft: false, folders: ["inbox"],
+  };
+  const draft = { ...request, id: "unsent", from: mailbox, draft: true, text: "I agree to the price" };
+  const ai = createMailAi({
+    async use() { return { mailbox: { address: mailbox, rights: { read: true, sendAs: false } } }; },
+    async thread(_, { message }) {
+      return { id: message, mailbox, subject: "Quote", messages: message === draft.id ? [draft] : [request, draft] };
+    },
+    async search() { return { mailbox, messages: [draft, request], total: 2, position: 0 }; },
+    async draftSave() { return assert.fail("No write"); },
+    models: {
+      async available() { return { state: "ready" }; },
+      async generate(input) {
+        assert.match(JSON.stringify(input.messages), /Please confirm the quote/);
+        assert.doesNotMatch(JSON.stringify(input.messages), /I agree to the price/);
+        return { text: "Confirmation requested", finish: "stop", usage: {}, toolCalls: [] };
+      },
+    },
+  });
+  for (const message of [undefined, request.id]) {
+    const result = await ai.ask(actor, { mailbox, message, question: "Quote?" });
+    assert.deepEqual(result.citations.map(entry => entry.message), [request.id]);
+  }
+  await assert.rejects(ai.summarize(actor, { mailbox, message: draft.id }), /no delivered messages/);
 });
