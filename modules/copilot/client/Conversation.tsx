@@ -819,7 +819,7 @@ export function Conversation({ admin = false, wide = false, tools, setupStore, p
   const [sources, setSources] = useState<{ generation: number; ids: string[] }>();
   const documents = sources?.generation === active.generation ? sources.ids : [];
   const editor = active.resolved;
-  const mailbox = editor?.moduleId === "mail" && ["mail:mailbox", "mail:conversation"].includes(editor.surfaceId) ? routedMailbox() : undefined;
+  const mailbox = editor?.moduleId === "mail" && ["mail:mailbox", "mail:inbox", "mail:conversation"].includes(editor.surfaceId) ? routedMailbox() : undefined;
   const currentDoc = !conversation.binding && editor && (editor.providerId === providerId("office", "doc") || editor.providerId === providerId("office", "smartdoc")) ? editor.resources[0]?.ref.id : undefined;
   // Whether the draft holds words the person said and kept to review: sent after editing, it is still a spoken prompt.
   const [dictated, setDictated] = useState(false);

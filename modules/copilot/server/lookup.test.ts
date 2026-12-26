@@ -27,6 +27,23 @@ test("a write at a named cell can include a verification without turning a tutor
   assert.equal(lookupIntent("只读，在 A4 开始写一行会怎样？不要写入。").readOnly, true);
 });
 
+test("a personal inbox triage question reads previews without guessing another mailbox", () => {
+  const inbox = { contextId: "test", moduleId: "mail", surfaceId: "mail:inbox", providerId: "workspace.general",
+    sight: "page" as const, resources: [], refused: [], contentRefs: [], note: "" };
+  for (const prompt of ["Which emails need my reply?", "请告诉我今天需要回复哪些邮件？"]) {
+    assert.deepEqual(appRead(prompt, lookupIntent(prompt), inbox), {
+      name: "mail_message_search", input: { mailbox: "me", folder: "inbox", limit: 20 },
+    });
+    assert.equal(appRead(prompt, lookupIntent(prompt), { ...inbox, surfaceId: "mail:mailbox" }), undefined);
+  }
+  for (const prompt of ["How do I find emails that need a reply?", "Which emails need a reply in support@example.org?", "Reply to this email."]) {
+    assert.equal(appRead(prompt, lookupIntent(prompt), inbox), undefined);
+  }
+  const prompt = "在全部邮件里搜索“星桥计划”，是否有已确认的报价？";
+  assert.deepEqual(appRead(prompt, lookupIntent(prompt), { ...inbox, moduleId: "workbench" })?.input,
+    { mailbox: "me", folder: "all", text: "星桥计划", limit: 20 });
+});
+
 test("a directory or a dated meeting question starts with the requested app, never an unrelated search", () => {
   const page = { contextId: "test", moduleId: "groups", surfaceId: "#/groups", providerId: "workspace.general",
     sight: "page" as const, resources: [], refused: [], contentRefs: [], note: "" };

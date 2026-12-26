@@ -29,8 +29,8 @@ export const copilotImageUseDeclaration: ModelUseDeclaration = {
   kind: "image",
   priority: "interactive",
   label: "Copilot image generation",
-  sends: ["typed"],
-  description: "Generates and edits images from prompts in Copilot using the organization's standard image model.",
+  sends: ["typed", "documents"],
+  description: "Generates images from prompts and edits supplied images using the organization's standard image model.",
 };
 
 export const copilotImageFeatureDeclaration: ModelFeatureDeclaration = {
@@ -39,7 +39,7 @@ export const copilotImageFeatureDeclaration: ModelFeatureDeclaration = {
   uses: [COPILOT_IMAGE_USE],
   runs: "asked",
   meter: "conversation",
-  description: "Generates and edits images in Copilot with the organization's standard image model, sending the image prompt and style guidance.",
+  description: "Generates and edits images in Copilot with the organization's standard image model, sending the prompt, style guidance and any source image supplied for editing.",
 };
 
 export const copilotImageEvents: EventDefinition[] = [

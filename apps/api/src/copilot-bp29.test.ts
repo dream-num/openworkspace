@@ -563,6 +563,15 @@ onBothDatabases("BP29: workspace connectors (CRM + uploaded code + fake GitHub),
   const imageEdit = (await modelRequests()).findLast(request => request.path === "/v1/images/edits");
   assert.equal(imageEdit?.image, genImg.body.data);
 
+  // An original image is document data. It must not reach an outside model under a private-only policy.
+  assert.equal((await adaCap("admin.setting.change", { key: "models.policy.privateData", value: ["documents"], expectedVersion: 0 })).status, 200);
+  const edits = async () => (await modelRequests()).filter(request => request.path === "/v1/images/edits").length;
+  const editsBeforeRefusal = await edits();
+  const refused = await adaCap("copilot.image.edit", { instructions: "Change the lighting", sourceData: genImg.body.data });
+  assert.match(JSON.stringify(refused.body), /on its own servers/);
+  assert.equal(await edits(), editsBeforeRefusal);
+  assert.equal((await adaCap("admin.setting.change", { key: "models.policy.privateData", value: [], expectedVersion: 1 })).status, 200);
+
   // --- COP-BP-AT-08: Connected workspace apps & Private Organizational AI isolation ---
   const appsStatus = await callMcp("copilot_apps_status", {}, adaMcp);
   assert.equal(appsStatus.isError, false, appsStatus.text);

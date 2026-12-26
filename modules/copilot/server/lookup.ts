@@ -266,6 +266,17 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
 export function appRead(prompt: string, intent: LookupIntent, page?: ResolvedContext, clock?: RunTime, time?: ITimeService): Call | undefined {
   if (!intent.readOnly || intent.publicSources || intent.tutorial || page?.refused.length) return;
   const asking = /\b(?:list|show|read|check|find)\b|\u5217\u51fa|\u67e5|\u8bfb\u53d6/iu.test(prompt);
+  // Resolve "me" through the caller's single readable personal mailbox. Shared views,
+  // quoted addresses, tutorials and instructions to send a reply must not trigger this read.
+  if (!intent.constrained && intent.sources.length === 1 && intent.sources[0] === "mail" && !prompt.includes("@") && !page?.resources.length) {
+    const inbox = page?.moduleId === "mail" && page.surfaceId === "mail:inbox";
+    const triage = /\b(?:need(?:s)? (?:a |my )?(?:reply|response)|waiting for (?:my |a )?reply|should I (?:reply|respond) to)\b|(?:\u9700\u8981?|\u5f85|\u8be5)(?:\u6211)?(?:\u56de\u590d|\u56de\u4fe1)/iu;
+    if (inbox && triage.test(prompt)) return { name: toolName("mail.message.search"), input: { mailbox: "me", folder: "inbox", limit: 20 } };
+    if (inbox || page?.moduleId === "workbench") {
+      const term = /(?:\b(?:search|find|look up)\b|\u641c\u7d22|\u67e5\u627e)[^"\u201c\n]{0,30}["\u201c]([^"\u201d\n]{1,160})["\u201d]/iu.exec(prompt)?.[1].trim();
+      if (term) return { name: toolName("mail.message.search"), input: { mailbox: "me", folder: "all", text: term, limit: 20 } };
+    }
+  }
   if (page?.moduleId === "groups" && asking && intent.sources.every(source => source === "chat") &&
       /\bgroups?\b|\u7fa4\u7ec4/iu.test(prompt) && !/\bmessages?\b|\u6d88\u606f|\u804a\u5929/iu.test(prompt)) {
     return { name: toolName("organization.group.list"), input: {} };
