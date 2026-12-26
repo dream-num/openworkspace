@@ -9,7 +9,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
-const packageName = process.env.WORKSPACE_FIXTURE_SERVER_PACKAGE ?? "openworkspace.io";
+const packageName = "openworkspace.io";
 const executable = process.argv[2] && await realpath(process.argv[2]);
 if (executable) {
   const require = createRequire(executable);

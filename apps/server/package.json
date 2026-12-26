@@ -10,8 +10,7 @@
     "ows": "./bin/open-workspace.mjs"
   },
   "scripts": {
-    "build": "node build.mjs",
-    "build:full": "node build.mjs --full"
+    "build": "node build.mjs"
   },
   "dependencies": { "@open-workspace/mail-server": "workspace:*" }
 }

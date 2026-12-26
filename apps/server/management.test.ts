@@ -8,8 +8,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { loadLicense, saveLicense } from "./bin/license.mjs";
-import { announceReady, checkService, installWindowsMsi, manageService, serviceDefinition } from "./bin/service.mjs";
-import { serviceRelease } from "./bin/distribution.mjs";
+import { announceReady, checkService, installWindowsMsi, manageService, serviceDefinition, serviceRelease } from "./bin/service.mjs";
 
 // A simulated Unix host on Windows cannot rename a symlink over another directory link.
 const point = process.platform === "win32" ? async (directory: string, release: string) => {
@@ -66,7 +65,8 @@ test("license set writes an owner-only complete pair, retains the original on ba
   assert.deepEqual(fromZip, { UNIVER_LICENSE: "zip-license", UNIVER_LICENSE_KEY: "zip-key" });
 });
 
-for (const platform of ["linux", "darwin"]) for (const packageName of ["openworkspace.io", "@openworkspace.io/full"]) test(platform + " service stages " + packageName + " independent of npx, keeps its upgrade source and restores the previous release after a failed restart", async context => {
+for (const platform of ["linux", "darwin"]) test(platform + " service stages openworkspace.io outside npx, upgrades older records and restores the previous release after a failed restart", async context => {
+  const packageName = "openworkspace.io";
   const dir = await mkdtemp(join(tmpdir(), "workspace-manager-"));
   context.after(() => rm(dir, { recursive: true, force: true }));
   const calls: Array<[string, string[]]> = [];
@@ -93,16 +93,17 @@ for (const platform of ["linux", "darwin"]) for (const packageName of ["openwork
   assert.equal(first, await realpath(first));
   const state = join(host.directory, "service.json");
   assert.deepEqual(JSON.parse(await readFile(state, "utf8")), { data, packageName });
-  // Existing unscoped installations do not have a package name in service.json.
-  if (packageName === "openworkspace.io") await writeFile(state, JSON.stringify({ data }));
+  await writeFile(state, JSON.stringify({ data }));
   const installed = await manageService("upgrade", {}, host);
   const second = await readlink(join(host.directory, "current"));
   assert.equal(installed, join(second, "node_modules", packageName));
   assert.equal(serviceRelease(installed, packageName), second);
   assert.notEqual(first, second);
   if (process.platform !== "win32") assert.equal((await stat(second)).mode & 0o777, 0o755);
+  await writeFile(state, JSON.stringify({ data, packageName }));
   failRestart = true;
   await assert.rejects(manageService("upgrade", {}, host), /Synthetic service restart failure/u);
+  assert.throws(() => serviceRelease(installed, "@openworkspace.io/cli"), /Unknown Open Workspace server package/u);
   await writeFile(state, JSON.stringify({ data, packageName: "@openworkspace.io/cli" }));
   await assert.rejects(manageService("upgrade", {}, host), /Unknown Open Workspace server package/u);
   assert.deepEqual(calls.filter(([command]) => command === "npm").map(([, args]) => args.at(-1)),
