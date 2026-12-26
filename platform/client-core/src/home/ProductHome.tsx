@@ -1,6 +1,6 @@
 import {
   ArrowDownAZ, Check, ChevronsDownUp, ChevronsUpDown, CircleCheck, CircleHelp, EllipsisVertical,
-  ExternalLink, Folder, LayoutGrid, List, Menu, Plus, Search, Settings, Trash2, Type,
+  ExternalLink, FileUp, Folder, LayoutGrid, List, Menu, Plus, Search, Settings, Trash2, Type,
   X,
 } from "../ui/icons";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -18,6 +18,8 @@ import { createFile, filesChanged, filesPlace, markFreshFile, sharingHere, updat
 import { byName, nameFilter } from "../names";
 import { composing, UserText } from "../text";
 import { FilePicker } from "../files/FilePicker";
+import { useFileImport } from "../editor/use-file-import";
+import { Button } from "../ui/Button";
 import { StarterGalleryStatus, TemplateRow, useStarterGallery } from "./TemplateRow";
 import { HelpDialog, PhoneDrawer, SettingsDialog } from "./dialogs";
 import { useOfflineFiles, toggleFileOffline } from "./offline";
@@ -105,6 +107,8 @@ export default function ProductHome({ app, files }: AppPageProps) {
       : creationPolicy.disabledKinds[kind])
     : undefined;
   const mayCreateHere = !creationDisabledReason;
+  const importer = useFileImport(kind, null);
+  const importDisabled = creationDisabledReason ?? (!sharingHere() ? t("workspace.unavailable.offline") : undefined);
 
   useEffect(() => {
     function keys(event: KeyboardEvent) {
@@ -156,7 +160,8 @@ export default function ProductHome({ app, files }: AppPageProps) {
 
   const searching = Boolean(query.trim());
   const byOpening = sort === "opened" || sort === "title";
-  const activity = (file: WorkspaceFile) => byOpening ? file.openedAt : file.modifiedAt;
+  // Imports appear in Recent as soon as they are created, even before their first opening.
+  const activity = (file: WorkspaceFile) => byOpening ? file.openedAt ?? file.createdAt : file.modifiedAt;
   // Every file of a local workspace belongs to the person using it; other owners arrive with the server.
   // Names are found by the rules of their own language and ordered by the interface language's collation (GLB-047, GLB-048).
   const matches = nameFilter(query, locale);
@@ -275,6 +280,8 @@ export default function ProductHome({ app, files }: AppPageProps) {
     recent={<section className="ph-recent" aria-labelledby="ph-recent-title">
         <div className={`ph-recent-head ${view}`}><div className="ph-width">
           <h2 id="ph-recent-title">{searching ? t("workspace.searchResults") : t("workspace.recentKinds", nounParams(plural))}</h2>
+          {made.creatable !== false && importer.open && <Button className="ph-import" icon={FileUp} variant="outlined"
+            disabled={!!importDisabled} title={importDisabled} onClick={importer.open}>{t("workspace.fileImport.action")}</Button>}
           <div className="ph-owner">
             <Popover className="ph-menu ph-select" align="start" label={t(owners[owner])} icon={<>{t(owners[owner])}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M7 10l5 5 5-5z"/></svg></>}>
               {(Object.keys(owners) as Owner[]).map((entry) => <button type="button" key={entry} role="menuitemradio" aria-checked={owner === entry}
@@ -309,7 +316,7 @@ export default function ProductHome({ app, files }: AppPageProps) {
             <div className="ph-card-meta">
               <a className="ph-card-title" href={filePath(file)} title={file.name}><UserText>{file.name}</UserText></a>
               <div className="ph-card-row"><ProductIcon kind={kind} size={20}/>
-                <span>{t(byOpening ? "workspace.opened" : "workspace.modified")} <time>{activityText(file)}</time></span></div>
+                <span>{t(!byOpening ? "workspace.modified" : file.openedAt ? "workspace.opened" : "workspace.created")} <time>{activityText(file)}</time></span></div>
               {fileMenu(file)}
             </div>
           </article>)}
@@ -331,6 +338,7 @@ export default function ProductHome({ app, files }: AppPageProps) {
       data-tooltip={creationDisabledReason ? undefined : t("workspace.createNewKind", nounParams(label))}
       title={creationDisabledReason} onClick={() => void create()}><Plus size={24}/></button>}
     overlays={<>
+      {importer.view}
       {notice && <div className="toast" role="status"><Check size={18}/>{t(notice)}</div>}
     {renaming && <FileDialog action={{ type: "name", file: renaming }} files={files} onClose={() => setRenaming(undefined)}
       onSubmit={async (value) => { await updateFile(renaming.id, { name: value }); setNotice("workspace.nameSaved"); }}/>}
