@@ -128,6 +128,14 @@
 .ml-composer { position: fixed; inset-inline-end: 24px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; width: 600px; height: min(620px, calc(100dvh - 88px)); max-height: calc(100dvh - 88px); overflow: hidden; border: 1px solid var(--ow-color-divider-subtle); border-radius: 16px;
   background: var(--ow-color-surface); box-shadow: var(--ow-elevation-dialog); }
 .ml-composer.small { width: 268px; height: auto; bottom: 0; border-radius: 12px 12px 0 0; }
+/* Keep the floating draft beside a docked assistant. A full-width assistant covers it until dismissed. */
+@media (min-width: 768px) {
+  body.panel-open .ml-composer:not(.expanded) { inset-inline-end: calc(var(--side-panel-width) + 24px); max-width: calc(100vw - var(--side-panel-width) - 48px); }
+}
+@media (max-width: 767px) {
+  body.panel-open .ml-composer { visibility: hidden; }
+}
+body.panel-expanded .ml-composer { visibility: hidden; }
 .ml-composer.expanded { inset-block: 50% auto; inset-inline: 50% auto; transform: translate(-50%, -50%); width: min(1040px, calc(100vw - 64px)); height: min(820px, calc(100dvh - 64px)); max-height: calc(100dvh - 64px); border-radius: 16px; }
 .ml-composer-bar { display: flex; align-items: center; gap: 4px; flex: none; height: 40px; padding-block: 0; padding-inline: 16px 8px; background: var(--ow-color-surface-tonal); }
 .ml-composer-bar h2 { flex: 1; margin: 0; overflow: hidden; color: var(--ow-color-on-surface); font: 500 14px/20px var(--ow-font-family-display); text-overflow: ellipsis; white-space: nowrap; }

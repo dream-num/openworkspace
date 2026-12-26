@@ -123,6 +123,8 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
     const assistant = page.locator('button[data-panel="copilot"]');
     const aiPanel = page.locator('aside[data-panel="copilot"]');
     await assistant.click();
+    await expect(aiPanel.getByText("想从这组邮件里了解什么？")).toBeVisible();
+    await expect(aiPanel.getByText("制作一张月度预算表")).toHaveCount(0);
     await aiPanel.getByRole("button", { name: "询问邮件", exact: true }).click();
     await expect(aiPanel.getByRole("region", { name: "CRM 上下文" })).toContainText("尚未配置 CRM 连接器。");
     await expect(aiPanel.getByRole("textbox", { name: "询问当前邮件会话中的内容…" })).toBeVisible();
@@ -149,7 +151,13 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
     await assistant.click();
     await expect(ask).toBeVisible();
     await expect(aiPanel.getByText("Ask about earlier mail")).toHaveCount(0);
+    await expect(aiPanel.getByText("Summarize this email conversation")).toBeVisible();
+    const actions = "List the action items in this conversation";
+    await aiPanel.getByRole("button", { name: actions }).click();
+    await expect(aiPanel.getByRole("textbox")).toHaveValue(actions);
+    await aiPanel.getByRole("button", { name: "Back", exact: true }).click();
     await ask.click();
+    await expect(aiPanel.getByRole("textbox")).toHaveValue("");
     await expect(aiPanel.getByRole("button", { name: "This conversation" })).toHaveAttribute("aria-pressed", "true");
     await expect(fallback).toHaveCount(0);
     await expect(shortcut).toHaveAttribute("aria-pressed", "true");
@@ -220,6 +228,16 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
     await expect(composer).toBeVisible();
     const bodyBox = composer.getByRole("textbox", { name: "Message", exact: true });
     await expect(bodyBox).toContainText("finalize the Acme Q4 Renewal");
+    await assistant.click();
+    await expect(aiPanel.getByText("How can I help with this draft?")).toBeVisible();
+    await expect(aiPanel.getByText("Summarize this email conversation")).toHaveCount(0);
+    await info.attach("draft-beside-assistant", { body: await page.screenshot(), contentType: "image/png" });
+    await script([{ text: "Could we meet this week?" }]);
+    await aiPanel.getByRole("button", { name: "Shorten" }).click();
+    await expect(aiPanel).toBeHidden();
+    await expect(composer.getByText("Could we meet this week?")).toBeVisible();
+    await expect(bodyBox).toContainText("finalize the Acme Q4 Renewal");
+    await composer.getByRole("button", { name: "Help me write", exact: true }).click();
 
     // Refine draft using "Help me write" -> Formalize -> Replace draft (still never auto-sent!).
     await composer.getByRole("button", { name: "Help me write", exact: true }).click();
@@ -274,13 +292,29 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
     const inbox = `${site.origin}/#/mail/${encodeURIComponent(alice)}/inbox`;
     await page.goto(inbox);
     await assistant.click();
-    await ask.click();
+    await expect(aiPanel.getByText("List my most recent files")).toHaveCount(0);
+    const recent = "Summarize my recent emails";
+    await expect(aiPanel.getByRole("button", { name: recent })).toBeVisible();
+    await info.attach("mail-starters", { body: await page.screenshot(), contentType: "image/png" });
+    await aiPanel.getByRole("button", { name: recent }).click();
     await expect(aiPanel.getByPlaceholder("Ask a question about this mailbox…")).toBeInViewport();
+    await expect(aiPanel.getByRole("textbox")).toHaveValue(recent);
     await expect(aiPanel.getByRole("group", { name: "Question scope" })).toHaveCount(0);
     await expect(answerBox).toHaveCount(0);
+    await aiPanel.getByRole("button", { name: "Back", exact: true }).click();
+    await page.goto(`${site.origin}/#/mail/${encodeURIComponent(alice)}/search/Acme`);
+    await expect(aiPanel.getByText("How would you like to narrow this search?")).toBeVisible();
+    await expect(aiPanel.getByText(recent)).toHaveCount(0);
+    await aiPanel.getByRole("button", { name: "Show search options" }).click();
+    await expect(page.getByRole("dialog", { name: "Show search options" })).toBeVisible();
+    await page.goto(inbox);
+    await assistant.click();
+    await ask.click();
     await page.goto(`${site.origin}/#/calendar`);
     await expect(aiPanel.getByRole("region", { name: "CRM context" })).toHaveCount(0);
     await expect(ask).toHaveCount(0);
+    await expect(aiPanel.getByText("How can I help in Calendar?")).toBeVisible();
+    await expect(aiPanel.getByText(recent)).toHaveCount(0);
   } finally {
     await crm.close();
     try { await model.close(); } finally {

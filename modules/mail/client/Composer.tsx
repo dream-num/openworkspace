@@ -35,7 +35,7 @@ import {
   COMPOSER_EMOJIS, escapeHtml, hasRichFormatting, HIGHLIGHT_COLORS, htmlToPlainText, inlineImageHtml,
   plainTextToHtml, restoreTextSelection, safeHref, sanitizeComposerHtml, TEXT_COLORS,
 } from "./rich-text";
-import { WritingHelp } from "./WritingHelp";
+import { WritingHelp, type WritingAction } from "./WritingHelp";
 
 /*
  * The composer, after Gmail's (docs/ui/mail.md): 600×620 floating panel at the bottom right (expandable to full
@@ -77,6 +77,7 @@ const DEFAULT_FORMAT: FormatState = {
 
 export interface ComposerHandle {
   saveAndClose(): Promise<boolean>;
+  openWriting(action: WritingAction): void;
 }
 
 const canAttachCopy = (file: WorkspaceFile) => file.kind === "upload" && !file.protected && can(file, "canDownload");
@@ -658,7 +659,15 @@ export function Composer({
     finishing.current = { keep, result };
     return result;
   }
-  useImperativeHandle(ref, () => ({ saveAndClose: () => finish(true) }));
+  const writingAction = useRef<((action: WritingAction) => void) | null>(null);
+  useImperativeHandle(ref, () => ({
+    saveAndClose: () => finish(true),
+    openWriting(action) {
+      if (!visible || closing || sending || copying) return;
+      if (small) flushSync(() => setSmall(false));
+      writingAction.current?.(action);
+    },
+  }));
   const title = draft.subject.trim() || t(`mail.compose.title.${draft.mode}`);
 
   async function attachCopy(card: DraftCard) {
@@ -1011,7 +1020,7 @@ export function Composer({
         <IconButton size="sm" icon={HardDrive} className="ml-round small ml-compose-tool" label={t("mail.compose.insertFiles")} onClick={() => setChoosing(true)}/>
         <IconButton size="sm" icon={Image} className="ml-round small ml-compose-tool" label={t("mail.compose.insertPhoto")} onClick={pickPhotos}/>
         {writing?.state === "ready" && <WritingHelp key={JSON.stringify([draft.send, draft.from, draft.text, changed, writing?.state])}
-          availability={writing} mailbox={draft.from} body={draft.text} subject={draft.subject} recipients={everyone}
+          ref={writingAction} availability={writing} mailbox={draft.from} body={draft.text} subject={draft.subject} recipients={everyone}
           replace={text => {
             if (latest.current.send === draft.send && latest.current.text === draft.text) {
               lastSyncedHtml.current = undefined;

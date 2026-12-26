@@ -59,7 +59,9 @@ Open the workspace assistant and choose **Ask about mail**. The inbox searches t
 
 A mailbox with only Mail AI enabled keeps its own entry. With only Copilot enabled, [Ask about earlier mail](copilot.md#asking-about-earlier-mail) remains available. Thread summaries, suggested replies and meeting times stay in the thread. **Help me write** still follows the separate writing feature.
 
-In Chrome at 1440 × 900 the shared panel measured 360 CSS px wide below the 64 px Google bar or the 40 px Slack bar. At 390 × 844 it occupied the viewport in both packs. The [Mail browser test](../../tests/mail-ai.spec.ts) covers the tool, shortcuts and Mail-only entry.
+Before the first question, Mail offers editable questions about recent mail, replies and deadlines. In a thread the action items question starts with that conversation selected. Choose **Ask** to submit the question. Search offers filters on the current results because a mailbox question searches All Mail. In Compose, writing shortcuts open the existing preview and leave the draft unchanged until the author accepts an edit.
+
+In Chrome at 1440 × 900 the shared panel measured 360 CSS px wide below the 64 px Google bar or the 40 px Slack bar. The 600 × 620 CSS px compose window ended 24 px before the Google panel and 20 px before the Slack panel. At 390 × 844 the assistant occupied the viewport in both packs. The [Mail browser test](../../tests/mail-ai.spec.ts) covers the tool, shortcuts and Mail-only entry.
 
 ## A conversation
 

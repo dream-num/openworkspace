@@ -1,5 +1,5 @@
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { Availability } from "@open-workspace/core/capability";
 import { MAIL_PROOFREAD_BODY_LIMIT, MAIL_WRITING_PROMPT_LIMIT, type MailAiDraftAction, type MailCorrection } from "@open-workspace/mail-contracts";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
@@ -9,7 +9,10 @@ import { mailApi } from "./api";
 
 const REFINEMENTS: Exclude<MailAiDraftAction, "draft">[] = ["formalize", "elaborate", "shorten", "polish"];
 
-export function WritingHelp({ mailbox, body, subject, recipients, availability, insert, replace }: {
+export type WritingAction = "write" | Exclude<MailAiDraftAction, "draft">;
+
+export function WritingHelp({ mailbox, body, subject, recipients, availability, insert, replace, ref }: {
+  ref?: Ref<(action: WritingAction) => void>;
   mailbox: string; body: string; subject?: string; recipients?: string[]; availability?: Availability; insert(text: string): void; replace(text: string): void;
 }) {
   const t = useT();
@@ -65,6 +68,13 @@ export function WritingHelp({ mailbox, body, subject, recipients, availability, 
     } catch (error) { if (request === currentRequest.current) setProblem(errorText(error)); }
     finally { if (request === currentRequest.current) { setMode("refine"); setPending(undefined); } }
   }
+
+  // The assistant opens the same preview. Only the composer can accept a replacement.
+  useImperativeHandle(ref, () => action => {
+    if (working || reason) return;
+    setMode("write");
+    if (action !== "write") void refine(action);
+  });
 
   const changes = proposal?.changes ?? [];
   const parts = changes.map((change, index) => ({

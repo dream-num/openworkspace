@@ -38,10 +38,12 @@ export function MailAiContent({
   mailbox,
   messageId,
   subject,
+  initialQuestion,
 }: {
   mailbox: string;
   messageId?: string;
   subject?: string;
+  initialQuestion?: string;
 }) {
   const t = useT();
   const session = useSession();
@@ -50,7 +52,7 @@ export function MailAiContent({
   const canConnect = connectionsEnabled && connections.account?.(session?.principal?.workspace);
 
   const [scope, setScope] = useState<"thread" | "mailbox">(messageId ? "thread" : "mailbox");
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useState(initialQuestion ?? "");
   const [asking, setAsking] = useState(false);
   const [qa, setQa] = useState<MailAiAskResult>();
   const [qaProblem, setQaProblem] = useState("");
