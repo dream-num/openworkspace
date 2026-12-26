@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "Đã vượt ngưỡng quy định về quy trình hoặc sự chú ý nên toàn bộ đợt triển khai cho phòng ban đã được hoàn tác. Xem chi tiết trong lịch sử phát hành AI.",
   "models.release.guardrail.breach.title": "P0: Đã tự động hoàn tác bản phát hành AI {release}",
   "models.refusal.choice": "Bạn không thể chọn {model} nữa. Hãy chọn mô hình khác.",
-  "models.refusal.replayBudget": "Lần chạy lại này sẽ tốn hơn phần ngân sách chạy lại còn lại của tháng này. Quản trị viên có thể tăng ngân sách.",
   "models.refusal.evaluateFirst": "Hãy đánh giá mô hình này trước khi đưa lên sử dụng.",
   "models.refusal.tidy": "Tổ chức của bạn chưa bật chỉnh sửa văn bản đọc cho kiểu nhập giọng nói nào.",
   "models.learning.proposal.open": "Mở dữ liệu học của bạn",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "Mở các kết nối AI",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Tỷ lệ đạt ở lần đầu} overdueShare {Tỷ lệ quá hạn} discardRate {Tỷ lệ loại bỏ} cardConfirmRate {Tỷ lệ xác nhận thẻ} escalationRate {Tỷ lệ chuyển cấp P0} detailOpenRate {Tỷ lệ mở chi tiết} badFeedbackRate {Tỷ lệ đánh giá “Kém”} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (giới hạn {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {Thời gian chu kỳ tính bằng phút} costPerCase {Chi phí mỗi trường hợp tính bằng USD} satisfaction {Điểm hài lòng} throughput {Số trường hợp mỗi người mỗi tuần} p0Alerts {Số cảnh báo P0 mỗi người mỗi ngày} timeToDecision {Thời gian ra quyết định tính bằng phút} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (giới hạn {limit, number})",
+  "models.refusal.replayBudget": "Lần chạy lại này sẽ tốn khoảng {cost}, và ngân sách chạy lại của tháng này còn {left}. Quản trị viên có thể tăng ngân sách.",
 };

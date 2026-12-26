@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "プロセスまたは注意管理の基準を超えたため、部門への展開を一括で取り消しました。詳細は AI リリース履歴をご確認ください。",
   "models.release.guardrail.breach.title": "P0：AI リリース {release} が自動的にロールバックされました",
   "models.refusal.choice": "{model} は選択できなくなりました。別のモデルを選んでください。",
-  "models.refusal.replayBudget": "このリプレイの費用は、今月のリプレイ予算の残りを超えます。予算は管理者が引き上げられます。",
   "models.refusal.evaluateFirst": "昇格する前に、このモデルを評価してください。",
   "models.refusal.tidy": "組織では、どの音声入力でも文章の整形がオンになっていません。",
   "models.learning.proposal.open": "あなたの学習データを開く",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "AI の接続を開く",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {初回合格率} overdueShare {期限超過率} discardRate {破棄率} cardConfirmRate {カード確認率} escalationRate {P0 エスカレーション率} detailOpenRate {詳細表示率} badFeedbackRate {「悪い」の割合} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number, ::percent .#}（上限・下限 {limit, number, ::percent .#}）",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {サイクル時間（分）} costPerCase {ケースあたりの費用（USD）} satisfaction {満足度スコア} throughput {1 人あたり週のケース数} p0Alerts {1 人あたり 1 日の P0 アラート数} timeToDecision {決定までの時間（分）} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number}（上限・下限 {limit, number}）",
+  "models.refusal.replayBudget": "このリプレイの費用は約 {cost} で、今月のリプレイ予算の残りは {left} です。予算は管理者が引き上げられます。",
 };

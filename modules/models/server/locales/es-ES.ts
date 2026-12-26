@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "Se ha superado un límite de proceso o atención y se ha revertido todo el despliegue del departamento. Consulta el historial de versiones de IA para ver los detalles.",
   "models.release.guardrail.breach.title": "P0: Se ha revertido automáticamente la versión de IA {release}",
   "models.refusal.choice": "Ya no puedes elegir {model}. Elige otro modelo.",
-  "models.refusal.replayBudget": "Esta repetición costaría más de lo que queda del presupuesto de repeticiones de este mes. Un administrador puede aumentarlo.",
   "models.refusal.evaluateFirst": "Evalúa este modelo antes de promoverlo.",
   "models.refusal.tidy": "Tu organización no tiene activado el pulido del texto dictado en ninguna entrada de voz.",
   "models.learning.proposal.open": "Abrir tus datos de aprendizaje",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "Abrir las conexiones de IA",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Tasa de éxito al primer intento} overdueShare {Proporción de retrasos} discardRate {Tasa de descarte} cardConfirmRate {Tasa de confirmación de tarjetas} escalationRate {Tasa de escalado P0} detailOpenRate {Tasa de apertura de detalles} badFeedbackRate {Porcentaje de «Malo»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (límite {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {Duración del ciclo en minutos} costPerCase {Coste por caso en USD} satisfaction {Puntuación de satisfacción} throughput {Casos por persona y semana} p0Alerts {Alertas P0 por persona y día} timeToDecision {Tiempo hasta la decisión en minutos} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (límite {limit, number})",
+  "models.refusal.replayBudget": "Esta repetición costaría unos {cost} y quedan {left} del presupuesto de repeticiones de este mes. Un administrador puede aumentarlo.",
 };

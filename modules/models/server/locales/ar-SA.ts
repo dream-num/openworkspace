@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "تم تجاوز أحد حدود العملية أو الانتباه، فتراجع النظام عن نشر الإصدار في القسم بخطوة واحدة. راجع سجل إصدارات الذكاء الاصطناعي للاطّلاع على التفاصيل.",
   "models.release.guardrail.breach.title": "P0: تم التراجع تلقائيًا عن إصدار الذكاء الاصطناعي {release}",
   "models.refusal.choice": "لم يعد بإمكانك اختيار {model}. اختر نموذجًا آخر.",
-  "models.refusal.replayBudget": "ستتجاوز تكلفة إعادة التشغيل هذه ما تبقّى من ميزانية إعادة التشغيل لهذا الشهر. يمكن للمسؤول زيادة الميزانية.",
   "models.refusal.evaluateFirst": "قيّم هذا النموذج قبل ترقيته.",
   "models.refusal.tidy": "لم تُفعّل مؤسستك تنقيح النص المُملى لأي إدخال صوتي.",
   "models.learning.proposal.open": "فتح بيانات التعلّم الخاصة بك",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "فتح اتصالات الذكاء الاصطناعي",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {معدّل النجاح من المحاولة الأولى} overdueShare {نسبة التأخّر} discardRate {معدّل الاستبعاد} cardConfirmRate {معدّل تأكيد البطاقات} escalationRate {معدّل تصعيد P0} detailOpenRate {معدّل فتح التفاصيل} badFeedbackRate {نسبة تقييم «سيئ»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (الحد {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {مدة الدورة بالدقائق} costPerCase {التكلفة لكل حالة بالدولار الأمريكي} satisfaction {درجة الرضا} throughput {الحالات لكل شخص أسبوعيًا} p0Alerts {تنبيهات P0 لكل شخص يوميًا} timeToDecision {وقت اتخاذ القرار بالدقائق} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (الحد {limit, number})",
+  "models.refusal.replayBudget": "ستكلّف إعادة التشغيل هذه نحو {cost}، والمتبقّي من ميزانية إعادة التشغيل لهذا الشهر {left}. يمكن للمسؤول زيادة الميزانية.",
 };

@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "프로세스 또는 주의 관리 기준을 벗어나 부서 배포를 일괄 롤백했습니다. 자세한 내용은 AI 릴리스 기록을 확인하세요.",
   "models.release.guardrail.breach.title": "P0: AI 릴리스 {release} 자동 롤백",
   "models.refusal.choice": "{model}을(를) 더 이상 선택할 수 없습니다. 다른 모델을 선택하세요.",
-  "models.refusal.replayBudget": "이 재생 비용이 이번 달에 남은 재생 예산을 초과합니다. 관리자가 예산을 늘릴 수 있습니다.",
   "models.refusal.evaluateFirst": "이 모델을 승격하기 전에 평가하세요.",
   "models.refusal.tidy": "조직에서 음성 입력의 텍스트 다듬기를 켜지 않았습니다.",
   "models.learning.proposal.open": "내 학습 데이터 열기",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "AI 연결 열기",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {1차 통과율} overdueShare {기한 초과 비율} discardRate {폐기율} cardConfirmRate {카드 확인율} escalationRate {P0 에스컬레이션 비율} detailOpenRate {세부정보 열람률} badFeedbackRate {‘나쁨’ 평가 비율} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (한도 {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {주기 시간(분)} costPerCase {사례당 비용(USD)} satisfaction {만족도 점수} throughput {1인당 주간 사례 수} p0Alerts {1인당 일일 P0 알림 수} timeToDecision {결정 소요 시간(분)} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (한도 {limit, number})",
+  "models.refusal.replayBudget": "이 재생에는 약 {cost}이(가) 들며, 이번 달 재생 예산은 {left} 남아 있습니다. 관리자가 예산을 늘릴 수 있습니다.",
 };

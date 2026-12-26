@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "S’ha superat un límit de procés o d’atenció i s’ha revertit tot el desplegament del departament. Consulta l’historial de versions d’IA per veure’n els detalls.",
   "models.release.guardrail.breach.title": "P0: S’ha revertit automàticament la versió d’IA {release}",
   "models.refusal.choice": "Ja no pots triar {model}. Tria un altre model.",
-  "models.refusal.replayBudget": "Aquesta repetició costaria més del que queda del pressupost de repeticions d’aquest mes. Un administrador pot augmentar-lo.",
   "models.refusal.evaluateFirst": "Avalua aquest model abans de promoure’l.",
   "models.refusal.tidy": "La teva organització no té activada la revisió del text dictat en cap entrada de veu.",
   "models.learning.proposal.open": "Obre les teves dades d’aprenentatge",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "Obre les connexions d’IA",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Taxa d’èxit al primer intent} overdueShare {Proporció de retards} discardRate {Taxa de descart} cardConfirmRate {Taxa de confirmació de targetes} escalationRate {Taxa d’escalat P0} detailOpenRate {Taxa d’obertura de detalls} badFeedbackRate {Percentatge de «Dolent»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (límit {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {Durada del cicle en minuts} costPerCase {Cost per cas en USD} satisfaction {Puntuació de satisfacció} throughput {Casos per persona i setmana} p0Alerts {Alertes P0 per persona i dia} timeToDecision {Temps fins a la decisió en minuts} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (límit {limit, number})",
+  "models.refusal.replayBudget": "Aquesta repetició costaria uns {cost} i queden {left} del pressupost de repeticions d’aquest mes. Un administrador pot augmentar-lo.",
 };

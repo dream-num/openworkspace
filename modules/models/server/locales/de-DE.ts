@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "Ein Grenzwert für Prozesse oder Aufmerksamkeit wurde überschritten. Die Einführung in der Abteilung wurde in einem Schritt zurückgenommen. Details finden Sie im KI-Versionsverlauf.",
   "models.release.guardrail.breach.title": "P0: KI-Release {release} automatisch zurückgesetzt",
   "models.refusal.choice": "{model} kann nicht mehr gewählt werden. Wählen Sie ein anderes Modell.",
-  "models.refusal.replayBudget": "Diese Wiederholung würde mehr kosten, als vom Wiederholungsbudget dieses Monats übrig ist. Ein Administrator kann das Budget erhöhen.",
   "models.refusal.evaluateFirst": "Bewerten Sie dieses Modell, bevor Sie es freigeben.",
   "models.refusal.tidy": "Ihre Organisation überarbeitet diktierten Text bei keiner Spracheingabe.",
   "models.learning.proposal.open": "Ihre Lerndaten öffnen",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "KI-Verbindungen öffnen",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Erstdurchlaufquote} overdueShare {Anteil überfälliger Fälle} discardRate {Verwerfungsquote} cardConfirmRate {Kartenbestätigungsquote} escalationRate {P0-Eskalationsquote} detailOpenRate {Öffnungsquote der Details} badFeedbackRate {Anteil „Schlecht“} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (Grenzwert {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {Zykluszeit in Minuten} costPerCase {Kosten pro Fall in USD} satisfaction {Zufriedenheitswert} throughput {Fälle pro Person und Woche} p0Alerts {P0-Warnungen pro Person und Tag} timeToDecision {Entscheidungszeit in Minuten} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (Grenzwert {limit, number})",
+  "models.refusal.replayBudget": "Diese Wiederholung würde etwa {cost} kosten; vom Wiederholungsbudget dieses Monats sind noch {left} übrig. Ein Administrator kann das Budget erhöhen.",
 };

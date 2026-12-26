@@ -77,6 +77,8 @@ import {
 import type { RetentionPort } from "@open-workspace/server-core/retention";
 import type { OrganizationSkillSnapshot, Skills as SkillsPort } from "@open-workspace/server-core/skills";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
+import { formatInputNumber, formatters } from "@open-workspace/intl/format";
+import { productLocalization } from "@open-workspace/server-core/localization";
 import { refusalMessages } from "./refusals.ts";
 import { hasConfiguredModel, type DeclaredUse } from "./calls.ts";
 import { serves } from "./catalog.ts";
@@ -3286,9 +3288,12 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
       }
       // Enforce dedicated `models.budget.replay` cap before launching sandbox replay calls (Part M.4).
       if (replayBudgetLimitUsd !== undefined && wouldExceedReplayBudget) {
+        const display = formatters(context.localization ?? productLocalization);
         throw new WorkspaceError(
           "rate_limited",
-          (await refusalMessages(context))("models.refusal.replayBudget"),
+          (await refusalMessages(context))("models.refusal.replayBudget", {
+            cost: formatInputNumber(display, budgetEstimateUsd, "USD"), left: formatInputNumber(display, replayBudgetRemainingUsd ?? 0, "USD"),
+          }),
           { detail: { rule: "models.budget.replay", estimateUsd: budgetEstimateUsd, spentUsd: replayBudgetSpentUsd, limitUsd: replayBudgetLimitUsd, state: "budget" }, retryable: false },
         );
       }

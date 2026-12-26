@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "Une limite de processus ou d’attention a été franchie. Le déploiement du service a été annulé en une seule opération. Consultez l’historique des versions IA pour en savoir plus.",
   "models.release.guardrail.breach.title": "P0 : retour automatique à la version antérieure à la version IA {release}",
   "models.refusal.choice": "Vous ne pouvez plus choisir {model}. Sélectionnez un autre modèle.",
-  "models.refusal.replayBudget": "Cette relecture coûterait plus que ce qu’il reste du budget de relecture de ce mois. Un administrateur peut augmenter ce budget.",
   "models.refusal.evaluateFirst": "Évaluez ce modèle avant de le promouvoir.",
   "models.refusal.tidy": "Votre organisation n’a activé la mise au propre du texte dicté pour aucune saisie vocale.",
   "models.learning.proposal.open": "Ouvrir vos données d’apprentissage",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "Ouvrir les connexions d’IA",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Taux de réussite au premier passage} overdueShare {Part en retard} discardRate {Taux de rejet} cardConfirmRate {Taux de confirmation des fiches} escalationRate {Taux d’escalade P0} detailOpenRate {Taux d’ouverture des détails} badFeedbackRate {Taux d’avis « Mauvais »} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limite {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {Durée du cycle en minutes} costPerCase {Coût par cas en USD} satisfaction {Score de satisfaction} throughput {Cas par personne et par semaine} p0Alerts {Alertes P0 par personne et par jour} timeToDecision {Délai de décision en minutes} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limite {limit, number})",
+  "models.refusal.replayBudget": "Cette relecture coûterait environ {cost}, et il reste {left} du budget de relecture de ce mois. Un administrateur peut augmenter ce budget.",
 };

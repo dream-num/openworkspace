@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "به‌دلیل نقض محدودیت فرایند یا توجه، استقرار در واحد سازمانی در یک مرحله برگردانده شد. برای جزئیات، سابقهٔ انتشار هوش مصنوعی را ببینید.",
   "models.release.guardrail.breach.title": "P0: انتشار نسخهٔ هوش مصنوعی {release} به‌طور خودکار برگردانده شد",
   "models.refusal.choice": "دیگر نمی‌توانید {model} را انتخاب کنید. مدل دیگری برگزینید.",
-  "models.refusal.replayBudget": "هزینهٔ این بازپخش از باقی‌ماندهٔ بودجهٔ بازپخش این ماه بیشتر می‌شود. مدیر می‌تواند بودجه را افزایش دهد.",
   "models.refusal.evaluateFirst": "پیش از ارتقای این مدل، آن را ارزیابی کنید.",
   "models.refusal.tidy": "سازمان شما مرتب‌سازی متن گفته‌شده را برای هیچ ورودی صوتی روشن نکرده است.",
   "models.learning.proposal.open": "باز کردن داده‌های یادگیری شما",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "باز کردن اتصال‌های هوش مصنوعی",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {نرخ موفقیت در بار اول} overdueShare {نسبت تأخیر} discardRate {نرخ کنارگذاری} cardConfirmRate {نرخ تأیید کارت} escalationRate {نرخ ارجاع P0} detailOpenRate {نرخ باز کردن جزئیات} badFeedbackRate {درصد ارزیابی «بد»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (حد {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {زمان چرخه به دقیقه} costPerCase {هزینهٔ هر مورد به دلار آمریکا} satisfaction {امتیاز رضایت} throughput {موارد هر نفر در هفته} p0Alerts {هشدارهای P0 هر نفر در روز} timeToDecision {زمان تا تصمیم‌گیری به دقیقه} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (حد {limit, number})",
+  "models.refusal.replayBudget": "هزینهٔ این بازپخش حدود {cost} است و از بودجهٔ بازپخش این ماه {left} مانده است. مدیر می‌تواند بودجه را افزایش دهد.",
 };

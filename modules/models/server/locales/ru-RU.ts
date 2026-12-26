@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "Из-за нарушения ограничения по процессам или вниманию развёртывание в отделе отменено за один шаг. Подробности доступны в истории выпусков ИИ.",
   "models.release.guardrail.breach.title": "P0: автоматический откат версии ИИ {release}",
   "models.refusal.choice": "Модель {model} больше нельзя выбрать. Выберите другую.",
-  "models.refusal.replayBudget": "Этот повторный прогон обойдётся дороже, чем осталось в бюджете прогонов на этот месяц. Администратор может увеличить бюджет.",
   "models.refusal.evaluateFirst": "Оцените эту модель, прежде чем продвигать её.",
   "models.refusal.tidy": "В вашей организации обработка надиктованного текста не включена ни для одного голосового ввода.",
   "models.learning.proposal.open": "Открыть ваши данные обучения",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "Открыть подключения ИИ",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Доля успеха с первого раза} overdueShare {Доля просрочек} discardRate {Доля отклонений} cardConfirmRate {Доля подтверждений карточек} escalationRate {Доля эскалаций P0} detailOpenRate {Доля открытий подробностей} badFeedbackRate {Доля оценок «Плохо»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (предел {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {Длительность цикла в минутах} costPerCase {Стоимость случая в USD} satisfaction {Оценка удовлетворённости} throughput {Случаев на человека в неделю} p0Alerts {Оповещений P0 на человека в день} timeToDecision {Время принятия решения в минутах} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (предел {limit, number})",
+  "models.refusal.replayBudget": "Этот повторный прогон обойдётся примерно в {cost}, а в бюджете прогонов на этот месяц осталось {left}. Администратор может увеличить бюджет.",
 };

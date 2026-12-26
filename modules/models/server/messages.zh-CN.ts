@@ -30,7 +30,6 @@ export default {
   "models.learning.proposal.flow.friday": "星期五",
   "models.learning.proposal.flow.saturday": "星期六",
   "models.refusal.choice": "你已无法选择“{model}”。请选择其他模型。",
-  "models.refusal.replayBudget": "此次回放的费用将超出本月剩余的回放预算。管理员可以提高预算。",
   "models.refusal.evaluateFirst": "请先评估此模型，再将其推广使用。",
   "models.refusal.tidy": "你的组织未对任何语音输入开启文字整理。",
   "models.learning.proposal.open": "打开你的学习数据",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "打开 AI 连接",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {一次通过率} overdueShare {逾期占比} discardRate {丢弃率} cardConfirmRate {卡片直接确认率} escalationRate {P0 升级率} detailOpenRate {详情打开率} badFeedbackRate {“差评”反馈率} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number, ::percent .#}（限值 {limit, number, ::percent .#}）",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {流程周期（分钟）} costPerCase {单案成本（美元）} satisfaction {满意度评分} throughput {人均每周处理量} p0Alerts {人均每日 P0 打扰数} timeToDecision {决策耗时（分钟）} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number}（限值 {limit, number}）",
+  "models.refusal.replayBudget": "此次回放约需 {cost}，本月的回放预算还剩 {left}。管理员可以提高预算。",
 };

@@ -30,7 +30,6 @@ export default {
   "models.release.guardrail.breach.body": "流程或注意力指標超出安全門檻，已一次撤回部門部署。請查看 AI 發布記錄以瞭解詳情。",
   "models.release.guardrail.breach.title": "P0：AI 版本 {release} 已自動復原至先前版本",
   "models.refusal.choice": "你已無法選擇「{model}」。請選擇其他模型。",
-  "models.refusal.replayBudget": "此次重播的費用會超出本月剩餘的重播預算。管理員可以提高預算。",
   "models.refusal.evaluateFirst": "請先評估此模型，再將其推廣使用。",
   "models.refusal.tidy": "你的組織未對任何語音輸入開啟文字整理。",
   "models.learning.proposal.open": "開啟你的學習資料",
@@ -39,4 +38,5 @@ export default {
   "models.provider.open": "開啟 AI 連線",
   "models.release.guardrail.breach.share": "{measure, select, firstPassYield {首次通過率} overdueShare {逾期比例} discardRate {捨棄率} cardConfirmRate {卡片確認率} escalationRate {P0 升級率} detailOpenRate {詳細資料開啟率} badFeedbackRate {「不佳」評價比例} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number, ::percent .#}（限值 {limit, number, ::percent .#}）",
   "models.release.guardrail.breach.number": "{measure, select, cycleTime {週期時間（分鐘）} costPerCase {每個案例的費用（美元）} satisfaction {滿意度分數} throughput {每人每週案例數} p0Alerts {每人每日 P0 警示數} timeToDecision {決策時間（分鐘）} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number}（限值 {limit, number}）",
+  "models.refusal.replayBudget": "此次重播約需 {cost}，本月的重播預算還剩 {left}。管理員可以提高預算。",
 };
