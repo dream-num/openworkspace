@@ -45,4 +45,5 @@ export default {
   "notifications.attention.handover.title": "已转交：{title}",
   "notifications.digest.title": "注意力摘要（共 {count} 项）",
   "notifications.digest.body": "{summary}",
+  "notifications.digest.account": "已汇总 {count} 项仅供了解或已收起的内容。",
 } satisfies Record<string, string>;

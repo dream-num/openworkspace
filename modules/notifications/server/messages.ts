@@ -46,4 +46,5 @@ export default {
   "notifications.attention.handover.title": "Handed over: {title}",
   "notifications.digest.title": "Attention digest ({count} items)",
   "notifications.digest.body": "{summary}",
+  "notifications.digest.account": "Collected {count, plural, one {# informational or collapsed item} other {# informational or collapsed items}}.",
 } satisfies Record<string, string>;

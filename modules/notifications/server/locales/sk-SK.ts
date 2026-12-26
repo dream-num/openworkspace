@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {Zhromaždená # informačná alebo zbalená položka} few {Zhromaždené # informačné alebo zbalené položky} many {Zhromaždených # informačnej alebo zbalenej položky} other {Zhromaždených # informačných alebo zbalených položiek}}.",
   "notifications.notice.delivery.upgrade": "Odosielanie sa po aktualizácii zastavilo. Pôvodný zoznam sa nedá overiť. Pred ďalším odoslaním skontrolujte, kto už oznam dostal.",
   "notifications.notice.delivery.audience": "Príjemcovia sa zmenili. Znova skontrolujte oznam.",
   "notifications.notice.delivery.author": "Autor už nemôže odosielať oznamy.",

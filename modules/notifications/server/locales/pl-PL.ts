@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {Zebrano # element informacyjny lub zwinięty} few {Zebrano # elementy informacyjne lub zwinięte} many {Zebrano # elementów informacyjnych lub zwiniętych} other {Zebrano # elementu informacyjnego lub zwiniętego}}.",
   "notifications.notice.delivery.upgrade": "Po aktualizacji wysyłka została zatrzymana. Nie można zweryfikować pierwotnej listy. Przed ponowną wysyłką sprawdź, kto już otrzymał ogłoszenie.",
   "notifications.notice.delivery.audience": "Lista odbiorców uległa zmianie. Sprawdź ogłoszenie ponownie.",
   "notifications.notice.delivery.author": "Autor nie może już wysyłać ogłoszeń.",

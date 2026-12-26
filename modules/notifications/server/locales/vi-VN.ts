@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, other {Đã gom # mục để biết hoặc đã thu gọn}}.",
   "notifications.notice.delivery.upgrade": "Đã dừng gửi sau khi nâng cấp vì không xác minh được danh sách ban đầu. Hãy kiểm tra ai đã nhận thông báo trước khi gửi lại.",
   "notifications.notice.delivery.audience": "Danh sách người nhận đã thay đổi. Hãy kiểm tra lại thông báo.",
   "notifications.notice.delivery.author": "Tác giả không còn quyền gửi thông báo.",

@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {Raccolto # elemento informativo o compresso} other {Raccolti # elementi informativi o compressi}}.",
   "notifications.notice.delivery.upgrade": "Invio interrotto dopo l’aggiornamento. Impossibile verificare l’elenco originale. Prima di riprovare, controlla chi ha già ricevuto l’avviso.",
   "notifications.notice.delivery.audience": "I destinatari sono cambiati. Ricontrolla l’avviso.",
   "notifications.notice.delivery.author": "L’autore non può più inviare avvisi.",

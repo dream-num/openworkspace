@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, other {참고용이거나 접힌 항목 #개를 모았습니다}}.",
   "notifications.notice.delivery.upgrade": "업그레이드 후 원래 수신자 목록을 확인할 수 없어 전송을 중지했습니다. 다시 보내기 전에 이미 공지를 받은 사람을 확인하세요.",
   "notifications.notice.delivery.audience": "수신자가 변경되었습니다. 공지를 다시 검토하세요.",
   "notifications.notice.delivery.author": "작성자에게 더 이상 공지를 보낼 권한이 없습니다.",

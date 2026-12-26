@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, other {# item informasi atau yang diciutkan dikumpulkan}}.",
   "notifications.notice.delivery.upgrade": "Pengiriman dihentikan setelah peningkatan karena daftar penerima semula tidak dapat diverifikasi. Periksa siapa yang sudah menerima pengumuman sebelum mengirim ulang.",
   "notifications.notice.delivery.audience": "Penerima berubah. Tinjau kembali pengumuman.",
   "notifications.notice.delivery.author": "Penulis tidak lagi dapat mengirim pengumuman.",

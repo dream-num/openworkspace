@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {# élément informatif ou réduit regroupé} other {# éléments informatifs ou réduits regroupés}}.",
   "notifications.notice.delivery.upgrade": "Envoi interrompu après la mise à niveau. La liste d’origine ne peut pas être vérifiée. Avant tout renvoi, vérifiez qui a déjà reçu l’annonce.",
   "notifications.notice.delivery.audience": "Les destinataires ont changé. Vérifiez à nouveau l’annonce.",
   "notifications.notice.delivery.author": "L’auteur ne peut plus envoyer d’annonces.",

@@ -665,6 +665,17 @@ test("Reaction tuning (Stop suggesting this kind) lowers priority and Digest col
   const digest = await engine.buildDigest(ada);
   assert.ok(digest.digestId);
   assert.equal(digest.itemCount, 2);
+  assert.equal((await engine.get(ada, digest.digestId)).item.account, "Collected 2 informational or collapsed items.");
+});
+
+test("a digest says what it collected in its reader's language", async () => {
+  const { engine } = await setup();
+  const localization = deriveContext({ uiLocale: "zh-CN", formatLocale: "zh-CN", timeZone: "UTC" }).context;
+  const ada = { ...as("ada"), localization };
+  await engine.createItem(ada, { kind: "notifications.notice", title: "Room moved", level: "P3" });
+  const digest = await engine.buildDigest(ada);
+  assert.ok(digest.digestId);
+  assert.equal((await engine.get(ada, digest.digestId)).item.account, "已汇总 1 项仅供了解或已收起的内容。");
 });
 
 test("Security regressions (Findings 1–4, 6–8, 10): action HMAC verification, detail review gate on all surfaces, URL XSS, actor/delegation guards, delegate SoD & no ping-pong, terminal state machine & concurrency", async () => {

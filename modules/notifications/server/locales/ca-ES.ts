@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, one {S’ha recollit # element informatiu o replegat} other {S’han recollit # elements informatius o replegats}}.",
   "notifications.notice.delivery.upgrade": "Enviament aturat després de l’actualització. No es pot verificar la llista original. Comprova qui ja ha rebut l’avís abans de reenviar-lo.",
   "notifications.notice.delivery.audience": "Els destinataris han canviat. Torna a revisar l’avís.",
   "notifications.notice.delivery.author": "L’autor ja no pot enviar avisos.",

@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, zero {لم تُجمع عناصر} one {جُمع عنصر واحد للعلم أو مطوي} two {جُمع عنصران للعلم أو مطويان} few {جُمعت # عناصر للعلم أو مطوية} many {جُمع # عنصرًا للعلم أو مطويًا} other {جُمع # عنصر للعلم أو مطوي}}.",
   "notifications.notice.delivery.upgrade": "توقف الإرسال بعد الترقية لتعذر التحقق من قائمة المستلمين الأصلية. تحقق ممن تلقى الإعلان قبل إعادة الإرسال.",
   "notifications.notice.delivery.audience": "تغيّرت قائمة المستلمين. راجع الإعلان مرة أخرى.",
   "notifications.notice.delivery.author": "لم يعد بإمكان المؤلف إرسال إعلانات.",

@@ -66,10 +66,12 @@ import type { AttentionGuardrailSummary, NotificationPauses } from "@open-worksp
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import { productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
+import { moduleMessages, productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { applyComplementarySuppression, getMinimumGroupSize, smallGroupMessage, suppressSmallGroup, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import type {
   NotificationsRepository,
   StoredAttentionHistory,
@@ -95,6 +97,7 @@ import { MAIL_DELIVERY, type PreparedNotificationAttention } from "./service.ts"
 const DAY_MS = 86_400_000;
 const PUSH_SEND = "notifications.push.send";
 const MAIL_SEND = "notifications.mail.send";
+const messages = moduleMessages(english, { "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
 
 function parseJson<T>(raw: string | undefined, fallback: T): T {
   if (!raw) return fallback;
@@ -2034,6 +2037,10 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const prefs = await loadPrefs(repository, context.workspace, userId);
       const hydrated = await hydrateItems(context.workspace, userId, candidates, "history");
       const summaryLines = hydrated.slice(0, 10).map((item) => `[${item.level}] ${item.title}`);
+      // The timer that builds most digests calls without a reader's language.
+      const t = await messages({
+        localization: context.localization ?? await options.localization?.resolve({ workspace: context.workspace, user: userId }).catch(() => undefined),
+      });
 
       const { told, ids } = await options.notifySystem(context, {
         recipients: [userId],
@@ -2049,7 +2056,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           kind: "notifications.digest",
           level: "P3",
           decision: false,
-          account: `Collected ${candidates.length} informational or collapsed items.`,
+          account: t("notifications.digest.account", { count: candidates.length }),
           evidence: hydrated.map((item) => ({ label: item.title, ...(item.link ? { link: item.link } : {}), status: "ok" as const })),
           canUndo: false,
         },

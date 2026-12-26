@@ -1,4 +1,5 @@
 export default {
+  "notifications.digest.account": "{count, plural, other {已彙整 # 個僅供參考或已收合的項目}}。",
   "notifications.notice.delivery.upgrade": "升級後無法核對原始收件人清單，已停止傳送。再次傳送前請先確認哪些人已收到公告。",
   "notifications.notice.delivery.audience": "收件範圍已變更，請重新檢查公告。",
   "notifications.notice.delivery.author": "寄件者已無權傳送公告。",
