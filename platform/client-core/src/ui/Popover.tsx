@@ -1,5 +1,5 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 export interface PopoverProps {
   /** For controls rendered in a document picture-in-picture window. */
@@ -7,6 +7,7 @@ export interface PopoverProps {
   trigger: ReactNode;
   triggerLabel?: string;
   triggerClassName?: string;
+  triggerProps?: Pick<ComponentPropsWithRef<"button">, "autoFocus" | "disabled" | "ref">;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -23,6 +24,7 @@ export function Popover({
   trigger,
   triggerLabel,
   triggerClassName = "",
+  triggerProps,
   open,
   defaultOpen,
   onOpenChange,
@@ -34,7 +36,7 @@ export function Popover({
 }: PopoverProps) {
   return (
     <BasePopover.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
-      <BasePopover.Trigger className={`ow-ui-popover-trigger ${triggerClassName}`.trim()} aria-label={triggerLabel}>
+      <BasePopover.Trigger {...triggerProps} className={`ow-ui-popover-trigger ${triggerClassName}`.trim()} aria-label={triggerLabel}>
         {trigger}
       </BasePopover.Trigger>
       <BasePopover.Portal container={ownerDocument?.body}>
