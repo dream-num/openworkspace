@@ -1,4 +1,4 @@
-import { Component, createContext, Suspense, useCallback, useContext, useMemo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Component, createContext, Suspense, useCallback, useContext, useMemo, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { administers } from "@open-workspace/core/organization";
 import { useSession } from "./account";
 import { appName, apps, panelLabel, StaticIdentity, type AppManifest } from "./apps";
@@ -6,6 +6,8 @@ import { useLocale, useT } from "./i18n";
 import { composing } from "./text";
 import { X } from "./ui/icons";
 import { LoadingBar } from "./ui/LoadingBar";
+import { Splitter } from "./ui/Splitter";
+import { withinLimits, type SplitterLimits } from "./ui/splitter-width.ts";
 import { currentPack, loadSkinPart } from "./interface";
 import { getAppShellElement } from "./frames/shell-store";
 import { useOfferedApps } from "./offered-apps";
@@ -228,17 +230,15 @@ const PANEL_WIDTH_KEY = "ow:side-panel-width";
 const PANEL_MIN_WIDTH = 340;
 const PANEL_MAX_WIDTH = 760;
 
-function clampPanelWidth(px: number): number {
-  const max = Math.max(PANEL_MIN_WIDTH, Math.min(PANEL_MAX_WIDTH, Math.round(window.innerWidth * 0.72)));
-  return Math.min(max, Math.max(PANEL_MIN_WIDTH, Math.round(px)));
-}
+const panelLimits = (): SplitterLimits =>
+  ({ least: PANEL_MIN_WIDTH, most: Math.max(PANEL_MIN_WIDTH, Math.min(PANEL_MAX_WIDTH, Math.round(window.innerWidth * 0.72))) });
 
 function readSavedPanelWidth(): number | undefined {
   try {
     const raw = sessionStorage.getItem(PANEL_WIDTH_KEY);
     if (!raw) return undefined;
     const parsed = Number(raw);
-    return Number.isFinite(parsed) && parsed > 0 ? clampPanelWidth(parsed) : undefined;
+    return Number.isFinite(parsed) && parsed > 0 ? withinLimits(parsed, panelLimits()) : undefined;
   } catch {
     return undefined;
   }
@@ -264,7 +264,6 @@ export function PanelHost() {
   const app = usePanelApps().find((entry) => entry.id === current);
   const [width, setWidth] = useState<number | undefined>(() => readSavedPanelWidth());
   const [expanded, setExpanded] = useState(false);
-  const dragRef = useRef<{ pointerId: number; startX: number; startWidth: number; rtl: boolean; latestWidth: number; rafId?: number } | undefined>(undefined);
   const toggleExpand = useCallback(() => setExpanded((value) => !value), []);
 
   useEffect(() => {
@@ -302,27 +301,6 @@ export function PanelHost() {
   }, [app, expanded]);
 
   useEffect(() => {
-    if (app && !expanded && width !== undefined) {
-      applyAsideWidth(width);
-      return () => { applyAsideWidth(undefined); };
-    }
-    applyAsideWidth(undefined);
-  }, [app, expanded, width]);
-
-  useEffect(() => {
-    if (!app || expanded) {
-      if (dragRef.current?.rafId !== undefined) cancelAnimationFrame(dragRef.current.rafId);
-      dragRef.current = undefined;
-      document.body.classList.remove("side-panel-resizing");
-    }
-    return () => {
-      if (dragRef.current?.rafId !== undefined) cancelAnimationFrame(dragRef.current.rafId);
-      dragRef.current = undefined;
-      document.body.classList.remove("side-panel-resizing");
-    };
-  }, [app, expanded]);
-
-  useEffect(() => {
     if (!app) return;
     // Escape already handled by an inner widget (such as voice input or a popover) or while an IME composes closes nothing.
     const onKey = (event: KeyboardEvent) => {
@@ -337,70 +315,18 @@ export function PanelHost() {
 
   if (!app) return null;
 
-  const endResize = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    if (drag.rafId !== undefined) cancelAnimationFrame(drag.rafId);
-    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    const finalWidth = drag.latestWidth;
-    dragRef.current = undefined;
-    document.body.classList.remove("side-panel-resizing");
-    applyAsideWidth(finalWidth);
-    setWidth(finalWidth);
-    try { sessionStorage.setItem(PANEL_WIDTH_KEY, String(finalWidth)); } catch {}
-  };
-
-  const onResizePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const startWidth = event.currentTarget.parentElement?.getBoundingClientRect().width ?? width ?? 360;
-    dragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startWidth,
-      rtl: document.documentElement.dir === "rtl",
-      latestWidth: startWidth,
-    };
-    document.body.classList.add("side-panel-resizing");
-  };
-
-  const onResizePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const delta = drag.rtl ? event.clientX - drag.startX : drag.startX - event.clientX;
-    drag.latestWidth = clampPanelWidth(drag.startWidth + delta);
-    if (drag.rafId !== undefined) return;
-    drag.rafId = requestAnimationFrame(() => {
-      const currentDrag = dragRef.current;
-      if (!currentDrag) return;
-      currentDrag.rafId = undefined;
-      applyAsideWidth(currentDrag.latestWidth);
-    });
-  };
-
-  const onResizeDoubleClick = () => {
-    setWidth(undefined);
-    applyAsideWidth(undefined);
-    try { sessionStorage.removeItem(PANEL_WIDTH_KEY); } catch {}
+  const keepWidth = (next: number | undefined) => {
+    setWidth(next);
+    try {
+      if (next === undefined) sessionStorage.removeItem(PANEL_WIDTH_KEY);
+      else sessionStorage.setItem(PANEL_WIDTH_KEY, String(next));
+    } catch { /* storage off */ }
   };
 
   const { Panel, Identity = StaticIdentity, namedLabel } = app.sidePanel!;
   return <Identity>{identity => <aside className="side-panel" aria-label={identity && namedLabel ? t(namedLabel, { name: identity.name }) : panelLabel(app)} data-panel={app.id} data-panel-expanded={expanded ? "true" : undefined}>
-    {!expanded && <div
-      className="side-panel-resizer"
-      role="separator"
-      aria-orientation="vertical"
-      aria-label={t("workspace.panelResize")}
-      onPointerDown={onResizePointerDown}
-      onPointerMove={onResizePointerMove}
-      onPointerUp={endResize}
-      onPointerCancel={endResize}
-      onLostPointerCapture={endResize}
-      onDoubleClick={onResizeDoubleClick}
-    />}
+    {!expanded && <Splitter className="side-panel-resizer" label={t("workspace.panelResize")} width={width} onWidth={keepWidth}
+      panel={edge => edge.parentElement} limits={panelLimits} draw={applyAsideWidth}/>}
     <PanelErrorBoundary key={app.id} onClose={closePanel} errorLabel={t("workspace.panelLoadFailed")} retryLabel={t("workspace.tryAgain")} closeLabel={t("workspace.close")}>
       <Suspense fallback={<PanelLoading id={app.id}/>}>
         <Panel app={app} close={closePanel} expanded={expanded} toggleExpand={toggleExpand}/>

@@ -25,12 +25,9 @@ body.panel-open .ph-fab { inset-inline-end: calc(var(--side-panel-width) + 24px)
 .side-panel { position: fixed; z-index: 40; top: 0; inset-inline-end: 0; bottom: 0; display: flex; flex-direction: column; box-sizing: border-box; width: var(--side-panel-width);
   border-inline-start: 1px solid var(--ow-color-outline-variant); background: var(--ow-color-surface); color: var(--ow-color-on-surface);
   font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
-.side-panel-resizer { position: absolute; inset-block: 0; inset-inline-start: -4px; width: 9px; cursor: col-resize; z-index: 5; touch-action: none; }
-.side-panel-resizer::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 4px; width: 2px; background: transparent;
-  transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.side-panel-resizer:hover::after, body.side-panel-resizing .side-panel-resizer::after { background: var(--ow-color-primary); }
-body.side-panel-resizing { user-select: none; cursor: col-resize; }
-body.side-panel-resizing .ow-app-body, body.side-panel-resizing .side-panel { transition: none; }
+.side-panel-resizer { position: absolute; inset-block: 0; inset-inline-start: -4px; width: 9px; z-index: 5; }
+.side-panel-resizer::after { inset-inline-start: 4px; }
+body.ow-splitting :is(.ow-app-body, .side-panel) { transition: none; }
 .side-panel-loading { flex: 1; }
 .side-panel-error { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; flex: 1; padding: 24px; text-align: center; color: var(--ow-color-on-surface-variant); }
 .side-panel-error p { margin: 0; }
@@ -130,6 +127,6 @@ body.panel-expanded .ow-app-body { margin-inline-end: 0; }
 .at-snackbar-undo { border: 0; background: transparent; color: var(--ow-color-inverse-primary); cursor: pointer; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); padding: 6px 10px; border-radius: var(--ow-radius-xs); transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
 .at-snackbar-undo:hover { background: var(--ow-color-inverse-hover); }
 @media (prefers-reduced-motion: reduce) {
-  .panel-button, .side-panel-resizer::after, .at-drawer, .at-drawer-close, .at-btn, .at-snackbar, .at-snackbar-undo { transition: none; animation: none; }
+  .panel-button, .at-drawer, .at-drawer-close, .at-btn, .at-snackbar, .at-snackbar-undo { transition: none; animation: none; }
 }
 }

@@ -92,6 +92,12 @@ The track is transparent. Scrolling shows a 4 px thumb inset 4 px from the edge.
 
 The thumb draws at 80% opacity over the pane, using its translucent light or dark `scrollbar-thumb` and `scrollbar-thumb-hover` colors. The Slack rail and tinted sidebar use their own foreground at 35% and 60% alpha. The browser handles wheel, keyboard and touch scrolling. Forced colors restore native scrollbars. The overlay leaves resize handles accessible.
 
+### Panels that can be drawn wider
+
+[`ui/Splitter`](../../platform/client-core/src/ui/Splitter.tsx) is the edge of a panel at the end of the line. The side panel (Gemini, comments, a module's panel) and [Chat's panels](chat.md#the-width-of-the-panels-beside-a-conversation) use it, and a new panel does too. It brings the drag, the arrow keys (16px a press, mirrored from right to left), Home and End, the double click or Enter back to the usual width, `role="separator"` with its values, the 2px primary line and the focus ring.
+
+The place that uses it gives the limits, keeps the width where it belongs and writes it into a custom property, once a frame, so that React draws nothing while the edge moves. Give the panel a least and a most width, and what stands beside it a least width of its own. Keep the chosen width when the window gets narrower and show less of it. Leave the edge out where the panel covers what is beside it. Where text beside it wraps anew, keep the reader's place, as [Chat's timeline](../../modules/chat/client/timeline-place.ts) does.
+
 ### Navigation feedback
 
 When navigation waits for an app or file view to load, the workspace keeps the current page in place. After 250 ms a 2 px indeterminate bar appears at the top edge without moving the header. The bar follows the reading direction, stays still with reduced motion and fades out over the pack's short duration. It uses the primary color on the page and the foreground color of the Slack top bar where present. These are workspace design choices for both packs. The bar covers route loading only. Editors report their own initialization and save states.

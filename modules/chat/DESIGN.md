@@ -597,4 +597,6 @@ For CHAT-031 (notice), the drawer's thread count opens the thread browser with b
 
 The Home divider uses the width available to Chat after the shell, drawer and assistant take their space. The browser stores the list share beside the split pane preference, scoped to the member and workspace. Both packs use that share. Resizing the window clamps the visible panes without overwriting the preference. A pointer drag updates only the column and saves on release. The timeline and Home list stay mounted to preserve the draft, scroll position and filters.
 
+The panels beside a conversation share one width, kept in pixels in the same place. `PanelEdge` gives the shared `ui/Splitter` its limits from the width of the conversation and writes the shown width into `--ch-panel-width`, with no render while the edge moves. `timeline-place.ts` keeps the reader's place in the timeline and the thread at every step.
+
 [Decision 0116](../../docs/decisions/0116-chat-thread-navigation.md) keeps keyword lookup in `chat.message.search`. A grouped hit opens a root and optionally a reply. Linked windows retain the newest page for live arrivals and page the intervening messages on demand. A new history grant invalidates earlier windows.

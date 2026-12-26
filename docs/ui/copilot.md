@@ -424,7 +424,7 @@ The Copilot side panel uses a single-row header and a two-tier composer across a
 | Part | Copilot | Notes |
 | --- | --- | --- |
 | Panel header | 56px single row with 24px agent face, agent name, **New conversation**, **Conversations**, **Tools**, **Open full page** and **Close**. | **Tools** offers **Settings** and the current page details, with **Pin context** where available. |
-| Drag to resize | Default 360px width with a 9px resize handle, from 340 to 760px up to 72% of the viewport. Double-click resets the width. | In desktop editors the docked panel keeps its 8px side and bottom insets and 16px corners while narrowing the toolbar and canvas. |
+| Drag to resize | Default 360px width with a 9px resize handle, from 340 to 760px up to 72% of the viewport. Double-click or Enter resets the width. Arrow keys move the edge by 16px, Home and End go to the limits. | In desktop editors the docked panel keeps its 8px side and bottom insets and 16px corners while narrowing the toolbar and canvas. |
 | Settings | Tools in the side panel and the link below conversations open `#/agent/profile` in the personal settings page. | Each section has a link in the desktop rail and phone drawer. |
 | Context and composer | A 24px-radius card with a single focus outline contains pending attachments, the auto-growing field and a 32px action bar with a tonal `+` (**Add to prompt** › **Upload from computer**, **Add from Drive**, **Projects**, **Skills**, **Apps**, **Connectors**), 32×32px microphone (no inline `.ow-voice-settings` gear), and 32×32px round **Send** / **Stop** | Voice listening renders a compact capsule with a 5-bar waveform meter (3px bars in a 22px meter), elapsed timer, Cancel, Stop, and Send |
 

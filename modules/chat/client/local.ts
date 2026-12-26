@@ -47,6 +47,7 @@ export function chatStorage(workspace: string, user: string) {
     `open-workspace.chat.draft.${scope}.${JSON.stringify([conversation, thread ?? ""])}`;
   const splitPaneKey = `open-workspace.chat.splitPane.${scope}`;
   const homeShareKey = `open-workspace.chat.homeShare.${scope}`;
+  const panelWidthKey = `open-workspace.chat.panelWidth.${scope}`;
   const voiceKey = `open-workspace.chat.voiceMode.${scope}`;
   const prefix = `open-workspace.chat.pending.${scope}.`;
   function all(): Pending[] {
@@ -95,6 +96,14 @@ export function chatStorage(workspace: string, user: string) {
       },
       setShare: (share: number) => write(homeShareKey, share),
       resetShare: () => remove(homeShareKey),
+    },
+    /** The width chosen for the panels beside a conversation, in pixels; nothing for the usual one. */
+    panelWidth: {
+      get() {
+        const value = read<number>(panelWidthKey);
+        return typeof value === "number" && value > 0 ? value : undefined;
+      },
+      set: (width: number | undefined) => width === undefined ? remove(panelWidthKey) : write(panelWidthKey, width),
     },
     voiceMode: {
       get: (): VoiceMode => read<VoiceMode>(voiceKey) === "dictate" ? "dictate" : "record",
