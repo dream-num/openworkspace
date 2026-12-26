@@ -2,14 +2,16 @@
 //! the person came from, whose list leads on to the next one. Each can have a window of its own, by a double click where
 //! a click opens it, or from the menu there.
 
-use super::{At, Shell};
-use gpui::{AnyElement, Context, Pixels, Window, div, prelude::*, px};
+use super::{At, Grip, Shell};
+use gpui::{AnyElement, App, Context, Div, Pixels, Stateful, Window, div, prelude::*, px};
 use ows_ui::{
-    Paints, Route, Workspace,
+    Named, Paints, Route, Words, Workspace,
     apart::{alone_at, module_of, opens},
-    workspace::Opened,
+    edge::{GRIP, Limits, Moved, Side, edge},
+    workspace::{Neighbor, Opened},
 };
 use std::{
+    collections::HashMap,
     rc::Rc,
     time::{Duration, Instant},
 };
@@ -21,6 +23,12 @@ const AWAKE: usize = 2;
 const RESTS: Duration = Duration::from_secs(600);
 /// The least such a place is read in. Where an app beside it would leave less, it has the whole room.
 const LEAST: f32 = 440.;
+/// Under which name the client keeps how wide the apps are drawn there.
+const KEPT: &str = "besideDocuments";
+
+pub(super) fn kept(cx: &App) -> HashMap<String, f32> {
+    Workspace::of(cx).store.choice(KEPT).unwrap_or_default()
+}
 
 pub(super) struct Alone {
     place: Route,
@@ -70,8 +78,9 @@ impl Shell {
                 .flatten()
                 .find(|app| {
                     let room = Workspace::now(cx).read(cx).wide.max(px(LEAST));
+                    let next = self.next_to(*app, &place, room);
                     let page = self.lead(*app, None, window, cx);
-                    page.beside(Some((&place, room)), cx).is_some()
+                    page.beside(Some(next), cx).is_some()
                 });
         }
         if let Some(app) = std::mem::replace(&mut self.with, with).filter(|app| Some(*app) != with)
@@ -108,19 +117,77 @@ impl Shell {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let view = self.alone_of(place)?.page.view();
-        let with = self.with.and_then(|app| self.pages.get(&app));
-        let left = with.and_then(|app| Some((app.beside(Some((place, room)), cx)?, app.view())));
-        let left = left.filter(|(width, _)| room - *width >= px(LEAST));
-        let wide = room - left.as_ref().map_or(px(0.), |(width, _)| *width);
+        let left = self.with.and_then(|app| {
+            let page = self.pages.get(&app)?;
+            let next = self.next_to(app, place, room);
+            let (width, limits) = page.beside(Some(next), cx)?;
+            (room - width >= px(LEAST)).then(|| (app, page.view(), width, limits))
+        });
+        self.stands
+            .set(left.as_ref().map(|(_, _, _, limits)| *limits));
+        let wide = room - left.as_ref().map_or(px(0.), |(_, _, width, _)| *width);
         Workspace::now(cx).update(cx, |now, _| now.wide = wide);
         let line = cx.paint().outline_variant;
-        let left = left.map(|(width, app)| {
+        // The page of a document takes what the pointer does over it, so that the edge lies on the app's side.
+        let edge = left.as_ref().map(|(app, _, width, limits)| {
+            self.company_edge(*app, *width, *limits, cx)
+                .left(*width - px(GRIP - 2.))
+                .named("alone-grip")
+        });
+        let left = left.map(|(_, app, width, _)| {
             let app = div().w(width).flex_none().h_full().child(app);
             app.border_r_1().border_color(line)
         });
         let place = div().flex_1().min_w_0().h_full().child(view);
-        let both = div().flex().size_full().children(left).child(place);
+        let both = div().relative().flex().size_full();
+        let both = both.children(left).child(place).children(edge);
         Some(both.into_any_element())
+    }
+
+    /// What an app stands beside, with the width the person drew it to there.
+    fn next_to<'a>(&self, app: usize, place: &'a Route, room: Pixels) -> Neighbor<'a> {
+        let drawn = self.company.get(self.entries[app].id);
+        Neighbor {
+            place,
+            most: room - px(LEAST),
+            room,
+            drawn: drawn.map(|wide| px(*wide)),
+        }
+    }
+    fn company_edge(
+        &self,
+        app: usize,
+        width: Pixels,
+        limits: Limits,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let shell = cx.entity();
+        let moved = move |moved, _: &mut Window, cx: &mut App| {
+            shell.update(cx, |this, cx| {
+                match moved {
+                    Moved::To(wide) => this.draw_company(app, wide, cx),
+                    Moved::Back => {
+                        this.company.remove(this.entries[app].id);
+                        cx.notify();
+                    }
+                }
+                this.keep_company(cx);
+            });
+        };
+        let label = cx.text("shell.alone.width");
+        let drawn = (width, limits, Side::Before);
+        let ink = cx.paint().primary;
+        edge("alone-grip", label, drawn, ink, Grip::App(app), moved, cx)
+    }
+    /// Draws the app beside a document so wide, as far as its limits let it.
+    pub(super) fn draw_company(&mut self, app: usize, wide: Pixels, cx: &mut Context<Self>) {
+        let id = self.entries[app].id;
+        let wide = self.stands.get().map_or(wide, |limits| limits.hold(wide));
+        self.company.insert(id.to_owned(), wide.into());
+        cx.notify();
+    }
+    pub(super) fn keep_company(&self, cx: &App) {
+        Workspace::of(cx).store.choose(KEPT, &self.company);
     }
 
     /// Says goodbye to what is open, before something else is.

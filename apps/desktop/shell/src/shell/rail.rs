@@ -4,8 +4,8 @@
 use super::{At, Grip, Shell};
 use crate::account::account_button;
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, Entity, FontWeight, KeyDownEvent, Pixels, Role,
-    SharedString, Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, Entity, FontWeight, Pixels, Role, SharedString, Window, div,
+    prelude::*, px,
 };
 use gpui_component::{
     menu::{ContextMenuExt, PopupMenu},
@@ -16,6 +16,7 @@ use ows_client::Store;
 use ows_ui::{
     Named, Paints, Words, Workspace,
     cut::cut,
+    edge::{GRIP, Limits, Moved, Side, edge},
     parts::{Pressed, column, count, menu_item, row, symbol},
     pieces::{app_shape, app_tile},
 };
@@ -30,8 +31,6 @@ const BESIDE: f32 = 128.;
 /// Under which names the client keeps the width, and the apps the person chose.
 const KEPT: &str = "railWidth";
 const CHOSEN: &str = "railApps";
-/// How far the arrows move its edge.
-const STEP: f32 = 16.;
 
 /// Where the names stand.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -84,11 +83,14 @@ fn room(names: Names, window: Pixels, apps: usize) -> Room {
 }
 /// The width it has in a window. Most of a small window stays the app's, and without names no room is given away.
 pub(super) fn fitting(width: Pixels, window: Pixels) -> Pixels {
-    let width = width.min(px(WIDE)).min(window * 0.22);
+    let width = width.min(widest(window));
     match names(width) {
         Names::None => px(NARROW),
         _ => width,
     }
+}
+fn widest(window: Pixels) -> Pixels {
+    px(WIDE).min(window * 0.22)
 }
 /// The width the person drew it to on this computer.
 pub(super) fn kept(store: &Store) -> Pixels {
@@ -446,36 +448,30 @@ impl Shell {
     pub(super) fn rail_edge(
         &self,
         width: Pixels,
+        window: Pixels,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let paint = cx.paint();
-        super::edge("rail-edge", paint.on_chrome.opacity(0.7))
-            .left(width - px(4.))
-            .aria_label(cx.text("shell.rail.width"))
-            .pressed(paint.on_chrome)
-            .cursor_col_resize()
-            .on_drag(Grip::Rail, |_, _, _, cx| cx.new(|_| gpui::EmptyView))
-            .on_click(cx.listener(|this, click: &ClickEvent, _, cx| {
-                if click.click_count() == 2 {
-                    this.rail = px(WIDTH);
-                    keep(None, cx);
-                    cx.notify();
+        let shell = cx.entity();
+        let moved = move |moved, _: &mut Window, cx: &mut App| {
+            shell.update(cx, |this, cx| {
+                match moved {
+                    Moved::To(wide) => {
+                        this.rail = wide;
+                        this.keep_rail(cx);
+                    }
+                    Moved::Back => {
+                        this.rail = px(WIDTH);
+                        keep(None, cx);
+                    }
                 }
-            }))
-            .on_key_down(cx.listener(move |this, event: &KeyDownEvent, window, cx| {
-                let by = match event.keystroke.key.as_str() {
-                    "left" => -STEP,
-                    "right" => STEP,
-                    _ => return,
-                };
-                // Out of the icons alone, the first step is the one to the names.
-                let to = match names(width) {
-                    Names::None if by > 0. => px(UNDER),
-                    _ => width + px(by),
-                };
-                this.draw_rail(to, ows_ui::frame::inner(window).size.width, cx);
-                this.keep_rail(cx);
-            }))
+                cx.notify();
+            });
+        };
+        let label = cx.text("shell.rail.width");
+        let drawn = (width, Limits::new(NARROW, widest(window)), Side::Before);
+        let ink = cx.paint().on_chrome.opacity(0.7);
+        edge("rail-edge", label, drawn, ink, Grip::Rail, moved, cx)
+            .left(width - px(GRIP / 2.))
             .named("rail-edge")
     }
     pub(super) fn draw_rail(&mut self, to: Pixels, window: Pixels, cx: &mut Context<Self>) {

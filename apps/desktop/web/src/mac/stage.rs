@@ -238,6 +238,20 @@ impl Stage {
         self.screen.click(at.x.into(), at.y.into(), 2);
         self.settle().await;
     }
+    /// Takes a part of the client, moves it to the right and lets it go.
+    pub async fn drag(&self, name: &str, right: f32) {
+        let at = self.wait(name).await.center();
+        let (x, y) = (f64::from(at.x), f64::from(at.y));
+        self.screen.move_mouse(x, y);
+        self.screen.press(x, y);
+        for step in 1..=8 {
+            let to = x + f64::from(right) * f64::from(step) / 8.;
+            self.screen.drag(to, y);
+            self.pass(Duration::from_millis(30)).await;
+        }
+        self.screen.release(x + f64::from(right), y);
+        self.settle().await;
+    }
     /// Moves the pointer over a part of the client.
     pub async fn hover(&self, name: &str) {
         let at = self.wait(name).await.center();

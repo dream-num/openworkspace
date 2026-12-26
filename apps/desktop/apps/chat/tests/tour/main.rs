@@ -32,6 +32,7 @@ mod long;
 mod manage;
 mod marked;
 mod more;
+mod panes;
 mod readers;
 mod replies;
 mod secretary;

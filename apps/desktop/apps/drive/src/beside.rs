@@ -1,5 +1,6 @@
 //! Drive at the left of a file that is open: its list alone, with names and nothing more, from which a click goes on to
-//! the next file. Where there is room for three, its places stand before the list.
+//! the next file. Where there is room for three, or where the person draws it wide enough, its places stand before the
+//! list.
 
 use crate::{
     Drive, go, menus,
@@ -11,12 +12,17 @@ use gpui_component::{
     menu::{DropdownMenu, PopupMenu},
 };
 use ows_ui::{
-    Named, Paints, Route, Words, Workspace,
+    Named, Paints, Words, Workspace,
+    edge::Limits,
     parts::{SIDE, button, column, glyph, heading, icon_button, main_head, menu_item, row, symbol},
+    workspace::Neighbor,
 };
 
 /// What a document keeps before the places have room as well.
 const DOCUMENT: f32 = 900.;
+/// How narrow and how wide it can be drawn there. The places come as soon as it is wide enough for both.
+const LEAST: f32 = 220.;
+const MOST: f32 = 720.;
 
 /// The document that is open beside the list.
 #[derive(Clone, Debug, PartialEq)]
@@ -30,17 +36,21 @@ impl Drive {
     /// Makes room for a document, or takes it back. Answers how wide the list stays.
     pub fn stand_beside(
         &mut self,
-        other: Option<(&Route, Pixels)>,
+        other: Option<Neighbor>,
         cx: &mut Context<Self>,
-    ) -> Option<Pixels> {
+    ) -> Option<(Pixels, Limits)> {
         let other = other.filter(|_| self.place.lists_files());
-        let open = other.and_then(|(route, room)| {
+        let stands = other.map(|other| {
+            let three = other.room >= px(2. * SIDE + DOCUMENT);
+            let usual = px(if three { 2. * SIDE } else { SIDE });
+            other.leaves(usual, LEAST, MOST)
+        });
+        let open = other.zip(stands).and_then(|(other, (wide, _))| {
             Some(Open {
-                file: route.path.last()?.clone(),
-                places: room >= px(2. * SIDE + DOCUMENT),
+                file: other.place.path.last()?.clone(),
+                places: wide >= px(2. * SIDE),
             })
         });
-        let columns = open.as_ref().map(|open| if open.places { 2. } else { 1. });
         let before = std::mem::replace(&mut self.beside, open);
         if before != self.beside {
             if before.is_some() != self.beside.is_some() {
@@ -57,7 +67,7 @@ impl Drive {
             }
             cx.notify();
         }
-        columns.map(|columns| px(columns * SIDE))
+        stands.filter(|_| self.beside.is_some())
     }
 
     pub fn draw_beside(&self, open: &Open, cx: &mut Context<Self>) -> AnyElement {

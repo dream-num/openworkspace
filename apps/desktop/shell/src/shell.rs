@@ -9,9 +9,9 @@ use crate::{
     updates::{State, Updates},
 };
 use gpui::{
-    AnyElement, AnyView, App, Bounds, ClickEvent, Context, DragMoveEvent, EmptyView, Entity,
-    EventEmitter, FocusHandle, FontWeight, Hsla, MouseDownEvent, Pixels, Role, SharedString,
-    Stateful, Subscription, Window, actions, canvas, div, prelude::*, px,
+    AnyElement, AnyView, App, Bounds, ClickEvent, Context, DragMoveEvent, Entity, EventEmitter,
+    FocusHandle, FontWeight, MouseDownEvent, Pixels, Role, SharedString, Subscription, Window,
+    actions, canvas, div, prelude::*, px,
 };
 use gpui_component::{
     ActiveTheme, Disableable, menu::ContextMenuExt, popover::Popover, scroll::ScrollableElement,
@@ -28,6 +28,7 @@ use ows_ui::{
     Entry, Look, Named, News, Paints, Route, Words, Workspace,
     apart::{self, alone_at, has_window},
     beside::{self, Asked, Beside, Leaves, Visited},
+    edge::{Limits, Moved, Side, edge},
     frame::{inner, window_bar},
     look::over,
     offer::{Offer, asking},
@@ -189,6 +190,10 @@ pub struct Shell {
     alone: Vec<Alone>,
     /// The app that stays at the left of such a place, so that the person goes on from there.
     with: Option<usize>,
+    /// How wide the person drew the apps there, by their ids.
+    company: HashMap<String, f32>,
+    /// How narrow and how wide the one that is there now can be drawn.
+    stands: Cell<Option<Limits>>,
     /// Such a place that a press has just opened. The second press of a double click gives it a window.
     pressed: Option<apart::Pressed<Route, ()>>,
     at: At,
@@ -348,6 +353,8 @@ impl Shell {
             pages: HashMap::new(),
             alone: vec![],
             with: None,
+            company: alone::kept(cx),
+            stands: Cell::default(),
             pressed: None,
             at: At::All,
             places: HashMap::new(),
@@ -942,12 +949,17 @@ impl Shell {
                             this.width = beside::fitting(drag.bounds.right() - at - px(RIM), room);
                             cx.notify();
                         }
+                        Grip::App(app) => {
+                            let rail = whole - room;
+                            this.draw_company(*app, at - drag.bounds.left() - rail, cx);
+                        }
                     }
                 }),
             )
             .on_drop(cx.listener(|this, grip: &Grip, _, cx| match grip {
                 Grip::Rail => this.keep_rail(cx),
                 Grip::Panel => beside::keep(Some(this.width), cx),
+                Grip::App(_) => this.keep_company(cx),
             }))
     }
 
@@ -956,17 +968,27 @@ impl Shell {
         let open = self.beside?;
         let view = self.panels.get(open)?.view();
         let width = beside::fitting(self.width, room);
-        let primary = cx.paint().primary;
-        let grip = edge("beside-grip", primary.opacity(0.6))
-            .left(px(-RIM - 2.))
-            .on_drag(Grip::Panel, |_, _, _, cx| cx.new(|_| EmptyView))
-            .on_click(cx.listener(|this, click: &ClickEvent, _, cx| {
-                if click.click_count() == 2 {
-                    beside::keep(None, cx);
-                    this.width = beside::kept(cx);
-                    cx.notify();
+        let shell = cx.entity();
+        let moved = move |moved, _: &mut Window, cx: &mut App| {
+            shell.update(cx, |this, cx| {
+                match moved {
+                    Moved::To(wide) => {
+                        this.width = wide;
+                        beside::keep(Some(wide), cx);
+                    }
+                    Moved::Back => {
+                        beside::keep(None, cx);
+                        this.width = beside::kept(cx);
+                    }
                 }
-            }))
+                cx.notify();
+            });
+        };
+        let label = cx.text("shell.beside.width");
+        let drawn = (width, beside::limits(room), Side::After);
+        let primary = cx.paint().primary;
+        let grip = edge("beside-grip", label, drawn, primary, Grip::Panel, moved, cx)
+            .left(px(-RIM - 2.))
             .named("beside-grip");
         let panel = div()
             .key_context(BESIDE)
@@ -991,31 +1013,12 @@ impl Shell {
     }
 }
 
-/// What is dragged to draw the panel or the rail wider.
+/// What is dragged to draw the panel wider, the rail, or the app that stands beside a document.
 #[derive(Clone, Copy)]
 enum Grip {
     Panel,
     Rail,
-}
-/// An edge that is dragged: easy to take hold of, and a thin line under the pointer.
-fn edge(id: &'static str, ink: Hsla) -> Stateful<gpui::Div> {
-    row()
-        .id(id)
-        .role(Role::Splitter)
-        .group(id)
-        .absolute()
-        .top_0()
-        .bottom_0()
-        .w(px(8.))
-        .justify_center()
-        .cursor_col_resize()
-        .child(
-            div()
-                .h_full()
-                .w(px(2.))
-                .rounded_full()
-                .group_hover(id, |line| line.bg(ink)),
-        )
+    App(usize),
 }
 
 /// The page of an app: one sheet with round corners, in a rim of the frame's color. The renderer clips to rectangles
@@ -1106,7 +1109,7 @@ impl Render for Shell {
                         cx,
                     ))
                     .children(self.panel(room, cx))
-                    .child(self.rail_edge(rail, cx)),
+                    .child(self.rail_edge(rail, whole, cx)),
             )
             .children(self.over.clone())
     }

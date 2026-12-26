@@ -3,6 +3,7 @@
 
 use crate::{
     beside::Now,
+    edge::Limits,
     route::Route,
     texts::{Given, Language},
     when::Clock,
@@ -12,7 +13,7 @@ use futures_channel::{mpsc, oneshot};
 use futures_util::StreamExt;
 use gpui::{
     AnyElement, AnyView, App, AppContext, AsyncApp, AsyncWindowContext, Context, Entity, EntityId,
-    EventEmitter, Global, Pixels, SharedString, Subscription, Task, WeakEntity, Window,
+    EventEmitter, Global, Pixels, SharedString, Subscription, Task, WeakEntity, Window, px,
 };
 use ows_api::Capability;
 use ows_client::{
@@ -344,6 +345,25 @@ impl SettingsPart {
     }
 }
 
+/// What stands alone at the right of an app, such as a file.
+#[derive(Clone, Copy)]
+pub struct Neighbor<'a> {
+    pub place: &'a Route,
+    /// What the app may take of the room both have, so that the other can still be read.
+    pub most: Pixels,
+    /// The room both have.
+    pub room: Pixels,
+    /// How wide the person drew the app there.
+    pub drawn: Option<Pixels>,
+}
+impl Neighbor<'_> {
+    /// Between `least` and `most` as wide as the person drew it, and `usual` before that.
+    pub fn leaves(&self, usual: Pixels, least: f32, most: f32) -> (Pixels, Limits) {
+        let limits = Limits::new(least, self.most.min(px(most)));
+        (limits.hold(self.drawn.unwrap_or(usual)), limits)
+    }
+}
+
 /// An app's page. `go` is told where to go: at first, and whenever a link leads into the app.
 pub trait Page: gpui::Render + 'static {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>);
@@ -370,14 +390,14 @@ pub trait Page: gpui::Render + 'static {
     fn leave(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> Option<Task<bool>> {
         None
     }
-    /// Something that stands alone, such as a file, is open at its right, and both have so much room; or nothing is any
-    /// more. An app whose list leads from one such place to the next, or that talks about them, answers how wide it stays
-    /// there. None gives the other the whole room.
+    /// Something that stands alone, such as a file, is open at its right; or nothing is any more. An app whose list leads
+    /// from one such place to the next, or that talks about them, answers how wide it stays there and how wide it can be
+    /// drawn. None gives the other the whole room.
     fn beside(
         &mut self,
-        _other: Option<(&Route, Pixels)>,
+        _other: Option<Neighbor>,
         _cx: &mut Context<Self>,
-    ) -> Option<Pixels> {
+    ) -> Option<(Pixels, Limits)> {
         None
     }
     /// Whether it shows this place of its own without what is open at its right being closed.
@@ -395,7 +415,7 @@ pub trait Opened {
     fn bar(&self, window: &mut Window, cx: &mut App) -> Option<AnyElement>;
     fn aside(&self, window: &mut Window, cx: &mut App) -> Option<AnyElement>;
     fn leave(&self, window: &mut Window, cx: &mut App) -> Option<Task<bool>>;
-    fn beside(&self, other: Option<(&Route, Pixels)>, cx: &mut App) -> Option<Pixels>;
+    fn beside(&self, other: Option<Neighbor>, cx: &mut App) -> Option<(Pixels, Limits)>;
     fn keeps(&self, route: &Route, cx: &App) -> bool;
 }
 impl<P: Page> Opened for Entity<P> {
@@ -423,7 +443,7 @@ impl<P: Page> Opened for Entity<P> {
     fn leave(&self, window: &mut Window, cx: &mut App) -> Option<Task<bool>> {
         self.update(cx, |page, cx| page.leave(window, cx))
     }
-    fn beside(&self, other: Option<(&Route, Pixels)>, cx: &mut App) -> Option<Pixels> {
+    fn beside(&self, other: Option<Neighbor>, cx: &mut App) -> Option<(Pixels, Limits)> {
         self.update(cx, |page, cx| page.beside(other, cx))
     }
     fn keeps(&self, route: &Route, cx: &App) -> bool {

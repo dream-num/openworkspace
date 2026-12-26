@@ -14,6 +14,7 @@ pub mod collect;
 pub mod cut;
 pub mod desk;
 pub mod drive;
+pub mod edge;
 pub mod enter;
 pub mod fields;
 pub mod files;

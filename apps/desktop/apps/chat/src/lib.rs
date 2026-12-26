@@ -78,7 +78,7 @@ mod viewer;
 mod wire;
 
 use book::Book;
-use columns::{Columns, LEAST, Taken};
+use columns::{Columns, LEAST, PANE, Taken};
 use feeds::{Counts, Feed};
 use forwarding::Rules;
 use found::{Found, Of};
@@ -92,9 +92,10 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Entry, Loaded, Named, Page, Paints, Route, SettingsPart, Words,
     apart::{Kind, Pressed, open_apart},
+    edge::Limits,
     open, page,
     parts::{column, empty, failed, heading, icon_button, main_head, quiet, row, waiting},
-    workspace::Opened,
+    workspace::{Neighbor, Opened},
 };
 use panel::{Panel, Tool};
 use place::{Group, Place, RoomPlace};
@@ -172,6 +173,8 @@ pub struct Chat {
     /// How the columns stand, what they take of the room now, and how much room there is.
     columns: Columns,
     taken: Taken,
+    /// How wide what stands beside the conversation is, and how wide it can be drawn.
+    aside: (Pixels, Limits),
     room_for: Rc<Cell<Pixels>>,
     /// The groups lie over the list, where there is no room for them.
     over: bool,
@@ -230,6 +233,7 @@ impl Chat {
             calling: false,
             columns,
             taken: columns.take(px(0.), LEAST),
+            aside: columns.pane(px(0.)),
             room_for: Rc::default(),
             over: false,
             _follows: vec![follows, did, counted],
@@ -472,14 +476,15 @@ impl Chat {
         let beside = talks && (self.thread.is_some() || self.panel.is_some());
         let lists = !self.apart && self.with.is_none();
         // What stands beside the conversation has its room, too, before the lists have theirs.
-        let rest = if beside { LEAST + PANE } else { LEAST };
+        let rest = if beside { LEAST + px(PANE) } else { LEAST };
         self.taken = self.columns.take(whole, rest);
         let free = match self.with {
             Some(room) => room,
             None if lists => whole - self.taken.groups.unwrap_or_default() - self.taken.list,
             None => whole,
         };
-        let pane = (free * 0.43).clamp(PANE, px(400.));
+        self.aside = self.columns.pane(free);
+        let pane = self.aside.0;
         let left = if beside { free - pane } else { free };
         // Exactly enough is enough, however the parts of a pixel add up.
         let little = left < LEAST - px(1.);
@@ -512,6 +517,9 @@ impl Chat {
                 .border_l_1()
                 .border_color(line)
         };
+        let (_, limits) = self.aside;
+        let moves = !shares.covers && limits.most > limits.least;
+        let grip = moves.then(|| self.pane_grip(cx));
         let body = |view: AnyElement| div().flex_1().min_h_0().child(view);
         if let Some((_, timeline)) = &self.thread {
             let back = RoomPlace::of(&place.room);
@@ -530,6 +538,7 @@ impl Chat {
             return Some(
                 pane.child(head)
                     .child(body)
+                    .children(grip)
                     .named("thread")
                     .into_any_element(),
             );
@@ -559,6 +568,7 @@ impl Chat {
         Some(
             pane.child(head)
                 .child(body)
+                .children(grip)
                 .named("panel")
                 .into_any_element(),
         )
@@ -609,9 +619,6 @@ impl Chat {
         }
     }
 }
-
-/// The least a thread or a tool of the conversation is read in.
-const PANE: Pixels = px(320.);
 
 /// How the width of the window is shared.
 struct Shares {
@@ -713,16 +720,20 @@ impl Page for Chat {
     /// People go on talking about the file that is open.
     fn beside(
         &mut self,
-        other: Option<(&Route, Pixels)>,
+        other: Option<Neighbor>,
         cx: &mut Context<Self>,
-    ) -> Option<Pixels> {
+    ) -> Option<(Pixels, Limits)> {
         let other = other.filter(|_| matches!(self.place, Place::Room(_)));
-        let with = other.map(|(_, room)| (room * 0.34).clamp(px(320.), px(440.)));
+        let stands = other.map(|other| {
+            let usual = (other.room * 0.34).clamp(px(320.), px(440.));
+            other.leaves(usual, 320., 800.)
+        });
+        let with = stands.map(|(wide, _)| wide);
         if self.with != with {
             self.with = with;
             cx.notify();
         }
-        with
+        stands
     }
     fn keeps(&self, route: &Route) -> bool {
         matches!(Place::read(route), Place::Room(_))
@@ -761,7 +772,7 @@ impl Render for Chat {
             },
             |_, _, _, _| {},
         );
-        row()
+        Self::with_grips(row(), cx)
             .relative()
             .capture_any_mouse_down(cx.listener(|this, press, window, cx| {
                 if let Some((room, before)) = Pressed::again(&mut this.pressed, press) {

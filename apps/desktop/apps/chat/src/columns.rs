@@ -1,15 +1,15 @@
-//! The columns before the conversation: the groups, and the list of the group that is chosen. Each is as wide as one
-//! draws it between a least and a most, and as it was after two clicks on its edge. The groups can be put away. How the
-//! columns stand is kept on this computer.
+//! The columns around the conversation: the groups and the list of the group that is chosen before it, and a thread or
+//! one of its tools behind it. Each is as wide as one draws it between a least and a most, and as it was after two
+//! clicks on its edge. The groups can be put away. How the columns stand is kept on this computer.
 
 use crate::{Chat, place::Group};
 use gpui::{
-    AnyElement, App, AppContext, ClickEvent, Context, DragMoveEvent, EmptyView, IntoElement,
-    ParentElement, Pixels, SharedString, Styled, div, prelude::*, px,
+    AnyElement, App, ClickEvent, Context, Div, DragMoveEvent, IntoElement, ParentElement, Pixels,
+    SharedString, Stateful, Styled, Window, div, prelude::*, px,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Named, Paints, Words, Workspace,
+    edge::{GRIP, Limits, Moved, Side, edge},
     parts::{column, empty, heading, icon_button, main_head, row},
 };
 use serde::{Deserialize, Serialize};
@@ -18,8 +18,9 @@ use serde::{Deserialize, Serialize};
 const KEPT: &str = "chat.columns";
 /// The least a conversation can be read in.
 pub const LEAST: Pixels = px(360.);
-/// How wide the edge of a column is where one takes it.
-const GRIP: f32 = 8.;
+/// The least a thread or a tool of the conversation is read in, and the most it takes.
+pub const PANE: f32 = 320.;
+const WIDEST: Pixels = px(800.);
 
 /// How the columns stand.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -27,14 +28,17 @@ const GRIP: f32 = 8.;
 pub struct Columns {
     groups: f32,
     list: f32,
+    /// None before anyone drew it: then it follows the room there is.
+    pane: Option<f32>,
     /// The groups were put away.
     away: bool,
 }
 impl Default for Columns {
     fn default() -> Self {
         Self {
-            groups: Column::Groups.usual(),
-            list: Column::List.usual(),
+            groups: 200.,
+            list: 340.,
+            pane: None,
             away: false,
         }
     }
@@ -44,26 +48,17 @@ impl Default for Columns {
 pub enum Column {
     Groups,
     List,
+    Pane,
 }
-impl Column {
-    fn usual(self) -> f32 {
-        match self {
-            Self::Groups => 200.,
-            Self::List => 340.,
-        }
-    }
-    /// The least and the most it can be drawn to.
-    fn bounds(self) -> (f32, f32) {
-        match self {
-            Self::Groups => (160., 300.),
-            Self::List => (280., 520.),
-        }
-    }
-    fn within(self, wide: f32) -> f32 {
-        let (least, most) = self.bounds();
-        wide.clamp(least, most)
-    }
-}
+/// How narrow and how wide the groups and the list can be drawn.
+const GROUPS: Limits = Limits {
+    least: px(160.),
+    most: px(300.),
+};
+const LIST: Limits = Limits {
+    least: px(280.),
+    most: px(520.),
+};
 
 /// What the columns take of a room.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -71,6 +66,8 @@ pub struct Taken {
     /// None where they were put away, or where there is no room for them.
     pub groups: Option<Pixels>,
     pub list: Pixels,
+    /// How wide the list can be drawn there.
+    pub limits: Limits,
     /// The room has space for the groups.
     pub fits: bool,
 }
@@ -81,24 +78,42 @@ impl Columns {
     fn keep(self, cx: &App) {
         Workspace::of(cx).store.choose(KEPT, &self);
     }
-    fn wide(&mut self, column: Column) -> &mut f32 {
+    fn draw(&mut self, column: Column, wide: Pixels) {
         match column {
-            Column::Groups => &mut self.groups,
-            Column::List => &mut self.list,
+            Column::Groups => self.groups = wide.into(),
+            Column::List => self.list = wide.into(),
+            Column::Pane => self.pane = Some(wide.into()),
         }
+    }
+    fn draw_back(&mut self, column: Column) {
+        let usual = Self::default();
+        match column {
+            Column::Groups => self.groups = usual.groups,
+            Column::List => self.list = usual.list,
+            Column::Pane => self.pane = usual.pane,
+        }
+    }
+    /// How wide what stands beside the conversation is where both have `room`, and how wide it can be drawn there.
+    pub fn pane(self, room: Pixels) -> (Pixels, Limits) {
+        let limits = Limits::new(PANE, WIDEST.min(room - LEAST));
+        let usual = (room * 0.43).clamp(px(PANE), px(400.));
+        (limits.hold(self.pane.map_or(usual, px)), limits)
     }
     /// How the columns share `room` with what needs at least `rest` of it: the list gives way first, down to its least,
     /// and then the groups.
     pub fn take(self, room: Pixels, rest: Pixels) -> Taken {
-        let groups = px(Column::Groups.within(self.groups));
-        let list = px(Column::List.within(self.list));
-        let least = px(Column::List.bounds().0);
-        let fits = room >= groups + least + rest;
+        let groups = GROUPS.hold(px(self.groups));
+        let fits = room >= groups + LIST.least + rest;
         let shown = (fits && !self.away).then_some(groups);
         let left = room - shown.unwrap_or_default() - rest;
+        let limits = Limits {
+            most: LIST.most.min(left).max(LIST.least),
+            ..LIST
+        };
         Taken {
             groups: shown,
-            list: list.min(left).max(least),
+            list: limits.hold(px(self.list)),
+            limits,
             fits,
         }
     }
@@ -120,33 +135,55 @@ impl Chat {
         cx.notify();
     }
 
-    fn grip(&self, column: Column, at: Pixels, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
-        let hint = cx.text("chat.sections.resize");
-        let name = match column {
-            Column::Groups => "groups-grip",
-            Column::List => "list-grip",
+    fn grip(&self, column: Column, cx: &mut Context<Self>) -> Stateful<Div> {
+        let (name, label) = match column {
+            Column::Groups => ("groups-grip", "chat.columns.groups"),
+            Column::List => ("list-grip", "chat.columns.list"),
+            Column::Pane => ("pane-grip", "chat.columns.pane"),
         };
-        div()
-            .id(name)
-            .absolute()
-            .top_0()
-            .bottom_0()
-            .left(at - px(GRIP / 2.))
-            .w(px(GRIP))
-            .cursor_col_resize()
-            .hover(|grip| grip.bg(paint.primary.opacity(0.4)))
-            .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
-            .on_drag(Grip(column), |_, _, _, cx| cx.new(|_| EmptyView))
-            .on_click(cx.listener(move |this, click: &ClickEvent, _, cx| {
-                if click.click_count() == 2 {
-                    *this.columns.wide(column) = column.usual();
+        let taken = self.taken;
+        let drawn = match column {
+            Column::Groups => (taken.groups.unwrap_or_default(), GROUPS, Side::Before),
+            Column::List => (taken.list, taken.limits, Side::Before),
+            Column::Pane => (self.aside.0, self.aside.1, Side::After),
+        };
+        let chat = cx.entity();
+        let moved = move |moved, _: &mut Window, cx: &mut App| {
+            chat.update(cx, |this, cx| {
+                match moved {
+                    Moved::To(wide) => this.columns.draw(column, wide),
+                    Moved::Back => this.columns.draw_back(column),
                 }
                 this.columns.keep(cx);
                 cx.notify();
+            });
+        };
+        let ink = cx.paint().primary;
+        edge(name, cx.text(label), drawn, ink, Grip(column), moved, cx)
+    }
+    /// The edge of what stands beside the conversation, which it is drawn wider by.
+    pub fn pane_grip(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let grip = self.grip(Column::Pane, cx);
+        grip.left(px(-GRIP / 2.)).named("pane-grip")
+    }
+    /// Hears over the whole of Chat how a column is drawn wider.
+    pub fn with_grips(whole: Div, cx: &mut Context<Self>) -> Div {
+        whole
+            .on_drag_move(cx.listener(|this, drag: &DragMoveEvent<Grip>, _, cx| {
+                let (at, column) = (drag.event.position.x, drag.drag(cx).0);
+                let before = at - drag.bounds.left();
+                let wide = match column {
+                    Column::Groups => GROUPS.hold(before),
+                    Column::List => {
+                        let groups = this.taken.groups.unwrap_or_default();
+                        this.taken.limits.hold(before - groups)
+                    }
+                    Column::Pane => this.aside.1.hold(drag.bounds.right() - at),
+                };
+                this.columns.draw(column, wide);
+                cx.notify();
             }))
-            .named(name)
-            .into_any_element()
+            .on_drop(cx.listener(|this, _: &Grip, _, cx| this.columns.keep(cx)))
     }
 
     /// The groups and the list, before `rest`.
@@ -183,25 +220,16 @@ impl Chat {
                     cx.notify();
                 }))
         });
-        let drawn = |this: &mut Self, drag: &DragMoveEvent<Grip>, cx: &mut Context<Self>| {
-            let column = drag.drag(cx).0;
-            let mut at = drag.event.position.x - drag.bounds.left();
-            if column == Column::List {
-                at -= this.taken.groups.unwrap_or_default();
-            }
-            *this.columns.wide(column) = column.within(at.into());
-            cx.notify();
-        };
-        let edges = taken.groups.map(|wide| self.grip(Column::Groups, wide, cx));
-        let edge = self.grip(Column::List, from + taken.list, cx);
+        let place =
+            |grip: Stateful<Div>, at: Pixels, name| grip.left(at - px(GRIP / 2.)).named(name);
+        let edges = taken
+            .groups
+            .map(|wide| place(self.grip(Column::Groups, cx), wide, "groups-grip"));
+        let edge = place(self.grip(Column::List, cx), from + taken.list, "list-grip");
         row()
             .relative()
             .items_start()
             .size_full()
-            .on_drag_move(
-                cx.listener(move |this, drag: &DragMoveEvent<Grip>, _, cx| drawn(this, drag, cx)),
-            )
-            .on_drop(cx.listener(|this, _: &Grip, _, cx| this.columns.keep(cx)))
             .children(groups)
             .child(list)
             .child(rest)
@@ -307,26 +335,23 @@ impl Chat {
 mod tests {
     use super::*;
 
-    fn taken(groups: Option<f32>, list: f32, fits: bool) -> Taken {
-        Taken {
-            groups: groups.map(px),
-            list: px(list),
-            fits,
-        }
+    fn taken(groups: Option<f32>, list: f32, fits: bool) -> (Option<Pixels>, Pixels, bool) {
+        (groups.map(px), px(list), fits)
+    }
+    fn take(columns: Columns, room: f32) -> (Option<Pixels>, Pixels, bool) {
+        let taken = columns.take(px(room), LEAST);
+        (taken.groups, taken.list, taken.fits)
     }
 
     #[test]
     fn the_list_gives_way_before_the_groups() {
         let columns = Columns::default();
-        assert_eq!(
-            columns.take(px(1200.), LEAST),
-            taken(Some(200.), 340., true)
-        );
-        assert_eq!(columns.take(px(870.), LEAST), taken(Some(200.), 310., true));
-        assert_eq!(columns.take(px(840.), LEAST), taken(Some(200.), 280., true));
-        assert_eq!(columns.take(px(839.), LEAST), taken(None, 340., false));
-        assert_eq!(columns.take(px(660.), LEAST), taken(None, 300., false));
-        assert_eq!(columns.take(px(600.), LEAST), taken(None, 280., false));
+        assert_eq!(take(columns, 1200.), taken(Some(200.), 340., true));
+        assert_eq!(take(columns, 870.), taken(Some(200.), 310., true));
+        assert_eq!(take(columns, 840.), taken(Some(200.), 280., true));
+        assert_eq!(take(columns, 839.), taken(None, 340., false));
+        assert_eq!(take(columns, 660.), taken(None, 300., false));
+        assert_eq!(take(columns, 600.), taken(None, 280., false));
     }
 
     #[test]
@@ -334,16 +359,27 @@ mod tests {
         let columns = Columns {
             groups: 20.,
             list: 2000.,
-            away: false,
+            ..Columns::default()
         };
-        assert_eq!(
-            columns.take(px(2000.), LEAST),
-            taken(Some(160.), 520., true)
-        );
+        assert_eq!(take(columns, 2000.), taken(Some(160.), 520., true));
         let away = Columns {
             away: true,
             ..columns
         };
-        assert_eq!(away.take(px(2000.), LEAST), taken(None, 520., true));
+        assert_eq!(take(away, 2000.), taken(None, 520., true));
+    }
+
+    #[test]
+    fn the_conversation_keeps_its_least_beside_a_panel() {
+        let mut columns = Columns::default();
+        assert_eq!(columns.pane(px(800.)).0, px(344.));
+        assert_eq!(columns.pane(px(2000.)).0, px(400.));
+        columns.draw(Column::Pane, px(700.));
+        assert_eq!(columns.pane(px(2000.)).0, px(700.));
+        // In a smaller window it gives way, and comes back with the room.
+        assert_eq!(columns.pane(px(900.)).0, px(540.));
+        assert_eq!(columns.pane(px(500.)).0, px(PANE));
+        columns.draw_back(Column::Pane);
+        assert_eq!(columns.pane(px(2000.)).0, px(400.));
     }
 }

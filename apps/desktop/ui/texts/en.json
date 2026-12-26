@@ -132,6 +132,7 @@
   "ui.report.tone": "Tone or style",
   "ui.report.unsafe": "Unsafe or inappropriate",
   "ui.report.what": "What went wrong? (optional)",
+  "ui.resize": "Drag to change the width. Double-click to reset.",
   "ui.retry": "Try again",
   "ui.save": "Save",
   "ui.saveTable": "Save as a table",

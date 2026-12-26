@@ -3,6 +3,7 @@
 //! lies on. On the page it is `AppManifest.sidePanel`.
 
 use crate::{
+    edge::Limits,
     route::Route,
     workspace::{Opened, Workspace, open},
 };
@@ -116,7 +117,10 @@ pub fn keep(width: Option<Pixels>, cx: &App) {
 }
 /// The width it has where there is `room` for it and the app. Most of the window stays the app's.
 pub fn fitting(width: Pixels, room: Pixels) -> Pixels {
-    width.min(px(WIDE)).min(room * 0.6).max(px(NARROW))
+    limits(room).hold(width)
+}
+pub fn limits(room: Pixels) -> Limits {
+    Limits::new(NARROW, px(WIDE).min(room * 0.6))
 }
 
 #[cfg(test)]

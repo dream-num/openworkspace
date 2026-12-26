@@ -236,6 +236,17 @@ impl Screen {
             self.post(&self.mouse_event(kind, x, y, count));
         }
     }
+    /// One part of a drag: the press, the way, and the end of it.
+    pub fn press(&self, x: f64, y: f64) {
+        self.pretend_active();
+        self.mouse(NSEventType::LeftMouseDown, x, y);
+    }
+    pub fn drag(&self, x: f64, y: f64) {
+        self.mouse(NSEventType::LeftMouseDragged, x, y);
+    }
+    pub fn release(&self, x: f64, y: f64) {
+        self.mouse(NSEventType::LeftMouseUp, x, y);
+    }
     /// Presses the button that closes the window.
     pub fn press_close(&self) {
         self.0.performClose(None);

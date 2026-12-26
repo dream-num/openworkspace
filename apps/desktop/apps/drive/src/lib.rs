@@ -69,8 +69,10 @@ use ows_ui::{
     Answer, CallError, Calls, Entry, Loaded, Page, Paints, Route, Words, Workspace,
     apart::{self, Alone, Kind},
     beside::Leaves,
+    edge::Limits,
     open, page,
     parts::{column, row},
+    workspace::Neighbor,
 };
 use place::{Also, Place};
 use preview::Preview;
@@ -565,9 +567,9 @@ impl Page for Drive {
     }
     fn beside(
         &mut self,
-        other: Option<(&Route, Pixels)>,
+        other: Option<Neighbor>,
         cx: &mut Context<Self>,
-    ) -> Option<Pixels> {
+    ) -> Option<(Pixels, Limits)> {
         self.stand_beside(other, cx)
     }
     fn title(&self, cx: &App) -> Option<SharedString> {
