@@ -24,7 +24,7 @@ The packages and their order are in the [roadmap](../../docs/roadmap.md#the-desk
 
 ## DT5, files
 
-1. **Pages in the client.** `ows-web`, and the apps `files`, `forms`, `sites` and the company home that show them. DAT-15 for the editors, DAT-16.
+1. **Pages in the client.** `ows-web`, and the apps `files`, `sites` and the company home that show them. `forms` draws its forms itself. DAT-15 for the editors, DAT-16.
    The frame of an editor drawn by the client on macOS, the page's files kept by version and fetched ahead ([decision 0142](../../docs/decisions/0142-the-client-draws-the-editors-frame.md)).
 2. **Drive and the search with answers.** The rest of DAT-15.
 3. **Windows.** For a file, a conversation, a mail or an app, when it is asked for ([decision 0145](../../docs/decisions/0145-windows-of-their-own.md)).
@@ -32,8 +32,9 @@ The packages and their order are in the [roadmap](../../docs/roadmap.md#the-desk
 
 ## DT6, the sync folder
 
-1. **The engine.** `ows-sync`: what both sides last agreed on, the rules for every combination, and each step made so that it can be broken off. Storms of random changes and breaks test it. DAT-17 to DAT-19.
-2. **The folder of a person.** `apps/sync`: choosing it, what is kept in it, what waits and what went wrong, in Settings and in the first run.
+1. **The engine.** `ows-sync`: what both sides last agreed on, the rules for every combination, and each step made so that it can be broken off. Storms of random changes and breaks test it. Changed blocks only, limits, pauses, names that stay out and folders left out. DAT-17 to DAT-19.
+2. **The folder of a person.** `apps/sync`: choosing it, what is kept in it, what waits and what went wrong, two versions of a file, and what came and went, in Settings and in the first run.
+3. **Files only in Drive.** A File Provider extension on macOS and Cloud Files on Windows, with the marks in Finder and Explorer. Needs the project's signing.
 
 ## DT7, the agent and work
 

@@ -4,7 +4,7 @@ Date: 2026-12-24. Status: accepted.
 
 ## Context
 
-[Decision 0139](0139-native-desktop-client.md), item 7, draws the client natively and leaves a web view for what is made of web content: the Univer editors, Sites, Forms, and mail whose layout ordinary text cannot carry. Such a view is locked to the workspace's address and has no access to the client.
+[Decision 0139](0139-native-desktop-client.md), item 7, draws the client natively and leaves a web view for what is made of web content: the Univer editors, Sites, and mail whose layout ordinary text cannot carry. Forms were shown this way until 2026-12-27 and are drawn natively since. Such a view is locked to the workspace's address and has no access to the client.
 
 A web view is a window of the system inside ours. Whatever the client draws over it, a menu, a dialog or the search, has to stay visible, and what a person typed last has to be saved before the view goes away.
 
