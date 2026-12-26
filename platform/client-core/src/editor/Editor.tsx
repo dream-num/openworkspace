@@ -940,11 +940,12 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     ? <span className="editor-view-only" title={t("workspace.commentOnlyMeans")}><MessageSquareText size={18}/>{t("workspace.commentOnly")}</span>
     : <span className="editor-view-only" title={t("workspace.viewOnlyMeans")}><Eye size={18}/>{t("workspace.viewOnly")}</span>);
   // Opened from a Chat thread or another app's page: the way back, which saves first (CHAT-043).
-  const backLink = returnTo && <a className="editor-return" href={`#${returnTo.route}`} onClick={(event) => {
+  const backLabel = returnTo && t(returnLabel(returnTo));
+  const backLink = returnTo && <a className="editor-return" href={`#${returnTo.route}`} aria-label={backLabel} data-tooltip={backLabel} onClick={(event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     void leave(() => home).catch(handleError);
-  }}><ArrowLeft size={18} className="ow-mirror"/>{t(returnLabel(returnTo))}</a>;
+  }}><ArrowLeft size={18} className="ow-mirror"/><span>{backLabel}</span></a>;
   const projectControl = !lost && !audienceMode && <EditorGoalSlot fileId={file.id} fileName={file.name} fileKind={file.kind}
     canEdit={editable} compact={phoneFrame || chrome === "floating"}/>;
   const badgeState = busy ? "saving" : saveState;
@@ -984,7 +985,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     },
   ];
   const floatingBar = chrome === "floating" && !audienceMode ? (
-    <div className="editor-float" style={floatInset ? { marginInlineStart: floatInset, maxInlineSize: `calc(100% - ${40 + floatInset}px)` } : undefined}>
+    <div className="editor-float">
       {context && view && view.menus.length > 0 ? <MenuButton
         groups={view.menus} leading={floatingLeading} context={context} run={run}
         label={menuLabel} tooltip={menuLabel} messages={messages} align="start" sideOffset={12} className="editor-float-menu"
@@ -999,17 +1000,18 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       <span className="editor-float-divider" aria-hidden/>
       {nameField}
       {aiDisclosure}
-      {projectControl}
       {accessBadge}
       {saveBadge}
       <span className="editor-float-divider" aria-hidden/>
+      {projectControl}
       {peoplePopover}
       {sharePopover}
       {fileFrameOwnsWorkspacePlaces ? <><span className="editor-float-divider" aria-hidden/>{panelNodes}{accountNode}</> : panelNodes}
     </div>
   ) : undefined;
   return <PageSurface mode="file" app={owner} title={file.name} chrome={{ bar: false }}>
-    <Frame root={shell} kind={kind} phone={phoneFrame} chrome={chrome} floatingBar={floatingBar}
+    <Frame root={shell} kind={kind} phone={phoneFrame} chrome={chrome}
+      floatingBar={floatingBar && <div className="editor-float-area" style={{ marginInlineStart: floatInset }}>{floatingBar}</div>}
       menusHidden={(chrome === "full" && menusHidden) || audienceMode} printRestricted={!canPrint || lost}
     // Opening a related file makes its product mark a way back to the source.
     home={<a className="editor-home" href={home} aria-label={homeLabel} data-tooltip={returnTo ? t(returnLabel(returnTo)) : homeLabel} onClick={(event) => {
@@ -1026,7 +1028,6 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
         title={can(file, "canMove") ? undefined : t("workspace.askForAccess")} aria-label={t("workspace.move")}
         disabled={!can(file, "canMove")} onClick={() => app.move()}><FolderInput size={18}/></button>
       {aiDisclosure}
-      {projectControl}
     </>}
     access={accessBadge}
     back={backLink}
@@ -1038,6 +1039,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     menus={chrome === "full" && context && view && <MenuBar groups={view.menus} context={context} run={run} label={t("workspace.menuBar")} messages={messages}
       onActive={holdEditorFocus}/>}
     actions={<>
+      {projectControl}
       {peoplePopover}
       {context && phoneActions.length > 0 && <Popover label={t("workspace.editorActions")} icon={<EllipsisVertical size={20}/>}>
         {phoneActions.map(entry => <button key={entry.id} type="button" disabled={!isAvailable(entry, context)}
@@ -1057,12 +1059,13 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       {context && view?.actions.map((action) => {
         if (action === "separator") return null;
         if (action.type === "button") {
+          const label = translateText(`${messages}.menu.${action.id}`, action.label, locale);
           const blocked = action.blocked?.(context);
           const disabled = !action.run || Boolean(blocked);
           const reason = (action.run && blocked) || action.reason;
           return <button key={action.id} type="button" className="secondary" disabled={disabled}
             title={disabled && reason ? reasonFor(reason, locale) : undefined} onClick={() => !disabled && run(() => action.run!(context))}>
-            <action.icon size={18}/> {translateText(`${messages}.menu.${action.id}`, action.label, locale)}
+            <action.icon size={18}/> {phoneFrame ? <span className="sr-only">{label}</span> : label}
           </button>;
         }
         if (action.type === "menu") {

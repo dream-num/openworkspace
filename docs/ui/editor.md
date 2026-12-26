@@ -1,6 +1,6 @@
 # The editor shell, compared with Google's
 
-A file opened from another workspace page has a return link at the start of the right-hand header actions. The product mark follows the same destination and saves before leaving. Opening an editor directly keeps the product mark linked to its home.
+A file opened from another workspace page has a return link at the start of the right-hand header actions. Up to 1280 px wide the link shows an arrow, keeping its destination in its accessible name and tooltip. The product mark follows the same destination and saves before leaving. Opening an editor directly keeps the product mark linked to its home.
 
 The seven editors share one shell, [Editor.tsx](../../platform/client-core/src/editor/Editor.tsx), styled in [editor.css](../../interfaces/google/skin/editor.css). It follows the shell of Google's editors, which is the same in Docs, Sheets and Slides. Sizes were read from Google Slides on 2026-11-19 in a window 2152px wide. The content of the menus is compared in [menus/](menus/).
 
@@ -10,7 +10,11 @@ In Chrome at 1440×900 on 2026-12-26, the title field in both packs measured 24 
 
 Between 671 and 960 CSS pixels wide, the desktop editor keeps the file name and actions in a 48 px first row. The menu uses the width below both groups. Labels stay intact and the menu can grow by a full 24 px line when needed. At 768 px in the Chinese Slides editor, all nine menus fit in one line. The mobile SDK keeps its own controls.
 
-Files linked to active projects show **Linked projects** beside the file name. The 26 px button collapses to an icon on Whiteboard and at widths up to 960 px. The project list and version actions open in a popover so choosing a project leaves the canvas in place. Each project name wraps before the 18 px arrow, which sits 12 px from the end of the row. On phones, the **Slideshow** button shows its play icon and retains its accessible name to leave room for the file name. [Editor project tests](../../tests/projects.spec.ts) cover the title row, arrows and canvas position.
+Files linked to active projects show **Projects** in the upper-right header actions, before version history where available. In Chrome at 1440×900 on 2026-12-26, this workspace button measured 32 px high in both packs. At widths up to 1080 px, only the icon appears. This keeps the Slides menu on one line at 1024 px. The Slack pack also collapses **Share** to its icon at widths up to 960 px when the project menu is available.
+
+Desktop Whiteboard puts the project icon beside **Share** in the floating bar. At 768 px wide in Chrome, Univer's upper-right toolbar measured 389 px across. The floating bar shortens the file name and drops dividers and carets to leave at least 11 px between the bars in both packs. The available width excludes the docked shape picker. At 660 px and below the bar starts 8 px from the edge and the return link is in the Whiteboard menu. Below 600 px of available space it floats beneath the native toolbar, leaving the canvas at full height. Extra controls scroll horizontally within the bar.
+
+The project list and version actions open in a popover so choosing a project leaves the canvas in place. Each project name wraps before the 18 px arrow, which sits 12 px from the end of the row. On phones, **Slideshow**, **Create form** and **Open form** show only their icons and retain their accessible names. At 390×844 in Chrome, a linked smart table with **Create form** had 104 px for its file name in Google and 100 px in Slack. [Editor project tests](../../tests/projects.spec.ts) check the project menu and canvas position for every registered Office editor in both packs.
 
 | Part | Google | This application |
 | --- | --- | --- |

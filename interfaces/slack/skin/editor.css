@@ -28,6 +28,13 @@
 .editor-view-only, .editor-return { display: inline-flex; align-items: center; gap: 6px; height: var(--ow-control-height-26); margin-inline-start: 6px; padding-inline: 8px 10px; border-radius: var(--ow-radius-sm); background: var(--ow-color-surface-container); color: var(--ow-color-on-surface-variant); font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-18) var(--ow-font-family-display); white-space: nowrap; }
 .editor-return { text-decoration: none; }
 .editor-return:hover { background: var(--ow-color-state-hover); }
+@media (max-width: 1280px) {
+  .editor-return { margin-inline-start: 0; padding-inline: 7px; }
+  .editor-return span { display: none; }
+}
+@media (max-width: 430px) {
+  .editor-mobile .editor-return ~ .editor-share .editor-caret { display: none; }
+}
 .save-status { display: inline-flex; align-items: center; gap: 6px; min-width: 26px; height: var(--ow-control-height-26); padding: 0 4px; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-13); white-space: nowrap; }
 .save-status .icon-button { display: inline-flex; gap: 4px; }
 .editor-titleblock .ow-menubar { flex-wrap: wrap; min-height: var(--ow-control-height-22); margin: 0; padding: 0; }
@@ -55,7 +62,9 @@
 
 /* Floating top-start capsule over full-bleed canvas editors (e.g. Whiteboard). */
 .editor-stage { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.editor-floating .editor-float { position: absolute; inset-block-start: 20px; inset-inline-start: 20px; z-index: 25; display: flex; align-items: center; gap: 4px; box-sizing: border-box; max-inline-size: calc(100% - 40px); min-height: var(--ow-control-height-48); padding-block: 6px; padding-inline: 6px 8px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-md); background: var(--ow-color-surface); box-shadow: var(--ow-elevation-menu); user-select: none; transition: margin-inline-start var(--ow-motion-duration-short) var(--ow-motion-easing); }
+/* Measure the canvas left after a docked panel takes its share of the width. */
+.editor-float-area { position: absolute; inset-block-start: 0; inset-inline: 0; z-index: 25; container-type: inline-size; transition: margin-inline-start var(--ow-motion-duration-short) var(--ow-motion-easing); }
+.editor-floating .editor-float { position: absolute; inset-block-start: 20px; inset-inline-start: 20px; display: flex; align-items: center; gap: 4px; box-sizing: border-box; max-inline-size: calc(100% - 40px); min-height: var(--ow-control-height-48); padding-block: 6px; padding-inline: 6px 8px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-md); background: var(--ow-color-surface); box-shadow: var(--ow-elevation-menu); user-select: none; }
 .editor-float-menu { display: inline-flex; align-items: center; gap: 2px; height: var(--ow-control-height-36); padding-block: 0; padding-inline: 6px 4px; border: 0; border-radius: var(--ow-radius-sm); background: transparent; color: var(--ow-color-on-surface-variant); cursor: pointer; text-decoration: none; }
 .editor-float-menu:hover, .editor-float-menu[data-popup-open] { background: var(--ow-color-state-hover); color: var(--ow-color-on-surface); }
 .editor-float-menu .editor-caret { fill: currentColor; }
@@ -65,10 +74,27 @@
 .editor-float .save-status { flex: 0 0 28px; justify-content: center; padding: 0; }
 .editor-float .editor-return { margin-inline-start: 2px; }
 .editor-float .editor-share > .popover-trigger { height: var(--ow-control-height-30); padding-inline: 10px 8px; }
-@media (max-width: 1080px) {
+@container (max-width: 1080px) {
+  /* Reserve the two 20 px insets, Univer's 389 px toolbar and a gap between the floating controls. */
+  .editor-floating .editor-float { max-inline-size: max(176px, 100% - 440px); overflow-x: auto; scrollbar-width: none; }
   .editor-float .editor-share > .popover-trigger span { display: none; }
   .editor-float .editor-share > .popover-trigger { padding-inline: 8px 6px; }
   .editor-float .editor-name { max-width: min(18vw, 160px); }
+}
+@container (max-width: 800px) {
+  .editor-floating .editor-float { gap: 2px; padding-inline: 4px; }
+  .editor-float .editor-caret, .editor-float-divider { display: none; }
+  .editor-float .editor-name { min-width: 32px; }
+  .editor-float .editor-share > .popover-trigger { padding-inline: 8px; }
+}
+@container (max-width: 660px) {
+  .editor-floating .editor-float { inset-inline-start: 8px; }
+  /* The first item in the Whiteboard menu already leads back to the source. */
+  .editor-float .editor-return { display: none; }
+}
+@container (width < 600px) {
+  /* With the shape picker open, keep both toolbars accessible over the full-height canvas. */
+  .editor-floating .editor-float { inset-block-start: 82px; max-inline-size: calc(100% - 16px); }
 }
 
 .univer-host { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; isolation: isolate; }
@@ -195,10 +221,13 @@
 .ow-popover-custom { display: flex; align-items: center; justify-content: space-between; height: var(--ow-control-height-30); margin-top: 6px; padding: 0 8px; font-size: var(--ow-font-size-11); font-weight: var(--ow-font-weight-bold); letter-spacing: 0.05em; color: var(--ow-color-on-surface-variant); text-transform: uppercase; border-top: 1px solid var(--ow-color-outline-variant); cursor: pointer; }
 .ow-popover-custom input { width: 28px; height: var(--ow-control-height-20); padding: 0; background: none; border: 0; cursor: pointer; }
 
+@media (max-width: 960px) {
+  .editor-header-actions > .ow-ui-popover-trigger ~ .editor-share > .popover-trigger span { display: none; }
+}
 @media (max-width: 670px) {
   .ow-search { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .editor-home, .editor-float, .ow-search { transition: none; }
+  .editor-home, .editor-float-area, .ow-search { transition: none; }
 }
 }
