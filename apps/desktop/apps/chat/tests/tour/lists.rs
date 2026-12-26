@@ -1,6 +1,6 @@
 //! Everything that happened, the mentions, the stars, the threads and the search.
 
-use crate::{Sample, ask, open, tours};
+use crate::{Sample, ask, calls::led, open, tours};
 use ows_ui::{Language, tour::Tour};
 use serde_json::{Value, json};
 
@@ -30,7 +30,11 @@ fn lists(look: &str, language: Language, mark: &str) {
     let mut tour = open("chat-lists", look, language).unwrap();
     tour.wait("go home");
     tour.wait(&format!("home {}", sample.name));
+    // One's own agent stands first among the agents, as on the page, and leads to the conversation with it.
+    tour.wait("own-agent");
     tour.shot("home");
+    tour.click("own-agent");
+    led(&mut tour, "#/agent/talk");
     // The notice of the mention comes in its own time and lies over the buttons of Home: it comes and goes first.
     tour.until("the mention", |_| {
         let mentions = ask(&sample.me, "chat.mention.list", json!({ "limit": 5 }));

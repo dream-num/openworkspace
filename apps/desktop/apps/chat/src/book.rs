@@ -9,7 +9,7 @@ use crate::{
 use gpui::{
     App, AppContext, Context, Entity, EntityId, Global, Subscription, Task, WeakEntity, Window,
 };
-use ows_api::{chat, translation};
+use ows_api::{chat, copilot, translation};
 use ows_ui::{
     Calls, Loaded, News, Workspace, collect::ask_collects, parts::toast_problem,
     workspace::Organization,
@@ -28,6 +28,8 @@ pub struct Book {
     pub settings: chat::PreferenceUpdateOutput,
     pub sections: Vec<chat::section_list::Section>,
     pub invitations: Vec<chat::invitation_list::Invitation>,
+    /// The person's own agent, which stands first among the agents.
+    pub own: Option<copilot::agent_get::Agent>,
     pub agents: Vec<chat::agent_home::Space>,
     /// The organization's own emoji, by name.
     pub emoji: Vec<String>,
@@ -55,6 +57,11 @@ pub struct Book {
 struct Shared(EntityId, WeakEntity<Book>);
 impl Global for Shared {}
 
+fn is_guest(workspace: &Workspace) -> bool {
+    let guest = |own: &Organization| own.role == "guest";
+    workspace.me.workspace.as_ref().is_some_and(guest)
+}
+
 impl Book {
     /// The one book of every window that shows the chat.
     pub fn shared(cx: &mut App) -> Entity<Self> {
@@ -77,6 +84,7 @@ impl Book {
             settings: chat::PreferenceUpdateOutput::default(),
             sections: vec![],
             invitations: vec![],
+            own: None,
             agents: vec![],
             emoji: vec![],
             prepared: vec![],
@@ -120,6 +128,15 @@ impl Book {
         cx.read::<chat::AgentHome>("", chat::AgentHomeInput {}, |this, home, _| {
             this.agents = home.map(|home| home.spaces).unwrap_or_default();
         });
+        self.read_own(cx);
+    }
+    /// Guests have no agent.
+    fn read_own(&mut self, cx: &mut Context<Self>) {
+        let workspace = Workspace::of(cx);
+        if workspace.has("copilot") && !is_guest(workspace) {
+            let input = copilot::AgentGetInput::default();
+            cx.read::<copilot::AgentGet>("", input, |this, own, _| this.own = own.ok());
+        }
     }
     fn read_settings(&mut self, cx: &mut Context<Self>) {
         let input = chat::PreferenceUpdateInput::default();
@@ -145,8 +162,7 @@ impl Book {
     /// Whether the person is in a project that takes messages as evidence.
     fn read_projects(&mut self, cx: &mut Context<Self>) {
         let workspace = Workspace::of(cx);
-        let guest = |own: &Organization| own.role == "guest";
-        if !workspace.has("projects") || workspace.me.workspace.as_ref().is_some_and(guest) {
+        if !workspace.has("projects") || is_guest(workspace) {
             return;
         }
         ask_collects(cx, |this, collects, cx| {
@@ -209,6 +225,13 @@ impl Book {
         }
         if event.kind.starts_with("projects.") {
             return self.read_projects(cx);
+        }
+        // Its name and its face may have changed.
+        if ["copilot.agent.", "copilot.profile."]
+            .iter()
+            .any(|kind| event.kind.starts_with(kind))
+        {
+            return self.read_own(cx);
         }
         let Some(kind) = event.kind.strip_prefix("chat.") else {
             return;

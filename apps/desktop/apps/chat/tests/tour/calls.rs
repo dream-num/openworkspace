@@ -6,7 +6,7 @@ use std::time::Duration;
 
 tours!(calls);
 
-fn led(tour: &mut Tour, to: &str) {
+pub fn led(tour: &mut Tour, to: &str) {
     let opened = tour.opened();
     assert!(opened.iter().any(|link| link.contains(to)), "{opened:?}");
 }

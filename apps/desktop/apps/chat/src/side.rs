@@ -14,10 +14,10 @@ use gpui::{
 use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::chat;
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Words, Workspace, open,
+    Calls, Loaded, Named, Paints, Route, Words, Workspace, open,
     parts::{
-        Parts, Worded, count, failed, side, side_button, side_head, side_row, side_waiting_rows,
-        small_button, symbol,
+        Parts, Worded, count, failed, row, side, side_button, side_head, side_row,
+        side_waiting_rows, small_button, symbol,
     },
     people::agent,
 };
@@ -87,8 +87,14 @@ impl Chat {
             let home = place == Place::Home && self.place == Place::Threads;
             let open_now = self.place == place || home || (is_search && icon == "search");
             let route = place.route();
+            // The page fills these two while their list is open.
+            let sign = match icon {
+                "home" if open_now => "home-fill",
+                "star" if open_now => "star-fill",
+                _ => icon,
+            };
             side_row(label, open_now, cx)
-                .child(symbol(icon).size(px(20.)))
+                .child(symbol(sign).size(px(20.)))
                 .child(div().flex_1().child(cx.text(label)))
                 .children(count(waiting, cx))
                 .on_click(move |_, window, cx| open(route.clone(), window, cx))
@@ -120,16 +126,17 @@ impl Chat {
         )
         .on_click(cx.listener(|this, _, window, cx| this.settings(window, cx)))
         .named("chat-settings");
-        let plus = side_button("new-chat", "add", cx.text("chat.newChat"), cx)
+        let plus = side_button("new-chat", "add_comment", cx.text("chat.newChat"), cx)
             .on_click(cx.listener(|this, event: &gpui::ClickEvent, window, cx| {
                 this.new_menu(event.position(), window, cx);
             }))
             .named("new-chat");
         // While a conversation is dragged there is a place to make a section of it.
         let new_section = (cx.has_active_drag() && !self.moves_section).then(|| {
-            div()
+            row()
                 .id("new-section")
                 .relative()
+                .gap(px(8.))
                 .m(px(8.))
                 .p(px(10.))
                 .rounded(px(8.))
@@ -140,7 +147,8 @@ impl Chat {
                 .on_drop(cx.listener(|this, dragged: &Dragged, window, cx| {
                     this.name_section(None, Some(dragged.id.clone()), window, cx);
                 }))
-                .child(cx.text("chat.sections.drop"))
+                .child(symbol("drive_file_move").size(px(20.)).flex_none())
+                .child(div().flex_1().child(cx.text("chat.sections.drop")))
                 .named("new-section")
         });
         side(cx)
@@ -234,15 +242,38 @@ impl Chat {
         });
     }
 
-    /// The organization's agents, each in the space it can be asked in.
+    /// The person's own agent, and the organization's, each in the space it can be asked in.
     fn agents(&self, cx: &mut Context<Self>) -> Parts {
-        let agents = self.book.read(cx).agents.clone();
-        if agents.is_empty() {
+        let book = self.book.read(cx);
+        let (own, agents) = (book.own.clone(), book.agents.clone());
+        if own.is_none() && agents.is_empty() {
             return vec![];
         }
         let mut out = vec![self.section_head("agents", cx.text("chat.agents"), cx)];
         if Shown::of("agents", cx).closed {
             return out;
+        }
+        if let Some(own) = own {
+            let face = ows_ui::people::Face {
+                shape: own.face.shape,
+                color: own.face.color,
+                eyes: own.face.eyes,
+            };
+            // Here the conversation with it is an app of its own, which the page's address leads to.
+            let row = side_row("own-agent", false, cx)
+                .min_h(px(LINE))
+                .pl(px(FACES))
+                .child(agent(&own.id, own.name.clone(), Some(face), "idle", 24.))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .truncate()
+                        .child(ows_ui::cut::cut(own.name)),
+                )
+                .on_click(|_, window, cx| open(Route::of(["agent", "talk"]), window, cx))
+                .named("own-agent");
+            out.push(row.into_any_element());
         }
         for one in agents {
             let place = RoomPlace {
