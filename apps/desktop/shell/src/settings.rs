@@ -190,7 +190,7 @@ impl Settings {
     fn look_part(&self, cx: &mut Context<Self>) -> Div {
         let kept = Appearance::kept(&Workspace::of(cx).store);
         let modes = [
-            ("shell.look.system", None),
+            ("shell.look.auto", None),
             ("shell.look.light", Some(false)),
             ("shell.look.dark", Some(true)),
         ];
@@ -505,9 +505,10 @@ fn sample(
                 .gap(px(6.))
                 .text_size(px(13.))
                 .when(chosen, |foot| foot.font_weight(FontWeight::BOLD))
-                .child(name)
+                .child(div().min_w_0().truncate().child(ows_ui::cut::cut(name)))
                 .when(chosen, |foot| {
-                    foot.child(symbol("check").size(px(16.)).text_color(paint.primary))
+                    let mark = symbol("check").size(px(16.)).flex_none();
+                    foot.child(mark.text_color(paint.primary))
                 }),
         )
 }

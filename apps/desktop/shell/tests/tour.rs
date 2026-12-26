@@ -161,6 +161,11 @@ fn walk(look: &str, language: Language) {
     tour.keys("enter");
     tour.wait("settings account");
     tour.shot("look");
+    // The longest name of a mode is that of the system's: chosen, it stays within its card.
+    tour.click("settings look");
+    tour.click("shell.look.auto");
+    tour.shot("mode");
+    tour.click(&format!("shell.look.{now}"));
     tour.click("settings language");
     tour.shot("language");
     tour.click("settings notices");
