@@ -26,6 +26,7 @@ use ows_ui::{
     parts::{
         Pressed, Worded, card, column, empty, icon_button, quiet, row, small_button, waiting_rows,
     },
+    who::{Card, Knows},
 };
 use side::draw_face;
 use std::{
@@ -360,6 +361,9 @@ impl Graph {
                         soft(cx.text(&format!("projects.graph.{}", item.category))).w(px(90.)),
                         soft(count).w(px(80.)),
                     ])
+                    .when_some(item.person.clone(), |line, id| {
+                        line.knows(Card::person(id, &item.title))
+                    })
                     .named(format!("connection {}", item.title))
             });
         let lines = lines.collect::<Vec<_>>();

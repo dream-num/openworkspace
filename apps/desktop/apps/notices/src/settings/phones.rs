@@ -3,7 +3,7 @@
 use super::{Settings, block, line};
 use crate::words::told_by;
 use gpui::{AnyElement, App, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px};
-use gpui_component::{Disableable, button::ButtonVariants, checkbox::Checkbox, tooltip::Tooltip};
+use gpui_component::{Disableable, button::ButtonVariants, checkbox::Checkbox};
 use ows_api::notifications::{
     DeviceRevoke, DeviceRevokeInput, NotificationTest, NotificationTestInput, PreferenceUpdate,
     PreferenceUpdateInput, SubscriptionSet, SubscriptionSetInput, device_list::Device,
@@ -12,6 +12,7 @@ use ows_api::notifications::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, open,
     parts::{Worded, column, failed, quiet, row, small_button, toast, toast_problem, waiting_rows},
+    tip::Tip,
 };
 
 impl Settings {
@@ -131,9 +132,7 @@ impl Settings {
                 .relative()
                 .child(pushed)
                 .named(format!("push {app}"))
-                .when_some(why, |cell, why| {
-                    cell.tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
-                });
+                .when_some(why, |cell, why| cell.tip(why));
             let listed = div().relative().child(listed).named(format!("list {app}"));
             let line = row()
                 .min_h(px(40.))

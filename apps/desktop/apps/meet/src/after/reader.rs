@@ -35,6 +35,7 @@ use ows_ui::{
         main_head, menu_item, quiet, row, toast, toast_problem, waiting,
     },
     pick::{People, choice_button},
+    tip::Tip,
 };
 
 /// How often a recording that is still being made is looked at.
@@ -390,7 +391,7 @@ impl Reader {
                     // A narrow window has room for the title or for this word.
                     .map(|button| {
                         if narrow {
-                            button.accessibility_label(words.clone()).tooltip(words)
+                            button.accessibility_label(words.clone()).tip(words)
                         } else {
                             button.label(words)
                         }

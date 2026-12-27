@@ -1,6 +1,6 @@
 use super::{DENSE, Graph, Mode, Shown};
 use crate::{
-    bits::{plain_chip, small, wide_button},
+    bits::{plain_chip, small, whose, wide_button},
     goal::Room,
     relations::CATEGORIES,
 };
@@ -12,7 +12,6 @@ use ows_ui::{
         Worded, card, column, failed, glyph, quiet, row, small_button, symbol, tiny_button,
         waiting_rows,
     },
-    people::person,
     pick::small_choice_button,
     pieces::{filter, finder, segment, segments},
 };
@@ -256,13 +255,9 @@ impl Graph {
                 reasons.map(|reason| cx.text(&format!("projects.graph.{reason}")).to_string());
             let reasons = reasons.collect::<Vec<_>>().join(" \u{b7} ");
             let owner = offer.owner.clone().map(|name| {
-                person(
-                    offer.owner_id.as_deref().unwrap_or_default(),
-                    name,
-                    None,
-                    24.,
-                    cx,
-                )
+                let id = offer.owner_id.as_deref().unwrap_or_default();
+                let at = SharedString::from(format!("owner {}", offer.id));
+                whose(at, (id, &name), None, 20., cx)
             });
             row()
                 .min_h(px(44.))

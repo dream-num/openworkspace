@@ -130,8 +130,6 @@ fn turns_pages() {
         press(&mut tour, "project progress", "sources-next");
         settle(&mut tour);
         tour.shot("sources");
-        press(&mut tour, "project progress", "refresh");
-        settle(&mut tour);
 
         tour.click("view-gantt");
         tour.wait("timeline");
@@ -201,7 +199,7 @@ fn begins_from_an_earlier_project() {
         tour.click("project-name");
         tour.write(&title);
         reach(&mut tour, "project-form", "deadline");
-        some_day(&mut tour, "deadline");
+        tour.some_day("deadline");
         press(&mut tour, "project-form", "learn from Pier opening");
         settle(&mut tour);
         tour.shot("form");
@@ -232,8 +230,8 @@ fn places_a_task_with_everything() {
         opens(&mut tour, "task-title");
         tour.click("task-title");
         tour.write("Nothing is made of this");
-        some_day(&mut tour, "task start day");
-        some_day(&mut tour, "task end day");
+        tour.some_day("task start day");
+        tour.some_day("task end day");
         tour.click("task end time");
         settle(&mut tour);
         tour.shot("time");
@@ -245,7 +243,7 @@ fn places_a_task_with_everything() {
         ));
         settle(&mut tour);
         tour.shot("span");
-        some_day(&mut tour, "task-due");
+        tour.some_day("task-due");
         if tour.sees("task-occupied") {
             tour.click("task-occupied");
         }
@@ -277,7 +275,7 @@ fn reads_what_was_known_on_a_day() {
         settle(&mut tour);
         settle(&mut tour);
         reach(&mut tour, "project progress", "history-day");
-        some_day(&mut tour, "history-day");
+        tour.some_day("history-day");
         tour.wait("all-changes");
         reach(&mut tour, "project progress", "all-changes");
         settle(&mut tour);

@@ -228,7 +228,13 @@ impl People {
                         .relative()
                         .min_h(px(44.))
                         .gap(px(12.))
-                        .child(person(&entry.person.id, name.clone(), None, 28., cx))
+                        .child(
+                            div()
+                                .relative()
+                                .flex_none()
+                                .child(person(&entry.person.id, name.clone(), None, 28., cx))
+                                .named(format!("who {name}")),
+                        )
                         .child(
                             div()
                                 .flex_none()

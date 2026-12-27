@@ -13,7 +13,7 @@ use gpui::{
 use gpui_component::{Disableable, button::Button, input::InputState, popover::Popover};
 use ows_ui::{
     Named, Paints, Words, main_key,
-    parts::{Ask, column, field, held, icon_button, icon_mark, input, row},
+    parts::{Ask, column, field, held, hinted_button, icon_mark, input, row},
 };
 
 actions!(
@@ -228,7 +228,7 @@ impl Composer {
             Some(keys) => format!("{label} ({})", pressed(keys)).into(),
             None => label.clone(),
         };
-        let button = icon_button(name, icon, label).size(px(32.)).tooltip(hint);
+        let button = hinted_button(name, icon, label, hint).size(px(32.));
         held(button, on, cx).disabled(closed)
     }
 

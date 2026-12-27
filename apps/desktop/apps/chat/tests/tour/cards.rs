@@ -44,6 +44,8 @@ fn cards(look: &str, language: Language, mark: &str) {
     tour.pass(std::time::Duration::from_millis(1200));
     tour.shot("poll");
     tour.click("remind-poll");
+    // Until it is answered nothing else is done with the poll.
+    tour.wait("poll-told");
     tour.click("close-poll");
     tour.until("the end of the poll", |_| {
         let input = json!({ "conversation": sample.room, "poll": poll["id"] });

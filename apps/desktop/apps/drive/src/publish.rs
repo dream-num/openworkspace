@@ -16,7 +16,7 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words,
     fields::{Offer, hint, panel, problem, select},
     open,
-    parts::{Waits, button, column, field, quiet, row, symbol, waiting},
+    parts::{Waits, bare, button, column, field, quiet, row, symbol, waiting},
 };
 
 struct Publishing {
@@ -190,7 +190,7 @@ impl Render for Publishing {
             Loaded::Ready(targets) => targets,
         };
         let foot = row().gap(px(8.)).justify_end().child(
-            button("cancel")
+            bare(button("cancel"), cx)
                 .label(cx.text("drive.approvals.cancel"))
                 .on_click(|_, window, cx| window.close_dialog(cx))
                 .named("cancel"),

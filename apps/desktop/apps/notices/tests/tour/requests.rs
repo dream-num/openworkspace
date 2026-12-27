@@ -29,7 +29,21 @@ fn access(how: How) {
     tour.click(&row);
     tour.wait("approve");
     tour.shot("asked");
+    // Who asks can be looked at before one decides.
+    let session: Value = grace.get("/workspace-api/session").expect("a session");
+    let card = format!("card {}", text(&session["principal"]["user"], "name"));
+    tour.hover("asker");
+    tour.wait(&card);
+    tour.shot("asker");
+    tour.hover("state waiting");
+    tour.wait_gone(&card);
+    tour.click("asker");
+    tour.wait(&card);
+    tour.hover("state waiting");
+    tour.pass(Duration::from_millis(700));
+    assert!(tour.sees(&card), "a press keeps it");
     tour.click("approve");
+    tour.wait_gone(&card);
     tour.wait("state approved");
     tour.shot("approved");
     let access = ask(&grace, "drive.access.explain", json!({ "id": files[0] }));

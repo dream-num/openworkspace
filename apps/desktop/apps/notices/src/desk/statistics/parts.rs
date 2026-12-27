@@ -3,7 +3,6 @@
 use super::{Day, Statistics, bar, drawn, list, share};
 use crate::words;
 use gpui::{AnyElement, App, Context, Div, Role, SharedString, Window, div, prelude::*, relative};
-use gpui_component::tooltip::Tooltip;
 use ows_api::notifications::attention_summary::Suggestion;
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words,
@@ -13,6 +12,7 @@ use ows_ui::{
     marks, open,
     parts::{column, row, symbol},
     texts::grouped,
+    tip::Tip,
 };
 
 impl Statistics {
@@ -30,7 +30,7 @@ impl Statistics {
             .cursor_pointer()
             .hover(|words| words.underline())
             .focus_visible(|words| words.underline())
-            .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+            .tip(tip)
             .when(!self.frame.sample, |words| {
                 words.on_click(|_, window, cx| open(list(), window, cx))
             })
@@ -80,7 +80,7 @@ impl Statistics {
                 .flex_1()
                 .h_full()
                 .hover(move |place| place.bg(fill))
-                .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+                .tip(tip)
                 .child(
                     column()
                         .w_full()
@@ -166,7 +166,7 @@ impl Statistics {
                 .cursor_pointer()
                 .hover(move |place| place.bg(fill))
                 .focus_visible(move |place| place.bg(fill))
-                .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+                .tip(tip)
                 .when(live, |place| {
                     let app = app.clone();
                     place.on_click(move |_, window, cx| {
@@ -275,7 +275,7 @@ impl Statistics {
             .child(
                 one(colors.loud, "notices.desk.day.loud")
                     .id("loud")
-                    .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx)),
+                    .tip(tip),
             )
             .child(one(colors.quiet, "notices.desk.day.listOnly"))
     }

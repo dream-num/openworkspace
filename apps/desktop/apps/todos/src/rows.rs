@@ -19,6 +19,8 @@ use ows_ui::{
         SIDE, Worded, column, empty, failed, glyph, icon_button, quiet, row, small_button, symbol,
         waiting_rows,
     },
+    people::person,
+    who::{self, Card},
 };
 use std::collections::BTreeMap;
 
@@ -123,21 +125,44 @@ impl Todos {
         let who = match (&item.assigned_by, &item.assigned_to) {
             (Some(by), _) if mine && by.id != item.owner.id => {
                 let name = by.name.as_ref();
-                name.map(|name| ("person_add", "todos.assignedBy", name))
+                name.map(|name| (Some("todos.assignedBy"), &by.id, name))
             }
             (_, Some(to)) if to.id != item.owner.id => {
                 let name = to.name.as_ref();
-                name.map(|name| ("person_add", "todos.waitsFor", name))
+                name.map(|name| (Some("todos.waitsFor"), &to.id, name))
             }
             _ if !mine => {
                 let name = item.owner.name.as_ref();
-                name.map(|name| ("group", "todos.of", name))
+                name.map(|name| (None, &item.owner.id, name))
             }
             _ => None,
         };
-        who.map(|(icon, text, name)| {
-            let text = cx.text_with(text, &[("name", name.into())]);
-            fact(icon, text, Weight::Words, cx)
+        who.map(|(text, id, name)| {
+            let at = SharedString::from(format!("whose {}", item.id));
+            let card = Card::person(id, name);
+            let shown = row().relative().min_w_0();
+            let shown = match text {
+                // Whose it is needs no words that are seen.
+                None => {
+                    let says = cx.text_with("todos.of", &[("name", name.into())]);
+                    shown.child(who::chip(at, card, 20., cx).label(says))
+                }
+                Some(text) => {
+                    let text = cx.text_with(text, &[("name", name.into())]);
+                    let face = person(id, name.clone(), None, 20., cx).plain();
+                    let words = div()
+                        .min_w_0()
+                        .truncate()
+                        .text_size(px(12.))
+                        .line_height(px(18.))
+                        .text_color(cx.paint().on_surface_variant)
+                        .child(ows_ui::cut::cut(text.clone()));
+                    let face = div().flex_none().child(face);
+                    let whose = row().min_w_0().gap(px(6.)).child(face).child(words);
+                    shown.child(who::known(at, card, whose).label(text))
+                }
+            };
+            shown.named(format!("who {name}"))
         })
     }
 

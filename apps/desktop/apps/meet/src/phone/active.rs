@@ -6,7 +6,7 @@ use super::{
     keypad::{self, LOW, Measure},
 };
 use crate::{
-    call::look::{Tone, dark, filled, icon_of, round},
+    call::look::{Tone, dark, filled, hinted, icon_of, round},
     page::names::Names,
 };
 use gpui::{
@@ -22,9 +22,9 @@ use ows_calls::engine::DeviceKind;
 use ows_ui::{
     Named, Paints, When, Words,
     fields::{Offer, panel, problem, select},
-    parts::{Waits, button, column, field, glyph, quiet, row, symbol},
-    people::person,
+    parts::{Waits, button, column, field, glyph, quiet, row, sized},
     when::length,
+    who::{self, Card},
 };
 use std::time::{Duration, SystemTime};
 
@@ -137,15 +137,17 @@ impl Active {
         let member = call.peer.as_ref().filter(|_| call.line.is_none());
         match member.and_then(|id| names.member(id)) {
             Some(member) => {
-                let (name, picture) = (member.name.clone(), member.picture.clone());
-                person(&member.user_id, name, picture, size, cx).into_any_element()
+                let card = Card::person(&member.user_id, &member.name);
+                let card = card.picture(member.picture.clone());
+                let face = card.face(size, cx);
+                who::known("who", card, face).into_any_element()
             }
             None => row()
                 .justify_center()
                 .size(px(size))
                 .rounded_full()
                 .bg(paint.surface_container_high)
-                .child(symbol("call-fill").size(px(size * 0.46)))
+                .child(sized("call-fill", size * 0.46))
                 .into_any_element(),
         }
     }
@@ -325,14 +327,22 @@ impl Active {
         }));
         let why =
             (!keys && !held && call.state == "connected").then(|| cx.text("meet.phone.noKeys"));
-        let keypad = plain("phone-keys", "dialpad", "meet.phone.keypad", cx)
-            .disabled(!keys)
-            .when_some(why, |keypad, why| keypad.tooltip(why))
-            .on_click(cx.listener(|this, _, window, cx| {
-                this.keys = true;
-                this.focus.focus(window, cx);
-                cx.notify();
-            }));
+        let label = cx.text("meet.phone.keypad");
+        let hint = why.unwrap_or_else(|| label.clone());
+        let keypad = hinted(
+            ("phone-keys", "dialpad"),
+            label,
+            hint,
+            Tone::Plain,
+            size,
+            cx,
+        )
+        .disabled(!keys)
+        .on_click(cx.listener(|this, _, window, cx| {
+            this.keys = true;
+            this.focus.focus(window, cx);
+            cx.notify();
+        }));
         let tool =
             |id, button, name: &str, cx: &App| Self::disc(id, button, fit.disc, cx.text(name), cx);
         column()

@@ -10,7 +10,6 @@ use gpui::{AnyElement, App, Context, Div, Role, SharedString, Stateful, Window, 
 use gpui_component::{
     button::{Button, ButtonVariants},
     menu::DropdownMenu,
-    tooltip::Tooltip,
 };
 use ows_api::notifications::attention_list::Action;
 use ows_ui::{
@@ -20,6 +19,8 @@ use ows_ui::{
     parts::{column, large, menu_words, row, symbol},
     people::person,
     texts::grouped,
+    tip::Tip,
+    who::{self, Card},
 };
 
 const HOUR: i64 = 3_600_000;
@@ -172,7 +173,7 @@ impl Decisions {
                     .gap(u(8.))
                     .max_w(u(200.))
                     .pl(u(10.))
-                    .child(face(ask, 72., window, cx))
+                    .child(face(ask, 72., tints, window, cx))
                     .child(by(ask, 0., tints, window, cx)),
             ),
             _ => None,
@@ -226,9 +227,12 @@ impl Decisions {
                     .mt(u(12.))
                     .mb(u(16.)),
             ),
-            None if ask.by.is_some() && !compact => {
-                top.child(row().mt(u(4.)).mb(u(16.)).child(face(ask, 72., window, cx)))
-            }
+            None if ask.by.is_some() && !compact => top.child(
+                row()
+                    .mt(u(4.))
+                    .mb(u(16.))
+                    .child(face(ask, 72., tints, window, cx)),
+            ),
             None => top,
         };
         let small = ask.figure.is_some() || compact;
@@ -342,14 +346,9 @@ impl Decisions {
                 (Some((value, _)), _) => {
                     lane.child(figure(value.clone(), wide, frame).mt(u(over)).mb(u(under)))
                 }
-                (None, Some(_)) => {
-                    lane.child(row().flex_none().mt(u(over)).mb(u(under)).child(face(
-                        ask,
-                        if compact { 34. } else { 48. },
-                        window,
-                        cx,
-                    )))
-                }
+                (None, Some(_)) => lane.child(row().flex_none().mt(u(over)).mb(u(under)).child(
+                    face(ask, if compact { 34. } else { 48. }, tints, window, cx),
+                )),
                 _ => lane,
             };
             let lines = if compact { 2 } else { 3 };
@@ -410,7 +409,7 @@ impl Decisions {
             .cursor_pointer()
             .hover(|words| words.underline())
             .focus_visible(|words| words.underline())
-            .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+            .tip(tip)
             .on_click(cx.listener(move |this, _, window, cx| this.open(&id, window, cx)))
             .named(format!("decision {}", ask.id))
     }
@@ -494,7 +493,8 @@ impl Decisions {
             .size(u(40.))
             .rounded(gpui::px(20.))
             .text_color(tints.soft)
-            .tooltip(cx.text("notices.attention.later"))
+            .accessibility_label(cx.text("notices.attention.later"))
+            .tip(cx.text("notices.attention.later"))
             .child(symbol("schedule").size(u(20.)))
             .named("decide-later")
             .dropdown_menu(move |menu, _, cx| {
@@ -536,14 +536,19 @@ fn by(ask: &Ask, size: f32, tints: &Tints, window: &Window, cx: &App) -> Div {
         .text_size(u(13.))
         .line_height(u(18.))
         .when(size > 0. && ask.by.is_some(), |line| {
-            line.child(face(ask, size, window, cx))
+            line.child(face(ask, size, tints, window, cx))
         })
         .child(div().min_w_0().child(cut(words)))
 }
-/// The face of who asks.
-fn face(ask: &Ask, size: f32, window: &Window, cx: &App) -> AnyElement {
+/// The face of who asks, which opens their card. Nobody is behind a sample.
+fn face(ask: &Ask, size: f32, tints: &Tints, window: &Window, cx: &App) -> AnyElement {
     let by = ask.by.clone().unwrap_or_default();
-    person(&by.id, by.name, by.picture, drawn(size, window), cx)
-        .on_card(drawn(1., window))
-        .into_any_element()
+    let card = Card::person(&by.id, &by.name).picture(by.picture.clone());
+    let face = person(&by.id, by.name, by.picture, drawn(size, window), cx);
+    let face = face.on_card(drawn(1., window)).plain();
+    if tints.sample {
+        return face.into_any_element();
+    }
+    let id = SharedString::from(format!("by {}", ask.id));
+    who::known(id, card, face).into_any_element()
 }

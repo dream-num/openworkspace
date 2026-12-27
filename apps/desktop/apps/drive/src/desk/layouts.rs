@@ -20,6 +20,7 @@ use ows_ui::{
     parts::{column, row},
     people::person,
     picture::picture,
+    who::{self, Card},
 };
 
 /// How a page stands: whether its text is large enough to be read, and what can be done with it there.
@@ -110,7 +111,13 @@ impl Recent {
             None => cx.text_with("drive.desk.changed", &[("when", at.into())]),
         };
         let face = other.filter(|_| !compact).map(|by| {
-            person(&by.id, by.name.clone(), None, drawn(20., window), cx).on_card(drawn(1., window))
+            let face = person(&by.id, by.name.clone(), None, drawn(20., window), cx);
+            let face = face.on_card(drawn(1., window)).plain();
+            if frame.sample {
+                return face.into_any_element();
+            }
+            let card = Card::person(&by.id, &by.name);
+            who::known("changed-by", card, face).into_any_element()
         });
         let name = label(file);
         let view = cx.entity();

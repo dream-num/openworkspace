@@ -2,7 +2,7 @@
 
 use super::{save_place, text};
 use crate::{
-    bits::place as section,
+    bits::{place as section, told, whose},
     extras::Extras,
     goal::{Goal, Record},
     rooms,
@@ -23,7 +23,6 @@ use ows_ui::{
         Ask, Pressed, Worded, column, glyph, quiet, row, small_button, symbol, toast,
         toast_problem, waiting_rows,
     },
-    people::person,
 };
 use serde_json::{Value, json};
 
@@ -417,10 +416,7 @@ impl Timing {
             .on_click(cx.listener(|this, _, _, cx| this.read_history(cx)))
             .named("task-history");
         let said = |id: &str, name: &str, words: &str, cx: &App| {
-            row()
-                .gap(px(6.))
-                .child(person(id, name.to_owned(), None, 20., cx))
-                .child(cx.text_with(words, &[("name", name.to_owned().into())]))
+            told(whose("who", (id, name), None, 20., cx), words, &[], cx)
         };
         // The record of an older task does not begin with its making, which the task itself still knows.
         let all = self.history.as_ref().and_then(Loaded::ready);
@@ -431,26 +427,31 @@ impl Timing {
         let body = self.history.as_ref().map(|history| match history {
             Loaded::Waiting => waiting_rows(2),
             Loaded::Failed(error) => quiet(cx.problem(error), cx),
-            Loaded::Ready(all) => column().gap(px(8.)).children(all.iter().map(|one| {
-                let span = [&one.from, &one.to]
-                    .into_iter()
-                    .filter(|text| !text.is_empty());
-                let span = span.cloned().collect::<Vec<_>>().join(" \u{2192} ");
-                let name = if one.name.is_empty() {
-                    &one.who
-                } else {
-                    &one.name
-                };
+            Loaded::Ready(all) => {
                 column()
-                    .gap(px(2.))
-                    .child(
-                        row()
-                            .gap(px(8.))
-                            .child(said(&one.who, name, words_of(&one.fields), cx))
-                            .child(quiet(cx.long(one.at), cx)),
-                    )
-                    .children((!span.is_empty()).then(|| quiet(span, cx).pl(px(26.))))
-            })),
+                    .gap(px(8.))
+                    .children(all.iter().enumerate().map(|(at, one)| {
+                        let span = [&one.from, &one.to]
+                            .into_iter()
+                            .filter(|text| !text.is_empty());
+                        let span = span.cloned().collect::<Vec<_>>().join(" \u{2192} ");
+                        let name = if one.name.is_empty() {
+                            &one.who
+                        } else {
+                            &one.name
+                        };
+                        column()
+                            .id(("change", at))
+                            .gap(px(2.))
+                            .child(
+                                row()
+                                    .gap(px(8.))
+                                    .child(said(&one.who, name, words_of(&one.fields), cx))
+                                    .child(quiet(cx.long(one.at), cx)),
+                            )
+                            .children((!span.is_empty()).then(|| quiet(span, cx).pl(px(26.))))
+                    }))
+            }
         });
         column()
             .gap(px(8.))

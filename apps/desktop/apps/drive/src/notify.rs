@@ -12,7 +12,7 @@ use ows_ui::{
     Calls, Named, Route, Words,
     fields::{hint, problem},
     open,
-    parts::{Waits, button, column, row, toast},
+    parts::{Waits, bare, button, column, row, toast},
 };
 
 const COMMENTS: [&str; 3] = ["all", "yours", "none"];
@@ -150,7 +150,7 @@ impl Render for Notify {
                     )
                     .child(div().flex_1())
                     .child(
-                        button("cancel")
+                        bare(button("cancel"), cx)
                             .label(cx.text("drive.approvals.cancel"))
                             .on_click(|_, window, cx| window.close_dialog(cx))
                             .named("cancel"),

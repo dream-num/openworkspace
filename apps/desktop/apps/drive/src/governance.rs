@@ -22,8 +22,8 @@ use ows_ui::{
     Calls, Loaded, Named, Words,
     fields::{Offer, hint, problem, select, tick},
     parts::{Waits, Worded, column, field, icon_button, row, small_button},
-    people::person,
     pick::{Chosen, People},
+    who::{self, Card},
 };
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -406,8 +406,12 @@ impl Governance {
                 );
                 row()
                     .gap(px(8.))
-                    .child(person(id, name.clone(), None, 20., cx))
-                    .child(div().flex_1().child(name))
+                    .child(div().flex_1().min_w_0().child(who::chip(
+                        SharedString::from(format!("approver {id}")),
+                        Card::person(id, name),
+                        20.,
+                        cx,
+                    )))
                     .child(
                         icon_button(SharedString::from(format!("drop {id}")), "close", say)
                             .on_click(cx.listener(move |this, _, _, cx| {

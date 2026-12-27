@@ -196,7 +196,7 @@ impl List {
                     .w_full()
                     .min_w_0()
                     .gap(px(12.))
-                    .child(portrait(group, 32., cx))
+                    .child(preview(group, cx))
                     .child(two(group.name.clone(), under, cx))
                     .children(group.membership_locked.then(|| {
                         symbol("lock")
@@ -391,14 +391,7 @@ impl Stars {
             })
             .drawn(|star, cx| {
                 let topic = &star.topic;
-                let picture = picture(&topic.author_id, cx);
-                who(
-                    &topic.author_id,
-                    &topic.author_name,
-                    picture.as_ref(),
-                    None,
-                    cx,
-                )
+                somebody((&topic.author_id, &topic.author_name), 28., None, cx)
             })
             .wide(180.)
             .column("groups.posts", |star, _| {

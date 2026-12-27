@@ -67,6 +67,17 @@ fn more(look: &str, language: Language, mark: &str) {
     tour.hover("field");
     tour.pass(Duration::from_millis(600));
     assert!(tour.sees(card), "it was pressed for");
+    // It goes with the page that names them, however one leaves that.
+    let go = |tour: &mut ows_ui::tour::Tour, to: Route| {
+        tour.update(|window, cx| ows_ui::open(to, window, cx));
+    };
+    go(&mut tour, Route::of(["chat"]));
+    tour.wait_gone("sender Grace Hopper");
+    tour.wait_gone(card);
+    go(&mut tour, Route::of(["chat", "c", sample.room.as_str()]));
+    tour.click("sender Grace Hopper");
+    tour.wait("act message");
+    tour.hover("field");
     tour.click("common");
     let common = format!("common {}", sample.name);
     tour.wait(&common);

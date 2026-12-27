@@ -19,13 +19,12 @@ use ows_api::drive::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace,
     fields::{hint, problem},
-    markdown::markdown,
     open,
     parts::{
         Waits, Worded, card, chip, column, confirm, glyph, quiet, row, small_button, small_input,
         symbol, tiny_button,
     },
-    people::person,
+    who::{self, Card},
 };
 use serde_json::Value;
 use std::collections::HashMap;
@@ -282,10 +281,10 @@ impl Review {
                 .locked_at
                 .map(|at| cx.long(at as i64).to_string())
                 .unwrap_or_default();
-            cx.text_with(
-                "drive.approvals.lockedByAt",
-                &[("who", name.into()), ("when", when.into())],
-            )
+            let who = Card::person(lock.locked_by.clone().unwrap_or_default(), name);
+            let when = vec![("when", when.into())];
+            let who = who::chip("locked-by", who, 18., cx);
+            who::told("drive.approvals.lockedByAt", "who", who, when, cx)
         });
         let note = lock
             .note
@@ -303,7 +302,7 @@ impl Review {
                     .child(symbol("lock").size(px(16.)))
                     .child(div().font_weight(gpui::FontWeight::BOLD).child(title)),
             )
-            .children(by.map(|by| div().child(by)))
+            .children(by)
             .children(note.map(|note| div().child(note)));
         if !self.file.capabilities.can_edit {
             return Some(part);
@@ -402,9 +401,15 @@ impl Review {
                 )
                 .child(
                     row()
-                        .gap(px(6.))
-                        .child(person(&version.created_by, by.clone(), None, 16., cx))
-                        .child(quiet(format!("{by} \u{b7} {about}"), cx).min_w_0()),
+                        .flex_wrap()
+                        .gap_x(px(4.))
+                        .when(!by.is_empty(), |row| {
+                            let id = SharedString::from(format!("by {number}"));
+                            let card = Card::person(&version.created_by, by.clone());
+                            row.child(who::chip(id, card, 16., cx))
+                                .child(quiet("\u{b7}", cx))
+                        })
+                        .child(quiet(about, cx).min_w_0()),
                 )
                 .children(
                     version

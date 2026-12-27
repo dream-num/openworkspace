@@ -241,7 +241,7 @@ impl Groups {
         let to = one.route();
         let id = SharedString::from(to.path.join("/"));
         let sign = match one {
-            Listed::Group(group) => portrait(group, 32., cx),
+            Listed::Group(group) => preview(group, cx).into_any_element(),
             Listed::Star(_) => {
                 let ink = cx.paint().primary;
                 let sign = symbol("star-fill").size(px(18.)).text_color(ink);

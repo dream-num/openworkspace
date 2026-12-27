@@ -23,6 +23,7 @@ use ows_ui::{
     parts::{
         Waits, button, card, chip, column, failed, glyph, input, quiet, row, symbol, waiting_rows,
     },
+    tip::Tip,
 };
 use std::collections::HashMap;
 
@@ -201,13 +202,13 @@ impl Polls {
                 let mark = if new.many {
                     Checkbox::new(id)
                         .checked(on)
-                        .tooltip(label)
+                        .tip(label)
                         .on_click(then)
                         .into_any_element()
                 } else {
                     Radio::new(id)
                         .checked(on)
-                        .tooltip(label)
+                        .tip(label)
                         .on_click(then)
                         .into_any_element()
                 };

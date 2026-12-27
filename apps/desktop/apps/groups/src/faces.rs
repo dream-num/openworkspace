@@ -140,10 +140,11 @@ pub fn portrait(group: &Group, size: f32, cx: &App) -> AnyElement {
         .rounded(px(size * 0.25))
         .bg(cx.paint().surface_container_high)
         .children(rows.iter().map(|count| {
-            let faces = faces
-                .by_ref()
-                .take(*count)
-                .map(|face| person(&face.id, face.name, face.picture, cell, cx).square());
+            let faces = faces.by_ref().take(*count).map(|face| {
+                // The picture is of the group, whose card opens.
+                let face = person(&face.id, face.name, face.picture, cell, cx);
+                face.plain().square()
+            });
             row().gap(px(gap)).children(faces.collect::<Vec<_>>())
         }))
         .into_any_element()

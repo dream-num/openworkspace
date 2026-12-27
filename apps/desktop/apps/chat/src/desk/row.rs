@@ -9,11 +9,11 @@ use gpui::{
     AnimationExt, AnyElement, Context, Div, IntoElement, Pixels, Role, SharedString, Window, div,
     prelude::*, relative,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     MEDIUM, Named, Words,
     desk::{note, says, u},
     parts::{column, row, symbol},
+    tip::Tip,
 };
 use std::rc::Rc;
 
@@ -129,7 +129,7 @@ impl Messages {
             .id("name")
             .max_w_full()
             .hover(Styled::underline)
-            .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+            .tip(said)
             .when(loud, |name| name.font_weight(MEDIUM))
             .when(!loud, |name| name.text_color(tints.soft));
         let under = column()

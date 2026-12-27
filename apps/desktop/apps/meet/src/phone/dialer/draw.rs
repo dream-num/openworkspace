@@ -22,6 +22,8 @@ use ows_ui::{
     fields::{Offer, problem, select},
     parts::{avatar, button, column, glyph, icon_button, quiet, row, symbol},
     people::person,
+    tip::Tip,
+    who::{self, Card},
 };
 
 impl Dialer {
@@ -50,7 +52,7 @@ impl Dialer {
                 .loading(phone.busy)
                 .disabled(!can)
                 .accessibility_label(label.clone())
-                .tooltip(label)
+                .tip(label)
                 .icon(glyph("call-fill"))
                 .on_click(cx.listener(|this, _, _, cx| this.dial(cx)))
                 .named("dial"),
@@ -65,7 +67,8 @@ impl Dialer {
             Some(user) => {
                 let picture = self.names.read(cx).member(user);
                 let picture = picture.and_then(|member| member.picture.clone());
-                person(user, one.name.clone(), picture, 24., cx).into_any_element()
+                let face = person(user, one.name.clone(), picture, 24., cx);
+                face.plain().into_any_element()
             }
             None => avatar(one.name.clone(), None::<String>, 24.).into_any_element(),
         };
@@ -172,7 +175,9 @@ impl Dialer {
                 let picture = names.member(&user).and_then(|one| one.picture.clone());
                 let name = names.name(&user, cx);
                 let number = [("number", self.digits.clone().into())];
-                way.child(person(&user, name.clone(), picture, 28., cx))
+                let card = Card::person(&user, name.clone()).picture(picture);
+                let face = card.face(28., cx);
+                way.child(who::known("who", card, face))
                     .child(strong(name))
                     .child(quiet(cx.text_with("meet.phone.extension", &number), cx))
             }
@@ -288,7 +293,7 @@ impl Dialer {
                     .with_size(icon_of(24.))
                     .size(px(44.))
                     .rounded_full()
-                    .tooltip(cx.text("meet.phone.clearNumber"))
+                    .tip(cx.text("meet.phone.clearNumber"))
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(|this, _, window, cx| {

@@ -155,23 +155,6 @@ pub fn section(tour: &mut Tour, name: &str) {
     settle(tour);
 }
 
-/// Chooses a day in the month that a field shows below itself: the third week of a month always has every day.
-pub fn some_day(tour: &mut Tour, name: &str) {
-    tour.click(name);
-    settle(tour);
-    let field = tour.wait(name);
-    // Low in the window the calendar opens upwards.
-    let down = if field.top() > gpui::px(575.) {
-        -86.
-    } else {
-        172.
-    };
-    tour.click_at(gpui::point(
-        field.left() + gpui::px(83.),
-        field.top() + gpui::px(down),
-    ));
-    settle(tour);
-}
 /// Begins a project and waits until it is open.
 pub fn fresh(tour: &mut Tour, words: &str) -> String {
     let title = of_now(words);

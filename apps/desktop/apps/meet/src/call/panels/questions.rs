@@ -24,6 +24,7 @@ use ows_ui::{
         small_button, waiting_rows,
     },
     pick::choice_button,
+    tip::Tip,
 };
 
 // `INTERACTION_LIMITS` of `platform/core/src/call-interaction.ts`.
@@ -176,7 +177,7 @@ impl Questions {
             .icon(glyph("arrow_upward").size(px(16.)))
             .worded(question.upvotes.to_string())
             .accessibility_label(cx.text("meet.call.upvote"))
-            .tooltip(cx.text("meet.call.upvote"))
+            .tip(cx.text("meet.call.upvote"))
             .disabled(hidden || self.doing.busy)
             .when(mine, |button| button.primary())
             .on_click(cx.listener(move |this, _, window, cx| this.vote(&voted, window, cx)))

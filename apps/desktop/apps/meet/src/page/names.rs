@@ -6,6 +6,7 @@ use ows_ui::{
     Calls, Paints, Words, Workspace,
     parts::{quiet, row},
     people::person,
+    who::{self, Card, Known},
 };
 use std::{collections::HashMap, time::Duration};
 
@@ -112,18 +113,27 @@ pub fn faces(names: &Entity<Names>, ids: &[String], most: usize, cx: &App) -> Di
         .children((more > 0).then(|| quiet(format!("+{more}"), cx).pl(px(4.))))
 }
 
-/// A person in a line of text: their picture and their name.
-pub fn chip(names: &Entity<Names>, id: &str, cx: &App) -> Div {
-    line(names, id, 20., cx)
-}
-/// The same with a picture of this size, as a list of people has it.
-pub fn line(names: &Entity<Names>, id: &str, size: f32, cx: &App) -> Div {
+/// Who has this id, as their card knows them.
+fn card(names: &Entity<Names>, id: &str, cx: &App) -> Card {
     let names = names.read(cx);
-    let name = names.name(id, cx);
-    let picture = names.member(id).and_then(|member| member.picture.clone());
+    let member = names.member(id);
+    Card::person(id, names.name(id, cx))
+        .picture(member.and_then(|member| member.picture.clone()))
+        .email(member.and_then(|member| member.email.clone()))
+}
+/// A person in a line of text: their picture and their name, which open their card. `place` tells it from another one
+/// of theirs beside it.
+pub fn chip(names: &Entity<Names>, place: &str, id: &str, cx: &App) -> Known {
+    let key = SharedString::from(format!("{place} {id}"));
+    who::chip(key, card(names, id, cx), 24., cx)
+}
+/// A person in a list of people, with a picture of this size. Both open their card.
+pub fn line(names: &Entity<Names>, id: &str, size: f32, cx: &App) -> Div {
+    let card = card(names, id, cx);
+    let face = card.face(size, cx);
     row()
-        .gap(px(if size < 24. { 6. } else { 8. }))
+        .gap(px(8.))
         .min_w_0()
-        .child(person(id, name.clone(), picture, size, cx))
-        .child(div().min_w_0().truncate().child(ows_ui::cut::cut(name)))
+        .child(who::known("face", card.clone(), face))
+        .child(who::name("name", card, cx))
 }

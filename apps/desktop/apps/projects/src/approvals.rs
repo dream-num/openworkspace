@@ -14,12 +14,12 @@ use ows_ui::{
         Ask, Pressed, Worded, card, column, confirm, glyph, icon_button, quiet, row, small_button,
         waiting_rows,
     },
-    people::person,
     pieces::{filter, list_head},
+    who::{self, Card},
 };
 
 use crate::{
-    bits::{nothing, request_chip, small},
+    bits::{face_of, nothing, request_chip, small, whose},
     goal::{Asked, Goal, Record, Request, Room, Step},
     link,
     sources::Kind,
@@ -64,7 +64,8 @@ impl Requests {
         let active = active.filter(|_| request.status == "pending");
         let stage = match active {
             Some(step) => row()
-                .gap(px(8.))
+                .flex_wrap()
+                .gap_x(px(4.))
                 .child(
                     div()
                         .min_w_0()
@@ -75,7 +76,11 @@ impl Requests {
                     step.assigned_users
                         .iter()
                         .take(3)
-                        .map(|user| person(&user.user_id, user.name.clone(), None, 20., cx)),
+                        .enumerate()
+                        .map(|(at, user)| {
+                            let who = (user.user_id.as_str(), user.name.as_str());
+                            whose(("asked", at), who, None, 20., cx)
+                        }),
                 ),
             None if request.status == "returned" => row().child(cx.text("projects.approval.edit")),
             None => row().child(quiet("\u{2014}", cx)),
@@ -92,16 +97,20 @@ impl Requests {
         if self.goal.read(cx).room != Room::Whole {
             // Whose it is and where it is, under its title.
             let at = active.map(|step| step.label.clone());
-            let name = Some(request.requester_name.clone());
-            let lead = [name, at].into_iter().flatten().collect::<Vec<_>>();
+            let who = (
+                request.requester_id.as_str(),
+                request.requester_name.as_str(),
+            );
+            let card = Card::person(who.0, who.1);
+            let lead = row()
+                .gap(px(4.))
+                .text_size(px(12.))
+                .line_height(px(18.))
+                .text_color(paint.on_surface_variant)
+                .child(who::name("name", card, cx))
+                .children(at.map(|at| small(format!("\u{b7} {at}"), false, cx)));
             return line
-                .child(person(
-                    &request.requester_id,
-                    request.requester_name.clone(),
-                    None,
-                    32.,
-                    cx,
-                ))
+                .child(face_of("face", who, None, 32., cx))
                 .child(
                     column()
                         .flex_1()
@@ -112,7 +121,7 @@ impl Requests {
                                 .font_weight(MEDIUM)
                                 .child(ows_ui::cut::cut(request.title.clone())),
                         )
-                        .child(small(lead.join(" \u{b7} "), false, cx)),
+                        .child(lead),
                 )
                 .child(request_chip(&request.status, cx))
                 .named(format!("request {}", request.title))
@@ -130,25 +139,13 @@ impl Requests {
                 )
                 .children(template.map(|name| small(name, false, cx))),
         )
-        .child(
-            row()
-                .w(px(150.))
-                .min_w_0()
-                .gap(px(8.))
-                .child(person(
-                    &request.requester_id,
-                    request.requester_name.clone(),
-                    None,
-                    24.,
-                    cx,
-                ))
-                .child(
-                    div()
-                        .min_w_0()
-                        .truncate()
-                        .child(ows_ui::cut::cut(request.requester_name.clone())),
-                ),
-        )
+        .child(row().w(px(150.)).min_w_0().child(whose(
+            "requester",
+            (&request.requester_id, &request.requester_name),
+            None,
+            24.,
+            cx,
+        )))
         .child(stage.w(px(170.)).min_w_0())
         .child(quiet(cx.short(request.updated_at), cx).w(px(90.)))
         .child(row().w(px(100.)).child(request_chip(&request.status, cx)))
@@ -223,13 +220,6 @@ impl Render for Requests {
             icon_button("approval-center", "approval", words)
         };
         let center = center.on_click(to_center).named("approval-center");
-        let refresh = icon_button(
-            "refresh-requests",
-            "refresh",
-            cx.text("projects.panel.refresh"),
-        )
-        .on_click(cx.listener(|this, _, _, cx| this.goal.update(cx, |goal, cx| goal.read(cx))))
-        .named("refresh-requests");
         let shown = all
             .iter()
             .filter(|one| of(self.filter, one))
@@ -277,7 +267,6 @@ impl Render for Requests {
                     .child(row().gap(px(4.)).children(chips))
                     .child(div().flex_1())
                     .child(center)
-                    .child(refresh)
                     .children(acts)
             } else if acts.is_none() {
                 // A project nobody may change has nothing to begin here: two icons need no line of their own.
@@ -287,14 +276,12 @@ impl Render for Requests {
                     .gap(px(8.))
                     .child(line.children(chips))
                     .child(center)
-                    .child(refresh)
             } else {
                 let acts = row()
                     .gap(px(8.))
                     .children(acts)
                     .child(div().flex_1())
-                    .child(center)
-                    .child(refresh);
+                    .child(center);
                 column()
                     .gap(px(10.))
                     .child(row().flex_wrap().gap(px(4.)).children(chips))
@@ -330,7 +317,7 @@ fn answers(request: &Request) -> Vec<(String, String)> {
 
 fn draw_step(step: &Step, cx: &App) -> impl IntoElement + use<> {
     let paint = cx.paint();
-    let decided = step.decisions.iter().map(|one| {
+    let decided = step.decisions.iter().enumerate().map(|(at, one)| {
         let known = step
             .assigned_users
             .iter()
@@ -346,8 +333,7 @@ fn draw_step(step: &Step, cx: &App) -> impl IntoElement + use<> {
             .child(
                 row()
                     .gap(px(8.))
-                    .child(person(&one.user_id, name.clone(), None, 20., cx))
-                    .child(div().child(name))
+                    .child(whose(("decided", at), (&one.user_id, &name), None, 20., cx))
                     .child(small(how, false, cx))
                     .child(small(cx.long(one.decided_at), false, cx)),
             )
@@ -363,11 +349,10 @@ fn draw_step(step: &Step, cx: &App) -> impl IntoElement + use<> {
         .assigned_users
         .iter()
         .filter(|_| decided.is_empty())
-        .map(|user| {
-            row()
-                .gap(px(8.))
-                .child(person(&user.user_id, user.name.clone(), None, 20., cx))
-                .child(div().child(user.name.clone()))
+        .enumerate()
+        .map(|(at, user)| {
+            let who = (user.user_id.as_str(), user.name.as_str());
+            whose(("waits", at), who, None, 20., cx)
         });
     let waits = waits.collect::<Vec<_>>();
     let state = cx.text(&format!("projects.approval.step.{}", step.status));
@@ -454,14 +439,13 @@ pub fn preview(goal: &Entity<Goal>, one: &Asked, window: &mut Window, cx: &mut A
                         row()
                             .gap(px(8.))
                             .child(request_chip(&request.status, cx))
-                            .child(person(
-                                &request.requester_id,
-                                request.requester_name.clone(),
+                            .child(whose(
+                                "requester",
+                                (&request.requester_id, &request.requester_name),
                                 None,
                                 24.,
                                 cx,
                             ))
-                            .child(div().child(request.requester_name.clone()))
                             .child(quiet(cx.long(request.created_at), cx)),
                     )
                     .children(said)

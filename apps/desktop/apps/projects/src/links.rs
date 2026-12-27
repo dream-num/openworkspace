@@ -17,13 +17,12 @@ use ows_ui::{
         Ask, Pressed, Worded, card, column, confirm, field, glyph, quiet, row, small_button,
         symbol, toast, toast_problem, waiting_rows,
     },
-    people::person,
     pieces::{list_head, star},
 };
 use serde_json::json;
 
 use crate::{
-    bits::{assistant, head, nothing, plain_chip, small},
+    bits::{assistant, head, nothing, plain_chip, small, whose},
     form::written,
     goal::{Goal, Record, bound, name_of, zone},
     link,
@@ -224,16 +223,8 @@ impl Links {
             }
         };
         let owner = item.owner.as_ref().map(|owner| {
-            row()
-                .gap(px(6.))
-                .child(person(
-                    &owner.id,
-                    owner.name.clone(),
-                    owner.picture.clone(),
-                    24.,
-                    cx,
-                ))
-                .child(div().truncate().child(ows_ui::cut::cut(owner.name.clone())))
+            let who = (owner.id.as_str(), owner.name.as_str());
+            whose("owner", who, owner.picture.clone(), 24., cx)
         });
         let state = (!item.status.is_empty()).then(|| {
             plain_chip(
@@ -267,7 +258,7 @@ impl Links {
                     .font_weight(MEDIUM)
                     .child(ows_ui::cut::cut(item.title.clone())),
             )
-            .child(row().w(px(170.)).children(owner))
+            .child(row().w(px(170.)).min_w_0().children(owner))
             .child(div().w(px(170.)).child(small(when, false, cx)))
             .child(row().w(px(90.)).children(state))
             .named(format!("linked {}", item.title));
@@ -365,8 +356,8 @@ impl Links {
         let faces = past
             .participants
             .iter()
-            .take(12)
-            .map(|person_| person(&person_.user_id, name_of(person_), None, 24., cx));
+            .enumerate()
+            .map(|(at, one)| whose(("who", at), (&one.user_id, &name_of(one)), None, 20., cx));
         let lines =
             PARTS
                 .iter()
@@ -470,8 +461,8 @@ fn draw_project(project: &Project, cx: &App) -> AnyElement {
     let faces = project
         .participants
         .iter()
-        .take(12)
-        .map(|one| person(&one.user_id, name_of(one), None, 24., cx));
+        .enumerate()
+        .map(|(at, one)| whose(("who", at), (&one.user_id, &name_of(one)), None, 24., cx));
     column()
         .gap(px(8.))
         .children(project.summary.clone().map(|summary| div().child(summary)))

@@ -33,8 +33,9 @@ use ows_ui::{
         Ask, Waits, button, card, column, empty, failed, glyph, heading, icon_button, main_head,
         quiet, row, symbol, toast_with, waiting_rows,
     },
-    people::{self, person},
+    people,
     pieces::{ground, page},
+    who::{self, Card},
     workspace::open_in_browser,
 };
 use serde_json::Value;
@@ -74,24 +75,26 @@ enum Decision {
     Decline,
 }
 
-/// Who asks, as they are shown everywhere: a person, an agent by its face, or a program.
+/// Who asks, as they are shown everywhere: a person who can be opened, an agent by its face, or a program.
 pub fn asker(request: &Request, picture: Option<String>, size: f32, cx: &App) -> Div {
     let asker = &request.asker;
+    let line = row().gap(px(8.)).min_w_0();
+    if request.app.is_none() && asker.kind == "person" {
+        let card = Card::person(&asker.id, &asker.name).picture(picture);
+        return line.child(who::chip("asker", card, 24., cx));
+    }
     let face = asker.face.as_ref().map(|face| people::Face {
         shape: face.shape.clone(),
         color: face.color.clone(),
         eyes: face.eyes.clone(),
     });
     let face: AnyElement = match (&request.app, asker.kind.as_str()) {
-        (None, "person") => {
-            person(&asker.id, asker.name.clone(), picture, size, cx).into_any_element()
-        }
         (None, "agent") => {
             people::agent(&asker.id, asker.name.clone(), face, "waiting", size).into_any_element()
         }
         _ => notice::mark("app-agent", size, cx).into_any_element(),
     };
-    row().gap(px(8.)).min_w_0().child(face).map(|line| {
+    line.child(face).map(|line| {
         let who = asked::who(request).to_owned();
         if size < 20. {
             line.child(quiet(who, cx).flex_none())
@@ -503,14 +506,12 @@ impl One {
                             .flex_none()
                             .text_color(cx.paint().success),
                     )
-                    .child(person(
-                        &vote.id,
-                        vote.name.clone(),
-                        self.picture(&vote.id),
+                    .child(who::chip(
+                        SharedString::from(format!("vote {}", vote.id)),
+                        Card::person(&vote.id, &vote.name).picture(self.picture(&vote.id)),
                         20.,
                         cx,
                     ))
-                    .child(vote.name.clone())
                     .children(vote.reason.clone().map(|reason| quiet(reason, cx)))
             });
             let votes: Vec<_> = votes.collect();
@@ -548,7 +549,11 @@ impl One {
                     .flex_wrap()
                     .gap(px(8.))
                     .child(quiet(cx.text("notices.request.from"), cx))
-                    .child(asker(request, self.picture(&request.asker.id), 24., cx))
+                    .child(
+                        asker(request, self.picture(&request.asker.id), 24., cx)
+                            .relative()
+                            .named("asker"),
+                    )
                     .child(div().flex_1())
                     .child(state(request, cx)),
             )
@@ -599,12 +604,18 @@ impl One {
 fn details(request: &Request, cx: &App) -> Vec<Fact> {
     let language = cx.language();
     let mut rows: Vec<Fact> = vec![];
-    let mut put = |id: &str, value: SharedString| {
-        rows.push((cx.text(&format!("notices.request.{id}")), value));
-    };
+    let label = |id: &str| cx.text(&format!("notices.request.{id}"));
     if request.app.is_some() {
-        put("fact.for", request.asker.name.clone().into());
+        let asker = &request.asker;
+        let shown = if asker.kind == "person" {
+            let card = Card::person(&asker.id, &asker.name);
+            who::chip("for", card, 24., cx).into_any_element()
+        } else {
+            asker.name.clone().into_any_element()
+        };
+        rows.push((label("fact.for"), shown));
     }
+    let mut put = |id: &str, value: SharedString| rows.push((label(id), value.into_any_element()));
     // The id of a file whose name is not to be known tells a person nothing. That of a definition is its name.
     let word = request.resource.as_ref().filter(|_| definition(request));
     if let Some(word) = word {
@@ -633,12 +644,13 @@ fn details(request: &Request, cx: &App) -> Vec<Fact> {
         put("fact.until", cx.long(request.expires_at as i64));
     }
     if let Some(by) = &request.decided_by {
-        let mut said = by.name.clone();
-        if let Some(at) = request.decided_at {
-            said += &format!(" \u{b7} {}", cx.long(at as i64));
-        }
-        put("fact.decidedBy", said.into());
+        let at = request.decided_at;
+        let at = at.map(|at| format!("\u{b7} {}", cx.long(at as i64)));
+        let who = who::chip("decided", Card::person(&by.id, &by.name), 24., cx);
+        let shown = row().flex_wrap().gap_x(px(4.)).child(who).children(at);
+        rows.push((label("fact.decidedBy"), shown.into_any_element()));
     }
+    let mut put = |id: &str, value: SharedString| rows.push((label(id), value.into_any_element()));
     if request.system_message.as_deref() == Some("organizationReview") {
         let why = cx.text("notices.request.organizationReview");
         put("fact.review", why);

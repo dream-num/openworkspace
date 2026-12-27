@@ -28,6 +28,7 @@ use ows_ui::{
     },
     people::person,
     pick::small_choice_button,
+    who::{Card, Knows},
 };
 use std::ops::Range;
 
@@ -51,24 +52,33 @@ fn read_or<T>(
     }
 }
 
-/// A person's line in one of these lists: the face, the name and the cells of the columns.
+/// A person's line in one of these lists: the face, the name and the cells of the columns. The line opens them beside
+/// the list, and their face and name show their card under the pointer.
 fn person_line(
     id: &str,
-    name: &str,
-    face: impl IntoElement,
+    card: Card,
     cells: Vec<(f32, String)>,
     open: bool,
     cx: &App,
 ) -> Stateful<Div> {
     let quiet = cx.paint().on_surface_variant;
-    line(id, name, open, 44., cx)
+    let face = if card.id.contains(':') {
+        avatar(card.name.clone(), card.picture.clone(), FACE)
+    } else {
+        // Someone of the organization has the picture of the directory where the line brings none.
+        person(&card.id, card.name.clone(), card.picture.clone(), FACE, cx)
+    };
+    let face = face.of(card.clone()).known();
+    let name = div().relative().min_w_0().truncate();
+    let name = name.child(cut(card.name.clone())).knows(card.clone());
+    line(id, &card.name, open, 44., cx)
         .child(
             div()
                 .flex_none()
                 .size(px(FACE))
                 .child(ringed(face, open, cx)),
         )
-        .child(cell(share::NAME, name.to_owned()))
+        .child(row().flex_1().flex_grow(share::NAME).min_w_0().child(name))
         .children(
             cells
                 .into_iter()
@@ -161,8 +171,10 @@ impl Contacts {
                     if narrow {
                         cells.truncate(1);
                     }
-                    let face = avatar(one.name.clone(), one.photo.clone(), 32.);
                     let (id, saved, other) = (one.id.clone(), one.saved, one.id.clone());
+                    let kind = if saved { "contact" } else { "other" };
+                    let card = Card::person(format!("{kind}:{id}"), &one.name);
+                    let card = card.picture(one.photo.clone());
                     let shown = if saved {
                         id.clone()
                     } else {
@@ -177,7 +189,7 @@ impl Contacts {
                     } else {
                         row().ml(px(-8.)).child(self.draw_add(other, &one.name, cx))
                     };
-                    person_line(&one.id, &one.name, face, cells, self.shows(&shown), cx)
+                    person_line(&one.id, card, cells, self.shows(&shown), cx)
                         .child(div().flex_none().w(px(ADD)).child(last))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             if saved {
@@ -224,7 +236,7 @@ impl Contacts {
                     } else {
                         one.email.clone()
                     };
-                    let face = avatar(name.clone(), None::<String>, 32.);
+                    let card = Card::person(&shown, name);
                     let (added, dismissed) = (one.id.clone(), one.id.clone());
                     let cells = vec![(share::EMAIL, reach)];
                     let tools = row()
@@ -261,7 +273,7 @@ impl Contacts {
                                 }))
                                 .named(format!("dismiss {name}")),
                         );
-                    person_line(&one.id, name, face, cells, self.shows(&shown), cx)
+                    person_line(&one.id, card, cells, self.shows(&shown), cx)
                         .child(tools)
                         .on_click(cx.listener(move |this, _, _, cx| this.open_card(&shown, cx)))
                         .named(format!("other {name}"))
@@ -408,9 +420,10 @@ impl Contacts {
         if self.shown.is_some() {
             cells.truncate(1);
         }
-        let face = person(&one.id, one.name.clone(), one.picture.clone(), 32., cx);
+        let card = Card::person(&one.id, &one.name).picture(one.picture.clone());
+        let card = card.email(one.email.clone());
         let id = one.id.clone();
-        let line = person_line(&one.id, &one.name, face, cells, self.shows(&id), cx)
+        let line = person_line(&one.id, card, cells, self.shows(&id), cx)
             .on_click(cx.listener(move |this, _, _, cx| this.open_card(&id, cx)))
             .named(format!("member {}", one.name));
         Some(line.into_any_element())
@@ -449,9 +462,8 @@ impl Contacts {
                     if self.shown.is_some() {
                         cells.truncate(1);
                     }
-                    let face = avatar(one.name.full.clone(), None::<String>, 32.);
-                    let name = &one.name.full;
-                    person_line(&one.id, name, face, cells, self.shows(&shown), cx)
+                    let card = Card::person(&shown, &one.name.full);
+                    person_line(&one.id, card, cells, self.shows(&shown), cx)
                         .on_click(cx.listener(move |this, _, _, cx| this.open_card(&shown, cx)))
                         .named(format!("external {}", one.name.full))
                 })

@@ -11,7 +11,7 @@ use ows_ui::{
     fields::{Offer, problem, select},
     open,
     parts::{Waits, button, column, field, heading, input, large, quiet, row},
-    people::person,
+    who::{Card, chip},
 };
 
 /// The longest message the workspace takes.
@@ -104,10 +104,8 @@ impl Render for Asking {
                         cx,
                     ))
                     .children(votes.into_iter().map(|vote| {
-                        row()
-                            .gap(px(6.))
-                            .child(person(&vote.id, vote.name.clone(), None, 20., cx))
-                            .child(vote.name)
+                        let id = SharedString::from(format!("vote {}", vote.id));
+                        row().child(chip(id, Card::person(vote.id, vote.name), 20., cx))
                     }))
                 })
                 .child(

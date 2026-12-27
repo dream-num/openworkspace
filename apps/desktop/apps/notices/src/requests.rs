@@ -161,8 +161,12 @@ impl Requests {
         let when = request.decided_at.unwrap_or(request.created_at);
         let picture = self.pictures.get(&request.asker.id).cloned().flatten();
         // What it is about, so that two from one person are told apart before either is opened.
-        let about = asked::about(request)
-            .map(|about| quiet(format!("\u{b7} {about}"), cx).min_w_0().truncate());
+        let about = asked::about(request).map(|about| {
+            quiet(format!("\u{b7} {about}"), cx)
+                .pl(px(4.))
+                .min_w_0()
+                .truncate()
+        });
         row()
             .id(name.clone())
             .role(Role::Button)
@@ -192,7 +196,13 @@ impl Requests {
                             .text_ellipsis()
                             .child(title),
                     )
-                    .child(asker(request, picture, 16., cx).gap(px(6.)).children(about)),
+                    .child(
+                        row()
+                            .min_w_0()
+                            .text_color(paint.on_surface_variant)
+                            .child(asker(request, picture, 16., cx).gap(px(6.)))
+                            .children(about),
+                    ),
             )
             .child(
                 column()

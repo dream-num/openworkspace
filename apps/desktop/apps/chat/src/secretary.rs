@@ -16,7 +16,6 @@ use gpui_component::{
     Disableable,
     button::ButtonVariants,
     popover::{Popover, PopoverState},
-    tooltip::Tooltip,
 };
 use ows_api::chat;
 use ows_client::Api;
@@ -26,6 +25,7 @@ use ows_ui::{
         Parts, Waits, Worded, button, column, glyph, quiet, row, small_button, symbol, tiny_button,
     },
     people,
+    tip::Tip,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -184,7 +184,8 @@ pub fn received(post: &Post, cx: &App) -> Vec<AnyElement> {
             .bg(paint.surface)
             .border_1()
             .border_color(paint.outline_variant)
-            .tooltip(words)
+            .accessibility_label(words.clone())
+            .tip(words)
             .child(sign);
         let (name, whose, face) = (name.clone(), whose.clone(), face.clone());
         let profile =
@@ -520,7 +521,7 @@ pub fn marker(room: &Room, drafts: &[Prepared], cx: &App) -> Option<AnyElement> 
         .relative()
         .flex_none()
         .child(symbol("checklist").size(px(16.)))
-        .tooltip(move |window, cx| Tooltip::new(words.clone()).build(window, cx))
+        .tip(words)
         .on_click(move |_, window, cx| {
             cx.stop_propagation();
             open(place.route(), window, cx);

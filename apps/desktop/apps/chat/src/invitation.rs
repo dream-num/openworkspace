@@ -5,12 +5,12 @@ use gpui::{
     AnyElement, App, Hsla, Image, ImageFormat, ImageSource, IntoElement, ParentElement, Rgba,
     SharedString, Styled, img, prelude::*, px, rgb,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Named, Paints, Words, Workspace,
     look::over,
     open_link,
     parts::{column, row, symbol},
+    tip::Tip,
 };
 use std::sync::{Arc, Mutex};
 
@@ -73,7 +73,7 @@ pub fn draw(id: &str, link: String, cx: &App) -> AnyElement {
                 .on_click(move |_, window, cx| open_link(&link, window, cx)),
             false => {
                 let waits = cx.text("chat.meetingWaits");
-                card.tooltip(move |window, cx| Tooltip::new(waits.clone()).build(window, cx))
+                card.tip(waits)
             }
         })
         .child(

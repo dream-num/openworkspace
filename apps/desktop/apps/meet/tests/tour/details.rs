@@ -4,6 +4,7 @@ use super::{
     Style, ask, begin, meeting, moment, open, prepared, press, press_settled, reach, said,
     until_told, walks,
 };
+use gpui::{point, px};
 use ows_client::{Address, Api, Client};
 use ows_ui::tour::Tour;
 use serde_json::{Value, json};
@@ -136,7 +137,22 @@ fn inviting(style: Style) {
     until_so(&mut tour, &id, |meeting| {
         meeting["invitees"].as_array().unwrap().len() == 1
     });
+    // Their card opens under the pointer, and stays once their name was pressed.
+    let (line, card) = (tour.wait(&format!("who {grace}")), format!("card {grace}"));
+    // At the end of the line the card is never over the pointer, wherever it finds room.
+    let aside = format!("person {grace}");
+    tour.hover_at(point(line.left() + px(14.), line.center().y));
+    tour.wait(&card);
+    tour.shot("card");
+    tour.hover(&aside);
+    tour.wait_gone(&card);
+    tour.click_at(point(line.left() + px(60.), line.center().y));
+    tour.wait(&card);
+    tour.hover(&aside);
+    tour.pass(Duration::from_millis(700));
+    assert!(tour.sees(&card), "a press keeps it");
     tour.click(&format!("person {grace}"));
+    tour.wait_gone(&card);
     tour.wait("cohost");
     tour.shot("person");
     tour.click("cohost");

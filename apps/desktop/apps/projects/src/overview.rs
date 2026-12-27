@@ -15,11 +15,10 @@ use ows_ui::{
         Pressed, Worded, card, chip, column, failed, glyph, measured, quiet, row, small_button,
         symbol, waiting_rows,
     },
-    people::person,
 };
 
 use crate::{
-    bits::{event_ties, head, leads, line, place, plain_chip, request_chip, small},
+    bits::{event_ties, head, leads, line, place, plain_chip, request_chip, small, told, whose},
     brief::Brief,
     checks::Checks,
     dashboard::change,
@@ -200,10 +199,9 @@ impl Overview {
         let body = match next {
             Some((title, status, urgent, who, to, notes)) => {
                 let face = who.map(|(id, name)| {
-                    row()
-                        .gap(px(8.))
-                        .child(person(&id, name.clone(), None, 24., cx))
-                        .child(name)
+                    // The face begins where the words do.
+                    let who = whose("next-who", (&id, &name), None, 20., cx);
+                    row().ml(px(-2.)).child(who)
                 });
                 let notes = notes
                     .filter(|notes| !notes.trim().is_empty())
@@ -362,10 +360,10 @@ impl Overview {
                 let due = task
                     .due
                     .map(|due| small(cx.short(due), late, cx).into_any_element());
-                let face = task
-                    .assignee
-                    .as_ref()
-                    .map(|one| small(one.name.clone(), false, cx).into_any_element());
+                let face = task.assignee.as_ref().map(|one| {
+                    let who = whose("who", (&one.id, &one.name), None, 20., cx);
+                    row().ml(px(-2.)).child(who).into_any_element()
+                });
                 line(
                     format!("task {}", task.title),
                     symbol("checklist").size(px(16.)),
@@ -408,12 +406,18 @@ impl Overview {
             format!("{waits} \u{b7} {} \u{b7} {approved}", of("pending"))
         };
         let lines = asked.iter().take(4).map(|one| {
-            let who = format!("{} \u{b7} {}", one.requester_name, cx.short(one.updated_at));
+            let who = (one.requester_id.as_str(), one.requester_name.as_str());
+            let when = format!("\u{b7} {}", cx.short(one.updated_at));
+            let who = row()
+                .ml(px(-2.))
+                .gap(px(4.))
+                .child(whose("who", who, None, 20., cx))
+                .child(small(when, false, cx).flex_none());
             line(
                 format!("request {}", one.title),
-                person(&one.requester_id, one.requester_name.clone(), None, 24., cx),
+                symbol(Kind::Request.icon()).size(px(16.)),
                 one.title.clone(),
-                Some(small(who, false, cx).into_any_element()),
+                Some(who.into_any_element()),
                 Some(request_chip(&one.status, cx).into_any_element()),
                 Some(Route::of(["approvals", one.id.as_str()])),
                 cx,
@@ -563,15 +567,16 @@ impl Overview {
             if let Some(duty) = one.responsibility.as_ref().filter(|duty| !duty.is_empty()) {
                 words.push_str(&format!(" \u{b7} {duty}"));
             }
-            line(
-                format!("member {name}"),
-                person(&one.user_id, name.clone(), None, 24., cx),
-                name,
-                Some(small(words, false, cx).into_any_element()),
-                None,
-                None,
-                cx,
-            )
+            row()
+                .id(SharedString::from(format!("member {name}")))
+                .relative()
+                .min_h(px(44.))
+                .gap(px(12.))
+                .ml(px(-2.))
+                .justify_between()
+                .child(whose("who", (&one.user_id, &name), None, 32., cx))
+                .child(small(words, false, cx).min_w_0())
+                .named(format!("member {name}"))
         });
         let title = format!(
             "{} \u{b7} {}",
@@ -636,22 +641,17 @@ impl Overview {
         let lines = all.iter().take(3).map(|(title, binding, at)| {
             let who = goal.person(&binding.added_by).map(name_of);
             let who = who.unwrap_or_else(|| cx.text("projects.summary.member").to_string());
-            let words = cx.text_with(
-                "projects.summary.linked",
-                &[
-                    ("name", who.clone().into()),
-                    ("title", title.clone().into()),
-                ],
-            );
-            line(
-                format!("change {title}"),
-                person(&binding.added_by, who, None, 24., cx),
-                words,
-                None,
-                Some(small(cx.short(*at), false, cx).into_any_element()),
-                None,
-                cx,
-            )
+            let who = whose("who", (&binding.added_by, &who), None, 20., cx);
+            let words = told(who, "projects.summary.linked", &[("title", title)], cx);
+            row()
+                .id(SharedString::from(binding.id.clone()))
+                .relative()
+                .min_h(px(44.))
+                .gap(px(12.))
+                .ml(px(-2.))
+                .child(words.flex_1())
+                .child(small(cx.short(*at), false, cx).flex_none())
+                .named(format!("change {title}"))
         });
         let lines = lines.collect::<Vec<_>>();
         (!lines.is_empty()).then(|| {

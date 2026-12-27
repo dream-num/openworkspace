@@ -18,6 +18,7 @@ use ows_ui::{
     desk::{Grid, Put, Spot, Widget, ground, place_all, scaled, u, widget},
     look::over,
     parts::{Waits, button, column, framed, measured, row, switch, symbol, waiting},
+    tip::Tip,
 };
 use std::{cell::RefCell, collections::HashMap, rc::Rc, time::Duration};
 
@@ -408,9 +409,7 @@ impl Looks {
             .role(Role::RadioButton)
             .aria_label(label)
             .aria_selected(chosen)
-            .tooltip(move |window, cx| {
-                gpui_component::tooltip::Tooltip::new(said.clone()).build(window, cx)
-            })
+            .tip(said)
             .tab_index(0)
             .relative()
             .flex_1()

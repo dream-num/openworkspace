@@ -270,7 +270,11 @@ impl CallView {
                     .children(panel),
             )
             // A panel that covers the stage leaves the controls where they are.
-            .child(self.bar(self.width, cx))
+            .child(
+                self.bar(self.width, cx)
+                    .relative()
+                    .child(ows_ui::clear::foot()),
+            )
     }
 
     fn quiet_middle(&self, cx: &App) -> Div {

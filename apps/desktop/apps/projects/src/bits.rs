@@ -1,14 +1,18 @@
 //! Small parts several sections draw alike.
 
 use gpui::{
-    AnyElement, App, Div, Entity, FontWeight, IntoElement, ParentElement, SharedString, Styled,
-    Window, div, prelude::*, px,
+    AnyElement, App, Div, ElementId, Entity, FontWeight, IntoElement, ParentElement, SharedString,
+    Styled, Window, div, prelude::*, px,
 };
 use gpui_component::{Icon, Sizable, button::ButtonVariants};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Named, Paints, Route, Words, open,
-    parts::{Pressed, Worded, chip, column, empty, glyph, icon_button, row, small_button, symbol},
+    MEDIUM, Named, Paints, Route, Words, open,
+    parts::{
+        Pressed, Worded, avatar, chip, column, empty, glyph, icon_button, row, sized, small_button,
+    },
+    people::person,
+    who::{self, Card},
 };
 use serde_json::json;
 
@@ -31,9 +35,7 @@ pub fn assistant(words: impl Into<String>) -> Route {
 
 /// The sign of a project, the page's folder. One of its own for each would say nothing, as nobody chose it.
 pub fn project_sign(size: f32, cx: &App) -> Icon {
-    symbol("folder_special")
-        .size(px(size))
-        .text_color(cx.paint().primary)
+    sized("folder_special", size).text_color(cx.paint().primary)
 }
 
 /// The title of a part with what leads on from it.
@@ -104,6 +106,68 @@ pub fn event_ties(goal: &Project, event: &Item, cx: &App) -> Option<AnyElement> 
             .into_any_element(),
     )
 }
+/// Somebody who is named, as the page's chip: their card opens under the pointer, and stays for a press. Whoever has no
+/// account is a name alone.
+pub fn whose(
+    at: impl Into<ElementId>,
+    (id, name): (&str, &str),
+    picture: Option<String>,
+    size: f32,
+    cx: &App,
+) -> AnyElement {
+    let shown = if id.is_empty() {
+        row()
+            .min_w_0()
+            .gap(px(6.))
+            .text_size(px(13.))
+            .font_weight(MEDIUM)
+            .child(avatar(name.to_owned(), picture, size))
+            .child(
+                div()
+                    .min_w_0()
+                    .truncate()
+                    .child(ows_ui::cut::cut(name.to_owned())),
+            )
+            .into_any_element()
+    } else {
+        let card = Card::person(id, name).picture(picture);
+        who::chip(at, card, size, cx).into_any_element()
+    };
+    div()
+        .relative()
+        .flex()
+        .min_w_0()
+        .max_w_full()
+        .child(shown)
+        .named(format!("who {name}"))
+        .into_any_element()
+}
+/// Their face alone, which does the same.
+pub fn face_of(
+    at: impl Into<ElementId>,
+    (id, name): (&str, &str),
+    picture: Option<String>,
+    size: f32,
+    cx: &App,
+) -> AnyElement {
+    let face = person(id, name.to_owned(), picture.clone(), size, cx).plain();
+    if id.is_empty() {
+        return face.into_any_element();
+    }
+    let card = Card::person(id, name).picture(picture);
+    div()
+        .relative()
+        .flex_none()
+        .child(who::known(at, card, face))
+        .named(format!("who {name}"))
+        .into_any_element()
+}
+/// A sentence with somebody in it, who stands there as that chip. `more` is what else it says.
+pub fn told(who: impl IntoElement, id: &str, more: &[(&'static str, &str)], cx: &App) -> Div {
+    let more = more.iter().map(|(name, value)| (*name, (*value).into()));
+    who::told(id, "name", who, more.collect(), cx)
+}
+
 /// One line of a list: an icon or a face, what it is with something under it, and what stands at its end. With a
 /// route it opens that.
 pub fn line(

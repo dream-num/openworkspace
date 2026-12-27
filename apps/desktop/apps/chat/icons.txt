@@ -12,7 +12,6 @@ folder_open
 folder_open-fill
 format_color_text
 format_quote
-fullscreen_exit
 grid_view
 headphones
 home-fill

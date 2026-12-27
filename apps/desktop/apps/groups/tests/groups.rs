@@ -212,6 +212,7 @@ fn members(look: Look) {
     tour.click("tab members");
     tour.wait("record Grace Hopper");
     later(&mut tour, "list");
+    tour.knows("who Grace Hopper", "Grace Hopper", "add-members");
     step(&mut tour, "add-members", "confirm", "add");
     tour.click("who");
     let who = colleague(&mut tour);

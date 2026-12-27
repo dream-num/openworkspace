@@ -12,7 +12,6 @@ use gpui::{
 use gpui_component::{
     button::{ButtonCustomVariant, ButtonVariants},
     menu::DropdownMenu,
-    tooltip::Tooltip,
 };
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Words,
@@ -21,6 +20,7 @@ use ows_ui::{
         u, waits,
     },
     parts::{base_button, column, menu_choice, menu_item, row, symbol},
+    tip::Tip,
 };
 
 /// Where a row stands.
@@ -336,7 +336,7 @@ fn large_check(label: SharedString, size: f32, busy: bool, tints: &Tints) -> Sta
         .rounded_full()
         .border(u(2.))
         .border_color(ink)
-        .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+        .tip(said)
         .when(!busy, |check| check.cursor_pointer())
         .when(!busy && !tints.sample, |check| check.tab_index(0))
         .hover(move |check| check.bg(ink.opacity(0.12)))

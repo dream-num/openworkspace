@@ -4,8 +4,9 @@
 use crate::{Drive, cover, file::File, place::Place};
 use gpui::{Context, Div, IntoElement, Role, SharedString, Stateful, Window, div, prelude::*, px};
 use ows_ui::{
-    Named, Paints,
+    Named, Paints, Workspace,
     parts::{column, lifted, quiet, row},
+    people::person,
     picture::picture,
 };
 
@@ -95,6 +96,54 @@ impl Drive {
         } else {
             "modified"
         };
+        let name = div()
+            .truncate()
+            .font_weight(ows_ui::MEDIUM)
+            .child(ows_ui::cut::cut(file.name.clone()));
+        let when = quiet(self.cell(when, file, cx), cx).min_w_0().truncate();
+        let signs = self.signs(file, cx).into_iter().take(2);
+        let caption = if self.place == Place::Home {
+            // What stands on Home is there because of what the person did with it: the page has their face before it.
+            let me = &Workspace::of(cx).me.user;
+            let face = person(&me.id, me.name.clone(), me.picture.clone(), 24., cx);
+            column()
+                .h(px(62.))
+                .justify_center()
+                .gap(px(2.))
+                .pl(px(12.))
+                .pr(px(4.))
+                .child(
+                    row()
+                        .h(px(28.))
+                        .gap(px(8.))
+                        .child(self.mark_or_box(file, cx))
+                        .child(name.flex_1().min_w_0())
+                        .child(self.more_button(file, cx)),
+                )
+                .child(
+                    row()
+                        .pr(px(8.))
+                        .gap(px(8.))
+                        .child(face)
+                        .child(when.flex_1())
+                        .children(signs),
+                )
+        } else {
+            row()
+                .h(px(62.))
+                .pl(px(12.))
+                .pr(px(4.))
+                .gap(px(8.))
+                .child(self.mark_or_box(file, cx))
+                .child(
+                    column()
+                        .flex_1()
+                        .min_w_0()
+                        .child(name)
+                        .child(row().gap(px(6.)).child(when).children(signs)),
+                )
+                .child(self.more_button(file, cx))
+        };
         let card = self.card(file, cx).child(
             column()
                 .child(
@@ -106,36 +155,7 @@ impl Drive {
                         .border_color(paint.divider_soft)
                         .child(inside),
                 )
-                .child(
-                    row()
-                        .h(px(62.))
-                        .pl(px(12.))
-                        .pr(px(4.))
-                        .gap(px(8.))
-                        .child(self.mark_or_box(file, cx))
-                        .child(
-                            column()
-                                .flex_1()
-                                .min_w_0()
-                                .child(
-                                    div()
-                                        .truncate()
-                                        .font_weight(ows_ui::MEDIUM)
-                                        .child(ows_ui::cut::cut(file.name.clone())),
-                                )
-                                .child(
-                                    row()
-                                        .gap(px(6.))
-                                        .child(
-                                            quiet(self.cell(when, file, cx), cx)
-                                                .min_w_0()
-                                                .truncate(),
-                                        )
-                                        .children(self.signs(file, cx).into_iter().take(2)),
-                                ),
-                        )
-                        .child(self.more_button(file, cx)),
-                ),
+                .child(caption),
         );
         self.active(card, file, cx)
             .named(format!("file {}", file.name))

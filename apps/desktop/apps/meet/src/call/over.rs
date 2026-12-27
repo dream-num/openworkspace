@@ -235,7 +235,7 @@ impl Over {
             .child(
                 row()
                     .gap(px(16.))
-                    .child(person(&ring.invited_by, name.clone(), picture, 48., cx))
+                    .child(person(&ring.invited_by, name.clone(), picture, 48., cx).plain())
                     .child(
                         column()
                             .min_w_0()

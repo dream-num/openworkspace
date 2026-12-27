@@ -10,13 +10,13 @@ use gpui::{
     Animation, AnimationExt, AnyElement, App, BoxShadow, ClickEvent, Context, Div, ElementId, Hsla,
     IntoElement, Role, SharedString, Stateful, Window, div, ease_out_quint, prelude::*, px,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Look, Named, Paints, When, Words,
     desk::{self, Tints, turned, u},
     open,
     parts::{row, symbol},
     people::person,
+    tip::Tip,
     who::{self, Card},
 };
 use std::{rc::Rc, time::Duration};
@@ -270,7 +270,7 @@ impl Messages {
             .tab_index(0)
             .hover(move |bubble| bubble.bg(inks.hover))
             .focus_visible(move |bubble| bubble.bg(inks.hover))
-            .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+            .tip(said)
             .named(id);
         if !answers {
             return bubble.role(Role::Link).on_click(self.opens(talk));

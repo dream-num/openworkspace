@@ -16,7 +16,6 @@ use ows_api::projects::project_get::Project;
 use ows_ui::{
     Named, Paints, When, Words,
     parts::{Pressed, column, row, symbol, tiny_icon_button},
-    people::person,
 };
 use std::collections::HashMap;
 
@@ -278,20 +277,23 @@ impl Gantt {
                 false,
             ),
         };
-        let face = match &item.assignee {
-            Some(who) => {
-                person(&who.id, who.name.clone(), who.picture.clone(), 22., cx).into_any_element()
-            }
-            None => symbol(if item.done() {
+        // Whose it is stands beside when it is, and says more than a sign of what it is.
+        let byline = item.assignee.as_ref().map(|who| {
+            let picture = who.picture.clone();
+            let who = crate::bits::whose("who", (&who.id, &who.name), picture, 20., cx);
+            row().flex_none().max_w(gpui::relative(0.58)).child(who)
+        });
+        let sign = item.assignee.is_none().then(|| {
+            let icon = if item.done() {
                 "check"
             } else if item.kind == Kind::Task {
                 "checklist"
             } else {
                 "calendar_month"
-            })
-            .size(px(18.))
-            .into_any_element(),
-        };
+            };
+            let sign = symbol(icon).size(px(18.));
+            row().w(px(22.)).flex_none().justify_center().child(sign)
+        });
         // A bar that is out of sight is a click away.
         let wide = f32::from(self.scroll.bounds().size.width);
         let left = -f32::from(self.scroll.offset().x);
@@ -334,13 +336,21 @@ impl Gantt {
             .pressed(paint.focus_ring)
             .hover(|line| line.bg(paint.surface_hover))
             .on_click(cx.listener(move |this, _, window, cx| this.open(&shown, window, cx)))
-            .child(row().w(px(22.)).flex_none().justify_center().child(face))
+            .children(sign)
             .child(
                 column()
                     .flex_1()
                     .min_w_0()
                     .child(div().truncate().child(ows_ui::cut::cut(item.title.clone())))
-                    .child(crate::bits::small(words, urgent, cx)),
+                    .child(
+                        row()
+                            .min_w_0()
+                            .gap(px(4.))
+                            // The face begins where the title does.
+                            .when(byline.is_some(), |line| line.ml(px(-2.)))
+                            .children(byline)
+                            .child(crate::bits::small(words, urgent, cx).min_w_0()),
+                    ),
             )
             .children(seek)
             .named(format!("timed {}", item.title))

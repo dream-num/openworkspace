@@ -70,6 +70,7 @@
   "drive.approvals.noHead": "没有可审批此申请的部门负责人，请选择其他审批人。",
   "drive.approvals.noManager": "你的账号尚未设置有效的直属主管，请选择其他审批人。",
   "drive.approvals.none": "此文件暂无审批记录。",
+  "drive.approvals.onBehalf": "代签，原审批人",
   "drive.approvals.order": "审批顺序",
   "drive.approvals.relatedRequest": "相关审批",
   "drive.approvals.removeApprover": "移除审批人",

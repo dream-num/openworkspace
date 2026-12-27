@@ -6,12 +6,12 @@ use super::{
     tasks::{Task, lanes},
 };
 use gpui::{Context, Div, Role, SharedString, Stateful, Window, div, prelude::*};
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Named, Words,
     cut::cut,
     desk::{Tints, check, figure, head, note, rings, says, title, u},
     parts::{column, row, symbol},
+    tip::Tip,
 };
 
 impl Tasks {
@@ -274,6 +274,6 @@ fn add_button(at: usize, label: SharedString, open: bool, tints: &Tints) -> Stat
         .when(open, |button| button.bg(tints.fill).text_color(tints.on))
         .hover(move |button| button.bg(tints.fill).text_color(tints.on))
         .focus_visible(move |button| button.bg(tints.fill).text_color(tints.on))
-        .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+        .tip(said)
         .child(symbol("add").size(u(18.)))
 }

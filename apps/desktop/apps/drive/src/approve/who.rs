@@ -180,23 +180,23 @@ impl Approving {
             .relative()
             .gap(px(8.))
             .child(quiet(format!("{}", at + 1), cx).w(px(16.)))
-            .child(match &approver.user_id {
-                Some(id) => person(id, label.clone(), None, 20., cx).into_any_element(),
-                None => symbol(match approver.kind.as_str() {
-                    "external" => "mail",
-                    "department_head" => "corporate_fare",
-                    _ => "group",
-                })
-                .size(px(18.))
-                .into_any_element(),
+            .map(|line| match &approver.user_id {
+                Some(id) => {
+                    let who = Card::person(id, label.clone());
+                    let who = chip(SharedString::from(format!("who {at}")), who, 20., cx);
+                    line.child(div().flex_1().min_w_0().child(who))
+                }
+                None => {
+                    let icon = symbol(match approver.kind.as_str() {
+                        "external" => "mail",
+                        "department_head" => "corporate_fare",
+                        _ => "group",
+                    });
+                    let name = div().flex_1().min_w_0().truncate();
+                    line.child(icon.size(px(18.)))
+                        .child(name.child(ows_ui::cut::cut(label.clone())))
+                }
             })
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(label.clone())),
-            )
             .children(up)
             .children(down)
             .child(

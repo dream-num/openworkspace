@@ -16,7 +16,7 @@ use ows_ui::{
 use serde_json::Value;
 
 /// What stands beside its name.
-pub type Fact = (SharedString, SharedString);
+pub type Fact = (SharedString, AnyElement);
 
 pub fn facts(rows: Vec<Fact>, cx: &App) -> Option<Div> {
     let paint = cx.paint();
@@ -182,7 +182,8 @@ fn rows(request: &Request, shown: &Shown, cx: &App) -> Vec<Fact> {
     let file = is(request, FILE);
     let action = calendar(request);
     let mut put = |id: &str, value: SharedString| {
-        rows.push((cx.text(&format!("notices.request.{id}")), value));
+        let label = cx.text(&format!("notices.request.{id}"));
+        rows.push((label, value.into_any_element()));
     };
     let event = shown.calendar.as_ref();
     if let Some(resource) = &request.resource
@@ -338,12 +339,12 @@ fn mail_preview(request: &Request, mail: &Value, cx: &App) -> Div {
     let sender = request.resource.as_ref().map(|it| it.id.clone());
     let sender = sender.or_else(|| mail["mailbox"].as_str().map(str::to_owned));
     if let Some(sender) = sender.filter(|sender| !sender.is_empty()) {
-        rows.push((label("from"), sender.into()));
+        rows.push((label("from"), sender.into_any_element()));
     }
     let shown = request.shown.as_ref();
     let to = shown.and_then(|shown| shown.recipients.clone());
     for (header, addresses) in addressed(&to.unwrap_or_default(), mail) {
-        rows.push((label(header), addresses.join(", ").into()));
+        rows.push((label(header), addresses.join(", ").into_any_element()));
     }
     let text = |field: &str| {
         let text = mail[field].as_str().filter(|text| !text.trim().is_empty());

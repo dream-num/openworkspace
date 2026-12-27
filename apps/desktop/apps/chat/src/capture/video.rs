@@ -25,6 +25,7 @@ use ows_ui::{
         roll::{self, Ended, Review, Roll, Step, rolls},
     },
     parts::{Waits, Worded, button, framed, glyph, menu_choice, quiet, row, small_button, waiting},
+    tip::Tip,
     when, work,
 };
 use std::time::Duration;
@@ -206,7 +207,7 @@ impl Video {
             .icon(glyph(icon))
             .worded(label)
             .accessibility_label(cx.text(title))
-            .tooltip(cx.text(title))
+            .tip(cx.text(title))
             .dropdown_caret(true);
         let roll = self.roll.clone();
         let menu = Button::dropdown_menu(button, move |menu: PopupMenu, _, _| {

@@ -16,14 +16,13 @@ use ows_ui::{
         Pressed, Worded, card, column, empty, glyph, icon_button, menu_item, quiet, row,
         small_button, symbol, waiting_rows,
     },
-    people::person,
     pick::small_choice_button,
     pieces::{finder, list_head, segment, segments},
 };
 
 use crate::{
     axis::{State, state},
-    bits::small,
+    bits::{face_of, small, whose},
     dashboard::change,
     gantt::{Gantt, Unscheduled, show},
     goal::{Goal, Record, Room},
@@ -223,21 +222,8 @@ impl Progressing {
                 ),
             };
             let who = item.assignee.as_ref().map(|who| {
-                row()
-                    .gap(px(6.))
-                    .child(person(
-                        &who.id,
-                        who.name.clone(),
-                        who.picture.clone(),
-                        24.,
-                        cx,
-                    ))
-                    .child(
-                        div()
-                            .min_w_0()
-                            .truncate()
-                            .child(ows_ui::cut::cut(who.name.clone())),
-                    )
+                let picture = who.picture.clone();
+                whose("who", (&who.id, &who.name), picture, 24., cx)
             });
             let (goal, shown) = (self.goal.clone(), item.clone());
             let what = div()
@@ -250,7 +236,7 @@ impl Progressing {
             let whose = item
                 .assignee
                 .as_ref()
-                .map(|who| person(&who.id, who.name.clone(), who.picture.clone(), 24., cx));
+                .map(|who| face_of("who", (&who.id, &who.name), who.picture.clone(), 24., cx));
             row()
                 .id(SharedString::from(item.key()))
                 .relative()
@@ -455,9 +441,6 @@ impl Progressing {
                 });
             div().relative().child(button).named("create")
         });
-        let refresh = icon_button("refresh", "refresh", cx.text("projects.panel.refresh"))
-            .on_click(cx.listener(|this, _, _, cx| this.goal.update(cx, |goal, cx| goal.read(cx))))
-            .named("refresh");
         let (in_line, below) = if whole {
             (narrow, None)
         } else {
@@ -468,7 +451,6 @@ impl Progressing {
             .child(segments(cx).children(views))
             .child(div().flex_1())
             .children(in_line)
-            .child(refresh)
             .children(create);
         column().gap(px(8.)).child(line).children(below)
     }

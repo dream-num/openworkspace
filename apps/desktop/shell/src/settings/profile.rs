@@ -29,6 +29,7 @@ use ows_ui::{
     pieces,
     said::{Kind, Said},
     texts::Given,
+    tip::Tip,
     work,
 };
 use serde::Deserialize;
@@ -351,9 +352,7 @@ impl Profile {
                 .pressed(focus)
                 .when(chosen, |face| face.border_color(ring))
                 .hover(|face| face.border_color(ring))
-                .tooltip(move |window, cx| {
-                    gpui_component::tooltip::Tooltip::new(label.clone()).build(window, cx)
-                })
+                .tip(label)
                 .child(avatar("", Some(path), 44.).square())
                 .named(format!("portrait {id}"))
                 .on_click(cx.listener(move |this, _, window, cx| {

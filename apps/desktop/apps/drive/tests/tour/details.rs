@@ -47,6 +47,7 @@ fn details(look: &str, language: Language) {
     tour.wait(&format!("approver {name}"));
     tour.click("message");
     tour.write("Please look at the numbers.");
+    tour.bring("lock-on-request");
     tour.click("lock-on-request");
     tour.shot("request");
     tour.click("send");

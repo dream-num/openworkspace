@@ -24,6 +24,7 @@ use ows_ui::{
     Named, Paints, When, Words, Workspace, kind, open,
     parts::{Avatar, column, quiet, quiet_cut, row, symbol},
     people::{Face, agent, person},
+    tip::Tip,
     who::{self, Card},
 };
 
@@ -738,9 +739,7 @@ fn reactions(
             })
             .map(|chip| stickers::on_button(chip, &emoji, 14., false, window, cx))
             .child(given.count.unwrap_or(0).to_string())
-            .tooltip(move |window, cx| {
-                gpui_component::tooltip::Tooltip::new(names.clone()).build(window, cx)
-            })
+            .tip(names)
             .on_click(cx.listener({
                 let emoji = emoji.clone();
                 move |this, _, window, cx| this.react(&id, &emoji, window, cx)

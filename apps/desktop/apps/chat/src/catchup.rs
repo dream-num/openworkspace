@@ -11,6 +11,7 @@ use ows_api::{Capability, chat};
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, open,
     parts::{Worded, column, glyph, icon_button, quiet, row, small_button, symbol, tiny_button},
+    tip::Tip,
 };
 use serde_json::Value;
 use std::time::Duration;
@@ -139,7 +140,7 @@ impl CatchUp {
                     .bg(paint.surface)
                     .text_color(paint.primary)
                     .label(number.to_string())
-                    .tooltip(label)
+                    .tip(label)
                     .on_click(move |_, window, cx| open(place.route(), window, cx))
                     .named(format!("catch-up-source {} {number}", at + 1))
             });

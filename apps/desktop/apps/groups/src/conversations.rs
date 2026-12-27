@@ -14,7 +14,6 @@ use ows_ui::cut::cut;
 use ows_ui::{
     pane::{Pane, Room},
     parts::tiny_icon_button,
-    people::person,
     pick::small_choice_button,
     pieces::finder,
 };
@@ -218,20 +217,18 @@ impl Conversations {
         let count = [("count", (topic.post_count as i64).into())];
         let posts = cx.text_with("groups.app.postCount", &count);
         let assigned = topic.assignee_name.as_ref();
-        let assigned = assigned.map(|name| with("groups.app.assignedTo", "name", name, cx));
-        let author = person(
-            &topic.author_id,
-            topic.author_name.clone(),
-            picture(&topic.author_id, cx),
-            20.,
-            cx,
-        );
+        let assigned = assigned.map(|name| {
+            let id = topic.assignee_id.as_deref().unwrap_or_default();
+            let who = somebody((id, name), 20., None, cx);
+            who::told("groups.app.assignedTo", "name", who, vec![], cx).id("assignee")
+        });
+        let author = somebody((&topic.author_id, &topic.author_name), 20., None, cx);
         // In a shared inbox a conversation also has a state, and somebody who looks after it.
         let state = inbox.then(|| {
             quiet_row(cx)
                 .child(symbol(status_icon(&topic.status)).size(px(14.)))
                 .child(div().flex_none().child(status_text(&topic.status, cx)))
-                .children(assigned.map(|words| div().min_w_0().truncate().child(cut(words))))
+                .children(assigned)
         });
         row()
             .id(SharedString::from(format!("topic-{}", topic.id)))
@@ -277,14 +274,7 @@ impl Conversations {
                     )
                     .child(
                         quiet_row(cx)
-                            .child(author)
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .truncate()
-                                    .child(cut(topic.author_name.clone())),
-                            )
+                            .child(div().id("author").flex_1().min_w_0().child(author))
                             .child(div().flex_none().child(posts)),
                     )
                     .children(state),

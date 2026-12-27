@@ -137,7 +137,7 @@ fn plans_the_work() {
         opens(&mut tour, "milestone-name");
         tour.click("milestone-name");
         tour.write("Printed");
-        some_day(&mut tour, "milestone-day");
+        tour.some_day("milestone-day");
         tour.click("of the milestone Print the text");
         tour.shot("milestone");
         tour.click("confirm");

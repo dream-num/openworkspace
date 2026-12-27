@@ -2,6 +2,7 @@
 //! --ignored`. It changes what it made itself and nothing else. With `OWS_TOUR_ALONE=1` the workspace is the tour's
 //! own: then it also begins a conversation and a call, merges every match and empties the trash.
 
+use gpui::{point, px};
 use ows_shell::testing::{colleague, tour};
 use ows_ui::{Language, Workspace, tour::Tour};
 use serde_json::{Value, json};
@@ -419,8 +420,21 @@ impl Walk {
         tour.click("place directory");
         let who = colleague(tour);
         look_for(tour, &who);
-        tour.click(&format!("member {who}"));
+        // Their face and their name show their card under the pointer. A press opens the line, as anywhere on it.
+        let (line, card) = (format!("member {who}"), format!("card {who}"));
+        let at = tour.wait(&line);
+        for right in [32., 72.] {
+            tour.hover_at(point(at.left() + px(right), at.center().y));
+            tour.wait(&card);
+            tour.shot(&format!("card-{right}"));
+            tour.hover("lookup");
+            tour.wait_gone(&card);
+        }
+        tour.hover_at(point(at.left() + px(32.), at.center().y));
+        tour.wait(&card);
+        tour.click(&line);
         tour.wait("add-card");
+        tour.wait_gone(&card);
         tour.shot("member");
         if alone() {
             tour.click("chat");

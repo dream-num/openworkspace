@@ -10,7 +10,6 @@ use gpui::{
 use gpui_component::{
     menu::{ContextMenuExt, PopupMenu},
     scroll::ScrollableElement,
-    tooltip::Tooltip,
 };
 use ows_client::Store;
 use ows_ui::{
@@ -19,6 +18,7 @@ use ows_ui::{
     edge::{GRIP, Limits, Moved, Side, edge},
     parts::{Pressed, column, count, menu_item, row, symbol},
     pieces::{app_shape, app_tile},
+    tip::Tip,
 };
 
 /// How wide it is before anyone draws it, as on the page (`docs/ui/slack/shell.md`), and what it can be.
@@ -358,7 +358,7 @@ impl Shell {
                 button
                     .rounded(px(8.))
                     .hover(lit)
-                    .tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
+                    .tip(label)
                     .child(tile(icon))
             }
             Names::Under => button

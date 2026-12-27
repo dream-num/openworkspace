@@ -20,6 +20,7 @@ use ows_ui::{
     MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{Ask, Worded, column, icon_button, quiet, row, signed, small_button, symbol},
     pieces::filter,
+    tip::Tip,
 };
 use std::{collections::BTreeMap, sync::Arc};
 
@@ -195,9 +196,7 @@ impl Gantt {
             .left(px((at as f32 + 0.5) * self.width() - 7.))
             .top(px(high - 7.))
             .size(px(14.))
-            .tooltip(move |window, cx| {
-                gpui_component::tooltip::Tooltip::new(title.clone()).build(window, cx)
-            })
+            .tip(title)
             .child(diamond(14., ground, ink));
         if !edits {
             return diamond.named(name).into_any_element();

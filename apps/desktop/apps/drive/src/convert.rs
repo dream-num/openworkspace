@@ -19,7 +19,7 @@ use ows_ui::{
     Answer, Calls, Named, Route, Words,
     fields::{panel, problem},
     open,
-    parts::{Waits, button, column, field, input, row},
+    parts::{Waits, bare, button, column, field, input, row},
     said::{Kind, Said},
 };
 use serde_json::{Value, json};
@@ -192,7 +192,7 @@ impl Render for Copying {
                     .justify_end()
                     .gap(px(8.))
                     .child(
-                        button("cancel")
+                        bare(button("cancel"), cx)
                             .label(cx.text("drive.approvals.cancel"))
                             .on_click(|_, window, cx| window.close_dialog(cx))
                             .named("cancel"),

@@ -16,7 +16,7 @@ use gpui::{
     MouseButton, MouseDownEvent, ParentElement, Pixels, Point, Render, SharedString, Styled,
     Subscription, Window, div, list, prelude::*, px,
 };
-use gpui_component::{Sizable, button::ButtonVariants, tooltip::Tooltip};
+use gpui_component::{Sizable, button::ButtonVariants};
 use ows_api::{chat, copilot};
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside, enter, open,
@@ -26,6 +26,7 @@ use ows_ui::{
     },
     people::{Face, agent},
     pieces,
+    tip::Tip,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -89,7 +90,7 @@ fn sign(id: &str, icon: &str, why: &str, cx: &App) -> AnyElement {
         .flex_none()
         .text_color(cx.paint().on_surface_variant)
         .child(symbol(icon).size(px(14.)))
-        .tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
+        .tip(why)
         .into_any_element()
 }
 
@@ -505,7 +506,7 @@ impl Home {
                 .mt(px(4.))
                 .rounded_full()
                 .bg(paint.primary)
-                .tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx));
+                .tip(why);
             inside.then(|| dot.into_any_element())
         });
         let line = Row {

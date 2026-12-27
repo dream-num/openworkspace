@@ -11,12 +11,12 @@ use crate::resource;
 use gpui::{
     AnyElement, App, Context, Div, IntoElement, Role, SharedString, Window, div, prelude::*,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Named, Words,
     desk::{Act, Size, Tints, act, head, note, says, u},
     open_link,
     parts::{column, row},
+    tip::Tip,
 };
 use std::rc::Rc;
 
@@ -228,7 +228,7 @@ impl Messages {
             .focus_visible(move |face| face.bg(tints.press))
             // One person is told by their card, a room by its name.
             .when(talk.is_group() || talk.person.is_none(), |face| {
-                face.tooltip(move |window, cx| Tooltip::new(name.clone()).build(window, cx))
+                face.tip(name)
             })
             .on_click(cx.listener(move |view, _, _, cx| view.turn_to(&room, cx)))
             .child(face_alone(talk, size, false, &tints, window, cx))

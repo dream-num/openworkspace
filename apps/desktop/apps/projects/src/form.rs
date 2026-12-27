@@ -22,7 +22,6 @@ use ows_client::CallError;
 use ows_ui::{
     Calls, Named, Off, Paints, Route, When, Words, Workspace, open,
     parts::{Ask, Pressed, column, field, input, pointed, quiet, row, toast, toast_problem},
-    people::person,
     pick::{Day, People, date_field, time_button},
 };
 use serde_json::json;
@@ -469,10 +468,9 @@ impl Render for Form {
             .children(time);
         let more = self.of.is_none().then(|| {
             let me = Workspace::of(cx).me.user.clone();
-            let owner = row()
-                .gap(px(8.))
-                .child(person(&me.id, me.name.clone(), me.picture.clone(), 22., cx))
-                .child(SharedString::from(me.name));
+            let picture = me.picture.clone();
+            let owner = crate::bits::whose("owner", (&me.id, &me.name), picture, 24., cx);
+            let owner = row().child(owner);
             column()
                 .gap(px(16.))
                 .children(self.draw_past(cx))

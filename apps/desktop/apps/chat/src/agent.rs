@@ -16,7 +16,7 @@ use gpui::{
 };
 use gpui_component::{
     Disableable, WindowExt, button::ButtonVariants, checkbox::Checkbox, radio::Radio,
-    scroll::ScrollableElement, tooltip::Tooltip,
+    scroll::ScrollableElement,
 };
 use notes::Notes;
 use ows_api::chat;
@@ -29,6 +29,7 @@ use ows_ui::{
     },
     people::{self, Face},
     pieces::star,
+    tip::Tip,
 };
 use questions::Questions;
 use serde_json::{Value, json};
@@ -54,7 +55,7 @@ pub fn agent_mark(cx: &App) -> AnyElement {
     chip(mark, paint.primary_container, paint.on_primary_container)
         .id("agent-mark")
         .flex_none()
-        .tooltip(move |window, cx| Tooltip::new(means.clone()).build(window, cx))
+        .tip(means)
         .into_any_element()
 }
 

@@ -16,13 +16,14 @@ use gpui::{
     AnyElement, App, AppContext, Context, Div, IntoElement, ParentElement, SharedString, Styled,
     Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, Selectable, button::ButtonVariants, tooltip::Tooltip};
+use gpui_component::{Disableable, Selectable, button::ButtonVariants};
 use ows_api::{chat, todos};
 use ows_client::{Api, transfer};
 use ows_ui::{
     Calls, Language, Named, Paints, When, Words, Workspace, enter, open, open_link,
     parts::{Parts, Worded, column, large, quiet, row, small_button, symbol, tiny_button},
     people,
+    tip::Tip,
     voice::Player,
 };
 use std::collections::HashMap;
@@ -101,7 +102,7 @@ fn join_by(
         })
         .worded(cx.text("chat.join"))
         .disabled(!meets)
-        .when(!meets, |join| join.tooltip(cx.text("chat.meetingWaits")))
+        .when(!meets, |join| join.tip(cx.text("chat.meetingWaits")))
         .on_click(move |_, window, cx| go(window, cx))
         .named("join-meeting")
         .into_any_element()
@@ -304,7 +305,7 @@ fn meeting_card(id: &str, meeting: &chat::message_get::Meeting, cx: &App) -> Any
                 .flex_none()
                 .px(px(10.))
                 .text_color(paint.on_surface_variant.opacity(0.6))
-                .tooltip(move |window, cx| Tooltip::new(waits.clone()).build(window, cx))
+                .tip(waits)
                 .child(cx.text("chat.join"))
                 .into_any_element()
         }
@@ -596,7 +597,7 @@ impl Timeline {
             marks::state(cx.text("chat.tasks.openBadge"), cx)
                 .id(SharedString::from(format!("open {}", post.id)))
                 .relative()
-                .tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
+                .tip(why)
                 .named("reminder-open")
                 .into_any_element()
         };

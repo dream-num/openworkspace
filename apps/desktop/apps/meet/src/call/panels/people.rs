@@ -27,6 +27,7 @@ use ows_ui::{
         symbol,
     },
     people,
+    who::{self, Card},
 };
 
 pub struct People {
@@ -176,7 +177,8 @@ impl People {
         }
     }
 
-    fn face(person: &Participant, cx: &App) -> AnyElement {
+    /// The face of somebody, who can be opened unless they still wait to be let in.
+    fn face(person: &Participant, waits: bool, cx: &App) -> AnyElement {
         let user = &person.user;
         match &person.agent {
             Some(agent) => {
@@ -187,8 +189,15 @@ impl People {
                 });
                 people::agent(&agent.of, user.name.clone(), own, "idle", 32.).into_any_element()
             }
-            None => people::person(&user.id, user.name.clone(), user.picture.clone(), 32., cx)
-                .into_any_element(),
+            None => {
+                let card = Card::person(&user.id, &user.name).picture(user.picture.clone());
+                let face = card.face(32., cx);
+                if waits {
+                    return face;
+                }
+                let id = SharedString::from(format!("who {}", person.id));
+                who::known(id, card, face).into_any_element()
+            }
         }
     }
 
@@ -255,7 +264,7 @@ impl People {
                 button(false, "meet.people.deny"),
                 button(true, "meet.people.admit"),
             );
-            Self::line(Self::face(&person, cx), called(&person, cx), None, cx)
+            Self::line(Self::face(&person, true, cx), called(&person, cx), None, cx)
                 .child(row().gap(px(6.)).child(no).child(yes))
         });
         let lines: Vec<_> = lines.collect();
@@ -417,7 +426,7 @@ impl People {
         let acts = self.acts(person, cx);
         let shown = called(person, cx);
         let (of, room, hosting) = (person.clone(), self.room.clone(), self.hosting.clone());
-        Self::line(Self::face(person, cx), name, under, cx)
+        Self::line(Self::face(person, false, cx), name, under, cx)
             .children(talks.map(|on| {
                 let (icon, ink) = match (on, speaks) {
                     (true, true) => ("mic", paint.primary),
@@ -483,7 +492,10 @@ impl Render for People {
         let rung: Vec<_> = rung
             .into_iter()
             .map(|(id, name)| {
-                let face = people::person(&id, name.clone(), None, 32., cx).into_any_element();
+                let card = Card::person(&id, name.clone());
+                let face = card.face(32., cx);
+                let face = who::known(SharedString::from(format!("asked {id}")), card, face);
+                let face = face.into_any_element();
                 let under = Some(cx.text("meet.people.ringing"));
                 Self::line(face, name.into(), under, cx)
             })

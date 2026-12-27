@@ -3,7 +3,10 @@
 use super::{Shown, Speech};
 use crate::{
     after::{being_made, source::How},
-    page::parts::{link, note, section, trouble},
+    page::{
+        names::chip as person_chip,
+        parts::{link, note, section, trouble},
+    },
 };
 use gpui::{
     AnyElement, Context, Div, IntoElement, ParentElement, Render, SharedString, Styled, Window,
@@ -103,9 +106,10 @@ impl Speech {
             cx.text_with("meet.transcript.version", &[("revision", now.into())])
         };
         let by = transcript.edited.as_ref().map(|edited| {
-            let name = self.names.read(cx).name(&edited.by, cx);
-            let by = cx.text("meet.transcript.editedBy");
-            quiet(format!("{by} {name}"), cx)
+            row()
+                .gap(px(4.))
+                .child(quiet(cx.text("meet.transcript.editedBy"), cx))
+                .child(person_chip(&self.names, "edited", &edited.by, cx))
         });
         let step = |id: &'static str, icon, label, to: i64, can: bool, cx: &mut Context<Self>| {
             icon_button(id, icon, cx.text(label))

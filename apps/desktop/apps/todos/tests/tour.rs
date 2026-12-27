@@ -72,6 +72,25 @@ fn walk(look: &str, language: Language, mark: &str) {
     tour.click("tick Book the venue");
     tour.wait_gone("done");
     tour.click("close-detail");
+    // What was given to somebody waits for their word under "To confirm", and their card opens from its line.
+    let title = format!("Print the signs {mark}");
+    let members = call(&mut tour, "organization.member.list", json!({}));
+    let to = members.as_array().expect("a list").iter();
+    let to = to.clone().find(|one| one["name"] == who.as_str());
+    let to = to.expect("the colleague")["userId"].clone();
+    let lists = call(&mut tour, "todos.list.list", json!({}));
+    let mut lists = lists.as_array().expect("a list").iter();
+    let there = lists.find(|one| one["title"] == list.as_str());
+    let new = json!({"title": title, "list": there.expect("the new list")["id"]});
+    let item = call(&mut tour, "todos.item.create", new)["id"].clone();
+    let given = json!({"item": item, "to": to});
+    call(&mut tour, "todos.item.assign", given);
+    tour.click("view pending");
+    tour.wait(&format!("item {title}"));
+    let whose = format!("who {who}");
+    tour.knows(&whose, &who, "find");
+    call(&mut tour, "todos.item.delete", json!({"item": item}));
+    tour.wait_gone(&format!("item {title}"));
     for view in ["today", "starred", "all"] {
         tour.click(&format!("view {view}"));
         tour.shot(view);

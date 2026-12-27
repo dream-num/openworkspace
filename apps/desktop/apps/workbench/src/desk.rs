@@ -37,6 +37,7 @@ use ows_ui::{
         menu_line, raised, resting, row, symbol, waiting,
     },
     said::{self, Kind, Said},
+    tip::Tip,
 };
 use scene::{Glass, Picture, Scenes, Under};
 use state::{CALM, Declared, Keep, Kept, Look, State, puts};
@@ -530,7 +531,7 @@ impl Desk {
             .px(px(12.))
             .ghost()
             .accessibility_label(label.clone())
-            .tooltip(label.clone())
+            .tip(label.clone())
             .child(
                 row()
                     .gap(px(8.))
@@ -637,7 +638,7 @@ impl Desk {
     /// One of the two that arrange the desk. In a narrow window its sign stands alone.
     fn tool(&self, id: &'static str, icon: &'static str, label: &str, cx: &App) -> Button {
         let label = cx.text(label);
-        let tool = tonal(id, cx).icon(glyph(icon)).tooltip(label.clone());
+        let tool = tonal(id, cx).icon(glyph(icon)).tip(label.clone());
         if self.wide > 860. {
             tool.label(label)
         } else {
@@ -700,7 +701,7 @@ impl Desk {
             .border_color(paint.on_surface.opacity(0.09))
             .shadow(resting())
             .icon(symbol("more_horiz").size(px(20.)))
-            .tooltip(label.clone())
+            .tip(label.clone())
             .accessibility_label(label);
         let menu = move |menu: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
             let act = |what: fn(&mut Self, &str, &mut Window, &mut Context<Self>)| {

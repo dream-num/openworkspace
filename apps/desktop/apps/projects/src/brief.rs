@@ -20,12 +20,11 @@ use ows_ui::{
         Pressed, Worded, card, column, measured, quiet, row, small_button, symbol, tiny_button,
         waiting_rows,
     },
-    people::person,
     pieces::{ink_of, star},
 };
 
 use crate::{
-    bits::{assistant, small},
+    bits::{assistant, small, whose},
     excerpt::{plain, two_lines},
     facts::{Fact, Seen, facts, words_of},
     goal::{Goal, Record},
@@ -271,17 +270,14 @@ impl Brief {
                 let words: SharedString = plain(words_of(signal)).into();
                 let when = cx.short(signal.at as i64);
                 let author = signal.author.clone().map(|name| {
-                    let id = signal.author_id.clone().unwrap_or_default();
+                    let Some(id) = signal.author_id.as_deref().filter(|id| !id.is_empty()) else {
+                        return small(format!("{name} \u{b7}"), false, cx);
+                    };
+                    let picture = signal.author_picture.clone();
                     row()
                         .gap(px(4.))
-                        .child(person(
-                            &id,
-                            name.clone(),
-                            signal.author_picture.clone(),
-                            16.,
-                            cx,
-                        ))
-                        .child(small(format!("{name} \u{b7}"), false, cx))
+                        .child(whose(("author", at), (id, &name), picture, 20., cx))
+                        .child(small("\u{b7}", false, cx))
                 });
                 let short = signal.summary.is_some().then(|| {
                     small(

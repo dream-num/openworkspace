@@ -351,7 +351,6 @@
   "projects.panel.precedent": "上次涉及数量 · {count}",
   "projects.panel.previous": "前 120 天",
   "projects.panel.range": "{from} 至 {to}",
-  "projects.panel.refresh": "刷新",
   "projects.panel.reports": "汇报与复盘记录",
   "projects.panel.run.cancelled": "已取消",
   "projects.panel.run.done": "已完成",

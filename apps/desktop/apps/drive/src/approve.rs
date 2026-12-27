@@ -17,7 +17,7 @@ use gpui_component::{
     Disableable, WindowExt,
     button::ButtonVariants,
     date_picker::DatePickerState,
-    input::{InputEvent, InputState, TextareaState},
+    input::{InputEvent, InputState},
 };
 use jiff::ToSpan;
 use ows_api::{
@@ -36,9 +36,10 @@ use ows_client::CallError;
 use ows_ui::{
     Calls, Named, Paints, When, Words, Workspace,
     fields::{Offer, hint, panel, problem, select, tick},
-    parts::{Waits, button, column, confirm, field, icon_button, quiet, row, symbol, toast},
-    people::person,
+    formatted::Writing,
+    parts::{Waits, bare, button, column, confirm, field, icon_button, quiet, row, symbol, toast},
     pick::{Chosen, People},
+    who::{Card, chip},
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -74,7 +75,7 @@ struct Approving {
     due: Entity<DatePickerState>,
     categories: Vec<Category>,
     category: String,
-    message: Entity<TextareaState>,
+    message: Entity<Writing>,
     looked_for: Entity<InputState>,
     attached: Vec<File>,
     lock: bool,
@@ -116,11 +117,10 @@ impl Approving {
         let words = say("drive.approvals.externalNamePlaceholder", cx);
         let name = cx.new(|cx| InputState::new(window, cx).placeholder(words));
         let words = say("drive.approvals.messagePlaceholder", cx);
-        let message = cx.new(|cx| {
-            TextareaState::new(window, cx)
-                .auto_grow(2, 6)
-                .placeholder(words)
-        });
+        let label = say("drive.approvals.message", cx);
+        let tall = f32::from(window.viewport_size().height);
+        let rows = Writing::rows((148., tall * 0.48));
+        let message = cx.new(|cx| Writing::new("", rows, "message", label, words, window, cx));
         let words = say("drive.approvals.findFile", cx);
         let looked_for = cx.new(|cx| InputState::new(window, cx).placeholder(words));
         let heard = vec![
@@ -287,7 +287,7 @@ impl Approving {
     fn has_begun(&self, cx: &App) -> bool {
         !self.approvers.is_empty()
             || !self.attached.is_empty()
-            || !self.message.read(cx).value().trim().is_empty()
+            || !self.message.read(cx).text(cx).is_empty()
             || !self.category.is_empty()
             || self.lock
             || self.due.read(cx).date().start().is_some()
@@ -402,7 +402,7 @@ impl Approving {
                 }
                 .to_owned(),
             ),
-            message: some(self.message.read(cx).value().trim().to_owned()),
+            message: some(self.message.read(cx).text(cx).trim().to_owned()),
             due_at: due,
             lock_on_request: Some(self.lock),
             category_id: some(self.category.clone()),
@@ -466,8 +466,11 @@ impl Render for Approving {
                 .child(row().gap(px(8.)).justify_end().child(back).child(on))
         };
         let view = cx.entity();
+        let busy = self.busy;
+        self.message
+            .update(cx, |message, _| message.disabled = busy);
         if let Some(lacking) = &self.lacking {
-            let back = button("cancel")
+            let back = bare(button("cancel"), cx)
                 .label(cx.text("drive.approvals.cancel"))
                 .disabled(self.busy)
                 .on_click(cx.listener(|this, _, _, cx| {
@@ -545,7 +548,7 @@ impl Render for Approving {
             )
         });
         let locked = view;
-        let back = button("cancel")
+        let back = bare(button("cancel"), cx)
             .label(cx.text("drive.approvals.cancel"))
             .disabled(self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.leave(window, cx)))
@@ -585,10 +588,7 @@ impl Render for Approving {
             )
             .child(field(
                 cx.text("drive.approvals.message"),
-                div()
-                    .relative()
-                    .child(ows_ui::parts::area(&self.message, cx))
-                    .named("message"),
+                self.message.clone(),
                 cx,
             ))
             .child(self.draw_attached(cx))

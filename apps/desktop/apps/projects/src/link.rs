@@ -21,6 +21,7 @@ use ows_ui::{
 };
 
 use crate::{
+    bits::whose,
     goal::{Goal, zone},
     sources::{self, Item, Kind},
 };
@@ -198,13 +199,18 @@ impl Offers {
                     ))),
             )
             .children(item.owner.as_ref().map(|owner| {
-                person(
-                    &owner.id,
-                    owner.name.clone(),
-                    owner.picture.clone(),
-                    22.,
-                    cx,
-                )
+                let picture = owner.picture.clone();
+                // The name of who asks says which of several requests it is.
+                if item.kind == Kind::Request {
+                    let who = (owner.id.as_str(), owner.name.as_str());
+                    let who = whose("requester", who, picture, 20., cx);
+                    return row()
+                        .flex_none()
+                        .max_w(px(160.))
+                        .child(who)
+                        .into_any_element();
+                }
+                person(&owner.id, owner.name.clone(), picture, 22., cx).into_any_element()
             }))
             .children(on.then(|| symbol("check").size(px(18.))))
             .named(format!("offer {title}"))

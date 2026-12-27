@@ -226,17 +226,24 @@ impl Thread {
             state.into_any_element()
         };
         let name = topic.assignee_name.clone().map(SharedString::from);
+        let who = topic.assignee_id.as_deref().zip(name.clone());
         let name = name.unwrap_or_else(|| cx.text("groups.app.unassigned"));
         let assignee = if rights.manages {
             let now = topic.assignee_id.clone();
+            let face = who.map(|(id, name)| person(id, name, picture(id, cx), 22., cx));
             small_button("assignee")
-                .icon(glyph("person_add"))
+                .map(|button| match face {
+                    Some(face) => button.child(face),
+                    None => button.icon(glyph("person_add")),
+                })
                 .worded(name)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.ask_assignee(now.clone(), window, cx);
                 }))
                 .named("assignee")
                 .into_any_element()
+        } else if let Some((id, name)) = who {
+            somebody((id, &name), 24., None, cx)
         } else {
             quiet(name, cx).into_any_element()
         };
@@ -288,17 +295,24 @@ impl Thread {
             };
             draw_decision(message, self.board.clone(), cx)
         });
-        let face = person(
-            &post.author_id,
-            post.author_name.clone(),
-            picture(&post.author_id, cx),
-            36.,
-            cx,
-        );
+        let picture = picture(&post.author_id, cx);
+        let name = post.author_name.clone();
+        let face = person(&post.author_id, name.clone(), picture.clone(), 36., cx).square();
+        // Who only writes to the group's address is nobody the workspace has a card of.
+        let (face, name) = if post.author_id.starts_with("external:") {
+            let name = div().min_w_0().truncate().child(cut(name));
+            (face.plain().into_any_element(), name.into_any_element())
+        } else {
+            let card = Card::person(&post.author_id, name).picture(picture);
+            let face = who::known("face", card.clone(), face.plain());
+            let name = who::name("author", card, cx);
+            (face.into_any_element(), name.into_any_element())
+        };
         row()
+            .id(SharedString::from(format!("post {}", post.id)))
             .items_start()
             .gap(px(12.))
-            .child(face.square())
+            .child(div().flex_none().child(face))
             .child(
                 column()
                     .flex_1()
@@ -309,10 +323,11 @@ impl Thread {
                             .gap(px(8.))
                             .child(
                                 div()
+                                    .relative()
                                     .min_w_0()
-                                    .truncate()
                                     .font_weight(FontWeight::BOLD)
-                                    .child(cut(post.author_name.clone())),
+                                    .child(name)
+                                    .named(format!("author {}", post.author_name)),
                             )
                             .child(quiet(when(post.created_at, cx), cx).flex_none())
                             .children(by_mail)

@@ -16,7 +16,6 @@ use ows_ui::{
         Worded, column, empty, failed, glyph, icon_button, measured, menu_item, quiet, row,
         small_button, waiting_rows,
     },
-    people::person,
     pieces::{ground, page, tab, tabs},
     place::Head,
 };
@@ -24,7 +23,7 @@ use ows_ui::{
 use crate::{
     actions,
     approvals::Requests,
-    bits::place,
+    bits::{face_of, place},
     communication::Communication,
     form,
     goal::{self, Goal, Record, me, name_of, role_text, state_text},
@@ -287,8 +286,9 @@ impl Dashboard {
             return None;
         }
         let more = goal.participants.len().saturating_sub(FACES);
-        let faces = goal.participants.iter().take(FACES);
-        let faces = faces.map(|one| person(&one.user_id, name_of(one), None, 24., cx));
+        let faces = goal.participants.iter().take(FACES).enumerate();
+        let faces = faces
+            .map(|(at, one)| face_of(("who", at), (&one.user_id, &name_of(one)), None, 24., cx));
         let faces = row().flex_none().gap(px(4.)).children(faces);
         Some(faces.children((more > 0).then(|| quiet(format!("+{more}"), cx))))
     }

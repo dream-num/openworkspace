@@ -13,7 +13,7 @@ use ows_api::meet::{
 };
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
-    parts::{button, column, field, quiet, row, toast_problem},
+    parts::{bare, button, column, field, quiet, row, toast_problem},
     pieces::app_tile,
 };
 
@@ -242,7 +242,7 @@ impl Agents {
             "meet.attend.send"
         };
         let cancels = goes.then(|| {
-            button("cancel-agent")
+            bare(button("cancel-agent"), cx)
                 .label(cx.text("meet.attend.cancel"))
                 .on_click(cx.listener(|this, _, window, cx| this.attend(false, window, cx)))
                 .named("cancel-agent")

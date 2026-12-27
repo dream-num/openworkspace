@@ -40,6 +40,7 @@ use ows_ui::{
     parts::{
         HEAD, Worded, chip, column, glyph, heading, icon_button, large, quiet, row, small_button,
     },
+    tip::Tip,
 };
 use std::time::Duration;
 
@@ -327,7 +328,7 @@ fn who_reads(
             .disabled(to && why.is_some())
             .on_click(move |_, window, cx| chosen(to, window, cx));
         let button = match why.clone().filter(|_| to) {
-            Some(why) => button.tooltip(why),
+            Some(why) => button.tip(why),
             None => button,
         };
         div().relative().child(button.named(id))

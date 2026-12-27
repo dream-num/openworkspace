@@ -10,7 +10,7 @@ use gpui::{
     AnyElement, ClickEvent, Context, Div, Entity, FocusHandle, Focusable, ObjectFit, Render, Role,
     SharedString, Window, div, img, linear_color_stop, linear_gradient, prelude::*, px, rgb,
 };
-use gpui_component::{Disableable, scroll::ScrollableElement, tooltip::Tooltip};
+use gpui_component::{Disableable, scroll::ScrollableElement};
 use ows_api::meet::PreferencesUpdateInput;
 use ows_calls::engine::Track;
 use ows_ui::{
@@ -19,6 +19,7 @@ use ows_ui::{
     parts::{button, column, large, quiet, row, sized, switch, symbol},
     pick::small_choice_button,
     pieces::{choice, group, tab, tabs},
+    tip::Tip,
 };
 use std::sync::Arc;
 
@@ -153,7 +154,7 @@ impl EffectsPanel {
             .border_2()
             .border_color(ring)
             .focus_visible(|tile| tile.border_color(paint.focus_ring))
-            .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+            .tip(tip)
             .when(!busy, |tile| {
                 tile.cursor_pointer()
                     .hover(|tile| tile.opacity(0.86))
@@ -210,7 +211,7 @@ impl EffectsPanel {
                     .rounded(px(8.))
                     .disabled(busy)
                     .accessibility_label(label.clone())
-                    .tooltip(label)
+                    .tip(label)
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.backgrounds
                             .update(cx, |backgrounds, cx| backgrounds.ask(window, cx));

@@ -180,11 +180,19 @@ fn choose(tour: &mut Tour, name: &str) {
         tour.click(&other);
         tour.wait_gone(&other);
     }
-    // One that was just sent is chosen already.
-    if !tour.sees(&wanted) {
-        tour.click(&format!("choose {name}"));
-        tour.wait(&wanted);
+    // One that was just sent is chosen by itself, a moment after it stands in the list.
+    let free = format!("choose {name}");
+    for _ in 0..200 {
+        if tour.sees(&wanted) || tour.sees(&free) {
+            break;
+        }
+        tour.pass(Duration::from_millis(60));
     }
+    tour.pass(Duration::from_millis(300));
+    if !tour.sees(&wanted) {
+        tour.click(&free);
+    }
+    tour.wait(&wanted);
 }
 fn other_chosen(tour: &Tour, wanted: &str) -> Option<String> {
     let mut names = tour.names().into_iter();

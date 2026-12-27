@@ -13,6 +13,7 @@ use ows_ui::{
     look::over,
     parts::{button, column, glyph, large, row, symbol},
     pieces::mark,
+    tip::Tip,
     when::length,
     workspace::open_in_browser,
 };
@@ -150,7 +151,7 @@ impl Presented {
             });
             let stops = lecture == Some("playing");
             let button = button.disabled(if stops { self.busy } else { off });
-            let button = button.when_some(why.clone(), Button::tooltip).named(id);
+            let button = button.when_some(why.clone(), Button::tip).named(id);
             parts.push(button.into_any_element());
         }
         let (id, icon, text, action) = if speaks || lecture.is_some() {
@@ -169,7 +170,7 @@ impl Presented {
             this.narrate(action, cx);
         });
         let off = if action.is_some() { self.busy } else { off };
-        let button = button.disabled(off).when_some(why, Button::tooltip);
+        let button = button.disabled(off).when_some(why, Button::tip);
         parts.push(button.named(id).into_any_element());
         parts
     }
@@ -535,7 +536,7 @@ impl Presented {
                     .size(px(32.))
                     .rounded_full()
                     .icon(glyph(icon).size(px(20.)))
-                    .tooltip(cx.text(text))
+                    .tip(cx.text(text))
                     .disabled(if on { at + 1 >= of } else { at == 0 })
                     .on_click(cx.listener(move |this, _, _, cx| this.step(on, cx)))
                     .named(id),

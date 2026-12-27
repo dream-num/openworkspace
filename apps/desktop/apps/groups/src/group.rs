@@ -259,7 +259,7 @@ fn draw_what(group: &Group, cx: &App) -> AnyElement {
         .px(px(16.))
         .pt(px(10.))
         .pb(px(2.))
-        .child(portrait(group, 32., cx))
+        .child(preview(group, cx))
         .children((!words.is_empty()).then(|| {
             div()
                 .min_w_0()

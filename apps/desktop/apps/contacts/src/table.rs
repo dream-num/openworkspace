@@ -24,6 +24,7 @@ use ows_ui::{
         Worded, avatar, button, empty, failed, glyph, icon_button, menu_item, row, small_button,
         symbol, toast, toast_problem, waiting_rows,
     },
+    who::{Card, Knows},
 };
 use serde::{Deserialize, Serialize};
 use std::{ops::Range, rc::Rc};
@@ -351,7 +352,18 @@ impl Contacts {
                     .flex_grow(share::NAME)
                     .min_w_0()
                     .gap(px(6.))
-                    .child(div().min_w_0().truncate().child(cut(name.clone())))
+                    .child(
+                        // The face gives its place to the box, so the name alone shows the card.
+                        div()
+                            .relative()
+                            .min_w_0()
+                            .truncate()
+                            .child(cut(name.clone()))
+                            .knows(
+                                Card::person(format!("contact:{}", contact.id), name)
+                                    .picture(contact.photo.clone()),
+                            ),
+                    )
                     .children(
                         starred
                             .then(|| symbol("star-fill").size(px(14.)).text_color(paint.primary)),

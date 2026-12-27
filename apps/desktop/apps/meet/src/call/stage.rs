@@ -207,7 +207,7 @@ impl Stage {
             }
             None => {
                 let user = &person.user;
-                people::person(&user.id, user.name.clone(), user.picture.clone(), face, cx)
+                people::person(&user.id, user.name.clone(), user.picture.clone(), face, cx).plain()
             }
         };
         let agent = person.agent.as_ref().map(|_| agent_text(state));

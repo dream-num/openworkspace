@@ -17,12 +17,12 @@ use ows_ui::{
         Ask, Worded, button, chip, column, confirm, failed, glyph, quiet, row, small_button,
         symbol, toast, toast_problem, waiting_rows,
     },
-    people::person,
     pick::{Chosen, People, choice_button},
     pieces::{segment, segments},
 };
 use serde_json::json;
 
+use crate::bits::whose;
 use crate::goal::{Goal, Record, ShareGrant, ShareRevoke, name_of, role_text};
 
 const DEPARTMENT: &str = "organization.department";
@@ -357,10 +357,27 @@ impl Share {
         let paint = cx.paint();
         let name = self.name(grant, cx);
         let id = grant.subject.id.clone().unwrap_or_default();
-        let face = match grant.subject.kind.as_str() {
-            "user" => person(&id, name.clone(), None, 26., cx).into_any_element(),
-            DEPARTMENT => symbol("corporate_fare").size(px(20.)).into_any_element(),
-            _ => symbol("group").size(px(20.)).into_any_element(),
+        let subject = match grant.subject.kind.as_str() {
+            "user" => {
+                let who = whose(("subject", at), (&id, &name), None, 24., cx);
+                // Its face stands in the middle of the signs of the others.
+                row().flex_1().min_w_0().child(who)
+            }
+            kind => {
+                let icon = if kind == DEPARTMENT {
+                    "corporate_fare"
+                } else {
+                    "group"
+                };
+                let sign = symbol(icon).size(px(20.));
+                let name = ows_ui::cut::cut(name.clone());
+                row()
+                    .flex_1()
+                    .min_w_0()
+                    .gap(px(8.))
+                    .child(row().w(px(28.)).justify_center().child(sign))
+                    .child(div().flex_1().min_w_0().truncate().child(name))
+            }
         };
         let role = ROLES.iter().find(|role| role.0 == grant.role);
         let gone = grant.clone();
@@ -378,14 +395,7 @@ impl Share {
             .flex_none()
             .h(px(40.))
             .gap(px(8.))
-            .child(row().w(px(28.)).justify_center().child(face))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(name.clone())),
-            )
+            .child(subject)
             .children(role.map(|role| {
                 chip(
                     cx.text(role.1),
@@ -405,26 +415,19 @@ impl Render for Share {
         };
         let paint = cx.paint();
         let manages = goal.manages();
-        let team = goal.participants.iter().map(|one| {
+        let team = goal.participants.iter().enumerate().map(|(at, one)| {
             let name = name_of(one);
             row()
                 .flex_none()
                 .h(px(36.))
                 .gap(px(8.))
-                .child(row().w(px(28.)).justify_center().child(person(
-                    &one.user_id,
-                    name.clone(),
+                .child(row().flex_1().min_w_0().child(whose(
+                    ("team", at),
+                    (&one.user_id, &name),
                     None,
                     24.,
                     cx,
                 )))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .truncate()
-                        .child(ows_ui::cut::cut(name)),
-                )
                 .child(chip(
                     role_text(&one.role, cx),
                     paint.surface_container_high,

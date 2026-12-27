@@ -16,13 +16,13 @@ pub use ows_api::organization::{
 };
 pub use ows_client::{Api, api::Answer};
 pub use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace,
     board::{
         Board, Body, Reading, Sheet, also, asking, counted, filling, first, nothing, on, on_one,
         press, press_first, reading, with,
     },
     cards::{Tone, block, block_with, facts, line, lines, note},
-    cells::{chip_in, two, who},
+    cells::{chip_in, two},
     form::{Choice, Form, Given, Making, choices},
     open,
     parts::{
@@ -30,7 +30,9 @@ pub use ows_ui::{
         side_main, side_row, symbol, toast, toast_problem, waiting, waiting_rows,
     },
     records::Records,
+    who::{self, Card},
 };
+use ows_ui::{cut::cut, people::person};
 
 pub const SUBSCRIPTIONS: [&str; 4] = ["each", "digest", "abridged", "none"];
 pub const STATUSES: [&str; 4] = ["open", "in_progress", "resolved", "duplicate"];
@@ -65,6 +67,57 @@ pub fn subscription(group: &Group) -> String {
 /// Whether the group's mail reaches the person, and so whether there is something to subscribe to.
 pub fn is_mailed(group: &Group) -> bool {
     group.is_member && group.email.is_some() && group.settings.distribution_enabled == Some(true)
+}
+
+/// Somebody of a group, as the page's `GroupPerson`: the face and the name are one thing that opens their card. Who only
+/// writes to its address is nobody the workspace knows, and has none.
+pub fn somebody(
+    (id, name): (&str, &str),
+    size: f32,
+    under: Option<String>,
+    cx: &App,
+) -> AnyElement {
+    let under = under.filter(|under| !under.is_empty());
+    let picture = picture(id, cx);
+    let face = person(id, name.to_owned(), picture.clone(), size, cx).plain();
+    let words = px(if size < 28. { 13. } else { 14. });
+    let called = || {
+        let name = div().min_w_0().truncate().child(cut(name.to_owned()));
+        name.text_size(words).font_weight(MEDIUM)
+    };
+    let line = row().min_w_0().gap(px(if size < 28. { 6. } else { 10. }));
+    if id.is_empty() || id.starts_with("external:") {
+        let under = under.map(|under| quiet(under, cx).text_size(px(12.)).truncate());
+        let words = column().min_w_0().child(called()).children(under);
+        return line.child(face).child(words).into_any_element();
+    }
+    let card = Card::person(id, name).picture(picture);
+    let Some(under) = under else {
+        let ink = cx.paint().primary;
+        let called = called().group_hover("somebody", move |name| name.underline().text_color(ink));
+        let line = line.group("somebody").child(face).child(called);
+        let known = who::known("somebody", card, line);
+        let known = row().relative().min_w_0().child(known);
+        return known.named(format!("who {name}")).into_any_element();
+    };
+    line.child(who::known("face", card.clone(), face))
+        .child(
+            column()
+                .min_w_0()
+                .child(
+                    row()
+                        .min_w_0()
+                        .font_weight(MEDIUM)
+                        .child(who::name("name", card, cx)),
+                )
+                .child(quiet(under, cx).text_size(px(12.)).truncate()),
+        )
+        .into_any_element()
+}
+/// The picture of a group, which opens its card. The name beside it leads to the group.
+pub fn preview(group: &Group, cx: &App) -> who::Known {
+    let card = Card::group(&group.id, &group.name).picture(group.picture.clone());
+    who::known("portrait", card, portrait(group, 32., cx))
 }
 
 /// What a person may do in a group. The server decides; this is what is offered.

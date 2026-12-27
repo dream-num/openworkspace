@@ -2,7 +2,7 @@
 
 use super::{Graph, SOME, Shown};
 use crate::{
-    bits::{assistant, plain_chip, request_chip, small},
+    bits::{assistant, plain_chip, request_chip, small, whose},
     goal::{Room, role_text},
     map::{color, icon},
     relations::{Group, Path, overlap},
@@ -13,10 +13,13 @@ use ows_ui::{
     MEDIUM, Named, Paints, When, Words, Workspace,
     beside::ask,
     open,
-    parts::{Pressed, Worded, card, column, glyph, icon_button, quiet, row, small_button, symbol},
+    parts::{
+        Pressed, Worded, card, column, glyph, icon_button, quiet, row, sized, small_button, symbol,
+    },
     people::person,
     pick::choice_button,
     pieces::star,
+    who::{Card, Knows},
 };
 use std::collections::HashMap;
 
@@ -138,6 +141,9 @@ impl Graph {
                                     .child(format!("\u{201c}{quote}\u{201d}"))
                             })),
                     )
+                    .when_some(path.person.clone(), |line, id| {
+                        line.knows(Card::person(id, &path.title))
+                    })
                     .children(evidence)
                     .named(format!("tie {}", path.title))
                     .into_any_element(),
@@ -225,23 +231,21 @@ impl Graph {
                         cx,
                     )),
             )
-            .child(
-                row()
-                    .gap(px(8.))
-                    .children(
-                        item.person
-                            .as_ref()
-                            .map(|id| person(id, item.title.clone(), None, 32., cx)),
-                    )
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .text_size(px(16.))
-                            .font_weight(FontWeight::BOLD)
-                            .child(item.title.clone()),
-                    ),
-            )
+            .child(match &item.person {
+                Some(id) => {
+                    row()
+                        .ml(px(-2.))
+                        .child(whose("person", (id, &item.title), None, 32., cx))
+                }
+                None => row().child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .text_size(px(16.))
+                        .font_weight(FontWeight::BOLD)
+                        .child(item.title.clone()),
+                ),
+            })
             .children(words.map(|words| row().child(plain_chip(cx.text(words), cx))))
             .children(self.draw_booking(group, cx))
             .children(self.draw_ties(group, shown, cx))
@@ -256,9 +260,12 @@ impl Graph {
 pub(super) fn title(words: SharedString) -> Div {
     div().font_weight(MEDIUM).child(words)
 }
+/// What it is, as a sign. The line it stands in opens the card of a person, over all of it.
 pub(super) fn draw_face(item: &Path, size: f32, cx: &App) -> AnyElement {
     match &item.person {
-        Some(id) => person(id, item.title.clone(), None, size, cx).into_any_element(),
+        Some(id) => person(id, item.title.clone(), None, size, cx)
+            .plain()
+            .into_any_element(),
         None => row()
             .flex_none()
             .size(px(size))
@@ -266,7 +273,7 @@ pub(super) fn draw_face(item: &Path, size: f32, cx: &App) -> AnyElement {
             .rounded_full()
             .bg(color(item.category))
             .text_color(gpui::white())
-            .child(symbol(icon(item.category)).size(px(size * 0.6)))
+            .child(sized(icon(item.category), size * 0.6))
             .into_any_element(),
     }
 }

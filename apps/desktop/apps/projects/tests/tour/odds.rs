@@ -40,7 +40,7 @@ fn takes_a_request_out_again() {
         opens(&mut tour, "remind-words");
         tour.click("remind-words");
         tour.write("Ask for the proof");
-        some_day(&mut tour, "remind-day");
+        tour.some_day("remind-day");
         tour.shot("reminder");
         tour.keys("escape");
         settle(&mut tour);
@@ -62,7 +62,7 @@ fn asks_a_policy_of_a_day() {
         tour.wait("my-policies");
         tour.click("my-policies");
         tour.wait("policy Travel and expenses");
-        some_day(&mut tour, "policy-day");
+        tour.some_day("policy-day");
         tour.wait("policy Travel and expenses");
         tour.click("policy-question");
         tour.write("What may a hotel cost?");

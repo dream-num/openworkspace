@@ -138,11 +138,10 @@ impl Render for Moderation {
                 .child(
                     row()
                         .justify_between()
-                        .child(who(
-                            &topic.author_id,
-                            &topic.author_name,
-                            picture(&topic.author_id, cx).as_ref(),
-                            topic.author_email.as_ref(),
+                        .child(somebody(
+                            (&topic.author_id, &topic.author_name),
+                            28.,
+                            topic.author_email.clone(),
                             cx,
                         ))
                         .child(quiet(when(topic.created_at, cx), cx)),

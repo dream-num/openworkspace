@@ -5,7 +5,6 @@ use gpui::{
     ClickEvent, Context, Div, Hsla, IntoElement, Render, Rgba, Role, Stateful, Window, div,
     prelude::*,
 };
-use gpui_component::tooltip::Tooltip;
 use jiff::{ToSpan, civil::Date, civil::Weekday, tz::TimeZone};
 use ows_api::workbench::{ActivityList, ActivityListInput, activity_list::Fact};
 use ows_ui::{
@@ -14,6 +13,7 @@ use ows_ui::{
     parts::{column, row},
     texts::grouped,
     tile,
+    tip::Tip,
 };
 use std::{
     collections::{BTreeSet, HashMap, HashSet},
@@ -231,13 +231,12 @@ impl RhythmTile {
                         .rounded(u(corner))
                         .bg(ground)
                         .when(!self.frame.sample, |square| {
-                            square.tooltip(move |window, cx| {
+                            square.tip_with(move |cx| {
                                 let clock = cx.clock();
                                 let day = clock.weekday(date.weekday(), false);
                                 let date = format!("{day}, {}", clock.date_of(date));
                                 let given = [("date", date.into()), ("count", count.into())];
-                                let said = cx.text_with("workbench.rhythm.day", &given);
-                                Tooltip::new(said).build(window, cx)
+                                cx.text_with("workbench.rhythm.day", &given)
                             })
                         })
                         .into_any_element()
@@ -397,10 +396,7 @@ fn asks(what: Stateful<Div>) -> Stateful<Div> {
     what.role(Role::Button)
         .tab_index(0)
         .cursor_pointer()
-        .tooltip(|window, cx| {
-            let said = cx.text("workbench.rhythm.ask");
-            Tooltip::new(said).build(window, cx)
-        })
+        .tip_with(|cx| cx.text("workbench.rhythm.ask"))
         .on_click(|_: &ClickEvent, window, cx| {
             let question = cx.text("workbench.rhythm.ask").to_string();
             beside::ask(Route::of(["copilot"]).with("prompt", question), window, cx);

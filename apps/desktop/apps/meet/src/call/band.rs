@@ -14,7 +14,7 @@ use ows_ui::{
     Named, Words,
     palette::Paint,
     parts::{column, row, symbol},
-    people,
+    who::{self, Card},
 };
 
 impl Stage {
@@ -91,7 +91,9 @@ impl Stage {
         );
         let face = person.map(|person| {
             let user = &person.user;
-            people::person(&user.id, user.name.clone(), user.picture.clone(), 32., cx)
+            let card = Card::person(&user.id, &user.name).picture(user.picture.clone());
+            let face = card.face(32., cx);
+            who::known(SharedString::from(format!("who {}", line.id)), card, face)
         });
         let said = line.translation.as_ref().map_or(&line.text, |it| &it.text);
         let shows = self.originals.contains(&line.id);

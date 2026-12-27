@@ -351,7 +351,6 @@
   "projects.panel.precedent": "Previous count · {count}",
   "projects.panel.previous": "Previous 120 days",
   "projects.panel.range": "{from} – {to}",
-  "projects.panel.refresh": "Refresh",
   "projects.panel.reports": "Progress reports and project reviews",
   "projects.panel.run.cancelled": "Cancelled",
   "projects.panel.run.done": "Completed",

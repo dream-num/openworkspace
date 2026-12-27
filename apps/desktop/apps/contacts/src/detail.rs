@@ -28,6 +28,7 @@ use ows_ui::{
         main_head, quiet, row, small_button, symbol, toast, toast_problem, waiting,
     },
     people::person,
+    tip::Tip,
 };
 use serde_json::{Value, json};
 use told::Facts;
@@ -362,7 +363,7 @@ impl Contacts {
                 .text_color(ink)
                 .icon(glyph(icon).size(px(20.)))
                 .accessibility_label(label.clone())
-                .tooltip(cx.text(hint))
+                .tip(cx.text(hint))
                 .disabled(!on)
                 .named(name);
             (button, label, on)
@@ -581,6 +582,7 @@ impl Contacts {
                 88.,
                 cx,
             )
+            .plain()
         } else {
             avatar(entry.name.clone(), entry.picture.clone(), 88.)
         };

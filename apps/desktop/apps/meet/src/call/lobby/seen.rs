@@ -21,6 +21,7 @@ use ows_ui::{
     Named, Paints, Words, Workspace,
     parts::{Worded, button, column, glyph, menu_item, row, small_button, symbol},
     people::person,
+    tip::Tip,
 };
 
 impl Lobby {
@@ -33,7 +34,7 @@ impl Lobby {
             .picture
             .as_ref()
             .filter(|picture| picture.read(cx).shows());
-        let face = person(&id, name.clone(), me.picture.clone(), height * 0.32, cx);
+        let face = person(&id, name.clone(), me.picture.clone(), height * 0.32, cx).plain();
         let camera = self.camera.on;
         let level = self.microphone.track.as_ref().map(|track| track.level());
         let says = self.draw_told(cx);
@@ -249,7 +250,7 @@ impl Lobby {
                 .size(px(40.))
                 .rounded_full()
                 .accessibility_label(label.clone())
-                .tooltip(label)
+                .tip(label)
                 .on_click(cx.listener(move |lobby, _, _, cx| lobby.toggle(control, cx)))
                 .named(id),
         )

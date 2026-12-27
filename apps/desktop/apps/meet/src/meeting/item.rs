@@ -44,7 +44,7 @@ impl AgendaPane {
         let owner = item
             .owner
             .as_ref()
-            .map(|owner| person_chip(names, owner, cx).into_any_element())
+            .map(|owner| person_chip(names, "owner", owner, cx).into_any_element())
             .or_else(|| {
                 let name = item.owner_name.as_ref()?;
                 let name = [("name", name.into())];
@@ -56,7 +56,8 @@ impl AgendaPane {
             (paint.surface_container_high, paint.on_surface_variant)
         };
         let decided = item.decisions.iter().map(|one| draw_decision(one, cx));
-        let acted = item.actions.iter().map(|one| draw_action(one, names, cx));
+        let acted = item.actions.iter().enumerate();
+        let acted = acted.map(|(at, one)| draw_action(at, one, names, cx));
         let came: Vec<_> = decided.chain(acted).collect();
         let known = item.clone();
         let records = self.host.then(|| {
@@ -154,9 +155,9 @@ fn draw_decision(decision: &Decision, cx: &App) -> Div {
     )
 }
 
-fn draw_action(action: &Action, names: &Entity<Names>, cx: &App) -> Div {
+fn draw_action(at: usize, action: &Action, names: &Entity<Names>, cx: &App) -> Div {
     let owner = match (&action.owner, &action.owner_name) {
-        (Some(owner), _) => person_chip(names, owner, cx).into_any_element(),
+        (Some(owner), _) => person_chip(names, &format!("does {at}"), owner, cx).into_any_element(),
         (None, Some(name)) => quiet(name.clone(), cx).into_any_element(),
         _ => quiet(cx.text("meet.agenda.ownerOpen"), cx).into_any_element(),
     };

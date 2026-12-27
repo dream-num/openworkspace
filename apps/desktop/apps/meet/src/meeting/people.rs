@@ -94,10 +94,11 @@ impl Detail {
             .h(px(40.))
             .gap(px(8.))
             .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .child(person_line(&self.names, id, 28., cx)),
+                div().flex_1().min_w_0().child(
+                    person_line(&self.names, id, 28., cx)
+                        .relative()
+                        .named(format!("who {name}")),
+                ),
             )
             .child(quiet(cx.text(role), cx))
             // Whoever has no menu keeps its place, so that the words stand in one column.

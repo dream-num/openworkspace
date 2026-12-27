@@ -11,7 +11,7 @@ use ows_calls::{
     local::{Control, Problem, Why},
 };
 use ows_ui::parts::{button, glyph};
-use ows_ui::{Look, Words, palette::Paint};
+use ows_ui::{Look, Words, palette::Paint, tip::Tip};
 
 pub fn dark(cx: &App) -> Paint {
     cx.global::<Look>().palette.colors(true).into()
@@ -68,6 +68,17 @@ pub fn round(
     icon: &str,
     label: SharedString,
     tone: Tone,
+    size: (f32, f32),
+    cx: &App,
+) -> Button {
+    hinted((id, icon), label.clone(), label, tone, size, cx)
+}
+/// The same where something else than its name shows on hover, as why it cannot be pressed now.
+pub fn hinted(
+    (id, icon): (&'static str, &str),
+    label: SharedString,
+    hint: SharedString,
+    tone: Tone,
     (width, height): (f32, f32),
     cx: &App,
 ) -> Button {
@@ -80,8 +91,8 @@ pub fn round(
         .w(px(width))
         .h(px(height))
         .rounded(px(height / 2.))
-        .accessibility_label(label.clone())
-        .tooltip(label)
+        .accessibility_label(label)
+        .tip(hint)
 }
 
 /// Why a device or a screen did not work, in words.

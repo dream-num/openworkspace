@@ -21,13 +21,13 @@ use gpui_component::{
     v_virtual_list,
 };
 use ows_ui::{
-    Loaded, Named, Paints, When, Words,
+    Loaded, Named, Paints, When, Words, Workspace,
     parts::{
         Worded, chip, empty, failed, glyph, icon_button, lifted, measured, quiet, row,
         small_button, symbol, waiting_rows,
     },
-    people::person,
     when,
+    who::{self, Card, Knows},
 };
 use std::{ops::Range, rc::Rc};
 
@@ -719,23 +719,41 @@ impl Drive {
                     .children(self.signs(file, cx)),
             )
             .children(self.columns().iter().map(|(column, width)| {
+                let place = row().w(px(*width)).flex_none().gap(px(6.));
                 let text = quiet(self.cell(column, file, cx), cx).truncate();
+                let owned = *column == "owner" && !file.owner.name.is_empty();
+                let owner = || {
+                    let name = match file.owner.me {
+                        true => Workspace::of(cx).me.user.name.clone(),
+                        false => file.owner.name.clone(),
+                    };
+                    Card::person(&file.owner.id, name)
+                };
+                // On Home, whose files are of many, the owner can be opened as in the page. Elsewhere the press is the
+                // file's.
+                if owned && file.drive_id.is_none() && self.place == Place::Home {
+                    let shown = Card::person(&file.owner.id, self.owner_of(file, cx));
+                    return place.child(who::chip("owner", shown, 24., cx));
+                }
                 // An owner is told by the face before the name is read. What lies in a shared drive is the drive's.
-                let face = (*column == "owner" && !file.owner.name.is_empty()).then(|| {
+                let face = owned.then(|| {
                     if file.drive_id.is_some() {
                         let icon = symbol("folder_special").size(px(18.));
                         icon.text_color(paint.on_surface_variant).into_any_element()
                     } else {
-                        let name = file.owner.name.clone();
-                        person(&file.owner.id, name, None, 20., cx).into_any_element()
+                        owner().face(20., cx)
                     }
                 });
-                row()
-                    .w(px(*width))
-                    .flex_none()
-                    .gap(px(6.))
-                    .children(face)
-                    .child(text.min_w_0())
+                place.child(
+                    row()
+                        .min_w_0()
+                        .gap(px(6.))
+                        .children(face)
+                        .child(text.min_w_0())
+                        .when(owned && file.drive_id.is_none(), |shown| {
+                            shown.relative().knows(owner())
+                        }),
+                )
             }))
             .child(self.more_button(file, cx));
         self.active(line, file, cx)

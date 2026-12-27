@@ -29,9 +29,9 @@ use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Words, Workspace,
     fields::{Offer, hint, panel, problem, select, tick},
     parts::{Waits, Worded, button, chip, column, quiet, row, small_button, symbol, waiting},
-    people::person,
     pieces::{segment, segments},
     when,
+    who::{self, Card},
 };
 
 pub const ROLES: [&str; 5] = [
@@ -310,29 +310,39 @@ impl Managing {
                 .flex_none()
                 .into_any_element()
         };
+        let mark = service.then(|| {
+            row()
+                .size(px(32.))
+                .flex_none()
+                .justify_center()
+                .rounded_full()
+                .bg(paint.surface_container_high)
+                .child(symbol("app-agent").size(px(18.)))
+        });
+        let called = if service {
+            div()
+                .min_w_0()
+                .truncate()
+                .child(ows_ui::cut::cut(name))
+                .into_any_element()
+        } else {
+            let who = Card::person(&member.user_id, name).email(email.clone());
+            let id = SharedString::from(format!("member {}", member.user_id));
+            who::chip(id, who, 24., cx).into_any_element()
+        };
         row()
             .gap(px(12.))
             .min_h(px(44.))
-            .child(if service {
-                row()
-                    .size(px(32.))
-                    .flex_none()
-                    .justify_center()
-                    .rounded_full()
-                    .bg(paint.surface_container_high)
-                    .child(symbol("app-agent").size(px(18.)))
-                    .into_any_element()
-            } else {
-                person(&member.user_id, name.clone(), None, 32., cx).into_any_element()
-            })
+            .children(mark)
             .child(
                 column()
                     .flex_1()
                     .min_w_0()
+                    .gap(px(2.))
                     .child(
                         row()
                             .gap(px(6.))
-                            .child(div().min_w_0().truncate().child(ows_ui::cut::cut(name)))
+                            .child(called)
                             .when(me, |row| row.child(quiet(cx.text("drive.share.you"), cx))),
                     )
                     .children(email.map(|email| hint(email, cx))),

@@ -1,6 +1,7 @@
 //! What is shared with a second person, and what they ask for.
 
 use super::*;
+use gpui::{point, px};
 
 /// Shares with a department, called in the language of the person. One without members, so that nobody is told.
 fn department(tour: &mut Tour, other: &Person, language: Language) {
@@ -29,6 +30,29 @@ fn department(tour: &mut Tour, other: &Person, language: Language) {
     tour.click(&role);
     tour.click("choose remove");
     tour.wait_gone(&role);
+}
+
+/// The card of somebody who has the file: under the pointer on their face, and for a press on their name.
+fn shows_who(tour: &mut Tour, name: &str) {
+    let card = format!("card {name}");
+    // At the end of the line the card is never over the pointer, wherever it finds room.
+    let aside = format!("role {name}");
+    let line = tour.wait(&format!("has {name}"));
+    let at = |right: f32| point(line.left() + px(right), line.top() + px(14.));
+    tour.hover_at(at(16.));
+    tour.wait(&card);
+    tour.shot("card");
+    tour.hover(&aside);
+    tour.wait_gone(&card);
+    tour.click_at(at(60.));
+    tour.wait(&card);
+    tour.hover(&aside);
+    tour.pass(Duration::from_millis(700));
+    assert!(tour.sees(&card), "a press keeps it");
+    // Escape closes the card and not the dialog under it.
+    tour.keys("escape");
+    tour.wait_gone(&card);
+    tour.wait("general");
 }
 
 /// Shares a file with the second person, who then has it, and takes it back.
@@ -66,6 +90,7 @@ fn sharing(look: &str, language: Language) {
     tour.wait(&role);
     tour.shot("given");
     assert_eq!(other.file(&file).unwrap()["role"], "commenter");
+    shows_who(&mut tour, &name);
     tour.click(&role);
     tour.click("choose editor");
     tour.until("the second person edits", |_| {

@@ -70,8 +70,6 @@ fn leads_to_other_apps() {
         tour.keys("escape");
         settle(&mut tour);
         section(&mut tour, "approvals");
-        tour.click("refresh-requests");
-        settle(&mut tour);
         tour.shot("approvals");
         tour.click("start-request");
         led(&mut tour, "#/approvals/new?project=");

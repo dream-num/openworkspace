@@ -13,11 +13,11 @@ use ows_client::{Api, CallError};
 use ows_ui::{
     Calls, Named, Paints, Route, When, Words, Workspace, open,
     parts::{Ask, Worded, column, field, pointed, quiet, row, small_button, toast, toast_problem},
-    people::person,
 };
 use serde_json::{Value, json};
 
 use crate::{
+    bits::whose,
     form::written,
     goal::{Goal, bound, me, name_of, zone_name},
     sources::{self, EVENT, Item, Kind, PROJECT, ROOM},
@@ -85,10 +85,10 @@ fn draw_people<V: 'static>(
             cx.notify();
         }))
         .named("invite-all");
-    let lines = people.iter().map(|(id, name)| {
+    let lines = people.iter().enumerate().map(|(at, (id, name))| {
         let who = id.clone();
         let tick = Checkbox::new(SharedString::from(format!("invite {id}")))
-            .label(name.clone())
+            .accessibility_label(name.clone())
             .checked(chosen.contains(id))
             .disabled(busy)
             .on_click(cx.listener(move |this, on: &bool, _, cx| {
@@ -100,9 +100,11 @@ fn draw_people<V: 'static>(
                 cx.notify();
             }));
         row()
+            .justify_between()
             .gap(px(8.))
             .py(px(4.))
-            .child(person(id, name.clone(), None, 22., cx))
+            .pr(px(4.))
+            .child(whose(("invited", at), (id, name), None, 24., cx))
             .child(pointed(tick, format!("invite {name}")))
     });
     let lines = lines.collect::<Vec<_>>();

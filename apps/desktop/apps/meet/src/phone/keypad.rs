@@ -8,6 +8,7 @@ use ows_ui::{
     Named, Words,
     palette::Paint,
     parts::{button, column, row},
+    tip::Tip,
 };
 
 const KEYS: [(char, &str); 12] = [
@@ -101,7 +102,7 @@ pub fn keys(
                     }),
             );
         let button = if sign == '0' && plus {
-            button.tooltip(cx.text("meet.phone.plus"))
+            button.tip(cx.text("meet.phone.plus"))
         } else {
             button
         };

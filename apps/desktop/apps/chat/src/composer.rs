@@ -32,7 +32,7 @@ use gpui_component::{
 use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
-    parts::{column, icon_button, menu_item, quiet, row, signed, symbol},
+    parts::{column, hinted_button, icon_button, menu_item, quiet, row, signed, symbol},
 };
 use std::{cell::Cell, collections::HashMap, rc::Rc, time::Duration};
 
@@ -639,8 +639,7 @@ impl Composer {
             true => format!("{label} ({})", format::pressed("Enter")).into(),
             false => label.clone(),
         };
-        let send = icon_button("send", icon, label)
-            .tooltip(hint)
+        let send = hinted_button("send", icon, label, hint)
             .when(can_send, |send| send.primary())
             .disabled(!can_send)
             .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));

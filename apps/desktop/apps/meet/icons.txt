@@ -12,7 +12,6 @@ co_present
 comment-fill
 dialpad
 edit-fill
-fullscreen_exit
 grid_view
 info-fill
 insert_chart

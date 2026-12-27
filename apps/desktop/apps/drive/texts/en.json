@@ -70,6 +70,7 @@
   "drive.approvals.noHead": "No department head can approve this request. Choose another approver.",
   "drive.approvals.noManager": "Your account has no active manager. Choose another approver.",
   "drive.approvals.none": "No approval requests for this file yet.",
+  "drive.approvals.onBehalf": "on behalf of",
   "drive.approvals.order": "Approval order",
   "drive.approvals.relatedRequest": "Related request",
   "drive.approvals.removeApprover": "Remove approver",

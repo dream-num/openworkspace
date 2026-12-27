@@ -16,7 +16,6 @@ use gpui_component::{
     Disableable,
     button::{Button, ButtonVariants},
     menu::DropdownMenu,
-    tooltip::Tooltip,
 };
 use ows_ui::{
     Named, Paints, When, Words, Workspace,
@@ -25,6 +24,7 @@ use ows_ui::{
         quiet, row, small_button, symbol,
     },
     pieces::{segment, segments},
+    tip::Tip,
 };
 
 /// The types the filter offers: those that are made here, and those that are uploaded. Texts: `drive.kind.<type>`.
@@ -147,7 +147,7 @@ impl Drive {
                 .px(px(6.))
                 .aria_label(text.clone())
                 .child(symbol(icon).size(px(18.)))
-                .tooltip(move |window, cx| Tooltip::new(text.clone()).build(window, cx))
+                .tip(text)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if this.grid != grid {
                         this.grid = grid;
@@ -309,7 +309,7 @@ impl Drive {
             .worded(cx.text("drive.new"))
             .disabled(refusal.is_some())
             .when_some(refusal.filter(|why| !why.is_empty()), |button, why| {
-                button.tooltip(why)
+                button.tip(why)
             })
             .on_click(cx.listener(move |this, _, window, cx| this.make(kind, window, cx)))
             .named("make")

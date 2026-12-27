@@ -5,7 +5,7 @@
 use super::Composer;
 use crate::{
     capture::{self, Offer, dock, video},
-    format, marks,
+    marks,
 };
 use gpui::{
     AnyElement, App, Context, IntoElement, ParentElement, Pixels, SharedString, Styled, WeakEntity,
@@ -26,6 +26,7 @@ use ows_ui::{
         sources,
     },
     parts::{button, column, glyph, icon_button, menu_choice, menu_item, quiet, row, toast_note},
+    tip::Tip,
     when, work,
 };
 
@@ -130,8 +131,7 @@ impl Composer {
             return Some(button.named("screen-recording").into_any_element());
         }
         let label = cx.text("chat.capture.screenshot");
-        let picture = icon_button("screenshot", marks::SCREENSHOT, label.clone())
-            .tooltip_with_action(label, &format::Screenshot, Some(format::CONTEXT))
+        let picture = icon_button("screenshot", marks::SCREENSHOT, label)
             .on_click(cx.listener(|this, _, window, cx| this.screenshot(window, cx)))
             .named("screenshot");
         let view = cx.entity();
@@ -185,7 +185,7 @@ impl Composer {
             .bg(paint.error_container)
             .text_color(paint.on_error_container)
             .accessibility_label(label.clone())
-            .tooltip(label)
+            .tip(label)
             .child(
                 row()
                     .gap(px(6.))

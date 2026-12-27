@@ -16,7 +16,6 @@ use gpui_component::{
     Selectable,
     date_picker::{DatePickerEvent, DatePickerState},
     popover::Popover,
-    tooltip::Tooltip,
 };
 use ows_ui::{
     Language, MEDIUM, Named, Words,
@@ -25,6 +24,8 @@ use ows_ui::{
     parts::{column, row},
     people::person,
     pick::{Day, date_field},
+    tip::Tip,
+    who::{self, Card},
 };
 
 /// The columns of names and of what is next, and what is between them and the months.
@@ -120,8 +121,16 @@ impl Progress {
                 );
             } else {
                 let face = stand.owner.clone().map(|owner| {
-                    let face = person(&stand.owner_id, owner, None, 32. * scale, cx).on_card(scale);
-                    div().flex_none().size(u(32.)).child(face)
+                    let card = Card::person(&stand.owner_id, &owner);
+                    let face = person(&stand.owner_id, owner, None, 32. * scale, cx);
+                    let face = face.plain().on_card(scale);
+                    let place = div().flex_none().size(u(32.));
+                    // Whoever stands on an example of the widget is nobody.
+                    if frame.sample {
+                        place.child(face)
+                    } else {
+                        place.child(who::known(("owner", at), card, face))
+                    }
                 });
                 let lane = lane.flex_1().justify_between().child(name).children(share);
                 lanes.push(
@@ -263,11 +272,7 @@ impl Progress {
                     div()
                         .id("said")
                         .flex_none()
-                        .when(!opened, |shown| {
-                            shown.tooltip(move |window, cx| {
-                                Tooltip::new(said.clone()).build(window, cx)
-                            })
-                        })
+                        .when(!opened, |shown| shown.tip(said))
                         .child(shape),
                 )
                 .into_any_element()

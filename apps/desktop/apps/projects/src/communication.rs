@@ -13,12 +13,11 @@ use ows_api::projects::{
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{Worded, card, column, glyph, quiet, row, small_button, symbol, waiting_rows},
-    people::person,
     pieces::{app_color, soft_tile},
 };
 
 use crate::{
-    bits::{head, line, small},
+    bits::{head, line, small, told, whose},
     brief::Brief,
     goal::{Goal, Record, name_of},
     link, rooms,
@@ -118,10 +117,16 @@ impl Communication {
             .map(|at| cx.short(at))
             .unwrap_or_default();
         let title = cx.text(&format!("projects.communication.kind.{kind}"));
-        let by = cx.text_with(
-            "projects.communication.addedBy",
-            &[("name", who.clone().into())],
+        let who = whose(
+            SharedString::from(format!("by {}", binding.id)),
+            (&binding.added_by, &who),
+            None,
+            20.,
+            cx,
         );
+        let by = told(who, "projects.communication.addedBy", &[], cx)
+            .text_size(px(12.))
+            .text_color(paint.on_surface_variant);
         let see = origin(source).map(|to| {
             small_button(SharedString::from(format!("origin {}", binding.id)))
                 .ghost()
@@ -149,8 +154,8 @@ impl Communication {
                                 .flex_wrap()
                                 .gap(px(8.))
                                 .child(div().font_weight(MEDIUM).child(title))
-                                .child(person(&binding.added_by, who, None, 18., cx))
-                                .child(small(format!("{by} \u{b7} {when}"), false, cx)),
+                                .child(by)
+                                .child(small(when, false, cx)),
                         )
                         .child(
                             div()

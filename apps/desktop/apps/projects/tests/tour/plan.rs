@@ -36,7 +36,7 @@ fn draws_a_plan() {
         settle(&mut tour);
         tour.click("mark-title");
         tour.write("Signed");
-        some_day(&mut tour, "mark-day");
+        tour.some_day("mark-day");
         tour.shot("mark");
         tour.click("confirm");
         tour.wait_gone("confirm");
@@ -193,6 +193,7 @@ fn changes_who_takes_part() {
         tour.wait("edit Grace Hopper");
         tour.wait_gone("confirm");
         settle(&mut tour);
+        tour.knows("who Grace Hopper", "Grace Hopper", "link-group");
         tour.click("link-group");
         opens(&mut tour, "group-chosen");
         tour.shot("groups");

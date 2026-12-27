@@ -5,10 +5,10 @@
 use gpui::{
     AnyElement, App, Div, FontWeight, Hsla, ParentElement, SharedString, Styled, prelude::*, px,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Paints, Words,
     parts::{chip, row, symbol},
+    tip::Tip,
 };
 
 /// What goes on to others: the arrow of an answer the other way round, as the page draws it.
@@ -52,7 +52,7 @@ pub fn named(id: &str, count: i64, mentions: i64, cx: &App) -> Option<AnyElement
     (mentions > 0).then(|| {
         pill(number(count.max(mentions)), paint.error, paint.on_error)
             .id(SharedString::from(format!("named {id}")))
-            .tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
+            .tip(why)
             .into_any_element()
     })
 }

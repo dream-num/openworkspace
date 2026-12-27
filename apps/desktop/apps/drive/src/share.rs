@@ -32,6 +32,7 @@ use ows_ui::{
     fields::{Offer, hint, panel, problem, select, tick},
     parts::{button, column, glyph, icon_button, menu_words, quiet, row, symbol, waiting},
     pick::{Chosen, People, Someone, group_name},
+    who::{self, Card},
 };
 use serde_json::json;
 use std::{collections::HashMap, sync::Arc};

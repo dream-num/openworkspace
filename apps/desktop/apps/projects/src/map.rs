@@ -10,7 +10,7 @@ use gpui::{
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
-    parts::{column, icon_button, row, symbol},
+    parts::{column, icon_button, row, sized, symbol},
     people::person,
 };
 
@@ -350,7 +350,7 @@ impl Map {
                 .bg(ground)
                 .text_color(gpui::white())
                 .when(size > 18., |node| {
-                    node.child(symbol(icon(item.category)).size(px(size * 0.55)))
+                    node.child(sized(icon(item.category), size * 0.55))
                 })
                 .into_any_element(),
         };

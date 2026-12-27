@@ -13,7 +13,7 @@ use gpui::{
     ParentElement, PathBuilder, Pixels, Point, Render, ScrollHandle, SharedString, Styled, Window,
     canvas, div, point, prelude::*, px,
 };
-use gpui_component::{scroll::ScrollableElement, tooltip::Tooltip};
+use gpui_component::scroll::ScrollableElement;
 use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace,
@@ -21,6 +21,7 @@ use ows_ui::{
     parts::{Pressed, column, failed, lifted, row, symbol, waiting},
     people::person,
     pieces::{tab, tabs},
+    tip::Tip,
     who::{self, Card},
 };
 use std::{cell::Cell, collections::HashMap, rc::Rc, time::Duration};
@@ -149,8 +150,7 @@ impl Timeline {
             } else {
                 "chat.receipts.pending"
             });
-            let mark =
-                mark.tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx));
+            let mark = mark.tip(label);
             return Some(
                 mark.named(if read { "read" } else { "not-read" })
                     .into_any_element(),
@@ -178,7 +178,7 @@ impl Timeline {
         let mark = if self.holds(&post.id) {
             mark
         } else {
-            mark.tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
+            mark.tip(label)
         };
         let name = count.map_or_else(|| "readers".to_owned(), |count| format!("readers {count}"));
         Some(mark.named(name).into_any_element())

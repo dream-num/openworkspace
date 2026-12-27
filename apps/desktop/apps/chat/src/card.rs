@@ -5,13 +5,13 @@ use gpui::{
     AnyElement, App, ClickEvent, Div, Entity, Img, IntoElement, ParentElement, SharedString,
     Stateful, Styled, Window, div, prelude::*, px,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_api::chat;
 use ows_client::transfer;
 use ows_ui::{
     Named, Paints, Route, Words, Workspace, files, open,
     parts::{column, large, lifted, quiet, row, symbol, tiny_icon_button, toast, toast_problem},
     picture::picture,
+    tip::Tip,
     voice::Player,
     when, work,
 };
@@ -169,7 +169,7 @@ fn machine_mark(file: &Attachment, cx: &App) -> Option<AnyElement> {
             .text_color(cx.paint().on_secondary_container)
             .id("machine-made")
             .relative()
-            .tooltip(move |window, cx| Tooltip::new(means.clone()).build(window, cx))
+            .tip(means)
             .named("machine-made");
         row().child(mark).into_any_element()
     })
@@ -284,7 +284,7 @@ fn film(
             .role(gpui::Role::Button)
             .aria_label(label.clone())
             .tab_index(0)
-            .tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
+            .tip(label)
             .on_click(move |_, window, cx| {
                 let (file, size) = (opened.clone(), opened.size.map(|size| size as i64));
                 let otherwise = Rc::new(move |window: &mut Window, cx: &mut App| {
@@ -411,10 +411,7 @@ pub fn draw(file: &Attachment, more: Beside, window: &mut Window, cx: &mut App) 
                     .cursor_pointer()
                     .child(shown)
                     .child(tools)
-                    .tooltip({
-                        let name = name.clone();
-                        move |window, cx| Tooltip::new(name.clone()).build(window, cx)
-                    })
+                    .tip(name.clone())
                     .on_click(move |_, window, cx| open_file(&opened, window, cx)),
             )
             .children(notes)

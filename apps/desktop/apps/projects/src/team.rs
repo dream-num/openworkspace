@@ -3,7 +3,7 @@
 mod joining;
 
 use crate::{
-    bits::{head, line, plain_chip, small},
+    bits::{face_of, head, line, plain_chip, small, whose},
     goal::{self, Goal, Record, me, name_of, role_text},
     groups, link,
     sources::{GROUP, Kind},
@@ -24,8 +24,8 @@ use ows_api::{
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Off, Paints, Route, Words,
     parts::{Ask, Worded, card, column, confirm, field, glyph, quiet, row, small_button, symbol},
-    people::person,
     pick::{Chosen, People, choice_button},
+    who::{self, Card},
 };
 use serde_json::json;
 use std::sync::Arc;
@@ -131,6 +131,7 @@ impl Team {
             .children(edit)
             .children(hands);
         row()
+            .id(SharedString::from(one.user_id.clone()))
             .group("person")
             .relative()
             .min_h(px(52.))
@@ -139,17 +140,16 @@ impl Team {
             .px(px(8.))
             .rounded(px(6.))
             .hover(|line| line.bg(cx.paint().state_hover))
-            .child(person(&one.user_id, name.clone(), None, 32., cx))
+            .child(face_of("face", (&one.user_id, &name), None, 32., cx))
             .child(
                 column()
                     .w(px(220.))
                     .min_w_0()
-                    .child(
-                        div()
-                            .truncate()
-                            .font_weight(MEDIUM)
-                            .child(ows_ui::cut::cut(name.clone())),
-                    )
+                    .child(row().min_w_0().font_weight(MEDIUM).child(who::name(
+                        "name",
+                        Card::person(&one.user_id, &name),
+                        cx,
+                    )))
                     .children(email.map(|email| small(email, false, cx))),
             )
             .child(
@@ -404,9 +404,13 @@ impl Render for Member {
         let owns = self.of.as_ref().is_some_and(|one| one.role == "owner");
         let who = match &self.of {
             Some(one) => row()
-                .gap(px(8.))
-                .child(person(&one.user_id, name_of(one), None, 32., cx))
-                .child(div().font_weight(MEDIUM).child(name_of(one)))
+                .child(whose(
+                    "member",
+                    (&one.user_id, &name_of(one)),
+                    None,
+                    24.,
+                    cx,
+                ))
                 .into_any_element(),
             None => div()
                 .relative()

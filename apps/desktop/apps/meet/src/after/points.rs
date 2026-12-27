@@ -224,7 +224,7 @@ impl Minutes {
             row()
                 .gap(px(8.))
                 .child(quiet(cx.text(label), cx))
-                .child(person_chip(&self.names, id, cx))
+                .child(person_chip(&self.names, "who", id, cx))
         };
         let owner = match (&item.assignee_id, suggested) {
             (Some(id), _) => named(id, "meet.minutes.owner", cx),

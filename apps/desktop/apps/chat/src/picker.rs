@@ -22,6 +22,7 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace, files,
     parts::{Parts, Worded, column, glyph, input, quiet, row, small_button, toast, waiting},
     pick::choice_button,
+    tip::Tip,
 };
 use std::ops::Range;
 
@@ -242,9 +243,7 @@ impl Picker {
                     .hover(|cell| cell.bg(paint.surface_hover))
                     .role(gpui::Role::Button)
                     .aria_label(name.clone())
-                    .tooltip(move |window, cx| {
-                        gpui_component::tooltip::Tooltip::new(name.clone()).build(window, cx)
-                    })
+                    .tip(name)
                     .map(|cell| stickers::on_button(cell, &value, size, false, window, cx))
                     .on_click(cx.listener({
                         let value = value.clone();
@@ -294,9 +293,7 @@ impl Picker {
                 .cursor_pointer()
                 .when(self.group == group, |tab| tab.bg(paint.primary_container))
                 .hover(|tab| tab.bg(paint.surface_hover))
-                .tooltip(move |window, cx| {
-                    gpui_component::tooltip::Tooltip::new(label.clone()).build(window, cx)
-                })
+                .tip(label)
                 .child(glyph)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.group = group;

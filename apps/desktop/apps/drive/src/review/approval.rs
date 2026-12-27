@@ -1,7 +1,10 @@
 //! One approval of a file: its steps, what the approvers were given, and what the person can decide.
 
 use super::*;
-use ows_ui::parts::{Worded, glyph, small_button, small_input};
+use ows_ui::{
+    formatted::formatted,
+    parts::{Worded, glyph, small_button, small_input},
+};
 
 impl Review {
     pub(super) fn draw_approval(
@@ -84,27 +87,25 @@ impl Review {
                     )),
             )
             .child(
-                row()
-                    .gap(px(6.))
-                    .child(person(
-                        &approval.requested_by,
-                        asked_by.clone(),
-                        None,
+                who::told(
+                    "drive.approvals.requestedBy",
+                    "who",
+                    who::chip(
+                        SharedString::from(format!("asker {}", approval.id)),
+                        Card::person(&approval.requested_by, asked_by),
                         18.,
                         cx,
-                    ))
-                    .child(div().min_w_0().child(
-                        cx.text_with("drive.approvals.requestedBy", &[("who", asked_by.into())]),
-                    )),
+                    ),
+                    vec![],
+                    cx,
+                )
+                .relative()
+                .named("requested-by"),
             )
             .children(lines.into_iter().map(|line| hint(line, cx)))
             .children(message.map(|message| {
-                // The page's plain words with marks: what it underlines has no mark here.
-                markdown(
-                    SharedString::from(format!("message {}", approval.id)),
-                    message.replace("++", ""),
-                    cx,
-                )
+                let name = format!("message {}", approval.id);
+                formatted(&message, cx).relative().named(name)
             }))
             .children(self.draw_materials(known, approval, cx))
             .children(stamp.map(|text| draw_stamp(text, cx)))
@@ -223,17 +224,23 @@ fn draw_step(approval: &Approval, step: &Step, cx: &App) -> Div {
         "department_head" => cx.text("drive.approvals.target.departmentHead"),
         _ => step.target_label.clone().unwrap_or_default().into(),
     };
-    let people: Vec<(String, String)> = step
-        .resolved_users
-        .iter()
-        .flatten()
-        .map(|user| {
-            (
-                user.id.clone().unwrap_or_default(),
-                user.name.clone().unwrap_or_default(),
-            )
-        })
-        .collect();
+    let resolved = step.resolved_user_ids.iter();
+    let people: Vec<Card> = match step.target_kind.as_str() {
+        "external" => vec![],
+        "user" if step.resolved_user_ids.is_empty() => {
+            let one = step.target_id.iter().chain(&step.target_label);
+            let one: Vec<_> = one.collect();
+            let one = <[&String; 2]>::try_from(one).ok();
+            one.map(|[id, name]| Card::person(id, name))
+                .into_iter()
+                .collect()
+        }
+        _ => resolved.filter_map(|id| named_in(approval, id)).collect(),
+    };
+    let chip = |place: &str, card: Card, size: f32| {
+        let id = SharedString::from(format!("{place} {} {}", step.id, card.id));
+        who::chip(id, card, size, cx)
+    };
     let paint = cx.paint();
     let ink = match step.decision.as_str() {
         "approved" => paint.success,
@@ -243,6 +250,15 @@ fn draw_step(approval: &Approval, step: &Step, cx: &App) -> Div {
     let order = (approval.mode == "sequential").then(|| format!("{}.", step.step_order + 1));
     let by_several = step.require_all && step.resolved_user_ids.len() > 1;
     let votes = step.member_decisions.iter().flatten();
+    // Who decides in whose place.
+    let given = step.delegates.iter().flatten();
+    let given = given.map(|one| (one.user_id.as_ref(), one.on_behalf_of_user_id.as_ref()));
+    let voted = votes.clone();
+    let voted = voted.map(|one| (one.user_id.as_ref(), one.on_behalf_of_user_id.as_ref()));
+    let behalf: Vec<_> = given
+        .chain(voted)
+        .filter_map(|(one, other)| Some((named_in(approval, one?)?, named_in(approval, other?)?)))
+        .collect();
     let approved = votes
         .clone()
         .filter(|vote| vote.decision.as_deref() == Some("approved"))
@@ -262,12 +278,7 @@ fn draw_step(approval: &Approval, step: &Step, cx: &App) -> Div {
                         .when(step.target_kind != "user" || people.is_empty(), |row| {
                             row.child(div().child(label))
                         })
-                        .children(people.into_iter().map(|(id, name)| {
-                            row()
-                                .gap(px(4.))
-                                .child(person(&id, name.clone(), None, 18., cx))
-                                .child(name)
-                        })),
+                        .children(people.into_iter().map(|one| chip("asked", one, 18.))),
                 )
                 .child(
                     div()
@@ -276,6 +287,14 @@ fn draw_step(approval: &Approval, step: &Step, cx: &App) -> Div {
                         .child(cx.text(&format!("drive.approvals.step.{}", step.decision))),
                 ),
         )
+        .children(behalf.into_iter().enumerate().map(|(at, (one, other))| {
+            row()
+                .flex_wrap()
+                .gap_x(px(4.))
+                .child(chip(&format!("for {at}"), one, 18.))
+                .child(hint(cx.text("drive.approvals.onBehalf"), cx))
+                .child(chip(&format!("behalf {at}"), other, 18.))
+        }))
         .when(by_several, |part| {
             part.child(hint(
                 cx.text_with(
@@ -290,25 +309,29 @@ fn draw_step(approval: &Approval, step: &Step, cx: &App) -> Div {
         })
         .children(votes.filter(|_| step.require_all).map(|vote| {
             let decision = vote.decision.as_deref().unwrap_or("pending");
-            let mut text = format!(
-                "{} \u{b7} {}",
-                vote.name.clone().unwrap_or_default(),
-                cx.text(&format!("drive.approvals.step.{decision}"))
-            );
+            let mut text = cx.text(&format!("drive.approvals.step.{decision}"));
             if let Some(comment) = vote.comment.as_ref().filter(|text| !text.is_empty()) {
-                text = format!("{text} \u{b7} {comment}");
+                text = format!("{text} \u{b7} {comment}").into();
             }
-            hint(text, cx)
+            let id = vote.user_id.clone().unwrap_or_default();
+            let who = Card::person(id, vote.name.clone().unwrap_or_default());
+            row()
+                .flex_wrap()
+                .gap_x(px(4.))
+                .child(chip("vote", who, 16.))
+                .child(hint(text, cx).min_w_0())
         }))
         .children(
             step.decided_by_name
                 .clone()
                 .filter(|_| !step.require_all && step.target_kind != "user")
-                .map(|who| {
-                    hint(
-                        cx.text_with("drive.approvals.decidedBy", &[("who", who.into())]),
-                        cx,
-                    )
+                .map(|name| {
+                    let who = Card::person(step.decided_by.clone().unwrap_or_default(), name);
+                    let id = SharedString::from(format!("decided {}", step.id));
+                    let text = "drive.approvals.decidedBy";
+                    who::told(text, "who", who::chip(id, who, 16., cx), vec![], cx)
+                        .text_size(px(12.))
+                        .text_color(cx.paint().on_surface_variant)
                 }),
         )
         .children(
@@ -317,6 +340,24 @@ fn draw_step(approval: &Approval, step: &Step, cx: &App) -> Div {
                 .filter(|comment| !step.require_all && !comment.is_empty())
                 .map(|comment| hint(format!("\u{201c}{comment}\u{201d}"), cx)),
         )
+}
+
+/// Somebody an approval knows by id, with the name it has for them elsewhere.
+fn named_in(approval: &Approval, id: &str) -> Option<Card> {
+    let known = approval.steps.iter().flat_map(|step| {
+        let asked = step.resolved_users.iter().flatten();
+        let asked = asked.map(|one| (one.id.as_ref(), one.name.as_ref()));
+        let voted = step.member_decisions.iter().flatten();
+        let voted = voted.map(|one| (one.user_id.as_ref(), one.name.as_ref()));
+        let decided = (step.decided_by.as_ref(), step.decided_by_name.as_ref());
+        let target = (step.target_id.as_ref(), step.target_label.as_ref());
+        let target = (step.target_kind == "user").then_some(target);
+        asked.chain(voted).chain([decided]).chain(target)
+    });
+    let asker = &approval.requested_by_name;
+    let mut known = known.chain([(Some(&approval.requested_by), asker.as_ref())]);
+    let name = known.find_map(|(one, name)| name.filter(|_| one.is_some_and(|one| one == id)))?;
+    Some(Card::person(id, name))
 }
 
 fn texts_of(value: &Value) -> Vec<String> {

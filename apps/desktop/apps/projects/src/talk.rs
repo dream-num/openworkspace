@@ -16,11 +16,10 @@ use ows_ui::{
         Pressed, card, column, failed, glyph, icon_button, quiet, row, small_button, small_input,
         toast_problem, waiting_rows,
     },
-    people::person,
 };
 
 use crate::{
-    bits::{head, leads, small},
+    bits::{face_of, head, leads, small, whose},
     goal::{Goal, Record, me},
     groups::fresh,
     sources::{Item, Kind},
@@ -176,11 +175,10 @@ impl Render for Talk {
                 .into_any_element();
         };
         let to = Route::of(["chat", "c", room.id.as_str()]);
-        let faces = room
-            .people
-            .iter()
-            .take(4)
-            .map(|one| person(&one.id, one.name.clone(), one.picture.clone(), 20., cx));
+        let faces = room.people.iter().take(4).enumerate().map(|(at, one)| {
+            let who = (one.id.as_str(), one.name.as_str());
+            face_of(("face", at), who, one.picture.clone(), 20., cx)
+        });
         let title = row()
             .justify_between()
             .gap(px(8.))
@@ -223,7 +221,18 @@ impl Render for Talk {
                     } else {
                         message.text.clone().into()
                     };
-                    let said = format!("{} \u{b7} {}", sender.name, cx.short(message.sent_at));
+                    // An app that writes has no card.
+                    let id = if sender.kind == "person" {
+                        sender.id.as_str()
+                    } else {
+                        ""
+                    };
+                    let who = (id, sender.name.as_str());
+                    let when = format!("\u{b7} {}", cx.short(message.sent_at));
+                    let said = row()
+                        .gap(px(4.))
+                        .child(whose(("sender", at), who, sender.picture.clone(), 20., cx))
+                        .child(small(when, false, cx).flex_none());
                     let words = div()
                         .id(("message", at))
                         .pressed(paint.focus_ring)
@@ -238,24 +247,7 @@ impl Render for Talk {
                         .when(own, |words| words.text_color(paint.on_primary_container))
                         .child(div().line_clamp(4).text_ellipsis().child(text))
                         .on_click(move |_, window, cx| open(to.clone(), window, cx));
-                    row()
-                        .items_start()
-                        .gap(px(8.))
-                        .child(person(
-                            &sender.id,
-                            sender.name.clone(),
-                            sender.picture.clone(),
-                            24.,
-                            cx,
-                        ))
-                        .child(
-                            column()
-                                .flex_1()
-                                .min_w_0()
-                                .gap(px(2.))
-                                .child(small(said, false, cx))
-                                .child(words),
-                        )
+                    column().min_w_0().gap(px(2.)).child(said).child(words)
                 });
                 column().gap(px(12.)).children(lines.collect::<Vec<_>>())
             }

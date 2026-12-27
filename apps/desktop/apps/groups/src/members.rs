@@ -175,11 +175,10 @@ impl Members {
             row()
                 .justify_between()
                 .gap(px(10.))
-                .child(who(
-                    &request.user_id,
-                    &request.user_name,
-                    None,
-                    Some(&words.join(" \u{b7} ")),
+                .child(somebody(
+                    (&request.user_id, &request.user_name),
+                    32.,
+                    Some(words.join(" \u{b7} ")),
                     cx,
                 ))
                 .child(
@@ -281,10 +280,10 @@ fn direct(
         .column("groups.name", |member, _| member.name.clone().into())
         .drawn(|member, cx| {
             if member.kind == "user" {
-                let picture = picture(&member.id, cx);
-                return who(&member.id, &member.name, picture.as_ref(), None, cx);
+                return somebody((&member.id, &member.name), 28., None, cx);
             }
             let face = ows_ui::parts::avatar(member.name.clone(), None::<String>, 28.).square();
+            let face = who::known("group", Card::group(&member.id, &member.name), face);
             row()
                 .min_w_0()
                 .gap(px(10.))
@@ -360,13 +359,8 @@ fn reached(id: String, window: &mut Window, cx: &mut Context<Members>) -> Entity
         )
         .column("groups.name", |member, _| member.name.clone().into())
         .drawn(|member, cx| {
-            who(
-                &member.user_id,
-                &member.name,
-                picture(&member.user_id, cx).as_ref(),
-                member.email.as_ref(),
-                cx,
-            )
+            let who = (member.user_id.as_str(), member.name.as_str());
+            somebody(who, 28., member.email.clone(), cx)
         })
         .column("groups.app.membershipSource", |member, cx| {
             let direct = member
@@ -378,6 +372,17 @@ fn reached(id: String, window: &mut Window, cx: &mut Context<Members>) -> Entity
                 .map(|group| with("groups.app.viaGroup", "name", &group.name, cx).to_string());
             let words: Vec<_> = direct.into_iter().chain(through).collect();
             words.join(", ").into()
+        })
+        .drawn(|member, cx| {
+            let direct = cx.text("groups.app.direct");
+            let direct = member.direct.then(|| chip_in(direct, Tone::Plain, cx));
+            let through = member.via_groups.iter().enumerate().map(|(at, group)| {
+                let words = with("groups.app.viaGroup", "name", &group.name, cx);
+                let card = Card::group(&group.id, &group.name);
+                who::known(("via", at), card, chip_in(words, Tone::Plain, cx))
+            });
+            let all = row().min_w_0().gap(px(4.)).overflow_hidden();
+            all.children(direct).children(through).into_any_element()
         })
         .wide(320.)
         .found_by(|member, _| member.email.clone().unwrap_or_default().into())

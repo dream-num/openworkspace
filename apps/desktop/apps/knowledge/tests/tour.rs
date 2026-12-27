@@ -280,8 +280,10 @@ fn people(look: &str, language: Language) {
         tour.pass(Duration::from_millis(1200));
         tour.shot("hidden");
     }
+    // A workspace that is not mine finds its own people by a word of theirs.
+    let about = std::env::var("OWS_TOUR_ABOUT");
     tour.click("about");
-    tour.write("harbour");
+    tour.write(about.as_deref().unwrap_or("harbour"));
     tour.keys("enter");
     if todo.is_ok() {
         tour.wait("nobody");
@@ -292,7 +294,23 @@ fn people(look: &str, language: Language) {
         tour.wait("colleague Ada Lovelace");
     }
     tour.pass(SETTLE);
+    let mut waits = 0;
+    while about.is_ok() && tour.first("who ").is_none() {
+        assert!(waits < 20, "nobody is suggested");
+        waits += 1;
+        tour.pass(SETTLE);
+    }
     tour.shot("found");
+    // The face of a colleague who is found opens their card.
+    if let Some(who) = tour.first("who ") {
+        let card = who.replacen("who", "card", 1);
+        tour.hover(&who);
+        tour.wait(&card);
+        tour.pass(SETTLE);
+        tour.shot("card");
+        tour.hover("about");
+        tour.wait_gone(&card);
+    }
     if let (Ok(api), Ok(todo)) = (&api, &todo) {
         call(api, "todos.item.delete", json!({ "item": todo }));
     }

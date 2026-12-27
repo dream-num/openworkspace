@@ -237,7 +237,7 @@ impl Speech {
             row()
                 .gap(px(8.))
                 .child(quiet(cx.text("meet.transcript.confirmedSpeaker"), cx))
-                .child(person_chip(&self.names, id, cx))
+                .child(person_chip(&self.names, "speaker", id, cx))
         });
         let voice = segment.speaker.label.as_ref().map(|voice| {
             let voice = [("voice", voice.into())];

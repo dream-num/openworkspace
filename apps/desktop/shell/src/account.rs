@@ -12,7 +12,6 @@ use gpui::{
 use gpui_component::{
     button::{ButtonCustomVariant, ButtonVariants},
     popover::{Popover, PopoverState},
-    tooltip::Tooltip,
 };
 use ows_ui::{
     Named, Paints, Route, When, Words, Workspace, open,
@@ -22,6 +21,7 @@ use ows_ui::{
     people::person,
     pieces,
     quiet::{self, Quiet},
+    tip::Tip,
     workspace::open_in_browser,
 };
 
@@ -169,7 +169,7 @@ fn menu(
             .child(count)
             .child(away(cx));
         line("first-time", shown, cx)
-            .tooltip(move |window, cx| Tooltip::new(left.clone()).build(window, cx))
+            .tip(left)
             .named("account-first-time")
             .on_click(cx.listener(|menu, _, window, cx| {
                 menu.dismiss(window, cx);

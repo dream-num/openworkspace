@@ -10,13 +10,13 @@ use crate::axis::between;
 use gpui::{
     App, Context, Div, ElementId, Hsla, Role, SharedString, Stateful, div, prelude::*, relative,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     Look, MEDIUM, Named, Route, Words,
     desk::{Tints, check, head, mixed, note, rings, rings_apart, says, shaded, title, u},
     look::over,
     open,
     parts::{column, row, symbol},
+    tip::Tip,
 };
 
 /// The colors of one project. What is solid keeps 4.5:1 with what is written on it, on both grounds.
@@ -184,7 +184,7 @@ impl Progress {
         let said = SharedString::from(stand.title.clone());
         leads("project-icon", place(stand), frame.sample)
             .aria_label(label)
-            .tooltip(move |window, cx| Tooltip::new(said.clone()).build(window, cx))
+            .tip(said)
             .flex_1()
             .flex()
             .items_center()
@@ -220,7 +220,7 @@ impl Progress {
             let name = note(stand.title.clone(), 1, &tints);
             let (fill, whole) = (tints.fill, SharedString::from(stand.title.clone()));
             let link = leads(("project", at), place(stand), frame.sample)
-                .tooltip(move |window, cx| Tooltip::new(whole.clone()).build(window, cx))
+                .tip(whole)
                 .rounded(u(12.))
                 .flex()
                 .flex_col()
@@ -416,7 +416,7 @@ impl Progress {
                 .top(u((high - size) / 2.))
                 .left(relative(way))
                 .ml(u(high / 2. - way * high - size / 2.))
-                .tooltip(move |window, cx| Tooltip::new(mark.title.clone()).build(window, cx))
+                .tip(mark.title)
                 .child(drawn)
         });
         let marks: Vec<_> = marks.collect();

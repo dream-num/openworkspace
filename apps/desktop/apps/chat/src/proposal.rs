@@ -15,6 +15,7 @@ use ows_ui::{
     Calls, Named, Paints, Words, Workspace, open_link,
     parts::{Waits, Worded, chip, column, glyph, quiet, row, small_button},
     pick::choice_button,
+    tip::Tip,
 };
 
 const ROLES: [&str; 2] = ["viewer", "editor"];
@@ -248,7 +249,7 @@ impl Timeline {
                 .icon(glyph("videocam"))
                 .worded(cx.text("chat.join"))
                 .disabled(!meets)
-                .when(!meets, |join| join.tooltip(cx.text("chat.meetingWaits")))
+                .when(!meets, |join| join.tip(cx.text("chat.meetingWaits")))
                 .on_click(move |_, window, cx| open_link(&link, window, cx))
                 .named("join-meeting")
         });

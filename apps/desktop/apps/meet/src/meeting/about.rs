@@ -18,16 +18,14 @@ use crate::{
         parts::{copy, fact, link, note},
     },
 };
-use gpui::{
-    AppContext, Context, Div, IntoElement, ParentElement, SharedString, Styled, Window, div, px,
-};
+use gpui::{AppContext, Context, Div, ParentElement, SharedString, Styled, Window, div, px};
 
 use gpui_component::button::ButtonVariants;
 use ows_api::meet::meeting_get::{Lobby, Meeting};
 use ows_ui::{
     Named, Route, When, Words, Workspace, open,
     parts::{Waits, button, column, glyph, icon_button, quiet, row},
-    people::person,
+    who::{self, Card},
 };
 
 /// What a repeating meeting's rule says, in words, where the rule is one of the plain ones.
@@ -261,8 +259,9 @@ fn draw_lobby(lobby: &Lobby, cx: &mut Context<Detail>) -> Div {
     };
     let joined = names.join(&cx.text("meet.detail.comma"));
     let faces = lobby.people.iter().map(|one| {
-        let (id, name) = (one.id.clone(), one.name.clone());
-        person(&id, name, one.picture.clone(), 24., cx).into_any_element()
+        let card = Card::person(&one.id, &one.name).picture(one.picture.clone());
+        let face = card.face(24., cx);
+        who::known(SharedString::from(format!("in {}", one.id)), card, face)
     });
     let faces: Vec<_> = faces.collect();
     row()

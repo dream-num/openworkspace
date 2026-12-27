@@ -24,6 +24,7 @@ use ows_ui::{
         small_button, switch, symbol,
     },
     pick::People,
+    who::{self, Card},
 };
 
 /// How wide the icon and the name of a property are.
@@ -62,6 +63,12 @@ fn still(text: impl Into<SharedString>) -> Div {
         .px(px(8.))
         .truncate()
         .child(ows_ui::cut::cut(text.into()))
+}
+/// A sentence with somebody in it, whose card opens.
+fn told(at: &'static str, id: &str, who: &str, name: &str, cx: &App) -> Div {
+    let chip = who::chip(at, Card::person(who, name), 20., cx);
+    let chip = div().relative().flex().min_w_0().child(chip);
+    who::told(id, "name", chip.named(format!("who {name}")), vec![], cx)
 }
 /// The value of a property: a button that shows no frame.
 fn value(id: impl Into<gpui::ElementId>, label: impl Into<SharedString>) -> Button {
@@ -363,9 +370,8 @@ impl Detail {
     fn draw_assign(&self, mine: bool, window: &Window, cx: &mut Context<Self>) -> Option<Div> {
         let to = self.item.assigned_to.as_ref();
         let to = to.filter(|to| to.id != self.item.owner.id);
-        if let Some(name) = to.and_then(|to| to.name.clone()) {
-            let waits = cx.text_with("todos.waitsFor", &[("name", name.into())]);
-            return Some(still(waits));
+        if let Some((id, name)) = to.and_then(|to| Some((&to.id, to.name.as_ref()?))) {
+            return Some(told("waits", "todos.waitsFor", id, name, cx).px(px(8.)));
         }
         (mine && self.may_edit() && self.item.parent.is_none()).then(|| {
             let says = cx.text("todos.addPeople");
@@ -606,11 +612,15 @@ impl Render for Detail {
         let related = related.then(|| self.draw_related(window, cx));
         let assign = self.draw_assign(mine, window, cx);
         let made = self.item.created_by.name.clone().map(|name| {
-            let kind = self.item.created_by.kind.as_str();
-            let text = if kind == "app" {
-                "todos.madeThrough"
-            } else {
-                "todos.madeBy"
+            let by = &self.item.created_by;
+            let text = match by.kind.as_str() {
+                "person" => {
+                    let ink = cx.paint().on_surface_variant;
+                    let made = told("made", "todos.madeBy", &by.id, &name, cx);
+                    return made.text_size(px(12.)).text_color(ink);
+                }
+                "app" => "todos.madeThrough",
+                _ => "todos.madeBy",
             };
             quiet(cx.text_with(text, &[("name", name.into())]), cx)
         });

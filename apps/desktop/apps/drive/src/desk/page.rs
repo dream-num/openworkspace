@@ -9,12 +9,12 @@ use gpui::{
     Animation, AnimationExt, App, Div, Entity, Hsla, IntoElement, Role, SharedString, Stateful,
     Transformation, div, percentage, prelude::*, transparent_black,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
     MEDIUM, Named, Paints,
     desk::{Write, mixed, says, u},
     look::over,
     parts::{column, symbol},
+    tip::Tip,
 };
 use std::time::Duration;
 /// The name over a page, or the line it is written anew in.
@@ -80,7 +80,7 @@ pub fn tool(
         .h(u(44.))
         .text_color(colors.soft)
         .cursor_pointer()
-        .tooltip(move |window, cx| Tooltip::new(says.clone()).build(window, cx))
+        .tip(says)
         .group_hover(group.clone(), |tool| tool.opacity(1.))
         .focus_visible(|tool| tool.opacity(1.))
         .child(
