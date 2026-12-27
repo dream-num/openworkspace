@@ -2385,5 +2385,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "Nagłówek sygnatury czasowej (opcjonalnie)",
   "flows.webhook.url": "Adres URL webhooka",
-  "flows.webhook.urlHint": "Wysyłaj na ten adres żądania HTTP POST z treścią JSON i prawidłowymi nagłówkami podpisu HMAC."
+  "flows.webhook.urlHint": "Wysyłaj na ten adres żądania HTTP POST z treścią JSON i prawidłowymi nagłówkami podpisu HMAC.",
+  "flows.event.files.publiclink.changed": "Publiczny link do pliku ulega zmianie",
 };

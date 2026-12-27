@@ -2385,5 +2385,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "Hlavička časovej pečiatky (nepovinné)",
   "flows.webhook.url": "URL adresa webhooku",
-  "flows.webhook.urlHint": "Na túto adresu odosielajte požiadavky HTTP POST s telom JSON a platnými hlavičkami podpisu HMAC."
+  "flows.webhook.urlHint": "Na túto adresu odosielajte požiadavky HTTP POST s telom JSON a platnými hlavičkami podpisu HMAC.",
+  "flows.event.files.publiclink.changed": "Verejný odkaz súboru sa zmení",
 };

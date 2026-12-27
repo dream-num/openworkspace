@@ -137,7 +137,7 @@ export function AfterMeetingControls({
           value={share}
           disabled={busy}
           onChange={(event) => {
-            const nextShare = event.target.value === "editor" ? "editor" : "viewer";
+            const nextShare = event.target.value === "editor" || event.target.value === "commenter" ? event.target.value : "viewer";
             void updateMeeting(
               { postMinutes: { reviewBeforePost, share: nextShare } },
               { reviewBeforePost, minutesShare: nextShare },
@@ -145,6 +145,7 @@ export function AfterMeetingControls({
           }}
         >
           <option value="viewer">{t("meet.afterMeeting.shareViewer")}</option>
+          <option value="commenter">{t("meet.afterMeeting.shareCommenter")}</option>
           <option value="editor">{t("meet.afterMeeting.shareEditor")}</option>
         </SelectControl>
       </label>

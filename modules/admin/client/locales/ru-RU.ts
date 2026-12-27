@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Задачи",
   "admin.tasks.waiting": "Ожидание",
   "admin.tasks.what": "Задача",
-  "admin.welcome": "Добро пожаловать в консоль администратора"
+  "admin.welcome": "Добро пожаловать в консоль администратора",
+  "admin.brand.sound": "Набор звуков",
+  "admin.brand.soundHint": "Встроенный звуковой стиль и мелодии для голосового вызова, звонков и сигналов встреч. Синтезируются в браузере без внешних аудиофайлов.",
+  "admin.brand.sound.crystal": "Кристалл · Лёгкие перезвоны (по умолчанию)",
+  "admin.brand.sound.marimba": "Маримба · Тёплое деревянное звучание",
+  "admin.brand.sound.rhodes": "Тёплый Родес · Аккорды электропиано",
+  "admin.brand.soundPreview": "Прослушать набор звуков",
+  "admin.brand.soundPreviewRing": "Прослушать звонок",
+  "admin.brand.soundPreviewJoin": "Прослушать сигнал входа",
+  "admin.brand.soundPreviewVoice": "Прослушать голосовой сигнал"
 };

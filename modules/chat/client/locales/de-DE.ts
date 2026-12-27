@@ -1501,5 +1501,6 @@ export default {
   "chat.post.restricted": "{count, plural, one {Zugriff auf # Ressource eingeschränkt} other {Zugriff auf # Ressourcen eingeschränkt}}",
   "chat.secretary.invalidPost": "Ihr Sekretariat konnte die Karte nicht erstellen. Stellen Sie die Anfrage erneut.",
   "chat.widget.messages.description": "Was man Ihnen geschrieben hat, eine Sprechblase pro Person, mit Antwort direkt an Ort und Stelle.",
-  "chat.widget.messages.label": "Chat"
+  "chat.widget.messages.label": "Chat",
+  "chat.shared.commenter": "Darf kommentieren",
 };

@@ -2,7 +2,7 @@ import type { WidgetSize } from "@open-workspace/core/desk";
 import type { NotificationSource, NotificationView } from "@open-workspace/core/notification";
 import type { IconComponent } from "./ui/symbol";
 import type { ComponentType, ReactNode } from "react";
-import type { FileCapabilities } from "@open-workspace/core/access";
+import type { FileCapabilities, Role } from "@open-workspace/core/access";
 import type { AgentFace, FaceState } from "@open-workspace/core/agent-face";
 import type { CoverUnit, Scope, Session } from "@open-workspace/core/api";
 import type { ApprovalAttachment, ApprovalFormSchema, ApprovalTemplateView } from "@open-workspace/core/approvals";
@@ -270,6 +270,8 @@ export interface FileKind {
    * read under the person's own access. Pickers and editors that place pictures ask for it (pictures.ts).
    */
   picture?: (file: WorkspaceFile) => Promise<Blob | undefined>;
+  /** A published item may have a reply link distinct from the file holding its responses. */
+  delivery?: (id: string) => Promise<DeliveryItem>;
   /** The ones among them that become a file of this kind as they arrive, when the person asks for that. */
   convertsOnUpload?: string[];
 }
@@ -364,7 +366,30 @@ export interface WidgetView {
   color?: string;
 }
 
+export interface DeliveryItem {
+  title: string;
+  file?: WorkspaceFile;
+  /** Apps may narrow the standard roles and describe their effect with localized message IDs. */
+  access?: {
+    roles: readonly Role[];
+    labels: Partial<Record<Role, string>>;
+    hints?: Partial<Record<Role, string>>;
+    initialRole?: "viewer" | "editor";
+  };
+  publication?: { reply?: string; manage: string };
+}
+
+export interface SharedMail {
+  user: string;
+  workspace: string;
+  subject: string;
+  text: string;
+  file?: Pick<WorkspaceFile, "id" | "name" | "kind">;
+}
+
 export interface AppManifest {
+  /** Hand a file or a link to a new, unsent message without putting its contents into the URL. */
+  composeShared?: (mail: SharedMail) => Promise<void>;
   /**
    * How the app draws the widgets its module declares on the server (`ModuleManifest.widgets`), by the widget's id,
    * each wrapped in `lazy`. One that no app draws is not offered on the page.

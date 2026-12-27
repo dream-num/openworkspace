@@ -2385,5 +2385,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "En-tête d’horodatage (facultatif)",
   "flows.webhook.url": "URL du webhook",
-  "flows.webhook.urlHint": "Envoyez à cette adresse des requêtes HTTP POST avec un corps JSON et des en-têtes de signature HMAC valides."
+  "flows.webhook.urlHint": "Envoyez à cette adresse des requêtes HTTP POST avec un corps JSON et des en-têtes de signature HMAC valides.",
+  "flows.event.files.publiclink.changed": "Le lien public d’un fichier change",
 };

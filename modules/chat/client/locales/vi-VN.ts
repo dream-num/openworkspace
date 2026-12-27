@@ -1501,5 +1501,6 @@ export default {
   "chat.post.restricted": "Quyền truy cập vào {count, number} tài nguyên bị hạn chế",
   "chat.secretary.invalidPost": "Thư ký của bạn không thể tạo thẻ. Hãy yêu cầu lại.",
   "chat.widget.messages.description": "Những gì mọi người viết cho bạn, mỗi người một bong bóng, có thể trả lời ngay tại chỗ.",
-  "chat.widget.messages.label": "Trò chuyện"
+  "chat.widget.messages.label": "Trò chuyện",
+  "chat.shared.commenter": "Có thể nhận xét"
 };

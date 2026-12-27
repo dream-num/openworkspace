@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "درخواست بازپرداخت هزینه و خرید",
   "forms.template.form.expense-request.subtitle": "کار",
   "forms.template.form.knowledge-quiz.name": "آزمون دانش",
-  "forms.template.form.knowledge-quiz.subtitle": "آموزش"
+  "forms.template.form.knowledge-quiz.subtitle": "آموزش",
+  "forms.share.viewer": "مشاهدهٔ جدول پاسخ‌ها",
+  "forms.share.editor": "ویرایش فرم و پاسخ‌ها",
+  "forms.share.manager": "مدیریت دسترسی جدول",
+  "forms.share.commenter": "نظر دادن دربارهٔ جدول",
+  "forms.share.viewerHint": "خواندن کل جدول پیوندشده، از جمله همهٔ پاسخ‌ها.",
+  "forms.share.editorHint": "ویرایش پرسش‌ها و جدول پیوندشده، از جمله پاسخ‌ها."
 };

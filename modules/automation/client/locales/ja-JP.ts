@@ -2385,5 +2385,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "タイムスタンプヘッダー（任意）",
   "flows.webhook.url": "Webhook URL",
-  "flows.webhook.urlHint": "このアドレスに JSON 本文と有効な HMAC 署名ヘッダーを含む HTTP POST リクエストを送信してください。"
+  "flows.webhook.urlHint": "このアドレスに JSON 本文と有効な HMAC 署名ヘッダーを含む HTTP POST リクエストを送信してください。",
+  "flows.event.files.publiclink.changed": "ファイルの公開リンクが変更されたとき",
 };

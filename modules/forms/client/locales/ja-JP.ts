@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "経費精算・購入申請",
   "forms.template.form.expense-request.subtitle": "仕事",
   "forms.template.form.knowledge-quiz.name": "理解度テスト",
-  "forms.template.form.knowledge-quiz.subtitle": "学習"
+  "forms.template.form.knowledge-quiz.subtitle": "学習",
+  "forms.share.viewer": "回答表を閲覧",
+  "forms.share.editor": "フォームと回答を編集",
+  "forms.share.manager": "回答表のアクセス権を管理",
+  "forms.share.commenter": "回答表にコメント",
+  "forms.share.viewerHint": "すべての回答を含むリンク先の表全体を閲覧できます。",
+  "forms.share.editorHint": "質問と、回答を含むリンク先の表を編集できます。"
 };

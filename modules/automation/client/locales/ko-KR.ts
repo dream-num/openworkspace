@@ -2385,5 +2385,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "타임스탬프 헤더(선택사항)",
   "flows.webhook.url": "웹훅 URL",
-  "flows.webhook.urlHint": "이 주소로 JSON 본문과 유효한 HMAC 서명 헤더를 포함한 HTTP POST 요청을 보내세요."
+  "flows.webhook.urlHint": "이 주소로 JSON 본문과 유효한 HMAC 서명 헤더를 포함한 HTTP POST 요청을 보내세요.",
+  "flows.event.files.publiclink.changed": "파일 공개 링크가 변경됨",
 };

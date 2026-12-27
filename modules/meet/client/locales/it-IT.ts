@@ -1033,5 +1033,8 @@ export default {
   "meet.app.meet.name": "Riunioni",
   "meet.kind.recording.label": "Registrazione",
   "meet.kind.recording.plural": "Registrazioni",
-  "meet.kind.recording.title": "Registrazione"
+  "meet.kind.recording.title": "Registrazione",
+  "meet.afterMeeting.shareCommenter": "Può commentare",
+  "meet.sound.mute": "Disattiva i suoni della riunione",
+  "meet.sound.unmute": "Attiva i suoni della riunione",
 };

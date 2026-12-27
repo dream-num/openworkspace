@@ -67,7 +67,7 @@ export function registerPlatformGrants(server: ServerContext, services: Services
         const { row, mention } = await requireLiveReply(store, grants, tasks, as, local, delivery, now());
         const connector = platforms.get(row.platform)?.connect(row.botUserId);
         if (!connector) throw new WorkspaceError("unsupported", "The chat platform cannot answer this mention.");
-        const request = platformAnswerRequest(connector, { conversation: mention.conversation, thread: mention.thread,
+        const request = platformAnswerRequest(connector, { conversation: mention.conversation, thread: mention.thread, directMessage: mention.directMessage,
           text: String(text), links: links as PlatformAnswer["links"] }, workspacePage(server.config));
         const task = await queuePlatformRequest(tasks, as, local, request, delivery);
         if (!("id" in task)) throw new WorkspaceError("unsupported", "The chat platform cannot answer this mention.");

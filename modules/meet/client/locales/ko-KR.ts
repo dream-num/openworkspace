@@ -1033,5 +1033,8 @@ export default {
   "meet.app.meet.name": "회의",
   "meet.kind.recording.label": "녹화",
   "meet.kind.recording.plural": "녹화",
-  "meet.kind.recording.title": "녹화"
+  "meet.kind.recording.title": "녹화",
+  "meet.afterMeeting.shareCommenter": "댓글 가능",
+  "meet.sound.mute": "회의 알림음 끄기",
+  "meet.sound.unmute": "회의 알림음 켜기"
 };

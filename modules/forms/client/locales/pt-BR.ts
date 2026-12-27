@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "Solicitação de reembolso e compra",
   "forms.template.form.expense-request.subtitle": "Trabalho",
   "forms.template.form.knowledge-quiz.name": "Teste de conhecimentos",
-  "forms.template.form.knowledge-quiz.subtitle": "Educação"
+  "forms.template.form.knowledge-quiz.subtitle": "Educação",
+  "forms.share.viewer": "Ver tabela de respostas",
+  "forms.share.editor": "Editar formulário e respostas",
+  "forms.share.manager": "Gerenciar acesso à tabela",
+  "forms.share.commenter": "Comentar na tabela",
+  "forms.share.viewerHint": "Ler toda a tabela vinculada, incluindo todas as respostas.",
+  "forms.share.editorHint": "Editar as perguntas e a tabela vinculada, incluindo as respostas.",
 };

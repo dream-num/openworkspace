@@ -1501,5 +1501,6 @@ export default {
   "chat.post.restricted": "{count, plural, one {# ressource est à accès limité} other {# ressources sont à accès limité}}",
   "chat.secretary.invalidPost": "Votre secrétaire n’a pas pu créer la fiche. Renouvelez votre demande.",
   "chat.widget.messages.description": "Ce qu’on vous a écrit, une bulle par personne, avec la réponse sur place.",
-  "chat.widget.messages.label": "Chat"
+  "chat.widget.messages.label": "Chat",
+  "chat.shared.commenter": "Commentaires autorisés",
 };

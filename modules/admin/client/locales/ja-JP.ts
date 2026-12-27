@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "タスク",
   "admin.tasks.waiting": "待機中",
   "admin.tasks.what": "タスク",
-  "admin.welcome": "管理コンソールへようこそ"
+  "admin.welcome": "管理コンソールへようこそ",
+  "admin.brand.sound": "サウンドパック",
+  "admin.brand.soundHint": "音声呼び出し、着信音、会議チャイムに使う内蔵の音響スタイルとメロディです。外部音声ファイルを使わずにブラウザ上でリアルタイムに合成します。",
+  "admin.brand.sound.crystal": "Crystal · 澄んだチャイム（既定）",
+  "admin.brand.sound.marimba": "Marimba · 温かみのある木琴",
+  "admin.brand.sound.rhodes": "Warm Rhodes · 柔らかなエレピ和音",
+  "admin.brand.soundPreview": "サウンドパックを試聴",
+  "admin.brand.soundPreviewRing": "着信音を試聴",
+  "admin.brand.soundPreviewJoin": "入室音を試聴",
+  "admin.brand.soundPreviewVoice": "音声を試聴"
 };

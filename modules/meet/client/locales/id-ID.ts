@@ -1033,5 +1033,8 @@ export default {
   "meet.app.meet.name": "Rapat",
   "meet.kind.recording.label": "Rekaman",
   "meet.kind.recording.plural": "Rekaman",
-  "meet.kind.recording.title": "Rekaman"
+  "meet.kind.recording.title": "Rekaman",
+  "meet.afterMeeting.shareCommenter": "Dapat berkomentar",
+  "meet.sound.mute": "Bisukan bunyi rapat",
+  "meet.sound.unmute": "Aktifkan bunyi rapat"
 };

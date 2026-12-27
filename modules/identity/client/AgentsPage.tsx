@@ -26,6 +26,7 @@ import { Check, CirclePause, ExternalLink, History, KeyRound, Lock, Play, Shield
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { ActivityList, type ReadTasks } from "./AgentActivity";
+import { LinkedChatAccounts } from "./LinkedChatAccounts";
 import { Appointments } from "./Appointments";
 import "./connect.css";
 import { SharedAgentPanel } from "./SharedAgents";
@@ -515,6 +516,7 @@ export default function AgentsPage({ app, route }: AppPageProps) {
         {list && !agents.length && <p className="ca-row">{t("identity.agents.none")} {withAccounts && <a className="ma-link" href="#/connect">{t("identity.agents.connectOne")}</a>}</p>}
         {agents.map((entry) => <AgentCard key={`${entry.kind}:${entry.grant ?? entry.id}:${entry.workspace}`} agent={entry}
           detail={entry.grant ? appDetails?.get(entry.grant) : undefined} here={entry.workspace === current?.id} onChange={load} attempt={attempt}/>)}
+        {list && current && <LinkedChatAccounts key={scope} revision={revision} onChange={load}/>}
         {list && <Appointments revision={revision} attempt={attempt}/>}
         {list && (Permissions
           ? <Suspense fallback={<LoadingBar/>}><Permissions base="/agents" route={route}/></Suspense>

@@ -301,7 +301,7 @@ function RolesTab({ canSetUp, setUp, onSetUp, canEdit, canReplay }: { canSetUp: 
   const visible = (roles.answer?.roles ?? []).filter((entry) => !entry.hidden);
   const enabledConnections = connections.answer ? new Set(connections.answer.filter((connection) => connection.enabled).map((connection) => connection.id)) : undefined;
   const hasUsableModels = (models.answer ?? []).some((model) => model.enabled && (!enabledConnections || enabledConnections.has(model.connection)));
-  const reloadAll = () => { roles.reload(); models.reload(); connections.reload(); };
+  const reloadAll = () => { roles.reload(); models.reload(); connections.reload(); void refreshSession(); };
   return <section aria-labelledby="md-roles">
     <div className="md-heading">
       <p id="md-roles" className="ad-message">{t("models.roles.lead")}</p>
@@ -948,9 +948,10 @@ function FeaturesTab({ canSetUp, canManage, setUp, target, onSetUp, modelsConfig
   const enabledConnections = connections.answer ? new Set(connections.answer.filter((connection) => connection.enabled).map((connection) => connection.id)) : undefined;
   const usable = (kind: string, needs: string[] = []) => usableModels(models.answer, kind, needs, enabledConnections);
   const label = (ref: Ref) => modelLabel(models.answer, ref);
+  const reloadFeatures = () => { features.reload(); void refreshSession(); };
   const act = (work: Promise<unknown>) => {
     setFailure("");
-    work.then(() => { features.reload(); void refreshSession(); }).catch((error: unknown) => { setFailure(refusal(error)); setTurning({}); features.reload(); });
+    work.then(reloadFeatures).catch((error: unknown) => { setFailure(refusal(error)); setTurning({}); features.reload(); });
   };
   const changeUse = (use: FeatureUse, fields: object) => act(capability("models.use.update", { use: use.id, expectedVersion: use.version, ...fields }));
   const [applying, setApplying] = useState(false);
@@ -1131,8 +1132,8 @@ function FeaturesTab({ canSetUp, canManage, setUp, target, onSetUp, modelsConfig
         if (direct) onSetUp(false, saved ? 1 : undefined);
         else setOpening(undefined);
       }}
-        onDone={() => { features.reload(); void refreshSession(); }}/>}
-      {modelsConfigured && setUp && !direct && <QuickSetUp onClose={count => { onSetUp(false, count); features.reload(); }}/>}
+        onDone={reloadFeatures}/>}
+      {modelsConfigured && setUp && !direct && <QuickSetUp onClose={count => { onSetUp(false, count); reloadFeatures(); }}/>}
     </>}
   </section>;
 }

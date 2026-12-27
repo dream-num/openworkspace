@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -7,13 +7,14 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   ChevronRight,
+  Keyboard,
   Mic,
   ShieldCheck,
   Volume2,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
-import type { VoiceEnding, VoiceState } from "@open-workspace/core/voice";
+import { DEFAULT_VOICE_SHORTCUT, VOICE_SHORTCUT_OFF, type VoiceEnding, type VoiceState } from "@open-workspace/core/voice";
 import { COPILOT_VOICE_USE } from "@open-workspace/copilot-contracts";
 import { AgentPolicy, AgentProfile } from "./Agent";
 import { ModelSettings } from "./ModelSettings";
@@ -21,16 +22,23 @@ import { Profile } from "./Profile";
 import { Skills } from "./Skills";
 import { WorkspaceAppsCard } from "./WorkspaceAppsCard";
 import { chooseReading, refreshReading, useReading } from "./speech";
+import { notifyVoiceConfigChanged, setShortcutRecording } from "./voice-config";
+import { formatVoiceShortcut, isSingleModifierCode, shortcutFromKeyEvent, VOICE_SHORTCUT_PRESETS } from "./voice-shortcut";
+import { isVoiceSoundEnabled, playVoiceCue, setVoiceSoundEnabled, subscribeVoiceSound } from "./voice-sound";
 
 function VoiceSpeechSettings() {
   const t = useT();
   const reading = useReading();
+  const soundCue = useSyncExternalStore(subscribeVoiceSound, isVoiceSoundEnabled, () => true);
   const [voice, setVoice] = useState<VoiceState>();
   const [languageDraft, setLanguageDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [recording, setRecording] = useState(false);
+  const [shortcutError, setShortcutError] = useState("");
+  const hadOtherKey = useRef(false);
 
   const loadVoice = useCallback(async () => {
     setLoading(true);
@@ -51,14 +59,16 @@ function VoiceSpeechSettings() {
     void refreshReading();
   }, [loadVoice]);
 
-  async function updateVoice(values: { language?: string | null; ending?: VoiceEnding; silenceSeconds?: number }) {
+  const updateVoice = useCallback(async (values: { language?: string | null; ending?: VoiceEnding; silenceSeconds?: number; shortcut?: string | null }) => {
     setSaving(true);
     setStatus("");
     setError("");
+    setShortcutError("");
     try {
       const next = await callCapability<VoiceState>("models.voice.set", { use: COPILOT_VOICE_USE, ...values });
       setVoice(next);
       setLanguageDraft(next.language ?? "");
+      notifyVoiceConfigChanged(next);
       setStatus(t("copilot.settings.voice.saved"));
     } catch (failure) {
       setError(errorText(failure));
@@ -66,7 +76,56 @@ function VoiceSpeechSettings() {
     } finally {
       setSaving(false);
     }
-  }
+  }, [loadVoice, t]);
+
+  useEffect(() => {
+    setShortcutRecording(recording);
+    if (!recording) return;
+    hadOtherKey.current = false;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.repeat) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === "Escape") {
+        setRecording(false);
+        setShortcutError("");
+        return;
+      }
+      if (!isSingleModifierCode(event.code)) {
+        hadOtherKey.current = true;
+        const captured = shortcutFromKeyEvent(event, "keydown", false);
+        if (captured) {
+          setRecording(false);
+          void updateVoice({ shortcut: captured });
+        } else {
+          setShortcutError(t("copilot.settings.voice.shortcutInvalid"));
+        }
+      }
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.isComposing) return;
+      const captured = shortcutFromKeyEvent(event, "keyup", hadOtherKey.current);
+      if (!captured) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setRecording(false);
+      void updateVoice({ shortcut: captured });
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", onKeyUp, true);
+    return () => {
+      setShortcutRecording(false);
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", onKeyUp, true);
+    };
+  }, [recording, t, updateVoice]);
+
+  const currentShortcut = voice?.shortcut ?? DEFAULT_VOICE_SHORTCUT;
+  const isCustomShortcut = !(VOICE_SHORTCUT_PRESETS as readonly string[]).includes(currentShortcut);
+  const formattedShortcut = currentShortcut === VOICE_SHORTCUT_OFF
+    ? t("copilot.settings.voice.shortcutOff")
+    : formatVoiceShortcut(currentShortcut);
+  const speechModelReady = voice?.state === "ready" && voice.engine === "server";
 
   return <div className="cp-settings-pane">
     <section className="cp-settings-section" aria-label={t("copilot.settings.voice.dictationTitle")}>
@@ -133,6 +192,74 @@ function VoiceSpeechSettings() {
       </div>}
       {status && <p className="cp-outcome" role="status">{status}</p>}
       {error && <p className="cp-error" role="alert">{error}</p>}
+    </section>
+
+    <section className="cp-settings-section" aria-label={t("copilot.settings.voice.summonTitle")}>
+      <div className="cp-settings-section-head">
+        <h3><Keyboard size={18} aria-hidden/>{t("copilot.settings.voice.summonTitle")}</h3>
+        <p className="cp-intro">{t("copilot.settings.voice.summonIntro")}</p>
+      </div>
+      {voice && !speechModelReady && (
+        <p className="cp-settings-note" role="note">{t("copilot.settings.voice.summonNeedsModel")}</p>
+      )}
+      {voice && <div className="cp-settings-form">
+        <div className="cp-field">
+          <label htmlFor="cp-voice-shortcut">{t("copilot.settings.voice.shortcutLabel")}</label>
+          <SelectControl
+            id="cp-voice-shortcut"
+            value={currentShortcut}
+            disabled={saving || recording}
+            onChange={(event) => void updateVoice({ shortcut: event.target.value })}
+          >
+            <option value={DEFAULT_VOICE_SHORTCUT}>{t("copilot.settings.voice.shortcutDefault", { key: formatVoiceShortcut(DEFAULT_VOICE_SHORTCUT) })}</option>
+            <option value="ShiftRight">{formatVoiceShortcut("ShiftRight")}</option>
+            <option value="Alt+Space">{formatVoiceShortcut("Alt+Space")}</option>
+            <option value="Control+Period">{formatVoiceShortcut("Control+Period")}</option>
+            {isCustomShortcut && <option value={currentShortcut}>{formatVoiceShortcut(currentShortcut)}</option>}
+            <option value={VOICE_SHORTCUT_OFF}>{t("copilot.settings.voice.shortcutOff")}</option>
+          </SelectControl>
+          <div className="cp-shortcut-row">
+            <kbd className="cp-shortcut-kbd">{formattedShortcut}</kbd>
+            <button
+              type="button"
+              className="cp-chip"
+              disabled={saving}
+              aria-pressed={recording}
+              onClick={() => { setShortcutError(""); setRecording((prev) => !prev); }}
+            >
+              {recording ? t("copilot.settings.voice.shortcutListening") : t("copilot.settings.voice.shortcutRecord")}
+            </button>
+            {currentShortcut !== DEFAULT_VOICE_SHORTCUT && !recording && (
+              <button
+                type="button"
+                className="cp-chip"
+                disabled={saving}
+                onClick={() => void updateVoice({ shortcut: null })}
+              >
+                {t("copilot.settings.voice.shortcutReset")}
+              </button>
+            )}
+          </div>
+          <p className="cp-in-effect">{t("copilot.settings.voice.shortcutHint")}</p>
+          {shortcutError && <p className="cp-error" role="alert">{shortcutError}</p>}
+        </div>
+
+        <label className="cp-settings-toggle-row">
+          <input
+            type="checkbox"
+            checked={soundCue}
+            onChange={(event) => {
+              const next = event.target.checked;
+              setVoiceSoundEnabled(next);
+              if (next) playVoiceCue("start");
+            }}
+          />
+          <span className="cp-settings-toggle-text">
+            <span>{t("copilot.settings.voice.soundCue")}</span>
+            <small>{t("copilot.settings.voice.soundCueHint")}</small>
+          </span>
+        </label>
+      </div>}
     </section>
 
     <section className="cp-settings-section" aria-label={t("copilot.settings.voice.readingTitle")}>

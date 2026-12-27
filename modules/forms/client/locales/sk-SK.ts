@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "Žiadosť o náhradu výdavkov a nákup",
   "forms.template.form.expense-request.subtitle": "Práca",
   "forms.template.form.knowledge-quiz.name": "Vedomostný kvíz",
-  "forms.template.form.knowledge-quiz.subtitle": "Vzdelávanie"
+  "forms.template.form.knowledge-quiz.subtitle": "Vzdelávanie",
+  "forms.share.viewer": "Zobraziť tabuľku odpovedí",
+  "forms.share.editor": "Upraviť formulár a odpovede",
+  "forms.share.manager": "Spravovať prístup k tabuľke",
+  "forms.share.commenter": "Komentovať tabuľku",
+  "forms.share.viewerHint": "Čítanie celej prepojenej tabuľky vrátane všetkých odpovedí.",
+  "forms.share.editorHint": "Úprava otázok a prepojenej tabuľky vrátane odpovedí."
 };

@@ -263,3 +263,9 @@ Calendar, Tasks, Projects and the meeting editor launched by Chat, Meet or Copil
 Single day selects in one action. Range keeps its first day pending until the second pick. A pointer or an arrow key previews the span. Previous and Next month and Page Up and Page Down move the view without manufacturing a second date. The start field permits either order. Opening the end field fixes the existing start. Escape leaves the fields unchanged. Civil day counts include both dates. For a timed appointment Calendar shows elapsed hours and minutes in its time zone.
 
 The paired field also serves searches, reports, activity periods, dataset periods and vacation replies. Both boundaries remain editable by keyboard. Drive converts the last selected inclusive day to the following exclusive search boundary. Form limits and provider restrictions still apply.
+
+## Sharing a calendar
+
+The 560 px dialog lets the owner select several people, groups or audiences, then apply one level to the selection. The recipient and permission controls occupy separate rows so a translated free/busy label fits. Existing grants remain editable individually, with an 8 px gap between rows and 12 px when the controls wrap on phones. A partial failure leaves only pending selections in the form.
+
+Calendar sharing uses the shared people picker. Each selected recipient keeps their name and address until the organizer applies a single permission. The permission selector and actions use the same 40 px Google or 36 px Slack height. The [team calendar test](../../tests/calendar-bp34.spec.ts) checks their geometry and both grants.

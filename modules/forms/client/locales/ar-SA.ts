@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "طلب تعويض نفقات وشراء",
   "forms.template.form.expense-request.subtitle": "العمل",
   "forms.template.form.knowledge-quiz.name": "اختبار المعرفة",
-  "forms.template.form.knowledge-quiz.subtitle": "التعليم"
+  "forms.template.form.knowledge-quiz.subtitle": "التعليم",
+  "forms.share.viewer": "عرض جدول الردود",
+  "forms.share.editor": "تعديل النموذج والردود",
+  "forms.share.manager": "إدارة وصول الجدول",
+  "forms.share.commenter": "التعليق على الجدول",
+  "forms.share.viewerHint": "قراءة الجدول المرتبط بالكامل، بما في ذلك جميع الردود.",
+  "forms.share.editorHint": "تعديل الأسئلة والجدول المرتبط، بما في ذلك الردود."
 };

@@ -127,10 +127,12 @@ export const skinClasses: readonly string[] = [
   "setup-progress-track", "setup-rail", "setup-rail-bar", "setup-rail-head", "setup-rail-stage", "setup-spotlight", "setup-stage", "setup-step",
   "setup-step-dot", "setup-step-form", "setup-step-later", "setup-step-meta", "setup-step-waiting", "setup-tabs",
   "setup-text", "setup-track", "setup-track-label", "setup-tracks", "setup-typed",
-  "setup-typed-rest", "sh-add", "sh-avatar", "sh-check", "sh-chip",
-  "sh-dialog", "sh-error", "sh-field", "sh-filled", "sh-fixed", "sh-foot", "sh-general", "sh-head", "sh-icon",
-  "sh-locked", "sh-note", "sh-outlined", "sh-people", "sh-plain", "sh-role", "sh-setting", "sh-settings", "sh-small",
-  "sh-suggestions", "sh-text", "sh-toast", "sh-who", "side-panel", "side-panel-error", "side-panel-loading", "side-panel-resizer", "sign-in", "sign-in-actions",
+  "setup-typed-rest", "sh-add", "sh-avatar", "sh-caption", "sh-channels", "sh-check", "sh-chip", "sh-choice", "sh-compact",
+  "sh-count", "sh-departments",
+  "sh-dialog", "sh-error", "sh-feedback", "sh-field", "sh-filled", "sh-fixed", "sh-foot", "sh-general", "sh-head", "sh-icon",
+  "sh-impact", "sh-locked", "sh-note", "sh-options", "sh-outlined", "sh-parts", "sh-people", "sh-plain", "sh-primary",
+  "sh-public", "sh-public-status", "sh-role", "sh-send", "sh-sensitive", "sh-setting", "sh-settings", "sh-shortcuts",
+  "sh-small", "sh-split", "sh-suggestions", "sh-text", "sh-toast", "sh-unified", "sh-who", "side-panel", "side-panel-error", "side-panel-loading", "side-panel-resizer", "sign-in", "sign-in-actions",
   "sign-in-brand", "sign-in-brand-name", "sign-in-card", "sign-in-check", "sign-in-chip", "sign-in-error", "sign-in-field", "sign-in-foot",
   "sign-in-head", "sign-in-invitation", "sign-in-lead", "sign-in-or", "sign-in-out", "sign-in-password", "sign-in-person",
   "sign-in-pillars", "sign-in-shell", "sign-in-showcase", "sign-in-stage", "sign-in-staged", "sign-in-tagline",
@@ -147,7 +149,7 @@ export const skinClasses: readonly string[] = [
  * The data attributes a skin may select on: the form factor and the print restriction the frames set, and the states
  * the behavior kit (Base UI) sets on its parts.
  */
-export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-axis", "data-before", "data-between", "data-checked", "data-compact", "data-copy", "data-disabled", "data-dragging", "data-dual", "data-edge", "data-empty", "data-ending-style", "data-flush", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-launcher-size", "data-lines", "data-outside", "data-ow-pending", "data-padded", "data-panel", "data-panel-expanded", "data-phone-review", "data-picked", "data-popup-open", "data-preview", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-surface", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
+export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-axis", "data-before", "data-between", "data-checked", "data-compact", "data-copy", "data-disabled", "data-dragging", "data-dual", "data-edge", "data-empty", "data-ending-style", "data-flush", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-launcher-size", "data-lines", "data-outside", "data-ow-pending", "data-padded", "data-panel", "data-panel-expanded", "data-phone-review", "data-picked", "data-popup-open", "data-preview", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-surface", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-voice-state", "data-width"];
 
 /** The rule preludes of a stylesheet: what stands before each block, without comments and quoted text. */
 function preludes(css: string): string[] {

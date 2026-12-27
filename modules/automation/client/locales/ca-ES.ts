@@ -2385,5 +2385,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "Capçalera de marca de temps (opcional)",
   "flows.webhook.url": "URL del webhook",
-  "flows.webhook.urlHint": "Envia a aquesta adreça sol·licituds HTTP POST amb un cos JSON i capçaleres de signatura HMAC vàlides."
+  "flows.webhook.urlHint": "Envia a aquesta adreça sol·licituds HTTP POST amb un cos JSON i capçaleres de signatura HMAC vàlides.",
+  "flows.event.files.publiclink.changed": "Canvia l’enllaç públic d’un fitxer",
 };

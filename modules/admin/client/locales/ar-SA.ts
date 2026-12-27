@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "المهام",
   "admin.tasks.waiting": "قيد الانتظار",
   "admin.tasks.what": "المهمة",
-  "admin.welcome": "مرحبًا بك في وحدة تحكم المشرف"
+  "admin.welcome": "مرحبًا بك في وحدة تحكم المشرف",
+  "admin.brand.sound": "حزمة الأصوات",
+  "admin.brand.soundHint": "نمط صوتي وألحان مدمجة للاستدعاء الصوتي ونغمات المكالمات وتنبيهات الاجتماعات. تُولَّد داخل المتصفّح دون ملفات صوتية خارجية.",
+  "admin.brand.sound.crystal": "كريستال · رنين خفيف (الافتراضي)",
+  "admin.brand.sound.marimba": "ماريمبا · إيقاع خشبي دافئ",
+  "admin.brand.sound.rhodes": "رودز دافئ · تآلفات بيانو كهربائي",
+  "admin.brand.soundPreview": "معاينة حزمة الأصوات",
+  "admin.brand.soundPreviewRing": "معاينة نغمة الرنين",
+  "admin.brand.soundPreviewJoin": "معاينة صوت الانضمام",
+  "admin.brand.soundPreviewVoice": "معاينة الصوت"
 };
