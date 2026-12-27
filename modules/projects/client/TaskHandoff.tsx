@@ -21,7 +21,7 @@ export function TaskLink({ goalId, taskId }: { goalId: string; taskId: string })
   return <>
     <button type="button" onClick={() => void navigator.clipboard.writeText(new URL(href, location.href).href)
       .then(() => { fail(""); set(true); }, reason => fail(errorText(reason)))}>
-      {copied ? <Check size={15}/> : <Copy size={15}/>}{t(copied ? "projects.pulse.copied" : "projects.work.link")}
+      {copied ? <Check size={16}/> : <Copy size={16}/>}{t(copied ? "projects.pulse.copied" : "projects.work.link")}
     </button>
     {error && <small role="alert">{error}</small>}
   </>;

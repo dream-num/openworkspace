@@ -5,6 +5,7 @@ import { isProjectContentChange, scheduleProjectId } from "@open-workspace/core/
 import { SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
@@ -402,14 +403,14 @@ function ProjectTaskActions({ todo, close }: { todo: Todo; close(): void }) {
   const project = scheduleProjectId(todo.list);
   if (!enabled) return null;
   return <>
-    {project && <button type="button" role="menuitem" onClick={() => {
+    {project && <Button size="sm" icon={FolderKanban} role="menuitem" onClick={() => {
       close();
       location.hash = "#/projects/p/" + encodeURIComponent(project) + "?section=progress&task=" + encodeURIComponent(todo.id);
-    }}><FolderKanban size={16}/>{t("calendar.tasks.openProject")}</button>}
-    {addToProject && <button type="button" role="menuitem" onClick={() => {
+    }}>{t("calendar.tasks.openProject")}</Button>}
+    {addToProject && <Button size="sm" icon={FolderKanban} role="menuitem" onClick={() => {
       close();
       addToProject(todo, todo.list);
-    }}><FolderKanban size={16}/>{t("calendar.tasks.addProject")}</button>}
+    }}>{t("calendar.tasks.addProject")}</Button>}
   </>;
 }
 

@@ -74,7 +74,7 @@ export function WorkReview({ projects, personal = false }: { projects: Project[]
               <small>{t("projects.plan.unscheduled")} · {displayNumber(entry.unscheduled)}　{t("projects.pulse.overlap")} · {displayNumber(entry.overlaps)}</small>
             </div>
             {entry.ownerId && <button type="button" onClick={() => { setOwner(entry.ownerId!); select("open"); change(0); }}>
-              {t("projects.pulse.details")} · {displayNumber(entry.count)}<ChevronRight size={15}/>
+              {t("projects.pulse.details")} · {displayNumber(entry.count)}<ChevronRight size={16}/>
             </button>}
           </div>)}
         </div> : <>

@@ -257,9 +257,9 @@ export function WorkBoard({ w, items, open }: { w: Work; items: ProjectItem[]; o
                 add(id);
                 create(id);
                 event.currentTarget.closest(".pw-lane")?.scrollTo({ top: 0 });
-              }}><Plus size={17}/></button>}
+              }}><Plus size={18}/></button>}
             <Popover open={menu === "lane." + id} onOpenChange={value => show(value ? "lane." + id : "")}
-              triggerLabel={label("group") + " · " + name} trigger={<Ellipsis size={17}/>}>
+              triggerLabel={label("group") + " · " + name} trigger={<Ellipsis size={18}/>}>
               <div className="pw-popup psect-dialog pw-values">
                 {stageEditable && !!id && <>
                   <button type="button" onClick={() => { show(""); setStage(id); }}><Pencil size={16}/>{label("edit")} · {name}</button>
@@ -268,7 +268,7 @@ export function WorkBoard({ w, items, open }: { w: Work; items: ProjectItem[]; o
                       key={tone} className="pw-dot" data-tone={tone} aria-pressed={color === tone} disabled={w.busy} onClick={() => {
                         show("");
                         void w.write({ ...w.work, stages: w.work.stages.map(s => s.id === id ? { ...s, color: tone } : s) });
-                      }}>{color === tone && <Check size={13}/>}</button>)}
+                      }}>{color === tone && <Check size={14}/>}</button>)}
                   </div>
                 </>}
                 <button type="button" onClick={() => { show(""); w.update({ hidden: [...view.hidden, id] }); }}><EyeOff size={16}/>{label("hide")}</button>
@@ -310,7 +310,7 @@ export function WorkBoard({ w, items, open }: { w: Work; items: ProjectItem[]; o
                     onClick={() => rename(item.id)}><Pencil size={14}/></button>}
                 </>}
                 {canEdit && !editing && <Popover open={menu === item.id} onOpenChange={on => show(on ? item.id : "")}
-                  triggerLabel={label("move") + " · " + item.title} trigger={<Ellipsis size={17}/>}>
+                  triggerLabel={label("move") + " · " + item.title} trigger={<Ellipsis size={18}/>}>
                   <div className="psect-dialog pw-popup pw-values">
                     {editable && <button type="button" onClick={() => { show(""); rename(item.id); }}><Pencil size={16}/>{label("edit")}</button>}
                     <label className="pw-inline"><SelectItem w={w} item={item}/>{label("select")}</label>
