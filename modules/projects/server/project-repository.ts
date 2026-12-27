@@ -123,8 +123,9 @@ export interface StoredGoalReport {
 }
 
 export type SuggestionCursor = Pick<StoredProject, "updatedAt" | "id">;
-export type SuggestionCandidate = Pick<StoredProject, "id" | "title" | "state" | "ownerId" | "updatedAt"> & { role?: ProjectRole };
+export type SuggestionCandidate = Pick<StoredProject, "summary" | "id" | "title" | "state" | "ownerId" | "updatedAt"> & { role?: ProjectRole };
 export interface SuggestionPage {
+  cards?: boolean;
   userId?: string;
   sharedIds: string[];
   teamIds: string[];
@@ -138,6 +139,8 @@ export interface SuggestionPage {
 
 export interface ProjectsRepository {
   atomically<T>(work: (repo: ProjectsRepository) => Promise<T>): Promise<T>;
+  personal(workspace: string, user: string, scope: string): Promise<{ version: number; payload: string } | undefined>;
+  savePersonal(workspace: string, user: string, scope: string, expected: number, payload: string): Promise<boolean>;
   insertGoal(goal: StoredProject, participants: StoredGoalParticipant[], bindings?: StoredGoalBinding[]): Promise<void>;
   getGoal(workspaceId: string, projectId: string): Promise<StoredProject | undefined>;
   updateGoal(goal: StoredProject, expectedVersion?: number): Promise<StoredProject>;
@@ -287,7 +290,15 @@ export function memoryProjectsRepository(): ProjectsRepository {
 
   const gk = (ws: string, id: string) => `${ws}\0${id}`;
 
+  const personal = new Map<string, { version: number; payload: string }>();
   const repo: ProjectsRepository = {
+    async personal(ws, user, scope) { return personal.get(JSON.stringify([ws, user, scope])); },
+    async savePersonal(ws, user, scope, expected, payload) {
+      const key = JSON.stringify([ws, user, scope]);
+      if ((personal.get(key)?.version ?? 0) !== expected) return false;
+      personal.set(key, { version: expected + 1, payload });
+      return true;
+    },
     async atomically(work) {
       return work(repo);
     },
@@ -347,7 +358,7 @@ export function memoryProjectsRepository(): ProjectsRepository {
         if (page.userId && !role && page.userId !== ownerId && !page.sharedIds.includes(id) && !page.teamIds.includes(ownerId)) continue;
         if (page.memberId && page.memberId !== ownerId && !roster.some(p => p.userId === page.memberId)) continue;
         // The service matches names after the directory lookup in this adapter.
-        rows.push({ id, title, ownerId, state, updatedAt, role });
+        rows.push({ id, title, summary: goal.summary, ownerId, state, updatedAt, role });
       }
       return rows.sort(compare).slice(0, page.limit);
     },

@@ -187,6 +187,15 @@ const migration862 = (big: string) => `
     ON decision_goal_bindings (workspace_id, goal_id, resource_type, resource_id, (COALESCE(pinned_native_revision, 0)), (COALESCE(pinned_revision, '')));
 `;
 
+const personalViews = `CREATE TABLE project_preferences (
+  workspace_id TEXT NOT NULL REFERENCES workspaces (id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL,
+  scope TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  payload TEXT NOT NULL,
+  PRIMARY KEY (workspace_id, user_id, scope)
+);`;
+
 export const projectsMigrations: Migration[] = [
   {
     id: 854,
@@ -217,9 +226,11 @@ export const projectsMigrations: Migration[] = [
     sqlite: "ALTER TABLE decision_goals ADD COLUMN plan_json TEXT;",
     postgres: "ALTER TABLE decision_goals ADD COLUMN plan_json TEXT;",
   },
+  { id: 886, name: "projects: personal views, portfolios and follows", sqlite: personalViews, postgres: personalViews },
 ];
 
 export const projectsTables = [
+  "project_preferences",
   "decision_goals",
   "decision_goal_participants",
   "decision_goal_bindings",
@@ -247,7 +258,7 @@ interface GoalRow {
   version: number | string;
 }
 
-type SuggestionRow = Pick<GoalRow, "id" | "title" | "owner_id" | "state" | "updated_at"> & { role: ProjectRole | null };
+type SuggestionRow = Pick<GoalRow, "summary" | "id" | "title" | "owner_id" | "state" | "updated_at"> & { role: ProjectRole | null };
 
 /** Keep the picker off archive snapshots and participant rosters. A cursor is
  * only an ordering boundary. The service still authorizes every returned id. */
@@ -266,7 +277,7 @@ function suggestionQuery(engine: "sqlite" | "postgres", workspace: string, page:
   const rank = page.recentIds.length
     ? "CASE g.id " + page.recentIds.map((id, i) => `WHEN ${bind(id)} THEN ${i}`).join(" ") + " ELSE 6 END"
     : "6";
-  let sql = `SELECT g.id, g.title, g.state, g.owner_id, g.updated_at, p.role, ${rank} AS priority
+  let sql = `SELECT g.id, g.title, ${page.cards ? "g.summary" : "NULL AS summary"}, g.state, g.owner_id, g.updated_at, p.role, ${rank} AS priority
     FROM decision_goals g LEFT JOIN decision_goal_participants p
       ON p.workspace_id = g.workspace_id AND p.goal_id = g.id AND p.user_id = ${bind(page.userId ?? null)}
     WHERE g.workspace_id = ${bind(workspace)}`;
@@ -286,7 +297,8 @@ function suggestionQuery(engine: "sqlite" | "postgres", workspace: string, page:
     const match = (column: string) => pg
       ? `strpos(lower(${column}), ${bind(query)}) > 0`
       : `instr(lower(${column}), ${bind(query)}) > 0`;
-    sql += ` AND (${match("g.title")} OR g.owner_id IN (SELECT m.user_id FROM memberships m
+    if (page.cards) sql += ` AND (${match("g.title")} OR ${match("g.summary")})`;
+    else sql += ` AND (${match("g.title")} OR g.owner_id IN (SELECT m.user_id FROM memberships m
       JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ${bind(workspace)} AND ${match("u.name")}))`;
   }
   sql = "SELECT * FROM (" + sql + ") candidates";
@@ -302,6 +314,7 @@ function suggestionQuery(engine: "sqlite" | "postgres", workspace: string, page:
 }
 
 const toSuggestion = (row: SuggestionRow) => ({
+  summary: row.summary,
   id: row.id, title: row.title, state: row.state as ProjectState, ownerId: row.owner_id,
   updatedAt: Number(row.updated_at), role: row.role ?? undefined,
 });
@@ -574,6 +587,14 @@ export function sqliteProjects(database: SqliteDatabase): ProjectsRepository {
   );
 
   return sqliteRepositoryOf<ProjectsRepository>(database, {
+    personal: (workspace, user, scope) => sql("SELECT version, payload FROM project_preferences WHERE workspace_id=? AND user_id=? AND scope=?")
+      .get(workspace, user, scope) as { version: number; payload: string } | undefined,
+    savePersonal: (workspace, user, scope, expected, payload) => {
+      const result = expected === 0
+        ? sql("INSERT INTO project_preferences (workspace_id,user_id,scope,version,payload) VALUES (?,?,?,1,?) ON CONFLICT DO NOTHING").run(workspace, user, scope, payload)
+        : sql("UPDATE project_preferences SET payload=?,version=version+1 WHERE workspace_id=? AND user_id=? AND scope=? AND version=?").run(payload, workspace, user, scope, expected);
+      return Number(result.changes) === 1;
+    },
     insertGoal: (goal, participants, bindings = []) => {
       insertGoalStmt.run(
         goal.id, goal.workspaceId, goal.title, goal.summary, goal.state, goal.ownerId, goal.deadlineAt,
@@ -737,6 +758,15 @@ export function sqliteProjects(database: SqliteDatabase): ProjectsRepository {
 
 export function postgresProjects(database: PostgresDatabase): ProjectsRepository {
   return pgRepositoryOf<ProjectsRepository>(database, {
+    personal: async (on, workspace, user, scope) => (await on.query<{ version: number; payload: string }>(
+      "SELECT version, payload FROM project_preferences WHERE workspace_id=$1 AND user_id=$2 AND scope=$3", [workspace, user, scope],
+    )).rows[0],
+    savePersonal: async (on, workspace, user, scope, expected, payload) => {
+      const result = expected === 0
+        ? await on.query("INSERT INTO project_preferences (workspace_id,user_id,scope,version,payload) VALUES ($1,$2,$3,1,$4) ON CONFLICT DO NOTHING", [workspace, user, scope, payload])
+        : await on.query("UPDATE project_preferences SET payload=$4,version=version+1 WHERE workspace_id=$1 AND user_id=$2 AND scope=$3 AND version=$5", [workspace, user, scope, payload, expected]);
+      return result.rowCount === 1;
+    },
     insertGoal: async (on, goal, participants, bindings = []) => {
       await on.query(
         `INSERT INTO decision_goals
