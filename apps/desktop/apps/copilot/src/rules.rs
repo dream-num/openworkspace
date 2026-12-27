@@ -8,7 +8,6 @@ use gpui::{
 };
 use gpui_component::{
     Disableable,
-    checkbox::Checkbox,
     input::{InputEvent, InputState},
 };
 use ows_api::{
@@ -23,6 +22,7 @@ use ows_ui::{
     Named, Paints, Route, Words,
     board::{Board, Body, Reading, Sheet, press, reading},
     cards::{block, lines},
+    checkbox::Checkbox,
     open,
     parts::{column, quiet, row, symbol},
     pick::small_choice_button,

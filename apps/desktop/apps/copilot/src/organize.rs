@@ -7,7 +7,7 @@ use gpui::{
     AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, SharedString, Styled,
     Window, div, px,
 };
-use gpui_component::{Disableable, checkbox::Checkbox, input::TextareaState};
+use gpui_component::{Disableable, input::TextareaState};
 use ows_api::drive::{
     AiOrganizeApply, AiOrganizeApplyInput, AiOrganizeApplyOutput, AiOrganizePreview,
     AiOrganizePreviewInput, AiOrganizePreviewOutput, ai_organize_preview::Action,
@@ -17,6 +17,7 @@ use ows_ui::{
     Named, Off, Route, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, block, line, lines, note},
+    checkbox::Checkbox,
     markdown::markdown,
     parts::{Parts, bare, column, quiet, row},
     texts::Given,

@@ -4,10 +4,11 @@
 use gpui::{
     AnyElement, App, Div, IntoElement, ParentElement, SharedString, Styled, Window, div, px,
 };
-use gpui_component::{Disableable, checkbox::Checkbox};
+use gpui_component::Disableable;
 use ows_ui::{
     Named, Paints, Words,
     cards::lines,
+    checkbox::Checkbox,
     parts::{column, heading, row, symbol},
 };
 

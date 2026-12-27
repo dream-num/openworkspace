@@ -5,14 +5,12 @@ use gpui::{
     AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled,
     Subscription, Window, div, prelude::*, px, uniform_list,
 };
-use gpui_component::{
-    checkbox::Checkbox,
-    input::{InputEvent, InputState},
-};
+use gpui_component::input::{InputEvent, InputState};
 use ows_api::drive::{FileSearch, FileSearchInput};
 use ows_client::CallError;
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
+    checkbox::Checkbox,
     parts::{Ask, column, empty, failed, input, quiet, row, waiting_rows},
 };
 use std::{ops::Range, time::Duration};

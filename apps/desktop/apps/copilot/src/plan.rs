@@ -8,7 +8,6 @@ use gpui::{
 };
 use gpui_component::{
     Disableable,
-    checkbox::Checkbox,
     input::{InputEvent, InputState, TextareaState},
 };
 use ows_api::{
@@ -18,6 +17,7 @@ use ows_api::{
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, Words,
     board::{press, press_first},
+    checkbox::Checkbox,
     fields::problem,
     form::Form,
     parts::{Waits, area, bare, column, field, input, row, symbol},

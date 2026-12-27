@@ -15,13 +15,13 @@ use gpui::{
 use gpui_component::{
     button::ButtonVariants,
     chart::PieChart,
-    checkbox::Checkbox,
     date_picker::{DatePickerEvent, DatePickerState},
     input::{InputState, TextareaState},
     slider::{Slider, SliderEvent, SliderState},
 };
 use ows_ui::{
     Named, Paints, Words,
+    checkbox::Checkbox,
     parts::{Waits, Worded, bare, button, column, input, row, small_button, tonal},
     pick::{Day, choice_button, choice_field, date_field},
     picture::picture,

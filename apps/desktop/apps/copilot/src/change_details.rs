@@ -13,7 +13,6 @@ use gpui::{
 };
 use gpui_component::{
     Disableable,
-    checkbox::Checkbox,
     input::{InputEvent, InputState},
 };
 use ows_api::copilot::{
@@ -26,6 +25,7 @@ use ows_client::{Api, api::Answer};
 use ows_ui::{
     Named, Paints, Route, Words,
     board::{Board, press, press_first},
+    checkbox::Checkbox,
     open,
     parts::{Parts, bare, column, glyph, input, quiet, row, tonal},
 };
