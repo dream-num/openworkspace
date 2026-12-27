@@ -11,6 +11,7 @@ pub mod capture;
 pub mod cards;
 pub mod cells;
 pub mod cited;
+pub mod clear;
 pub mod collect;
 pub mod cut;
 pub mod desk;
@@ -53,6 +54,7 @@ pub mod texts;
 pub mod tour;
 pub mod voice;
 pub mod when;
+pub mod who;
 pub mod work;
 pub mod workspace;
 

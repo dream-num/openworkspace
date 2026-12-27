@@ -24,7 +24,7 @@ use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, When, Words,
     parts::{
-        Waits, Worded, button, chip, column, confirm, failed, field, input, quiet, row,
+        Waits, Worded, button, chip, column, confirm, failed, field, input, quiet, quiet_cut, row,
         small_button, switch, symbol, toast_problem, waiting,
     },
     people::{self, Face},
@@ -111,24 +111,26 @@ pub fn agent_member(room: &Room, cx: &App) -> Option<AnyElement> {
 /// The agent of a conversation, with its face, its name and when it acts: the head's button.
 pub fn agent_entry(room: &Room, cx: &App) -> Option<AnyElement> {
     let agent = room.agent.as_ref()?;
-    let paint = cx.paint();
     let shown = room.clone();
+    let mode = cx.text(&format!("chat.spaceAgent.mode.{}", agent.mode));
     let entry = row()
         .id("space-agent")
+        .group("space-agent")
         .relative()
-        .flex_none()
-        .gap(px(6.))
-        .px(px(6.))
-        .rounded(px(6.))
+        .min_w_0()
+        .gap(px(4.))
+        .text_size(px(12.))
+        .line_height(px(18.))
         .cursor_pointer()
-        .hover(|entry| entry.bg(paint.surface_hover))
         .child(portrait(agent, 20.))
-        .child(agent.name.clone())
+        .child(
+            div()
+                .min_w_0()
+                .child(ows_ui::cut::cut(agent.name.clone()))
+                .group_hover("space-agent", Styled::underline),
+        )
         .child(agent_mark(cx))
-        .child(quiet(
-            cx.text(&format!("chat.spaceAgent.mode.{}", agent.mode)),
-            cx,
-        ))
+        .child(quiet_cut(format!("\u{b7} {mode}"), cx))
         .on_click(move |_, window, cx| open_agent(&shown, window, cx))
         .named("space-agent");
     Some(entry.into_any_element())

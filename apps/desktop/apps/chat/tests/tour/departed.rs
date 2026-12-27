@@ -33,13 +33,13 @@ fn departed(look: &str, language: Language, mark: &str) {
     tour.wait(&who);
     tour.pass(Duration::from_millis(600));
     tour.click(&who);
-    tour.wait("history-with");
-    assert!(!tour.sees("write-to"));
+    tour.wait("act history");
+    assert!(!tour.sees("act message"));
     tour.pass(Duration::from_millis(400));
     tour.shot("card");
-    tour.click("history-with");
+    tour.click("act history");
     tour.wait("message Thank you for everything");
-    tour.wait_gone("person-card");
+    tour.wait_gone(&format!("card {name}"));
     assert!(!tour.sees("field"));
     tour.pass(Duration::from_millis(400));
     tour.shot("history");

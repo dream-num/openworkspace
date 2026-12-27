@@ -224,7 +224,7 @@ impl Composer {
             let picture = match &offer.face {
                 Face::Person(picture) => {
                     let face = person(id, offer.name.clone(), picture.clone(), 24., cx);
-                    face.into_any_element()
+                    face.plain().into_any_element()
                 }
                 Face::Agent(face) => {
                     agent(id, offer.name.clone(), face.clone(), "idle", 24.).into_any_element()

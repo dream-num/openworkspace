@@ -262,7 +262,8 @@ impl Profile {
     fn picture(&self, who: &Who, cx: &mut Context<Self>) -> Div {
         let shown = self.name.read(cx).value().trim().to_owned();
         let name = if shown.is_empty() { &who.name } else { &shown };
-        let face = person(&who.id, name.clone(), who.picture.clone(), 72., cx).square();
+        let face = person(&who.id, name.clone(), who.picture.clone(), 72., cx);
+        let face = face.plain().square();
         let press = |id: &'static str, text: &str, cx: &Context<Self>| {
             small_button(id)
                 .label(cx.text(text))

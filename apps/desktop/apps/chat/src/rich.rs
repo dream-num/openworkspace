@@ -3,7 +3,6 @@
 
 use crate::{
     moving::{Moving, WIDE, When},
-    profile::open_person,
     stickers::{self, Drawn},
     text::{self, Block, Color, EVERYONE, Inline, Mark},
     wire::Person,
@@ -24,6 +23,7 @@ use ows_ui::{
     open_link,
     parts::{column, row},
     people,
+    who::{self, Card},
 };
 use std::{cell::Cell, ops::Range, rc::Rc};
 
@@ -74,15 +74,7 @@ pub fn dress(style: &mut HighlightStyle, mark: Mark, cx: &App) {
 #[derive(Clone)]
 enum Leads {
     Link(SharedString),
-    Person { id: String, name: String },
-}
-impl Leads {
-    fn follow(&self, window: &mut Window, cx: &mut App) {
-        match self {
-            Self::Link(address) => open_link(address, window, cx),
-            Self::Person { id, name } => open_person(id, name, window, cx),
-        }
-    }
+    Person(Box<Card>),
 }
 
 /// A picture that stands in a line like a letter.
@@ -184,8 +176,12 @@ impl Laid<'_> {
                         let ground = (place.clone(), paint.secondary_container, 2.);
                         self.grounds.push(ground);
                     }
-                    let (id, name) = (id.clone(), person.name.clone());
-                    self.links.push((place, Leads::Person { id, name }));
+                    let card = Card {
+                        guest: person.external == Some(true),
+                        state: person.state.clone(),
+                        ..Card::person(id, &person.name).picture(person.picture.clone())
+                    };
+                    self.links.push((place, Leads::Person(Box::new(card))));
                     self.pictures.push(Placed {
                         room,
                         word: String::new(),
@@ -460,7 +456,9 @@ impl Element for Words {
                 }
                 Picture::Face(person) => {
                     let (name, picture) = (person.name.clone(), person.picture.clone());
-                    let face = people::person(&person.id, name, picture, FACE, cx).square();
+                    let face = people::person(&person.id, name, picture, FACE, cx);
+                    // The name behind it has the card, and is the face's as well.
+                    let face = face.plain().square();
                     (Some(face.into_any_element()), FACE)
                 }
             };
@@ -530,6 +528,15 @@ impl Element for Words {
             return;
         }
 
+        // A name may be broken over two lines: its card stands under the one the pointer is on.
+        let place_of = {
+            let (layout, text, links) = (layout.clone(), self.text.clone(), self.links.clone());
+            Rc::new(move |link: usize, at: Point<Pixels>| {
+                let rows = rows_of(&layout, &text, links[link].0.clone(), size);
+                let on = rows.iter().find(|row| row.contains(&at)).copied();
+                on.or(rows.first().copied()).unwrap_or(bounds)
+            })
+        };
         let (links, area) = (self.links.clone(), hitbox.clone());
         let link_at = Rc::new(move |position: Point<Pixels>, window: &Window| {
             let at = layout.index_for_position(position).ok()?;
@@ -541,10 +548,19 @@ impl Element for Words {
         }
         window.on_mouse_event({
             let (link_at, over) = (link_at.clone(), kept.over.clone());
-            move |event: &MouseMoveEvent, phase, window, _| {
-                let now = link_at(event.position, window).is_some();
-                if phase == DispatchPhase::Bubble && over.replace(now) != now {
+            let (links, place_of) = (self.links.clone(), place_of.clone());
+            move |event: &MouseMoveEvent, phase, window, cx| {
+                if phase != DispatchPhase::Bubble {
+                    return;
+                }
+                let now = link_at(event.position, window);
+                if over.replace(now.is_some()) != now.is_some() {
                     window.refresh();
+                }
+                if let Some(at) = now.filter(|_| event.pressed_button.is_none())
+                    && let Leads::Person(card) = &links[at].1
+                {
+                    who::over(card, place_of(at, event.position), window, cx);
                 }
             }
         });
@@ -566,8 +582,12 @@ impl Element for Words {
                 let link = pressed
                     .take()
                     .filter(|at| link_at(event.position, window) == Some(*at));
-                if let Some(at) = link {
-                    links[at].1.follow(window, cx);
+                match link.map(|at| (at, &links[at].1)) {
+                    Some((at, Leads::Person(card))) => {
+                        who::press(card, place_of(at, event.position), false, window, cx);
+                    }
+                    Some((_, Leads::Link(address))) => open_link(address, window, cx),
+                    None => {}
                 }
             }
         });

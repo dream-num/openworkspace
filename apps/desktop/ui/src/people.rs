@@ -3,11 +3,13 @@
 
 use crate::{
     News, Workspace,
-    parts::{Avatar, avatar},
+    look::Paints,
+    parts::{Avatar, avatar, column, row},
+    who::Card,
     work::aside,
     workspace::Hub,
 };
-use gpui::{App, Entity, SharedString, WeakEntity};
+use gpui::{AnyElement, App, Entity, SharedString, WeakEntity, prelude::*, px};
 use ows_api::organization::{MemberList, MemberListInput, member_list::Member};
 use ows_client::{Api, CallError, api::Answer};
 use std::{
@@ -49,7 +51,89 @@ pub fn person(
         .filter(|path| !path.is_empty())
         .or_else(chosen)
         .or_else(|| (portraits && !id.is_empty()).then(|| portrait(id)));
-    avatar(name, picture, size)
+    let name = name.into();
+    let who = Card::person(id, name.clone()).picture(picture.clone());
+    avatar(name, picture, size).of(who).known()
+}
+
+/// Somebody in a picture of several.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Somebody {
+    pub id: String,
+    pub name: String,
+    pub picture: Option<String>,
+    /// They left, and the picture is the one of that time.
+    pub gone: bool,
+}
+
+/// As many stand in one picture at most.
+pub const TOGETHER_MOST: usize = 9;
+/// How many stand in each row, for one to nine people, as `modules/chat/client/GroupAvatar.tsx` lays them out.
+const ROWS: [&[usize]; TOGETHER_MOST] = [
+    &[1],
+    &[2],
+    &[1, 2],
+    &[2, 2],
+    &[2, 3],
+    &[3, 3],
+    &[1, 3, 3],
+    &[2, 3, 3],
+    &[3, 3, 3],
+];
+
+/// The cover of a space or a group, or the people in it side by side.
+pub fn cover(
+    name: &str,
+    picture: Option<&str>,
+    people: &[Somebody],
+    size: f32,
+    cx: &App,
+) -> AnyElement {
+    let name = name.to_owned();
+    if let Some(cover) = picture.filter(|cover| !cover.is_empty()) {
+        let cover = Some(cover.to_owned());
+        return avatar(name, cover, size).square().into_any_element();
+    }
+    // Small ones hold four at most, or nobody could be told apart.
+    let most = if size < 32. { 4 } else { TOGETHER_MOST };
+    let people = &people[..people.len().min(most)];
+    let Some(rows) = people.len().checked_sub(1).map(|at| ROWS[at]) else {
+        return avatar(name, None::<String>, size)
+            .square()
+            .into_any_element();
+    };
+    let across = match people.len() {
+        1 => 1.,
+        2..=4 => 2.,
+        _ => 3.,
+    };
+    let (edge, gap) = match size {
+        ..=24. => (1.5, 1.),
+        ..=32. => (2., 1.5),
+        _ => (2.5, 2.),
+    };
+    let cell = (size - edge * 2. - gap * (across - 1.)) / across;
+    let mut people = people.iter();
+    column()
+        .size(px(size))
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .gap(px(gap))
+        .rounded(px(size * 0.25))
+        .bg(cx.paint().surface_tonal)
+        .children(rows.iter().map(|count| {
+            let faces = people.by_ref().take(*count).map(|one| {
+                let face = if one.gone {
+                    avatar(one.name.clone(), one.picture.clone(), cell)
+                } else {
+                    person(&one.id, one.name.clone(), one.picture.clone(), cell, cx)
+                };
+                face.plain().square()
+            });
+            row().gap(px(gap)).children(faces.collect::<Vec<_>>())
+        }))
+        .into_any_element()
 }
 
 fn portrait(id: &str) -> String {
@@ -288,6 +372,8 @@ pub fn agent(
     size: f32,
 ) -> Avatar {
     let face = face.unwrap_or_else(|| first_face(id));
+    let name = name.into();
+    let who = Card::agent(id, name.clone(), Some(face.clone()));
     let plain = |color: &str| color.trim_start_matches('#').to_ascii_lowercase();
     let path = format!(
         "/workspace-api/agent-faces/v1/{}/{}/{}/{state}.png",
@@ -295,7 +381,7 @@ pub fn agent(
         plain(&face.color),
         plain(&face.eyes)
     );
-    avatar(name, Some(path), size)
+    avatar(name, Some(path), size).of(who)
 }
 
 /// The face an id leads to: FNV-1a over its UTF-16, as the server picks it.

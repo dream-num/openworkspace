@@ -38,6 +38,21 @@ fn readers(look: &str, language: Language, mark: &str) {
     let (list, beside) = (tour.wait("readers-list"), tour.wait("readers 1"));
     assert!(list.right() < beside.left(), "it stands beside the count");
     tour.shot("read");
+    // Their card stands beside the list, which it does not hide and which a press on the card leaves open.
+    tour.hover("reader Grace Hopper");
+    let card = tour.wait("card Grace Hopper");
+    assert!(!card.intersects(&list), "{card:?} hides {list:?}");
+    tour.pass(Duration::from_millis(400));
+    tour.shot("card");
+    tour.click("common");
+    let common = format!("common {}", sample.name);
+    tour.wait(&common);
+    // Escape takes one after the other: the chats, the card, and only then the list.
+    tour.keys("escape");
+    tour.wait_gone(&common);
+    tour.keys("escape");
+    tour.wait_gone("card Grace Hopper");
+    assert!(tour.sees("readers-list"));
     tour.click("readers-unread");
     tour.wait_gone("reader Grace Hopper");
     tour.pass(Duration::from_millis(500));

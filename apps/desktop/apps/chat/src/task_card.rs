@@ -16,6 +16,7 @@ use ows_ui::{
     Answer, Calls, Named, Paints, Route, When, Words, Workspace, open,
     parts::{Waits, Worded, icon_button, quiet, row, small_button, symbol},
     people,
+    who::{self, Card},
 };
 
 /// The message that asks someone to look at a task: their name and the task's address, and nothing else.
@@ -160,10 +161,9 @@ impl Timeline {
                 self.room.name_of(id, cx)
             }
         };
-        let person = |id: &str| {
+        let picture_of = |id: &str| {
             let known = self.room.people().iter().find(|person| person.id == id);
-            let picture = known.and_then(|person| person.picture.clone());
-            people::person(id, name_of(id), picture, 16., cx).square()
+            known.and_then(|person| person.picture.clone())
         };
         // Who it was given to, named as in any message: with the face, and marked where that is oneself.
         let named = row()
@@ -173,14 +173,18 @@ impl Timeline {
             .text_color(paint.primary)
             .font_weight(ows_ui::MEDIUM)
             .when(*asked == me, |named| named.bg(paint.secondary_container))
-            .child(person(asked))
+            .child(people::person(asked, name_of(asked), picture_of(asked), 16., cx).square())
             .child(format!("@{}", self.room.name_of_all(asked, cx)));
         let other = (assignee != asked).then(|| {
             row()
                 .gap(px(4.))
                 .child(quiet(cx.text("chat.tasks.assignee"), cx))
-                .child(person(assignee))
-                .child(quiet(name_of(assignee), cx))
+                .child(who::chip(
+                    "assignee",
+                    Card::person(assignee, name_of(assignee)).picture(picture_of(assignee)),
+                    16.,
+                    cx,
+                ))
         });
         let due = details["due"]["date"]
             .as_str()

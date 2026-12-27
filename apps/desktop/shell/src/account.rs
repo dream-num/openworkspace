@@ -62,7 +62,8 @@ pub fn account_button(
     let on = paint.on_chrome;
     let keys = own.read(cx).menu.clone();
     let size = if wide.is_some() { 26. } else { 30. };
-    let picture = person(&me.id, me.name.clone(), me.picture, size, cx).square();
+    let picture = person(&me.id, me.name.clone(), me.picture, size, cx);
+    let picture = picture.plain().square();
     let picture = div().relative().child(picture).children(moon);
     // It stands in the middle of the rail.
     let away = (rail - wide.unwrap_or(px(36.))) / 2. + px(AWAY);
@@ -502,7 +503,11 @@ fn who(standing: &Standing, cx: &mut Context<PopoverState>) -> impl IntoElement 
             menu.dismiss(window, cx);
             open(Route::of(["settings", "personal"]), window, cx);
         }))
-        .child(person(&me.user.id, me.user.name.clone(), me.user.picture, 52., cx).square())
+        .child(
+            person(&me.user.id, me.user.name.clone(), me.user.picture, 52., cx)
+                .plain()
+                .square(),
+        )
         .child(
             column()
                 .flex_1()

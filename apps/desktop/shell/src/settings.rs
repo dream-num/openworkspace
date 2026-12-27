@@ -260,7 +260,11 @@ impl Settings {
             .gap(px(10.))
             .border_b_1()
             .border_color(paint.on_chrome_container.opacity(0.16))
-            .child(person(&me.id, me.name, me.picture, 36., cx).square())
+            .child(
+                person(&me.id, me.name, me.picture, 36., cx)
+                    .plain()
+                    .square(),
+            )
             .child(words)
     }
     fn row(&self, place: Place, cx: &mut Context<Self>) -> AnyElement {

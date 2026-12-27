@@ -114,11 +114,11 @@ impl Chat {
             .overflow_hidden()
             .gap(px(6.))
             .children(lead.map(|lead| quiet(lead, cx)))
-            .children(history)
-            .children(ephemeral)
             .children(gone)
             .children(external)
-            .children(agent.map(|agent| div().occlude().child(agent)));
+            .children(ephemeral)
+            .children(history)
+            .children(agent.map(|agent| div().min_w_0().occlude().child(agent)));
         [
             div().flex_none().child(room_face(room, 32., cx)),
             column()

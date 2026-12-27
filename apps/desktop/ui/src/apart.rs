@@ -762,6 +762,7 @@ impl Render for Apart {
                     .child(div().flex_1().min_w_0().h_full().child(self.page.view()))
                     .children(self.panel(window, cx)),
             )
+            .child(crate::who::layer(window, cx))
     }
 }
 

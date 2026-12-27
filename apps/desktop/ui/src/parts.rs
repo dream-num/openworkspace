@@ -7,6 +7,7 @@ use crate::{
     picture::picture,
     said::{Kind, Said},
     switch::Switch,
+    who::Card,
     workspace::Words,
 };
 use gpui::{
@@ -219,6 +220,17 @@ pub fn tiny_button(id: impl Into<ElementId>) -> Button {
         .px(px(8.))
         .font_weight(crate::MEDIUM)
 }
+/// The page's button of no variant: its words in the palette's color, without a line. Cancel is one everywhere.
+pub fn bare(button: Button, cx: &App) -> Button {
+    let paint = cx.paint();
+    // `.ghost()` takes the ink of the text again under the pointer.
+    let look = ButtonCustomVariant::new(cx)
+        .color(gpui::transparent_black())
+        .foreground(paint.primary)
+        .hover(paint.state_hover)
+        .active(paint.state_hover);
+    button.custom(look)
+}
 /// A button that matters beside the first: on a ground of its own, and quieter than `.primary()`.
 pub fn tonal(button: Button, cx: &App) -> Button {
     let (ground, ink) = chosen(cx);
@@ -266,24 +278,33 @@ impl RenderOnce for Falls {
             .text_color(cx.paint().on_surface_variant)
     }
 }
-/// A field of one line, in the same sizes. `Input::h` is about fields of several lines, so the style's is named.
+/// A field of one line, in the same sizes, on the surface in dark as well: the components' own ground is a pale gray
+/// there. `Input::h` is about fields of several lines, so the style's is named.
 pub fn input(state: &Entity<InputState>, cx: &App) -> Input {
-    let line = cx.paint().line();
+    let paint = cx.paint();
     let field = Styled::h(Input::new(state), px(36.));
-    field.py_0().px(px(12.)).border_color(line)
+    field
+        .py_0()
+        .px(px(12.))
+        .bg(paint.surface)
+        .border_color(paint.line())
 }
 pub fn small_input(state: &Entity<InputState>, cx: &App) -> Input {
-    let line = cx.paint().line();
+    let paint = cx.paint();
     let field = Styled::h(Input::new(state), px(28.));
     field
         .py_0()
         .px(px(8.))
         .text_size(px(13.))
-        .border_color(line)
+        .bg(paint.surface)
+        .border_color(paint.line())
 }
 /// A field of several lines.
 pub fn area(state: &Entity<TextareaState>, cx: &App) -> Textarea {
-    Textarea::new(state).border_color(cx.paint().line())
+    let paint = cx.paint();
+    Textarea::new(state)
+        .bg(paint.surface)
+        .border_color(paint.line())
 }
 /// On or off at once, without a button that saves it.
 pub fn switch(id: impl Into<ElementId>, _: &App) -> Switch {
@@ -614,6 +635,16 @@ pub fn quiet(text: impl Into<SharedString>, cx: &App) -> Div {
         .child(text.into())
 }
 
+/// The same where it may be longer than its room.
+pub fn quiet_cut(text: impl Into<SharedString>, cx: &App) -> Div {
+    div()
+        .min_w_0()
+        .text_size(px(12.))
+        .line_height(px(18.))
+        .text_color(cx.paint().on_surface_variant)
+        .child(crate::cut::cut(text))
+}
+
 /// How many wait. Nothing where none does.
 pub fn count(count: usize, cx: &App) -> Option<Div> {
     let paint = cx.paint();
@@ -677,6 +708,8 @@ pub struct Avatar {
     size: f32,
     round: bool,
     card: Option<f32>,
+    who: Option<Box<Card>>,
+    known: bool,
 }
 pub fn avatar(
     name: impl Into<SharedString>,
@@ -689,9 +722,28 @@ pub fn avatar(
         size,
         round: true,
         card: None,
+        who: None,
+        known: false,
     }
 }
 impl Avatar {
+    /// Whose face it is.
+    pub fn of(mut self, who: Card) -> Self {
+        self.who = Some(Box::new(who));
+        self
+    }
+    /// The pointer that rests on the face opens the card of the person or the agent (`who`). A press is the place's
+    /// own: where it has none, `who::known` around the face opens the card for a press and for the keyboard as well.
+    pub fn known(mut self) -> Self {
+        self.known = true;
+        self
+    }
+    /// The face alone, without its card: where that says nothing new, as on the person's own account, or would be in
+    /// the way, as in a list to choose from while typing.
+    pub fn plain(mut self) -> Self {
+        self.known = false;
+        self
+    }
     /// For what is no person: an organization, a space, an app.
     pub fn square(mut self) -> Self {
         self.round = false;
@@ -726,11 +778,14 @@ impl RenderOnce for Avatar {
             of_person(color, cx.global::<crate::Look>().dark)
         };
         let letter = self.name.chars().find(|letter| letter.is_alphanumeric());
+        let known = self.who.filter(|_| self.known);
         div()
+            .relative()
             .size(size)
             .flex_none()
             .rounded(round)
             .overflow_hidden()
+            .children(known.map(|who| crate::who::rests(*who)))
             .map(|frame| match shown {
                 Some(picture) => frame.child(picture.size_full().rounded(round)),
                 None => frame
@@ -1166,7 +1221,7 @@ impl Ask {
             let waits = self.danger || self.careful;
             // The first in the order of Tab has the focus: the action, unless it destroys.
             let cancel = (!self.closes).then(|| {
-                button("cancel")
+                bare(button("cancel"), cx)
                     .tab_index(if waits { 0 } else { 1 })
                     .label(cancel.clone())
                     .on_click(move |_, window, cx| {

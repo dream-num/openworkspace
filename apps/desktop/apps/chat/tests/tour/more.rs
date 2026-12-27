@@ -44,15 +44,36 @@ fn more(look: &str, language: Language, mark: &str) {
         "{link}"
     );
 
-    // Who wrote it, and the chats both are in.
+    // Who wrote it: their card opens where the pointer rests, and goes with it.
+    let card = "card Grace Hopper";
+    tour.hover("sender Grace Hopper");
+    tour.wait(card);
+    tour.hover("field");
+    tour.wait_gone(card);
+    // From one straight to another, where the pointer stays: the first card goes and the second comes.
+    let own = "card Ada Lovelace";
+    sample.say(&sample.me, "Not there either");
+    tour.wait("sender Ada Lovelace");
+    tour.hover("sender Grace Hopper");
+    tour.wait(card);
+    tour.hover("sender Ada Lovelace");
+    tour.wait(own);
+    assert!(!tour.sees(card));
+    tour.hover("field");
+    tour.wait_gone(own);
+    // A press leaves it open, wherever the pointer goes. Beside it are the chats both are in.
     tour.click("sender Grace Hopper");
-    tour.wait("write-to");
+    tour.wait("act message");
+    tour.hover("field");
+    tour.pass(Duration::from_millis(600));
+    assert!(tour.sees(card), "it was pressed for");
+    tour.click("common");
     let common = format!("common {}", sample.name);
     tour.wait(&common);
     tour.pass(Duration::from_millis(400));
     tour.shot("person");
     tour.click(&common);
-    tour.wait_gone("person-card");
+    tour.wait_gone(card);
     tour.wait(asked);
 
     // Marked as unread it waits in the list, until the conversation is opened again.

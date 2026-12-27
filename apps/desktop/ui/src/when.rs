@@ -81,6 +81,19 @@ impl Clock {
         self.time_as(time.time())
     }
 
+    /// The time as the language has it alone, whatever hours the person counts: `9:46 AM`, `09:46`. The page tells the
+    /// time at another's place so.
+    pub fn told(&self, time: &ZonedDateTime) -> String {
+        self.write(time, "%-I:%M %p", "%H:%M")
+    }
+
+    /// `Dec 23, 2026`, with its year whichever it is.
+    pub fn dated(&self, date: Date) -> String {
+        let time = date
+            .to_zoned_datetime(TimeZone::UTC)
+            .expect("a day has a midnight in UTC");
+        self.write(&time, "%b %-d, %Y", "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}")
+    }
     /// `Dec 23`, with the year where it is another.
     pub fn date(&self, ms: i64) -> String {
         self.date_of(self.at(ms).date())
@@ -92,7 +105,7 @@ impl Clock {
         if date.year() == self.now().year() {
             self.write(&time, "%b %-d", "%-m\u{6708}%-d\u{65e5}")
         } else {
-            self.write(&time, "%b %-d, %Y", "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}")
+            self.dated(date)
         }
     }
 

@@ -21,6 +21,7 @@ use ows_ui::{
     parts::{Pressed, column, failed, lifted, row, symbol, waiting},
     people::person,
     pieces::{tab, tabs},
+    who::{self, Card},
 };
 use std::{cell::Cell, collections::HashMap, rc::Rc, time::Duration};
 
@@ -262,6 +263,8 @@ struct Readers {
     room: String,
     message: String,
     stand: Stand,
+    /// Where the list was drawn: whoever is in it has their card beside it.
+    sheet: who::Place,
     unread: bool,
     people: Loaded<Vec<chat::receipt_list::Reader>>,
     totals: Option<chat::receipt_list::Totals>,
@@ -280,6 +283,7 @@ impl Readers {
             room,
             message,
             stand,
+            sheet: who::Place::default(),
             unread: false,
             people: Loaded::Waiting,
             totals: None,
@@ -390,7 +394,7 @@ impl Readers {
             .rounded(px(8.))
             .pressed(cx.paint().focus_ring)
             .hover(|line| line.bg(cx.paint().state_hover))
-            .child(person(&one.id, one.name.clone(), picture, 32., cx))
+            .child(person(&one.id, one.name.clone(), picture.clone(), 32., cx).plain())
             .child(
                 div()
                     .min_w_0()
@@ -398,6 +402,11 @@ impl Readers {
                     .child(ows_ui::cut::cut(one.name.clone())),
             )
             .children(outside)
+            // The whole line is theirs: resting on it opens the card, and a press the conversation with them.
+            .child(who::rests_beside(
+                Card::person(&one.id, &one.name).picture(picture),
+                self.sheet.clone(),
+            ))
             .on_click(cx.listener(move |_, _, window, cx| {
                 cx.emit(gpui::DismissEvent);
                 let own = reader.id == Workspace::of(cx).me.user.id;
@@ -498,7 +507,17 @@ impl Render for Readers {
             .track_focus(&self.focus)
             .relative()
             .occlude()
-            .on_mouse_down_out(cx.listener(|_, _, _, cx| cx.emit(gpui::DismissEvent)))
+            .on_mouse_down_out(cx.listener(|_, _, window, cx| {
+                if !who::is_on(window, cx) {
+                    cx.emit(gpui::DismissEvent);
+                }
+            }))
+            .child({
+                let sheet = self.sheet.clone();
+                canvas(move |place, _, _| sheet.set(place), |_, _, _, _| {})
+                    .absolute()
+                    .inset_0()
+            })
             .on_key_down(cx.listener(|_, press: &KeyDownEvent, _, cx| {
                 if press.keystroke.key == "escape" {
                     cx.stop_propagation();

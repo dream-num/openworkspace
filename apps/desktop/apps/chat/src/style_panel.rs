@@ -490,8 +490,9 @@ fn picture(style: Style, wide: Pixels, quick: &[String], cx: &App) -> impl IntoE
         None::<String>,
         layout.face,
         cx,
-    );
-    let own = person(&me.id, me.name.clone(), me.picture.clone(), layout.face, cx);
+    )
+    .plain();
+    let own = person(&me.id, me.name.clone(), me.picture.clone(), layout.face, cx).plain();
     let first = column()
         // Where times show on hover, it is the time of the message whose menu is open.
         .child(head(
@@ -547,7 +548,15 @@ fn picture(style: Style, wide: Pixels, quick: &[String], cx: &App) -> impl IntoE
         .overflow_hidden()
         .role(Role::Image)
         .aria_label(cx.text("chat.style.preview"))
-        .child(line(true, false, first, face(&layout, theirs).into_any_element()).pt(px(0.)))
+        .child(
+            line(
+                true,
+                false,
+                first,
+                face(&layout, theirs, None).into_any_element(),
+            )
+            .pt(px(0.)),
+        )
         .child(
             div().relative().children(ground).child(
                 line(
@@ -563,7 +572,7 @@ fn picture(style: Style, wide: Pixels, quick: &[String], cx: &App) -> impl IntoE
             true,
             true,
             third,
-            face(&layout, own).into_any_element(),
+            face(&layout, own, None).into_any_element(),
         ))
         .named("style-preview")
 }

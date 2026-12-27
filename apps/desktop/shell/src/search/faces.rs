@@ -38,7 +38,9 @@ pub fn face_of(face: &Face, size: f32, cx: &App) -> AnyElement {
     }
 }
 fn face_of_person(one: &Someone, size: f32, cx: &App) -> AnyElement {
+    // A result is opened, and its card would lie over the next one.
     person(&one.id, one.name.clone(), one.picture.clone(), size, cx)
+        .plain()
         .square()
         .into_any_element()
 }

@@ -8,7 +8,6 @@ use crate::{
     kinds, links,
     place::RoomPlace,
     pointing::Part,
-    profile::open_person,
     rich,
     sending::Unsent,
     stickers,
@@ -23,8 +22,9 @@ use gpui::{
 use ows_api::chat;
 use ows_ui::{
     Named, Paints, When, Words, Workspace, kind, open,
-    parts::{Avatar, column, quiet, row, symbol},
+    parts::{Avatar, column, quiet, quiet_cut, row, symbol},
     people::{Face, agent, person},
+    who::{self, Card},
 };
 
 pub fn sender_face(sender: &chat::message_get::Sender, size: f32, cx: &App) -> Avatar {
@@ -32,12 +32,20 @@ pub fn sender_face(sender: &chat::message_get::Sender, size: f32, cx: &App) -> A
         let picture = sender.picture.clone();
         return person(&sender.id, sender.name.clone(), picture, size, cx);
     }
-    let face = sender.face.clone().map(|face| Face {
+    agent(
+        &sender.id,
+        sender.name.clone(),
+        face_of(sender),
+        "idle",
+        size,
+    )
+}
+fn face_of(sender: &chat::message_get::Sender) -> Option<Face> {
+    sender.face.clone().map(|face| Face {
         shape: face.shape,
         color: face.color,
         eyes: face.eyes,
-    });
-    agent(&sender.id, sender.name.clone(), face, "idle", size)
+    })
 }
 
 fn name_of(sender: &chat::message_get::Sender, cx: &App) -> SharedString {
@@ -47,29 +55,53 @@ fn name_of(sender: &chat::message_get::Sender, cx: &App) -> SharedString {
     sender.name.clone().into()
 }
 
-/// The name of whoever wrote a message, which opens the card of a person.
+/// The card of whoever wrote a message, with what the message knows of them: an agent need not be in the directory. An
+/// app has none.
+fn sender_card(sender: &chat::message_get::Sender, cx: &App) -> Option<Card> {
+    if sender.kind == "person" {
+        let card = Card::person(&sender.id, name_of(sender, cx));
+        return Some(Card {
+            guest: sender.external == Some(true),
+            state: sender.state.clone(),
+            ..card
+                .picture(sender.picture.clone())
+                .email(sender.email.clone())
+        });
+    }
+    let agents = [
+        sender.personal_agent,
+        sender.organization_agent,
+        sender.space_agent,
+    ];
+    if !agents.contains(&Some(true)) {
+        return None;
+    }
+    let card = Card::agent(&sender.id, &sender.name, face_of(sender));
+    let owner = sender.owner.as_ref().filter(|one| one.kind == "person");
+    let id = owner.and_then(|one| one.id.clone());
+    let name = owner.and_then(|one| one.name.clone());
+    let card = match name.or_else(|| sender.of.clone()) {
+        Some(name) => card.of(id.unwrap_or_default(), name),
+        None => card,
+    };
+    Some(Card {
+        of_state: owner.and_then(|one| one.state.clone()),
+        organization_agent: sender.organization_agent == Some(true),
+        ..card
+    })
+}
+/// The name of whoever wrote a message, which opens their card.
 fn sender_name(sender: &chat::message_get::Sender, cx: &App) -> AnyElement {
     let name = name_of(sender, cx);
-    let shown = div()
-        .min_w_0()
-        .truncate()
-        .font_weight(ows_ui::MEDIUM)
-        .child(name.clone());
-    let known = sender.kind == "person"
-        && sender.platform.is_none()
-        && sender.state.as_deref() != Some("erased");
-    if !known {
-        return shown.into_any_element();
+    let shown = div().min_w_0().truncate().font_weight(ows_ui::MEDIUM);
+    match sender_card(sender, cx) {
+        Some(card) => shown
+            .relative()
+            .child(who::name("sender", card, cx))
+            .named(format!("sender {name}"))
+            .into_any_element(),
+        None => shown.child(name).into_any_element(),
     }
-    let (id, called) = (sender.id.clone(), name.to_string());
-    shown
-        .id("sender")
-        .relative()
-        .cursor_pointer()
-        .hover(Styled::underline)
-        .on_click(move |_, window, cx| open_person(&id, &called, window, cx))
-        .named(format!("sender {name}"))
-        .into_any_element()
 }
 
 /// What stands beside a sender who is not simply a member: an app, an agent and whose it is, someone who left.
@@ -88,7 +120,10 @@ fn marks(sender: &chat::message_get::Sender, cx: &App) -> Vec<AnyElement> {
     if sender.personal_agent == Some(true) {
         let whose = sender.of.as_ref().map(|person| {
             let given = [("person", person.into())];
-            quiet(cx.text_with("chat.spaceAgent.of", &given), cx).into_any_element()
+            let mut whose = quiet_cut(cx.text_with("chat.spaceAgent.of", &given), cx);
+            // It gives way before the name does.
+            whose.style().flex_shrink = Some(99.);
+            whose.into_any_element()
         });
         return [agent_mark(cx)].into_iter().chain(whose).collect();
     }
@@ -121,14 +156,20 @@ pub fn frame(layout: &Layout, headed: bool, mine: bool, face: impl IntoElement) 
         .when(!layout.at_end(mine), |row| row.child(face))
 }
 /// The picture beside the first of someone's messages, level with the name or, where names are brief, with the bubble.
-pub fn face(layout: &Layout, avatar: Avatar) -> Div {
+/// `card` opens for a press on it.
+pub fn face(layout: &Layout, avatar: Avatar, card: Option<Card>) -> Div {
     let flat = layout.style.flat();
+    let avatar = if flat { avatar.square() } else { avatar };
+    let avatar = match card {
+        Some(card) => who::known("face", card, avatar).into_any_element(),
+        None => avatar.into_any_element(),
+    };
     div()
         .when(!flat, |face| face.pt(px(2.)))
         .when(layout.style.names == Names::Compact, |face| {
             face.mt(px(HEAD))
         })
-        .child(if flat { avatar.square() } else { avatar })
+        .child(avatar)
 }
 /// How high the line of the name is, with and without a name.
 const HEAD: f32 = 20.;
@@ -181,7 +222,8 @@ pub fn draw(
 
     // One that follows another of the same person says its time only when it is looked at.
     let gutter = if headed {
-        face(&layout, sender_face(&post.sender, layout.face, cx)).into_any_element()
+        let shown = sender_face(&post.sender, layout.face, cx);
+        face(&layout, shown, sender_card(&post.sender, cx)).into_any_element()
     } else if !brief && timeline.looks_at(&id) {
         // `10:32 AM` is wider than a face. On a second line it would push the next message away.
         let time = quiet(time.clone(), cx)

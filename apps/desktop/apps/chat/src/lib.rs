@@ -52,7 +52,6 @@ mod place;
 mod pointing;
 mod poll;
 mod presentation;
-mod profile;
 mod proposal;
 mod receipts;
 mod resource;
@@ -94,6 +93,7 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Entry, Loaded, Named, Page, Paints, Route, SettingsPart, Words,
     apart::{Kind, Pressed, open_apart},
+    clear,
     edge::Limits,
     open, page,
     parts::{column, empty, failed, heading, icon_button, main_head, quiet, row, waiting},
@@ -511,6 +511,7 @@ impl Chat {
                 .flex_none()
                 .border_l_1()
                 .border_color(line)
+                .child(clear::side())
         };
         let (_, limits) = self.aside;
         let moves = !shares.covers && limits.most > limits.least;
@@ -738,9 +739,13 @@ impl Page for Chat {
 impl Render for Chat {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let shares = self.shares(window, cx);
+        let lists = !self.apart && self.with.is_none();
         let main = (!shares.covers).then(|| {
             let main = self.main(&shares, cx);
-            div().flex_1().min_w_0().h_full().child(main)
+            // An urgent notice lies over the list and not over what is read beside it.
+            let reads = lists && matches!(self.place, Place::Room(_));
+            let place = div().relative().flex_1().min_w_0().h_full();
+            place.children(reads.then(clear::side)).child(main)
         });
         let open = row()
             .flex_1()
@@ -749,10 +754,10 @@ impl Render for Chat {
             .items_start()
             .children(main)
             .children(self.pane(&shares, cx));
-        let open = if self.apart || self.with.is_some() {
-            open.into_any_element()
-        } else {
+        let open = if lists {
             self.beside_lists(open, self.taken, cx)
+        } else {
+            open.into_any_element()
         };
         // How the room is shared depends on how much the shell leaves, which is known once it was drawn.
         let (known, view) = (self.room_for.clone(), cx.entity().downgrade());

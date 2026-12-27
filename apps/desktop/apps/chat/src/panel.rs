@@ -22,6 +22,7 @@ use ows_ui::{
         small_button, toast_problem, waiting,
     },
     people::person,
+    who::{Card, known},
 };
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -223,30 +224,47 @@ impl Panel {
                 words.join(", ")
             });
             let sources = sources.filter(|words| !words.is_empty());
+            let (name, picture) = (member.name.clone(), member.picture.clone());
+            let email = member.email.clone();
+            let mail = email.clone().map(|email| quiet(email, cx).truncate());
+            let shown = row()
+                .w_full()
+                .gap(px(10.))
+                .child(person(&member.id, name.clone(), picture.clone(), 32., cx))
+                .child(
+                    column()
+                        .flex_1()
+                        .min_w_0()
+                        .child(div().truncate().child(ows_ui::cut::cut(who.clone())))
+                        .children(mail)
+                        .children(sources.map(|words| quiet(words, cx).truncate())),
+                );
+            let card = Card {
+                guest: outside,
+                state: member.state.clone(),
+                ..Card::person(&member.id, name.clone())
+                    .picture(picture)
+                    .email(email)
+            };
             row()
                 .w_full()
                 .gap(px(10.))
                 .px(px(16.))
                 .py(px(6.))
-                .child(person(
-                    &member.id,
-                    member.name.clone(),
-                    member.picture.clone(),
-                    32.,
-                    cx,
-                ))
                 .child(
-                    column()
+                    div()
+                        .relative()
                         .flex_1()
                         .min_w_0()
-                        .child(div().truncate().child(ows_ui::cut::cut(who)))
-                        .children(
-                            member
-                                .email
-                                .clone()
-                                .map(|email| quiet(email, cx).truncate()),
+                        .child(
+                            known(
+                                SharedString::from(format!("member {}", member.id)),
+                                card,
+                                shown,
+                            )
+                            .label(who),
                         )
-                        .children(sources.map(|words| quiet(words, cx).truncate())),
+                        .named(format!("member {name}")),
                 )
                 .children(outside.then(|| marks::outside(cx.text("chat.external"), cx)))
                 .children(role.map(|role| quiet(cx.text(role), cx)))
