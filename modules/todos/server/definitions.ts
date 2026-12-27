@@ -294,6 +294,7 @@ export const todoOperations = {
       properties: {
         title, notes, list: { ...listId, description: "The list. Left out: the caller's \"My tasks\", or the parent's list for a step." },
         projectAssignee: { type: "string", description: "A member responsible for a new shared project task." },
+        oncePerSource: { type: "boolean", description: "On shared project lists, return the existing top-level task for this exact readable source and anchor when present. Omit to split one source into separate tasks." },
         due: dueInput, dueTimeZone, planned: plannedInput, repeat: repeatInput,
         busy: { type: "boolean", description: "Whether its planned block makes its owner busy. Defaults to free for a shared project task and busy otherwise." },
         starred: { type: "boolean", description: "Whether the to-do starts starred. Default false." },
@@ -313,6 +314,7 @@ export const todoOperations = {
       type: "object", additionalProperties: false, required: ["item"],
       properties: {
         item: itemId, expectedVersion, title, notes, due: dueInput, dueTimeZone, repeat: repeatInput,
+        projectAssignee: { type: "string", minLength: 1, description: "Reassign an open shared project task to a project member." },
         list: { ...listId, description: "Moves it, with its steps, to another list the caller may write to." },
         position: { type: "number", description: "Its place among its list's to-dos or its parent's steps: smaller comes first." },
         busy: { type: "boolean", description: "Whether its planned block makes its owner busy." },
