@@ -827,6 +827,10 @@ for (const pack of ["google", "slack"]) {
         await expect.poll(() => page.locator(".wd").evaluate(node => node.scrollWidth - node.clientWidth), `${pack} ${width}`).toBeLessThanOrEqual(1);
         for (const text of await page.locator(".wd h1, .wd-head time:visible, .wb-entry, .wd-tile :is(a, dt, dd, small bdi, .aw-when)").all()) await expectContrast(text);
       }
+      // Its ground, and a picture on it, reach as far down as the widgets do in a window that shows a part of them.
+      await page.setViewportSize({ width: 1440, height: 320 });
+      const heights = () => page.locator(".wd").evaluate(node => [node.scrollHeight - node.clientHeight, node.clientHeight > innerHeight]);
+      await expect.poll(heights, pack).toEqual([0, true]);
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.getByRole("button", { name: edit, exact: true }).click();
       await tile(page, "calendar.agenda").hover();
