@@ -26,12 +26,14 @@ const WORDS: [(&str, [&str; 4]); 2] = [
     ),
 ];
 /// The families of words these pages say, and what each is called here.
-const TAKEN: [(&str, &str); 18] = [
+const TAKEN: [(&str, &str); 20] = [
     ("identity.agents.", "agents."),
     ("identity.shared.", "agents.shared."),
     ("identity.sa.", "agents.account."),
     ("identity.apps.rule", "agents.app.rule"),
     ("identity.connect.", "agents.connect."),
+    ("identity.platformLink.", "agents.chats."),
+    ("identity.platformName.", "agents.chats.platform."),
     ("copilot.rule.", "agents.policy."),
     ("copilot.rules.value.", "agents.policyValue."),
     ("copilot.adminControls.ruling.", "agents.policyValue."),

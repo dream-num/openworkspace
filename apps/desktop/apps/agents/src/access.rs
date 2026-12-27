@@ -14,18 +14,24 @@ use ows_api::identity::{
     AgentList, AgentListInput, AgentPause, AgentPauseInput, AgentResume, AgentResumeInput,
     AppGrantRevoke, AppGrantRevokeInput, AppList, AppListInput, AppRevoke, AppRevokeInput,
     AppTrustEnd, AppTrustEndInput, DelegationList, DelegationListInput, DelegationRevoke,
-    DelegationRevokeInput,
+    DelegationRevokeInput, PlatformLinkList, PlatformLinkListInput, PlatformLinkRemove,
+    PlatformLinkRemoveInput,
     agent_list::{Agent, Item, Rule},
     app_list::App as Connected,
     delegation_list::Appointment,
+    platform_link_list::Link as Linked,
+    platform_link_remove::Speaker,
 };
-use ows_client::Api;
+use ows_client::{Api, CallError};
 use ows_ui::{
     Language, Named, Paints, Route, When, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, press_said, reading},
     cards::{Tone, front, line, lines, listed, state},
-    open,
-    parts::{Parts, Pressed, bare, card, column, confirm, glyph, heading, quiet, row, symbol},
+    marks, open,
+    parts::{
+        Parts, Pressed, Worded, bare, card, column, confirm, glyph, heading, quiet, row,
+        small_button, symbol,
+    },
     people::{Face, agent as face},
 };
 use serde_json::Value;
@@ -40,6 +46,7 @@ pub struct Found {
     apps: Vec<Connected>,
     rules: Vec<Rule>,
     appointments: Vec<Appointment>,
+    links: Result<Vec<Linked>, CallError>,
 }
 
 /// Whether a permission still counts.
@@ -67,6 +74,7 @@ impl Sheet for Access {
             // What these add is left out where they cannot be read, as the page leaves it out.
             let apps = api.call::<AppList>(&AppListInput::default());
             let appointments = api.call::<DelegationList>(&DelegationListInput::default());
+            let links = api.call::<PlatformLinkList>(&PlatformLinkListInput::default());
             Ok(Found {
                 agents: found.agents,
                 rules: found.rules,
@@ -74,6 +82,10 @@ impl Sheet for Access {
                 appointments: appointments
                     .map(|found| found.appointments)
                     .unwrap_or_default(),
+                links: links.map(|mut links| {
+                    links.retain(|link| link.revoked_at.is_none());
+                    links
+                }),
             })
         })
     }
@@ -113,6 +125,7 @@ impl Sheet for Access {
             let none = cx.text("agents.none");
             parts.push(nothing("admin_panel_settings", none, cx).into_any_element());
         }
+        parts.push(linked(board, &read.links, cx));
         parts.extend(appointed(board, &read.appointments, cx));
         // The rules are changed where the settings of the person's own agent are.
         let own = |agent: &Agent| agent.kind == "inside" && is_here(agent, cx);
@@ -529,6 +542,94 @@ fn pause(
         window,
         cx,
     );
+}
+
+/// The accounts in Slack, Feishu and the like through which the person reaches their agent. One is linked there, by
+/// writing to the organization's bot, so this list says how even while it is empty.
+fn linked(
+    board: &Board<Access>,
+    links: &Result<Vec<Linked>, CallError>,
+    cx: &mut Context<Board<Access>>,
+) -> AnyElement {
+    let rows: Parts = match links {
+        Err(error) => {
+            let again = small_button("chats-again")
+                .worded(cx.text("ui.retry"))
+                .on_click(cx.listener(|board, _, _, cx| board.again(cx)));
+            let row = row().gap(px(12.)).py(px(12.)).child(cx.problem(error));
+            vec![row.child(again).into_any_element()]
+        }
+        Ok(links) => links.iter().map(|link| chat(board, link, cx)).collect(),
+    };
+    let title = cx.text("agents.chats.accounts");
+    let lead = Some(cx.text("agents.chats.start"));
+    let rows = listed(rows, cx);
+    section(Some("forum"), title, lead, vec![], rows, cx).into_any_element()
+}
+fn chat(board: &Board<Access>, link: &Linked, cx: &mut Context<Board<Access>>) -> AnyElement {
+    let speaker = &link.speaker;
+    let language = Workspace::of(cx).clock.language;
+    // One that this version has no name for still has its id.
+    let name = language.text_if(&format!("agents.chats.platform.{}", speaker.platform));
+    let name = name.unwrap_or_else(|| speaker.platform.clone().into());
+    let mark = marks::chat(&speaker.platform, 20.);
+    let mark = mark.map_or_else(
+        || front("forum", cx),
+        |mark| {
+            row()
+                .justify_center()
+                .size(px(32.))
+                .child(mark)
+                .into_any_element()
+        },
+    );
+    let who = format!("{} \u{00b7} {}", speaker.workspace, speaker.user);
+    let input = PlatformLinkRemoveInput {
+        speaker: Speaker {
+            platform: speaker.platform.clone(),
+            workspace: speaker.workspace.clone(),
+            user: speaker.user.clone(),
+        },
+    };
+    let view = cx.entity();
+    let unlink = press("unlink", "agents.chats.remove", cx)
+        .disabled(board.busy)
+        .on_click(move |_, window, cx| {
+            let (view, input) = (view.clone(), input.clone());
+            confirm(
+                cx.text("agents.chats.remove"),
+                cx.text("agents.chats.stop"),
+                cx.text("agents.chats.confirmRemove"),
+                true,
+                move |window, cx| {
+                    let input = input.clone();
+                    view.update(cx, |board, cx| {
+                        board.act("agents.own.disconnected", window, cx, move |api| {
+                            api.call::<PlatformLinkRemove>(&input)
+                        });
+                    });
+                },
+                window,
+                cx,
+            );
+        });
+    let row = line(
+        Some(mark),
+        name.clone(),
+        [who.into()],
+        vec![unlink.into_any_element()],
+        cx,
+    );
+    let id = format!(
+        "{} {} {}",
+        speaker.platform, speaker.workspace, speaker.user
+    );
+    let row = div()
+        .id(SharedString::from(id))
+        .relative()
+        .w_full()
+        .child(row);
+    row.named(format!("linked {name}")).into_any_element()
 }
 
 /// Where the person's agent acts for them in one meeting or one space.

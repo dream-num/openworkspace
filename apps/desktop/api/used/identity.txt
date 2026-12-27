@@ -21,6 +21,8 @@ identity.onboarding.get
 identity.passkey.remove
 identity.passkey.rename
 identity.password.remove
+identity.platform.link.list
+identity.platform.link.remove
 identity.platform.mentionsource.list
 identity.secondstep.disable
 identity.serviceaccount.list

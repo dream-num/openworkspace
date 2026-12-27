@@ -17,12 +17,15 @@ fn art(app: &str) -> (&'static str, u32) {
         "admin" => ("app-admin", 0x465979ff),
         "agent" | "agents" | "copilot" | "models" => (STAR, 0x9a86fcff),
         "approvals" => ("app-approvals", 0x148b5bff),
+        "base" => ("app-tables", 0xb37af6ff),
+        "board" => ("app-whiteboard", 0xfd8b3fff),
         "calendar" => ("app-calendar", 0x3267daff),
         "chat" => ("app-chat", 0x1aab73ff),
         "company" | "knowledge" => ("app-company", 0x5069caff),
         "connect" => ("app-connect", 0x7746c0ff),
         "connections" => ("app-connections", 0x097f96ff),
         "contacts" => ("app-contacts", 0x4f89faff),
+        "doc" | "office" => ("description-fill", 0x5c99ffff),
         "drive" | "files" | "exchange" => ("app-drive", 0x22a2b2ff),
         "flows" | "automation" => ("app-flows", 0xb37af6ff),
         "forms" => ("app-forms", 0x7746c0ff),
@@ -32,12 +35,15 @@ fn art(app: &str) -> (&'static str, u32) {
         "meet" | "minutes" | "recording" | "rtc" | "transcription" => ("app-meet", 0x097f96ff),
         "my-learning" => ("app-my-learning", 0x98602dff),
         "notifications" => ("app-notifications", 0xbc7510ff),
-        "office" => ("description-fill", 0x5c99ffff),
+        "pdf" => ("picture_as_pdf-fill", 0xf56858ff),
         "projects" => ("app-projects", 0x3267daff),
         "requests" => ("app-requests", 0xbe8b4fff),
         "security" | "identity" => ("app-security", 0x148b5bff),
         "settings" => ("app-settings", 0x69799cff),
+        "sheet" => ("app-sheets", 0x33ba70ff),
         "sites" => ("app-sites", 0x5069caff),
+        "slide" => ("app-slides", 0xf0b211ff),
+        "smartdoc" => ("app-smartdoc", 0x02b6caff),
         "sync" => ("cloud_sync-fill", 0x22a2b2ff),
         "tasks" | "todos" => ("app-tasks", 0x3267daff),
         "workbench" => ("space_dashboard-fill", 0x1a73e8ff),
@@ -73,6 +79,21 @@ fn colored(name: &str, size: f32) -> AnyElement {
         .size(px(size))
         .flex_none()
         .into_any_element()
+}
+
+/// The mark of a chat outside the workspace, such as Slack, in its own colors, and nothing for one that has none.
+pub fn chat(platform: &str, size: f32) -> Option<AnyElement> {
+    let name = match platform {
+        "slack" => "chat-slack",
+        "feishu" | "lark" => "chat-feishu",
+        "dingtalk" => "chat-dingtalk",
+        "discord" => "chat-discord",
+        "teams" => "chat-teams",
+        "googlechat" => "chat-googlechat",
+        "wecom" => "chat-wecom",
+        _ => return None,
+    };
+    Some(colored(name, size))
 }
 
 /// Artwork by itself, as it stands before a name: in its own colors, or as a shape in the color that is given.
