@@ -78,6 +78,7 @@
 
 /* Who is asking, at a glance. */
 .cm-icon { flex: 1; display: flex; align-items: center; justify-content: center; gap: 14px; margin: -10px; border-radius: var(--ow-radius-16); }
+.cm-icon > .pc-trigger { flex: 1; align-self: stretch; display: grid; place-items: center; border-radius: inherit; }
 .cm-heap { position: relative; display: flex; }
 .cm-heap > .cm-face { border-radius: var(--ow-radius-avatar-frame); outline: 3px solid var(--wk-tile); }
 .cm-heap > .cm-face[data-square] { border-radius: calc(var(--size) / 4); }
@@ -104,7 +105,7 @@
 .cm-others > .pc-holder > .pc-trigger { display: block; border-radius: var(--ow-radius-16); }
 .cm-other { position: relative; display: grid; place-items: center; padding: 4px !important; border-radius: var(--ow-radius-16); }
 .cm-other:hover { background: var(--wk-fill); }
-.cm-other:is([aria-pressed="true"], [aria-current="true"]) { background: var(--wk-press); }
+.cm-other[aria-pressed="true"], .pc-trigger[aria-pressed="true"] > .cm-other { background: var(--wk-press); }
 .cm-dot { flex: none; width: 10px; height: 10px; border-radius: var(--ow-radius-circle); background: var(--wk-mark); }
 .cm-face > .cm-dot, .cm-other > .cm-dot { position: absolute; inset-inline-end: 2px; inset-block: 2px auto; outline: 2px solid var(--wk-tile); }
 .cm-face > .cm-dot { inset-inline-end: -1px; inset-block: 0 auto; width: 10px; height: 10px; background: var(--wk-mark); box-shadow: none; }
