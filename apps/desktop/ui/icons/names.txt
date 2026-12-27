@@ -19,6 +19,7 @@ arrow_upward
 assignment
 attach_file
 audio_file-fill
+auto_awesome
 bedtime
 bedtime-fill
 blur_on
@@ -59,6 +60,7 @@ edit
 error
 event
 event_upcoming
+explore
 filter_list
 fit_screen
 flag
@@ -74,6 +76,7 @@ format_list_numbered
 format_underlined
 forum
 forum-fill
+forward_to_inbox
 fullscreen
 group
 group-fill
@@ -154,6 +157,7 @@ sync
 table
 tag
 task_alt
+terminal
 title
 today
 tune

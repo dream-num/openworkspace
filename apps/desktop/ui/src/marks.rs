@@ -3,7 +3,7 @@
 
 use crate::{
     look::{Look, Paints, hsla, over},
-    parts::{row, symbol},
+    parts::{row, sized, symbol},
 };
 use gpui::{AnyElement, App, Div, Hsla, IntoElement, Resource, Styled, img, prelude::*, px};
 
@@ -128,7 +128,7 @@ fn glyph(name: &str, size: f32) -> AnyElement {
     if is_colored(name) {
         return colored(name, size);
     }
-    symbol(name).size(px(size)).into_any_element()
+    sized(name, size).into_any_element()
 }
 fn square(size: f32) -> Div {
     let corner = match size {

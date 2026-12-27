@@ -6,7 +6,7 @@
 use super::{Heard, Held, Mute, RATE, silence, sound, wav};
 use crate::{
     CallError, Calls, Named, Paints, Words, Workspace,
-    parts::{icon_button, quiet, row, toast_note},
+    parts::{Waits, icon_button, quiet, row, toast_note},
     when,
 };
 use futures_channel::mpsc;
@@ -502,7 +502,7 @@ impl Render for Dictation {
         let send = self.may_send.then(|| {
             self.button("dictate-send", "send", "ui.voice.wordsSend", cx)
                 .primary()
-                .disabled(last)
+                .waits(last, cx)
                 .on_click(cx.listener(|this, _, window, cx| this.finish(true, window, cx)))
                 .named("dictate-send")
         });

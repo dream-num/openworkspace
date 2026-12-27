@@ -7,21 +7,25 @@
 //! states. Every measure in it is a [`u`], and never `px`: the desk's dialogs show whole desks smaller, and what is
 //! drawn in `u` becomes smaller with them.
 
+mod figure;
 mod grid;
 mod kit;
+mod pretty;
 mod rings;
 mod tint;
 mod write;
 
+pub use crate::parts::shade;
+pub use figure::{figure, figure_beside};
 pub use grid::{
     Grid, Put, Spot, Step, moved, order_at, place, place_all, reordered, resized, step,
 };
 pub use kit::{
-    Act, Actions, act, body, card, check, does, empty, figure, ground, head, icon_act, kicker,
-    line, note, problem, round, says, text, title, waits,
+    Act, Actions, act, body, card, check, does, edge, empty, ground, head, icon_act, kicker, line,
+    note, problem, round, says, text, title, waits,
 };
 pub use rings::{rings, rings_apart};
-pub use tint::{Tints, mixed, shaded};
+pub use tint::{Tints, mixed, shaded, turned};
 pub use write::{Write, Wrote};
 
 use crate::look::hsla;
@@ -156,10 +160,10 @@ impl<T: Tile> Laid for Entity<T> {
 pub struct Widget {
     /// `<module>.<name>`, as the server declares it: `calendar.agenda`.
     pub id: &'static str,
-    /// The app of the page it belongs to, whose icon it has and which has to be on.
+    /// The app of the page it belongs to, which has to be on.
     pub app: &'static str,
-    /// Its own icon, where it is not the app's.
-    pub icon: Option<&'static str>,
+    /// The page's icon for it: its own, or that of its app as the page draws it among words.
+    pub icon: &'static str,
     /// The color of the page's manifest, `0x1967d2ff`.
     pub color: u32,
     /// The text ids of its name and of what it shows.

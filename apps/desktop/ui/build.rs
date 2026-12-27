@@ -212,6 +212,11 @@ fn icons() {
         )
         .unwrap();
     }
+    out.push_str("];\npub static LARGE: &[(&str, &str)] = &[\n");
+    let large = fs::read_to_string(folder.join("large.txt")).unwrap();
+    for (name, path) in large.lines().filter_map(|line| line.split_once(' ')) {
+        writeln!(out, "    ({name:?}, {path:?}),").unwrap();
+    }
     out.push_str("];\n");
     fs::write(
         Path::new(&env::var("OUT_DIR").unwrap()).join("icons.rs"),

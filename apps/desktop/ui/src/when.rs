@@ -102,12 +102,12 @@ impl Clock {
             .to_zoned_datetime(TimeZone::UTC)
             .expect("a day has a midnight in UTC");
         if date.year() == self.now().year() {
-            self.write(&time, "%A, %B %-d", "%-m\u{6708}%-d\u{65e5} %W")
+            self.write(&time, "%A, %B %-d", "%-m\u{6708}%-d\u{65e5}%W")
         } else {
             self.write(
                 &time,
                 "%A, %B %-d, %Y",
-                "%Y\u{5e74}%-m\u{6708}%-d\u{65e5} %W",
+                "%Y\u{5e74}%-m\u{6708}%-d\u{65e5}%W",
             )
         }
     }
@@ -321,7 +321,7 @@ mod tests {
         assert_eq!(english.long(before), "Mar 1, 2025, 12:00 PM");
         assert_eq!(
             chinese.day(before),
-            "2025\u{5e74}3\u{6708}1\u{65e5} \u{661f}\u{671f}\u{516d}"
+            "2025\u{5e74}3\u{6708}1\u{65e5}\u{661f}\u{671f}\u{516d}"
         );
         assert_eq!(
             (size(999), size(1_500_000), size(20 << 20)),

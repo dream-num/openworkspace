@@ -214,7 +214,10 @@ impl Language {
                 lacks(id, &braced);
             }
         }
-        out.into()
+        match self {
+            Self::Chinese if !given.is_empty() => spaced(&out).into(),
+            _ => out.into(),
+        }
     }
 
     /// CLDR's plural category of a whole number, in the languages there are texts in.
@@ -281,6 +284,26 @@ impl Language {
         }
         out.push_str(rest);
     }
+}
+
+/// Chinese sets a space between its characters and a Latin word or a number beside them. A message has them where it
+/// was written, and this puts them around what it was given, as the page does (`platform/client-core/src/i18n`).
+fn spaced(text: &str) -> String {
+    let han = |letter: char| ('\u{4e00}'..='\u{9fff}').contains(&letter);
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut before = None;
+    for letter in text.chars() {
+        let meets = before.is_some_and(|before: char| {
+            han(before) && letter.is_ascii_alphanumeric()
+                || before.is_ascii_alphanumeric() && han(letter)
+        });
+        if meets {
+            out.push(' ');
+        }
+        out.push(letter);
+        before = Some(letter);
+    }
+    out
 }
 
 /// A whole number with its thousands apart, as both languages write it.
@@ -396,6 +419,19 @@ pub fn check(english: &str, chinese: &str, code: &[&str], prefixes: &[&str]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn chinese_sets_a_space_around_what_is_latin() {
+        assert_eq!(
+            spaced("\u{548c}Grace Hopper\u{7684}3\u{4e2a}\u{4f1a}\u{8bae}"),
+            "\u{548c} Grace Hopper \u{7684} 3 \u{4e2a}\u{4f1a}\u{8bae}"
+        );
+        // What has its space keeps the one, and what stands beside a sign gets none.
+        assert_eq!(
+            spaced("\u{7b2c} 2 \u{6b21}\u{ff0c}ok"),
+            "\u{7b2c} 2 \u{6b21}\u{ff0c}ok"
+        );
+    }
 
     #[test]
     fn the_shared_texts() {

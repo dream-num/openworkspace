@@ -45,14 +45,15 @@ pub fn before_leaving(leaves: Leaves, cx: &mut App) {
     cx.set_global(Leaving(leaves));
 }
 
-/// Goes on with `then` once everything may go, and not at all where the person stays.
+/// Goes on with `then` once everything may go, and not at all where the person stays. Never at once: whoever asks may
+/// be what `then` changes.
 pub fn leave(
     window: &mut Window,
     cx: &mut App,
     then: impl FnOnce(&mut Window, &mut App) + 'static,
 ) {
     let Some(leaves) = cx.try_global::<Leaving>().map(|leaving| leaving.0) else {
-        return then(window, cx);
+        return window.defer(cx, then);
     };
     let may = leaves(window, cx);
     window

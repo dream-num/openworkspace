@@ -3,7 +3,7 @@
 use super::{Frame, Tints, u};
 use crate::{
     Named, Paints,
-    parts::{lifted, row, symbol},
+    parts::{row, symbol},
 };
 use gpui::{
     App, AppContext, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable,
@@ -198,7 +198,14 @@ impl Render for Write {
             } else {
                 tints.fill
             })
-            .when(self.raised, |line| line.shadow(lifted()))
+            .shadow({
+                // Two wide with the border, one of them outside, as the page's outline.
+                let ring = gpui::BoxShadow::new(px(0.), px(0.), paint.focus_ring);
+                let ring = written.then(|| ring.spread_radius(px(1.)));
+                let lifted = || super::shade(4., 14., gpui::black().opacity(0.2));
+                let lifted = self.raised.then(lifted);
+                ring.into_iter().chain(lifted).collect()
+            })
             .when(!written && !self.raised, |line| {
                 line.hover(|line| line.bg(tints.press))
             })

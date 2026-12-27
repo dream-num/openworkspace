@@ -91,28 +91,20 @@ impl Tints {
     }
 }
 
-/// A color with another lightness and chroma of OKLCH, and the hue it has. What a screen cannot show is brought back by
-/// its chroma alone, as a browser does.
+/// A color with another lightness and chroma of OKLCH, and the hue it has.
 pub fn shaded(color: Hsla, to: impl FnOnce(f32, f32) -> (f32, f32)) -> Hsla {
+    turned(color, 0., to)
+}
+/// The same with its hue turned by some degrees. What a screen cannot show loses each part that is too much, as in
+/// Chrome, and not its chroma.
+pub fn turned(color: Hsla, by: f32, to: impl FnOnce(f32, f32) -> (f32, f32)) -> Hsla {
     let (light, a, b) = oklab(color.to_rgb());
     let (light, chroma) = to(light, a.hypot(b));
-    let hue = b.atan2(a);
-    let at = |chroma: f32| linear(light, chroma * hue.cos(), chroma * hue.sin());
-    let fits = |parts: [f32; 3]| parts.iter().all(|part| (-0.0005..=1.0005).contains(part));
-    let mut parts = at(chroma);
-    if !fits(parts) {
-        let (mut least, mut most) = (0., chroma);
-        for _ in 0..12 {
-            let middle = (least + most) / 2.;
-            if fits(at(middle)) {
-                least = middle;
-            } else {
-                most = middle;
-            }
-        }
-        parts = at(least);
-    }
-    seen(parts, color.a)
+    let hue = b.atan2(a) + by.to_radians();
+    seen(
+        linear(light, chroma * hue.cos(), chroma * hue.sin()),
+        color.a,
+    )
 }
 /// A share of a color in an opaque one as the page mixes them, in OKLab: a mix in sRGB is lighter and grayer.
 pub fn mixed(color: Hsla, share: f32, ground: Hsla) -> Hsla {
@@ -169,6 +161,17 @@ mod tests {
             let here = gpui::rgba(color);
             for (one, two) in [(there.r, here.r), (there.g, here.g), (there.b, here.b)] {
                 assert!((one - two).abs() < 0.004, "{color:#x}: {there:?} {here:?}");
+            }
+        }
+    }
+    /// What Chrome paints for `oklch(from #1a73e8 min(l, .46) c h)` and its kind.
+    #[test]
+    fn what_a_screen_cannot_show_is_cut_off_as_in_a_browser() {
+        for (color, page) in [(0x1a73e8ff, 0x004fc1ff), (0x1967d2ff, 0x0051baff)] {
+            let there = Rgba::from(shaded(hsla(color), |own, chroma| (own.min(0.46), chroma)));
+            let page = gpui::rgba(page);
+            for (one, two) in [(there.r, page.r), (there.g, page.g), (there.b, page.b)] {
+                assert!((one - two).abs() < 0.005, "{there:?} {page:?}");
             }
         }
     }

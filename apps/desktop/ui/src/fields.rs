@@ -3,7 +3,7 @@
 
 use crate::{
     look::Paints,
-    parts::{Named, button, column, field, framed, holds, menu_item, quiet, row},
+    parts::{Named, button, column, field, framed, holds, menu_choice, quiet, row},
     pick::Day,
     workspace::Words,
 };
@@ -94,12 +94,11 @@ pub fn select(
                         .iter()
                         .fold(menu.max_h(px(360.)).scrollable(true), |menu, offer| {
                             let (set, chosen) = (set.clone(), offer.value.clone());
-                            let icon = if offer.value == value { "check" } else { "" };
                             menu.item(
-                                menu_item(
+                                menu_choice(
                                     format!("choose {}", offer.value),
-                                    icon,
                                     offer.text.clone(),
+                                    offer.value == value,
                                 )
                                 .disabled(!offer.allowed)
                                 .on_click(move |_, window, cx| set(chosen.clone(), window, cx)),

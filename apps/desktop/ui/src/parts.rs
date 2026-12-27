@@ -19,7 +19,7 @@ use gpui::{
 use gpui_component::{
     ActiveTheme, Disableable, Icon, Selectable, Sizable, WindowExt,
     button::{Button, ButtonCustomVariant, ButtonVariants},
-    dialog::Dialog,
+    dialog::{Dialog, DialogEntrance},
     input::{Input, InputState, Textarea, TextareaState},
     menu::PopupMenuItem,
     scroll::ScrollableElement,
@@ -62,6 +62,15 @@ pub fn wide(text: &str, size: f32, weight: FontWeight, cx: &App) -> f32 {
 /// An icon of `icons/`, by its name.
 pub fn symbol(name: &str) -> Icon {
     Icon::empty().path(format!("symbols/{name}.svg"))
+}
+/// The same for more than 20 pixels, where the page has a finer drawing of it.
+pub fn large(name: &str) -> Icon {
+    Icon::empty().path(format!("symbols/large/{name}.svg"))
+}
+/// The same where the size is not known: in the form for it.
+pub fn sized(name: &str, size: f32) -> Icon {
+    let icon = if size > 20. { large } else { symbol };
+    icon(name).size(px(size))
 }
 
 /// A name by which the tour finds an element, and clicks it. A person sees nothing of it.
@@ -133,6 +142,24 @@ macro_rules! off {
 }
 off!(Input);
 off!(Textarea);
+
+/// The one action of a place that waits for something: `.primary().waits(…, cx)`. It keeps its color and is paler, as
+/// on the page. The components take nearly all of the color from a `.disabled(…)` one.
+pub trait Waits {
+    fn waits(self, waits: bool, cx: &App) -> Self;
+}
+impl Waits for Button {
+    fn waits(self, waits: bool, cx: &App) -> Self {
+        let button = self.disabled(waits);
+        if !waits {
+            return button;
+        }
+        let paint = cx.paint();
+        button
+            .bg(paint.primary.opacity(0.4))
+            .text_color(paint.on_primary)
+    }
+}
 
 pub fn row() -> Div {
     div().flex().flex_row().items_center()
@@ -469,16 +496,24 @@ pub fn brand(size: f32) -> gpui::Img {
         .flex_none()
 }
 
+/// A shadow as the page writes it: `0 <down> <blur>`. A style sheet says where it ends, and the framework how it fades,
+/// which is half of that.
+pub fn shade(down: f32, blur: f32, color: Hsla) -> BoxShadow {
+    BoxShadow::new(px(0.), px(down), color).blur_radius(px(blur / 2.))
+}
 /// The shadow of what lies over the content, such as a card that is lifted: the pack's `elevation.menu`.
 pub fn lifted() -> Vec<BoxShadow> {
-    vec![
-        BoxShadow::new(px(0.), px(4.), gpui::black().opacity(0.14)).blur_radius(px(12.)),
-        BoxShadow::new(px(0.), px(0.), gpui::black().opacity(0.12)).blur_radius(px(1.)),
-    ]
+    let black = |share: f32| gpui::black().opacity(share);
+    vec![shade(4., 12., black(0.14)), shade(0., 1., black(0.12))]
+}
+/// The same for what is in the hand or over everything: its `elevation.dialog`.
+pub fn raised() -> Vec<BoxShadow> {
+    let black = |share: f32| gpui::black().opacity(share);
+    vec![shade(12., 32., black(0.36)), shade(0., 1., black(0.12))]
 }
 /// The same for what lies flat, such as the cards of a page: its `elevation.control`.
 pub fn resting() -> Vec<BoxShadow> {
-    vec![BoxShadow::new(px(0.), px(1.), gpui::black().opacity(0.06)).blur_radius(px(2.))]
+    vec![shade(1., 2., gpui::black().opacity(0.06))]
 }
 
 /// How wide the list on the left is.
@@ -790,7 +825,7 @@ fn scene(icon: &str, cx: &App) -> Div {
                 .bg(paint.card)
                 .shadow(lifted())
                 .child(
-                    symbol(icon)
+                    large(icon)
                         .size(px(30.))
                         .text_color(paint.on_primary_container),
                 ),
@@ -889,27 +924,73 @@ fn waiting_in(rows: usize, shape: impl Fn() -> Skeleton) -> Div {
 }
 
 /// An entry of a menu, with an icon and a name the tour finds. An empty icon leaves its place free, for the entries
-/// beside the one that is ticked.
+/// beside others that have one: the words of a menu begin at one line.
 pub fn menu_item(
     name: impl Into<SharedString>,
     icon: &'static str,
     label: impl Into<SharedString>,
 ) -> PopupMenuItem {
-    let (name, label) = (name.into(), label.into());
-    let read = label.clone();
+    let sign = if icon.is_empty() {
+        Icon::empty()
+    } else {
+        symbol(icon)
+    };
+    menu_words(name, label).icon(sign.size(px(18.)))
+}
+/// One of several in a menu, of which the present one has a tick.
+pub fn menu_choice(
+    name: impl Into<SharedString>,
+    label: impl Into<SharedString>,
+    is_chosen: bool,
+) -> PopupMenuItem {
+    menu_words(name, label)
+        .icon(check(is_chosen))
+        .checked(is_chosen)
+}
+/// The tick of such an entry, or its place.
+pub fn check(is_chosen: bool) -> Icon {
+    let sign = if is_chosen {
+        symbol("check")
+    } else {
+        Icon::empty()
+    };
+    sign.size(px(18.))
+}
+/// An entry that destroys something.
+pub fn menu_danger(
+    name: impl Into<SharedString>,
+    icon: &'static str,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> PopupMenuItem {
+    let (name, label, error) = (name.into(), label.into(), cx.paint().error);
+    let shown = label.clone();
     PopupMenuItem::element(move |_, _| {
-        row()
-            .relative()
-            .gap(px(10.))
-            .child(
-                div()
-                    .size(px(18.))
-                    .children((!icon.is_empty()).then(|| symbol(icon).size(px(18.)))),
-            )
-            .child(label.clone())
+        menu_line()
+            .text_color(error)
+            .child(shown.clone())
             .named(name.clone())
     })
-    .accessibility_label(read)
+    .accessibility_label(label)
+    .icon(symbol(icon).size(px(18.)).text_color(error))
+}
+/// An entry of a menu where none has an icon.
+pub fn menu_words(name: impl Into<SharedString>, label: impl Into<SharedString>) -> PopupMenuItem {
+    let (name, label) = (name.into(), label.into());
+    let shown = label.clone();
+    PopupMenuItem::element(move |_, _| menu_line().child(shown.clone()).named(name.clone()))
+        .accessibility_label(label)
+}
+/// What stands in an entry of a menu that shows more than its words. With what the component puts between two entries
+/// they are 32 high, and 10 after their icon, as on the page.
+pub fn menu_line() -> Div {
+    row()
+        .relative()
+        .flex_1()
+        .min_w_0()
+        .min_h(px(30.))
+        .pl(px(6.))
+        .gap(px(10.))
 }
 
 /// Says that something was done. The same words again take the place of those that are there, as one setting after
@@ -1076,12 +1157,11 @@ impl Ask {
             let ready = self.ready.as_ref().is_none_or(|ready| ready(cx));
             let agree = button("confirm")
                 .label(self.action.clone())
-                .disabled(!ready)
                 .when_some(self.icon, |agree, icon| agree.icon(glyph(icon)));
             let agree = if self.danger {
-                agree.danger()
+                agree.danger().disabled(!ready)
             } else {
-                agree.primary()
+                agree.primary().waits(!ready, cx)
             };
             let waits = self.danger || self.careful;
             // The first in the order of Tab has the focus: the action, unless it destroys.
@@ -1116,10 +1196,13 @@ impl Ask {
     }
 }
 
-/// What every dialog has: its width, the room around what it shows, its letters and its title. Enter belongs to the
-/// field it is pressed in: a dialog that does something on Enter says so with `on_ok`, and no other closes on it.
+/// What every dialog has: its place, where it comes up without moving, its width, the room around what it shows, its
+/// letters and its title. Enter belongs to the field it is pressed in: a dialog that does something on Enter says so
+/// with `on_ok`, and no other closes on it.
 pub fn framed(dialog: Dialog, title: impl IntoElement, width: f32) -> Dialog {
     dialog
+        .centered()
+        .entrance(DialogEntrance::Fade)
         .on_ok(|_, _, _| false)
         .w(px(width))
         .p(px(24.))

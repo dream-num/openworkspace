@@ -6,7 +6,7 @@ use super::{
 };
 use crate::{
     Named, Paints, Words,
-    parts::{glyph, icon_button, row},
+    parts::{icon_button, large, row},
     voice, when,
 };
 use gpui::{
@@ -291,7 +291,7 @@ impl Render for Player {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(glyph("play_arrow").size(px(28.))),
+                    .child(large("play_arrow").size(px(28.))),
             );
         let problem = self.trouble.is_some().then(|| {
             div()

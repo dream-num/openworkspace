@@ -13,14 +13,18 @@ const apps = fileURLToPath(new URL("../apps/desktop/apps", import.meta.url));
 const lists = [join(folder, "names.txt"), ...readdirSync(apps).map((app) => join(apps, app, "icons.txt")).filter(existsSync)];
 const read = (list) => readFileSync(list, "utf8").split("\n").map((line) => line.replace(/#.*/, "").trim()).filter(Boolean);
 const names = [...new Set(lists.flatMap(read))];
-// The page draws a symbol in the form that is made for small sizes, with stronger lines. The package has the form for
-// large ones alone, so what the page draws too is taken from the page.
+// The page draws a symbol in the form that is made for small sizes, with stronger lines, and one of more than 20 pixels
+// in the form for those. The package has the latter alone, so what the page draws too is taken from the page. The large
+// forms are the lines of large.txt, which `parts::large` draws.
 const page = fileURLToPath(new URL("../platform/client-core/src/ui/icons", import.meta.url));
+const large = new Map();
 const small = new Map(readdirSync(page).flatMap((file) => {
   const code = readFileSync(join(page, file), "utf8");
   const [, name, paths] = code.match(/\/\*\* ([a-z0-9_]+) \*\/\nexport const \w+ = \/\*#__PURE__\*\/ symbol\((\{.*\})\);/) ?? [];
   if (!name) return [];
-  const { d20, f20 } = JSON.parse(paths);
+  const { d20, f20, d24, f24 } = JSON.parse(paths);
+  if (d24 !== d20) large.set(name, d24);
+  if (f24 && f24 !== f20) large.set(`${name}-fill`, f24);
   return [[name, d20], ...(f20 ? [[`${name}-fill`, f20]] : [])];
 }));
 // A name that ends in `-mirrored` or `-upright` is the symbol before that, turned to the other side or by a quarter, as
@@ -55,5 +59,6 @@ for (const name of names) {
   if (path) writeFileSync(to, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path${turned} d="${path}"/></svg>\n`);
   else copyFileSync(join(symbols, `${name}.svg`), to);
 }
+writeFileSync(join(folder, "large.txt"), names.filter((name) => large.has(name)).sort().map((name) => `${name} ${large.get(name)}\n`).join(""));
 for (const [name, mark] of marks) writeFileSync(join(folder, `${name}.svg`), mark);
 console.log(`${names.length} icons, ${names.filter((name) => small.has(drawn(name))).length} of them as the page draws them, ${marks.size} marks of the page`);

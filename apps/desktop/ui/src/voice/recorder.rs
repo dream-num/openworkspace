@@ -5,7 +5,7 @@
 use super::{Clip, Heard, Held, Mute, Player, RATE, silence, sound, wav};
 use crate::{
     CallError, Named, Paints, Words,
-    parts::{icon_button, quiet, row, toast_note},
+    parts::{Waits, icon_button, quiet, row, toast_note},
     when,
 };
 use futures_channel::mpsc;
@@ -314,7 +314,7 @@ impl Render for Recorder {
             .button("voice-send", "send", "ui.voice.send", cx)
             .primary()
             .loading(sends)
-            .disabled(sends)
+            .waits(sends, cx)
             .on_click(cx.listener(move |this, _, window, cx| {
                 if records {
                     this.finish(Then::Send, window, cx);

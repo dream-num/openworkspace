@@ -4,7 +4,7 @@ use crate::{
     cut::cut,
     look::Paints,
     parts::{
-        Falls, Named, button, column, holds, input, quiet, row, small_button, symbol,
+        Falls, Named, button, column, holds, input, menu_choice, quiet, row, small_button, symbol,
         tiny_icon_button,
     },
     people::{Face, agent, person},
@@ -22,7 +22,7 @@ use gpui_component::{
     calendar::Date as Picked,
     date_picker::{DatePicker, DatePickerState},
     input::{Enter, Escape, Input, InputEvent, InputState},
-    menu::{DropdownMenu, PopupMenuItem},
+    menu::DropdownMenu,
 };
 use jiff::civil::{Date, Time};
 use ows_api::contacts::{
@@ -779,8 +779,7 @@ pub fn time_button(
                     |time| time.strftime("%H:%M").to_string().into(),
                 );
                 menu.item(
-                    PopupMenuItem::new(label)
-                        .checked(time == value)
+                    menu_choice(format!("time {label}"), label, time == value)
                         .on_click(move |_, window, cx| chosen(time, window, cx)),
                 )
             })
@@ -880,15 +879,10 @@ fn choice_of(
                 let menu = menu.scrollable(true).max_h(px(320.));
                 let choices = names.iter().enumerate();
                 choices.fold(menu, |menu, (at, (is_chosen, label))| {
-                    let (chosen, shown) = (chosen.clone(), label.clone());
-                    let name = format!("choose {label}");
+                    let chosen = chosen.clone();
                     menu.item(
-                        PopupMenuItem::element(move |_, _| {
-                            div().relative().child(shown.clone()).named(name.clone())
-                        })
-                        .accessibility_label(label.clone())
-                        .checked(*is_chosen)
-                        .on_click(move |_, window, cx| chosen(at, window, cx)),
+                        menu_choice(format!("choose {label}"), label.clone(), *is_chosen)
+                            .on_click(move |_, window, cx| chosen(at, window, cx)),
                     )
                 })
             }),

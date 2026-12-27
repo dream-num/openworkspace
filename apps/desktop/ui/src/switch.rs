@@ -112,10 +112,11 @@ impl RenderOnce for Switch {
                     .rounded_full()
                     .bg(fade(knob))
                     .when(!self.off_limits, |knob| {
-                        knob.shadow(vec![
-                            BoxShadow::new(px(0.), px(1.), gpui::black().opacity(0.36))
-                                .blur_radius(px(2.)),
-                        ])
+                        knob.shadow(vec![crate::parts::shade(
+                            1.,
+                            2.,
+                            gpui::black().opacity(0.36),
+                        )])
                     }),
             );
         gpui_base::Switch::new(self.id)

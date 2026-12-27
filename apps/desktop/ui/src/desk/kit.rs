@@ -1,7 +1,7 @@
 //! One scale of type, one way to act and one kind of row for the widgets of every app, so that they read as one page.
 //! The measures are those of the page's `platform/client-core/src/widget-kit.css`.
 
-use super::{Frame, Tints, u};
+use super::{Frame, Tints, pretty::pretty, u};
 use crate::{
     Look, Named, Paints, Words,
     cut::{cut, cut_in},
@@ -39,7 +39,7 @@ pub fn card(frame: &Frame, cx: &App) -> Div {
         .shadow(vec![edge(cx)])
 }
 /// The fine line at a card's edge, inside of it.
-fn edge(cx: &App) -> gpui::BoxShadow {
+pub fn edge(cx: &App) -> gpui::BoxShadow {
     gpui::BoxShadow {
         color: cx.paint().on_surface.opacity(0.09),
         offset: gpui::point(px(0.), px(0.)),
@@ -90,7 +90,7 @@ pub fn title(words: impl Into<SharedString>, lines: usize, frame: &Frame) -> Div
     if lines == 1 {
         title.child(cut(words))
     } else {
-        title.overflow_hidden().child(cut_in(words, lines))
+        title.overflow_hidden().child(pretty(words, lines))
     }
 }
 /// The name of one thing among others.
@@ -104,7 +104,13 @@ pub fn head(words: impl Into<SharedString>) -> Div {
 }
 /// What is said about it, quieter, of at most `lines` lines.
 pub fn text(words: impl Into<SharedString>, lines: usize, tints: &Tints) -> Div {
-    says(words, lines, 14., 20.).text_color(tints.soft)
+    let said = div().min_w_0().text_size(u(14.)).line_height(u(20.));
+    let said = said.text_color(tints.soft);
+    if lines == 1 {
+        said.child(cut(words))
+    } else {
+        said.overflow_hidden().child(pretty(words, lines))
+    }
 }
 pub fn note(words: impl Into<SharedString>, lines: usize, tints: &Tints) -> Div {
     says(words, lines, 13., 18.).text_color(tints.soft)
@@ -118,51 +124,6 @@ pub fn says(words: impl Into<SharedString>, lines: usize, size: f32, high: f32) 
     } else {
         said.overflow_hidden().child(cut_in(words, lines))
     }
-}
-
-/// Roughly how wide a text is in ems, as the page reckons it.
-fn ems(text: &str) -> f32 {
-    let width: f32 = (text.chars())
-        .map(|letter| match letter {
-            '.' | ',' | ':' | ';' | '\'' | '’' | ' ' | '\u{a0}' | '\u{202f}' | '|' => 0.29,
-            '1' | 'I' | 'i' | 'j' | 'l' => 0.5,
-            'M' | 'W' | '%' | '€' | '¥' | '£' | '$' => 0.86,
-            '\u{1100}'..='\u{11ff}'
-            | '\u{2e80}'..='\u{9fff}'
-            | '\u{ac00}'..='\u{d7af}'
-            | '\u{f900}'..='\u{faff}'
-            | '\u{ff00}'..='\u{ff60}' => 1.02,
-            _ => 0.635,
-        })
-        .sum();
-    width.max(0.6)
-}
-/// The one figure of a widget. All are of one height, and a long one shrinks to its place, which is `room` wide.
-pub fn figure(words: impl Into<SharedString>, room: f32, frame: &Frame) -> Div {
-    let words = words.into();
-    let high: f32 = if frame.compact { 34. } else { 48. };
-    let size = high.min(room / ems(&words));
-    div()
-        .flex_none()
-        .min_w_0()
-        .whitespace_nowrap()
-        .text_size(u(size))
-        .line_height(u(size * 0.84))
-        .pb(u(size * 0.04))
-        .map(|figure| match words.is_ascii() {
-            true => figure.flex().children(closer(&words, size)),
-            false => figure.child(words),
-        })
-}
-/// Large digits stand closer together, as the page's do. The framework has no measure for it, so that each stands alone.
-fn closer(words: &str, size: f32) -> impl Iterator<Item = Div> {
-    let letters: Vec<char> = words.chars().collect();
-    (letters.into_iter().enumerate()).map(move |(at, letter)| {
-        div()
-            .flex_none()
-            .when(at > 0, |place| place.ml(u(size * -0.035)))
-            .child(SharedString::from(letter.to_string()))
-    })
 }
 
 /// A round button with an icon alone, quiet until the pointer is on it. `id` is its name for the tour too,
@@ -189,7 +150,7 @@ pub fn icon_act(
         .border_color(gpui::transparent_black())
         .text_color(soft)
         .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
-        .when(off, |button| button.opacity(0.45))
+        .when(off, |button| button.opacity(0.4))
         .when(!off, |button| {
             button
                 .tab_index(0)
@@ -227,6 +188,9 @@ pub struct Actions {
     busy: bool,
     compact: bool,
     low: bool,
+    outside: bool,
+    wide: bool,
+    apart: f32,
     shares: bool,
     tints: Tints,
     pressed: Option<Pressed>,
@@ -250,6 +214,9 @@ pub fn act(
         busy: false,
         compact: frame.compact,
         low: false,
+        outside: false,
+        wide: false,
+        apart: 8.,
         shares: false,
         tints: *tints,
         pressed: None,
@@ -267,11 +234,26 @@ impl Actions {
     /// An icon behind the words, as the one that says they lead on.
     pub fn after(mut self, icon: &'static str) -> Self {
         self.after = Some(icon);
+        self.apart(2.)
+    }
+    /// How far its icon is from its words, where that is not the usual.
+    pub fn apart(mut self, apart: f32) -> Self {
+        self.apart = apart;
         self
     }
     /// 28 high, inside of something that is small itself.
     pub fn low(mut self) -> Self {
         self.low = true;
+        self
+    }
+    /// In a popover, which is no card any more: the workspace's own small button, in its colors.
+    pub fn outside(mut self) -> Self {
+        self.outside = true;
+        self
+    }
+    /// The page's usual button, a little wider than the small ones that most widgets have.
+    pub fn wide(mut self, wide: bool) -> Self {
+        self.wide = wide;
         self
     }
     /// It takes its part of the width with those beside it.
@@ -310,15 +292,23 @@ impl RenderOnce for Actions {
                 paint.on_primary,
                 over(paint.on_primary, 0.1, paint.primary),
             ),
+            Act::Tonal if self.outside => (
+                paint.primary_container,
+                paint.on_primary_container,
+                over(gpui::black(), 0.06, paint.primary_container),
+            ),
             Act::Tonal => (tints.fill, tints.on, tints.press),
+            Act::Text if self.outside => (clear, paint.primary, tints.fill),
             Act::Text => (clear, tints.soft, tints.fill),
         };
         let (high, side, size) = match (self.compact, self.kind) {
+            (_, Act::Text) if self.outside => (28., 10., 13.),
+            _ if self.outside => (28., 16., 13.),
             _ if self.low => (28., 11., 13.),
             _ if self.shares => (32., 10., 13.),
-            (true, Act::Text) => (32., 10., 13.),
             (true, _) => (32., 13., 13.),
             (false, Act::Text) => (36., 10., 14.),
+            (false, _) if self.wide => (36., 16., 14.),
             (false, _) => (36., 15., 14.),
         };
         let live = !self.off && !self.busy;
@@ -337,8 +327,9 @@ impl RenderOnce for Actions {
             .max_w_full()
             .justify_center()
             .h(u(high))
-            .px(u(side))
-            .gap(u(8.))
+            // Its edge, which shows the focus, is a part of the page's room beside the words.
+            .px(u(side - 1.))
+            .gap(u(self.apart))
             .rounded(u(6.))
             .border_1()
             .border_color(clear)
@@ -348,13 +339,13 @@ impl RenderOnce for Actions {
             .line_height(u(20.))
             .font_weight(crate::MEDIUM)
             .whitespace_nowrap()
-            .when(self.off, |button| button.opacity(0.45))
+            .when(self.off, |button| button.opacity(0.4))
             .when(live && !tints.sample, |button| button.tab_index(0))
             .when(live, |button| {
                 button
                     .cursor_pointer()
                     .hover(move |button| match self.kind {
-                        Act::Text => button.bg(hover).text_color(tints.on),
+                        Act::Text if !self.outside => button.bg(hover).text_color(tints.on),
                         _ => button.bg(hover),
                     })
                     .focus_visible(|button| button.border_color(paint.focus_ring))
@@ -372,8 +363,6 @@ impl RenderOnce for Actions {
             })
             .child(self.label)
             .when_some(self.after, |button, icon| {
-                let near = u(side - 5.);
-                let button = button.pl(u(side - 3.)).pr(near).gap(u(2.));
                 button.child(symbol(icon).size(u(18.)))
             })
             .named(if self.at == 0 {
@@ -443,7 +432,8 @@ pub fn check(
                 .child(
                     div()
                         .when(!done, |mark| {
-                            mark.invisible().group_hover(group, |mark| mark.visible())
+                            mark.opacity(0.)
+                                .group_hover(group, |mark| mark.opacity(0.8))
                         })
                         .child(
                             symbol("check")
@@ -518,16 +508,4 @@ pub fn problem(
             )
             .on_click(retry),
         )
-}
-
-#[cfg(test)]
-mod tests {
-    use super::ems;
-
-    #[test]
-    fn a_long_figure_shrinks_to_its_place() {
-        assert!(ems("7") < ems("42") && ems("42") < ems("1:23"));
-        assert!(ems("¥86,400") > 3.);
-        assert!(ems("三天") > 2.);
-    }
 }
