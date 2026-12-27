@@ -140,7 +140,7 @@ test("quick voice summon is unsupported when no speech model is configured", asy
   await page.waitForTimeout(250);
 
   // Without a speech model, the star button tooltip does not advertise quick voice summon.
-  await expect(starButton(page)).not.toHaveAttribute("title", /long-press to speak/i);
+  await expect(starButton(page)).not.toHaveAttribute("data-tooltip", /long-press to speak/i);
 
   // Holding default Right Option / Alt does nothing without a speech model.
   await page.keyboard.down("AltRight");
@@ -158,10 +158,7 @@ test("quick voice summon is unsupported when no speech model is configured", asy
   await page.mouse.up();
 
   // Personal settings › Voice & speech explains that a configured speech model is required.
-  if (await panel(page).count() === 0) await starButton(page).click();
-  await expect(panel(page)).toBeVisible();
-  await panel(page).getByRole("button", { name: "Personal settings" }).click();
-  await page.getByRole("tab", { name: "Voice & speech" }).click();
+  await page.goto("/#/agent/voice");
   await expect(page.getByText(/requires a configured speech model/i)).toBeVisible();
 });
 
@@ -171,7 +168,7 @@ test("holding Right Alt opens the bottom-center AI capsule and releasing sends s
   await expect(panel(page)).toHaveCount(0);
 
   // Wait for VoiceSummon readiness poll to settle and verify discoverability tooltip on the star button.
-  await expect(starButton(page)).toHaveAttribute("title", /Hold Right (⌥|Alt) or long-press to speak/);
+  await expect(starButton(page)).toHaveAttribute("data-tooltip", /Hold Right (⌥|Alt) or long-press to speak/);
 
   // Short tap (< 220ms) is ignored so accidental presses never interrupt work.
   await page.keyboard.down("AltRight");
@@ -245,10 +242,7 @@ test("users can customize their push-to-talk shortcut and the floating capsule a
   await page.waitForTimeout(250);
 
   // Open Personal settings › Voice & speech and change shortcut to Right Shift.
-  await starButton(page).click();
-  await expect(panel(page)).toBeVisible();
-  await panel(page).getByRole("button", { name: "Personal settings" }).click();
-  await page.getByRole("tab", { name: "Voice & speech" }).click();
+  await page.goto("/#/agent/voice");
   const shortcutSelect = page.getByLabel("Hold-to-talk shortcut");
   await expect(shortcutSelect).toHaveValue("AltRight");
   await shortcutSelect.selectOption("ShiftRight");
@@ -262,11 +256,10 @@ test("users can customize their push-to-talk shortcut and the floating capsule a
   await soundToggle.check();
   await expect(soundToggle).toBeChecked();
 
-  await page.getByRole("dialog", { name: "Personal settings" }).getByRole("button", { name: "Close" }).click();
-  await panel(page).getByRole("button", { name: "Close" }).click();
+  await openBudgetSheet(request, page);
 
   // The top-right star tooltip updates immediately to reflect the new shortcut.
-  await expect(starButton(page)).toHaveAttribute("title", /Hold Right (⇧|Shift) or long-press to speak/);
+  await expect(starButton(page)).toHaveAttribute("data-tooltip", /Hold Right (⇧|Shift) or long-press to speak/);
 
   // Old Right Alt no longer triggers capture.
   await page.keyboard.down("AltRight");
@@ -298,7 +291,7 @@ test("Space locks a star hold and Escape cancels it without sending in Chinese",
   await setLanguage(request, "zh-CN");
   try {
     await openBudgetSheet(request, page);
-    await expect(starButton(page)).toHaveAttribute("title", /长按语音直达/);
+    await expect(starButton(page)).toHaveAttribute("data-tooltip", /长按语音直达/);
     await hears("请汇总预算");
     await starButton(page).hover();
     await page.mouse.down();
@@ -331,8 +324,8 @@ test("Admin can enable and revoke the star shortcut while the workspace stays op
   const dialog = page.getByRole("dialog", { name: "Turn on Voice input in Copilot" });
   await dialog.getByRole("button", { name: "Turn on", exact: true }).click();
   await expect(toggle).toBeChecked();
-  await expect(starButton(page)).toHaveAttribute("title", /long-press to speak/i);
+  await expect(starButton(page)).toHaveAttribute("data-tooltip", /long-press to speak/i);
   await toggle.click();
   await expect(toggle).not.toBeChecked();
-  await expect(starButton(page)).not.toHaveAttribute("title", /long-press to speak/i);
+  await expect(starButton(page)).not.toHaveAttribute("data-tooltip", /long-press to speak/i);
 });
