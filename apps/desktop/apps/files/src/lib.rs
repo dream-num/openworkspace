@@ -23,7 +23,7 @@ use ows_ui::{
     apart::{self, Alone, Drawn, Kind},
     page,
     parts::{column, measured, toast},
-    workspace::Opened,
+    workspace::{News, Opened},
 };
 use ows_web::{Happened, Part, WebPage, loose, origins_of_site};
 use std::time::Duration;
@@ -129,6 +129,8 @@ pub struct File {
     wide: Pixels,
     focus: FocusHandle,
     heard: Vec<Subscription>,
+    /// Asks what the file is once the workspace is back, where it was not there to say it.
+    asks_again: Option<Subscription>,
     _goes: Subscription,
 }
 
@@ -179,6 +181,7 @@ impl File {
             wide: Pixels::ZERO,
             focus: cx.focus_handle(),
             heard: vec![],
+            asks_again: None,
             _goes: cx.on_release(|this, cx| {
                 if let Some(page) = this.page.take().filter(|_| is_edited(&this.kind)) {
                     loose::leave(&place_of(&this.id), page, cx);
@@ -211,17 +214,36 @@ impl File {
                 if this.page.is_none() && this.drawn.is_none() {
                     this.show_kind(window, cx);
                 }
+                if this.kind.is_empty() {
+                    this.ask_again(window, cx);
+                }
                 return;
             };
             store.keep(&account, &known_as, &(&file.file_name, &file.file_kind));
             this.name = file.file_name.into();
             let none = this.page.is_none() && this.drawn.is_none();
             if none || *this.kind != *file.file_kind {
+                let was_unknown = this.kind.is_empty();
                 this.kind = file.file_kind.into();
-                this.show_kind(window, cx);
+                let page = this.page.clone();
+                match page.filter(|_| was_unknown && is_edited(&this.kind)) {
+                    // It is made as one for the editors, and may show the file by now.
+                    Some(page) => this.has(page, window, cx),
+                    None => this.show_kind(window, cx),
+                }
             }
             cx.notify();
         });
+    }
+    fn ask_again(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let hub = Workspace::hub(cx);
+        let again = cx.subscribe_in(&hub, window, |this, _, news, window, cx| {
+            if matches!(news, News::Online(true) | News::Reread) {
+                this.asks_again = None;
+                this.ask(window, cx);
+            }
+        });
+        self.asks_again = Some(again);
     }
 
     /// Opens the page, once it is known whose frames it may show.
@@ -279,6 +301,12 @@ impl File {
             let part = part(&self.kind);
             cx.new(|cx| WebPage::framing(&[&place], route, frames, part, window, cx))
         };
+        self.has(page, window, cx);
+    }
+
+    /// Shows the file in this page, with the menus and the tools of its editor.
+    fn has(&mut self, page: Entity<WebPage>, window: &mut Window, cx: &mut Context<Self>) {
+        let edited = is_edited(&self.kind);
         let told =
             cx.subscribe_in(
                 &page,

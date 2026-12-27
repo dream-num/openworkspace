@@ -8,6 +8,7 @@ mod ahead;
 mod bar;
 pub mod frame;
 mod frames;
+mod gate;
 mod leave;
 #[cfg(target_os = "linux")]
 mod linux;
@@ -20,6 +21,7 @@ mod native;
 #[path = "other.rs"]
 mod native;
 mod page;
+mod send;
 mod stand;
 #[cfg(feature = "testing")]
 pub mod testing;
@@ -54,6 +56,7 @@ fn get_ready(cx: &mut App) {
     native::keys(cx);
     cx.observe_global::<Workspace>(|cx| {
         if Workspace::try_of(cx).is_none() {
+            gate::close(cx);
             forget();
         }
     })

@@ -30,6 +30,8 @@
   "shell.computer.command.other": "Another ows is installed already and stays as it is: {path}",
   "shell.computer.command.path": "Your terminal does not look in that folder yet. Add this line to your shell’s settings and open a new terminal.",
   "shell.computer.command.placed": "The terminal finds ows. Sign it in with: ows login",
+  "shell.computer.documents": "Edit documents without a network",
+  "shell.computer.documents.lead": "Documents you opened stay on this computer, and changes go out once you are online. Turning this off removes the documents, and what you have not sent yet still goes out.",
   "shell.computer.held": "Kept for when you are offline",
   "shell.computer.held.clear": "Clear",
   "shell.computer.held.lead": "Lists, messages, files and pictures you opened show at once, and without a network. Clearing them never removes what you have not sent yet.",

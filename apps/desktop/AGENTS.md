@@ -7,7 +7,7 @@ This applies together with the [repository guide](../../AGENTS.md). [README.md](
 | Crate | Holds |
 | --- | --- |
 | `api` (`ows-api`) | The types of the capabilities the client calls, made from the server's own description. Never written by hand |
-| `client` (`ows-client`) | The address, the session, calls, the live channel, uploads and downloads, the store on the computer. No window |
+| `client` (`ows-client`) | The address, the session, calls, the live channel, uploads and downloads, the store on the computer, and the editors' door to the workspace (`gate/`). No window |
 | `ui` (`ows-ui`) | What every app is drawn with: colors, texts, times, faces, fields for people, parts, routes, the workspace as a global, the tour |
 | `shell` (`ows-shell`) | The bar, the rail, search, notices, settings, and going from place to place |
 | `web` (`ows-web`) | Pages of the workspace and given text in the system's web view. The only place that opens one |

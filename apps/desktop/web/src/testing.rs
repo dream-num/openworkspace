@@ -8,6 +8,7 @@ pub use crate::native::stage::{OnPage, Stage, Stages, choose, play, print_into};
 
 use crate::{WebPage, WebText};
 use futures_channel::oneshot;
+use gpui::App;
 use std::{cell::RefCell, path::PathBuf};
 
 thread_local! {
@@ -43,6 +44,11 @@ pub(crate) fn note_asked(asked: String) {
 #[cfg(not(target_os = "macos"))]
 pub fn asked() -> Vec<String> {
     ASKED.take()
+}
+
+/// Ends the client's own door on this computer under the pages, as something else on it may.
+pub fn end_door(cx: &App) {
+    crate::gate::falls(cx);
 }
 
 /// What a script of the client's answers in a page.

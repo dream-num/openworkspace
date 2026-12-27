@@ -421,5 +421,7 @@ pub fn main() {
         run!(shapes texts tables grid slides pictures boxes boards elsewhere);
         use super::linked::linked;
         run!(linked);
+        use super::offline::offline;
+        run!(offline);
     });
 }

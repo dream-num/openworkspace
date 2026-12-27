@@ -226,11 +226,33 @@ What this looks like on a real Windows or Linux desktop has not been seen yet. O
 - **The last files keep their pages** ([above](#windows-of-their-own)), and one page more is made ahead, with everything an editor consists of already read, so that the next file only has to fetch its content. On an Apple M-series computer with a workspace of its own, going back to a file takes 40 ms, a file that was not open yet takes 0.7 to 1.1 s, of which 0.3 s is a fixed wait in the editor, and taking a file into its own window 0.2 s. Such a page holds 340 to 450 MB. It is let go when nobody has looked at it for ten minutes.
 - **A file opens in stages.** Its name comes at once with an outline of the document in the shape of its kind (`apps/files/src/outline.rs`). The menus and the toolbar are those the last file of the kind had, kept on the computer without anything of that file, and cannot be pressed until the page has said what is on. The page is shown when its document has been drawn (`Part::until`), under the outline, which fades away.
 - **The page's files stay on the computer** on macOS 14 and later, in a store for each address (`web/src/mac/kept.rs`). Every file has its version in its name, so a new version of the workspace asks for new files and an old one is never shown. Cookies, databases and everything else a page keeps are cleared when the client starts, and all of it when the person signs out. The server marks what holds a person's content `no-store`, and that is not kept.
+- **Editors work without a network** on macOS ([decision 0150](../../docs/decisions/0150-the-desktop-client-without-a-network.md)): [below](#documents-without-a-network).
 - **The editors are fetched ahead** (`web/src/ahead.rs`): 20 seconds after the start, once for each version of the page, a view nobody sees opens the place `#/prepare`, which loads what each editor is made of, and goes.
 - **Beneath the client on macOS.** Elsewhere the view covers the client and is hidden while a menu, a dialog or the search lies over it.
 - **Mail** draws most letters itself. One with a layout of its own shows its words first, and "Show the layout" opens it over the conversation: in the midst of what scrolls, a web view would keep the wheel to itself. It gets the pictures that are here as data and fetches nothing.
 - **Before the client goes**, `offer::leave` in `ows-ui` asks everything that was registered with `before_leaving`. Closing the window, quitting, taking an update and signing out go through it.
 - **Offers.** An app that is there for some people alone, as the company home, names the capability that answers it (`offer::asks`). The shell asks before it lists the app, and starts on it where the answer says so.
+
+## Documents without a network
+
+The page of an editor asks the client's own door, `client/src/gate/`, at a free port of `127.0.0.1` that stays the same as long as it is free. The door gives what is kept and passes on the rest. `web/src/gate.rs` decides for each page whether it comes from there or from the workspace.
+
+| What the page asks for | Answer |
+| --- | --- |
+| The files the page is made of, and a sheet's blocks of cells | From the store, once they were fetched: their names change with their content |
+| The content of a document | By its version (`gate/documents.rs`): the one here, the one here with the changes since, or a new one. More than 1000 changes behind, or ahead of the workspace, it is fetched anew |
+| Other reads, such as the file's name and rights | From the workspace, and the last answer where it does not answer |
+| Anything that changes something | From the workspace, once. Without one it fails at once, and the page knows |
+| The live lines | Passed on (`gate/relay.rs`), and ended as soon as the workspace is gone |
+| What waits to be sent | On the page's own line to the client (`gate/unsent.rs`, `modules/office/client/client-store.ts`), written to the disk before the page hears that it is kept |
+
+- **Only the client's own pages are let in.** They bring a cookie with a word of this run, name the exact address, and come from no other origin. The door adds the session itself.
+- **There, slow or gone** (`gate/reach.rs`). A workspace that says nothing for 4 seconds is slow, and what is kept is given at once. One that refuses, or says nothing for 12 seconds more, is gone, and everything that waits is answered. Bytes that move count as there. After the computer slept, every line begins anew.
+- **What waits is one page's alone.** Two windows with the same document have a place each. What a window left that is gone goes to the next one, or to a page that nobody sees (`web/src/send.rs`), which opens the document, sends and closes. A document can be closed at once without a network; with one it has 3 seconds to send first.
+- **Back again.** The page is told to connect at once, where the editor would wait for up to 80 seconds. A page in which nothing could be edited yet is loaded again. One with an editor never is.
+- **Nothing of a protected file** is kept, as in [the store](#calls): the server marks what may be.
+- **Away from the door.** A page that never gets to it, or asks nothing of it for 8 seconds after it was opened, is loaded from the workspace, and so are all others until the client starts again.
+- **Tested** by `gate/tests.rs` with a workspace that breaks at chosen moments, and in real windows by `apps/files/tests/pages/offline.rs`.
 
 ## On the computer
 

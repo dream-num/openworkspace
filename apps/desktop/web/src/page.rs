@@ -3,6 +3,7 @@
 use crate::{
     bar::{self, Find, Finding},
     frame::{self, Command, Entry, Frame, Heard},
+    gate::{self, Origin},
     leave::Opened,
     lock::Lock,
     native::{COVERS, Native, STAYS},
@@ -40,6 +41,14 @@ pub(crate) const NOTICES: &str = include_str!("notices.js");
 const DRAWS: Duration = Duration::from_secs(5);
 /// A picture of the client.
 const FIRST: Duration = Duration::from_millis(16);
+/// How often a page from the client's own door is looked after.
+const MINDS: Duration = Duration::from_millis(500);
+/// How long a page may show nothing and ask the door for nothing, until something is taken to keep it away.
+const SILENCE: Duration = Duration::from_secs(8);
+/// The mark of an editor in which something can be written (`modules/office/client/client-store.ts`).
+const IS_OPEN: &str = "document.documentElement.dataset.editor === 'open' ? 'yes' : 'no'";
+const NOT_OPEN: &str = "delete document.documentElement.dataset.editor; ";
+const ONLINE: &str = "if (document.documentElement.dataset.editor === 'open') window.dispatchEvent(new Event('online')); 0";
 /// The steps of a browser's zoom.
 const ZOOMS: [f64; 11] = [0.5, 0.67, 0.75, 0.8, 0.9, 1., 1.1, 1.25, 1.5, 1.75, 2.];
 const NORMAL: usize = 5;
@@ -123,6 +132,10 @@ pub struct WebPage {
     part: Part,
     frame: Frame,
     native: Option<Native>,
+    /// Where it comes from.
+    origin: Origin,
+    /// Looks after it at the client's own door.
+    minds: Task<()>,
     /// The window it is shown in.
     window: AnyWindowHandle,
     state: State,
@@ -221,12 +234,11 @@ impl WebPage {
         let _news = cx.subscribe(&hub, |this, _, news, cx| match news {
             News::SignedOut => this.end(cx),
             News::Online(true) if this.state == State::Offline => {
-                let (window, own) = (this.window, cx.weak_entity());
-                cx.defer(move |cx| {
-                    let _ = window.update(cx, |_, window, cx| {
-                        own.update(cx, |this, cx| this.load(window, cx))
-                    });
-                });
+                match &this.origin {
+                    // It has its own way to notice, and loads the page then (`mind`).
+                    Origin::Door(gate, _) => gate.look_again(),
+                    Origin::Workspace => this.load_soon(cx),
+                }
             }
             _ => {}
         });
@@ -237,6 +249,8 @@ impl WebPage {
             part,
             frame: Frame::default(),
             native: None,
+            origin: Origin::Workspace,
+            minds: Task::ready(()),
             window: window.window_handle(),
             state: State::Waiting(false),
             drawn: false,
@@ -388,8 +402,11 @@ impl WebPage {
         (self.drawn, self.heads) = (false, None);
         self.forget_frame(cx);
         self.zoom(Zoom::Normal, cx);
+        if let Origin::Door(_, guest) = &self.origin {
+            guest.turns();
+        }
         let to = serde_json::json!({ "places": self.places, "hash": self.route.to_string() });
-        let _ = self.run(&format!("openWorkspaceTurn({to}); 0"));
+        let _ = self.run(&format!("{NOT_OPEN}openWorkspaceTurn({to}); 0"));
         self.waits_to_draw(cx);
         cx.notify();
     }
@@ -418,16 +435,16 @@ impl WebPage {
 
     /// The page's own window.
     fn address(&self, cx: &App) -> String {
-        let home = &Workspace::of(cx).api;
-        home.address()
-            .at(&format!("/{}{}", Route::PACK, self.route))
+        let names = self.origin.names();
+        let home = self.origin.home(cx);
+        home.at(&format!("/{}{names}{}", Route::PACK, self.route))
     }
 
     fn script(&self, cx: &App) -> Script {
         let word = ows_client::random::<16>();
         let given = serde_json::json!({
             "word": word,
-            "origin": Workspace::of(cx).api.address().to_string(),
+            "origin": self.origin.home(cx).to_string(),
             "places": self.places,
             "language": self.language.tag(),
             "dark": self.dark,
@@ -447,6 +464,14 @@ impl WebPage {
         }
     }
 
+    fn load_soon(&self, cx: &mut Context<Self>) {
+        let (window, own) = (self.window, cx.weak_entity());
+        cx.defer(move |cx| {
+            let _ = window.update(cx, |_, window, cx| {
+                own.update(cx, |this, cx| this.load(window, cx))
+            });
+        });
+    }
     fn load(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.language = cx.language();
         self.dark = cx.global::<Look>().dark;
@@ -457,11 +482,18 @@ impl WebPage {
         self.forget_frame(cx);
         self.state = State::Waiting(false);
         self.window = window.window_handle();
+        // What the page before this one had is free again.
+        self.native = None;
+        self.origin = Origin::of(gate::open(&self.route, &self.frames, cx));
+        self.mind(cx);
+        if self.is_lacking() {
+            self.state = State::Offline;
+            return cx.notify();
+        }
         let (tell, mut told) = mpsc::unbounded();
-        let address = Workspace::of(cx).api.address().to_string();
         let plan = Plan {
-            lock: Lock::to(&address, &self.frames),
-            address,
+            lock: Lock::to(&self.origin.home(cx).to_string(), &self.frames),
+            address: Workspace::of(cx).api.address().to_string(),
             script: Some(self.script(cx)),
             dark: self.dark,
         };
@@ -475,7 +507,7 @@ impl WebPage {
         };
         native.set_background(cx.paint().surface, cx);
         native.zoom(ZOOMS[self.zoom], cx);
-        native.load(&self.address(cx), Workspace::of(cx).api.view_cookie());
+        native.load(&self.address(cx), self.origin.cookie(cx));
         self.native = Some(native);
         self.listens = cx.spawn(async move |this, cx| {
             while let Some(told) = told.next().await {
@@ -502,6 +534,87 @@ impl WebPage {
         cx.notify();
     }
 
+    /// Whether there is no workspace, and nothing here of what the page is to show.
+    fn is_lacking(&self) -> bool {
+        match &self.origin {
+            Origin::Door(gate, _) => {
+                let has = |file| gate.has(file);
+                !gate.is_there() && !self.route.part(1).is_some_and(has)
+            }
+            Origin::Workspace => false,
+        }
+    }
+    /// Looks after a page that comes from the client's own door, for as long as it is there: what is to be done when the
+    /// workspace goes and comes back.
+    fn mind(&mut self, cx: &mut Context<Self>) {
+        let Origin::Door(gate, _) = &self.origin else {
+            self.minds = Task::ready(());
+            return;
+        };
+        let gate = gate.clone();
+        self.minds = cx.spawn(async move |this, cx| {
+            let (mut before, mut says) = (gate.returns(), 0);
+            let mut silent = Duration::ZERO;
+            loop {
+                cx.background_executor().timer(MINDS).await;
+                let returns = gate.returns();
+                let is_back = std::mem::replace(&mut before, returns) != returns;
+                let mut is_away = false;
+                let asked = this.update(cx, |this, cx| {
+                    if this.state == State::Offline {
+                        if gate.is_there() {
+                            this.load_soon(cx);
+                        }
+                        return None;
+                    }
+                    let Origin::Door(_, guest) = &this.origin else {
+                        return None;
+                    };
+                    // The editor passes over a word that comes while it still tries, and would then wait for up to 80
+                    // seconds. So it is said again for some time. Who is connected does nothing on it.
+                    if is_back {
+                        says = 4;
+                    } else if says == 0 && this.route.part(1).is_some_and(|file| gate.misses(file))
+                    {
+                        says = 1;
+                    }
+                    if says > 0 {
+                        says -= 1;
+                        let _ = this.run(ONLINE);
+                    }
+                    silent = if guest.came() {
+                        Duration::ZERO
+                    } else {
+                        silent + MINDS
+                    };
+                    is_away = silent >= SILENCE;
+                    let is_broken = is_away
+                        || (is_back && guest.missed() && !this.touched)
+                        || this.is_lacking();
+                    is_broken.then(|| this.run(IS_OPEN)).flatten()
+                });
+                let Ok(asked) = asked else { return };
+                let Some(asked) = asked else { continue };
+                // Never one in which something can be edited: what is not kept yet would go with it.
+                if asked.await.ok().flatten().is_none_or(|open| open != "no") {
+                    continue;
+                }
+                let _ = this.update(cx, |this, cx| {
+                    if is_away {
+                        gate::fails(cx);
+                        this.load_soon(cx);
+                    } else if gate.is_there() {
+                        this.load_soon(cx);
+                    } else if this.is_lacking() {
+                        this.native = None;
+                        this.state = State::Offline;
+                        cx.notify();
+                    }
+                });
+            }
+        });
+    }
+
     /// Without a session the page would ask for a password in here. The client does that itself.
     fn ask_who(&mut self, cx: &mut Context<Self>) {
         cx.work(
@@ -513,6 +626,12 @@ impl WebPage {
                 }
             },
         );
+    }
+
+    /// Whether something on this computer keeps the page from the client's own door, as a program that filters what goes
+    /// through the network may.
+    fn is_kept_away(&self) -> bool {
+        matches!(&self.origin, Origin::Door(_, guest) if !guest.came())
     }
 
     /// The session is over: the page goes, and what it kept with it.
@@ -535,6 +654,10 @@ impl WebPage {
                     self.take_keyboard(window, cx);
                 }
             }
+            Told::Failed(Fault::Offline) if self.is_kept_away() => {
+                gate::fails(cx);
+                self.load(window, cx);
+            }
             Told::Failed(fault) => {
                 // What is on the screen stays, when only a reload did not come through.
                 if self.state != State::Shown || fault == Fault::Ended || !STAYS {
@@ -548,12 +671,20 @@ impl WebPage {
             }
             Told::Said(said) => self.heed(said, window, cx),
             Told::Browser(address) => {
+                let home = Workspace::of(cx).api.address().to_string();
+                let address = self.origin.outward(address);
+                // A page from the door takes the workspace for somebody else's.
+                if matches!(self.origin, Origin::Door(..))
+                    && Route::parse(&address, &home).is_some()
+                {
+                    return open_link(&address, window, cx);
+                }
                 #[cfg(feature = "testing")]
                 return crate::testing::note_browsed(address);
                 #[cfg(not(feature = "testing"))]
                 cx.open_url(&address)
             }
-            Told::Window(address) => open_link(&address, window, cx),
+            Told::Window(address) => open_link(&self.origin.outward(address), window, cx),
             Told::Save { name, reply } => self.save(name, reply, cx),
             Told::Saved(to) => said_saved(to, window, cx),
             Told::NotSaved(why) => {

@@ -19,6 +19,9 @@ mod hands;
 #[path = "pages/linked.rs"]
 mod linked;
 #[cfg(target_os = "macos")]
+#[path = "pages/offline.rs"]
+mod offline;
+#[cfg(target_os = "macos")]
 #[path = "pages/walk.rs"]
 mod walk;
 

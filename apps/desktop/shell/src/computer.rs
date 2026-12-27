@@ -10,7 +10,7 @@ use gpui_component::{
     Disableable,
     button::{Button, ButtonVariants},
 };
-use ows_client::Store;
+use ows_client::{Store, gate};
 use ows_computer::{command_line, start_up};
 use ows_ui::{
     Named, Paints, Route, Words, Workspace,
@@ -113,6 +113,21 @@ impl Computer {
             .child(clear);
         let lead = Some(cx.text("shell.computer.held.lead"));
         line(title, lead, control, "held", cx)
+    }
+
+    /// Whether the documents a person opens stay here: not on a computer that others use too.
+    fn documents_part(&self, cx: &mut Context<Self>) -> Div {
+        let title = cx.text("shell.computer.documents");
+        let keeps = switch("documents", cx)
+            .checked(gate::keeps_documents(&Workspace::of(cx).store))
+            .accessibility_label(title.clone())
+            .on_click(cx.listener(|this, on: &bool, _, cx| {
+                let here = Workspace::of(cx);
+                gate::keep_documents(*on, &here.store, &here.account());
+                this.look_at_held(false, cx);
+            }));
+        let lead = Some(cx.text("shell.computer.documents.lead"));
+        line(title, lead, keeps, "switch documents", cx)
     }
 
     fn look(&mut self, cx: &mut Context<Self>) {
@@ -328,6 +343,9 @@ impl Render for Computer {
             line(keep, Some(keep_text(cx)), keeps, "switch keep", cx).into_any_element(),
         ];
         lines.extend(self.command_part(cx));
+        if gate::OFFERED {
+            lines.push(self.documents_part(cx).into_any_element());
+        }
         lines.push(self.held_part(cx).into_any_element());
         let version = self.update_part(cx).into_any_element();
         column()

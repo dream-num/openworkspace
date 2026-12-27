@@ -1,6 +1,7 @@
 //! The shell, looked at: `OWS_TOUR=… OWS_TOUR_COOKIE=… cargo test -p ows-shell --test tour -- --ignored`.
 
-use gpui::{AppContext, Context, IntoElement, ParentElement, Render, Styled, Window, div, px};
+use gpui::{App, AppContext, Context, IntoElement, ParentElement, Render, Styled, Window, div, px};
+use ows_client::gate;
 use ows_shell::{
     testing::{
         shell,
@@ -215,6 +216,9 @@ fn walk(look: &str, language: Language) {
     tour.click("settings computer");
     tour.wait("kept");
     tour.shot("computer");
+    if gate::OFFERED {
+        documents(&mut tour);
+    }
     // Making room takes what can be read again, and leaves what the person has not sent yet.
     let held = |tour: &mut Tour| tour.update(|_, cx| Workspace::of(cx).store.held());
     let before = held(&mut tour);
@@ -261,6 +265,26 @@ fn walk(look: &str, language: Language) {
     tour.shot("sign-out-sent");
     tour.click("cancel");
     tour.wait_gone("confirm");
+}
+
+/// Whether documents are edited without a network, and stay here for it. Off, those that are here go at once.
+fn documents(tour: &mut Tour) {
+    const HERE: &str = "document trial content";
+    let has = |cx: &mut App| {
+        let here = Workspace::of(cx);
+        let kept = here.store.answer::<String>(&here.account(), HERE);
+        (gate::keeps_documents(&here.store), kept.is_some())
+    };
+    tour.update(|_, cx| {
+        let here = Workspace::of(cx);
+        here.store.keep(&here.account(), HERE, &"an agenda");
+    });
+    assert_eq!(tour.update(|_, cx| has(cx)), (true, true));
+    tour.click("switch documents");
+    tour.until("it is off", |cx| (has(cx) == (false, false)).then_some(()));
+    tour.shot("computer-no-documents");
+    tour.click("switch documents");
+    tour.until("it is on", |cx| has(cx).0.then_some(()));
 }
 
 /// A person's line under their name is saved, and taken away again.

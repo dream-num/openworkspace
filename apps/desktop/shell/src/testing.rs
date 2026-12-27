@@ -78,7 +78,8 @@ pub fn shell(
     Some(shell_at(&address, &cookie, look, language, entries, store))
 }
 
-fn shell_at(
+/// The same at another address, or with what the client kept before.
+pub fn shell_at(
     address: &str,
     cookie: &str,
     look: &str,

@@ -35,6 +35,7 @@ pub fn place() -> Route {
 /// To be called when the client begins to show a workspace.
 pub fn get_editors(window: &mut Window, cx: &mut App) {
     crate::get_ready(cx);
+    crate::send::begin(window, cx);
     let here = Workspace::of(cx);
     if !Native::begin(&here.api.address().to_string()) {
         return;
@@ -64,7 +65,10 @@ async fn get(cx: &mut AsyncWindowContext) -> Option<()> {
         let api = api.clone();
         async move { api.bytes("/", MOST) }
     });
-    let version = version(&api.address().to_string(), &page.await.ok()?.1);
+    // The client's own door has a store of its own for them.
+    let keeps = ows_client::gate::keeps_documents(&store);
+    let of = format!("{} {keeps}", api.address());
+    let version = version(&of, &page.await.ok()?.1);
     if store.choice::<String>(MARK).as_deref() == Some(&version) {
         return None;
     }
