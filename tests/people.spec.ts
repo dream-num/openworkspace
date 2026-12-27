@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { PeopleSearchResult } from "../platform/core/src/people";
 import { call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
+import { filterUsers } from "./support/admin";
 import { menuItem } from "./support/workspace";
 
 /*
@@ -22,6 +23,7 @@ test("the group page finds people as one types, by name and by reading, and name
   try {
     // An administrator gives the reading of Grace's name on the Users page; Grace may give it herself too (over HTTP here).
     await visit(hedy, "#/admin/p/organization.users");
+    await filterUsers(hedy, "grace@example.com");
     await expect(hedy.getByRole("row", { name: /Grace Hopper/ })).toBeVisible();
     const person = hedy.getByRole("row", { name: /Grace Hopper/ }).locator(".og-person .pc-face");
     await person.locator(".pp-avatar").hover();
@@ -108,6 +110,8 @@ test("the group page finds people as one types, by name and by reading, and name
     expect(await panels.evaluateAll(nodes => nodes.every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
     await picker.press("Escape");
     await visit(hedy, groups);
+    // The list shows 20 groups at a time, and other files leave theirs behind.
+    await hedy.getByRole("searchbox", { name: "Search groups" }).fill("Navigators");
     await expect(hedy.getByRole("link", { name: /^Navigators / }).first()).toBeVisible();
     expect(await hedy.locator(".ad-scroll").first().evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   } finally {

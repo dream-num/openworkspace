@@ -1,6 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
+import { chooseAdminGroup, chooseAdminMember, openAdminPage } from "./support/admin";
 import { securityKey, useSecurityKey, type Device } from "./support/authenticator";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
 
@@ -85,7 +85,7 @@ test("an administrator requires 2-Step Verification of a group, and its member s
     // Hedy requires it of the group in Security › Authentication; the organization asks nothing.
     await authentication(hedy);
     await expect(hedy.getByLabel("Enforcement", { exact: true })).toHaveValue("optional");
-    await hedy.getByLabel("Group", { exact: true }).selectOption({ label: finance });
+    await chooseAdminGroup(hedy.getByLabel("Group", { exact: true }), finance);
     await hedy.getByLabel(`2-Step Verification for ${finance}`, { exact: true }).selectOption({ label: "On" });
     await expect(hedy.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
 
@@ -127,7 +127,7 @@ test("a group that must use security keys signs in with one, and a synced passke
   const groupId = await group(hedy, treasury, kofi.id, lena.id);
   try {
     await authentication(hedy);
-    await hedy.getByLabel("Group", { exact: true }).selectOption({ label: treasury });
+    await chooseAdminGroup(hedy.getByLabel("Group", { exact: true }), treasury);
     await hedy.getByLabel(`Security key for ${treasury}`, { exact: true }).selectOption({ label: "On" });
     await expect(hedy.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
 
@@ -157,7 +157,7 @@ test("a group that must use security keys signs in with one, and a synced passke
 
     // Kofi loses his key: Hedy removes it in "Help a member", and his next sign-in asks him to add another.
     await authentication(hedy);
-    await hedy.getByLabel("Member", { exact: true }).selectOption({ label: `Kofi Keyed (${kofi.email})` });
+    await chooseAdminMember(hedy.getByLabel("Member", { exact: true }), kofi.email, "Kofi Keyed");
     const keys = hedy.getByRole("table", { name: "Passkeys" });
     await expect(keys.getByRole("row")).toHaveCount(1);
     await expect(keys).toContainText("Security key");
