@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Tâches",
   "admin.tasks.waiting": "En attente",
   "admin.tasks.what": "Tâche",
-  "admin.welcome": "Bienvenue dans la console d’administration"
+  "admin.welcome": "Bienvenue dans la console d’administration",
+  "admin.brand.sound": "Pack sonore",
+  "admin.brand.soundHint": "Style acoustique et mélodies intégrées pour l’appel vocal, les sonneries d’appel et les carillons de réunion. Synthétisés dans le navigateur sans fichiers audio externes.",
+  "admin.brand.sound.crystal": "Crystal · Carillons cristallins (par défaut)",
+  "admin.brand.sound.marimba": "Marimba · Percussion bois chaleureuse",
+  "admin.brand.sound.rhodes": "Warm Rhodes · Accords de piano électrique",
+  "admin.brand.soundPreview": "Écouter le pack sonore",
+  "admin.brand.soundPreviewRing": "Écouter la sonnerie",
+  "admin.brand.soundPreviewJoin": "Écouter le son d’entrée",
+  "admin.brand.soundPreviewVoice": "Écouter le son vocal",
 };

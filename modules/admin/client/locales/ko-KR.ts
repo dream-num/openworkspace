@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "작업",
   "admin.tasks.waiting": "대기 중",
   "admin.tasks.what": "작업",
-  "admin.welcome": "관리 콘솔에 오신 것을 환영합니다"
+  "admin.welcome": "관리 콘솔에 오신 것을 환영합니다",
+  "admin.brand.sound": "사운드 팩",
+  "admin.brand.soundHint": "빠른 음성 호출, 통화 벨소리, 회의 알림음에 쓰이는 기본 음향 스타일과 멜로디입니다. 외부 오디오 파일 없이 브라우저에서 직접 합성합니다.",
+  "admin.brand.sound.crystal": "Crystal · 맑은 차임(기본값)",
+  "admin.brand.sound.marimba": "Marimba · 따뜻한 목금 타악기",
+  "admin.brand.sound.rhodes": "Warm Rhodes · 부드러운 전자 피아노 화음",
+  "admin.brand.soundPreview": "사운드 팩 미리 듣기",
+  "admin.brand.soundPreviewRing": "벨소리 미리 듣기",
+  "admin.brand.soundPreviewJoin": "입장음 미리 듣기",
+  "admin.brand.soundPreviewVoice": "음성 미리 듣기"
 };

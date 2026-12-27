@@ -118,6 +118,10 @@ export default {
       label: "語音輸入語言",
       description: "在輸入框中口述時使用的語言，以 en-US 或 zh-CN 等標籤表示。未設定時使用介面語言。",
     },
+    "models.voice.shortcut": {
+      label: "語音輸入：按住說話快速鍵",
+      description: "按住此鍵或組合鍵即可直接對工作區秘書說話（例如 AltRight、ShiftRight、Alt+Space，或設為 off 關閉）。",
+    },
     "models.voice.maxSeconds": {
       label: "單次語音輸入的最長時間",
       description: "使用者一次對輸入框說話的最長秒數。達到上限時，所說的內容會留在輸入框中供檢查。",
@@ -274,6 +278,10 @@ export default {
     "models.voice.language": {
       label: "語音輸入語言",
       description: "在輸入框口述時使用的語言，以 en-US 或 zh-CN 等標籤表示。未設定時使用介面語言。",
+    },
+    "models.voice.shortcut": {
+      label: "語音輸入：按住說話快捷鍵",
+      description: "按住此鍵或組合鍵即可直接對工作區秘書說話（例如 AltRight、ShiftRight、Alt+Space，或設為 off 關閉）。",
     },
     "models.voice.maxSeconds": {
       label: "單次語音輸入的最長時間",
@@ -432,6 +440,10 @@ export default {
       label: "音声入力の言語",
       description: "入力欄に話す言語を en-US や zh-CN などのタグで指定します。未設定の場合は画面の表示言語を使います。",
     },
+    "models.voice.shortcut": {
+      label: "音声入力：長押し通話ショートカット",
+      description: "ワークスペースの秘書に直接話しかけるために長押しするキーまたは組み合わせです（例：AltRight、ShiftRight、Alt+Space、無効にする場合は off）。",
+    },
     "models.voice.maxSeconds": {
       label: "1 回の音声入力の最長時間",
       description: "入力欄で 1 回に話せる最長時間（秒）。上限に達すると、確認できるよう入力欄に内容が残ります。",
@@ -588,6 +600,10 @@ export default {
     "models.voice.language": {
       label: "음성 입력 언어",
       description: "입력란에 말할 언어를 en-US 또는 zh-CN 같은 태그로 지정합니다. 설정하지 않으면 인터페이스 언어를 사용합니다.",
+    },
+    "models.voice.shortcut": {
+      label: "음성 입력: 눌러서 말하기 단축키",
+      description: "워크스페이스 비서에게 직접 말하기 위해 길게 누르는 키 또는 조합입니다(예: AltRight, ShiftRight, Alt+Space 또는 off).",
     },
     "models.voice.maxSeconds": {
       label: "한 번에 음성 입력할 수 있는 최대 시간",
@@ -746,6 +762,10 @@ export default {
       label: "Langue de saisie vocale",
       description: "Langue de dictée dans les zones de saisie, sous forme de balise comme en-US ou zh-CN. Par défaut, langue de l’interface.",
     },
+    "models.voice.shortcut": {
+      label: "Saisie vocale : raccourci appuyer pour parler",
+      description: "Touche ou combinaison de touches à maintenir pour parler directement à son secrétaire d’espace de travail (par exemple AltRight, ShiftRight, Alt+Space ou off).",
+    },
     "models.voice.maxSeconds": {
       label: "Durée maximale d’une saisie vocale",
       description: "Durée maximale de dictée en une fois dans une zone de saisie, en secondes. Une fois la limite atteinte, le texte y reste pour vérification.",
@@ -902,6 +922,10 @@ export default {
     "models.voice.language": {
       label: "Sprache für die Spracheingabe",
       description: "Diktiersprache für Eingabefelder als Tag wie en-US oder zh-CN. Ohne Angabe gilt die Sprache der Benutzeroberfläche.",
+    },
+    "models.voice.shortcut": {
+      label: "Spracheingabe: Tastenkürzel für Drücken zum Sprechen",
+      description: "Die Taste oder Tastenkombination, die zum direkten Sprechen mit der Arbeitsbereichs-Assistenz gedrückt gehalten wird (z. B. AltRight, ShiftRight, Alt+Space oder off).",
     },
     "models.voice.maxSeconds": {
       label: "Höchstdauer einer Spracheingabe",
@@ -1060,6 +1084,10 @@ export default {
       label: "Idioma de la entrada de voz",
       description: "Idioma de dictado en los cuadros de texto, con una etiqueta como en-US o zh-CN. Si no se indica, se usa el de la interfaz.",
     },
+    "models.voice.shortcut": {
+      label: "Entrada de voz: atajo de pulsar para hablar",
+      description: "Tecla o combinación que se mantiene pulsada para hablar directamente con el asistente del espacio de trabajo (por ejemplo AltRight, ShiftRight, Alt+Space o off).",
+    },
     "models.voice.maxSeconds": {
       label: "Duración máxima de una entrada de voz",
       description: "Segundos máximos de dictado continuo en un cuadro de texto. Al llegar al límite, el texto permanece allí para revisarlo.",
@@ -1216,6 +1244,10 @@ export default {
     "models.voice.language": {
       label: "Idioma de l’entrada de veu",
       description: "Idioma de dictat als quadres de text, amb una etiqueta com en-US o zh-CN. Si no s’indica, es fa servir el de la interfície.",
+    },
+    "models.voice.shortcut": {
+      label: "Entrada de veu: drecera de prem per parlar",
+      description: "La tecla o combinació de tecles que es manté premuda per parlar directament amb l’assistent de l’espai de treball (per exemple AltRight, ShiftRight, Alt+Space o off).",
     },
     "models.voice.maxSeconds": {
       label: "Durada màxima d’una entrada de veu",
@@ -1374,6 +1406,10 @@ export default {
       label: "Lingua dell’input vocale",
       description: "Lingua di dettatura nei campi di composizione, come tag en-US o zh-CN. Se non indicata, si usa la lingua dell’interfaccia.",
     },
+    "models.voice.shortcut": {
+      label: "Input vocale: scorciatoia premi per parlare",
+      description: "Il tasto o la combinazione da tenere premuti per parlare direttamente al segretario dell’area di lavoro (ad esempio AltRight, ShiftRight, Alt+Space oppure off).",
+    },
     "models.voice.maxSeconds": {
       label: "Durata massima di un input vocale",
       description: "Durata massima in secondi di una singola dettatura. Al limite, il testo rimane nel campo di composizione per la verifica.",
@@ -1530,6 +1566,10 @@ export default {
     "models.voice.language": {
       label: "Idioma da entrada de voz",
       description: "Idioma do ditado nos campos de texto, como tag en-US ou zh-CN. Se não definido, usa o idioma da interface.",
+    },
+    "models.voice.shortcut": {
+      label: "Entrada de voz: atalho apertar para falar",
+      description: "A tecla ou combinação mantida pressionada para falar diretamente com o secretário do espaço de trabalho (por exemplo AltRight, ShiftRight, Alt+Space ou off).",
     },
     "models.voice.maxSeconds": {
       label: "Duração máxima de uma entrada de voz",
@@ -1688,6 +1728,10 @@ export default {
       label: "Язык голосового ввода",
       description: "Язык диктовки в полях ввода в виде тега, например en-US или zh-CN. Если не задан, используется язык интерфейса.",
     },
+    "models.voice.shortcut": {
+      label: "Голосовой ввод: клавиша удержания для речи",
+      description: "Клавиша или сочетание клавиш, при удержании которых можно говорить напрямую с секретарём рабочей области (например, AltRight, ShiftRight, Alt+Space или off).",
+    },
     "models.voice.maxSeconds": {
       label: "Максимальная длительность голосового ввода",
       description: "Сколько секунд подряд можно диктовать в поле ввода. По достижении предела текст остаётся в поле для проверки.",
@@ -1844,6 +1888,10 @@ export default {
     "models.voice.language": {
       label: "Język wprowadzania głosowego",
       description: "Język dyktowania w polach tekstowych jako tag, np. en-US lub zh-CN. Domyślnie język interfejsu.",
+    },
+    "models.voice.shortcut": {
+      label: "Wprowadzanie głosowe: skrót „naciśnij i mów”",
+      description: "Klawisz lub kombinacja klawiszy przytrzymywana, aby mówić bezpośrednio do sekretarza obszaru roboczego (np. AltRight, ShiftRight, Alt+Space lub off).",
     },
     "models.voice.maxSeconds": {
       label: "Maksymalny czas jednorazowego wprowadzania głosowego",
@@ -2002,6 +2050,10 @@ export default {
       label: "Jazyk hlasového vstupu",
       description: "Jazyk diktovania do textových polí vo forme značky, napr. en-US alebo zh-CN. Predvolene jazyk rozhrania.",
     },
+    "models.voice.shortcut": {
+      label: "Hlasový vstup: skratka podržania pre reč",
+      description: "Kláves alebo kombinácia klávesov, ktoré osoba podrží, aby mohla hovoriť priamo so sekretárom pracovného priestoru (napríklad AltRight, ShiftRight, Alt+Space alebo off).",
+    },
     "models.voice.maxSeconds": {
       label: "Maximálna dĺžka jedného hlasového vstupu",
       description: "Maximálna dĺžka jedného diktovania do poľa v sekundách. Po dosiahnutí limitu zostane text v poli na kontrolu.",
@@ -2158,6 +2210,10 @@ export default {
     "models.voice.language": {
       label: "Bahasa input suara",
       description: "Bahasa dikte di kotak penulisan berupa tag seperti en-US atau zh-CN. Jika tidak disetel, gunakan bahasa antarmuka.",
+    },
+    "models.voice.shortcut": {
+      label: "Input suara: pintasan tahan untuk bicara",
+      description: "Tombol atau kombinasi papan ketik yang ditahan untuk berbicara langsung kepada sekretaris ruang kerja (misalnya AltRight, ShiftRight, Alt+Space, atau off).",
     },
     "models.voice.maxSeconds": {
       label: "Durasi maksimum sekali input suara",
@@ -2316,6 +2372,10 @@ export default {
       label: "Ngôn ngữ nhập liệu bằng giọng nói",
       description: "Ngôn ngữ đọc vào ô soạn, dưới dạng thẻ như en-US hoặc zh-CN. Nếu không đặt, dùng ngôn ngữ giao diện.",
     },
+    "models.voice.shortcut": {
+      label: "Nhập bằng giọng nói: phím tắt nhấn giữ để nói",
+      description: "Phím hoặc tổ hợp phím được giữ để nói trực tiếp với thư ký không gian làm việc (ví dụ: AltRight, ShiftRight, Alt+Space hoặc off).",
+    },
     "models.voice.maxSeconds": {
       label: "Thời lượng tối đa mỗi lần nhập bằng giọng nói",
       description: "Số giây tối đa cho một lần đọc vào ô soạn. Khi đạt giới hạn, văn bản vẫn nằm trong ô để kiểm tra.",
@@ -2473,6 +2533,10 @@ export default {
       label: "لغة الإدخال الصوتي",
       description: "لغة الإملاء في حقول الكتابة كوسم مثل en-US أو zh-CN. تُستخدم لغة الواجهة عند عدم التحديد.",
     },
+    "models.voice.shortcut": {
+      label: "الإدخال الصوتي: اختصار الضغط للتحدث",
+      description: "مفتاح لوحة المفاتيح أو مجموعة المفاتيح التي يتم الضغط عليها باستمرار للتحدث مباشرة إلى سكرتير مساحة العمل (مثل AltRight أو ShiftRight أو Alt+Space أو off).",
+    },
     "models.voice.maxSeconds": {
       label: "أقصى مدة للإدخال الصوتي في المرة الواحدة",
       description: "أقصى مدة للإملاء المتواصل في حقل الكتابة بالثواني. عند بلوغ الحد يبقى النص في الحقل للمراجعة.",
@@ -2629,6 +2693,10 @@ export default {
     "models.voice.language": {
       label: "زبان ورودی صوتی",
       description: "زبان گفتار در کادرهای نوشتن با برچسبی مانند en-US یا zh-CN. اگر تنظیم نشود، زبان رابط کاربری به کار می‌رود.",
+    },
+    "models.voice.shortcut": {
+      label: "ورودی صوتی: میان‌بر نگه‌داشتن برای صحبت",
+      description: "کلید یا ترکیب کلیدی که فرد برای صحبت مستقیم با منشی فضای کاری نگه می‌دارد (برای نمونه AltRight، ShiftRight، Alt+Space یا off).",
     },
     "models.voice.maxSeconds": {
       label: "حداکثر زمان هر ورودی صوتی",

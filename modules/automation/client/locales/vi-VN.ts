@@ -2381,5 +2381,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "Tiêu đề dấu thời gian (không bắt buộc)",
   "flows.webhook.url": "URL webhook",
-  "flows.webhook.urlHint": "Gửi yêu cầu HTTP POST với nội dung JSON và tiêu đề chữ ký HMAC hợp lệ đến địa chỉ này."
+  "flows.webhook.urlHint": "Gửi yêu cầu HTTP POST với nội dung JSON và tiêu đề chữ ký HMAC hợp lệ đến địa chỉ này.",
+  "flows.event.files.publiclink.changed": "Liên kết công khai của tệp thay đổi",
 };

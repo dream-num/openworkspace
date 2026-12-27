@@ -15,6 +15,7 @@ import { useLiveEvents } from "@open-workspace/client-core/live";
 import { ADMIN_REVIEW, adminReviewTarget, requestEvents, requestOperations, requestPage, type WorkspaceRequest } from "@open-workspace/core/request";
 import { configLayers } from "@open-workspace/core/configuration";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
+import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { PROJECT_CAPABILITIES, type ProjectRecord } from "@open-workspace/core/projects";
 import { knowledgeCapabilities } from "@open-workspace/core/knowledge";
 import { composing, UserText } from "@open-workspace/client-core/text";
@@ -169,6 +170,7 @@ function SourceBar({ binding, disabled, store }: {
 function hasExplicitTarget(context: ResolvedContext) {
   const admin = context.adminContext;
   return context.surfaceId === "drive:selection" || context.providerId === providerId("sites", "part") ||
+    context.providerId === FILE_RESOURCE_TYPE ||
     Boolean(admin?.selectedSettingKey || admin?.openIncidentId || admin?.openAlertId);
 }
 

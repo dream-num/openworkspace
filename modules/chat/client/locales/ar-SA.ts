@@ -1448,5 +1448,6 @@ export default {
   "chat.post.restricted": "الموارد ذات الوصول المقيّد: {count, number}",
   "chat.secretary.invalidPost": "تعذّر على سكرتيرك إنشاء البطاقة. أعِد طلبك.",
   "chat.widget.messages.description": "ما كتبه الناس إليك، فقاعة لكل شخص، مع إمكانية الرد في مكانها.",
-  "chat.widget.messages.label": "الدردشة"
+  "chat.widget.messages.label": "الدردشة",
+  "chat.shared.commenter": "يمكنه التعليق"
 };

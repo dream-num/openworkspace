@@ -5,6 +5,7 @@ import { inCall, watchInCall } from "@open-workspace/client-core/capture/call-pr
 import { useT } from "@open-workspace/client-core/i18n";
 import { useKept } from "@open-workspace/client-core/kept";
 import { useLiveEvents } from "@open-workspace/client-core/live";
+import { startWorkspaceSoundLoop, warmSoundEngine } from "@open-workspace/client-core/sound";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Snackbar } from "@open-workspace/client-core/ui/Snackbar";
 import { Phone, SupportAgent, Video } from "@open-workspace/client-core/ui/icons";
@@ -71,6 +72,9 @@ function IncomingCalls() {
   const current = ringing.find((entry) => held !== roomKey("call", entry.call) && entry.call !== location.hash.split("?")[0].match(/^#\/meet\/call\/([^/]+)$/)?.[1]);
   const currentCall = current?.call;
   useEffect(() => {
+    if (currentCall) return startWorkspaceSoundLoop("call-ring");
+  }, [currentCall]);
+  useEffect(() => {
     setProblem("");
     setAgentBusy(false);
     if (currentCall && "vibrate" in navigator) navigator.vibrate?.([400, 200, 400]);
@@ -88,6 +92,7 @@ function IncomingCalls() {
   if (!current) return null;
   const answer = async (accept: boolean) => {
     if (accept) {
+      warmSoundEngine("meet");
       if (!answerInWindow(current.call)) location.hash = `#/meet/call/${encodeURIComponent(current.call)}?answer=1`;
       setRinging([]);
       return;

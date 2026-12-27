@@ -226,7 +226,7 @@ export const projectsMigrations: Migration[] = [
     sqlite: "ALTER TABLE decision_goals ADD COLUMN plan_json TEXT;",
     postgres: "ALTER TABLE decision_goals ADD COLUMN plan_json TEXT;",
   },
-  { id: 886, name: "projects: personal views, portfolios and follows", sqlite: personalViews, postgres: personalViews },
+  { id: 887, name: "projects: personal views, portfolios and follows", sqlite: personalViews, postgres: personalViews },
 ];
 
 export const projectsTables = [

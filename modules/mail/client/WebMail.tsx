@@ -40,6 +40,7 @@ import { detectMailBrand } from "./provider-brands";
 import { MailProviderMark } from "./ProviderMark";
 import { canAddMailbox, mailApi, blobOf, PAGE_SIZE, type MailPageAnswer, type ThreadAnswer } from "./api";
 import { takeFileDraft } from "@open-workspace/client-core/files/draft";
+import { takeSharedMail } from "./sharedMail";
 import { Composer, driveCard, type ComposerHandle } from "./Composer";
 import { parseMailPartAnchorQuery, resolveMailPartTarget } from "./knowledge-navigation";
 import { MailAiContent, MailAiPanel } from "./MailAiPanel";
@@ -722,6 +723,7 @@ export default function WebMail({ app, route }: AppPageProps) {
   const readerZone = useReaderZone();
   const [adding, setAdding] = useState<{ reconnect?: Mailbox }>();
   const composeBlank = new URLSearchParams(splitRouteQuery(route)[1]).get("compose") === "1";
+  const shared = new URLSearchParams(splitRouteQuery(route)[1]).get("shared");
   const composeTo = useMemo(() => new URLSearchParams(splitRouteQuery(route)[1]).get("composeTo")?.trim() || undefined, [route]);
   const connectSaid = new URLSearchParams(splitRouteQuery(route)[1]).get("connect");
   const answers = useRef(mailboxAnswers()).current;
@@ -1084,14 +1086,20 @@ export default function WebMail({ app, route }: AppPageProps) {
   const composeRef = useRef(compose);
   composeRef.current = compose;
   useEffect(() => {
-    if ((!composeTo && !composeBlank) || !current || !current.rights.sendAs) return;
-    void composeRef.current(composeTo ? { to: composeTo } : undefined);
+    if ((!composeTo && !composeBlank && !shared) || !current || !current.rights.sendAs) return;
+    if (shared) {
+      const draft = takeSharedMail(shared, me, who?.principal?.workspace?.id ?? "", current.address);
+      if (draft) void composeRef.current(draft);
+    } else {
+      void composeRef.current(composeTo ? { to: composeTo } : undefined);
+    }
     if (typeof window !== "undefined") {
       const [hashPath, hashSearch] = splitRouteQuery(window.location.hash);
       if (hashSearch) {
         const params = new URLSearchParams(hashSearch);
-        if (params.has("composeTo") || params.has("compose")) {
+        if (params.has("composeTo") || params.has("compose") || params.has("shared")) {
           params.delete("compose");
+          params.delete("shared");
           params.delete("composeTo");
           const remaining = params.toString();
           window.history.replaceState(null, "", remaining ? `${hashPath}?${remaining}` : hashPath);
@@ -1099,7 +1107,7 @@ export default function WebMail({ app, route }: AppPageProps) {
         }
       }
     }
-  }, [composeTo, composeBlank, current?.address, current?.rights.sendAs]);
+  }, [shared, me, who?.principal?.workspace?.id, composeTo, composeBlank, current?.address, current?.rights.sendAs]);
   const reply = (message: MailMessage, all: boolean, initialText?: string, destination?: string) => {
     if (!current) return;
     const self = current.address;

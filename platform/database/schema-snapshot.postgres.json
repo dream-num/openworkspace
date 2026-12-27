@@ -1,7 +1,7 @@
 {
   "engine": "postgres",
-  "lastMigrationId": 886,
-  "migrationCount": 384,
+  "lastMigrationId": 887,
+  "migrationCount": 385,
   "migrations": {
     "1": {
       "name": "files",
@@ -1536,11 +1536,15 @@
       "sha256": "d154ab6c401cd88171db5e99ef44017e63615e3ec48d5a9b863fe2b07f0d0a86"
     },
     "886": {
+      "name": "revocable read-only Drive public links",
+      "sha256": "3f318fc34e8c4dfc0c109c51049f0ec40b2f1540e19b27bf422100cb202b3013"
+    },
+    "887": {
       "name": "projects: personal views, portfolios and follows",
       "sha256": "94a24948976e9c4a241c4332d083e2e8fd9bc4456934c2055a863a598a5b34cb"
     }
   },
-  "migrationsHash": "a0e56be77487fb19ba3f2eefa759b92d9d0f3f52e3814397778e730c38081fec",
+  "migrationsHash": "2ddaf1b94e9641fdb7afdc7b09291a03df9a4a9977c50a00be8090543fd4f3a6",
   "schemaVersion": 1,
   "tables": {
     "account_links": {
@@ -23971,6 +23975,74 @@
       "uniqueConstraints": [
         [
           "file_id"
+        ]
+      ]
+    },
+    "drive_public_links": {
+      "columns": {
+        "details": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "text"
+        },
+        "file_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 2,
+          "type": "text"
+        },
+        "token_hash": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "text"
+        },
+        "workspace_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 1,
+          "type": "text"
+        }
+      },
+      "foreignKeys": [
+        {
+          "from": [
+            "workspace_id",
+            "file_id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "table": "files",
+          "to": [
+            "workspace_id",
+            "id"
+          ]
+        },
+        {
+          "from": [
+            "workspace_id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "table": "workspaces",
+          "to": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": {},
+      "primaryKey": [
+        "workspace_id",
+        "file_id"
+      ],
+      "uniqueConstraints": [
+        [
+          "token_hash"
         ]
       ]
     },

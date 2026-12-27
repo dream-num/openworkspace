@@ -18,6 +18,7 @@ import {
   neutralizeSpreadsheetFormula,
   parsePrefillQuery,
   questionTypesForField,
+  respondentPath,
   sanitizeResponseForRespondent,
   selectedUploadCategories,
   toggleUploadCategory,
@@ -304,6 +305,10 @@ test("mandatory sign-in rule detects file_upload, limitOneResponse, allowEditAft
     audience: { kind: "public" as const }, collectIdentity: "do_not_collect" as const, anonymousInternal: false,
     limitOneResponse: false, allowEditAfterSubmit: false, acceptingResponses: true, notifyOwners: false,
   };
+  const form = { id: "survey", publicToken: "sample", publishing: basePub, questions: [] };
+  assert.equal(respondentPath(form), "#/public-forms/sample");
+  assert.equal(respondentPath({ ...form, publishing: { ...basePub, limitOneResponse: true } }), "#/forms/survey/respond");
+  assert.equal(respondentPath({ ...form, publishing: { ...basePub, audience: { kind: "organization" } } }), "#/forms/survey/respond");
   assert.equal(evaluateSignInRequirement({ publishing: basePub, questions: [] }).required, false);
   assert.deepEqual(evaluateSignInRequirement({ publishing: { ...basePub, limitOneResponse: true }, questions: [] }).reasons, ["limit_one_response"]);
   assert.deepEqual(evaluateSignInRequirement({

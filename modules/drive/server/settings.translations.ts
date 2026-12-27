@@ -3,6 +3,18 @@ import zhCN from "./settings.zh-CN.ts";
 export default {
   "zh-CN": zhCN,
   "zh-TW": {
+    "files.publicLinks": {
+      label: "允許檔案公開連結",
+      description: "允許檔案管理者公開唯讀文字，訪客無需登入。關閉後，現有連結也無法存取。",
+    },
+    "files.publicLinkPassword": {
+      label: "公開連結必須設定密碼",
+      description: "停用未設定密碼的公開連結，包括已發出的連結。",
+    },
+    "files.publicLinkDays": {
+      label: "公開連結最長有效天數",
+      description: "有效期限超過此上限的連結會立即停止運作。",
+    },
     "files.allowSharedDriveCreation": {
       label: "允許建立共用雲端硬碟",
       description: "允許這個機構、部門或群組的成員建立共用雲端硬碟。現有共用雲端硬碟會保留原本的成員和設定。",
@@ -49,6 +61,18 @@ export default {
     },
   },
   "zh-HK": {
+    "files.publicLinks": {
+      label: "允許檔案公開連結",
+      description: "允許檔案管理者公開唯讀文字，訪客無須登入。關閉後，現有連結亦無法存取。",
+    },
+    "files.publicLinkPassword": {
+      label: "公開連結必須設定密碼",
+      description: "停用未設定密碼的公開連結，包括已發出的連結。",
+    },
+    "files.publicLinkDays": {
+      label: "公開連結最長有效日數",
+      description: "有效期限超過此上限的連結會即時停止運作。",
+    },
     "files.allowSharedDriveCreation": {
       label: "允許建立共用雲端硬碟",
       description: "允許此機構、部門或群組的成員建立共用雲端硬碟。現有共用雲端硬碟會保留原有成員和設定。",
@@ -95,6 +119,18 @@ export default {
     },
   },
   "ja-JP": {
+    "files.publicLinks": {
+      label: "ファイルの公開リンクを許可",
+      description: "ファイル管理者がログイン不要で閲覧できる読み取り専用テキストを公開できるようにします。オフにすると既存のリンクも無効になります。",
+    },
+    "files.publicLinkPassword": {
+      label: "公開リンクにパスワードを必須にする",
+      description: "すでに発行済みのものを含め、パスワードのない公開リンクをブロックします。",
+    },
+    "files.publicLinkDays": {
+      label: "公開リンクの最大有効日数",
+      description: "この上限より長い有効期間で発行されたリンクは直ちに無効になります。",
+    },
     "files.allowSharedDriveCreation": {
       label: "共有ドライブの作成を許可",
       description: "この組織、部門、グループのメンバーに共有ドライブの作成を許可します。既存のドライブのメンバーと設定は変わりません。",
@@ -141,6 +177,18 @@ export default {
     },
   },
   "ko-KR": {
+    "files.publicLinks": {
+      label: "공개 파일 링크 허용",
+      description: "파일 관리자가 로그인 없이 볼 수 있는 읽기 전용 텍스트를 게시할 수 있도록 허용합니다. 끄면 기존 링크도 차단됩니다.",
+    },
+    "files.publicLinkPassword": {
+      label: "공개 링크 비밀번호 필수",
+      description: "이미 발급된 링크를 포함해 비밀번호가 없는 공개 링크를 차단합니다.",
+    },
+    "files.publicLinkDays": {
+      label: "공개 링크 최대 유효 기간(일)",
+      description: "이 한도보다 긴 기간으로 발급된 링크는 즉시 작동이 중지됩니다.",
+    },
     "files.allowSharedDriveCreation": {
       label: "공유 드라이브 만들기 허용",
       description: "이 조직, 부서 또는 그룹의 구성원이 공유 드라이브를 만들도록 허용합니다. 기존 드라이브의 구성원과 설정은 유지됩니다.",
@@ -187,6 +235,18 @@ export default {
     },
   },
   "fr-FR": {
+    "files.publicLinks": {
+      label: "Autoriser les liens publics de fichiers",
+      description: "Autorisez les gestionnaires de fichiers à publier du texte en lecture seule sans connexion. La désactivation bloque aussi les liens existants.",
+    },
+    "files.publicLinkPassword": {
+      label: "Exiger un mot de passe pour les liens publics",
+      description: "Bloquez les liens publics sans mot de passe, y compris ceux déjà créés.",
+    },
+    "files.publicLinkDays": {
+      label: "Durée maximale d’un lien public (jours)",
+      description: "Les liens créés pour une durée supérieure à cette limite cessent immédiatement de fonctionner.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Autoriser la création de Drives partagés",
       description: "Autorisez les membres de cette organisation, de ce service ou de ce groupe à créer des Drives partagés. Les Drives existants conservent leurs membres et paramètres.",
@@ -233,6 +293,18 @@ export default {
     },
   },
   "de-DE": {
+    "files.publicLinks": {
+      label: "Öffentliche Dateilinks erlauben",
+      description: "Dateiverwaltern erlauben, schreibgeschützte Texte ohne Anmeldung zu veröffentlichen. Beim Deaktivieren werden auch bestehende Links gesperrt.",
+    },
+    "files.publicLinkPassword": {
+      label: "Passwort für öffentliche Links vorschreiben",
+      description: "Öffentliche Links ohne Passwort sperren, einschließlich bereits erstellter Links.",
+    },
+    "files.publicLinkDays": {
+      label: "Maximale Gültigkeitsdauer öffentlicher Links (Tage)",
+      description: "Links mit längerer Gültigkeitsdauer funktionieren sofort nicht mehr.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Erstellen geteilter Ablagen erlauben",
       description: "Mitgliedern dieser Organisation, Abteilung oder Gruppe erlauben, geteilte Ablagen zu erstellen. Mitglieder und Einstellungen vorhandener Ablagen bleiben erhalten.",
@@ -279,6 +351,18 @@ export default {
     },
   },
   "es-ES": {
+    "files.publicLinks": {
+      label: "Permitir enlaces públicos de archivos",
+      description: "Permite a los administradores de archivos publicar texto de solo lectura sin iniciar sesión. Si se desactiva, también se bloquean los enlaces existentes.",
+    },
+    "files.publicLinkPassword": {
+      label: "Exigir contraseña en los enlaces públicos",
+      description: "Bloquea los enlaces públicos sin contraseña, incluidos los ya emitidos.",
+    },
+    "files.publicLinkDays": {
+      label: "Duración máxima de los enlaces públicos en días",
+      description: "Los enlaces emitidos por más tiempo del permitido dejan de funcionar de inmediato.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Permitir crear unidades compartidas",
       description: "Permite a los miembros de esta organización, departamento o grupo crear unidades compartidas. Las unidades existentes conservan sus miembros y ajustes.",
@@ -325,6 +409,18 @@ export default {
     },
   },
   "ca-ES": {
+    "files.publicLinks": {
+      label: "Permet enllaços públics de fitxers",
+      description: "Permet als gestors de fitxers publicar text només de lectura sense iniciar sessió. Si es desactiva, també es bloquegen els enllaços existents.",
+    },
+    "files.publicLinkPassword": {
+      label: "Exigeix contrasenya als enllaços públics",
+      description: "Bloqueja els enllaços públics sense contrasenya, inclosos els ja emesos.",
+    },
+    "files.publicLinkDays": {
+      label: "Durada màxima dels enllaços públics en dies",
+      description: "Els enllaços emesos per més temps que aquest límit deixen de funcionar immediatament.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Permet crear unitats compartides",
       description: "Permet als membres d’aquesta organització, departament o grup crear unitats compartides. Les unitats existents conserven els membres i la configuració.",
@@ -371,6 +467,18 @@ export default {
     },
   },
   "it-IT": {
+    "files.publicLinks": {
+      label: "Consenti link pubblici ai file",
+      description: "Consenti ai gestori dei file di pubblicare testo in sola lettura senza accesso. Disattivando l’opzione vengono bloccati anche i link esistenti.",
+    },
+    "files.publicLinkPassword": {
+      label: "Richiedi una password per i link pubblici",
+      description: "Blocca i link pubblici senza password, inclusi quelli già creati.",
+    },
+    "files.publicLinkDays": {
+      label: "Durata massima dei link pubblici in giorni",
+      description: "I link creati con una durata superiore a questo limite smettono subito di funzionare.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Consenti la creazione di Drive condivisi",
       description: "Consenti ai membri di questa organizzazione, reparto o gruppo di creare Drive condivisi. I Drive esistenti mantengono membri e impostazioni.",
@@ -417,6 +525,18 @@ export default {
     },
   },
   "pt-BR": {
+    "files.publicLinks": {
+      label: "Permitir links públicos de arquivos",
+      description: "Permita que os gerentes de arquivos publiquem texto somente leitura sem login. Desativar esta opção também bloqueia links já existentes.",
+    },
+    "files.publicLinkPassword": {
+      label: "Exigir senha para links públicos",
+      description: "Bloqueia links públicos sem senha, incluindo os já emitidos.",
+    },
+    "files.publicLinkDays": {
+      label: "Duração máxima de links públicos em dias",
+      description: "Links emitidos por mais tempo que esse limite param de funcionar imediatamente.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Permitir criar drives compartilhados",
       description: "Permita que os membros desta organização, departamento ou grupo criem drives compartilhados. Os drives atuais mantêm seus membros e configurações.",
@@ -463,6 +583,18 @@ export default {
     },
   },
   "ru-RU": {
+    "files.publicLinks": {
+      label: "Разрешить публичные ссылки на файлы",
+      description: "Разрешить управляющим файлами публиковать текст только для чтения без входа в систему. Отключение также блокирует существующие ссылки.",
+    },
+    "files.publicLinkPassword": {
+      label: "Требовать пароль для публичных ссылок",
+      description: "Блокировать публичные ссылки без пароля, включая уже созданные.",
+    },
+    "files.publicLinkDays": {
+      label: "Максимальный срок действия публичных ссылок (дни)",
+      description: "Ссылки со сроком действия больше этого предела сразу перестают работать.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Разрешить создание общих дисков",
       description: "Разрешить участникам этой организации, отдела или группы создавать общие диски. Состав участников и настройки существующих дисков сохраняются.",
@@ -509,6 +641,18 @@ export default {
     },
   },
   "pl-PL": {
+    "files.publicLinks": {
+      label: "Zezwalaj na publiczne linki do plików",
+      description: "Pozwól zarządzającym plikami publikować tekst tylko do odczytu bez logowania. Wyłączenie tej opcji blokuje również istniejące linki.",
+    },
+    "files.publicLinkPassword": {
+      label: "Wymagaj hasła dla linków publicznych",
+      description: "Blokuj linki publiczne bez hasła, w tym linki już utworzone.",
+    },
+    "files.publicLinkDays": {
+      label: "Maksymalny czas ważności linku publicznego w dniach",
+      description: "Linki wydane na dłużej niż ten limit natychmiast przestają działać.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Zezwalaj na tworzenie dysków współdzielonych",
       description: "Pozwól członkom tej organizacji, działu lub grupy tworzyć dyski współdzielone. Istniejące dyski zachowają członków i ustawienia.",
@@ -555,6 +699,18 @@ export default {
     },
   },
   "sk-SK": {
+    "files.publicLinks": {
+      label: "Povoliť verejné odkazy na súbory",
+      description: "Povoľte správcom súborov zverejňovať text iba na čítanie bez prihlásenia. Vypnutie zablokuje aj existujúce odkazy.",
+    },
+    "files.publicLinkPassword": {
+      label: "Vyžadovať heslo pre verejný odkaz",
+      description: "Zablokuje verejné odkazy bez hesla vrátane už vytvorených odkazov.",
+    },
+    "files.publicLinkDays": {
+      label: "Maximálna platnosť verejného odkazu v dňoch",
+      description: "Odkazy vydané na dlhšie ako tento limit okamžite prestanú fungovať.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Povoliť vytváranie zdieľaných diskov",
       description: "Povoľte členom tejto organizácie, oddelenia alebo skupiny vytvárať zdieľané disky. Existujúce disky si zachovajú členov a nastavenia.",
@@ -601,6 +757,18 @@ export default {
     },
   },
   "id-ID": {
+    "files.publicLinks": {
+      label: "Izinkan tautan publik untuk file",
+      description: "Izinkan pengelola file menerbitkan teks baca saja tanpa login. Menonaktifkan opsi ini juga memblokir tautan yang sudah ada.",
+    },
+    "files.publicLinkPassword": {
+      label: "Wajibkan kata sandi untuk tautan publik",
+      description: "Blokir tautan publik tanpa kata sandi, termasuk tautan yang sudah dibuat.",
+    },
+    "files.publicLinkDays": {
+      label: "Masa berlaku maksimum tautan publik (hari)",
+      description: "Tautan yang dibuat melebihi batas ini langsung berhenti berfungsi.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Izinkan pembuatan drive bersama",
       description: "Izinkan anggota organisasi, departemen, atau grup ini membuat drive bersama. Anggota dan setelan drive yang ada tetap sama.",
@@ -647,6 +815,18 @@ export default {
     },
   },
   "vi-VN": {
+    "files.publicLinks": {
+      label: "Cho phép liên kết công khai cho tệp",
+      description: "Cho phép người quản lý tệp xuất bản văn bản chỉ đọc mà không cần đăng nhập. Khi tắt, các liên kết hiện có cũng bị chặn.",
+    },
+    "files.publicLinkPassword": {
+      label: "Yêu cầu mật khẩu cho liên kết công khai",
+      description: "Chặn các liên kết công khai không có mật khẩu, bao gồm cả liên kết đã cấp.",
+    },
+    "files.publicLinkDays": {
+      label: "Số ngày hiệu lực tối đa của liên kết công khai",
+      description: "Các liên kết được cấp dài hơn giới hạn này sẽ ngừng hoạt động ngay lập tức.",
+    },
     "files.allowSharedDriveCreation": {
       label: "Cho phép tạo bộ nhớ dùng chung",
       description: "Cho phép thành viên của tổ chức, phòng ban hoặc nhóm này tạo bộ nhớ dùng chung. Các bộ nhớ hiện có giữ nguyên thành viên và chế độ cài đặt.",
@@ -693,6 +873,18 @@ export default {
     },
   },
   "ar-SA": {
+    "files.publicLinks": {
+      label: "السماح بالروابط العامة للملفات",
+      description: "اسمح لمديري الملفات بنشر نص للقراءة فقط دون تسجيل الدخول. يؤدي إيقاف هذا الخيار إلى حظر الروابط الحالية أيضًا.",
+    },
+    "files.publicLinkPassword": {
+      label: "اشتراط كلمة مرور للرابط العام",
+      description: "حظر الروابط العامة التي لا تحتوي على كلمة مرور، بما في ذلك الروابط المُنشأة مسبقًا.",
+    },
+    "files.publicLinkDays": {
+      label: "أقصى مدة صلاحية للرابط العام بالأيام",
+      description: "تتوقف الروابط الصادرة لمدة تتجاوز هذا الحد عن العمل فورًا.",
+    },
     "files.allowSharedDriveCreation": {
       label: "السماح بإنشاء مساحات تخزين مشتركة",
       description: "اسمح لأعضاء هذه المؤسسة أو القسم أو المجموعة بإنشاء مساحات تخزين مشتركة. تحتفظ المساحات الحالية بأعضائها وإعداداتها.",
@@ -739,6 +931,18 @@ export default {
     },
   },
   "fa-IR": {
+    "files.publicLinks": {
+      label: "اجازه پیوند عمومی برای فایل‌ها",
+      description: "به مدیران فایل اجازه دهید متن فقط‌خواندنی را بدون نیاز به ورود منتشر کنند. خاموش کردن این گزینه پیوندهای موجود را هم مسدود می‌کند.",
+    },
+    "files.publicLinkPassword": {
+      label: "الزامی بودن گذرواژه برای پیوند عمومی",
+      description: "مسدود کردن پیوندهای عمومی بدون گذرواژه، از جمله پیوندهای صادرشدهٔ قبلی.",
+    },
+    "files.publicLinkDays": {
+      label: "حداکثر مدت اعتبار پیوند عمومی به روز",
+      description: "پیوندهایی که بیش از این سقف صادر شده باشند فوراً از کار می‌افتند.",
+    },
     "files.allowSharedDriveCreation": {
       label: "اجازه ایجاد درایو مشترک",
       description: "به اعضای این سازمان، بخش یا گروه اجازه ایجاد درایو مشترک بدهید. اعضا و تنظیمات درایوهای موجود حفظ می‌شوند.",

@@ -1033,5 +1033,8 @@ export default {
   "meet.app.meet.name": "الاجتماعات",
   "meet.kind.recording.label": "تسجيل",
   "meet.kind.recording.plural": "التسجيلات",
-  "meet.kind.recording.title": "تسجيل"
+  "meet.kind.recording.title": "تسجيل",
+  "meet.afterMeeting.shareCommenter": "يمكنه التعليق",
+  "meet.sound.mute": "كتم أصوات الاجتماع",
+  "meet.sound.unmute": "تشغيل أصوات الاجتماع"
 };

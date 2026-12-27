@@ -1448,5 +1448,6 @@ export default {
   "chat.post.restricted": "閲覧が制限されているリソースが {count, number} 件あります",
   "chat.secretary.invalidPost": "秘書がカードを作成できませんでした。もう一度依頼してください。",
   "chat.widget.messages.description": "受け取ったメッセージを相手ごとの吹き出しで表示し、その場で返信できます。",
-  "chat.widget.messages.label": "チャット"
+  "chat.widget.messages.label": "チャット",
+  "chat.shared.commenter": "コメント可"
 };

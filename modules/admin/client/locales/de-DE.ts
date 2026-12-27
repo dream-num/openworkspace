@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Aufgaben",
   "admin.tasks.waiting": "Wartet",
   "admin.tasks.what": "Aufgabe",
-  "admin.welcome": "Willkommen in der Admin-Konsole"
+  "admin.welcome": "Willkommen in der Admin-Konsole",
+  "admin.brand.sound": "Klangpaket",
+  "admin.brand.soundHint": "Integrierter Klangstil und Melodien für Sprachaufruf, Anrufklingeltöne und Besprechungssignale. Im Browser ohne externe Audiodateien synthetisiert.",
+  "admin.brand.sound.crystal": "Crystal · Klare Klänge (Standard)",
+  "admin.brand.sound.marimba": "Marimba · Warme Holzperkussion",
+  "admin.brand.sound.rhodes": "Warm Rhodes · E-Piano-Akkorde",
+  "admin.brand.soundPreview": "Klangpaket anhören",
+  "admin.brand.soundPreviewRing": "Klingelton anhören",
+  "admin.brand.soundPreviewJoin": "Beitrittston anhören",
+  "admin.brand.soundPreviewVoice": "Sprachton anhören",
 };

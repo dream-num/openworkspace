@@ -1033,5 +1033,8 @@ export default {
   "meet.app.meet.name": "会議",
   "meet.kind.recording.label": "録画",
   "meet.kind.recording.plural": "録画",
-  "meet.kind.recording.title": "録画"
+  "meet.kind.recording.title": "録画",
+  "meet.afterMeeting.shareCommenter": "コメント可",
+  "meet.sound.mute": "会議の通知音をミュート",
+  "meet.sound.unmute": "会議の通知音をオン"
 };

@@ -96,7 +96,7 @@ The model selects progress highlights by verified evidence ID and groups retrosp
 
 ## Project updates and stage rules
 
-Migration 886 creates project_preferences on SQLite and PostgreSQL. The key is workspace, user and scope. Only the authenticated member can read or replace a snapshot, using its current version. Home stores references and project scopes store personal views. The change event carries a version only. Collections resolve current project projections in batches and never grant access.
+Migration 887 creates project_preferences on SQLite and PostgreSQL. The key is workspace, user and scope. Only the authenticated member can read or replace a snapshot, using its current version. Home stores references and project scopes store personal views. The change event carries a version only. Collections resolve current project projections in batches and never grant access.
 
 The plan holds stage conditions and append-only updates. Project edits preserve existing posts. Project managers publish health updates and edit conditions. Contributors can post against a readable project task. Read projection removes comments on inaccessible tasks and hides inaccessible approval identifiers. Moving work checks dependencies under the caller's rights. A required approval must be approved, and any required file versions must match pinned Drive evidence, including Office collaboration revisions.
 

@@ -2381,5 +2381,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "عنوان الطابع الزمني (اختياري)",
   "flows.webhook.url": "عنوان URL للـ Webhook",
-  "flows.webhook.urlHint": "أرسِل طلبات HTTP POST إلى هذا العنوان مع نص JSON وعناوين توقيع HMAC صالحة."
+  "flows.webhook.urlHint": "أرسِل طلبات HTTP POST إلى هذا العنوان مع نص JSON وعناوين توقيع HMAC صالحة.",
+  "flows.event.files.publiclink.changed": "تغيّر الرابط العام لملف",
 };

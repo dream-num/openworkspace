@@ -1033,5 +1033,8 @@ export default {
   "meet.app.meet.name": "Cuộc họp",
   "meet.kind.recording.label": "Bản ghi",
   "meet.kind.recording.plural": "Bản ghi",
-  "meet.kind.recording.title": "Bản ghi"
+  "meet.kind.recording.title": "Bản ghi",
+  "meet.afterMeeting.shareCommenter": "Có thể nhận xét",
+  "meet.sound.mute": "Tắt âm thanh cuộc họp",
+  "meet.sound.unmute": "Bật âm thanh cuộc họp"
 };
