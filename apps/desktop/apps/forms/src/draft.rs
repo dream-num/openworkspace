@@ -13,12 +13,12 @@ use gpui::{
 use gpui_component::{
     Disableable, WindowExt,
     button::ButtonVariants,
-    checkbox::Checkbox,
     input::{InputEvent, TextareaState},
 };
 use ows_api::forms::{AiDraft, AiDraftInput, FormCreate, FormCreateInput};
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, Route, Words,
+    checkbox::Checkbox,
     parts::{Waits, button, column, framed, row, small_button},
 };
 use serde_json::{Value, json};

@@ -7,9 +7,7 @@ use gpui::{
     InteractiveElement, IntoElement, ParentElement, Render, SharedString,
     StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px,
 };
-use gpui_component::{
-    Disableable, WindowExt, button::ButtonVariants, checkbox::Checkbox, menu::DropdownMenu,
-};
+use gpui_component::{Disableable, WindowExt, button::ButtonVariants, menu::DropdownMenu};
 use ows_api::{
     contacts::{AddressbookResolve, AddressbookResolveInput},
     sites::{ProjectUpdate, ProjectUpdateInput, project_get::Project},
@@ -17,6 +15,7 @@ use ows_api::{
 use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Words, Workspace,
+    checkbox::Checkbox,
     parts::{
         Worded, button, column, failed, framed, icon_button, menu_choice, quiet, row, small_button,
         symbol, toast_problem, waiting_rows,

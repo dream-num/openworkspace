@@ -15,7 +15,6 @@ use gpui::{
 use gpui_component::{
     Disableable, WindowExt,
     button::ButtonVariants,
-    checkbox::Checkbox,
     input::{InputEvent, InputState},
 };
 use ows_api::sites::{
@@ -25,6 +24,7 @@ use ows_api::sites::{
 };
 use ows_ui::{
     CallError, Calls, Loaded, Named, Paints, Words, Workspace,
+    checkbox::Checkbox,
     cut::cut,
     parts::{
         Waits, button, column, failed, framed, input, quiet, row, toast, toast_with, waiting_rows,

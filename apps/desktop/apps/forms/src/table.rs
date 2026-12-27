@@ -14,7 +14,6 @@ use gpui::{
 use gpui_component::{
     Disableable, WindowExt,
     button::ButtonVariants,
-    checkbox::Checkbox,
     input::{InputEvent, InputState},
 };
 use ows_api::forms::{
@@ -23,6 +22,7 @@ use ows_api::forms::{
 };
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, Words,
+    checkbox::Checkbox,
     cut::cut,
     drive::Shelf,
     parts::{Ask, Waits, button, column, framed, input, quiet, row, small_button, symbol},

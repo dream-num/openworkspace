@@ -14,10 +14,11 @@ use crate::{
 use gpui::{
     App, AppContext, Context, Div, IntoElement, Render, SharedString, Window, div, prelude::*, px,
 };
-use gpui_component::{WindowExt, button::ButtonVariants, checkbox::Checkbox};
+use gpui_component::{WindowExt, button::ButtonVariants};
 use ows_api::forms::{FormList, form_fields::Field};
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Words,
+    checkbox::Checkbox,
     parts::{Waits, button, column, framed, quiet, row},
 };
 use serde_json::{Value, json};

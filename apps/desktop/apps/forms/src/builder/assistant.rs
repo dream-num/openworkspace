@@ -11,11 +11,11 @@ use gpui::{
 use gpui_component::{
     Disableable, Sizable,
     button::ButtonVariants,
-    checkbox::Checkbox,
     input::{InputEvent, Textarea, TextareaState},
 };
 use ows_ui::{
     Calls, Named, Paints, Words,
+    checkbox::Checkbox,
     parts::{
         Waits, Worded, button, column, icon_button, quiet, resting, row, small_button, symbol,
     },

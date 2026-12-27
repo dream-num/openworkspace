@@ -14,11 +14,10 @@ use crate::{
 use gpui::{
     AnyElement, App, Context, Div, Hsla, IntoElement, SharedString, Window, div, prelude::*, px,
 };
-use gpui_component::{
-    Disableable, Sizable, button::ButtonVariants, checkbox::Checkbox, input::Input,
-};
+use gpui_component::{Disableable, Sizable, button::ButtonVariants, input::Input};
 use ows_ui::{
     MEDIUM, Named, Off, Paints, Words,
+    checkbox::Checkbox,
     parts::{Worded, column, input, row, sized, small_button, switch, symbol},
 };
 

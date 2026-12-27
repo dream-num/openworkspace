@@ -9,12 +9,13 @@ use crate::{
 use gpui::{
     AnyElement, App, Context, Div, Hsla, SharedString, Window, div, hsla, prelude::*, px, rgb,
 };
-use gpui_component::{button::ButtonVariants, checkbox::Checkbox};
+use gpui_component::button::ButtonVariants;
 use ows_api::forms::{
     FormCreate, FormCreateInput, TemplatesList, TemplatesListInput, TemplatesListOutput,
 };
 use ows_ui::{
     Calls, Named, Route, Words,
+    checkbox::Checkbox,
     parts::{Worded, button, column, input, quiet, row, symbol, toast_problem},
     pieces::star,
     start::{
