@@ -67,6 +67,8 @@ pub struct Home {
     /// The lists that show only what is unread.
     unread: HashSet<Option<String>>,
     only_threads: bool,
+    /// The conversation with the person's own agent is open.
+    pub with_agent: bool,
     /// The one that is open, and its thread.
     pub open: Option<(String, Option<String>)>,
     lines: Vec<Line>,
@@ -104,6 +106,7 @@ impl Home {
             threads: HashMap::new(),
             unread: HashSet::new(),
             only_threads: false,
+            with_agent: false,
             open: None,
             lines: vec![],
             list: ListState::new(0, ListAlignment::Top, px(400.)),
@@ -272,7 +275,7 @@ impl Home {
             None => div().into_any_element(),
             Some(Line::Heading(words)) => over(words.clone(), cx),
             Some(Line::Invitation(invitation)) => self.invitation(invitation, cx),
-            Some(Line::Agent(own)) => Self::own(own, cx),
+            Some(Line::Agent(own)) => self.own(own, cx),
             Some(Line::Entry(entry)) => self.entry(entry, cx),
         }
     }
@@ -350,9 +353,8 @@ impl Home {
         });
     }
 
-    /// The person's own agent, which is always at hand. The conversation with it is an app of its own here, which the
-    /// page's address leads to.
-    fn own(own: &copilot::agent_get::Agent, cx: &App) -> AnyElement {
+    /// The person's own agent, which is always at hand.
+    fn own(&self, own: &copilot::agent_get::Agent, cx: &App) -> AnyElement {
         let face = Face {
             shape: own.face.shape.clone(),
             color: own.face.color.clone(),
@@ -362,7 +364,7 @@ impl Home {
         let about = cx.text_with("chat.spaceAgent.of", &[("person", person.into())]);
         let line = Row {
             id: "own-agent".into(),
-            open: false,
+            open: self.with_agent,
             face: agent(&own.id, own.name.clone(), Some(face), "idle", FACE).into_any_element(),
             head: named_line(own.name.clone(), false),
             words: vec![quiet(about, cx).truncate()],
@@ -371,7 +373,7 @@ impl Home {
             tools: vec![],
         };
         let line = line.draw(cx);
-        let line = line.on_click(|_, window, cx| open(Route::of(["agent", "talk"]), window, cx));
+        let line = line.on_click(|_, window, cx| open(Route::of(["chat", "agent"]), window, cx));
         div()
             .pt(px(6.))
             .child(placed(line.named("own-agent")))

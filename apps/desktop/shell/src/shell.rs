@@ -5,7 +5,7 @@ use crate::{
     computer::restart_button,
     notices::Notices,
     search::Search,
-    settings::Settings,
+    settings::{Models, Settings, among},
     updates::{State, Updates},
 };
 use gpui::{
@@ -27,7 +27,7 @@ use ows_client::{Api, CallError, Store};
 use ows_ui::{
     Entry, Look, Named, News, Paints, Route, When, Words, Workspace,
     apart::{self, alone_at, has_window},
-    beside::{self, Asked, Beside, Leaves, Visited},
+    beside::{self, Asked, Beside, Leaves, Now, Visited},
     edge::{Limits, Moved, Side, edge},
     frame::{inner, window_bar},
     look::over,
@@ -75,8 +75,7 @@ pub struct Begin {
     offers: HashMap<&'static str, Offer>,
     /// Whether they were given a part of the administration, a department or a role, without being an administrator.
     delegated: bool,
-    /// Whether the workspace has a model.
-    models: bool,
+    models: Models,
     /// The app that the person, their groups or the organization chose to start on.
     start: Option<String>,
 }
@@ -105,7 +104,10 @@ struct Session {
     principal: Me,
     default_avatar_style: Option<String>,
     models_configured: Option<bool>,
+    enabled_suites: Option<Vec<String>>,
 }
+/// The part of the workspace that learns from the work, as `FEATURE_SUITES` of platform/core names it.
+const LEARNS: &str = "ai.operations";
 
 /// The app somebody chose to start on, from what `workspace.startpage.get` answers. Where nobody did, its answer is
 /// the page's own beginning, and the client has its own.
@@ -151,7 +153,12 @@ impl Begin {
             modules: read(kept("modules", call(ModuleList::ID))?)?,
             preferences: read(kept("preferences", call(PreferencesGet::ID))?)?,
             offers,
-            models: here.models_configured == Some(true),
+            models: Models {
+                there: here.models_configured == Some(true),
+                learn: here
+                    .enabled_suites
+                    .is_some_and(|on| on.iter().any(|suite| suite == LEARNS)),
+            },
             start: kept("startpage", call("workspace.startpage.get"))
                 .ok()
                 .and_then(|answer| chosen_start(&answer)),
@@ -340,7 +347,19 @@ impl Shell {
             cx.observe(&notices, |_, _, cx| cx.notify()),
             cx.observe(&quiet, |_, _, cx| cx.notify()),
             cx.observe_in(&Workspace::now(cx), window, |this, now, window, cx| {
-                let open = now.read(cx).beside;
+                let Now { at, beside, .. } = now.read(cx);
+                let mut besides = this.besides.iter();
+                let panel = besides.find(|one| Some(one.id) == *beside);
+                let open = *beside;
+                // A place that shows the same, and more of it, has no panel beside it.
+                if let (Some(panel), Some(at)) = (panel, at)
+                    && (panel.whole)(at)
+                {
+                    return now.update(cx, |now, cx| {
+                        now.beside = None;
+                        cx.notify();
+                    });
+                }
                 this.put_beside(open, window, cx);
             }),
             cx.subscribe_in(
@@ -419,6 +438,17 @@ impl Shell {
             (Some("message-style"), _) => Route::of(["settings", "message-style"]),
             (Some("notifications"), Some("settings")) => Route::of(["settings", "notices"]),
             (Some("connections"), _) if has("flows") => Route::of(["flows", "connections"]),
+            // The conversation with the person's own agent is one of Chat's.
+            (Some("agent"), Some("talk")) if has("chat") => {
+                let mut route = route;
+                route.path = vec!["chat".into(), "agent".into()];
+                route
+            }
+            (Some("chat"), Some("agent")) if !has("chat") => {
+                let mut route = route;
+                route.path = vec!["agent".into(), "talk".into()];
+                route
+            }
             _ => route,
         }
     }
@@ -462,6 +492,11 @@ impl Shell {
         }
     }
 
+    /// Whether an app is nothing but settings.
+    fn is_setting(&self, entry: usize) -> bool {
+        among(self.entries[entry].id)
+    }
+
     /// Opens an app in a window of its own, at the place where the person is in it.
     fn open_apart(&mut self, app: &str, window: &mut Window, cx: &mut Context<Self>) {
         let Some(at) = self.entries.iter().position(|entry| entry.id == app) else {
@@ -502,19 +537,25 @@ impl Shell {
         self.accompany(window, cx);
         let place = match self.at.clone() {
             At::App(entry) => {
-                self.lead(entry, route, window, cx).shown(true, window, cx);
-                self.places.get(&entry).cloned()
+                let listed = self.is_setting(entry);
+                Workspace::now(cx).update(cx, |now, _| now.listed = listed);
+                let page = self.lead(entry, route, window, cx);
+                page.shown(true, window, cx);
+                let view = page.view();
+                let place = self.places.get(&entry).cloned();
+                if let Some(place) = place.as_ref().filter(|_| listed) {
+                    self.settings
+                        .update(cx, |settings, cx| settings.hold(place, view, cx));
+                }
+                place
             }
             At::Alone(place) => self.show_alone(place, route, window, cx),
-            At::All | At::Settings => None,
+            At::Settings => {
+                self.settings.update(cx, |settings, cx| settings.alone(cx));
+                None
+            }
+            At::All => None,
         };
-        // The panel's own app shows the same, and more of it.
-        if place.as_ref().and_then(|place| place.part(0)) == self.beside && self.beside.is_some() {
-            Workspace::now(cx).update(cx, |now, cx| {
-                now.beside = None;
-                cx.notify();
-            });
-        }
         let first = place.as_ref().and_then(|place| place.part(0));
         let mut entries = self.entries.iter();
         let app = entries.find(|entry| first.is_some_and(|first| entry.routes.contains(&first)));
@@ -727,26 +768,19 @@ impl Shell {
             )
     }
 
-    /// The buttons of the panels, on every page. On the panel's own page its button is down, and makes the page small
-    /// again: the person is back where they were, with the panel beside it.
+    /// The buttons of the panels, on every page but those that show the same as the panel.
     fn beside_buttons(&self, cx: &mut Context<Self>) -> Vec<gpui::Div> {
         let on = cx.paint().on_chrome;
-        let at = match self.at {
-            At::App(entry) => self.entries[entry].id,
-            _ => "",
-        };
+        let at = Workspace::now(cx).read(cx).at.clone();
         let there = self.besides.clone().into_iter();
         there
+            .filter(|one| !at.as_ref().is_some_and(one.whole))
             .map(|one| {
-                let whole = one.id == at;
-                let open = whole || self.beside == Some(one.id);
+                let open = self.beside == Some(one.id);
                 let name = (one.name)(cx);
-                let turn = cx.listener(move |this, _: &ClickEvent, window, cx| {
-                    if whole {
-                        this.back_from(one.id, window, cx);
-                    }
+                let turn = cx.listener(move |_, _: &ClickEvent, _, cx| {
                     Workspace::now(cx).update(cx, |now, cx| {
-                        now.beside = (whole || !open).then_some(one.id);
+                        now.beside = (!open).then_some(one.id);
                         cx.notify();
                     });
                 });
@@ -779,20 +813,6 @@ impl Shell {
         self.show(at, route, window, cx);
         true
     }
-    /// Goes back to the last place that was no page of this app, or to the first app where there was none.
-    fn back_from(&mut self, app: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let entries = self.entries.clone();
-        let of = move |at: &At| matches!(at, At::App(entry) if entries[*entry].id == app);
-        if self.back_past(of, window, cx) {
-            return;
-        }
-        let first = self
-            .entries
-            .iter()
-            .position(|one| one.pinned && one.id != app);
-        self.open(first.map_or(At::All, At::App), None, window, cx);
-    }
-
     /// Whether the workspace can be reached. It is worth a word only while it cannot.
     fn connection(&self, online: bool, cx: &App) -> impl IntoElement + use<> {
         let paint = cx.paint();
@@ -844,7 +864,7 @@ impl Shell {
         let (shell, on_rail) = (cx.entity(), self.on_rail());
         let groups = GROUPS.iter().enumerate().map(|(place, (title, _))| {
             let apps = self.entries.iter().enumerate();
-            let apps = apps.filter(|(_, entry)| group(entry.id) == place);
+            let apps = apps.filter(|(_, entry)| group(entry.id) == place && !among(entry.id));
             let mut cards: Vec<_> = apps
                 .map(|(at, entry)| (entry.id, cx.text(entry.name), Some(at)))
                 .collect();
@@ -955,7 +975,10 @@ const GROUPS: [(&str, &[&str]); 5] = [
     ),
     (
         "shell.all.content",
-        &["drive", "sync", "forms", "sites", "company"],
+        &[
+            "drive", "doc", "smartdoc", "sheet", "slide", "base", "board", "pdf", "sync", "forms",
+            "sites", "company",
+        ],
     ),
     (
         "shell.all.work",
@@ -1113,6 +1136,10 @@ impl Render for Shell {
         let panel = panel.filter(|panel| room - *panel >= px(APP));
         let taken = panel.unwrap_or_default();
         let page: Option<AnyElement> = match &self.at {
+            // What is nothing but settings stands beside their list.
+            At::App(entry) if self.is_setting(*entry) => {
+                Some(self.settings.clone().into_any_element())
+            }
             At::App(entry) => self
                 .pages
                 .get(entry)

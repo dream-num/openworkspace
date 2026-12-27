@@ -243,16 +243,14 @@ fn connects(look: &str, language: Language) {
     go(&mut tour, "connect");
     tour.wait("mcp");
     tour.shot("core");
-    tour.click("tools");
-    tour.pass(SOON);
-    tour.shot("choose");
-    tour.keys("down");
-    tour.keys("down");
-    tour.keys("enter");
-    tour.pass(SOON);
+    tour.click("tools all");
+    tour.click("examples");
+    tour.wait("terminal");
     tour.shot("all");
     tour.bring("program");
     tour.shot("program");
+    tour.bring("access");
+    tour.shot("access");
     tour.click("access");
     tour.wait("part access");
 }

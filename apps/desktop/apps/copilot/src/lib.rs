@@ -108,9 +108,21 @@ pub fn copilot() -> Entry {
         id: "skills",
         page: frame::board!(skills::Skills::default()),
     });
+    // The conversation with the person's own agent is one of Chat's.
+    ows_ui::inside::add(Inside {
+        app: "chat",
+        id: "agent",
+        page: page!(private::Private),
+    });
     ows_ui::beside::add(Beside {
         id: "copilot",
         name: who::called,
+        face: who::face,
+        // Its own page, and the conversation with it in Chat.
+        whole: |place| {
+            let first = place.part(0).unwrap_or_default();
+            first == "copilot" || (first, place.part(1)) == ("chat", Some("agent"))
+        },
         module: "copilot",
         page: page!(beside::Panel),
     });

@@ -25,7 +25,7 @@ use ows_ui::{
     board::{Board, Body, Reading, Sheet, press, press_said, reading},
     cards::{Tone, front, line, lines, listed, state},
     open,
-    parts::{Parts, Pressed, card, column, confirm, glyph, heading, quiet, row, symbol},
+    parts::{Parts, Pressed, bare, card, column, confirm, glyph, heading, quiet, row, symbol},
     people::{Face, agent as face},
 };
 use serde_json::Value;
@@ -87,7 +87,10 @@ impl Sheet for Access {
         let connect = press("connect-one", "agents.own.connect", cx)
             .primary()
             .on_click(|_, window, cx| open(Route::of(["connect"]), window, cx));
-        vec![connect.into_any_element()]
+        // As beside the lead of the page: what waits for a decision is a place of the assistant's.
+        let pending = bare(press("pending-changes", "agents.tab.pending", cx), cx)
+            .on_click(|_, window, cx| open(Route::of(["copilot", "approvals"]), window, cx));
+        vec![pending.into_any_element(), connect.into_any_element()]
     }
 
     fn draw(
@@ -425,7 +428,8 @@ fn actions(
     let mut actions: Parts = vec![];
     if here && agent.sign_in != Some(true) {
         let to = Route::of(["agents", "activity", &agent.id]);
-        let activity = press("activity", "agents.tab.activity", cx)
+        let named = [("agent", (&agent.name).into())];
+        let activity = press_said("activity", cx.text_with("agents.activityOf", &named))
             .ghost()
             // Its sign begins where the words above do.
             .ml(px(-10.))
@@ -583,7 +587,8 @@ fn appointed(
         }
         let icon = Some(front("assignment", cx));
         let id = SharedString::from(&one.id);
-        let row = line(icon, title.clone(), under, back, cx);
+        // What it may do can be a long text: its sign and its button stand at its beginning.
+        let row = line(icon, title.clone(), under, back, cx).items_start();
         let row = div().id(id).relative().w_full().child(row);
         rows.push(row.named(format!("appointment {title}")).into_any_element());
     }

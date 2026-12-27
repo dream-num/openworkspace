@@ -55,6 +55,8 @@ fn a_panel_beside_the_apps() {
     beside::add(Beside {
         id: "helper",
         name: |cx| cx.text("shell.settings"),
+        face: |_, _| None,
+        whole: |place| place.part(0) == Some("helper"),
         module: "chat",
         page: |_, cx| Box::new(cx.new(|_| Plain("panel", String::new()))),
     });

@@ -2,7 +2,7 @@
 
 use super::line::{Act, Face, Line};
 use crate::{
-    settings::{To, Whom, groups},
+    settings::{Models, To, Whom, among, groups},
     shell::{Appearance, palettes},
 };
 use gpui::{App, SharedString};
@@ -17,6 +17,7 @@ fn names(id: &str) -> Vec<String> {
 pub fn apps(entries: &[Entry], cx: &App) -> Vec<Line> {
     let mut apps: Vec<_> = entries
         .iter()
+        .filter(|entry| !among(entry.id))
         .map(|entry| {
             let route = Route::of([entry.routes[0]]);
             let title = cx.text(entry.name);
@@ -42,7 +43,7 @@ pub fn apps(entries: &[Entry], cx: &App) -> Vec<Line> {
 }
 
 /// Everything the client offers, for the words that were typed to be looked for in.
-pub fn all(entries: &[Entry], administers: bool, models: bool, cx: &App) -> Vec<Line> {
+pub fn all(entries: &[Entry], administers: bool, models: Models, cx: &App) -> Vec<Line> {
     let mut all = apps(entries, cx);
     all.extend(new_things(entries, cx));
     let settings = cx.text("shell.settings");
@@ -50,7 +51,7 @@ pub fn all(entries: &[Entry], administers: bool, models: bool, cx: &App) -> Vec<
     let groups = groups(entries, &SettingsPart::all(cx), whom);
     for place in groups.into_iter().flat_map(|(_, places)| places) {
         // An app as a whole is among the apps.
-        if matches!(place.to, To::App(_, "")) {
+        if matches!(place.to, To::App(app, "") if !among(app)) {
             continue;
         }
         let line = Line::at(

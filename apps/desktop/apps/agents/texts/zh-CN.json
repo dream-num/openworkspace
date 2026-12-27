@@ -1,7 +1,7 @@
 {
   "agents.own.name": "我的智能体",
   "agents.own.more": "更多",
-  "agents.own.learning": "我的学习数据",
+  "agents.own.learning": "我的哪些工作用于学习",
   "agents.own.connect": "连接助手",
   "agents.own.rulesDefault": "没有注明由谁设置的规则，都是工作区的默认设置。",
   "agents.own.settings": "它的设置",

@@ -41,7 +41,7 @@
   "security.stepOff": "2-Step Verification is off.",
   "security.stepOffLead": "Your password alone will then sign you in. Your backup codes stop working.",
   "security.stepOffTitle": "Turn off 2-Step Verification?",
-  "security.title": "Sign-in and security",
+  "security.title": "Signing in and security",
   "security.turnOff": "Turn off",
   "security.twoStep": "2-Step Verification",
   "security.twoStepNeedsPassword": "2-Step Verification is for a password. A passkey needs none.",

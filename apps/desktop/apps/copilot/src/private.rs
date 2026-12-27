@@ -2,18 +2,18 @@
 
 use crate::{
     calls,
-    drawn::WIDTH,
     mode::Mode,
     notices::{Noticed, Notices},
     sources::{Kind, Source},
     talk::Talk,
     welcome::Hello,
+    who::Who,
 };
 use gpui::{
-    AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Subscription, Window,
-    div, px,
+    AppContext, Context, Entity, IntoElement, ParentElement, Pixels, Render, Styled, Subscription,
+    Window, canvas, div, px,
 };
-use gpui_component::Disableable;
+use gpui_component::{Disableable, button::Button};
 use ows_api::copilot::{
     AgentConversationGet, AgentConversationGetInput, AgentConversationGetOutput,
     AgentHighlightsConfigure, AgentHighlightsConfigureInput, SessionRemove, SessionRemoveInput,
@@ -22,11 +22,14 @@ use ows_ui::{
     Calls, Loaded, Named, Page, Route, Words,
     form::{Choice, Form, ask, choices},
     parts::{
-        Ask, column, confirm, failed, heading, icon_button, main_head, row, toast, toast_problem,
-        waiting_rows,
+        Ask, Worded, column, confirm, failed, glyph, heading, icon_button, main_head, quiet, row,
+        small_button, toast, toast_problem, waiting_rows,
     },
 };
+use std::{cell::Cell, rc::Rc};
 
+/// From which width on the buttons of its head say what they are.
+const WORDED: f32 = 520.;
 const SOURCES: [&str; 3] = ["direct", "mention", "thread"];
 const MINUTES: [i64; 4] = [1, 5, 15, 60];
 
@@ -34,6 +37,9 @@ pub struct Private {
     talk: Entity<Talk>,
     notices: Entity<Notices>,
     read: Loaded<AgentConversationGetOutput>,
+    who: Entity<Who>,
+    /// How wide the conversation was drawn last.
+    room: Rc<Cell<Pixels>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -42,6 +48,7 @@ impl Private {
         let talk = cx.new(|cx| Talk::new(Mode::Private, window, cx));
         let notices = cx.new(|_| Notices::new());
         let hello = cx.new(Hello::new);
+        let who = Who::here(cx);
         talk.update(cx, |talk, cx| {
             talk.hears(notices.clone(), cx);
             talk.welcome = Some(hello.into());
@@ -88,7 +95,14 @@ impl Private {
             talk,
             notices,
             read: Loaded::Waiting,
-            _subscriptions: vec![answered, changed, said],
+            _subscriptions: vec![
+                answered,
+                changed,
+                said,
+                cx.observe(&who, |_, _, cx| cx.notify()),
+            ],
+            who,
+            room: Rc::default(),
         };
         this.read(window, cx);
         this
@@ -225,18 +239,26 @@ impl Page for Private {
 
 impl Render for Private {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let highlights = self
-            .read
-            .ready()
-            .is_some_and(|read| read.highlight_preferences.is_some());
+        let read = self.read.ready();
+        let highlights = read.is_some_and(|read| read.highlight_preferences.is_some());
+        // Their names stand on them where the conversation has room for that.
+        let worded = self.room.get() >= px(WORDED);
+        let button = |id: &'static str, icon: &str, words: &str| -> Button {
+            let words = cx.text(words);
+            if worded {
+                let icon = glyph(icon);
+                small_button(id).icon(icon).worded(words)
+            } else {
+                icon_button(id, icon, words)
+            }
+        };
         let highlights = highlights.then(|| {
-            let words = cx.text("copilot.highlight.settings");
-            icon_button("highlights", "notifications", words)
+            button("highlights", "notifications", "copilot.highlight.settings")
                 .on_click(cx.listener(|this, _, window, cx| this.highlights(window, cx)))
                 .named("highlights")
         });
-        let calls = icon_button("call-settings", "call", cx.text("copilot.call.settings"))
-            .disabled(self.read.ready().is_none())
+        let calls = button("call-settings", "call", "copilot.call.settings")
+            .disabled(read.is_none())
             .on_click(cx.listener(|this, _, window, cx| {
                 if let Some(read) = this.read.ready() {
                     calls::settings(read.calling.clone(), window, cx);
@@ -248,19 +270,40 @@ impl Render for Private {
             "delete",
             cx.text("copilot.private.delete"),
         )
-        .disabled(self.read.ready().is_none())
+        .disabled(read.is_none())
         .on_click(cx.listener(|this, _, window, cx| this.remove(window, cx)))
         .named("remove-history");
+        let who = self.who.read(cx);
+        let own = cx.text("copilot.agent.title");
+        let name = who.agent.as_ref().map(|agent| agent.name.clone());
+        let words = column()
+            .flex_1()
+            .min_w_0()
+            .child(
+                heading(name.clone().map_or_else(|| own.clone(), Into::into)).line_height(px(20.)),
+            )
+            .children(name.map(|_| quiet(own, cx).line_height(px(16.)).truncate()));
+        let head = main_head(cx).child(who.face(32., cx)).child(words).child(
+            row()
+                .flex_none()
+                .gap(px(if worded { 8. } else { 4. }))
+                .children(highlights)
+                .child(calls)
+                .child(remove),
+        );
+        let (room, view) = (self.room.clone(), cx.entity().downgrade());
+        let measure = canvas(
+            move |place, _, cx| {
+                let before = room.replace(place.size.width);
+                if (before >= px(WORDED)) != (place.size.width >= px(WORDED)) {
+                    let view = view.clone();
+                    cx.defer(move |cx| _ = view.update(cx, |_, cx| cx.notify()));
+                }
+            },
+            |_, _, _, _| {},
+        );
         let body = match &self.read {
-            Loaded::Waiting => {
-                let rows = waiting_rows(5);
-                column()
-                    .w_full()
-                    .max_w(px(WIDTH))
-                    .mx_auto()
-                    .child(rows)
-                    .into_any_element()
-            }
+            Loaded::Waiting => waiting_rows(5).into_any_element(),
             Loaded::Failed(error) => {
                 let again = cx.listener(|this, _, window, cx| this.read(window, cx));
                 failed(error, again, cx).into_any_element()
@@ -268,19 +311,10 @@ impl Render for Private {
             Loaded::Ready(_) => self.talk.clone().into_any_element(),
         };
         column()
+            .relative()
             .size_full()
-            .child(
-                main_head(cx)
-                    .child(heading(cx.text("copilot.own.talk")).flex_1())
-                    .child(
-                        row()
-                            .flex_none()
-                            .gap(px(4.))
-                            .children(highlights)
-                            .child(calls)
-                            .child(remove),
-                    ),
-            )
+            .child(measure.absolute().inset_0())
+            .child(head)
             .child(div().flex_1().min_h_0().child(body))
     }
 }

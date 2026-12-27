@@ -34,6 +34,13 @@ pub fn called(cx: &App) -> SharedString {
     }
 }
 
+/// Its face for a list, as soon as that is known.
+pub fn face(size: f32, cx: &App) -> Option<AnyElement> {
+    let known = cx.try_global::<Known>()?.0.upgrade()?;
+    let agent = known.read(cx).agent.as_ref()?;
+    Some(tasks::face(agent, "idle", size).into_any_element())
+}
+
 impl Who {
     pub fn here(cx: &mut App) -> Entity<Self> {
         let known = cx.try_global::<Known>().and_then(|known| known.0.upgrade());

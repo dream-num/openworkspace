@@ -20,7 +20,7 @@ use gpui::{
     Context, Entity, IntoElement, ParentElement, Render, Styled, Subscription, Window, div, px,
 };
 use ows_ui::{
-    Named, Page, Route, Words, apart, open, page,
+    Named, Page, Route, Words, apart, beside, open, page,
     parts::{HEAD, column, row, side, side_section},
 };
 
@@ -164,9 +164,14 @@ impl Page for Own {
 }
 
 impl Render for Own {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if !is_member(cx) {
             return nobody(cx);
+        }
+        // The settings' list names these places already.
+        if beside::now(window, cx).read(cx).listed {
+            let body = self.work.view(cx).or_else(|| self.settings.view(cx));
+            return div().size_full().children(body).into_any_element();
         }
         let who = self.who.read(cx);
         let head = who.agent.as_ref().map(|agent| {

@@ -21,7 +21,7 @@ use ows_ui::{
     open,
     parts::{Parts, card, column, glyph, quiet, row, symbol, toast_problem},
     pick::small_choice_button,
-    pieces::{app_color, app_tile, soft_tile},
+    pieces::{app_color, app_tile, segment, segments, soft_tile},
 };
 use serde_json::Value;
 use std::{collections::HashMap, ops::Deref};
@@ -185,19 +185,20 @@ impl Sheet for Activity {
         let mut actions: Parts = vec![];
         let tasks = read.tasks.iter().chain(&board.sheet.earlier);
         if tasks.clone().any(|task| task.place.is_some()) {
-            let view = cx.entity();
-            let choices = vec![
-                (false, cx.text("agents.filterAll")),
-                (true, cx.text("agents.filterPlaces")),
+            let choices = [
+                ("places all", false, "agents.filterAll"),
+                ("places", true, "agents.filterPlaces"),
             ];
-            let places = board.sheet.places;
-            let button = small_choice_button("places", &places, choices, move |places, _, cx| {
-                view.update(cx, |board, cx| {
-                    board.sheet.places = places;
-                    cx.notify();
-                });
+            let shown = board.sheet.places;
+            let choices = choices.map(|(name, places, label)| {
+                segment(name, cx.text(label), shown == places, cx)
+                    .on_click(cx.listener(move |board, _, _, cx| {
+                        board.sheet.places = places;
+                        cx.notify();
+                    }))
+                    .named(name)
             });
-            actions.push(button.into_any_element());
+            actions.push(segments(cx).children(choices).into_any_element());
         }
         let chosen = match &board.sheet.whose {
             Whose::Agent(agent) => agent.clone(),

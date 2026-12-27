@@ -53,7 +53,7 @@ const ACCOUNT: &[Place] = &[
     FIRST,
     place(
         "connect",
-        "terminal",
+        "link",
         "shell.settings.connect",
         To::App("connect", ""),
     ),
@@ -158,6 +158,12 @@ const CONNECTIONS: &[Place] = &[
         To::App("agent", "models"),
     ),
 ];
+const MORE: &[Place] = &[place(
+    LEARNING,
+    "admin_panel_settings",
+    "shell.settings.learning",
+    To::App("my-learning", ""),
+)];
 const COMPUTER: Place = place(
     "computer",
     "computer",
@@ -166,6 +172,7 @@ const COMPUTER: Place = place(
 );
 const SKILLS: &str = "agent-skills";
 const SHARED: &str = "agents-shared";
+const LEARNING: &str = "my-learning";
 
 /// The addresses that lead to one of these by another name: the page's, and those the client had before.
 const ALSO: &[(&str, &str)] = &[
@@ -180,18 +187,50 @@ pub fn named(id: &str) -> &str {
     also.map_or(id, |(_, id)| id)
 }
 
+/// Whether an app is nothing but settings, as the page has it: its places stand beside this list, and it is no app of its
+/// own on the rail or among all of them.
+pub fn among(app: &str) -> bool {
+    app != "flows" && every().any(|place| matches!(place.to, To::App(of, _) if of == app))
+}
+/// Which of these an address is, and else the one that the rest of its app belongs to.
+pub fn at(route: &Route) -> Option<Place> {
+    let (app, part) = (route.part(0)?, route.part(1).unwrap_or_default());
+    let part = match (app, part) {
+        ("agent", "own-model") => "models",
+        ("agent", "permissions") => return every().find(|place| place.id == "agents").copied(),
+        _ => part,
+    };
+    let of = |named: &str| {
+        let place =
+            every().find(|place| matches!(place.to, To::App(of, at) if (of, at) == (app, named)));
+        place.copied()
+    };
+    of(part).or_else(|| of(""))
+}
+fn every() -> impl Iterator<Item = &'static Place> {
+    let all = [ACCOUNT, AGENTS, CONNECTIONS, MORE];
+    all.into_iter().flatten()
+}
+
 /// The page of an app that is drawn as the client's own part of the notices.
 pub const ATTENTION: &str = "attention";
 
+/// What the organization has switched on of what models do.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Models {
+    /// Whether the workspace has a model: what only a model makes useful is not offered without one.
+    pub there: bool,
+    /// Whether the organization learns from the work done here.
+    pub learn: bool,
+}
 /// Whom the list is for.
 #[derive(Clone, Copy, Default)]
 pub struct Whom {
     pub guest: bool,
-    /// Whether the workspace has a model: what only a model makes useful is not offered without one.
-    pub models: bool,
+    pub models: Models,
 }
 impl Whom {
-    pub fn of(workspace: &Workspace, models: bool) -> Self {
+    pub fn of(workspace: &Workspace, models: Models) -> Self {
         let here = workspace.me.workspace.as_ref();
         Self {
             guest: here.is_some_and(|here| here.role == "guest"),
@@ -211,8 +250,13 @@ pub fn groups(
         To::Added(id) => added.iter().any(|part| part.id == id),
         To::App(app, _) => {
             let there = entries.iter().any(|entry| entry.routes.contains(&app));
-            let own = app == "agent" || place.id == SHARED;
-            there && !(whom.guest && own) && (whom.models || place.id != SKILLS)
+            let own = matches!(app, "agent" | "my-learning") || place.id == SHARED;
+            let on = match place.id {
+                SKILLS => whom.models.there,
+                LEARNING => whom.models.there && whom.models.learn,
+                _ => true,
+            };
+            there && on && !(whom.guest && own)
         }
     };
     let of = |places: &'static [Place]| places.iter().filter(|place| offered(place)).copied();
@@ -221,13 +265,14 @@ pub fn groups(
         |id: &'static str| id == ATTENTION || ACCOUNT.iter().any(|place| place.to == To::Added(id));
     let others = added.iter().filter(|part| !known(part.id));
     let others = others.map(|part| place(part.id, part.icon, part.name, To::Added(part.id)));
-    let groups: [(_, Vec<_>); 4] = [
+    let groups: [(_, Vec<_>); 5] = [
         ("shell.settings.section.account", of(ACCOUNT).collect()),
         ("shell.settings.section.agents", of(AGENTS).collect()),
         (
             "shell.settings.section.connections",
             of(CONNECTIONS).collect(),
         ),
+        ("shell.settings.section.more", of(MORE).collect()),
         (
             "shell.settings.section.computer",
             [COMPUTER].into_iter().chain(others).collect(),
@@ -276,7 +321,10 @@ mod tests {
         let added = [part("sync"), part(ATTENTION), part("message-style")];
         let person = Whom {
             guest: false,
-            models: true,
+            models: Models {
+                there: true,
+                learn: false,
+            },
         };
         let account = [
             "personal",
@@ -303,10 +351,17 @@ mod tests {
                 vec!["computer", "sync"],
             ]
         );
+        // What of their work was learned from is there where the organization learns.
+        let mut learns = person;
+        learns.models.learn = true;
+        let entries = [entry("my-learning", &["my-learning"])];
+        let shown = ids(&groups(&entries, &[], learns));
+        assert!(shown.contains(&vec!["my-learning"]));
+        assert!(!ids(&groups(&entries, &[], person)).contains(&vec!["my-learning"]));
         // A guest has no agent of their own, and nobody has skills without a model.
         let guest = Whom {
             guest: true,
-            models: false,
+            models: Models::default(),
         };
         assert_eq!(
             ids(&groups(&entries, &added[..1], guest)),
@@ -316,6 +371,18 @@ mod tests {
                 vec!["computer", "sync"],
             ]
         );
+    }
+
+    #[test]
+    fn a_page_of_an_agent_is_one_of_these() {
+        let named = |link: &str| at(&Route::parse(link, "").unwrap()).map(|place| place.id);
+        assert_eq!(named("#/agent/memory"), Some("agent-memory"));
+        assert_eq!(named("#/agent/own-model"), Some("agent-models"));
+        assert_eq!(named("#/agents/activity/one"), Some("agents-activity"));
+        assert_eq!(named("#/agents/one"), Some("agents"));
+        assert_eq!(named("#/security"), Some("security"));
+        assert_eq!(named("#/agent/talk"), None);
+        assert!(among("agents") && among("connect") && !among("flows") && !among("drive"));
     }
 
     #[test]

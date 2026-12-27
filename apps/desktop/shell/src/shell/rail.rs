@@ -2,7 +2,7 @@
 //! the middle under it; and narrow, the icon stands alone and says its name under the pointer.
 
 use super::{At, Grip, Shell};
-use crate::account::account_button;
+use crate::{account::account_button, settings::among};
 use gpui::{
     AnyElement, App, Context, Div, Entity, FontWeight, Pixels, Role, SharedString, Window, div,
     prelude::*, px,
@@ -147,10 +147,14 @@ impl Shell {
     ) -> impl IntoElement + use<> {
         let paint = cx.paint();
         let entries = self.entries.clone();
-        let of = |id: &str| entries.iter().position(|entry| entry.id == id);
+        let of = |id: &str| {
+            entries
+                .iter()
+                .position(|entry| entry.id == id && !among(id))
+        };
         let mut stand: Vec<usize> = self.on_rail().iter().filter_map(|id| of(id)).collect();
         // The one that is open is there as long as it is.
-        let open = self.app_of(&self.at);
+        let open = self.app_of(&self.at).filter(|open| !self.is_setting(*open));
         let more = usize::from(open.is_some_and(|open| !stand.contains(&open)));
         let Room { tile, gap, holds } = room(names(width), window, stand.len() + more);
         let mut left = stand.split_off(holds.min(stand.len()));
@@ -318,6 +322,7 @@ impl Shell {
         let paint = cx.paint();
         let at = mark.at;
         let open = match self.app_of(&self.at) {
+            Some(app) if self.is_setting(app) => at == At::Settings,
             Some(app) => at == At::App(app),
             None => self.at == at,
         };

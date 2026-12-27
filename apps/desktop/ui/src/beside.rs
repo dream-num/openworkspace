@@ -7,7 +7,7 @@ use crate::{
     route::Route,
     workspace::{Opened, Workspace, open},
 };
-use gpui::{AnyView, App, Entity, EventEmitter, Pixels, SharedString, Window, px};
+use gpui::{AnyElement, AnyView, App, Entity, EventEmitter, Pixels, SharedString, Window, px};
 use std::{rc::Rc, sync::Mutex};
 
 /// A panel an app brings. It is a [`Page`](crate::Page) like any other: `go` gets the address it was asked for.
@@ -17,6 +17,10 @@ pub struct Beside {
     pub id: &'static str,
     /// What the button that opens it is called now.
     pub name: fn(&App) -> SharedString,
+    /// The face of whoever answers there, as large as asked, once it is known.
+    pub face: fn(f32, &App) -> Option<AnyElement>,
+    /// Whether a place shows the same as it, and more: there its button is not drawn, and the panel closes.
+    pub whole: fn(&Route) -> bool,
     /// The module of the workspace it belongs to.
     pub module: &'static str,
     pub page: fn(&mut Window, &mut App) -> Box<dyn Opened>,
@@ -46,6 +50,8 @@ pub struct Now {
     /// The app that this is a place of: its id, and the text id of its name. A file has none.
     pub app: Option<(&'static str, &'static str)>,
     pub beside: Option<&'static str>,
+    /// The list of the settings stands at the left of the app that is open, which then draws none of its own.
+    pub listed: bool,
     /// How wide a place that stands alone is, such as a file, with the app that stays at its left.
     pub wide: Pixels,
     /// What the app that is open brings into the assistant beside it, and whether its tool is what the panel shows.

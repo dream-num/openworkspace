@@ -214,10 +214,12 @@ fn rail(look: &str, language: Language) {
     tour.click("app all");
     tour.click("card copilot");
     read(&mut tour);
+    // The page of the assistant shows the same as the panel, and more: its own button makes it small again.
+    assert!(!tour.sees("beside copilot"));
     tour.shot("star-whole");
-    tour.click("beside copilot");
+    tour.click("dock");
+    tour.wait("beside copilot");
     read(&mut tour);
-    tour.wait("app all");
     tour.shot("star-back");
 }
 

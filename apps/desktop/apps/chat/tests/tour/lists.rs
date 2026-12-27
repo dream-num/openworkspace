@@ -34,7 +34,7 @@ fn lists(look: &str, language: Language, mark: &str) {
     tour.wait("own-agent");
     tour.shot("home");
     tour.click("own-agent");
-    led(&mut tour, "#/agent/talk");
+    led(&mut tour, "#/chat/agent");
     // The notice of the mention comes in its own time and lies over the buttons of Home: it comes and goes first.
     tour.until("the mention", |_| {
         let mentions = ask(&sample.me, "chat.mention.list", json!({ "limit": 5 }));

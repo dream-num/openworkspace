@@ -3,10 +3,13 @@
 
 use crate::{activity::Activity, draw::nothing};
 use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, Window, div,
-    prelude::*, px,
+    AnyElement, App, Context, Div, Entity, IntoElement, ParentElement, Role, SharedString, Styled,
+    Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::Disableable;
+use gpui_component::{
+    Disableable,
+    input::{InputEvent, InputState},
+};
 use ows_api::identity::{
     SharedagentCreate, SharedagentCreateInput, SharedagentList, SharedagentListInput,
     SharedagentUpdate, SharedagentUpdateInput,
@@ -17,9 +20,13 @@ use ows_api::identity::{
 use ows_ui::{
     Named, Paints, Route, Words,
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
-    cards::{Tone, block, line, lines, listed, note, state},
+    cards::{Tone, block, line, lines, note, state},
+    cut::cut,
     form::{Choice, Form, choices},
-    parts::{Ask, Parts, column, empty, glyph, quiet, row, symbol, toast},
+    parts::{
+        Ask, Parts, Pressed, card, column, empty, glyph, input, quiet, quiet_cut, row, symbol,
+        toast,
+    },
     people::{Face, agent as face, person},
     who::{self, Card, Knows},
 };
@@ -42,7 +49,11 @@ const COLORS: [&str; 6] = [
 ];
 const EYES: &str = "#202124";
 
-pub struct Shared;
+pub struct Shared {
+    /// What is looked for among them.
+    find: Entity<InputState>,
+    _hears: Subscription,
+}
 
 pub struct Kept {
     accounts: Vec<Account>,
@@ -105,7 +116,29 @@ fn standing(account: &Account, cx: &App) -> AnyElement {
     state(cx.text(id), tone, cx).into_any_element()
 }
 
+/// How wide the columns are that do not grow, as the page has them: the state, and the sign that a line opens.
+const STATE: f32 = 104.;
+const OPENS: f32 = 20.;
+/// A cell that takes its share of what is left.
+fn cell(share: f32) -> Div {
+    let cell = div().min_w_0();
+    cell.flex_grow(share).flex_shrink_1().flex_basis(px(0.))
+}
+
 impl Shared {
+    pub fn new(window: &mut Window, cx: &mut Context<Board<Self>>) -> Self {
+        let find =
+            cx.new(|cx| InputState::new(window, cx).placeholder(cx.text("agents.shared.filter")));
+        let hears = cx.subscribe(&find, |_, _, event: &InputEvent, cx| {
+            if matches!(event, InputEvent::Change) {
+                cx.notify();
+            }
+        });
+        Self {
+            find,
+            _hears: hears,
+        }
+    }
     /// Opens one of them, as a link does.
     pub fn show(
         board: &mut Board<Self>,
@@ -141,83 +174,133 @@ impl Sheet for Shared {
         vec![new.into_any_element()]
     }
 
-    fn draw(_: &Board<Self>, read: &Kept, _: &mut Window, cx: &mut Context<Board<Self>>) -> Body {
+    fn draw(
+        board: &Board<Self>,
+        read: &Kept,
+        _: &mut Window,
+        cx: &mut Context<Board<Self>>,
+    ) -> Body {
         if read.accounts.is_empty() {
             let none = cx.text("agents.shared.none");
             return Body::Parts(vec![nothing("group", none, cx).into_any_element()]);
         }
-        let rows = read.accounts.iter().map(|account| {
-            let opens = symbol("chevron_right").size(px(18.)).into_any_element();
-            let owner = &account.responsible;
-            let name = div()
-                .min_w_0()
-                .truncate()
-                .child(ows_ui::cut::cut(owner.name.clone()));
-            let whose = row()
-                .relative()
-                .min_w_0()
-                .gap(px(6.))
-                .text_size(px(13.))
+        let words = board.sheet.find.read(cx).value().trim().to_lowercase();
+        let has = |text: &str| text.to_lowercase().contains(&words);
+        let shown = read.accounts.iter().filter(|account| {
+            has(&account.name) || has(&unit(account, cx)) || has(&account.responsible.name)
+        });
+        let shown: Vec<_> = shown.collect();
+        let finds = div()
+            .relative()
+            .w_full()
+            .child(input(&board.sheet.find, cx).aria_label(cx.text("agents.shared.filter")))
+            .named("find-shared");
+        let mut parts: Parts = vec![finds.into_any_element()];
+        if shown.is_empty() {
+            let none = cx.text("agents.shared.noMatch");
+            parts.push(nothing("group", none, cx).into_any_element());
+            return Body::Parts(parts);
+        }
+        // Beside the details there is room for the names alone.
+        let narrow = board.is_beside().is_some();
+        let rows = shown
+            .into_iter()
+            .map(|account| line_of(account, narrow, cx));
+        let rows: Parts = rows.collect();
+        let paint = cx.paint();
+        let head = (!narrow).then(|| {
+            let named = |share: f32, id: &str| cell(share).truncate().child(cx.text(id));
+            row()
+                .w_full()
+                .px(px(20.))
+                .py(px(10.))
+                .gap(px(16.))
+                .bg(paint.surface_container_low)
+                .text_size(px(12.))
                 .font_weight(ows_ui::MEDIUM)
-                .child(person(&owner.id, owner.name.clone(), None, 20., cx).plain())
-                .child(name)
-                // A press is the line's own.
-                .knows(Card::person(&owner.id, &owner.name))
-                .named(format!("who {}", owner.name));
-            let place = quiet(format!("{} \u{00b7}", unit(account, cx)), cx);
-            let words = column()
-                .flex_1()
-                .min_w_0()
-                .gap(px(2.))
+                .text_color(paint.on_surface_variant)
+                .child(named(2., "agents.account.name"))
+                .child(named(1., "agents.shared.unit"))
+                .child(named(1.2, "agents.shared.owner"))
                 .child(
                     div()
-                        .font_weight(ows_ui::MEDIUM)
-                        .child(account.name.clone()),
+                        .flex_none()
+                        .w(px(STATE))
+                        .child(cx.text("agents.shared.status")),
                 )
-                .children(
-                    Some(account.purpose.clone())
-                        .filter(|text| !text.is_empty())
-                        .map(|text| quiet(text, cx)),
-                )
-                .child(
-                    row()
-                        .min_w_0()
-                        .gap(px(6.))
-                        .child(place.flex_none())
-                        .child(whose),
-                );
-            let back = row()
-                .flex_none()
-                .gap(px(6.))
-                .child(standing(account, cx))
-                .child(opens);
-            let id = account.id.clone();
-            div()
-                .id(SharedString::from(&account.id))
-                .relative()
-                .w_full()
-                .mx(px(-8.))
-                .px(px(8.))
-                .rounded(px(6.))
-                .cursor_pointer()
-                .hover(|row| row.bg(cx.paint().state_hover))
-                .child(
-                    row()
-                        .w_full()
-                        .py(px(8.))
-                        .gap(px(12.))
-                        .child(picture(account, 36.))
-                        .child(words)
-                        .child(back),
-                )
-                .on_click(cx.listener(move |board, _, window, cx| {
-                    Shared::show(board, id.clone(), window, cx);
-                }))
-                .named(format!("shared {}", account.name))
-                .into_any_element()
+                .child(div().flex_none().w(px(OPENS)))
         });
-        Body::Parts(vec![listed(rows.collect(), cx).into_any_element()])
+        let list = card(cx).w_full().overflow_hidden().children(head);
+        parts.push(list.child(lines(rows, cx)).into_any_element());
+        Body::Parts(parts)
     }
+}
+
+/// One of them as a line of the list: what it is, where it belongs, who answers for it and whether it works.
+fn line_of(account: &Account, narrow: bool, cx: &mut Context<Board<Shared>>) -> AnyElement {
+    let owner = &account.responsible;
+    let whose = row()
+        .relative()
+        .min_w_0()
+        .gap(px(8.))
+        .child(person(&owner.id, owner.name.clone(), None, 24., cx).plain())
+        .child(
+            div()
+                .min_w_0()
+                .truncate()
+                .font_weight(ows_ui::MEDIUM)
+                .child(cut(owner.name.clone())),
+        )
+        // A press is the line's own.
+        .knows(Card::person(&owner.id, &owner.name))
+        .named(format!("who {}", owner.name));
+    let about = Some(account.purpose.clone()).filter(|text| !text.is_empty());
+    let what = row()
+        .min_w_0()
+        .gap(px(12.))
+        .child(picture(account, 40.))
+        .child(
+            column()
+                .flex_1()
+                .min_w_0()
+                .child(
+                    div()
+                        .truncate()
+                        .font_weight(ows_ui::MEDIUM)
+                        .child(cut(account.name.clone())),
+                )
+                .children(about.map(|text| quiet_cut(text, cx).truncate())),
+        );
+    let id = account.id.clone();
+    let opens = symbol("chevron_right").size(px(18.));
+    row()
+        .id(SharedString::from(&account.id))
+        .role(Role::Button)
+        .aria_label(account.name.clone())
+        .relative()
+        .w_full()
+        .px(px(20.))
+        .py(px(12.))
+        .gap(px(16.))
+        .pressed(cx.paint().primary)
+        .hover(|row| row.bg(cx.paint().state_hover))
+        .child(cell(2.).child(what))
+        .when(!narrow, |line| {
+            let unit = cell(1.).truncate().child(cut(unit(account, cx)));
+            line.child(unit).child(cell(1.2).child(whose))
+        })
+        .child(
+            row()
+                .flex_none()
+                .when(!narrow, |state| state.w(px(STATE)))
+                .child(standing(account, cx)),
+        )
+        .child(row().flex_none().w(px(OPENS)).justify_end().child(opens))
+        .on_click(cx.listener(move |board, _, window, cx| {
+            Shared::show(board, id.clone(), window, cx);
+        }))
+        .named(format!("shared {}", account.name))
+        .into_any_element()
 }
 
 fn kept(api: &ows_client::Api) -> ows_ui::Answer<Kept> {

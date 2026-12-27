@@ -11,6 +11,8 @@ pub enum Place {
     Threads,
     Search(Terms),
     App(String),
+    /// The conversation with the person's own agent, and the notice in it that was asked for.
+    Agent(Option<String>),
     Room(RoomPlace),
 }
 
@@ -37,7 +39,7 @@ impl Group {
             Place::Starred => Self::Starred,
             Place::Browse => Self::Browse,
             Place::Search(_) => Self::Search,
-            Place::App(_) | Place::Room(_) => return None,
+            Place::App(_) | Place::Agent(_) | Place::Room(_) => return None,
         })
     }
     /// The list a group shows what was found in.
@@ -86,6 +88,7 @@ impl Place {
             (Some("starred"), _) => Self::Starred,
             (Some("browse"), _) => Self::Browse,
             (Some("threads"), _) => Self::Threads,
+            (Some("agent"), None) => Self::Agent(given("notice")),
             (Some("apps"), Some(app)) => Self::App(app.to_owned()),
             (Some("search"), _) => Self::Search(Terms {
                 words: given("q").unwrap_or_default(),
@@ -128,6 +131,13 @@ impl Place {
             Self::Browse => Route::of(["chat", "browse"]),
             Self::Threads => Route::of(["chat", "threads"]),
             Self::App(app) => Route::of(["chat", "apps", app]),
+            Self::Agent(notice) => {
+                let route = Route::of(["chat", "agent"]);
+                match notice {
+                    Some(notice) => route.with("notice", notice),
+                    None => route,
+                }
+            }
             Self::Search(terms) => terms.route(),
             Self::Room(place) => place.route(),
         }
@@ -215,6 +225,8 @@ mod tests {
             "#/chat",
             "#/chat/mentions",
             "#/chat/apps/drive",
+            "#/chat/agent",
+            "#/chat/agent?notice=one",
             "#/chat/c/room",
             "#/chat/c/room/t/root/m/reply",
             "#/chat/c/room/m/message",

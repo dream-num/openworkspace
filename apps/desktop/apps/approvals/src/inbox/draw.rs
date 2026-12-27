@@ -28,6 +28,9 @@ use ows_ui::{
 };
 use std::collections::BTreeSet;
 
+/// How wide the requests are in Studio.
+const WIDE: f32 = 960.;
+
 impl Inbox {
     pub fn title(&self, cx: &App) -> SharedString {
         if self.records {
@@ -567,7 +570,12 @@ impl Inbox {
         let body = match self.instead(cx) {
             Some(instead) => body.child(instead),
             None => {
-                let cards = self.items().iter().map(|item| self.draw_card(item, cx));
+                // In Studio they grow no wider than on the page.
+                let cards = self.items().iter().map(|item| {
+                    let card = self.draw_card(item, cx);
+                    let place = column().flex_none().w_full().child(card);
+                    place.when(self.inside, |place| place.max_w(px(WIDE)))
+                });
                 let cards: Vec<_> = cards.collect();
                 let tools = (!self.inside).then(|| self.draw_tools(cx));
                 body.children(tools).children(cards)

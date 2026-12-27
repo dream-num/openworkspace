@@ -95,7 +95,7 @@ use ows_ui::{
     apart::{Kind, Pressed, open_apart},
     clear,
     edge::Limits,
-    open, page,
+    inside, open, page,
     parts::{column, empty, failed, heading, icon_button, main_head, quiet, row, waiting},
     workspace::{Neighbor, Opened},
 };
@@ -153,6 +153,8 @@ pub struct Chat {
     found: Option<Entity<Found>>,
     /// What another app told, where that is open, and how much of it is unread.
     feed: Option<Entity<Feed>>,
+    /// The conversation with the person's own agent, which the assistant's app draws.
+    own: Option<Box<dyn Opened>>,
     /// What an agent was asked, where that is open in the place of the conversation.
     run: Option<Entity<Run>>,
     counts: Entity<Counts>,
@@ -231,6 +233,7 @@ impl Chat {
             wide: false,
             menu: None,
             pressed: None,
+            own: None,
             holds_room: false,
             leaves: false,
             calling: false,
@@ -581,6 +584,10 @@ impl Chat {
                 let feed = self.feed.clone().map(|feed| feed.into_any_element());
                 return feed.unwrap_or_else(|| Self::nothing_open(cx));
             }
+            Place::Agent(_) => {
+                let own = self.own.as_ref().map(|own| own.view().into_any_element());
+                return own.unwrap_or_else(|| Self::nothing_open(cx));
+            }
             Place::Room(place) => place,
             _ => return Self::nothing_open(cx),
         };
@@ -629,12 +636,6 @@ struct Shares {
 
 impl Page for Chat {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
-        if route.part(1) == Some("agent") {
-            // The page has the person's agent here. In this client the agent is an app of its own.
-            let query = route.query.clone();
-            let path = vec!["agent".into(), "talk".into()];
-            return open(Route { path, query }, window, cx);
-        }
         match route.get("create") {
             Some("conversation") => self.new_conversation(window, cx),
             Some("space") => self.new_space(window, cx),
@@ -659,16 +660,31 @@ impl Page for Chat {
                 return;
             }
         }
+        if matches!(place, Place::Agent(_)) {
+            let own = self.own.take();
+            let own = own.or_else(|| Some(inside::page("chat", "agent")?(window, cx)));
+            if let Some(own) = &own {
+                own.go(&place.route(), window, cx);
+            }
+            self.own = own;
+        }
         if place == self.place {
             return;
         }
         let before = std::mem::replace(&mut self.place, place.clone());
+        let with_agent = matches!(place, Place::Agent(_));
+        if let Some(own) = &self.own
+            && with_agent != matches!(before, Place::Agent(_))
+        {
+            own.shown(with_agent, window, cx);
+        }
         let open_now = match &place {
             Place::Room(place) => Some((place.room.clone(), place.thread.clone())),
             _ => None,
         };
         self.home.update(cx, |home, cx| {
             home.open = open_now;
+            home.with_agent = with_agent;
             cx.notify();
         });
         if let Place::App(app) = &place {
@@ -707,6 +723,11 @@ impl Page for Chat {
     fn waiting(&self, cx: &App) -> usize {
         self.book.read(cx).waiting()
     }
+    fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if let (Place::Agent(_), Some(own)) = (&self.place, &self.own) {
+            own.shown(shown, window, cx);
+        }
+    }
     fn title(&self, cx: &App) -> Option<SharedString> {
         self.shown_room(cx).map(|room| room.name(cx))
     }
@@ -719,7 +740,7 @@ impl Page for Chat {
         other: Option<Neighbor>,
         cx: &mut Context<Self>,
     ) -> Option<(Pixels, Limits)> {
-        let other = other.filter(|_| matches!(self.place, Place::Room(_)));
+        let other = other.filter(|_| matches!(self.place, Place::Room(_) | Place::Agent(_)));
         let stands = other.map(|other| {
             let usual = (other.room * 0.34).clamp(px(320.), px(440.));
             other.leaves(usual, 320., 800.)
@@ -732,7 +753,7 @@ impl Page for Chat {
         stands
     }
     fn keeps(&self, route: &Route) -> bool {
-        matches!(Place::read(route), Place::Room(_))
+        matches!(Place::read(route), Place::Room(_) | Place::Agent(_))
     }
 }
 
@@ -743,7 +764,7 @@ impl Render for Chat {
         let main = (!shares.covers).then(|| {
             let main = self.main(&shares, cx);
             // An urgent notice lies over the list and not over what is read beside it.
-            let reads = lists && matches!(self.place, Place::Room(_));
+            let reads = lists && matches!(self.place, Place::Room(_) | Place::Agent(_));
             let place = div().relative().flex_1().min_w_0().h_full();
             place.children(reads.then(clear::side)).child(main)
         });

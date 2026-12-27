@@ -18,7 +18,7 @@ mod scope;
 mod shown;
 mod ways;
 
-use crate::shell::Appearance;
+use crate::{settings::Models, shell::Appearance};
 use ask::Found;
 use filters::{Chip, Filters, Picked, Span};
 use gpui::{
@@ -78,7 +78,7 @@ pub struct Search {
     entries: Rc<Vec<Entry>>,
     administers: bool,
     /// Whether the workspace has a model: some of the settings are there only with one.
-    models: bool,
+    models: Models,
     input: Entity<InputState>,
     scope: Scope,
     /// Each scope has its own, for when the person comes back to it.
@@ -135,7 +135,7 @@ impl Search {
     pub fn new(
         entries: Rc<Vec<Entry>>,
         administers: bool,
-        models: bool,
+        models: Models,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {

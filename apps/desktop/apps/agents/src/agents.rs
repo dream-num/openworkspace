@@ -7,7 +7,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 use ows_ui::{
-    Named, Page, Route, Words, Workspace,
+    Named, Page, Route, Words, Workspace, beside,
     board::Board,
     open,
     parts::{side, side_head, side_row, side_section, symbol},
@@ -86,7 +86,7 @@ impl Page for Agents {
                 self.open = Open::Shared;
                 let board = self
                     .shared
-                    .get_or_insert_with(|| cx.new(|cx| Board::new(window, cx, |_, _| Shared)));
+                    .get_or_insert_with(|| cx.new(|cx| Board::new(window, cx, Shared::new)));
                 if let Some(id) = chosen {
                     board.update(cx, |board, cx| Shared::show(board, id, window, cx));
                 }
@@ -106,12 +106,16 @@ impl Page for Agents {
 }
 
 impl Render for Agents {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = match self.open {
             Open::Access => self.access.clone().map(IntoElement::into_any_element),
             Open::Activity => self.activity.clone().map(IntoElement::into_any_element),
             Open::Shared => self.shared.clone().map(IntoElement::into_any_element),
         };
+        // The settings' list names these places already.
+        if beside::now(window, cx).read(cx).listed {
+            return div().size_full().children(view);
+        }
         let mut rows = vec![
             self.row(
                 "access",

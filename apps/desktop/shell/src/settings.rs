@@ -10,7 +10,7 @@ pub(crate) mod told;
 
 pub use elsewhere::arrived;
 pub(crate) use elsewhere::{Elsewhere, Invitation};
-pub(crate) use list::{ATTENTION, Place, To, Whom, groups};
+pub(crate) use list::{ATTENTION, Models, Place, To, Whom, among, groups};
 
 use crate::{computer::Computer, shell::Ended};
 use gpui::{
@@ -25,7 +25,7 @@ use ows_api::{
     organization::{PeopleGet, PeopleGetInput, people_get::PeopleItem},
 };
 use ows_ui::{
-    Calls, Entry, Named, News, Paints, SettingsPart, Words, Workspace, marks,
+    Calls, Entry, Named, News, Paints, Route, SettingsPart, Words, Workspace, beside, marks,
     offer::leave,
     open,
     parts::{
@@ -55,9 +55,11 @@ const WIDTH: f32 = 832.;
 pub struct Settings {
     entries: Rc<Vec<Entry>>,
     /// Whether the workspace has a model, for what is only useful with one.
-    models: bool,
+    models: Models,
     /// What is open of the list, by its id.
     open: Place,
+    /// The page of an app that is nothing but settings, while it is what is open.
+    page: Option<AnyView>,
     /// The views the apps bring, each made once.
     views: HashMap<&'static str, AnyView>,
     profile: Entity<Profile>,
@@ -77,7 +79,7 @@ impl Settings {
     pub fn new(
         preferences: PreferencesGetOutput,
         entries: Rc<Vec<Entry>>,
-        models: bool,
+        models: Models,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -100,6 +102,7 @@ impl Settings {
         region.update(cx, |region, cx| region.read(window, cx));
         Self {
             open: list::FIRST,
+            page: None,
             standing: Standing::default(),
             elsewhere: Elsewhere::default(),
             menu: cx.focus_handle(),
@@ -129,7 +132,7 @@ impl Settings {
         }
         cx.call::<OnboardingGet>(OnboardingGetInput {}, |this, answer, _| {
             this.standing.steps = answer.map_or(0, |answer| {
-                steps_left(&answer, this.standing.is_guest, this.models)
+                steps_left(&answer, this.standing.is_guest, this.models.there)
             });
         });
     }
@@ -149,6 +152,22 @@ impl Settings {
             self.press(place, window, cx);
         }
     }
+    /// Puts the page of such an app beside the list, at the address given.
+    pub fn hold(&mut self, route: &Route, page: AnyView, cx: &mut Context<Self>) {
+        if let Some(place) = list::at(route) {
+            self.open = place;
+        }
+        self.page = Some(page);
+        cx.notify();
+    }
+    /// The settings themselves are open again: what was looked at last, or else their first page.
+    pub fn alone(&mut self, cx: &mut Context<Self>) {
+        self.page = None;
+        if matches!(self.open.to, To::App(..)) {
+            self.open = list::FIRST;
+        }
+        cx.notify();
+    }
     fn press(&mut self, place: Place, window: &mut Window, cx: &mut Context<Self>) {
         match place.to {
             To::App(..) => return open(place.route(), window, cx),
@@ -157,6 +176,7 @@ impl Settings {
             To::Own(_) => {}
         }
         self.open = place;
+        self.page = None;
         cx.notify();
     }
     /// Makes the view an app brings, the first time it is opened.
@@ -270,7 +290,10 @@ impl Settings {
     fn row(&self, place: Place, cx: &mut Context<Self>) -> AnyElement {
         let label = cx.text(place.name);
         let icon = if place.icon == marks::STAR {
-            marks::star(18.)
+            // Its own face, as soon as it is known.
+            let agent = beside::all(cx).into_iter();
+            let face = agent.filter_map(|one| (one.face)(18., cx)).next();
+            face.unwrap_or_else(|| marks::star(18.))
         } else {
             symbol(place.icon).size(px(18.)).into_any_element()
         };
@@ -309,13 +332,9 @@ fn steps_left(progress: &OnboardingGetOutput, is_guest: bool, models: bool) -> u
     left.filter(|step| shown.contains(&step.as_str())).count()
 }
 
-impl Render for Settings {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut rows = vec![];
-        for (title, places) in self.groups(cx) {
-            rows.push(side_section(cx.text(title)).into_any_element());
-            rows.extend(places.into_iter().map(|place| self.row(place, cx)));
-        }
+impl Settings {
+    /// What is open of those that are drawn here, under its head.
+    fn draw_open(&self, cx: &mut Context<Self>) -> Div {
         let view = match self.open.to {
             To::Added(id) => self.views.get(id),
             To::Own(Part::Notices) => self.views.get(ATTENTION),
@@ -326,12 +345,25 @@ impl Render for Settings {
             (None, To::Own(part)) => self.own_part(part, cx),
             (None, _) => div().into_any_element(),
         };
-        let content = column()
-            .flex_1()
-            .min_w_0()
-            .h_full()
+        column()
+            .size_full()
             .child(main_head(cx).child(heading(cx.text(self.open.name))))
-            .child(pieces::ground(cx).child(div().flex_1().min_h_0().child(body)));
+            .child(pieces::ground(cx).child(div().flex_1().min_h_0().child(body)))
+    }
+}
+
+impl Render for Settings {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let mut rows = vec![];
+        for (title, places) in self.groups(cx) {
+            rows.push(side_section(cx.text(title)).into_any_element());
+            rows.extend(places.into_iter().map(|place| self.row(place, cx)));
+        }
+        let content = match self.page.clone() {
+            Some(page) => page.into_any_element(),
+            None => self.draw_open(cx).into_any_element(),
+        };
+        let content = div().flex_1().min_w_0().h_full().child(content);
         let rows = div()
             .id("settings-list")
             .flex_1()
