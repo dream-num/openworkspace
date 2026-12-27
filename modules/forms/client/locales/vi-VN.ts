@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "Đề nghị hoàn phí và mua hàng",
   "forms.template.form.expense-request.subtitle": "Công việc",
   "forms.template.form.knowledge-quiz.name": "Bài kiểm tra kiến thức",
-  "forms.template.form.knowledge-quiz.subtitle": "Học tập"
+  "forms.template.form.knowledge-quiz.subtitle": "Học tập",
+  "forms.share.viewer": "Xem bảng câu trả lời",
+  "forms.share.editor": "Chỉnh sửa biểu mẫu và câu trả lời",
+  "forms.share.manager": "Quản lý quyền truy cập bảng",
+  "forms.share.commenter": "Nhận xét trên bảng",
+  "forms.share.viewerHint": "Đọc toàn bộ bảng được liên kết, bao gồm mọi câu trả lời.",
+  "forms.share.editorHint": "Chỉnh sửa câu hỏi và bảng được liên kết, bao gồm cả câu trả lời."
 };

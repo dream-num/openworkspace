@@ -1447,5 +1447,6 @@ export default {
   "chat.post.restricted": "دسترسی به {count, number} منبع محدود است",
   "chat.secretary.invalidPost": "منشی شما نتوانست کارت را بسازد. دوباره درخواست کنید.",
   "chat.widget.messages.description": "آنچه دیگران برایتان نوشته‌اند، برای هر نفر یک حباب، با امکان پاسخ در همان‌جا.",
-  "chat.widget.messages.label": "گپ"
+  "chat.widget.messages.label": "گپ",
+  "chat.shared.commenter": "امکان نظر دادن"
 };

@@ -1447,5 +1447,6 @@ export default {
   "chat.post.restricted": "리소스 {count, number}개에 대한 접근이 제한됩니다",
   "chat.secretary.invalidPost": "비서가 카드를 만들지 못했습니다. 다시 요청하세요.",
   "chat.widget.messages.description": "받은 메시지를 사람마다 말풍선 하나로 보여 주며, 그 자리에서 답장할 수 있습니다.",
-  "chat.widget.messages.label": "채팅"
+  "chat.widget.messages.label": "채팅",
+  "chat.shared.commenter": "댓글 가능"
 };

@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "Wniosek o zwrot kosztów i zakup",
   "forms.template.form.expense-request.subtitle": "Praca",
   "forms.template.form.knowledge-quiz.name": "Test wiedzy",
-  "forms.template.form.knowledge-quiz.subtitle": "Edukacja"
+  "forms.template.form.knowledge-quiz.subtitle": "Edukacja",
+  "forms.share.viewer": "Wyświetlanie tabeli odpowiedzi",
+  "forms.share.editor": "Edytowanie formularza i odpowiedzi",
+  "forms.share.manager": "Zarządzanie dostępem do tabeli",
+  "forms.share.commenter": "Komentowanie tabeli",
+  "forms.share.viewerHint": "Odczyt całej powiązanej tabeli wraz ze wszystkimi odpowiedziami.",
+  "forms.share.editorHint": "Edytowanie pytań i powiązanej tabeli wraz z odpowiedziami."
 };

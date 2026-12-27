@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "Demande de remboursement et d’achat",
   "forms.template.form.expense-request.subtitle": "Travail",
   "forms.template.form.knowledge-quiz.name": "Test de connaissances",
-  "forms.template.form.knowledge-quiz.subtitle": "Formation"
+  "forms.template.form.knowledge-quiz.subtitle": "Formation",
+  "forms.share.viewer": "Consulter le tableau des réponses",
+  "forms.share.editor": "Modifier le formulaire et les réponses",
+  "forms.share.manager": "Gérer l’accès au tableau",
+  "forms.share.commenter": "Commenter le tableau",
+  "forms.share.viewerHint": "Lire l’ensemble du tableau associé, y compris toutes les réponses.",
+  "forms.share.editorHint": "Modifier les questions et le tableau associé, y compris les réponses.",
 };

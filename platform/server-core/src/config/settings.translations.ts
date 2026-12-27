@@ -151,6 +151,11 @@ export default {
       label: "個人介面配置",
       description: "以介面套件 ID 為索引鍵的 JSON，記錄個人配置偏好，例如在導覽列釘選或取消釘選的應用程式。",
     },
+    "workspace.brand.sound": {
+      label: "提示音效包",
+      description: "語音直達、通話鈴聲與會議室提示音使用的內建合成音效風格：crystal（預設，靈動水晶 C 大調）、marimba（溫潤木琴 F 大調）、rhodes（暖電鋼琴 D 大調）。全部在瀏覽器本機即時合成，不依賴外部音訊檔案。",
+      options: { "crystal": "靈動水晶（預設）", "marimba": "溫潤木琴", "rhodes": "暖電鋼琴" },
+    },
     "workspace.bus": {
       label: "訊息匯流排",
       description: "單機預設使用記憶體。叢集請共用 Redis 或相容的 Valkey，位址以 redis:// 或 rediss:// 開頭。多個節點以逗號分隔。位址可能包含密碼。",
@@ -629,6 +634,11 @@ export default {
     "workspace.interface.layout": {
       label: "個人介面佈局",
       description: "以介面套件 ID 為鍵的 JSON，記錄個人佈局偏好，例如在導覽列固定或取消固定的應用程式。",
+    },
+    "workspace.brand.sound": {
+      label: "提示音效包",
+      description: "語音直達、來電鈴聲與會議室提示音使用的內置合成音效風格：crystal（預設，靈動水晶 C 大調）、marimba（溫潤木琴 F 大調）、rhodes（暖電鋼琴 D 大調）。全部在瀏覽器本地即時合成，毋須外部音訊檔案。",
+      options: { "crystal": "靈動水晶（預設）", "marimba": "溫潤木琴", "rhodes": "暖電鋼琴" },
     },
     "workspace.bus": {
       label: "訊息總線",
@@ -1109,6 +1119,11 @@ export default {
       label: "個人の画面レイアウト",
       description: "ナビゲーションバーでのアプリの固定や解除など、個人のレイアウト設定をインターフェースパック ID ごとに保存する JSON です。",
     },
+    "workspace.brand.sound": {
+      label: "サウンドパック",
+      description: "音声呼び出し、着信音、会議のチャイムに使われる内蔵シンセサイザー音響テーマ：crystal（既定、軽やかなハ長調のチャイム）、marimba（温かみのあるヘ長調の木製打楽器）、rhodes（滑らかなニ長調のエレクトリックピアノ和音）。外部音声ファイルを使わず、ブラウザ内でローカル合成されます。",
+      options: { "crystal": "クリスタル（既定）", "marimba": "マリンバ", "rhodes": "ローズ" },
+    },
     "workspace.bus": {
       label: "メッセージバス",
       description: "単一マシンでは既定でメモリを使います。クラスターでは redis:// または rediss:// で始まる共有 Redis または互換 Valkey のアドレスを指定します。ノードはカンマで区切ります。アドレスにはパスワードが含まれる場合があります。",
@@ -1587,6 +1602,11 @@ export default {
     "workspace.interface.layout": {
       label: "개인 인터페이스 레이아웃",
       description: "탐색 막대에 고정하거나 해제한 앱 등 개인 레이아웃 설정을 인터페이스 팩 ID별로 저장하는 JSON입니다.",
+    },
+    "workspace.brand.sound": {
+      label: "사운드 팩",
+      description: "음성 호출, 통화 벨소리, 회의 알림음에 사용하는 내장 합성 음향 테마입니다. crystal(기본값, 청아한 다장조 차임), marimba(따뜻한 바장조 목재 타악기), rhodes(부드러운 라장조 일렉트릭 피아노 코드) 중 선택합니다. 외부 오디오 파일 없이 브라우저에서 로컬로 합성됩니다.",
+      options: { "crystal": "크리스탈(기본값)", "marimba": "마림바", "rhodes": "로즈" },
     },
     "workspace.bus": {
       label: "메시지 버스",
@@ -2067,6 +2087,11 @@ export default {
       label: "Disposition personnelle de l’interface",
       description: "Préférences personnelles au format JSON par ID de pack, comme les applications épinglées ou détachées de la barre de navigation.",
     },
+    "workspace.brand.sound": {
+      label: "Pack sonore",
+      description: "Thème acoustique synthétisé utilisé pour l’appel vocal, les sonneries et les carillons de réunion : crystal (par défaut, carillons aériens en do majeur), marimba (percussions en bois chaleureuses en fa majeur) ou rhodes (accords doux de piano électrique en ré majeur). Synthétisé localement dans le navigateur sans fichier audio externe.",
+      options: { "crystal": "Crystal (par défaut)", "marimba": "Marimba", "rhodes": "Rhodes" },
+    },
     "workspace.bus": {
       label: "Bus de messages",
       description: "Une machine seule utilise par défaut la mémoire. Pour un cluster, partagez une adresse Redis ou Valkey compatible en redis:// ou rediss://. Séparez les nœuds par des virgules. L’adresse peut contenir un mot de passe.",
@@ -2545,6 +2570,11 @@ export default {
     "workspace.interface.layout": {
       label: "Persönliches Oberflächenlayout",
       description: "Persönliche Layouteinstellungen als JSON je Paket-ID, etwa in der Navigationsleiste angeheftete oder gelöste Apps.",
+    },
+    "workspace.brand.sound": {
+      label: "Klangpaket",
+      description: "Das synthetisierte Klangthema für Sprachaufruf, Anrufe und Besprechungstöne: crystal (Standard, luftige C-Dur-Klänge), marimba (warme Holzpercussion in F-Dur) oder rhodes (weiche E-Piano-Akkorde in D-Dur). Lokal im Browser ohne externe Audiodateien synthetisiert.",
+      options: { "crystal": "Crystal (Standard)", "marimba": "Marimba", "rhodes": "Rhodes" },
     },
     "workspace.bus": {
       label: "Nachrichtenbus",
@@ -3025,6 +3055,11 @@ export default {
       label: "Diseño personal de la interfaz",
       description: "Preferencias de diseño en JSON por ID de paquete, como las apps fijadas o retiradas de la barra de navegación.",
     },
+    "workspace.brand.sound": {
+      label: "Paquete de sonidos",
+      description: "Tema acústico sintetizado para la activación por voz, llamadas y avisos de reunión: crystal (predeterminado, campanas ligeras en do mayor), marimba (percusión cálida de madera en fa mayor) o rhodes (acordes suaves de piano eléctrico en re mayor). Sintetizado localmente en el navegador sin archivos de audio externos.",
+      options: { "crystal": "Crystal (predeterminado)", "marimba": "Marimba", "rhodes": "Rhodes" },
+    },
     "workspace.bus": {
       label: "Bus de mensajes",
       description: "En un equipo se usa la memoria por defecto. En un clúster usa una dirección compartida de Redis o Valkey compatible con redis:// o rediss://. Separa los nodos con comas. La dirección puede incluir una contraseña.",
@@ -3503,6 +3538,11 @@ export default {
     "workspace.interface.layout": {
       label: "Disseny personal de la interfície",
       description: "Preferències de disseny en JSON per ID de paquet, com ara les aplicacions fixades o retirades de la barra de navegació.",
+    },
+    "workspace.brand.sound": {
+      label: "Paquet de sons",
+      description: "Tema acústic sintetitzat per a l’activació per veu, trucades i avisos de reunió: crystal (per defecte, campanetes lleugeres en do major), marimba (percussió càlida de fusta en fa major) o rhodes (acords suaus de piano elèctric en re major). Sintetitzat localment al navegador sense fitxers d’àudio externs.",
+      options: { "crystal": "Crystal (per defecte)", "marimba": "Marimba", "rhodes": "Rhodes" },
     },
     "workspace.bus": {
       label: "Bus de missatges",
@@ -3983,6 +4023,11 @@ export default {
       label: "Layout personale dell’interfaccia",
       description: "Preferenze personali di layout in JSON per ID pacchetto, come le app fissate o rimosse dalla barra di navigazione.",
     },
+    "workspace.brand.sound": {
+      label: "Pacchetto suoni",
+      description: "Il tema acustico sintetizzato usato per richiamo vocale, chiamate e segnali delle riunioni: crystal (predefinito, suoni leggeri in do maggiore), marimba (percussioni calde in legno in fa maggiore) o rhodes (accordi morbidi di piano elettrico in re maggiore). Sintetizzato localmente nel browser senza file audio esterni.",
+      options: { "crystal": "Crystal (predefinito)", "marimba": "Marimba", "rhodes": "Rhodes" },
+    },
     "workspace.bus": {
       label: "Bus di messaggi",
       description: "Su una sola macchina si usa la memoria per impostazione predefinita. Per un cluster usa un indirizzo condiviso Redis o Valkey compatibile con redis:// o rediss://. Separa i nodi con virgole. L’indirizzo può contenere una password.",
@@ -4461,6 +4506,11 @@ export default {
     "workspace.interface.layout": {
       label: "Layout pessoal da interface",
       description: "Preferências de layout em JSON por ID de pacote, como apps fixados ou desafixados na barra de navegação.",
+    },
+    "workspace.brand.sound": {
+      label: "Pacote de sons",
+      description: "O tema acústico sintetizado usado para ativação por voz, chamadas e toques de reunião: crystal (padrão, sinos leves em dó maior), marimba (percussão quente de madeira em fá maior) ou rhodes (acordes suaves de piano elétrico em ré maior). Sintetizado localmente no navegador sem arquivos de áudio externos.",
+      options: { "crystal": "Crystal (padrão)", "marimba": "Marimba", "rhodes": "Rhodes" },
     },
     "workspace.bus": {
       label: "Barramento de mensagens",
@@ -4941,6 +4991,11 @@ export default {
       label: "Личный макет интерфейса",
       description: "Личные настройки макета в JSON по идентификатору пакета, например закрепление и открепление приложений на панели навигации.",
     },
+    "workspace.brand.sound": {
+      label: "Набор звуков",
+      description: "Синтезированная звуковая тема для голосового вызова, звонков и сигналов встреч: crystal (по умолчанию, лёгкие колокольчики в до мажоре), marimba (тёплая деревянная перкуссия в фа мажоре) или rhodes (мягкие аккорды электропиано в ре мажоре). Синтезируется локально в браузере без внешних аудиофайлов.",
+      options: { "crystal": "Crystal (по умолчанию)", "marimba": "Маримба", "rhodes": "Родес" },
+    },
     "workspace.bus": {
       label: "Шина сообщений",
       description: "На одной машине по умолчанию используется память. Для кластера укажите общий адрес Redis или совместимого Valkey с redis:// или rediss://. Разделяйте узлы запятыми. Адрес может содержать пароль.",
@@ -5419,6 +5474,11 @@ export default {
     "workspace.interface.layout": {
       label: "Osobisty układ interfejsu",
       description: "Osobiste ustawienia układu w JSON według ID pakietu, np. przypinanie i odpinanie aplikacji na pasku nawigacji.",
+    },
+    "workspace.brand.sound": {
+      label: "Zestaw dźwięków",
+      description: "Syntetyzowany motyw akustyczny używany przy wywołaniu głosowym, połączeniach i sygnałach spotkań: crystal (domyślny, lekkie dzwonki w C-dur), marimba (ciepła drewniana perkusja w F-dur) lub rhodes (łagodne akordy pianina elektrycznego w D-dur). Syntetyzowany lokalnie w przeglądarce bez zewnętrznych plików audio.",
+      options: { "crystal": "Crystal (domyślny)", "marimba": "Marimba", "rhodes": "Rhodes" },
     },
     "workspace.bus": {
       label: "Magistrala komunikatów",
@@ -5899,6 +5959,11 @@ export default {
       label: "Osobné rozloženie rozhrania",
       description: "Osobné nastavenia rozloženia vo formáte JSON podľa ID balíka, napríklad pripnutie a odopnutie aplikácií na navigačnom paneli.",
     },
+    "workspace.brand.sound": {
+      label: "Zvukový balík",
+      description: "Syntetizovaný akustický motív používaný pre hlasové vyvolanie, hovory a zvonenia schôdzok: crystal (predvolené, vzdušné zvončeky v C dur), marimba (hrejivé drevené perkusie v F dur) alebo rhodes (jemné akordy elektrického piana v D dur). Syntetizované lokálne v prehliadači bez externých zvukových súborov.",
+      options: { "crystal": "Crystal (predvolené)", "marimba": "Marimba", "rhodes": "Rhodes" },
+    },
     "workspace.bus": {
       label: "Zbernica správ",
       description: "Jeden počítač predvolene používa pamäť. Pre klaster zadajte spoločnú adresu Redis alebo kompatibilnej služby Valkey s redis:// alebo rediss://. Uzly oddeľte čiarkami. Adresa môže obsahovať heslo.",
@@ -6377,6 +6442,11 @@ export default {
     "workspace.interface.layout": {
       label: "Tata letak antarmuka pribadi",
       description: "Preferensi tata letak pribadi dalam JSON per ID paket, misalnya aplikasi yang disematkan atau dilepas di bilah navigasi.",
+    },
+    "workspace.brand.sound": {
+      label: "Paket suara",
+      description: "Tema akustik hasil sintesis untuk panggilan suara, nada dering, dan lonceng rapat: crystal (default, denting ringan C mayor), marimba (perkusi kayu hangat F mayor), atau rhodes (akor piano elektrik lembut D mayor). Disintesis secara lokal di browser tanpa file audio eksternal.",
+      options: { "crystal": "Crystal (default)", "marimba": "Marimba", "rhodes": "Rhodes" },
     },
     "workspace.bus": {
       label: "Bus pesan",
@@ -6857,6 +6927,11 @@ export default {
       label: "Bố cục giao diện cá nhân",
       description: "Tuỳ chọn bố cục cá nhân dạng JSON theo ID gói, ví dụ ứng dụng được ghim hoặc bỏ ghim trên thanh điều hướng.",
     },
+    "workspace.brand.sound": {
+      label: "Gói âm thanh",
+      description: "Chủ đề âm thanh tổng hợp dùng cho gọi thoại nhanh, nhạc chuông cuộc gọi và âm báo cuộc họp: crystal (mặc định, âm chuông thanh thoát Đô trưởng), marimba (bộ gõ gỗ ấm áp Fa trưởng) hoặc rhodes (hợp âm piano điện êm dịu Rê trưởng). Tổng hợp cục bộ ngay trong trình duyệt, không cần tệp âm thanh bên ngoài.",
+      options: { "crystal": "Crystal (mặc định)", "marimba": "Marimba", "rhodes": "Rhodes" },
+    },
     "workspace.bus": {
       label: "Bus thông điệp",
       description: "Một máy mặc định dùng bộ nhớ. Với cụm, dùng địa chỉ Redis chung hoặc Valkey tương thích bắt đầu bằng redis:// hoặc rediss://. Phân tách các nút bằng dấu phẩy. Địa chỉ có thể chứa mật khẩu.",
@@ -7336,6 +7411,11 @@ export default {
       label: "تخطيط الواجهة الشخصي",
       description: "تفضيلات التخطيط الشخصية بصيغة JSON حسب معرّف الحزمة، مثل التطبيقات المثبّتة أو التي أُلغي تثبيتها من شريط التنقل.",
     },
+    "workspace.brand.sound": {
+      label: "حزمة الأصوات",
+      description: "الطابع الصوتي المُركّب المستخدم للاستدعاء الصوتي ورنّات المكالمات وتنبيهات الاجتماعات: crystal (الافتراضي، رنين خفيف بسُلّم دو الكبير)، أو marimba (إيقاع خشبي دافئ بسُلّم فا الكبير)، أو rhodes (تآلفات بيانو كهربائي ناعمة بسُلّم ري الكبير). تُركّب محليًا في المتصفح دون ملفات صوتية خارجية.",
+      options: { "crystal": "كريستال (افتراضي)", "marimba": "ماريمبا", "rhodes": "رودز" },
+    },
     "workspace.bus": {
       label: "ناقل الرسائل",
       description: "يستخدم الجهاز الواحد الذاكرة تلقائيًا. للعنقود، استخدم عنوانًا مشتركًا لخدمة Redis أو Valkey المتوافقة يبدأ بـ redis:// أو rediss://. افصل العُقد بفواصل. قد يتضمن العنوان كلمة مرور.",
@@ -7814,6 +7894,11 @@ export default {
     "workspace.interface.layout": {
       label: "چیدمان شخصی رابط",
       description: "ترجیحات چیدمان شخصی در JSON با کلید شناسهٔ بسته، مانند برنامه‌های سنجاق‌شده یا جداشده از نوار پیمایش.",
+    },
+    "workspace.brand.sound": {
+      label: "بستهٔ صدا",
+      description: "تم صوتی ترکیب‌شده برای فراخوانی صوتی، زنگ تماس و زنگ نشست‌ها: crystal (پیش‌فرض، زنگ‌های سبک در دو ماژور)، marimba (کوبه‌ای چوبی گرم در فا ماژور) یا rhodes (آکوردهای نرم پیانوی برقی در ر ماژور). به‌صورت محلی در مرورگر و بدون فایل صوتی بیرونی ساخته می‌شود.",
+      options: { "crystal": "کریستال (پیش‌فرض)", "marimba": "ماریمبا", "rhodes": "رودز" },
     },
     "workspace.bus": {
       label: "گذرگاه پیام",

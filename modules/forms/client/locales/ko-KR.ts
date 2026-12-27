@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "경비 정산 및 구매 요청",
   "forms.template.form.expense-request.subtitle": "업무",
   "forms.template.form.knowledge-quiz.name": "지식 평가 퀴즈",
-  "forms.template.form.knowledge-quiz.subtitle": "학습"
+  "forms.template.form.knowledge-quiz.subtitle": "학습",
+  "forms.share.viewer": "응답 표 보기",
+  "forms.share.editor": "양식 및 응답 편집",
+  "forms.share.manager": "응답 표 액세스 관리",
+  "forms.share.commenter": "응답 표에 댓글 달기",
+  "forms.share.viewerHint": "모든 응답을 포함한 연결된 표 전체를 읽을 수 있습니다.",
+  "forms.share.editorHint": "질문과 응답이 포함된 연결된 표를 편집할 수 있습니다."
 };

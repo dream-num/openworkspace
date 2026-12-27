@@ -35,6 +35,26 @@ export default {
       description: "檔案管理者允許複製內容時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
       options: { "viewer": "檢視者", "commenter": "加註者", "editor": "編輯者", "manager": "管理員" },
     },
+    "authorization.minimum.download": {
+      label: "下載檔案的最低角色",
+      description: "檔案管理者允許下載檔案時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      options: { "viewer": "檢視者", "commenter": "加註者", "editor": "編輯者", "manager": "管理員" },
+    },
+    "authorization.minimum.export": {
+      label: "匯出檔案的最低角色",
+      description: "檔案管理者允許匯出檔案時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      options: { "viewer": "檢視者", "commenter": "加註者", "editor": "編輯者", "manager": "管理員" },
+    },
+    "authorization.minimum.print": {
+      label: "列印的最低角色",
+      description: "檔案管理者允許列印時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      options: { "viewer": "檢視者", "commenter": "加註者", "editor": "編輯者", "manager": "管理員" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "建立副本的最低角色",
+      description: "檔案管理者允許建立副本時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      options: { "viewer": "檢視者", "commenter": "加註者", "editor": "編輯者", "manager": "管理員" },
+    },
     "authorization.minimum.take_out": {
       label: "下載、列印、匯出和建立副本的最低角色",
       description: "檔案管理者允許下載、列印、匯出和建立副本時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
@@ -76,6 +96,26 @@ export default {
     "authorization.minimum.copy": {
       label: "複製內容的最低角色",
       description: "檔案管理者允許複製內容時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      options: { "viewer": "檢視者", "commenter": "加註者", "editor": "編輯者", "manager": "管理員" },
+    },
+    "authorization.minimum.download": {
+      label: "下載檔案的最低角色",
+      description: "檔案管理者允許下載檔案時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      options: { "viewer": "檢視者", "commenter": "加註者", "editor": "編輯者", "manager": "管理員" },
+    },
+    "authorization.minimum.export": {
+      label: "匯出檔案的最低角色",
+      description: "檔案管理者允許匯出檔案時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      options: { "viewer": "檢視者", "commenter": "加註者", "editor": "編輯者", "manager": "管理員" },
+    },
+    "authorization.minimum.print": {
+      label: "列印的最低角色",
+      description: "檔案管理者允許列印時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      options: { "viewer": "檢視者", "commenter": "加註者", "editor": "編輯者", "manager": "管理員" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "建立副本的最低角色",
+      description: "檔案管理者允許建立副本時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
       options: { "viewer": "檢視者", "commenter": "加註者", "editor": "編輯者", "manager": "管理員" },
     },
     "authorization.minimum.take_out": {
@@ -121,6 +161,26 @@ export default {
       description: "ファイル管理者がコンテンツのコピーに指定できる最低ロールです。これより低い設定のファイルにもこの下限が適用されます。",
       options: { "viewer": "閲覧者", "commenter": "閲覧者（コメント可）", "editor": "編集者", "manager": "管理者" },
     },
+    "authorization.minimum.download": {
+      label: "ダウンロードに必要な最低ロール",
+      description: "ファイル管理者がダウンロードに指定できる最低ロールです。これより低い設定のファイルにもこの下限が適用されます。",
+      options: { "viewer": "閲覧者", "commenter": "閲覧者（コメント可）", "editor": "編集者", "manager": "管理者" },
+    },
+    "authorization.minimum.export": {
+      label: "エクスポートに必要な最低ロール",
+      description: "ファイル管理者がエクスポートに指定できる最低ロールです。これより低い設定のファイルにもこの下限が適用されます。",
+      options: { "viewer": "閲覧者", "commenter": "閲覧者（コメント可）", "editor": "編集者", "manager": "管理者" },
+    },
+    "authorization.minimum.print": {
+      label: "印刷に必要な最低ロール",
+      description: "ファイル管理者が印刷に指定できる最低ロールです。これより低い設定のファイルにもこの下限が適用されます。",
+      options: { "viewer": "閲覧者", "commenter": "閲覧者（コメント可）", "editor": "編集者", "manager": "管理者" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "コピーの作成に必要な最低ロール",
+      description: "ファイル管理者がコピーの作成に指定できる最低ロールです。これより低い設定のファイルにもこの下限が適用されます。",
+      options: { "viewer": "閲覧者", "commenter": "閲覧者（コメント可）", "editor": "編集者", "manager": "管理者" },
+    },
     "authorization.minimum.take_out": {
       label: "ダウンロード、印刷、エクスポート、コピーの作成に必要な最低ロール",
       description: "ファイル管理者がダウンロード、印刷、エクスポート、コピーの作成に指定できる最低ロールです。これより低い設定のファイルにもこの下限が適用されます。",
@@ -162,6 +222,26 @@ export default {
     "authorization.minimum.copy": {
       label: "콘텐츠 복사에 필요한 최소 역할",
       description: "파일 관리자가 콘텐츠 복사에 허용할 수 있는 최소 역할입니다. 더 낮게 설정된 파일에도 이 기준이 적용됩니다.",
+      options: { "viewer": "뷰어", "commenter": "댓글 작성자", "editor": "편집자", "manager": "관리자" },
+    },
+    "authorization.minimum.download": {
+      label: "다운로드에 필요한 최소 역할",
+      description: "파일 관리자가 다운로드에 허용할 수 있는 최소 역할입니다. 더 낮게 설정된 파일에도 이 기준이 적용됩니다.",
+      options: { "viewer": "뷰어", "commenter": "댓글 작성자", "editor": "편집자", "manager": "관리자" },
+    },
+    "authorization.minimum.export": {
+      label: "내보내기에 필요한 최소 역할",
+      description: "파일 관리자가 내보내기에 허용할 수 있는 최소 역할입니다. 더 낮게 설정된 파일에도 이 기준이 적용됩니다.",
+      options: { "viewer": "뷰어", "commenter": "댓글 작성자", "editor": "편집자", "manager": "관리자" },
+    },
+    "authorization.minimum.print": {
+      label: "인쇄에 필요한 최소 역할",
+      description: "파일 관리자가 인쇄에 허용할 수 있는 최소 역할입니다. 더 낮게 설정된 파일에도 이 기준이 적용됩니다.",
+      options: { "viewer": "뷰어", "commenter": "댓글 작성자", "editor": "편집자", "manager": "관리자" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "사본 만들기에 필요한 최소 역할",
+      description: "파일 관리자가 사본 만들기에 허용할 수 있는 최소 역할입니다. 더 낮게 설정된 파일에도 이 기준이 적용됩니다.",
       options: { "viewer": "뷰어", "commenter": "댓글 작성자", "editor": "편집자", "manager": "관리자" },
     },
     "authorization.minimum.take_out": {
@@ -207,6 +287,26 @@ export default {
       description: "Rôle minimal que les gestionnaires du fichier peuvent autoriser pour copier le contenu. Ce seuil s’applique aussi aux fichiers dont le réglage est inférieur.",
       options: { "viewer": "Lecteur", "commenter": "Commentateur", "editor": "Éditeur", "manager": "Gestionnaire" },
     },
+    "authorization.minimum.download": {
+      label: "Rôle minimal pour télécharger",
+      description: "Rôle minimal que les gestionnaires du fichier peuvent autoriser pour télécharger. Ce seuil s’applique aussi aux fichiers dont le réglage est inférieur.",
+      options: { "viewer": "Lecteur", "commenter": "Commentateur", "editor": "Éditeur", "manager": "Gestionnaire" },
+    },
+    "authorization.minimum.export": {
+      label: "Rôle minimal pour exporter",
+      description: "Rôle minimal que les gestionnaires du fichier peuvent autoriser pour exporter. Ce seuil s’applique aussi aux fichiers dont le réglage est inférieur.",
+      options: { "viewer": "Lecteur", "commenter": "Commentateur", "editor": "Éditeur", "manager": "Gestionnaire" },
+    },
+    "authorization.minimum.print": {
+      label: "Rôle minimal pour imprimer",
+      description: "Rôle minimal que les gestionnaires du fichier peuvent autoriser pour imprimer. Ce seuil s’applique aussi aux fichiers dont le réglage est inférieur.",
+      options: { "viewer": "Lecteur", "commenter": "Commentateur", "editor": "Éditeur", "manager": "Gestionnaire" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Rôle minimal pour créer des copies",
+      description: "Rôle minimal que les gestionnaires du fichier peuvent autoriser pour créer des copies. Ce seuil s’applique aussi aux fichiers dont le réglage est inférieur.",
+      options: { "viewer": "Lecteur", "commenter": "Commentateur", "editor": "Éditeur", "manager": "Gestionnaire" },
+    },
     "authorization.minimum.take_out": {
       label: "Rôle minimal pour télécharger, imprimer, exporter ou créer des copies",
       description: "Rôle minimal que les gestionnaires du fichier peuvent autoriser pour télécharger, imprimer, exporter ou créer des copies. Ce seuil s’applique aussi aux fichiers dont le réglage est inférieur.",
@@ -248,6 +348,26 @@ export default {
     "authorization.minimum.copy": {
       label: "Mindestrolle – Inhalte kopieren",
       description: "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Inhalte kopieren. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+      options: { "viewer": "Betrachter", "commenter": "Kommentator", "editor": "Bearbeiter", "manager": "Verwalter" },
+    },
+    "authorization.minimum.download": {
+      label: "Mindestrolle – Herunterladen",
+      description: "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Herunterladen. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+      options: { "viewer": "Betrachter", "commenter": "Kommentator", "editor": "Bearbeiter", "manager": "Verwalter" },
+    },
+    "authorization.minimum.export": {
+      label: "Mindestrolle – Exportieren",
+      description: "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Exportieren. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+      options: { "viewer": "Betrachter", "commenter": "Kommentator", "editor": "Bearbeiter", "manager": "Verwalter" },
+    },
+    "authorization.minimum.print": {
+      label: "Mindestrolle – Drucken",
+      description: "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Drucken. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+      options: { "viewer": "Betrachter", "commenter": "Kommentator", "editor": "Bearbeiter", "manager": "Verwalter" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Mindestrolle – Erstellen von Kopien",
+      description: "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Erstellen von Kopien. Sie gilt auch bei niedrigeren Dateieinstellungen.",
       options: { "viewer": "Betrachter", "commenter": "Kommentator", "editor": "Bearbeiter", "manager": "Verwalter" },
     },
     "authorization.minimum.take_out": {
@@ -293,6 +413,26 @@ export default {
       description: "Rol mínimo que los administradores de un archivo pueden permitir para copiar contenido. Se aplica incluso si el archivo exige un rol inferior.",
       options: { "viewer": "Lector", "commenter": "Comentador", "editor": "Editor", "manager": "Administrador" },
     },
+    "authorization.minimum.download": {
+      label: "Rol mínimo para descargar",
+      description: "Rol mínimo que los administradores de un archivo pueden permitir para descargar. Se aplica incluso si el archivo exige un rol inferior.",
+      options: { "viewer": "Lector", "commenter": "Comentador", "editor": "Editor", "manager": "Administrador" },
+    },
+    "authorization.minimum.export": {
+      label: "Rol mínimo para exportar",
+      description: "Rol mínimo que los administradores de un archivo pueden permitir para exportar. Se aplica incluso si el archivo exige un rol inferior.",
+      options: { "viewer": "Lector", "commenter": "Comentador", "editor": "Editor", "manager": "Administrador" },
+    },
+    "authorization.minimum.print": {
+      label: "Rol mínimo para imprimir",
+      description: "Rol mínimo que los administradores de un archivo pueden permitir para imprimir. Se aplica incluso si el archivo exige un rol inferior.",
+      options: { "viewer": "Lector", "commenter": "Comentador", "editor": "Editor", "manager": "Administrador" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Rol mínimo para crear copias",
+      description: "Rol mínimo que los administradores de un archivo pueden permitir para crear copias. Se aplica incluso si el archivo exige un rol inferior.",
+      options: { "viewer": "Lector", "commenter": "Comentador", "editor": "Editor", "manager": "Administrador" },
+    },
     "authorization.minimum.take_out": {
       label: "Rol mínimo para descargar, imprimir, exportar y crear copias",
       description: "Rol mínimo que los administradores de un archivo pueden permitir para descargar, imprimir, exportar y crear copias. Se aplica incluso si el archivo exige un rol inferior.",
@@ -334,6 +474,26 @@ export default {
     "authorization.minimum.copy": {
       label: "Rol mínim per copiar contingut",
       description: "Rol mínim que els gestors del fitxer poden permetre per copiar contingut. S’aplica també quan el fitxer exigeix un rol inferior.",
+      options: { "viewer": "Lector", "commenter": "Comentador", "editor": "Editor", "manager": "Gestor" },
+    },
+    "authorization.minimum.download": {
+      label: "Rol mínim per baixar",
+      description: "Rol mínim que els gestors del fitxer poden permetre per baixar. S’aplica també quan el fitxer exigeix un rol inferior.",
+      options: { "viewer": "Lector", "commenter": "Comentador", "editor": "Editor", "manager": "Gestor" },
+    },
+    "authorization.minimum.export": {
+      label: "Rol mínim per exportar",
+      description: "Rol mínim que els gestors del fitxer poden permetre per exportar. S’aplica també quan el fitxer exigeix un rol inferior.",
+      options: { "viewer": "Lector", "commenter": "Comentador", "editor": "Editor", "manager": "Gestor" },
+    },
+    "authorization.minimum.print": {
+      label: "Rol mínim per imprimir",
+      description: "Rol mínim que els gestors del fitxer poden permetre per imprimir. S’aplica també quan el fitxer exigeix un rol inferior.",
+      options: { "viewer": "Lector", "commenter": "Comentador", "editor": "Editor", "manager": "Gestor" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Rol mínim per fer còpies",
+      description: "Rol mínim que els gestors del fitxer poden permetre per fer còpies. S’aplica també quan el fitxer exigeix un rol inferior.",
       options: { "viewer": "Lector", "commenter": "Comentador", "editor": "Editor", "manager": "Gestor" },
     },
     "authorization.minimum.take_out": {
@@ -379,6 +539,26 @@ export default {
       description: "Ruolo minimo che i gestori di un file possono consentire per copiare contenuti. Vale anche se il file prevede un ruolo inferiore.",
       options: { "viewer": "Visualizzatore", "commenter": "Commentatore", "editor": "Editor", "manager": "Gestore" },
     },
+    "authorization.minimum.download": {
+      label: "Ruolo minimo per scaricare",
+      description: "Ruolo minimo che i gestori di un file possono consentire per scaricare. Vale anche se il file prevede un ruolo inferiore.",
+      options: { "viewer": "Visualizzatore", "commenter": "Commentatore", "editor": "Editor", "manager": "Gestore" },
+    },
+    "authorization.minimum.export": {
+      label: "Ruolo minimo per esportare",
+      description: "Ruolo minimo che i gestori di un file possono consentire per esportare. Vale anche se il file prevede un ruolo inferiore.",
+      options: { "viewer": "Visualizzatore", "commenter": "Commentatore", "editor": "Editor", "manager": "Gestore" },
+    },
+    "authorization.minimum.print": {
+      label: "Ruolo minimo per stampare",
+      description: "Ruolo minimo che i gestori di un file possono consentire per stampare. Vale anche se il file prevede un ruolo inferiore.",
+      options: { "viewer": "Visualizzatore", "commenter": "Commentatore", "editor": "Editor", "manager": "Gestore" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Ruolo minimo per creare copie",
+      description: "Ruolo minimo che i gestori di un file possono consentire per creare copie. Vale anche se il file prevede un ruolo inferiore.",
+      options: { "viewer": "Visualizzatore", "commenter": "Commentatore", "editor": "Editor", "manager": "Gestore" },
+    },
     "authorization.minimum.take_out": {
       label: "Ruolo minimo per scaricare, stampare, esportare e creare copie",
       description: "Ruolo minimo che i gestori di un file possono consentire per scaricare, stampare, esportare e creare copie. Vale anche se il file prevede un ruolo inferiore.",
@@ -420,6 +600,26 @@ export default {
     "authorization.minimum.copy": {
       label: "Função mínima para copiar conteúdo",
       description: "Função mínima que os gerentes do arquivo podem permitir para copiar conteúdo. Vale mesmo se o arquivo exigir uma função inferior.",
+      options: { "viewer": "Leitor", "commenter": "Comentarista", "editor": "Editor", "manager": "Administrador" },
+    },
+    "authorization.minimum.download": {
+      label: "Função mínima para baixar",
+      description: "Função mínima que os gerentes do arquivo podem permitir para baixar. Vale mesmo se o arquivo exigir uma função inferior.",
+      options: { "viewer": "Leitor", "commenter": "Comentarista", "editor": "Editor", "manager": "Administrador" },
+    },
+    "authorization.minimum.export": {
+      label: "Função mínima para exportar",
+      description: "Função mínima que os gerentes do arquivo podem permitir para exportar. Vale mesmo se o arquivo exigir uma função inferior.",
+      options: { "viewer": "Leitor", "commenter": "Comentarista", "editor": "Editor", "manager": "Administrador" },
+    },
+    "authorization.minimum.print": {
+      label: "Função mínima para imprimir",
+      description: "Função mínima que os gerentes do arquivo podem permitir para imprimir. Vale mesmo se o arquivo exigir uma função inferior.",
+      options: { "viewer": "Leitor", "commenter": "Comentarista", "editor": "Editor", "manager": "Administrador" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Função mínima para criar cópias",
+      description: "Função mínima que os gerentes do arquivo podem permitir para criar cópias. Vale mesmo se o arquivo exigir uma função inferior.",
       options: { "viewer": "Leitor", "commenter": "Comentarista", "editor": "Editor", "manager": "Administrador" },
     },
     "authorization.minimum.take_out": {
@@ -465,6 +665,26 @@ export default {
       description: "Нижняя граница роли, которую может указать управляющий файлом для действия «копирование содержимого». Действует и для файлов с более низким порогом.",
       options: { "viewer": "Читатель", "commenter": "Комментатор", "editor": "Редактор", "manager": "Управляющий" },
     },
+    "authorization.minimum.download": {
+      label: "Минимальная роль — скачивание",
+      description: "Нижняя граница роли, которую может указать управляющий файлом для действия «скачивание». Действует и для файлов с более низким порогом.",
+      options: { "viewer": "Читатель", "commenter": "Комментатор", "editor": "Редактор", "manager": "Управляющий" },
+    },
+    "authorization.minimum.export": {
+      label: "Минимальная роль — экспорт",
+      description: "Нижняя граница роли, которую может указать управляющий файлом для действия «экспорт». Действует и для файлов с более низким порогом.",
+      options: { "viewer": "Читатель", "commenter": "Комментатор", "editor": "Редактор", "manager": "Управляющий" },
+    },
+    "authorization.minimum.print": {
+      label: "Минимальная роль — печать",
+      description: "Нижняя граница роли, которую может указать управляющий файлом для действия «печать». Действует и для файлов с более низким порогом.",
+      options: { "viewer": "Читатель", "commenter": "Комментатор", "editor": "Редактор", "manager": "Управляющий" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Минимальная роль — создание копий",
+      description: "Нижняя граница роли, которую может указать управляющий файлом для действия «создание копий». Действует и для файлов с более низким порогом.",
+      options: { "viewer": "Читатель", "commenter": "Комментатор", "editor": "Редактор", "manager": "Управляющий" },
+    },
     "authorization.minimum.take_out": {
       label: "Минимальная роль — скачивание, печать, экспорт и создание копий",
       description: "Нижняя граница роли, которую может указать управляющий файлом для действия «скачивание, печать, экспорт и создание копий». Действует и для файлов с более низким порогом.",
@@ -506,6 +726,26 @@ export default {
     "authorization.minimum.copy": {
       label: "Minimalna rola – kopiowanie treści",
       description: "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: kopiowanie treści. Obowiązuje też w plikach z niższym progiem.",
+      options: { "viewer": "Czytelnik", "commenter": "Komentator", "editor": "Edytor", "manager": "Menedżer" },
+    },
+    "authorization.minimum.download": {
+      label: "Minimalna rola – pobieranie",
+      description: "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: pobieranie. Obowiązuje też w plikach z niższym progiem.",
+      options: { "viewer": "Czytelnik", "commenter": "Komentator", "editor": "Edytor", "manager": "Menedżer" },
+    },
+    "authorization.minimum.export": {
+      label: "Minimalna rola – eksport",
+      description: "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: eksport. Obowiązuje też w plikach z niższym progiem.",
+      options: { "viewer": "Czytelnik", "commenter": "Komentator", "editor": "Edytor", "manager": "Menedżer" },
+    },
+    "authorization.minimum.print": {
+      label: "Minimalna rola – drukowanie",
+      description: "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: drukowanie. Obowiązuje też w plikach z niższym progiem.",
+      options: { "viewer": "Czytelnik", "commenter": "Komentator", "editor": "Edytor", "manager": "Menedżer" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Minimalna rola – tworzenie kopii",
+      description: "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: tworzenie kopii. Obowiązuje też w plikach z niższym progiem.",
       options: { "viewer": "Czytelnik", "commenter": "Komentator", "editor": "Edytor", "manager": "Menedżer" },
     },
     "authorization.minimum.take_out": {
@@ -551,6 +791,26 @@ export default {
       description: "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „kopírovanie obsahu“. Platí aj pre súbory s nižším nastavením.",
       options: { "viewer": "Čitateľ", "commenter": "Komentátor", "editor": "Editor", "manager": "Správca" },
     },
+    "authorization.minimum.download": {
+      label: "Minimálna rola – sťahovanie",
+      description: "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „sťahovanie“. Platí aj pre súbory s nižším nastavením.",
+      options: { "viewer": "Čitateľ", "commenter": "Komentátor", "editor": "Editor", "manager": "Správca" },
+    },
+    "authorization.minimum.export": {
+      label: "Minimálna rola – export",
+      description: "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „export“. Platí aj pre súbory s nižším nastavením.",
+      options: { "viewer": "Čitateľ", "commenter": "Komentátor", "editor": "Editor", "manager": "Správca" },
+    },
+    "authorization.minimum.print": {
+      label: "Minimálna rola – tlač",
+      description: "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „tlač“. Platí aj pre súbory s nižším nastavením.",
+      options: { "viewer": "Čitateľ", "commenter": "Komentátor", "editor": "Editor", "manager": "Správca" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Minimálna rola – vytváranie kópií",
+      description: "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „vytváranie kópií“. Platí aj pre súbory s nižším nastavením.",
+      options: { "viewer": "Čitateľ", "commenter": "Komentátor", "editor": "Editor", "manager": "Správca" },
+    },
     "authorization.minimum.take_out": {
       label: "Minimálna rola – sťahovanie, tlač, export a vytváranie kópií",
       description: "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „sťahovanie, tlač, export a vytváranie kópií“. Platí aj pre súbory s nižším nastavením.",
@@ -592,6 +852,26 @@ export default {
     "authorization.minimum.copy": {
       label: "Peran minimum untuk menyalin konten",
       description: "Peran terendah yang dapat diizinkan pengelola file untuk menyalin konten. Batas ini juga berlaku pada file dengan setelan lebih rendah.",
+      options: { "viewer": "Pelihat", "commenter": "Pemberi komentar", "editor": "Editor", "manager": "Pengelola" },
+    },
+    "authorization.minimum.download": {
+      label: "Peran minimum untuk mendownload",
+      description: "Peran terendah yang dapat diizinkan pengelola file untuk mendownload. Batas ini juga berlaku pada file dengan setelan lebih rendah.",
+      options: { "viewer": "Pelihat", "commenter": "Pemberi komentar", "editor": "Editor", "manager": "Pengelola" },
+    },
+    "authorization.minimum.export": {
+      label: "Peran minimum untuk mengekspor",
+      description: "Peran terendah yang dapat diizinkan pengelola file untuk mengekspor. Batas ini juga berlaku pada file dengan setelan lebih rendah.",
+      options: { "viewer": "Pelihat", "commenter": "Pemberi komentar", "editor": "Editor", "manager": "Pengelola" },
+    },
+    "authorization.minimum.print": {
+      label: "Peran minimum untuk mencetak",
+      description: "Peran terendah yang dapat diizinkan pengelola file untuk mencetak. Batas ini juga berlaku pada file dengan setelan lebih rendah.",
+      options: { "viewer": "Pelihat", "commenter": "Pemberi komentar", "editor": "Editor", "manager": "Pengelola" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Peran minimum untuk membuat salinan",
+      description: "Peran terendah yang dapat diizinkan pengelola file untuk membuat salinan. Batas ini juga berlaku pada file dengan setelan lebih rendah.",
       options: { "viewer": "Pelihat", "commenter": "Pemberi komentar", "editor": "Editor", "manager": "Pengelola" },
     },
     "authorization.minimum.take_out": {
@@ -637,6 +917,26 @@ export default {
       description: "Vai trò thấp nhất mà người quản lý tệp có thể cho phép để sao chép nội dung. Mức này vẫn áp dụng khi tệp đặt yêu cầu thấp hơn.",
       options: { "viewer": "Người xem", "commenter": "Người nhận xét", "editor": "Người chỉnh sửa", "manager": "Người quản lý" },
     },
+    "authorization.minimum.download": {
+      label: "Vai trò tối thiểu để tải xuống",
+      description: "Vai trò thấp nhất mà người quản lý tệp có thể cho phép để tải xuống. Mức này vẫn áp dụng khi tệp đặt yêu cầu thấp hơn.",
+      options: { "viewer": "Người xem", "commenter": "Người nhận xét", "editor": "Người chỉnh sửa", "manager": "Người quản lý" },
+    },
+    "authorization.minimum.export": {
+      label: "Vai trò tối thiểu để xuất",
+      description: "Vai trò thấp nhất mà người quản lý tệp có thể cho phép để xuất. Mức này vẫn áp dụng khi tệp đặt yêu cầu thấp hơn.",
+      options: { "viewer": "Người xem", "commenter": "Người nhận xét", "editor": "Người chỉnh sửa", "manager": "Người quản lý" },
+    },
+    "authorization.minimum.print": {
+      label: "Vai trò tối thiểu để in",
+      description: "Vai trò thấp nhất mà người quản lý tệp có thể cho phép để in. Mức này vẫn áp dụng khi tệp đặt yêu cầu thấp hơn.",
+      options: { "viewer": "Người xem", "commenter": "Người nhận xét", "editor": "Người chỉnh sửa", "manager": "Người quản lý" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "Vai trò tối thiểu để tạo bản sao",
+      description: "Vai trò thấp nhất mà người quản lý tệp có thể cho phép để tạo bản sao. Mức này vẫn áp dụng khi tệp đặt yêu cầu thấp hơn.",
+      options: { "viewer": "Người xem", "commenter": "Người nhận xét", "editor": "Người chỉnh sửa", "manager": "Người quản lý" },
+    },
     "authorization.minimum.take_out": {
       label: "Vai trò tối thiểu để tải xuống, in, xuất và tạo bản sao",
       description: "Vai trò thấp nhất mà người quản lý tệp có thể cho phép để tải xuống, in, xuất và tạo bản sao. Mức này vẫn áp dụng khi tệp đặt yêu cầu thấp hơn.",
@@ -680,6 +980,26 @@ export default {
       description: "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: نسخ المحتوى. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
       options: { "viewer": "مُشاهد", "commenter": "معلّق", "editor": "محرّر", "manager": "مدير" },
     },
+    "authorization.minimum.download": {
+      label: "الحد الأدنى للدور المطلوب من أجل التنزيل",
+      description: "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: التنزيل. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
+      options: { "viewer": "مُشاهد", "commenter": "معلّق", "editor": "محرّر", "manager": "مدير" },
+    },
+    "authorization.minimum.export": {
+      label: "الحد الأدنى للدور المطلوب من أجل التصدير",
+      description: "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: التصدير. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
+      options: { "viewer": "مُشاهد", "commenter": "معلّق", "editor": "محرّر", "manager": "مدير" },
+    },
+    "authorization.minimum.print": {
+      label: "الحد الأدنى للدور المطلوب من أجل الطباعة",
+      description: "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: الطباعة. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
+      options: { "viewer": "مُشاهد", "commenter": "معلّق", "editor": "محرّر", "manager": "مدير" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "الحد الأدنى للدور المطلوب من أجل إنشاء النسخ",
+      description: "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: إنشاء النسخ. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
+      options: { "viewer": "مُشاهد", "commenter": "معلّق", "editor": "محرّر", "manager": "مدير" },
+    },
     "authorization.minimum.take_out": {
       label: "الحد الأدنى للدور المطلوب من أجل التنزيل والطباعة والتصدير وإنشاء النسخ",
       description: "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: التنزيل والطباعة والتصدير وإنشاء النسخ. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
@@ -721,6 +1041,26 @@ export default {
     "authorization.minimum.copy": {
       label: "حداقل نقش برای کپی کردن محتوا",
       description: "پایین‌ترین نقشی که مدیران فایل می‌توانند برای کپی کردن محتوا مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
+      options: { "viewer": "بیننده", "commenter": "نظر‌دهنده", "editor": "ویرایشگر", "manager": "مدیر" },
+    },
+    "authorization.minimum.download": {
+      label: "حداقل نقش برای بارگیری",
+      description: "پایین‌ترین نقشی که مدیران فایل می‌توانند برای بارگیری مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
+      options: { "viewer": "بیننده", "commenter": "نظر‌دهنده", "editor": "ویرایشگر", "manager": "مدیر" },
+    },
+    "authorization.minimum.export": {
+      label: "حداقل نقش برای خروجی گرفتن",
+      description: "پایین‌ترین نقشی که مدیران فایل می‌توانند برای خروجی گرفتن مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
+      options: { "viewer": "بیننده", "commenter": "نظر‌دهنده", "editor": "ویرایشگر", "manager": "مدیر" },
+    },
+    "authorization.minimum.print": {
+      label: "حداقل نقش برای چاپ",
+      description: "پایین‌ترین نقشی که مدیران فایل می‌توانند برای چاپ مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
+      options: { "viewer": "بیننده", "commenter": "نظر‌دهنده", "editor": "ویرایشگر", "manager": "مدیر" },
+    },
+    "authorization.minimum.duplicate": {
+      label: "حداقل نقش برای ایجاد رونوشت",
+      description: "پایین‌ترین نقشی که مدیران فایل می‌توانند برای ایجاد رونوشت مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
       options: { "viewer": "بیننده", "commenter": "نظر‌دهنده", "editor": "ویرایشگر", "manager": "مدیر" },
     },
     "authorization.minimum.take_out": {

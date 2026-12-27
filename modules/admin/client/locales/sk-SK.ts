@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Úlohy",
   "admin.tasks.waiting": "Čaká sa",
   "admin.tasks.what": "Úloha",
-  "admin.welcome": "Vitajte v správcovskej konzole"
+  "admin.welcome": "Vitajte v správcovskej konzole",
+  "admin.brand.sound": "Zvukový balík",
+  "admin.brand.soundHint": "Vstavaný akustický štýl a melódie pre hlasové privolanie, zvonenia hovorov a signály schôdzí. Syntetizované v prehliadači bez externých zvukových súborov.",
+  "admin.brand.sound.crystal": "Krištáľ · Jemná zvonkohra (predvolený)",
+  "admin.brand.sound.marimba": "Marimba · Teplé drevené perkusie",
+  "admin.brand.sound.rhodes": "Teplé Rhodes · Akordy elektrického piana",
+  "admin.brand.soundPreview": "Ukážka zvukového balíka",
+  "admin.brand.soundPreviewRing": "Ukážka zvonenia",
+  "admin.brand.soundPreviewJoin": "Ukážka pripojenia",
+  "admin.brand.soundPreviewVoice": "Ukážka hlasového signálu"
 };

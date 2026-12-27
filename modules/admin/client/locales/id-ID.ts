@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Tugas",
   "admin.tasks.waiting": "Menunggu",
   "admin.tasks.what": "Tugas",
-  "admin.welcome": "Selamat datang di konsol admin"
+  "admin.welcome": "Selamat datang di konsol admin",
+  "admin.brand.sound": "Paket suara",
+  "admin.brand.soundHint": "Gaya akustik dan melodi bawaan untuk panggilan suara cepat, nada dering panggilan, dan bunyi rapat. Disintesis di browser tanpa file audio eksternal.",
+  "admin.brand.sound.crystal": "Crystal · Lonceng jernih (Default)",
+  "admin.brand.sound.marimba": "Marimba · Perkusi kayu hangat",
+  "admin.brand.sound.rhodes": "Warm Rhodes · Akor piano elektrik",
+  "admin.brand.soundPreview": "Pratinjau paket suara",
+  "admin.brand.soundPreviewRing": "Pratinjau nada dering",
+  "admin.brand.soundPreviewJoin": "Pratinjau gabung",
+  "admin.brand.soundPreviewVoice": "Pratinjau suara"
 };

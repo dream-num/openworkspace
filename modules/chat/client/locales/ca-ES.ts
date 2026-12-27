@@ -1447,5 +1447,6 @@ export default {
   "chat.post.restricted": "{count, plural, one {# recurs té l’accés restringit} other {# recursos tenen l’accés restringit}}",
   "chat.secretary.invalidPost": "L’assistent no ha pogut crear la targeta. Torna-ho a demanar.",
   "chat.widget.messages.description": "El que t’han escrit, una bafarada per persona, amb la resposta allà mateix.",
-  "chat.widget.messages.label": "Xat"
+  "chat.widget.messages.label": "Xat",
+  "chat.shared.commenter": "Pot comentar",
 };

@@ -2069,13 +2069,4 @@ export default {
   "copilot.voiceSummon.lockedHint": "按 Enter 或点击发送即可开工 · Esc 取消",
   "copilot.voiceSummon.handoffHint": "正在进入秘书聊天区…",
   "copilot.voiceSummon.lock": "锁定免按住聆听",
-  "copilot.settings.connected.intro": "管理工作区连接器、智能体活动记录、账户安全和个人资料引导。",
-  "copilot.settings.connected.connectorsTitle": "连接器",
-  "copilot.settings.connected.connectorsDesc": "在完整版 Copilot 中查看和管理已连接的 CRM、代码与工作区工具。",
-  "copilot.settings.connected.agentsTitle": "我的智能体活动",
-  "copilot.settings.connected.agentsDesc": "查看智能体为你完成的所有操作、撤消变更并管理外部智能体。",
-  "copilot.settings.connected.securityTitle": "安全",
-  "copilot.settings.connected.securityDesc": "管理登录方式、通行密钥、活跃会话和访问令牌。",
-  "copilot.settings.connected.onboardingTitle": "个人资料与头像",
-  "copilot.settings.connected.onboardingDesc": "重新调整个人资料、头像和智能体初始设置。",
 } satisfies Record<string, string>;

@@ -1447,5 +1447,6 @@ export default {
   "chat.post.restricted": "{count, plural, one {Prístup k # zdroju je obmedzený} other {Prístup k # zdrojom je obmedzený}}",
   "chat.secretary.invalidPost": "Asistent nemohol vytvoriť kartu. Zopakujte požiadavku.",
   "chat.widget.messages.description": "Čo vám ľudia napísali, jedna bublina na osobu, s odpoveďou priamo na mieste.",
-  "chat.widget.messages.label": "Čet"
+  "chat.widget.messages.label": "Čet",
+  "chat.shared.commenter": "Môže komentovať"
 };

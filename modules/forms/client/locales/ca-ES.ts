@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "Sol·licitud de reemborsament i compra",
   "forms.template.form.expense-request.subtitle": "Feina",
   "forms.template.form.knowledge-quiz.name": "Prova de coneixements",
-  "forms.template.form.knowledge-quiz.subtitle": "Formació"
+  "forms.template.form.knowledge-quiz.subtitle": "Formació",
+  "forms.share.viewer": "Visualitza la taula de respostes",
+  "forms.share.editor": "Edita el formulari i les respostes",
+  "forms.share.manager": "Gestiona l’accés a la taula",
+  "forms.share.commenter": "Comenta a la taula",
+  "forms.share.viewerHint": "Llegeix tota la taula enllaçada, incloses totes les respostes.",
+  "forms.share.editorHint": "Edita les preguntes i la taula enllaçada, incloses les respostes.",
 };

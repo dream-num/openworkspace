@@ -2258,5 +2258,14 @@ export default {
   "admin.tasks.title": "Attività",
   "admin.tasks.waiting": "In attesa",
   "admin.tasks.what": "Attività",
-  "admin.welcome": "Ti diamo il benvenuto nella console di amministrazione"
+  "admin.welcome": "Ti diamo il benvenuto nella console di amministrazione",
+  "admin.brand.sound": "Pacchetto audio",
+  "admin.brand.soundHint": "Stile acustico e melodie integrate per il richiamo vocale, le suonerie delle chiamate e i segnali delle riunioni. Sintetizzati nel browser senza file audio esterni.",
+  "admin.brand.sound.crystal": "Crystal · Toni cristallini (predefinito)",
+  "admin.brand.sound.marimba": "Marimba · Percussioni calde in legno",
+  "admin.brand.sound.rhodes": "Warm Rhodes · Accordi di piano elettrico",
+  "admin.brand.soundPreview": "Anteprima del pacchetto audio",
+  "admin.brand.soundPreviewRing": "Anteprima suoneria",
+  "admin.brand.soundPreviewJoin": "Anteprima ingresso",
+  "admin.brand.soundPreviewVoice": "Anteprima voce",
 };

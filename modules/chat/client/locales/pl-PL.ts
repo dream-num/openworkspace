@@ -1447,5 +1447,6 @@ export default {
   "chat.post.restricted": "{count, plural, one {Ograniczony dostęp do # zasobu} other {Ograniczony dostęp do # zasobów}}",
   "chat.secretary.invalidPost": "Asystent nie mógł utworzyć karty. Ponów prośbę.",
   "chat.widget.messages.description": "To, co do Ciebie napisano, po jednym dymku na osobę, z odpowiedzią na miejscu.",
-  "chat.widget.messages.label": "Czat"
+  "chat.widget.messages.label": "Czat",
+  "chat.shared.commenter": "Może komentować"
 };

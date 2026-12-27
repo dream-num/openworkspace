@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "報銷及採購申請",
   "forms.template.form.expense-request.subtitle": "工作",
   "forms.template.form.knowledge-quiz.name": "知識測驗",
-  "forms.template.form.knowledge-quiz.subtitle": "學習"
+  "forms.template.form.knowledge-quiz.subtitle": "學習",
+  "forms.share.viewer": "查看回覆表",
+  "forms.share.editor": "編輯表格及回覆",
+  "forms.share.manager": "管理回覆表存取權",
+  "forms.share.commenter": "在回覆表留言",
+  "forms.share.viewerHint": "可閱讀整張關聯表格及全部回覆。",
+  "forms.share.editorHint": "可修改題目及關聯表格，包括所有回覆。"
 };

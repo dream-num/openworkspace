@@ -2060,13 +2060,4 @@ export default {
   "copilot.voiceSummon.lockedHint": "Press Enter or click Send to start working · Esc to cancel",
   "copilot.voiceSummon.handoffHint": "Opening secretary chat…",
   "copilot.voiceSummon.lock": "Lock hands-free listening",
-  "copilot.settings.connected.intro": "Manage your workspace connectors, agent activity, account security, and profile setup.",
-  "copilot.settings.connected.connectorsTitle": "Connectors",
-  "copilot.settings.connected.connectorsDesc": "View and manage connected CRM, code, and workspace tools in full Copilot.",
-  "copilot.settings.connected.agentsTitle": "My agents",
-  "copilot.settings.connected.agentsDesc": "Review everything your agents did for you, undo actions, and inspect outside agents.",
-  "copilot.settings.connected.securityTitle": "Security",
-  "copilot.settings.connected.securityDesc": "Manage sign-in methods, passkeys, active sessions, and access tokens.",
-  "copilot.settings.connected.onboardingTitle": "Profile & avatar",
-  "copilot.settings.connected.onboardingDesc": "Revisit your personal profile, avatar, and first-day agent setup.",
 } satisfies Record<string, string>;

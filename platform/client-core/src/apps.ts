@@ -269,8 +269,6 @@ export interface FileKind {
    * read under the person's own access. Pickers and editors that place pictures ask for it (pictures.ts).
    */
   picture?: (file: WorkspaceFile) => Promise<Blob | undefined>;
-  /** A temporary crop of a Drive picture. The caller stores only the resulting pixels. */
-  PictureEditor?: ComponentType<PictureEditorProps>;
   /** A published item may have a reply link distinct from the file holding its responses. */
   delivery?: (id: string) => Promise<DeliveryItem>;
   /** The ones among them that become a file of this kind as they arrive, when the person asks for that. */

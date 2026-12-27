@@ -1447,5 +1447,6 @@ export default {
   "chat.post.restricted": "{count, plural, one {Ограничен доступ к # ресурсу} other {Ограничен доступ к # ресурсам}}",
   "chat.secretary.invalidPost": "Секретарю не удалось создать карточку. Повторите запрос.",
   "chat.widget.messages.description": "Что вам написали: по пузырьку на человека, ответить можно прямо здесь.",
-  "chat.widget.messages.label": "Чат"
+  "chat.widget.messages.label": "Чат",
+  "chat.shared.commenter": "Может комментировать"
 };

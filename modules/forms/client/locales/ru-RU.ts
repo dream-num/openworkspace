@@ -443,5 +443,11 @@ export default {
   "forms.template.form.expense-request.name": "Заявка на возмещение расходов и закупку",
   "forms.template.form.expense-request.subtitle": "Работа",
   "forms.template.form.knowledge-quiz.name": "Проверка знаний",
-  "forms.template.form.knowledge-quiz.subtitle": "Обучение"
+  "forms.template.form.knowledge-quiz.subtitle": "Обучение",
+  "forms.share.viewer": "Просмотр таблицы ответов",
+  "forms.share.editor": "Редактирование формы и ответов",
+  "forms.share.manager": "Управление доступом к таблице",
+  "forms.share.commenter": "Комментирование таблицы",
+  "forms.share.viewerHint": "Чтение всей связанной таблицы, включая все ответы.",
+  "forms.share.editorHint": "Редактирование вопросов и связанной таблицы, включая ответы."
 };
