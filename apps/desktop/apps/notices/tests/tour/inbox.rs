@@ -163,6 +163,8 @@ fn details(how: How) {
     tour.wait("hand-over");
     tour.click("hand-over");
     tour.wait("hand-over-to");
+    // What is asked stands under the actions, which come after all there is to know.
+    tour.scroll("details", 300.);
     tour.write("Grace");
     tour.wait("found Grace Hopper");
     tour.shot("people");

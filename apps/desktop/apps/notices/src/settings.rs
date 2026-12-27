@@ -1,6 +1,6 @@
-//! What the client's settings lack about being told things: when a card may come, the digest, who stands in, what was
-//! turned down, the phones, and the files with rules of their own. The page's is the settings view of
-//! `modules/notifications/client/Notifications.tsx`; which app tells anything stands in the client's own part.
+//! The settings of being told things, in the page's order: what this computer shows, which the shell draws, when a card
+//! may come, the digest, who stands in, which app tells anything, the files with rules of their own, and the phones. The
+//! page's is the settings view of `modules/notifications/client/Notifications.tsx`.
 
 mod phones;
 
@@ -26,7 +26,7 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, SettingsPart, Words, Workspace,
+    Calls, Loaded, Named, Paints, SettingsPart, Words, Workspace, inside,
     parts::{
         Worded, button, column, failed, glyph, quiet, row, small_button, small_input, switch,
         symbol, toast, toast_problem, waiting_rows,
@@ -43,7 +43,7 @@ const SECONDS: std::ops::RangeInclusive<i64> = 5..=300;
 pub fn part() -> SettingsPart {
     SettingsPart {
         id: "attention",
-        name: "notices.settings.name",
+        name: "notices.title",
         icon: "notifications",
         module: "notifications",
         view: |window, cx| -> AnyView { cx.new(|cx| Settings::new(window, cx)).into() },
@@ -51,6 +51,8 @@ pub fn part() -> SettingsPart {
 }
 
 struct Settings {
+    /// What the shell draws of this computer's own notifications.
+    system: Option<AnyView>,
     kept: Loaded<AttentionPreferencesGetOutput>,
     kinds: Vec<Kind>,
     apps: Option<PreferenceGetOutput>,
@@ -104,7 +106,9 @@ impl Settings {
                 this.keep(input, window, cx);
             }),
         ];
+        let system = inside::page("notifications", "system");
         let mut this = Self {
+            system: system.map(|page| page(window, cx).view()),
             kept: Loaded::Waiting,
             kinds: vec![],
             apps: None,
@@ -283,10 +287,21 @@ impl Settings {
                 cx,
             ),
         ];
-        group(Some(cx.text("notices.attention.prefsTitle")), lines, cx)
+        let parts = [
+            Some(self.digest(kept, cx)),
+            Some(self.browsers(kept, cx)),
+            Some(self.stand_in(kept, cx)),
+            self.muted(kept, cx),
+        ];
+        let lines = lines.into_iter().chain(parts.into_iter().flatten());
+        group(
+            Some(cx.text("notices.attention.prefsTitle")),
+            lines.collect(),
+            cx,
+        )
     }
 
-    fn digest(&self, kept: &AttentionPreferencesGetOutput, cx: &mut Context<Self>) -> Div {
+    fn digest(&self, kept: &AttentionPreferencesGetOutput, cx: &mut Context<Self>) -> AnyElement {
         let times = |times: Vec<String>| AttentionPreferencesUpdateInput {
             digest_times: Some(times),
             ..Default::default()
@@ -330,15 +345,15 @@ impl Settings {
                     }))
                     .named("add-time"),
             );
-        block(
+        part_of(
             "notices.attention.digestTimes",
-            "notices.attention.digestTimesHint",
+            Some("notices.attention.digestTimesHint"),
             vec![content.into_any_element()],
             cx,
         )
     }
 
-    fn stand_in(&self, kept: &AttentionPreferencesGetOutput, cx: &mut Context<Self>) -> Div {
+    fn stand_in(&self, kept: &AttentionPreferencesGetOutput, cx: &mut Context<Self>) -> AnyElement {
         let now = kept.delegate_user_id.as_ref().map(|id| {
             let name = kept.delegate_user_name.as_ref().unwrap_or(id);
             let given = [("name", name.into())];
@@ -370,9 +385,9 @@ impl Settings {
             .child(self.delegate.clone())
             .named("delegate")
             .into_any_element();
-        block(
+        part_of(
             "notices.attention.delegateHeading",
-            "notices.attention.delegateHint",
+            Some("notices.attention.delegateHint"),
             now.into_iter().chain([field]).collect(),
             cx,
         )
@@ -386,7 +401,11 @@ impl Settings {
             known.map(|kind| kind.description.as_str()),
         )
     }
-    fn muted(&self, kept: &AttentionPreferencesGetOutput, cx: &mut Context<Self>) -> Option<Div> {
+    fn muted(
+        &self,
+        kept: &AttentionPreferencesGetOutput,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
         if kept.muted_kinds.is_empty() {
             return None;
         }
@@ -406,15 +425,15 @@ impl Settings {
                 .named(format!("unmute {kind}"))
         });
         let kinds: Vec<_> = kinds.collect();
-        let heading = "notices.attention.mutedKindsHeading";
-        let kinds = row().py(px(12.)).flex_wrap().gap(px(8.)).children(kinds);
-        Some(group(
-            Some(cx.text(heading)),
+        let kinds = row().flex_wrap().gap(px(8.)).children(kinds);
+        Some(part_of(
+            "notices.attention.mutedKindsHeading",
+            None,
             vec![kinds.into_any_element()],
             cx,
         ))
     }
-    fn browsers(&self, kept: &AttentionPreferencesGetOutput, cx: &mut Context<Self>) -> Div {
+    fn browsers(&self, kept: &AttentionPreferencesGetOutput, cx: &mut Context<Self>) -> AnyElement {
         let query = self.find.read(cx).value().trim().to_lowercase();
         let kinds = self.kinds.iter().map(|kind| {
             let name = self.describe(&kind.id, cx);
@@ -447,23 +466,23 @@ impl Settings {
                 }));
             div()
                 .relative()
-                .w(px(320.))
+                .min_w_0()
                 .child(check)
                 .named(format!("browser-kind {id}"))
         });
         let boxes_of: Vec<_> = boxes_of.collect();
         let find = div()
             .relative()
-            .w(px(260.))
+            .w(px(350.))
             .child(finder(&self.find, cx))
             .named("find-kind")
             .into_any_element();
         let none = none.map(IntoElement::into_any_element);
-        let boxes = row().flex_wrap().gap_x(px(16.)).gap_y(px(12.));
+        let boxes = div().grid().grid_cols(3).gap_x(px(16.)).gap_y(px(12.));
         let boxes = boxes.children(boxes_of).into_any_element();
-        block(
-            "notices.settings.browser",
-            "notices.settings.browserHint",
+        part_of(
+            "notices.attention.desktopKinds",
+            Some("notices.settings.browserHint"),
             [Some(find), none, Some(boxes)]
                 .into_iter()
                 .flatten()
@@ -481,6 +500,20 @@ fn block(title: &str, lead: &str, content: Vec<AnyElement>, cx: &App) -> Div {
         .child(quiet(cx.text(lead), cx))
         .children(content);
     group(Some(cx.text(title)), vec![lead.into_any_element()], cx)
+}
+/// One of several decisions that belong together: a part of their card.
+fn part_of(title: &str, lead: Option<&str>, content: Vec<AnyElement>, cx: &App) -> AnyElement {
+    let title = div().font_weight(ows_ui::MEDIUM).child(cx.text(title));
+    let words = column()
+        .gap(px(2.))
+        .child(title)
+        .children(lead.map(|lead| quiet(cx.text(lead), cx)));
+    column()
+        .py(px(16.))
+        .gap(px(12.))
+        .child(words)
+        .children(content)
+        .into_any_element()
 }
 /// A setting: what it is, what it does, and what changes it.
 fn line(
@@ -506,9 +539,9 @@ fn chip_button(id: &str, text: SharedString, label: SharedString, cx: &App) -> g
         .pl(px(12.))
         .pr(px(8.))
         .rounded(px(8.))
-        .border_1()
-        .border_color(cx.paint().outline_variant)
-        .hover(|chip| chip.bg(cx.paint().state_hover))
+        .bg(cx.paint().secondary_container)
+        .text_color(cx.paint().on_secondary_container)
+        .hover(|chip| chip.opacity(0.88))
         .cursor_pointer()
         .child(text)
         .child(symbol("close").size(px(16.)))
@@ -525,15 +558,13 @@ impl Render for Settings {
             Loaded::Ready(kept) => kept.clone(),
         };
         // The client draws the head and the ground; the column is the width of its own parts.
-        let parts = page(768.)
-            .gap(px(24.))
+        let parts = page(832.)
+            .gap(px(20.))
+            .children(self.system.clone())
             .child(self.pacing(&kept, cx))
-            .child(self.digest(&kept, cx))
-            .child(self.stand_in(&kept, cx))
-            .children(self.muted(&kept, cx))
-            .child(self.phones(cx))
+            .child(self.apps(cx))
             .child(self.files(cx))
-            .child(self.browsers(&kept, cx));
+            .child(self.phones(cx));
         div()
             .id("attention-settings")
             .relative()

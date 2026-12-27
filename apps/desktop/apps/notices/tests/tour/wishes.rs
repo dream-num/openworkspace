@@ -99,6 +99,9 @@ fn settings(how: How) {
     });
     made.then(&ada, UPDATE, back);
     ask(&ada, UPDATE, json!({ "mutedKinds": ["admin.incident"] }));
+    let told = json!({ "app": "drive", "inApp": true, "push": true });
+    ask(&ada, "notifications.preference.update", told.clone());
+    made.then(&ada, "notifications.preference.update", told);
     let file = made.file(&ada, &own("followed"));
     let follow = json!({ "resourceType": "drive.file", "resourceId": file, "comments": "all", "edits": "all" });
     ask(&ada, "notifications.subscription.set", follow);
@@ -130,6 +133,16 @@ fn settings(how: How) {
     tour.click("time 12:00");
     tour.wait_gone("time 12:00");
 
+    reach(tour, "find-kind");
+    tour.shot("kinds");
+    tour.click("find-kind");
+    tour.write("zzz");
+    tour.wait("no-kinds");
+    tour.keys("cmd-a");
+    tour.keys("backspace");
+    tour.wait_gone("no-kinds");
+
+    reach(tour, "delegate");
     tour.click("delegate");
     tour.write("Grace");
     tour.wait("found Grace Hopper");
@@ -150,37 +163,38 @@ fn settings(how: How) {
             .as_array()
             .is_some_and(Vec::is_empty)
     });
-    reach(tour, "test");
-    tour.shot("phones");
-    tour.click("push drive");
-    let push = |ada: &Api| {
+
+    // Where Drive tells what: a phone is told nothing that is not in the list.
+    let drive = |ada: &Api| {
         let apps = ask(ada, "notifications.preference.get", json!({}));
         let apps = apps["apps"].as_array().cloned().unwrap_or_default();
-        apps.iter()
-            .any(|one| one["app"] == "drive" && one["push"] == true)
+        let one = apps.into_iter().find(|one| one["app"] == "drive");
+        let one = one.expect("Drive tells people things");
+        (one["inApp"] == true, one["push"] == true)
     };
-    settle(tour, "no push of Drive", || !push(&ada));
+    reach(tour, "push drive");
+    tour.shot("apps");
     tour.click("push drive");
-    settle(tour, "push of Drive", || push(&ada));
-    tour.click("test");
-    tour.pass(Duration::from_millis(900));
-    tour.shot("test");
+    settle(tour, "no push of Drive", || !drive(&ada).1);
+    tour.click("push drive");
+    settle(tour, "push of Drive", || drive(&ada).1);
+    tour.click("list drive");
+    settle(tour, "Drive out of the list", || !drive(&ada).0);
+    tour.pass(Duration::from_millis(300));
+    tour.shot("apps-off");
+    tour.click("list drive");
+    settle(tour, "Drive in the list", || drive(&ada).0);
+
     let reset = format!("reset-file {file}");
     reach(tour, &reset);
     tour.shot("files");
     tour.click(&reset);
     tour.wait_gone(&reset);
-    reach(tour, "find-kind");
-    tour.scroll("attention-settings", 2000.);
-    tour.pass(Duration::from_millis(300));
-    tour.shot("kinds");
-    // The kinds may be more than the window has room for.
-    tour.scroll("attention-settings", -4000.);
-    tour.pass(Duration::from_millis(300));
-    reach(tour, "find-kind");
-    tour.click("find-kind");
-    tour.write("zzz");
-    reach(tour, "no-kinds");
+    reach(tour, "test");
+    tour.shot("phones");
+    tour.click("test");
+    tour.pass(Duration::from_millis(900));
+    tour.shot("test");
     let list = ask(
         &ada,
         "notifications.attention.list",

@@ -2,13 +2,14 @@
 //! it. The page's is `modules/notifications/client/List.tsx`.
 
 use crate::{
+    ago::ago,
     detail::{Closed, Detail},
     notice,
     told::{Counted, STATES, Told, kinds},
     words::{self, safe, title, waits},
 };
 use gpui::{
-    AnyElement, App, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement,
+    Anchor, AnyElement, App, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement,
     KeyDownEvent, Render, Role, SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
@@ -19,8 +20,8 @@ use ows_api::notifications::{AttentionDigest, AttentionDigestInput, attention_li
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
-        Worded, column, empty, failed, glyph, heading, icon_button, main_head, menu_item, quiet,
-        row, small_button, symbol, toast, toast_problem, waiting_rows,
+        Worded, column, empty, failed, glyph, heading, icon_button, main_head, menu_words, quiet,
+        resting, row, small_button, symbol, toast, toast_problem, waiting_rows,
     },
     pick::small_choice_button,
 };
@@ -147,59 +148,89 @@ impl Inbox {
     }
 
     /// What can be done with an item from its row.
-    fn actions(&self, item: &Item, cx: &mut Context<Self>) -> AnyElement {
+    /// What can be done with an item from its row, while the pointer is over it.
+    fn actions(&self, item: &Item, group: &SharedString, cx: &mut Context<Self>) -> AnyElement {
         let new = item.read_at.is_none();
         let button = |icon: &'static str, label: &str, cx: &Context<Self>| {
             icon_button(icon, icon, cx.text(label))
         };
-        let (read, gone, back) = (item.id.clone(), item.id.clone(), item.id.clone());
+        let (read, gone) = (item.id.clone(), item.id.clone());
         let (icon, label) = if new {
             ("check", "notices.markRead")
         } else {
             ("mail", "notices.markUnread")
         };
-        let actions = if item.state == "dismissed" {
-            vec![
-                button("undo", "notices.restore", cx)
-                    .named(format!("restore {}", item.id))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        cx.stop_propagation();
-                        this.told
-                            .update(cx, |told, cx| told.restore(back.clone(), window, cx));
-                    })),
-            ]
-        } else {
-            let mark = button(icon, label, cx)
-                .named(format!(
-                    "{} {}",
-                    if new { "read" } else { "unread" },
-                    item.id
-                ))
+        let mark = button(icon, label, cx)
+            .named(format!(
+                "{} {}",
+                if new { "read" } else { "unread" },
+                item.id
+            ))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                cx.stop_propagation();
+                let ids = Some(vec![read.clone()]);
+                this.told
+                    .update(cx, |told, cx| told.mark(ids, new, window, cx));
+            }));
+        let dismiss = waits(&item.state).then(|| {
+            button("close", "notices.attention.dismiss", cx)
+                .named(format!("dismiss {}", item.id))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     cx.stop_propagation();
-                    let ids = Some(vec![read.clone()]);
                     this.told
-                        .update(cx, |told, cx| told.mark(ids, new, window, cx));
-                }));
-            let dismiss = waits(&item.state).then(|| {
-                button("close", "notices.attention.dismiss", cx)
-                    .named(format!("dismiss {}", item.id))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        cx.stop_propagation();
-                        this.told
-                            .update(cx, |told, cx| told.dismiss(gone.clone(), window, cx));
-                    }))
-            });
-            [Some(mark), dismiss].into_iter().flatten().collect()
-        };
-        row().children(actions).into_any_element()
+                        .update(cx, |told, cx| told.dismiss(gone.clone(), window, cx));
+                }))
+        });
+        let paint = cx.paint();
+        row()
+            .absolute()
+            .top(px(12.))
+            .right(px(12.))
+            .p(px(2.))
+            .rounded(px(6.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(paint.surface)
+            .shadow(resting())
+            .invisible()
+            .group_hover(group.clone(), |actions| actions.visible())
+            .child(mark)
+            .children(dismiss)
+            .into_any_element()
     }
 
-    fn entry(&self, item: &Item, cx: &mut Context<Self>) -> AnyElement {
+    /// Brings back what was put aside.
+    fn restore(&self, item: &Item, cx: &mut Context<Self>) -> AnyElement {
+        let id = item.id.clone();
+        let restore = small_button("restore")
+            .ghost()
+            .text_color(cx.paint().primary)
+            .icon(glyph("undo"))
+            .worded(cx.text("notices.restore"))
+            .named(format!("restore {}", item.id))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                cx.stop_propagation();
+                this.told
+                    .update(cx, |told, cx| told.restore(id.clone(), window, cx));
+            }));
+        div()
+            .relative()
+            .flex_none()
+            .self_center()
+            .child(restore)
+            .into_any_element()
+    }
+
+    fn entry(&self, item: &Item, when: &str, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         let here = self.at.as_ref() == Some(&item.id);
         let group = SharedString::from(format!("notice {}", item.id));
         let opened = item.clone();
+        let acts = if item.state == "dismissed" {
+            self.restore(item, cx)
+        } else {
+            self.actions(item, &group, cx)
+        };
         row()
             .id(group.clone())
             .group(group.clone())
@@ -207,6 +238,7 @@ impl Inbox {
             .aria_label(title(cx.language(), item))
             .relative()
             .items_start()
+            .gap(px(12.))
             .px(px(16.))
             .py(px(10.))
             .border_b_1()
@@ -214,16 +246,10 @@ impl Inbox {
             .cursor_pointer()
             .when(here, |row| row.bg(paint.item_highlight))
             .hover(|row| row.bg(paint.state_hover))
-            .child(notice::body(item, &group, cx))
-            .child(
-                div()
-                    .absolute()
-                    .top(px(6.))
-                    .right(px(12.))
-                    .invisible()
-                    .group_hover(group.clone(), |actions| actions.visible())
-                    .child(self.actions(item, cx)),
-            )
+            .child(notice::row_face(item, cx))
+            .child(notice::words(item, when, cx))
+            .children(notice::dot(item, cx).map(|dot| dot.self_center()))
+            .child(acts)
             .on_click(cx.listener(move |this, _, window, cx| this.enter(&opened, window, cx)))
             .named(group)
             .into_any_element()
@@ -235,6 +261,7 @@ impl Inbox {
         let (dated, goes_on, more) = (told.state() != "todo", told.goes_on(), told.more);
         let clock = cx.clock().clone();
         let today = clock.now().date();
+        let now = clock.now().timestamp().as_millisecond();
         let day = |item: &Item| {
             let days = (today - clock.at(item.at as i64).date()).get_days();
             match days {
@@ -252,12 +279,22 @@ impl Inbox {
                 rows.push(
                     quiet(cx.text(section), cx)
                         .px(px(16.))
-                        .pt(px(if rows.is_empty() { 12. } else { 20. }))
+                        .pt(px(16.))
                         .pb(px(4.))
+                        .text_size(px(13.))
+                        .line_height(px(20.))
+                        .font_weight(gpui::FontWeight::BOLD)
                         .into_any_element(),
                 );
             }
-            rows.push(self.entry(item, cx));
+            // Under its day the hour says it, and long ago how long.
+            let at = item.at as i64;
+            let when = if dated && section != "notices.section.earlier" {
+                clock.time(at)
+            } else {
+                ago(cx.language(), at, now).to_string()
+            };
+            rows.push(self.entry(item, &when, cx));
         }
         column()
             .id("items")
@@ -355,7 +392,7 @@ impl Inbox {
                 head.child(
                     small_button("read-all")
                         .ghost()
-                        .icon(glyph("check"))
+                        .text_color(cx.paint().primary)
                         .worded(read)
                         .disabled(unread == 0)
                         .named("read-all")
@@ -367,14 +404,12 @@ impl Inbox {
                 .child(
                     icon_button("more-actions", "more_vert", cx.text("notices.moreActions"))
                         .named("more-actions")
-                        .dropdown_menu(move |menu, _, cx| {
+                        .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, cx| {
                             let this = this.clone();
                             let label = cx.text("notices.attention.buildDigest");
-                            menu.item(menu_item("digest", "", label).on_click(
-                                move |_, window, cx| {
-                                    this.update(cx, |this, cx| this.digest(window, cx));
-                                },
-                            ))
+                            menu.item(menu_words("digest", label).on_click(move |_, window, cx| {
+                                this.update(cx, |this, cx| this.digest(window, cx));
+                            }))
                         }),
                 )
             })

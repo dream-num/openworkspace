@@ -31,19 +31,11 @@ impl Detail {
         column()
             .gap(px(8.))
             .child(
-                row()
-                    .gap(px(12.))
-                    .items_start()
-                    .child(notice::face(item, 36., cx))
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .text_size(px(16.))
-                            .line_height(px(22.))
-                            .font_weight(FontWeight::BOLD)
-                            .child(title(language, item)),
-                    ),
+                div()
+                    .text_size(px(16.))
+                    .line_height(px(22.))
+                    .font_weight(FontWeight::BOLD)
+                    .child(title(language, item)),
             )
             .children(
                 item.body
@@ -307,10 +299,12 @@ fn fact(label: impl Into<SharedString>, value: impl Into<SharedString>, cx: &gpu
     row()
         .items_start()
         .gap(px(12.))
+        .text_size(px(12.))
+        .line_height(px(18.))
         .child(
             div()
                 .flex_none()
-                .w(px(112.))
+                .w(px(120.))
                 .text_color(cx.paint().on_surface_variant)
                 .child(label.into()),
         )

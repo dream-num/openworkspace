@@ -332,6 +332,11 @@ fn walk(look: &str, language: Language) {
     );
     assert!(at.drive("build.log").is_none());
     at.tour.shot("settings");
+    // As narrow as the window gets.
+    at.tour.resize(1000., 700.);
+    at.tour.shot("settings-narrow");
+    at.tour.bring("open-folder");
+    at.tour.shot("narrow");
 }
 
 /// What the engine asks before it goes on.

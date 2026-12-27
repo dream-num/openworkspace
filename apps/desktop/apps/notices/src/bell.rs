@@ -5,7 +5,7 @@ use crate::{
     ago::ago,
     card, notice,
     told::{STATES, Told, kinds},
-    words::{safe, text, title, told_by, waits},
+    words::{safe, title, waits},
 };
 use gpui::{
     AnyElement, App, Context, Entity, FocusHandle, FontWeight, IntoElement, KeyDownEvent, Render,
@@ -20,7 +20,6 @@ use ows_ui::{
         HEAD, Worded, column, empty, failed, icon_button, quiet as small, resting, row,
         small_button, symbol, waiting, waiting_rows,
     },
-    people::person,
     pick::choice_field,
     pieces,
     quiet::{self, Quiet},
@@ -324,75 +323,12 @@ impl Bell {
     fn entry(&self, item: &Item, first: bool, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         let language = cx.language();
-        let new = item.read_at.is_none();
         let dismissed = item.state == "dismissed";
         let here = self.at.as_ref() == Some(&item.id);
         let group = SharedString::from(format!("notice {}", item.id));
-        let from: SharedString = match &item.personal_agent {
-            Some(agent) => agent.name.clone().into(),
-            None => told_by(language, &item.app),
-        };
         let now = cx.clock().now().timestamp().as_millisecond();
-        let when = ago(language, item.at as i64, now);
-        let ended = (!waits(&item.state) && !dismissed).then(|| {
-            let state = cx.text(&format!("notices.attention.state.{}", item.state));
-            pill(state, cx)
-                .relative()
-                .named(format!("state {}", item.state))
-        });
-        let behalf = item.on_behalf_of_user_name.as_deref().map(|name| {
-            let given = [("name", name.into())];
-            pill(cx.text_with("notices.attention.onBehalfOf", &given), cx)
-        });
-        let face = match (&item.personal_agent, &item.actor) {
-            (None, Some(actor)) => {
-                let picture = actor.picture.clone();
-                person(&actor.id, actor.name.clone(), picture, 40., cx)
-                    .square()
-                    .into_any_element()
-            }
-            _ => notice::face(item, 40., cx),
-        };
-        let words = column()
-            .flex_1()
-            .min_w_0()
-            .gap(px(2.))
-            .child(
-                div()
-                    .text_size(px(14.))
-                    .line_height(px(20.))
-                    .when(new, |title| title.font_weight(FontWeight::BOLD))
-                    .child(title(language, item)),
-            )
-            .children(
-                item.body
-                    .as_ref()
-                    .map(|body| small(text(language, item, body), cx).text_size(px(13.))),
-            )
-            .child(
-                row()
-                    .flex_wrap()
-                    .mt(px(2.))
-                    // The room of what the pointer brings.
-                    .pr(px(48.))
-                    .gap_x(px(6.))
-                    .gap_y(px(2.))
-                    .child(small(format!("{from} \u{b7} {when}"), cx).line_height(px(16.)))
-                    .children(notice::level(item, cx))
-                    .children(behalf)
-                    .children(ended),
-            );
-        let dot = new.then(|| {
-            div()
-                .id("unread")
-                .role(Role::Image)
-                .aria_label(cx.text("notices.unread"))
-                .flex_none()
-                .mt(px(6.))
-                .size(px(8.))
-                .rounded_full()
-                .bg(paint.primary)
-        });
+        let words = notice::words(item, &ago(language, item.at as i64, now), cx);
+        let dot = notice::dot(item, cx).map(|dot| dot.mt(px(6.)));
         let acts = if dismissed {
             self.restore(item, cx)
         } else {
@@ -417,7 +353,7 @@ impl Bell {
             .cursor_pointer()
             .when(here, |row| row.bg(paint.state_hover))
             .hover(|row| row.bg(paint.state_hover))
-            .child(face)
+            .child(notice::row_face(item, cx))
             .child(words)
             .children(dot)
             .child(acts)
@@ -519,17 +455,6 @@ impl Bell {
             })
             .named("notices-page")
     }
-}
-
-/// A quiet word at the foot of a row, such as what became of it.
-fn pill(text: impl Into<SharedString>, cx: &App) -> gpui::Div {
-    let words = notice::note(text, cx);
-    words
-        .h(px(18.))
-        .px(px(6.))
-        .rounded_full()
-        .text_size(px(11.))
-        .font_weight(FontWeight::NORMAL)
 }
 
 impl Render for Bell {

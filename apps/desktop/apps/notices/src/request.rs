@@ -30,8 +30,8 @@ use ows_api::{
 use ows_ui::{
     CallError, Calls, Loaded, Named, Off, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
-        Ask, button, card, column, empty, failed, glyph, heading, icon_button, main_head, quiet,
-        row, symbol, toast_with, waiting_rows,
+        Ask, Waits, button, card, column, empty, failed, glyph, heading, icon_button, main_head,
+        quiet, row, symbol, toast_with, waiting_rows,
     },
     people::{self, person},
     pieces::{ground, page},
@@ -479,7 +479,7 @@ impl One {
                             .primary()
                             .icon(glyph(mark))
                             .label(asked::approve(language, request))
-                            .disabled(blocked || unseen(request))
+                            .waits(blocked || unseen(request), cx)
                             .on_click(cx.listener(move |this, _, window, cx| match &elsewhere {
                                 Some(page) => open_in_browser(page, cx),
                                 None => this.choose(Decision::Approve, window, cx),

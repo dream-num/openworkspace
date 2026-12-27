@@ -9,7 +9,7 @@ use crate::words::sentence;
 use gpui::{AnyElement, App, Context, Div, Role, SharedString, Stateful, Window, div, prelude::*};
 use gpui_component::{
     button::{Button, ButtonVariants},
-    menu::{DropdownMenu, PopupMenuItem},
+    menu::DropdownMenu,
     tooltip::Tooltip,
 };
 use ows_api::notifications::attention_list::Action;
@@ -17,7 +17,7 @@ use ows_ui::{
     MEDIUM, Named, Paints, Words,
     cut::cut,
     desk::{Act, Size, Tints, act, does, empty, figure, note, says, text, title as titled, u},
-    parts::{column, row, symbol},
+    parts::{column, large, menu_words, row, symbol},
     people::person,
     texts::grouped,
 };
@@ -53,7 +53,7 @@ impl Decisions {
                 .flex_1()
                 .items_center()
                 .justify_center()
-                .child(symbol("check").size(u(24.)).text_color(cx.paint().success))
+                .child(large("check").size(u(24.)).text_color(cx.paint().success))
                 .into_any_element();
         }
         let small = frame.size == Size::Small && frame.compact;
@@ -131,7 +131,7 @@ impl Decisions {
                 )),
         };
         content
-            .child(self.buttons(ask, 0, fresh, vec![], tints, cx))
+            .child(self.buttons(ask, 0, fresh, (true, vec![]), tints, cx))
             .into_any_element()
     }
 
@@ -170,7 +170,7 @@ impl Decisions {
                     .flex_none()
                     .items_center()
                     .gap(u(8.))
-                    .max_w(u(190.))
+                    .max_w(u(200.))
                     .pl(u(10.))
                     .child(face(ask, 72., window, cx))
                     .child(by(ask, 0., tints, window, cx)),
@@ -189,7 +189,10 @@ impl Decisions {
             })
             .child(self.question(ask, titled(ask.question.clone(), lines, frame), 0, cx))
             .children(told.map(|told| text(told, if compact { 1 } else { 2 }, tints).mt(u(5.))))
-            .child(self.buttons(ask, 0, fresh, others, tints, cx).mt(u(4.)));
+            .child(
+                self.buttons(ask, 0, fresh, (compact, others), tints, cx)
+                    .mt(u(4.)),
+            );
         let whole = if compact { column() } else { row() };
         whole
             .flex_1()
@@ -230,6 +233,7 @@ impl Decisions {
         };
         let small = ask.figure.is_some() || compact;
         let later = (!frame.sample).then(|| self.later_menu(ask, tints, cx));
+        let later = (compact, later.into_iter().collect());
         let top = top
             .child(by(ask, if small { 24. } else { 0. }, tints, window, cx))
             .child(
@@ -240,7 +244,7 @@ impl Decisions {
                 (ask.text.clone())
                     .map(|told| text(told, if compact { 2 } else { 3 }, tints).mt(u(5.))),
             )
-            .child(self.buttons(ask, 0, fresh, later.into_iter().collect(), tints, cx));
+            .child(self.buttons(ask, 0, fresh, later, tints, cx));
         let columns = if compact { 2 } else { 3 };
         let others = (asks.iter().enumerate()).filter(|(other, _)| *other != at);
         let others = others.take(columns).map(|(_, other)| {
@@ -259,6 +263,7 @@ impl Decisions {
                     .when(!tints.sample, |other| other.tab_index(0))
                     .gap(u(1.))
                     .ml(u(-8.))
+                    .mr(u(8.))
                     .px(u(8.))
                     .py(u(6.))
                     .rounded(u(12.))
@@ -364,7 +369,7 @@ impl Decisions {
                             window,
                             cx,
                         ))
-                        .child(self.buttons(ask, at, fresh, vec![], tints, cx)),
+                        .child(self.buttons(ask, at, fresh, (true, vec![]), tints, cx)),
                 )
         });
         let lanes: Vec<Div> = lanes.collect();
@@ -410,12 +415,13 @@ impl Decisions {
             .named(format!("decision {}", ask.id))
     }
 
+    /// The answers, and what else stands in their line. Where they have the room they are a little wider.
     fn buttons(
         &self,
         ask: &Ask,
         at: usize,
         fresh: bool,
-        more: Vec<AnyElement>,
+        (small, more): (bool, Vec<AnyElement>),
         tints: &Tints,
         cx: &mut Context<Self>,
     ) -> Div {
@@ -432,6 +438,7 @@ impl Decisions {
             let (asked, pressed) = (ask.clone(), action.clone());
             act(name, label, kind, frame, tints)
                 .at(at)
+                .wide(!small)
                 .busy(busy)
                 .off(!busy && (self.busy.is_some() || fresh))
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -444,6 +451,7 @@ impl Decisions {
             Some(
                 act("decide-read", read, Act::Filled, frame, tints)
                     .at(at)
+                    .wide(!small)
                     .on_click(cx.listener(move |this, _, window, cx| this.open(&id, window, cx))),
             )
         } else {
@@ -495,15 +503,11 @@ impl Decisions {
                     ("decide-in-day", "notices.desk.inDay", 24 * HOUR),
                 ];
                 times.into_iter().fold(menu, |menu, (name, label, after)| {
-                    let (this, id, label) = (this.clone(), id.clone(), cx.text(label));
-                    let read = label.clone();
-                    let item =
-                        PopupMenuItem::element(move |_, _| div().child(label.clone()).named(name));
+                    let (this, id) = (this.clone(), id.clone());
                     menu.item(
-                        item.accessibility_label(read)
-                            .on_click(move |_, window, cx| {
-                                this.update(cx, |this, cx| this.later(&id, after, window, cx));
-                            }),
+                        menu_words(name, cx.text(label)).on_click(move |_, window, cx| {
+                            this.update(cx, |this, cx| this.later(&id, after, window, cx));
+                        }),
                     )
                 })
             })

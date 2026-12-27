@@ -19,7 +19,12 @@ pub fn ago(language: Language, at: i64, now: i64) -> SharedString {
         return language.text("notices.ago.now");
     };
     let count = seconds / length;
-    language.text_with(&format!("notices.ago.{unit}"), &[("count", count.into())])
+    let said = language.text_with(&format!("notices.ago.{unit}"), &[("count", count.into())]);
+    match language {
+        // The browser writes it, and sets no space around the number in Chinese as the page's own texts do.
+        Language::Chinese => said.replace(' ', "").into(),
+        Language::English => said,
+    }
 }
 
 #[cfg(test)]

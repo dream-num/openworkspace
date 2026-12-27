@@ -22,7 +22,7 @@ pub fn offer() {
         Widget {
             id: "notifications.decisions",
             app: "notifications",
-            icon: Some("fact_check"),
+            icon: "fact_check",
             color: 0x1a73e8ff,
             label: "notices.widget.decisions.label",
             about: "notices.widget.decisions.description",
@@ -31,7 +31,7 @@ pub fn offer() {
         Widget {
             id: "notifications.statistics",
             app: "notifications",
-            icon: Some("insert_chart"),
+            icon: "insert_chart",
             color: 0xc26401ff,
             label: "notices.widget.statistics.label",
             about: "notices.widget.statistics.description",

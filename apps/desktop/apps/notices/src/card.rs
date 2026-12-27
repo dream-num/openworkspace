@@ -34,8 +34,8 @@ use ows_ui::{
     announce::{Comes, Teller},
     open_link,
     parts::{
-        Worded, column, glyph, icon_button, lifted, quiet as small, row, small_button, toast,
-        toast_problem,
+        Worded, column, glyph, icon_button, lifted, quiet as small, row, small_button, symbol,
+        toast, toast_problem, tonal,
     },
     quiet::{self, Quiet},
 };
@@ -387,26 +387,33 @@ impl Card {
         });
         let face = match &item.personal_agent {
             Some(agent) => notice::agent_face(agent, 32.).into_any_element(),
-            None => notice::face(item, 32., cx),
+            None => row()
+                .flex_none()
+                .justify_center()
+                .size(px(32.))
+                .rounded(px(8.))
+                .bg(paint.primary_container)
+                .text_color(paint.on_primary_container)
+                .child(symbol("notifications").size(px(18.)))
+                .into_any_element(),
         };
         let id = item.id.clone();
         row()
-            .items_start()
-            .gap(px(10.))
+            .gap(px(12.))
             .child(face)
             .child(
                 row()
                     .flex_1()
                     .min_w_0()
-                    .min_h(px(32.))
                     .flex_wrap()
-                    .gap(px(6.))
+                    .gap_x(px(8.))
+                    .gap_y(px(4.))
                     .children(
                         item.personal_agent.as_ref().map(|agent| {
                             div().font_weight(ows_ui::MEDIUM).child(agent.name.clone())
                         }),
                     )
-                    .child(small(source(language, item), cx))
+                    .child(small(source(language, item), cx).text_size(px(13.)))
                     .children(notice::level(item, cx))
                     .children(notice::behalf(item, cx))
                     .children(content),
@@ -452,16 +459,28 @@ impl Card {
             {
                 lines.push(text(language, item, body));
             }
-            lines.push(counted_line(language, item, cx).into());
         }
-        let mut said = HashSet::from([title.clone(), SharedString::default()]);
-        lines.retain(|line| said.insert(line.clone()));
+        let known = |line: &SharedString| line.is_empty() || *line == title;
+        lines.retain(|line| !known(line));
+        // What was counted has a ground of its own.
+        let counted = SharedString::from(counted_line(language, item, cx));
+        let counted = Some(counted).filter(|line| !known(line) && !lines.contains(line));
+        let counted = counted.map(|line| {
+            div()
+                .px(px(8.))
+                .py(px(6.))
+                .rounded(px(8.))
+                .bg(paint.surface_container)
+                .text_size(px(12.))
+                .line_height(px(16.))
+                .child(line)
+        });
         column()
-            .gap(px(4.))
+            .gap(px(8.))
             .child(
                 div()
-                    .text_size(px(15.))
-                    .line_height(px(22.))
+                    .text_size(px(16.))
+                    .line_height(px(24.))
                     .font_weight(FontWeight::BOLD)
                     .line_clamp(3)
                     .child(title),
@@ -469,10 +488,12 @@ impl Card {
             .children(lines.into_iter().map(|line| {
                 div()
                     .line_clamp(4)
-                    .text_size(px(13.))
+                    .text_size(px(14.))
+                    .line_height(px(20.))
                     .text_color(paint.on_surface_variant)
                     .child(line)
             }))
+            .children(counted)
     }
 
     fn buttons(&self, item: &Item, cx: &mut Context<Self>) -> Div {
@@ -483,9 +504,14 @@ impl Card {
         let direct = primary.filter(|_| !unread && compare.is_none());
         let id = item.id.clone();
         let muted = item.clone();
-        let plain = |name: &'static str, label: SharedString, main: bool| {
+        let plain = |name: &'static str, label: SharedString, main: bool, cx: &App| {
             let button = small_button(name).worded(label).disabled(self.busy);
-            if main { button.primary() } else { button }
+            // Only what decides has the full color.
+            match main {
+                true if name == "card-act" => button.primary(),
+                true => tonal(button, cx),
+                false => button.ghost().text_color(cx.paint().primary),
+            }
         };
         // What an agent only tells leads to the conversation with it.
         let talk = safe(item.link.as_deref()).filter(|link| {
@@ -502,7 +528,7 @@ impl Card {
                 } else {
                     "notices.attention.openConversation"
                 };
-                plain("card-details", cx.text(label), true).on_click(cx.listener(
+                plain("card-details", cx.text(label), true, cx).on_click(cx.listener(
                     move |this, _, window, cx| {
                         let input = NotificationReadInput {
                             ids: Some(vec![id.clone()]),
@@ -525,26 +551,28 @@ impl Card {
                     "card-details",
                     cx.text("notices.attention.viewDetails"),
                     main,
+                    cx,
                 )
                 .on_click(cx.listener(move |this, _, window, cx| this.show(id.clone(), window, cx)))
             }
         };
         let changes = compare.map(|link| {
             let label = sentence(language, "Compare changes");
-            plain("card-compare", label, true)
+            plain("card-compare", label, true, cx)
                 .on_click(move |_, window, cx| open_link(&link, window, cx))
                 .named("card-compare")
         });
         let direct = direct.map(|action| {
             let label = sentence(language, &action.label);
             let item = item.clone();
-            plain("card-act", label, true)
+            plain("card-act", label, true, cx)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.act(item.clone(), action.clone(), window, cx);
                 }))
                 .named("card-act")
         });
         row()
+            .pt(px(4.))
             .gap(px(8.))
             .flex_wrap()
             .child(
@@ -559,9 +587,11 @@ impl Card {
                 }))
                 .named("card-mute"),
             )
+            .child(div().flex_1())
             .child(
                 small_button("card-later")
                     .ghost()
+                    .text_color(cx.paint().primary)
                     .icon(glyph("schedule"))
                     .worded(cx.text("notices.attention.later"))
                     .disabled(self.busy)
@@ -571,7 +601,6 @@ impl Card {
                     }))
                     .named("card-later"),
             )
-            .child(div().flex_1())
             .child(read.named("card-details"))
             .children(changes)
             .children(direct)
@@ -581,6 +610,7 @@ impl Card {
         let times = LATER.map(|(name, label, after)| {
             let id = item.id.clone();
             small_button(name)
+                .flex_1()
                 .worded(cx.text(label))
                 .disabled(self.busy)
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -588,14 +618,24 @@ impl Card {
                 }))
                 .named(format!("card {name}"))
         });
-        row().gap(px(8.)).flex_wrap().children(times).child(
-            small_button("card-quiet")
-                .ghost()
-                .icon(glyph("bedtime"))
-                .worded(cx.text("ui.quiet"))
-                .on_click(|_, window, cx| quiet::ask(window, cx))
-                .named("card-quiet"),
-        )
+        let paint = cx.paint();
+        column()
+            .pt(px(12.))
+            .gap(px(8.))
+            .border_t_1()
+            .border_color(paint.divider_soft)
+            .child(row().gap(px(8.)).children(times))
+            .child(
+                small_button("card-quiet")
+                    .ghost()
+                    .w_full()
+                    .bg(paint.surface_container)
+                    .text_color(paint.primary)
+                    .icon(glyph("bedtime"))
+                    .worded(cx.text("ui.quiet"))
+                    .on_click(|_, window, cx| quiet::ask(window, cx))
+                    .named("card-quiet"),
+            )
     }
 
     fn draw(&self, item: &Item, cx: &mut Context<Self>) -> AnyElement {
@@ -622,9 +662,11 @@ impl Card {
             .absolute()
             .bottom(px(16.))
             .right(px(16.))
-            .w(px(420.))
-            .gap(px(12.))
-            .p(px(16.))
+            .w(px(384.))
+            .gap(px(8.))
+            .px(px(16.))
+            .pt(px(12.))
+            .pb(px(16.))
             .rounded(px(12.))
             .bg(paint.surface)
             .text_color(paint.on_surface)

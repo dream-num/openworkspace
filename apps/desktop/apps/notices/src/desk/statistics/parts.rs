@@ -8,7 +8,7 @@ use ows_api::notifications::attention_summary::Suggestion;
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words,
     cut::cut,
-    desk::{Act, Size, Tints, act, figure, head, note, says, text, title as titled, u},
+    desk::{Act, Size, Tints, act, figure_beside, head, note, says, text, title as titled, u},
     look::over,
     marks, open,
     parts::{column, row, symbol},
@@ -247,9 +247,9 @@ impl Statistics {
             .when(!self.frame.sample, |whole| {
                 whole.on_click(|_, window, cx| open(list(), window, cx))
             })
-            .child(figure(
+            .child(figure_beside(
                 grouped(day.interrupted),
-                self.frame.room().0 / 2.,
+                self.frame.room().0 / 2. + 4.,
                 &self.frame,
             ))
             .child(words)
@@ -302,6 +302,7 @@ impl Statistics {
         let kind = of.kind.clone();
         let button = act("day-silence", label, Act::Filled, &self.frame, tints)
             .icon("notifications_off")
+            .apart(6.)
             .busy(self.busy)
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.silence(kind.clone(), name.clone(), window, cx);

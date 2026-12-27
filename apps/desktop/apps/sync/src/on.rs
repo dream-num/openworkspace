@@ -6,7 +6,9 @@ use crate::{
     trouble::{asked, resolved, stands, what, why},
     view::SyncFolder,
 };
-use gpui::{AnyElement, App, Context, Div, Hsla, SharedString, Window, div, prelude::*, px};
+use gpui::{
+    Anchor, AnyElement, App, Context, Div, Hsla, SharedString, Window, div, prelude::*, px,
+};
 use gpui_component::{button::ButtonVariants, menu::DropdownMenu, progress::Progress};
 use ows_sync::{
     known::What,
@@ -147,7 +149,8 @@ impl SyncFolder {
         div()
             .relative()
             .child(
-                icon_button("menu", "more_vert", cx.text("sync.menu")).dropdown_menu(
+                icon_button("menu", "more_vert", cx.text("sync.menu")).dropdown_menu_with_anchor(
+                    Anchor::TopRight,
                     move |menu, _, cx| {
                         let (again, moved, stop) = (this.clone(), this.clone(), this.clone());
                         menu.item(
@@ -332,7 +335,7 @@ impl SyncFolder {
         let count = state(count.to_string(), tone, cx).into_any_element();
         let card = block(title, None, vec![count], cx).child(lines(rows, cx));
         Some(card.when(!all, |card| {
-            let more = cx.text_with("sync.question.more", &[("count", more.into())]);
+            let more = cx.text_with("sync.more", &[("count", more.into())]);
             card.child(
                 row().child(
                     small_button(SharedString::from(format!("all {list}")))

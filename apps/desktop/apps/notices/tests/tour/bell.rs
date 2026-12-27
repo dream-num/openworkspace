@@ -134,15 +134,15 @@ fn bell(how: How) {
     settle(tour, "read by opening it", || is_read(2));
 
     // What is to be decided opens over whichever place the person is at.
-    tour.update(|window, cx| ows_ui::open(Route::of(["settings", "look"]), window, cx));
-    tour.wait("settings look");
+    tour.update(|window, cx| ows_ui::open(Route::of(["settings", "personal"]), window, cx));
+    tour.wait("settings personal");
     tour.click("bell");
     let export = format!("notice {decision}");
     tour.wait(&export);
     tour.click(&export);
     tour.wait("action confirm");
     tour.wait_gone("notices");
-    tour.wait("settings look");
+    tour.wait("settings personal");
     tour.pass(Duration::from_millis(400));
     tour.shot("details");
     tour.click("close-details");

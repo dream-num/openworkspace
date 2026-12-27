@@ -144,12 +144,8 @@ impl Notices {
             let open_now = on_requests && role == at;
             side_row(*id, open_now, cx)
                 .child(place_icon(icon, open_now))
-                .child(
-                    div()
-                        .flex_1()
-                        .truncate()
-                        .child(ows_ui::cut::cut(cx.text(label))),
-                )
+                // The page's words are longer than a narrow side: they go on in a second line.
+                .child(div().flex_1().min_w_0().py(px(4.)).child(cx.text(label)))
                 .children(count(waits, cx))
                 .on_click(move |_, window, cx| {
                     open(Route::of(["requests"]).with("role", *id), window, cx);

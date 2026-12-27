@@ -1,8 +1,9 @@
-//! The phones that are told things, and the files with rules of their own.
+//! Which app tells what and where, the phones that are told, and the files with rules of their own.
 
 use super::{Settings, block, line};
+use crate::words::told_by;
 use gpui::{AnyElement, App, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px};
-use gpui_component::{Disableable, button::ButtonVariants, checkbox::Checkbox};
+use gpui_component::{Disableable, button::ButtonVariants, checkbox::Checkbox, tooltip::Tooltip};
 use ows_api::notifications::{
     DeviceRevoke, DeviceRevokeInput, NotificationTest, NotificationTestInput, PreferenceUpdate,
     PreferenceUpdateInput, SubscriptionSet, SubscriptionSetInput, device_list::Device,
@@ -14,17 +15,14 @@ use ows_ui::{
 };
 
 impl Settings {
-    fn push(&mut self, app: String, on: bool, window: &Window, cx: &mut Context<Self>) {
+    /// Changes what is shown at once, and keeps it.
+    fn tell(&mut self, input: PreferenceUpdateInput, window: &Window, cx: &mut Context<Self>) {
         for told in self.apps.iter_mut().flat_map(|apps| &mut apps.apps) {
-            if told.app == app {
-                told.push = on;
+            if told.app == input.app {
+                told.push = input.push.unwrap_or(told.push);
+                told.in_app = input.in_app.unwrap_or(told.in_app);
             }
         }
-        let input = PreferenceUpdateInput {
-            app,
-            push: Some(on),
-            in_app: None,
-        };
         cx.call_in::<PreferenceUpdate>(window, input, |this, answer, window, cx| {
             if let Err(error) = answer {
                 toast_problem(&error, window, cx);
@@ -73,33 +71,84 @@ impl Settings {
         });
     }
 
-    pub(super) fn phones(&self, cx: &mut Context<Self>) -> Div {
-        let allowed = self.apps.as_ref().is_some_and(|apps| apps.push_allowed);
-        let apps = self.apps.iter().flat_map(|apps| &apps.apps);
-        let apps = apps.filter_map(|told| {
-            let name = cx.language().text_if(&format!("shell.told.{}", told.app))?;
-            let given = [("app", name.as_ref().into())];
-            let label = cx.text_with("notices.apps.pushFor", &given);
+    /// What each app tells the person: in the list, and on their phones.
+    pub(super) fn apps(&self, cx: &mut Context<Self>) -> Div {
+        let Some(kept) = &self.apps else {
+            let waits = vec![waiting_rows(6).into_any_element()];
+            return block("notices.apps.title", "notices.apps.note", waits, cx);
+        };
+        let allowed = kept.push_allowed;
+        let cell = || div().flex_none().w(px(140.));
+        let head = |id: &str| div().font_weight(ows_ui::MEDIUM).child(cx.text(id));
+        let head = row()
+            .py(px(8.))
+            .child(head("notices.apps.app").flex_1())
+            .child(cell().child(head("notices.apps.inApp")))
+            .child(cell().child(head("notices.apps.push")))
+            .into_any_element();
+        let mut lines = vec![head];
+        for told in &kept.apps {
             let app = told.app.clone();
-            let check = Checkbox::new(SharedString::from(format!("push {app}")))
-                .label(name)
-                .accessibility_label(label)
+            let name = told_by(cx.language(), &app);
+            let labelled = |id: &str| cx.text_with(id, &[("app", name.as_ref().into())]);
+            let why = match (allowed, told.in_app) {
+                (false, _) => Some("notices.apps.pushOff"),
+                (_, false) => Some("notices.apps.pushNeedsList"),
+                _ => None,
+            };
+            let why = why.map(|why| cx.text(why));
+            let listed = Checkbox::new(SharedString::from(format!("list {app}")))
+                .accessibility_label(labelled("notices.apps.inAppFor"))
+                .checked(told.in_app)
+                .on_click({
+                    let app = app.clone();
+                    cx.listener(move |this, on: &bool, window, cx| {
+                        let input = PreferenceUpdateInput {
+                            app: app.clone(),
+                            in_app: Some(*on),
+                            push: None,
+                        };
+                        this.tell(input, window, cx);
+                    })
+                });
+            let pushed = Checkbox::new(SharedString::from(format!("push {app}")))
+                .accessibility_label(labelled("notices.apps.pushFor"))
                 .checked(told.push && allowed)
-                .disabled(!allowed || !told.in_app)
-                .on_click(cx.listener(move |this, on: &bool, window, cx| {
-                    this.push(app.clone(), *on, window, cx);
-                }));
-            Some(
-                div()
-                    .relative()
-                    .w(px(200.))
-                    .child(check)
-                    .named(format!("push {}", told.app)),
-            )
-        });
-        let apps: Vec<_> = apps.collect();
-        let off =
-            (self.apps.is_some() && !allowed).then(|| quiet(cx.text("notices.apps.pushOff"), cx));
+                .disabled(why.is_some())
+                .on_click({
+                    let app = app.clone();
+                    cx.listener(move |this, on: &bool, window, cx| {
+                        let input = PreferenceUpdateInput {
+                            app: app.clone(),
+                            push: Some(*on),
+                            in_app: None,
+                        };
+                        this.tell(input, window, cx);
+                    })
+                });
+            let pushed = div()
+                .id(SharedString::from(format!("push-cell {app}")))
+                .relative()
+                .child(pushed)
+                .named(format!("push {app}"))
+                .when_some(why, |cell, why| {
+                    cell.tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
+                });
+            let listed = div().relative().child(listed).named(format!("list {app}"));
+            let line = row()
+                .min_h(px(40.))
+                .child(div().flex_1().min_w_0().child(name))
+                .child(cell().child(row().child(listed)))
+                .child(cell().child(row().child(pushed)));
+            lines.push(line.into_any_element());
+        }
+        let off = (!allowed).then(|| quiet(cx.text("notices.apps.pushOff"), cx));
+        let mut content: Vec<_> = off.map(IntoElement::into_any_element).into_iter().collect();
+        content.push(between(lines, cx));
+        block("notices.apps.title", "notices.apps.note", content, cx)
+    }
+
+    pub(super) fn phones(&self, cx: &mut Context<Self>) -> Div {
         let devices: AnyElement = match &self.devices {
             Loaded::Waiting => waiting_rows(1).into_any_element(),
             Loaded::Failed(error) => {
@@ -118,25 +167,10 @@ impl Settings {
             .worded(cx.text("notices.test.send"))
             .on_click(cx.listener(|this, _, window, cx| this.test(window, cx)))
             .named("test");
-        let apps = column()
-            .gap(px(8.))
-            .child(quiet(cx.text("notices.settings.push"), cx))
-            .children(off)
-            .child(
-                row()
-                    .flex_wrap()
-                    .gap_x(px(16.))
-                    .gap_y(px(12.))
-                    .children(apps),
-            );
         block(
             "notices.devices.title",
             "notices.devices.note",
-            vec![
-                devices,
-                apps.into_any_element(),
-                row().child(test).into_any_element(),
-            ],
+            vec![devices, row().child(test).into_any_element()],
             cx,
         )
     }

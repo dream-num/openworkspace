@@ -27,7 +27,7 @@ use ows_api::notifications::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside,
     parts::{
-        HEAD, Worded, column, failed, glyph, heading, icon_button, quiet, row, small_button,
+        HEAD, Waits, Worded, column, failed, glyph, heading, icon_button, quiet, row, small_button,
         symbol, toast, waiting_rows,
     },
     pick::{Chosen, People},
@@ -302,7 +302,7 @@ impl Detail {
             small_button(name)
                 .primary()
                 .worded(cx.text(label))
-                .disabled(self.busy || !ready)
+                .waits(self.busy || !ready, cx)
                 .named(name)
         };
         let words = |state: &Entity<TextareaState>, name: &'static str| {
@@ -378,13 +378,15 @@ impl Detail {
 pub fn warning(text: impl Into<SharedString>, cx: &gpui::App) -> Div {
     let paint = cx.paint();
     row()
-        .items_start()
-        .gap(px(8.))
-        .p(px(8.))
+        .gap(px(6.))
+        .px(px(8.))
+        .py(px(6.))
         .rounded(px(8.))
-        .bg(paint.warning_container)
-        .text_color(paint.on_warning_container)
-        .child(symbol("warning").flex_none().size(px(18.)))
+        .bg(paint.error_container)
+        .text_color(paint.on_error_container)
+        .text_size(px(12.))
+        .line_height(px(16.))
+        .child(symbol("warning").flex_none().size(px(16.)))
         .child(div().flex_1().min_w_0().child(text.into()))
 }
 
@@ -409,11 +411,11 @@ impl Render for Detail {
                             .child(problem)
                             .named("problem")
                     }))
-                    .children(self.actions(&item, cx))
                     .children(self.account(&item, cx))
                     .children(self.evidence(&item, cx))
                     .children(self.effect(&item, cx))
                     .children(self.origin(&item, cx))
+                    .children(self.actions(&item, cx))
                     .children(self.links(&item, cx))
                     .child(self.history(&history, cx))
                     .into_any_element()

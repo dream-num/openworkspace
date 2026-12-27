@@ -163,22 +163,12 @@ pub fn source(language: Language, item: &Item) -> SharedString {
     kind(language, &item.kind, None)
 }
 
-/// The app an item comes from. The shell names those that tell people anything.
-pub fn app(language: Language, id: &str) -> SharedString {
-    language
-        .text_if(&format!("shell.told.{id}"))
-        .or_else(|| language.text_if(&format!("notices.source.{id}")))
-        .unwrap_or_else(|| id.to_owned().into())
-}
-
-/// The same where all of an app are counted or listed, as the page has it: what is no app there is called by what it
-/// tells of.
+/// Who tells of an item: an app by its name, and what is no app by what it tells of.
 pub fn told_by(language: Language, id: &str) -> SharedString {
-    match id {
-        "office" | "todos" => language.text_if(&format!("notices.source.{id}")),
-        _ => None,
-    }
-    .unwrap_or_else(|| app(language, id))
+    language
+        .text_if(&format!("notices.source.{id}"))
+        .or_else(|| language.text_if(&format!("shell.told.{id}")))
+        .unwrap_or_else(|| id.to_owned().into())
 }
 
 /// What the server counted, line by line.

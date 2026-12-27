@@ -8,10 +8,7 @@ use crate::{
     view::{SyncFolder, pick},
 };
 use gpui::{App, Context, Entity, FontWeight, SharedString, Styled, Window, div, prelude::*, px};
-use gpui_component::{
-    Disableable,
-    button::{Button, ButtonVariants},
-};
+use gpui_component::button::{Button, ButtonVariants};
 use ows_sync::{
     first::{First, Much},
     folder::Unfit,
@@ -20,7 +17,7 @@ use ows_sync::{
 use ows_ui::{
     Loaded, Named, Paints, Words,
     cards::{Tone, block, facts, line, note},
-    parts::{Worded, column, failed, glyph, quiet, row, small_button, waiting_rows},
+    parts::{Waits, Worded, column, failed, glyph, quiet, row, small_button, waiting_rows},
     pieces::app_tile,
     when::size,
 };
@@ -284,7 +281,7 @@ impl SyncFolder {
             .icon(glyph("cloud_sync"))
             .worded(cx.text(words))
             .loading(begin.beginning)
-            .disabled(off || begin.beginning)
+            .waits(off || begin.beginning, cx)
             .named("begin")
             .on_click(cx.listener(move |this, _, _, cx| this.start(merge, cx)))
     }

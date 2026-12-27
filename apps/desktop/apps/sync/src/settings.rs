@@ -2,7 +2,7 @@
 //! versions are that a newer one took the place of.
 
 use crate::view::SyncFolder;
-use gpui::{App, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px};
+use gpui::{Anchor, App, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
     input::TextareaState,
     menu::{DropdownMenu, PopupMenu},
@@ -10,7 +10,10 @@ use gpui_component::{
 use ows_sync::{pace::Limits, run::Shown, versions};
 use ows_ui::{
     Named, When, Words,
-    parts::{Ask, Worded, area, column, glyph, holds, menu_item, quiet, small_button, toast_note},
+    parts::{
+        Ask, Worded, area, column, glyph, holds, menu_choice, menu_item, quiet, small_button,
+        toast_note,
+    },
     pieces::{choice, group},
     when::size,
 };
@@ -96,8 +99,7 @@ impl SyncFolder {
         let menu = move |menu: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
             [0].into_iter().chain(SPEEDS).fold(menu, |menu, most| {
                 let this = this.clone();
-                let icon = if most == now { "check" } else { "" };
-                let item = menu_item(format!("{name} {most}"), icon, said(most, cx));
+                let item = menu_choice(format!("{name} {most}"), said(most, cx), most == now);
                 menu.item(item.on_click(move |_, _, cx| {
                     if let Some((sync, _)) = this.read(cx).sync(cx) {
                         sync.limit(limits(most));
@@ -107,7 +109,7 @@ impl SyncFolder {
         };
         div()
             .relative()
-            .child(button.dropdown_menu(menu))
+            .child(button.dropdown_menu_with_anchor(Anchor::TopRight, menu))
             .named(name)
     }
 
@@ -184,7 +186,7 @@ impl SyncFolder {
         };
         div()
             .relative()
-            .child(button.dropdown_menu(menu))
+            .child(button.dropdown_menu_with_anchor(Anchor::TopRight, menu))
             .named("pause")
     }
 }
