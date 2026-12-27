@@ -18,6 +18,7 @@ import type { ProjectRecord } from "@open-workspace/core/projects";
 import { projectApi } from "./project-api";
 import { available, createProjectGroup, groupDefaults } from "./project-groups";
 import { projectBindings } from "./project-sources";
+import { ProjectTemplate, templateFor } from "./ProjectTemplate";
 import { ProjectReferencePlan } from "./ProjectSections";
 
 interface Props {
@@ -46,6 +47,9 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
   const [people, setPeople] = useState<PickerEntry[]>([]);
   const [history, setHistory] = useState<ProjectRecord[]>([]);
   const [query, setQuery] = useState("");
+  const [template, select] = useState<ProjectRecord>();
+  const [templateEnd, shift] = useState("");
+  const [waiting, pending] = useState(false);
   const [referenceId, setReferenceId] = useState("");
   const [group, setGroup] = useState(false);
   const [chat, setChat] = useState(available("chat"));
@@ -75,13 +79,14 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || !changed || stale || !title.trim() || created) return;
+    if (busy || waiting || !changed || stale || !title.trim() || created) return;
     setBusy(true);
     setError("");
     try {
+      const layout = !project && template?.plan ? templateFor(template.plan, templateEnd) : project?.plan;
       const details = {
         title: title.trim(), summary: summary.trim(),
-        ...((objective || criteria || project?.plan) && { plan: { milestones: [], dependencies: [], ...project?.plan, objective, criteria } }),
+        ...((objective || criteria || layout) && { plan: { milestones: [], dependencies: [], ...layout, objective, criteria } }),
         ...(deadline && deadline !== original && { deadlineAt: reminderInstant(deadline) }),
       };
       if (project) {
@@ -127,6 +132,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
       <label>{t("projects.name")}
         <input disabled={busy} autoFocus required dir="auto" value={title} onChange={event => setTitle(limitedInput(event, 240))}/>
       </label>
+      {!project && <ProjectTemplate selected={template} select={select} end={templateEnd} shift={shift} pending={pending}/>}
       <label>{t("projects.summary")}
         <textarea disabled={busy} rows={3} dir="auto" value={summary} onChange={event => setSummary(limitedInput(event, 4000))}/>
       </label>
@@ -188,7 +194,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
       {error && <p className="error" role="alert">{error}</p>}
       <div className="dialog-actions">
         <button type="button" className="text-button" disabled={busy} onClick={cancel}>{t("workspace.cancel")}</button>
-        <button type="submit" className="primary" {...pendingButton(busy, !title.trim() || stale || !changed)}>{t(project ? "projects.save" : "projects.submit")}</button>
+        <button type="submit" className="primary" {...pendingButton(busy, waiting || !title.trim() || stale || !changed)}>{t(project ? "projects.save" : "projects.submit")}</button>
       </div>
     </form>}
   </Dialog>;

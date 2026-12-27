@@ -3,6 +3,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import {
   PROJECT_CAPABILITIES,
   type ProjectRecord,
+  type ProjectPost,
   type ProjectRole,
   type ProjectState,
   type ProjectIdentitySnapshot,
@@ -33,9 +34,9 @@ export const projectApi = {
     return callCapability<ProjectIdentitySnapshot>(PROJECT_CAPABILITIES.identityMe, { bindingTargets });
   },
 
-  listCards(filter: { state: ProjectState; scope: ProjectListScope; limit: number }) {
+  listCards(filter: { state: ProjectState; scope: ProjectListScope; limit: number; query?: string; suggestionCursor?: { updatedAt: number; id: string } }) {
     type Card = Pick<ProjectRecord, "id" | "title" | "summary" | "updatedAt">;
-    return callCapability<{ cards: Card[] }>(PROJECT_CAPABILITIES.goalList, { ...filter, cards: true });
+    return callCapability<{ cards: Card[]; nextCursor?: { updatedAt: number; id: string } }>(PROJECT_CAPABILITIES.goalList, { ...filter, cards: true });
   },
 
   listGoals(filter?: {
@@ -67,6 +68,8 @@ export const projectApi = {
   },
 
   updateGoal(input: {
+    post?: Pick<ProjectPost, "taskId" | "health" | "text" | "help" | "next" | "replyTo">;
+    work?: NonNullable<ProjectRecord["plan"]>["work"];
     projectId: string;
     title?: string;
     summary?: string | null;
@@ -175,6 +178,7 @@ export const projectApi = {
     title?: string;
     audience?: string;
     prompt?: string;
+    weekly?: boolean;
     purpose?: "progress" | "retrospective";
     useModel?: boolean;
     reviewNotes?: string;

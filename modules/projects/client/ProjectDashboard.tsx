@@ -26,13 +26,12 @@ import { ProjectForm } from "./ProjectForm";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { ProjectGraph } from "./ProjectGraph";
 import { ProjectOverview } from "./ProjectOverview";
+import { ProjectDelivery } from "./ProjectDelivery";
 import { ProjectApprovals } from "./ProjectApprovals";
 import { ProjectSections } from "./ProjectSections";
 import { Stakeholders } from "./Stakeholders";
 
-const mainTabs = ["overview", "communication", "people", "progress", "approvals", "graph"] as const;
-const moreTabs = ["related", "reference", "review", "automation"] as const;
-const tabs = [...mainTabs, ...moreTabs] as const;
+const tabs = ["overview", "progress", "communication", "people", "approvals", "delivery", "graph", "related", "reference", "review", "automation"] as const;
 function formatWhen(value: string | number | undefined, locale: string): string {
   if (value === undefined || value === "") return "";
   const ms = typeof value === "number" ? value : Date.parse(value);
@@ -143,7 +142,6 @@ export function ProjectDashboard({
     query.addEventListener("change", change);
     return () => query.removeEventListener("change", change);
   }, []);
-  const extraTab = moreTabs.find(tab => tab === view);
   const section = tabs.find(tab => tab === view) ?? "overview";
   function setSection(tab: typeof tabs[number]) {
     setMoreOpen(false);
@@ -273,6 +271,12 @@ export function ProjectDashboard({
   }, [workspaceId, projectId, section]);
 
   const myParticipant = goal?.participants.find(person => person.userId === currentUserId);
+  const mainTabs = tabs.filter(tab => ["overview", "progress", "communication"].includes(tab) || !compact && (
+    tab === "people" && (goal?.participants.length ?? 0) > 1 ||
+    tab === "approvals" && goal?.bindings.some(b => b.resource.type === "approvals.request") ||
+    tab === "delivery" && !!goal?.plan?.posts?.some(post => post.health)));
+  const moreTabs = tabs.filter(tab => !mainTabs.includes(tab));
+  const extraTab = moreTabs.find(tab => tab === view);
   const isOwner = goal?.ownerId === currentUserId;
   const canManage = goal?.canManage ?? isOwner;
   const canCollect = goal?.state === "active" && (goal.canEdit ?? canManage);
@@ -505,6 +509,9 @@ export function ProjectDashboard({
         </Popover>
       </nav>
       <div className="prj-body" key={section} role="region" aria-label={goal.title + " · " + t(`projects.nav.${section}`)} tabIndex={0}>
+      {section === "related" && <div className="prj-actions">
+        <a href={"#/projects/team/" + encodeURIComponent(goal.id)}>{t("projects.pulse.link")}<ChevronRight size={16}/></a>
+      </div>}
       {section === "overview" ? (
         <ProjectOverview goal={goal} files={files} watches={watches} select={setSection}
           materials={<Materials goal={goal} files={files} canEdit={canCollect} reload={loadAll}/>}
@@ -695,6 +702,8 @@ export function ProjectDashboard({
             )}
           </section>
         </ProjectOverview>
+      ) : section === "delivery" ? (
+        <ProjectDelivery key={goal.id} goal={goal} reload={loadAll}/>
       ) : section === "graph" ? (
         <ProjectGraph key={goal.id} goal={goal} refresh={verifyAccess}/>
       ) : section === "people" ? (

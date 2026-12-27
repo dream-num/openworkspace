@@ -55,6 +55,7 @@ export async function communicationProjects({ resource, anchor }: PinnedAnchor) 
   // A Chat selection identifies a message, but the project binding belongs to its space.
   const targets = [];
   if (anchor.kind === "message") targets.push({ type: conversationType, id: anchor.conversation });
+  if (anchor.kind === "task") targets.push({ type: "todos.item", id: anchor.taskId });
   if (anchor.kind === "comment") targets.push({ type: FILE_RESOURCE, id: resource.id });
   const identity = await projectApi.identityMe(targets);
   if (identity.workspaceId !== resource.workspace) return { projects: [], selected: undefined };

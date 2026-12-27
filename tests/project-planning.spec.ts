@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { addDays, calendarDays } from "../platform/intl/src/time";
+import { parseRecurrence } from "../platform/intl/src/recurrence";
+import { addDays, calendarDays, createTimeService, dateOf } from "../platform/intl/src/time";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { SERVER, startEmpty } from "./support/workspace";
 
@@ -143,6 +144,7 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   await page.reload();
   await button("Gantt").click();
   await expect(table.locator("[data-conflict=true]")).toHaveCount(1);
+  await page.locator(".prj-overflow").click();
   await button("Relationship graph").click();
   const graph = page.locator(".pg");
   await expect(graph.locator(".pg-camera")).toBeVisible({ timeout: 20000 });
@@ -520,7 +522,11 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   const event = await call("calendar.event.get", { event: discussion.id });
   expect(event.calendar).toBe(project.scheduleId);
   expect(event.recurrence).toContain("FREQ=WEEKLY");
-  expect(event.recurrence).toContain("UNTIL=" + deadline.replaceAll("-", ""));
+  // The project's last local day can differ from the UTC date in its deadline.
+  const until = parseRecurrence(event.recurrence).until;
+  const clock = createTimeService();
+  const localDay = dateOf(clock.toLocal(project.deadlineAt, event.time.timeZone));
+  expect(until && "instant" in until && clock.toLocal(until.instant, event.time.timeZone)).toBe(localDay + "T23:59:59");
   expect(event.attachments).toHaveLength(1);
   const { meeting } = await call("meet.meeting.get", { meeting: event.attachments[0].id });
   expect(meeting.recurrence).toBe(event.recurrence);

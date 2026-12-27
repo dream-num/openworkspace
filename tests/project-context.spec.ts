@@ -109,6 +109,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await expect(briefing.locator("[data-kind=difference] a")).toHaveAttribute("href", new RegExp(space.id));
     await expect(reader.getByText("\u68b3\u7406\u8ba8\u8bba")).toHaveCount(0);
     await capture("01-overview");
+    await reader.locator(".prj-overflow").click();
     await reader.getByRole("button", { name: /\u5173\u7cfb\u56fe\u8c31|Relationship graph/ }).click();
     await expect(reader.locator(".pg-node").filter({ hasText: sheet.name })).toBeVisible();
     await capture("01-graph");

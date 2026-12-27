@@ -36,7 +36,8 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
   const locale = useLocale();
   const zone = displayTimeZone();
   // Remember a time, never the source text, member names, or the computed recap.
-  const visitKey = "project-viewed:" + sessionScope(useSession()) + "." + goal.id;
+  const session = useSession();
+  const visitKey = "project-viewed:" + sessionScope(session) + "." + goal.id;
   const [previous] = useState(() => {
     try { return Number(localStorage.getItem(visitKey)) || 0; } catch { return 0; }
   });
@@ -79,7 +80,9 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
   const tasks = [...new Map(rows.flatMap(row => row.kind === "task" && row.item && row.item.status !== "dismissed"
     ? [[row.item.id, row.item] as const] : [])).values()].map(item =>
     item.status === "open" && item.due !== undefined ? { ...item, overdue: item.due < now } : item);
-  const open = tasks.filter(task => task.status !== "done").sort((a, b) => (a.due ?? a.start ?? Infinity) - (b.due ?? b.start ?? Infinity));
+  const needsMe = (item: ProjectItem) => item.status === "pending" && item.assigneeId === session?.principal?.user.id;
+  const open = tasks.filter(task => task.status !== "done").sort((a, b) =>
+    Number(needsMe(b)) - Number(needsMe(a)) || (a.due ?? a.start ?? Infinity) - (b.due ?? b.start ?? Infinity));
   const groups = {
     done: tasks.filter(item => item.status === "done"),
     pending: open.filter(item => !item.overdue),
@@ -115,16 +118,20 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
     return value;
   };
   const returned = requests.find(item => item.status === "returned");
-  const nextRequest = returned ?? (!open.length ? pending[0] : undefined);
+  const mine = requests.find(request => request.canDecide || request.canReturn || request.canResubmit);
+  const nextRequest = mine ?? returned ?? (!open.length ? pending[0] : undefined);
+  const step = nextRequest?.status === "pending" && nextRequest.steps.find(step => step.status === "active");
   const first = nextRequest ? {
     title: nextRequest.title, href: "#/approvals/" + encodeURIComponent(nextRequest.id),
     status: t(`projects.approval.state.${nextRequest.status}`),
-    person: <PersonChip id={nextRequest.requesterId} name={nextRequest.requesterName} size={20}/>,
-    urgent: !!returned, Icon: ClipboardList,
+    person: step ? <span className="pw-inline pw-wrap">{step.label}
+      {step.assignedUsers.map(user => <PersonChip key={user.userId} id={user.userId} name={user.name} size={20}/>)}
+    </span> : <PersonChip id={nextRequest.requesterId} name={nextRequest.requesterName} size={20}/>,
+    urgent: nextRequest.status === "returned", Icon: ClipboardList,
   } : open.length ? {
     title: open[0].title, href: open[0].href, urgent: open[0].overdue, Icon: ListChecks, note: open[0].notes,
     person: (open[0].assigneeId || open[0].assignee) && <PersonChip id={open[0].assigneeId} name={open[0].assignee} size={20}/>,
-    status: open[0].due === undefined ? t("projects.summary.openTask")
+    status: needsMe(open[0]) ? t("projects.panel.status.pending") : open[0].due === undefined ? t("projects.summary.openTask")
       : (open[0].overdue ? t("projects.summary.overdue") + " · " : "") + date(open[0].due, open[0].allDay),
   } : undefined;
   const linkedFiles = useMemo(() => {
@@ -210,7 +217,7 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
         {ready && !goal.openFindingsCount && <section className="po-focus">
           {first ? <>
             <a href={first.href}>
-              <div><span><first.Icon size={18}/>{t("projects.summary.next")}</span>
+              <div><span><first.Icon size={18}/>{t(mine ? "projects.approval.filter.mine" : "projects.summary.next")}</span>
                 <small className={first.urgent ? "po-urgent" : ""}>{first.status}</small>
               </div>
               <strong>{first.title}<ChevronRight size={20}/></strong>

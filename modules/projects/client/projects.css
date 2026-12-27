@@ -118,7 +118,10 @@
 .prj-main .prj-tabs button:is([aria-current], .selected) { color: var(--ow-color-primary); border-color: currentColor; font-weight: 600; }
 .prj-main .prj-tabs button:focus-visible, .prj-main .prj-body:focus-visible,
 .prj-main .dg-hero button:focus-visible { outline-offset: -3px; }
-.prj-menu { display: grid; padding: 4px; min-width: 176px; }
+.prj-menu {
+  display: grid; padding: 4px; min-width: 176px; box-sizing: border-box;
+  max-height: calc(var(--available-height, 100dvh) - 24px); overflow-y: auto; overscroll-behavior: contain;
+}
 .prj-menu button {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px;
   border-radius: var(--ow-radius-sm); color: var(--ow-color-on-surface); cursor: pointer; font: inherit; background: none; border: none;
