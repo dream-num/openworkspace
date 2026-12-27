@@ -1,12 +1,13 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, type APIRequestContext } from "@playwright/test";
+import { test, type TestProjects } from "./support/project-work";
 import { startEmpty, tool } from "./support/workspace";
 import { resetPreferences, setLanguage } from "./support/localization";
 
 test.beforeEach(startEmpty);
 test.afterEach(resetPreferences);
 
-async function release(request: APIRequestContext, title = "Atlas · Product launch", review = "Approve print samples") {
-  const project = await tool(request, "projects_project_create", { title });
+async function release(projects: TestProjects, request: APIRequestContext, title = "Atlas · Product launch", review = "Approve print samples") {
+  const project = await projects.create(title);
   const items = [];
   for (const [i, title] of ["Check final artwork", review, "Send to production"].entries()) {
     items.push(await tool(request, "todos_item_create", { list: project.scheduleId, title,
@@ -27,8 +28,8 @@ async function release(request: APIRequestContext, title = "Atlas · Product lau
   return { project, a, b, read, path: "/#/projects/p/" + project.id + "?section=" };
 }
 
-test("team load and blocking reasons open the same task and preserve a reply", async ({ request, page }, info) => {
-  const { project, a, b, path, read } = await release(request);
+test("team load and blocking reasons open the same task and preserve a reply", async ({ request, page, projects }, info) => {
+  const { project, a, b, path, read } = await release(projects, request);
   await page.goto("/#/projects/team/" + project.id);
   const controls = page.locator(".pr-focus-tools");
   await expect(page.locator(".pr-focus-row")).toHaveCount(3);
@@ -77,8 +78,8 @@ test("team load and blocking reasons open the same task and preserve a reply", a
   await page.screenshot({ path: info.outputPath("protected-field.png") });
 });
 
-test("a rectangular paste is atomic and Space opens a board card", async ({ request, page }, info) => {
-  const { path, read } = await release(request, "Studio · Packaging", "Proofread the packaging");
+test("a rectangular paste is atomic and Space opens a board card", async ({ request, page, projects }, info) => {
+  const { path, read } = await release(projects, request, "Studio · Packaging", "Proofread the packaging");
   await page.goto(path + "progress");
   const cell = page.locator(".pt-entry").first().getByRole("button", { name: /^Brief · / });
   await cell.scrollIntoViewIfNeeded();
@@ -112,8 +113,8 @@ test("a rectangular paste is atomic and Space opens a board card", async ({ requ
   await expect(page.locator(".pw-card")).toHaveCount(0);
 });
 
-test("a reusable layout starts clean and the narrow team overview fits both languages", async ({ request, page }, info) => {
-  const { project, b } = await release(request, "Aurora · Print campaign", "Review the campaign proof");
+test("a reusable layout starts clean and the narrow team overview fits both languages", async ({ request, page, projects }, info) => {
+  const { project, b } = await release(projects, request, "Aurora · Print campaign", "Review the campaign proof");
   await page.goto("/#/projects");
   await page.getByRole("button", { name: "New project", exact: true }).click();
   await page.getByLabel("Project name", { exact: true }).fill("Orion · Production");
@@ -124,6 +125,7 @@ test("a reusable layout starts clean and the narrow team overview fits both lang
   await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page).toHaveURL(/#\/projects\/p\//);
   const projectId = page.url().split("/p/")[1].split("?")[0];
+  projects.track(projectId);
   const next = await tool(request, "projects_project_get", { projectId });
   expect(next.plan.work.fields).toHaveLength(2);
   expect(next.plan.work.rows).toEqual([]);
@@ -145,8 +147,8 @@ test("a reusable layout starts clean and the narrow team overview fits both lang
   await page.screenshot({ path: info.outputPath("mobile-review.png") });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
-test("a scheduled report remains an unpublished, local-time Studio draft with optional AI", async ({ request, page }, info) => {
-  const { path, project } = await release(request, "Spring catalogue", "Check the cover proof");
+test("a scheduled report remains an unpublished, local-time Studio draft with optional AI", async ({ request, page, projects }, info) => {
+  const { path, project } = await release(projects, request, "Spring catalogue", "Check the cover proof");
   await page.goto(path + "delivery");
   await page.locator(".pd-tool > summary", { hasText: "Draft weekly report" }).click();
   const schedule = page.locator(".pr-weekly");
@@ -167,9 +169,9 @@ test("a scheduled report remains an unpublished, local-time Studio draft with op
   const checked = await tool(request, "automation_flow_verify", { id, revision: flow.draftRevision });
   expect(checked.findings.filter((finding: { severity: string }) => finding.severity === "error")).toEqual([]);
 });
-test("project dependencies share a readable overview and a delay can be previewed without rescheduling", async ({ request, page }, info) => {
-  const { a, b, path, project } = await release(request, "Atlas · Dispatch", "Release the final proof");
-  const other = await tool(request, "projects_project_create", { title: "Atlas · Distribution" });
+test("project dependencies share a readable overview and a delay can be previewed without rescheduling", async ({ request, page, projects }, info) => {
+  const { a, b, path, project } = await release(projects, request, "Atlas · Dispatch", "Release the final proof");
+  const other = await projects.create("Atlas · Distribution");
   await tool(request, "todos_item_create", { title: "Reserve transport", list: other.scheduleId });
   await tool(request, "projects_project_bind", { projectId: project.id, title: other.title,
     resource: { workspace: project.workspaceId, type: "projects.project", id: other.id }, bindingRole: "supporting" });
@@ -188,8 +190,8 @@ test("project dependencies share a readable overview and a delay can be previewe
   expect((await tool(request, "todos_item_get", { item: b.id })).version).toBe(b.version);
 });
 
-test("project updates keep a single stage editor on narrow screens and respect disabled tools", async ({ request, page }, info) => {
-  const { path } = await release(request, "Product design · 2027", "Review the production layout");
+test("project updates keep a single stage editor on narrow screens and respect disabled tools", async ({ request, page, projects }, info) => {
+  const { path } = await release(projects, request, "Product design · 2027", "Review the production layout");
   await setLanguage(request, "zh-CN");
   await page.route("**/workspace-api/session", async route => {
     const response = await route.fetch();

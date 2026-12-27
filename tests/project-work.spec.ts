@@ -1,11 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./support/project-work";
 import { calendarDays } from "../platform/intl/src/time";
 import { SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
-test("a project field and a saved board track the same task through Tasks and Calendar", async ({ page, request }, info) => {
-  const project = await tool(request, "projects_project_create", { title: "Spring release" });
+test("a project field and a saved board track the same task through Tasks and Calendar", async ({ page, request, projects }, info) => {
+  const project = await projects.create("Spring release");
   const title = "Review launch brief";
   const due = calendarDays("UTC").today;
   const item = await tool(request, "todos_item_create", { title, list: project.scheduleId, due });
@@ -84,8 +85,8 @@ test("a project field and a saved board track the same task through Tasks and Ca
   await expect(page.locator(".pt-native .cal-app, .pt-native .cal-view-btn").first()).toBeVisible();
 });
 
-test("linking a Chat and a personal task preserves each source and its calendar dates", async ({ page, request }, info) => {
-  const project = await tool(request, "projects_project_create", { title: "Packaging" });
+test("linking a Chat and a personal task preserves each source and its calendar dates", async ({ page, request, projects }, info) => {
+  const project = await projects.create("Packaging");
   const room = await tool(request, "chat_conversation_create", { kind: "space", name: "Brand reviews", people: [] });
   const board = await tool(request, "chat_todos_board", { conversation: room.id });
   const due = calendarDays("UTC").today;
@@ -137,8 +138,8 @@ test("linking a Chat and a personal task preserves each source and its calendar 
   await page.screenshot({ path: info.outputPath("project-calendar.png") });
 });
 
-test("stage drops, team defaults, quick add and filters survive a fresh page", async ({ page, request }, info) => {
-  const project = await tool(request, "projects_project_create", { title: "Documentation" });
+test("stage drops, team defaults, quick add and filters survive a fresh page", async ({ page, request, projects }, info) => {
+  const project = await projects.create("Documentation");
   const task = await tool(request, "todos_item_create", { title: "Review copy", list: project.scheduleId });
   const path = "/#/projects/p/" + project.id + "?section=progress";
   await page.goto(path);
@@ -178,8 +179,8 @@ test("stage drops, team defaults, quick add and filters survive a fresh page", a
   await page.screenshot({ path: info.outputPath("project-list.png") });
 });
 
-test("custom fields can be pasted, grouped, edited in bulk and recovered after a failed edit", async ({ page, request }, info) => {
-  const project = await tool(request, "projects_project_create", { title: "Design handoff" });
+test("custom fields can be pasted, grouped, edited in bulk and recovered after a failed edit", async ({ page, request, projects }, info) => {
+  const project = await projects.create("Design handoff");
   const ids: string[] = [];
   for (const title of ["Homepage illustrations", "Navigation icons", "Search states", "Empty states", "Accessibility pass", "Color tokens"]) {
     const item = await tool(request, "todos_item_create", { title, list: project.scheduleId, due: calendarDays("UTC").today });
@@ -262,8 +263,8 @@ test("Chat, Calendar and My Tasks work independently when Projects is disabled",
   }
 });
 
-test("a board edits fields and timed deadlines in place, moves with keys and keeps quick entry focused", async ({ page, request }, info) => {
-  const project = await tool(request, "projects_project_create", { title: "Product launch" });
+test("a board edits fields and timed deadlines in place, moves with keys and keeps quick entry focused", async ({ page, request, projects }, info) => {
+  const project = await projects.create("Product launch");
   const item = await tool(request, "todos_item_create", {
     title: "Write release notes", list: project.scheduleId, due: "2031-04-20T14:30", dueTimeZone: "Asia/Shanghai",
   });
@@ -327,8 +328,8 @@ test("a board edits fields and timed deadlines in place, moves with keys and kee
   await page.screenshot({ path: info.outputPath("board-inline.png"), animations: "disabled" });
 });
 
-test("a long lane keeps its header visible while dragging, and the phone menu works without dragging", async ({ page, request }) => {
-  const project = await tool(request, "projects_project_create", { title: "Copy desk" });
+test("a long lane keeps its header visible while dragging, and the phone menu works without dragging", async ({ page, request, projects }) => {
+  const project = await projects.create("Copy desk");
   for (let n = 1; n <= 10; n++) {
     await tool(request, "todos_item_create", { title: "Article " + n, list: project.scheduleId });
   }

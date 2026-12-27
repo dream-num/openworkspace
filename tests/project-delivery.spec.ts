@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./support/project-work";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 import { turnOnWithDefaults } from "./support/features";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
@@ -6,9 +7,9 @@ import { startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
-test("a status post, personal portfolio and task discussion survive navigation and reload", async ({ page, request }, info) => {
+test("a status post, personal portfolio and task discussion survive navigation and reload", async ({ page, request, projects }, info) => {
   const edition = String(Date.now()).slice(-6);
-  const goal = await tool(request, "projects_project_create", { title: "Aurora launch · " + edition });
+  const goal = await projects.create("Aurora launch · " + edition);
   const name = "Design releases · " + edition;
   const portfolioCard = page.locator(".pd-summary").filter({ has: page.locator('a[href="#/projects/p/' + goal.id + '"]') });
   const task = await tool(request, "todos_item_create", { title: "Review print proof", list: goal.scheduleId });
@@ -84,8 +85,8 @@ test("a status post, personal portfolio and task discussion survive navigation a
   expect(before.plan.posts[1].taskId).toBe(task.id);
 });
 
-test("form intake requires confirmation and creates a disabled workflow with one form filter", async ({ request, page }, info) => {
-  const goal = await tool(request, "projects_project_create", { title: "Design requests" });
+test("form intake requires confirmation and creates a disabled workflow with one form filter", async ({ request, page, projects }, info) => {
+  const goal = await projects.create("Design requests");
   const form = await tool(request, "forms_form_create", {
     title: "Design intake",
     questions: [{ id: "brief", title: "Brief", type: "short_answer", sectionId: "sec-1", order: 0, required: true }],
@@ -123,8 +124,8 @@ test("form intake requires confirmation and creates a disabled workflow with one
   expect(JSON.stringify(flow.definition)).not.toContain("Design packaging");
 });
 
-test("a model proposal needs explicit confirmation and a weekly document uses the report service", async ({ page, request }) => {
-  const goal = await tool(request, "projects_project_create", { title: "Autumn conference" });
+test("a model proposal needs explicit confirmation and a weekly document uses the report service", async ({ page, request, projects }) => {
+  const goal = await projects.create("Autumn conference");
   await page.route("**/workspace-api/session", async route => {
     const response = await route.fetch();
     const session = await response.json();
@@ -148,8 +149,8 @@ test("a model proposal needs explicit confirmation and a weekly document uses th
   await expect(panel.getByRole("link", { name: "Open report" })).toBeVisible({ timeout: 30000 });
 });
 
-test("a thousand projected tasks keep list and board rendering bounded and searchable on mobile", async ({ page, request }, info) => {
-  const goal = await tool(request, "projects_project_create", { title: "Launch checklist" });
+test("a thousand projected tasks keep list and board rendering bounded and searchable on mobile", async ({ page, request, projects }, info) => {
+  const goal = await projects.create("Launch checklist");
   await tool(request, "todos_item_create", { title: "Packaging", list: goal.scheduleId });
   await page.route("**/capabilities/projects.project.get", async route => {
     const response = await route.fetch();
