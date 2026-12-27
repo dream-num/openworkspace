@@ -24,18 +24,19 @@ impl Walk {
         self.tour.click("settings-undo");
         self.tour.wait("undo-time");
         self.tour.shot("undo-time");
-        self.choose(
-            "undo-time",
-            if self.chinese {
-                "20 \u{79d2}"
-            } else {
-                "20 seconds"
-            },
-        );
+        // Save waits for a change.
+        let known = self.call("mail.undo.preference.get", json!({}));
+        let seconds = if known["personalSeconds"] == 20 {
+            30
+        } else {
+            20
+        };
+        let words = if self.chinese { "\u{79d2}" } else { "seconds" };
+        self.choose("undo-time", &format!("{seconds} {words}"));
         self.tour.click("confirm");
         self.tour.wait_gone("confirm");
         let known = self.call("mail.undo.preference.get", json!({}));
-        assert_eq!(known["personalSeconds"], 20, "{known}");
+        assert_eq!(known["personalSeconds"], seconds, "{known}");
 
         self.setting("settings-signature");
         self.tour.click("signature");
@@ -135,6 +136,15 @@ impl Walk {
         std::fs::write(&old, written).unwrap();
         self.setting("settings-import");
         self.tour.shot("import");
+        // From another server first, as on the page. The fields of a service that is known are filled.
+        self.choose("import-service", "Gmail");
+        self.tour.shot("import-service");
+        let kind = if self.chinese {
+            "EML \u{90ae}\u{4ef6}\u{ff08}.eml\u{ff09}"
+        } else {
+            "EML message (.eml)"
+        };
+        self.choose("import-kind", kind);
         self.tour.answer([old]);
         self.tour.click("import-file");
         self.tour.pass(Duration::from_millis(400));

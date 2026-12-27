@@ -3,11 +3,15 @@
 
 mod picker;
 
-use super::{Composer, attach::chip, rich::Rich};
+use super::{
+    Composer,
+    attach::{line, way},
+    rich::Rich,
+};
 use crate::known::Reader;
 use gpui::{AppContext, Context, Div, Render, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
-    Disableable,
+    button::ButtonVariants,
     radio::{Radio, RadioGroup},
 };
 use ows_api::mail::{CardCheck, CardCheckInput, CardCheckOutput};
@@ -18,7 +22,7 @@ use ows_client::{
 use ows_ui::{
     Answer, Calls, Named, Paints, Words, kind,
     parts::{Ask, Worded, column, icon_button, quiet, row, small_button, symbol},
-    pick::choice_button,
+    pick::{choice_button, small_choice_button},
 };
 use picker::Picker;
 use serde::Deserialize;
@@ -415,18 +419,26 @@ impl Composer {
             20.,
             cx,
         );
-        let how = if card.copying {
+        let link = if card.copying {
             "mail.compose.attaching"
         } else {
             "mail.compose.driveLink"
         };
-        let copy = card.copies.then(|| {
-            small_button(SharedString::from(format!("copy {file}")))
-                .disabled(card.copying)
-                .worded(cx.text("mail.compose.attachCopy"))
-                .on_click(cx.listener(move |this, _, _, cx| this.attach_copy(file.clone(), cx)))
-                .named(format!("attach-copy {name}"))
-        });
+        // It goes as a link, and one that may be copied can go as a file.
+        let how = if card.copies && !card.copying {
+            let (view, file) = (cx.entity(), file.clone());
+            let ways = vec![
+                (false, cx.text(link)),
+                (true, cx.text("mail.compose.attachCopy")),
+            ];
+            small_choice_button(format!("way {name}"), &false, ways, move |copy, _, cx| {
+                if copy {
+                    view.update(cx, |this, cx| this.attach_copy(file.clone(), cx));
+                }
+            })
+        } else {
+            way(cx.text(link), cx).text_color(cx.paint().primary)
+        };
         let warnings = [
             ("no_access", "mail.compose.cannotOpenFile"),
             ("unknown", "mail.compose.unknownAccess"),
@@ -436,7 +448,7 @@ impl Composer {
             let all = card.of_whom(access);
             let all: Vec<_> = all.iter().map(|one| one.address.as_str()).collect();
             let given = [("addresses", (&all.join(", ")).into())];
-            (!all.is_empty()).then(|| warning(cx.text_with(text, &given), cx))
+            (!all.is_empty()).then(|| careful(cx.text_with(text, &given), cx))
         });
         let warnings: Vec<_> = warnings.collect();
         let failed = match &card.check {
@@ -445,6 +457,8 @@ impl Composer {
         };
         let share = (!card.grants().is_empty()).then(|| {
             small_button(SharedString::from(format!("share {}", card.file)))
+                .ghost()
+                .text_color(cx.paint().primary)
                 .worded(cx.text("mail.compose.shareInDrive"))
                 .on_click(cx.listener(|this, _, window, cx| this.ask_access(false, window, cx)))
                 .named(format!("share {name}"))
@@ -452,31 +466,39 @@ impl Composer {
         column()
             .relative()
             .gap(px(4.))
-            .child(
-                row()
-                    .gap(px(8.))
-                    .child(chip(icon, &name, cx.text(how).to_string(), cx).child(away))
-                    .children(copy)
-                    .children(share),
-            )
-            .children(warnings)
+            .child(line(icon, &name, cx).child(how).child(away))
             .children(failed)
+            .children(warnings)
+            .children(share.map(|share| row().child(share)))
             .named(format!("card {name}"))
     }
 }
 
+/// What to know before it goes, on a ground of its own.
 pub(super) fn warning(words: SharedString, cx: &gpui::App) -> Div {
     let paint = cx.paint();
     row()
         .items_start()
-        .gap(px(6.))
-        .px(px(8.))
-        .py(px(4.))
-        .rounded(px(6.))
+        .gap(px(8.))
+        .px(px(12.))
+        .py(px(8.))
+        .rounded(px(8.))
         .bg(paint.warning_container)
         .text_color(paint.on_warning_container)
-        .text_size(px(13.))
-        .child(symbol("error").size(px(16.)))
+        .text_size(px(12.))
+        .line_height(px(18.))
+        .child(symbol("error").size(px(16.)).mt(px(1.)))
+        .child(div().flex_1().min_w_0().child(words))
+}
+/// The same under a file, as a line.
+fn careful(words: SharedString, cx: &gpui::App) -> Div {
+    row()
+        .items_start()
+        .gap(px(6.))
+        .text_size(px(12.))
+        .line_height(px(18.))
+        .text_color(cx.paint().warning)
+        .child(symbol("error").size(px(16.)).mt(px(1.)))
         .child(div().flex_1().min_w_0().child(words))
 }
 

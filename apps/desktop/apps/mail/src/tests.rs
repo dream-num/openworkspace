@@ -31,6 +31,7 @@ fn every_text_is_there_and_used() {
             include_str!("help.rs"),
             include_str!("help/panel.rs"),
             include_str!("list.rs"),
+            include_str!("list/files.rs"),
             include_str!("list/rows.rs"),
             include_str!("outbox.rs"),
             include_str!("reading.rs"),

@@ -10,11 +10,12 @@ use gpui::{
     AnyElement, Context, Div, IntoElement, KeyDownEvent, Role, SharedString, Window, div,
     linear_color_stop, linear_gradient, prelude::*, px,
 };
-use gpui_component::{Sizable, input::Textarea, tooltip::Tooltip};
+use gpui_component::{Sizable, input::Textarea};
 use ows_ui::{
     MEDIUM, Named, Off, Paints, Words,
     desk::{Act, Tints, act, head, note, says, title, u},
     parts::{column, row},
+    tip::Tip,
 };
 use std::rc::Rc;
 
@@ -166,7 +167,7 @@ impl Inbox {
                 .flex_none()
                 .min_w_0()
                 .gap(u(12.))
-                .child(face(letter, 40., window))
+                .child(face(letter, 40., window, cx))
                 .child(names)
         };
         let hint = subject_with("mail.desk.open", letter, cx);
@@ -180,7 +181,7 @@ impl Inbox {
             .tab_index(0)
             .hover(|subject| subject.underline())
             .focus_visible(move |subject| subject.rounded(u(4.)).bg(tints.fill))
-            .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
+            .tip(hint)
             .on_click(opens(letter.route()))
             .named("mail-desk-open");
         let paragraphs = paragraphs(&words).into_iter().enumerate();
@@ -365,7 +366,7 @@ impl Inbox {
         let named = note(named, 1, &tints)
             .id("mail-desk-to")
             .flex_none()
-            .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx));
+            .tip(hint);
         let start = text.or_else(|| draft.as_ref().map(|draft| said(&draft.text)));
         let what = (draft, &*start.unwrap_or_default(), &*to);
         let answer = self.answer(letter, what, true, None, window, cx);

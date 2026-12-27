@@ -3,12 +3,11 @@
 use super::Reading;
 use crate::known::{CalendarInvite, Message};
 use crate::told;
-use gpui::{Context, Div, FontWeight, Window, div, prelude::*, px};
+use gpui::{Context, Div, SharedString, Window, div, prelude::*, px};
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_ui::{
-    CallError, Calls, Named, Paints, Route, When, Words, Workspace, open,
-    parts::{Worded, card, column, quiet, row, small_button, toast_problem},
-    pieces::soft_tile,
+    CallError, Calls, MEDIUM, Named, Paints, Route, When, Words, Workspace, open,
+    parts::{Worded, button, column, quiet, row, small_button, symbol, toast_problem},
 };
 use serde_json::json;
 
@@ -84,8 +83,8 @@ impl Reading {
         let given = self.invites.get(&message.id).copied();
         let buttons = Answer::ALL.map(|answer| {
             let chosen = given.is_some_and(|given| given.answer == answer);
-            let button = small_button(answer.name())
-                .worded(cx.text(&format!("mail.invite.{}", answer.name())))
+            let button = button(answer.name())
+                .label(cx.text(&format!("mail.invite.{}", answer.name())))
                 .disabled(given.is_some_and(|given| !given.sent));
             let button = if chosen { button.primary() } else { button };
             let (id, invite) = (message.id.clone(), invite.clone());
@@ -106,40 +105,53 @@ impl Reading {
         let calendar = has_calendar.then(|| {
             small_button("open-calendar")
                 .ghost()
+                .text_color(paint.primary)
                 .worded(cx.text("mail.invite.openCalendar"))
                 .on_click(|_, window, cx| open(Route::of(["calendar"]), window, cx))
                 .named("open-calendar")
         });
         let place = invite.location.clone().filter(|place| !place.is_empty());
+        let place = place.map(SharedString::from);
+        let about = [when.map(SharedString::from), place, organizer];
+        let about: Vec<_> = about.into_iter().flatten().collect();
+        let about = quiet(about.join(" \u{b7} "), cx).text_color(paint.on_surface_muted);
         Some(
-            card(cx)
-                .my(px(12.))
-                .p(px(16.))
-                .gap(px(12.))
+            column()
+                .relative()
+                .mt(px(12.))
+                .px(px(16.))
+                .py(px(12.))
+                .gap(px(10.))
+                .rounded(px(12.))
+                .border_1()
+                .border_color(paint.outline_variant)
+                .bg(paint.surface_tonal)
                 .child(
                     row()
                         .items_start()
                         .gap(px(12.))
-                        .child(soft_tile("calendar_month", paint.primary, 40., cx))
+                        .child(symbol("calendar_month").size(px(20.)))
                         .child(
                             column()
                                 .flex_1()
                                 .min_w_0()
-                                .child(quiet(cx.text("mail.invite.title"), cx))
+                                .gap(px(2.))
                                 .child(
                                     div()
-                                        .text_size(px(15.))
-                                        .line_height(px(22.))
-                                        .font_weight(FontWeight::BOLD)
+                                        .font_weight(MEDIUM)
                                         .child(invite.summary.clone().unwrap_or_default()),
                                 )
-                                .children(when.map(|when| div().child(when)))
-                                .children(place.map(|place| div().child(place)))
-                                .children(organizer.map(|organizer| quiet(organizer, cx))),
+                                .child(about),
                         )
                         .children(calendar),
                 )
-                .child(row().gap(px(8.)).children(buttons).children(said))
+                .child(
+                    row()
+                        .flex_wrap()
+                        .gap(px(8.))
+                        .children(buttons)
+                        .children(said),
+                )
                 .named("invite"),
         )
     }

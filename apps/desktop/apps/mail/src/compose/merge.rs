@@ -10,8 +10,8 @@ use gpui_component::{
 };
 use ows_ui::{
     Named, Paints, Words, Workspace,
-    parts::{Worded, column, icon_button, quiet, row, small_button, small_input},
-    pick::choice_button,
+    parts::{Worded, column, icon_button, quiet, row, small_button, small_input, symbol},
+    pick::small_choice_button,
 };
 use std::collections::BTreeMap;
 
@@ -181,10 +181,13 @@ impl Composer {
         let many = merge.rows.len() > 1;
         let rows = merge.rows.iter().enumerate().map(|(at, one)| {
             let cell = |name: &str, field| {
+                // An address is longer than a name.
+                let share = if name == "row-address" { 1.4 } else { 1. };
                 let name = format!("{name} {}", at + 1);
                 div()
                     .relative()
-                    .flex_1()
+                    .flex_grow(share)
+                    .flex_basis(px(0.))
                     .min_w_0()
                     .child(small_input(field, cx))
                     .named(name)
@@ -209,6 +212,8 @@ impl Composer {
         });
         let rows: Vec<_> = rows.collect();
         let add = small_button("add-row")
+            .ghost()
+            .text_color(cx.paint().primary)
             .worded(cx.text("mail.merge.addRecipient"))
             .on_click(cx.listener(|this, _, window, cx| {
                 let row = this.row(&Default::default(), window, cx);
@@ -218,9 +223,25 @@ impl Composer {
                 cx.notify();
             }))
             .named("add-row");
-        let paste = small_button("paste-rows")
-            .ghost()
-            .worded(cx.text("mail.merge.importCsv"))
+        // The page's `details`: a triangle that turns as it opens.
+        let turned = if merge.pastes { 0.25 } else { 0. };
+        let triangle = symbol("play_arrow-fill")
+            .size(px(12.))
+            .transform(gpui::Transformation::rotate(gpui::percentage(turned)));
+        let paste = row()
+            .id("paste-rows")
+            .relative()
+            .role(gpui::Role::Button)
+            .aria_label(cx.text("mail.merge.importCsv"))
+            .aria_expanded(merge.pastes)
+            .tab_index(0)
+            .gap(px(4.))
+            .text_size(px(12.))
+            .line_height(px(16.))
+            .text_color(cx.paint().on_surface_variant)
+            .cursor_pointer()
+            .child(triangle)
+            .child(cx.text("mail.merge.importCsv"))
             .on_click(cx.listener(|this, _, _, cx| {
                 if let Some(merge) = &mut this.merge {
                     merge.pastes = !merge.pastes;
@@ -247,9 +268,12 @@ impl Composer {
             column()
                 .relative()
                 .gap(px(8.))
-                .p(px(12.))
-                .rounded(px(8.))
-                .bg(cx.paint().surface_container)
+                .px(px(12.))
+                .py(px(10.))
+                .rounded(px(12.))
+                .border_1()
+                .border_color(cx.paint().outline_variant)
+                .bg(cx.paint().page)
                 .child(quiet(cx.text("mail.merge.help"), cx))
                 .children(rows)
                 .child(row().gap(px(8.)).child(add).child(paste))
@@ -281,7 +305,7 @@ impl Composer {
         });
         let view = cx.entity();
         let whose = (all.len() > 1).then(|| {
-            choice_button(
+            small_choice_button(
                 "shown-row",
                 &merge.shown,
                 choices.collect(),
@@ -299,9 +323,14 @@ impl Composer {
             column()
                 .relative()
                 .gap(px(4.))
-                .p(px(8.))
-                .rounded(px(6.))
+                .px(px(10.))
+                .py(px(8.))
+                .rounded(px(8.))
+                .border_1()
+                .border_color(cx.paint().divider_soft)
                 .bg(cx.paint().surface)
+                .text_size(px(12.))
+                .line_height(px(18.))
                 .child(
                     row()
                         .justify_between()

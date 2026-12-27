@@ -4,12 +4,12 @@ use super::Composer;
 use crate::known::{Attachment, NewFile};
 use crate::{list, reading::files};
 use base64::{Engine, engine::general_purpose::STANDARD};
-use gpui::{AnyElement, Context, Div, Image, Window, div, prelude::*, px};
+use gpui::{AnyElement, Context, Div, Image, SharedString, Window, div, prelude::*, px};
 use ows_client::transfer::media_type;
 use ows_ui::{
-    Calls, Named, Paints, When, Words,
+    Calls, MEDIUM, Named, Paints, When, Words,
     files::choose,
-    parts::{column, icon_button, quiet, row},
+    parts::{chip, column, icon_button, quiet, row},
     pieces::{app_color, app_symbol},
     when::size,
 };
@@ -240,7 +240,9 @@ impl Composer {
             .on_click(cx.listener(move |this, _, _, cx| this.take_out(key, cx)))
             .named(format!("take-out {name}"));
             let icon = files::mark(files::sign(&file.kind, &file.name, cx), 20., cx);
-            chip(icon, &name, size(file.size), cx)
+            line(icon, &name, cx)
+                .child(quiet(size(file.size), cx).flex_none())
+                .child(way(cx.text("mail.compose.attachment"), cx))
                 .child(away)
                 .named(format!("attached {name}"))
         });
@@ -261,41 +263,43 @@ impl Composer {
                 this.touch(cx);
             }))
             .named(format!("take-out {name}"));
-            let kind = cx.text("mail.compose.attachment").to_string();
-            chip(
-                files::mark((app_symbol("mail"), app_color("mail")), 20., cx),
-                &name,
-                kind,
-                cx,
-            )
-            .child(away)
-            .named(format!("attached {name}"))
+            let mail = files::mark((app_symbol("mail"), app_color("mail")), 20., cx);
+            line(mail, &name, cx)
+                .child(way(cx.text("mail.compose.attachment"), cx))
+                .child(away)
+                .named(format!("attached {name}"))
         });
         let messages: Vec<_> = messages.collect();
-        Some(
-            row()
-                .flex_wrap()
-                .gap(px(8.))
-                .children(files)
-                .children(messages),
-        )
+        Some(column().gap(px(8.)).children(files).children(messages))
     }
 }
 
-pub(super) fn chip(icon: AnyElement, name: &str, about: String, cx: &gpui::App) -> Div {
-    let words = column()
-        .flex_1()
-        .min_w_0()
-        .child(div().truncate().child(ows_ui::cut::cut(name.to_owned())))
-        .child(quiet(about, cx).truncate().text_size(px(12.)));
+/// One thing that goes with the mail: its sign and its name, and after them how it goes.
+pub(super) fn line(icon: AnyElement, name: &str, cx: &gpui::App) -> Div {
     row()
         .relative()
-        .w(px(240.))
+        .w_full()
+        .max_w(px(420.))
+        .h(px(36.))
+        .pl(px(12.))
+        .pr(px(4.))
         .gap(px(8.))
-        .px(px(8.))
-        .h(px(48.))
         .rounded(px(8.))
-        .bg(cx.paint().surface_container)
+        .border_1()
+        .border_color(cx.paint().outline_variant)
         .child(icon)
-        .child(words)
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .child(ows_ui::cut::cut(name.to_owned())),
+        )
+}
+/// How it goes, as a word.
+pub(super) fn way(words: SharedString, cx: &gpui::App) -> Div {
+    let paint = cx.paint();
+    chip(words, paint.surface_tonal, paint.on_surface_variant)
+        .h(px(24.))
+        .rounded(px(6.))
+        .font_weight(MEDIUM)
 }

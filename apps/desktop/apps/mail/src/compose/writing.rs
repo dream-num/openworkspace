@@ -2,23 +2,25 @@
 //! another tone. Nothing is put into the mail before it is taken.
 
 use super::{Composer, Size};
+use crate::help::ask;
 use crate::known::Change;
 use gpui::{
-    Context, Div, Entity, HighlightStyle, InteractiveText, SharedString, StrikethroughStyle,
+    App, Context, Div, Entity, FontWeight, HighlightStyle, InteractiveText, SharedString,
     StyledText, UnderlineStyle, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, Selectable,
+    Disableable, Sizable,
     button::{Button, ButtonVariants},
     input::{InputEvent, TextareaState},
     scroll::ScrollableElement,
+    spinner::Spinner,
 };
 use ows_api::mail::{
     AiDraft, AiDraftInput, DraftProofread, DraftProofreadInput, DraftSuggest, DraftSuggestInput,
 };
 use ows_ui::{
     Answer, Calls, Named, Paints, Words,
-    parts::{Worded, column, icon_button, icon_mark, quiet, row, small_button, waiting},
+    parts::{Worded, area, column, held, icon_mark, quiet, raised, row, small_button},
     pieces::star,
 };
 use std::{collections::BTreeSet, ops::Range};
@@ -100,8 +102,9 @@ impl Composer {
     pub(super) fn draw_help_button(&self, cx: &mut Context<Self>) -> Option<Button> {
         // As the page does, what cannot help is not shown.
         self.helps()?.ok()?;
-        let button = icon_mark("writing-help", star(18.), cx.text("mail.writing.title"))
-            .selected(self.writing.open)
+        let button = icon_mark("writing-help", star(20.), cx.text("mail.writing.title"));
+        let button = held(button, self.writing.open, cx)
+            .size(px(32.))
             .on_click(cx.listener(|this, _, window, cx| this.turn_writing(window, cx)));
         Some(button.named("writing-help"))
     }
@@ -114,8 +117,7 @@ impl Composer {
             ..Writing::default()
         };
         if open {
-            let hint = cx.text("mail.writing.prompt");
-            let prompt = cx.new(|cx| TextareaState::new(window, cx).placeholder(hint));
+            let prompt = cx.new(|cx| TextareaState::new(window, cx));
             prompt.update(cx, |prompt, cx| prompt.focus(window, cx));
             self.writing._typed = Some(cx.subscribe(&prompt, |_, _, event, cx| {
                 if let InputEvent::Change = event {
@@ -250,169 +252,194 @@ impl Composer {
         self.turn_writing(window, cx);
     }
 
-    pub(super) fn draw_writing(&self, window: &mut Window, cx: &mut Context<Self>) -> Option<Div> {
+    /// The help over the mail: what is to be written, or a proposal in place of it.
+    pub(super) fn draw_writing(&self, cx: &mut Context<Self>) -> Option<Div> {
         let writing = &self.writing;
         let prompt = writing.prompt.as_ref().filter(|_| writing.open)?;
+        let paint = cx.paint();
         let text = &self.editor.read(cx).rich().text;
         let (written, long) = (!text.trim().is_empty(), text.chars().count() > PROOFREAD);
         let busy = writing.going.is_some();
-        let asked = !prompt.read(cx).value().trim().is_empty();
-        let write = small_button("write")
-            .primary()
-            .disabled(busy || !asked)
-            .worded(cx.text("mail.writing.generate"))
-            .on_click(cx.listener(|this, _, _, cx| this.ask_writing(Way::Write, cx)))
-            .named("write");
-        let correct = written.then(|| {
-            small_button("proofread")
-                .disabled(busy || long)
-                .worded(cx.text("mail.writing.proofread"))
-                .on_click(cx.listener(|this, _, _, cx| this.ask_writing(Way::Correct, cx)))
-                .named("proofread")
-        });
-        let tones = TONES
-            .iter()
-            .enumerate()
-            .filter(|_| written)
-            .map(|(at, tone)| {
-                small_button(*tone)
-                    .ghost()
-                    .disabled(busy)
-                    .worded(cx.text(&format!("mail.ai.refine.{tone}")))
-                    .on_click(
-                        cx.listener(move |this, _, _, cx| this.ask_writing(Way::Refine(at), cx)),
-                    )
-                    .named(format!("refine {tone}"))
-            });
-        let tones: Vec<_> = tones.collect();
-        let close = icon_button("close-writing", "close", cx.text("mail.read.close"))
-            .on_click(cx.listener(|this, _, window, cx| this.turn_writing(window, cx)))
-            .named("close-writing");
-        let too_long = long.then(|| {
-            quiet(
-                cx.text_with(
-                    "mail.writing.tooLong",
-                    &[("count", (PROOFREAD as i64).into())],
+        let proposal = writing.proposal.as_ref();
+        let way = proposal.map_or(Way::Write, |proposal| proposal.way);
+        let head = |text: &str, cx: &App| div().font_weight(FontWeight::BOLD).child(cx.text(text));
+        let begins = match way {
+            Way::Write => column()
+                .gap(px(8.))
+                .child(cx.text("mail.writing.prompt"))
+                .child(
+                    div()
+                        .relative()
+                        .child(area(prompt, cx).h(px(64.)))
+                        .named("writing-prompt"),
                 ),
-                cx,
-            )
+            Way::Refine(tone) => head(&format!("mail.ai.refine.{}", TONES[tone]), cx),
+            Way::Correct => head("mail.writing.original", cx),
+        };
+        let works = writing.going.map(|way| match way {
+            Way::Correct => "mail.writing.checking",
+            _ => "mail.writing.working",
+        });
+        let works = works.map(|works| {
+            row()
+                .gap(px(8.))
+                .child(Spinner::new().small())
+                .child(quiet(cx.text(works), cx))
+        });
+        let too_long = (long && way == Way::Write).then(|| {
+            let most = [("count", (PROOFREAD as i64).into())];
+            quiet(cx.text_with("mail.writing.tooLong", &most), cx)
         });
         let problem = writing.problem.clone();
-        // It stands under the text and scrolls by itself, so that a long proposal is seen without searching for it.
+        let tones = TONES.iter().enumerate().map(|(at, tone)| {
+            ask(tone, writing.going == Some(Way::Refine(at)), cx)
+                .disabled(busy)
+                .worded(cx.text(&format!("mail.ai.refine.{tone}")))
+                .on_click(cx.listener(move |this, _, _, cx| this.ask_writing(Way::Refine(at), cx)))
+                .named(format!("refine {tone}"))
+        });
+        let tones: Vec<_> = tones.collect();
+        let tones =
+            (written && way == Way::Write).then(|| row().flex_wrap().gap(px(8.)).children(tones));
+        // It scrolls by itself, and what is done with a proposal stays under it, however long that is.
         let inside = column()
             .gap(px(8.))
-            .p(px(12.))
-            .child(
-                row()
-                    .items_start()
-                    .gap(px(6.))
-                    .child(
-                        div()
-                            .relative()
-                            .flex_1()
-                            .child(ows_ui::parts::area(prompt, cx).h(px(56.)))
-                            .named("writing-prompt"),
-                    )
-                    .child(close),
-            )
-            .child(
-                row()
-                    .flex_wrap()
-                    .gap(px(6.))
-                    .child(write)
-                    .children(correct)
-                    .children(tones),
-            )
+            .p(px(16.))
+            .pb(px(8.))
+            .child(begins)
+            .children(proposal.map(|proposal| self.draw_proposal(proposal, cx)))
+            .children(works)
+            .children(problem.map(|problem| div().text_color(paint.error).child(problem)))
             .children(too_long)
-            .children(busy.then(|| waiting(cx)))
-            .children(problem.map(|problem| div().text_color(cx.paint().error).child(problem)))
-            .children(
-                writing
-                    .proposal
-                    .as_ref()
-                    .map(|proposal| self.draw_proposal(proposal, window, cx)),
-            );
-        // What is done with a proposal stands under it, however long the text over it is.
-        let actions = writing
-            .proposal
-            .as_ref()
-            .map(|it| self.proposal_acts(it, cx));
-        let actions = actions.filter(|actions| !actions.is_empty());
-        let room = if actions.is_some() { 234. } else { 280. };
-        let foot = actions.map(|actions| {
-            let foot = row().gap(px(6.)).px(px(12.)).py(px(9.));
-            foot.border_t_1()
-                .border_color(cx.paint().outline_variant)
-                .children(actions)
-        });
+            .children(tones);
         Some(
             column()
                 .relative()
-                .flex_none()
-                .mx(px(16.))
-                .mb(px(8.))
-                .rounded(px(8.))
+                .occlude()
+                .w_full()
+                .max_h_full()
+                .rounded(px(16.))
                 .border_1()
-                .border_color(cx.paint().outline_variant)
-                .child(div().max_h(px(room)).overflow_y_scrollbar().child(inside))
-                .children(foot)
+                .border_color(paint.outline_variant)
+                .bg(paint.surface)
+                .shadow(raised())
+                .child(
+                    div()
+                        .flex_shrink(1.)
+                        .min_h_0()
+                        .overflow_y_scrollbar()
+                        .child(inside),
+                )
+                .child(
+                    row()
+                        .flex_none()
+                        .flex_wrap()
+                        .gap(px(4.))
+                        .px(px(8.))
+                        .pb(px(8.))
+                        .children(self.writing_acts(way, busy, written && !long, cx)),
+                )
                 .named("writing"),
         )
     }
 
-    fn proposal_acts(&self, proposal: &Proposal, cx: &mut Context<Self>) -> Vec<Button> {
-        let take = |name: &'static str, text: &str, over: bool, main: bool| {
-            let button = small_button(name).worded(cx.text(text));
-            let button = if main { button.primary() } else { button };
-            button
-                .on_click(
-                    cx.listener(move |this, _, window, cx| this.take_writing(over, window, cx)),
-                )
+    /// What is done with the help: to ask for it, to take what it proposes, and to close it.
+    fn writing_acts(
+        &self,
+        way: Way,
+        busy: bool,
+        corrects: bool,
+        cx: &mut Context<Self>,
+    ) -> Vec<Button> {
+        type Do = fn(&mut Composer, &mut Window, &mut Context<Composer>);
+        let act = |name: &'static str, text: &str, off: bool, act: Do| {
+            small_button(name)
+                .ghost()
+                .text_color(cx.paint().primary)
+                .disabled(off)
+                .worded(cx.text(text))
+                .on_click(cx.listener(move |this, _, window, cx| act(this, window, cx)))
                 .named(name)
         };
-        match proposal.way {
-            Way::Write => vec![take("take-writing", "mail.writing.insert", true, true)],
-            Way::Refine(_) => vec![
-                take("replace-writing", "mail.ai.refine.replace", false, true),
-                take("take-writing", "mail.writing.insert", true, false),
-            ],
-            Way::Correct if self.writing.skipped.len() < proposal.changes.len() => {
-                vec![take("replace-writing", "mail.writing.apply", false, true)]
+        let writing = &self.writing;
+        let proposal = writing.proposal.as_ref();
+        let asked = writing.prompt.as_ref();
+        let asked = asked.is_some_and(|prompt| !prompt.read(cx).value().trim().is_empty());
+        let written = !self.editor.read(cx).rich().text.trim().is_empty();
+        let mut all = vec![];
+        if way == Way::Write {
+            let off = busy || !asked;
+            all.push(act("write", "mail.writing.generate", off, |this, _, cx| {
+                this.ask_writing(Way::Write, cx);
+            }));
+            if written {
+                let off = busy || !corrects;
+                all.push(act(
+                    "proofread",
+                    "mail.writing.proofread",
+                    off,
+                    |this, _, cx| {
+                        this.ask_writing(Way::Correct, cx);
+                    },
+                ));
             }
-            Way::Correct => vec![],
         }
+        let replace: Do = |this, window, cx| this.take_writing(false, window, cx);
+        let insert: Do = |this, window, cx| this.take_writing(true, window, cx);
+        match proposal {
+            Some(_) if way == Way::Write => {
+                all.push(act("take-writing", "mail.writing.insert", false, insert));
+            }
+            Some(proposal) if way == Way::Correct => {
+                let none = writing.skipped.len() >= proposal.changes.len();
+                if !proposal.changes.is_empty() {
+                    all.push(act("replace-writing", "mail.writing.apply", none, replace));
+                }
+            }
+            Some(_) => {
+                all.push(act(
+                    "replace-writing",
+                    "mail.ai.refine.replace",
+                    false,
+                    replace,
+                ));
+                all.push(act("take-writing", "mail.writing.insert", false, insert));
+            }
+            None => {}
+        }
+        all.push(act(
+            "close-writing",
+            "mail.read.close",
+            false,
+            Self::turn_writing,
+        ));
+        all
     }
 
-    fn draw_proposal(&self, proposal: &Proposal, _: &mut Window, cx: &mut Context<Self>) -> Div {
-        let corrects = proposal.way == Way::Correct;
-        let title = match proposal.way {
-            Way::Correct if proposal.changes.is_empty() => cx.text("mail.writing.unchanged"),
-            Way::Correct => cx.text("mail.writing.chooseCorrections"),
-            Way::Refine(tone) => cx.text(&format!("mail.ai.refine.{}", TONES[tone])),
-            Way::Write => cx.text("mail.writing.title"),
-        };
-        let words = if corrects {
-            div().child(self.draw_changes(proposal, cx))
+    fn draw_proposal(&self, proposal: &Proposal, cx: &mut Context<Self>) -> Div {
+        let notices = proposal.notices.iter();
+        let notices: Vec<_> = notices.map(|notice| div().child(notice.clone())).collect();
+        let shown = column().relative().gap(px(8.));
+        let shown = if proposal.way == Way::Correct {
+            let same = proposal.changes.is_empty();
+            let result = if same {
+                "mail.writing.unchanged"
+            } else {
+                "mail.writing.corrected"
+            };
+            let choose = (!same).then(|| cx.text("mail.writing.chooseCorrections"));
+            let text = corrected(&proposal.of, &proposal.changes, &self.writing.skipped);
+            shown
+                .children(choose)
+                .child(div().child(self.draw_changes(proposal, cx)))
+                .child(div().font_weight(FontWeight::BOLD).child(cx.text(result)))
+                .children((!same).then_some(text))
         } else {
-            div().child(proposal.text.clone())
+            shown.child(proposal.text.clone())
         };
-        let notices = proposal
-            .notices
-            .iter()
-            .map(|notice| quiet(notice.clone(), cx));
-        let notices: Vec<_> = notices.collect();
-        column()
-            .relative()
-            .gap(px(6.))
-            .p(px(12.))
-            .rounded(px(6.))
-            .bg(cx.paint().surface_container)
-            .child(quiet(title, cx))
-            .child(words)
-            .children(notices)
-            .named("proposal")
+        shown.children(notices).named("proposal")
     }
-    /// The text with what changes in it: struck out and followed by the new words. A click takes a change or leaves it.
+    /// The text as it was, with what would change marked in it. A click takes a change or leaves it.
     fn draw_changes(&self, proposal: &Proposal, cx: &mut Context<Self>) -> InteractiveText {
         let paint = cx.paint();
         let (mut text, mut looks, mut places) = (String::new(), vec![], vec![]);
@@ -421,39 +448,25 @@ impl Composer {
             text.push_str(&proposal.of[from..place.start]);
             let taken = !self.writing.skipped.contains(&at);
             let start = text.len();
-            text.push_str(&proposal.of[place.clone()]);
-            let middle = text.len();
-            if !new.is_empty() {
-                text.push_str(new);
+            // What only adds something has no word of its own to stand at.
+            match place.is_empty() {
+                true if !new.is_empty() => text.push('+'),
+                _ => text.push_str(&proposal.of[place.clone()]),
             }
-            let old = HighlightStyle {
-                color: Some(paint.on_surface_variant),
-                strikethrough: taken.then(|| StrikethroughStyle {
+            let look = HighlightStyle {
+                color: taken.then_some(paint.primary),
+                underline: Some(UnderlineStyle {
                     thickness: px(1.),
-                    color: Some(paint.error),
+                    color: Some(if taken {
+                        paint.primary
+                    } else {
+                        paint.on_surface_muted
+                    }),
+                    wavy: !taken,
                 }),
                 ..Default::default()
             };
-            let line = UnderlineStyle {
-                thickness: px(1.),
-                color: Some(paint.primary),
-                wavy: false,
-            };
-            let fresh = HighlightStyle {
-                color: Some(if taken {
-                    paint.primary
-                } else {
-                    paint.on_surface_variant
-                }),
-                underline: taken.then_some(line),
-                strikethrough: (!taken).then(|| StrikethroughStyle {
-                    thickness: px(1.),
-                    color: Some(paint.on_surface_variant),
-                }),
-                ..Default::default()
-            };
-            looks.push((start..middle, old));
-            looks.push((middle..text.len(), fresh));
+            looks.push((start..text.len(), look));
             places.push(start..text.len());
             from = place.end;
         }

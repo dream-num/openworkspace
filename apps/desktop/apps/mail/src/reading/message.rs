@@ -4,39 +4,32 @@ use super::{EDGE, FACE, INSET, Reading, delivery, files};
 
 use crate::known::Message;
 use crate::{
-    act::Act,
     compose::Start,
     list,
-    told::{address, names, sender_time, who},
+    told::{address, card, full_time, sender_time},
 };
 use gpui::{
     AnyElement, App, Context, Div, FontWeight, IntoElement, Role, SharedString, Window, div,
     prelude::*, px,
 };
-use gpui_component::{
-    ActiveTheme, WindowExt,
-    menu::{DropdownMenu, PopupMenu},
-    scroll::ScrollableElement,
-};
+use gpui_component::{ActiveTheme, WindowExt, scroll::ScrollableElement};
 use ows_api::mail::{MessageOriginalGet, MessageOriginalGetInput, SenderBlock, SenderBlockInput};
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, When, Words,
+    Calls, Loaded, Named, Paints, When, Words,
     cut::{self, Said},
     parts::{
-        avatar, column, confirm, failed, glyph, icon_button, menu_item, quiet, row, symbol, toast,
+        avatar, column, confirm, failed, glyph, icon_button, quiet, row, symbol, toast,
         toast_problem, waiting,
     },
     prose::Prose,
+    who,
 };
 
 /// How much of an original is shown. The rest is in the file.
 const SHOWN: usize = 512 * 1024;
 
-/// Lines longer than this are hard to follow.
-const MEASURE: f32 = 760.;
-
 /// The room that the names of a message have at least.
-const NAME: f32 = 200.;
+const NAME: f32 = 160.;
 
 impl Reading {
     pub(super) fn draw_message(
@@ -46,349 +39,191 @@ impl Reading {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let paint = cx.paint();
-        let whole = column()
-            .id(SharedString::from(message.id.clone()))
-            .flex_none()
-            .w_full()
-            .border_t_1()
-            .border_color(paint.divider_soft)
-            .when(at == 0, |message| message.border_t_0());
-        if !self.is_unfolded(at, message) {
-            return whole
-                .child(self.draw_folded(message, cx))
-                .into_any_element();
-        }
-        let letter = self
-            .letters
-            .get(&message.id)
-            .map(|(letter, _)| letter.clone());
+        let letter = self.letters.get(&message.id);
+        let letter = letter.map(|(letter, _)| letter.clone());
         let key = (self.mailbox.clone(), message.id.clone());
         let shown = letter.as_ref().map(|letter| letter.read(cx));
         let attached = message.attachments.iter();
         let attached = attached.filter(|file| !shown.is_some_and(|letter| letter.draws(file)));
         let attached: Vec<_> = attached.collect();
-        whole
+        let known = message.protection.as_deref();
+        let protection = known
+            .filter(|protection| *protection == "ordinary")
+            .map(|_| {
+                row()
+                    .pt(px(4.))
+                    .gap(px(6.))
+                    .items_start()
+                    .text_color(paint.on_surface_muted)
+                    .child(symbol("admin_panel_settings").size(px(14.)).mt(px(2.)))
+                    .child(
+                        quiet(cx.text("mail.read.protection.ordinary"), cx)
+                            .min_w_0()
+                            .text_color(paint.on_surface_muted),
+                    )
+                    .named(format!("protection {at}"))
+            });
+        column()
+            .id(SharedString::from(message.id.clone()))
+            .role(Role::Article)
+            .aria_label(cx.text_with("mail.web.messageFrom", &[("from", (&message.from).into())]))
+            .flex_none()
+            .w_full()
             .px(px(EDGE))
-            .py(px(16.))
+            .pt(px(8.))
+            .pb(px(16.))
+            .border_b_1()
+            .border_color(paint.divider_soft)
             .child(self.draw_head(at, message, cx))
             .child(
                 column()
-                    .pl(px(INSET))
-                    .pt(px(12.))
-                    .max_w(px(INSET + MEASURE))
-                    .children(
-                        self.details
-                            .contains(&message.id)
-                            .then(|| details(message, cx)),
-                    )
+                    .when(!self.slim, |words| words.pl(px(INSET)))
+                    .children(protection)
                     .children(self.draw_invite(message, cx))
-                    .children(letter.map(|letter| div().w_full().child(letter)))
+                    .children(letter.map(|letter| div().w_full().pt(px(12.)).child(letter)))
                     .children(files::draw_cards(
                         message.cards.as_deref().unwrap_or_default(),
                         cx,
                     ))
-                    .children(files::draw(&attached, &key, cx))
                     .children(
                         self.delivery
                             .get(&message.id)
                             .map(|told| delivery::draw(told, cx)),
-                    ),
+                    )
+                    .children(files::draw(&attached, &key, cx)),
             )
             .into_any_element()
     }
 
-    /// A message that was read stands as one line until it is asked for.
-    fn draw_folded(&self, message: &Message, cx: &mut Context<Self>) -> AnyElement {
-        let paint = cx.paint();
-        let (name, _) = who(&message.from);
-        let text = message.preview.as_ref().unwrap_or(&message.text);
-        let text = text
-            .split_whitespace()
-            .take(40)
-            .collect::<Vec<_>>()
-            .join(" ");
-        let id = message.id.clone();
-        let line = row()
-            .id("folded")
-            .relative()
-            .w_full()
-            .h(px(40.))
-            .px(px(EDGE - 8.))
-            .gap(px(12.))
-            .rounded(px(6.))
-            .cursor_pointer()
-            .role(Role::Button)
-            .aria_label(cx.text_with("mail.web.messageFrom", &[("from", (&name).into())]))
-            .hover(|line| line.bg(paint.state_hover))
-            .on_click(cx.listener(move |this, _, _, cx| {
-                this.unfolded.insert(id.clone(), true);
-                cx.notify();
-            }))
-            .child(avatar(name.clone(), None::<String>, FACE))
-            .child(
-                div()
-                    .w(px(150.))
-                    .flex_none()
-                    .truncate()
-                    .font_weight(MEDIUM)
-                    .child(ows_ui::cut::cut(name)),
-            )
-            .children((message.draft == Some(true)).then(|| draft_mark(cx)))
-            .child(cut::line([Said::new(&text).ink(paint.on_surface_variant)]))
-            .children((!message.attachments.is_empty()).then(|| {
-                symbol("attach_file")
-                    .size(px(16.))
-                    .text_color(paint.on_surface_variant)
-            }))
-            .child(quiet(cx.short(message.received_at), cx).flex_none())
-            .named(format!("folded {}", message.received_at));
-        div().p(px(4.)).px(px(8.)).child(line).into_any_element()
-    }
-
     fn draw_head(&self, at: usize, message: &Message, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
-        let (name, address) = who(&message.from);
         let to: Vec<_> = message.to.iter().chain(&message.cc).cloned().collect();
         let to = if to.is_empty() {
             cx.text("mail.web.noRecipients").to_string()
         } else {
-            names(&to)
+            to.join(", ")
         };
         let to = cx.text_with("mail.web.toWhom", &[("to", to.into())]);
-        let foldable = self.messages().len() > 1;
-        let fold = message.id.clone();
-        let turned = message.id.clone();
-        let open = self.details.contains(&message.id);
-        let sends = self.of_mailbox(cx, |mailbox| mailbox.rights.send_as == Some(true));
-        let starred = message.starred == Some(true);
-        let draft = message.draft == Some(true);
-        let key = (self.mailbox.clone(), message.id.clone());
-        let star = list::star(
-            starred,
-            cx.text(if starred {
-                "mail.web.unstar"
-            } else {
-                "mail.web.star"
-            }),
-            false,
-            cx,
-            cx.listener(move |this, _, window, cx| {
-                let _ = this.mail.update(cx, |mail, cx| {
-                    mail.star(key.clone(), !starred, window, cx);
-                });
-                let messages = this.thread.ready_mut().map(|thread| &mut thread.messages);
-                let mut messages = messages.into_iter().flatten();
-                if let Some(message) = messages.find(|message| message.id == key.1) {
-                    message.starred = Some(!starred);
-                }
-                cx.notify();
-            }),
-        );
-        let whole_address = address != name;
+        let sender = Said::new(&message.from).weight(FontWeight::BOLD);
         let people = column()
             .flex_1()
             .min_w(px(NAME))
             .child(
                 row()
-                    .id("sender")
                     .gap(px(6.))
-                    .when(foldable, |line| {
-                        line.cursor_pointer()
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                this.unfolded.insert(fold.clone(), false);
-                                cx.notify();
-                            }))
-                    })
-                    .child(
-                        div()
-                            .min_w_0()
-                            .when(whole_address, |name| {
-                                name.flex_none().max_w(gpui::relative(0.6))
-                            })
-                            .truncate()
-                            .font_weight(FontWeight::BOLD)
-                            .child(ows_ui::cut::cut(name.clone())),
-                    )
-                    .children(
-                        whole_address
-                            .then(|| div().min_w_0().truncate().child(quiet(address.clone(), cx))),
-                    )
-                    .children(draft.then(|| draft_mark(cx))),
+                    .child(div().min_w_0().child(cut::cut_of([sender])))
+                    .children((message.draft == Some(true)).then(|| draft_mark(cx))),
             )
-            .child(
-                row()
-                    .id("to-whom")
-                    .relative()
-                    .gap(px(2.))
-                    .cursor_pointer()
-                    .role(Role::Button)
-                    .aria_label(cx.text("mail.read.details"))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        if !this.details.remove(&turned) {
-                            this.details.insert(turned.clone());
-                        }
-                        cx.notify();
-                    }))
-                    .child(div().min_w_0().truncate().child(quiet(to, cx)))
-                    .child(
-                        symbol(if open {
-                            "keyboard_arrow_up"
-                        } else {
-                            "keyboard_arrow_down"
-                        })
-                        .size(px(16.))
-                        .text_color(paint.on_surface_variant),
-                    )
-                    .named(format!("details {at}")),
-            );
-        let when = quiet(cx.long(message.received_at), cx).flex_none();
-        let acts = row()
-            .flex_none()
-            .gap(px(4.))
-            // The last sign ends where the line does.
-            .mr(px(-5.))
-            .child(star.named(format!("open star {at}")))
-            .children(self.draw_offer(at, message, cx))
-            .children((sends == Some(true)).then(|| {
-                // A draft is written on, not answered.
-                let (name, icon, text, start) = if draft {
-                    let start = Start::Draft(message.id.clone());
-                    ("write-on", "edit", "mail.ai.reply.openDraft", start)
-                } else {
-                    let start = Start::Reply {
-                        message: Box::new(message.clone()),
-                        all: false,
-                        to: None,
-                        text: None,
-                    };
-                    ("reply", "reply", "mail.web.reply", start)
-                };
-                icon_button("reply-here", icon, cx.text(text))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.answer(start.clone(), window, cx);
-                    }))
-                    .named(format!("{name} {at}"))
-            }))
-            .child(self.draw_more(at, message, sends == Some(true), cx));
+            .child(quiet(to, cx).line_height(px(16.)))
+            .relative()
+            .named(format!("to-whom {at}"));
+        let sent_by = card(&message.from);
+        let face = avatar(sent_by.name.clone(), None::<String>, FACE).on_card(1.);
         row()
             .items_start()
-            .gap(px(12.))
+            .gap(px(16.))
             .child(
                 div()
-                    .pt(px(2.))
-                    .child(avatar(name.clone(), None::<String>, FACE)),
+                    .relative()
+                    .flex_none()
+                    .child(who::known(
+                        SharedString::from(format!("from {at}")),
+                        sent_by,
+                        face,
+                    ))
+                    .named(format!("face {at}")),
             )
             .child(
-                // Where both have no room side by side, the time and the buttons stand below the names.
+                // Where they have no room side by side, the times and the buttons stand below the names.
                 row()
                     .flex_1()
                     .min_w_0()
                     .flex_wrap()
                     .items_start()
-                    .gap_x(px(12.))
+                    .gap_x(px(16.))
+                    .gap_y(px(4.))
                     .child(people)
-                    .child(row().flex_none().gap(px(8.)).child(when).child(acts)),
+                    .child(times(message, cx))
+                    .child(self.draw_acts(at, message, cx)),
             )
     }
 
-    fn draw_more(
-        &self,
-        at: usize,
-        message: &Message,
-        sends: bool,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement + use<> {
-        let (this, message) = (cx.entity(), message.clone());
+    /// What can be done with a message alone.
+    fn draw_acts(&self, at: usize, message: &Message, cx: &mut Context<Self>) -> Div {
+        let sends = self.sends(cx);
         let own = address(&message.from).eq_ignore_ascii_case(&self.mailbox);
-        let button = icon_button("message-menu", "more_vert", cx.text("mail.files.actions"));
-        let menu = move |menu: PopupMenu, _: &mut Window, cx: &mut Context<PopupMenu>| {
-            let entry = |name, icon, text: SharedString, act: Done| {
-                let (this, message) = (this.clone(), message.clone());
-                menu_item(name, icon, text).on_click(move |_, window, cx| {
-                    this.update(cx, |this, cx| act(this, &message, window, cx));
-                })
+        let act = |name: &'static str, icon, text: SharedString, act: Done, cx: &Context<Self>| {
+            let message = message.clone();
+            icon_button(name, icon, text)
+                .on_click(cx.listener(move |this, _, window, cx| act(this, &message, window, cx)))
+                .named(format!("{name} {at}"))
+                .into_any_element()
+        };
+        // A draft is written on, not answered.
+        let write = (sends && message.draft == Some(true)).then(|| {
+            let text = cx.text("mail.ai.reply.openDraft");
+            let write: Done = |this, message, window, cx| {
+                this.answer(Start::Draft(message.id.clone()), window, cx);
             };
-            let block = [("sender", address(&message.from).into())];
-            let block = cx.text_with("mail.blocked.blockSender", &block);
-            menu.when(sends, |menu| {
-                menu.item(entry(
-                    "reply-to-all",
-                    "reply",
-                    cx.text("mail.web.replyAll"),
-                    |this, message, window, cx| {
-                        let start = Start::Reply {
-                            message: Box::new(message.clone()),
-                            all: true,
-                            to: None,
-                            text: None,
-                        };
-                        this.answer(start, window, cx);
-                    },
-                ))
-                .item(entry(
-                    "forward-this",
-                    "reply-mirrored",
-                    cx.text("mail.web.forward"),
-                    |this, message, window, cx| {
-                        this.answer(Start::Forward(Box::new(message.clone())), window, cx);
-                    },
-                ))
-                .item(entry(
-                    "forward-attached",
-                    "attach_file",
-                    cx.text("mail.read.forwardAttached"),
-                    |this, message, window, cx| {
-                        this.answer(Start::Attached(Box::new(message.clone())), window, cx);
-                    },
-                ))
-                .separator()
-            })
-            .item(entry(
-                "mark-unread",
-                "mail",
-                cx.text("mail.web.markUnread"),
-                |this, message, window, cx| this.leave_unread(&message.id, window, cx),
-            ))
-            .when(!own, |menu| {
-                menu.item(entry(
-                    "block",
-                    "person_remove",
-                    block,
-                    |this, message, window, cx| {
-                        this.ask_block(&message.from, window, cx);
-                    },
-                ))
-            })
-            .separator()
-            .item(entry(
-                "download-message",
-                "download",
-                cx.text("mail.read.downloadMessage"),
-                |this, message, window, cx| this.download(message, window, cx),
-            ))
-            .item(entry(
+            act("write-on", "edit", text, write, cx)
+        });
+        let block = (!own).then(|| {
+            let given = [("sender", (&message.from).into())];
+            let text = cx.text_with("mail.blocked.blockSender", &given);
+            let block: Done = |this, message, window, cx| this.ask_block(&message.from, window, cx);
+            act("block", "person_remove", text, block, cx)
+        });
+        let forward = sends.then(|| {
+            let text = cx.text("mail.read.forwardAttached");
+            let forward: Done = |this, message, window, cx| {
+                this.answer(Start::Attached(Box::new(message.clone())), window, cx);
+            };
+            act("forward-attached", "attach_file", text, forward, cx)
+        });
+        let download = cx.text("mail.read.downloadMessage");
+        let original = cx.text("mail.read.showOriginal");
+        let (download, original) = (
+            act("download-message", "download", download, Self::download, cx),
+            act(
                 "show-original",
                 "code_blocks",
-                cx.text("mail.read.showOriginal"),
-                |this, message, window, cx| this.show_original(message, window, cx),
-            ))
-        };
-        div()
-            .relative()
-            .named(format!("message-menu {at}"))
-            .child(button.dropdown_menu(menu))
+                original,
+                Self::show_original,
+                cx,
+            ),
+        );
+        row()
+            .flex_none()
+            .ml_auto()
+            .gap(px(8.))
+            .child(self.draw_star(at, message, cx))
+            .children(self.draw_offer(at, message, cx))
+            .children(write)
+            .children(block)
+            .child(download)
+            .child(original)
+            .children(forward)
     }
 
-    /// Marks a message, and with it the conversation, as one to come back to.
-    fn leave_unread(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        self.marked.insert(id.to_owned());
-        let (mail, key) = (self.mail.clone(), (self.mailbox.clone(), id.to_owned()));
-        window.defer(cx, move |window, cx| {
-            let _ = mail.update(cx, |mail, cx| {
-                mail.act(vec![key], Act::Unread, window, cx);
-                mail.close_reading(window, cx);
+    fn draw_star(&self, at: usize, message: &Message, cx: &mut Context<Self>) -> Div {
+        let starred = message.starred == Some(true);
+        let key = (self.mailbox.clone(), message.id.clone());
+        let text = if starred {
+            "mail.web.unstar"
+        } else {
+            "mail.web.star"
+        };
+        let turn = cx.listener(move |this: &mut Self, _: &_, window, cx| {
+            let _ = this.mail.update(cx, |mail, cx| {
+                mail.star(key.clone(), !starred, window, cx);
             });
+            let messages = this.thread.ready_mut().map(|thread| &mut thread.messages);
+            let mut messages = messages.into_iter().flatten();
+            if let Some(message) = messages.find(|message| message.id == key.1) {
+                message.starred = Some(!starred);
+            }
+            cx.notify();
         });
+        list::star(starred, cx.text(text), false, cx, turn).named(format!("open star {at}"))
     }
 
     fn ask_block(&mut self, from: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -474,80 +309,34 @@ impl Reading {
 
 type Done = fn(&mut Reading, &Message, &mut Window, &mut Context<Reading>);
 
-/// Who wrote and who received a message, in full, and when.
-fn details(message: &Message, cx: &App) -> Div {
-    let paint = cx.paint();
-    let list = |all: &[String]| all.join(", ");
-    let sent = message.sent.as_ref().map(|sent| {
+/// When a message arrived, and below it when it says it was sent, where that is another time or another clock.
+fn times(message: &Message, cx: &App) -> Div {
+    let sent = message.sent.as_ref().and_then(|sent| {
         let there = sender_time(sent.at, sent.offset.as_deref(), cx.clock());
-        (cx.long(sent.at), there)
+        let time = full_time(sent.at, cx.clock());
+        let time = ("time", time.into());
+        match there {
+            Some(there) => {
+                let given = [time, ("sender", there.into())];
+                Some(cx.text_with("mail.web.sentAtSender", &given))
+            }
+            None if (sent.at - message.received_at).abs() < 60_000 => None,
+            None => Some(cx.text_with("mail.web.sentAt", &[time])),
+        }
     });
-    // One line for each, the names of the lines in a column of their own.
-    let line = |label: &str, value: String| {
-        (!value.is_empty()).then(|| {
-            row()
-                .items_start()
-                .gap(px(12.))
-                .child(
-                    quiet(cx.text(label), cx)
-                        .flex_none()
-                        .w(px(72.))
-                        .line_height(px(20.)),
-                )
-                .child(div().flex_1().min_w_0().child(value))
-        })
+    let line = |said: SharedString| {
+        quiet(said, cx)
+            .line_height(px(16.))
+            .text_color(cx.paint().on_surface_muted)
     };
-    let known = message
-        .protection
-        .as_deref()
-        .filter(|protection| *protection == "ordinary");
-    let protection = known.map(|_| cx.text("mail.read.protection.ordinary"));
+    // In the narrowest conversation the line breaks: nothing is left of it otherwise.
     column()
-        .mb(px(16.))
-        .p(px(16.))
-        .gap(px(4.))
-        .rounded(px(8.))
-        .bg(paint.surface_container)
-        .children(line("mail.web.from", message.from.clone()))
-        .children(line(
-            "mail.compose.replyTo",
-            list(message.reply_to.as_deref().unwrap_or(&[])),
-        ))
-        .children(line("mail.web.to", list(&message.to)))
-        .children(line("mail.compose.cc", list(&message.cc)))
-        .children(line(
-            "mail.compose.bcc",
-            list(message.bcc.as_deref().unwrap_or(&[])),
-        ))
-        .children(line(
-            "mail.read.received",
-            cx.long(message.received_at).to_string(),
-        ))
-        .children(sent.map(|(time, there)| {
-            let time = (&time.to_string()).into();
-            quiet(
-                match there {
-                    Some(there) => cx.text_with(
-                        "mail.web.sentAtSender",
-                        &[("time", time), ("sender", there.into())],
-                    ),
-                    None => cx.text_with("mail.web.sentAt", &[("time", time)]),
-                },
-                cx,
-            )
-        }))
-        .children(protection.map(|protection| {
-            row()
-                .items_start()
-                .gap(px(6.))
-                .child(
-                    symbol("admin_panel_settings")
-                        .size(px(16.))
-                        .text_color(paint.on_surface_variant),
-                )
-                .child(div().min_w_0().child(quiet(protection, cx)))
-        }))
-        .named("details")
+        .max_w_full()
+        .ml_auto()
+        .items_end()
+        .text_right()
+        .child(line(full_time(message.received_at, cx.clock()).into()))
+        .children(sent.map(line))
 }
 
 /// A message as it was sent, with everything mail servers wrote on it.

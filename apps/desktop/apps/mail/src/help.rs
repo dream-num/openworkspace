@@ -8,13 +8,16 @@ use crate::{compose::Start, reading::Reading, told};
 use gpui::{
     App, Context, Div, IntoElement, Render, SharedString, WeakEntity, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, Selectable, button::ButtonVariants};
+use gpui_component::{
+    Disableable,
+    button::{Button, ButtonCustomVariant, ButtonVariants},
+};
 use ows_api::mail::{
     AiReply, AiReplyInput, AiReplyOutput, AiSummarize, AiSummarizeInput, AiSummarizeOutput,
     AiTimesSuggest, AiTimesSuggestInput, AiTimesSuggestOutput, DraftSave, DraftSaveInput,
 };
 use ows_ui::{
-    CallError, Calls, Named, Paints, Route, When, Words,
+    CallError, Calls, MEDIUM, Named, Paints, Route, When, Words,
     parts::{Worded, chip, column, glyph, icon_button, quiet, row, small_button, toast},
     pieces::star,
     workspace::open,
@@ -220,6 +223,7 @@ impl Help {
         &self,
         name: &'static str,
         title: SharedString,
+        beside: Option<Div>,
         close: fn(&mut Self),
         cx: &mut Context<Self>,
     ) -> Div {
@@ -229,22 +233,30 @@ impl Help {
                 cx.notify();
             }))
             .named(format!("close {name}"));
+        let paint = cx.paint();
         column()
             .relative()
             .gap(px(8.))
-            .p(px(16.))
-            .rounded(px(8.))
-            .bg(cx.paint().surface_container)
+            .px(px(16.))
+            .py(px(12.))
+            .rounded(px(12.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(paint.surface_tonal)
+            .text_size(px(13.))
             .child(
                 row()
                     .gap(px(8.))
-                    .child(star(18.))
+                    .child(star(16.))
                     .child(
                         div()
                             .flex_1()
-                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .min_w_0()
+                            .text_size(px(14.))
+                            .font_weight(MEDIUM)
                             .child(title),
                     )
+                    .children(beside)
                     .child(away),
             )
             .named(name)
@@ -256,7 +268,7 @@ impl Help {
     fn draw_summary(&self, cx: &mut Context<Self>) -> Option<Div> {
         let card = |cx: &mut Context<Self>| {
             let title = cx.text("mail.ai.summary.title");
-            self.draw_card("summary", title, |this| this.summary = Asked::Not, cx)
+            self.draw_card("summary", title, None, |this| this.summary = Asked::Not, cx)
         };
         match &self.summary {
             Asked::Not | Asked::Going => None,
@@ -265,36 +277,44 @@ impl Help {
                 let point = |words: &str| {
                     row()
                         .items_start()
+                        .pl(px(5.))
                         .gap(px(8.))
                         .child(div().flex_none().child("\u{2022}"))
                         .child(div().flex_1().min_w_0().child(words.to_owned()))
                 };
                 let bullets = summary.bullets.iter().map(|bullet| point(bullet));
+                let paint = cx.paint();
                 let todo = summary.action_items.iter().map(|item| {
-                    let more = [item.owner.as_deref(), item.due.as_deref()];
-                    let more: Vec<_> = more.into_iter().flatten().collect();
-                    let more = (!more.is_empty()).then(|| quiet(more.join(" \u{b7} "), cx));
-                    column()
-                        .child(point(&item.text))
-                        .children(more.map(|more| more.pl(px(16.))))
+                    let more = [item.owner.clone(), item.due.clone()];
+                    row()
+                        .flex_wrap()
+                        .px(px(10.))
+                        .py(px(6.))
+                        .gap(px(6.))
+                        .rounded(px(8.))
+                        .bg(paint.surface)
+                        .child(div().min_w_0().child(item.text.clone()))
+                        .children(more.into_iter().flatten().map(|more| meta(more, cx)))
                 });
                 let (bullets, todo): (Vec<_>, Vec<_>) = (bullets.collect(), todo.collect());
                 let head = (!todo.is_empty())
-                    .then(|| quiet(cx.text("mail.ai.summary.actionItems"), cx).mt(px(4.)));
+                    .then(|| quiet(cx.text("mail.ai.summary.actionItems"), cx).font_weight(MEDIUM));
                 Some(
                     card(cx)
                         .child(summary.summary.clone())
-                        .children(bullets)
+                        .children(
+                            (!bullets.is_empty()).then(|| column().gap(px(4.)).children(bullets)),
+                        )
                         .children(head)
-                        .children(todo),
+                        .children((!todo.is_empty()).then(|| column().gap(px(6.)).children(todo))),
                 )
             }
         }
     }
 
-    fn draw_times(&self, cx: &mut Context<Self>) -> Option<Div> {
+    fn draw_times(&self, sends: bool, cx: &mut Context<Self>) -> Option<Div> {
         let card = |title: SharedString, cx: &mut Context<Self>| {
-            self.draw_card("times", title, |this| this.times = Asked::Not, cx)
+            self.draw_card("times", title, None, |this| this.times = Asked::Not, cx)
         };
         let title = cx.text("mail.ai.times.title");
         match &self.times {
@@ -337,7 +357,13 @@ impl Help {
                         }
                     };
                     row()
+                        .px(px(12.))
+                        .py(px(8.))
                         .gap(px(8.))
+                        .rounded(px(8.))
+                        .border_1()
+                        .border_color(cx.paint().divider_soft)
+                        .bg(cx.paint().surface)
                         .child(div().flex_1().min_w_0().child(told::calendar_span(
                             &slot.start,
                             Some(&slot.end),
@@ -346,10 +372,13 @@ impl Help {
                         .child(act.named(format!("book {}", at + 1)))
                 });
                 let slots: Vec<_> = slots.collect();
-                let none = slots.is_empty().then(|| cx.text("mail.ai.times.none"));
+                let none = slots.is_empty();
+                let none = none.then(|| quiet(cx.text("mail.ai.times.none"), cx));
                 let snippet = times.reply_snippet.clone();
-                let insert = (!snippet.is_empty()).then(|| {
+                let insert = (sends && !snippet.is_empty()).then(|| {
                     small_button("insert-times")
+                        .ghost()
+                        .text_color(cx.paint().primary)
                         .worded(cx.text("mail.ai.times.insertReply"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.write(snippet.clone(), window, cx);
@@ -361,18 +390,25 @@ impl Help {
                 Some(
                     card(title, cx)
                         .child(quiet(about, cx))
-                        .children(slots)
+                        .children((!slots.is_empty()).then(|| column().gap(px(6.)).children(slots)))
                         .children(none)
-                        .child(row().children(insert)),
+                        .children(insert.map(|insert| row().justify_end().child(insert))),
                 )
             }
         }
     }
 
-    fn draw_replies(&self, cx: &mut Context<Self>) -> Option<Div> {
+    fn draw_replies(&self, sends: bool, cx: &mut Context<Self>) -> Option<Div> {
         let card = |cx: &mut Context<Self>| {
             let title = cx.text("mail.ai.reply.title");
-            self.draw_card("replies", title, |this| this.replies = Asked::Not, cx)
+            let known = matches!(&self.replies, Asked::There(replies) if replies.crm_used);
+            let paint = cx.paint();
+            let known = known.then(|| {
+                let words = cx.text("mail.ai.crm.enriched");
+                chip(words, paint.primary_container, paint.on_primary_container)
+            });
+            let away = |this: &mut Self| this.replies = Asked::Not;
+            self.draw_card("replies", title, known, away, cx)
         };
         match &self.replies {
             Asked::Not | Asked::Going => None,
@@ -389,7 +425,8 @@ impl Help {
                         .named(format!("open-reply {}", at + 1));
                     let save = small_button(("save-reply", at))
                         .ghost()
-                        .disabled(self.saved.contains(&at))
+                        .text_color(paint.primary)
+                        .disabled(!sends || self.saved.contains(&at))
                         .worded(cx.text("mail.ai.reply.saveDraft"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.save(at, saved.clone(), window, cx);
@@ -397,18 +434,24 @@ impl Help {
                         .named(format!("save-reply {}", at + 1));
                     let tones = ["professional", "friendly", "concise", "direct"];
                     let tone = tones.iter().find(|tone| **tone == one.tone);
-                    let tone = tone.map(|tone| quiet(cx.text(&format!("mail.ai.tone.{tone}")), cx));
+                    let tone = tone.map(|tone| meta(cx.text(&format!("mail.ai.tone.{tone}")), cx));
                     column()
                         .gap(px(6.))
-                        .p(px(12.))
-                        .rounded(px(8.))
+                        .px(px(12.))
+                        .py(px(10.))
+                        .rounded(px(10.))
+                        .border_1()
+                        .border_color(paint.divider_soft)
                         .bg(paint.surface)
                         .child(
                             row()
+                                .justify_between()
                                 .gap(px(8.))
                                 .child(
                                     div()
-                                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                                        .min_w_0()
+                                        .text_size(px(14.))
+                                        .font_weight(gpui::FontWeight::BOLD)
                                         .child(one.label.clone()),
                                 )
                                 .children(tone),
@@ -417,55 +460,88 @@ impl Help {
                         .child(row().gap(px(6.)).child(write).child(save))
                 });
                 let all: Vec<_> = all.collect();
-                let crm = replies.crm_used.then(|| {
-                    let words = cx.text("mail.ai.crm.enriched");
-                    row().child(chip(
-                        words,
-                        paint.secondary_container,
-                        paint.on_secondary_container,
-                    ))
-                });
-                Some(card(cx).children(crm).children(all))
+                Some(card(cx).children(all))
             }
         }
     }
+}
+/// A word or two beside what they are about, such as until when something is to be done.
+fn meta(words: impl Into<SharedString>, cx: &App) -> Div {
+    let paint = cx.paint();
+    let (ground, ink) = (paint.surface_container_highest, paint.on_surface_variant);
+    chip(words, ground, ink)
+        .h(px(18.))
+        .px(px(6.))
+        .rounded(px(9.))
+        .text_size(px(11.))
+        .font_weight(gpui::FontWeight::NORMAL)
 }
 fn title_of(cx: &gpui::App) -> SharedString {
     cx.text("mail.ai.times.title")
 }
 
+/// What the assistant is asked about a conversation with one press.
+pub fn ask(name: &'static str, open: bool, cx: &App) -> Button {
+    let paint = cx.paint();
+    let lit = (paint.primary_container, paint.on_primary_container);
+    let (ground, ink, line) = if open {
+        (lit.0, lit.1, paint.primary)
+    } else {
+        (paint.surface_tonal, paint.on_surface, paint.outline_variant)
+    };
+    let own = ButtonCustomVariant::new(cx)
+        .color(ground)
+        .foreground(ink)
+        .hover(lit.0)
+        .active(lit.0);
+    small_button(name)
+        .h(px(32.))
+        .px(px(12.))
+        .rounded(px(16.))
+        .custom(own)
+        .bg(ground)
+        .border_1()
+        .border_color(line)
+}
+
 impl Render for Help {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         type Do = fn(&mut Help, &mut Context<Help>);
-        let asks: [(&'static str, bool, &str, &str, Do); 3] = [
+        let reading = self.reading.upgrade();
+        let (sends, inset) = reading.map_or((false, 0.), |reading| {
+            let reading = reading.read(cx);
+            (reading.sends(cx), reading.inset())
+        });
+        let asks: [(&'static str, bool, bool, &str, Do); 3] = [
             (
                 "summarize",
                 self.summary.is_going(),
+                false,
                 "mail.ai.summary.action",
-                "mail.ai.summary.working",
                 Self::summarize,
             ),
             (
                 "suggest-times",
                 self.times.is_going(),
+                false,
                 "mail.ai.times.action",
-                "mail.ai.times.working",
                 Self::suggest_times,
             ),
             (
                 "suggest-replies",
                 self.replies.is_going(),
+                !sends,
                 "mail.ai.reply.action",
-                "mail.ai.reply.working",
                 Self::suggest_replies,
             ),
         ];
-        let asks = asks.map(|(name, going, text, works, act)| {
-            small_button(name)
+        let asks = asks.map(|(name, going, off, text, act)| {
+            ask(name, false, cx)
                 .loading(going)
+                .disabled(going || off)
                 // While it works, what turns takes the place of the star.
                 .children((!going).then(|| star(16.)))
-                .worded(cx.text(if going { works } else { text }))
+                .worded(cx.text(text))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.problem = None;
                     act(this, cx);
@@ -477,8 +553,7 @@ impl Render for Help {
         let open = mail
             .as_ref()
             .and_then(|mail| Some(mail.upgrade()?.read(cx).is_asking(window, cx)));
-        let ask = small_button("ask-mail")
-            .selected(open == Some(true))
+        let panel = ask("ask-mail", open == Some(true), cx)
             .child(star(16.))
             .worded(cx.text("mail.ai.ask.title"))
             .on_click(move |_, window, cx| {
@@ -490,17 +565,19 @@ impl Render for Help {
         column()
             .relative()
             .gap(px(10.))
-            .px(px(20.))
-            .py(px(10.))
-            .child(row().flex_wrap().gap(px(8.)).children(asks).child(ask))
+            .flex_none()
+            .pl(px(inset))
+            .pr(px(16.))
+            .pb(px(12.))
+            .child(row().flex_wrap().gap(px(8.)).children(asks).child(panel))
             .children(
                 self.problem
                     .as_ref()
                     .map(|problem| self.failed(problem, cx)),
             )
             .children(self.draw_summary(cx))
-            .children(self.draw_times(cx))
-            .children(self.draw_replies(cx))
+            .children(self.draw_times(sends, cx))
+            .children(self.draw_replies(sends, cx))
             .named("assistant")
     }
 }

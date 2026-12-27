@@ -166,7 +166,8 @@ impl Composer {
             })
         };
         let (to, cc, bcc) = (people(cx), people(cx), people(cx));
-        let subject = cx.new(|cx| InputState::new(window, cx));
+        let hint = cx.text("mail.compose.subject");
+        let subject = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
         let editor = cx.new(|cx| Editor::new(Rich::plain(""), window, cx));
         let mut subscriptions = vec![
             cx.subscribe(&subject, |this, _, event, cx| {
@@ -179,6 +180,8 @@ impl Composer {
                 Happened::Files(paths) => this.attach(paths.clone(), window, cx),
                 Happened::Pictures(pictures) => this.paste(pictures, window, cx),
             }),
+            // The buttons of the editor that stand at the foot, with what they open, are drawn here.
+            cx.observe(&editor, |_, _, cx| cx.notify()),
         ];
         for people in [&to, &cc, &bcc] {
             subscriptions.push(cx.subscribe(people, |this, _, _: &Chosen, cx| {

@@ -47,6 +47,17 @@ impl Walk {
         }
         panic!("{subject} was not sent");
     }
+    /// Throws away what is written. It asks first where the person wrote something.
+    pub fn discard(&mut self) {
+        self.tour.click("discard");
+        self.tour.pass(Duration::from_millis(400));
+        if self.tour.sees("confirm") {
+            self.tour.click("confirm");
+        }
+        self.tour.wait_gone("composer");
+        // The question goes away slowly, and hears the next press until then.
+        self.tour.pass(Duration::from_millis(400));
+    }
     fn away_said(&mut self) {
         if self.tour.sees("away-sent") {
             self.tour.click("away-sent");
@@ -93,20 +104,25 @@ impl Walk {
         tour.click("bullets");
         tour.write("A point");
         tour.keys("enter enter");
-        tour.click("ink");
+        tour.click("color");
         tour.pass(Duration::from_millis(300));
         tour.shot("compose-colors");
         tour.click("ink cc0000");
         tour.write("Red words");
-        tour.click("ink");
+        tour.click("color");
         tour.click("ink none");
         tour.write(" and a link: ");
         tour.click("insert-link");
         tour.wait("link-address");
+        // The address has the focus, and says when it leads nowhere.
+        tour.pass(Duration::from_millis(300));
+        tour.write("no address");
+        tour.keys("enter");
+        tour.wait("link-invalid");
+        tour.keys("secondary-a");
+        tour.write("lunch.example/menu");
         tour.click("link-text");
         tour.write("the menu");
-        tour.click("link-address");
-        tour.write("lunch.example/menu");
         tour.shot("compose-link");
         tour.keys("enter");
         tour.wait_gone("link-address");
@@ -114,9 +130,9 @@ impl Walk {
         tour.pass(Duration::from_millis(300));
         tour.shot("compose-emoji");
         tour.click("emoji 2");
-        tour.click("shape");
+        tour.click("size");
         tour.pass(Duration::from_millis(300));
-        tour.shot("compose-shape");
+        tour.shot("compose-size");
         tour.keys("escape");
         tour.wait("body");
         tour.shot("compose-rich");
@@ -182,7 +198,7 @@ impl Walk {
         self.open(&subject);
         self.tour.pass(Duration::from_millis(1200));
         self.tour.shot("sent-mail");
-        self.tour.scroll("details 0", 1200.);
+        self.tour.scroll("subject", 1200.);
         self.tour.pass(Duration::from_millis(300));
         self.tour.shot("sent-delivery");
         self.back();
@@ -191,6 +207,8 @@ impl Walk {
 
     pub fn answers(&mut self) {
         self.open("The numbers for November");
+        // The buttons stand at the end, which a conversation has further down with each answer.
+        self.tour.scroll("subject", 5000.);
         self.tour.click("reply");
         self.tour.wait("body");
         self.tour.pass(Duration::from_millis(400));
@@ -201,12 +219,6 @@ impl Walk {
         self.tour.shot("discard");
         self.tour.click("confirm");
         self.tour.wait_gone("composer");
-        self.tour.click("reply-all");
-        self.tour.wait("body");
-        self.tour.pass(Duration::from_millis(400));
-        self.tour.shot("reply-all");
-        self.tour.keys("escape");
-        self.tour.wait_gone("composer");
         self.tour.click("forward");
         self.tour.wait("body");
         self.tour.pass(Duration::from_millis(700));
@@ -214,12 +226,21 @@ impl Walk {
         self.tour.shot("forward");
         self.send("Fwd: The numbers for November");
         self.away_said();
-        self.tour.click("message-menu 0");
-        self.tour.click("forward-attached");
+        self.tour.scroll("reply", -5000.);
+        self.tour.click("forward-attached 0");
         self.tour.wait("body");
         self.tour.pass(Duration::from_millis(500));
         self.tour.shot("forward-attached");
         self.tour.click("save-close");
+        self.tour.wait_gone("composer");
+        self.tour.pass(Duration::from_millis(900));
+        self.tour.scroll("subject", 5000.);
+        self.tour.click("reply-all");
+        self.tour.wait("body");
+        self.tour.pass(Duration::from_millis(400));
+        self.tour.shot("reply-all");
+        // What is put away is kept as a draft, as on the page.
+        self.tour.keys("escape");
         self.tour.wait_gone("composer");
         self.back();
     }
@@ -373,11 +394,6 @@ impl Walk {
         tour.shot("refined");
         tour.click("replace-writing");
         tour.pass(Duration::from_millis(300));
-        tour.click("discard");
-        tour.wait("confirm");
-        tour.click("confirm");
-        tour.wait_gone("composer");
-        // The question goes away slowly, and hears the next press until then.
-        tour.pass(Duration::from_millis(400));
+        self.discard();
     }
 }

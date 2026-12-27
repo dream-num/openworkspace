@@ -1,34 +1,104 @@
-//! The rows of the list: one line each where the list is wide, three where it is narrow.
+//! The rows of the list: one line each where the list is wide, two where it is narrow, and under them the files.
 
-use super::{star, subject};
+use super::{files, star, subject};
 
 use crate::known::Listed;
 use crate::{
     Mail, View,
     act::{Act, acts},
     pages::Key,
-    reading,
     side::able,
     told,
 };
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, FontWeight, Hsla, IntoElement, Role, SharedString,
-    div, linear_color_stop, linear_gradient, prelude::*, px, relative, uniform_list,
+    AnyElement, App, ClickEvent, Context, Div, FontWeight, Hsla, IntoElement, Pixels, Role,
+    SharedString, Size, div, linear_color_stop, linear_gradient, prelude::*, px, size,
 };
-use gpui_component::{checkbox::Checkbox, scroll::ScrollableElement, skeleton::Skeleton};
+use gpui_component::{
+    checkbox::Checkbox, scroll::ScrollableElement, skeleton::Skeleton, v_virtual_list,
+};
 use ows_ui::{
     Named, Paints, When, Words,
     cut::{self, Said},
-    look::over,
-    parts::{
-        Worded, avatar, chip, column, empty, failed, icon_button, row, small_button, symbol,
-        waiting_rows,
-    },
+    parts::{avatar, chip, column, failed, icon_button, row, symbol, waiting_rows},
+    who::Knows,
 };
-use std::ops::Range;
+use std::rc::Rc;
+
+/// Before the box, and what the box and the star take, each.
+const EDGE: f32 = 10.;
+const MARK: f32 = 32.;
+/// The line of a message, and the two that it has in a narrow list.
+const LINE: f32 = 40.;
+const LINES: f32 = 56.;
+
+/// How the rows are laid out in the room that the list has.
+#[derive(Clone, Copy)]
+pub(super) struct Rows {
+    pub narrow: bool,
+    pub room: f32,
+}
+impl Rows {
+    /// How wide the column of the senders is.
+    fn sender(self) -> f32 {
+        (self.room * 0.2).clamp(136., 200.)
+    }
+    /// Where the files begin, and how much room they have.
+    fn files(self) -> (f32, f32) {
+        let (from, end) = if self.narrow {
+            (EDGE + 2. * MARK + 8., 12.)
+        } else {
+            (EDGE + 2. * MARK + self.sender() + 16., 16.)
+        };
+        (from, self.room - from - end)
+    }
+    fn high(self, message: Option<&Listed>, unrolled: bool, cx: &App) -> f32 {
+        let line = if self.narrow { LINES } else { LINE };
+        let files = message.map(|message| files::high(message, unrolled, self.files().1, cx));
+        line + files.unwrap_or(0.)
+    }
+}
+
+/// How much higher the rows over the room have become that begins so far down.
+fn grown(before: &[Size<Pixels>], now: &[Size<Pixels>], down: Pixels) -> Pixels {
+    let (mut under, mut more) = (px(0.), px(0.));
+    for (before, now) in before.iter().zip(now) {
+        under += before.height;
+        if under > down + px(1.) {
+            break;
+        }
+        more += now.height - before.height;
+    }
+    more
+}
 
 impl Mail {
-    pub(super) fn draw_rows(&mut self, narrow: bool, cx: &mut Context<Self>) -> AnyElement {
+    /// Finds how high each row is, which says as well which of them stand on the screen.
+    pub(super) fn lay_out(&mut self, rows: Rows, cx: &App) {
+        let high = |at| {
+            let message = self.pages.get(at);
+            let unrolled = !self.unrolled.is_empty()
+                && self
+                    .pages
+                    .key(at)
+                    .is_some_and(|key| self.unrolled.contains(&key));
+            let high = rows.high(message.map(|(_, message)| message), unrolled, cx);
+            size(px(0.), px(high))
+        };
+        let heights: Vec<_> = (0..self.pages.len()).map(high).collect();
+        // The rows on the screen stay where they are when those over them turn out to have files, and are higher then.
+        if heights.len() == self.heights.len() {
+            let mut at = self.scroll.offset();
+            let grown = grown(&self.heights, &heights, -at.y);
+            if grown != px(0.) {
+                at.y -= grown;
+                self.scroll.set_offset(at);
+            }
+        }
+        self.heights = Rc::new(heights);
+    }
+
+    pub(super) fn draw_rows(&mut self, rows: Rows, cx: &mut Context<Self>) -> AnyElement {
         if self.pages.len() == 0 {
             if let Some(error) = &self.problem {
                 let again = cx.listener(|this, _, _, cx| {
@@ -40,40 +110,37 @@ impl Mail {
             if !self.pages.is_known() {
                 return waiting_rows(8).into_any_element();
             }
-            // Out of a search or a label the way back is the inbox.
-            let elsewhere = matches!(self.view, View::Search(_) | View::Label(_));
-            let (icon, text) = match &self.view {
-                View::Search(_) => ("search", "mail.web.nothingFound".to_owned()),
-                View::Label(_) => ("label", "mail.web.empty.label".to_owned()),
-                view => {
-                    let known = View::FOLDERS.iter().find(|(one, ..)| one == view);
-                    let (folder, icon) =
-                        known.map_or(("inbox", "mail"), |(_, folder, icon)| (*folder, *icon));
-                    (icon, format!("mail.web.empty.{folder}"))
-                }
+            let text = match &self.view {
+                View::Search(_) => "mail.web.nothingFound".to_owned(),
+                View::Label(_) => "mail.web.empty.label".to_owned(),
+                view => format!("mail.web.empty.{}", view.folder().unwrap_or("inbox")),
             };
-            let back = elsewhere.then(|| {
-                small_button("empty-inbox")
-                    .worded(cx.text("mail.folder.inbox"))
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.show(this.mailbox.clone(), View::Inbox, window, cx);
-                    }))
-                    .named("empty-inbox")
-            });
-            return empty(icon, cx.text(&text), None, cx)
-                .children(back)
+            return div()
+                .relative()
+                .w_full()
+                .pt(px(48.))
+                .px(px(16.))
+                .child(
+                    div()
+                        .mx_auto()
+                        .max_w(px(560.))
+                        .text_center()
+                        .text_color(cx.paint().on_surface_variant)
+                        .child(cx.text(&text)),
+                )
                 .named("nothing")
                 .into_any_element();
         }
-        let rows = uniform_list(
+        let list = v_virtual_list(
+            cx.entity(),
             "messages",
-            self.pages.len(),
-            cx.processor(move |this: &mut Self, range: Range<usize>, _, cx| {
+            self.heights.clone(),
+            move |this: &mut Self, range, _, cx| {
                 this.read_rows(range.clone(), cx);
                 range
-                    .map(|at| this.draw_row(at, narrow, cx))
+                    .map(|at| this.draw_row(at, rows, cx))
                     .collect::<Vec<_>>()
-            }),
+            },
         )
         .track_scroll(&self.scroll)
         .size_full();
@@ -89,33 +156,32 @@ impl Mail {
                     cx.stop_propagation();
                 }
             }))
-            .child(rows)
+            .child(list)
             .vertical_scrollbar(&self.scroll)
             .into_any_element()
     }
 
-    fn draw_row(&self, at: usize, narrow: bool, cx: &mut Context<Self>) -> AnyElement {
+    fn draw_row(&self, at: usize, rows: Rows, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
-        let height = if narrow { 82. } else { 44. };
-        let line = div().id(at).relative().w_full().h(px(height)).child(
-            // Between two rows is a hairline, which begins where their words do.
-            div()
-                .absolute()
-                .bottom_0()
-                .left(px(16.))
-                .right(px(16.))
-                .h(px(1.))
-                .bg(paint.divider_soft),
-        );
+        let height = self.heights.get(at).map_or(px(LINE), |size| size.height);
+        // The hairline between two rows is drawn in the row above it.
+        let line = div()
+            .id(at)
+            .relative()
+            .w_full()
+            .h(height)
+            .border_b_1()
+            .border_color(paint.divider_soft);
         let Some((mailbox, message)) = self.pages.get(at) else {
             let bar = |width: f32| Skeleton::new().w(px(width)).h(px(12.)).rounded(px(4.));
             return line
+                .bg(paint.surface_tonal)
                 .flex()
                 .items_center()
                 .gap(px(24.))
                 .px(px(16.))
                 .child(bar(120.))
-                .child(bar(if narrow { 160. } else { 420. }))
+                .child(bar(if rows.narrow { 160. } else { 420. }))
                 .into_any_element();
         };
         let key: Key = (mailbox.to_owned(), message.id.clone());
@@ -128,23 +194,22 @@ impl Mail {
         let held = self.view == View::Drafts && self.held.contains(&message.id);
         let subject = subject(&message.subject, cx);
         let label = format!("{} {subject}", self.who(message, cx));
+        let lit = chosen || open;
         // What is read stands back a little behind what is not.
-        let read = if message.unread {
-            paint.surface
+        let (ground, ink) = if lit {
+            (paint.primary_container, paint.on_primary_container)
+        } else if message.unread {
+            (paint.surface, paint.on_surface)
         } else {
-            over(paint.surface_container, 0.6, paint.surface)
-        };
-        let under_mouse = if chosen || open {
-            over(paint.primary_container, 0.7, read)
-        } else {
-            over(paint.state_hover, 1., read)
+            (paint.surface_tonal, paint.on_surface)
         };
         let line = line
             .group("message")
             .role(Role::Button)
             .aria_label(SharedString::from(label))
             .cursor_pointer()
-            .bg(read)
+            .bg(ground)
+            .text_color(ink)
             .when(held, |line| line.opacity(0.5))
             .on_click(cx.listener({
                 let key = key.clone();
@@ -160,36 +225,60 @@ impl Mail {
                     }
                 }
             }));
-        let inner = if narrow {
-            self.draw_narrow(&key, message, chosen, cx)
+        // Under the pointer the row has a line around it, and the one the keys act on has it in the color of the focus.
+        let around = div().absolute().top_0().left_0().right_0().bottom(px(-1.));
+        let around = if under {
+            around.border_1().border_color(paint.focus_ring)
         } else {
-            self.draw_wide(&key, message, chosen, under_mouse, cx)
+            around
+                .border_1()
+                .border_color(gpui::transparent_black())
+                .group_hover("message", |line| line.border_color(paint.outline_variant))
         };
-        let ground = div()
-            .size_full()
-            .rounded(px(6.))
-            .border_1()
-            .border_color(if under {
-                paint.focus_ring
-            } else {
-                gpui::transparent_black()
-            })
-            .map(|ground| {
-                if chosen || open {
-                    ground.bg(under_mouse)
-                } else {
-                    ground.group_hover("message", |ground| ground.bg(under_mouse))
-                }
-            });
-        line.child(
-            div()
-                .size_full()
-                .px(px(8.))
-                .pb(px(1.))
-                .child(ground.child(inner)),
-        )
-        .named(format!("message {}", message.subject))
-        .into_any_element()
+        let words = if rows.narrow {
+            self.draw_narrow(message, lit, cx)
+        } else {
+            self.draw_wide(&key, message, rows, lit, cx)
+        };
+        let high = if rows.narrow { LINES } else { LINE };
+        // What is not pointed at shows its box and its star paler.
+        let pale = |mark: Div, holds: bool, share: f32| {
+            mark.w(px(MARK))
+                .h(px(LINE))
+                .flex()
+                .flex_none()
+                .items_center()
+                .justify_center()
+                .when(!holds, |mark| {
+                    mark.opacity(share)
+                        .group_hover("message", |mark| mark.opacity(1.))
+                })
+        };
+        let starred = message.starred == Some(true);
+        let (from, room) = rows.files();
+        let files = self.draw_files(&key, message, lit, cx);
+        line.child(around)
+            .child(
+                row()
+                    .h(px(high))
+                    .pl(px(EDGE))
+                    .when(rows.narrow, |line| line.items_start())
+                    .child(pale(
+                        self.draw_tick(&key, message, chosen, cx),
+                        chosen,
+                        0.64,
+                    ))
+                    .children(
+                        self.draw_star(&key, message, cx)
+                            .map(|star| pale(star, starred, 0.66)),
+                    )
+                    .child(words)
+                    .relative()
+                    .named(format!("message {}", message.subject)),
+            )
+            .children(files.map(|files| files.ml(px(from)).w(px(room))))
+            .child(self.draw_quick(&key, message, ground, high, cx))
+            .into_any_element()
     }
 
     /// Who a line is about: who wrote it, or whom it was written to.
@@ -204,6 +293,26 @@ impl Mail {
         };
         cx.text_with("mail.web.toWhom", &[("to", to.into())])
             .to_string()
+    }
+
+    /// Who wrote it, with their face: both show their card under the pointer, and a press stays the row's. What was
+    /// written here says whom it went to, and has no face.
+    fn draw_who(&self, message: &Listed, cx: &App) -> Div {
+        let name = Said::new(&self.who(message, cx)).weight(weight(message));
+        if matches!(self.view, View::Sent | View::Drafts) {
+            return cut::line([name]);
+        }
+        let card = told::card(&message.from);
+        let face = avatar(card.name.clone(), None::<String>, 20.).on_card(1.);
+        let shown = row()
+            .relative()
+            .min_w_0()
+            .gap(px(8.))
+            .child(face)
+            .child(div().min_w_0().child(cut::cut_of([name])))
+            .knows(card)
+            .named(format!("sender {}", message.subject));
+        row().flex_1().min_w_0().child(shown)
     }
 
     fn draw_tick(&self, key: &Key, message: &Listed, chosen: bool, cx: &mut Context<Self>) -> Div {
@@ -249,24 +358,22 @@ impl Mail {
         )
     }
 
-    fn draw_wide(
+    /// What can be done with the message lies over the time while the pointer is on its row.
+    fn draw_quick(
         &self,
         key: &Key,
         message: &Listed,
-        chosen: bool,
         ground: Hsla,
+        high: f32,
         cx: &mut Context<Self>,
     ) -> Div {
-        let paint = cx.paint();
-        let weight = if message.unread {
-            FontWeight::BOLD
+        // They lie over the time. In two lines the second one, which begins right below, stays whole.
+        let (top, high) = if high > LINE {
+            (4., 28.)
         } else {
-            FontWeight::NORMAL
+            (1., LINE - 2.)
         };
-        let draft = self.view == View::Drafts;
-        let files = reading::files::pills(message, key, cx);
-        let unread = message.unread;
-        let quick = acts(self.mailbox_of(&key.0), &self.view, unread);
+        let quick = acts(self.mailbox_of(&key.0), &self.view, message.unread);
         let quick: Vec<_> = quick
             .into_iter()
             .filter(|act| *act != Act::Spam)
@@ -281,182 +388,210 @@ impl Mail {
                     .named(format!("quick {name}"))
             })
             .collect();
-        let who = self.who(message, cx);
-        // What was written here shows whom it went to.
-        let shown = match self.view {
-            View::Sent | View::Drafts => message.to.first().unwrap_or(&message.from),
-            _ => &message.from,
-        };
-        // The words run up to the time. What can be done with the message lies over both while the mouse is on it.
         let clear = linear_color_stop(ground.opacity(0.), 0.);
-        let quick = row()
-            .absolute()
-            .top_0()
-            .bottom_0()
-            .right(px(2.))
-            .opacity(0.)
-            .group_hover("message", |quick| quick.opacity(1.))
-            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(div().h_full().w(px(32.)).bg(linear_gradient(
-                90.,
-                clear,
-                linear_color_stop(ground, 1.),
-            )))
-            .child(row().h_full().bg(ground).children(quick));
+        let shade = linear_gradient(90., clear, linear_color_stop(ground, 1.));
         row()
-            .relative()
-            .size_full()
-            .px(px(7.))
-            .gap(px(8.))
-            .child(self.draw_tick(key, message, chosen, cx))
-            .children(self.draw_star(key, message, cx))
-            .child(avatar(told::who(shown).0, None::<String>, 24.))
-            .child(
-                div()
-                    // Room for an address, where there is some.
-                    .w(relative(0.21))
-                    .min_w(px(160.))
-                    .max_w(px(232.))
-                    .mr(px(8.))
-                    .flex_none()
-                    .truncate()
-                    .font_weight(weight)
-                    .when(draft, |who| who.text_color(paint.error))
-                    .child(ows_ui::cut::cut(if draft {
-                        cx.text("mail.web.draftMark").to_string()
-                    } else {
-                        who
-                    })),
-            )
-            .children(self.draw_label_chips(message, cx))
-            .child(cut::line([
-                Said::new(&subject(&message.subject, cx)).weight(weight),
-                Said::new(&format!("  {}", preview(message))).ink(paint.on_surface_variant),
-            ]))
-            .children(files)
+            .absolute()
+            .top(px(top))
+            .right(px(8.))
+            .h(px(high))
+            .opacity(0.)
+            .when(!quick.is_empty(), |place| {
+                place.group_hover("message", |quick| quick.opacity(1.))
+            })
+            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(div().h_full().w(px(24.)).bg(shade))
             .child(
                 row()
-                    .flex_none()
-                    .min_w(px(64.))
-                    .justify_end()
-                    .text_size(px(12.))
-                    .font_weight(weight)
-                    .when(!message.unread, |time| {
-                        time.text_color(paint.on_surface_variant)
-                    })
-                    .child(cx.short(message.received_at)),
+                    .h_full()
+                    .gap(px(8.))
+                    .pr(px(4.))
+                    .bg(ground)
+                    .children(quick),
             )
-            .child(quick)
     }
 
-    fn draw_narrow(
+    fn draw_wide(
         &self,
         key: &Key,
         message: &Listed,
-        chosen: bool,
+        rows: Rows,
+        lit: bool,
         cx: &mut Context<Self>,
     ) -> Div {
-        let weight = if message.unread {
-            FontWeight::BOLD
-        } else {
-            FontWeight::NORMAL
-        };
         let paint = cx.paint();
-        let holds = message.has_attachment == Some(true);
+        let weight = weight(message);
+        let quiet = if lit {
+            paint.on_primary_container
+        } else {
+            paint.on_surface_muted
+        };
+        let draft = self.view == View::Drafts;
+        let clip = message.has_attachment == Some(true) && !files::has(message);
+        let badge = (self.pages.parts.len() > 1).then(|| badge(&key.0, lit, cx));
         row()
-            .relative()
-            .size_full()
-            .items_start()
-            .px(px(7.))
-            .pt(px(8.))
-            .gap(px(10.))
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .pl(px(8.))
+            .pr(px(20.))
+            .gap(px(8.))
             .child(
-                div()
-                    .pt(px(2.))
-                    .child(self.draw_tick(key, message, chosen, cx)),
+                row()
+                    .w(px(rows.sender()))
+                    .flex_none()
+                    .pr(px(12.))
+                    .gap(px(8.))
+                    .children(draft.then(|| {
+                        div()
+                            .flex_none()
+                            .text_color(if lit { quiet } else { paint.error })
+                            .child(cx.text("mail.web.draftMark"))
+                    }))
+                    .child(self.draw_who(message, cx)),
             )
             .child(
-                column()
+                row()
                     .flex_1()
                     .min_w_0()
-                    .gap(px(2.))
-                    .child(
-                        row()
-                            .gap(px(8.))
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .truncate()
-                                    .font_weight(weight)
-                                    .child(ows_ui::cut::cut(self.who(message, cx))),
-                            )
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .text_size(px(12.))
-                                    .when(!message.unread, |time| {
-                                        time.text_color(paint.on_surface_variant)
-                                    })
-                                    .child(cx.short(message.received_at)),
-                            ),
-                    )
-                    .child(
-                        row()
-                            .gap(px(6.))
-                            .children(self.draw_label_chips(message, cx))
-                            .child(cut::line([
-                                Said::new(&subject(&message.subject, cx)).weight(weight)
-                            ]))
-                            .children(holds.then(|| {
-                                symbol("attach_file")
-                                    .size(px(16.))
-                                    .text_color(paint.on_surface_variant)
-                            })),
-                    )
-                    .child(
-                        row()
-                            .w_full()
-                            // Room for the star.
-                            .pr(px(24.))
-                            .text_size(px(12.))
-                            .line_height(px(18.))
-                            .text_color(paint.on_surface_variant)
-                            .child(cut::line([Said::new(&preview(message))])),
-                    ),
+                    .overflow_hidden()
+                    .children(badge)
+                    .children(self.draw_label_chips(message, lit, cx))
+                    .child(cut::line([
+                        Said::new(&subject(&message.subject, cx)).weight(weight),
+                        Said::new(&preview(message)).ink(quiet),
+                    ])),
             )
-            .children(
-                self.draw_star(key, message, cx)
-                    .map(|star| div().absolute().right(px(2.)).bottom(px(3.)).child(star)),
+            .children(clip.then(|| {
+                symbol("attach_file")
+                    .size(px(16.))
+                    .text_color(paint.on_surface_variant)
+            }))
+            .child(self.draw_time(message, quiet, cx).min_w(px(65.)))
+    }
+
+    fn draw_time(&self, message: &Listed, quiet: Hsla, cx: &App) -> Div {
+        row()
+            .flex_none()
+            .justify_end()
+            .text_size(px(12.))
+            .font_weight(weight(message))
+            .when(!message.unread, |time| time.text_color(quiet))
+            .child(told::list_time(message.received_at, cx.clock()))
+    }
+
+    fn draw_narrow(&self, message: &Listed, lit: bool, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let quiet = if lit {
+            paint.on_primary_container
+        } else {
+            paint.on_surface_muted
+        };
+        let weight = weight(message);
+        let draft = (self.view == View::Drafts).then(|| {
+            div()
+                .flex_none()
+                .text_color(if lit { quiet } else { paint.error })
+                .child(cx.text("mail.web.draftMark"))
+        });
+        column()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .pt(px(8.))
+            .pl(px(8.))
+            .pr(px(16.))
+            .child(
+                row()
+                    .h(px(24.))
+                    .gap(px(8.))
+                    .children(draft)
+                    .child(self.draw_who(message, cx))
+                    .child(self.draw_time(message, quiet, cx)),
+            )
+            .child(
+                row()
+                    .h(px(20.))
+                    .overflow_hidden()
+                    .children(self.draw_label_chips(message, lit, cx))
+                    .child(cut::line([
+                        Said::new(&subject(&message.subject, cx)).weight(weight),
+                        Said::new(&preview(message)).ink(quiet),
+                    ])),
             )
     }
 
-    fn draw_label_chips(&self, message: &Listed, cx: &App) -> Vec<Div> {
+    fn draw_label_chips(&self, message: &Listed, lit: bool, cx: &App) -> Vec<Div> {
         let paint = cx.paint();
         let carried = message.labels.as_deref().unwrap_or_default();
-        let shown = self.labels.iter().filter(|label| {
-            carried.contains(&label.id) && self.view != View::Label(label.id.clone())
-        });
+        let shown = self
+            .labels
+            .iter()
+            .filter(|label| carried.contains(&label.id));
         shown
-            .take(2)
             .map(|label| {
-                chip(
-                    label.name.clone(),
-                    paint.secondary_container,
-                    paint.on_secondary_container,
-                )
-                .max_w(px(110.))
-                .truncate()
+                let ink = if lit {
+                    paint.on_surface
+                } else {
+                    paint.on_surface_variant
+                };
+                chip(label.name.clone(), paint.surface_container_highest, ink)
+                    .h(px(18.))
+                    .px(px(4.))
+                    .mr(px(6.))
+                    .font_weight(FontWeight::NORMAL)
+                    .max_w(px(160.))
+                    .truncate()
             })
             .collect()
     }
 }
 
-/// The first words of a message, on one line.
+/// In which mailbox a message is, where several are shown together.
+fn badge(mailbox: &str, lit: bool, cx: &App) -> Div {
+    let paint = cx.paint();
+    let ink = if lit {
+        paint.on_surface
+    } else {
+        paint.on_surface_variant
+    };
+    chip(mailbox.to_owned(), paint.surface_container_high, ink)
+        .h(px(18.))
+        .px(px(6.))
+        .mr(px(6.))
+        .text_size(px(11.))
+        .max_w(px(160.))
+        .truncate()
+}
+
+fn weight(message: &Listed) -> FontWeight {
+    if message.unread {
+        FontWeight::BOLD
+    } else {
+        FontWeight::NORMAL
+    }
+}
+
+/// The first words of a message as they follow its subject, on one line.
 fn preview(message: &Listed) -> String {
-    message
-        .preview
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
+    let words: Vec<_> = message.preview.split_whitespace().collect();
+    if words.is_empty() {
+        return String::new();
+    }
+    format!(" \u{2013} {}", words.join(" "))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rows_over_the_room_do_not_push_it_down() {
+        let rows = |high: [f32; 4]| high.map(|high| size(px(0.), px(high)));
+        let (before, now) = (rows([40.; 4]), rows([40., 78., 40., 78.]));
+        assert_eq!(grown(&before, &now, px(0.)), px(0.));
+        assert_eq!(grown(&before, &now, px(60.)), px(0.));
+        assert_eq!(grown(&before, &now, px(80.)), px(38.));
+        assert_eq!(grown(&now, &before, px(118.)), px(-38.));
+    }
 }

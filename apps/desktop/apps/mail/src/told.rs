@@ -1,7 +1,7 @@
 //! What is told of addresses, times and files in more than one place.
 
 use jiff::{Timestamp, civil::DateTime, tz::TimeZone};
-use ows_ui::{Language, when::Clock};
+use ows_ui::{Language, when::Clock, who::Card};
 
 /// `Ada Example <ada@example.com>` as the name and the address. Without a name, the address stands for it.
 pub fn who(written: &str) -> (String, String) {
@@ -13,6 +13,11 @@ pub fn who(written: &str) -> (String, String) {
     let name = name.trim().trim_matches('"').trim();
     let name = if name.is_empty() { &address } else { name };
     (name.to_owned(), address)
+}
+/// Their card. Whoever writes is known by their address alone.
+pub fn card(written: &str) -> Card {
+    let (name, address) = who(written);
+    Card::person("", name).email(Some(address).filter(|address| address.contains('@')))
 }
 pub fn address(written: &str) -> String {
     who(written).1.to_lowercase()
@@ -43,6 +48,31 @@ pub fn split(written: &str) -> Vec<String> {
     let parts = written.split([',', ';', '\n', '\u{ff0c}', '\u{ff1b}']);
     let parts = parts.map(str::trim).filter(|part| !part.is_empty());
     parts.map(str::to_owned).collect()
+}
+
+/// How a list dates a message: the time today, the day this year, and the full date before.
+pub fn list_time(at: i64, clock: &Clock) -> String {
+    let (time, now) = (clock.at(at), clock.now());
+    if time.date() == now.date() {
+        clock.time_of(&time)
+    } else if time.year() == now.year() {
+        clock.date_of(time.date())
+    } else if clock.language == Language::English {
+        time.strftime("%-m/%-d/%Y").to_string()
+    } else {
+        time.strftime("%Y/%-m/%-d").to_string()
+    }
+}
+
+/// A date with its year, and the time: `Dec 27, 2026, 9:09 AM`.
+pub fn full_time(at: i64, clock: &Clock) -> String {
+    let time = clock.at(at);
+    let day = if clock.language == Language::English {
+        time.strftime("%b %-d, %Y, ")
+    } else {
+        time.strftime("%Y\u{5e74}%-m\u{6708}%-d\u{65e5} ")
+    };
+    format!("{day}{}", clock.time_of(&time))
 }
 
 /// The sender's own clock, where it reads another time than the reader's: `9:00 AM UTC+08:00`.
@@ -142,6 +172,22 @@ mod tests {
             assert!(!is_address(no), "{no}");
         }
         assert_eq!(split("a@b.c; d@e.f,\n g@h.i").len(), 3);
+    }
+
+    #[test]
+    fn a_list_says_the_time_the_day_or_the_date() {
+        let mut clock = Clock::new(Language::English);
+        clock.place("Asia/Tokyo");
+        // Noon of 27 December 2026 there.
+        let now = 1_798_340_400_000;
+        clock.fixed = Timestamp::from_millisecond(now).ok();
+        let hour = 3_600_000;
+        assert_eq!(list_time(now - hour, &clock), "11:00 AM");
+        assert_eq!(list_time(now - 24 * hour, &clock), "Dec 26");
+        assert_eq!(list_time(now - 366 * 24 * hour, &clock), "12/26/2025");
+        assert_eq!(full_time(now, &clock), "Dec 27, 2026, 12:00 PM");
+        clock.language = Language::Chinese;
+        assert_eq!(list_time(now - 366 * 24 * hour, &clock), "2025/12/26");
     }
 
     #[test]

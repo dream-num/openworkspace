@@ -4,16 +4,24 @@
 
 use crate::Mail;
 use crate::known::Condition;
-use gpui::{Context, Entity, SharedString, Window, div, prelude::*, px};
-use gpui_component::{Disableable, button::ButtonVariants, checkbox::Checkbox, input::InputState};
+use gpui::{AnyElement, App, Context, Entity, SharedString, Window, div, prelude::*, px};
+use gpui_component::{
+    Disableable, button::ButtonVariants, checkbox::Checkbox, date_picker::DatePickerState,
+    input::InputState,
+};
 use jiff::{ToSpan, civil::Date, tz::TimeZone};
 use ows_api::mail::MessageSearchInput;
 use ows_ui::{
     Named, Off, Paints, When, Words,
-    parts::{HEAD, button, column, field, icon_button, input, row},
-    pick::choice_button,
+    parts::{HEAD, bare, button, column, icon_button, input, quiet, row},
+    pick::{Day, choice_field, date_field},
     pieces::finder,
 };
+
+/// How wide the names of the conditions are, beside their fields.
+const NAMES: f32 = 120.;
+/// Further than any window goes, for what hears a press beside the form.
+const AROUND: f32 = 4000.;
 
 const FOLDERS: [(&str, &str); 6] = [
     ("inbox", "inbox"),
@@ -77,7 +85,7 @@ fn pieces(text: &str) -> Vec<String> {
     out.retain(|piece| !piece.is_empty());
     out
 }
-fn bare(value: &str) -> &str {
+fn unquoted(value: &str) -> &str {
     let within = |open, close| value.strip_prefix(open)?.strip_suffix(close);
     within('"', '"')
         .or_else(|| within('(', ')'))
@@ -95,7 +103,7 @@ pub fn parse(text: &str, zone: &TimeZone) -> MessageSearchInput {
     for piece in pieces(text) {
         let (operator, value) = piece.split_once(':').unwrap_or(("", &piece));
         let operator = operator.to_lowercase();
-        let value = bare(value);
+        let value = unquoted(value);
         let some = || (!value.is_empty()).then(|| value.to_owned());
         match operator.as_str() {
             "from" => query.from = some(),
@@ -122,7 +130,7 @@ pub fn parse(text: &str, zone: &TimeZone) -> MessageSearchInput {
                     .find(|(name, _)| value.eq_ignore_ascii_case(name));
                 query.folder = found.map(|(_, folder)| (*folder).to_owned());
             }
-            _ => words.push(bare(&piece).to_owned()),
+            _ => words.push(unquoted(&piece).to_owned()),
         }
     }
     if !words.is_empty() {
@@ -189,14 +197,13 @@ pub struct Options {
     to: Entity<InputState>,
     subject: Entity<InputState>,
     words: Entity<InputState>,
-    after: Entity<InputState>,
-    before: Entity<InputState>,
+    after: Entity<DatePickerState>,
+    before: Entity<DatePickerState>,
     folder: String,
     attachment: Option<bool>,
     /// What the mailbox's provider cannot look for, and why.
     refused: Vec<Condition>,
     body: Option<String>,
-    problem: bool,
 }
 
 impl Options {
@@ -208,62 +215,58 @@ impl Options {
     ) -> Self {
         let zone = cx.clock().zone.clone();
         let query = parse(typed, &zone);
-        let mut input = |value: Option<String>, hint: &str| {
-            let hint = SharedString::from(hint.to_owned());
+        // The form names the last day that counts, the words the first that does not.
+        let last = query.before.map(|before| before - 1);
+        let mut date = |at: Option<i64>| {
+            let day = at.and_then(|at| day(&written(at, &zone)));
+            date_field(day, window, cx)
+        };
+        let (after, before) = (date(query.after), date(last));
+        let mut input = |value: Option<String>| {
             cx.new(|cx| {
-                let mut state = InputState::new(window, cx).placeholder(hint);
+                let mut state = InputState::new(window, cx);
                 state.set_value(value.unwrap_or_default(), window, cx);
                 state
             })
         };
-        // The form names the last day that counts, the words the first that does not.
-        let last = query.before.map(|before| written(before - 1, &zone));
         Self {
-            from: input(query.from, ""),
-            to: input(query.to, ""),
-            subject: input(query.subject, ""),
-            words: input(query.text, ""),
-            after: input(query.after.map(|after| written(after, &zone)), "2026/01/31"),
-            before: input(last, "2026/01/31"),
+            from: input(query.from),
+            to: input(query.to),
+            subject: input(query.subject),
+            words: input(query.text),
+            after,
+            before,
             folder: query.folder.unwrap_or_else(|| "all".into()),
             attachment: query.has_attachment,
             refused,
             body: query.body,
-            problem: false,
         }
     }
 
-    /// The search as words, or none where a day is no day.
-    fn text(&mut self, cx: &mut Context<Self>) -> Option<String> {
+    /// The search as words.
+    fn text(&self, cx: &App) -> String {
         let zone = cx.clock().zone.clone();
-        let read = |field: &Entity<InputState>, cx: &Context<Self>| {
+        let read = |field: &Entity<InputState>| {
             let value = field.read(cx).value().trim().to_owned();
             (!value.is_empty()).then_some(value)
         };
-        let time =
-            |field: &Entity<InputState>, later: i64, cx: &Context<Self>| match read(field, cx) {
-                None => Ok(None),
-                Some(value) => {
-                    let day = day(&value).and_then(|day| day.checked_add(later.days()).ok());
-                    day.and_then(|day| begins(day, &zone)).map(Some).ok_or(())
-                }
-            };
-        let (after, before) = (time(&self.after, 0, cx), time(&self.before, 1, cx));
-        self.problem = after.is_err() || before.is_err();
-        cx.notify();
+        let time = |field: &Entity<DatePickerState>, later: i64| {
+            let day = field.read(cx).date().start()?;
+            begins(day.checked_add(later.days()).ok()?, &zone)
+        };
         let query = MessageSearchInput {
-            from: read(&self.from, cx),
-            to: read(&self.to, cx),
-            subject: read(&self.subject, cx),
-            text: read(&self.words, cx),
+            from: read(&self.from),
+            to: read(&self.to),
+            subject: read(&self.subject),
+            text: read(&self.words),
             body: self.body.clone(),
-            after: after.ok()?,
-            before: before.ok()?,
+            after: time(&self.after, 0),
+            before: time(&self.before, 1),
             has_attachment: self.attachment,
             folder: Some(self.folder.clone()),
             ..Default::default()
         };
-        Some(text(&query, &zone))
+        text(&query, &zone)
     }
 
     fn reason(&self, condition: &str) -> Option<SharedString> {
@@ -298,10 +301,9 @@ impl Mail {
         let Some(options) = self.options.clone() else {
             return;
         };
-        if let Some(text) = options.update(cx, |options, cx| options.text(cx)) {
-            self.options = None;
-            self.search_for(&text, window, cx);
-        }
+        let text = options.read(cx).text(cx);
+        self.options = None;
+        self.search_for(&text, window, cx);
     }
 
     /// The form under the search field.
@@ -309,16 +311,44 @@ impl Mail {
         let options = self.options.clone()?;
         let paint = cx.paint();
         let form = options.read(cx);
-        let input = |name: &'static str, text: &str, condition: &str, of: &Entity<InputState>| {
-            let reason = form.reason(condition);
-            let input = input(of, cx).off(reason.is_some(), cx);
-            let input = div()
-                .relative()
-                .child(input)
-                .named(format!("option {name}"));
-            field(cx.text(text), input, cx)
-                .flex_1()
-                .children(reason.map(|reason| ows_ui::parts::quiet(reason, cx)))
+        // Every condition is a line: its name, then its field, and why a mailbox cannot look for it.
+        let line = |text: &str, condition: &str, inside: AnyElement| {
+            row()
+                .items_start()
+                .gap(px(12.))
+                .child(
+                    div()
+                        .flex_none()
+                        .w(px(NAMES))
+                        .line_height(px(36.))
+                        .text_color(paint.on_surface_variant)
+                        .child(cx.text(text)),
+                )
+                .child(
+                    column()
+                        .flex_1()
+                        .min_w_0()
+                        .child(inside)
+                        .children(form.reason(condition).map(|reason| quiet(reason, cx))),
+                )
+        };
+        let words = |name: &'static str, text: &str, condition: &str, of: &Entity<InputState>| {
+            let input = input(of, cx)
+                .aria_label(cx.text(text))
+                .off(form.reason(condition).is_some(), cx);
+            let input = div().relative().child(input);
+            let input = input.named(format!("option {name}")).into_any_element();
+            line(text, condition, input)
+        };
+        let day = |name: &'static str, text: &str, of: &Entity<DatePickerState>| {
+            let day = Day::new(of)
+                .placeholder(cx.text("mail.web.chooseDate"))
+                .accessibility_label(cx.text(text))
+                .cleanable(true)
+                .disabled(form.reason(name).is_some());
+            let day = div().relative().child(day);
+            let day = day.named(format!("option {name}")).into_any_element();
+            line(text, name, day)
         };
         let folders = [
             ("all", "mail.folder.all"),
@@ -328,74 +358,57 @@ impl Mail {
         ];
         let folders = folders.map(|(folder, text)| (folder.to_owned(), cx.text(text)));
         let (folder, attachment) = (options.clone(), options.clone());
-        let problem = form.problem.then(|| {
-            div()
-                .relative()
-                .text_color(paint.error)
-                .child(cx.text("mail.web.invalidDate"))
-                .named("options-problem")
-        });
+        let folder = choice_field(
+            "option-folder",
+            &form.folder,
+            folders.into(),
+            move |chosen, _, cx| {
+                folder.update(cx, |options, cx| {
+                    options.folder = chosen;
+                    cx.notify();
+                });
+            },
+        );
+        let refused = form.reason("hasAttachment");
+        let attachment = div().relative().named("option-attachment").child(
+            Checkbox::new("option-attachment")
+                .label(cx.text("mail.web.hasAttachment"))
+                .disabled(refused.is_some())
+                .checked(form.attachment == Some(true))
+                .on_change(move |on: &bool, _, cx| {
+                    attachment.update(cx, |options, cx| {
+                        options.attachment = on.then_some(true);
+                        cx.notify();
+                    });
+                }),
+        );
         let form = column()
-            .gap(px(16.))
-            .child(
-                row()
-                    .items_start()
-                    .gap(px(12.))
-                    .child(input("from", "mail.web.from", "from", &form.from))
-                    .child(input("to", "mail.web.to", "to", &form.to)),
-            )
-            .child(input(
+            .gap(px(8.))
+            .child(words("from", "mail.web.from", "from", &form.from))
+            .child(words("to", "mail.web.to", "to", &form.to))
+            .child(words(
                 "subject",
                 "mail.web.subject",
                 "subject",
                 &form.subject,
             ))
-            .child(input("words", "mail.web.hasWords", "text", &form.words))
-            .child(
-                row()
-                    .items_start()
-                    .gap(px(12.))
-                    .child(input("after", "mail.web.after", "after", &form.after))
-                    .child(input("before", "mail.web.before", "before", &form.before)),
-            )
-            .children(problem)
-            .child(
-                row()
-                    .gap(px(24.))
-                    .child(row().gap(px(8.)).child(cx.text("mail.web.searchIn")).child(
-                        choice_button(
-                            "option-folder",
-                            &form.folder,
-                            folders.into(),
-                            move |chosen, _, cx| {
-                                folder.update(cx, |options, cx| {
-                                    options.folder = chosen;
-                                    cx.notify();
-                                });
-                            },
-                        ),
-                    ))
-                    .child(
-                        div().relative().named("option-attachment").child(
-                            Checkbox::new("option-attachment")
-                                .label(cx.text("mail.web.hasAttachment"))
-                                .disabled(form.reason("hasAttachment").is_some())
-                                .checked(form.attachment == Some(true))
-                                .on_change(move |on: &bool, _, cx| {
-                                    attachment.update(cx, |options, cx| {
-                                        options.attachment = on.then_some(true);
-                                        cx.notify();
-                                    });
-                                }),
-                        ),
-                    ),
-            )
+            .child(words("words", "mail.web.hasWords", "text", &form.words))
+            .child(day("after", "mail.web.after", &form.after))
+            .child(day("before", "mail.web.before", &form.before))
+            .child(line(
+                "mail.web.searchIn",
+                "folder",
+                folder.into_any_element(),
+            ))
+            .child(row().min_h(px(36.)).child(attachment))
+            .children(refused.map(|reason| quiet(reason, cx)))
             .child(
                 row()
                     .justify_end()
+                    .pt(px(8.))
                     .gap(px(8.))
                     .child(
-                        button("options-cancel")
+                        bare(button("options-cancel"), cx)
                             .label(cx.text("mail.web.cancel"))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.options = None;
@@ -420,7 +433,7 @@ impl Mail {
             // Under the field it belongs to.
             .top(px(HEAD - 7.))
             .right(px(16.))
-            .w(px(520.))
+            .w(px(480.))
             .max_w_full()
             .p(px(20.))
             .rounded(px(12.))
@@ -441,7 +454,28 @@ impl Mail {
                 cx.stop_propagation();
             }))
             .child(form);
-        Some(gpui::deferred(panel).with_priority(2))
+        // A press beside it closes it: under the head, which has the field and the button of the form, and at both
+        // sides of the list. One on what the form itself opens, a month or a list, does not come here.
+        let around = [
+            div().w(px(2. * AROUND)),
+            div().right_full(),
+            div().left_full(),
+        ];
+        let around = around.into_iter().enumerate().map(|(at, part)| {
+            part.absolute()
+                .map(|part| match at {
+                    0 => part.top(px(HEAD)).left(px(-AROUND)),
+                    _ => part.top_0().w(px(AROUND)),
+                })
+                .h(px(AROUND))
+                .on_any_mouse_down(cx.listener(|this, _, _, cx| {
+                    this.options = None;
+                    cx.notify();
+                }))
+        });
+        let around: Vec<_> = around.collect();
+        let all = div().absolute().inset_0().children(around).child(panel);
+        Some(gpui::deferred(all).with_priority(2))
     }
 
     /// The search field, with what clears it and what opens the form.

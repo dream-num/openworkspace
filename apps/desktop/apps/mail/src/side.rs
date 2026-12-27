@@ -5,10 +5,11 @@ use crate::{
     Mail, View,
     compose::Start,
     mailboxes::{ALL, can_send, waits},
+    told::list_time,
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, SharedString, Window, div,
-    prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, SharedString,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable, Icon,
@@ -16,7 +17,6 @@ use gpui_component::{
     input::InputState,
     menu::{DropdownMenu, PopupMenuItem},
     scroll::ScrollableElement,
-    tooltip::Tooltip,
 };
 use ows_api::mail::{
     AccountRemove, AccountRemoveInput, ExternalSync, ExternalSyncInput, LabelCreate,
@@ -24,11 +24,13 @@ use ows_api::mail::{
 };
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
+    cut::{self, Said},
     parts::{
-        Ask, avatar, button, column, confirm, count, glyph, input, menu_item, on_row, quiet, row,
-        side, side_button, side_head, side_main, side_row, side_section, symbol, toast,
-        toast_problem,
+        Ask, Worded, avatar, button, column, confirm, glyph, input, on_row, quiet, row, side,
+        side_button, side_head, side_main, side_row, side_row_button, side_section, small_button,
+        symbol, toast, toast_problem,
     },
+    tip::Tip,
     workspace::open_in_browser,
 };
 
@@ -89,6 +91,75 @@ fn note(mailbox: &Mailbox, cx: &App) -> Option<SharedString> {
     };
     Some(cx.text(text))
 }
+/// A mailbox in that menu.
+fn draw_choice(entry: &Choice, open: bool, cx: &App) -> Div {
+    let paint = cx.paint();
+    let name = Said::new(&entry.name).weight(ows_ui::MEDIUM);
+    let quieter = if open {
+        paint.on_primary_container
+    } else {
+        paint.on_surface_variant
+    };
+    let line = |text: AnyElement| {
+        div()
+            .text_size(px(12.))
+            .line_height(px(16.))
+            .text_color(quieter)
+            .child(text)
+    };
+    let face = if entry.mailbox == ALL {
+        // All of them have a star, as on the page.
+        row()
+            .flex_none()
+            .size(px(32.))
+            .justify_center()
+            .rounded(px(5.))
+            .bg(paint.primary_container)
+            .text_color(paint.on_primary_container)
+            .child(symbol("star-fill").size(px(18.)))
+            .into_any_element()
+    } else {
+        avatar(entry.name.clone(), None::<String>, 32.)
+            .on_card(1.)
+            .into_any_element()
+    };
+    row()
+        .relative()
+        .flex_1()
+        .min_w_0()
+        .min_h(px(56.))
+        .py(px(4.))
+        .gap(px(12.))
+        .when(open, |line| {
+            // It fills what the menu leaves around an entry.
+            line.mx(px(-8.))
+                .px(px(8.))
+                .rounded(px(5.))
+                .bg(paint.primary_container)
+                .text_color(paint.on_primary_container)
+        })
+        .child(face)
+        .child(
+            column()
+                .flex_1()
+                .min_w_0()
+                .child(div().line_height(px(18.)).child(cut::cut_of([name])))
+                .child(line(cut::cut(entry.about.clone()).into_any_element()))
+                .children(entry.note.clone().map(|note| {
+                    let note = line(note.into_any_element());
+                    note.when(entry.waits, |note| note.text_color(paint.error))
+                })),
+        )
+        .children(waiting(entry.unread).map(|count| count.font_weight(FontWeight::BOLD)))
+        .children(entry.main.then(|| {
+            let main = quiet(cx.text("mail.services.primary"), cx)
+                .font_weight(FontWeight::BOLD)
+                .text_color(quieter);
+            div().relative().child(main).named("main-mailbox")
+        }))
+        .children(open.then(|| symbol("check").size(px(18.))))
+        .named(format!("mailbox {}", entry.mailbox))
+}
 /// A button with the reason why it cannot be pressed: one that is off says nothing itself.
 fn why(id: &'static str, button: impl IntoElement, reason: Option<SharedString>) -> AnyElement {
     let Some(reason) = reason else {
@@ -98,7 +169,7 @@ fn why(id: &'static str, button: impl IntoElement, reason: Option<SharedString>)
         .id((id, 0_usize))
         .flex_none()
         .child(button)
-        .tooltip(move |window, cx| Tooltip::new(reason.clone()).build(window, cx))
+        .tip(reason)
         .into_any_element()
 }
 
@@ -109,6 +180,33 @@ fn filled(icon: &str, open: bool) -> Icon {
     } else {
         symbol(icon)
     }
+}
+
+/// How many wait in a folder, a label or a mailbox.
+fn waiting(count: i64) -> Option<Div> {
+    (count > 0).then(|| {
+        div()
+            .flex_none()
+            .text_size(px(12.))
+            .child(count.to_string())
+    })
+}
+/// The words of a row, as heavy as it is drawn, so that they end where its room does.
+fn weight(unread: bool, open: bool) -> FontWeight {
+    match (unread, open) {
+        (true, _) => FontWeight::BOLD,
+        (_, true) => MEDIUM,
+        _ => FontWeight::NORMAL,
+    }
+}
+/// A line under the rows, which says something of the mailbox.
+fn said(text: impl Into<SharedString>) -> Div {
+    div()
+        .px(px(16.))
+        .text_size(px(12.))
+        .line_height(px(16.))
+        .opacity(0.8)
+        .child(text.into())
 }
 
 impl Mail {
@@ -139,9 +237,9 @@ impl Mail {
                 .overflow_y_scrollbar()
                 .pb(px(12.))
                 .child(self.draw_mailboxes(cx))
-                .children(self.draw_account(cx))
                 .children(self.draw_folders(cx))
                 .children(self.draw_labels(cx))
+                .children(self.draw_account(cx))
                 .into_any_element(),
             _ => div().into_any_element(),
         };
@@ -197,7 +295,7 @@ impl Mail {
                 row()
                     .w_full()
                     .gap(px(8.))
-                    .child(avatar(name.clone(), None::<String>, 28.))
+                    .child(avatar(name.clone(), None::<String>, 28.).on_card(1.))
                     .child(
                         column()
                             .flex_1()
@@ -226,56 +324,49 @@ impl Mail {
                     .child(symbol("keyboard_arrow_down").size(px(16.))),
             )
             .dropdown_menu(move |menu, _, cx| {
-                let menu = menu.min_w(px(280.)).scrollable(true);
+                let menu = menu.min_w(px(340.)).max_w(px(340.)).scrollable(true);
                 let menu = entries.iter().fold(menu, |menu, entry| {
                     let (this, to) = (this.clone(), entry.mailbox.clone());
                     let (on, entry) = (entry.mailbox == now, entry.clone());
                     menu.item(
-                        PopupMenuItem::element(move |_, cx| {
-                            row()
-                                .relative()
-                                .w_full()
-                                .py(px(4.))
-                                .gap(px(12.))
-                                .child(
-                                    column()
-                                        .flex_1()
-                                        .min_w_0()
-                                        .child(entry.name.clone())
-                                        .child(quiet(entry.about.clone(), cx))
-                                        .children(entry.note.clone().map(|note| {
-                                            let note = quiet(note, cx);
-                                            let error = cx.paint().error;
-                                            note.when(entry.waits, |note| note.text_color(error))
-                                        })),
-                                )
-                                .children((entry.unread > 0).then(|| entry.unread.to_string()))
-                                .children(entry.main.then(|| {
-                                    let main = cx.text("mail.services.primary");
-                                    div()
-                                        .relative()
-                                        .child(quiet(main, cx))
-                                        .named("main-mailbox")
-                                }))
-                                .children(on.then(|| symbol("check").size(px(18.))))
-                                .named(format!("mailbox {}", entry.mailbox))
-                        })
-                        .on_click(move |_, window, cx| {
-                            this.update(cx, |this, cx| {
-                                this.show(to.clone(), View::Inbox, window, cx);
-                            });
-                        }),
+                        PopupMenuItem::element(move |_, cx| draw_choice(&entry, on, cx)).on_click(
+                            move |_, window, cx| {
+                                this.update(cx, |this, cx| {
+                                    this.show(to.clone(), View::Inbox, window, cx);
+                                });
+                            },
+                        ),
                     )
                 });
                 if !connects {
                     return menu;
                 }
-                menu.separator().item(
-                    menu_item("add-mailbox", "add", cx.text("mail.web.addMailbox")).on_click(
-                        |_, _, cx| {
-                            open_in_browser(&Route::of(["mail"]).with("setup", "1"), cx);
-                        },
-                    ),
+                let add = cx.text("mail.web.addMailbox");
+                menu.item(
+                    PopupMenuItem::element(move |_, cx| {
+                        let paint = cx.paint();
+                        row()
+                            .relative()
+                            .w_full()
+                            .min_h(px(40.))
+                            .gap(px(12.))
+                            .child(
+                                row()
+                                    .flex_none()
+                                    .size(px(32.))
+                                    .justify_center()
+                                    .rounded(px(5.))
+                                    .border_1()
+                                    .border_dashed()
+                                    .border_color(paint.outline)
+                                    .child(symbol("add").size(px(18.))),
+                            )
+                            .child(div().font_weight(FontWeight::BOLD).child(add.clone()))
+                            .named("add-mailbox")
+                    })
+                    .on_click(|_, _, cx| {
+                        open_in_browser(&Route::of(["mail"]).with("setup", "1"), cx);
+                    }),
                 )
             });
         div()
@@ -287,26 +378,22 @@ impl Mail {
             .into_any_element()
     }
 
-    /// Where a mailbox outside the workspace is kept, and when it was last looked at.
+    /// Where a mailbox outside the workspace is kept and when it was last looked at, or how far one is shared.
     fn draw_account(&self, cx: &mut Context<Self>) -> Option<Div> {
-        let mailbox = self
-            .current()
-            .filter(|mailbox| mailbox.provider != "native")?;
+        let mailbox = self.current()?;
+        if mailbox.provider == "native" {
+            let shared = mailbox.kind == "shared";
+            let note = shared.then(|| note(mailbox, cx)).flatten();
+            return note.map(|note| said(note).pt(px(16.)));
+        }
         let at = provider(&mailbox.provider, cx);
         let last = mailbox.sync.as_ref().and_then(|sync| sync.last_synced_at);
         let last = match last {
             Some(at) => cx.text_with(
                 "mail.web.lastSyncedAt",
-                &[("time", cx.long(at).as_ref().into())],
+                &[("time", list_time(at, cx.clock()).into())],
             ),
             None => cx.text("mail.web.notSyncedYet"),
-        };
-        let line = |text: SharedString| {
-            div()
-                .truncate()
-                .text_size(px(12.))
-                .opacity(0.8)
-                .child(ows_ui::cut::cut(text))
         };
         // Neither a mailbox that waits to be connected again nor one the organization turned off can be looked at.
         let allowed = self
@@ -317,37 +404,40 @@ impl Mail {
             Some(false) => Some("mail.web.syncDisabledPolicy"),
             _ => waits(mailbox).then_some("mail.web.reconnectNeeded"),
         };
-        let sync = side_button("sync", "refresh", cx.text("mail.web.syncNow"), cx)
-            .loading(self.syncing)
-            .disabled(refused.is_some())
+        let words = if self.syncing {
+            "mail.web.syncing"
+        } else {
+            "mail.web.syncNow"
+        };
+        let sync = small_button("sync")
+            .custom(self.on_side(cx))
+            .worded(cx.text(words))
+            .disabled(self.syncing || refused.is_some())
             .on_click(cx.listener(|this, _, window, cx| this.sync(window, cx)))
-            // Its own words on hover are what it does; while it is off, the reason stands there.
-            .when_some(refused, |sync, refused| sync.tooltip(cx.text(refused)))
             .named("sync");
-        let remove = side_button(
-            "disconnect",
-            "delete",
-            cx.text("mail.web.disconnectMailbox"),
-            cx,
-        )
-        .on_click(cx.listener(|this, _, window, cx| this.ask_disconnect(window, cx)))
-        .named("disconnect");
+        let sync = why("sync", sync, refused.map(|refused| cx.text(refused)));
+        let remove = small_button("disconnect")
+            .custom(self.on_side(cx))
+            .worded(cx.text("mail.web.disconnectMailbox"))
+            .on_click(cx.listener(|this, _, window, cx| this.ask_disconnect(window, cx)))
+            .named("disconnect");
         Some(
-            row()
-                .px(px(16.))
-                .pb(px(8.))
+            column()
+                .pt(px(16.))
+                .gap(px(4.))
+                .child(said(cx.text_with(
+                    "mail.web.connectedAt",
+                    &[("provider", at.as_ref().into())],
+                )))
+                .child(said(last))
                 .child(
-                    column()
-                        .flex_1()
-                        .min_w_0()
-                        .child(line(cx.text_with(
-                            "mail.web.connectedAt",
-                            &[("provider", at.as_ref().into())],
-                        )))
-                        .child(line(last)),
-                )
-                .child(sync)
-                .child(remove),
+                    row()
+                        .flex_wrap()
+                        .px(px(8.))
+                        .gap(px(4.))
+                        .child(sync)
+                        .child(remove),
+                ),
         )
     }
     fn sync(&mut self, window: &Window, cx: &mut Context<Self>) {
@@ -407,10 +497,7 @@ impl Mail {
 
     fn draw_folders(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let all = self.mailbox == ALL;
-        let shown = View::FOLDERS
-            .iter()
-            .filter(|(view, ..)| !all || *view == View::Inbox);
-        let rows = shown.map(|(view, folder, icon)| {
+        let rows = View::FOLDERS.iter().map(|(view, folder, icon)| {
             let known = self.folders.iter().find(|known| known.folder == *folder);
             let held = self.held.len() as i64;
             let waits = match view {
@@ -420,29 +507,19 @@ impl Mail {
                 View::Spam => known.map_or(0, |known| known.total),
                 _ => 0,
             };
-            let waits = usize::try_from(waits).unwrap_or(0);
             let open = self.view == *view;
             let view = view.clone();
-            let mark = if matches!(view, View::Inbox) {
-                count(waits, cx).map(IntoElement::into_any_element)
-            } else {
-                (waits > 0).then(|| {
-                    div()
-                        .text_size(px(12.))
-                        .opacity(0.8)
-                        .child(waits.to_string())
-                        .into_any_element()
-                })
-            };
+            let unread = view == View::Inbox && waits > 0;
             side_row(*folder, open, cx)
+                .when(unread, |row| row.font_weight(FontWeight::BOLD))
                 .child(filled(icon, open).size(px(18.)))
                 .child(
-                    div()
-                        .flex_1()
-                        .truncate()
-                        .child(ows_ui::cut::cut(cx.text(&format!("mail.folder.{folder}")))),
+                    div().flex_1().truncate().child(cut::cut_of([Said::new(
+                        &cx.text(&format!("mail.folder.{folder}")),
+                    )
+                    .weight(weight(unread, open))])),
                 )
-                .children(mark)
+                .children(waiting(waits))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.show(this.mailbox.clone(), view.clone(), window, cx);
                 }))
@@ -474,79 +551,68 @@ impl Mail {
             .child(side_section(cx.text("mail.label.labels")))
             .child(create)
             .into_any_element();
-        let none = (self.labels.is_empty() && reason.is_none()).then(|| {
-            div()
-                .px(px(20.))
-                .text_size(px(12.))
-                .opacity(0.8)
-                .child(cx.text("mail.label.none"))
-                .into_any_element()
-        });
-        let rows: Vec<_> = self
-            .labels
-            .iter()
-            .map(|label| self.draw_label(label, cx))
-            .collect();
-        [head].into_iter().chain(none).chain(rows).collect()
+        let off = reason.is_some();
+        let rows = self.labels.iter();
+        let rows: Vec<_> = rows.map(|label| self.draw_label(label, off, cx)).collect();
+        let why = reason.map(|reason| said(reason).pt(px(4.)).into_any_element());
+        [head].into_iter().chain(rows).chain(why).collect()
     }
 
-    fn draw_label(&self, label: &Label, cx: &mut Context<Self>) -> AnyElement {
+    fn draw_label(&self, label: &Label, off: bool, cx: &mut Context<Self>) -> AnyElement {
         let view = View::Label(label.id.clone());
         let open = self.view == view;
-        let (this, own) = (cx.entity(), label.clone());
-        let button = side_button("label-menu", "more_vert", cx.text("mail.files.actions"), cx);
         let group = SharedString::from(label.id.clone());
-        let button = on_row("label-menu-place", group.clone(), move |focus| {
-            let button = button.track_focus(focus);
-            let button = button.dropdown_menu(move |menu, _, cx| {
-                let (rename, delete) = (own.clone(), own.clone());
-                let (first, second) = (this.clone(), this.clone());
-                let named = |id: &str, cx: &App| cx.text_with(id, &[("name", (&own.name).into())]);
-                menu.item(
-                    menu_item("rename-label", "edit", named("mail.label.rename", cx)).on_click(
-                        move |_, window, cx| {
-                            first.update(cx, |this, cx| {
-                                this.ask_label(Some(rename.clone()), vec![], window, cx);
-                            });
-                        },
-                    ),
-                )
-                .item(
-                    menu_item("delete-label", "close", named("mail.label.delete", cx)).on_click(
-                        move |_, window, cx| {
-                            second.update(cx, |this, cx| {
-                                this.ask_delete_label(&delete, window, cx);
-                            });
-                        },
-                    ),
-                )
-            });
-            button.into_any_element()
+        let given = [("name", (&label.name).into())];
+        type Done = fn(&mut Mail, &Label, &mut Window, &mut Context<Mail>);
+        let acts: [(&'static str, &str, &str, Done); 2] = [
+            (
+                "rename-label",
+                "edit",
+                "mail.label.rename",
+                |this, label, window, cx| {
+                    this.ask_label(Some(label.clone()), vec![], window, cx);
+                },
+            ),
+            (
+                "delete-label",
+                "close",
+                "mail.label.delete",
+                Self::ask_delete_label,
+            ),
+        ];
+        // Both are seen under the pointer, where the number of what is unread stands otherwise.
+        let acts = acts.map(|(name, icon, text, act)| {
+            let own = label.clone();
+            let button = side_row_button(name, icon, cx.text_with(text, &given), open, cx)
+                .disabled(off)
+                .on_click(cx.listener(move |this, _, window, cx| act(this, &own, window, cx)));
+            let place = SharedString::from(format!("{name}-{}", label.id));
+            div()
+                .relative()
+                .named(format!("{name} {}", label.name))
+                // Its button is no click on the label.
+                .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .child(on_row(place, group.clone(), move |focus| {
+                    button.track_focus(focus).into_any_element()
+                }))
         });
-        let menu = div()
-            .relative()
-            .named(format!("label-menu {}", label.name))
-            // The menu's button is no click on the label.
-            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(button);
-        let unread = label.unread.filter(|unread| *unread > 0);
+        let unread = label.unread.unwrap_or(0);
+        let count = waiting(unread).map(|count| {
+            count
+                .absolute()
+                .right(px(8.))
+                .group_hover(group.clone(), |count| count.opacity(0.))
+        });
         side_row(group.clone(), open, cx)
             .group(group)
             .pr(px(0.))
+            .when(unread > 0, |row| row.font_weight(FontWeight::BOLD))
             .child(filled("label", open).size(px(18.)))
-            .child(
-                div()
-                    .flex_1()
-                    .truncate()
-                    .child(ows_ui::cut::cut(label.name.clone())),
-            )
-            .children(unread.map(|unread| {
-                div()
-                    .text_size(px(12.))
-                    .opacity(0.8)
-                    .child(unread.to_string())
-            }))
-            .child(menu)
+            .child(div().flex_1().truncate().child(cut::cut_of([
+                Said::new(&label.name).weight(weight(unread > 0, open)),
+            ])))
+            .child(row().flex_none().children(acts))
+            .children(count)
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.show(this.mailbox.clone(), view.clone(), window, cx);
             }))

@@ -25,10 +25,11 @@ use assist::Offered;
 use compose::{Composer, Start};
 use gpui::{
     AnyElement, AnyWindowHandle, App, AppContext, Context, Entity, FocusHandle, IntoElement,
-    MouseDownEvent, Render, SharedString, Subscription, Task, UniformListScrollHandle, WeakEntity,
-    Window, div, prelude::*, px,
+    MouseDownEvent, Pixels, Render, SharedString, Size, Subscription, Task, WeakEntity, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{
+    VirtualListScrollHandle,
     dialog::Dialog,
     input::{InputEvent, InputState},
 };
@@ -53,6 +54,7 @@ use reading::Reading;
 use std::{
     collections::{BTreeSet, HashMap, HashSet},
     ops::Range,
+    rc::Rc,
     time::Duration,
 };
 
@@ -64,7 +66,7 @@ pub fn entry() -> Entry {
     ows_ui::desk::offer(&[ows_ui::desk::Widget {
         id: "mail.inbox",
         app: "mail",
-        icon: None,
+        icon: "mail",
         color: 0xd93025ff,
         label: "mail.widget.inbox.label",
         about: "mail.widget.inbox.description",
@@ -159,7 +161,11 @@ pub struct Mail {
     /// Where a link led before the mailboxes were known.
     asked: Option<Route>,
     syncing: bool,
-    scroll: UniformListScrollHandle,
+    scroll: VirtualListScrollHandle,
+    /// How high each row is, as the list was last drawn.
+    heights: Rc<Vec<Size<Pixels>>>,
+    /// The messages all of whose files show in the list.
+    unrolled: HashSet<Key>,
     focus: FocusHandle,
     /// The window it is in, for what is said there later.
     window: AnyWindowHandle,
@@ -238,7 +244,9 @@ impl Mail {
             collects: false,
             asked: None,
             syncing: false,
-            scroll: UniformListScrollHandle::new(),
+            scroll: VirtualListScrollHandle::new(),
+            heights: Rc::default(),
+            unrolled: HashSet::new(),
             focus: cx.focus_handle(),
             window: window.window_handle(),
             turn: 0,
@@ -385,6 +393,7 @@ impl Mail {
         self.problem = None;
         self.chosen.clear();
         self.cursor = None;
+        self.unrolled.clear();
         self.options = None;
         self.reading = None;
         self.scroll.scroll_to_item(0, gpui::ScrollStrategy::Top);
@@ -645,6 +654,9 @@ impl Page for Mail {
             if let Some(mailbox) = mailbox {
                 self.show(mailbox.clone(), View::Inbox, window, cx);
                 self.open_message((mailbox, id.to_owned()), window, cx);
+                if let Some(reading) = &self.reading {
+                    reading.update(cx, |reading, _| reading.seek());
+                }
             }
             return;
         }

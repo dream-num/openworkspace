@@ -280,7 +280,8 @@ impl Composer {
 
     /// Throws it away, also from among the drafts.
     pub(super) fn ask_discard(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.is_written(cx) {
+        // An answer that is only begun holds nothing of the person's yet.
+        if !self.is_written(cx) || self.draft.is_none() && !self.changed {
             return self.close(cx);
         }
         let this = cx.entity().downgrade();

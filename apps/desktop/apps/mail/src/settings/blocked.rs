@@ -15,9 +15,12 @@ use ows_api::mail::{
     SenderBlock, SenderBlockInput, SenderList, SenderListInput, SenderUnblock, SenderUnblockInput,
 };
 use ows_ui::{
-    Calls, Loaded, Named, Words,
-    parts::{Worded, button, column, failed, field, input, quiet, row, small_button, waiting},
-    pick::choice_button,
+    Calls, Loaded, Named, Paints, Words,
+    cut::{Said, cut_of},
+    parts::{
+        Waits, Worded, button, column, failed, field, input, quiet, row, small_button, waiting,
+    },
+    pick::choice_field,
 };
 
 pub struct Blocks {
@@ -110,7 +113,7 @@ impl Render for Blocks {
         let view = cx.entity();
         let actions =
             ["spam", "trash"].map(|to| (to, cx.text(&format!("mail.blocked.action.{to}"))));
-        let action = choice_button(
+        let action = choice_field(
             "blocked-action",
             &self.action,
             actions.into(),
@@ -124,7 +127,7 @@ impl Render for Blocks {
         let empty = self.entry.read(cx).value().trim().is_empty();
         let block = button("block-sender")
             .primary()
-            .disabled(self.busy || empty)
+            .waits(self.busy || empty, cx)
             .label(cx.text("mail.blocked.blockButton"))
             .on_click(cx.listener(|this, _, window, cx| this.block(window, cx)))
             .named("block-sender");
@@ -137,7 +140,8 @@ impl Render for Blocks {
                 quiet(cx.text("mail.blocked.empty"), cx).into_any_element()
             }
             Loaded::Ready(all) => {
-                let rows = all.iter().map(|one| {
+                let line = cx.paint().outline_variant;
+                let rows = all.iter().enumerate().map(|(at, one)| {
                     let sender = one.sender.clone();
                     let how = cx.text(match one.action.as_str() {
                         "trash" => "mail.blocked.action.trash",
@@ -151,16 +155,16 @@ impl Render for Blocks {
                             let sender = sender.clone();
                             move |this, _, _, cx| this.unblock(sender.clone(), cx)
                         }));
+                    let name = Said::new(&sender).weight(gpui::FontWeight::BOLD);
+                    let how =
+                        Said::new(&format!(" \u{b7} {how}")).ink(cx.paint().on_surface_variant);
                     row()
                         .gap(px(8.))
-                        .h(px(36.))
-                        .child(
-                            div()
-                                .min_w_0()
-                                .truncate()
-                                .child(ows_ui::cut::cut(sender.clone())),
-                        )
-                        .child(quiet(how, cx))
+                        .h(px(41.))
+                        .when(at == 0, |row| row.border_t_1())
+                        .border_b_1()
+                        .border_color(line)
+                        .child(div().min_w_0().truncate().child(cut_of([name, how])))
                         .child(div().flex_1())
                         .child(away.named(format!("unblock {sender}")))
                 });
@@ -178,16 +182,10 @@ impl Render for Blocks {
             .named("blocked-entry");
         column()
             .gap(px(12.))
-            .child(quiet(cx.text("mail.blocked.help"), cx))
+            .child(cx.text("mail.blocked.help"))
             .child(field(cx.text("mail.blocked.senderLabel"), entry, cx))
-            .child(
-                row()
-                    .gap(px(8.))
-                    .child(cx.text("mail.blocked.actionLabel"))
-                    .child(action)
-                    .child(div().flex_1())
-                    .child(block),
-            )
+            .child(field(cx.text("mail.blocked.actionLabel"), action, cx))
+            .child(row().child(block))
             .children(
                 self.said
                     .clone()

@@ -133,6 +133,10 @@ impl Vacation {
     }
 }
 impl Sheet for Vacation {
+    fn ready(&self, _: &gpui::App) -> bool {
+        let saved = self.saved.ready();
+        saved.is_some_and(|saved| saved.restriction.as_deref() != Some("active_filter"))
+    }
     fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(saved) = self.saved.ready() else {
             return;
@@ -216,10 +220,11 @@ impl Render for Vacation {
         let zone = cx.clock().zone.iana_name().unwrap_or("UTC").to_owned();
         let day = |name: &str, label: &str, state: &Entity<DatePickerState>| {
             let picker = ows_ui::pick::Day::new(state)
+                .placeholder(cx.text("mail.web.chooseDate"))
                 .cleanable(true)
                 .disabled(fixed);
             let picker = div().relative().child(picker).named(name);
-            field(cx.text(label), picker, cx).flex_1().min_w_0()
+            field(cx.text(label), picker, cx).w(px(148.))
         };
         let days = row()
             .gap(px(16.))
@@ -236,7 +241,7 @@ impl Render for Vacation {
         let mailbox = [("mailbox", (&self.mailbox).into())];
         column()
             .gap(px(12.))
-            .child(quiet(cx.text_with("mail.vacation.recipient", &mailbox), cx))
+            .child(cx.text_with("mail.vacation.recipient", &mailbox))
             .children(restricted)
             .child(div().relative().child(turn).named("vacation"))
             .child(days)

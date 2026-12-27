@@ -18,7 +18,7 @@ use ows_api::mail::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words, Workspace,
     parts::{
-        HEAD, Off, Worded, column, failed, heading, icon_button, quiet, row, small_button,
+        HEAD, Off, Waits, Worded, column, failed, heading, icon_button, quiet, row, small_button,
         small_input, symbol, waiting,
     },
     pieces::star,
@@ -361,7 +361,7 @@ impl Render for Panel {
         let submit = small_button("ask")
             .primary()
             .loading(going)
-            .disabled(!asked || going)
+            .waits(!asked || going, cx)
             .worded(cx.text(if going {
                 "mail.ai.ask.working"
             } else {

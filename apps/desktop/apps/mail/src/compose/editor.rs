@@ -2,15 +2,16 @@
 //! in `Rich`; the field shows it, and tells what was typed.
 
 mod bar;
+pub use bar::tool;
 
 use super::rich::{Kind, Look, Rich};
-use crate::body::{Style, draw};
+use crate::body::{Align, Style, draw};
 use gpui::{
     App, AppContext, ClipboardEntry, Context, Div, Entity, EventEmitter, ExternalPaths, Image,
     IntoElement, KeyBinding, Render, Subscription, Window, actions, div, prelude::*, px,
 };
 use gpui_component::input::{
-    InlineToken, InputContent, InputEvent, InputToken, Redo, TextDecoration, Textarea,
+    InlineToken, InputContent, InputEvent, InputState, InputToken, Redo, TextDecoration, Textarea,
     TextareaState, Undo,
 };
 use ows_ui::{
@@ -67,9 +68,21 @@ struct Step {
 /// Which of the bar's menus is open.
 #[derive(Clone, Copy, PartialEq)]
 enum Menu {
-    Ink,
-    Ground,
+    Colors,
+    Link,
     Emoji,
+}
+/// A link before it is put in.
+struct Linking {
+    words: Entity<InputState>,
+    address: Entity<InputState>,
+    /// What was chosen, which it takes the place of.
+    over: Range<usize>,
+    /// Whether the address leads nowhere.
+    bad: bool,
+    /// Whether the popover has just been opened, and the address waits for the focus.
+    begins: bool,
+    _heard: [Subscription; 2],
 }
 
 pub struct Editor {
@@ -82,14 +95,14 @@ pub struct Editor {
     changed: Option<Instant>,
     bar: bool,
     menu: Option<Menu>,
+    linking: Option<Linking>,
     _subscriptions: Vec<Subscription>,
 }
 impl EventEmitter<Happened> for Editor {}
 
 impl Editor {
     pub fn new(rich: Rich, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let hint = cx.text("mail.compose.body");
-        let field = cx.new(|cx| TextareaState::new(window, cx).placeholder(hint));
+        let field = cx.new(|cx| TextareaState::new(window, cx));
         let subscriptions = vec![
             cx.subscribe_in(&field, window, |this, _, event, window, cx| {
                 if let InputEvent::Change = event {
@@ -108,12 +121,20 @@ impl Editor {
             changed: None,
             bar: Workspace::of(cx).store.choice(BAR).unwrap_or(false),
             menu: None,
+            linking: None,
             _subscriptions: subscriptions,
         };
         this.set(rich, window, cx);
         this
     }
 
+    /// Whether it holds what the field cannot show: words of another size, lines that stand elsewhere, a picture.
+    pub fn hides(&self) -> bool {
+        let mut marks = self.rich.marks();
+        marks.any(|(_, look)| {
+            look.scale.is_some() || look.align != Align::Start || look.picture.is_some()
+        })
+    }
     pub fn rich(&self) -> &Rich {
         &self.rich
     }

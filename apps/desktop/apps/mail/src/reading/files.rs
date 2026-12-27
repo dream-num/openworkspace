@@ -1,24 +1,22 @@
-//! The files that came with a message: listed under it and in the list, looked at, saved, and put into Drive.
+//! The files that came with a message: listed under it, looked at and saved.
 
 mod look;
 
-use crate::known::{Attachment, Card, Listed};
+use crate::known::{Attachment, Card};
 use crate::pages::Key;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use gpui::{
-    AnyElement, App, AppContext, Div, Hsla, IntoElement, SharedString, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Div, Hsla, IntoElement, Role, SharedString, Window, div,
+    prelude::*, px,
 };
-use gpui_component::{WindowExt, menu::DropdownMenu};
+use gpui_component::WindowExt;
 use look::Look;
 use ows_api::mail::{AttachmentGet, AttachmentGetInput};
-use ows_client::{
-    Api, CallError,
-    transfer::{self, Destination},
-};
+use ows_client::{Api, CallError};
 use ows_ui::{
-    Answer, MEDIUM, Named, Paints, Route, Words, Workspace, kind, open_link,
-    parts::{column, icon_button, menu_item, quiet, row, toast, toast_problem, toast_with},
-    pieces::{app_color, app_symbol, soft_tile},
+    Answer, MEDIUM, Named, Paints, Words, Workspace, kind, open_link,
+    parts::{column, icon_button, quiet, row, toast, toast_problem},
+    pieces::{app_color, app_symbol},
     when, work,
 };
 use std::path::{Path, PathBuf};
@@ -165,34 +163,6 @@ impl Wanted {
         save(&self.name, move |api| Ok(file.get(api)?.1), window, cx);
     }
 
-    /// Puts it into the person's Drive.
-    fn to_drive(&self, window: &Window, cx: &App) {
-        let (file, name) = (self.clone(), self.name.clone());
-        aside(
-            window,
-            cx,
-            move |api| {
-                let folder = folder()?;
-                let path = file.keep(folder.path(), api)?;
-                let to = Destination {
-                    name: Some(file.name.clone()),
-                    media_type: Some(file.kind.clone()).filter(|kind| !kind.is_empty()),
-                    ..Default::default()
-                };
-                transfer::upload(api, &path, &to, |_, _| true)
-            },
-            move |id, window, cx| {
-                let text = cx.text_with("mail.files.inDrive", &[("name", name.into())]);
-                let place = Route::of(["file", id.unwrap_or_default().as_str()]);
-                let open = cx.text("mail.files.open");
-                let show = move |window: &mut Window, cx: &mut App| {
-                    ows_ui::open(place.clone(), window, cx);
-                };
-                toast_with(text, open, show, window, cx);
-            },
-        );
-    }
-
     /// Opens a document, a sound or a film in the computer's own viewer.
     fn view(&self, window: &Window, cx: &App) {
         let file = self.clone();
@@ -218,162 +188,71 @@ fn folder() -> Answer<tempfile::TempDir> {
         .map_err(unwritten)
 }
 
-/// The files of a line in the list: the first one, and how many more there are.
-pub fn pills(message: &Listed, key: &Key, cx: &App) -> Vec<AnyElement> {
-    let files = message.attachments.as_deref().unwrap_or_default();
-    let cards = message.cards.as_deref().unwrap_or_default();
-    let cards: Vec<_> = cards.iter().filter(|card| card.access == "open").collect();
-    let many = files.len() + cards.len();
-    let paint = cx.paint();
-    let pill = |icon: AnyElement, name: String| {
-        row()
-            .id(SharedString::from(format!("file {name}")))
-            .relative()
-            .flex_none()
-            .max_w(px(150.))
-            .h(px(24.))
-            .px(px(8.))
-            .gap(px(4.))
-            .rounded(px(4.))
-            .border_1()
-            .border_color(paint.outline_variant)
-            .bg(paint.surface)
-            .text_color(paint.on_surface)
-            .text_size(px(12.))
-            .hover(|pill| pill.bg(paint.surface_hover))
-            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(icon)
-            .child(
-                div()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(name.clone())),
-            )
-    };
-    let first = match (files.first(), cards.first()) {
-        (Some(file), _) => {
-            let wanted = Wanted::of(key, file);
-            Some(
-                pill(mark(wanted.sign(cx), 16., cx), file.name.clone())
-                    .on_click(move |_, window, cx| {
-                        cx.stop_propagation();
-                        look(wanted.clone(), window, cx);
-                    })
-                    .named(format!("row file {}", file.name)),
-            )
-        }
-        (None, Some(card)) => {
-            let link = card.link.clone();
-            let name = card.name.clone().unwrap_or_default();
-            let icon = kind::mark(kind::of("", &name), 16., cx);
-            Some(pill(icon, name).on_click(move |_, window, cx| {
-                cx.stop_propagation();
-                open_link(&link, window, cx);
-            }))
-        }
-        _ => None,
-    };
-    let mut out: Vec<_> = first
-        .map(IntoElement::into_any_element)
-        .into_iter()
-        .collect();
-    if many > 1 {
-        out.push(
-            quiet(format!("+{}", many - 1), cx)
-                .flex_none()
-                .into_any_element(),
-        );
-    }
-    out
-}
-
 /// The files under a message.
 pub fn draw(files: &[&Attachment], key: &Key, cx: &App) -> Option<Div> {
     if files.is_empty() {
         return None;
     }
     let paint = cx.paint();
-    let cards = files.iter().map(|file| {
+    let chips = files.iter().map(|file| {
         let wanted = Wanted::of(key, file);
-        let (looked, saved) = (wanted.clone(), wanted.clone());
-        let (icon, color) = wanted.sign(cx);
-        let label = cx.text_with("mail.read.openMessage", &[("name", (&file.name).into())]);
+        let (looked, seen, saved) = (wanted.clone(), wanted.clone(), wanted.clone());
+        let given = [("name", (&file.name).into())];
+        let read = cx.text_with("mail.read.openMessage", &given);
+        let eye = wanted.is_message().then(|| {
+            icon_button("file-read", "visibility", read.clone())
+                .on_click(move |_, window, cx| look(seen.clone(), window, cx))
+                .named(format!("file-read {}", file.name))
+        });
+        let save = icon_button(
+            "file-save",
+            "download",
+            cx.text_with("mail.web.download", &given),
+        )
+        .on_click(move |_, window, cx| saved.save(window, cx))
+        .named(format!("file-save {}", file.name));
         row()
             .id(SharedString::from(file.blob_id.clone()))
             .relative()
-            .w(px(260.))
-            .h(px(52.))
-            .px(px(8.))
+            .max_w(px(280.))
+            .h(px(48.))
+            .pl(px(12.))
+            .pr(px(8.))
             .gap(px(8.))
             .rounded(px(8.))
             .border_1()
             .border_color(paint.outline_variant)
             .cursor_pointer()
-            .role(gpui::Role::Button)
-            .aria_label(label)
-            .hover(|card| card.bg(paint.state_hover))
+            .role(Role::Button)
+            .aria_label(read)
+            .hover(|chip| chip.bg(paint.state_hover))
             .on_click(move |_, window, cx| look(looked.clone(), window, cx))
-            .child(soft_tile(icon, color, 36., cx))
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .child(
-                        div()
-                            .w_full()
-                            .truncate()
-                            .font_weight(MEDIUM)
-                            .child(ows_ui::cut::cut(file.name.clone())),
-                    )
-                    .child(quiet(when::size(file.size), cx)),
-            )
+            .child(mark(wanted.sign(cx), 20., cx))
             .child(
                 div()
+                    .min_w_0()
+                    .truncate()
+                    .child(ows_ui::cut::cut(file.name.clone())),
+            )
+            .child(
+                quiet(when::size(file.size), cx)
+                    .flex_none()
+                    .text_color(paint.on_surface_muted),
+            )
+            .child(
+                row()
+                    .flex_none()
                     .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                    .child(more(saved, cx)),
+                    .children(eye)
+                    .child(save),
             )
             .named(format!("file {}", file.name))
     });
-    Some(
-        column()
-            .pt(px(16.))
-            .gap(px(8.))
-            .child(quiet(cx.text("mail.web.attachments"), cx))
-            .child(
-                row()
-                    .flex_wrap()
-                    .gap(px(8.))
-                    .children(cards.collect::<Vec<_>>()),
-            ),
-    )
+    Some(under(chips.collect::<Vec<_>>()))
 }
-
-/// What can be done with a file without looking at it.
-fn more(file: Wanted, cx: &App) -> impl IntoElement {
-    let name = format!("file-menu {}", file.name);
-    let button = icon_button("file-menu", "more_vert", cx.text("mail.files.actionsFor"));
-    div()
-        .relative()
-        .named(name)
-        .child(button.dropdown_menu(move |menu, _, cx| {
-            let entry = |name, icon, text, act: fn(&Wanted, &Window, &App)| {
-                let file = file.clone();
-                menu_item(name, icon, cx.text(text))
-                    .on_click(move |_, window, cx| act(&file, window, cx))
-            };
-            menu.item(entry(
-                "file-save",
-                "download",
-                "mail.files.save",
-                Wanted::save,
-            ))
-            .item(entry(
-                "file-drive",
-                "add_to_drive",
-                "mail.files.toDrive",
-                Wanted::to_drive,
-            ))
-        }))
+/// What stands under the words of a message, as many beside each other as there is room for.
+fn under(all: Vec<impl IntoElement>) -> Div {
+    row().flex_wrap().pt(px(12.)).gap(px(8.)).children(all)
 }
 
 /// The workspace's files a message links to, each as the reader may see it now.
@@ -390,56 +269,78 @@ pub fn draw_cards(cards: &[Card], cx: &App) -> Option<Div> {
             (icon, color, name.into())
         } else {
             let name = cx.text("mail.card.restricted");
-            ("lock", paint.on_surface_variant, name)
+            ("lock", paint.on_surface_muted, name)
         };
         let link = card.link.clone();
-        row()
+        column()
             .id(SharedString::from(card.file.clone()))
             .relative()
-            .w(px(260.))
-            .h(px(52.))
-            .px(px(8.))
-            .gap(px(8.))
+            .w(px(200.))
             .rounded(px(8.))
             .border_1()
             .border_color(paint.outline_variant)
+            .overflow_hidden()
             .cursor_pointer()
-            .role(gpui::Role::Link)
+            .role(Role::Link)
             .aria_label(name.clone())
-            .hover(|card| card.bg(paint.state_hover))
+            .hover(|card| card.border_color(paint.primary))
             .on_click(move |_, window, cx| open_link(&link, window, cx))
-            .child(soft_tile(icon, color, 36., cx))
             .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(name.clone())),
+                row()
+                    .h(px(120.))
+                    .justify_center()
+                    .bg(paint.page)
+                    .child(mark((icon, color), 40., cx)),
+            )
+            .child(
+                row()
+                    .min_h(px(40.))
+                    .px(px(12.))
+                    .gap(px(8.))
+                    .border_t_1()
+                    .border_color(paint.divider_soft)
+                    .font_weight(MEDIUM)
+                    .child(mark((icon, color), 16., cx))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .map(|words| match card.access == "open" {
+                                true => words.truncate().child(ows_ui::cut::cut(name.clone())),
+                                false => words.py(px(6.)).child(name.clone()),
+                            }),
+                    ),
             )
             .named(format!("card {name}"))
     });
-    Some(
-        column()
-            .pt(px(16.))
-            .gap(px(8.))
-            .child(quiet(cx.text("mail.card.files"), cx))
-            .child(
-                row()
-                    .flex_wrap()
-                    .gap(px(8.))
-                    .children(cards.collect::<Vec<_>>()),
-            ),
-    )
+    Some(under(cards.collect::<Vec<_>>()))
 }
 
 /// Shows a file over the window.
 pub fn look(file: Wanted, window: &mut Window, cx: &mut App) {
-    let title = file.name.clone();
+    let title: SharedString = file.name.clone().into();
+    let given = [("name", (&file.name).into())];
+    let (label, saved) = (cx.text_with("mail.web.download", &given), file.clone());
     let look = cx.new(|cx| Look::new(file, cx));
     ows_ui::said::done(window, cx);
     window.open_dialog(cx, move |dialog, window, _| {
         let height = f32::from(ows_ui::frame::inner(window).size.height) - 160.;
-        crate::framed(dialog, title.clone(), 860.)
+        let saved = saved.clone();
+        // What saves it stands beside its name, before the cross.
+        let head = row()
+            .gap(px(8.))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(ows_ui::cut::cut(title.clone())),
+            )
+            .child(
+                icon_button("look-save", "download", label.clone())
+                    .on_click(move |_, window, cx| saved.save(window, cx))
+                    .named("look-save"),
+            );
+        ows_ui::parts::framed(dialog, head, 860.)
             .child(div().h(px(height.clamp(240., 760.))).child(look.clone()))
     });
 }

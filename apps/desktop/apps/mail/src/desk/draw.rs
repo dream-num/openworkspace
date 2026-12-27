@@ -2,16 +2,18 @@
 //! `inbox-widget.css`.
 
 use super::{ACTS, Inbox, letter::Letter};
+use crate::told;
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, Hsla, IntoElement, Role, SharedString, Window, div,
-    prelude::*, px,
+    AnyElement, App, ClickEvent, Context, Div, FontWeight, Hsla, IntoElement, Role, SharedString,
+    Window, div, prelude::*, px,
 };
-use gpui_component::tooltip::Tooltip;
 use ows_ui::{
-    MEDIUM, Named, Route, When, Words,
-    desk::{figure, head, icon_act, note, says, shaded, text, title, u},
+    MEDIUM, Named, Paints, Route, When, Words,
+    desk::{figure_beside, head, icon_act, note, says, shaded, text, title, u},
     open,
     parts::{avatar, column, row, symbol},
+    tip::Tip,
+    who::Knows,
 };
 use std::rc::Rc;
 
@@ -33,11 +35,34 @@ pub fn mark(color: Hsla) -> Hsla {
         (light.clamp(0.56, 0.64), chroma.min(0.17))
     })
 }
-/// The face of whoever wrote.
-pub fn face(letter: &Letter, size: f32, window: &Window) -> AnyElement {
-    let scale = window.rem_size() / px(16.);
-    avatar(letter.from.clone(), letter.picture.clone(), size * scale)
-        .on_card(scale)
+/// The face of whoever wrote. Most of them are nobody of the workspace: they have the first letter of their name, which
+/// the page draws equally small in a face of any size. Their card opens under the pointer; nobody is behind a sample.
+pub fn face(letter: &Letter, size: f32, window: &Window, cx: &App) -> AnyElement {
+    let shown = draw_face(letter, size, window, cx);
+    if letter.mailbox.is_none() {
+        return shown;
+    }
+    let place = div().relative().flex_none().child(shown);
+    place.knows(told::card(&letter.from)).into_any_element()
+}
+fn draw_face(letter: &Letter, size: f32, window: &Window, cx: &App) -> AnyElement {
+    if letter.picture.is_some() {
+        let scale = window.rem_size() / px(16.);
+        let face = avatar(letter.from.clone(), letter.picture.clone(), size * scale);
+        return face.on_card(scale).into_any_element();
+    }
+    let (paint, first) = (cx.paint(), letter.from.trim().chars().next().unwrap_or('?'));
+    row()
+        .flex_none()
+        .justify_center()
+        .size(u(size))
+        .rounded(u(6.))
+        .bg(paint.primary_container)
+        .text_color(paint.on_primary_container)
+        .text_size(u(11.))
+        .line_height(u(11.))
+        .font_weight(FontWeight::BOLD)
+        .child(first.to_uppercase().to_string())
         .into_any_element()
 }
 /// Opens a mail in Mail. The samples lead nowhere.
@@ -130,7 +155,7 @@ impl Inbox {
             .tab_index(0)
             .focus_visible(move |link| link.bg(tints.fill))
             .on_click(opens(first.route()))
-            .child(figure(number, self.frame.width / 2., &self.frame))
+            .child(figure_beside(number, self.frame.width / 2., &self.frame).font_weight(MEDIUM))
             .child(words)
             .named("mail-desk-open")
             .into_any_element()
@@ -139,7 +164,7 @@ impl Inbox {
     /// Who wrote, and when.
     pub fn from(&self, letter: &Letter, window: &Window, cx: &App) -> Div {
         let tints = self.frame.tints(cx);
-        let face = (!self.frame.compact).then(|| face(letter, 24., window));
+        let face = (!self.frame.compact).then(|| face(letter, 24., window, cx));
         row()
             .flex_none()
             .min_w_0()
@@ -170,7 +195,7 @@ impl Inbox {
         .tab_index(0)
         .hover(|title| title.underline())
         .focus_visible(move |title| title.rounded(u(4.)).bg(tints.fill))
-        .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
+        .tip(hint)
         .on_click(opens(first.route()))
         .named("mail-desk-open");
         let preview = (!compact).then(|| {
@@ -182,6 +207,7 @@ impl Inbox {
             let words = cx.text_with("mail.desk.unread", &[("count", self.unread.into())]);
             let route = (!self.frame.sample).then(|| Route::of(["mail"]));
             note(words, 1, &tints)
+                .text_color(tints.on)
                 .id("mail-desk-all")
                 .role(Role::Link)
                 .relative()
@@ -267,7 +293,7 @@ impl Inbox {
             .cursor_pointer()
             .tab_index(0)
             .focus_visible(move |under| under.bg(tints.fill))
-            .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx))
+            .tip(hint)
             .on_click(opens(letter.route()))
             .named(format!("mail-desk-card-{at}"));
         let line = (at > 0).then(|| {

@@ -1,6 +1,6 @@
 //! What another mail program needs to reach the mailbox, with a password of its own, and the mailbox's other addresses.
 
-use super::wrong;
+use super::{room, wrong};
 use crate::known::{Alias, Way};
 use gpui::{
     AppContext, ClipboardItem, Context, Div, Entity, IntoElement, Render, SharedString, Window,
@@ -20,7 +20,8 @@ use ows_api::mail::{
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words,
     parts::{
-        Worded, button, chip, column, failed, field, input, quiet, row, small_button, waiting,
+        Waits, Worded, button, chip, column, failed, field, input, quiet, row, small_button,
+        waiting,
     },
 };
 
@@ -120,29 +121,32 @@ impl Access {
         let paint = cx.paint();
         let state = on.map(|on| {
             if on {
-                let ground = paint.success_container;
+                let ground = paint.primary_container;
                 chip(
                     cx.text("mail.access.enabled"),
                     ground,
-                    paint.on_success_container,
+                    paint.on_primary_container,
                 )
             } else {
-                let ground = paint.surface_container_high;
+                let ground = paint.error_container;
                 chip(
                     cx.text("mail.access.disabled"),
                     ground,
-                    paint.on_surface_variant,
+                    paint.on_error_container,
                 )
             }
         });
         let title = div()
-            .font_weight(gpui::FontWeight::SEMIBOLD)
+            .flex_1()
+            .font_weight(ows_ui::MEDIUM)
             .child(cx.text(title));
         column()
-            .gap(px(6.))
+            .gap(px(8.))
             .p(px(12.))
-            .rounded(px(8.))
-            .bg(paint.surface_container)
+            .rounded(px(12.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(paint.page)
             .child(row().gap(px(8.)).child(title).children(state))
     }
     fn lines(
@@ -180,7 +184,7 @@ impl Access {
         if way.enabled {
             part.child(self.lines(&way.host, way.port, &way.security, user, cx))
         } else {
-            part.child(cx.text(shut))
+            part.child(quiet(cx.text(shut), cx))
         }
     }
 
@@ -191,7 +195,8 @@ impl Access {
         let part = if open {
             let empty = self.name.read(cx).value().trim().is_empty();
             let create = button("create-password")
-                .disabled(self.busy || empty)
+                .primary()
+                .waits(self.busy || empty, cx)
                 .label(cx.text("mail.access.appPasswords.createButton"))
                 .on_click(cx.listener(|this, _, window, cx| this.create(window, cx)))
                 .named("create-password");
@@ -207,7 +212,7 @@ impl Access {
                 cx,
             ))
         } else {
-            part.child(cx.text("mail.access.appPasswords.disabledNote"))
+            part.child(quiet(cx.text("mail.access.appPasswords.disabledNote"), cx))
         };
         let secret = self.secret.clone().map(|secret| {
             let words = if self.copied {
@@ -277,9 +282,9 @@ impl Access {
     }
 }
 impl Render for Access {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mailbox = [("mailbox", (&self.mailbox).into())];
-        let lead = quiet(cx.text_with("mail.access.help", &mailbox), cx);
+        let lead = cx.text_with("mail.access.help", &mailbox);
         let inside = match &self.policy {
             Loaded::Waiting => waiting(cx).into_any_element(),
             Loaded::Failed(error) => {
@@ -304,11 +309,11 @@ impl Render for Access {
                     .child(self.lines(&smtp.host, smtp.port, &smtp.security, &self.mailbox, cx));
                 let open = policy.imap.enabled || policy.pop.enabled;
                 column()
-                    .gap(px(10.))
-                    .child(self.draw_passwords(open, cx))
+                    .gap(px(12.))
                     .child(imap)
                     .child(pop)
                     .child(out)
+                    .child(self.draw_passwords(open, cx))
                     .into_any_element()
             }
         };
@@ -316,7 +321,12 @@ impl Render for Access {
             .gap(px(12.))
             .child(lead)
             .children(wrong(self.problem.clone(), cx))
-            .child(div().max_h(px(460.)).overflow_y_scrollbar().child(inside))
+            .child(
+                div()
+                    .max_h(room(window) - px(52.))
+                    .overflow_y_scrollbar()
+                    .child(inside),
+            )
     }
 }
 
@@ -356,11 +366,15 @@ impl Render for Aliases {
                 quiet(cx.text("mail.aliases.none"), cx).into_any_element()
             }
             Loaded::Ready(all) => {
-                let rows = all.iter().map(|one| {
+                let line = cx.paint().outline_variant;
+                let rows = all.iter().enumerate().map(|(at, one)| {
                     row()
                         .gap(px(8.))
-                        .h(px(32.))
-                        .child(one.alias.clone())
+                        .h(px(41.))
+                        .when(at == 0, |row| row.border_t_1())
+                        .border_b_1()
+                        .border_color(line)
+                        .child(div().flex_1().min_w_0().child(one.alias.clone()))
                         .child(quiet(one.mailbox.clone(), cx))
                 });
                 column()
@@ -371,7 +385,7 @@ impl Render for Aliases {
         column()
             .relative()
             .gap(px(12.))
-            .child(quiet(cx.text_with("mail.aliases.help", &mailbox), cx))
+            .child(cx.text_with("mail.aliases.help", &mailbox))
             .child(inside)
             .named("aliases")
     }

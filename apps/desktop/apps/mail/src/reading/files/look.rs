@@ -2,6 +2,7 @@
 
 use super::{VIEWED, Wanted, mark};
 use crate::reading::letter::{Letter, Over, Source, draw_over};
+use crate::told::full_time;
 use crate::{body::draw, list, pages::Key};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use gpui::{
@@ -11,11 +12,8 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use ows_api::mail::{AttachmentPreview, AttachmentPreviewInput, AttachmentPreviewOutput};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, When, Words, Workspace,
-    parts::{
-        Worded, button, column, failed, field, glyph, icon_button, quiet, row, small_button,
-        symbol, waiting,
-    },
+    Calls, Loaded, Named, Paints, When, Words,
+    parts::{button, column, failed, field, glyph, icon_button, quiet, row, sized, waiting},
     picture::picture,
     prose::Prose,
     when,
@@ -172,8 +170,9 @@ impl Look {
                     .child(field(cx.text("mail.web.from"), head.from.clone(), cx))
                     .child(field(cx.text("mail.web.to"), to.join(", "), cx))
                     .children(
-                        head.date
-                            .map(|at| field(cx.text("mail.read.date"), cx.long(at), cx)),
+                        head.date.map(|at| {
+                            field(cx.text("mail.read.date"), full_time(at, cx.clock()), cx)
+                        }),
                     ),
             )
             .child(message.letter.clone())
@@ -190,11 +189,7 @@ impl Render for Look {
                 .items_center()
                 .justify_center()
                 .gap(px(12.))
-                .child(
-                    symbol(icon)
-                        .size(px(56.))
-                        .text_color(paint.on_surface_variant),
-                )
+                .child(sized(icon, 56.).text_color(paint.on_surface_variant))
                 .child(cx.text(text))
         };
         let inside: AnyElement = match &self.content {
@@ -243,37 +238,10 @@ impl Render for Look {
                 nothing(self.file.sign(cx).0, "mail.files.noPreview", cx).into_any_element()
             }
         };
-        let button = |name, icon, text, act: fn(&Wanted, &Window, &App)| {
-            small_button(name)
-                .icon(glyph(icon).size(px(16.)))
-                .worded(cx.text(text))
-                .on_click(cx.listener(move |this, _, window, cx| act(&this.file, window, cx)))
-                .named(name)
-        };
-        let has_drive = Workspace::of(cx).has("drive");
         column()
             .relative()
             .size_full()
-            .gap(px(12.))
             .child(div().flex_1().min_h_0().w_full().child(inside))
-            .child(
-                row()
-                    .gap(px(8.))
-                    .child(button(
-                        "look-save",
-                        "download",
-                        "mail.files.save",
-                        Wanted::save,
-                    ))
-                    .children(has_drive.then(|| {
-                        button(
-                            "look-drive",
-                            "add_to_drive",
-                            "mail.files.toDrive",
-                            Wanted::to_drive,
-                        )
-                    })),
-            )
             .children(self.over.as_ref().map(|link| draw_over(link, cx)))
             .named("look")
     }

@@ -1,5 +1,4 @@
-//! The conversation that is open: its messages one under the other, the read ones folded to a line, and what can be
-//! done with all of it.
+//! The conversation that is open: its messages one under the other, and what can be done with all of it.
 
 pub mod delivery;
 mod evidence;
@@ -10,24 +9,12 @@ mod message;
 mod paragraphs;
 
 use crate::known::{Mailbox, Message, Thread};
-use crate::{
-    ALL, Mail, View,
-    act::{Act, acts},
-    compose::Start,
-    help::Help,
-    list,
-    pages::Key,
-    side::able,
-};
+use crate::{ALL, Mail, View, act::Act, compose::Start, help::Help, list, pages::Key, side::able};
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render,
-    ScrollHandle, SharedString, Subscription, WeakEntity, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, ScrollHandle,
+    SharedString, Subscription, WeakEntity, Window, div, prelude::*, px,
 };
-use gpui_component::{
-    button::{ButtonCustomVariant, ButtonVariants},
-    menu::DropdownMenu,
-    scroll::ScrollableElement,
-};
+use gpui_component::{Disableable, menu::DropdownMenu, scroll::ScrollableElement};
 use letter::{Letter, Over};
 use ows_api::mail::{
     DeliveryGet, DeliveryGetInput, DeliveryGetOutput, MessageMark, MessageMarkInput,
@@ -35,18 +22,30 @@ use ows_api::mail::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, apart,
-    look::over,
-    parts::{
-        Worded, chip, column, failed, glyph, icon_button, quiet, row, small_button, waiting_rows,
-    },
+    parts::{button, column, failed, glyph, icon_button, measured, quiet, row, waiting_rows},
 };
 use std::collections::{HashMap, HashSet};
 
 /// Where a conversation begins and ends, and how far its words stand in from there: beside the picture of who wrote.
-const EDGE: f32 = 20.;
-const INSET: f32 = FACE + 12.;
-/// How large that picture is, for a folded message as for a whole one.
-const FACE: f32 = 32.;
+const EDGE: f32 = 16.;
+const INSET: f32 = FACE + 16.;
+/// How large that picture is.
+const FACE: f32 = 40.;
+/// How high the bar over the conversation is, which goes on with the one over the list.
+const BAR: f32 = 48.;
+/// In less room the words begin where the pictures do.
+const SLIM: f32 = 520.;
+
+/// Why something is not offered, as far as the mailbox says so. None where it is.
+type Off = Option<Option<String>>;
+#[derive(Default)]
+struct Allowed {
+    acts: Vec<(Act, Off)>,
+    /// None where the labels are not known, as over several mailboxes.
+    labels: Option<Off>,
+    /// Kept for somebody who left: it is only read.
+    retained: bool,
+}
 
 pub struct Reading {
     mail: WeakEntity<Mail>,
@@ -55,10 +54,6 @@ pub struct Reading {
     message: String,
     thread: Loaded<Thread>,
     letters: HashMap<String, (Entity<Letter>, Subscription)>,
-    /// Whether a message is unfolded. Until the reader turns it, the unread ones and the last are.
-    unfolded: HashMap<String, bool>,
-    /// The messages whose sender, recipients and times are shown in full.
-    details: HashSet<String>,
     delivery: HashMap<String, DeliveryGetOutput>,
     invites: HashMap<String, invite::Answered>,
     /// Marked as read already, or left unread by the reader.
@@ -67,7 +62,9 @@ pub struct Reading {
     over: Option<SharedString>,
     help: Option<Entity<Help>>,
     scroll: ScrollHandle,
-    placed: bool,
+    /// Whether a link led to one of the messages, which then comes into view. Out of the list it opens at its top.
+    seeks: bool,
+    slim: bool,
 }
 
 impl Reading {
@@ -92,20 +89,23 @@ impl Reading {
             message,
             thread: Loaded::Waiting,
             letters: HashMap::new(),
-            unfolded: HashMap::new(),
-            details: HashSet::new(),
             delivery: HashMap::new(),
             invites: HashMap::new(),
             marked: HashSet::new(),
             over: None,
             help,
             scroll: ScrollHandle::new(),
-            placed: false,
+            seeks: false,
+            slim: false,
         };
         this.read(cx);
         this
     }
 
+    /// Brings the message that it was opened at into view, once it is there.
+    pub(crate) fn seek(&mut self) {
+        self.seeks = true;
+    }
     pub(crate) fn mail(&self) -> WeakEntity<Mail> {
         self.mail.clone()
     }
@@ -124,10 +124,6 @@ impl Reading {
     /// whole conversation.
     pub fn is_of(&self, key: &Key) -> bool {
         key.0 == self.mailbox && key.1 == self.message
-    }
-    /// The message it was opened at.
-    pub fn key(&self) -> Key {
-        (self.mailbox.clone(), self.message.clone())
     }
     fn messages(&self) -> &[Message] {
         self.thread.ready().map_or(&[], |thread| &thread.messages)
@@ -161,9 +157,6 @@ impl Reading {
                     cx.notify();
                 });
                 self.letters.insert(message.id.clone(), (letter, over));
-            }
-            if message.unread && !self.unfolded.contains_key(&message.id) {
-                self.unfolded.insert(message.id.clone(), true);
             }
             let sent = message.folders.iter().any(|folder| folder == "sent");
             if sent && message.draft != Some(true) {
@@ -212,6 +205,11 @@ impl Reading {
         mail.read(cx).mailbox_of(&self.mailbox).map(ask)
     }
 
+    /// Whether its mailbox may write.
+    pub(crate) fn sends(&self, cx: &App) -> bool {
+        self.of_mailbox(cx, |mailbox| mailbox.rights.send_as == Some(true)) == Some(true)
+    }
+
     fn read_delivery(&mut self, id: String, cx: &mut Context<Self>) {
         let input = DeliveryGetInput {
             mailbox: self.mailbox.clone(),
@@ -224,11 +222,6 @@ impl Reading {
         });
     }
 
-    fn is_unfolded(&self, at: usize, message: &Message) -> bool {
-        let last = at + 1 == self.messages().len();
-        let given = self.unfolded.get(&message.id).copied();
-        given.unwrap_or(last || message.id == self.message)
-    }
     /// Writes an answer, or sends the message on.
     pub(crate) fn answer(&self, start: Start, window: &mut Window, cx: &mut Context<Self>) {
         let mailbox = self.mailbox.clone();
@@ -256,78 +249,76 @@ impl Reading {
         });
     }
 
-    /// What its mailbox lets be done with the conversation, and whether it has labels.
-    fn allowed(&self, mail: &Mail) -> (Vec<Act>, bool) {
-        let mailbox = mail.mailbox_of(&self.mailbox);
-        let labels = mailbox.is_some_and(|mailbox| able(mailbox, "labels").is_ok());
-        let acts = acts(mailbox, &self.place(), false);
-        (acts, labels && mail.mailbox != ALL)
+    /// What its mailbox lets be done with the conversation, as the page offers it.
+    fn allowed(&self, mail: &Mail) -> Allowed {
+        let Some(mailbox) = mail.mailbox_of(&self.mailbox) else {
+            return Allowed::default();
+        };
+        let place = self.place();
+        let away = matches!(place, View::Trash | View::Spam);
+        let (archive, trash) = (able(mailbox, "archive").err(), able(mailbox, "trash").err());
+        let back = trash.clone().and(archive.clone());
+        let mut acts = vec![
+            (Act::Archive, place == View::Inbox, archive),
+            (Act::Spam, !away, None),
+            (Act::Trash, place != View::Trash, trash),
+            (Act::Inbox, place != View::Inbox, back),
+        ];
+        acts.retain(|(_, stands, _)| *stands);
+        Allowed {
+            acts: acts.into_iter().map(|(act, _, off)| (act, off)).collect(),
+            labels: (mail.mailbox != ALL).then(|| able(mailbox, "labels").err()),
+            retained: mailbox.provider == "native" && mailbox.kind == "delegated",
+        }
     }
-    /// The buttons for that, and the one that unfolds every message.
-    fn tools(
-        &self,
-        (acts, labels): (Vec<Act>, bool),
-        cx: &mut Context<Self>,
-    ) -> (Vec<AnyElement>, Option<AnyElement>) {
-        let buttons = acts.into_iter().map(|act| {
-            let (name, icon, text) = act.looks();
-            icon_button(name, icon, cx.text(text))
-                .on_click(cx.listener(move |this, _, window, cx| this.act(act, window, cx)))
-                .named(format!("open {name}"))
-        });
-        let buttons: Vec<_> = buttons.collect();
+    /// The buttons for that at the left of the bar, and the one that leaves the conversation unread at its right.
+    fn tools(&self, allowed: Allowed, cx: &mut Context<Self>) -> (Vec<AnyElement>, AnyElement) {
+        let mut out = vec![];
+        for (act, off) in allowed.acts {
+            out.push(self.draw_act(act, off, cx));
+        }
+        out.extend(allowed.labels.and_then(|off| self.draw_labels(off, cx)));
+        let retained = allowed.retained;
+        let retained = retained.then(|| Some(cx.text("mail.web.retained").to_string()));
+        (out, self.draw_act(Act::Unread, retained, cx))
+    }
+    fn draw_act(&self, act: Act, off: Off, cx: &mut Context<Self>) -> AnyElement {
+        let (name, icon, text) = act.looks();
+        let why = off.clone().flatten().map(SharedString::from);
+        icon_button(name, icon, why.unwrap_or_else(|| cx.text(text)))
+            .disabled(off.is_some())
+            .on_click(cx.listener(move |this, _, window, cx| this.act(act, window, cx)))
+            .named(format!("open {name}"))
+            .into_any_element()
+    }
+    fn draw_labels(&self, off: Off, cx: &App) -> Option<AnyElement> {
+        let place = div().relative().named("open label");
+        if let Some(why) = off {
+            let why = why.map_or(cx.text("mail.label.labels"), SharedString::from);
+            let button = icon_button("label", "label", why).disabled(true);
+            return Some(place.child(button).into_any_element());
+        }
         let messages: Vec<_> = self.messages().iter().map(|one| one.id.clone()).collect();
-        let carried: Vec<_> = self
-            .messages()
-            .iter()
+        let carried = self.messages().iter();
+        let carried: Vec<_> = carried
             .map(|one| one.labels.clone().unwrap_or_default())
             .collect();
-        let label = self.mail.upgrade().filter(|_| labels).map(|mail| {
-            div().relative().named("open label").child(
-                icon_button("label", "label", cx.text("mail.label.labels")).dropdown_menu(
-                    move |menu, _, cx| {
-                        Mail::label_menu(&mail, messages.clone(), carried.clone(), menu, cx)
-                    },
-                ),
-            )
-        });
-        let folded = self.messages().len() > 1
-            && !self
-                .messages()
-                .iter()
-                .enumerate()
-                .all(|(at, one)| self.is_unfolded(at, one));
-        let fold = (self.messages().len() > 1).then(|| {
-            let (icon, text) = if folded {
-                ("unfold_more", "mail.read.unfoldAll")
-            } else {
-                ("unfold_less", "mail.read.foldAll")
-            };
-            icon_button("fold", icon, cx.text(text))
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    let ids: Vec<_> = this.messages().iter().map(|one| one.id.clone()).collect();
-                    this.unfolded = ids.into_iter().map(|id| (id, folded)).collect();
-                    cx.notify();
-                }))
-                .named("fold")
-        });
-        let acts = buttons.into_iter().map(IntoElement::into_any_element);
-        let acts = acts.chain(label.map(IntoElement::into_any_element));
-        (acts.collect(), fold.map(IntoElement::into_any_element))
+        let mail = self.mail.upgrade()?;
+        let button = icon_button("label", "label", cx.text("mail.label.labels")).dropdown_menu(
+            move |menu, _, cx| Mail::label_menu(&mail, messages.clone(), carried.clone(), menu, cx),
+        );
+        Some(place.child(button).into_any_element())
     }
 
     fn draw_tools(&self, cx: &mut Context<Self>) -> Div {
-        let allowed = self.mail.upgrade();
-        let allowed = allowed.map(|mail| self.allowed(mail.read(cx)));
-        let (acts, fold) = self.tools(allowed.unwrap_or_default(), cx);
+        let mail = self.mail.upgrade();
+        let allowed = mail.map(|mail| self.allowed(mail.read(cx)));
+        let (acts, unread) = self.tools(allowed.unwrap_or_default(), cx);
         row()
             .flex_none()
-            .h(px(40.))
-            // The first sign begins where the subject under it does.
-            .px(px(EDGE - 5.))
-            .gap(px(4.))
-            .border_b_1()
-            .border_color(cx.paint().divider_soft)
+            .h(px(BAR))
+            .px(px(EDGE + 6.))
+            .gap(px(8.))
             .child(
                 icon_button("back", "arrow_back", cx.text("mail.web.back"))
                     .on_click(cx.listener(|this, _, window, cx| {
@@ -340,32 +331,18 @@ impl Reading {
             )
             .children(acts)
             .child(div().flex_1())
-            .children(fold)
-            .child(
-                icon_button(
-                    "apart",
-                    "picture_in_picture_alt",
-                    cx.text("mail.read.apart"),
-                )
-                .on_click(cx.listener(|this, _, window, cx| {
-                    let (mail, key) = (this.mail.clone(), this.key());
-                    window.defer(cx, move |window, cx| {
-                        let _ = mail.update(cx, |mail, cx| mail.take_out(&key, window, cx));
-                    });
-                }))
-                .named("mail-apart"),
-            )
+            .child(unread)
     }
     /// The same in the bar of a window of its own.
     pub fn window_head(&self, mail: &Mail, cx: &mut Context<Self>) -> AnyElement {
-        let (acts, fold) = self.tools(self.allowed(mail), cx);
+        let (acts, unread) = self.tools(self.allowed(mail), cx);
         apart::bar(cx)
             .child(
                 row()
                     .flex_1()
-                    .child(row().occlude().gap(px(4.)).children(acts)),
+                    .child(row().occlude().gap(px(8.)).children(acts)),
             )
-            .child(row().occlude().pr(px(8.)).gap(px(4.)).children(fold))
+            .child(row().occlude().pr(px(8.)).child(unread))
             .into_any_element()
     }
     /// Whether the conversation has a window of its own.
@@ -398,39 +375,22 @@ impl Reading {
         }
     }
 
-    fn draw_subject(&self, thread: &Thread, cx: &mut Context<Self>) -> Div {
-        let paint = cx.paint();
-        let mail = self.mail.upgrade();
-        let labels = mail.map_or(vec![], |mail| mail.read(cx).labels.clone());
-        let carried = labels.into_iter().filter(|label| {
-            let mut all = thread.messages.iter();
-            all.any(|one| one.labels.iter().flatten().any(|id| *id == label.id))
-        });
-        let chips = carried.map(|label| {
-            chip(
-                label.name,
-                paint.secondary_container,
-                paint.on_secondary_container,
-            )
-        });
-        row()
+    fn draw_subject(&self, thread: &Thread, cx: &App) -> Div {
+        div()
+            .relative()
             .flex_none()
-            .flex_wrap()
-            .gap(px(8.))
-            .py(px(12.))
-            .px(px(EDGE))
-            .border_b_1()
-            .border_color(paint.divider_soft)
-            .child(
-                div()
-                    .min_w_0()
-                    .text_size(px(20.))
-                    .line_height(px(28.))
-                    .font_weight(FontWeight::BOLD)
-                    .child(list::subject(&thread.subject, cx)),
-            )
-            .children(chips.collect::<Vec<_>>())
+            .pt(px(4.))
+            .pb(px(16.))
+            .pl(px(self.inset()))
+            .pr(px(EDGE))
+            .text_size(px(22.))
+            .line_height(px(28.))
+            .child(list::subject(&thread.subject, cx))
             .named("subject")
+    }
+    /// Where the words begin: beside the pictures, or under them where there is little room.
+    pub(crate) fn inset(&self) -> f32 {
+        if self.slim { EDGE } else { EDGE + INSET }
     }
 }
 
@@ -454,44 +414,56 @@ impl Render for Reading {
             }
             Loaded::Ready(thread) => {
                 let thread = thread.clone();
-                let first = self.first_to_read();
                 let messages: Vec<_> = thread
                     .messages
                     .iter()
                     .enumerate()
                     .map(|(at, message)| self.draw_message(at, message, cx))
                     .collect();
-                if !self.placed && first > 0 {
-                    // The message that was opened, or the first that is new, comes into view.
+                let help = self.help.clone();
+                let before = 1 + usize::from(help.is_some());
+                let at = thread
+                    .messages
+                    .iter()
+                    .position(|one| one.id == self.message);
+                if std::mem::take(&mut self.seeks)
+                    && let Some(at) = at.filter(|at| *at > 0)
+                {
                     let scroll = self.scroll.clone();
                     window.on_next_frame(move |window, _| {
-                        begin_with(&scroll, first);
+                        begin_with(&scroll, before + at);
                         window.refresh();
                     });
                 }
-                self.placed = true;
                 column()
                     .id("conversation")
                     .size_full()
                     .track_scroll(&self.scroll)
                     .overflow_y_scroll()
+                    .child(self.draw_subject(&thread, cx))
+                    .children(help)
                     .children(messages)
-                    .children(self.help.clone().map(|help| help.into_any_element()))
                     .children(self.draw_answers(&thread, cx))
                     // Room for what is said at the bottom of the window.
                     .child(div().flex_none().h(px(88.)))
                     .into_any_element()
             }
         };
-        // The subject stays while the messages under it move.
-        let subject = self.thread.ready().cloned();
-        let subject = subject.map(|thread| self.draw_subject(&thread, cx));
         column()
             .relative()
             .size_full()
             .bg(paint.surface)
+            .child(measured(
+                |this: &mut Self, room, cx| {
+                    let slim = room.width < px(SLIM);
+                    if this.slim != slim {
+                        this.slim = slim;
+                        cx.notify();
+                    }
+                },
+                cx,
+            ))
             .children((!self.is_apart(cx)).then(|| self.draw_tools(cx)))
-            .children(subject)
             .child(
                 div()
                     .relative()
@@ -505,15 +477,6 @@ impl Render for Reading {
 }
 
 impl Reading {
-    fn first_to_read(&self) -> usize {
-        let messages = self.messages();
-        let mut all = messages.iter();
-        let new = all.position(|one| self.unfolded.get(&one.id) == Some(&true));
-        let opened = || messages.iter().position(|one| one.id == self.message);
-        new.or_else(opened)
-            .unwrap_or(messages.len().saturating_sub(1))
-    }
-
     /// The buttons under the last message. A message to a group can be answered to the group or to who wrote it.
     fn draw_answers(&self, thread: &Thread, cx: &mut Context<Self>) -> Option<Div> {
         let last = thread
@@ -521,16 +484,7 @@ impl Reading {
             .iter()
             .rev()
             .find(|one| one.draft != Some(true))?;
-        let sends = self.of_mailbox(cx, |mailbox| mailbox.rights.send_as == Some(true));
-        if sends != Some(true) {
-            let note = quiet(cx.text("mail.web.readOnly"), cx);
-            let place = div()
-                .relative()
-                .px(px(EDGE))
-                .pl(px(EDGE + INSET))
-                .py(px(16.));
-            return Some(place.child(note).named("read-only"));
-        }
+        let sends = self.sends(cx);
         let groups = last.group_addresses.as_deref().unwrap_or_default();
         let mut answers: Vec<(String, &str, SharedString, Start)> = vec![];
         let reply = |to: Option<&String>| Start::Reply {
@@ -590,37 +544,27 @@ impl Reading {
             cx.text("mail.web.forward"),
             forward,
         ));
-        let paint = cx.paint();
-        let answers = answers.into_iter().enumerate();
-        let buttons = answers.map(|(at, (name, icon, text, start))| {
-            small_button(SharedString::from(name.clone()))
-                .icon(glyph(icon).size(px(16.)))
-                .worded(text)
-                // The usual answer leads.
-                .when(at == 0, |first| {
-                    let ground = paint.primary_container;
-                    let hover = over(paint.on_primary_container, 0.08, ground);
-                    let variant = ButtonCustomVariant::new(cx)
-                        .foreground(paint.on_primary_container)
-                        .hover(hover)
-                        .active(hover);
-                    first.custom(variant).bg(ground)
-                })
+        let buttons = answers.into_iter().map(|(name, icon, text, start)| {
+            button(SharedString::from(name.clone()))
+                .icon(glyph(icon).size(px(20.)))
+                .label(text)
+                .disabled(!sends)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.answer(start.clone(), window, cx);
                 }))
                 .named(name)
         });
         let buttons: Vec<_> = buttons.collect();
+        let why = (!sends).then(|| quiet(cx.text("mail.web.readOnly"), cx).named("read-only"));
         Some(
-            row()
-                .flex_wrap()
-                .gap(px(8.))
-                .pl(px(EDGE + INSET))
+            column()
+                .relative()
+                .gap(px(4.))
+                .pl(px(self.inset()))
                 .pr(px(EDGE))
-                .pt(px(4.))
-                .pb(px(16.))
-                .children(buttons),
+                .pt(px(16.))
+                .child(row().flex_wrap().gap(px(8.)).children(buttons))
+                .children(why),
         )
     }
 }

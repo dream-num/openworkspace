@@ -16,10 +16,7 @@ impl Walk {
     pub fn read(&mut self) {
         self.open("Re: Rollout in January");
         self.tour.shot("conversation");
-        self.tour.click("fold");
-        self.tour.pass(Duration::from_millis(400));
-        self.tour.shot("conversation-unfolded");
-        self.tour.scroll("details 4", 5000.);
+        self.tour.scroll("subject", 5000.);
         self.tour.pass(Duration::from_millis(300));
         self.tour.shot("conversation-plan");
         self.back();
@@ -39,8 +36,7 @@ impl Walk {
         self.files();
     }
 
-    /// Conversations in windows of their own: by a double click in the list, and from their head. What is written in one
-    /// is kept when it closes.
+    /// A conversation in a window of its own, by a double click in the list. What is written in it is kept when it closes.
     fn apart(&mut self) {
         let subject = "Lunch on Thursday?";
         let line = format!("message {subject}");
@@ -65,15 +61,6 @@ impl Walk {
         assert_eq!(drafts.len(), 1, "{drafts:?}");
         let input = json!({ "mailbox": MINE, "draft": drafts[0]["id"] });
         self.call("mail.draft.discard", input);
-
-        self.open(subject);
-        self.tour.click("mail-apart");
-        self.tour.wait_gone("to-list");
-        self.tour.turn_to(1);
-        self.tour.wait("subject");
-        self.tour.keys("secondary-w");
-        self.tour.turn_to(0);
-        self.tour.until("one window", windows);
     }
 
     /// The list, a conversation, the assistant beside it and what is being written, in a small window.
@@ -87,7 +74,8 @@ impl Walk {
         self.tour.pass(Duration::from_millis(500));
         self.tour.shot("panel");
         self.tour.click("close-panel");
-        self.tour.wait("reply");
+        self.tour.wait_gone("question");
+        self.tour.scroll("subject", 5000.);
         self.tour.click("reply");
         self.tour.wait("body");
         self.tour.pass(Duration::from_millis(500));
@@ -135,15 +123,8 @@ impl Walk {
         self.tour.pass(Duration::from_millis(300));
         self.tour.shot("remote-shown");
         let tour = &mut self.tour;
-        tour.click("details 0");
-        tour.wait("details");
-        tour.shot("details");
-        tour.click("details 0");
         tour.click("open star 0");
-        tour.click("message-menu 0");
-        tour.pass(Duration::from_millis(300));
-        tour.shot("message-menu");
-        tour.click("show-original");
+        tour.click("show-original 0");
         tour.wait("original");
         tour.pass(Duration::from_millis(400));
         tour.shot("original");
@@ -159,8 +140,7 @@ impl Walk {
         self.tour.keys("escape");
         self.tour.wait_gone("original");
         let tour = &mut self.tour;
-        tour.click("message-menu 0");
-        tour.click("block");
+        tour.click("block 0");
         tour.wait("confirm");
         tour.shot("block");
         tour.keys("escape");
@@ -210,19 +190,12 @@ impl Walk {
         let path = self.folder.join("notes.txt");
         let tour = &mut self.tour;
         tour.answer([path.clone()]);
-        tour.click("file-menu notes.txt");
-        tour.pass(Duration::from_millis(300));
-        tour.shot("file-menu");
-        tour.click("file-save");
+        tour.click("file-save notes.txt");
         self.saved(&path);
         self.tour.shot("file-saved");
-        self.tour.click("file-menu notes.txt");
-        self.tour.click("file-drive");
-        self.tour.pass(Duration::from_millis(1200));
-        self.tour.shot("file-in-drive");
         self.back();
         self.open("Photos from the site visit");
-        self.tour.scroll("details 0", 900.);
+        self.tour.scroll("subject", 900.);
         self.tour.click("file site-photo.png");
         self.tour.wait("look");
         self.tour.pass(Duration::from_millis(500));

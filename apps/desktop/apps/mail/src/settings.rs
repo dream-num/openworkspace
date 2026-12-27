@@ -20,24 +20,29 @@ use ows_api::mail::{
 };
 use ows_ui::{
     Answer, CallError, Calls, Loaded, Named, Paints, Words,
-    parts::{Ask, button, column, failed, field, menu_item, quiet, side_button, waiting},
-    pick::choice_button,
+    parts::{Ask, button, column, failed, field, menu_item, side_button, waiting},
+    pick::choice_field,
 };
 
 /// How long a mail can be taken back, in seconds.
 const SECONDS: [i64; 5] = [5, 10, 15, 20, 30];
 /// As long as a signature may be.
 const LONGEST: usize = 2047;
+/// How wide most of the dialogs are.
+const WIDE: f32 = 640.;
 
 /// A dialog of the settings.
 trait Sheet: Render + Sized {
+    /// Whether there is something to save. Until then its button waits.
+    fn ready(&self, cx: &App) -> bool;
     fn save(&mut self, window: &mut Window, cx: &mut Context<Self>);
 }
 /// Shows one with a button that saves. It closes when the server has taken it.
-fn show<V: Sheet>(title: &str, view: Entity<V>, window: &mut Window, cx: &mut App) {
-    let shown = view.clone();
+fn show<V: Sheet>(title: &str, width: f32, view: Entity<V>, window: &mut Window, cx: &mut App) {
+    let (shown, ready) = (view.clone(), view.clone());
     Ask::new(cx.text(title), cx.text("mail.vacation.save"))
-        .width(520.)
+        .width(width)
+        .ready(move |cx| ready.read(cx).ready(cx))
         .open(
             move |_, _| shown.clone().into_any_element(),
             move |window, cx| {
@@ -49,17 +54,21 @@ fn show<V: Sheet>(title: &str, view: Entity<V>, window: &mut Window, cx: &mut Ap
         );
 }
 /// Shows one that has nothing to save.
-fn look<V: Render>(title: &str, view: Entity<V>, window: &mut Window, cx: &mut App) {
+fn look<V: Render>(title: &str, width: f32, view: Entity<V>, window: &mut Window, cx: &mut App) {
     let (title, close) = (cx.text(title), cx.text("mail.read.close"));
     window.open_dialog(cx, move |dialog, _, _| {
         let close = button("close-settings")
             .label(close.clone())
             .on_click(|_, window, cx| window.close_dialog(cx))
             .named("close-settings");
-        crate::framed(dialog, title.clone(), 560.)
+        crate::framed(dialog, title.clone(), width)
             .child(view.clone())
             .footer(ows_ui::parts::row().w_full().justify_end().child(close))
     });
+}
+/// How high what scrolls in a dialog may be: its title and its buttons stay in the window.
+fn room(window: &Window) -> gpui::Pixels {
+    (window.viewport_size().height - px(190.)).max(px(200.))
 }
 /// Whether somebody else changed it meanwhile: it is read again before it is saved.
 fn is_stale(error: &CallError) -> bool {
@@ -98,7 +107,7 @@ impl Mail {
                 true,
                 |_, window, cx| {
                     let view = cx.new(UndoTime::new);
-                    show("mail.undo.title", view, window, cx);
+                    show("mail.undo.title", 440., view, window, cx);
                 },
             ),
             (
@@ -108,7 +117,7 @@ impl Mail {
                 own,
                 |mailbox, window, cx| {
                     let view = cx.new(|cx| Signature::new(mailbox.address.clone(), window, cx));
-                    show("mail.signature.title", view, window, cx);
+                    show("mail.signature.title", WIDE, view, window, cx);
                 },
             ),
             (
@@ -119,7 +128,7 @@ impl Mail {
                 |mailbox, window, cx| {
                     let view =
                         cx.new(|cx| vacation::Vacation::new(mailbox.address.clone(), window, cx));
-                    show("mail.vacation.title", view, window, cx);
+                    show("mail.vacation.title", WIDE, view, window, cx);
                 },
             ),
             (
@@ -130,7 +139,7 @@ impl Mail {
                 |mailbox, window, cx| {
                     let view =
                         cx.new(|cx| imports::Imports::new(mailbox.address.clone(), window, cx));
-                    look("mail.import.personalTitle", view, window, cx);
+                    look("mail.import.personalTitle", 560., view, window, cx);
                 },
             ),
             (
@@ -141,7 +150,7 @@ impl Mail {
                 |mailbox, window, cx| {
                     let view =
                         cx.new(|cx| blocked::Blocks::new(mailbox.address.clone(), window, cx));
-                    look("mail.blocked.title", view, window, cx);
+                    look("mail.blocked.title", WIDE, view, window, cx);
                 },
             ),
             (
@@ -152,7 +161,7 @@ impl Mail {
                 |mailbox, window, cx| {
                     let view =
                         cx.new(|cx| access::Access::new(mailbox.address.clone(), window, cx));
-                    look("mail.access.title", view, window, cx);
+                    look("mail.access.title", WIDE, view, window, cx);
                 },
             ),
             (
@@ -162,7 +171,7 @@ impl Mail {
                 native,
                 |mailbox, window, cx| {
                     let view = cx.new(|cx| access::Aliases::new(mailbox.address.clone(), cx));
-                    look("mail.aliases.title", view, window, cx);
+                    look("mail.aliases.title", WIDE, view, window, cx);
                 },
             ),
         ];
@@ -215,6 +224,12 @@ impl UndoTime {
     }
 }
 impl Sheet for UndoTime {
+    fn ready(&self, _: &App) -> bool {
+        let saved = self.saved.ready();
+        saved.is_some_and(|saved| {
+            saved.locked_reason.is_none() && saved.personal_seconds != self.seconds
+        })
+    }
     fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(saved) = self
             .saved
@@ -273,24 +288,19 @@ impl Render for UndoTime {
                     let choices = std::iter::once((None, inherit)).chain(own).collect();
                     let view = cx.entity();
                     let choose =
-                        choice_button("undo-time", &self.seconds, choices, move |to, _, cx| {
+                        choice_field("undo-time", &self.seconds, choices, move |to, _, cx| {
                             view.update(cx, |this, cx| {
                                 this.seconds = to;
                                 cx.notify();
                             });
                         });
-                    field(
-                        cx.text("mail.undo.period"),
-                        ows_ui::parts::row().child(choose),
-                        cx,
-                    )
-                    .into_any_element()
+                    field(cx.text("mail.undo.period"), choose, cx).into_any_element()
                 }
             }
         };
         column()
             .gap(px(12.))
-            .child(quiet(cx.text("mail.undo.help"), cx))
+            .child(cx.text("mail.undo.help"))
             .child(inside)
             .children(wrong(self.problem.clone(), cx))
     }
@@ -339,6 +349,10 @@ impl Signature {
     }
 }
 impl Sheet for Signature {
+    fn ready(&self, cx: &App) -> bool {
+        let saved = self.saved.ready();
+        saved.is_some_and(|(_, saved)| *saved != *self.text.read(cx).value())
+    }
     fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some((state, saved)) = self.saved.ready() else {
             return;
@@ -386,7 +400,7 @@ impl Render for Signature {
         };
         column()
             .gap(px(12.))
-            .child(quiet(cx.text_with("mail.signature.help", &mailbox), cx))
+            .child(cx.text_with("mail.signature.help", &mailbox))
             .child(inside)
             .children(wrong(self.problem.clone(), cx))
     }

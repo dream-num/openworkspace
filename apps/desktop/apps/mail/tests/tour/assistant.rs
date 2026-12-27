@@ -24,19 +24,24 @@ impl Walk {
         tour.wait("body");
         tour.pass(Duration::from_millis(500));
         tour.shot("times-reply");
-        tour.click("discard");
-        tour.wait("confirm");
-        tour.click("confirm");
-        tour.wait_gone("composer");
+        self.discard();
+        let tour = &mut self.tour;
         tour.click("close times");
         tour.click("suggest-replies");
         tour.wait("replies");
         tour.pass(Duration::from_millis(300));
         tour.shot("replies");
+        tour.click("open-reply 1");
+        tour.wait("body");
+        tour.pass(Duration::from_millis(500));
+        tour.shot("reply-opened");
+        self.discard();
+        let tour = &mut self.tour;
         tour.click("save-reply 1");
         tour.pass(Duration::from_millis(700));
         tour.shot("reply-saved");
-        // The kept answer stands in the conversation as a draft, and is written on from there.
+        // The kept answer stands in the conversation as a draft, below what is offered, and is written on from there.
+        tour.click("close replies");
         tour.wait("write-on 1");
         tour.click("write-on 1");
         tour.wait("body");
@@ -48,14 +53,6 @@ impl Walk {
         tour.click("confirm");
         tour.wait_gone("composer");
         tour.wait_gone("write-on 1");
-        tour.click("open-reply 1");
-        tour.wait("body");
-        tour.pass(Duration::from_millis(500));
-        tour.shot("reply-opened");
-        tour.click("discard");
-        tour.wait("confirm");
-        tour.click("confirm");
-        tour.wait_gone("composer");
         // The conversation has the way to the questions as well.
         tour.click("ask-mail");
         tour.wait("question");

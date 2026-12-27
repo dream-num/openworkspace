@@ -1,6 +1,6 @@
-//! The list of messages: one line each while nothing is open, and three beside an open conversation or in a small
-//! window.
+//! The list of messages: one line each while nothing is open, and two beside an open conversation or in a small window.
 
+mod files;
 mod rows;
 
 use crate::{
@@ -8,26 +8,24 @@ use crate::{
     act::{Act, acts},
     known::Mailbox,
     mailboxes::{ALL, waits},
-    pages::Key,
-    side::able,
+    pages::{Key, PAGE},
 };
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, IntoElement, SharedString, Window, div, prelude::*,
-    px,
+    AnyElement, App, ClickEvent, Context, Div, IntoElement, Pixels, SharedString, Size, Window,
+    div, prelude::*, px,
 };
-use gpui_component::{
-    Disableable, Selectable, button::ButtonVariants, checkbox::Checkbox, menu::DropdownMenu,
-};
+use gpui_component::{Disableable, Selectable, button::ButtonVariants, checkbox::Checkbox};
 use ows_ui::{
     Loaded, Named, Paints, Route, Words,
     pane::Room,
     parts::{
         Worded, banner, button, column, empty, failed, glyph, heading, icon_button, icon_mark,
-        main_head, quiet, row, small_button, waiting_rows,
+        main_head, row, small_button, waiting_rows,
     },
     pieces,
     workspace::open_in_browser,
 };
+use rows::Rows;
 
 /// The assistant's panel beside the mail.
 pub(crate) const PANEL: Room = Room {
@@ -36,8 +34,10 @@ pub(crate) const PANEL: Room = Room {
     most: 560.,
     content: 360.,
 };
-/// The least in which one line holds the sender, the subject, the files and the time.
+/// The least in which one line holds the sender, the subject and the time.
 const LINE: f32 = 640.;
+/// How high the bar over the rows is.
+const BAR: f32 = 48.;
 
 impl Mail {
     pub(crate) fn draw_main(&mut self, cx: &mut Context<Self>) -> AnyElement {
@@ -51,13 +51,20 @@ impl Mail {
                 .unwrap_or_else(|| waiting_rows(8))
                 .into_any_element();
         }
-        let narrow = self.reading.is_some();
-        let narrow = narrow || self.list_at.room().is_some_and(|room| room < px(LINE));
+        let room = match self.reading {
+            Some(_) => self.list_at.wide(),
+            None => self.list_at.room(),
+        };
+        let room = room.map_or(LINE, f32::from);
+        let narrow = self.reading.is_some() || room < LINE;
+        let rows = Rows { narrow, room };
+        self.lay_out(rows, cx);
         let list = column()
             .size_full()
             .min_w_0()
-            .children(self.draw_notes(cx))
-            .child(self.draw_rows(narrow, cx));
+            .children(self.draw_waits(cx))
+            .child(self.draw_bar(cx))
+            .child(self.draw_rows(rows, cx));
         // Without room for both, the conversation stands in the list's place.
         let (content, list) = match self.reading.clone() {
             Some(reading) => (reading.into_any_element(), Some(list.into_any_element())),
@@ -137,27 +144,14 @@ impl Mail {
     fn draw_head(&self, cx: &mut Context<Self>) -> Div {
         // Beside the workspace's assistant the questions open in that one.
         let helps = !self.within && self.asks(cx).is_some();
-        let many = self.chosen.len();
-        let head = main_head(cx).children(self.draw_choose_all(cx));
-        // What is chosen takes the place of the list's name, and what can be done with it stands beside it: the rows
-        // stay where they are when the first is ticked.
-        let head = if many > 0 {
-            head.bg(cx.paint().primary_container.opacity(0.4))
-                .child(
-                    heading(cx.text_with("mail.files.chosen", &[("count", many.into())]))
-                        .flex_none(),
-                )
-                .child(self.draw_acts(cx))
-        } else {
-            head.child(
+        main_head(cx)
+            .child(
                 div()
                     .max_w(px(260.))
                     .min_w_0()
                     .child(heading(self.title(cx))),
             )
-            .children((self.pages.is_known()).then(|| quiet(self.pages.total().to_string(), cx)))
-        };
-        head.child(div().flex_1())
+            .child(div().flex_1())
             .child(self.draw_search(cx))
             .children(helps.then(|| {
                 icon_mark(
@@ -169,25 +163,98 @@ impl Mail {
                 .on_click(cx.listener(|this, _, window, cx| this.turn_panel(window, cx)))
                 .named("assistant-panel")
             }))
+    }
+
+    /// The bar over the rows: what is done with those that are chosen, what the folder keeps, and which of all messages
+    /// are on the screen.
+    fn draw_bar(&self, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let note = match self.view {
+            View::Trash => Some("mail.web.trashNote"),
+            View::Spam => Some("mail.web.spamNote"),
+            _ => None,
+        };
+        let total = self.pages.total();
+        let page = self.page();
+        let last = total.saturating_sub(1) / PAGE;
+        let range = (total > 0).then(|| {
+            let first = page * PAGE;
+            let given = [
+                ("first", (first + 1).into()),
+                ("last", (first + PAGE).min(total).into()),
+                ("total", total.into()),
+            ];
+            cx.text_with("mail.web.range", &given)
+        });
+        let choose = self.draw_choose_all(cx);
+        let acts = (!self.chosen.is_empty()).then(|| self.draw_acts(cx));
+        let turn = |id, icon, text, off, to| {
+            icon_button(id, icon, cx.text(text))
+                .disabled(off)
+                .on_click(cx.listener(move |this, _, _, cx| this.turn_to(to, cx)))
+                .named(id)
+        };
+        row()
+            .flex_none()
+            .h(px(BAR))
+            .pl(px(10.))
+            .pr(px(16.))
+            .child(choose)
+            .children(acts)
             .child(
-                icon_button("refresh", "refresh", cx.text("mail.web.refresh"))
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.read(cx);
-                        this.refresh(cx);
-                    }))
-                    .named("refresh"),
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .px(px(8.))
+                    .truncate()
+                    .text_color(paint.on_surface_variant)
+                    .children(note.map(|note| ows_ui::cut::cut(cx.text(note)))),
             )
+            .children(range.map(|range| {
+                div()
+                    .relative()
+                    .flex_none()
+                    .mx(px(8.))
+                    .text_size(px(12.))
+                    .text_color(paint.on_surface_muted)
+                    .child(range)
+                    .named("range")
+            }))
+            .child(turn(
+                "newer",
+                "chevron_left",
+                "mail.web.newer",
+                page == 0,
+                page.saturating_sub(1),
+            ))
+            .child(turn(
+                "older",
+                "chevron_right",
+                "mail.web.older",
+                page >= last,
+                page + 1,
+            ))
+    }
+    /// The list has no pages to turn: it is read on as it is scrolled. The bar says which fifty are on the screen.
+    fn page(&self) -> usize {
+        let (down, room) = (-self.scroll.offset().y, self.scroll.bounds().size.height);
+        page(&self.heights, down, room)
+    }
+    fn turn_to(&mut self, page: usize, cx: &mut Context<Self>) {
+        let at = (page * PAGE).min(self.pages.len().saturating_sub(1));
+        // Set here and not by `scroll_to_item`, which moves the list only after the bar was drawn with the old place.
+        let down: Pixels = self.heights[..at].iter().map(|row| row.height).sum();
+        self.scroll.set_offset(gpui::point(px(0.), -down));
+        cx.notify();
     }
 
     /// The box over those of the rows, which chooses all that are here or none.
-    fn draw_choose_all(&self, cx: &mut Context<Self>) -> Option<Div> {
-        if self.pages.len() == 0 {
-            return None;
-        }
+    fn draw_choose_all(&self, cx: &mut Context<Self>) -> Div {
         let many = self.chosen.len();
         let here = self.pages.here().count();
         let all = Checkbox::new("choose-all")
             .accessibility_label(cx.text("mail.files.selectPage"))
+            .disabled(here == 0)
             .checked(many > 0 && many == here)
             .indeterminate(many > 0 && many < here)
             .on_change(cx.listener(|this, on: &bool, _, cx| {
@@ -199,7 +266,13 @@ impl Mail {
                 }
                 cx.notify();
             }));
-        Some(div().relative().flex_none().child(all).named("choose-all"))
+        row()
+            .relative()
+            .flex_none()
+            .w(px(32.))
+            .justify_center()
+            .child(all)
+            .named("choose-all")
     }
 
     /// What is done with those that are chosen.
@@ -215,8 +288,10 @@ impl Mail {
             .iter()
             .next()
             .and_then(|key| self.mailbox_of(&key.0));
-        let labels = mailbox.is_some_and(|mailbox| able(mailbox, "labels").is_ok());
-        let buttons = acts(mailbox, &self.view, unread).into_iter().map(|act| {
+        let buttons = acts(mailbox, &self.view, unread)
+            .into_iter()
+            .filter(|act| *act != Act::Spam);
+        let buttons = buttons.map(|act| {
             let (name, icon, text) = act.looks();
             icon_button(name, icon, cx.text(text))
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -224,69 +299,32 @@ impl Mail {
                 }))
                 .named(format!("all {name}"))
         });
-        let buttons: Vec<_> = buttons.collect();
-        let mail = cx.entity();
-        let label = (labels && self.mailbox != ALL).then(|| {
-            let chosen: Vec<_> = self.chosen.iter().map(|key| key.1.clone()).collect();
-            let carried = self
-                .pages
-                .here()
-                .filter(|(_, message)| chosen.contains(&message.id));
-            let carried: Vec<_> = carried
-                .map(|(_, message)| message.labels.clone().unwrap_or_default())
-                .collect();
-            div().relative().named("all label").child(
-                icon_button("label", "label", cx.text("mail.label.labels")).dropdown_menu(
-                    move |menu, _, cx| {
-                        Self::label_menu(&mail, chosen.clone(), carried.clone(), menu, cx)
-                    },
-                ),
-            )
-        });
         row()
             .flex_none()
-            .gap(px(4.))
-            .children(buttons)
-            .children(label)
-            .child(
-                icon_button("clear", "close", cx.text("mail.files.clear"))
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.chosen.clear();
-                        cx.notify();
-                    }))
-                    .named("clear"),
-            )
+            .gap(px(8.))
+            .px(px(2.))
+            .children(buttons.collect::<Vec<_>>())
     }
 
-    fn draw_notes(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let mut out = vec![];
+    /// That a mailbox waits to be connected again.
+    fn draw_waits(&self, cx: &mut Context<Self>) -> Option<Div> {
         let is_open = |mailbox: &&Mailbox| self.mailbox == ALL || self.mailbox == mailbox.address;
         let mut waiting = self.known().iter().filter(|mailbox| waits(mailbox));
-        if let Some(mailbox) = waiting.find(is_open) {
-            let given = [("address", (&mailbox.address).into())];
-            let strip = banner("error", cx.text_with("mail.web.reconnectSays", &given), cx);
-            out.push(
-                strip
-                    .relative()
-                    .child(
-                        small_button("reconnect")
-                            .icon(glyph("open_in_new").size(px(16.)))
-                            .worded(cx.text("mail.web.reconnect"))
-                            .on_click(|_, _, cx| {
-                                open_in_browser(&Route::of(["mail"]).with("setup", "1"), cx);
-                            })
-                            .named("reconnect"),
-                    )
-                    .into_any_element(),
-            );
-        }
-        let note = match self.view {
-            View::Trash => Some("mail.web.trashNote"),
-            View::Spam => Some("mail.web.spamNote"),
-            _ => None,
-        };
-        out.extend(note.map(|note| banner("info", cx.text(note), cx).into_any_element()));
-        out
+        let mailbox = waiting.find(is_open)?;
+        let given = [("address", (&mailbox.address).into())];
+        let strip = banner("error", cx.text_with("mail.web.reconnectSays", &given), cx);
+        Some(
+            strip.relative().child(
+                small_button("reconnect")
+                    .primary()
+                    .icon(glyph("open_in_new").size(px(16.)))
+                    .worded(cx.text("mail.web.reconnect"))
+                    .on_click(|_, _, cx| {
+                        open_in_browser(&Route::of(["mail"]).with("setup", "1"), cx);
+                    })
+                    .named("reconnect"),
+            ),
+        )
     }
 
     fn turn_chosen(&mut self, key: Key, cx: &mut Context<Self>) {
@@ -377,6 +415,27 @@ impl Mail {
     }
 }
 
+/// Which fifty of the list are on the screen: those of its first row, and the last ones at the end of the list, where
+/// their first may never come to the top.
+fn page(heights: &[Size<Pixels>], down: Pixels, room: Pixels) -> usize {
+    let mut under = px(0.);
+    let mut first = None;
+    for (at, row) in heights.iter().enumerate() {
+        under += row.height;
+        // A row that ends where the room begins is not seen; sums of heights are off by less than a pixel.
+        if first.is_none() && under > down + px(1.) {
+            first = Some(at);
+        }
+    }
+    let ends = down > px(0.) && down + room >= under - px(1.);
+    let at = if ends {
+        heights.len().saturating_sub(1)
+    } else {
+        first.unwrap_or(0)
+    };
+    at / PAGE
+}
+
 pub(crate) fn subject(subject: &str, cx: &App) -> SharedString {
     if subject.trim().is_empty() {
         cx.text("mail.web.noSubject")
@@ -410,4 +469,24 @@ pub(crate) fn star(
                 .disabled(disabled)
                 .on_click(turn),
         )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_bar_says_which_fifty_are_seen() {
+        let rows = vec![gpui::size(px(0.), px(40.)); 120];
+        let page = |down: f32| page(&rows, px(down), px(800.));
+        assert_eq!(page(0.), 0);
+        assert_eq!(page(1990.), 0);
+        // The bar turns to the fifty-first row by the sum of those before it, which is not exact.
+        assert_eq!(page(1999.9), 1);
+        assert_eq!(page(2000.), 1);
+        // The hundredth row comes no higher than here.
+        assert_eq!(page(4000.), 2);
+        assert_eq!(super::page(&[], px(0.), px(800.)), 0);
+        assert_eq!(super::page(&rows[..10], px(0.), px(800.)), 0);
+    }
 }
