@@ -1,6 +1,7 @@
 //! Mail that is written: a new one with everything in it, answers, drafts, files, and the ways it goes out.
 
 use crate::{MINE, Walk};
+use ows_ui::share::{self, Action, Shared};
 use serde_json::json;
 use std::time::Duration;
 
@@ -324,6 +325,27 @@ impl Walk {
         self.tour.shot("card-sent");
         self.back();
         self.folder("inbox");
+    }
+
+    /// A file that is shared by mail from another app: the letter waits here with its name and its card.
+    pub fn shared(&mut self) {
+        let name = format!("Handed on {}", self.mark);
+        let file = self.call("drive.folder.create", json!({ "name": name }));
+        let id = file["id"].as_str().unwrap().to_owned();
+        let shared = Shared::new(&id, "folder", &name);
+        self.tour
+            .update(move |window, cx| share::run(Action::Mail, shared, window, cx));
+        self.tour.wait(&format!("card {name}"));
+        self.tour.pass(Duration::from_millis(500));
+        self.tour.shot("shared");
+        self.address("to", GRACE);
+        self.tour.click("send");
+        self.tour.wait("access");
+        self.tour.click("confirm");
+        self.tour.wait_gone("composer");
+        self.arrives(&name);
+        self.away_said();
+        self.call("drive.file.trash", json!({ "id": id }));
     }
 
     /// One mail for each, with their own names in it.
