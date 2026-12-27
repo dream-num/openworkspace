@@ -16,6 +16,7 @@ use ows_ui::{
     said::{Kind, Said},
     tour::Tour,
 };
+use serde_json::Value;
 
 /// A place that says its name and the last address it was led to, as an app and as a panel.
 struct Plain(&'static str, String);
@@ -80,8 +81,8 @@ fn a_panel_beside_the_apps() {
     tour.wait("panel helper/one");
 
     // It stays as it is while the person goes elsewhere.
-    tour.update(|window, cx| ows_ui::open(Route::of(["settings", "look"]), window, cx));
-    tour.wait("settings look");
+    tour.update(|window, cx| ows_ui::open(Route::of(["settings", "personal"]), window, cx));
+    tour.wait("settings personal");
     tour.wait("panel helper/one");
     tour.update(|window, cx| ows_ui::open(Route::of(["plain"]), window, cx));
     tour.wait("app plain");
@@ -172,19 +173,39 @@ fn walk(look: &str, language: Language) {
     tour.click(&format!("account shell.look.{now}"));
     tour.keys("escape");
     tour.wait_gone("account-leave");
-    // By the keys alone: the person, what disturbs them, the settings.
+    // What the person writes about the product: looked at, and not sent.
+    tour.click("me");
+    tour.wait("account-leave");
+    tour.click("account-feedback");
+    tour.wait("feedback-cancel");
+    tour.click("summary");
+    tour.write("The list of rooms jumps");
+    tour.shot("feedback");
+    tour.click("feedback-cancel");
+    tour.wait_gone("feedback-cancel");
+    // By the keys alone: the person, what disturbs them, what they have not set up yet, the settings.
     tour.click("me");
     tour.wait("account-leave");
     tour.keys("down down down");
+    tour.pass(std::time::Duration::from_millis(900));
+    if tour.sees("account-first-time") {
+        tour.keys("down");
+    }
     tour.keys("enter");
-    tour.wait("settings account");
-    tour.shot("look");
+    tour.wait("save-profile");
+    tour.shot("personal");
+    sign(&mut tour);
     // The longest name of a mode is that of the system's: chosen, it stays within its card.
-    tour.click("settings look");
     tour.click("shell.look.auto");
     tour.shot("mode");
     tour.click(&format!("shell.look.{now}"));
+    tour.click("choose-portrait");
+    tour.wait("portrait 2");
+    tour.shot("portraits");
+    tour.click("choose-portrait");
+    tour.wait_gone("portrait 2");
     tour.click("settings language");
+    tour.wait("save-region");
     tour.shot("language");
     tour.click("settings notices");
     tour.shot("notices-settings");
@@ -211,13 +232,29 @@ fn walk(look: &str, language: Language) {
         tour.update(move |_, cx| Updates::pretend(state, cx));
         tour.shot(name);
     }
-    tour.click("settings account");
-    tour.shot("account");
     tour.click("sign-out");
     tour.wait("confirm");
     tour.shot("sign-out");
     tour.click("cancel");
     tour.wait_gone("confirm");
+}
+
+/// A person's line under their name is saved, and taken away again.
+fn sign(tour: &mut Tour) {
+    let kept = |tour: &mut Tour, line: Option<&'static str>| {
+        let api = tour.update(|_, cx| Workspace::of(cx).api.clone());
+        tour.until("the line under the name", |_| {
+            let who: Value = api.get("/workspace-api/identity/profile").ok()?;
+            (who["bio"].as_str().unwrap_or_default() == line.unwrap_or_default()).then_some(())
+        });
+    };
+    for line in [Some("Back on Monday"), None] {
+        tour.click("shell.profile.bio");
+        tour.keys("cmd-a backspace");
+        tour.write(line.unwrap_or_default());
+        tour.click("save-profile");
+        kept(tour, line);
+    }
 }
 
 /// What the window says of what the person did, and how the client stands with the system's notifications.

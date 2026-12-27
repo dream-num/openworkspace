@@ -279,7 +279,10 @@ fn kinds(look: &str, language: Language) {
     // What the client does: another look at once, and Admin in the browser.
     find(&mut tour);
     let (look, admin) = match language {
-        Language::Chinese => ("\u{5916}\u{89c2}", "\u{7ba1}\u{7406}\u{540e}\u{53f0}"),
+        Language::Chinese => (
+            "\u{5916}\u{89c2}",
+            "\u{7ba1}\u{7406}\u{63a7}\u{5236}\u{53f0}",
+        ),
         _ => ("appearance", "admin"),
     };
     tour.write(look);
@@ -450,7 +453,7 @@ fn states(look: &str, language: Language) {
     // as a file too: it is one line and leads to its app.
     find(&mut tour);
     gate.hold(&["chat.message.search"]);
-    tour.write("prepare the globex");
+    tour.write("assemble the canary");
     tour.keys("enter");
     gate.open();
     let at = place(&mut tour);

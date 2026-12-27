@@ -1,4 +1,7 @@
+identity.account.avatar.remove
+identity.account.avatar.set
 identity.account.get
+identity.account.profile.update
 identity.activity.list
 identity.activity.undo
 identity.agent.list
@@ -14,6 +17,7 @@ identity.connection.get
 identity.delegation.list
 identity.delegation.revoke
 identity.desktop.report
+identity.onboarding.get
 identity.passkey.remove
 identity.passkey.rename
 identity.password.remove

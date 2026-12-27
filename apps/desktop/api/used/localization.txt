@@ -1,2 +1,3 @@
 localization.preferences.get
+localization.preferences.reset
 localization.preferences.update

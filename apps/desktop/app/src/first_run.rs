@@ -393,6 +393,13 @@ impl FirstRun {
         }
     }
 
+    /// Where the person is connected, to begin there again.
+    pub fn connected_to(&self) -> Option<Connected> {
+        match &self.step {
+            Step::Connected(connected) => Some(Connected::clone(connected)),
+            _ => None,
+        }
+    }
     /// Whether the window is the first run's: always, but for someone who is connected.
     pub fn asks(&self) -> bool {
         !matches!(self.step, Step::Connected(_))

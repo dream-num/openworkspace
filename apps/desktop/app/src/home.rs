@@ -9,7 +9,7 @@ use gpui::{AnyView, Context, Entity, Render, Subscription, Window, div, prelude:
 use gpui_component::WindowExt;
 use ows_client::{Address, Api, Link, Store};
 use ows_computer::reports::Report;
-use ows_shell::{Begin, Ended, Setup, Shell, report};
+use ows_shell::{Begin, Ended, Setup, Shell, arrived, report};
 use ows_sync::link::DocumentLink;
 use ows_ui::{
     Paints, Route, Words, Workspace,
@@ -33,6 +33,8 @@ pub struct Home {
     report: Option<Report>,
     /// A link whose place opens once its workspace has.
     open: Option<Link>,
+    /// What the person sees first in the organization they went to.
+    first: Option<Route>,
     /// A document that was opened before the workspace was.
     document: Option<DocumentLink>,
     _connected: Subscription,
@@ -57,6 +59,7 @@ impl Home {
             setup: None,
             report: None,
             open: None,
+            first: None,
             document: None,
             _connected,
         }
@@ -83,7 +86,7 @@ impl Home {
 
     /// Opens the workspace the person is connected to.
     fn enter(&mut self, connected: &Connected, window: &mut Window, cx: &mut Context<Self>) {
-        self.close(window, cx);
+        self.close(false, window, cx);
         let api = Api::new(
             &self.services.client,
             connected.address.clone(),
@@ -106,7 +109,7 @@ impl Home {
                     let api = api.speaking(begin.language().unwrap_or(cx.language()).tag());
                     let shell = cx.new(|cx| Shell::new(api, store, begin, entries, window, cx));
                     let ended = cx.subscribe_in(&shell, window, |this, _, ended, window, cx| {
-                        this.leave(*ended, window, cx)
+                        this.leave(ended.clone(), window, cx)
                     });
                     this.shell = Some((shell, ended));
                     ows_web::get_editors(window, cx);
@@ -133,6 +136,10 @@ impl Home {
                     {
                         this.go(&place, window, cx);
                     }
+                    if let (Some(first), Some((shell, _))) = (this.first.take(), &this.shell) {
+                        shell.update(cx, |shell, cx| shell.go(first.clone(), window, cx));
+                        arrived(&first, cx);
+                    }
                     if let Some(document) = this.document.take() {
                         this.open_document(document, window, cx);
                     }
@@ -146,13 +153,16 @@ impl Home {
         .detach();
     }
 
-    /// Ends what is open, and what of it this computer has. Says whether anything was.
-    fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+    /// Ends what is open, and what of it this computer has, but where the person only `moves` to another organization
+    /// of theirs. Says whether anything was.
+    fn close(&mut self, moves: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.shell.take().is_none() {
             return false;
         }
         let workspace = Workspace::of(cx);
-        self.store.forget(&workspace.account());
+        if !moves {
+            self.store.forget(&workspace.account());
+        }
         self.store.forget(&workspace.api.address().to_string());
         window.close_all_dialogs(cx);
         // The shell's views may still be on their way out: the workspace ends after them.
@@ -161,13 +171,20 @@ impl Home {
     }
 
     fn leave(&mut self, ended: Ended, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.close(window, cx) {
+        let moves = matches!(ended, Ended::Moved(_));
+        if !self.close(moves, window, cx) {
             return;
         }
-        self.first_run.update(cx, |first_run, cx| match ended {
-            Ended::SignOut => first_run.sign_out(cx),
-            Ended::SignedOut => first_run.expired(cx),
-        });
+        match ended {
+            Ended::Moved(first) => {
+                self.first = first;
+                if let Some(connected) = self.first_run.read(cx).connected_to() {
+                    self.enter(&connected, window, cx);
+                }
+            }
+            Ended::SignOut => self.first_run.update(cx, FirstRun::sign_out),
+            Ended::SignedOut => self.first_run.update(cx, FirstRun::expired),
+        }
         cx.notify();
     }
 

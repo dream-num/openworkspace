@@ -1,11 +1,14 @@
 //! Pictures of any places of the client, to look at them and to lay them beside the page's: `OWS_SCREENS` names a file
 //! with a list of `{"name", "route", "clicks"}`, where `route` is the page's own address, `#/tasks`, and `clicks` what
-//! is clicked there first, by the names of the tour; `write some words` types and `pass 3` waits, as for a
-//! scroll bar to go. `OWS_LOOKS` are the palettes, such as
-//! `clear:light,clear:dark`, `OWS_LANGUAGE` the language, and `OWS_PART=1/4` takes every fourth place, so that several
-//! go at once. `OWS_NAMES` prints what can be clicked. It checks nothing: a place that is not there says so.
+//! is done there first. A name of the tour is clicked, and `hover`, `right`, `double` and `take` do that with one. What
+//! is taken goes `carry 200 40` and is let go with `drop`. `write some words` types, `keys escape` presses, `scroll desk
+//! 400` goes down, `pass 3` waits, as for a scroll bar to go, and `shot more` takes a picture on the way, after the
+//! place's own name. `OWS_LOOKS` are the palettes, such as `clear:light,clear:dark`, `OWS_LANGUAGE` the language,
+//! `OWS_SIZE` the window, `1440x900`, and `OWS_PART=1/4` takes every fourth place, so that several go at once.
+//! `OWS_NAMES` prints what can be clicked. It checks nothing: a place that is not there says so.
 
 use super::tour;
+use gpui::App;
 use gpui_component::WindowExt;
 use ows_ui::{Entry, Language, Route, open, tour::Tour};
 use std::{env, fs, time::Duration};
@@ -43,8 +46,53 @@ fn settle(tour: &mut Tour, long: u64) {
     tour.pass(Duration::from_millis(250));
 }
 
+/// Does one step of a place, or answers what it did not find.
+fn act(tour: &mut Tour, step: &str, screen: &str) -> Result<(), String> {
+    let find = |tour: &mut Tour, name: &str| {
+        let there = tour.names().iter().any(|one| one == name);
+        let found = there.then(|| name.to_owned()).or_else(|| tour.first(name));
+        found.ok_or_else(|| name.to_owned())
+    };
+    let number = |text: &str| text.parse::<f32>().expect("a number");
+    let (verb, rest) = step.split_once(' ').unwrap_or((step, ""));
+    match verb {
+        "write" => tour.write(rest),
+        "keys" => tour.keys(rest),
+        "pass" => tour.pass(Duration::from_secs_f32(number(rest))),
+        "shot" => {
+            tour.shot(&format!("{screen}-{rest}"));
+            return Ok(());
+        }
+        "hover" | "right" | "double" | "take" => {
+            let name = find(tour, rest)?;
+            match verb {
+                "hover" => tour.hover(&name),
+                "right" => tour.right_click(&name),
+                "double" => tour.double_click(&name),
+                _ => tour.take_up(&name),
+            }
+        }
+        "carry" => {
+            let (right, down) = rest.split_once(' ').expect("right and down");
+            tour.carry_by(number(right), number(down));
+        }
+        "drop" => tour.let_go(),
+        "scroll" => {
+            let (name, down) = rest.rsplit_once(' ').expect("what and how far");
+            let name = find(tour, name)?;
+            tour.scroll(&name, number(down));
+        }
+        _ => {
+            let name = find(tour, step)?;
+            tour.click(&name);
+        }
+    }
+    settle(tour, 400);
+    Ok(())
+}
+
 /// Takes the pictures of the places that the file of `OWS_SCREENS` names, with the apps of `entries`.
-pub fn screens(entries: fn() -> Vec<Entry>) {
+pub fn screens(entries: fn() -> Vec<Entry>, begin: fn(&mut App)) {
     let Ok(list) = env::var("OWS_SCREENS") else {
         return;
     };
@@ -57,10 +105,15 @@ pub fn screens(entries: fn() -> Vec<Entry>) {
     let looks = env::var("OWS_LOOKS").unwrap_or_else(|_| "clear:light,clear:dark".into());
     let language = env::var("OWS_LANGUAGE").unwrap_or_else(|_| "zh-CN".into());
     let language = Language::of([language]);
+    let size = env::var("OWS_SIZE").ok().map_or(SCREEN, |size| {
+        let (wide, high) = size.split_once('x').expect("a size, such as 1440x900");
+        (wide.parse().unwrap(), high.parse().unwrap())
+    });
     for look in looks.split(',') {
-        let Some(mut tour) = tour("screen", look, language, SCREEN, entries()) else {
+        let Some(mut tour) = tour("screen", look, language, size, entries()) else {
             return;
         };
+        tour.update(|_, cx| begin(cx));
         tour.wait("online");
         settle(&mut tour, 300);
         for screen in list.iter().skip(part - 1).step_by(of) {
@@ -74,19 +127,11 @@ pub fn screens(entries: fn() -> Vec<Entry>) {
             });
             tour.update(|window, cx| open(route, window, cx));
             settle(&mut tour, 700);
-            for click in &screen.clicks {
-                let named = tour.names().contains(click).then(|| click.clone());
-                if let Some(text) = click.strip_prefix("write ") {
-                    tour.write(text);
-                } else if let Some(seconds) = click.strip_prefix("pass ") {
-                    tour.pass(Duration::from_secs(seconds.parse().expect("seconds")));
-                } else if let Some(name) = named.or_else(|| tour.first(click)) {
-                    tour.click(&name);
-                } else {
-                    println!("{}: no {click} among {:?}", screen.name, tour.names());
+            for step in &screen.clicks {
+                if let Err(name) = act(&mut tour, step, &screen.name) {
+                    println!("{}: no {name} among {:?}", screen.name, tour.names());
                     break;
                 }
-                settle(&mut tour, 400);
             }
             if env::var("OWS_NAMES").is_ok() {
                 println!("{}: {:?}", screen.name, tour.names());

@@ -220,6 +220,57 @@ fn without_a_network() {
     drop(home);
 }
 
+/// Someone who belongs to two organizations, or to one while another invites them. They end where they began.
+#[test]
+#[ignore = "needs a person of two organizations"]
+fn to_another_organization_and_back() {
+    let Some((address, cookie)) = Tour::at() else {
+        return;
+    };
+    let address = ows_client::Address::parse(&address).unwrap().unencrypted();
+    let session = ows_client::testing::session(address, &cookie);
+    let vault = Arc::new(Memory(Mutex::new(Some(session))));
+    let store = Store::in_memory();
+    store.choose("computerOffered", &true);
+    let (mut tour, home) = open("organizations", Language::Chinese, &vault, &store);
+    let here = |tour: &mut Tour| {
+        tour.wait("online");
+        let here = tour.update(|_, cx| Workspace::of(cx).me.workspace.clone());
+        here.expect("an organization").id
+    };
+    let first = here(&mut tour);
+    let menu = |tour: &mut Tour| {
+        tour.click("me");
+        tour.wait("account-leave");
+        tour.pass(Duration::from_millis(800));
+    };
+    menu(&mut tour);
+    tour.shot("1-menu");
+    if tour.sees("account-join") {
+        tour.click("account-join");
+    } else {
+        let names = tour.names();
+        let other = names
+            .iter()
+            .find(|name| name.starts_with("account organization "));
+        tour.click(&other.expect("another organization").clone());
+    }
+    tour.wait_gone("account-leave");
+    tour.pass(Duration::from_secs(2));
+    let second = here(&mut tour);
+    assert_ne!(first, second);
+    menu(&mut tour);
+    tour.shot("2-there");
+    tour.click(&format!("account organization {first}"));
+    tour.wait_gone("account-leave");
+    tour.pass(Duration::from_secs(2));
+    assert_eq!(here(&mut tour), first);
+    menu(&mut tour);
+    assert!(tour.sees(&format!("account organization {second}")));
+    tour.shot("3-back");
+    drop(home);
+}
+
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn after_an_unexpected_end() {

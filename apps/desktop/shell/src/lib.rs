@@ -1,9 +1,13 @@
 //! The client once someone is signed in: the bar over the window, the apps on the left, what is open beside them,
 //! search, notifications and settings. It knows the apps only as the list it is given.
 
+use gpui::AppContext;
+use ows_ui::inside::{self, Inside};
+
 mod account;
 pub mod announce;
 mod computer;
+mod feedback;
 mod notices;
 pub mod report;
 mod search;
@@ -15,6 +19,7 @@ pub mod testing;
 pub mod updates;
 
 pub use computer::keeps_running;
+pub use settings::arrived;
 pub use setup::{Offered, Setup};
 pub use shell::{Appearance, Begin, Ended, Shell};
 
@@ -25,8 +30,13 @@ pub fn keys(cx: &mut gpui::App) {
     ows_ui::apart::keys(cx);
 }
 
-/// Adds the shell's texts. Called once, before a window opens.
+/// Adds the shell's texts, and what it draws inside an app. Called once, before a window opens.
 pub fn init() {
+    inside::add(Inside {
+        app: "notifications",
+        id: settings::told::NAME,
+        page: |_, cx| Box::new(cx.new(settings::told::Told::new)),
+    });
     ows_ui::texts::add(
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
@@ -44,6 +54,7 @@ mod tests {
                 include_str!("account.rs"),
                 include_str!("announce.rs"),
                 include_str!("computer.rs"),
+                include_str!("feedback.rs"),
                 include_str!("notices.rs"),
                 include_str!("report.rs"),
                 include_str!("search.rs"),
@@ -61,6 +72,11 @@ mod tests {
                 include_str!("search/shown.rs"),
                 include_str!("search/ways.rs"),
                 include_str!("settings.rs"),
+                include_str!("settings/list.rs"),
+                include_str!("settings/look.rs"),
+                include_str!("settings/profile.rs"),
+                include_str!("settings/region.rs"),
+                include_str!("settings/told.rs"),
                 include_str!("shell.rs"),
                 include_str!("shell/rail.rs"),
                 include_str!("updates.rs"),

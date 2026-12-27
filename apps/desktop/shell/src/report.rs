@@ -2,12 +2,12 @@
 //! 0139, item 10). The person reads all of it first, and nothing leaves the computer unless they say so.
 
 use gpui::{ClipboardItem, Context, Entity, Render, Window, div, prelude::*, px};
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::ScrollableElement};
+use gpui_component::{WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::identity::{DesktopReport, DesktopReportInput};
 use ows_computer::reports::Report;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace,
-    parts::{button, column, glyph, quiet, row, toast, toast_problem},
+    parts::{Waits, button, column, glyph, quiet, row, toast, toast_problem},
 };
 use url::Url;
 
@@ -128,7 +128,7 @@ impl Render for Ask {
                         button("send")
                             .primary()
                             .loading(self.sending)
-                            .disabled(self.sending)
+                            .waits(self.sending, cx)
                             .label(cx.text("shell.report.send"))
                             .on_click(cx.listener(|this, _, window, cx| this.send(window, cx)))
                             .named("report send")

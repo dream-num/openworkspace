@@ -1,487 +1,173 @@
-//! The client's settings: how it looks and which language it speaks, what it tells the person, and their account.
-//! What is about the person is kept in the workspace and holds on the page too; what is about this computer stays here.
+//! The settings: the page's list of them, and the parts the client draws itself. What is about the person is kept in the
+//! workspace and holds on the page too; what is about this computer stays here.
 
-use crate::{
-    announce::{CHOICE, NUMBER, System, WORDS},
-    computer::{Computer, line},
-    shell::{Appearance, Ended, palettes},
-};
+mod elsewhere;
+mod list;
+mod look;
+mod profile;
+mod region;
+pub(crate) mod told;
+
+pub use elsewhere::arrived;
+pub(crate) use elsewhere::{Elsewhere, Invitation};
+pub(crate) use list::{ATTENTION, Place, To, Whom, groups};
+
+use crate::{computer::Computer, shell::Ended};
 use gpui::{
-    AnyElement, AnyView, App, Context, Div, Entity, EventEmitter, FontWeight, Render, Role,
-    SharedString, Window, div, prelude::*, px, relative, rgba,
+    AnyElement, AnyView, App, Context, Div, Entity, EventEmitter, FontWeight, Render, SharedString,
+    Window, div, prelude::*, px,
 };
 use gpui_component::scroll::ScrollableElement;
+use list::{Part, named};
 use ows_api::{
-    localization::{
-        PreferencesGet, PreferencesGetInput, PreferencesGetOutput, PreferencesUpdate,
-        PreferencesUpdateInput,
-        preferences_update::{Changes, UiLocale},
-    },
-    notifications::{
-        PreferenceGet, PreferenceGetInput, PreferenceUpdate, PreferenceUpdateInput,
-        preference_get::App as Told,
-    },
+    identity::{OnboardingGet, OnboardingGetInput, OnboardingGetOutput},
+    localization::PreferencesGetOutput,
+    organization::{PeopleGet, PeopleGetInput, people_get::PeopleItem},
 };
-use ows_computer::notify::Allowed;
 use ows_ui::{
-    Calls, Loaded, Named, News, Paints, SettingsPart, Words, Workspace,
+    Calls, Entry, Named, News, Paints, SettingsPart, Words, Workspace, marks,
     offer::leave,
-    palette::PALETTES,
+    open,
     parts::{
-        Pressed, Worded, button, card, column, confirm, failed, glyph, heading, main_head, quiet,
-        row, side, side_head, side_row, small_button, switch, symbol, toast_problem, waiting_rows,
+        Worded, column, confirm, glyph, heading, main_head, quiet, row, side, side_head, side_row,
+        side_section, small_button, symbol,
     },
     people::person,
     pieces,
-    texts::Language,
 };
-use std::collections::HashMap;
+use profile::Profile;
+use region::Region;
+use std::{collections::HashMap, rc::Rc};
+use told::Told;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Part {
-    Look,
-    Language,
-    Notices,
-    Computer,
-    Account,
+/// What the menu under the person's picture says of them besides their name.
+#[derive(Clone, Debug, Default)]
+pub struct Standing {
+    /// Their department and their title.
+    pub details: Option<SharedString>,
+    /// How many steps of the first-time setup are left.
+    pub steps: usize,
+    pub is_guest: bool,
 }
-const PARTS: [(Part, &str, &str, &str); 5] = [
-    (Part::Look, "look", "palette", "shell.settings.look"),
-    (
-        Part::Language,
-        "language",
-        "language",
-        "shell.settings.language",
-    ),
-    (
-        Part::Notices,
-        "notices",
-        "notifications",
-        "shell.settings.notices",
-    ),
-    (
-        Part::Computer,
-        "computer",
-        "computer",
-        "shell.settings.computer",
-    ),
-    (Part::Account, "account", "person", "shell.settings.account"),
-];
+/// How wide the lines of the settings grow, with the room around them.
+const WIDTH: f32 = 832.;
 
 pub struct Settings {
-    part: Part,
-    /// The page of an app that is open instead of a part, and that app's view, made once.
-    added: Option<&'static str>,
+    entries: Rc<Vec<Entry>>,
+    /// Whether the workspace has a model, for what is only useful with one.
+    models: bool,
+    /// What is open of the list, by its id.
+    open: Place,
+    /// The views the apps bring, each made once.
     views: HashMap<&'static str, AnyView>,
-    preferences: PreferencesGetOutput,
-    told: Loaded<Vec<Told>>,
+    profile: Entity<Profile>,
+    look: Entity<look::Look>,
+    region: Entity<Region>,
+    told: Entity<Told>,
     computer: Entity<Computer>,
-    changing: bool,
+    pub standing: Standing,
+    pub elsewhere: Elsewhere,
     /// The keys of the menu under the person's picture.
     pub menu: gpui::FocusHandle,
-    _subscription: gpui::Subscription,
+    _subscriptions: Vec<gpui::Subscription>,
 }
 impl EventEmitter<Ended> for Settings {}
 
 impl Settings {
-    pub fn new(preferences: PreferencesGetOutput, _: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        preferences: PreferencesGetOutput,
+        entries: Rc<Vec<Entry>>,
+        models: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let hub = Workspace::hub(cx);
-        let _subscription = cx.subscribe(&hub, |this, _, news: &News, cx| match news {
-            News::Event(event) if event.kind == "notifications.preference.changed" => this.read(cx),
-            News::Reread => this.read(cx),
-            _ => {}
+        let heard = cx.subscribe_in(&hub, window, |this, _, news: &News, window, cx| {
+            let changed = |kind: &str| match news {
+                News::Event(event) => event.kind.starts_with(kind),
+                News::Reread => true,
+                _ => false,
+            };
+            if changed("localization.preferences.") {
+                this.region.update(cx, |region, cx| region.read(window, cx));
+            }
+            if changed("identity.account.") {
+                this.profile
+                    .update(cx, |profile, cx| profile.read(window, cx));
+            }
         });
-        if let Some(system) = System::of(cx) {
-            cx.observe(&system, |_, _, cx| cx.notify()).detach();
-        }
-        let mut this = Self {
-            part: Part::Look,
+        let region = cx.new(|cx| Region::new(preferences, &entries, window, cx));
+        region.update(cx, |region, cx| region.read(window, cx));
+        Self {
+            open: list::FIRST,
+            standing: Standing::default(),
+            elsewhere: Elsewhere::default(),
             menu: cx.focus_handle(),
-            added: None,
+            entries,
+            models,
             views: HashMap::new(),
-            preferences,
-            told: Loaded::Waiting,
+            profile: cx.new(|cx| Profile::new(window, cx)),
+            look: cx.new(|_| look::Look),
+            region,
+            told: cx.new(Told::new),
             computer: cx.new(Computer::new),
-            changing: false,
-            _subscription,
-        };
-        this.read(cx);
-        this
+            _subscriptions: vec![heard],
+        }
+    }
+
+    /// What the menu says of the person, asked when it opens.
+    pub fn read_standing(&mut self, cx: &mut Context<Self>) {
+        self.read_elsewhere(cx);
+        let me = Workspace::of(cx).me.clone();
+        self.standing.is_guest = me.workspace.is_some_and(|here| here.role == "guest");
+        if !self.standing.is_guest {
+            let ids = vec![me.user.id];
+            cx.call::<PeopleGet>(PeopleGetInput { ids }, |this, answer, _| {
+                let Ok(answer) = answer else { return };
+                this.standing.details = answer.people.first().and_then(details);
+            });
+        }
+        cx.call::<OnboardingGet>(OnboardingGetInput {}, |this, answer, _| {
+            this.standing.steps = answer.map_or(0, |answer| {
+                steps_left(&answer, this.standing.is_guest, this.models)
+            });
+        });
+    }
+
+    /// The groups of the list, for this person.
+    fn groups(&self, cx: &App) -> Vec<(&'static str, Vec<Place>)> {
+        let whom = Whom::of(Workspace::of(cx), self.models);
+        groups(&self.entries, &SettingsPart::all(cx), whom)
     }
 
     /// Opens one of the parts, the client's own or an app's, by its id: `settings/<part>`.
     pub fn show(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some((part, ..)) = PARTS.into_iter().find(|(_, own, ..)| *own == id) {
-            (self.part, self.added) = (part, None);
-        } else if let Some(part) = SettingsPart::all(cx).into_iter().find(|it| it.id == id) {
-            let view = || (part.view)(window, cx);
-            self.views.entry(part.id).or_insert_with(view);
-            self.added = Some(part.id);
+        let id = named(id);
+        let groups = self.groups(cx);
+        let mut places = groups.into_iter().flat_map(|(_, places)| places);
+        if let Some(place) = places.find(|place| place.id == id) {
+            self.press(place, window, cx);
         }
-        cx.notify();
     }
-
-    fn read(&mut self, cx: &mut Context<Self>) {
-        cx.read::<PreferenceGet>("", PreferenceGetInput::default(), |this, answer, _| {
-            this.told.take(answer.map(|answer| answer.apps));
-        });
-        cx.read::<PreferencesGet>("", PreferencesGetInput::default(), |this, answer, _| {
-            if let Ok(answer) = answer {
-                this.preferences = answer;
-            }
-        });
-    }
-
-    fn look(&mut self, change: impl FnOnce(&mut Appearance), cx: &mut Context<Self>) {
-        let store = Workspace::of(cx).store.clone();
-        let mut look = Appearance::kept(&store);
-        change(&mut look);
-        look.keep(&store);
-        look.apply(cx);
-        cx.notify();
-    }
-
-    /// The language is the person's in the whole workspace: the page and what the server writes follow.
-    fn speak(&mut self, language: Language, window: &Window, cx: &mut Context<Self>) {
-        if self.changing || language == cx.language() {
-            return;
+    fn press(&mut self, place: Place, window: &mut Window, cx: &mut Context<Self>) {
+        match place.to {
+            To::App(..) => return open(place.route(), window, cx),
+            To::Added(id) => self.make(id, window, cx),
+            To::Own(Part::Notices) => self.make(ATTENTION, window, cx),
+            To::Own(_) => {}
         }
-        self.changing = true;
-        let changes = Changes {
-            ui_locale: Some(UiLocale {
-                value: language.tag().to_owned(),
-                expected_version: self.preferences.preferences.ui_locale.version,
-            }),
-            ..Default::default()
-        };
-        let input = PreferencesUpdateInput {
-            changes,
-            ..Default::default()
-        };
-        cx.call_in::<PreferencesUpdate>(window, input, move |this, answer, window, cx| {
-            this.changing = false;
-            match answer {
-                Ok(_) => {
-                    this.read(cx);
-                    Workspace::speak(language, cx);
-                }
-                Err(error) => toast_problem(&error, window, cx),
-            }
-        });
+        self.open = place;
         cx.notify();
     }
-
-    fn tell(&mut self, app: String, on: bool, window: &Window, cx: &mut Context<Self>) {
-        for told in self.told.ready_mut().into_iter().flatten() {
-            if told.app == app {
-                told.in_app = on;
-            }
+    /// Makes the view an app brings, the first time it is opened.
+    fn make(&mut self, id: &'static str, window: &mut Window, cx: &mut Context<Self>) {
+        let part = SettingsPart::all(cx).into_iter().find(|part| part.id == id);
+        if let Some(part) = part.filter(|_| !self.views.contains_key(id)) {
+            let view = (part.view)(window, cx);
+            self.views.insert(id, view);
         }
-        let input = PreferenceUpdateInput {
-            app,
-            in_app: Some(on),
-            ..Default::default()
-        };
-        cx.call_in::<PreferenceUpdate>(window, input, |this, answer, window, cx| {
-            if let Err(error) = answer {
-                toast_problem(&error, window, cx);
-                this.read(cx);
-            }
-        });
-        cx.notify();
     }
 
-    fn look_part(&self, cx: &mut Context<Self>) -> Div {
-        let kept = Appearance::kept(&Workspace::of(cx).store);
-        let modes = [
-            ("shell.look.auto", None),
-            ("shell.look.light", Some(false)),
-            ("shell.look.dark", Some(true)),
-        ];
-        let now = PALETTES.iter().find(|palette| palette.id == kept.palette);
-        let now = now.unwrap_or(&PALETTES[0]);
-        let modes = modes.map(|(label, dark)| {
-            let window = match dark {
-                Some(dark) => row().child(miniature(now.colors(dark), true, true)),
-                // Half of each, as it is the one by day and the other by night.
-                None => row()
-                    .child(miniature(now.colors(false), true, false))
-                    .child(miniature(now.colors(true), false, true)),
-            };
-            sample(label, cx.text(label), window, kept.dark == dark, cx)
-                .named(label)
-                .on_click(cx.listener(move |this, _, _, cx| this.look(|look| look.dark = dark, cx)))
-        });
-        let dark = cx.global::<ows_ui::Look>().dark;
-        let palettes = palettes(cx).into_iter().zip(&PALETTES);
-        let palettes = palettes.map(|((id, name), palette)| {
-            let window = row().child(miniature(palette.colors(dark), true, true));
-            sample(id, name, window, kept.palette == id, cx)
-                .named(format!("palette {id}"))
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.look(|look| look.palette = id.to_owned(), cx)
-                }))
-        });
-        let palettes: Vec<_> = palettes.collect();
-        let part = |title: &str, lead: Option<&str>, samples: Div| {
-            let title = div().font_weight(FontWeight::BOLD).child(cx.text(title));
-            let lead = lead.map(|lead| quiet(cx.text(lead), cx));
-            ows_ui::parts::card(cx)
-                .p(px(16.))
-                .gap(px(12.))
-                .child(column().gap(px(2.)).child(title).children(lead))
-                // As many in a row for both, so that every window has one size.
-                .child(samples.grid().grid_cols(6).mx(px(-5.)).gap(px(8.)))
-        };
-        column()
-            .gap(px(16.))
-            .child(part("shell.look.mode", None, div().children(modes)))
-            .child(part(
-                "shell.look.palette",
-                Some("shell.look.here"),
-                div().children(palettes),
-            ))
-    }
-
-    fn language_part(&self, cx: &mut Context<Self>) -> Div {
-        let now = cx.language();
-        let locked = self.preferences.preferences.ui_locale.locked.is_some();
-        let languages: Vec<_> = Language::ALL
-            .into_iter()
-            .map(|language| {
-                pieces::segment(language.tag(), language.name(), now == language, cx)
-                    .when(locked, |one| one.opacity(0.6))
-                    .named(format!("language {}", language.tag()))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        if !locked {
-                            this.speak(language, window, cx);
-                        }
-                    }))
-            })
-            .collect();
-        let context = &self.preferences.context;
-        let zone = Workspace::of(cx)
-            .clock
-            .zone
-            .iana_name()
-            .unwrap_or("UTC")
-            .to_owned();
-        let lead = cx.text(if locked {
-            "shell.language.locked"
-        } else {
-            "shell.language.lead"
-        });
-        let languages = pieces::segments(cx).children(languages);
-        let language = cx.text("shell.settings.language");
-        let held = |id: &str, lead: Option<SharedString>, value: SharedString, cx: &App| {
-            pieces::choice(cx.text(id), lead, value, cx).into_any_element()
-        };
-        let format = &self.preferences.preferences.format_locale;
-        let follows = format.source == "default" && format.locked.is_none();
-        // What follows the language follows the one shown here, also where the workspace knows of no choice.
-        let format = if follows {
-            now.tag()
-        } else {
-            &context.format_locale
-        };
-        pieces::group(
-            None,
-            vec![
-                pieces::choice(language, Some(lead), languages, cx).into_any_element(),
-                held("shell.language.zone", None, zone.into(), cx),
-                held(
-                    "shell.language.format",
-                    follows.then(|| cx.text("shell.language.formatFollows")),
-                    ows_ui::texts::language_name(format),
-                    cx,
-                ),
-            ],
-            cx,
-        )
-    }
-
-    fn notices_part(&self, cx: &mut Context<Self>) -> Div {
-        let here = self.system_lines(cx);
-        let apps: AnyElement = match &self.told {
-            Loaded::Waiting => card(cx).child(waiting_rows(6)).into_any_element(),
-            Loaded::Failed(error) => {
-                failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
-            }
-            Loaded::Ready(apps) => {
-                let mut lines: Vec<_> = apps
-                    .iter()
-                    // An app the client has no name for is one the page alone knows.
-                    .filter_map(|told| {
-                        let name = cx.language().text_if(&format!("shell.told.{}", told.app))?;
-                        Some((name, told.app.clone(), told.in_app))
-                    })
-                    .collect();
-                lines.sort_by(|a, b| a.0.cmp(&b.0));
-                let lines = lines.into_iter().map(|(name, app, on)| {
-                    let changed = app.clone();
-                    let switch = switch(SharedString::from(app.clone()), cx)
-                        .checked(on)
-                        .accessibility_label(name.clone())
-                        .on_click(cx.listener(move |this, on: &bool, window, cx| {
-                            this.tell(changed.clone(), *on, window, cx)
-                        }));
-                    line(name, None, switch, format!("switch {app}"), cx).into_any_element()
-                });
-                let title = Some(cx.text("shell.notices.apps"));
-                pieces::group(title, lines.collect(), cx).into_any_element()
-            }
-        };
-        column()
-            .gap(px(20.))
-            .child(pieces::group(None, here, cx))
-            .child(apps)
-    }
-
-    /// How this computer tells the person: whether its system lets the client, and what it shows.
-    fn system_lines(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let system = System::of(cx);
-        let there = system
-            .as_ref()
-            .filter(|system| system.read(cx).is_there())
-            .cloned();
-        let allowed = there.as_ref().and_then(|system| system.read(cx).allowed());
-        let lead = match (&there, allowed) {
-            (None, _) if system.is_some() => "shell.notices.system.none",
-            (_, Some(Allowed::Unasked)) => "shell.notices.system.unasked",
-            (_, Some(Allowed::No)) => "shell.notices.system.off",
-            _ => "shell.notices.system.lead",
-        };
-        let choice =
-            |id: &'static str, text: &str, lead: &str, name: &str, cx: &mut Context<Self>| {
-                let store = Workspace::of(cx).store.clone();
-                let label = cx.text(text);
-                let switch = switch(name.to_owned(), cx)
-                    .checked(store.choice(id).unwrap_or(true))
-                    .accessibility_label(label.clone())
-                    .on_click(cx.listener(move |_, on: &bool, _, cx| {
-                        store.choose(id, on);
-                        // What tells the person hears it from there.
-                        if let Some(system) = System::of(cx) {
-                            system.update(cx, |_, cx| cx.notify());
-                        }
-                        cx.notify();
-                    }));
-                let lead = Some(cx.text(lead));
-                line(label, lead, switch, format!("switch {name}"), cx).into_any_element()
-            };
-        // Until the system lets the client there is nothing to turn off: a button leads to where it does.
-        let first = match (there, allowed) {
-            (Some(system), Some(state @ (Allowed::Unasked | Allowed::No))) => {
-                let asks = state == Allowed::Unasked;
-                let words = if asks {
-                    "shell.notices.allow"
-                } else {
-                    "shell.notices.settings"
-                };
-                let button = (asks || system.read(cx).has_settings()).then(|| {
-                    small_button("notices-allow")
-                        .worded(cx.text(words))
-                        .on_click(move |_, _, cx| {
-                            system.update(cx, |system, cx| {
-                                if asks {
-                                    system.ask(cx);
-                                } else {
-                                    system.open_settings(cx);
-                                }
-                            });
-                        })
-                        .named("notices allow")
-                });
-                let label = cx.text("shell.notices.system");
-                let control = div().children(button);
-                line(label, Some(cx.text(lead)), control, "switch system", cx).into_any_element()
-            }
-            _ => choice(CHOICE, "shell.notices.system", lead, "system", cx),
-        };
-        vec![
-            first,
-            choice(
-                WORDS,
-                "shell.notices.words",
-                "shell.notices.words.lead",
-                "words",
-                cx,
-            ),
-            choice(
-                NUMBER,
-                "shell.notices.number",
-                "shell.notices.number.lead",
-                "number",
-                cx,
-            ),
-        ]
-    }
-
-    fn account_part(&self, cx: &mut Context<Self>) -> Div {
-        let workspace = Workspace::of(cx);
-        let (me, address) = (workspace.me.clone(), workspace.api.address().clone());
-        let page = address.to_string();
-        let who = row()
-            .py(px(16.))
-            .gap(px(14.))
-            .child(
-                person(
-                    &me.user.id,
-                    me.user.name.clone(),
-                    me.user.picture.clone(),
-                    56.,
-                    cx,
-                )
-                .square(),
-            )
-            .child(
-                column()
-                    .min_w_0()
-                    .child(
-                        div()
-                            .text_size(px(18.))
-                            .line_height(px(26.))
-                            .font_weight(FontWeight::BOLD)
-                            .child(me.user.name.clone()),
-                    )
-                    .children(me.user.email.clone().map(|email| quiet(email, cx))),
-            );
-        let held = |id: &str, value: SharedString, cx: &App| {
-            pieces::choice(cx.text(id), None, value, cx).into_any_element()
-        };
-        let mut lines = vec![who.into_any_element()];
-        lines.extend(me.workspace.as_ref().map(|organization| {
-            held(
-                "shell.account.organization",
-                organization.name.clone().into(),
-                cx,
-            )
-        }));
-        lines.push(held("shell.account.address", address.name().into(), cx));
-        column()
-            .gap(px(16.))
-            .child(pieces::group(None, lines, cx))
-            .child(
-                row()
-                    .gap(px(8.))
-                    .child(
-                        button("page")
-                            .icon(glyph("open_in_new"))
-                            .label(cx.text("shell.account.page"))
-                            .on_click(move |_, _, cx| cx.open_url(&page)),
-                    )
-                    .child(
-                        button("sign-out")
-                            .icon(glyph("logout"))
-                            .label(cx.text("shell.account.signOut"))
-                            .named("sign-out")
-                            .on_click(cx.listener(|this, _, window, cx| this.sign_out(window, cx))),
-                    ),
-            )
-    }
-}
-
-impl Settings {
     /// Asks, and signs out of this computer.
     pub fn sign_out(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let this = cx.entity();
@@ -501,272 +187,198 @@ impl Settings {
         );
     }
 
-    fn own_part(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let (_, id, ..) = PARTS[self.part as usize];
-        let body = match self.part {
-            Part::Look => self.look_part(cx),
-            Part::Language => self.language_part(cx),
-            Part::Notices => self.notices_part(cx),
-            Part::Computer => div().child(self.computer.clone()),
-            Part::Account => self.account_part(cx),
-        };
-        let width = match self.part {
-            Part::Look => 1160.,
-            _ => WIDTH,
+    /// Where this computer is signed in, and the way out of it.
+    fn signed_in(&self, cx: &mut Context<Self>) -> Div {
+        let workspace = Workspace::of(cx);
+        let here = workspace.me.workspace.as_ref();
+        let organization = here.map(|here| SharedString::from(here.name.clone()));
+        let address = workspace.api.address().clone();
+        let page = address.to_string();
+        let name = organization.unwrap_or_else(|| address.name().into());
+        let browser = small_button("page")
+            .icon(glyph("open_in_new"))
+            .worded(cx.text("shell.account.page"))
+            .on_click(move |_, _, cx| cx.open_url(&page));
+        let out = small_button("sign-out")
+            .icon(glyph("logout"))
+            .worded(cx.text("shell.account.signOut"))
+            .named("sign-out")
+            .on_click(cx.listener(|this, _, window, cx| this.sign_out(window, cx)));
+        let line = pieces::choice(
+            name,
+            Some(address.name().into()),
+            row().gap(px(8.)).child(browser).child(out),
+            cx,
+        );
+        pieces::group(
+            Some(cx.text("shell.account.here")),
+            vec![line.into_any_element()],
+            cx,
+        )
+    }
+
+    fn own_part(&self, part: Part, cx: &mut Context<Self>) -> AnyElement {
+        let body = column().gap(px(20.));
+        let body = match part {
+            Part::Personal => body.child(self.profile.clone()).child(self.look.clone()),
+            Part::Region => body.child(self.region.clone()),
+            Part::Notices => body.child(self.told.clone()),
+            Part::Computer => body.child(self.signed_in(cx)).child(self.computer.clone()),
         };
         div()
-            .id(id)
+            .id(self.open.id)
             .size_full()
             .overflow_y_scrollbar()
-            .child(pieces::page(width).child(body))
+            .child(pieces::page(WIDTH).child(body))
+            .into_any_element()
     }
-}
-/// How wide the lines of the settings grow, with the room around them.
-const WIDTH: f32 = 832.;
 
-/// One of several looks: a window drawn in it, and its name. The chosen one has a ring around the window, with a space
-/// between: the ring's color is also that of a window.
-fn sample(
-    id: &'static str,
-    name: SharedString,
-    window: Div,
-    chosen: bool,
-    cx: &App,
-) -> gpui::Stateful<Div> {
-    let paint = cx.paint();
-    column()
-        .id(id)
-        .role(Role::RadioButton)
-        .aria_label(name.clone())
-        .aria_selected(chosen)
-        .relative()
-        .min_w_0()
-        .gap(px(4.))
-        .rounded(px(12.))
-        .pressed(paint.focus_ring)
-        .child(
-            div()
-                .p(px(3.))
-                .rounded(px(12.))
-                .border_2()
-                .border_color(if chosen {
-                    paint.primary
-                } else {
-                    gpui::transparent_black()
-                })
-                .child(
-                    div()
-                        .relative()
-                        .child(window.h(px(132.)).rounded(px(8.)).overflow_hidden())
-                        .child(
-                            div()
-                                .absolute()
-                                .inset_0()
-                                .rounded(px(8.))
-                                .border_1()
-                                .border_color(paint.outline_variant),
-                        ),
-                ),
-        )
-        .child(
-            row()
-                .h(px(20.))
-                .px(px(5.))
-                .gap(px(6.))
-                .text_size(px(13.))
-                .when(chosen, |foot| foot.font_weight(FontWeight::BOLD))
-                .child(div().min_w_0().truncate().child(ows_ui::cut::cut(name)))
-                .when(chosen, |foot| {
-                    let mark = symbol("check").size(px(16.)).flex_none();
-                    foot.child(mark.text_color(paint.primary))
-                }),
-        )
-}
-/// The client's window in small, or the part of it at one end. What lies in a round corner is round itself, since the
-/// renderer clips to rectangles alone.
-fn miniature(colors: &ows_ui::palette::Colors, begins: bool, ends: bool) -> Div {
-    let stroke = |share: f32, height: f32, color: u32| {
-        div()
-            .w(relative(share))
-            .h(px(height))
-            .rounded(px(height / 2.))
-            .bg(rgba(color))
-    };
-    let app = |chosen: bool| {
-        div()
-            .size(px(8.))
-            .rounded(px(2.))
-            .bg(rgba(if chosen {
-                colors.chrome_selected
-            } else {
-                colors.on_chrome
-            }))
-            .when(!chosen, |app| app.opacity(0.4))
-    };
-    let place = |share: f32, chosen: bool| {
-        row()
-            .h(px(11.))
-            .px(px(4.))
-            .rounded(px(3.))
-            .when(chosen, |place| place.bg(rgba(colors.side_selected)))
-            .child(
-                stroke(
-                    share,
-                    3.,
-                    if chosen {
-                        colors.on_side_selected
-                    } else {
-                        colors.on_chrome_container
-                    },
-                )
-                .when(!chosen, |line| line.opacity(0.5)),
-            )
-    };
-    let line = |name: f32, text: f32| {
-        row()
-            .gap(px(6.))
+    /// Who the settings are about, over the list.
+    fn who(&self, cx: &App) -> Div {
+        let paint = cx.paint();
+        let me = Workspace::of(cx).me.user.clone();
+        let words = column()
+            .flex_1()
+            .min_w_0()
             .child(
                 div()
-                    .flex_none()
-                    .size(px(12.))
-                    .rounded(px(3.))
-                    .bg(rgba(colors.primary_container)),
+                    .truncate()
+                    .font_weight(FontWeight::BOLD)
+                    .child(ows_ui::cut::cut(me.name.clone())),
             )
-            .child(
-                column()
-                    .flex_1()
-                    .min_w_0()
-                    .gap(px(3.))
-                    .child(stroke(name, 3., colors.on_surface_variant))
-                    .child(stroke(text, 3., colors.outline_variant)),
-            )
+            .children(me.email.clone().map(|email| {
+                quiet(email, cx)
+                    .truncate()
+                    .text_color(paint.on_chrome_container)
+                    .opacity(0.76)
+            }));
+        row()
+            .flex_none()
+            .mx(px(10.))
+            .px(px(6.))
+            .pb(px(12.))
+            .gap(px(10.))
+            .border_b_1()
+            .border_color(paint.on_chrome_container.opacity(0.16))
+            .child(person(&me.id, me.name, me.picture, 36., cx).square())
+            .child(words)
+    }
+    fn row(&self, place: Place, cx: &mut Context<Self>) -> AnyElement {
+        let label = cx.text(place.name);
+        let icon = if place.icon == marks::STAR {
+            marks::star(18.)
+        } else {
+            symbol(place.icon).size(px(18.)).into_any_element()
+        };
+        side_row(place.id, self.open.id == place.id, cx)
+            .aria_label(label.clone())
+            .child(icon)
+            .child(div().min_w_0().truncate().child(ows_ui::cut::cut(label)))
+            .named(format!("settings {}", place.id))
+            .on_click(cx.listener(move |this, _, window, cx| this.press(place, window, cx)))
+            .into_any_element()
+    }
+}
+
+/// A department with those over it, and a title: `Engineering / Core \u{b7} Designer`.
+fn details(card: &PeopleItem) -> Option<SharedString> {
+    let path = card.department_path.as_deref().unwrap_or_default();
+    let path: Vec<_> = path.split('/').map(str::trim).collect();
+    let path: Vec<_> = path.into_iter().filter(|name| !name.is_empty()).collect();
+    let title = card.title.as_deref().unwrap_or_default().trim();
+    let parts = [path.join(" / "), title.to_owned()];
+    let parts: Vec<_> = parts.into_iter().filter(|part| !part.is_empty()).collect();
+    (!parts.is_empty()).then(|| parts.join(" \u{b7} ").into())
+}
+
+/// How many of the steps are left that the page shows this person: `onboardingFor` of `platform/client-core`.
+fn steps_left(progress: &OnboardingGetOutput, is_guest: bool, models: bool) -> usize {
+    if progress.state == "completed" {
+        return 0;
+    }
+    let shown: &[&str] = match (is_guest, models) {
+        (true, _) => &["profile"],
+        (_, false) => &["profile", "skills"],
+        _ => &["profile", "agent", "skills"],
     };
-    let bar = row()
-        .flex_none()
-        .h(px(14.))
-        .justify_center()
-        .bg(rgba(colors.chrome))
-        .when(begins, |bar| bar.rounded_tl(px(7.)))
-        .when(ends, |bar| bar.rounded_tr(px(7.)))
-        .child(stroke(0.4, 6., colors.on_chrome).opacity(0.25));
-    let rail = column()
-        .flex_none()
-        .w(px(16.))
-        .h_full()
-        .items_center()
-        .gap(px(6.))
-        .pt(px(4.))
-        .bg(rgba(colors.chrome))
-        .when(begins, |rail| rail.rounded_bl(px(7.)))
-        .children([app(true), app(false), app(false), app(false)]);
-    let side = column()
-        .flex_none()
-        .w(relative(0.27))
-        .h_full()
-        .p(px(5.))
-        .gap(px(2.))
-        .bg(rgba(colors.chrome_container))
-        .child(place(0.7, false))
-        .child(place(0.8, true))
-        .child(place(0.6, false))
-        .child(place(0.75, false))
-        .child(place(0.5, false));
-    let head = row()
-        .flex_none()
-        .h(px(18.))
-        .px(px(8.))
-        .justify_between()
-        .border_b_1()
-        .border_color(rgba(colors.outline_variant))
-        .child(stroke(0.35, 4., colors.on_surface))
-        .child(stroke(0.2, 8., colors.primary).rounded(px(2.)));
-    let page = column()
-        .flex_1()
-        .min_w_0()
-        .h_full()
-        .overflow_hidden()
-        .bg(rgba(colors.surface))
-        .when(ends, |page| page.rounded_br(px(7.)))
-        .child(head)
-        .child(
-            column()
-                .p(px(8.))
-                .gap(px(8.))
-                .child(line(0.4, 0.85))
-                .child(line(0.3, 0.7))
-                .child(line(0.45, 0.8))
-                .child(line(0.35, 0.6)),
-        );
-    column()
-        .flex_1()
-        .min_w_0()
-        .h_full()
-        .overflow_hidden()
-        .child(bar)
-        .child(
-            row()
-                .flex_1()
-                .min_h_0()
-                .items_start()
-                .child(rail)
-                .child(side)
-                .child(page),
-        )
+    let left = progress.remaining_steps.iter();
+    left.filter(|step| shown.contains(&step.as_str())).count()
 }
 
 impl Render for Settings {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let parts: Vec<_> = PARTS
-            .into_iter()
-            .map(|(part, id, icon, label)| {
-                side_row(id, self.added.is_none() && self.part == part, cx)
-                    .aria_label(cx.text(label))
-                    .child(symbol(icon).size(px(20.)))
-                    .child(cx.text(label))
-                    .named(format!("settings {id}"))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        (this.part, this.added) = (part, None);
-                        cx.notify();
-                    }))
-            })
-            .collect();
-        let added: Vec<_> = SettingsPart::all(cx)
-            .into_iter()
-            .map(|part| {
-                side_row(part.id, self.added == Some(part.id), cx)
-                    .aria_label(cx.text(part.name))
-                    .child(symbol(part.icon).size(px(20.)))
-                    .child(cx.text(part.name))
-                    .named(format!("settings {}", part.id))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.show(part.id, window, cx);
-                    }))
-            })
-            .collect();
-        let view = self.added.and_then(|id| self.views.get(id)).cloned();
-        let title = SettingsPart::all(cx)
-            .into_iter()
-            .find(|part| self.added == Some(part.id))
-            .map_or(PARTS[self.part as usize].3, |part| part.name);
-        let body = match view {
-            Some(view) => view.into_any_element(),
-            None => self.own_part(cx).into_any_element(),
+        let mut rows = vec![];
+        for (title, places) in self.groups(cx) {
+            rows.push(side_section(cx.text(title)).into_any_element());
+            rows.extend(places.into_iter().map(|place| self.row(place, cx)));
+        }
+        let view = match self.open.to {
+            To::Added(id) => self.views.get(id),
+            To::Own(Part::Notices) => self.views.get(ATTENTION),
+            _ => None,
+        };
+        let body = match (view.cloned(), self.open.to) {
+            (Some(view), _) => view.into_any_element(),
+            (None, To::Own(part)) => self.own_part(part, cx),
+            (None, _) => div().into_any_element(),
         };
         let content = column()
             .flex_1()
             .min_w_0()
             .h_full()
-            .child(main_head(cx).child(heading(cx.text(title))))
+            .child(main_head(cx).child(heading(cx.text(self.open.name))))
             .child(pieces::ground(cx).child(div().flex_1().min_h_0().child(body)));
+        let rows = div()
+            .id("settings-list")
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scrollbar()
+            .child(column().pb(px(16.)).children(rows));
         div()
             .flex()
             .size_full()
             .child(
                 side(cx)
                     .child(side_head(cx.text("shell.settings"), div()))
-                    .children(parts)
-                    .children(added),
+                    .child(self.who(cx))
+                    .child(rows),
             )
             .child(content)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_menu_says_where_the_person_works() {
+        let card = |path: &str, title: &str| PeopleItem {
+            department_path: Some(path.into()),
+            title: Some(title.into()),
+            ..Default::default()
+        };
+        assert_eq!(
+            details(&card("/Engineering/Core", " Designer ")).unwrap(),
+            "Engineering / Core \u{b7} Designer"
+        );
+        assert_eq!(details(&card("", "Designer")).unwrap(), "Designer");
+        assert_eq!(details(&card("/", "")), None);
+        assert_eq!(details(&PeopleItem::default()), None);
+    }
+
+    #[test]
+    fn it_counts_the_steps_the_page_shows() {
+        let progress = |state: &str| OnboardingGetOutput {
+            state: state.into(),
+            remaining_steps: vec!["profile".into(), "agent".into()],
+            ..Default::default()
+        };
+        let now = progress("in_progress");
+        assert_eq!(steps_left(&now, false, true), 2);
+        assert_eq!(steps_left(&now, false, false), 1);
+        assert_eq!(steps_left(&now, true, true), 1);
+        assert_eq!(steps_left(&progress("completed"), false, true), 0);
+        assert_eq!(steps_left(&Default::default(), false, true), 0);
     }
 }

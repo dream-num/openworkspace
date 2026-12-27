@@ -2,9 +2,11 @@
 
 #[path = "../src/apps.rs"]
 mod apps;
+#[path = "../src/begin.rs"]
+mod begin;
 
 #[test]
 #[ignore = "takes pictures of the places a file names"]
 fn of_a_list() {
-    ows_shell::testing::screens(apps::all);
+    ows_shell::testing::screens(apps::all, begin::begin);
 }

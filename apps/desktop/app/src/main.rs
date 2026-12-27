@@ -4,10 +4,12 @@
 
 mod apps;
 mod arriving;
+mod begin;
 mod first_run;
 mod home;
 
 use arriving::Arriving;
+use begin::begin;
 use first_run::Services;
 use futures_channel::mpsc;
 use futures_util::StreamExt;
@@ -80,14 +82,6 @@ fn texts() {
         include_str!("../texts/en.json"),
         include_str!("../texts/zh-CN.json"),
     );
-}
-
-/// What apps begin with the client, before a window opens.
-fn begin(cx: &mut App) {
-    ows_sync_folder::begin(cx);
-    ows_copilot::begin(cx);
-    ows_notices::settings().add(cx);
-    ows_chat::settings().add(cx);
 }
 
 fn device() -> String {

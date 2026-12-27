@@ -28,6 +28,8 @@ const WIDE: f32 = 240.;
 /// From these widths on there is room for a name under its icon, and beside it.
 const UNDER: f32 = 62.;
 const BESIDE: f32 = 128.;
+/// How many letters a name has at most to stand under its icon in the usual size. One in Chinese is shorter than that.
+const LONG: usize = 12;
 /// Under which names the client keeps the width, and the apps the person chose.
 const KEPT: &str = "railWidth";
 const CHOSEN: &str = "railApps";
@@ -372,9 +374,14 @@ impl Shell {
                         .w_full()
                         .text_center()
                         .truncate()
-                        .text_size(px(11.))
+                        // The longest name of one word still stands under its icon as a whole.
+                        .text_size(px(if label.len() > LONG { 10. } else { 11. }))
                         .line_height(px(16.))
-                        .font_weight(weight)
+                        .font_weight(if label.len() > LONG {
+                            ows_ui::MEDIUM
+                        } else {
+                            weight
+                        })
                         .child(cut(label)),
                 ),
             Names::Beside => button

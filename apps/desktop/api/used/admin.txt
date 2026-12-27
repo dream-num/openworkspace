@@ -1,4 +1,5 @@
 admin.event.list
+admin.feedback.submit
 admin.import.preview
 admin.me
 admin.role.assignment.list

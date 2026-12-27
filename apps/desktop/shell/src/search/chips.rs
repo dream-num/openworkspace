@@ -9,7 +9,6 @@ use super::{
 };
 use gpui::{AnyElement, App, Context, Focusable, Role, SharedString, Window, div, prelude::*, px};
 use gpui_component::{
-    Disableable,
     button::{Button, ButtonVariants},
     menu::{DropdownMenu, PopupMenuItem},
 };
@@ -17,7 +16,7 @@ use ows_ui::{
     Named, Paints, When, Words,
     cut::cut,
     kind,
-    parts::{Worded, glyph, row, small_button, symbol},
+    parts::{Waits, Worded, glyph, row, sized, small_button, symbol},
     pieces::{app_mark, pill},
 };
 
@@ -34,7 +33,7 @@ impl Mark {
     fn draw(&self, size: f32, cx: &App) -> Option<AnyElement> {
         match self {
             Self::Nothing => None,
-            Self::Sign(sign) => Some(symbol(sign).size(px(size)).into_any_element()),
+            Self::Sign(sign) => Some(sized(sign, size).into_any_element()),
             Self::File(kind) => Some(kind::mark(kind, size, cx).into_any_element()),
             Self::App(app) => Some(app_mark(app, size, cx)),
         }
@@ -371,7 +370,7 @@ impl Search {
                 let take = small_button("take-days")
                     .primary()
                     .worded(cx.text("shell.find.apply"))
-                    .disabled(!ready)
+                    .waits(!ready, cx)
                     .on_click(cx.listener(|this, _, window, cx| {
                         let (first, last) = this.days.read(cx);
                         let span = Span::Between(first, last);

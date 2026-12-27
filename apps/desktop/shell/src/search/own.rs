@@ -1,18 +1,12 @@
 //! What the client finds by itself: its apps, its settings and what it can do at once.
 
 use super::line::{Act, Face, Line};
-use crate::shell::{Appearance, palettes};
+use crate::{
+    settings::{To, Whom, groups},
+    shell::{Appearance, palettes},
+};
 use gpui::{App, SharedString};
 use ows_ui::{Entry, Language, Route, SettingsPart, Words, Workspace, texts::Given};
-
-/// The client's own pages of the settings.
-const SETTINGS: [(&str, &str, &str); 5] = [
-    ("look", "palette", "shell.settings.look"),
-    ("language", "language", "shell.settings.language"),
-    ("notices", "notifications", "shell.settings.notices"),
-    ("computer", "computer", "shell.settings.computer"),
-    ("account", "person", "shell.settings.account"),
-];
 
 /// The names of a text in all languages, for whoever types another than the one they read.
 fn names(id: &str) -> Vec<String> {
@@ -40,7 +34,7 @@ pub fn apps(entries: &[Entry], cx: &App) -> Vec<Line> {
             "app settings",
             Face::App("settings"),
             cx.text("shell.settings"),
-            Route::of(["settings"]),
+            Route::of(["settings", "personal"]),
         )
         .also(names("shell.settings")),
     );
@@ -48,24 +42,24 @@ pub fn apps(entries: &[Entry], cx: &App) -> Vec<Line> {
 }
 
 /// Everything the client offers, for the words that were typed to be looked for in.
-pub fn all(entries: &[Entry], administers: bool, cx: &App) -> Vec<Line> {
+pub fn all(entries: &[Entry], administers: bool, models: bool, cx: &App) -> Vec<Line> {
     let mut all = apps(entries, cx);
     all.extend(new_things(entries, cx));
     let settings = cx.text("shell.settings");
-    let mut setting = |id: &str, icon: &'static str, name: &str| {
+    let whom = Whom::of(Workspace::of(cx), models);
+    let groups = groups(entries, &SettingsPart::all(cx), whom);
+    for place in groups.into_iter().flat_map(|(_, places)| places) {
+        // An app as a whole is among the apps.
+        if matches!(place.to, To::App(_, "")) {
+            continue;
+        }
         let line = Line::at(
-            format!("setting {id}"),
-            Face::Icon(icon, "settings"),
-            cx.text(name),
-            Route::of(["settings", id]),
+            format!("setting {}", place.id),
+            Face::Icon(place.icon, "settings"),
+            cx.text(place.name),
+            place.route(),
         );
-        all.push(line.also(names(name)).lead([settings.to_string()]));
-    };
-    for (id, icon, name) in SETTINGS {
-        setting(id, icon, name);
-    }
-    for part in SettingsPart::all(cx) {
-        setting(part.id, part.icon, part.name);
+        all.push(line.also(names(place.name)).lead([settings.to_string()]));
     }
     if administers {
         let line = Line::new(

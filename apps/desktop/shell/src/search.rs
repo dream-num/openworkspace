@@ -77,6 +77,8 @@ pub fn keys(cx: &mut App) {
 pub struct Search {
     entries: Rc<Vec<Entry>>,
     administers: bool,
+    /// Whether the workspace has a model: some of the settings are there only with one.
+    models: bool,
     input: Entity<InputState>,
     scope: Scope,
     /// Each scope has its own, for when the person comes back to it.
@@ -133,6 +135,7 @@ impl Search {
     pub fn new(
         entries: Rc<Vec<Entry>>,
         administers: bool,
+        models: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -203,6 +206,7 @@ impl Search {
         Self {
             entries,
             administers,
+            models,
             input,
             scope: Scope::All,
             filters: HashMap::new(),
@@ -293,7 +297,7 @@ impl Search {
         self.filters.clear();
         self.filling = None;
         self.answers.clear();
-        self.own = own::all(&self.entries, self.administers, cx);
+        self.own = own::all(&self.entries, self.administers, self.models, cx);
         self.input
             .update(cx, |input, cx| input.set_value("", window, cx));
         self.person

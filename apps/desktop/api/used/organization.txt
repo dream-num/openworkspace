@@ -26,6 +26,7 @@ organization.group.topic.get
 organization.group.topic.list
 organization.group.topic.manage
 organization.invitation.create
+organization.invitation.enter
 organization.invitation.list
 organization.member.list
 organization.organization.get

@@ -19,7 +19,7 @@ use gpui_component::{
 use ows_api::{
     Capability,
     admin::{RoleAssignmentList, RoleAssignmentListInput},
-    localization::PreferencesGet,
+    localization::{PreferencesGet, PreferencesGetOutput},
     organization::{AdminscopeList, AdminscopeListInput},
     workspace::ModuleList,
 };
@@ -70,11 +70,15 @@ pub struct Begin {
     me: Me,
     portraits: bool,
     modules: Vec<ows_api::workspace::module_list::Module>,
-    preferences: ows_api::localization::PreferencesGetOutput,
+    preferences: PreferencesGetOutput,
     /// Whether the apps that are only for some are for this person.
     offers: HashMap<&'static str, Offer>,
     /// Whether they were given a part of the administration, a department or a role, without being an administrator.
     delegated: bool,
+    /// Whether the workspace has a model.
+    models: bool,
+    /// The app that the person, their groups or the organization chose to start on.
+    start: Option<String>,
 }
 
 /// Whether the person was given any part of the administration. What it is, Admin asks itself, in the browser. Without
@@ -100,6 +104,17 @@ fn is_delegated(api: &Api) -> bool {
 struct Session {
     principal: Me,
     default_avatar_style: Option<String>,
+    models_configured: Option<bool>,
+}
+
+/// The app somebody chose to start on, from what `workspace.startpage.get` answers. Where nobody did, its answer is
+/// the page's own beginning, and the client has its own.
+fn chosen_start(answer: &serde_json::Value) -> Option<String> {
+    let said = |name: &str| answer[name].as_str().filter(|text| !text.is_empty());
+    let reason = said("reason").is_some_and(|reason| reason.starts_with("group"));
+    let chosen = said("personalChoice").is_some() || said("organizationDefault").is_some();
+    let start = said("startPage").filter(|_| chosen || reason);
+    start.map(str::to_owned)
 }
 
 impl Begin {
@@ -136,6 +151,10 @@ impl Begin {
             modules: read(kept("modules", call(ModuleList::ID))?)?,
             preferences: read(kept("preferences", call(PreferencesGet::ID))?)?,
             offers,
+            models: here.models_configured == Some(true),
+            start: kept("startpage", call("workspace.startpage.get"))
+                .ok()
+                .and_then(|answer| chosen_start(&answer)),
         })
     }
 
@@ -149,29 +168,32 @@ impl Begin {
     pub(crate) fn forget_language(&mut self) {
         self.preferences.preferences.ui_locale.own = None;
     }
+}
 
-    fn clock(&self, language: Language) -> Clock {
-        let mut clock = Clock::new(language);
-        let context = &self.preferences.context;
-        if !self.preferences.preferences.follow_device.value {
-            clock.place(&context.time_zone);
-        }
-        // A region that somebody chose, for this person or for everyone, comes before the way of their language.
-        let format = &self.preferences.preferences.format_locale;
-        if format.source != "default" || format.locked.is_some() {
-            clock.twelve_hours = matches!(context.hour_cycle.as_str(), "h11" | "h12");
-        }
-        clock.begin_week(context.first_day_of_week);
-        clock
+/// How the person reads times, from what they and their organization chose.
+pub(crate) fn clock(chosen: &PreferencesGetOutput, language: Language) -> Clock {
+    let mut clock = Clock::new(language);
+    let context = &chosen.context;
+    if !chosen.preferences.follow_device.value {
+        clock.place(&context.time_zone);
     }
+    // A region that somebody chose, for this person or for everyone, comes before the way of their language.
+    let format = &chosen.preferences.format_locale;
+    if format.source != "default" || format.locked.is_some() {
+        clock.twelve_hours = matches!(context.hour_cycle.as_str(), "h11" | "h12");
+    }
+    clock.begin_week(context.first_day_of_week);
+    clock
 }
 
 /// The person left the workspace, or their session ended.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Ended {
     SignedOut,
     /// They asked to.
     SignOut,
+    /// They work in another of their organizations, where this is what they see first.
+    Moved(Option<Route>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -244,7 +266,7 @@ impl Shell {
     ) -> Self {
         let language = begin.language().unwrap_or_else(|| cx.language());
         speak(language, cx);
-        let clock = begin.clock(language);
+        let clock = clock(&begin.preferences, language);
         let modules = begin
             .modules
             .iter()
@@ -300,9 +322,11 @@ impl Shell {
                 .collect(),
         );
         let hub = Workspace::hub(cx);
-        let search = cx.new(|cx| Search::new(entries.clone(), administers, window, cx));
+        let search =
+            cx.new(|cx| Search::new(entries.clone(), administers, begin.models, window, cx));
         let notices = cx.new(|cx| Notices::new(window, cx));
-        let settings = cx.new(|cx| Settings::new(begin.preferences, window, cx));
+        let settings = cx
+            .new(|cx| Settings::new(begin.preferences, entries.clone(), begin.models, window, cx));
         let updates = Updates::of(cx);
         let quiet = Quiet::of(cx);
         let _subscriptions = vec![
@@ -312,7 +336,7 @@ impl Shell {
                 News::Online(_) => cx.notify(),
                 _ => {}
             }),
-            cx.subscribe(&settings, |_, _, ended: &Ended, cx| cx.emit(*ended)),
+            cx.subscribe(&settings, |_, _, ended: &Ended, cx| cx.emit(ended.clone())),
             cx.observe(&notices, |_, _, cx| cx.notify()),
             cx.observe(&quiet, |_, _, cx| cx.notify()),
             cx.observe_in(&Workspace::now(cx), window, |this, now, window, cx| {
@@ -377,8 +401,10 @@ impl Shell {
             _subscriptions,
         };
         this.over = overs().into_iter().map(|make| make(window, cx)).collect();
-        let starts = |entry: &Entry| begin.offers.get(entry.id).is_some_and(|offer| offer.first);
-        let first = this.entries.iter().position(starts);
+        let offered = |entry: &Entry| begin.offers.get(entry.id).is_some_and(|offer| offer.first);
+        let chosen = |entry: &Entry| begin.start.as_deref() == Some(entry.id);
+        let first = this.entries.iter().position(chosen);
+        let first = first.or_else(|| this.entries.iter().position(offered));
         match first.or_else(|| this.entries.iter().position(|entry| entry.pinned)) {
             Some(first) => this.open(At::App(first), None, window, cx),
             None => this.open(At::All, None, window, cx),
@@ -386,9 +412,21 @@ impl Shell {
         this
     }
 
+    /// Where a page of the browser's settings is here, that has an address of its own there.
+    fn moved(&self, route: Route) -> Route {
+        let has = |id: &str| self.entries.iter().any(|entry| entry.id == id);
+        match (route.part(0), route.part(1)) {
+            (Some("message-style"), _) => Route::of(["settings", "message-style"]),
+            (Some("notifications"), Some("settings")) => Route::of(["settings", "notices"]),
+            (Some("connections"), _) if has("flows") => Route::of(["flows", "connections"]),
+            _ => route,
+        }
+    }
+
     /// Goes to a place of the workspace. One the client has no app for opens in the browser, where the person is
     /// signed in too.
     pub fn go(&mut self, route: Route, window: &mut Window, cx: &mut Context<Self>) {
+        let route = self.moved(route);
         if let Some((_, place)) = alone_at(&route, cx) {
             // One that was taken out stays there, also where a notice or a link leads to it.
             if has_window(&place, cx) {
@@ -401,10 +439,9 @@ impl Shell {
         }
         let first = route.part(0).unwrap_or_default().to_owned();
         if first == "settings" {
-            if let Some(part) = route.part(1) {
-                self.settings
-                    .update(cx, |settings, cx| settings.show(part, window, cx));
-            }
+            let part = route.part(1).unwrap_or_default();
+            self.settings
+                .update(cx, |settings, cx| settings.show(part, window, cx));
             return self.open(At::Settings, None, window, cx);
         }
         let entry = self
@@ -832,6 +869,8 @@ impl Shell {
                             }))
                             .named(format!("pin {id}"));
                     let shell = shell.clone();
+                    let page = at.and_then(|at| self.pages.get(&at));
+                    let waits = page.map_or(0, |page| page.waiting(cx));
                     let card = card(cx)
                         .id(id)
                         .group(id)
@@ -851,10 +890,12 @@ impl Shell {
                             div()
                                 .flex_1()
                                 .min_w_0()
-                                .truncate()
+                                // A long name takes a second line.
+                                .line_clamp(2)
                                 .font_weight(ows_ui::MEDIUM)
-                                .child(ows_ui::cut::cut(name)),
+                                .child(name),
                         )
+                        .children(count(waits, cx))
                         .children(at.is_none().then(|| {
                             symbol("open_in_new")
                                 .size(px(16.))

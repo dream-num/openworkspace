@@ -1,17 +1,24 @@
-//! The menu under the person's picture: who they are here, do not disturb, the settings, light or dark, help and
-//! signing out. The page's is `AccountPanel` of `platform/client-core`.
+//! The menu under the person's picture: who they are here, do not disturb, the settings, light or dark, their other
+//! organizations, help and signing out. The page's is `AccountPanel` of `platform/client-core`.
 
-use crate::{settings::Settings, shell::Appearance};
+use crate::{
+    feedback,
+    settings::{Invitation, Settings, Standing},
+    shell::Appearance,
+};
 use gpui::{
-    App, BoxShadow, Context, Entity, FontWeight, Pixels, Role, SharedString, div, prelude::*, px,
+    App, Context, Entity, FontWeight, Pixels, Role, SharedString, Window, div, prelude::*, px,
 };
 use gpui_component::{
     button::{ButtonCustomVariant, ButtonVariants},
     popover::{Popover, PopoverState},
+    tooltip::Tooltip,
 };
 use ows_ui::{
     Named, Paints, Route, When, Words, Workspace, open,
-    parts::{Pressed, base_button, column, quiet as small, row, symbol},
+    parts::{
+        Pressed, Worded, base_button, column, quiet as small, row, shade, small_button, symbol,
+    },
     people::person,
     pieces,
     quiet::{self, Quiet},
@@ -92,18 +99,22 @@ pub fn account_button(
             .border_1()
             .border_color(cx.paint().outline_variant)
             .shadow(vec![
-                BoxShadow::new(px(0.), px(8.), gpui::black().opacity(0.3)).blur_radius(px(32.)),
-                BoxShadow::new(px(0.), px(1.), gpui::black().opacity(0.18)).blur_radius(px(4.)),
+                shade(8., 32., gpui::black().opacity(0.3)),
+                shade(1., 4., gpui::black().opacity(0.18)),
             ])
             .trigger(button)
             .track_focus(&keys)
-            .on_open_change(|open, _, cx| {
-                // It may have been changed on another device.
-                if *open {
-                    Quiet::of(cx).update(cx, |quiet, cx| quiet.read(cx));
+            .on_open_change({
+                let own = own.clone();
+                move |open, _, cx| {
+                    // It may have been changed on another device, or on the page.
+                    if *open {
+                        Quiet::of(cx).update(cx, |quiet, cx| quiet.read(cx));
+                        own.update(cx, |own, cx| own.read_standing(cx));
+                    }
                 }
             })
-            .content(move |_, _, cx| menu(&own, administers, cx)),
+            .content(move |_, window, cx| menu(&own, administers, window, cx)),
     )
 }
 
@@ -111,6 +122,7 @@ pub fn account_button(
 fn menu(
     own: &Entity<Settings>,
     administers: bool,
+    window: &Window,
     cx: &mut Context<PopoverState>,
 ) -> impl IntoElement + use<> {
     let line = |id: &'static str, content: gpui::Div, cx: &App| {
@@ -119,21 +131,16 @@ fn menu(
             .id(id)
             .role(Role::MenuItem)
             .relative()
-            .h(px(36.))
-            .px(px(10.))
-            .gap(px(10.))
-            .rounded(px(6.))
+            .min_h(px(40.))
+            .px(px(14.))
+            .gap(px(12.))
+            .rounded(px(8.))
             .pressed(paint.focus_ring)
             .hover(|line| line.bg(paint.state_hover))
     };
-    let plain = |icon: &str, label: &str, cx: &App| {
-        row()
-            .child(symbol(icon).size(px(18.)))
-            .child(div().flex_1().child(cx.text(label)))
-    };
     let own = own.clone();
-    let keys = own.read(cx).menu.clone();
-    let person = who(cx);
+    let (keys, standing) = (own.read(cx).menu.clone(), own.read(cx).standing.clone());
+    let person = who(&standing, cx);
     let quiets = Workspace::of(cx).has("notifications").then(|| {
         let shown = disturb(cx);
         line("quiet", shown, cx).on_click(cx.listener(|menu, _, window, cx| {
@@ -141,17 +148,51 @@ fn menu(
             quiet::ask(window, cx);
         }))
     });
-    let look = line("settings", plain("settings", "shell.settings", cx), cx)
+    // What the person has not done yet of what everyone is asked at first. It is done on its own page.
+    let first = (standing.steps > 0).then(|| {
+        let paint = cx.paint();
+        let left = [("count", standing.steps.into())];
+        let left = cx.text_with("shell.account.stepsLeft", &left);
+        let count = row()
+            .justify_center()
+            .min_w(px(18.))
+            .h(px(18.))
+            .px(px(4.))
+            .rounded_full()
+            .bg(paint.primary_container)
+            .text_color(paint.on_primary_container)
+            .text_size(px(11.))
+            .font_weight(ows_ui::MEDIUM)
+            .child(standing.steps.to_string());
+        let shown = plain("checklist", "shell.account.firstTime", cx)
+            .child(count)
+            .child(away(cx));
+        line("first-time", shown, cx)
+            .tooltip(move |window, cx| Tooltip::new(left.clone()).build(window, cx))
+            .named("account-first-time")
+            .on_click(cx.listener(|menu, _, window, cx| {
+                menu.dismiss(window, cx);
+                open_in_browser(&Route::of(["onboarding"]), cx);
+            }))
+    });
+    let settings = plain("settings", "shell.settings", cx).child(onward(cx));
+    let settings = line("settings", settings, cx)
         .named("account-settings")
         .on_click(cx.listener(|menu, _, window, cx| {
             menu.dismiss(window, cx);
-            open(Route::of(["settings", "look"]), window, cx);
+            open(Route::of(["settings", "personal"]), window, cx);
         }));
-    let away = |cx: &App| {
-        symbol("open_in_new")
-            .size(px(16.))
-            .text_color(cx.paint().on_surface_variant)
-    };
+    // Assistants and programs of the person's own, where the workspace lets them in.
+    let connect = Workspace::of(cx).has("identity") && !standing.is_guest;
+    let connect = connect.then(|| {
+        let shown = plain("terminal", "shell.settings.connect", cx).child(onward(cx));
+        line("connect", shown, cx)
+            .named("account-connect")
+            .on_click(cx.listener(|menu, _, window, cx| {
+                menu.dismiss(window, cx);
+                open(Route::of(["connect"]), window, cx);
+            }))
+    });
     // What is about the whole organization is done on its own page.
     let admin = administers.then(|| {
         let shown = plain("admin_panel_settings", "shell.admin", cx).child(away(cx));
@@ -168,22 +209,44 @@ fn menu(
             menu.dismiss(window, cx);
             open_in_browser(&Route::of(["help"]), cx);
         }));
+    let guide = plain("explore", "shell.help.guide", cx).child(away(cx));
+    let guide = line("guide", guide, cx)
+        .named("account-guide")
+        .on_click(cx.listener(|menu, _, window, cx| {
+            menu.dismiss(window, cx);
+            let guides = Route {
+                query: vec![("tab".into(), "guides".into())],
+                ..Route::of(["help"])
+            };
+            open_in_browser(&guides, cx);
+        }));
+    let feedback = plain("add_comment", "shell.feedback", cx);
+    let feedback = line("feedback", feedback, cx)
+        .named("account-feedback")
+        .on_click(cx.listener(|menu, _, window, cx| {
+            menu.dismiss(window, cx);
+            feedback::ask(window, cx);
+        }));
+    let leaving = own.clone();
     let leave = line("leave", plain("logout", "shell.account.signOut", cx), cx)
         .named("account-leave")
         .on_click(cx.listener(move |menu, _, window, cx| {
             menu.dismiss(window, cx);
-            own.update(cx, |own, cx| own.sign_out(window, cx));
+            leaving.update(cx, |own, cx| own.sign_out(window, cx));
         }));
-    let apart = div()
-        .mx(px(10.))
-        .my(px(8.))
-        .h(px(1.))
-        .bg(cx.paint().outline_variant);
+    let organizations = organizations(&own, cx);
+    let invitations = own.read(cx).elsewhere.invitations.clone();
+    let invitations = invitations.into_iter();
+    let invitations: Vec<_> = invitations.map(|one| invitation(one, &own, cx)).collect();
+    let ink = cx.paint().divider_soft;
+    let apart = || div().my(px(6.)).h(px(1.)).bg(ink);
     column()
         .id("account-menu")
         .role(Role::Menu)
         .track_focus(&keys)
-        .w(px(300.))
+        .w(px(360.))
+        .max_h(window.viewport_size().height - px(24.))
+        .overflow_y_scroll()
         .p(px(8.))
         .on_key_down(|event, window, cx| match event.keystroke.key.as_str() {
             "down" => window.focus_next(cx),
@@ -191,14 +254,155 @@ fn menu(
             _ => {}
         })
         .child(person)
-        .child(div().h(px(8.)))
+        .child(div().h(px(6.)))
         .children(quiets)
-        .child(look)
+        .children(first)
+        .child(settings)
+        .children(connect)
         .child(modes(cx))
-        .child(apart)
+        .children(organizations)
+        .children(invitations)
+        .child(apart())
         .children(admin)
         .child(help)
+        .child(guide)
+        .child(feedback)
+        .child(apart())
         .child(leave)
+}
+
+/// The organizations of the person, where there is more than the one that is open.
+fn organizations(own: &Entity<Settings>, cx: &mut Context<PopoverState>) -> Option<gpui::Div> {
+    let others = own.read(cx).others(cx);
+    let here = Workspace::of(cx).me.workspace.clone();
+    let here = here.filter(|_| !others.is_empty())?;
+    let paint = cx.paint();
+    let line = |icon: &str, ink, name: String| {
+        row()
+            .min_h(px(36.))
+            .px(px(14.))
+            .gap(px(12.))
+            .rounded(px(8.))
+            .child(symbol(icon).size(px(20.)).text_color(ink))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .child(ows_ui::cut::cut(name)),
+            )
+    };
+    let others = others.into_iter().map(|one| {
+        let own = own.clone();
+        line("corporate_fare", paint.on_surface_variant, one.name)
+            .id(SharedString::from(format!("organization {}", one.id)))
+            .role(Role::MenuItem)
+            .relative()
+            .pressed(paint.focus_ring)
+            .hover(|line| line.bg(paint.state_hover))
+            .named(format!("account organization {}", one.id))
+            .on_click(cx.listener(move |menu, _, window, cx| {
+                menu.dismiss(window, cx);
+                own.update(cx, |own, cx| own.work_in(one.id.clone(), window, cx));
+            }))
+    });
+    let others: Vec<_> = others.collect();
+    let title = div()
+        .px(px(14.))
+        .py(px(6.))
+        .text_size(px(13.))
+        .line_height(px(20.))
+        .font_weight(ows_ui::MEDIUM)
+        .text_color(paint.on_surface_variant)
+        .child(cx.text("shell.account.organizations"));
+    let group = column()
+        .mt(px(6.))
+        .pt(px(6.))
+        .border_t_1()
+        .border_color(paint.divider_soft);
+    Some(
+        group
+            .child(title)
+            .child(line("check", paint.primary, here.name).font_weight(ows_ui::MEDIUM))
+            .children(others),
+    )
+}
+
+/// An organization that invites the person, and the two answers.
+fn invitation(
+    invited: Invitation,
+    own: &Entity<Settings>,
+    cx: &mut Context<PopoverState>,
+) -> impl IntoElement + use<> {
+    let paint = cx.paint();
+    let names = [
+        ("name", invited.invited_by_name.clone().into()),
+        ("organization", invited.workspace_name.clone().into()),
+    ];
+    let text = cx.text_with("shell.account.invitedBy", &names);
+    let key = |what: &str| SharedString::from(format!("{what} {}", invited.id));
+    let decline = small_button(key("decline"))
+        .ghost()
+        .worded(cx.text("shell.account.decline"))
+        .named("account-decline")
+        .on_click(cx.listener({
+            let (own, invited) = (own.clone(), invited.clone());
+            move |_, _, window, cx| {
+                own.update(cx, |own, cx| own.decline(&invited, window, cx));
+            }
+        }));
+    let join = small_button(key("join"))
+        .primary()
+        .worded(cx.text("shell.account.join"))
+        .named("account-join")
+        .on_click(cx.listener({
+            let own = own.clone();
+            move |menu, _, window, cx| {
+                menu.dismiss(window, cx);
+                let invited = invited.clone();
+                own.update(cx, |own, cx| own.accept(invited, window, cx));
+            }
+        }));
+    let words = column()
+        .flex_1()
+        .min_w_0()
+        .gap(px(4.))
+        .child(div().line_height(px(20.)).child(text))
+        .child(row().justify_end().gap(px(8.)).child(decline).child(join));
+    div()
+        .flex()
+        .mt(px(12.))
+        .p(px(14.))
+        .gap(px(12.))
+        .rounded(px(10.))
+        .border_1()
+        .border_color(paint.outline_variant)
+        .child(
+            symbol("forward_to_inbox")
+                .size(px(20.))
+                .text_color(paint.primary),
+        )
+        .child(words)
+}
+
+/// A line of the menu: its icon and its name.
+fn plain(icon: &str, label: &str, cx: &App) -> gpui::Div {
+    let ink = cx.paint().on_surface_variant;
+    row()
+        .child(symbol(icon).size(px(20.)).text_color(ink))
+        .child(div().flex_1().min_w_0().child(cx.text(label)))
+}
+/// It leads to a place in the window.
+fn onward(cx: &App) -> gpui_component::Icon {
+    symbol("chevron_right")
+        .size(px(16.))
+        .text_color(cx.paint().on_surface_variant)
+}
+/// It leads to the page in the browser.
+fn away(cx: &App) -> gpui_component::Icon {
+    symbol("open_in_new")
+        .size(px(16.))
+        .text_color(cx.paint().on_surface_variant)
 }
 
 /// Light, dark, or as the system is. The menu stays open, so that both can be looked at.
@@ -211,7 +415,7 @@ fn modes(cx: &mut App) -> impl IntoElement + use<> {
     ];
     pieces::segments(cx)
         .mx(px(10.))
-        .mt(px(4.))
+        .my(px(8.))
         .children(modes.map(|(label, icon, dark)| {
             let words = cx.text(label);
             pieces::segment(label, "", kept == dark, cx)
@@ -236,7 +440,7 @@ fn modes(cx: &mut App) -> impl IntoElement + use<> {
 }
 
 /// What the person is in their organization, in words. A kind this version does not know is said by nobody.
-fn standing(role: &str) -> Option<&'static str> {
+fn role_of(role: &str) -> Option<&'static str> {
     Some(match role {
         "owner" => "shell.account.role.owner",
         "admin" => "shell.account.role.admin",
@@ -247,23 +451,25 @@ fn standing(role: &str) -> Option<&'static str> {
 }
 
 /// Who is signed in, and where, on a card of the palette's color. It leads to the account.
-fn who(cx: &mut Context<PopoverState>) -> impl IntoElement + use<> {
+fn who(standing: &Standing, cx: &mut Context<PopoverState>) -> impl IntoElement + use<> {
     let me = Workspace::of(cx).me.clone();
     let paint = cx.paint();
     let place = me.workspace.map(|here| {
-        let standing = standing(&here.role).map(|role| {
+        let role = role_of(&here.role).map(|role| {
             div()
                 .flex_none()
-                .px(px(6.))
+                .px(px(8.))
+                .py(px(2.))
                 .rounded(px(4.))
-                .bg(paint.primary.opacity(0.14))
-                .text_size(px(12.))
-                .line_height(px(18.))
-                .text_color(paint.on_surface)
+                .bg(paint.primary_container)
+                .text_size(px(11.))
+                .line_height(px(16.))
+                .font_weight(ows_ui::MEDIUM)
+                .text_color(paint.on_primary_container)
                 .child(cx.text(role))
         });
         row()
-            .gap(px(6.))
+            .gap(px(5.))
             .child(symbol("corporate_fare").size(px(14.)))
             .child(
                 div()
@@ -271,7 +477,15 @@ fn who(cx: &mut Context<PopoverState>) -> impl IntoElement + use<> {
                     .truncate()
                     .child(ows_ui::cut::cut(here.name)),
             )
-            .children(standing)
+            .children(role.map(|role| div().pl(px(3.)).child(role)))
+    });
+    let details = standing.details.clone().map(|details| {
+        div()
+            .pt(px(2.))
+            .text_size(px(12.))
+            .line_height(px(16.))
+            .text_color(paint.on_surface_variant)
+            .child(details)
     });
     row()
         .id("person")
@@ -279,33 +493,37 @@ fn who(cx: &mut Context<PopoverState>) -> impl IntoElement + use<> {
         .relative()
         .w_full()
         .gap(px(12.))
-        .p(px(10.))
-        .rounded(px(6.))
-        .bg(paint.primary.opacity(0.07))
+        .p(px(14.))
+        .rounded(px(8.))
+        .bg(paint.primary.opacity(0.06))
         .pressed(paint.focus_ring)
         .hover(|card| card.bg(paint.primary.opacity(0.12)))
         .on_click(cx.listener(|menu, _, window, cx| {
             menu.dismiss(window, cx);
-            open(Route::of(["settings", "account"]), window, cx);
+            open(Route::of(["settings", "personal"]), window, cx);
         }))
-        .child(person(&me.user.id, me.user.name.clone(), me.user.picture, 48., cx).square())
+        .child(person(&me.user.id, me.user.name.clone(), me.user.picture, 52., cx).square())
         .child(
             column()
                 .flex_1()
                 .min_w_0()
+                .gap(px(2.))
                 .child(
                     div()
                         .truncate()
+                        .text_size(px(16.))
+                        .line_height(px(22.))
                         .font_weight(FontWeight::BOLD)
                         .child(ows_ui::cut::cut(me.user.name)),
                 )
                 .children(me.user.email.map(|email| small(email, cx).truncate()))
                 .children(place.map(|place| {
                     place
-                        .text_size(px(12.))
+                        .text_size(px(13.))
                         .line_height(px(18.))
                         .text_color(paint.on_surface_variant)
-                })),
+                }))
+                .children(details),
         )
         .named("account-person")
 }
@@ -319,20 +537,12 @@ fn disturb(cx: &mut App) -> gpui::Div {
     } else {
         "ui.quiet"
     };
-    row()
+    let left = until.map(|until| small(quiet::left(cx, until), cx));
+    plain("bedtime", label, cx)
         .relative()
-        .child(symbol("bedtime").size(px(18.)))
-        .child(div().flex_1().child(cx.text(label)))
-        .child(match until {
-            Some(until) => small(quiet::left(cx, until), cx),
-            None => small(cx.text("shell.off"), cx),
-        })
+        .children(left)
         // It opens a choice of how long.
-        .child(
-            symbol("chevron_right")
-                .size(px(16.))
-                .text_color(cx.paint().on_surface_variant),
-        )
+        .child(onward(cx))
         .named(if until.is_some() {
             "account-quiet on"
         } else {

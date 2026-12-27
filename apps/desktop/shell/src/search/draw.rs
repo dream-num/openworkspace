@@ -348,7 +348,6 @@ impl Search {
                 .child(
                     div()
                         .max_w_full()
-                        .px(px(2.))
                         .truncate()
                         .text_size(px(12.))
                         .line_height(px(16.))
