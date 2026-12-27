@@ -2381,5 +2381,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "時間戳標頭（選填）",
   "flows.webhook.url": "Webhook 網址",
-  "flows.webhook.urlHint": "請向此地址發送含 JSON 主體和有效 HMAC 簽署標頭的 HTTP POST 請求。"
+  "flows.webhook.urlHint": "請向此地址發送含 JSON 主體和有效 HMAC 簽署標頭的 HTTP POST 請求。",
+  "flows.event.files.publiclink.changed": "檔案公開連結變更",
 };

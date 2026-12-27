@@ -99,7 +99,7 @@ function CopyLink({ file, publication }: { file: WorkspaceFile; publication: boo
   }
   return <>
     <button type="button" className="sh-outlined" onClick={() => void copy()}>
-      <Link size={17}/>{t(publication ? "workspace.send.copyTable" : "workspace.share.copyLink")}
+      <Link size={18}/>{t(publication ? "workspace.send.copyTable" : "workspace.share.copyLink")}
     </button>
     {result && <span className="sh-toast" role="status">{t(result === "copied" ? "workspace.share.linkCopied" : "workspace.send.copyFailed")}</span>}
   </>;
@@ -119,11 +119,11 @@ export function DeliveryDialog({ item, files = [], initialRole, mode = "manage",
   return <Modal className="sh-dialog sh-unified" labelledBy={title} onClose={() => { if (!busy) onClose(); }}>
     <div className="sh-head">
       {view !== "people" && <button className="sh-icon" type="button" disabled={busy} aria-label={t("workspace.share.back")}
-        onClick={() => setView("people")}><ArrowLeft size={22} className="ow-mirror"/></button>}
+        onClick={() => setView("people")}><ArrowLeft size={20} className="ow-mirror"/></button>}
       <h2 id={title}>{t(sending ? "workspace.send.chatTitle" : view === "settings" ? "workspace.share.settingsFor" : "workspace.share.shareName", { name })}</h2>
       {!sending && view === "people" && <button type="button" className="sh-icon" aria-label={t("workspace.share.settings")} title={t("workspace.share.settings")}
-        disabled={busy} onClick={() => setView("settings")}><Settings size={22}/></button>}
-      <button className="sh-icon" type="button" disabled={busy} aria-label={t("workspace.close")} onClick={onClose}><X size={21}/></button>
+        disabled={busy} onClick={() => setView("settings")}><Settings size={20}/></button>}
+      <button className="sh-icon" type="button" disabled={busy} aria-label={t("workspace.close")} onClick={onClose}><X size={20}/></button>
     </div>
     <div onKeyDown={(event) => {
       // A customizable select sends Escape through the modal before closing its own picker.
@@ -541,10 +541,10 @@ function AccessPanel({ file, files, onParts, publication, access: policy, initia
               },
               prompt: { starter: t("workspace.share.askPrompt") },
             });
-          }}><Sparkles size={17}/>{t("workspace.share.ask")}</button>}
+          }}><Sparkles size={18}/>{t("workspace.share.ask")}</button>}
         {(!checkAssistant || canAsk === false) &&
           <button type="button" className="sh-outlined" aria-expanded={showHelp} onClick={() => setShowHelp(!showHelp)}>
-            <CircleHelp size={17}/>{t("workspace.share.help")}
+            <CircleHelp size={18}/>{t("workspace.share.help")}
           </button>}
         <button type="button" className="sh-filled" disabled={busy} onClick={onClose}>{t("workspace.share.done")}</button>
       </div>

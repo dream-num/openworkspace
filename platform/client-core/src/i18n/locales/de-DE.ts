@@ -3506,4 +3506,7 @@ export default {
   "workspace.share.outputHint": "Jede Aktion kann stärker eingeschränkt werden als die obige gemeinsame Beschränkung.",
   "workspace.share.outputCount": "Zusätzliche Beschränkungen für {count} Aktionen",
   "workspace.share.setting.take_out": "Wer darf herunterladen, exportieren, drucken oder eine Kopie erstellen?",
+  "workspace.capability.drive.publiclink.get": "Öffentlichen Link einer Datei prüfen",
+  "workspace.capability.drive.publiclink.create": "Öffentlichen Dateilink erstellen",
+  "workspace.capability.drive.publiclink.revoke": "Öffentlichen Dateilink entfernen",
 };

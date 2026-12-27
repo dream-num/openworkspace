@@ -3505,5 +3505,8 @@ export default {
   "workspace.share.outputs": "تحديد قيود لكل إجراء على حدة",
   "workspace.share.outputHint": "يمكن أن يكون كل إجراء أكثر تقييدًا من الحدّ المشترك أعلاه.",
   "workspace.share.outputCount": "قيود إضافية على {count, plural, zero {٠ إجراءات} one {إجراء واحد} two {إجراءين} few {# إجراءات} many {# إجراءً} other {# إجراء}}",
-  "workspace.share.setting.take_out": "من يمكنه التنزيل أو التصدير أو الطباعة أو إنشاء نسخة"
+  "workspace.share.setting.take_out": "من يمكنه التنزيل أو التصدير أو الطباعة أو إنشاء نسخة",
+  "workspace.capability.drive.publiclink.get": "التحقق من الرابط العام لملف",
+  "workspace.capability.drive.publiclink.create": "إنشاء رابط عام لملف",
+  "workspace.capability.drive.publiclink.revoke": "إزالة الرابط العام لملف",
 };

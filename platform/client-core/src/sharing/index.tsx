@@ -130,7 +130,7 @@ export function ShareButton({ sharing, target, compact, beforeOpen }: {
       onClick={() => run(() => void sharing.open("manage", target))}>
       <UserPlus size={18}/><span>{t("workspace.share")}</span>
     </button>
-    <Popover className="sh-shortcuts" label={t("workspace.send.options")} icon={<ChevronDown size={17}/>}>
+    <Popover className="sh-shortcuts" label={t("workspace.send.options")} icon={<ChevronDown size={18}/>}>
       {sharing.actions(target).map(action => <button key={action.id} type="button" disabled={action.disabled}
         onClick={() => run(action.run)}>{action.icon}{action.label}</button>)}
     </Popover>

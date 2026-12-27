@@ -3505,5 +3505,8 @@ export default {
   "workspace.share.outputs": "개별 작업별 제한 설정",
   "workspace.share.outputHint": "각 작업은 위의 공통 제한보다 더 엄격하게 제한할 수 있습니다.",
   "workspace.share.outputCount": "{count}개 작업에 추가 제한",
-  "workspace.share.setting.take_out": "다운로드, 내보내기, 인쇄 또는 사본 만들기를 할 수 있는 사람"
+  "workspace.share.setting.take_out": "다운로드, 내보내기, 인쇄 또는 사본 만들기를 할 수 있는 사람",
+  "workspace.capability.drive.publiclink.get": "파일 공개 링크 확인",
+  "workspace.capability.drive.publiclink.create": "파일 공개 링크 만들기",
+  "workspace.capability.drive.publiclink.revoke": "파일 공개 링크 제거",
 };

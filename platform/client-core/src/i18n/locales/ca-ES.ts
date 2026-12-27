@@ -3506,4 +3506,7 @@ export default {
   "workspace.share.outputHint": "Cada acció pot tenir més restriccions que el límit comú anterior.",
   "workspace.share.outputCount": "Límits addicionals en {count} accions",
   "workspace.share.setting.take_out": "Qui pot baixar, exportar, imprimir o fer una còpia",
+  "workspace.capability.drive.publiclink.get": "Comprovar l’enllaç públic d’un fitxer",
+  "workspace.capability.drive.publiclink.create": "Crear un enllaç públic de fitxer",
+  "workspace.capability.drive.publiclink.revoke": "Suprimir un enllaç públic de fitxer",
 };

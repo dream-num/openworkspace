@@ -3506,4 +3506,7 @@ export default {
   "workspace.share.outputHint": "Cada acción puede estar más restringida que el límite común anterior.",
   "workspace.share.outputCount": "Límites adicionales en {count} acciones",
   "workspace.share.setting.take_out": "Quién puede descargar, exportar, imprimir o hacer una copia",
+  "workspace.capability.drive.publiclink.get": "Consultar el enlace público de un archivo",
+  "workspace.capability.drive.publiclink.create": "Crear un enlace público de archivo",
+  "workspace.capability.drive.publiclink.revoke": "Quitar un enlace público de archivo",
 };

@@ -700,6 +700,7 @@ export default {
   "flows.event.files.file.changed": "文件发生变化",
   "flows.event.files.file.saved": "文件已保存",
   "flows.event.files.file.shared": "文件已分享",
+  "flows.event.files.publiclink.changed": "文件公开链接发生变化",
   "flows.event.files.file.deleted": "文件已删除",
   "flows.event.files.folder.item.added": "文件夹中新增项目",
   "flows.event.files.folder.item.edited": "文件夹中的项目已编辑",

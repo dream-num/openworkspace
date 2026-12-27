@@ -3505,5 +3505,8 @@ export default {
   "workspace.share.outputs": "Đặt giới hạn cho từng thao tác riêng lẻ",
   "workspace.share.outputHint": "Mỗi thao tác có thể được giới hạn chặt hơn mức giới hạn chung ở trên.",
   "workspace.share.outputCount": "Giới hạn bổ sung cho {count} thao tác",
-  "workspace.share.setting.take_out": "Ai có thể tải xuống, xuất, in hoặc tạo bản sao"
+  "workspace.share.setting.take_out": "Ai có thể tải xuống, xuất, in hoặc tạo bản sao",
+  "workspace.capability.drive.publiclink.get": "Kiểm tra liên kết công khai của tệp",
+  "workspace.capability.drive.publiclink.create": "Tạo liên kết công khai cho tệp",
+  "workspace.capability.drive.publiclink.revoke": "Xóa liên kết công khai của tệp",
 };

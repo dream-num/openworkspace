@@ -3505,5 +3505,8 @@ export default {
   "workspace.share.outputs": "Ustaw limity dla poszczególnych czynności",
   "workspace.share.outputHint": "Każda czynność może być ograniczona bardziej niż wspólny limit powyżej.",
   "workspace.share.outputCount": "Dodatkowe limity dla {count, plural, one {# czynności} few {# czynności} many {# czynności} other {# czynności}}",
-  "workspace.share.setting.take_out": "Kto może pobierać, eksportować, drukować lub tworzyć kopie"
+  "workspace.share.setting.take_out": "Kto może pobierać, eksportować, drukować lub tworzyć kopie",
+  "workspace.capability.drive.publiclink.get": "Sprawdź publiczny link do pliku",
+  "workspace.capability.drive.publiclink.create": "Utwórz publiczny link do pliku",
+  "workspace.capability.drive.publiclink.revoke": "Usuń publiczny link do pliku",
 };

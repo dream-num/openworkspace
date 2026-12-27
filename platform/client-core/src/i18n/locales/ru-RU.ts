@@ -3505,5 +3505,8 @@ export default {
   "workspace.share.outputs": "Настроить ограничения для отдельных действий",
   "workspace.share.outputHint": "Каждое действие можно ограничить строже, чем общее ограничение выше.",
   "workspace.share.outputCount": "Дополнительные ограничения для {count, plural, one {# действия} few {# действий} many {# действий} other {# действия}}",
-  "workspace.share.setting.take_out": "Кто может скачивать, экспортировать, печатать или создавать копии"
+  "workspace.share.setting.take_out": "Кто может скачивать, экспортировать, печатать или создавать копии",
+  "workspace.capability.drive.publiclink.get": "Проверить публичную ссылку на файл",
+  "workspace.capability.drive.publiclink.create": "Создать публичную ссылку на файл",
+  "workspace.capability.drive.publiclink.revoke": "Удалить публичную ссылку на файл",
 };

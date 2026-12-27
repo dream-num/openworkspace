@@ -3505,5 +3505,8 @@ export default {
   "workspace.share.outputs": "操作ごとの制限を設定",
   "workspace.share.outputHint": "各操作は上記の共通制限よりも厳しく制限できます。",
   "workspace.share.outputCount": "ほか {count} 件の操作に制限あり",
-  "workspace.share.setting.take_out": "ダウンロード、エクスポート、印刷、コピーの作成ができる人"
+  "workspace.share.setting.take_out": "ダウンロード、エクスポート、印刷、コピーの作成ができる人",
+  "workspace.capability.drive.publiclink.get": "ファイルの公開リンクを確認",
+  "workspace.capability.drive.publiclink.create": "ファイルの公開リンクを作成",
+  "workspace.capability.drive.publiclink.revoke": "ファイルの公開リンクを削除",
 };

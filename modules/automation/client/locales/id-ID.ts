@@ -2381,5 +2381,6 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.timestampHeader": "Header stempel waktu (opsional)",
   "flows.webhook.url": "URL webhook",
-  "flows.webhook.urlHint": "Kirim permintaan HTTP POST dengan isi JSON dan header tanda tangan HMAC yang valid ke alamat ini."
+  "flows.webhook.urlHint": "Kirim permintaan HTTP POST dengan isi JSON dan header tanda tangan HMAC yang valid ke alamat ini.",
+  "flows.event.files.publiclink.changed": "Tautan publik file berubah",
 };

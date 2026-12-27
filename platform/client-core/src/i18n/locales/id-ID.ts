@@ -3505,5 +3505,8 @@ export default {
   "workspace.share.outputs": "Atur batas untuk tindakan individual",
   "workspace.share.outputHint": "Setiap tindakan dapat dibatasi lebih ketat daripada batas umum di atas.",
   "workspace.share.outputCount": "Batas tambahan pada {count} tindakan",
-  "workspace.share.setting.take_out": "Siapa yang dapat mengunduh, mengekspor, mencetak, atau membuat salinan"
+  "workspace.share.setting.take_out": "Siapa yang dapat mengunduh, mengekspor, mencetak, atau membuat salinan",
+  "workspace.capability.drive.publiclink.get": "Periksa tautan publik file",
+  "workspace.capability.drive.publiclink.create": "Buat tautan publik file",
+  "workspace.capability.drive.publiclink.revoke": "Hapus tautan publik file",
 };

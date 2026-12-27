@@ -3505,5 +3505,8 @@ export default {
   "workspace.share.outputs": "تنظیم محدودیت برای هر اقدام به‌صورت جداگانه",
   "workspace.share.outputHint": "هر اقدام می‌تواند محدودتر از محدودیت مشترک بالا باشد.",
   "workspace.share.outputCount": "محدودیت‌های بیشتر برای {count} اقدام",
-  "workspace.share.setting.take_out": "چه کسانی می‌توانند بارگیری، صادر، چاپ یا کپی کنند"
+  "workspace.share.setting.take_out": "چه کسانی می‌توانند بارگیری، صادر، چاپ یا کپی کنند",
+  "workspace.capability.drive.publiclink.get": "بررسی پیوند عمومی یک فایل",
+  "workspace.capability.drive.publiclink.create": "ایجاد پیوند عمومی فایل",
+  "workspace.capability.drive.publiclink.revoke": "حذف پیوند عمومی فایل",
 };

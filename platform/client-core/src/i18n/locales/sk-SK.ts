@@ -3505,5 +3505,8 @@ export default {
   "workspace.share.outputs": "Nastaviť limity pre jednotlivé akcie",
   "workspace.share.outputHint": "Každá akcia môže byť obmedzená prísnejšie než spoločný limit vyššie.",
   "workspace.share.outputCount": "Ďalšie limity pre {count, plural, one {# akciu} few {# akcie} many {# akcie} other {# akcií}}",
-  "workspace.share.setting.take_out": "Kto môže sťahovať, exportovať, tlačiť alebo vytvárať kópie"
+  "workspace.share.setting.take_out": "Kto môže sťahovať, exportovať, tlačiť alebo vytvárať kópie",
+  "workspace.capability.drive.publiclink.get": "Skontrolovať verejný odkaz súboru",
+  "workspace.capability.drive.publiclink.create": "Vytvoriť verejný odkaz na súbor",
+  "workspace.capability.drive.publiclink.revoke": "Odstrániť verejný odkaz na súbor",
 };

@@ -3505,5 +3505,8 @@ export default {
   "workspace.share.outputs": "分別設定各項操作的限制",
   "workspace.share.outputHint": "各項操作可在上述統一限制的基礎上進一步收緊。",
   "workspace.share.outputCount": "另有 {count} 項操作受限制",
-  "workspace.share.setting.take_out": "誰可下載、匯出、打印或建立副本"
+  "workspace.share.setting.take_out": "誰可下載、匯出、打印或建立副本",
+  "workspace.capability.drive.publiclink.get": "查看檔案公開連結",
+  "workspace.capability.drive.publiclink.create": "建立檔案公開連結",
+  "workspace.capability.drive.publiclink.revoke": "停用檔案公開連結",
 };
