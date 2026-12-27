@@ -444,4 +444,10 @@ export default {
   "forms.template.form.knowledge-quiz.name": "知识测验",
   "forms.template.form.knowledge-quiz.subtitle": "学习",
   "forms.aiDisclosure.banner": "AI 生成 — 本表单部分内容由 AI 辅助生成。",
+  "forms.share.viewer": "查看回复表",
+  "forms.share.editor": "编辑表单和回复表",
+  "forms.share.manager": "管理回复表权限",
+  "forms.share.commenter": "评论回复表",
+  "forms.share.viewerHint": "可以读取整张关联表和全部回复。",
+  "forms.share.editorHint": "可以修改题目和整张关联表，包括所有回复。",
 } as const;

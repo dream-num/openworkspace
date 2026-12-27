@@ -47,6 +47,7 @@ export const drive: AppManifest = {
   Page: Drive,
   fileApprovalReview: lazy(() => import("./InboxReview")),
   fileReview: lazy(() => import("./ReviewFiles")),
+  publicPage: { path: "public-files", Page: lazy(() => import("./PublicFile")) },
   downloadArchive: async (files, versions) => (await import("./download")).downloadArchive(files, versions),
   draftUploads: {
     stage: async (...args) => (await import("./resumable")).stageUpload(...args),

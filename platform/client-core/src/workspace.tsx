@@ -416,7 +416,7 @@ function WorkspacePage({ route: requested }: { route: string }) {
     if (refused) return refused;
     const parents = ancestry(all, file);
     const back = parents.length ? filePath(parents[parents.length - 1]) : "#/files";
-    // The shared editor shell coordinates remounts with open dialogs and pending saves.
+    // The shared editor shell coordinates remounts with open dialogs, sharing overlays and pending saves.
     const View = viewFor(kind, form) ?? EditorShell;
     return (
       <WorkspaceAppShell route={route} pending={pending} loading={kind.editor ? t("workspace.loadingEditor") : undefined}

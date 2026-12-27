@@ -400,4 +400,10 @@ export default {
   "forms.tabs.responses": "Responses",
   "forms.tabs.settings": "Settings",
   "forms.aiDisclosure.banner": "AI-generated — Parts of this form were created with AI assistance.",
+  "forms.share.viewer": "View response table",
+  "forms.share.editor": "Edit form and responses",
+  "forms.share.manager": "Manage table access",
+  "forms.share.commenter": "Comment on table",
+  "forms.share.viewerHint": "Read the entire linked table, including all responses.",
+  "forms.share.editorHint": "Edit questions and the linked table, including responses.",
 } as const;
