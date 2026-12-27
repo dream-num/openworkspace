@@ -2,7 +2,8 @@
 //! Pure, so that every combination is in the table below the code. How it is done, and in which order, is not here.
 //!
 //! The rules behind the table: a change is never lost to a change of the other side; a deletion loses to a change; and
-//! what one side alone did is done on the other.
+//! what one side alone did is done on the other. What only stands for a file whose bytes are in Drive is no file with
+//! nothing in it: it is never given, never in conflict, and goes without a trace.
 
 /// The entry on this computer, against what both agreed on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11,6 +12,19 @@ pub enum Here {
     Same,
     /// Other bytes, or an entry both never agreed on.
     Changed,
+    /// Only what stands for it. The bytes are in Drive alone.
+    StandIn,
+}
+
+/// Where the person wants the bytes of an entry that both sides have.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Want {
+    /// Here, always, or since somebody opened it.
+    Bytes,
+    /// Where they are. What is new stays in Drive until it is opened.
+    AsItIs,
+    /// In Drive alone: the space they take here is to be free.
+    Space,
 }
 
 /// The entry in Drive, against what both agreed on.
@@ -61,12 +75,30 @@ pub enum Do {
     WaitForLock,
     /// Drive does not take it: it is on this computer alone.
     StaysHere,
+    /// What stands for Drive's version comes here. Nothing is here, or what stands for another version.
+    StandIn,
+    /// What is here gives way to what stands for it.
+    Free,
+    /// What stands for it here goes. Nobody loses anything by that, so it goes to no trash.
+    Drop,
 }
 
 /// `agreed` says whether both ever agreed on the entry. Without that, what is there is new.
-pub fn decide(agreed: bool, here: Here, there: There, may: May) -> Do {
+pub fn decide(agreed: bool, here: Here, there: There, may: May, want: Want) -> Do {
+    let comes = || match want {
+        Want::Bytes => Do::Take,
+        Want::AsItIs | Want::Space => Do::StandIn,
+    };
     match (agreed, here, there) {
+        (true, Here::StandIn, There::Here(false)) if want != Want::Bytes => Do::Nothing,
+        (true, Here::StandIn, There::Here(_)) => comes(),
+        (true, Here::StandIn, There::Away(_) | There::Gone) => Do::Drop,
+        (false, Here::StandIn, There::Here(_)) => Do::Meet,
+        (false, Here::StandIn, There::Away(_) | There::Gone) => Do::StaysHere,
+
+        (true, Here::Same, There::Here(false)) if want == Want::Space => Do::Free,
         (true, Here::Same, There::Here(false)) => Do::Nothing,
+        // The newer version comes before its space is freed: what it takes the place of is put by only then.
         (true, Here::Same, There::Here(true)) => Do::Take,
         (true, Here::Same, There::Away(_) | There::Gone) => Do::TrashHere,
 
@@ -79,10 +111,10 @@ pub fn decide(agreed: bool, here: Here, there: There, may: May) -> Do {
         (true, Here::Changed, There::Gone) => Do::Release,
 
         (true, Here::Gone, There::Here(false)) if may.trash && !may.locked => Do::TrashThere,
-        (true, Here::Gone, There::Here(_)) => Do::Take,
+        (true, Here::Gone, There::Here(_)) => comes(),
         (true, Here::Gone, There::Away(_) | There::Gone) => Do::Forget,
 
-        (false, Here::Gone, There::Here(_)) => Do::Take,
+        (false, Here::Gone, There::Here(_)) => comes(),
         (false, Here::Gone, There::Away(_) | There::Gone) => Do::Nothing,
         (false, _, There::Here(_)) => Do::Meet,
         (false, _, There::Away(_) | There::Gone) if may.add => Do::GiveNew,
@@ -138,7 +170,7 @@ mod tests {
     #[test]
     fn every_combination_has_its_answer() {
         use Do::*;
-        use Here::{Changed, Gone, Same};
+        use Here::{Changed, Gone, Same, StandIn as Stands};
         let away = There::Away;
         let there = There::Here;
         let table = [
@@ -174,17 +206,53 @@ mod tests {
             (false, Same, away(true), GiveNew, StaysHere, GiveNew),
             (false, Same, away(false), GiveNew, StaysHere, GiveNew),
             (false, Same, There::Gone, GiveNew, StaysHere, GiveNew),
+            // What only stands for a file. The person wants its bytes here.
+            (true, Stands, there(false), Take, Take, Take),
+            (true, Stands, there(true), Take, Take, Take),
+            (true, Stands, away(false), Drop, Drop, Drop),
+            (true, Stands, away(true), Drop, Drop, Drop),
+            (true, Stands, There::Gone, Drop, Drop, Drop),
+            (false, Stands, there(true), Meet, Meet, Meet),
+            (false, Stands, there(false), Meet, Meet, Meet),
+            (false, Stands, away(true), StaysHere, StaysHere, StaysHere),
+            (false, Stands, away(false), StaysHere, StaysHere, StaysHere),
+            (false, Stands, There::Gone, StaysHere, StaysHere, StaysHere),
         ];
-        // Two of whether they agreed, three states here and five there.
-        assert_eq!(table.len(), 2 * 3 * 5);
+        // Where the bytes are wanted only when they are opened, and where their space is to be free. Everything else is
+        // as above.
+        let other = [
+            // agreed, here, there, what else is done above, as it is, free
+            (true, Same, there(false), Nothing, Nothing, Free),
+            (true, Gone, there(false), Take, StandIn, StandIn),
+            (true, Gone, there(true), Take, StandIn, StandIn),
+            (false, Gone, there(true), Take, StandIn, StandIn),
+            (false, Gone, there(false), Take, StandIn, StandIn),
+            (true, Stands, there(false), Take, Nothing, Nothing),
+            (true, Stands, there(true), Take, StandIn, StandIn),
+        ];
+        // Two of whether they agreed, four states here and five there.
+        assert_eq!(table.len(), 2 * 4 * 5);
         for (at, (agreed, here, there, all, reading, locked)) in table.into_iter().enumerate() {
             let twin = |row: &(bool, Here, There, Do, Do, Do)| {
                 (row.0, row.1, row.2) == (agreed, here, there)
             };
             assert_eq!(table.iter().filter(|row| twin(row)).count(), 1, "row {at}");
             for (may, expected) in [(ALL, all), (NONE, reading), (LOCKED, locked)] {
-                let done = decide(agreed, here, there, may);
-                assert_eq!(done, expected, "{agreed} {here:?} {there:?} {may:?}");
+                let done = |want| decide(agreed, here, there, may, want);
+                assert_eq!(
+                    done(Want::Bytes),
+                    expected,
+                    "{agreed} {here:?} {there:?} {may:?}"
+                );
+                let another = other
+                    .iter()
+                    .find(|row| (row.0, row.1, row.2, row.3) == (agreed, here, there, expected));
+                let (as_it_is, space) = another.map_or((expected, expected), |row| (row.4, row.5));
+                assert_eq!(
+                    (done(Want::AsItIs), done(Want::Space)),
+                    (as_it_is, space),
+                    "{agreed} {here:?} {there:?} {may:?}"
+                );
             }
         }
     }
@@ -206,18 +274,41 @@ mod tests {
                     add: bit(2),
                     locked: bit(3),
                 };
-                for agreed in [true, false] {
-                    let done = decide(agreed, Here::Changed, there, may);
+                let wants = [Want::Bytes, Want::AsItIs, Want::Space];
+                for (agreed, want) in wants
+                    .iter()
+                    .flat_map(|want| [(true, *want), (false, *want)])
+                {
+                    let done = decide(agreed, Here::Changed, there, may, want);
                     // `Take` would write over it, and trash would hide it.
                     assert!(
-                        !matches!(done, Do::Take | Do::TrashHere | Do::Forget),
+                        !matches!(
+                            done,
+                            Do::Take
+                                | Do::TrashHere
+                                | Do::Forget
+                                | Do::StandIn
+                                | Do::Free
+                                | Do::Drop
+                        ),
                         "{done:?}"
                     );
+                    // What only stands for a file is no work of anybody's, and its bytes are in no hand here.
+                    let stands = decide(agreed, Here::StandIn, there, may, want);
+                    assert!(
+                        !matches!(
+                            stands,
+                            Do::Give | Do::GiveNew | Do::StepAside | Do::Release | Do::Free
+                        ),
+                        "{stands:?}"
+                    );
+                    // Nor is the file in Drive removed because of it.
+                    assert_ne!(stands, Do::TrashThere);
                     // Bytes in Drive that nobody here has seen are not written over.
                     if matches!(there, There::Here(true) | There::Away(true)) {
                         assert_ne!(done, Do::Give);
                     }
-                    let gone = decide(agreed, Here::Gone, there, may);
+                    let gone = decide(agreed, Here::Gone, there, may, want);
                     if there != There::Here(false) {
                         assert_ne!(gone, Do::TrashThere);
                     }

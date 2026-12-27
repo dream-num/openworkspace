@@ -1,5 +1,5 @@
-//! What leads into the client from outside: a link of the page, and a document of the sync folder that the person
-//! opened. Both may come from anyone, so both are read strictly.
+//! What leads into the client from outside: a link of the page, and what the person opened in the sync folder, which
+//! names a document or a file that is only in Drive. All may come from anyone, so all are read strictly.
 
 use ows_client::Link;
 use ows_sync::link::{DocumentLink, may_be};
@@ -69,6 +69,14 @@ mod tests {
             );
             assert_eq!(Arriving::words(words).as_deref(), file.to_str());
         }
+        // What stands for a file whose bytes are only in Drive.
+        let away = folder.join("Report.pdf.indrive");
+        let report = DocumentLink::to_file("https://work.example", "report-1");
+        std::fs::write(&away, report.write()).unwrap();
+        assert!(matches!(
+            Arriving::read(away.to_str().unwrap()),
+            Some(Arriving::Document(read)) if read == report && read.kind == "file"
+        ));
         // Neither another file of that form nor one that only has the name.
         let other = folder.join("Budget.json");
         std::fs::write(&other, document.write()).unwrap();

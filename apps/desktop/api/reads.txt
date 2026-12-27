@@ -180,6 +180,7 @@ drive.drive.list
 drive.drive.serviceaccount.list
 drive.drive.storage.get
 drive.file.access.check
+drive.file.blocks
 drive.file.label.list
 drive.file.list
 drive.file.search
@@ -187,6 +188,8 @@ drive.file.sent.list
 drive.file.space.get
 drive.file.versions
 drive.label.definition.list
+drive.nearby.ask
+drive.nearby.get
 drive.pdf.ask
 drive.policy.approvals.get
 drive.policy.creation.get

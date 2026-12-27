@@ -5,14 +5,27 @@ use crate::{
     files,
     known::{Kind, TOP},
     link, names,
-    remote::{Id, Kept, Sort},
+    remote::{Entry, Id, Kept, Sort},
     report::Why,
-    tree::Inner,
+    tree::{Inner, Node, within},
     view::Where,
 };
 use std::collections::{HashMap, HashSet};
 
 impl Planner<'_, '_> {
+    /// The entry that a file only stands for, where it is one of these.
+    pub(super) fn stands_for(&self, node: &Node) -> Option<Id> {
+        let is_one = node.seen.kind == files::Kind::File
+            && !node.over
+            && (node.seen.away
+                || (link::may_be(&node.name, node.seen.size)
+                    && link::without(&node.name, link::IN_DRIVE).is_some()));
+        is_one
+            .then(|| (self.facts.leads_to)(node))
+            .flatten()
+            .map(|(id, _)| id)
+    }
+
     pub(super) fn new_there(&mut self) {
         let facts = self.facts;
         let mut folders: Vec<(&str, Option<usize>)> = vec![(TOP, None)];
@@ -21,16 +34,31 @@ impl Planner<'_, '_> {
             (entry.sort == Kind::Folder).then_some((entry.id.as_str(), Some(at)))
         }));
         folders.sort_unstable();
+        // What stands here for an entry that both do not agree on: from before a break, or a store that was lost.
+        let strange = facts.nodes.all.iter().enumerate();
+        let strange = strange.filter(|(at, node)| {
+            !facts.found.id_of.contains_key(at) && facts.found.parent(node).is_some()
+        });
+        let standing: HashMap<Id, usize> = strange
+            .filter_map(|(at, node)| Some((self.stands_for(node)?, at)))
+            .collect();
+        // Files that Drive has already under an id of their own are no others that have the same name there.
+        let becoming = facts.becoming.iter();
+        let becoming = becoming.filter(|(id, _)| matches!(facts.view.find(id), Where::In(..)));
+        let becoming: HashSet<&Inner> = becoming.map(|(_, path)| path).collect();
         for (folder, at) in folders {
             if at.is_some_and(|at| facts.unread.contains(&facts.nodes.all[at].path)) {
                 continue;
             }
             // New ones here, by the name they would share.
             let mut fresh: HashMap<String, usize> = HashMap::new();
-            for node in facts.nodes.of(at) {
-                if !facts.found.id_of.contains_key(node) {
-                    let name = &facts.nodes.all[*node].name;
-                    fresh.insert(names::key(name, facts.system), *node);
+            for at in facts.nodes.of(at) {
+                let node = &facts.nodes.all[*at];
+                if !facts.found.id_of.contains_key(at)
+                    && !node.seen.away
+                    && !becoming.contains(&node.path)
+                {
+                    fresh.insert(names::key(&node.name, facts.system), *at);
                 }
             }
             for entry in facts.view.of(folder) {
@@ -60,6 +88,7 @@ impl Planner<'_, '_> {
                 }
                 let is_folder = entry.sort == Sort::Folder;
                 self.plan.waiting += usize::from(!is_folder);
+                self.all_comes(entry);
                 let kind = if is_folder {
                     files::Kind::Folder
                 } else {
@@ -73,6 +102,16 @@ impl Planner<'_, '_> {
                 if (facts.busy)(id) {
                     // Its bytes are compared or on their way. The file here is this one, and no new one.
                     self.met.extend(twin);
+                    continue;
+                }
+                if entry.sort == Sort::File
+                    && let Some(at) = standing.get(id).filter(|at| !self.met.contains(at))
+                {
+                    self.met.insert(*at);
+                    self.plan.acts.push(Act::AgreeStandIn {
+                        id: id.into(),
+                        node: *at,
+                    });
                     continue;
                 }
                 match twin {
@@ -99,9 +138,38 @@ impl Planner<'_, '_> {
                         }
                     }
                     None if is_folder => self.folder_here(entry, folder),
-                    None => self.take(entry, folder),
+                    None => self.comes(entry, folder, self.want(entry)),
                 }
             }
+        }
+    }
+
+    /// Counts a file that is to come, or everything of a folder that comes.
+    fn all_comes(&mut self, entry: &Entry) {
+        let facts = self.facts;
+        let mut coming = vec![(entry, String::new())];
+        while let Some((entry, path)) = coming.pop() {
+            let is_top = path.is_empty();
+            let never = !is_top
+                && (self.passes_over(entry)
+                    || entry.kept_there.is_some()
+                    || (!facts.rules.is_empty() && facts.rules.hold_back(&path)));
+            if never {
+                continue;
+            }
+            if entry.sort != Sort::Folder {
+                self.plan.coming.push((entry.id.clone(), entry.size));
+                continue;
+            }
+            let path = if is_top {
+                self.path_of(&entry.id)
+            } else {
+                path
+            };
+            coming.extend(facts.view.of(&entry.id).map(|inner| {
+                let name = name_here(inner, facts.system);
+                (inner, within(&path, &name))
+            }));
         }
     }
 
@@ -153,7 +221,12 @@ impl Planner<'_, '_> {
                 continue;
             }
             if node.seen.kind == files::Kind::File {
-                if link::may_be(&node.name, node.seen.size) && (facts.links)(node) {
+                if node.seen.away || self.stands_for(node).is_some() {
+                    // Another one of the same file, or one of a file that is in none of these folders.
+                    self.trouble(node.path.clone(), None, Why::CopyOfStandIn);
+                    continue;
+                }
+                if link::may_be(&node.name, node.seen.size) && (facts.leads_to)(node).is_some() {
                     self.trouble(node.path.clone(), None, Why::CopyOfLink);
                     continue;
                 }

@@ -1,6 +1,7 @@
 //! The hash of a file and of its blocks. With the blocks of the version that Drive has, a changed file sends only the
-//! blocks that are new, and Drive takes the others from what it has. The hash of the whole is still compared there, so
-//! a block that is taken for another one can never make a file.
+//! blocks that are new, and Drive takes the others from what it has. The same the other way: only they come down, and
+//! the others are taken from the file that is here. The hash of the whole is still compared at the end, so a block that
+//! is taken for another one can never make a file.
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -25,6 +26,51 @@ pub struct Piece {
 }
 
 impl Blocks {
+    /// A file as one block, for one too small to have several.
+    pub fn one(sha256: &str, size: u64) -> Self {
+        Self {
+            sha256: sha256.to_owned(),
+            size,
+            block: size,
+            hashes: vec![sha256.chars().take(DIGITS).collect()],
+        }
+    }
+    /// Whether these bytes are a block of the file, from its beginning to its end.
+    pub fn has(&self, number: usize, bytes: &[u8]) -> bool {
+        let from = number as u64 * self.block;
+        if bytes.len() as u64 != self.block.min(self.size.saturating_sub(from)) {
+            return false;
+        }
+        let mut hash = Sha256::new();
+        hash.update(bytes);
+        if self.block >= self.size {
+            return hex(hash) == self.sha256;
+        }
+        self.hashes.get(number) == Some(&short(hash))
+    }
+    /// Where the bytes of Drive's version are here already, and which of them have to come.
+    pub fn down(&self, here: &Self) -> Vec<Piece> {
+        let mut pieces = self.from(here, self.block, self.size);
+        // The last block is shorter, and `from` leaves it out: it would send it in any case.
+        let rest = |of: &Self| of.size - of.size % of.block.max(1);
+        let (start, before) = (rest(self), rest(here));
+        let is_same = self.block == here.block
+            && self.size > start
+            && self.size - start == here.size - before
+            && self.hashes.last() == here.hashes.last();
+        if is_same && let Some(last) = pieces.last_mut() {
+            last.at.end = start;
+            if last.at.is_empty() {
+                pieces.pop();
+            }
+            pieces.push(Piece {
+                at: start..self.size,
+                same: Some(before),
+            });
+        }
+        pieces
+    }
+
     /// How a file is put together from what Drive has and what is new, from its beginning up to `until`. A piece is a
     /// multiple of `part` long, which is what the store takes.
     pub fn from(&self, theirs: &Self, part: u64, until: u64) -> Vec<Piece> {
@@ -125,6 +171,25 @@ impl Sum {
         }
         self.size += bytes.len() as u64;
     }
+    /// Whether the file is still the one of these blocks once `bytes` are added, which reach to the end of a block or
+    /// of the file.
+    pub fn goes_on(&self, bytes: &[u8], theirs: &Blocks) -> bool {
+        let end = self.size + bytes.len() as u64;
+        if end == theirs.size {
+            let mut whole = self.whole.clone();
+            whole.update(bytes);
+            return hex(whole) == theirs.sha256;
+        }
+        let Some((block, hash, _)) = &self.blocks else {
+            return false;
+        };
+        if *block != theirs.block || !end.is_multiple_of(*block) {
+            return false;
+        }
+        let mut hash = hash.clone();
+        hash.update(bytes);
+        theirs.hashes.get((end / block - 1) as usize) == Some(&short(hash))
+    }
     /// The hash of the whole, and its blocks where they were wanted.
     pub fn end(self) -> (String, Option<Blocks>) {
         let sha256 = hex(self.whole);
@@ -159,9 +224,10 @@ pub fn hex(hash: Sha256) -> String {
 /// Half of it tells the blocks of a file apart, and the whole file is compared in any case.
 fn short(hash: Sha256) -> String {
     let mut text = hex(hash);
-    text.truncate(32);
+    text.truncate(DIGITS);
     text
 }
+const DIGITS: usize = 32;
 
 #[cfg(test)]
 mod tests {
@@ -231,6 +297,26 @@ mod tests {
     }
 
     #[test]
+    fn a_file_is_only_gone_on_with_by_its_own_blocks() {
+        let bytes: Vec<u8> = (0..30u8).collect();
+        let theirs = blocks(&bytes, 4);
+        let mut sum = Sum::new(Some(4));
+        sum.add(&bytes[..6]);
+        assert!(sum.goes_on(&bytes[6..8], &theirs));
+        assert!(!sum.goes_on(&bytes[6..7], &theirs), "not a whole block");
+        assert!(!sum.goes_on(b"xy", &theirs));
+        assert!(!sum.goes_on(&bytes[6..12], &theirs), "more than a block");
+        sum.add(&bytes[6..28]);
+        assert!(sum.goes_on(&bytes[28..], &theirs));
+        assert!(!sum.goes_on(b"xy", &theirs));
+        // A small file is one block, and its hash is the whole's.
+        let one = Blocks::one(&theirs.sha256, 30);
+        assert_eq!(one, blocks(&bytes, 30));
+        assert!(Sum::new(None).goes_on(&bytes, &one));
+        assert!(!Sum::new(None).goes_on(&bytes[1..], &one));
+    }
+
+    #[test]
     fn any_two_files_give_the_new_one() {
         let mut random = fastrand::Rng::with_seed(5);
         for _ in 0..20_000 {
@@ -246,5 +332,28 @@ mod tests {
             let ends = pieces.iter().all(|piece| piece.at.end.is_multiple_of(part));
             assert!(ends, "{part} {until} {pieces:?}");
         }
+    }
+
+    #[test]
+    fn whatever_is_here_only_what_is_new_comes_down() {
+        let mut random = fastrand::Rng::with_seed(6);
+        for _ in 0..20_000 {
+            let some = |random: &mut fastrand::Rng| -> Vec<u8> {
+                let much = random.usize(1..40);
+                (0..much).map(|_| random.u8(0..2)).collect()
+            };
+            let (theirs, here) = (some(&mut random), some(&mut random));
+            let pieces = blocks(&theirs, 3).down(&blocks(&here, 3));
+            assert_eq!(made(&theirs, &here, &pieces), theirs);
+            let end = theirs.len() as u64;
+            assert_eq!(pieces.last().map(|piece| piece.at.end), Some(end));
+        }
+        let one: Vec<u8> = (0..99u8).collect();
+        let all = blocks(&one, 4).down(&blocks(&one, 4));
+        assert!(all.iter().all(|piece| piece.same == Some(piece.at.start)));
+        let mut other = one.clone();
+        other[50] = 0;
+        let pieces = blocks(&one, 4).down(&blocks(&other, 4));
+        assert_eq!(sent(&pieces), 4);
     }
 }

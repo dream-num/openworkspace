@@ -12,17 +12,19 @@ use crate::{
     names,
     remote::Id,
     settle::aside,
+    stand::stands_as,
     tree::{on_disk, split, within},
 };
 use std::{collections::HashSet, io, path::Path};
 
 /// Whether the folder that a file was to go to is gone, or its name is taken.
-fn has_no_place(error: &io::Error) -> bool {
+pub(crate) fn has_no_place(error: &io::Error) -> bool {
     is_absent(error) || error.kind() == io::ErrorKind::AlreadyExists
 }
 
 impl Engine {
     pub(crate) fn mend(&mut self) -> Result<(), Stop> {
+        self.mend_resolving()?;
         if let Some(id) = self.known.setting::<Id>("leaving")? {
             // It was on its way to the trash. Where it went, that was Drive's doing and no wish of the person's.
             let entry = self.known.entries().get(&id);
@@ -66,11 +68,17 @@ impl Engine {
 
     /// What the system says about a file and then the hash of its bytes, nothing where it is not there, and an error
     /// where that cannot be told. Whoever writes into it meanwhile makes the two differ, which shows later.
-    fn bytes_at(&self, path: &Path) -> io::Result<Option<(Seen, String)>> {
+    pub(crate) fn bytes_at(&self, path: &Path) -> io::Result<Option<(Seen, String)>> {
         match self.files.look(path) {
             Err(error) if is_absent(&error) => Ok(None),
             Err(error) => Err(error),
             Ok(seen) if seen.kind != Kind::File => Ok(Some((seen, String::new()))),
+            Ok(seen) if seen.away => {
+                // It has none here. Which ones it stands for it says itself.
+                let of = self.files.stands().and_then(|stands| stands.of(path));
+                let of = of.map(|(id, revision)| stands_as(&id, revision));
+                Ok(Some((seen, of.unwrap_or_default())))
+            }
             Ok(seen) => Ok(Some((seen, sha256_at(self.files.as_ref(), path)?))),
         }
     }
@@ -87,6 +95,9 @@ impl Engine {
         let Some(placing) = &coming.placing else {
             return Ok(());
         };
+        if let Some(clears) = &placing.clears {
+            return self.mend_two(&coming, placing, clears);
+        }
         let target = on_disk(&self.root, &placing.to);
         let waits = self.carrier.hold(&coming.name);
         let old = self.carrier.hold(&aside(&coming.name));
@@ -109,7 +120,7 @@ impl Engine {
             let Some((_, hash)) = bytes else { continue };
             let done = if Some(hash) == new {
                 if arrived.is_some() || path == &old {
-                    self.files.remove(path)
+                    self.dispose(path)
                 } else {
                     Ok(())
                 }
@@ -121,7 +132,7 @@ impl Engine {
                         Ok(())
                     }
                     Some(Err(error)) if !has_no_place(&error) => Err(error),
-                    _ => self.files.remove(path),
+                    _ => self.dispose(path),
                 }
             } else if empty && self.files.place(path, &target).is_ok() {
                 empty = false;
@@ -170,7 +181,11 @@ impl Engine {
         id: Option<&str>,
     ) -> Result<io::Result<()>, Stop> {
         let (mut folder, name) = split(to);
-        while !folder.is_empty() && self.files.look(&on_disk(&self.root, folder)).is_err() {
+        let is_folder = |inner: &str| {
+            let seen = self.files.look(&on_disk(&self.root, inner));
+            seen.is_ok_and(|seen| seen.kind == Kind::Folder)
+        };
+        while !folder.is_empty() && !is_folder(folder) {
             folder = split(folder).0;
         }
         let beside = within(folder, name);

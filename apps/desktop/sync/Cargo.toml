@@ -11,6 +11,7 @@ publish.workspace = true
 testing = ["dep:fastrand", "ows-client/testing"]
 
 [dependencies]
+base64.workspace = true
 fastrand = { version = "2.5", optional = true }
 getrandom.workspace = true
 icu_normalizer = { version = "2.4", default-features = false, features = ["compiled_data", "utf8_iter"] }
@@ -20,6 +21,8 @@ mime_guess = { version = "2.0", default-features = false }
 notify = "9.0"
 ows-api.workspace = true
 ows-client.workspace = true
+# The keys and the encryption between two computers nearby. TLS brings it in any case.
+ring.workspace = true
 rusqlite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -35,7 +38,9 @@ objc2-foundation = { version = "0.3.2", default-features = false, features = ["s
 [target.'cfg(windows)'.dependencies]
 # What a file is, whatever it is called: the standard library has no stable name for it on Windows.
 file-id = "0.2.3"
-windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_UI_Shell"] }
+# Files whose bytes are elsewhere: the registration that Explorer knows, which has no other way in.
+windows = { version = "0.62.2", features = ["Foundation", "Foundation_Collections", "Security_Cryptography", "Storage", "Storage_FileProperties", "Storage_Provider", "Storage_Search", "Storage_Streams"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_CloudFilters", "Win32_Storage_FileSystem", "Win32_System_CorrelationVector", "Win32_System_IO", "Win32_System_Threading", "Win32_UI_Shell"] }
 
 [dev-dependencies]
 ows-sync = { path = ".", features = ["testing"] }

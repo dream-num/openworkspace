@@ -3,6 +3,7 @@
 
 pub mod cloud;
 pub mod desk;
+pub mod judge;
 pub mod memory;
 
 use std::{

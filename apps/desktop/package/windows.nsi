@@ -29,12 +29,16 @@ VIAddVersionKey "LegalCopyright" "The Open Workspace contributors"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "$(UNINSTALLS)"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 LangString RUNNING ${LANG_ENGLISH} "Open Workspace is running. Quit it with Ctrl+Q, then try again."
 LangString RUNNING ${LANG_SIMPCHINESE} "Open Workspace 正在运行。请按 Ctrl+Q 退出，然后重试。"
+
+LangString UNINSTALLS ${LANG_ENGLISH} "The files in your sync folder that are on this computer stay here. What is only in Drive leaves the folder and stays in Drive."
+LangString UNINSTALLS ${LANG_SIMPCHINESE} "同步文件夹中已在这台电脑上的文件会保留。仅在云端硬盘的文件会从文件夹中移除，但仍在云端硬盘里。"
 
 ; A program that runs cannot be written to. Half a minute is given to one that is ending.
 !macro WAIT UN
@@ -79,6 +83,8 @@ Section
   WriteRegStr HKCU "Software\Classes\OpenWorkspace.Document\DefaultIcon" "" '"$INSTDIR\${EXE}",0'
   WriteRegStr HKCU "Software\Classes\OpenWorkspace.Document\shell\open\command" "" '"$INSTDIR\${EXE}" "%1"'
   WriteRegStr HKCU "Software\Classes\.owlink" "" "OpenWorkspace.Document"
+  ; Files that are only in Drive, on a disk where Windows has none of its own for that.
+  WriteRegStr HKCU "Software\Classes\.indrive" "" "OpenWorkspace.Document"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 
   WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "${NAME}"
@@ -104,6 +110,8 @@ SectionEnd
 ; What the client keeps of the workspace goes too. The person's own files, such as a synchronized folder, stay.
 Section "Uninstall"
   Call un.WaitForTheClient
+  ; Explorer forgets the synced folder. What is only in Drive stays there, and files that are here are ordinary ones.
+  ExecWait '"$INSTDIR\${EXE}" --forget-folders'
   Delete "$SMPROGRAMS\${NAME}.lnk"
   Delete "$LOCALAPPDATA\Microsoft\WindowsApps\ows.cmd"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${NAME}"
@@ -112,6 +120,7 @@ Section "Uninstall"
   DeleteRegKey HKCU "Software\Classes\AppUserModelId\io.openworkspace.desktop"
   DeleteRegKey HKCU "Software\Classes\OpenWorkspace.Document"
   DeleteRegKey HKCU "Software\Classes\.owlink"
+  DeleteRegKey HKCU "Software\Classes\.indrive"
   DeleteRegKey HKCU "${UNINSTALL}"
   RMDir /r "$INSTDIR"
   RMDir /r "$LOCALAPPDATA\Open Workspace"

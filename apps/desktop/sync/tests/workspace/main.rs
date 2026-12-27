@@ -2,10 +2,12 @@
 //! `OWS_TOUR=http://… OWS_TOUR_COOKIE=ada.cookie OWS_TOUR_COOKIE_2=grace.cookie cargo test -p ows-sync --test workspace -- --ignored`.
 //! What they make is in a shared drive of its own, which is deleted for good at the end. One person with two computers
 //! needs a workspace that nobody else uses, since the whole of its "My files" is synced: `OWS_TOUR_ALONE=http://…`.
+//! `near.rs` says how two real computers are tried.
 
 mod alone;
 mod days;
 mod ground;
+mod near;
 
 use ground::*;
 use ows_sync::{
@@ -49,14 +51,25 @@ fn two_people_keep_one_folder() {
 
     // From one computer over Drive to the other. A colon, which a program can write but the Finder shows as a slash,
     // comes as something every Mac shows alike.
+    // On Windows no program can write it, or the question mark, so there she writes what stands for them.
+    let (hers, everybodys) = match std::env::consts::OS {
+        "windows" => ["Émile%3A a%3F.txt"; 2].into(),
+        "macos" => ("Émile: a?.txt", "Émile%3A a?.txt"),
+        _ => ["Émile: a?.txt"; 2].into(),
+    };
+    let (hers, everybodys) = (
+        &format!("Team/Notes/{hers}"),
+        &format!("Team/Notes/{everybodys}"),
+    );
     fs::create_dir_all(one.at("Team/Notes")).unwrap();
-    one.write("Team/Notes/Émile: a?.txt", "from Ada");
+    one.write(hers, "from Ada");
     wait("a new file in new folders", || {
-        two.read("Team/Notes/Émile%3A a?.txt").as_deref() == Some("from Ada")
+        two.read(everybodys).as_deref() == Some("from Ada")
     });
-    two.write("Team/Notes/Émile%3A a?.txt", "from Grace");
+    assert!(ground.find("Émile: a?.txt").is_some(), "its name in Drive");
+    two.write(everybodys, "from Grace");
     wait("its change on the way back", || {
-        one.read("Team/Notes/Émile: a?.txt").as_deref() == Some("from Grace")
+        one.read(hers).as_deref() == Some("from Grace")
     });
     one.write("Empty.txt", "no longer");
     wait("an empty file that was filled", || {

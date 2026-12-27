@@ -8,16 +8,20 @@ use ows_client::{
 use ows_sync::{
     disk::Disk,
     drive::Drive,
-    files::Source,
+    files::{Files, Source},
+    known::Choice,
+    nearby::{Offer, Tickets},
     remote::{Arriving, Entry, GoOn, Id, Remote, Sending, To},
     report::{State, Why},
     run::{Setting, Sync},
+    sums::Blocks,
     testing::desk::words,
 };
 use serde_json::{Value, json};
 use std::{
     fs,
-    io::Write,
+    io::{self, Write},
+    ops::Range,
     path::PathBuf,
     sync::{
         Arc, Mutex, Weak,
@@ -33,6 +37,20 @@ pub struct Line {
     /// Nothing gets through.
     pub cut: AtomicBool,
     pub began: Mutex<Vec<(&'static str, u64)>>,
+    /// How many bytes of files Drive sent.
+    came: AtomicU64,
+}
+/// Counts what goes by.
+struct Counted<'a>(&'a mut dyn Write, &'a AtomicU64);
+impl Write for Counted<'_> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        let much = self.0.write(bytes)?;
+        self.1.fetch_add(much as u64, Ordering::Relaxed);
+        Ok(much)
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        self.0.flush()
+    }
 }
 impl Line {
     pub fn new(api: &Api) -> Arc<Self> {
@@ -41,6 +59,7 @@ impl Line {
             pause: AtomicU64::new(0),
             cut: AtomicBool::new(false),
             began: Mutex::default(),
+            came: AtomicU64::new(0),
         })
     }
     pub fn wait(&self) {
@@ -52,6 +71,10 @@ impl Line {
         } else {
             Ok(())
         }
+    }
+    /// How many bytes of files came from Drive since this was asked last.
+    pub fn came(&self) -> u64 {
+        self.came.swap(0, Ordering::Relaxed)
     }
     /// How many transfers began in this direction.
     pub fn count(&self, way: &str) -> usize {
@@ -106,7 +129,50 @@ impl Remote for Line {
             self.wait();
             go_on(had)
         };
+        let out = &mut Counted(out, &self.came);
         self.drive.fetch(id, from, begin, out, go_on)
+    }
+    fn part(
+        &self,
+        id: &str,
+        revision: i64,
+        range: Range<u64>,
+        out: &mut dyn Write,
+        go_on: GoOn,
+    ) -> Answer<bool> {
+        self.reach()?;
+        self.began.lock().unwrap().push(("part", range.start));
+        let go_on = &mut |had| {
+            self.wait();
+            go_on(had)
+        };
+        let out = &mut Counted(out, &self.came);
+        self.drive.part(id, revision, range, out, go_on)
+    }
+    fn blocks(&self, id: &str, revision: i64) -> Answer<Option<Blocks>> {
+        self.reach()?;
+        self.drive.blocks(id, revision)
+    }
+    fn nearby_allowed(&self) -> Answer<bool> {
+        self.reach()?;
+        self.drive.nearby_allowed()
+    }
+    fn nearby_offer(&self, computer: &str, address: &str) -> Answer<Option<Offer>> {
+        self.reach()?;
+        self.drive.nearby_offer(computer, address)
+    }
+    fn nearby_leave(&self, computer: &str, address: &str) {
+        self.drive.nearby_leave(computer, address);
+    }
+    fn nearby_ask(
+        &self,
+        id: &str,
+        revision: i64,
+        computer: &str,
+        address: &str,
+    ) -> Answer<Option<Tickets>> {
+        self.reach()?;
+        self.drive.nearby_ask(id, revision, computer, address)
     }
     fn send_begin(&self, to: &To, size: u64, sha256: &str) -> Answer<Sending> {
         self.reach()?;
@@ -348,7 +414,7 @@ impl Computer {
         let at = self.place.join("Open Workspace");
         let sync = self
             .setting()
-            .begin(&at, &[folder.to_owned()], &[], merge, || {});
+            .begin(&at, &[folder.to_owned()], &[], Choice::Kept, merge, || {});
         self.listen(sync.unwrap())
     }
     pub fn open(&self) -> Running {
@@ -377,6 +443,8 @@ impl Computer {
 }
 impl Drop for Computer {
     fn drop(&mut self) {
+        // The system forgets the folder that it was told of.
+        let _ = Disk::default().give_up(&self.place.join("Open Workspace"));
         let _ = fs::remove_dir_all(&self.place);
     }
 }

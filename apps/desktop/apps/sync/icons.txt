@@ -4,3 +4,4 @@ call_split
 cloud_sync
 folder_open
 hard_drive-fill
+check_circle-fill

@@ -6,7 +6,8 @@
 
 use crate::{
     files::{Files, Identity, Kind, Seen, is_absent},
-    known::{self, Agreed, TOP},
+    known::{self, Agreed, Form, TOP},
+    link,
     names::{self, passed_over},
     remote::Id,
 };
@@ -287,7 +288,21 @@ pub(crate) fn is_same(known: &Seen, seen: &Seen) -> bool {
             || (known.size, known.modified) == (seen.size, seen.modified))
 }
 
-/// `link_at` reads which document a new file with the ending of a link stands for.
+/// Whether this is the small file that leads to an entry, untouched and under whatever name.
+pub(crate) fn stands_for(entry: &Agreed, seen: &Seen) -> bool {
+    (entry.sort == known::Kind::Link || entry.form == Form::Named)
+        && is(entry, seen)
+        && (entry.seen.size, entry.seen.modified) == (seen.size, seen.modified)
+}
+
+/// Whether a file says itself which entry it leads to, instead of having bytes of its own.
+fn speaks(node: &Node) -> bool {
+    node.seen.kind == Kind::File
+        && !node.over
+        && (node.seen.away || link::may_be(&node.name, node.seen.size))
+}
+
+/// `link_at` reads which entry such a file is about.
 pub fn identify(
     entries: &HashMap<Id, Agreed>,
     nodes: &Nodes,
@@ -329,7 +344,8 @@ pub fn identify(
                 let Some(&at) = names.get(entry.here.as_str()) else {
                     continue;
                 };
-                let seen = &nodes.all[at].seen;
+                let node = &nodes.all[at];
+                let seen = &node.seen;
                 if !same_sort(entry, seen)
                     || found.id_of.contains_key(&at)
                     || found.node_of.contains_key(&entry.id)
@@ -342,12 +358,32 @@ pub fn identify(
                     another.id != entry.id && is(another, seen) && elsewhere(another, at).is_none()
                 }) && !is(entry, seen)
                     && elsewhere(entry, at).is_some();
-                // Two that were given one name: the file itself says which of them it is.
+                // Two that were given one name: the file itself says which of them it is, whatever it has in it by now.
                 let of_another = another.is_some_and(|another| {
                     let one_name = another.parent == entry.parent && another.here == entry.here;
-                    another.id != entry.id && one_name && is(another, seen)
+                    another.id != entry.id && one_name
                 });
-                if exchanged || of_another {
+                // What stands for another one was given the name of this one, and is that one still. Its text is never
+                // taken for bytes of this one.
+                let is_anothers = another.is_some_and(|another| {
+                    another.id != entry.id
+                        && stands_for(another, seen)
+                        && elsewhere(another, at).is_none()
+                });
+                let speaks_of_another = is_anothers
+                    || *seen != entry.seen
+                        && speaks(node)
+                        && link_at(node)
+                            .is_some_and(|id| id != entry.id && entries.contains_key(&id));
+                // What stands for this one has no bytes to give, so it stays what it is wherever it went. A new file in
+                // its old place is a new one.
+                let moved_on = entry.form.is_stand_in()
+                    && !is(entry, seen)
+                    && elsewhere(entry, at).is_some_and(|other| {
+                        let other = &nodes.all[other];
+                        !other.over && (other.seen.away || stands_for(entry, &other.seen))
+                    });
+                if exchanged || of_another || speaks_of_another || moved_on {
                     continue;
                 }
                 found.pair(&entry.id, at);
@@ -401,14 +437,16 @@ pub fn identify(
 
     // A link says itself what it stands for, also where it was copied to and removed from its old place.
     for (at, node) in nodes.all.iter().enumerate() {
+        let fits = |entry: &Agreed| match entry.form {
+            Form::InPlace => node.seen.away,
+            _ => entry
+                .ending()
+                .is_some_and(|ending| link::without(&node.name, ending).is_some()),
+        };
         if !found.id_of.contains_key(&at)
-            && !node.over
-            && node.seen.kind == Kind::File
-            && crate::link::may_be(&node.name, node.seen.size)
+            && speaks(node)
             && let Some(id) = link_at(node)
-            && entries
-                .get(&id)
-                .is_some_and(|entry| entry.sort == known::Kind::Link)
+            && entries.get(&id).is_some_and(fits)
             && !found.node_of.contains_key(&id)
         {
             found.pair(&id, at);
@@ -457,6 +495,9 @@ mod tests {
                 born: 5,
             }),
             read_only: false,
+            away: false,
+            pin: Default::default(),
+            marked: false,
         }
     }
 
@@ -477,6 +518,7 @@ mod tests {
             sha256: String::new(),
             seen: seen(if folder { Kind::Folder } else { Kind::File }, number),
             read_only: false,
+            form: Default::default(),
         }
     }
 

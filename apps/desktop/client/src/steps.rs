@@ -7,10 +7,12 @@ use crate::{
     api::{Answer, CallError, header},
     transfer::Destination,
 };
+use base64::{Engine as _, prelude::BASE64_STANDARD as STANDARD};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
     io::{self, Read, Seek, SeekFrom},
+    ops::Range,
     thread,
     time::Duration,
 };
@@ -198,20 +200,39 @@ pub struct Content {
     /// The version of the content, as the server counts it. The bytes are of this one or, where it was replaced at
     /// that moment, of a later one.
     pub revision: Option<i64>,
-    /// The length of the whole.
+    /// Where the bytes that arrive end: the length of the whole, but where only a part was asked for.
     pub length: Option<u64>,
     /// Where the bytes begin: at zero where the server does not give a part.
     pub from: u64,
+    /// The SHA-256 of the whole version these bytes are of, where the server says it.
+    pub sha256: Option<String>,
     pub bytes: Box<dyn Read + Send>,
 }
 
 /// Opens a file's bytes from `from` on. None where nothing was saved in it yet, or where it is no longer than `from`.
 pub fn content(api: &Api, file: &str, from: u64) -> Answer<Option<Content>> {
+    asked(
+        api,
+        file,
+        from,
+        (from > 0).then(|| format!("bytes={from}-")),
+    )
+}
+
+/// The same for a part of the file, which `part` says as the first byte and the one behind the last. The answer may
+/// be the whole file, from a workspace that gives no parts of it.
+pub fn content_in(api: &Api, file: &str, part: Range<u64>) -> Answer<Option<Content>> {
+    let last = part.end.saturating_sub(1).max(part.start);
+    let range = format!("bytes={}-{last}", part.start);
+    asked(api, file, part.start, Some(range))
+}
+
+fn asked(api: &Api, file: &str, from: u64, range: Option<String>) -> Answer<Option<Content>> {
     let mut request = api
         .request("GET", &crate::transfer::content_of(file))
         .header("Accept-Encoding", "identity");
-    if from > 0 {
-        request = request.header("Range", format!("bytes={from}-"));
+    if let Some(range) = range {
+        request = request.header("Range", range);
     }
     let response = match api.send(request, SendBody::none()) {
         Err(CallError::Refused(refused)) if refused.status == 416 => return Ok(None),
@@ -224,12 +245,23 @@ pub fn content(api: &Api, file: &str, from: u64) -> Answer<Option<Content>> {
     let number = |name: &str| header(&response, name).and_then(|value| value.parse().ok());
     let from = if status == 206 { from } else { 0 };
     let left: Option<u64> = number("content-length");
+    let sha256 = header(&response, "repr-digest").and_then(|digests| sha256_in(&digests));
     Ok(Some(Content {
+        sha256,
         revision: number("x-content-revision").map(|revision: u64| revision as i64),
         length: left.map(|left| left + from),
         from,
         bytes: Box::new(response.into_body().into_reader()),
     }))
+}
+
+/// The SHA-256 among the digests of a `Repr-Digest` header, in hexadecimal digits.
+fn sha256_in(digests: &str) -> Option<String> {
+    let digests = digests.split(',').map(str::trim);
+    let digest = digests
+        .filter_map(|digest| digest.strip_prefix("sha-256=:"))
+        .find_map(|digest| STANDARD.decode(digest.strip_suffix(':')?).ok())?;
+    (digest.len() == 32).then(|| digest.iter().map(|byte| format!("{byte:02x}")).collect())
 }
 
 #[cfg(test)]
@@ -240,6 +272,16 @@ mod tests {
         testing::{answer, workspace},
     };
     use std::io::Cursor;
+
+    #[test]
+    fn the_hash_is_read_from_the_digests() {
+        let known = "sha-512=:AA==:, sha-256=:ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=:";
+        let abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        assert_eq!(sha256_in(known).as_deref(), Some(abc));
+        for other in ["", "sha-256=ungW", "sha-256=:ungW:", "sha-512=:AA==:"] {
+            assert_eq!(sha256_in(other), None, "{other}");
+        }
+    }
 
     #[test]
     fn the_last_part_waits_for_the_caller() {
@@ -362,5 +404,18 @@ mod tests {
             (Some(8), Some(5), 0)
         );
         assert!(content(&api, "f", 0).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_part_in_the_middle_is_asked_for_by_its_first_and_last_byte() {
+        let (address, asked) = workspace(vec![answer(
+            "206 Partial Content",
+            "X-Content-Revision: 7\r\nContent-Range: bytes 4-6/10\r\n",
+            "456",
+        )]);
+        let api = Api::new(&Client::default(), address, None, "en-US");
+        let part = content_in(&api, "f", 4..7).unwrap().unwrap();
+        assert_eq!((part.from, part.length), (4, Some(7)));
+        assert!(asked.recv().unwrap().contains("range: bytes=4-6\r\n"));
     }
 }

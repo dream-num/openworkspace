@@ -4,6 +4,7 @@ use crate::{
     begin::Begin,
     choose::{Choose, Chosen, whole},
     folder::{Folder, Stands},
+    kept::{STEP, Step},
     trouble::unfit,
 };
 use gpui::{
@@ -12,12 +13,14 @@ use gpui::{
 };
 use gpui_component::scroll::ScrollableElement;
 use ows_sync::{
+    known::Choice,
     remote::Id,
     report::State,
     run::{Place, Shown, Sync},
+    stand::Inside,
 };
 use ows_ui::{
-    Named, Page, Route, Words,
+    Loaded, Named, Page, Route, Words,
     cards::{Tone, block, note},
     parts::{
         Ask, Worded, card, column, confirm, glyph, heading, main_head, quiet, small_button, toast,
@@ -26,21 +29,45 @@ use ows_ui::{
     pieces,
     work::aside,
 };
-use std::path::PathBuf;
+use std::{collections::BTreeSet, path::PathBuf};
 
 /// How wide the page is at most: its lines are short.
-const WIDTH: f32 = 760.;
+pub(crate) const WIDTH: f32 = 760.;
+/// How high the tree of folders is in its dialog.
+const TREE: f32 = 300.;
 
 /// Syncing has begun: the first run goes on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Begun;
 impl EventEmitter<Begun> for SyncFolder {}
 
+/// What is shown under how things stand.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Part {
+    #[default]
+    Files,
+    Activity,
+    Settings,
+}
+
 pub struct SyncFolder {
     pub(crate) folder: Entity<Folder>,
     pub(crate) begin: Option<Begin>,
+    pub(crate) part: Part,
     /// The lists the person wants to see all of.
     pub(crate) whole: Vec<&'static str>,
+    /// The folders from a kept one down to the one that is looked into, and what is in that.
+    pub(crate) way: Vec<Step>,
+    pub(crate) inside: Loaded<Vec<Inside>>,
+    /// So many of it are drawn.
+    pub(crate) most: usize,
+    /// It is being asked for, and has to be asked for once more after that.
+    pub(crate) looks: bool,
+    pub(crate) looks_again: bool,
+    /// The files the person wants now.
+    pub(crate) fetching: BTreeSet<Id>,
+    /// What the list of a folder follows from, besides what is in Drive.
+    before: Option<Box<Shown>>,
     /// It is an app's page of its own. The settings and the first run have a head over it already.
     alone: bool,
     _changed: Subscription,
@@ -101,7 +128,15 @@ impl SyncFolder {
         let mut this = Self {
             folder,
             begin: None,
+            part: Part::default(),
             whole: vec![],
+            way: vec![],
+            inside: Loaded::Waiting,
+            most: STEP,
+            looks: false,
+            looks_again: false,
+            fetching: BTreeSet::new(),
+            before: None,
             alone: false,
             _changed,
         };
@@ -114,7 +149,31 @@ impl SyncFolder {
         if off && self.begin.is_none() {
             self.begin = Some(Begin::new(&self.folder, cx));
         }
+        self.follow(cx);
         cx.notify();
+    }
+    /// The list of the folder that is looked into is another once something came or went. What moves says so many times a
+    /// second, and changes nothing in it.
+    fn follow(&mut self, cx: &mut Context<Self>) {
+        let now = self.sync(cx).map(|(_, shown)| Box::new(shown.clone()));
+        let Some(now) = now else {
+            self.way.clear();
+            self.before = None;
+            return;
+        };
+        let same = self.before.as_ref().is_some_and(|before| {
+            let of = |shown: &Shown| (shown.status.files, shown.status.waiting);
+            before.places == now.places
+                && before.chosen == now.chosen
+                && before.without == now.without
+                && before.status.troubles == now.status.troubles
+                && before.status.conflicts == now.status.conflicts
+                && of(before) == of(&now)
+        });
+        self.before = Some(now);
+        if !same {
+            self.look(cx);
+        }
     }
 
     pub(crate) fn sync<'a>(&self, cx: &'a App) -> Option<(&'a Sync, &'a Shown)> {
@@ -154,8 +213,11 @@ impl SyncFolder {
         let ids = |places: &[Place]| -> Vec<Id> { places.iter().map(|p| p.id.clone()).collect() };
         let before = Chosen::of(ids(&shown.places), ids(&shown.without));
         let means = self.folder.read(cx).means.clone();
-        let room = means.files.room(&shown.folder);
-        let choose = cx.new(|cx| Choose::new(means.remote, before.clone(), cx));
+        let folder = shown.folder.clone();
+        // What is chosen anew is as what is there already.
+        let fetches = shown.places.iter().any(|one| one.choice == Choice::Fetched);
+        let room = (!fetches).then(|| means.files.room(&folder)).flatten();
+        let choose = cx.new(|cx| Choose::new(means.remote, before.clone(), TREE, cx));
         let (drawn, this, was) = (choose.clone(), cx.entity(), before.clone());
         let body = move |_: &mut Window, cx: &mut App| {
             let now = &drawn.read(cx).chosen;
@@ -180,12 +242,20 @@ impl SyncFolder {
                     if chosen.places.is_empty() {
                         return false;
                     }
+                    let bytes = choose.read(cx).whole().map_or(0, |(_, bytes)| bytes);
+                    let choice = if fetches {
+                        Choice::Fetched
+                    } else {
+                        let folders = this.read(cx).folder.read(cx);
+                        folders.proposal(&folder, bytes, cx)
+                    };
                     if let Some((sync, _)) = this.read(cx).sync(cx) {
                         for id in before.places.difference(&chosen.places) {
                             sync.leave(id);
                         }
                         for id in chosen.places.difference(&before.places) {
                             sync.keep(id);
+                            sync.choose(id, choice);
                         }
                         // What stays out is said first, so that nothing of it sets out in between.
                         for id in chosen.without.difference(&before.without) {
@@ -236,6 +306,9 @@ impl Render for SyncFolder {
             Stands::Failed(why) => Some(unfit(why, cx)),
             _ => None,
         };
+        let begins = matches!(folder.read(cx).stands, Stands::Off);
+        let foot = self.begin.as_ref().filter(|_| begins);
+        let foot = foot.map(|begin| self.draw_foot(begin, cx));
         let body = match (&self.begin, shown, failed) {
             (_, Some(shown), _) => self.on(&shown, cx),
             (_, _, Some(why)) => {
@@ -266,9 +339,10 @@ impl Render for SyncFolder {
         let whole = column().size_full().min_w_0();
         if self.alone {
             let head = main_head(cx).child(heading(cx.text("sync.name")));
-            whole.child(head).child(pieces::ground(cx).child(page))
+            let ground = pieces::ground(cx).child(page).children(foot);
+            whole.child(head).child(ground)
         } else {
-            whole.child(page)
+            whole.child(page).children(foot)
         }
     }
 }

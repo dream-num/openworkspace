@@ -196,3 +196,21 @@ fn an_upload_does_not_wait_for_a_file_that_stays() {
     even(&mut desk);
     assert_eq!(drive(&desk, "Shelf/New/Draft.txt").unwrap(), "draft");
 }
+
+/// Drive's versions have no hash of a file that nobody changed since it was made. The hash comes with the bytes then.
+#[test]
+fn bytes_that_are_not_the_files_never_get_its_name() {
+    for no_first_hash in [false, true] {
+        let mut desk = desk();
+        desk.cloud.options.lock().unwrap().no_first_hash = no_first_hash;
+        desk.cloud.options.lock().unwrap().spoils = Some(9);
+        desk.cloud.file(MINE, "Large.txt", BYTES.as_bytes());
+        for _ in 0..20 {
+            desk.round();
+        }
+        assert_eq!(desk.text("My files/Large.txt"), None);
+        desk.cloud.options.lock().unwrap().spoils = None;
+        even(&mut desk);
+        assert_eq!(desk.text("My files/Large.txt").unwrap(), BYTES);
+    }
+}

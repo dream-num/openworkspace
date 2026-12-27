@@ -2,9 +2,10 @@
 //! sizes are compared here, which takes a moment. The sync itself compares the bytes, and what is equal goes nowhere.
 
 use crate::{
+    carry::LEFT_FREE,
     files::{Files, Kind},
-    known::TOP,
-    names,
+    known::{Choice, TOP},
+    link, names,
     plan::name_here,
     remote::{Id, Remote, Sort},
     tree::{Node, Nodes, Tree},
@@ -22,7 +23,7 @@ pub struct Much {
     pub bytes: u64,
 }
 impl Much {
-    fn add(&mut self, bytes: u64) {
+    pub(crate) fn add(&mut self, bytes: u64) {
         self.files += 1;
         self.bytes += bytes;
     }
@@ -40,6 +41,27 @@ pub struct First {
     pub down: Much,
     /// In no folder that is kept in step. They stay as they are.
     pub outside: Much,
+}
+
+/// This much may come at once without a word. It is what Nextcloud's client takes: it asks before it syncs a folder larger
+/// than 500 MB.
+const MUCH: u64 = 500 * 1000 * 1000;
+
+/// Whether the bytes that would come at a first sync are better fetched when they are opened. Where the system has files
+/// of its own for that, which look and open like any other, this is so for much; where small files stand for them, only
+/// for more than the disk has room for.
+pub fn proposal(files: &dyn Files, folder: &Path, bytes: u64) -> Choice {
+    let mut above = folder.ancestors().filter(|path| files.look(path).is_ok());
+    let place = above.next().unwrap_or(folder);
+    better(bytes, files.room(place), files.may_stand(place))
+}
+fn better(bytes: u64, room: Option<u64>, may_stand: bool) -> Choice {
+    let fits = room.is_none_or(|room| bytes.saturating_add(LEFT_FREE) <= room);
+    if fits && (bytes <= MUCH || !may_stand) {
+        Choice::Kept
+    } else {
+        Choice::Fetched
+    }
 }
 
 /// Compares a folder with the folders of Drive that are to be in it, without those in them that are left out.
@@ -68,6 +90,10 @@ pub fn first(
     let mut first = First::default();
     look.compare(TOP, None, &mut first);
     Ok(first)
+}
+
+fn is_stand_in(node: &Node) -> bool {
+    link::may_be(&node.name, node.seen.size) && link::without(&node.name, link::IN_DRIVE).is_some()
 }
 
 struct Look<'a> {
@@ -135,6 +161,8 @@ impl Look<'_> {
     fn only_here(&self, node: &Node, at: usize, into: &mut Much) {
         match node.seen.kind {
             _ if node.over => {}
+            // What stood for a file in Drive once is no file of anybody's.
+            Kind::File if node.seen.away || is_stand_in(node) => {}
             Kind::File => into.add(node.seen.size),
             Kind::Folder => {
                 for at in self.nodes.of(Some(at)) {
@@ -143,5 +171,24 @@ impl Look<'_> {
             }
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn much_is_better_fetched_when_it_is_opened() {
+        const MB: u64 = 1_000_000;
+        let room = Some(400 * MB);
+        for may_stand in [false, true] {
+            assert_eq!(better(500 * MB, None, may_stand), Choice::Kept);
+            assert_eq!(better(100 * MB, room, may_stand), Choice::Kept);
+            assert_eq!(better(300 * MB, room, may_stand), Choice::Fetched);
+        }
+        // Where they look like any other file, nothing is lost by it. A small file for each is only for want of room.
+        assert_eq!(better(501 * MB, None, true), Choice::Fetched);
+        assert_eq!(better(501 * MB, None, false), Choice::Kept);
     }
 }

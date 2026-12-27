@@ -1,10 +1,18 @@
 //! The computer's own disk.
 
+#[cfg(target_os = "linux")]
+use crate::files::Signs;
 use crate::{
-    files::{Files, Identity, Kind, Seen, Sink, Source},
+    files::{Files, Identity, Kind, Pin, Seen, Sink, Source},
     names::{self, System},
 };
+#[cfg(windows)]
+use crate::{
+    files::{Service, Stands},
+    placeholder::Placeholders,
+};
 use std::{
+    collections::{HashMap, HashSet},
     ffi::OsString,
     fs::{self, File, Metadata, OpenOptions},
     io::{self, Write},
@@ -16,6 +24,9 @@ use std::{
 #[derive(Clone, Debug, Default)]
 pub struct Disk {
     trash: Option<PathBuf>,
+    is_plain: bool,
+    #[cfg(windows)]
+    placeholders: Placeholders,
 }
 
 impl Disk {
@@ -23,9 +34,30 @@ impl Disk {
     pub fn with_trash(folder: impl Into<PathBuf>) -> Self {
         Self {
             trash: Some(folder.into()),
+            ..Self::default()
+        }
+    }
+    /// Without files of the system's own that stand for others, as a memory card has none on Windows either.
+    #[must_use]
+    pub fn plain(self) -> Self {
+        Self {
+            is_plain: true,
+            ..self
         }
     }
 }
+
+/// Lets the system forget every folder that it was told of, but these: for the program that removes the client. What only
+/// stood for a file in Drive goes with it. Files that are here stay, and are ordinary ones.
+pub fn forget_others(but: &[PathBuf]) -> io::Result<()> {
+    system::forget_others(but)
+}
+/// The entry itself, as the engine sees it.
+pub(crate) fn look(path: &Path) -> io::Result<Seen> {
+    Ok(seen(path, &fs::symlink_metadata(path)?, None))
+}
+#[cfg(windows)]
+pub(crate) use system::{state_of, whole};
 
 struct Written(File);
 impl Write for Written {
@@ -61,6 +93,8 @@ fn seen(path: &Path, about: &Metadata, disk: Option<u64>) -> Seen {
         Kind::Other
     };
     let born = nanoseconds(about.created());
+    let (away, marked) = system::is_away_or_marked(path, about);
+    let away = kind == Kind::File && away;
     Seen {
         kind,
         size: if kind == Kind::File { about.len() } else { 0 },
@@ -68,7 +102,62 @@ fn seen(path: &Path, about: &Metadata, disk: Option<u64>) -> Seen {
         changed: system::changed(about),
         identity: system::number(path, about).map(|number| Identity { number, born }),
         read_only: system::read_only(about),
+        away,
+        pin: system::pin(about),
+        marked,
     }
+}
+
+/// So much of a bin is looked through at most.
+const MOST_IN_BIN: usize = 200_000;
+
+/// Which of these files are somewhere in these folders.
+fn found_in(mut folders: Vec<PathBuf>, wanted: &[Seen]) -> HashSet<Identity> {
+    let mut found = HashSet::new();
+    let mut looks = 0;
+    let wanted: HashMap<_, _> = wanted.iter().map(|one| (one.identity, one)).collect();
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
+            looks += 1;
+            if looks > MOST_IN_BIN || found.len() == wanted.len() {
+                return found;
+            }
+            let path = entry.path();
+            let Ok(about) = fs::symlink_metadata(&path) else {
+                continue;
+            };
+            let seen = seen(&path, &about, None);
+            let is_one = wanted
+                .get(&seen.identity)
+                .is_some_and(|one| seen.is_still(one));
+            found.extend(seen.identity.filter(|_| is_one));
+            if seen.kind == Kind::Folder {
+                folders.push(path);
+            }
+        }
+    }
+    found
+}
+/// The same where the system says by itself where a file is now: its path has to go through one of these folders.
+#[cfg(any(windows, target_os = "macos"))]
+fn found_through(
+    bins: &[&str],
+    gone: &[Seen],
+    path_of: impl Fn(&Identity) -> Option<PathBuf>,
+) -> HashSet<Identity> {
+    let is_in_bin = |one: &&Seen| {
+        let path = one.identity.and_then(|one| path_of(&one));
+        path.is_some_and(|path| {
+            let through = |folder: std::path::Component| {
+                let name = folder.as_os_str();
+                bins.iter().any(|bin| name.eq_ignore_ascii_case(bin))
+            };
+            let is_still = || look(&path).is_ok_and(|now| now.is_still(one));
+            path.components().any(through) && is_still()
+        })
+    };
+    let there = gone.iter().filter(is_in_bin);
+    there.filter_map(|one| one.identity).collect()
 }
 
 /// Renames on a disk that has no way to do it without replacing, such as a memory card or a network folder. A second
@@ -106,8 +195,41 @@ fn is_itself(from: &Path, to: &Path, there: &Metadata) -> bool {
 }
 
 impl Files for Disk {
+    #[cfg(windows)]
+    fn serve(&self, root: &Path, service: Service) -> io::Result<()> {
+        if self.is_plain {
+            return Ok(());
+        }
+        self.placeholders.serve(root, service)
+    }
+    #[cfg(windows)]
+    fn rest(&self) {
+        self.placeholders.rest();
+    }
+    #[cfg(windows)]
+    fn stands(&self) -> Option<&dyn Stands> {
+        let is_served = self.placeholders.is_served();
+        is_served.then_some(&self.placeholders as &dyn Stands)
+    }
+    fn may_stand(&self, folder: &Path) -> bool {
+        !self.is_plain && system::may_stand(folder)
+    }
+    #[cfg(windows)]
+    fn give_up(&self, root: &Path) -> io::Result<()> {
+        self.placeholders.give_up(root)
+    }
+
+    #[cfg(target_os = "linux")]
+    fn has_signs(&self) -> bool {
+        !self.is_plain
+    }
+    #[cfg(target_os = "linux")]
+    fn signs(&self, before: &Signs, now: &Signs) {
+        crate::emblems::show(before, now);
+    }
+
     fn look(&self, path: &Path) -> io::Result<Seen> {
-        Ok(seen(path, &fs::symlink_metadata(path)?, None))
+        look(path)
     }
 
     fn list(&self, folder: &Path) -> io::Result<Vec<(OsString, Seen)>> {
@@ -219,6 +341,13 @@ impl Files for Disk {
         }
     }
 
+    fn in_bin(&self, root: &Path, gone: &[Seen]) -> HashSet<Identity> {
+        match &self.trash {
+            Some(folder) => found_in(vec![folder.clone()], gone),
+            None => system::in_bin(root, gone),
+        }
+    }
+
     fn keep_names(&self, folder: &Path) -> io::Result<()> {
         system::keep_names(folder)
     }
@@ -229,6 +358,10 @@ impl Files for Disk {
 
     fn held(&self, path: &Path) -> Option<PathBuf> {
         system::held(path)
+    }
+
+    fn in_use(&self, path: &Path) -> bool {
+        system::in_use(path)
     }
 }
 
@@ -252,6 +385,20 @@ mod system {
     }
     pub fn read_only(about: &Metadata) -> bool {
         about.is_file() && about.mode() & 0o200 == 0
+    }
+    /// Neither macOS nor Linux has files whose bytes are elsewhere for a folder like this one.
+    pub fn is_away_or_marked(_: &Path, _: &Metadata) -> (bool, bool) {
+        (false, false)
+    }
+    /// macOS has such files for programs that Apple's own signing let extend the Finder, and Linux has none.
+    pub fn may_stand(_: &Path) -> bool {
+        false
+    }
+    pub fn forget_others(_: &[PathBuf]) -> io::Result<()> {
+        Ok(())
+    }
+    pub fn pin(_: &Metadata) -> Pin {
+        Pin::None
     }
     pub fn with_read_only(rights: Permissions, read_only: bool) -> Permissions {
         let mode = rights.mode() & 0o7777;
@@ -293,6 +440,63 @@ mod system {
     pub fn held(_: &Path) -> Option<PathBuf> {
         None
     }
+    #[cfg(target_os = "macos")]
+    pub fn in_use(path: &Path) -> bool {
+        use std::ffi::{CString, c_char, c_int, c_void};
+        // The system's own library, which every program here has.
+        unsafe extern "C" {
+            fn proc_listpidspath(
+                kind: u32,
+                of: u32,
+                path: *const c_char,
+                how: u32,
+                found: *mut c_void,
+                size: c_int,
+            ) -> c_int;
+        }
+        const ALL: u32 = 1;
+        /// Who only waits to hear of changes has it open too.
+        const NOT_WATCHING: u32 = 2;
+        let Ok(path) = CString::new(path.as_os_str().as_encoded_bytes()) else {
+            return false;
+        };
+        let mut found = [0i32; 64];
+        let size = size_of_val(&found) as c_int;
+        // SAFETY: the path ends with a zero, `found` is as large as `size` says, and both live until the call returns.
+        let used = unsafe {
+            let found = found.as_mut_ptr().cast();
+            proc_listpidspath(ALL, 0, path.as_ptr(), NOT_WATCHING, found, size)
+        };
+        let used = usize::try_from(used).unwrap_or(0) / size_of::<i32>();
+        let own = std::process::id() as i32;
+        let mut others = found[..used.min(found.len())].iter();
+        others.any(|program| *program != 0 && *program != own)
+    }
+    /// What the system says of every program of this person. Of others it says nothing.
+    #[cfg(not(target_os = "macos"))]
+    pub fn in_use(path: &Path) -> bool {
+        let (Ok(file), Some(name)) = (fs::metadata(path), path.file_name()) else {
+            return false;
+        };
+        let own = std::process::id().to_string();
+        let programs = fs::read_dir("/proc").into_iter().flatten().flatten();
+        let programs = programs.filter(|program| {
+            let name = program.file_name();
+            let is_number = name.as_encoded_bytes().iter().all(u8::is_ascii_digit);
+            is_number && name != own.as_str()
+        });
+        let mut open = programs.flat_map(|program| {
+            let open = fs::read_dir(program.path().join("fd"));
+            open.into_iter().flatten().flatten()
+        });
+        open.any(|open| {
+            // The system goes with a file to its new name. Nothing else is asked for, since a network may not answer.
+            let open = open.path();
+            fs::read_link(&open).is_ok_and(|at| at.file_name() == Some(name))
+                && fs::metadata(open)
+                    .is_ok_and(|open| (open.dev(), open.ino()) == (file.dev(), file.ino()))
+        })
+    }
 
     #[cfg(target_os = "macos")]
     pub fn trash(path: &Path) -> io::Result<()> {
@@ -304,15 +508,64 @@ mod system {
             .map_err(|error| io::Error::other(error.localizedDescription().to_string()))
     }
 
+    /// The Trash of the person, or that of another disk. Whoever may not look into it may still ask what a file is
+    /// called by now.
+    #[cfg(target_os = "macos")]
+    pub fn in_bin(root: &Path, gone: &[Seen]) -> HashSet<Identity> {
+        use std::{
+            ffi::{OsStr, c_char, c_void},
+            os::unix::ffi::OsStrExt,
+        };
+        // The system's own library, which every program here has.
+        unsafe extern "C" {
+            fn fsgetpath(path: *mut c_char, size: usize, disk: *const c_void, file: u64) -> isize;
+        }
+        let Ok(disk) = rustix::fs::statfs(root) else {
+            return HashSet::new();
+        };
+        found_through(&[".Trash", ".Trashes"], gone, |one| {
+            let mut path = [0u8; 4096];
+            // SAFETY: `path` is as large as is said, and both live until the call returns.
+            let size = unsafe {
+                let disk = (&raw const disk.f_fsid).cast();
+                fsgetpath(path.as_mut_ptr().cast(), path.len(), disk, one.number.0)
+            };
+            // The last one is a zero.
+            let size = usize::try_from(size).ok()?.checked_sub(1)?;
+            Some(OsStr::from_bytes(path.get(..size)?).into())
+        })
+    }
+    #[cfg(not(target_os = "macos"))]
+    pub fn in_bin(root: &Path, gone: &[Seen]) -> HashSet<Identity> {
+        let Ok(disk) = fs::metadata(root).map(|about| about.dev()) else {
+            return HashSet::new();
+        };
+        let user = rustix::process::getuid().as_raw();
+        let home = home().map(|home| home.join("Trash/files"));
+        let above = root.ancestors();
+        let above = above.take_while(|top| fs::metadata(top).is_ok_and(|top| top.dev() == disk));
+        let of_disk = above.flat_map(|top| {
+            [
+                top.join(format!(".Trash-{user}/files")),
+                top.join(format!(".Trash/{user}/files")),
+            ]
+        });
+        found_in(home.into_iter().chain(of_disk).collect(), gone)
+    }
+    /// Where the person's own things of programs are.
+    #[cfg(not(target_os = "macos"))]
+    fn home() -> Option<PathBuf> {
+        std::env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .filter(|folder| folder.is_absolute())
+            .or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".local/share")))
+    }
+
     /// The trash of the freedesktop.org specification, version 1.0: the person's own, or that of the file's disk.
     #[cfg(not(target_os = "macos"))]
     pub fn trash(path: &Path) -> io::Result<()> {
         let disk = fs::symlink_metadata(path)?.dev();
-        let home = std::env::var_os("XDG_DATA_HOME")
-            .map(PathBuf::from)
-            .filter(|folder| folder.is_absolute())
-            .or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".local/share")))
-            .ok_or(io::ErrorKind::NotFound)?;
+        let home = home().ok_or(io::ErrorKind::NotFound)?;
         let mut own = fs::DirBuilder::new();
         own.recursive(true).mode(0o700);
         let _ = own.create(&home);
@@ -375,15 +628,32 @@ mod system {
     use super::*;
     use std::{
         fs::Permissions,
-        os::windows::{ffi::OsStrExt, fs::OpenOptionsExt},
+        os::windows::{
+            ffi::{OsStrExt, OsStringExt},
+            fs::{MetadataExt, OpenOptionsExt},
+            io::{AsRawHandle, FromRawHandle, OwnedHandle},
+        },
         path::{Component, Prefix},
         ptr,
     };
     use windows_sys::Win32::{
-        Foundation::{ERROR_LOCK_VIOLATION, ERROR_SHARING_VIOLATION},
-        Storage::FileSystem::{
-            DELETE, FILE_SHARE_DELETE, FILE_SHARE_MODE, FILE_SHARE_READ, FILE_SHARE_WRITE,
-            GetDiskFreeSpaceExW, MOVEFILE_WRITE_THROUGH, MoveFileExW,
+        Foundation::{ERROR_LOCK_VIOLATION, ERROR_SHARING_VIOLATION, INVALID_HANDLE_VALUE},
+        Storage::{
+            CloudFilters::{
+                CF_PLACEHOLDER_STATE, CF_PLACEHOLDER_STATE_IN_SYNC, CF_PLACEHOLDER_STATE_INVALID,
+                CF_PLACEHOLDER_STATE_NO_STATES, CF_PLACEHOLDER_STATE_PARTIAL,
+                CF_PLACEHOLDER_STATE_PLACEHOLDER, CfGetPlaceholderStateFromAttributeTag,
+            },
+            FileSystem::{
+                DELETE, ExtendedFileIdType, FILE_ATTRIBUTE_PINNED,
+                FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, FILE_ATTRIBUTE_RECALL_ON_OPEN,
+                FILE_ATTRIBUTE_REPARSE_POINT, FILE_ATTRIBUTE_UNPINNED, FILE_FLAG_BACKUP_SEMANTICS,
+                FILE_FLAG_OPEN_REPARSE_POINT, FILE_ID_128, FILE_ID_DESCRIPTOR,
+                FILE_ID_DESCRIPTOR_0, FILE_SHARE_DELETE, FILE_SHARE_MODE, FILE_SHARE_READ,
+                FILE_SHARE_WRITE, FindClose, FindFirstFileW, GetDiskFreeSpaceExW,
+                GetFinalPathNameByHandleW, MOVEFILE_WRITE_THROUGH, MoveFileExW, OpenFileById,
+                WIN32_FIND_DATAW,
+            },
         },
         UI::Shell::{
             FO_DELETE, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT,
@@ -421,6 +691,49 @@ mod system {
     pub fn read_only(about: &Metadata) -> bool {
         about.is_file() && about.permissions().readonly()
     }
+    pub use crate::placeholder::{forget_others, may_stand};
+
+    /// What Cloud Files says about a file or a folder, as a sum of `CF_PLACEHOLDER_STATE`.
+    pub fn state_of(path: &Path) -> CF_PLACEHOLDER_STATE {
+        let path = whole(path);
+        let mut found = WIN32_FIND_DATAW::default();
+        // SAFETY: the name ends with a zero, and the search is ended before anything else is done with it.
+        unsafe {
+            let search = FindFirstFileW(path.as_ptr(), &mut found);
+            if search == INVALID_HANDLE_VALUE {
+                return CF_PLACEHOLDER_STATE_NO_STATES;
+            }
+            FindClose(search);
+            // The second number is the kind of reparse point, where it is one.
+            CfGetPlaceholderStateFromAttributeTag(found.dwFileAttributes, found.dwReserved0)
+        }
+    }
+    /// Whether bytes of a file are elsewhere, all of them or some, and whether it is shown as one that is in step.
+    /// Every file of Windows' own that stands for another, or did, is a reparse point.
+    pub fn is_away_or_marked(path: &Path, about: &Metadata) -> (bool, bool) {
+        if about.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0 || about.is_symlink() {
+            return (false, false);
+        }
+        let state = state_of(path);
+        let is = |state: CF_PLACEHOLDER_STATE, one| state & one != 0;
+        if state == CF_PLACEHOLDER_STATE_INVALID || !is(state, CF_PLACEHOLDER_STATE_PLACEHOLDER) {
+            // Another program than this has files elsewhere too.
+            let recalled = FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | FILE_ATTRIBUTE_RECALL_ON_OPEN;
+            return (about.file_attributes() & recalled != 0, false);
+        }
+        (
+            is(state, CF_PLACEHOLDER_STATE_PARTIAL),
+            is(state, CF_PLACEHOLDER_STATE_IN_SYNC),
+        )
+    }
+    /// What Explorer's menu says: "Always keep on this device" and "Free up space".
+    pub fn pin(about: &Metadata) -> Pin {
+        match about.file_attributes() {
+            attributes if attributes & FILE_ATTRIBUTE_PINNED != 0 => Pin::Kept,
+            attributes if attributes & FILE_ATTRIBUTE_UNPINNED != 0 => Pin::Freed,
+            _ => Pin::None,
+        }
+    }
     pub fn with_read_only(mut rights: Permissions, read_only: bool) -> Permissions {
         rights.set_readonly(read_only);
         rights
@@ -432,7 +745,7 @@ mod system {
     }
     /// The path as the system's own calls take it, however long it is. With the prefix that allows this they take
     /// nothing but `\` between the names.
-    fn whole(path: &Path) -> Vec<u16> {
+    pub fn whole(path: &Path) -> Vec<u16> {
         let plain: PathBuf = path.components().collect();
         let plain = plain.as_os_str().encode_wide();
         let (prefix, skip) = match path.components().next() {
@@ -463,14 +776,6 @@ mod system {
     /// Asks for a file as one who moves it. A folder does not move while anything in it is open, so what is in it is
     /// asked for as its only user.
     pub fn held(path: &Path) -> Option<PathBuf> {
-        let is_free = |path: &Path, share: FILE_SHARE_MODE| {
-            let mut asked = OpenOptions::new();
-            let asked = asked.access_mode(DELETE).share_mode(share).open(path);
-            let code = asked.err().and_then(|error| error.raw_os_error());
-            code.is_none_or(|code| {
-                ![ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION].contains(&(code as u32))
-            })
-        };
         let whole = fs::symlink_metadata(path).ok()?;
         if whole.is_file() {
             let shared = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
@@ -491,6 +796,18 @@ mod system {
         }
         None
     }
+    /// Whether a file can be had for removal while others have these rights.
+    fn is_free(path: &Path, share: FILE_SHARE_MODE) -> bool {
+        let mut asked = OpenOptions::new();
+        let asked = asked.access_mode(DELETE).share_mode(share).open(path);
+        let code = asked.err().and_then(|error| error.raw_os_error());
+        code.is_none_or(|code| {
+            ![ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION].contains(&(code as u32))
+        })
+    }
+    pub fn in_use(path: &Path) -> bool {
+        !is_free(path, 0)
+    }
     /// NTFS keeps names in its journal; a folder cannot be flushed.
     pub fn keep_names(_: &Path) -> io::Result<()> {
         Ok(())
@@ -503,6 +820,42 @@ mod system {
         };
         (told != 0).then_some(room)
     }
+    /// The Recycle Bin of the disk, where a file keeps its number and gets another name.
+    pub fn in_bin(root: &Path, gone: &[Seen]) -> HashSet<Identity> {
+        let mut disk = OpenOptions::new();
+        disk.access_mode(0).custom_flags(FILE_FLAG_BACKUP_SEMANTICS);
+        let Ok(disk) = disk.open(root) else {
+            return HashSet::new();
+        };
+        found_through(&["$Recycle.Bin"], gone, |one| {
+            let number = u128::from(one.number.1) << 64 | u128::from(one.number.0);
+            let what = FILE_ID_DESCRIPTOR {
+                dwSize: size_of::<FILE_ID_DESCRIPTOR>() as u32,
+                Type: ExtendedFileIdType,
+                Anonymous: FILE_ID_DESCRIPTOR_0 {
+                    ExtendedFileId: FILE_ID_128 {
+                        Identifier: number.to_le_bytes(),
+                    },
+                },
+            };
+            let all = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+            let mut name = [0u16; 1024];
+            // SAFETY: everything that is passed lives until its call returns, `name` is as large as is said, and the
+            // handle is closed once, by its owner.
+            let size = unsafe {
+                let how = FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT;
+                let file = OpenFileById(disk.as_raw_handle(), &what, 0, all, ptr::null(), how);
+                if file == INVALID_HANDLE_VALUE {
+                    return None;
+                }
+                let file = OwnedHandle::from_raw_handle(file);
+                let most = name.len() as u32;
+                GetFinalPathNameByHandleW(file.as_raw_handle(), name.as_mut_ptr(), most, 0)
+            };
+            Some(OsString::from_wide(name.get(..size as usize)?).into())
+        })
+    }
+
     pub fn trash(path: &Path) -> io::Result<()> {
         // The list of names ends with two zeros.
         let names: Vec<u16> = path.as_os_str().encode_wide().chain([0, 0]).collect();

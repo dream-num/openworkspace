@@ -29,6 +29,7 @@ impl Synced {
         let place = Place::new(name);
         let cloud = Arc::new(Cloud::new(Arc::new(Fuse::new()), 1));
         cloud.options.lock().unwrap().part = 64 * 1024;
+        cloud.options.lock().unwrap().block = 64 * 1024;
         for (path, bytes) in files {
             let (folder, name) = path.rsplit_once('/').unwrap_or(("", path));
             let parent = match folder {
@@ -53,6 +54,26 @@ impl Synced {
         synced.rests();
         synced
     }
+    pub fn of(sync: Sync, cloud: Arc<Cloud>, place: Place) -> Self {
+        let root = place.at("Open Workspace");
+        Self {
+            sync: Some(sync),
+            cloud,
+            mine: root.join("My files"),
+            root,
+            place,
+        }
+    }
+    /// The client ends and starts again, and this happens in between.
+    pub fn closed(&mut self, meanwhile: impl FnOnce()) {
+        drop(self.sync.take());
+        meanwhile();
+        self.sync = setting(&self.place, &self.cloud).open(|| {}).unwrap();
+    }
+    /// Ends syncing for good.
+    pub fn stop(&mut self) {
+        self.sync.take().map(Sync::stop);
+    }
     pub fn sync(&self) -> &Sync {
         self.sync.as_ref().expect("it is open")
     }
@@ -72,8 +93,13 @@ impl Synced {
                 }
             }
             here.sort();
-            let there = self.cloud.items().into_values();
-            let there: Vec<_> = there.map(|item| (item.name, item.trashed)).collect();
+            let there = self.cloud.items().into_values().map(|item| {
+                let bytes = item.versions.last().map(|last| last.bytes.to_vec());
+                let short = bytes.filter(|bytes| bytes.len() < 200);
+                let text = short.map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
+                (item.name, item.trashed, text)
+            });
+            let there: Vec<_> = there.collect();
             format!("The engine: {shown:#?}\nThe disk: {here:#?}\nDrive: {there:?}")
         });
     }
@@ -165,10 +191,11 @@ fn another_client_does_not_open_the_same_folder() {
 #[test]
 fn what_happened_while_it_was_closed_is_found() {
     let mut at = Synced::new("closed", &[("Team/a.txt", "a"), ("Large.txt", "large")]);
-    drop(at.sync.take());
-    fs::write(at.mine.join("Team/a.txt"), "while it was closed").unwrap();
-    fs::rename(at.mine.join("Large.txt"), at.mine.join("Team/Larger.txt")).unwrap();
-    at.sync = setting(&at.place, &at.cloud).open(|| {}).unwrap();
+    let mine = at.mine.clone();
+    at.closed(|| {
+        fs::write(mine.join("Team/a.txt"), "while it was closed").unwrap();
+        fs::rename(mine.join("Large.txt"), mine.join("Team/Larger.txt")).unwrap();
+    });
     at.wait("what happened meanwhile", || {
         at.is_in_drive("a.txt", "while it was closed") && at.is_in_drive("Larger.txt", "large")
     });

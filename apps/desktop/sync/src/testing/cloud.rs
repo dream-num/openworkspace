@@ -1,10 +1,12 @@
 //! A Drive in memory with several people in it, which breaks before or after it did what it was asked.
 
-use super::Fuse;
+use super::{Fuse, judge::Judge};
 use crate::{
     carry::sha256_of,
     files::Source,
+    nearby::{Offer, Tickets},
     remote::{Arriving, Entry, GoOn, Id, Kept, MINE, Remote, Rights, Sending, Sort, To},
+    sums::{Blocks, Sum},
 };
 use ows_client::api::{Answer, CallError, Refused};
 use std::{
@@ -54,9 +56,16 @@ pub struct Options {
     pub largest: Option<u64>,
     /// The size of a part of an upload.
     pub part: u64,
-    /// A workspace from before a changed file could send its new blocks alone, or name the version it replaces.
+    /// The size of a file's blocks, and of the pieces in which it comes.
+    pub block: u64,
+    /// A workspace from before a changed file could send its new blocks alone, or name the version it replaces, and
+    /// before it said which blocks a file has and what the hash of the bytes is that it gives.
     pub is_old: bool,
+    /// One byte of what it gives is another one.
+    pub spoils: Option<u64>,
 }
+/// Whether the way breaks at a step.
+pub type Breaks = Box<dyn FnMut(&str) -> bool + Send>;
 
 pub struct Cloud {
     pub fuse: Arc<Fuse>,
@@ -70,6 +79,10 @@ pub struct Cloud {
     /// How many bytes were sent, and how many Drive took from what it had.
     pub sent: AtomicU64,
     pub taken: AtomicU64,
+    /// How many bytes it gave.
+    pub given: AtomicU64,
+    pub judge: Judge,
+    breaks: Mutex<Option<Breaks>>,
 }
 
 fn lock<T>(shared: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -102,12 +115,16 @@ impl Cloud {
             count: Mutex::new(100),
             options: Mutex::new(Options {
                 part: 4,
+                block: 4,
                 ..Default::default()
             }),
             random: Mutex::new(fastrand::Rng::with_seed(seed)),
             news: Mutex::default(),
             sent: AtomicU64::new(0),
             taken: AtomicU64::new(0),
+            given: AtomicU64::new(0),
+            judge: Judge::default(),
+            breaks: Mutex::default(),
         }
     }
     fn next(&self) -> i64 {
@@ -173,8 +190,17 @@ impl Cloud {
         gone(&items, id)
     }
 
+    pub fn breaks(&self, at: Option<Breaks>) {
+        *lock(&self.breaks) = at;
+    }
     fn call<T>(&self, name: &str, act: impl FnOnce() -> Answer<T>) -> Answer<T> {
         self.fuse.pause(name);
+        if lock(&self.breaks)
+            .as_mut()
+            .is_some_and(|breaks| breaks(name))
+        {
+            return Err(CallError::Offline);
+        }
         if !self.fuse.burn() {
             return Err(CallError::Offline);
         }
@@ -301,7 +327,7 @@ impl Remote for Cloud {
         "https://workspace.test".into()
     }
     fn block(&self) -> u64 {
-        4
+        lock(&self.options).block
     }
     fn list(&self) -> Answer<Vec<Entry>> {
         self.call("list", || {
@@ -374,14 +400,23 @@ impl Remote for Cloud {
         let arriving = Arriving {
             revision: version.revision,
             length: Some(version.bytes.len() as u64),
+            sha256: (!lock(&self.options).is_old).then(|| sha256_of(&version.bytes)),
         };
         if from > version.bytes.len() as u64 || !begin(arriving) {
             return Ok(false);
         }
         let mut had = from;
-        for part in version.bytes[from as usize..].chunks(4) {
+        for part in version.bytes[from as usize..].chunks(self.block() as usize) {
             self.call("part", || Ok(()))?;
-            if out.write_all(part).is_err() {
+            self.given.fetch_add(part.len() as u64, Ordering::Relaxed);
+            let mut part = part.to_vec();
+            let spoilt = lock(&self.options)
+                .spoils
+                .and_then(|at| at.checked_sub(had));
+            if let Some(byte) = spoilt.and_then(|at| part.get_mut(at as usize)) {
+                *byte ^= 1;
+            }
+            if out.write_all(&part).is_err() {
                 return Ok(false);
             }
             had += part.len() as u64;
@@ -390,6 +425,47 @@ impl Remote for Cloud {
             }
         }
         Ok(true)
+    }
+    fn blocks(&self, id: &str, revision: i64) -> Answer<Option<Blocks>> {
+        let bytes = self.call("blocks", || {
+            if lock(&self.options).is_old {
+                return Ok(None);
+            }
+            self.may(id, |_| true)?;
+            let version = lock(&self.items)[id].versions.last().cloned();
+            Ok(version.filter(|version| version.revision == revision))
+        })?;
+        Ok(bytes.and_then(|version| {
+            let mut sum = Sum::new(Some(self.block()));
+            sum.add(&version.bytes);
+            sum.end().1
+        }))
+    }
+    fn nearby_allowed(&self) -> Answer<bool> {
+        self.call("allowed", || Ok(lock(&self.judge.rules).allowed))
+    }
+    fn nearby_offer(&self, computer: &str, address: &str) -> Answer<Option<Offer>> {
+        self.call("offer", || Ok(self.judge.offer(computer, address)))
+    }
+    fn nearby_leave(&self, computer: &str, _: &str) {
+        self.judge.leave(computer);
+    }
+    fn nearby_ask(
+        &self,
+        id: &str,
+        revision: i64,
+        computer: &str,
+        _: &str,
+    ) -> Answer<Option<Tickets>> {
+        self.call("ask", || {
+            self.may(id, |_| true)?;
+            let version = lock(&self.items)[id].versions.last().cloned();
+            let Some(version) = version.filter(|version| version.revision == revision) else {
+                return Err(refused(412, "revision"));
+            };
+            let (size, sha256) = (version.bytes.len() as u64, sha256_of(&version.bytes));
+            Ok(self.judge.ask((id, revision, size, &sha256), computer))
+        })
     }
     fn send_begin(&self, to: &To, size: u64, sha256: &str) -> Answer<Sending> {
         self.call("send_begin", || {

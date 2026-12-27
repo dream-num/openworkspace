@@ -51,6 +51,8 @@ struct Start {
     look: Option<Look>,
     /// Takes the update of the workspace at this address and ends, without a window: for scripts, and the workflow.
     update: Option<String>,
+    /// Lets the system forget the synced folders and ends: for the program that removes the client.
+    forget: bool,
     /// Says which version this is and ends.
     version: bool,
     /// Ends once the window has been drawn: the workflow's proof that the client starts on a system.
@@ -66,6 +68,7 @@ impl Start {
                 "--language" => start.language = arguments.next().map(|tag| Language::of([tag])),
                 "--look" => start.look = arguments.next().and_then(|look| Look::parse(&look)),
                 "--update" => start.update = arguments.next(),
+                "--forget-folders" => start.forget = true,
                 "--version" => start.version = true,
                 "--once" => start.once = true,
                 start_up::BACKGROUND => start.background = true,
@@ -103,6 +106,10 @@ fn main() {
     let start = Start::read(std::env::args().skip(1));
     if start.version {
         return println!("{}", ows_client::VERSION);
+    }
+    if start.forget {
+        // Whoever removes the client removes it also where this fails.
+        return drop(ows_sync::disk::forget_others(&[]));
     }
     let folder = Store::folder();
     if let Some(address) = &start.update {

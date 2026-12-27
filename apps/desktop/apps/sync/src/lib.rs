@@ -1,15 +1,19 @@
 //! Drive's files on this computer: the view that chooses the folder and what is kept in it, and says how things stand,
 //! what waits, what the person has to decide and what did not go. The engine is the crate `ows-sync`.
 
+mod activity;
 mod begin;
 mod choose;
 mod folder;
+mod kept;
 mod on;
+mod open;
 mod settings;
 mod trouble;
 mod view;
 
 pub use folder::{Folder, Means, Stands, begin};
+pub use open::open_file;
 pub use view::{Begun, SyncFolder};
 
 use ows_ui::{Entry, page};

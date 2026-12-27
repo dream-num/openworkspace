@@ -7,10 +7,11 @@ use super::{
 };
 use crate::{
     engine::{Engine, Options, Words},
-    known::Known,
+    known::{Known, TOP},
+    link::{self, DocumentLink},
     names::System,
     remote::{Id, MINE},
-    report::{Answer, State, Status},
+    report::{Answer, State, Status, Trouble},
     tree::on_disk,
 };
 use std::{
@@ -58,6 +59,14 @@ impl Desk {
             engine: None,
             rounds: 0,
         };
+        let cloud = desk.cloud.clone();
+        let gives = move |id: &str, revision| {
+            let is_there = !cloud.options.lock().ok()?.offline;
+            let items = is_there.then(|| cloud.items())?;
+            let last = items.get(id)?.versions.last()?;
+            (last.revision == revision && !cloud.is_gone(id)).then(|| last.bytes.to_vec())
+        };
+        *desk.memory.drive.lock().expect("a new one") = Some(Box::new(gives));
         let options = desk.options(Known::in_memory());
         desk.engine =
             Some(Engine::found(options, Path::new(ROOT), false).expect("an empty folder"));
@@ -82,6 +91,18 @@ impl Desk {
         self.fuse.renew();
         let engine = self.engine.take().expect("it is started");
         self.engine = engine.again().unwrap();
+    }
+
+    /// Nobody remembers what both sides agreed on, as with a store that was lost.
+    pub fn forget(&mut self) {
+        let known = &mut self.engine().known;
+        known.forget(&[TOP.to_owned()]).expect("the store is there");
+        self.engine().look_at_everything();
+    }
+    /// The person ends syncing for good.
+    pub fn stop(&mut self) -> Vec<Trouble> {
+        let engine = self.engine.take().expect("it is started");
+        engine.stop().expect("the store is there")
     }
 
     /// Tells the engine what changed, as the system's watch and the live channel do.
@@ -175,15 +196,49 @@ impl Desk {
         self.hear(&[path]);
     }
 
-    /// Everything in the synced folder, but for what the engine itself needs. A folder's name ends in `/`.
+    /// For good, or to somewhere else on the computer: in neither case it is in the bin.
+    pub fn remove(&mut self, path: &str) {
+        self.memory
+            .remove(&self.path(path))
+            .expect("it can be removed");
+        self.hear(&[path]);
+    }
+    pub fn take_out(&mut self, path: &str, to: &str) {
+        let _ = self.memory.folder(Path::new("/Desktop"));
+        let to = Path::new("/Desktop").join(to);
+        self.memory
+            .rename(&self.path(path), &to)
+            .expect("it can be moved");
+        self.hear(&[path]);
+    }
+
+    /// A program opens a file whose bytes are only in Drive, where the system fetches them. Answers whether they came:
+    /// of another version than it stands for, nothing does.
+    pub fn open(&mut self, path: &str) -> bool {
+        let at = self.path(path);
+        let (id, _) = self.memory.away(&at).expect("its bytes are only in Drive");
+        let came = self.memory.fetch(&at).is_ok();
+        self.engine().changed_there(Some(&id));
+        self.hear(&[path]);
+        came
+    }
+
+    /// Everything in the synced folder, but for what the engine itself needs. A folder's name ends in `/`, and that of
+    /// what only stands for a file in `~`.
     pub fn here(&self) -> Vec<String> {
         let all = self.memory.all(Path::new(ROOT)).into_iter();
         let ours = all.filter(|(path, _)| !path.starts_with(crate::names::HOLD));
         ours.map(|(path, bytes)| match bytes {
+            Some(bytes) if self.stands(&path, &bytes) => format!("{path}~"),
             Some(bytes) => format!("{path}={}", String::from_utf8_lossy(&bytes)),
             None => format!("{path}/"),
         })
         .collect()
+    }
+    fn stands(&self, path: &str, bytes: &[u8]) -> bool {
+        let is_named = link::without(path, link::IN_DRIVE).is_some();
+        self.memory.away(&self.path(path)).is_some()
+            || (is_named && DocumentLink::read(bytes).is_some())
     }
     pub fn text(&self, path: &str) -> Option<String> {
         let bytes = self.memory.bytes(&self.path(path))?;

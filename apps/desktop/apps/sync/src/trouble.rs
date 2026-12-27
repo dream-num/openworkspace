@@ -21,6 +21,7 @@ pub fn why(why: &Why, cx: &App) -> SharedString {
         Why::NoRightToAdd => "sync.why.noRightToAdd",
         Why::NoFile => "sync.why.noFile",
         Why::CopyOfLink => "sync.why.copyOfLink",
+        Why::CopyOfStandIn => "sync.why.copyOfStandIn",
         Why::Renamed => "sync.why.renamed",
         Why::NoName => "sync.why.noName",
         Why::TooLarge(None) => "sync.why.tooLarge.unknown",

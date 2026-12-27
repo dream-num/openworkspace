@@ -2,12 +2,13 @@
 //! be what they are when nothing breaks.
 
 use ows_sync::{
+    known::Choice,
     names::System,
     remote::{Id, Kept, MINE, Sort},
     report::State,
     testing::desk::Desk,
 };
-use std::path::Path;
+use std::{ops::Range, path::Path};
 
 /// Everything on both sides and in both trashes, without ids and times.
 fn picture(desk: &Desk) -> Vec<String> {
@@ -47,20 +48,34 @@ struct Way {
     exchanges: bool,
     /// Drive knows a hash of files that were never changed.
     hashes: bool,
+    /// The system has files of its own for those whose bytes are only in Drive.
+    in_place: bool,
 }
 
 /// `before` makes both sides the same; `then` is what happens on them; what the engine makes of it is broken off.
 fn at_every_step(before: impl Fn(&mut Desk), then: impl Fn(&mut Desk)) {
+    in_ways(0..8, before, then);
+}
+/// The same with files whose bytes are only in Drive, of both kinds.
+fn at_every_step_standing(before: impl Fn(&mut Desk), then: impl Fn(&mut Desk)) {
+    in_ways(0..16, before, then);
+}
+fn in_ways(ways: Range<u32>, before: impl Fn(&mut Desk), then: impl Fn(&mut Desk)) {
     let mut broken = 0;
-    for bits in 0..8 {
+    for bits in ways {
         let way = Way {
             power: bits & 1 == 1,
             exchanges: bits & 2 == 2,
             hashes: bits & 4 == 4,
+            in_place: bits & 8 == 8,
         };
         let start = || {
-            let mut desk = Desk::new(System::Mac, 7);
-            desk.memory.options.lock().unwrap().exchanges = way.exchanges;
+            let system = [System::Mac, System::Windows][usize::from(way.in_place)];
+            let mut desk = Desk::new(system, 7);
+            {
+                let mut options = desk.memory.options.lock().unwrap();
+                (options.exchanges, options.placeholders) = (way.exchanges, way.in_place);
+            }
             desk.cloud.options.lock().unwrap().no_first_hash = !way.hashes;
             before(&mut desk);
             assert_eq!(desk.run_through().state, State::Even);
@@ -231,5 +246,89 @@ fn a_folder_is_no_longer_kept() {
     at_every_step(team, |desk| {
         desk.save("My files/c.txt", "not sent yet");
         desk.engine().leave(MINE).unwrap();
+    });
+}
+
+/// Two large files whose bytes are only in Drive, and one that is here.
+fn films(desk: &mut Desk) {
+    let films = desk.cloud.folder(MINE, "Films");
+    desk.cloud.file(&films, "one.mov", b"the first film");
+    desk.cloud.file(&films, "two.mov", b"the second film");
+    desk.cloud.file(MINE, "Plan.txt", b"the plan");
+    desk.engine().choose(&films, Choice::Fetched).unwrap();
+}
+/// What stands here for a file.
+fn standing(desk: &Desk, path: &str) -> String {
+    let in_place = desk.memory.options.lock().unwrap().placeholders;
+    format!("{path}{}", if in_place { "" } else { ".indrive" })
+}
+#[test]
+fn what_stands_for_files_comes_here() {
+    at_every_step_standing(plan, |desk| {
+        films(desk);
+        desk.make_folder("My files/Mine");
+        desk.save("My files/Mine/new.txt", "new");
+    });
+}
+#[test]
+fn their_bytes_come_here() {
+    at_every_step_standing(films, |desk| {
+        let films = id(desk, "Films");
+        desk.engine().choose(&films, Choice::Kept).unwrap();
+        desk.cloud.save(&id(desk, "Films/two.mov"), b"a new cut");
+    });
+}
+#[test]
+fn their_space_is_freed() {
+    at_every_step_standing(plan, |desk| {
+        desk.cloud.file(MINE, "Large.bin", b"another one, large");
+        assert_eq!(desk.run().state, State::Even);
+        desk.save("My files/Plan.txt", "a second plan");
+        desk.engine().free_up(MINE).unwrap();
+    });
+}
+#[test]
+fn they_change_there() {
+    at_every_step_standing(films, |desk| {
+        let (one, two) = (id(desk, "Films/one.mov"), id(desk, "Films/two.mov"));
+        desk.cloud.change(&one, |item| {
+            (item.name, item.parent) = ("first.mov".into(), MINE.into())
+        });
+        desk.cloud.save(&two, b"a new cut");
+    });
+}
+#[test]
+fn they_go_there() {
+    at_every_step_standing(films, |desk| {
+        let (one, films) = (id(desk, "Films/one.mov"), id(desk, "Films"));
+        desk.cloud.change(&one, |item| item.parent = MINE.into());
+        desk.cloud.change(&films, |item| item.trashed = true);
+    });
+}
+#[test]
+fn they_move_and_go_here() {
+    at_every_step_standing(films, |desk| {
+        desk.rename(
+            &standing(desk, "My files/Films/one.mov"),
+            &standing(desk, "My files/first.mov"),
+        );
+        desk.delete(&standing(desk, "My files/Films/two.mov"));
+        desk.rename("My files/Films", "My files/Cinema");
+    });
+}
+#[test]
+fn the_folder_is_no_longer_kept_with_them() {
+    at_every_step_standing(films, |desk| {
+        desk.save("My files/Plan.txt", "not sent yet");
+        desk.engine().leave(MINE).unwrap();
+    });
+}
+#[test]
+fn somebody_writes_into_one() {
+    // A program that saves without reading. Under a name of its own it would not be the film that is changed by that,
+    // but a new file, which may get one name or another.
+    in_ways(8..16, films, |desk| {
+        desk.save(&standing(desk, "My files/Films/one.mov"), "a word");
+        desk.cloud.save(&id(desk, "Films/two.mov"), b"a new cut");
     });
 }

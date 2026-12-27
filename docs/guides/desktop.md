@@ -18,6 +18,32 @@ At its first start the client asks for the workspace's address: a domain or an I
 
 The client brings the `ows` command with it. In the client, Settings › This computer puts it where the terminal finds it. Sign it in with `ows login`: a program keeps a sign-in of its own, with the access you choose for it ([MCP and programs](mcp.md)).
 
+## Drive in a folder of your computer
+
+"Sync folder" keeps the Drive folders you choose as ordinary files on your computer. You are offered it when you set the client up, and find it later among your apps. It says how many files and how much room your choice takes before you press "Start syncing".
+
+- **When files are downloaded** is asked once: now, so that they open without a connection, or when you open them, which saves space. You can change it for each file and folder. On Windows such files stand in Explorer like any other, with "Always keep on this device" and "Free up space" in its menu. A large one opens once all of it is here. On macOS and Linux a small file, such as `Report.pdf.indrive`, stands for one that is only in Drive: open it, and the file comes and opens.
+- **When both sides change a file** you keep both. Drive's version has the name, yours is a copy beside it, and the sync folder lists what you can do. Files that you delete go to Drive's trash, and many at once are asked about first. What stands for a file, as `Report.pdf.indrive`, takes the file along only when it went to your computer's own trash. A file that a newer version replaced stays on your computer for 30 days, as long as all of them together take less than 2 GB.
+- **From nearby computers**: turn on "Get files from nearby computers", and large files also come from colleagues in the same network whose computers have them, only those you both may open. An administrator can forbid this in Admin › Apps › Drive.
+
+Protected files never come to the folder. The folder's page has a pause, limits for downloads and uploads, and the names it leaves out. How files from nearby computers are kept safe: [decision 0151](../decisions/0151-files-from-nearby-computers.md).
+
+## Agents on your computer
+
+Codex, Claude Code and Antigravity can work with your assistant, under your own account with their maker. An administrator allows it first in Admin › Apps › Copilot; it is off by default.
+
+1. Sign in to the program on your computer, as its maker describes. The client does not ask for that sign-in and never sees it.
+2. Open Settings › Model service and press "Look for agents" under "Agents on your computers". Connect one of the programs it finds: choose the folder it may work in and what it may do. The client asks it one short question before it is connected. Codex cannot be connected on Windows for now, since nothing there keeps it from reading outside that folder.
+3. Either make it the source of your assistant, and choose its model, effort and speed under the box you write in. Or let your assistant hand it work, by asking for it in a conversation: "Have Codex go through the tests in my project." For that your administrator allows that work is started from elsewhere, and you turn on "Let my assistant hand it work" at the computer.
+
+Every command it wants to run and every file it wants to change is asked first, in the conversation or among your requests. From the web or your phone you can use it while the computer is on and the client runs, where you and your administrator allowed that. You can take a permission back or remove a program from every device, also while it works. Letting it do more is possible at the computer alone.
+
+In Chat you hand it work where you talk about it. Write `@` with your assistant's name and say who shall do it: "@Atlas have Codex find out why the export drops a cent, mend it and run the tests." Under your message you see what it does, answer what it asks and can stop it. The others see your message alone. What it found waits there as a draft, and is posted when you send it. In a thread you go on without naming the program again. Your assistant has to be allowed in the conversation: in a group or a space its manager turns on "Let members @ their own secretary".
+
+`git push`, `gh issue create` and the like need the network and your sign-in on that computer. They stay closed until your administrator allows commands outside the sandbox, and you turn on "May run commands that use the network and my sign-ins" for the program. Each one is then shown to you in full and runs after your yes.
+
+How it works and what goes where: [decision 0149](../decisions/0149-agents-on-own-computers.md).
+
 ## Updates
 
 The client asks the workspace it is connected to which version belongs to it, downloads that version and offers to restart. It takes an update only when it carries the signature of whoever built the client. A workspace can therefore offer an update and cannot make one.

@@ -13,6 +13,7 @@ This applies together with the [repository guide](../../AGENTS.md). [README.md](
 | `web` (`ows-web`) | Pages of the workspace and given text in the system's web view. The only place that opens one |
 | `computer` (`ows-computer`) | What the client does with the computer it runs on: starting with it, links and file types, notifications and the number on the icon, updates, reports. No window |
 | `sync` (`ows-sync`) | The sync folder without a window. `apps/sync` shows it |
+| `harness` (`ows-harness`) | The agent programs on the person's computer: found, started and held to what was allowed. No window and no network. `apps/copilot` shows them |
 | `sound` (`ows-sound`) | The microphone and the speaker for a voice message. Only `app` names it: everything else speaks to `ows_ui::voice` |
 | `backdrop` (`ows-backdrop`) | What stands behind a person in the picture of their camera. No window and no camera. `calls`, `engine` and `apps/meet` use it |
 | `capture` (`ows-capture`) | Pictures of the screen, recordings of it and of the person, and the films that are played. No window of its own. Only `app` names it, and a walk its made-up computer: everything else speaks to `ows_ui::capture` |

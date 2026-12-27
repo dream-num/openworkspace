@@ -7,10 +7,10 @@ mod gone;
 mod new;
 
 use crate::{
-    decide::{Do, Here, May, Shift, There, decide, shift},
+    decide::{Do, Here, May, Shift, There, Want, decide, shift},
     files::Seen,
     ignore::Rules,
-    known::{Agreed, Kind, TOP},
+    known::{Agreed, Form, Kind, TOP},
     link, names,
     names::System,
     remote::{Entry, Id, MINE, Sort},
@@ -31,6 +31,8 @@ pub const MISSING_MS: i64 = 5_000;
 pub const MANY: usize = 200;
 /// Also asked about: more than half of everything, unless it is only this many files.
 pub const FEW: usize = 10;
+/// So many files give up their space at once. Drive is asked about each, and other things wait meanwhile.
+const FREED_AT_ONCE: usize = 100;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Act {
@@ -49,6 +51,11 @@ pub enum Act {
     },
     Forget {
         id: Id,
+    },
+    /// What only stood for it was taken out of the folder. Drive keeps it, and it comes here again.
+    TakenOut {
+        id: Id,
+        path: Inner,
     },
     // Names and folders.
     MakeFolderHere {
@@ -107,6 +114,35 @@ pub enum Act {
     RemoveProtected {
         id: Id,
     },
+    // Files whose bytes are only in Drive (`stand.rs`).
+    /// What stands for an entry comes here, where nothing of it is.
+    StandIn {
+        id: Id,
+        name: String,
+    },
+    /// It is here already, though both never agreed on it.
+    AgreeStandIn {
+        id: Id,
+        node: usize,
+    },
+    /// It stands for another version from now on.
+    Renew {
+        id: Id,
+    },
+    /// A program opened it, and the bytes are here.
+    Arrived {
+        id: Id,
+        node: usize,
+    },
+    /// The file gives way to what stands for it, under this name.
+    Free {
+        id: Id,
+        name: String,
+    },
+    /// What stands for it goes.
+    Drop {
+        id: Id,
+    },
 }
 
 #[derive(Debug, Default)]
@@ -120,6 +156,8 @@ pub struct Plan {
     pub wake_ms: Option<i64>,
     /// Files that have to go one way or the other, those that rest or wait included.
     pub waiting: usize,
+    /// What of Drive is to be here and is not yet, with its size. What never comes is a trouble and not here.
+    pub coming: Vec<(Id, u64)>,
     /// What is new here in a folder that is gone from Drive. It goes once the folder is a new one, and is told of where
     /// something keeps that from happening.
     pub held: Vec<Inner>,
@@ -163,6 +201,9 @@ impl Patience {
     }
 }
 
+/// The entry that a file says it stands for, and which version of it where the file is one of the system's own.
+pub type Named = (Id, Option<i64>);
+
 /// Everything the plan is made from.
 pub struct Facts<'a> {
     pub system: System,
@@ -177,18 +218,27 @@ pub struct Facts<'a> {
     pub unread: &'a BTreeSet<Inner>,
     /// The bytes behind what the system says about a file, for files that were read.
     pub hash: &'a dyn Fn(&Node) -> Option<String>,
-    /// Whether a new file is a link to a document of this workspace.
-    pub links: &'a dyn Fn(&Node) -> bool,
+    /// The entry that a file is a link to, or stands for: what it says itself. For one of the system's own also which
+    /// version of it.
+    pub leads_to: &'a dyn Fn(&Node) -> Option<Named>,
+    /// Where the person wants the bytes of an entry.
+    pub wants: &'a dyn Fn(&str) -> Want,
+    /// The system has files of its own that stand for others (`files::Stands`).
+    pub in_place: bool,
     /// Entries of Drive that a file of this computer is just becoming, and where that file is.
     pub becoming: &'a HashMap<Id, Inner>,
     /// Entries that bytes were sent to, where nobody confirmed that they arrived.
     pub sent: &'a dyn Fn(&str) -> bool,
     /// Ids and paths that are on their way, or wait after something did not go.
     pub busy: &'a dyn Fn(&str) -> bool,
+    /// Whether something could not be done for this one, which is told and tried again later.
+    pub waits: &'a dyn Fn(&str) -> bool,
     /// The person has agreed to these going away.
     pub agreed_to_go: &'a HashSet<Id>,
     /// Drive refused to move or rename these as it was done here.
     pub not_shifted: &'a HashSet<Id>,
+    /// Whether what was here of an entry is in the system's bin. Asked where it is gone.
+    pub in_bin: &'a dyn Fn(&Agreed) -> bool,
 }
 
 pub fn plan(facts: &Facts, patience: &mut Patience) -> Plan {
@@ -201,6 +251,7 @@ pub fn plan(facts: &Facts, patience: &mut Patience) -> Plan {
         taken: HashMap::new(),
         met: HashSet::new(),
         wanted: HashSet::new(),
+        freed: 0,
     };
     planner.places();
     if planner.plan.question.is_none() {
@@ -225,6 +276,8 @@ struct Planner<'a, 'b> {
     met: HashSet<usize>,
     /// Folders of Drive that something here has to go into.
     wanted: HashSet<Id>,
+    /// How many files give up their space in this plan.
+    freed: usize,
 }
 
 /// The id of a folder that Drive cannot know.
@@ -293,6 +346,7 @@ impl<'a> Planner<'a, '_> {
         self.plan.troubles.push(Trouble {
             path: path.into(),
             id: id.map(Into::into),
+            here: None,
             why,
         });
     }
@@ -313,8 +367,25 @@ impl<'a> Planner<'a, '_> {
             within(&self.path_of(parent), &name)
         }
     }
+    /// Where the person wants the bytes of an entry. A link has none, and an empty file has none to wait for.
+    fn want(&self, entry: &Entry) -> Want {
+        if entry.sort != Sort::File || entry.size == 0 {
+            return Want::Bytes;
+        }
+        match (self.facts.wants)(&entry.id) {
+            // Nobody knows yet whether what was sent is in Drive.
+            Want::Space if (self.facts.sent)(&entry.id) => Want::AsItIs,
+            want => want,
+        }
+    }
     /// A name for an entry in a folder here that nothing there has, `not` it itself.
-    fn free(&mut self, entry: &Entry, folder: Option<usize>, not: Option<usize>) -> (String, bool) {
+    fn free(
+        &mut self,
+        (name, is_folder): (&str, bool),
+        ending: Option<&str>,
+        folder: Option<usize>,
+        not: Option<usize>,
+    ) -> (String, bool) {
         let facts = self.facts;
         let key = |name: &str| names::key(name, facts.system);
         let taken = self.taken.entry(folder).or_insert_with(|| {
@@ -327,8 +398,8 @@ impl<'a> Planner<'a, '_> {
         let own = not
             .filter(|at| facts.nodes.all[*at].parent == folder)
             .map(|at| key(&facts.nodes.all[at].name));
-        let is_folder = entry.sort == Sort::Folder;
-        let named = names::free(&with_ending(entry), is_folder, facts.system, |name| {
+        let whole = with_ending(name, ending);
+        let named = names::free(&whole, is_folder, facts.system, |name| {
             let name = key(name);
             let times = taken.get(&name).copied().unwrap_or(0);
             times > usize::from(Some(&name) == own.as_ref())
@@ -397,12 +468,17 @@ impl<'a> Planner<'a, '_> {
             Where::Away(now) => (Some(*now), None),
             Where::In(now, parent) => (Some(*now), Some(*parent)),
         };
+        // What stands for a file under a name of its own is never the file, whatever somebody writes into it.
+        let is_named = entry.form == Form::Named;
         let may = May {
-            edit: remote.is_some_and(|now| now.rights.edit) && entry.sort == Kind::File,
+            edit: remote.is_some_and(|now| now.rights.edit)
+                && entry.sort == Kind::File
+                && !is_named,
             trash: remote.is_some_and(|now| now.rights.trash),
             add: false,
             locked: remote.is_some_and(|now| now.rights.locked),
         };
+        let want = remote.map_or(Want::Bytes, |now| self.want(now));
 
         let Some((at, node)) = self.node(id) else {
             if facts.found.hidden.contains(id) {
@@ -437,19 +513,29 @@ impl<'a> Planner<'a, '_> {
                 (Some(now), None) => There::Away(changed(now)),
                 _ => There::Gone,
             };
-            let done = decide(true, Here::Gone, there, may);
+            let done = decide(true, Here::Gone, there, may, want);
+            if done == Do::TrashThere && entry.is_only_a_name() && !(facts.in_bin)(entry) {
+                let path = self.path_of(id);
+                self.plan.acts.push(Act::TakenOut {
+                    id: id.into(),
+                    path,
+                });
+                return Some(Do::StandIn);
+            }
             match done {
                 Do::Forget => self.plan.acts.push(Act::Forget { id: id.into() }),
                 // It is not here, and where it is now nothing comes from.
-                Do::Take
-                    if remote.is_some_and(|now| self.passes_over(now))
+                Do::Take | Do::StandIn
+                    if entry.form.is_stand_in()
+                        // What stood for it took nothing with it. It comes as one that was never here.
+                        || remote.is_some_and(|now| self.passes_over(now))
                         || parent.is_some_and(|parent| self.is_kept_out_there(parent)) =>
                 {
                     self.plan.acts.push(Act::Forget { id: id.into() });
                 }
-                Do::Take => {
+                Do::Take | Do::StandIn => {
                     let now = remote.expect("it is there");
-                    self.take(now, parent.expect("it belongs here"));
+                    self.comes(now, parent.expect("it belongs here"), want);
                 }
                 _ => {}
             }
@@ -464,6 +550,10 @@ impl<'a> Planner<'a, '_> {
             if here == Here::Same {
                 self.plan.acts.push(Act::RemoveProtected { id: id.into() });
                 return None;
+            }
+            if here == Here::StandIn {
+                self.plan.acts.push(Act::Drop { id: id.into() });
+                return Some(Do::Drop);
             }
             // It stays here until the person puts it somewhere else. The folder it is in stays with it, as a new one
             // where it is gone from Drive.
@@ -481,15 +571,23 @@ impl<'a> Planner<'a, '_> {
             };
             let gone = here_in != TOP && !matches!(facts.view.find(here_in), Where::In(..));
             if gone && self.passes_over(now) {
-                // Neither side has a place for it: under Drive's name it would be passed over here. It is a new file.
-                self.plan.acts.push(Act::Forget { id: id.into() });
-                return Some(Do::Release);
+                // Neither side has a place for it: under Drive's name it would be passed over here. It is a new file,
+                // and what only stands for one is none.
+                let id = id.into();
+                let (act, done) = match here {
+                    Here::StandIn => (Act::Drop { id }, Do::Drop),
+                    _ => (Act::Forget { id }, Do::Release),
+                };
+                self.plan.acts.push(act);
+                return Some(done);
             }
             if self.shifted(entry, now, at, node, here_in, parent) {
                 return None;
             }
-            let read_only = entry.sort == Kind::File && !now.rights.edit;
-            if here == Here::Same && now.revision == entry.revision && entry.read_only != read_only
+            let read_only = entry.sort == Kind::File && !now.rights.edit && !is_named;
+            if matches!(here, Here::Same | Here::StandIn)
+                && now.revision == entry.revision
+                && entry.read_only != read_only
             {
                 self.plan.acts.push(Act::ReadOnly {
                     id: id.into(),
@@ -498,7 +596,7 @@ impl<'a> Planner<'a, '_> {
                 return None;
             }
         }
-        if remote.is_some_and(changed) && (facts.sent)(id) {
+        if remote.is_some_and(changed) && (facts.sent)(id) && here != Here::StandIn {
             // Whether that change is this computer's own. The upload knows.
             self.plan.acts.push(Act::Give { id: id.into() });
             return None;
@@ -508,13 +606,48 @@ impl<'a> Planner<'a, '_> {
             (Some(now), None) => There::Away(changed(now)),
             _ => There::Gone,
         };
-        let done = decide(true, here, there, may);
+        let mut done = decide(true, here, there, may, want);
+        if done == Do::Nothing && node.seen.away && !self.stands_as_agreed(entry, node) {
+            done = Do::StandIn;
+        }
+        if is_named && here == Here::Changed && !matches!(there, There::Gone) {
+            // Somebody wrote into it, which is their own work and nothing for Drive's file.
+            done = Do::StepAside;
+        }
         let act = |act: Act, plan: &mut Plan| plan.acts.push(act);
         match done {
             Do::Take => {
-                let (id, name) = (id.into(), entry.here.clone());
-                act(Act::Take { id, name }, &mut self.plan);
+                let name = match is_named {
+                    // The file comes beside what stands for it, which goes then.
+                    true => self.free((&entry.name, false), None, node.parent, None).0,
+                    false => entry.here.clone(),
+                };
+                act(
+                    Act::Take {
+                        id: id.into(),
+                        name,
+                    },
+                    &mut self.plan,
+                );
             }
+            Do::StandIn => act(Act::Renew { id: id.into() }, &mut self.plan),
+            Do::Free => {
+                self.freed += 1;
+                if self.freed <= FREED_AT_ONCE {
+                    let ending = (!facts.in_place).then_some(link::IN_DRIVE);
+                    let name = self
+                        .free((&entry.name, false), ending, node.parent, Some(at))
+                        .0;
+                    act(
+                        Act::Free {
+                            id: id.into(),
+                            name,
+                        },
+                        &mut self.plan,
+                    );
+                }
+            }
+            Do::Drop => act(Act::Drop { id: id.into() }, &mut self.plan),
             Do::Give => act(Act::Give { id: id.into() }, &mut self.plan),
             Do::Meet => act(
                 Act::Meet {
@@ -531,16 +664,40 @@ impl<'a> Planner<'a, '_> {
         Some(done)
     }
 
+    /// Whether a file of the system's own stands for the very version that both agreed on.
+    fn stands_as_agreed(&self, entry: &Agreed, node: &Node) -> bool {
+        let is_same = node.seen == entry.seen && entry.form == Form::InPlace;
+        let says = || (self.facts.leads_to)(node);
+        is_same || says() == Some((entry.id.clone(), Some(entry.revision)))
+    }
+
     /// How a file here stands to what was agreed on. None while it is written, or has to be read first.
     fn state(&mut self, entry: &Agreed, node: &'a Node, at: usize) -> Option<Here> {
+        let id = || entry.id.clone();
+        if node.seen.away {
+            // It says itself what it stands for. Nothing of it is read.
+            let is_same = node.seen == entry.seen && entry.form == Form::InPlace;
+            if !is_same && self.stands_as_agreed(entry, node) {
+                self.plan.acts.push(Act::Touched { id: id() });
+            }
+            return Some(Here::StandIn);
+        }
+        let agreed = if entry.form.is_stand_in() {
+            Here::StandIn
+        } else {
+            Here::Same
+        };
         if node.seen == entry.seen {
-            return Some(Here::Same);
+            return Some(agreed);
         }
         match (self.facts.hash)(node) {
             Some(hash) if hash == entry.sha256 => {
-                let id = entry.id.clone();
-                self.plan.acts.push(Act::Touched { id });
-                Some(Here::Same)
+                self.plan.acts.push(Act::Touched { id: id() });
+                Some(agreed)
+            }
+            Some(_) if entry.form == Form::InPlace && is_filled(&entry.seen, &node.seen) => {
+                self.plan.acts.push(Act::Arrived { id: id(), node: at });
+                None
             }
             Some(_) => Some(Here::Changed),
             None => {
@@ -568,6 +725,7 @@ impl<'a> Planner<'a, '_> {
         there_in: &str,
     ) -> bool {
         let facts = self.facts;
+        let ending = entry.ending();
         let place = entry.parent == TOP;
         let moved_here = here_in != entry.parent || node.name != entry.here;
         let moved_there = there_in != entry.parent || now.name != entry.name;
@@ -575,7 +733,7 @@ impl<'a> Planner<'a, '_> {
             return false;
         }
         let equal =
-            here_in == there_in && name_there(&node.name, now) == names::composed(&now.name);
+            here_in == there_in && name_there(&node.name, ending) == names::composed(&now.name);
         let may_name = now.rights.edit && entry.id != MINE;
         let into = match facts.view.find(here_in) {
             Where::In(folder, _) | Where::Away(folder) => folder.rights.add,
@@ -591,7 +749,7 @@ impl<'a> Planner<'a, '_> {
             }),
             Shift::Agreed => self.plan.acts.push(Act::AgreeShift {
                 id: entry.id.clone(),
-                numbered: lacks_ending(&node.name, now),
+                numbered: lacks_ending(&node.name, ending),
             }),
             Shift::Here | Shift::Nothing => {
                 let folder = if there_in == TOP {
@@ -604,7 +762,8 @@ impl<'a> Planner<'a, '_> {
                             return false;
                         }
                         self.wanted.insert(there_in.to_owned());
-                        return true;
+                        // Where that folder cannot be here for now, what is in the file goes both ways where it is.
+                        return !(facts.waits)(there_in);
                     };
                     Some(folder)
                 };
@@ -613,7 +772,7 @@ impl<'a> Planner<'a, '_> {
                     self.trouble(node.path.clone(), Some(&entry.id), Why::TemporaryName);
                     return false;
                 }
-                let (name, numbered) = self.free(now, folder, Some(at));
+                let (name, numbered) = self.free(called(now), ending, folder, Some(at));
                 if name == node.name && here_in == there_in {
                     if !moved_here && !moved_there {
                         return false;
@@ -676,44 +835,63 @@ impl<'a> Planner<'a, '_> {
                 None => return,
             },
         };
-        let (name, _) = self.free(entry, folder, None);
+        let (name, _) = self.free(called(entry), None, folder, None);
         self.plan.acts.push(Act::MakeFolderHere {
             id: entry.id.clone(),
             name,
         });
     }
-    fn take(&mut self, entry: &Entry, parent: &str) {
+    /// Something of Drive's that is not here yet: its bytes, or what stands for them.
+    fn comes(&mut self, entry: &Entry, parent: &str, want: Want) {
         let Some((folder, _)) = self.node(parent) else {
             return;
         };
-        let (name, _) = self.free(entry, Some(folder), None);
-        self.plan.acts.push(Act::Take {
-            id: entry.id.clone(),
-            name,
+        let stands = want != Want::Bytes;
+        let ending = match entry.sort {
+            Sort::Document(_) => Some(link::ENDING),
+            _ => (stands && !self.facts.in_place).then_some(link::IN_DRIVE),
+        };
+        let (name, _) = self.free(called(entry), ending, Some(folder), None);
+        let id = entry.id.clone();
+        self.plan.acts.push(if stands {
+            Act::StandIn { id, name }
+        } else {
+            Act::Take { id, name }
         });
     }
 }
 
-/// An entry's name with the ending its file has here: a document's is a link's.
-fn with_ending(entry: &Entry) -> String {
-    match entry.sort {
-        Sort::Document(_) => format!("{}.{}", entry.name, link::ENDING),
-        _ => entry.name.clone(),
+/// Whether a file that stood for another is that one now: a program opened it, and nobody wrote into it since.
+fn is_filled(stood: &Seen, now: &Seen) -> bool {
+    let of = |seen: &Seen| (seen.kind, seen.size, seen.modified, seen.identity);
+    of(stood) == of(now)
+}
+
+/// What an entry is called in Drive, and whether it is a folder.
+fn called(entry: &Entry) -> (&str, bool) {
+    (&entry.name, entry.sort == Sort::Folder)
+}
+fn with_ending(name: &str, ending: Option<&str>) -> String {
+    match ending {
+        Some(ending) => format!("{name}.{ending}"),
+        None => name.to_owned(),
     }
 }
-/// What an entry of Drive is called here, before anything else has that name.
+/// What an entry of Drive is called here, before anything else has that name. A document's link has its own ending.
 pub fn name_here(entry: &Entry, system: System) -> String {
-    names::encode(&with_ending(entry), system)
+    let ending = matches!(entry.sort, Sort::Document(_)).then_some(link::ENDING);
+    names::encode(&with_ending(&entry.name, ending), system)
 }
-/// A link that lost its ending here is given it again: without it nothing opens it.
-pub fn lacks_ending(here: &str, entry: &Entry) -> bool {
-    matches!(entry.sort, Sort::Document(_)) && link::without_ending(here).is_none()
+/// What an entry with this name in Drive is called here, where its name here has this ending.
+pub fn name_with(name: &str, ending: Option<&str>, system: System) -> String {
+    names::encode(&with_ending(name, ending), system)
+}
+/// What lost its ending here is given it again: without it nothing opens it.
+pub fn lacks_ending(here: &str, ending: Option<&str>) -> bool {
+    ending.is_some_and(|ending| link::without(here, ending).is_none())
 }
 /// What a name here is in Drive, for an entry that is there.
-pub fn name_there(here: &str, entry: &Entry) -> String {
-    let own = match entry.sort {
-        Sort::Document(_) => link::without_ending(here).unwrap_or(here),
-        _ => here,
-    };
-    names::composed(names::decode(own).trim())
+pub fn name_there(here: &str, ending: Option<&str>) -> String {
+    let own = ending.and_then(|ending| link::without(here, ending));
+    names::composed(names::decode(own.unwrap_or(here)).trim())
 }

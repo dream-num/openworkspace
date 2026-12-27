@@ -456,3 +456,34 @@ fn a_first_sync_says_what_it_will_do() {
     // The two that differ stand side by side afterwards: one came and one went more than was said.
     assert_eq!((up.len(), down.len()), (2 + 1, 2 + 1));
 }
+
+/// A disk that cannot exchange two files takes the one away before the other has its place.
+#[test]
+fn a_break_while_a_conflict_is_settled_removes_nothing() {
+    for step in 0..12 {
+        let mut desk = with(&[("Plan.txt", "plan")]);
+        desk.memory.options.lock().unwrap().exchanges = false;
+        let id = desk.there("Plan.txt").unwrap();
+        let copy = conflict(&mut desk);
+        desk.save("My files/Plan.txt", "from Ada, later");
+        desk.fuse.set(step);
+        let _ = desk.engine().resolve(&copy, Keep::Mine);
+        desk.restart();
+        even(&mut desk);
+        assert!(!desk.cloud.is_gone(&id), "step {step}: Drive's went");
+        let plan = desk.text("My files/Plan.txt").unwrap();
+        let is_done = plan == "from Ada";
+        assert!(is_done || plan == "from Ada, later", "step {step}: {plan}");
+        assert_eq!(desk.text(&copy).is_none(), is_done, "step {step}");
+        let put_by = old(&desk).contains(&"Plan.txt=from Ada, later".into());
+        assert_eq!(put_by, is_done, "step {step}");
+    }
+    // The version that should take its place is gone, so it stays.
+    let mut desk = with(&[("Plan.txt", "plan")]);
+    let copy = conflict(&mut desk);
+    desk.delete(&copy);
+    let answer = desk.engine().resolve(&copy, Keep::Mine).unwrap();
+    assert!(answer.is_some());
+    even(&mut desk);
+    assert_eq!(desk.text("My files/Plan.txt").unwrap(), "from Grace");
+}

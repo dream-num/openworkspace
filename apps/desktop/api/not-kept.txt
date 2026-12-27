@@ -19,6 +19,7 @@ transcription.transcript.get
 transcription.transcript.search
 
 # Secrets, and what works once. A ticket for a computer nearby holds for a minute, for whoever may have the file then.
+drive.nearby.ask
 mail.app.password.list
 models.key.get
 models.personal.get
@@ -70,6 +71,7 @@ chat.spacegroup.preview
 contacts.source.export
 copilot.context.resolve
 drive.file.access.check
+drive.file.blocks
 mail.card.check
 meet.attendance.export
 minutes.summary.export

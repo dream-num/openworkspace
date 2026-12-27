@@ -4,5 +4,6 @@
     <comment>Open Workspace document</comment>
     <comment xml:lang="zh_CN">Open Workspace 文档</comment>
     <glob pattern="*.owlink"/>
+    <glob pattern="*.indrive"/>
   </mime-type>
 </mime-info>

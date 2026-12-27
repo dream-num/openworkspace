@@ -28,6 +28,9 @@ pub enum Why {
     NoFile,
     /// A copy of the link to a document. The document itself is copied in Drive.
     CopyOfLink,
+    /// A copy of what only stands for a file whose bytes are in Drive. It holds nothing of the file. To have the file
+    /// twice, the person copies it in Drive, or opens it here first.
+    CopyOfStandIn,
     /// A program gave a synced file the name of a temporary one, and it is still called so.
     Renamed,
     /// Its name is no text that could be a name in Drive.
@@ -84,25 +87,22 @@ impl Why {
             | Self::NotThereYet
             | Self::Ignored
             | Self::NoFile
-            | Self::CopyOfLink => Weight::Told,
+            | Self::CopyOfLink
+            | Self::CopyOfStandIn => Weight::Told,
             Self::Locked | Self::InUse | Self::Interrupted | Self::Renamed => Weight::Waiting,
             _ => Weight::Attention,
         }
     }
+}
 
-    /// Whether there is a file of it on this computer.
-    pub fn is_here(&self) -> bool {
-        !matches!(
-            self,
-            Self::Protected
-                | Self::NoCopies
-                | Self::TemporaryName
-                | Self::NotThereYet
-                | Self::Interrupted
-                | Self::DiskFull
-                | Self::TooLong
-        )
-    }
+/// What only stood for a file or a document of Drive is gone from the folder, and is not in the system's bin: it was
+/// taken somewhere else, or removed at once. Whoever takes a link to the desktop wants to remove nothing for others. So
+/// Drive keeps it, the link is here again, and the person says whether Drive's goes too (`Sync::taken_out`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TakenOut {
+    pub id: Id,
+    /// Its path in the synced folder.
+    pub path: Inner,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -111,6 +111,9 @@ pub struct Trouble {
     pub path: Inner,
     /// Its id in Drive, where it has one.
     pub id: Option<Id>,
+    /// The path of what is on this computer of it, to be shown in the system's own window. None where nothing of it is
+    /// here, so that it is shown in Drive. What is on this computer alone has this and no id.
+    pub here: Option<Inner>,
     pub why: Why,
 }
 
@@ -191,6 +194,8 @@ pub struct Left {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Moving {
+    /// The entry in Drive. A new file from this computer has none yet.
+    pub id: Option<Id>,
     pub name: String,
     pub up: bool,
     pub done: u64,
@@ -210,6 +215,7 @@ pub struct Status {
     pub files: usize,
     pub troubles: Vec<Trouble>,
     pub conflicts: Vec<Conflict>,
+    pub taken_out: Vec<TakenOut>,
     /// When a pause ends by itself.
     pub paused_until: Option<i64>,
 }

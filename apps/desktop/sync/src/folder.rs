@@ -98,7 +98,14 @@ impl Engine {
         if self.folder_is_there() {
             let _ = self.mend();
         }
+        let stood = self.stand_ins();
+        // Forgotten first: after a break, what is gone from here would look like the person's doing.
         self.known.clear()?;
+        // An ordinary folder has no use for what only stands for files in Drive.
+        for path in stood {
+            let _ = self.files.remove(&path);
+        }
+        let _ = self.files.give_up(&self.root);
         let hold = self.root.join(HOLD);
         if let Ok(left) = self.files.list(&hold) {
             for (name, _) in left {

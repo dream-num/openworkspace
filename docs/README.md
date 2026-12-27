@@ -212,6 +212,7 @@ A record number identifies a decision. Its context describes the system at that 
 | [0148](decisions/0148-mail-services.md) | Domain services, primary mailboxes and independent delivery settings |
 | [0149](decisions/0149-agents-on-own-computers.md) | Codex, Claude Code and other agent programs on a person's own computer: opened by an administrator, set up in Settings, runs and approvals kept on the server |
 | [0150](decisions/0150-the-desktop-client-without-a-network.md) | What the desktop client keeps on the computer, and how it works without a network |
+| [0151](decisions/0151-files-from-nearby-computers.md) | The sync folder takes files from colleagues' computers in the same network, with a ticket of the server for each version |
 
 ## Rules
 

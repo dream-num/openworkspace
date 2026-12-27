@@ -91,3 +91,25 @@ fn a_new_name_or_a_folder_that_is_a_second_name_waits() {
         ]
     );
 }
+
+/// Drive moved it into a folder that has no place here, for the file's own second name is the folder's.
+#[test]
+fn what_is_in_a_file_goes_on_while_its_new_folder_waits() {
+    let mut desk = windows();
+    desk.save(LONG, "long");
+    even(&mut desk);
+    let file = desk.there("Planning the year.txt").unwrap();
+    let folder = desk.cloud.folder(MINE, "PLANNI~1.TXT");
+    desk.cloud
+        .change(&file, |item| item.parent = folder.clone());
+    let taken = [("My files/PLANNI~1.TXT", Why::NameTaken)];
+    even_but_for(&mut desk, &taken);
+    desk.save(LONG, "longer");
+    even_but_for(&mut desk, &taken);
+    assert_eq!(desk.cloud.bytes(&file).unwrap(), b"longer");
+    desk.cloud
+        .change(&folder, |item| item.name = "Plans".into());
+    even(&mut desk);
+    let there = "My files/Plans/Planning the year.txt";
+    assert_eq!(desk.text(there).unwrap(), "longer");
+}

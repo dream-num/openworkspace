@@ -3,15 +3,16 @@
 //! but for what somebody replaced or removed who had it before them.
 
 use ows_sync::{
-    files::Files,
-    known,
+    files::{Files, Pin},
+    known::{self, Choice, Form},
+    link::{self, DocumentLink},
     names::{self, HOLD, System},
     remote::{Id, Kept, MINE, Sort},
     report::{Answer, Keep, Question, State, Why},
     testing::{
         cloud::Cloud,
         desk::{Desk, ROOT},
-        memory::{Memory, Shared},
+        memory::{Memory, Shared, is_elsewhere},
     },
     tree::on_disk,
 };
@@ -41,8 +42,13 @@ struct Storm {
     /// How many of the names are used.
     names: usize,
     written: usize,
+    /// Ada writes into files whose bytes are not here.
+    in_parts: bool,
     /// What somebody replaced or removed who had it before them.
     over: HashSet<String>,
+    /// What Ada gave a name that no file had. Where one was being freed or taken away at that moment, it is the next
+    /// version of that one.
+    anew: HashSet<String>,
     log: Vec<String>,
 }
 
@@ -85,6 +91,17 @@ impl Storm {
         let (done, paths) = match (act, file) {
             (0..=3, Some((file, bytes))) => {
                 let (token, at) = (self.token(), path(&file));
+                if self.in_parts && memory.away(&at).is_some() && self.random.bool() {
+                    // Behind what is in it, so that nobody replaces anything.
+                    let end = memory.seen_at(&at).map_or(0, |seen| seen.size as usize);
+                    let done = memory.write_into(&at, end, token.as_bytes());
+                    let line = format!(
+                        "Ada writes {token} at the end of {file}, which is not here: {done:?}"
+                    );
+                    self.log.push(line);
+                    self.over.extend(done.is_err().then_some(token));
+                    return vec![at];
+                }
                 let done = if act == 0 {
                     memory.save_anew(&at, token.as_bytes())
                 } else {
@@ -95,24 +112,42 @@ impl Storm {
                         "Ada writes {token} into {file}, which had {:?}",
                         bytes.as_deref().map(String::from_utf8_lossy)
                     ));
+                    // What only stood for another file, under whatever name.
+                    let stood = bytes.as_deref().is_some_and(|bytes| {
+                        let text = String::from_utf8_lossy(bytes);
+                        DocumentLink::read(bytes).is_some() || self.anew.contains(text.as_ref())
+                    });
+                    self.anew.extend(stood.then(|| token.clone()));
                     self.drop_all(bytes);
                 } else {
                     self.over.insert(token);
                 }
                 (done, vec![at])
             }
-            (4 | 5, _) if memory.bytes(&new).is_none() => {
+            (4 | 5, _) if memory.bytes(&new).is_none() && memory.away(&new).is_none() => {
                 let token = self.token();
                 let done = memory.save(&new, token.as_bytes());
                 if done.is_ok() {
                     self.log
                         .push(format!("Ada writes {token} into the new {}", new.display()));
+                    self.anew.insert(token);
                 } else {
                     self.over.insert(token);
                 }
                 (done, vec![new])
             }
-            (6 | 7, Some((file, _))) => (memory.rename(&path(&file), &new), vec![path(&file), new]),
+            (6 | 7, Some((file, bytes))) => {
+                let bytes = bytes.and_then(|bytes| String::from_utf8(bytes).ok());
+                self.anew.extend(bytes);
+                let name = new.file_name().and_then(|name| name.to_str());
+                if let Some((id, revision)) = memory.away(&path(&file))
+                    && name.is_some_and(names::passed_over)
+                {
+                    // As a program does that puts another file in its place. Drive has the version it was.
+                    self.drop_all([is_elsewhere(&id, revision)]);
+                }
+                (memory.rename(&path(&file), &new), vec![path(&file), new])
+            }
             (8, _) if folder.contains('/') => (
                 memory.rename(&path(&folder), &new),
                 vec![path(&folder), new],
@@ -339,19 +374,39 @@ fn compare(desk: &mut Desk) -> Result<(), String> {
             return Err(format!("{path} is in another folder in Drive"));
         }
         let name = names::encode(&item.name, system);
-        if name != entry.here && !entry.numbered && names::decode(&entry.here) != item.name {
+        let ending = entry.ending().filter(|_| entry.form == Form::Named);
+        let here = ending.and_then(|ending| link::without(&entry.here, ending));
+        let here = here.unwrap_or(&entry.here);
+        // What was kept out and is here no more has no name that could change, and what goes to a folder that has no
+        // place here gets its name together with that.
+        let is_there = item.parent == entry.parent;
+        if seen.is_some()
+            && is_there
+            && name != here
+            && !entry.numbered
+            && names::decode(here) != item.name
+        {
             return Err(format!("{path} is called {name} in Drive"));
         }
-        if entry.sort == known::Kind::File
+        if let Some((id, revision)) = desk.memory.away(&desk.path(&path)) {
+            let last = item.versions.last().map(|last| last.revision);
+            if id != entry.id || last != Some(revision) || entry.form != Form::InPlace {
+                return Err(format!("{path} stands for {id} {revision}"));
+            }
+        } else if entry.form == Form::Named {
+            let text = desk.text(&path).unwrap_or_default();
+            let link = DocumentLink::read(text.as_bytes());
+            if link.is_none_or(|link| link.file != entry.id) {
+                return Err(format!("{path} stands for another: {text}"));
+            }
+        } else if entry.sort == known::Kind::File
             && desk.memory.bytes(&desk.path(&path)) != desk.cloud.bytes(&entry.id)
         {
             return Err(format!("{path} has other bytes in Drive"));
         }
     }
     for line in desk.here() {
-        let path = line
-            .split_once('=')
-            .map_or(line.trim_end_matches('/'), |(path, _)| path);
+        let path = path_of(&line);
         let mut at = path;
         let told = loop {
             if told_here.contains(at) {
@@ -362,7 +417,12 @@ fn compare(desk: &mut Desk) -> Result<(), String> {
                 None => break false,
             }
         };
-        if !paths.contains(path) && !told && !path.split('/').any(names::passed_over) {
+        // A folder that is left out stays for as long as something in it cannot go, which is told.
+        let holds = told_here.iter().any(|told| {
+            let inside = told.strip_prefix(path);
+            inside.is_some_and(|inside| inside.starts_with('/'))
+        });
+        if !paths.contains(path) && !told && !holds && !path.split('/').any(names::passed_over) {
             return Err(format!("{path} is here alone"));
         }
     }
@@ -415,6 +475,173 @@ const SHORT: u64 = 2_000_000;
 const MORE: u64 = 3_000_000;
 /// And from this one on several files are carried at once.
 const LATE: u64 = 4_000_000;
+/// And from this one on Ada chooses which files are fetched when they are opened, frees space and opens them. In every
+/// other storm the system has files of its own for that.
+const STANDING: u64 = 5_000_000;
+/// And from this one on programs write into such files without having read them, and have files open that give way all
+/// the same.
+const PARTS: u64 = 6_000_000;
+/// And from this one on Ada takes what stands for files out of the folder, which is no wish to remove them from Drive.
+const OUT: u64 = 7_000_000;
+
+/// What Ada takes out of the folder, or removes without the bin, and what she says about it.
+fn taking_out(desk: &mut Desk, random: &mut fastrand::Rng, storm: &Mutex<Storm>) {
+    let line = match random.usize(0..8) {
+        0..=3 => {
+            // Where nobody else does anything, it can be told what comes of it.
+            let is_alone = desk.fuse.meanwhile.lock().unwrap().is_none();
+            if is_alone {
+                run(desk);
+            }
+            let all = desk.here().into_iter();
+            let all: Vec<String> = all.filter(|line| line.ends_with(['~', '/'])).collect();
+            if all.is_empty() {
+                return;
+            }
+            let path = path_of(&all[random.usize(0..all.len())]).to_owned();
+            if !path.contains('/') {
+                return;
+            }
+            let text = desk.text(&path).unwrap_or_default();
+            let of = DocumentLink::read(text.as_bytes()).map(|link| link.file);
+            let of = of.filter(|id| !desk.cloud.is_gone(id));
+            let inside = desk.memory.all(&desk.path(&path));
+            let mut lost = storm.lock().unwrap();
+            lost.drop_all(inside.into_iter().filter_map(|(_, bytes)| bytes));
+            lost.drop_all(desk.memory.says(&desk.path(&path)));
+            drop(lost);
+            let done = desk.memory.remove(&desk.path(&path));
+            desk.hear(&[&path]);
+            if let Some(id) = of.filter(|_| done.is_ok() && is_alone) {
+                run(desk);
+                let log = &storm.lock().unwrap().log;
+                assert!(
+                    !desk.cloud.is_gone(&id),
+                    "{path} stood for {id}, which is gone: {log:#?}"
+                );
+            }
+            format!("Ada takes out {path}: {done:?}")
+        }
+        4 | 5 => {
+            let out = desk.status().taken_out;
+            let to_bin = random.bool();
+            desk.engine().answer_taken_out(to_bin).unwrap();
+            format!("Ada wants {out:?} in Drive's bin: {to_bin}")
+        }
+        _ => return,
+    };
+    storm.lock().unwrap().log.push(line);
+}
+
+/// What Ada says about the bytes of files, and the programs that open them.
+fn standing(desk: &mut Desk, random: &mut fastrand::Rng, storm: &Mutex<Storm>) {
+    let items = desk.cloud.items();
+    let there: Vec<&Id> = items.keys().filter(|id| !desk.cloud.is_gone(id)).collect();
+    let one = match there.len() {
+        0 => MINE.to_owned(),
+        much => there[random.usize(0..much)].clone(),
+    };
+    let one = if random.usize(0..4) == 0 {
+        MINE.to_owned()
+    } else {
+        one
+    };
+    let away: Vec<String> = desk
+        .here()
+        .into_iter()
+        .filter(|line| line.ends_with('~'))
+        .collect();
+    let line = match random.usize(0..10) {
+        0 | 1 => {
+            desk.engine().choose(&one, Choice::Fetched).unwrap();
+            format!("Ada wants {one:?} when it is opened")
+        }
+        2 => {
+            desk.engine().choose(&one, Choice::Kept).unwrap();
+            format!("Ada always wants {one:?}")
+        }
+        3 | 4 => {
+            desk.engine().free_up(&one).unwrap();
+            format!("Ada frees the space of {one:?}")
+        }
+        5 | 6 if !away.is_empty() => {
+            let path = away[random.usize(0..away.len())]
+                .trim_end_matches('~')
+                .to_owned();
+            if desk.memory.away(&desk.path(&path)).is_some() {
+                let came = desk.open(&path);
+                format!("a program opens {path}: {came}")
+            } else {
+                let text = desk.text(&path).unwrap_or_default();
+                let link = DocumentLink::read(text.as_bytes()).unwrap();
+                desk.engine().open_up(&link.file);
+                format!("Ada opens {path}")
+            }
+        }
+        7 | 8 if desk.memory.options.lock().unwrap().placeholders => {
+            let all = desk.here().into_iter();
+            let all: Vec<String> = all.map(|line| path_of(&line).to_owned()).collect();
+            if all.is_empty() {
+                return;
+            }
+            let path = &all[random.usize(0..all.len())];
+            let pin = [Pin::Kept, Pin::Freed, Pin::None][random.usize(0..3)];
+            desk.memory.pin(&desk.path(path), pin).unwrap();
+            desk.hear(&[path]);
+            format!("Explorer says {pin:?} of {path}")
+        }
+        _ => return,
+    };
+    storm.lock().unwrap().log.push(line);
+}
+/// The path in a line of `Desk::here`.
+fn path_of(line: &str) -> &str {
+    line.split_once('=')
+        .map_or(line.trim_end_matches(['/', '~']), |(path, _)| path)
+}
+
+/// Programs that have files open which go wherever somebody moves them, and what they still write.
+fn holding(desk: &mut Desk, random: &mut fastrand::Rng, storm: &Mutex<Storm>, held: &mut Vec<u64>) {
+    let line = match random.usize(0..12) {
+        0 | 1 => {
+            let files = desk.here().into_iter();
+            let files: Vec<String> = files
+                .filter_map(|line| Some(line.split_once('=')?.0.to_owned()))
+                .collect();
+            if files.is_empty() {
+                return;
+            }
+            let file = &files[random.usize(0..files.len())];
+            held.extend(desk.memory.hold(&desk.path(file)));
+            format!("a program goes on with {file}")
+        }
+        2..=5 if !held.is_empty() => {
+            let number = held[random.usize(0..held.len())];
+            let Some(at) = desk.memory.held_at(number) else {
+                return;
+            };
+            let mut storm = storm.lock().unwrap();
+            let (token, before) = (storm.token(), desk.memory.says(&at));
+            let done = desk.memory.write_held(number, token.as_bytes());
+            // What was replaced or removed meanwhile is so for the program too.
+            let is_here = at.starts_with(ROOT) && !at.starts_with(desk.path(HOLD));
+            storm.drop_all(before.filter(|_| done.is_ok()));
+            if done.is_err() || !is_here {
+                storm.over.insert(token.clone());
+            }
+            storm.anew.insert(token.clone());
+            desk.engine().changed_here(Some(std::slice::from_ref(&at)));
+            format!("the program writes {token} into {}: {done:?}", at.display())
+        }
+        6 => {
+            held.clear();
+            desk.memory.close().unwrap();
+            "no program goes on".into()
+        }
+        _ => return,
+    };
+    storm.lock().unwrap().log.push(line);
+}
 
 /// What Ada says in the client.
 fn settings(desk: &mut Desk, random: &mut fastrand::Rng, storm: &Mutex<Storm>) {
@@ -457,7 +684,7 @@ fn settings(desk: &mut Desk, random: &mut fastrand::Rng, storm: &Mutex<Storm>) {
             }
             let one = &conflicts[random.usize(0..conflicts.len())];
             let keep = [Keep::Mine, Keep::Theirs, Keep::Both][random.usize(0..3)];
-            let goes = desk.memory.bytes(&desk.path(&one.of));
+            let goes = desk.memory.says(&desk.path(&one.of));
             let why = desk.engine().resolve(&one.copy, keep).unwrap();
             if keep == Keep::Mine && why.is_none() {
                 storm.lock().unwrap().drop_all(goes);
@@ -476,13 +703,17 @@ fn storm(seed: u64) -> Result<(), String> {
     {
         let mut options = desk.memory.options.lock().unwrap();
         (options.exchanges, options.born) = (random.bool(), random.bool());
+        // Three systems and two ways, so that each of them has both.
+        options.placeholders = seed >= STANDING && seed % 2 == 1;
     }
     desk.cloud.options.lock().unwrap().no_first_hash = random.bool();
     let storm = Arc::new(Mutex::new(Storm {
         random: random.fork(),
         names: if (SHORT..MORE).contains(&seed) { 11 } else { 9 },
         written: 0,
+        in_parts: seed >= PARTS,
         over: HashSet::new(),
+        anew: HashSet::new(),
         log: vec![],
     }));
     for _ in 0..6 {
@@ -492,6 +723,7 @@ fn storm(seed: u64) -> Result<(), String> {
     let calm = random.bool();
     let is_old = seed < MORE || random.bool();
     desk.cloud.options.lock().unwrap().is_old = is_old;
+    let mut held = vec![];
     for _ in 0..30 {
         if seed >= OPEN {
             match random.usize(0..6) {
@@ -517,6 +749,15 @@ fn storm(seed: u64) -> Result<(), String> {
         }
         if seed >= MORE {
             settings(&mut desk, &mut random, &storm);
+        }
+        if seed >= STANDING {
+            standing(&mut desk, &mut random, &storm);
+        }
+        if seed >= PARTS {
+            holding(&mut desk, &mut random, &storm, &mut held);
+        }
+        if seed >= OUT {
+            taking_out(&mut desk, &mut random, &storm);
         }
         match random.usize(0..12) {
             0..=3 => {
@@ -600,15 +841,30 @@ fn storm(seed: u64) -> Result<(), String> {
                 .map(|bytes| String::from_utf8(bytes).unwrap()),
         );
     }
+    // Whoever wrote into a file whose bytes were only in Drive replaced those.
+    let items = desk.cloud.items();
+    let versions = items.iter().flat_map(|(id, item)| {
+        let versions = item.versions.iter();
+        versions.map(move |version| (is_elsewhere(id, version.revision), version))
+    });
+    let replaced = versions
+        .filter(|(line, _)| storm.over.contains(str::from_utf8(line).unwrap()))
+        .map(|(_, version)| String::from_utf8(version.bytes.to_vec()).unwrap());
+    let next = items.values().flat_map(|item| item.versions.windows(2));
+    let next = next.map(|pair| (&pair[0].bytes, &pair[1].bytes));
+    let next = next.filter(|(_, next)| storm.anew.contains(str::from_utf8(next).unwrap()));
+    let next = next.filter(|_| seed >= STANDING);
+    let replaced: HashSet<String> = replaced
+        .chain(next.map(|(before, _)| String::from_utf8(before.to_vec()).unwrap()))
+        .collect();
+    // A file may have several, one behind the other.
+    let all = kept.iter().chain(&storm.over).chain(&replaced);
+    let all = all.flat_map(|text| text.split('<').skip(1));
+    let all: HashSet<&str> = all
+        .map(|token| token.split('>').next().unwrap().trim_end_matches('x'))
+        .collect();
     for number in 1..=storm.written {
-        let is = |token: &&String| {
-            let digits = token
-                .trim_start_matches('<')
-                .trim_end_matches('>')
-                .trim_end_matches('x');
-            digits == number.to_string()
-        };
-        if !kept.iter().any(|token| is(&token)) && !storm.over.iter().any(|token| is(&token)) {
+        if !all.contains(number.to_string().as_str()) {
             return Err(told(format!("<{number}> is lost")));
         }
     }
@@ -638,9 +894,10 @@ fn storm(seed: u64) -> Result<(), String> {
 }
 
 /// Storms that once ended badly, out of some hundred thousand.
-const FOUND: [u64; 18] = [
+const FOUND: [u64; 25] = [
     109413, 109901, 117043, 125817, 125951, 127958, 128627, 233224, 236004, 236978, 239121, 331916,
-    417278, 421349, 577643, 608256, 612970, 750482,
+    417278, 421349, 577643, 608256, 612970, 750482, 6036432, 6039233, 6045659, 6047776, 2302384,
+    4306122, 6410963,
 ];
 
 #[test]
@@ -654,7 +911,7 @@ fn nothing_is_lost_and_both_sides_agree() {
     let (first, count) = (number("STORM", 0), number("STORMS", 300));
     let mut bad = vec![];
     let found = FOUND.into_iter().filter(|_| count > 1);
-    let later = [OPEN, SHORT, MORE, LATE]
+    let later = [OPEN, SHORT, MORE, LATE, STANDING, PARTS, OUT]
         .into_iter()
         .flat_map(|from| from..from + count);
     let later = later.filter(|_| first == 0 && count > 1);

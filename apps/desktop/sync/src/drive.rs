@@ -6,7 +6,9 @@
 use crate::{
     files::Source,
     names::composed,
+    nearby::{Offer, Tickets},
     remote::{Arriving, Entry, GoOn, Id, Kept, MINE, Remote, Rights, Sending, Sort, To},
+    sums::Blocks,
 };
 use ows_client::{
     Api,
@@ -14,10 +16,11 @@ use ows_client::{
     steps::{self, Upload},
     transfer::Destination,
 };
-use serde::Deserialize;
+use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::{
     io::{Read, Write},
+    ops::Range,
     path::Path,
     sync::atomic::{AtomicBool, Ordering},
 };
@@ -26,13 +29,18 @@ pub struct Drive {
     api: Api,
     /// This workspace is older than sending what changed alone.
     sends_whole: AtomicBool,
+    /// The same of fetching it.
+    gives_whole: AtomicBool,
 }
 
 impl Drive {
     pub fn new(api: Api) -> Self {
         Self {
-            api,
+            // The client keeps what it read for the time without a network. Here an old list would look like files
+            // that were removed.
+            api: api.fresh(),
             sends_whole: AtomicBool::new(false),
+            gives_whole: AtomicBool::new(false),
         }
     }
 
@@ -161,6 +169,38 @@ fn upload(kept: &Sending) -> Upload {
     }
 }
 
+/// None where this workspace has no such capability.
+fn if_there<T: DeserializeOwned>(answer: Answer<Value>) -> Answer<Option<T>> {
+    match answer {
+        Ok(answer) => read(answer).map(Some),
+        Err(CallError::Refused(refused)) if refused.status == 404 => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+/// Hands on what arrives. The caller's own writer says why it cannot take more.
+fn pour(content: &mut steps::Content, out: &mut dyn Write, go_on: GoOn) -> Answer<bool> {
+    let (mut part, mut had) = (vec![0u8; 256 * 1024], content.from);
+    loop {
+        let read = content.bytes.read(&mut part);
+        let read = read.map_err(|_| CallError::Offline)?;
+        if read == 0 {
+            break;
+        }
+        if out.write_all(&part[..read]).is_err() {
+            return Ok(false);
+        }
+        had += read as u64;
+        if !go_on(had) {
+            return Ok(false);
+        }
+    }
+    if content.length.is_some_and(|length| length != had) {
+        return Err(CallError::Offline);
+    }
+    Ok(true)
+}
+
 /// An id of Drive in a path of the workspace: letters, digits and dashes.
 fn plain(id: &str) -> String {
     id.chars()
@@ -227,32 +267,91 @@ impl Remote for Drive {
         let arriving = Arriving {
             revision: content.revision.unwrap_or_default(),
             length: content.length,
+            sha256: content.sha256.take(),
         };
         if content.from != from || !begin(arriving) {
             return Ok(false);
         }
-        let (mut part, mut had) = (vec![0u8; 256 * 1024], from);
-        loop {
-            let read = content
-                .bytes
-                .read(&mut part)
-                .map_err(|_| CallError::Offline)?;
-            if read == 0 {
-                break;
-            }
-            // The caller's own writer says why it cannot take more.
-            if out.write_all(&part[..read]).is_err() {
-                return Ok(false);
-            }
-            had += read as u64;
-            if !go_on(had) {
-                return Ok(false);
-            }
+        pour(&mut content, out, go_on)
+    }
+
+    fn part(
+        &self,
+        id: &str,
+        revision: i64,
+        range: Range<u64>,
+        out: &mut dyn Write,
+        go_on: GoOn,
+    ) -> Answer<bool> {
+        if range.is_empty() {
+            return Ok(true);
         }
-        if content.length.is_some_and(|length| length != had) {
-            return Err(CallError::Offline);
+        let Some(mut content) = steps::content_in(&self.api, id, range.clone())? else {
+            return Ok(false);
+        };
+        let fits = (content.revision, content.from, content.length)
+            == (Some(revision), range.start, Some(range.end));
+        if !fits {
+            return Ok(false);
         }
-        Ok(true)
+        pour(&mut content, out, &mut |had| go_on(had - range.start))
+    }
+
+    fn blocks(&self, id: &str, revision: i64) -> Answer<Option<Blocks>> {
+        if self.gives_whole.load(Ordering::Relaxed) {
+            return Ok(None);
+        }
+        let input = json!({ "id": id, "revision": revision });
+        match self.api.call_value("drive.file.blocks", &input) {
+            Ok(answer) => {
+                let blocks: Blocks = read(answer)?;
+                if blocks.hashes.is_empty() {
+                    // A small file has none, and is compared whole.
+                    return Ok(Some(Blocks::one(&blocks.sha256, blocks.size)));
+                }
+                let whole = blocks.size.div_ceil(blocks.block.max(1));
+                let fits = blocks.block == self.block() && blocks.hashes.len() as u64 == whole;
+                Ok(fits.then_some(blocks))
+            }
+            // A workspace that has no such capability says so by its id, which is not the one of a file.
+            Err(CallError::Refused(refused))
+                if refused.status == 404 && self.one(id)?.is_some() =>
+            {
+                self.gives_whole.store(true, Ordering::Relaxed);
+                Ok(None)
+            }
+            // Whatever it is, taking the file whole finds out.
+            Err(CallError::Refused(_)) => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+
+    fn nearby_allowed(&self) -> Answer<bool> {
+        #[derive(Deserialize)]
+        struct Allowed {
+            allowed: bool,
+        }
+        let answer = if_there(self.api.call_value("drive.nearby.get", &json!({})));
+        answer.map(|answer: Option<Allowed>| answer.is_some_and(|answer| answer.allowed))
+    }
+    fn nearby_offer(&self, computer: &str, address: &str) -> Answer<Option<Offer>> {
+        let input = json!({ "computer": computer, "address": address });
+        if_there(self.api.call_value("drive.nearby.offer", &input))
+    }
+    fn nearby_leave(&self, computer: &str, address: &str) {
+        let input = json!({ "computer": computer, "address": address });
+        let _ = self.api.call_value("drive.nearby.leave", &input);
+    }
+    fn nearby_ask(
+        &self,
+        id: &str,
+        revision: i64,
+        computer: &str,
+        address: &str,
+    ) -> Answer<Option<Tickets>> {
+        let input =
+            json!({ "id": id, "revision": revision, "computer": computer, "address": address });
+        if_there(self.api.call_value("drive.nearby.ask", &input))
     }
 
     fn send_begin(&self, to: &To, size: u64, sha256: &str) -> Answer<Sending> {

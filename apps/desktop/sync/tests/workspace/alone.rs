@@ -208,7 +208,8 @@ fn one_person_works_on_two_computers() {
         .collect();
     for entry in person.drive.list().unwrap() {
         if entry.sort == Sort::File {
-            kept.push(String::from_utf8(person.bytes(&entry.id)).unwrap());
+            // What the tests in `near.rs` left in the trash is no text.
+            kept.extend(String::from_utf8(person.bytes(&entry.id)));
         }
     }
     let is = |text: &String, number: usize| text.starts_with(&format!("<{number}>"));

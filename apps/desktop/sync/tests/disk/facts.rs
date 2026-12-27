@@ -162,3 +162,65 @@ fn no_file_is_held_that_nobody_has_open() {
     assert_eq!(disk.held(&place.at("a")), None);
     assert_eq!(disk.held(&place.0), None);
 }
+
+/// Whether what is gone is in the system's bin, which decides whether Drive's file follows it. The file that goes
+/// there is taken out again, and nothing else in the bin is touched.
+#[test]
+#[ignore = "puts a file into the bin of whoever runs it, and takes it out again"]
+fn the_systems_bin_is_told_from_every_other_place() {
+    let place = Place::new("bins");
+    let disk = Disk::default();
+    let name = |what: &str| format!("open-workspace-{what}-{}.txt", std::process::id());
+    let [binned, moved, removed, stays] = ["binned", "moved", "removed", "stays"].map(|what| {
+        let path = place.at(&name(what));
+        write(&disk, &path, what);
+        (disk.look(&path).unwrap(), path)
+    });
+    disk.trash(&binned.1).expect("the system has a bin");
+    fs::create_dir(place.at("elsewhere")).unwrap();
+    fs::rename(&moved.1, place.at("elsewhere").join(name("moved"))).unwrap();
+    fs::remove_file(&removed.1).unwrap();
+
+    let gone = [binned.0, moved.0, removed.0, stays.0];
+    let found = disk.in_bin(&place.0, &gone);
+    let is_out = take_out(&disk, &binned.0, &name("binned"));
+    assert_eq!(found, binned.0.identity.into_iter().collect());
+    assert!(is_out, "{} stays in the bin", name("binned"));
+    assert!(disk.in_bin(&place.0, &gone).is_empty());
+}
+
+/// Takes the test's own file out of the bin.
+#[cfg(target_os = "macos")]
+fn take_out(_: &Disk, _: &ows_sync::files::Seen, name: &str) -> bool {
+    let bin = std::env::home_dir().unwrap().join(".Trash");
+    fs::remove_file(bin.join(name)).is_ok()
+}
+#[cfg(all(unix, not(target_os = "macos")))]
+fn take_out(_: &Disk, _: &ows_sync::files::Seen, name: &str) -> bool {
+    let data = std::env::var_os("XDG_DATA_HOME").map(std::path::PathBuf::from);
+    let data = data.unwrap_or_else(|| std::env::home_dir().unwrap().join(".local/share"));
+    let _ = fs::remove_file(data.join(format!("Trash/info/{name}.trashinfo")));
+    fs::remove_file(data.join("Trash/files").join(name)).is_ok()
+}
+/// It has another name there, beside a second file with the one it had.
+#[cfg(windows)]
+fn take_out(disk: &Disk, seen: &ows_sync::files::Seen, _: &str) -> bool {
+    let top = std::env::temp_dir();
+    let top = top.ancestors().last().unwrap().join("$Recycle.Bin");
+    let all = |folder| fs::read_dir(folder).into_iter().flatten().flatten();
+    let bins = all(top).map(|bin| bin.path());
+    let mut files = bins.flat_map(all).map(|file| file.path());
+    let ours = files.find(|file| {
+        let now = disk.look(file);
+        now.is_ok_and(|now| (now.identity, now.size) == (seen.identity, seen.size))
+    });
+    ours.is_some_and(|ours| {
+        let about = ours
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .replacen("$R", "$I", 1);
+        let _ = fs::remove_file(ours.with_file_name(about));
+        fs::remove_file(ours).is_ok()
+    })
+}

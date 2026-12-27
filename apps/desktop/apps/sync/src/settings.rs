@@ -1,5 +1,5 @@
-//! What the person sets once: how fast bytes may go, which names stay out, and until when it rests. And where the
-//! versions are that a newer one took the place of.
+//! What the person sets once: how fast bytes may go, whether they come from computers nearby, which names stay out, and
+//! until when it rests. And where the versions are that a newer one took the place of.
 
 use crate::view::SyncFolder;
 use gpui::{Anchor, App, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px};
@@ -7,12 +7,12 @@ use gpui_component::{
     input::TextareaState,
     menu::{DropdownMenu, PopupMenu},
 };
-use ows_sync::{pace::Limits, run::Shown, versions};
+use ows_sync::{nearby::State, pace::Limits, run::Shown, versions};
 use ows_ui::{
     Named, When, Words,
     parts::{
         Ask, Worded, area, column, glyph, holds, menu_choice, menu_item, quiet, small_button,
-        toast_note,
+        switch, toast_note,
     },
     pieces::{choice, group},
     when::size,
@@ -67,9 +67,12 @@ impl SyncFolder {
                     toast_note(cx.text("sync.replaced.none"), window, cx);
                 }
             });
-        let lines = vec![
+        let mut lines = vec![
             choice(cx.text("sync.limit.up"), None, up, cx).into_any_element(),
             choice(cx.text("sync.limit.down"), None, down, cx).into_any_element(),
+        ];
+        lines.extend(self.nearby(shown, cx).map(IntoElement::into_any_element));
+        lines.extend([
             choice(cx.text("sync.ignored"), Some(ignored), names, cx).into_any_element(),
             choice(
                 cx.text("sync.replaced"),
@@ -78,8 +81,28 @@ impl SyncFolder {
                 cx,
             )
             .into_any_element(),
-        ];
-        group(Some(cx.text("sync.settings")), lines, cx)
+        ]);
+        group(None, lines, cx)
+    }
+
+    /// Files from the computers of colleagues in the same network, where the organization allows it.
+    fn nearby(&self, shown: &Shown, cx: &mut Context<Self>) -> Option<Div> {
+        let lead = match shown.nearby.state {
+            State::NotAllowed => return None,
+            State::NoNetwork => "sync.nearby.noNetwork",
+            State::On | State::Off => "sync.nearby.lead",
+        };
+        let label = cx.text("sync.nearby");
+        let turn = switch("nearby", cx)
+            .checked(shown.nearby.wanted)
+            .accessibility_label(label.clone())
+            .on_click(cx.listener(|this, on: &bool, _, cx| {
+                if let Some((sync, _)) = this.sync(cx) {
+                    sync.nearby(*on);
+                }
+            }));
+        let turn = div().relative().child(turn).named("nearby");
+        Some(choice(label, Some(cx.text(lead)), turn, cx))
     }
 
     /// The limit in one direction, as one of a few speeds.

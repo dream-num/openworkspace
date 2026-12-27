@@ -12,6 +12,7 @@ use ows_sync::{
     files::Files,
     first::First,
     folder::Unfit,
+    known::Choice,
     remote::Remote,
     report::Answer,
     run::{Setting, Shown, Sync},
@@ -241,18 +242,24 @@ impl Folder {
         }
     }
 
+    /// Whether so many bytes are better kept here or fetched when a file is opened, as the engine sees this computer.
+    pub fn proposal(&self, folder: &Path, bytes: u64, cx: &App) -> Choice {
+        self.setting(cx).proposal(folder, bytes)
+    }
+
     /// Makes the synced folder and begins. `then` hears why it could not be.
     pub fn found(
         &mut self,
         folder: PathBuf,
         chosen: Chosen,
+        choice: Choice,
         merge: bool,
         cx: &mut Context<Self>,
         then: impl FnOnce(Option<Unfit>, &mut Context<Self>) + 'static,
     ) {
         let (setting, tell) = (self.setting(cx), self.tell());
         let (places, without) = chosen.lists();
-        let begin = move || setting.begin(&folder, &places, &without, merge, tell);
+        let begin = move || setting.begin(&folder, &places, &without, choice, merge, tell);
         let begun = apart(begin);
         cx.spawn(async move |this, cx| {
             let Ok(begun) = begun.await else { return };

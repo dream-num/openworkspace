@@ -72,8 +72,8 @@ impl<'a> Planner<'a, '_> {
                     match self.clear_there(now) {
                         Clear::Yes { with, files } => there.push((id, with, files)),
                         Clear::NotYet => {}
-                        // Under its name in Drive it is none that could be here.
-                        Clear::No if self.passes_over(now) => {
+                        // Under its name in Drive, or where it is there, it is none that could be here.
+                        Clear::No if self.passes_over(now) || self.is_kept_out_there(parent) => {
                             if !filled.contains(id) {
                                 self.plan.acts.push(Act::Forget { id: id.into() });
                             }
@@ -195,7 +195,7 @@ impl<'a> Planner<'a, '_> {
                 continue;
             }
             let Some(id) = facts.found.id_of.get(&at) else {
-                if facts.rules.hold_back(&node.path) {
+                if facts.rules.hold_back(&node.path) || self.stands_for(node).is_some() {
                     continue;
                 }
                 return Clear::No;

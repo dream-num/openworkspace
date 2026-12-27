@@ -5,18 +5,15 @@
 use ows_shell::testing::tour;
 use ows_sync::{
     disk::Disk,
-    remote::{Kept, MINE},
+    remote::{Kept, MINE, Sort},
     testing::{Fuse, cloud::Cloud},
 };
 use ows_sync_folder::{Folder, Means};
-use ows_ui::{Language, tour::Tour};
+use ows_ui::{Language, Words, tour::Tour};
 use std::{
     fs,
     path::{Path, PathBuf},
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
+    sync::Arc,
     time::{Duration, Instant},
 };
 
@@ -67,6 +64,26 @@ impl Walk {
             Folder::of(cx).update(cx, |synced, _| synced.means.picked = Some(folder));
         });
     }
+    /// What the person's own files are called in the folder.
+    fn my_files(&mut self) -> String {
+        self.tour
+            .update(|_, cx| cx.text("sync.myFiles").to_string())
+    }
+    /// What moves takes its time from now on, or no longer, so that there is something on its way to be seen.
+    fn slow(&self, is_slow: bool) {
+        let slowly = move |_: &str| {
+            if is_slow {
+                std::thread::sleep(Duration::from_millis(150));
+            }
+        };
+        *self.cloud.fuse.meanwhile.lock().unwrap() = Some(Box::new(slowly));
+    }
+    /// Opens a menu and lets it come to rest.
+    fn menu(&mut self, name: &str, entry: &str) {
+        self.tour.click(name);
+        self.tour.wait(entry);
+        self.tour.pass(Duration::from_millis(200));
+    }
     /// Lets the engine's threads and the window go on until something is so.
     fn until(&mut self, what: &str, so: impl Fn(&Self) -> bool) {
         let start = Instant::now();
@@ -101,14 +118,8 @@ fn walk(look: &str, language: Language) {
     let Some(mut at) = Walk::begin("sync", look, language) else {
         return;
     };
-    let (mine, home) = (
-        at.folder().join(if language == Language::English {
-            "My files"
-        } else {
-            "\u{6211}\u{7684}\u{6587}\u{4ef6}"
-        }),
-        at.home.clone(),
-    );
+    let my_files = at.my_files();
+    let (mine, home) = (at.folder().join(&my_files), at.home.clone());
     let campaign = at.cloud.folder(MINE, "Spring campaign");
     let pictures = at.cloud.folder(&campaign, "Pictures");
     for number in 1..=4 {
@@ -152,14 +163,7 @@ fn walk(look: &str, language: Language) {
     at.tour.wait("unfit");
     at.tour.wait("first");
     at.tour.shot("not-empty");
-    // Slowly, so that there is something on its way to be seen.
-    let slow = Arc::new(AtomicBool::new(true));
-    let still = slow.clone();
-    *at.cloud.fuse.meanwhile.lock().unwrap() = Some(Box::new(move |_| {
-        if still.load(Ordering::Relaxed) {
-            std::thread::sleep(Duration::from_millis(150));
-        }
-    }));
+    at.slow(true);
     at.tour.click("begin");
     at.tour.wait("state working");
     at.until("a file on its way", |at| {
@@ -169,7 +173,7 @@ fn walk(look: &str, language: Language) {
             .any(|name| name.starts_with("moving "))
     });
     at.tour.shot("working");
-    slow.store(false, Ordering::Relaxed);
+    at.slow(false);
     at.tour.wait("state even");
     assert_eq!(
         fs::read(mine.join("Spring campaign/Pictures/Booth 3.jpg")).unwrap(),
@@ -203,7 +207,7 @@ fn walk(look: &str, language: Language) {
             .iter()
             .any(|name| name.ends_with("Film.mov"))
     });
-    at.tour.wait("conflicts");
+    at.until("the two versions", |at| at.tour.first("mine ").is_some());
     at.tour.shot("conflict");
     fs::remove_file(mine.join("Film.mov")).unwrap();
     // Ada's version is the one after all, and Grace's is put by here.
@@ -212,7 +216,7 @@ fn walk(look: &str, language: Language) {
     at.until("Ada's version in Drive", |at| {
         at.drive("Brief.md").unwrap() == "Ada's brief"
     });
-    at.tour.wait_gone("conflicts");
+    at.tour.wait_gone(&of);
     at.tour.wait("state even");
     assert!(
         !at.cloud
@@ -295,16 +299,28 @@ fn walk(look: &str, language: Language) {
     at.tour.click("confirm");
     at.until("the pictures' end here", |_| !booth.exists());
     assert!(mine.join("Spring campaign/Brief.md").exists());
-    at.tour.wait("without Pictures");
     at.tour.wait("state even");
-    at.tour.shot("only-in-drive");
-    at.tour.click("take Pictures");
+    at.tour.click(&format!("kept {my_files}"));
+    at.tour.wait("kept Spring campaign");
+    at.tour.click("kept Spring campaign");
+    at.tour.wait("kept Brief.md");
+    assert!(!at.tour.sees("kept Pictures"));
+    at.tour.click("up");
+    at.tour.wait("kept Contracts");
+    at.tour.click("up");
+    at.tour.wait("choose");
+    at.tour.click("choose");
+    at.tour.wait("fold Spring campaign");
+    at.tour.pass(Duration::from_millis(400));
+    at.tour.click("fold Spring campaign");
+    at.tour.wait("keep Pictures");
+    at.tour.click("keep Pictures");
+    at.tour.click("confirm");
     at.until("the pictures again", |_| booth.exists());
-    at.tour.wait_gone("without Pictures");
     at.tour.wait("state even");
 
     // How fast, and what stays out by its name.
-    at.tour.bring("limit-up");
+    at.tour.click("part settings");
     at.tour.click("limit-up");
     at.tour.wait("limit-up 1048576");
     at.tour.pass(Duration::from_millis(200));
@@ -325,18 +341,186 @@ fn walk(look: &str, language: Language) {
     fs::write(mine.join("build.log"), "nobody's business").unwrap();
     fs::write(mine.join("Agenda.txt"), "the next meeting").unwrap();
     at.until("the agenda", |at| at.drive("Agenda.txt").is_some());
-    at.tour.wait(
-        "line My files/build.log"
-            .replace("My files", &mine.file_name().unwrap().to_string_lossy())
-            .as_str(),
-    );
     assert!(at.drive("build.log").is_none());
     at.tour.shot("settings");
     // As narrow as the window gets.
     at.tour.resize(1000., 700.);
     at.tour.shot("settings-narrow");
-    at.tour.bring("open-folder");
-    at.tour.shot("narrow");
+    at.tour.click("part activity");
+    at.tour.bring(&format!("line {my_files}/build.log"));
+    at.tour.shot("activity-narrow");
+}
+
+/// Files that are here only once they were opened: where their bytes are, and what can be done about it.
+fn space(look: &str, language: Language) {
+    let Some(mut at) = Walk::begin("sync-space", look, language) else {
+        return;
+    };
+    let my_files = at.my_files();
+    let mine = at.folder().join(&my_files);
+    let campaign = at.cloud.folder(MINE, "Spring campaign");
+    let pictures = at.cloud.folder(&campaign, "Pictures");
+    for number in 1..=4 {
+        let name = format!("Booth {number}.jpg");
+        at.cloud.file(&pictures, &name, &vec![number; 700_000]);
+    }
+    let brief = "What the spring campaign is about, and for whom. ".repeat(80);
+    at.cloud.file(&campaign, "Brief.md", brief.as_bytes());
+    let offer = at
+        .cloud
+        .file(&campaign, "Offer for the hall.pdf", &vec![7; 1_840_000]);
+    at.cloud
+        .add(&campaign, "Budget", Sort::Document("sheet".into()));
+    let signed = at.cloud.file(&campaign, "Signed contract.pdf", b"Signed");
+    at.cloud
+        .change(&signed, |item| item.kept_there = Some(Kept::Protected));
+    let minutes = at.cloud.folder(MINE, "Minutes");
+    at.cloud.file(&minutes, "Kick-off.docx", &vec![3; 48_000]);
+    at.cloud.folder(MINE, "Archive");
+    let brand = at.cloud.folder("elsewhere", "Brand assets");
+    at.cloud.file(&brand, "Logo.svg", &vec![1; 12_000]);
+    at.cloud.file(&brand, "Guidelines.pdf", &vec![2; 5_200_000]);
+
+    // One choice, and what suits this computer is chosen already.
+    at.tour.wait("card sync");
+    at.tour.click("card sync");
+    at.tour.wait("keep Brand assets");
+    at.tour.click("keep Brand assets");
+    at.tour.shot("kept");
+    at.tour.click("choice fetched");
+    at.tour.shot("fetched");
+    at.tour.click("begin");
+    at.tour.wait("state even");
+    let booth = |number: usize| mine.join(format!("Spring campaign/Pictures/Booth {number}.jpg"));
+    let stands = |number: usize| booth(number).with_extension("jpg.indrive");
+    assert!(stands(1).exists() && !booth(1).exists());
+    at.tour.wait("away Brand assets");
+    at.tour.shot("files");
+    at.tour.click("part activity");
+    assert!(!at.tour.sees("happened"));
+    at.tour.shot("activity-empty");
+    at.tour.click("part files");
+
+    // Into a folder, whose files say each where they are.
+    at.tour.click(&format!("kept {my_files}"));
+    at.tour.wait("away Spring campaign");
+    at.tour.shot("mine");
+    at.tour.click("kept Spring campaign");
+    at.tour.wait("away Signed contract.pdf");
+    at.tour.hover("away Signed contract.pdf");
+    at.tour.pass(Duration::from_millis(900));
+    at.tour.shot("inside");
+    at.tour.click("kept Pictures");
+    at.tour.wait("away Booth 1.jpg");
+    at.menu("menu Booth 1.jpg", "fetch");
+    at.tour.shot("menu-away");
+    at.slow(true);
+    at.tour.click("fetch");
+    at.tour.wait("going Booth 1.jpg");
+    at.until("the picture on its way", |at| {
+        at.tour.first("moving ").is_some()
+    });
+    at.tour.shot("comes");
+    at.slow(false);
+    at.until("the picture", |_| booth(1).exists() && !stands(1).exists());
+    at.tour.wait("here Booth 1.jpg");
+
+    // One is always here, and one gives its space back.
+    at.menu("menu Booth 2.jpg", "always here");
+    at.tour.click("always here");
+    at.until("the second picture", |_| booth(2).exists());
+    at.tour.wait("always Booth 2.jpg");
+    at.tour.wait("state even");
+    at.menu("menu Booth 2.jpg", "free up");
+    at.tour.shot("menu-here");
+    at.tour.keys("escape");
+    at.tour.wait_gone("free up");
+    at.menu("menu Booth 1.jpg", "free up");
+    at.tour.click("free up");
+    at.until("the space", |_| stands(1).exists() && !booth(1).exists());
+    at.tour.wait("away Booth 1.jpg");
+    assert_eq!(at.drive("Booth 1.jpg").unwrap().len(), 700_000);
+    at.tour.shot("pictures");
+    at.tour.click(&format!("step {my_files}"));
+    at.tour.wait("menu Minutes");
+    at.menu("menu Minutes", "always here");
+    at.tour.click("always here");
+    at.tour.wait("always Minutes");
+    at.tour.click("up");
+    at.tour.wait("own");
+    at.tour.click("own");
+    at.tour.wait("own Minutes");
+    at.tour.shot("own");
+
+    // With the keyboard alone, from the tabs over the list.
+    at.tour.click("part files");
+    at.tour.keys("tab tab tab tab");
+    at.tour.shot("keyboard");
+    at.tour.keys("enter");
+    at.tour.wait("kept Minutes");
+    at.tour.click("up");
+
+    // While it is paused nothing comes, and that can be ended where it is said.
+    at.menu("pause", "pause open");
+    at.tour.click("pause open");
+    at.tour.wait("state paused");
+    at.tour.click("kept Brand assets");
+    at.tour.wait("menu Logo.svg");
+    at.menu("menu Logo.svg", "fetch");
+    at.tour.click("fetch");
+    at.tour.shot("paused");
+    at.tour.click("resume");
+    let logo = at.folder().join("Brand assets/Logo.svg");
+    at.until("the logo after the pause", |_| logo.exists());
+    at.tour.wait("state even");
+
+    // The small file that stands for one was opened in the system: the file comes, and is said to where it takes long.
+    at.slow(true);
+    at.tour
+        .update(|window, cx| ows_sync_folder::open_file(&offer, window, cx));
+    at.until("the offer on its way", |at| {
+        at.tour.first("moving ").is_some()
+    });
+    at.tour.pass(Duration::from_millis(900));
+    at.tour.shot("opens");
+    at.slow(false);
+    let offer = mine.join("Spring campaign/Offer for the hall.pdf");
+    at.until("the offer", |_| offer.exists());
+    at.tour.wait("state even");
+
+    // Links that a program removes without the bin are no wish to remove the files from Drive.
+    let is_there = |at: &Walk, number: usize| at.drive(&format!("Booth {number}.jpg")).is_some();
+    fs::remove_file(stands(3)).unwrap();
+    fs::remove_file(stands(4)).unwrap();
+    at.tour.wait("bin there");
+    at.until("the links again", |_| {
+        stands(3).exists() && stands(4).exists()
+    });
+    at.tour.shot("taken-out");
+    at.tour.click("keep there");
+    at.tour.wait_gone("bin there");
+    fs::remove_file(stands(4)).unwrap();
+    at.tour.wait("bin there");
+    at.tour.shot("one-taken-out");
+    at.tour.click("bin there");
+    at.until("Drive's trash", |at| {
+        !is_there(at, 4) && !stands(4).exists()
+    });
+    at.tour.wait("state even");
+    assert!(is_there(&at, 3) && stands(3).exists());
+
+    // Files from computers nearby are off until the person wants them.
+    at.tour.click("part activity");
+    at.tour.wait("happened");
+    at.tour.shot("activity");
+    at.tour.click("part settings");
+    at.tour.wait("nearby");
+    at.tour.shot("nearby-off");
+    at.tour.click("nearby");
+    at.tour.pass(Duration::from_millis(400));
+    at.tour.shot("nearby-on");
+    at.tour.click("nearby");
+    at.tour.pass(Duration::from_millis(200));
 }
 
 /// What the engine asks before it goes on.
@@ -356,8 +540,15 @@ fn answers(look: &str, language: Language) {
     at.tour.click("card sync");
     at.tour.wait("begin");
     at.tour.wait("keep Plans");
+    // This organization wants no files from computers nearby, so nobody is asked about them.
+    at.cloud.judge.rules.lock().unwrap().allowed = false;
     at.tour.click("begin");
     at.tour.wait("state even");
+    at.tour.click("part settings");
+    at.tour.wait("limit-up");
+    at.tour.wait_gone("nearby");
+    at.tour.shot("nearby-not-allowed");
+    at.tour.click("part files");
     let mine = fs::read_dir(at.folder())
         .unwrap()
         .filter_map(Result::ok)
@@ -373,6 +564,8 @@ fn answers(look: &str, language: Language) {
     fs::remove_dir_all(mine.join("Plans")).unwrap();
     at.tour.wait("question");
     assert!(at.drive("Plan 3.txt").is_some());
+    // The question stands for how things are, and the folder's menu is in it.
+    assert!(at.tour.sees("menu") && !at.tour.sees("open-folder"));
     at.tour.shot("many-gone");
     at.tour.click("back");
     at.until("the files", |_| count() == 14);
@@ -454,23 +647,36 @@ fn answers(look: &str, language: Language) {
     assert!(!moved.join(".open-workspace").exists());
 }
 
+const LIGHT: &str = "clear:light";
+const DARK: &str = "slack.emerald:dark";
+
 #[test]
 #[ignore = "needs a workspace that runs"]
-fn light_in_chinese() {
-    walk("clear:light", Language::Chinese);
+fn light_in_english() {
+    walk(LIGHT, Language::English);
 }
 #[test]
 #[ignore = "needs a workspace that runs"]
-fn dark_in_english() {
-    walk("slack.emerald:dark", Language::English);
+fn dark_in_chinese() {
+    walk(DARK, Language::Chinese);
+}
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn space_in_english() {
+    space(LIGHT, Language::English);
+}
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn space_in_chinese() {
+    space(DARK, Language::Chinese);
 }
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn answers_in_english() {
-    answers("slack.emerald:dark", Language::English);
+    answers(LIGHT, Language::English);
 }
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn answers_in_chinese() {
-    answers("clear:light", Language::Chinese);
+    answers(DARK, Language::Chinese);
 }

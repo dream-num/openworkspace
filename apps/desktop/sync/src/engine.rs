@@ -11,23 +11,25 @@ use crate::{
     files::{Files, Kind, Seen},
     folder::write_mark,
     ignore::{self, Rules},
-    known::{Agreed, Fault, Folder, Going, Happened, Known, TOP, What},
+    known::{Agreed, Choice, Fault, Folder, Form, Going, Happened, Known, TOP, What},
     link::DocumentLink,
     names::HOLD,
     pace::Limits,
-    plan::{Facts, Patience, Plan, plan},
+    plan::{Act, Facts, Named, Patience, Plan, plan},
     remote::{Entry, Id, MINE, Remote, Sort},
     report::{
-        Answer, Conflict, Left, Moving, Passed, Question, State, Status, Trouble, Weight, Why,
+        Answer, Conflict, Left, Moving, Passed, Question, State, Status, TakenOut, Trouble, Weight,
+        Why,
     },
+    stand::{Amount, Wishes, is_in},
     sums::Blocks,
     tree::{Found, Inner, Node, Nodes, Tree, identify, is_same, on_disk},
     view::View,
 };
 use ows_client::CallError;
 use std::{
-    cell::RefCell,
-    collections::{BTreeSet, HashMap, HashSet, VecDeque},
+    cell::{OnceCell, RefCell},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque},
     io,
     path::{Path, PathBuf},
     sync::{Arc, atomic::Ordering},
@@ -45,6 +47,8 @@ pub const LARGE: u64 = 8 * 1024 * 1024;
 /// So many large files are on their way at once. The others who carry bytes are there for small ones, which people
 /// wait for.
 const LARGE_AT_ONCE: usize = 3;
+/// So many of what stands for a file are made before the disk is waited for.
+const TOGETHER: usize = 200;
 /// How many files that came or went are remembered until the client ends.
 const MOST_PASSED: usize = 100;
 /// The blocks of this many files that were read are kept until it is clear what becomes of them.
@@ -73,6 +77,24 @@ pub struct Engine {
     pub(crate) places: Vec<Id>,
     /// Folders in these that the person does not want here.
     without: Vec<Id>,
+    /// Which files are always here and which come when they are opened. The nearest answer counts, from the entry itself
+    /// upwards, and without one all of them are here.
+    pub(crate) choices: BTreeMap<Id, Choice>,
+    /// Files whose space the person wants free, until it is.
+    pub(crate) freeing: BTreeSet<Id>,
+    /// Folders and files whose space was asked for since the last look at the disk. The system itself brings bytes
+    /// here, of which the engine hears later.
+    pub(crate) emptying: Vec<Id>,
+    /// Files that somebody opened, until their bytes are here.
+    pub(crate) opened: HashSet<Id>,
+    /// What is here of each folder that is kept, as of the last look.
+    pub(crate) amounts: HashMap<Id, Amount>,
+    /// What of Drive is to be here and is not yet, with its size.
+    pub(crate) coming: Vec<(Id, u64)>,
+    /// What the system would not show as being in step. It is asked again when everything is looked at.
+    pub(crate) unmarked: HashSet<Id>,
+    /// The person chose something, or opened a file, since the last step.
+    pub(crate) wished: bool,
     pub(crate) my_files: String,
     /// What the person keeps out by name.
     ignored: Vec<String>,
@@ -83,7 +105,7 @@ pub struct Engine {
     paused_until: Option<i64>,
 
     pub(crate) tree: Tree,
-    /// Where the folders both agreed on were at the last look.
+    /// Where the folders both agreed on were at the last look, and the small files that stand for others.
     pub(crate) folders: HashMap<Id, Inner>,
     /// What to look at again here: everything at first.
     dirty: Option<BTreeSet<Inner>>,
@@ -109,6 +131,10 @@ pub struct Engine {
     pub(crate) conflicts: Vec<Conflict>,
     /// Those of them where both versions are still here.
     pub(crate) open_conflicts: Vec<Conflict>,
+    /// What Drive keeps though what stood for it was taken out of the folder.
+    pub(crate) taken_out: Vec<TakenOut>,
+    /// Those of them that the person wants in Drive's bin, until they are there.
+    to_bin: Vec<TakenOut>,
     /// What came and went since the start, the newest first.
     passed: VecDeque<Passed>,
     /// How many files came and went since the start.
@@ -184,8 +210,18 @@ impl Engine {
             ignored,
             limits,
             without: known.setting("without")?.unwrap_or_default(),
+            choices: known.setting("choices")?.unwrap_or_default(),
+            freeing: known.setting("freeing")?.unwrap_or_default(),
+            emptying: vec![],
+            opened: HashSet::new(),
+            amounts: HashMap::new(),
+            coming: vec![],
+            unmarked: HashSet::new(),
+            wished: false,
             conflicts: known.setting("conflicts")?.unwrap_or_default(),
             open_conflicts: vec![],
+            taken_out: known.setting("taken out")?.unwrap_or_default(),
+            to_bin: vec![],
             paused_until: known.setting("paused until")?.unwrap_or_default(),
             files,
             remote,
@@ -265,9 +301,22 @@ impl Engine {
     pub fn known(&self) -> &Known {
         &self.known
     }
+    /// Writes down something that only the client's own surroundings need.
+    pub(crate) fn remember(
+        &mut self,
+        name: &str,
+        what: &impl serde::Serialize,
+    ) -> Result<(), Fault> {
+        self.known.set(name, what)
+    }
     /// Forgets everything but the store, as the end of the client and its next start do.
     pub fn again(self) -> Result<Option<Self>, Fault> {
-        let halted = self.carrier.halted;
+        let Carrier {
+            halted,
+            pace,
+            nearby,
+            ..
+        } = self.carrier;
         let engine = Self::open(Options {
             files: self.files,
             remote: self.remote,
@@ -276,7 +325,8 @@ impl Engine {
             clock: self.clock,
         })?;
         Ok(engine.map(|mut engine| {
-            engine.carrier.halted = halted;
+            (engine.carrier.halted, engine.carrier.pace) = (halted, pace);
+            engine.carrier.nearby = nearby;
             engine
         }))
     }
@@ -351,19 +401,12 @@ impl Engine {
             self.known.set("without", &without)?;
             self.without = without;
         }
+        self.unchoose(id)?;
         self.all_goes(id)
     }
     /// Whether an entry of Drive is in this folder, however deep.
-    fn is_within(&self, id: &str, folder: &str) -> bool {
-        let mut at = self.all.get(id);
-        for _ in 0..=self.all.len() {
-            match at.and_then(|entry| entry.parent.as_deref()) {
-                Some(above) if above == folder => return true,
-                Some(above) => at = self.all.get(above),
-                None => return false,
-            }
-        }
-        false
+    pub(crate) fn is_within(&self, id: &str, folder: &str) -> bool {
+        is_in(&self.all, id, folder)
     }
     /// The person agrees that an entry goes from this computer, with all that is in it.
     fn all_goes(&mut self, id: &str) -> Result<(), Fault> {
@@ -426,6 +469,47 @@ impl Engine {
         self.look_at_everything();
         Ok(())
     }
+    /// Whether what Drive kept goes to its bin too, after what stood for it here was taken out of the folder.
+    pub fn answer_taken_out(&mut self, to_bin: bool) -> Result<(), Fault> {
+        if to_bin {
+            self.to_bin = self.still_taken_out().cloned().collect();
+        }
+        self.taken_out.clear();
+        self.known.set("taken out", &self.taken_out)?;
+        self.look_at_everything();
+        Ok(())
+    }
+    /// Those that are still in Drive, and that nobody opened here since.
+    pub(crate) fn still_taken_out(&self) -> impl Iterator<Item = &TakenOut> {
+        self.taken_out.iter().filter(|one| {
+            let here = self.known.entries().get(&one.id);
+            let there = self.all.get(&one.id);
+            here.is_none_or(Agreed::is_only_a_name) && there.is_none_or(|there| !there.trashed)
+        })
+    }
+    fn bin_there(&mut self) -> Result<(), Stop> {
+        while let Some(one) = self.to_bin.first().cloned() {
+            let there = self.all.get(&one.id);
+            if there.is_some_and(|there| !there.trashed) {
+                match self.remote.trash(&one.id) {
+                    Ok(()) => {
+                        if let Some(entry) = self.all.get_mut(&one.id) {
+                            entry.trashed = true;
+                        }
+                        self.note(What::TrashedThere, &one.path)?;
+                    }
+                    Err(error) => {
+                        let why = self.refused(error)?;
+                        self.changed_there(Some(&one.id));
+                        self.wait(&one.id, &one.path, Some(&one.id), why, None);
+                    }
+                }
+            }
+            self.to_bin.remove(0);
+        }
+        Ok(())
+    }
+
     /// Tries everything again that did not go, now.
     pub fn try_again(&mut self) {
         self.later.clear();
@@ -438,6 +522,7 @@ impl Engine {
     // What happens.
 
     pub fn look_at_everything(&mut self) {
+        self.unmarked.clear();
         self.dirty = None;
         self.stale = None;
     }
@@ -479,12 +564,13 @@ impl Engine {
     /// Whether `step` would do anything that `finish` does not.
     pub fn has_news(&self) -> bool {
         let none = |news: &Option<BTreeSet<String>>| news.as_ref().is_some_and(BTreeSet::is_empty);
-        !(none(&self.dirty) && none(&self.stale))
+        self.wished || !(none(&self.dirty) && none(&self.stale))
     }
 
     // One step.
 
     pub fn step(&mut self) -> Step {
+        self.wished = false;
         match self.stepped() {
             Ok(step) => step,
             Err(stop) => {
@@ -607,24 +693,39 @@ impl Engine {
     fn plan_and_act(&mut self) -> Result<Step, Stop> {
         let nodes = self.tree.nodes();
         let (address, files, root) = (self.remote.address(), self.files.clone(), self.root.clone());
-        // What new files with the ending of a link stand for. Each is read once.
-        let links: RefCell<HashMap<Inner, Option<Id>>> = RefCell::default();
-        let link_at = |node: &Node| {
-            let mut links = links.borrow_mut();
+        // What files say that they stand for. Each is read once.
+        let said: RefCell<HashMap<Inner, Option<Named>>> = RefCell::default();
+        let leads_to = |node: &Node| {
+            let path = on_disk(&root, &node.path);
             let read = || {
+                if node.seen.away {
+                    let (id, revision) = files.stands()?.of(&path)?;
+                    return Some((id, Some(revision)));
+                }
                 let mut bytes = vec![];
-                let mut file = files.read(&on_disk(&root, &node.path)).ok()?;
+                let mut file = files.read(&path).ok()?;
                 io::Read::read_to_end(&mut file, &mut bytes).ok()?;
                 let link = DocumentLink::read(&bytes)?;
-                (link.address == address).then_some(link.file)
+                (link.address == address).then_some((link.file, None))
             };
-            links.entry(node.path.clone()).or_insert_with(read).clone()
+            let mut said = said.borrow_mut();
+            said.entry(node.path.clone()).or_insert_with(read).clone()
         };
-        let found = identify(self.known.entries(), &nodes, link_at);
+        let found = identify(self.known.entries(), &nodes, |node| {
+            leads_to(node).map(|(id, _)| id)
+        });
+        self.hear_pins(&nodes, &found)?;
+        self.empty(&nodes, &found)?;
+        self.bin_there()?;
+        let entries = self.known.entries();
+        let is_named = |id: &Id| {
+            let known = entries.get(id);
+            known.is_some_and(|known| known.form == Form::Named)
+        };
         let folders = found.node_of.iter();
         self.folders = folders
             .map(|(id, at)| (id.clone(), &nodes.all[*at]))
-            .filter(|(_, node)| node.seen.kind == Kind::Folder)
+            .filter(|(id, node)| node.seen.kind == Kind::Folder || is_named(id))
             .map(|(id, node)| (id, node.path.clone()))
             .collect();
         self.tidy_later(&nodes, &found);
@@ -643,6 +744,18 @@ impl Engine {
             let becoming = becoming
                 .map(|(path, going)| (going.sending.file.clone(), path.clone()))
                 .collect();
+            // Whoever empties a folder with a program does not think of the bin, and most never need this.
+            let in_bin = OnceCell::new();
+            let in_bin = |entry: &Agreed| {
+                let all: &HashSet<_> = in_bin.get_or_init(|| {
+                    let gone = self.known.entries().values().filter(|entry| {
+                        entry.is_only_a_name() && !found.node_of.contains_key(&entry.id)
+                    });
+                    let gone: Vec<Seen> = gone.map(|entry| entry.seen).collect();
+                    self.files.in_bin(&self.root, &gone)
+                });
+                entry.seen.identity.is_some_and(|one| all.contains(&one))
+            };
             let system = self.files.system();
             let view = View::new(
                 &self.all,
@@ -651,6 +764,14 @@ impl Engine {
                 &self.my_files,
                 system,
             );
+            let wishes = Wishes {
+                all: &self.all,
+                places: &self.places,
+                choices: &self.choices,
+                freeing: &self.freeing,
+                opened: &self.opened,
+                conflicts: &self.conflicts,
+            };
             let facts = Facts {
                 system,
                 now,
@@ -661,12 +782,16 @@ impl Engine {
                 rules: &self.rules,
                 unread: self.tree.unread(),
                 hash: &hash,
-                links: &|node| link_at(node).is_some(),
+                leads_to: &leads_to,
+                wants: &|id| wishes.want(id),
+                in_place: self.files.stands().is_some(),
                 becoming: &becoming,
                 sent: &|id| self.going.contains_key(id),
                 busy: &busy,
+                waits: &|id| self.later.contains_key(id),
                 agreed_to_go: &self.agreed_to_go,
                 not_shifted: &self.not_shifted,
+                in_bin: &in_bin,
             };
             plan(&facts, &mut self.patience)
         };
@@ -677,18 +802,23 @@ impl Engine {
             asked,
             wake_ms,
             waiting,
+            coming,
             held,
         } = plan;
+        self.coming = coming;
+        self.amounts = self.count_amounts();
         for path in self.tree.unread() {
             troubles.push(Trouble {
                 path: path.clone(),
                 id: None,
+                here: None,
                 why: Why::Denied,
             });
         }
         troubles.extend(self.tree.unnamed().map(|path| Trouble {
             path,
             id: None,
+            here: None,
             why: Why::NoName,
         }));
         self.troubles = troubles;
@@ -702,11 +832,23 @@ impl Engine {
 
         self.queue.clear();
         let mut again = false;
-        for act in acts {
+        let mut acts = VecDeque::from(acts);
+        while let Some(act) = acts.pop_front() {
             if self.carrier.halted.load(Ordering::Relaxed) {
                 // The person paused or ended it, which is heard before the rest.
                 again = true;
                 break;
+            }
+            if matches!(act, Act::StandIn { .. }) {
+                // Many of them are as much work for the disk as one.
+                let mut some = vec![act];
+                while some.len() < TOGETHER
+                    && let Some(act) = acts.pop_front_if(|act| matches!(act, Act::StandIn { .. }))
+                {
+                    some.push(act);
+                }
+                again |= self.stand_in(some, &nodes, &found)? != Next::Waits;
+                continue;
             }
             let next = self.act(act, &nodes, &found)?;
             again |= matches!(next, Next::Again | Next::Anew);
@@ -715,8 +857,13 @@ impl Engine {
             }
         }
         let resting = wake_ms.is_some();
-        // Small files first: they are what people wait for.
-        self.queue.make_contiguous().sort_by_key(Job::size);
+        again |= self.mark(&nodes, &found)?;
+        self.tidy_wishes(&nodes, &found)?;
+        // What somebody opened, and then small files: they are what people wait for.
+        let opened = &self.opened;
+        self.queue
+            .make_contiguous()
+            .sort_by_key(|job| (!opened.contains(job.key()), job.size()));
         self.agreed_to_go
             .retain(|id| self.known.entries().contains_key(id));
         let retry = self.later.values().map(|later| later.until);
@@ -748,6 +895,7 @@ impl Engine {
                 self.troubles.push(Trouble {
                     path,
                     id: None,
+                    here: None,
                     why: Why::PlaceGone,
                 });
             }
@@ -757,7 +905,10 @@ impl Engine {
     /// Removes the beginnings of files that nobody waits for any more.
     fn tidy_coming(&mut self) -> Result<(), Stop> {
         for coming in self.known.comings()? {
-            if coming.placing.is_none() && !self.later.contains_key(&coming.id) {
+            // What is to stand for a file is written in a moment, and nothing of it is worth keeping.
+            let waits =
+                self.later.contains_key(&coming.id) && coming.name != Self::written_as(&coming.id);
+            if coming.placing.is_none() && !waits {
                 let _ = self.files.remove(&self.carrier.hold(&coming.name));
                 self.known.came(&coming.id)?;
             }
@@ -855,6 +1006,15 @@ impl Engine {
             .iter()
             .filter(|(key, _)| !self.busy.contains_key(*key));
         troubles.extend(later.map(|(_, later)| later.trouble.clone()));
+        for trouble in &mut troubles {
+            let is_here = |id: &Id| self.known.entries().contains_key(id);
+            let path = trouble
+                .id
+                .as_ref()
+                .is_none_or(is_here)
+                .then_some(&trouble.path);
+            trouble.here = path.cloned();
+        }
         troubles.sort_by(|one, other| {
             (one.why.weight(), &one.path).cmp(&(other.why.weight(), &other.path))
         });
@@ -870,6 +1030,7 @@ impl Engine {
                 .count(),
             troubles,
             conflicts: self.open_conflicts.clone(),
+            taken_out: self.still_taken_out().cloned().collect(),
             paused_until: self.paused_until,
         }
     }
@@ -896,7 +1057,12 @@ impl Engine {
     pub fn next_job(&mut self) -> Option<Job> {
         let sizes = self.queue.iter().map(Job::size);
         let large = self.busy.values().filter(|(size, _)| *size >= LARGE);
-        let at = next_of(sizes, large.count(), self.busy.len())?;
+        let is_awaited = |job: &Job| self.opened.contains(job.key());
+        let at = if self.queue.front().is_some_and(is_awaited) {
+            0
+        } else {
+            next_of(sizes, large.count(), self.busy.len())?
+        };
         let job = self.queue.remove(at)?;
         // Written before the first byte, so that whatever is in the folder for arriving files has a reason.
         if let Job::Take { entry, name, .. } = &job {

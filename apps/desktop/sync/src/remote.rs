@@ -1,7 +1,11 @@
 //! Drive, as the engine needs it. `drive.rs` is the workspace; the tests have a stand-in that breaks where they say.
 
+use crate::{nearby::Offer, nearby::Tickets, sums::Blocks};
 use ows_client::api::Answer;
-use std::io::Write;
+use std::{
+    io::{self, Write},
+    ops::Range,
+};
 
 /// The id of an entry in Drive.
 pub type Id = String;
@@ -55,11 +59,13 @@ pub struct Entry {
 }
 
 /// A file's bytes as they begin to arrive.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Arriving {
     /// The revision the bytes are at least of.
     pub revision: i64,
     pub length: Option<u64>,
+    /// The hash of the whole version they are of. None from a workspace that does not say it with the bytes.
+    pub sha256: Option<String>,
 }
 
 /// Bytes on their way to Drive. It is kept on the computer, so that a start goes on with it.
@@ -116,6 +122,73 @@ pub trait Remote: Send + Sync {
         out: &mut dyn Write,
         go_on: GoOn,
     ) -> Answer<bool>;
+    /// Writes the bytes of a part of the file, exactly those of `range` (the first byte and the one behind the last)
+    /// and exactly of the version `revision`, in one request. `go_on` hears how many of them came and may take its
+    /// time.
+    ///
+    /// - `Ok(true)`: all of them are written.
+    /// - `Ok(false)`: not all of them. Drive has another version by now or none, `range` ends behind the file, `out`
+    ///   took no more, or `go_on` said to stop. Of another version nothing is written. The caller looks at the entry
+    ///   again (`one`), and what is written already stays good for this version.
+    /// - `Err`: the way broke. What was written before is good, and the caller goes on behind it.
+    ///
+    /// The bytes are as Drive sent them and are compared with nothing here. With the `blocks` of the version, or the
+    /// `hash` of the whole, whoever keeps them does that before they are used.
+    fn part(
+        &self,
+        id: &str,
+        revision: i64,
+        range: Range<u64>,
+        out: &mut dyn Write,
+        go_on: GoOn,
+    ) -> Answer<bool> {
+        // Whoever has nothing better takes the file from there and stops in between.
+        let much = range.end.saturating_sub(range.start);
+        let mut out = Upto { out, left: much };
+        let mut begin = |arriving: Arriving| {
+            arriving.revision == revision
+                && arriving.length.is_none_or(|length| length >= range.end)
+        };
+        let mut heard = |had: u64| go_on(had.min(range.end) - range.start) && had < range.end;
+        let whole = self.fetch(id, range.start, &mut begin, &mut out, &mut heard);
+        if out.left == 0 {
+            return Ok(true);
+        }
+        whole.map(|_| false)
+    }
+    /// The blocks of exactly this version, `block()` long, by which a file is put together from what is here and what
+    /// is new, and each block is compared before it is kept. None where Drive has another version by now, where the
+    /// workspace is older than this, or where it does not know them yet: the file is then taken whole.
+    fn blocks(&self, id: &str, revision: i64) -> Answer<Option<Blocks>> {
+        let _ = (id, revision);
+        Ok(None)
+    }
+    /// Whether the organization lets files come from computers nearby. False too where the workspace is older than this.
+    fn nearby_allowed(&self) -> Answer<bool> {
+        Ok(false)
+    }
+    /// Tells Drive that this computer, at this address of its network, gives files to others who may have them, and
+    /// answers what it knows their tickets by. None where the workspace is older than this (`nearby.rs`).
+    fn nearby_offer(&self, computer: &str, address: &str) -> Answer<Option<Offer>> {
+        let _ = (computer, address);
+        Ok(None)
+    }
+    /// It no longer does.
+    fn nearby_leave(&self, computer: &str, address: &str) {
+        let _ = (computer, address);
+    }
+    /// The computers nearby that may have this version of a file, each with a ticket for it. Refused where the person
+    /// may not download the file, and with 412 where it has another version by now.
+    fn nearby_ask(
+        &self,
+        id: &str,
+        revision: i64,
+        computer: &str,
+        address: &str,
+    ) -> Answer<Option<Tickets>> {
+        let _ = (id, revision, computer, address);
+        Ok(None)
+    }
     fn send_begin(&self, to: &To, size: u64, sha256: &str) -> Answer<Sending>;
     fn send_again(&self, upload: &str) -> Answer<Sending>;
     /// Sends the bytes from `sending.offset` up to `until`. Answers false where `go_on` ended it.
@@ -134,4 +207,21 @@ pub trait Remote: Send + Sync {
     fn make_folder(&self, folder: &str, name: &str) -> Answer<Entry>;
     fn shift(&self, id: &str, name: Option<&str>, folder: Option<&str>) -> Answer<Entry>;
     fn trash(&self, id: &str) -> Answer<()>;
+}
+
+/// Takes so many bytes and leaves out what comes after them.
+struct Upto<'a> {
+    out: &'a mut dyn Write,
+    left: u64,
+}
+impl Write for Upto<'_> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        let much = bytes.len().min(self.left as usize);
+        self.out.write_all(&bytes[..much])?;
+        self.left -= much as u64;
+        Ok(bytes.len())
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        self.out.flush()
+    }
 }

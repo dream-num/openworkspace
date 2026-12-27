@@ -8,7 +8,8 @@ use crate::{
     carry::{Failure, Job, Outcome, There},
     engine::{Engine, Stop, hashed},
     files::{Seen, is_absent},
-    known::{self, Agreed, Coming, Placing, What},
+    known::{self, Agreed, Coming, Form, Placing, What},
+    plan::name_with,
     remote::{Entry, Id, MINE, Sort, To},
     report::Why,
     tree::{Inner, on_disk, split, within},
@@ -155,7 +156,7 @@ impl Engine {
 
     /// What both agree on once the bytes of an entry are at `to`. A file that was here before stays agreed to be where
     /// it was: where it is now, or is called in Drive by now, is looked at apart from its bytes.
-    fn agreement(
+    pub(crate) fn agreement(
         &self,
         entry: &Entry,
         parent: &str,
@@ -176,6 +177,7 @@ impl Engine {
             sha256: bytes.1,
             seen,
             read_only,
+            form: Form::Itself,
         }
     }
 
@@ -196,6 +198,7 @@ impl Engine {
                     sha256,
                     seen: *seen,
                     read_only,
+                    form: Form::Itself,
                     ..known
                 });
             }
@@ -215,7 +218,7 @@ impl Engine {
     }
 
     /// Both agree, and what brought the bytes here or there is done with.
-    fn agreed(&mut self, entry: Agreed) -> Result<(), Stop> {
+    pub(crate) fn agreed(&mut self, entry: Agreed) -> Result<(), Stop> {
         let waits = self.carrier.hold(&Self::waits_as(&entry.id));
         self.going.remove(&entry.id);
         self.later.remove(&entry.id);
@@ -258,7 +261,19 @@ impl Engine {
         }
         let waits = self.carrier.hold(name);
         let known = self.known.entries().get(&entry.id);
-        let before = known.filter(|_| replaces.is_some());
+        // Under a name of its own what stands for the file is beside it, and goes once the file is there.
+        let stood = match known.filter(|known| known.form == Form::Named) {
+            Some(known) => match self.stood_at(known) {
+                Some(path) => Some((path, known.seen)),
+                None => {
+                    // The person moved it or took it away, which the next plan hears.
+                    self.overtaken(job);
+                    return Ok(());
+                }
+            },
+            None => None,
+        };
+        let before = known.filter(|_| replaces.is_some() || stood.is_some());
         let before = before.map(|known| known.sha256.clone());
         let bytes = (revision, sha256);
         let (to, agreed) = match (self.files.look(&waits), replaces, known.cloned()) {
@@ -268,9 +283,27 @@ impl Engine {
                     sha256: bytes.1,
                     seen,
                     read_only: *read_only,
+                    form: Form::Itself,
                     ..known
                 };
                 (to.clone(), agreed)
+            }
+            (Ok(seen), None, Some(known)) if let Some((path, _)) = &stood => {
+                // It comes to where that one is. Another place or name in Drive is still to be looked at.
+                let here = split(to).1.to_owned();
+                let numbered = name_with(&known.name, None, self.files.system()) != here;
+                let to = within(split(path).0, &here);
+                let agreed = Agreed {
+                    numbered,
+                    here,
+                    revision: bytes.0,
+                    sha256: bytes.1,
+                    seen,
+                    read_only: *read_only,
+                    form: Form::Itself,
+                    ..known
+                };
+                (to, agreed)
             }
             (Ok(seen), None, _) if let Some((parent, folder)) = self.place_of(&entry.id) => {
                 let to = within(&folder, split(to).1);
@@ -299,6 +332,7 @@ impl Engine {
                 entry: agreed.clone(),
                 before,
                 to: to.clone(),
+                clears: stood.as_ref().map(|(path, _)| path.clone()),
             }),
         })?;
         self.touched(&to);
@@ -321,6 +355,20 @@ impl Engine {
                         self.overtaken(job);
                     }
                 }
+                return Ok(());
+            }
+        }
+        if let Some((path, seen)) = &stood {
+            self.touched(path);
+            let cleared = self.clear_stand_in(&on_disk(&self.root, path), seen, &old);
+            if let Ok(false) = cleared {
+                if let Err(error) = self.recover(&old, path, What::Conflict, Some(&entry.id))? {
+                    self.mend_later(&entry.id, path, &error);
+                    return Ok(());
+                }
+            } else if let Err(error) = cleared {
+                self.mend_at = Some(0);
+                self.stays(&entry.id, path, &error, Some(*seen));
                 return Ok(());
             }
         }
@@ -361,7 +409,12 @@ impl Engine {
         if self.still(old, &before).is_none() {
             return Ok(Some(()));
         }
-        self.put_by(old, name)?;
+        if before.away {
+            // Drive has all of it, and here was nothing.
+            self.dispose(old)?;
+        } else {
+            self.put_by(old, name)?;
+        }
         self.keep_folder_of(old)?;
         Ok(None)
     }
@@ -409,6 +462,7 @@ impl Engine {
                     revision,
                     sha256,
                     seen,
+                    form: Form::Itself,
                     ..known.clone()
                 };
                 self.agreed(known)

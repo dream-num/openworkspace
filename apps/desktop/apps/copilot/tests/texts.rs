@@ -33,14 +33,19 @@ fn code(folder: &Path) -> Vec<String> {
 #[test]
 fn texts() {
     // Kinds of events and names of fields are no texts: they are written with their dot at the end. The widget's id is
-    // what the server calls it, and so is a capability called by its name.
+    // what the server calls it, and so are a capability and an event that the code knows by their names.
     let capabilities = include_str!("../../../api/used/copilot.txt");
     let code = code(Path::new("src")).into_iter();
     let code: Vec<_> = code
         .map(|code| {
-            let named = capabilities
-                .lines()
-                .chain(["copilot.secretary", "copilot.agent.project.stage"]);
+            let named = capabilities.lines().chain([
+                "copilot.secretary",
+                "copilot.agent.project.stage",
+                "copilot.device.act",
+                "copilot.device.ask",
+                "copilot.device.asked",
+                "copilot.device.changed",
+            ]);
             named.fold(code, |code, id| code.replace(&format!("\"{id}\""), ""))
         })
         .collect();

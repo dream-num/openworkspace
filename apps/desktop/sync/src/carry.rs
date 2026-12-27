@@ -5,18 +5,20 @@
 use crate::{
     files::{Files, Seen, Source},
     known::Going,
+    link::{self, DocumentLink},
     names::HOLD,
+    nearby::{Asking, Nearby},
     pace::Way,
-    remote::{Entry, Remote, Sending, To},
+    remote::{Entry, Id, Remote, Sending, To},
     report::{Moving, Why},
-    sums::{Blocks, Sum, hex},
+    sums::{Blocks, Piece, Sum, hex},
     tree::{Inner, on_disk, split},
 };
 use ows_client::CallError;
 use sha2::{Digest, Sha256};
 use std::{
-    collections::{BTreeMap, HashMap},
-    io::{self, Read, Write},
+    collections::{BTreeMap, HashMap, HashSet},
+    io::{self, Read, SeekFrom, Write},
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex, PoisonError, RwLock,
@@ -25,7 +27,7 @@ use std::{
 };
 
 /// This much stays free on the disk, so that filling the folder does not stop everything else on the computer.
-const LEFT_FREE: u64 = 256 * 1024 * 1024;
+pub(crate) const LEFT_FREE: u64 = 256 * 1024 * 1024;
 /// What Drive is asked to take from its own version in one go.
 const MOST_SAME: u64 = 64 * 1024 * 1024;
 
@@ -84,6 +86,14 @@ impl Job {
             Self::Examine { path, .. } => path,
             Self::Take { entry, .. } => &entry.id,
             Self::Give { key, .. } => key,
+        }
+    }
+    /// The entry in Drive that it is about, where there is one already.
+    fn id(&self) -> Option<&Id> {
+        match self {
+            Self::Take { entry, .. } => Some(&entry.id),
+            Self::Give { key, agreed, .. } => agreed.is_some().then_some(key),
+            Self::Examine { .. } => None,
         }
     }
     fn meets(&self) -> Option<&Meets> {
@@ -227,8 +237,12 @@ pub struct Carrier {
     /// By the names of the files where they wait. With these a file goes on where it stood also where Drive says no
     /// hash of it; only a start of the program begins it anew.
     begun: Arc<Mutex<HashMap<String, Begun>>>,
+    /// Versions whose blocks did not make the file that Drive says they do. They are taken whole.
+    doubted: Arc<Mutex<HashSet<(String, i64)>>>,
     /// The way that all of them share, with the person's limits.
     pub pace: Arc<Way>,
+    /// The computers of others in this network, where the person wants them.
+    pub nearby: Nearby,
     pub moving: Arc<Mutex<BTreeMap<String, Moving>>>,
 }
 
@@ -251,14 +265,17 @@ impl<T: Into<Failure>> From<T> for End {
 
 impl Carrier {
     pub fn new(files: Arc<dyn Files>, remote: Arc<dyn Remote>, root: PathBuf) -> Self {
+        let (halted, pace): (Arc<AtomicBool>, Arc<Way>) = Default::default();
         Self {
+            nearby: Nearby::new(files.clone(), remote.clone(), pace.clone(), halted.clone()),
             files,
             remote,
             root,
-            halted: Arc::default(),
+            halted,
             gate: Gate::default(),
             begun: Arc::default(),
-            pace: Arc::default(),
+            doubted: Arc::default(),
+            pace,
             moving: Arc::default(),
         }
     }
@@ -274,6 +291,7 @@ impl Carrier {
                 Job::Give { path, .. } | Job::Examine { path, .. } => split(path).1,
             };
             let moving = Moving {
+                id: job.id().cloned(),
                 name: name.to_owned(),
                 up: matches!(job, Job::Give { .. }),
                 done: 0,
@@ -378,20 +396,23 @@ impl Carrier {
             });
         }
         let waits = self.hold(name);
+        let mut parts = self.parts(entry, to, there.as_ref())?;
+        let theirs = parts.as_ref().map(|parts| parts.theirs.sha256.clone());
         // Bytes that another start of the program left are only good together with a hash that says so.
-        let mut wanted = None;
+        let mut wanted = theirs.clone();
         let (mut from, mut hash) = (0, Sum::new(self.blocks_of(entry.size)));
         let begun = lock(&self.begun).remove(name);
         if let Ok(before) = self.files.look(&waits) {
             let begun =
                 begun.filter(|begun| (begun.revision, begun.size) == (entry.revision, before.size));
             if let Some(begun) = begun.filter(|_| *go_on) {
-                (from, hash, wanted) = (begun.size, begun.hash, begun.wanted);
+                (from, hash, wanted) = (begun.size, begun.hash, begun.wanted.or(wanted));
             } else {
-                if *go_on && before.size > 0 && before.size <= entry.size {
+                let is_beginning = *go_on && before.size > 0 && before.size <= entry.size;
+                if is_beginning && wanted.is_none() {
                     wanted = self.remote.hash(&entry.id, entry.revision)?;
                 }
-                if wanted.is_some() {
+                if is_beginning && wanted.is_some() {
                     let mut file = self.files.read(&waits)?;
                     from = io::copy(&mut file, &mut hash)?;
                 } else {
@@ -420,6 +441,11 @@ impl Carrier {
                 let fits = from == 0 || arriving.revision == entry.revision;
                 arrives = Some(arriving.revision);
                 revision = arriving.revision.max(entry.revision);
+                // Drive's versions have no hash of a file that nobody changed since it was made. With the bytes it
+                // says the hash of what they are.
+                if arriving.sha256.is_some() {
+                    wanted = arriving.sha256;
+                }
                 fits
             };
             let mut had = from;
@@ -429,9 +455,15 @@ impl Carrier {
                 self.going_on(&entry.id, false, done, went)
             };
             heard(from);
-            let whole = self
-                .remote
-                .fetch(&entry.id, from, &mut begin, &mut out, &mut heard);
+            let whole = match &mut parts {
+                Some(parts) => {
+                    arrives = Some(entry.revision);
+                    self.put_together(entry, parts, &mut out)
+                }
+                None => self
+                    .remote
+                    .fetch(&entry.id, from, &mut begin, &mut out, &mut heard),
+            };
             if let Some(fault) = out.fault.take() {
                 return Err(fault.into());
             }
@@ -469,6 +501,9 @@ impl Carrier {
         drop(out.file);
         if wanted.is_some_and(|wanted| wanted != sha256) {
             self.change(|files| files.remove(&waits))?;
+            if theirs.is_some() {
+                lock(&self.doubted).insert((entry.id.clone(), entry.revision));
+            }
             return Err(End::Overtaken);
         }
         let target = on_disk(&self.root, to);
@@ -480,6 +515,118 @@ impl Carrier {
             sha256,
             blocks,
         })
+    }
+
+    /// How a file is put together from what is here already and what others nearby have. None where neither helps and it
+    /// is taken whole, as it is where Drive does not know its blocks.
+    fn parts(
+        &self,
+        entry: &Entry,
+        to: &Inner,
+        there: Option<&There>,
+    ) -> Result<Option<Parts>, End> {
+        if lock(&self.doubted).contains(&(entry.id.clone(), entry.revision)) {
+            return Ok(None);
+        }
+        let block = self.blocks_of(entry.size);
+        // What only stands for the file has no block of it.
+        let before = there.filter(|there| {
+            !there.seen.away && block.is_some_and(|block| there.seen.size >= block)
+        });
+        let asking = self.nearby.ask(&entry.id, entry.revision, entry.size);
+        let theirs = match (block, &asking) {
+            (Some(_), None) if before.is_none() => return Ok(None),
+            (Some(_), _) => self.remote.blocks(&entry.id, entry.revision)?,
+            (None, asking) => asking.as_ref().map(Asking::whole),
+        };
+        let Some(theirs) = theirs.filter(|theirs| theirs.size == entry.size) else {
+            return Ok(None);
+        };
+        // A file that cannot be read, or is written in at the moment, is no help and no harm.
+        let here = before.and_then(|there| self.read(to, &there.seen).ok());
+        let (pieces, here) = match here {
+            Some((_, Some(ours), file)) => (theirs.down(&ours), Some(file)),
+            _ => {
+                let all = Piece {
+                    at: 0..theirs.size,
+                    same: None,
+                };
+                (vec![all], None)
+            }
+        };
+        Ok(Some(Parts {
+            theirs,
+            pieces,
+            here,
+            asking,
+        }))
+    }
+
+    /// Goes on with a file up to its end: what is here from here, and the rest from a computer nearby or from Drive.
+    /// What comes from anywhere but Drive is compared before it is written, block by block. Answers as `Remote::part`
+    /// does.
+    fn put_together(
+        &self,
+        entry: &Entry,
+        parts: &mut Parts,
+        out: &mut Arrival,
+    ) -> Result<bool, CallError> {
+        let theirs = &parts.theirs;
+        let went = |done, went| self.going_on(&entry.id, false, done, went);
+        for piece in &parts.pieces {
+            while out.size < piece.at.end {
+                let from = out.size;
+                let block = from - from % theirs.block + theirs.block;
+                let part = from..block.min(piece.at.end);
+                let same = piece.same.map(|same| same + (from - piece.at.start));
+                let found = same
+                    .zip(parts.here.as_mut())
+                    .and_then(|(at, here)| read_at(here.as_mut(), at, part.end - from))
+                    .filter(|bytes| out.hash.goes_on(bytes, theirs));
+                if let Some(bytes) = found {
+                    if out.write_all(&bytes).is_err() || !went(part.end, 0) {
+                        return Ok(false);
+                    }
+                    continue;
+                }
+                let mut near = None;
+                while let Some(asking) = parts.asking.as_mut() {
+                    near = asking.bytes(&part);
+                    match &near {
+                        // From here on it is Drive's.
+                        None => parts.asking = None,
+                        Some(bytes) if out.hash.goes_on(bytes, theirs) => break,
+                        Some(_) => asking.wrong(),
+                    }
+                    if self.is_over() {
+                        return Ok(false);
+                    }
+                }
+                if let Some(bytes) = near {
+                    if out.write_all(&bytes).is_err() || !went(part.end, part.end - from) {
+                        return Ok(false);
+                    }
+                    continue;
+                }
+                // All that is new in one go, but where a block that seemed to be here is not.
+                let end = if same.is_some() {
+                    part.end
+                } else {
+                    piece.at.end
+                };
+                let mut had = 0;
+                let heard = &mut |has: u64| {
+                    let new = has.saturating_sub(had);
+                    had = has;
+                    went(from + has, new)
+                };
+                let (id, revision) = (&entry.id, entry.revision);
+                if !self.remote.part(id, revision, from..end, out, heard)? {
+                    return Ok(false);
+                }
+            }
+        }
+        Ok(out.size == theirs.size)
     }
 
     /// An upload that began before, where it still leads somewhere. One that arrived did so with the bytes this file
@@ -517,6 +664,29 @@ impl Carrier {
         Ok(now.is_some_and(|now| !now.trashed && now.revision == agreed))
     }
 
+    /// Why a file is none of its own, where somebody copied what only stands for one under the name of a file:
+    /// "Report.pdf.indrive" as "Budget.pdf". Its bytes would be Drive's from then on, for everybody.
+    fn is_none(&self, path: &Inner, seen: &Seen) -> Result<Option<Why>, End> {
+        let name = split(path).1;
+        // One that says by its name that it is a link is looked at where the folder is planned.
+        if seen.size > link::MOST || link::may_be(name, seen.size) {
+            return Ok(None);
+        }
+        let on_disk = on_disk(&self.root, path);
+        // Another one by now, which may be only in Drive: reading it would fetch it.
+        if self.files.look(&on_disk)? != *seen {
+            return Err(End::Overtaken);
+        }
+        let mut bytes = vec![];
+        let file = self.files.read(&on_disk)?;
+        file.take(link::MOST).read_to_end(&mut bytes)?;
+        let link = DocumentLink::read(&bytes);
+        Ok(link.map(|link| match link.is_of_file() {
+            true => Why::CopyOfStandIn,
+            false => Why::CopyOfLink,
+        }))
+    }
+
     fn give(&self, job: &Job) -> Result<Outcome, End> {
         let Job::Give {
             key,
@@ -533,6 +703,9 @@ impl Carrier {
         else {
             unreachable!("only for what is given")
         };
+        if let Some(why) = self.is_none(path, seen)? {
+            return Err(Failure::Why(why).into());
+        }
         // What Drive has already is only found by the blocks of the bytes here.
         let known = sha256
             .as_ref()
@@ -682,6 +855,22 @@ impl Carrier {
         }
         Ok(true)
     }
+}
+
+/// A file that is put together from several places.
+struct Parts {
+    /// Drive's blocks of the version that is wanted.
+    theirs: Blocks,
+    pieces: Vec<Piece>,
+    /// The older version that is here.
+    here: Option<Box<dyn Source>>,
+    asking: Option<Asking>,
+}
+fn read_at(file: &mut dyn Source, at: u64, much: u64) -> Option<Vec<u8>> {
+    file.seek(SeekFrom::Start(at)).ok()?;
+    let mut bytes = vec![0; much as usize];
+    file.read_exact(&mut bytes).ok()?;
+    Some(bytes)
 }
 
 /// What a refused part means: someone saved another version in the meantime, or anything else.

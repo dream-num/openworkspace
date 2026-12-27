@@ -101,7 +101,12 @@ pub fn register(installed: &Installed) -> io::Result<()> {
     let program = quoted(&installed.program);
     let text = std::fs::read_to_string(installed.part("open-workspace.desktop"))?;
     let text = text.replace("PROGRAM", &format!("\"{program}\""));
-    if std::fs::read_to_string(&entry).is_ok_and(|there| there == text) {
+    // The kinds of files of the sync folder. An archive of an earlier version has no such file.
+    let kinds = share.join("mime");
+    let known = kinds.join("packages/open-workspace.xml");
+    let kind = std::fs::read(installed.part("open-workspace.xml")).ok();
+    let is_known = kind.is_none() || std::fs::read(&known).ok() == kind;
+    if is_known && std::fs::read_to_string(&entry).is_ok_and(|there| there == text) {
         return Ok(());
     }
     std::fs::create_dir_all(entry.parent().expect("a folder"))?;
@@ -111,11 +116,9 @@ pub fn register(installed: &Installed) -> io::Result<()> {
         icons.join("open-workspace.png"),
     )?;
     std::fs::write(&entry, text)?;
-    // The kind of the sync folder's documents. An archive of an earlier version has no such file.
-    let kinds = share.join("mime");
-    if let Ok(kind) = std::fs::read(installed.part("open-workspace.xml")) {
+    if let Some(kind) = kind {
         std::fs::create_dir_all(kinds.join("packages"))?;
-        std::fs::write(kinds.join("packages/open-workspace.xml"), kind)?;
+        std::fs::write(known, kind)?;
         let _ = std::process::Command::new("update-mime-database")
             .arg(&kinds)
             .status();

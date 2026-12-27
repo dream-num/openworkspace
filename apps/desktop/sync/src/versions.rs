@@ -9,7 +9,7 @@ use crate::{
     known::Fault,
     names::HOLD,
     remote::Id,
-    report::{Conflict, Keep, Why},
+    report::{Conflict, Keep, TakenOut, Why},
     tree::{Found, Nodes, on_disk, split},
 };
 use std::{
@@ -30,6 +30,8 @@ const MOST_OLD: u64 = 2 * 1024 * 1024 * 1024;
 /// How often they are looked through.
 const LOOK_MS: i64 = 60 * 60 * 1000;
 const MOST_CONFLICTS: usize = 200;
+/// The setting that says which file is about to give its place to the person's version, and where it is put by.
+const RESOLVING: &str = "resolving";
 
 impl Engine {
     // Conflicts.
@@ -40,6 +42,8 @@ impl Engine {
         of: &str,
         id: Option<&str>,
     ) -> Result<(), Fault> {
+        // Another one that had this name is no longer there, and what is said about this one is not about that.
+        self.conflicts.retain(|other| other.copy != copy);
         self.conflicts.push(Conflict {
             copy: copy.to_owned(),
             of: of.to_owned(),
@@ -78,6 +82,11 @@ impl Engine {
             self.known.set("conflicts", &self.open_conflicts)?;
             self.conflicts = self.open_conflicts.clone();
         }
+        let still: Vec<TakenOut> = self.still_taken_out().cloned().collect();
+        if self.taken_out != still {
+            self.known.set("taken out", &still)?;
+            self.taken_out = still;
+        }
         Ok(())
     }
 
@@ -102,10 +111,11 @@ impl Engine {
             // From here it goes to Drive's trash too, as everything that the person removes.
             Keep::Theirs => self.files.trash(&mine),
             // The file is changed as if a program had saved it, and goes to Drive as its next version.
-            Keep::Mine => self.place_by(split(&conflict.of).1).and_then(|old| {
-                self.files.replace(&mine, &theirs, &old)?;
-                self.keep_folder_of(&theirs)
-            }),
+            Keep::Mine => match self.files.look(&mine) {
+                Ok(_) => self.put_in_place_of(&conflict, &mine, &theirs)?,
+                // Nothing leaves its place for a version that is gone.
+                Err(error) => Err(error),
+            },
         };
         self.touched(&conflict.copy);
         self.touched(&conflict.of);
@@ -116,6 +126,37 @@ impl Engine {
         self.open_conflicts.retain(|other| other.copy != copy);
         self.known.set("conflicts", &self.conflicts)?;
         Ok(None)
+    }
+
+    /// Between the two moves of a disk that cannot exchange two files, the file is in neither place. That it was no
+    /// wish of the person's is written down, so that it goes back after a break.
+    fn put_in_place_of(
+        &mut self,
+        conflict: &Conflict,
+        mine: &Path,
+        theirs: &Path,
+    ) -> Result<io::Result<()>, Fault> {
+        let old = match self.place_by(split(&conflict.of).1) {
+            Ok(old) => old,
+            Err(error) => return Ok(Err(error)),
+        };
+        let within = old.strip_prefix(&self.root).unwrap_or(&old);
+        self.known.set(RESOLVING, &Some((&conflict.of, within)))?;
+        let done = self.files.replace(mine, theirs, &old);
+        let done = done.and_then(|()| self.keep_folder_of(theirs));
+        self.known.set(RESOLVING, &None::<(String, PathBuf)>)?;
+        Ok(done)
+    }
+    pub(crate) fn mend_resolving(&mut self) -> Result<(), Fault> {
+        let resolving: Option<Option<(String, PathBuf)>> = self.known.setting(RESOLVING)?;
+        if let Some((of, old)) = resolving.flatten() {
+            // Never in the place of what is there: then it was done.
+            let _ = self
+                .files
+                .place(&self.root.join(old), &on_disk(&self.root, &of));
+            self.known.set(RESOLVING, &None::<(String, PathBuf)>)?;
+        }
+        Ok(())
     }
 
     // What was replaced.
@@ -157,15 +198,16 @@ impl Engine {
     }
     /// Puts the bytes at `old` by, which both sides had agreed on and a newer version took the place of.
     pub(crate) fn put_by(&self, old: &Path, name: &str) -> io::Result<()> {
-        let worth =
-            self.files.look(old)?.size <= MOST_OLD / 2 && !name.ends_with(crate::link::ENDING);
+        // What a program still writes into it is found there too.
+        let worth = !name.ends_with(crate::link::ENDING)
+            && (self.files.look(old)?.size <= MOST_OLD / 2 || self.files.in_use(old));
         if worth && let Ok(to) = self.place_by(name) {
             let _ = self.files.set_read_only(old, false);
             if self.files.place(old, &to).is_ok() {
                 return Ok(());
             }
         }
-        self.files.remove(old)
+        self.dispose(old)
     }
 
     /// Removes what was put by long ago, and the oldest of it where it is too much.

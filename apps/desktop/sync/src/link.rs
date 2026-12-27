@@ -6,8 +6,12 @@ use serde::{Deserialize, Serialize};
 
 /// The ending the client's package registers. One for every kind, since modules bring their own kinds.
 pub const ENDING: &str = "owlink";
+/// The ending of what stands for a file whose bytes are only in Drive (`stand.rs`): "Report.pdf.indrive".
+pub const IN_DRIVE: &str = "indrive";
+/// What such a one says its kind is.
+const FILE: &str = "file";
 /// Larger than this is no link of ours.
-const MOST: u64 = 4096;
+pub const MOST: u64 = 4096;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -31,6 +35,11 @@ impl DocumentLink {
         }
     }
 
+    /// What stands for a file. It says nothing of its version, so that it stays as it is while the file changes.
+    pub fn to_file(address: &str, file: &str) -> Self {
+        Self::new(address, file, FILE)
+    }
+
     pub fn write(&self) -> Vec<u8> {
         let mut text = serde_json::to_vec_pretty(self).expect("a link is plain data");
         text.push(b'\n');
@@ -50,17 +59,23 @@ impl DocumentLink {
         };
         (link.open_workspace == 1 && plain(&link.file)).then_some(link)
     }
+
+    /// Whether it stands for a file whose bytes are in Drive, and not for a document that has none.
+    pub fn is_of_file(&self) -> bool {
+        self.kind == FILE
+    }
 }
 
-/// Whether a file could be a link, by its name and size.
+/// Whether a file could be a link, or stand for a file, by its name and size.
 pub fn may_be(name: &str, size: u64) -> bool {
-    size <= MOST && without_ending(name).is_some()
+    let ends = |ending| without(name, ending).is_some();
+    size <= MOST && (ends(ENDING) || ends(IN_DRIVE))
 }
 
-/// The document's name, where a file is called as a link is.
-pub fn without_ending(name: &str) -> Option<&str> {
-    let (stem, ending) = name.rsplit_once('.')?;
-    (ending.eq_ignore_ascii_case(ENDING) && !stem.is_empty()).then_some(stem)
+/// The name without this ending, where it has it.
+pub fn without<'a>(name: &'a str, ending: &str) -> Option<&'a str> {
+    let (stem, own) = name.rsplit_once('.')?;
+    (own.eq_ignore_ascii_case(ending) && !stem.is_empty()).then_some(stem)
 }
 
 #[cfg(test)]
@@ -78,8 +93,10 @@ mod tests {
         ] {
             assert_eq!(DocumentLink::read(other.as_bytes()), None, "{other}");
         }
-        assert_eq!(without_ending("Budget.v2.owlink"), Some("Budget.v2"));
-        assert_eq!(without_ending(".owlink"), None);
+        assert_eq!(without("Budget.v2.owlink", ENDING), Some("Budget.v2"));
+        assert_eq!(without(".owlink", ENDING), None);
+        assert_eq!(without("Report.pdf.indrive", IN_DRIVE), Some("Report.pdf"));
         assert!(!may_be("Budget.owlink", 1 << 20));
+        assert!(may_be("Report.pdf.indrive", 200) && !may_be("Report.pdf", 200));
     }
 }

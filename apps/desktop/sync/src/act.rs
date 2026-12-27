@@ -6,12 +6,13 @@ use crate::{
     carry::{Job, Meets, Outcome, There, sha256_of},
     engine::{Engine, Later, Stop, hashed},
     files::{Kind, Seen, is_absent},
-    known::{self, TOP, What},
+    known::{self, Form, TOP, What},
     link::DocumentLink,
     names::{self, HOLD},
     plan::{Act, name_here},
     remote::{Entry, Id, MINE, Sort, To},
-    report::{Trouble, Why},
+    report::{TakenOut, Trouble, Why},
+    stand::stands_as,
     tree::{Found, Inner, Nodes, inner, on_disk, split, within},
 };
 use ows_client::CallError;
@@ -32,9 +33,15 @@ pub(crate) enum Next {
 
 /// Why something did not go, from what the system said.
 pub(crate) fn why_here(error: &io::Error) -> Why {
-    // Another program has the file open: how Windows says it.
-    if cfg!(windows) && matches!(error.raw_os_error(), Some(32 | 33)) {
-        return Why::InUse;
+    // How Windows says that another program has the file open, and what it says of one that stands for a file in Drive.
+    if cfg!(windows) {
+        match error.raw_os_error() {
+            Some(32 | 33 | 391) => return Why::InUse,
+            Some(395) => return Why::Denied,
+            // The way broke, or took too long.
+            Some(362 | 388 | 389 | 393 | 398 | 404 | 426) => return Why::Interrupted,
+            _ => {}
+        }
     }
     match error.kind() {
         io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem => Why::Denied,
@@ -53,6 +60,7 @@ impl Engine {
             | Act::AgreeFolder { id, .. }
             | Act::AgreeShift { id, .. }
             | Act::Forget { id }
+            | Act::TakenOut { id, .. }
             | Act::MakeFolderHere { id, .. }
             | Act::ShiftThere { id }
             | Act::ShiftHere { id, .. }
@@ -63,7 +71,13 @@ impl Engine {
             | Act::Give { id }
             | Act::TrashHere { id, .. }
             | Act::TrashThere { id, .. }
-            | Act::RemoveProtected { id } => id.clone(),
+            | Act::RemoveProtected { id }
+            | Act::StandIn { id, .. }
+            | Act::AgreeStandIn { id, .. }
+            | Act::Renew { id }
+            | Act::Arrived { id, .. }
+            | Act::Free { id, .. }
+            | Act::Drop { id } => id.clone(),
             Act::MakeFolderThere { node, .. }
             | Act::Examine { node }
             | Act::GiveNew { node, .. } => nodes.all[*node].path.clone(),
@@ -87,7 +101,9 @@ impl Engine {
             | Act::Examine { .. }
             | Act::GiveNew { .. }
             | Act::Take { .. }
-            | Act::Meet { .. } => true,
+            | Act::Meet { .. }
+            | Act::StandIn { .. }
+            | Act::AgreeStandIn { .. } => true,
             _ => known.contains_key(&key),
         };
         if !is_known {
@@ -98,6 +114,10 @@ impl Engine {
             Act::Touched { id } => {
                 let mut entry = self.known.entries()[&id].clone();
                 entry.seen = node(&id).expect("it was seen here").seen;
+                if entry.seen.away && entry.form != Form::InPlace {
+                    // The system freed its space by itself, or a break came after it was freed.
+                    (entry.form, entry.sha256) = (Form::InPlace, stands_as(&id, entry.revision));
+                }
                 self.agree(entry)?;
                 Next::On
             }
@@ -122,6 +142,16 @@ impl Engine {
                 Next::Again
             }
             Act::Forget { id } => {
+                self.known.forget(&[id])?;
+                Next::Again
+            }
+            Act::TakenOut { id, path } => {
+                self.taken_out.retain(|other| other.id != id);
+                self.taken_out.push(TakenOut {
+                    id: id.clone(),
+                    path,
+                });
+                self.known.set("taken out", &self.taken_out)?;
                 self.known.forget(&[id])?;
                 Next::Again
             }
@@ -177,7 +207,12 @@ impl Engine {
             }
             Act::StepAside { id } => {
                 let node = node(&id).expect("it was seen here");
-                if !self.step_aside(&id, &node.path, node.seen, What::CopyOfReadOnly)? {
+                let what = match node.seen.away {
+                    // Both changed, and the one here is not whole.
+                    true => What::Conflict,
+                    false => What::CopyOfReadOnly,
+                };
+                if !self.step_aside(&id, &node.path, node.seen, what)? {
                     return Ok(Next::Waits);
                 }
                 Next::Again
@@ -194,7 +229,11 @@ impl Engine {
                 let Some(parent) = self.parent_there(&id) else {
                     return Ok(Next::On);
                 };
-                let there = node(&id).map(|node| (node.path.clone(), node.seen));
+                // What stands for it under another name is not where the file goes.
+                let known = self.known.entries().get(&id);
+                let is_named = known.is_some_and(|known| known.form == Form::Named);
+                let there = node(&id).filter(|_| !is_named);
+                let there = there.map(|node| (node.path.clone(), node.seen));
                 let to = match (&there, node(&parent)) {
                     (Some((path, _)), _) => path.clone(),
                     (None, Some(folder)) => within(&folder.path, &name),
@@ -272,7 +311,35 @@ impl Engine {
             Act::TrashThere { id, with, .. } => self.trash_there(&id, &with, nodes)?,
             Act::RemoveProtected { id } => {
                 let node = node(&id).expect("it was seen here");
-                self.remove_protected(&id, &node.path, node.seen)?
+                self.remove(&id, &node.path, node.seen, Some(What::RemovedProtected))?
+            }
+            Act::StandIn { .. } => self.stand_in(vec![act], nodes, found)?,
+            Act::AgreeStandIn { id, node } => {
+                let node = &nodes.all[node];
+                let Some(parent) = found.parent(node) else {
+                    return Ok(Next::On);
+                };
+                self.agree_stand_in(&id, parent, &node.path, node.seen)?
+            }
+            Act::Renew { id } => {
+                let node = node(&id).expect("it was seen here");
+                self.renew(&id, &node.path, node.seen)?
+            }
+            Act::Arrived { id, node } => {
+                let node = &nodes.all[node];
+                let hash = self.hashes.get(&hashed(&node.path, &node.seen)).cloned();
+                match hash {
+                    Some(hash) => self.arrived(&id, &node.path, node.seen, hash)?,
+                    None => Next::Again,
+                }
+            }
+            Act::Free { id, name } => {
+                let node = node(&id).expect("it was seen here");
+                self.free(&id, &node.path, node.seen, &name)?
+            }
+            Act::Drop { id } => {
+                let node = node(&id).expect("it was seen here");
+                self.remove(&id, &node.path, node.seen, None)?
             }
         };
         if next != Next::Waits && !lines_up {
@@ -303,6 +370,7 @@ impl Engine {
             trouble: Trouble {
                 path: path.to_owned(),
                 id: id.map(Into::into),
+                here: None,
                 why,
             },
             here,
@@ -367,7 +435,21 @@ impl Engine {
     pub(crate) fn still(&self, path: &std::path::Path, before: &Seen) -> Option<Seen> {
         let now = self.files.look(path).ok()?;
         let bytes = |seen: &Seen| (seen.kind, seen.size, seen.modified, seen.identity);
-        (bytes(&now) == bytes(before)).then_some(now)
+        // Of what only stood for a file the system says itself whether somebody wrote into it.
+        let is_written = || {
+            let stands = self.files.stands().filter(|_| before.away);
+            stands.is_some_and(|stands| stands.is_written(path))
+        };
+        (bytes(&now) == bytes(before) && !is_written()).then_some(now)
+    }
+
+    /// Removes a file that stepped out of the folder and whose bytes Drive has. Not while a program has it open: that
+    /// may write into it until it closes it, and what it writes would go with the file.
+    pub(crate) fn dispose(&self, old: &std::path::Path) -> io::Result<()> {
+        if self.files.in_use(old) {
+            return Err(io::ErrorKind::ResourceBusy.into());
+        }
+        self.files.remove(old)
     }
 
     /// Whether an entry, and for a folder everything in it, is as it was when the plan was made.
@@ -423,7 +505,12 @@ impl Engine {
         }
         let name = Self::waits_as(id);
         let coming = self.known.coming(id)?;
-        let go_on = coming.is_some_and(|coming| coming.revision == entry.revision);
+        if coming.as_ref().is_some_and(|coming| coming.name != name) {
+            // The note about it is over with this one, and nobody would look for it again.
+            let _ = self.files.remove(&self.carrier.hold(&Self::written_as(id)));
+        }
+        let go_on =
+            coming.is_some_and(|coming| coming.revision == entry.revision && coming.name == name);
         let read_only = !entry.rights.edit;
         let Sort::Document(kind) = &entry.sort else {
             self.line_up(Job::Take {

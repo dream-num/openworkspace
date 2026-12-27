@@ -5,6 +5,7 @@
 
 use crate::{
     files::Seen,
+    link,
     remote::{Id, Sending, Sort},
     sums::Blocks,
 };
@@ -37,6 +38,58 @@ pub struct Agreed {
     pub seen: Seen,
     /// The file here was made one that can only be read, since the person may not change it in Drive.
     pub read_only: bool,
+    #[serde(default)]
+    pub form: Form,
+}
+impl Agreed {
+    /// Whether what is here holds nothing of the entry: a document's link, or the small file that stands for one whose
+    /// bytes are only in Drive.
+    pub fn is_only_a_name(&self) -> bool {
+        self.form == Form::Named || self.sort == Kind::Link
+    }
+}
+
+/// What of an entry is on this computer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Form {
+    /// The file itself, or a document's link.
+    #[default]
+    Itself,
+    /// A small file that says by its name that the bytes are only in Drive (`stand.rs`). `sha256` is that of its text.
+    Named,
+    /// A file of the system's own under the file's name, which gets the bytes when it is opened. `sha256` is no hash
+    /// then, but what `stand::stands_as` writes.
+    InPlace,
+}
+impl Form {
+    pub fn is_stand_in(self) -> bool {
+        self != Self::Itself
+    }
+}
+
+/// Whether the bytes of a file, or of all in a folder, are always to be on this computer.
+///
+/// It is asked once, at the first sync, with `Setting::proposal` chosen beforehand. Later it stands in the menu of a
+/// row, as two of which one is chosen, for a folder that is kept and for whatever is in one (`Sync::choose`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Choice {
+    /// They come as they come in Drive. "Always keep on this computer".
+    #[default]
+    Kept,
+    /// They come when the file is opened, and stay until the person frees their space. "Fetch when opened". Choosing it
+    /// takes nothing away that is here already: that is `Sync::free_up`.
+    Fetched,
+}
+
+impl Agreed {
+    /// What the name here ends in besides the name in Drive.
+    pub fn ending(&self) -> Option<&'static str> {
+        match (self.sort, self.form) {
+            (Kind::Link, _) => Some(link::ENDING),
+            (_, Form::Named) => Some(link::IN_DRIVE),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -73,6 +126,10 @@ pub struct Placing {
     pub before: Option<String>,
     /// Where it goes, from the synced folder on.
     pub to: String,
+    /// What it takes the place of under another name: a file and the small one that stands for it are never both here
+    /// for long. `before` are its bytes then.
+    #[serde(default)]
+    pub clears: Option<String>,
 }
 
 /// A file that is on its way to Drive.
@@ -231,6 +288,17 @@ impl Known {
     pub fn agree(&mut self, entry: Agreed) -> Done {
         self.write(|store| put(store, "entries", &entry.id, &entry))?;
         self.entries.insert(entry.id.clone(), entry);
+        Ok(())
+    }
+
+    /// Both agree on several entries at once, which costs the disk as much as one.
+    pub fn agree_on_all(&mut self, entries: Vec<Agreed>) -> Done {
+        self.write(|store| {
+            let mut entries = entries.iter();
+            entries.try_for_each(|entry| put(store, "entries", &entry.id, entry))
+        })?;
+        let entries = entries.into_iter().map(|entry| (entry.id.clone(), entry));
+        self.entries.extend(entries);
         Ok(())
     }
 
@@ -422,9 +490,42 @@ mod tests {
                 changed: 1,
                 identity: None,
                 read_only: false,
+                away: false,
+                pin: Default::default(),
+                marked: false,
             },
             read_only: false,
+            form: Default::default(),
         }
+    }
+
+    /// What clients wrote before there was anything that only stood for a file.
+    #[test]
+    fn a_store_from_before_stand_ins_is_read() {
+        let seen = r#"{"kind":"File","size":3,"modified":1,"changed":1,"identity":null,"read_only":false}"#;
+        let rest = format!(r#""revision":2,"sha256":"ab","seen":{seen},"read_only":false}}"#);
+        let agreed = |id: &str| {
+            format!(
+                r#"{{"id":"{id}","parent":"/","sort":"File","name":"a","here":"a","numbered":false,{rest}"#
+            )
+        };
+        let coming = format!(
+            r#"{{"id":"b","revision":2,"name":"w","placing":{{"entry":{},"before":null,"to":"a"}}}}"#,
+            agreed("b")
+        );
+        let known = Known::in_memory();
+        for (table, id, value) in [("entries", "a", agreed("a")), ("coming", "b", coming)] {
+            let text = format!("INSERT INTO {table} (id, value) VALUES (?1, ?2)");
+            known.store.execute(&text, [id, &value]).unwrap();
+        }
+        let known = known.again().unwrap();
+        let one = &known.entries()["a"];
+        assert_eq!((one.form, one.seen.away), (Form::Itself, false));
+        let placing = known.coming("b").unwrap().unwrap().placing.unwrap();
+        assert_eq!(
+            (placing.clears.clone(), placing.entry.form),
+            (None, one.form)
+        );
     }
 
     #[test]

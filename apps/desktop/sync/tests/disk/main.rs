@@ -1,13 +1,23 @@
 //! The engine on a real disk, with its threads and with what the system says about changes. Drive is in memory.
 
 mod facts;
+mod held;
 mod life;
+mod open;
+#[cfg(windows)]
+mod parts;
+#[cfg(windows)]
+mod placeholders;
+#[cfg(target_os = "linux")]
+mod signs;
 #[cfg(windows)]
 mod windows;
 
 use ows_sync::{
     disk::Disk,
+    files::Files,
     folder::Unfit,
+    known::Choice,
     remote::MINE,
     report::State,
     run::{Setting, Sync},
@@ -24,13 +34,20 @@ use std::{
 };
 
 /// A folder of the test's own, gone when it ends.
-struct Place(PathBuf);
+struct Place(PathBuf, Disk);
 impl Place {
     fn new(name: &str) -> Self {
         let path = std::env::temp_dir().join(format!("ows-sync-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).unwrap();
-        Self(path)
+        let disk = Disk::with_trash(path.join("trash"));
+        Self(path, disk)
+    }
+    /// On a disk where the system has no files of its own that stand for others.
+    fn plain(name: &str) -> Self {
+        let mut place = Self::new(name);
+        place.1 = place.1.clone().plain();
+        place
     }
     fn at(&self, inner: &str) -> PathBuf {
         self.0.join(inner)
@@ -38,13 +55,17 @@ impl Place {
 }
 impl Drop for Place {
     fn drop(&mut self) {
+        // The system forgets the folders that it was told of, wherever they went meanwhile.
+        for entry in fs::read_dir(&self.0).into_iter().flatten().flatten() {
+            let _ = Disk::default().give_up(&entry.path());
+        }
         let _ = fs::remove_dir_all(&self.0);
     }
 }
 
 fn setting(place: &Place, cloud: &Arc<Cloud>) -> Setting {
     Setting {
-        files: Arc::new(Disk::with_trash(place.at("trash"))),
+        files: Arc::new(place.1.clone()),
         remote: cloud.clone(),
         data: place.at("data"),
         words: words(),
@@ -54,7 +75,7 @@ fn begin(place: &Place, cloud: &Arc<Cloud>, changed: impl Fn() + Send + 'static)
     let folder = place.at("Open Workspace");
     let mine = [MINE.to_owned()];
     setting(place, cloud)
-        .begin(&folder, &mine, &[], false, changed)
+        .begin(&folder, &mine, &[], Choice::Kept, false, changed)
         .unwrap()
 }
 
@@ -241,7 +262,8 @@ fn a_file_that_is_renamed_on_its_way_sets_out_once() {
 fn some_folders_do_not_become_the_synced_one() {
     let place = Place::new("unfit");
     let cloud = Arc::new(Cloud::new(Arc::new(Fuse::new()), 1));
-    let found = |folder: &Path| setting(&place, &cloud).begin(folder, &[], &[], false, || {});
+    let found =
+        |folder: &Path| setting(&place, &cloud).begin(folder, &[], &[], Choice::Kept, false, || {});
     fs::create_dir(place.at("full")).unwrap();
     fs::write(place.at("full/a.txt"), "a").unwrap();
     assert!(matches!(found(&place.at("full")), Err(Unfit::NotEmpty)));

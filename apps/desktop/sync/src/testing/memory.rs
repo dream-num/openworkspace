@@ -1,14 +1,16 @@
 //! A file system in memory: numbers that are given again, names compared as the system does, and a power cut that
-//! takes back what was not on the disk yet.
+//! takes back what was not on the disk yet. Where a test wants them it has files whose bytes are elsewhere, as Windows
+//! does with Cloud Files: whoever reads one without fetching it first fails the test.
 
 use super::Fuse;
 use crate::{
-    files::{Files, Identity, Kind, Seen, Sink, Source},
+    files::{Files, Identity, Kind, Pin, Seen, Sink, Source, Stands},
     names::{self, System},
+    remote::{Entry, Id},
     tree::{on_disk, within},
 };
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashSet},
     ffi::OsString,
     io::{self, Cursor, Write},
     path::{Component, Path, PathBuf},
@@ -25,6 +27,14 @@ struct Node {
     changed: i64,
     born: i64,
     read_only: bool,
+    /// Which entry of Drive the system knows it to be, and which version of it.
+    stands: Option<(Id, i64)>,
+    /// The size of the bytes that are elsewhere.
+    away: Option<u64>,
+    /// Somebody wrote into it since it was in step.
+    written: bool,
+    marked: bool,
+    pin: Pin,
     names: BTreeMap<String, u64>,
     /// The second, short names Windows gives those with long ones. They find a file, and nothing shows them.
     short: BTreeMap<String, String>,
@@ -38,6 +48,8 @@ struct World {
     clock: i64,
     /// Files that a program has open and that keep their names until it closes them, as on Windows.
     open: BTreeSet<u64>,
+    /// Those that a program has open and that go wherever somebody moves them, as elsewhere.
+    used: BTreeSet<u64>,
 }
 
 const ROOT: u64 = 1;
@@ -49,7 +61,10 @@ pub struct Memory {
     /// The world before every change of a name that is not on the disk yet.
     before: Mutex<Vec<World>>,
     pub options: Mutex<Options>,
+    /// The bytes of a version of an entry, where Drive still has it. The system asks for them.
+    pub drive: Mutex<Option<Gives>>,
 }
+pub type Gives = Box<dyn Fn(&str, i64) -> Option<Vec<u8>> + Send + Sync>;
 
 /// How the disk behaves.
 #[derive(Clone, Debug)]
@@ -62,6 +77,8 @@ pub struct Options {
     pub room: Option<u64>,
     /// Paths nobody may read or write, by a part of them.
     pub denied: Vec<String>,
+    /// The system has files of its own whose bytes are elsewhere.
+    pub placeholders: bool,
 }
 
 type Done<T = ()> = io::Result<T>;
@@ -74,6 +91,7 @@ impl Memory {
             next: ROOT,
             clock: 1_000,
             open: BTreeSet::new(),
+            used: BTreeSet::new(),
         };
         world.make(Kind::Folder);
         Self {
@@ -81,11 +99,13 @@ impl Memory {
             fuse,
             world: Mutex::new(world),
             before: Mutex::default(),
+            drive: Mutex::default(),
             options: Mutex::new(Options {
                 exchanges: true,
                 born: true,
                 room: None,
                 denied: vec![],
+                placeholders: false,
             }),
         }
     }
@@ -119,7 +139,7 @@ impl Memory {
     fn seen(&self, number: u64, node: &Node) -> Seen {
         Seen {
             kind: node.kind,
-            size: node.bytes.len() as u64,
+            size: node.away.unwrap_or(node.bytes.len() as u64),
             modified: node.modified,
             changed: node.changed,
             identity: Some(Identity {
@@ -127,6 +147,9 @@ impl Memory {
                 born: if self.options().born { node.born } else { 0 },
             }),
             read_only: node.read_only,
+            away: node.away.is_some(),
+            pin: node.pin,
+            marked: node.marked,
         }
     }
 
@@ -172,7 +195,12 @@ impl Memory {
     pub fn rename(&self, from: &Path, to: &Path) -> Done {
         self.person(|world| world.rename(self.system, from, to))
     }
+    /// Into the system's bin, as a file manager does it.
     pub fn delete(&self, path: &Path) -> Done {
+        self.person(|world| world.bin(self.system, Path::new("/bin"), path))
+    }
+    /// At once and for good, as a program does it.
+    pub fn remove(&self, path: &Path) -> Done {
         self.person(|world| world.remove(self.system, path))
     }
     /// A program opens a file and lets nobody rename or remove it.
@@ -183,20 +211,120 @@ impl Memory {
             Ok(())
         })
     }
+    /// The same where the system lets everybody move and remove it. Answers what the program writes into it with.
+    pub fn hold(&self, path: &Path) -> Done<u64> {
+        self.person(|world| {
+            let number = world.find(self.system, path)?;
+            world.used.insert(number);
+            Ok(number)
+        })
+    }
+    /// A program says itself when a file was written, as some do with every file they save.
+    pub fn set_time(&self, path: &Path, modified: i64) -> Done {
+        self.person(|world| {
+            let number = world.find(self.system, path)?;
+            world.nodes.get_mut(&number).expect("it is there").modified = modified;
+            Ok(())
+        })
+    }
+    /// Where the file is by now that such a program has open.
+    pub fn held_at(&self, number: u64) -> Option<PathBuf> {
+        let world = self.world();
+        let mut waiting = vec![(PathBuf::from("/"), ROOT)];
+        while let Some((path, at)) = waiting.pop() {
+            if at == number {
+                return Some(path);
+            }
+            let names = world.nodes[&at].names.iter();
+            waiting.extend(names.map(|(name, number)| (on_disk(&path, name), *number)));
+        }
+        None
+    }
+    /// Such a program writes, wherever its file is by now. Where that was removed, what it writes is gone.
+    pub fn write_held(&self, number: u64, bytes: &[u8]) -> Done {
+        self.person(|world| match world.used.contains(&number) {
+            true => world.put(number, bytes),
+            false => Err(io::ErrorKind::NotFound.into()),
+        })
+    }
     /// All programs close what they have open.
     pub fn close(&self) -> Done {
         self.person(|world| {
             world.open.clear();
+            world.used.clear();
             Ok(())
         })
     }
+    /// A program writes into a file, or behind its end. Where its bytes are not here, the system lets nobody write
+    /// before all of them came.
+    pub fn write_into(&self, path: &Path, at: usize, bytes: &[u8]) -> Done {
+        self.fetch(path)?;
+        self.person(|world| {
+            let number = world.find(self.system, path)?;
+            let mut all = world.nodes[&number].bytes.to_vec();
+            all.resize(all.len().max(at + bytes.len()), 0);
+            all[at..at + bytes.len()].copy_from_slice(bytes);
+            world.put(number, &all)
+        })
+    }
+    /// The person tells the system to always keep the bytes of something here, or to free their space.
+    pub fn pin(&self, path: &Path, pin: Pin) -> Done {
+        self.person(|world| {
+            let mut waiting = vec![world.find(self.system, path)?];
+            while let Some(number) = waiting.pop() {
+                let node = world.nodes.get_mut(&number).expect("it is there");
+                node.pin = pin;
+                waiting.extend(node.names.values());
+            }
+            Ok(())
+        })
+    }
+    /// What the system says about an entry.
+    pub fn seen_at(&self, path: &Path) -> Done<Seen> {
+        let world = self.world();
+        let number = world.find(self.system, path)?;
+        Ok(self.seen(number, &world.nodes[&number]))
+    }
+    /// The version of an entry of Drive that a file stands for, where its bytes are only there.
+    pub fn away(&self, path: &Path) -> Option<(Id, i64)> {
+        let world = self.world();
+        let node = &world.nodes[&world.find(self.system, path).ok()?];
+        node.away.and(node.stands.clone())
+    }
+    /// A program opens a file, and where its bytes are elsewhere, the system gets them from there.
+    pub fn fetch(&self, path: &Path) -> Done {
+        let Some((id, revision)) = self.away(path) else {
+            return Ok(());
+        };
+        let drive = self.drive.lock().unwrap_or_else(PoisonError::into_inner);
+        let bytes = drive.as_ref().and_then(|gives| gives(&id, revision));
+        let bytes = bytes.ok_or(io::ErrorKind::ConnectionAborted)?;
+        self.person(|world| {
+            let number = world.find(self.system, path)?;
+            let clock = world.clock;
+            let node = world.nodes.get_mut(&number).expect("it is there");
+            let size = node.away.take();
+            assert_eq!(size, Some(bytes.len() as u64), "of another version");
+            (node.changed, node.kept) = (clock, bytes.len());
+            node.bytes = Arc::new(bytes);
+            Ok(())
+        })
+    }
+    /// None where there is no file, or its bytes are elsewhere.
     pub fn bytes(&self, path: &Path) -> Option<Vec<u8>> {
         let world = self.world();
         let number = world.find(self.system, path).ok()?;
         let node = &world.nodes[&number];
-        (node.kind == Kind::File).then(|| node.bytes.to_vec())
+        (node.kind == Kind::File && node.away.is_none()).then(|| node.bytes.to_vec())
     }
-    /// Every path below `folder`, with the bytes of files.
+    /// What `all` says of one file.
+    pub fn says(&self, path: &Path) -> Option<Vec<u8>> {
+        let world = self.world();
+        let node = &world.nodes[&world.find(self.system, path).ok()?];
+        (node.kind == Kind::File).then(|| node.says())
+    }
+    /// Every path below `folder`, with the bytes of files. Those of one whose bytes are elsewhere are a line that says
+    /// so.
     pub fn all(&self, folder: &Path) -> Vec<(String, Option<Vec<u8>>)> {
         let world = self.world();
         let mut all = vec![];
@@ -208,12 +336,24 @@ impl Memory {
             for (name, number) in &world.nodes[&number].names {
                 let node = &world.nodes[number];
                 let path = within(&path, name);
-                let bytes = (node.kind == Kind::File).then(|| node.bytes.to_vec());
+                let bytes = (node.kind == Kind::File).then(|| node.says());
                 all.push((path.clone(), bytes));
                 waiting.push((path, *number));
             }
         }
         all.sort();
+        all
+    }
+
+    fn everything(&self, folder: &Path) -> Vec<Seen> {
+        let world = self.world();
+        let mut waiting: Vec<u64> = world.find(self.system, folder).into_iter().collect();
+        let mut all = vec![];
+        while let Some(number) = waiting.pop() {
+            let node = &world.nodes[&number];
+            all.push(self.seen(number, node));
+            waiting.extend(node.names.values());
+        }
         all
     }
 
@@ -228,11 +368,15 @@ impl Memory {
             for (number, node) in &mut world.nodes {
                 if let Some(now) = now.nodes.get(number).filter(|now| now.born == node.born) {
                     (node.kept, node.bytes) = (now.kept, now.bytes.clone());
+                    // The system writes down at once that it gave them up, or stands for others.
+                    (node.away, node.stands) = (now.away, now.stands.clone());
+                    node.written = now.written;
                 }
             }
         }
         before.clear();
         world.open.clear();
+        world.used.clear();
         for node in world.nodes.values_mut() {
             if node.kept < node.bytes.len() {
                 let left = random.usize(node.kept..=node.bytes.len());
@@ -241,6 +385,11 @@ impl Memory {
             }
         }
     }
+}
+
+/// What `Memory::all` says of a file whose bytes are elsewhere.
+pub fn is_elsewhere(id: &str, revision: i64) -> Vec<u8> {
+    format!("(only in Drive: {id} {revision})").into_bytes()
 }
 
 /// The `number`th short name for a long one, as Windows makes them. None for a name that is short itself.
@@ -257,6 +406,21 @@ fn short(name: &str, number: usize) -> Option<String> {
     Some(name.trim_end_matches('.').to_uppercase())
 }
 
+impl Node {
+    fn stand_for(&mut self, of: &Entry, read_only: bool) {
+        (self.stands, self.away) = (Some((of.id.clone(), of.revision)), Some(of.size));
+        (self.modified, self.read_only) = (of.modified_ms * 1_000_000, read_only);
+        (self.marked, self.written) = (true, false);
+    }
+    /// Its bytes, or a line that says that they are elsewhere.
+    fn says(&self) -> Vec<u8> {
+        match (self.away, &self.stands) {
+            (Some(_), Some((id, revision))) => is_elsewhere(id, *revision),
+            _ => self.bytes.to_vec(),
+        }
+    }
+}
+
 impl World {
     fn make(&mut self, kind: Kind) -> u64 {
         let number = self.free.pop().unwrap_or_else(|| {
@@ -271,6 +435,11 @@ impl World {
             changed: self.clock,
             born: self.clock,
             read_only: false,
+            stands: None,
+            away: None,
+            written: false,
+            marked: false,
+            pin: Pin::None,
             names: BTreeMap::new(),
             short: BTreeMap::new(),
         };
@@ -297,6 +466,14 @@ impl World {
             at = *found.ok_or(io::ErrorKind::NotFound)?.1;
         }
         Ok(at)
+    }
+    fn bin(&mut self, system: System, bin: &Path, path: &Path) -> Done {
+        if self.find(system, bin).is_err() {
+            self.add(system, bin, Kind::Folder)?;
+        }
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        let name = format!("{} {}", self.clock, &name[..name.floor_char_boundary(200)]);
+        self.rename(system, path, &bin.join(name))
     }
     fn split(&self, system: System, path: &Path) -> Done<(u64, String)> {
         let folder = self.find(system, path.parent().unwrap_or(Path::new("/")))?;
@@ -352,6 +529,8 @@ impl World {
         }
         node.bytes = Arc::new(bytes.to_vec());
         (node.modified, node.changed) = (clock, clock);
+        (node.away, node.marked) = (None, false);
+        node.written = true;
         Ok(())
     }
     /// Fails where something is at `to`, unless it is the same entry under another writing of its name.
@@ -375,7 +554,8 @@ impl World {
             .retain(|name, _| names::key(name, system) != key);
         self.insert(system, new, name, number);
         let clock = self.clock;
-        self.nodes.get_mut(&number).expect("it is there").changed = clock;
+        let node = self.nodes.get_mut(&number).expect("it is there");
+        (node.changed, node.marked) = (clock, false);
         Ok(())
     }
     /// The open file that `path` is, or that is in the folder it is.
@@ -410,6 +590,7 @@ impl World {
             waiting.extend(self.nodes[&at].names.values());
             self.nodes.remove(&at);
             self.open.remove(&at);
+            self.used.remove(&at);
             // The next file gets the number, as on many disks.
             self.free.push(at);
         }
@@ -469,9 +650,87 @@ impl Sink for Pen {
 /// `Files` of a memory that a pen can hold on to.
 pub struct Shared(pub Arc<Memory>);
 
+impl Shared {
+    /// Changes what the system knows about a file, in one step. Fails where it is not as `seen` says.
+    fn know(
+        &self,
+        path: &Path,
+        seen: Option<&Seen>,
+        change: impl FnOnce(&mut Node) -> io::Result<()>,
+    ) -> io::Result<()> {
+        self.0.allowed(path)?;
+        self.0.change(|world| {
+            world.is_free(self.0.system, path)?;
+            let number = world.find(self.0.system, path)?;
+            let node = world.nodes.get_mut(&number).expect("it is there");
+            if seen.is_some_and(|seen| self.0.seen(number, node) != *seen) {
+                return Err(io::ErrorKind::ResourceBusy.into());
+            }
+            change(node)
+        })
+    }
+}
+impl Stands for Shared {
+    fn make(&self, path: &Path, of: &Entry, read_only: bool) -> io::Result<()> {
+        self.0.allowed(path)?;
+        self.0.change(|world| {
+            let number = world.add(self.0.system, path, Kind::File)?;
+            let node = world.nodes.get_mut(&number).expect("just made");
+            node.stand_for(of, read_only);
+            Ok(())
+        })
+    }
+    fn renew(&self, path: &Path, of: &Entry, read_only: bool) -> io::Result<()> {
+        self.know(path, None, |node| {
+            if node.away.is_none() {
+                return Err(io::ErrorKind::ResourceBusy.into());
+            }
+            node.stand_for(of, read_only);
+            Ok(())
+        })
+    }
+    fn of(&self, path: &Path) -> Option<(Id, i64)> {
+        self.0.fuse.alive().ok()?;
+        let world = self.0.world();
+        let number = world.find(self.0.system, path).ok()?;
+        world.nodes[&number].stands.clone()
+    }
+    fn is_written(&self, path: &Path) -> bool {
+        let world = self.0.world();
+        let number = world.find(self.0.system, path);
+        number.is_ok_and(|number| world.nodes[&number].written)
+    }
+    fn free(&self, path: &Path, id: &str, revision: i64, seen: &Seen) -> io::Result<()> {
+        self.know(path, Some(seen), |node| {
+            node.away = Some(node.bytes.len() as u64);
+            (node.bytes, node.kept) = (Arc::default(), 0);
+            (node.stands, node.marked) = (Some((id.to_owned(), revision)), true);
+            (node.pin, node.written) = (Pin::None, false);
+            Ok(())
+        })
+    }
+    fn mark(
+        &self,
+        path: &Path,
+        id: &str,
+        revision: i64,
+        pin: Pin,
+        seen: Option<&Seen>,
+    ) -> io::Result<()> {
+        self.know(path, seen, |node| {
+            (node.stands, node.marked) = (Some((id.to_owned(), revision)), true);
+            (node.pin, node.written) = (pin, false);
+            Ok(())
+        })
+    }
+}
+
 impl Files for Shared {
     fn system(&self) -> System {
         self.0.system
+    }
+    fn stands(&self) -> Option<&dyn Stands> {
+        self.0.options().placeholders.then_some(self)
     }
     fn look(&self, path: &Path) -> io::Result<Seen> {
         self.0.fuse.alive()?;
@@ -492,6 +751,10 @@ impl Files for Shared {
     fn read(&self, path: &Path) -> io::Result<Box<dyn Source>> {
         self.0.fuse.alive()?;
         self.0.allowed(path)?;
+        assert!(
+            self.0.away(path).is_none(),
+            "the engine read {path:?}, whose bytes are only in Drive"
+        );
         let bytes = self.0.bytes(path).ok_or(io::ErrorKind::NotFound)?;
         Ok(Box::new(Cursor::new(bytes)))
     }
@@ -571,6 +834,11 @@ impl Files for Shared {
     fn remove(&self, path: &Path) -> io::Result<()> {
         self.0.change(|world| {
             world.is_free(self.0.system, path)?;
+            let number = world.find(self.0.system, path)?;
+            assert!(
+                !world.used.contains(&number),
+                "the engine removed {path:?}, which a program has open"
+            );
             world.remove(self.0.system, path)
         })
     }
@@ -587,16 +855,7 @@ impl Files for Shared {
         self.0.allowed(path)?;
         self.0.change(|world| {
             world.is_free(self.0.system, path)?;
-            if world.find(self.0.system, &trash()).is_err() {
-                world.add(self.0.system, &trash(), Kind::Folder)?;
-            }
-            let name = path.file_name().unwrap_or_default().to_string_lossy();
-            let number = world.clock;
-            world.rename(
-                self.0.system,
-                path,
-                &trash().join(format!("{number} {name}")),
-            )
+            world.bin(self.0.system, &trash(), path)
         })
     }
     fn keep_names(&self, folder: &Path) -> io::Result<()> {
@@ -614,5 +873,17 @@ impl Files for Shared {
     }
     fn held(&self, path: &Path) -> Option<PathBuf> {
         self.0.world().held(self.0.system, path)
+    }
+    fn in_bin(&self, _: &Path, gone: &[Seen]) -> HashSet<Identity> {
+        let bins = [PathBuf::from("/bin"), trash()];
+        let all: Vec<Seen> = bins.iter().flat_map(|bin| self.0.everything(bin)).collect();
+        let is_there = |one: &&Seen| all.iter().any(|other| other.is_still(one));
+        let there = gone.iter().filter(is_there);
+        there.filter_map(|one| one.identity).collect()
+    }
+    fn in_use(&self, path: &Path) -> bool {
+        let world = self.0.world();
+        let number = world.find(self.0.system, path);
+        number.is_ok_and(|number| world.open.contains(&number) || world.used.contains(&number))
     }
 }

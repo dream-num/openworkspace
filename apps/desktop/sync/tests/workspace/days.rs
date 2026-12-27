@@ -151,6 +151,7 @@ fn a_folder_with_files_meets_a_drive_with_files() {
     large[LARGE / 2] ^= 255;
     let before = adas.sync.shown().passed.len();
     let same = one.line.count("same");
+    let first = two.line.came();
     fs::write(one.at("Large.bin"), &large).unwrap();
     let id = ground.find("Large.bin").unwrap().id;
     let there = time(|| adas.sync.shown().passed.len() > before);
@@ -159,9 +160,12 @@ fn a_folder_with_files_meets_a_drive_with_files() {
         one.line.count("same") - same
     );
     assert!(ada.bytes(&id) == large);
-    wait("the change on the other computer", || {
-        fs::read(two.at("Large.bin")).is_ok_and(|now| now == large)
-    });
+    let back = time(|| fs::read(two.at("Large.bin")).is_ok_and(|now| now == large));
+    let came = two.line.came();
+    println!(
+        "{back:>6} ms  the change on the other computer: {came} bytes came down, {first} before it"
+    );
+    assert!(first >= LARGE as u64 && came <= 4 * 1024 * 1024);
 
     // On the train: both sides go on, and nobody loses anything.
     one.line.cut.store(true, Ordering::Relaxed);

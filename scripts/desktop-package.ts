@@ -213,6 +213,7 @@ ${entries}	<key>CFBundleLocalizations</key>
 				<key>public.filename-extension</key>
 				<array>
 					<string>owlink</string>
+					<string>indrive</string>
 				</array>
 			</dict>
 		</dict>

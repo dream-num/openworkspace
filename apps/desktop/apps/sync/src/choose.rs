@@ -1,5 +1,6 @@
 //! Choosing which folders of Drive are kept on this computer: a tree of them, each with what it brings along.
 
+use crate::on::folder_icon;
 use gpui::{
     AnyElement, App, Context, Div, IntoElement, ParentElement, Render, Role, SharedString, Styled,
     Window, div, prelude::*, px,
@@ -18,9 +19,6 @@ use std::{
     collections::{BTreeSet, HashMap},
     sync::Arc,
 };
-
-/// How much of the tree is seen at once.
-const HEIGHT: f32 = 300.;
 
 /// A folder of Drive, and what would come with it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -213,15 +211,23 @@ impl Chosen {
 pub struct Choose {
     trees: Loaded<Trees>,
     remote: Arc<dyn Remote>,
+    /// How much of the tree is seen at once.
+    height: f32,
     open: BTreeSet<Id>,
     pub chosen: Chosen,
 }
 
 impl Choose {
-    pub fn new(remote: Arc<dyn Remote>, chosen: Chosen, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        remote: Arc<dyn Remote>,
+        chosen: Chosen,
+        height: f32,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let mut this = Self {
             trees: Loaded::Waiting,
             remote,
+            height,
             open: BTreeSet::from([MINE.to_owned()]),
             chosen,
         };
@@ -345,14 +351,10 @@ impl Choose {
                         .named(format!("keep {}", branch.name)),
                 )
                 .child(
-                    symbol(if branch.id == MINE {
-                        "hard_drive-fill"
-                    } else {
-                        "folder-fill"
-                    })
-                    .size(px(20.))
-                    .mx(px(4.))
-                    .text_color(ink_of(app_color("drive"), cx)),
+                    symbol(folder_icon(&branch.id))
+                        .size(px(20.))
+                        .mx(px(4.))
+                        .text_color(ink_of(app_color("drive"), cx)),
                 )
                 .child(
                     div()
@@ -361,7 +363,7 @@ impl Choose {
                         .truncate()
                         .child(ows_ui::cut::cut(branch.name.clone())),
                 )
-                .child(quiet(brings, cx).flex_none())
+                .when(files > 0, |row| row.child(quiet(brings, cx).flex_none()))
                 .into_any_element(),
         );
         if open {
@@ -375,7 +377,8 @@ impl Choose {
 impl Render for Choose {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // The card or the dialog around it is its frame. Its height stays while folders are opened and closed.
-        let frame = |content: AnyElement| -> Div { column().w_full().h(px(HEIGHT)).child(content) };
+        let height = px(self.height);
+        let frame = |content: AnyElement| -> Div { column().w_full().h(height).child(content) };
         let trees = match &self.trees {
             Loaded::Waiting => return frame(waiting_rows(5).into_any_element()),
             Loaded::Failed(error) => {

@@ -34,13 +34,15 @@ The packages and their order are in the [roadmap](../../docs/roadmap.md#the-desk
 
 1. **The engine.** `ows-sync`: what both sides last agreed on, the rules for every combination, and each step made so that it can be broken off. Storms of random changes and breaks test it. Changed blocks only, limits, pauses, names that stay out and folders left out. DAT-17 to DAT-19.
 2. **The folder of a person.** `apps/sync`: choosing it, what is kept in it, what waits and what went wrong, two versions of a file, and what came and went, in Settings and in the first run.
-3. **Files only in Drive.** A File Provider extension on macOS and Cloud Files on Windows, with the marks in Finder and Explorer. Needs the project's signing.
+3. **Files only in Drive.** Fetched when they are opened, by Cloud Files on Windows with Explorer's own signs, and by small files that say so on macOS and Linux, with emblems where GVfs keeps them.
+4. **In the Finder.** A File Provider extension and a Finder Sync extension on macOS. Needs the project's signing.
 
 ## DT7, the agent and work
 
 1. **Copilot and the Workspace Agent.** DAT-20.
 2. **Approvals, Projects, Flows and Workbench.** DAT-21.
 3. **Groups, and the person's own sign-in and security.** Admin opens in the browser. DAT-22.
+4. **Agents on the person's computer.** `ows-harness` finds, starts and holds Codex, Claude Code and Antigravity; Settings, the composer's button and the window in Chat ([decision 0149](../../docs/decisions/0149-agents-on-own-computers.md)). DAT-29 to DAT-33. Left: a walk on Windows and Linux, and Claude Code with an account.
 
 ## DT8, calls and Meet
 

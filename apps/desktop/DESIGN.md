@@ -13,6 +13,7 @@ The choices and their reasons are in [decision 0139](../../docs/decisions/0139-n
 | `ows-command` in `command/` | The command line `ows`, a program of its own beside the client | `ows-client` |
 | `ows-web` in `web/` | What is made of web content: a place of the workspace's page, and given text with a layout of its own | `ows-client`, `ows-ui`; the shell only in its tests |
 | `ows-sync` in `sync/` | The sync folder: what both sides have, what follows from it, and carrying it out without losing anything. No interface | `ows-api`, `ows-client` |
+| `ows-harness` in `harness/` | The agent programs a person has on this computer: finding one, holding it to what was allowed, and doing the turns that wait for it. No interface and no network of its own | nothing of ours |
 | `ows-calls` in `calls/` | A call without a window: signaling, the negotiation of formats and connections, and this device's part. What captures, encodes and plays is a trait | `ows-client`, `ows-backdrop` |
 | `ows-engine` in `engine/` | That trait on Google's WebRTC library, as the crate `libwebrtc` brings it. Nothing of the library is known outside | `ows-calls`, `ows-backdrop` |
 | `ows-backdrop` in `backdrop/` | What stands behind a person in the picture of their camera: the network that finds the person, the mixing, and its rules for a slow computer | nothing |
@@ -277,8 +278,41 @@ The page of an editor asks the client's own door, `client/src/gate/`, at a free 
 - **Names a system cannot have** are written in a form that reads back to the same name. What cannot be kept here is listed with its reason. Links are never followed, and temporary files are passed over.
 - **Told by both sides.** The system's notices of changed files and the workspace's live channel are hints. A change in Drive is looked at 300 ms after the last one of its kind, a change here once the file has rested for a second, or two from 1 MB on. Both sides are compared whole at the start, after a break and every hour, so a missed hint costs time and no change. Beside a workspace on the same computer (2026-12-27, a busy MacBook), a change in Drive was here after 0.3 to 0.7 s, one made here was in Drive after 1.3 to 2.8 s and on a second computer after 2.0 to 3.5 s; `sync/tests/workspace/days.rs` measures it.
 - **On the way** are six files at once, at most three of them of 8 MB and more, so small files do not wait for large ones. A transfer goes on where it stood after a break. Of a file of 8 MB and more that Drive has already, only the blocks that changed are sent: the client keeps the SHA-256 of each block of the last agreed bytes, and names what the server can take from its own copy (`Upload-Reuse`). The whole is still verified by its SHA-256. A server that does not know this gets the whole file.
+- **What arrives is compared with Drive's hash** before it gets its name. Drive's versions have none of a file that nobody changed since it was made, so the hash of the whole comes with the bytes (`Repr-Digest`, RFC 9530). Two cases have none: a workspace from before that header, and a file saved before Drive kept hashes. There the connection's encryption and the length are what protects it.
 - **What the person decides**: which folders are kept, and which of the folders in them are not (`without`); names that are not synced (`ignore.rs`), which keep new files on their side and remove nothing that is synced already; the fastest upload and download; and a pause for an hour, until the next morning, or until they go on.
-- **Files that are fetched when they are opened** wait for the system's own way. On macOS that is a File Provider extension, a program of its own in the package that needs an app group and a provisioning profile, and so the project's signing. On Windows it is the Cloud Files API. A stand-in that only looks like a file would be read as empty by other programs, so until then a folder is either kept or left out, and what is left out is listed as only in Drive. What touches the disk is behind the trait `Files` for that. The marks in Finder and in Explorer come with the same extensions.
+- **What moves waits for an answer of now.** The engine asks through `api.fresh()`: an answer the client kept from before never decides that a file is gone or unchanged.
+
+### Files that are fetched when they are opened
+
+A person chooses it for a folder that is kept, or for a folder or file in it: always on this computer, or fetched when it is opened. There is one question, at the first sync, and its answer is chosen beforehand: always here, unless more than 500 MB would come (the measure at which Nextcloud's client asks) and the system has files of its own for this, or the disk has no room for it. Everything else stands in the row's menu. The rules are `sync/src/stand.rs`, and what a program that opens such a file waits for is `sync/src/opening.rs`.
+
+- **A stand-in is a state of its own.** It is never read as an empty file, never sent, never part of a conflict and never put by. New versions, names, places and removals follow Drive without its bytes, and what the person renames, moves or removes goes to Drive as it does for any file.
+- **Space is freed only for what Drive has.** Drive is asked for the version at that moment, and the file must be unchanged and open in no program. Whether one has it open the system says: Windows by the sharing it refuses, macOS by its list of who has a path open, Linux by `/proc`, which shows the person's own programs and no others. On macOS and Linux it is asked once more after the file was set aside, and whoever opened it in between gets it back.
+- **A small file that stands for one is not the file.** A `.indrive` and the `.owlink` of a document hold nothing, so Drive's file goes to Drive's trash only when its link is found in the system's: by the file's number on macOS and Windows, by looking through the trash on Linux. Taken elsewhere, or removed by a program without the trash, the link comes back and Drive stays as it is. One line says so for all of them and offers to move the files to Drive's trash.
+- **No byte that was not compared.** What comes for a program is compared with Drive's hash of its block first. Where it does not come the program hears an error, after three more tries within about five seconds. Whoever opens a large file waits until all of it is here.
+- **Windows** has files for this (Cloud Files; `sync/src/placeholder.rs`). The folder is registered for the person, so Explorer shows it at the left with its signs and has "Always keep on this device" and "Free up space". What is chosen there and in the client is one choice. A file has its name, size and time before its bytes are here. While the client does not run Windows says so to whoever opens one. A program that reads waits for the whole file (`Full`). With the other way Windows has, where it goes on with the first bytes (`Progressive`), a program that read some and wrote at once, as `echo >>` does, left zeros in place of what was there, in up to 17 of 40 files (`sync/tests/disk/placeholders.rs`). Whoever writes, shortens or replaces the file is held back until all of it is here (`sync/tests/disk/parts.rs`), and what arrived is compared with Drive's hash once more, so an edit is never taken for Drive's version. The registration ends with the folder and with the client: `--forget-folders`, which the uninstaller calls. As with every such folder, Windows gives a stand-in's bytes only to programs of a person who is signed in at a desktop, so a service or a session over SSH hears "access denied" from it.
+- **macOS and Linux** get a small file whose name says it, `Report.pdf.indrive`. The package registers that kind, and opening it fetches the file, which takes its place and opens. A copy of one is told apart by what is in it, also under a name without `.indrive`, and is never sent as a file or as a new version. Windows uses these too on a disk without NTFS. A real stand-in in the Finder, and signs there, need a File Provider extension and a Finder Sync extension, which macOS runs only with an app group from a provisioning profile, and so with the project's signing. What touches the disk is behind the traits `Files` and `Stands`, where one would take its place.
+- **Signs in the file manager** of GNOME, Cinnamon and MATE are emblems that GVfs keeps (`sync/src/emblems.rs`): one at each folder that is always here and in step, another at what waits for the person, for at most 200 files. They go with the client, the person's own emblems stay, and where there is no GVfs nothing is shown.
+
+### Nearby computers
+
+A file that Drive has may come from a colleague's computer in the same network ([decision 0151](../../docs/decisions/0151-files-from-nearby-computers.md)). `sync/src/nearby.rs` gives and takes, and [the contract](../../modules/drive/contracts/transfer.ts) says what the two computers tell each other. Only the server is trusted: it says who may read a file, and what its blocks are.
+
+| What could go wrong | What stands against it |
+| --- | --- |
+| Somebody without the right asks for a file | Only who may download it now gets a ticket. Without a valid one the giver says nothing at all |
+| A ticket is overheard, or used again | It is worth nothing without the key both derive, holds for a minute and for one connection |
+| Another program pretends to be the giver, or gives wrong bytes | Every frame is sealed with the key, and every block is compared with Drive's SHA-256 before it is kept, the whole file after it |
+| A right is withdrawn | There are no new tickets from then on. One that was given ends within a minute, but for the 8 MB at most that were asked for before |
+| The file changes while it is given | It is looked at before and after each read. Only what is exactly as both sides last agreed goes out |
+| Names or lists get into the network | None are sent: no broadcast, no name and no id. A colleague's computer is named only to who may read the same file |
+| A file may not leave its place | A protected file has neither blocks nor tickets, and a program with the person's permission gets none |
+| A computer nearby is slow, silent or gone | It has 0.4 seconds to answer, 1.5 to send its first bytes, and must keep 1 MB a second. Otherwise Drive goes on from the same block, and that computer is left alone for ten minutes |
+| Many ask at once | Eight are given to at once, 8 MB for each request and within the person's own limit for uploads. Whoever connects has three seconds to show a ticket and takes none of the eight places before: 32 may wait so, four of one address |
+| A member names a wrong address, to draw others there or to learn theirs | The server tells two computers of each other only where it sees both at one public address, in one /64 of IPv6, or both in its own networks |
+| The computer is reached from outside | It listens only while the person has this on, at a private IPv4 address. A pause, signing out and turning it off close the port |
+
+What remains: the sizes and times of exchanges can be seen in the network, a colleague who may read a file can learn the private address of a computer that has it, and Windows may ask about its firewall once.
 
 ## Sharing
 
@@ -287,6 +321,38 @@ One button shares a thing in every app, as on the page since #1816: `ui/src/shar
 - **A kind that is no file** says how it is handed on, with `share::delivers`: a form is answered by one address and edited by another.
 - **A letter to Mail** waits under a key in Mail's address, for the account and the mailbox it was prepared for. Mail asks who of its readers can open the file before it sends, and nothing is granted before.
 - **A link for people without an account** is made here: the workspace is told the hash of what proves it, and the address is shown once.
+
+## Agents on the person's computer
+
+Codex, Claude Code or Antigravity answers as the person's assistant, or does work the assistant hands it. [Decision 0149](../../docs/decisions/0149-agents-on-own-computers.md) says why the run stays on the server; [the contract](../../modules/copilot/contracts/devices.ts) says what passes between the two. Here the program is found, started, held to what the person allowed, and heard.
+
+- **Nothing is looked for before the person asks.** Settings › Model service has one button for it, and looking asks a program only for its version. Connecting one asks more: whether it is signed in and which models it has. The person chooses a folder and what it may do, and it answers one short question. Only then does the workspace hear of it. The client never signs in for the person: it shows the program's own command for that.
+- **`ows-harness` starts a program from a fixed list with fixed arguments**, never through a shell and never with a text among them. The program gets a small environment without keys, and none of the person's own rules that allow something, hooks or MCP servers. It speaks its own protocol: `codex app-server`, Claude Code's stream of JSON, and the Agent Client Protocol of `agy acp`.
+- **What a program cannot be held to is not offered** (`Can`). Before it is connected, and from time to time after that, the crate finds out what holds on this computer. A version it was not tried with only reads. One that cannot be held to reading is not used at all.
+- **Each change and each command is asked for by itself**, never for a session. The question shows all of it: a command of more than 3,500 bytes, or with letters that cannot be seen, is refused without asking, and the program hears why. A change of more than 4,000 characters begins with how many of them are not shown. The question names every place as it is; only the home is `~`, and `…/plan` is the folder the program works in. Nobody's answer is a no, and so is that of a workspace that took the permission back in the meantime.
+- **What others wrote is material** (`Task::material`), as the messages around a request in Chat. Each program gets it in the person's part and never among its instructions, in a block of its own that says so, and none of it can end that block.
+- **A program ends with everything it started**, also with what let go of its parent or stayed when the program fell over. The processes are noted while it runs, each with when it began, so that nobody else's is ended. On Windows a job object holds them.
+- **The workspace's tools are at an address on this computer** that has a secret in it. A connection that does not say the secret within five seconds is closed, and one of many that wait makes room for the next.
+- **A command that leaves the sandbox is a permission of its own** (`outside`), for `git push` and the like. Codex gets a tool for it and its own way out stays closed; Claude Code and Antigravity say of a call that it leaves. The question says that the command uses the network and the person's sign-ins. Whatever gives a program more, as this, changes to files, or work from the web, the phone and the assistant, is turned on at its computer alone, with the key of the connection.
+- **The folder's path and the connection's key stay here.** The path lies in the client's own files, the key in the system's keychain, and neither is written to a log or the store. What a program says goes out without what looks like a key, and without the path of the folder, of the home and of what the folder lies in. Only a question names those, and any other place.
+- **The runner** (`ows_harness::runner`) does one turn at a time for each program, the others wait. It says every minute that the computer is there, and when the client ends, that it is not. A computer that sleeps is not heard of, which comes to the same after 150 seconds. A turn that was stopped, or a workspace that was not heard of for 150 seconds, ends the program and what it started.
+- **The composer's button** (`apps/copilot/src/computer/answerer.rs`) is there only where a program is the source of the assistant. It names the model, the effort and the speed, only the model where there is less room, and is the icon alone where there is none. When the program cannot answer, the line above says which computer and what to do, and the person may send that one message to the organization's model. Nothing changes the source by itself.
+- **The window in Chat** (`apps/copilot/src/at_work.rs`) shows a piece of work under the message that asked for it: the last two steps, the question, Stop, and the way to the conversation. A question about the workspace, as a message it would send, shows the words and what they change, and does not speak of the computer. Chat draws it through `ows_ui::program`, since no app depends on another.
+
+What each can be held to, tried on macOS on 2026-12-28:
+
+| | Codex 0.172.0 | Claude Code 2.1.337 | Antigravity 1.6.4 |
+| --- | --- | --- | --- |
+| Tried with | Its own account | A pretended service of its maker, since it was not signed in | Its own account |
+| Reads | Its folder. The home is closed to its commands | Its folder. The home is closed to its commands but for tools and what a build needs | Its folder. Keys and documents in the home are closed to its commands; tools, their caches and Git's settings are not |
+| A command after a yes | Writes in its folder alone, no network | The same, macOS only | Writes in its folder and the system's temporary one, no network; macOS only |
+| A command after a no | Does not run | Does not run | Does not run |
+| Outside the sandbox after a yes | A push and a call of `gh` arrived | The same | The same |
+| Does not work inside | `npm` and `pnpm`, and `git` where the folder is only a part of a repository | A command leaves an empty `.claude` in the folder | |
+
+On Windows and Linux the tests with a pretended program pass on real computers. The one real program tried there is Codex 0.172.0 on Windows 11: it is found and signed in, and is not offered. Its ordinary sandbox does not close folders to reading. Its other one does, but leaves that written in the permissions of the person's home, where it would hold for their own use of Codex as well. Claude Code and Antigravity change files there after a yes and run no commands, since their sandbox was tried on macOS alone.
+
+`ows-pretended-agent` speaks the three protocols as badly as a test asks for. `harness/tests` and the walks `apps/copilot/tests/tour/computers.rs` and `app/tests/at_work.rs` use it or a computer of their own making; `harness/tests/real.rs` and `OWS_TOUR_REAL=codex,antigravity` ask the real ones, which costs the person's own allowance.
 
 ## Talking to the agent, and sounds
 
@@ -398,6 +464,11 @@ Light or dark follows the system until the person chooses. The choice is the com
 | DAT-26 | On each system a person installs the package, starts it, opens it from the page's link, uses `ows` in a terminal, and takes a newer version. A package or a description that was altered, or is older, is refused, and the client that runs goes on |
 | DAT-27 | A workspace without the internet gives out the client and its updates from a folder of the server |
 | DAT-28 | After an unexpected end the next start shows the report. Nothing leaves the computer before the person sends it, and it names neither their folder nor what they were reading |
+| DAT-29 | Where an administrator allows it, a person connects a program of this computer: nothing is looked for before they press, a program that is not signed in says how to, and after one answered question it is among their agents. The workspace learns the folder's name and never its path. Where it is not allowed nothing is offered |
+| DAT-30 | The program answers in the client, with the model, effort and speed chosen at the composer. Its steps are shown, a change or a command waits for a yes, and after a no nothing has run. With the computer away the composer says so and sends nothing elsewhere by itself |
+| DAT-31 | A command leaves the sandbox only where the administrator and the person allow it, each one after a question that shows all of it and says that it uses the network and the person's sign-ins |
+| DAT-32 | In Chat a person hands a program work with a mention. They see its steps, answer its questions and stop it under their message, and nobody else sees any of it. The answer waits as their draft, drawn as the message it will be |
+| DAT-33 | Removing a connection, here or elsewhere, and signing out end its work and leave no key on the computer |
 
 The scenarios of the other packages are written here when their package starts.
 
@@ -406,4 +477,5 @@ The scenarios of the other packages are written here when their package starts.
 - The project's own signing: a Developer ID and a notary key for macOS, a certificate or a signing service for Windows, and the release key. Until the owner sets them, releases carry no desktop packages ([README](README.md#releases)).
 - A notice to the person when a computer was connected, and a list of their own computers on the account page. Until then an administrator lists and ends sessions in Admin › Security › Session control.
 - What Windows and Linux need to draw video without converting each picture on the processor. DT2 measures it.
+- Claude Code and Antigravity have not run on Windows or Linux, Codex cannot be held to its folder on Windows, and Claude Code has not answered with an account of its own.
 - Holding a key to talk on Windows and Linux: the code for both is there and has not run. A window of its own, beside the client's, has neither the star nor the capsule yet.

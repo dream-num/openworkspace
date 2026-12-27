@@ -205,8 +205,8 @@ impl Home {
         }
     }
 
-    /// A document of the sync folder. The file may have come from anyone, so it opens in the workspace the person is
-    /// connected to and leads to no other.
+    /// A document of the sync folder, or a file that is only in Drive so far and comes now. What stands for either may
+    /// have come from anyone, so it opens in the workspace the person is connected to and leads to no other.
     fn open_document(
         &mut self,
         document: DocumentLink,
@@ -221,6 +221,9 @@ impl Home {
             return;
         };
         if *Workspace::of(cx).api.address() == address {
+            if document.kind == "file" {
+                return ows_sync_folder::open_file(&document.file, window, cx);
+            }
             return self.go(&format!("#/file/{}", document.file), window, cx);
         }
         let address = address.name().as_str().into();

@@ -4,7 +4,7 @@ use crate::{
     act::{Next, why_here},
     engine::{Engine, Stop},
     files::Seen,
-    known::{self, Agreed, Coming, Placing, TOP, What},
+    known::{self, Agreed, Coming, Form, Placing, TOP, What},
     names,
     plan::{lacks_ending, name_there},
     remote::Id,
@@ -36,6 +36,7 @@ impl Engine {
             sha256: String::new(),
             seen,
             read_only: false,
+            form: Form::Itself,
         })
     }
 
@@ -136,11 +137,12 @@ impl Engine {
         parent: &str,
     ) -> Result<Next, Stop> {
         let (here, path) = (node.name.as_str(), node.path.as_str());
-        let (Some(there), Some(entry)) = (self.entry(id), self.known.entries().get(id)) else {
+        let Some(entry) = self.known.entries().get(id) else {
             return Ok(Next::On);
         };
         let mut entry = entry.clone();
-        let name = (here != entry.here).then(|| name_there(here, &there));
+        let ending = entry.ending();
+        let name = (here != entry.here).then(|| name_there(here, ending));
         let folder = (parent != entry.parent).then_some(parent);
         if name.as_deref() == Some("") {
             self.not_shifted.insert(id.to_owned());
@@ -149,7 +151,7 @@ impl Engine {
         match self.remote.shift(id, name.as_deref(), folder) {
             Ok(now) => {
                 if name.is_some() {
-                    entry.numbered = lacks_ending(here, &now);
+                    entry.numbered = lacks_ending(here, ending);
                     (entry.name, entry.here) = (now.name.clone(), here.to_owned());
                 }
                 // Another name that somebody gave it in Drive just now is not what both agree on: it comes next.
@@ -201,6 +203,11 @@ impl Engine {
                 };
                 let mut entry = self.known.entries()[id].clone();
                 entry.seen = self.still(&new, &entry.seen).unwrap_or(entry.seen);
+                if (entry.seen.size, entry.seen.modified) != (seen.size, seen.modified) {
+                    // A program put another file in its place. That this one has it now is known from here on also where
+                    // another entry went by the same name until a moment ago.
+                    entry.seen.identity = seen.identity;
+                }
                 (entry.name, entry.here) = (there.name, split(&to).1.to_owned());
                 (entry.parent, entry.numbered) = (parent, numbered);
                 self.agree(entry)?;
@@ -239,20 +246,26 @@ impl Engine {
         Ok(false)
     }
 
-    /// Takes a file away whose bytes Drive has, and that may be on no disk. So not to the trash. It steps out of the
-    /// folder first, so that what somebody writes in the last moment is not removed with it.
-    pub(crate) fn remove_protected(
+    /// Takes a file away whose bytes Drive has, and that may be on no disk or only stands for them. So not to the trash.
+    /// It steps out of the folder first, so that what somebody writes in the last moment is not removed with it.
+    pub(crate) fn remove(
         &mut self,
         id: &str,
         path: &str,
         seen: Seen,
+        what: Option<What>,
     ) -> Result<Next, Stop> {
         let target = on_disk(&self.root, path);
         self.touched(path);
         if self.files.look(&target).ok() != Some(seen) {
             return Ok(Next::Again);
         }
-        let entry = self.known.entries()[id].clone();
+        let mut entry = self.known.entries()[id].clone();
+        if seen.away
+            && let Ok(Some((_, stands_for))) = self.bytes_at(&target)
+        {
+            entry.sha256 = stands_for;
+        }
         let name = Self::waits_as(id);
         let old = self.carrier.hold(&aside(&name));
         // As if the same bytes came again: after a break they go back, and are removed once more.
@@ -264,6 +277,7 @@ impl Engine {
                 before: Some(entry.sha256.clone()),
                 entry,
                 to: path.to_owned(),
+                clears: None,
             }),
         })?;
         if let Err(error) = self.files.place(&target, &old) {
@@ -275,7 +289,7 @@ impl Engine {
             if self.still(&old, &seen).is_none() {
                 return Ok(false);
             }
-            self.files.remove(&old)?;
+            self.dispose(&old)?;
             self.keep_folder_of(&old)?;
             Ok(true)
         });
@@ -295,9 +309,13 @@ impl Engine {
         }
         self.known.forget(&[id.to_owned()])?;
         // The beginning of a version that was on its way goes too.
-        let _ = self.files.remove(&self.carrier.hold(&Self::waits_as(id)));
+        for name in [Self::waits_as(id), Self::written_as(id)] {
+            let _ = self.files.remove(&self.carrier.hold(&name));
+        }
         self.known.came(id)?;
-        self.note(What::RemovedProtected, path)?;
+        if let Some(what) = what {
+            self.note(what, path)?;
+        }
         Ok(Next::Again)
     }
 
